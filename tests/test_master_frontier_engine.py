@@ -194,6 +194,30 @@ class GovernedAgentSpineTests(unittest.TestCase):
         self.assertEqual(self.calls, 1)
         self.assertEqual(self.rows("governed_execution_state"), 1)
 
+    def test_untrusted_approval_key_blocks_before_execution(self):
+        capability = {**self.capability, "requires_approval": True}
+        gate = ApprovalGate(self.ledger, {})
+        inputs = {"value": 4}
+        record = {
+            "schema": "dreamco.approval_record.v1",
+            "approval_id": "approval-untrusted",
+            "principal_id": "test-principal",
+            "capability_id": "dreamco.test_capability",
+            "inputs_hash": sha256_json({"objective": "untrusted key", "inputs": inputs}),
+            "commit_sha": "a" * 40,
+            "scope": "external:write",
+            "expires_at": (datetime.now(timezone.utc) + timedelta(minutes=5)).isoformat(),
+            "nonce": "untrusted-key-nonce-001",
+            "key_id": "unknown-key",
+            "signature": "not-a-valid-signature",
+        }
+        result = self.engine(capability=capability, approval_gate=gate).run(
+            "untrusted key", inputs, approval_record=record
+        )
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertEqual(result["failure_code"], "approval_signing_key_not_trusted")
+        self.assertEqual(self.calls, 0)
+
     def test_missing_approval_blocks_external_side_effect_capability(self):
         capability = {**self.capability, "external_side_effects": True}
         result = self.engine(capability=capability).run("external action", {})
