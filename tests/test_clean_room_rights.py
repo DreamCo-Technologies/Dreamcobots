@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import json
 import unittest
+from pathlib import Path
 
+from tools.minimal_json_schema import load_schema, validate
 from buddy.datasets.clean_room_rights import (
     REQUIRED_PERMISSIONS,
     assess_clean_room_bundle,
@@ -110,6 +113,14 @@ class CleanRoomRightsTests(unittest.TestCase):
         self.assertEqual(result["source_count"], 2)
         self.assertTrue(any("fixture.blocked:permission_train_models_not_granted" in item
                             for item in result["failures"]))
+
+    def test_source_rights_schema_accepts_complete_record_and_rejects_unknown_fields(self):
+        root = Path(__file__).resolve().parents[1]
+        schema = load_schema(root / "schemas" / "clean-room-source-rights.schema.json")
+        source = valid_source()
+        self.assertEqual(validate(source, schema), [])
+        source["unreviewed_extra"] = True
+        self.assertTrue(validate(source, schema))
 
     def test_empty_bundle_fails_closed(self):
         self.assertFalse(assess_clean_room_bundle([], ["train_models"])["eligible"])
