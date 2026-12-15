@@ -215,12 +215,12 @@ async function render() {
       <div class="grid">
         <div class="card"><h2>Repository files</h2><p class="ok">${safe(summary.repository_file_count ?? 0)}</p></div>
         <div class="card"><h2>Markdown files</h2><p class="ok">${safe(summary.markdown_file_count ?? 0)}</p></div>
-        <div class="card"><h2>Catalog coverage</h2><p>${safe(summary.classification_coverage_percent ?? 0)}%</p></div>
+        <div class="card"><h2>Catalog coverage</h2><p>${safe(Number(summary.classification_coverage_percent_tenths ?? 0) / 10)}%</p></div>
         <div class="card"><h2>Top-level areas</h2><p>${safe(summary.top_level_areas ?? 0)}</p></div>
       </div>
       <div class="grid">${statuses.map(status => {
         const row = counts[status] || {count: 0, percent: 0};
-        return `<div class="card"><h2>${safe(status.replaceAll("_", " "))}</h2><p class="ok">${safe(row.count)}</p><p>${safe(row.percent)}%</p></div>`;
+        return `<div class="card"><h2>${safe(status.replaceAll("_", " "))}</h2><p class="ok">${safe(row.count)}</p><p>${safe(Number(row.percent_tenths ?? 0) / 10)}%</p></div>`;
       }).join("")}</div>
       <div class="card"><h2>Markdown status catalog</h2>
         <p>Path-based plan and needs-work labels are triage hints. "Tested" requires an exact current commit, a GitHub Actions run and tracked tests. Unknown documents default to needs testing.</p>
