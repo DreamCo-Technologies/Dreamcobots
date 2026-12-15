@@ -185,6 +185,24 @@ class TrainingReadinessGateTests(unittest.TestCase):
         self.assertFalse(result.unlocked)
         self.assertFalse(result.checks["signed_training_ticket"]["passed"])
 
+    def test_runtime_hash_mismatch_blocks(self):
+        attestation = json.loads((self.root / self.paths["worker_attestation"]).read_text())
+        attestation["runtime_sha256"]["torch"] = "f" * 64
+        self._rewrite_signed("worker", "worker_attestation", "worker_signature", attestation)
+        result = self._evaluate()
+        self.assertFalse(result.unlocked)
+        self.assertFalse(result.checks["verified_training_worker"]["passed"])
+
+    def test_unpinned_trust_key_blocks(self):
+        result = TrainingReadinessGate(self.root).evaluate(
+            "target-a", "training-readiness.json",
+            source_commit_sha=self.commit,
+            estimated_cost_usd=2.0,
+            estimated_gpu_hours=1.0,
+        )
+        self.assertFalse(result.unlocked)
+        self.assertFalse(result.checks["authorized_datasets"]["passed"])
+
 
 if __name__ == "__main__":
     unittest.main()
