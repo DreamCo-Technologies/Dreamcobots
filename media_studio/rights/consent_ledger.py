@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import os
 import sqlite3
 import time
 import uuid
@@ -57,7 +58,8 @@ class MutualConsentVault:
     def __init__(self, connection: sqlite3.Connection, signing_key: bytes | None = None,
                  identity_verifier: Callable[[str], bool] | None = None,
                  asset_rights_verifier: Callable[[str, str, dict, bool], bool] | None = None,
-                 *, signer: SignerProtocol | None = None):
+                 *, signer: SignerProtocol | None = None,
+                 commercial_identity_verifier: Callable[[str], bool] | None = None):
         if signer is None:
             if not signing_key or len(signing_key) < 32:
                 raise ValueError("A 256-bit local test key or an injected KMS signer is required.")
@@ -73,6 +75,7 @@ class MutualConsentVault:
         self.signing_key = signing_key  # local-test compatibility; never populated for KMS mode
         self.identity_verifier = identity_verifier
         self.asset_rights_verifier = asset_rights_verifier
+        self.commercial_identity_verifier = commercial_identity_verifier
         self._init_schema()
 
     def _init_schema(self) -> None:
@@ -194,6 +197,14 @@ class MutualConsentVault:
                              grantee_buddy_uid: str, terms: LicenseTerms) -> LicenseRecord:
         self._verify_account(owner_buddy_uid)
         self._verify_account(grantee_buddy_uid)
+        is_commercial = terms.tier in ("creator_monetized", "commercial_broadcast", "theatrical_film") or terms.price_cents > 0
+        if is_commercial:
+            if os.environ.get("COMMERCIAL_LICENSING_ENABLED", "false").strip().lower() != "true":
+                raise PermissionError("BLOCKED: COMMERCIAL_LICENSING_ENABLED is false.")
+            if self.commercial_identity_verifier is None:
+                raise PermissionError("BLOCKED: commercial KYC verifier is not configured.")
+            if not self.commercial_identity_verifier(owner_buddy_uid) or not self.commercial_identity_verifier(grantee_buddy_uid):
+                raise PermissionError("BLOCKED: both license parties require commercial KYC clearance.")
         if owner_buddy_uid == grantee_buddy_uid:
             raise ValueError("A two-party license requires distinct Buddy accounts.")
         if terms.tier not in VALID_TIERS or terms.tier == "synthetic_original":
