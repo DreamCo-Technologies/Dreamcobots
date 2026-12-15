@@ -147,6 +147,28 @@ class SQLiteEvidenceLedger:
                 ))
             conn.commit()
 
+    def list_receipts(self, commit_sha: str, principal_id: str | None = None) -> list[dict[str, Any]]:
+        """Read receipts with their independently hashed committed verification state."""
+        with closing(self._connect()) as conn:
+            rows = conn.execute(
+                """
+                SELECT r.receipt_json, s.state_json, s.state_sha256
+                FROM governed_execution_receipts AS r
+                LEFT JOIN governed_execution_state AS s ON s.run_id = r.run_id
+                WHERE r.commit_sha = ?
+                ORDER BY r.created_at DESC
+                """,
+                (commit_sha,),
+            ).fetchall()
+        results: list[dict[str, Any]] = []
+        for receipt_json, state_json, state_sha256 in rows:
+            receipt = json.loads(receipt_json)
+            if principal_id is not None and receipt.get("principal_id") != principal_id:
+                continue
+            state = json.loads(state_json) if state_json else None
+            results.append({"receipt": receipt, "state": state, "state_sha256": state_sha256})
+        return results
+
 
 class ApprovalGate:
     """Verifies Ed25519 approval records against externally pinned public-key hashes."""
