@@ -157,6 +157,17 @@ jobs:
             --out artifacts/buddy-daily-bootcamp \
             --workflow-url https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-trusted-daily-distillation.yml \
             --progress buddy/bootcamp/mastery_progress.json
+      - name: Build daily learning, benchmark, and grading queue for every repository and all 120 models
+        id: daily_learning_cycle
+        if: github.event_name != 'workflow_dispatch' || inputs.run_mode == 'build_daily_packages'
+        continue-on-error: true
+        run: |
+          python -m py_compile buddy/bootcamp/daily_learning_cycle.py
+          python buddy/bootcamp/daily_learning_cycle.py \\
+            --portfolio reports/dreamco-portfolio-scan.json \\
+            --catalog artifacts/buddy-daily-bootcamp/catalog.json \\
+            --out-json artifacts/buddy-daily-learning-cycle.json \\
+            --out-markdown reports/BUDDY_DAILY_LEARNING_CYCLE.md
       - name: Build only the selected daily Bootcamp package
         id: package_builder_selected
         if: github.event_name == 'workflow_dispatch' && inputs.run_mode == 'prepare_package_run'
@@ -200,7 +211,7 @@ jobs:
       - name: Publish daily repository, Bootcamp, and four-stream distillation summary
         if: always()
         run: |
-          for report in reports/DREAMCO_PORTFOLIO_HEALTH.md reports/DREAMCO_PORTFOLIO_SOURCE_FINDINGS.md reports/BUDDY_CONNECTOR_CAPABILITY_AUDIT.md reports/BUDDY_120_TRAINING_READINESS.md artifacts/buddy-daily-bootcamp/BUDDY_DAILY_BOOTCAMP.md; do
+          for report in reports/DREAMCO_PORTFOLIO_HEALTH.md reports/DREAMCO_PORTFOLIO_SOURCE_FINDINGS.md reports/BUDDY_CONNECTOR_CAPABILITY_AUDIT.md reports/BUDDY_120_TRAINING_READINESS.md reports/BUDDY_DAILY_LEARNING_CYCLE.md artifacts/buddy-daily-bootcamp/BUDDY_DAILY_BOOTCAMP.md; do
             if [ -f "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; printf '\n\n---\n\n' >> "$GITHUB_STEP_SUMMARY"; fi
           done
           if [ -f artifacts/daily-distillation-report.json ]; then
@@ -220,10 +231,12 @@ jobs:
           name: buddy-trusted-daily-distillation-${{ github.run_id }}
           path: |
             artifacts/daily-distillation-report.json
+            artifacts/buddy-daily-learning-cycle.json
             artifacts/division-mastery/
             artifacts/buddy-daily-bootcamp/
             reports/buddy-120-training-readiness.json
             reports/BUDDY_120_TRAINING_READINESS.md
+            reports/BUDDY_DAILY_LEARNING_CYCLE.md
             reports/dreamco-portfolio-scan.json
             reports/DREAMCO_PORTFOLIO_HEALTH.md
             reports/dreamco-portfolio-source-scan.json
@@ -248,6 +261,7 @@ jobs:
           TRAINING_PLAN_OUTCOME: ${{ steps.training_plan.outcome }}
           TRAINING_READINESS_OUTCOME: ${{ steps.training_readiness_report.outcome }}
           PACKAGE_BUILDER_FULL_OUTCOME: ${{ steps.package_builder_full.outcome }}
+          DAILY_LEARNING_CYCLE_OUTCOME: ${{ steps.daily_learning_cycle.outcome }}
           PACKAGE_BUILDER_SELECTED_OUTCOME: ${{ steps.package_builder_selected.outcome }}
           PACKAGE_RUN_OUTCOME: ${{ steps.package_run_request.outcome }}
           RUN_MODE: ${{ inputs.run_mode }}
