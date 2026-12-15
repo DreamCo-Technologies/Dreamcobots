@@ -6,6 +6,7 @@ never grant autonomy: independent practical review and evidence are mandatory.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import base64
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -359,17 +360,123 @@ def exam_for_student(exam: Exam) -> dict[str, Any]:
     }
 
 
+def _verify_reviewer_attestation(
+    attestation: Mapping[str, Any],
+    *,
+    exam: Exam,
+    candidate_id: str,
+    practical_checks: Mapping[str, bool],
+    practical_evidence: Mapping[str, str],
+    policy_path: str | Path | None = None,
+) -> dict[str, str]:
+    """Verify a trusted reviewer's Ed25519 attestation over this exact exam and evidence."""
+    if not isinstance(attestation, Mapping) or set(attestation) != {"payload", "signature"}:
+        raise PermissionError("a signed independent reviewer attestation is required")
+    payload = attestation.get("payload")
+    signature_text = attestation.get("signature")
+    expected_fields = {
+        "schema", "reviewer_id", "candidate_id", "cycle_id",
+        "question_set_sha256", "practical_checks", "practical_evidence", "reviewed_at",
+    }
+    if not isinstance(payload, Mapping) or set(payload) != expected_fields:
+        raise PermissionError("reviewer attestation payload is malformed")
+    reviewer_id = payload.get("reviewer_id")
+    if not isinstance(reviewer_id, str) or not reviewer_id.strip():
+        raise PermissionError("reviewer attestation requires a reviewer identity")
+    if reviewer_id == candidate_id:
+        raise ValueError("an independent reviewer distinct from the candidate is required")
+    if payload.get("schema") != "dreamco.buddy.engineering_review.v1":
+        raise PermissionError("unsupported engineering reviewer attestation schema")
+    if payload.get("candidate_id") != candidate_id:
+        raise PermissionError("reviewer attestation candidate binding mismatch")
+    if payload.get("cycle_id") != exam.cycle_id:
+        raise PermissionError("reviewer attestation exam cycle binding mismatch")
+    if payload.get("question_set_sha256") != exam.question_set_sha256:
+        raise PermissionError("reviewer attestation question-set binding mismatch")
+    if payload.get("practical_checks") != dict(practical_checks):
+        raise PermissionError("reviewer attestation practical-check binding mismatch")
+    if payload.get("practical_evidence") != dict(practical_evidence):
+        raise PermissionError("reviewer attestation evidence binding mismatch")
+    reviewed_at = payload.get("reviewed_at")
+    if not isinstance(reviewed_at, str):
+        raise PermissionError("reviewer attestation requires a timezone-aware review timestamp")
+    try:
+        reviewed = datetime.fromisoformat(reviewed_at.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise PermissionError("reviewer attestation timestamp is invalid") from exc
+    if reviewed.tzinfo is None:
+        raise PermissionError("reviewer attestation timestamp must include a timezone")
+    for value in practical_evidence.values():
+        if not (
+            isinstance(value, str)
+            and (
+                re.fullmatch(
+                    r"https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/runs/\\d+",
+                    value,
+                )
+                or re.fullmatch(r"sha256:[0-9a-f]{64}", value)
+            )
+        ):
+            raise PermissionError("practical evidence must be a GitHub Actions run URL or full SHA-256 reference")
+
+    trust_path = Path(policy_path) if policy_path else (
+        Path(__file__).resolve().parents[2] / "config" / "buddy-engineering-reviewers.json"
+    )
+    try:
+        policy = json.loads(trust_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise PermissionError("trusted engineering reviewer policy is unavailable") from exc
+    if policy.get("schema") != "dreamco.buddy_engineering_reviewers.v1" or policy.get("default") != "DENY":
+        raise PermissionError("engineering reviewer policy must be the default-deny schema")
+    reviewers = policy.get("trusted_reviewers")
+    if not isinstance(reviewers, list):
+        raise PermissionError("trusted engineering reviewer policy is malformed")
+    trusted = [
+        item for item in reviewers
+        if isinstance(item, dict) and item.get("reviewer_id") == reviewer_id and item.get("active") is True
+    ]
+    if len(trusted) != 1:
+        raise PermissionError("reviewer is not uniquely trusted by the default-deny reviewer policy")
+    pem = trusted[0].get("public_key_pem")
+    if not isinstance(pem, str) or "BEGIN PUBLIC KEY" not in pem:
+        raise PermissionError("trusted reviewer has no valid Ed25519 public key")
+    try:
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        from cryptography.hazmat.primitives.serialization import load_pem_public_key
+        public_key = load_pem_public_key(pem.encode("ascii"))
+        if not isinstance(public_key, Ed25519PublicKey):
+            raise PermissionError("trusted reviewer key must be Ed25519")
+        signature = base64.b64decode(signature_text, validate=True)
+        canonical = json.dumps(
+            dict(payload), sort_keys=True, separators=(",", ":"), ensure_ascii=False
+        ).encode("utf-8")
+        public_key.verify(signature, canonical)
+    except PermissionError:
+        raise
+    except Exception as exc:
+        raise PermissionError("reviewer attestation signature is invalid") from exc
+    attestation_digest = hashlib.sha256(
+        json.dumps(dict(attestation), sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
+    return {
+        "reviewer_id": reviewer_id,
+        "reviewed_at": reviewed.astimezone(timezone.utc).isoformat(),
+        "attestation_sha256": attestation_digest,
+    }
+
+
 def grade_exam(
     exam: Exam,
     answers: Mapping[str, str],
     *,
     practical_checks: Mapping[str, bool],
     practical_evidence: Mapping[str, str],
-    independent_reviewer: str,
+    reviewer_attestation: Mapping[str, Any],
     candidate_id: str = "buddy",
+    reviewer_policy_path: str | Path | None = None,
     database: str | Path | None = None,
 ) -> dict[str, Any]:
-    """Grade 100 objective answers; qualification also requires independent practical review."""
+    """Grade 100 objective answers; qualification requires a trusted signed practical review."""
     if not isinstance(exam, Exam):
         raise ValueError("exam must be a persisted or generated Exam")
     if (
@@ -378,14 +485,12 @@ def grade_exam(
         or not isinstance(practical_evidence, Mapping)
     ):
         raise ValueError("answers, practical_checks, and practical_evidence must be mappings")
-    if not isinstance(independent_reviewer, str) or not isinstance(candidate_id, str):
-        raise ValueError("reviewer and candidate identifiers must be strings")
+    if not isinstance(candidate_id, str) or not candidate_id.strip():
+        raise ValueError("candidate identifier must be a non-empty string")
     if set(answers) != set(exam._answer_key):
         raise ValueError("answers must contain exactly one response for every question")
     if any(value not in {"A", "B", "C", "D"} for value in answers.values()):
         raise ValueError("each answer must be A, B, C, or D")
-    if not independent_reviewer.strip() or independent_reviewer == candidate_id:
-        raise ValueError("an independent reviewer distinct from Buddy is required")
     required = set(PRACTICAL_CHECKS_REQUIRED)
     if set(practical_checks) != required or any(type(value) is not bool for value in practical_checks.values()):
         raise ValueError("practical checks must include all five mandatory engineering gates")
@@ -393,10 +498,18 @@ def grade_exam(
         not isinstance(value, str)
         or not value.strip()
         or len(value) > 2048
-        or not value.startswith(("https://", "sha256:"))
+        or not value.strip()
         for value in practical_evidence.values()
     ):
-        raise ValueError("each mandatory practical gate requires an HTTPS or SHA-256 evidence reference")
+        raise ValueError("each mandatory practical gate requires a non-empty evidence reference")
+    review = _verify_reviewer_attestation(
+        reviewer_attestation,
+        exam=exam,
+        candidate_id=candidate_id,
+        practical_checks=practical_checks,
+        practical_evidence=practical_evidence,
+        policy_path=reviewer_policy_path,
+    )
     correct = sum(answers[qid] == key for qid, key in exam._answer_key.items())
     score = correct
     practical_passed = all(practical_checks.values())
@@ -412,7 +525,9 @@ def grade_exam(
         "practical_checks": dict(practical_checks),
         "practical_evidence": dict(practical_evidence),
         "practical_passed": practical_passed,
-        "independent_reviewer": independent_reviewer,
+        "independent_reviewer": review["reviewer_id"],
+        "reviewed_at": review["reviewed_at"],
+        "review_attestation_sha256": review["attestation_sha256"],
         "qualified": qualified,
         "autonomy_level": "supervised_engineering" if qualified else "instructor_led_remediation",
         "failed_question_ids": [qid for qid, key in exam._answer_key.items() if answers[qid] != key],
