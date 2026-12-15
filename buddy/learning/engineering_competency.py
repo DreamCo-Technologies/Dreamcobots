@@ -462,6 +462,7 @@ def _verify_reviewer_attestation(
         "reviewer_id": reviewer_id,
         "reviewed_at": reviewed.astimezone(timezone.utc).isoformat(),
         "attestation_sha256": attestation_digest,
+        "reviewer_policy_sha256": hashlib.sha256(trust_path.read_bytes()).hexdigest(),
     }
 
 
@@ -528,6 +529,7 @@ def grade_exam(
         "independent_reviewer": review["reviewer_id"],
         "reviewed_at": review["reviewed_at"],
         "review_attestation_sha256": review["attestation_sha256"],
+        "reviewer_policy_sha256": review["reviewer_policy_sha256"],
         "qualified": qualified,
         "autonomy_level": "supervised_engineering" if qualified else "instructor_led_remediation",
         "failed_question_ids": [qid for qid, key in exam._answer_key.items() if answers[qid] != key],
