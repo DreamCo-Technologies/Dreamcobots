@@ -38,7 +38,8 @@ def _tensor_sha256(tensor: Tensor) -> str:
     digest = hashlib.sha256()
     digest.update(str(value.dtype).encode("ascii"))
     digest.update(json.dumps(list(value.shape), separators=(",", ":")).encode("ascii"))
-    digest.update(value.view(torch.uint8).numpy().tobytes())
+    # Avoid NumPy: the CPU-only training worker intentionally installs PyTorch without it.
+    digest.update(bytes(value.view(torch.uint8).reshape(-1).tolist()))
     return digest.hexdigest()
 
 
