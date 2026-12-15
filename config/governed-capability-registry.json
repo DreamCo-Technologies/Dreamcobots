@@ -1,0 +1,426 @@
+{
+  "schema": "dreamco.governed_capability_registry.v1",
+  "version": "1.0.0",
+  "source_of_truth": {
+    "bot_manifests": "config/bots/bot-manifests.generated.json",
+    "engines": "buddy/fleet_runtime/engines.py",
+    "permissions": "buddy/fleet_runtime/permissions.py",
+    "approval_session": "buddy/capabilities/runtime.py",
+    "candidate_sandbox": "tools/run_capability_sandbox.py"
+  },
+  "capabilities": [
+    {
+      "capabilityId": "dreamco.fleet.analysis",
+      "ownerDivision": "CommandCore",
+      "version": "1.0.0",
+      "contract": {
+        "inputs": {
+          "type": "object",
+          "required": [
+            "engine",
+            "task_input"
+          ],
+          "properties": {
+            "engine": {
+              "const": "analysis"
+            },
+            "task_input": {
+              "type": "object"
+            }
+          }
+        },
+        "outputs": {
+          "type": "object",
+          "required": [
+            "status",
+            "result",
+            "evidence",
+            "live_external_action_taken",
+            "usage"
+          ]
+        },
+        "engine": "analysis",
+        "executionMode": "trusted_deterministic",
+        "runtimeAdapter": "buddy.fleet_runtime.FleetExecutor",
+        "networkAccess": "disabled",
+        "requiresApproval": false,
+        "externalSideEffects": false,
+        "allowedInputKeys": [
+          "records",
+          "values",
+          "filters",
+          "query",
+          "metric",
+          "group_by",
+          "top_n"
+        ],
+        "budget": {
+          "maxInputBytes": 65536,
+          "maxOutputBytes": 65536,
+          "maxLatencyMs": 5000,
+          "maxSteps": 1,
+          "maxCostUsd": 0,
+          "maxProviderCalls": 0
+        }
+      },
+      "permissions": [
+        "read_only",
+        "sandbox"
+      ],
+      "costProfile": {
+        "mode": "offline_deterministic",
+        "maxCostUsd": 0,
+        "maxProviderCalls": 0
+      },
+      "latencyProfile": {
+        "maxLatencyMs": 5000
+      },
+      "securityClassification": "internal",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "buddy/fleet_runtime/engines.py",
+          "symbol": "analysis"
+        }
+      ]
+    },
+    {
+      "capabilityId": "dreamco.fleet.classification",
+      "ownerDivision": "CommandCore",
+      "version": "1.0.0",
+      "contract": {
+        "inputs": {
+          "type": "object",
+          "required": [
+            "engine",
+            "task_input"
+          ],
+          "properties": {
+            "engine": {
+              "const": "classification"
+            },
+            "task_input": {
+              "type": "object"
+            }
+          }
+        },
+        "outputs": {
+          "type": "object",
+          "required": [
+            "status",
+            "result",
+            "evidence",
+            "live_external_action_taken",
+            "usage"
+          ]
+        },
+        "engine": "classification",
+        "executionMode": "trusted_deterministic",
+        "runtimeAdapter": "buddy.fleet_runtime.FleetExecutor",
+        "networkAccess": "disabled",
+        "requiresApproval": false,
+        "externalSideEffects": false,
+        "allowedInputKeys": [
+          "text",
+          "labels"
+        ],
+        "budget": {
+          "maxInputBytes": 65536,
+          "maxOutputBytes": 65536,
+          "maxLatencyMs": 5000,
+          "maxSteps": 1,
+          "maxCostUsd": 0,
+          "maxProviderCalls": 0
+        }
+      },
+      "permissions": [
+        "read_only",
+        "sandbox"
+      ],
+      "costProfile": {
+        "mode": "offline_deterministic",
+        "maxCostUsd": 0,
+        "maxProviderCalls": 0
+      },
+      "latencyProfile": {
+        "maxLatencyMs": 5000
+      },
+      "securityClassification": "internal",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "buddy/fleet_runtime/engines.py",
+          "symbol": "classification"
+        }
+      ]
+    },
+    {
+      "capabilityId": "dreamco.fleet.workflow",
+      "ownerDivision": "CommandCore",
+      "version": "1.0.0",
+      "contract": {
+        "inputs": {
+          "type": "object",
+          "required": [
+            "engine",
+            "task_input"
+          ],
+          "properties": {
+            "engine": {
+              "const": "workflow"
+            },
+            "task_input": {
+              "type": "object"
+            }
+          }
+        },
+        "outputs": {
+          "type": "object",
+          "required": [
+            "status",
+            "result",
+            "evidence",
+            "live_external_action_taken",
+            "usage"
+          ]
+        },
+        "engine": "workflow",
+        "executionMode": "trusted_deterministic",
+        "runtimeAdapter": "buddy.fleet_runtime.FleetExecutor",
+        "networkAccess": "disabled",
+        "requiresApproval": false,
+        "externalSideEffects": false,
+        "allowedInputKeys": [
+          "steps",
+          "completed_steps"
+        ],
+        "budget": {
+          "maxInputBytes": 65536,
+          "maxOutputBytes": 65536,
+          "maxLatencyMs": 5000,
+          "maxSteps": 1,
+          "maxCostUsd": 0,
+          "maxProviderCalls": 0
+        }
+      },
+      "permissions": [
+        "read_only",
+        "sandbox"
+      ],
+      "costProfile": {
+        "mode": "offline_deterministic",
+        "maxCostUsd": 0,
+        "maxProviderCalls": 0
+      },
+      "latencyProfile": {
+        "maxLatencyMs": 5000
+      },
+      "securityClassification": "internal",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "buddy/fleet_runtime/engines.py",
+          "symbol": "workflow"
+        }
+      ]
+    },
+    {
+      "capabilityId": "dreamco.fleet.drafting",
+      "ownerDivision": "CommandCore",
+      "version": "1.0.0",
+      "contract": {
+        "inputs": {
+          "type": "object",
+          "required": [
+            "engine",
+            "task_input"
+          ],
+          "properties": {
+            "engine": {
+              "const": "drafting"
+            },
+            "task_input": {
+              "type": "object"
+            }
+          }
+        },
+        "outputs": {
+          "type": "object",
+          "required": [
+            "status",
+            "result",
+            "evidence",
+            "live_external_action_taken",
+            "usage"
+          ]
+        },
+        "engine": "drafting",
+        "executionMode": "trusted_deterministic",
+        "runtimeAdapter": "buddy.fleet_runtime.FleetExecutor",
+        "networkAccess": "disabled",
+        "requiresApproval": false,
+        "externalSideEffects": false,
+        "allowedInputKeys": [
+          "audience",
+          "tone"
+        ],
+        "budget": {
+          "maxInputBytes": 65536,
+          "maxOutputBytes": 65536,
+          "maxLatencyMs": 5000,
+          "maxSteps": 1,
+          "maxCostUsd": 0,
+          "maxProviderCalls": 0
+        }
+      },
+      "permissions": [
+        "read_only",
+        "sandbox"
+      ],
+      "costProfile": {
+        "mode": "offline_deterministic",
+        "maxCostUsd": 0,
+        "maxProviderCalls": 0
+      },
+      "latencyProfile": {
+        "maxLatencyMs": 5000
+      },
+      "securityClassification": "internal",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "buddy/fleet_runtime/engines.py",
+          "symbol": "drafting"
+        }
+      ]
+    },
+    {
+      "capabilityId": "dreamco.sandbox.candidate_test",
+      "ownerDivision": "CommandCore",
+      "version": "1.0.0",
+      "contract": {
+        "inputs": {
+          "type": "object",
+          "required": [
+            "candidate_path",
+            "image",
+            "approval_reference"
+          ]
+        },
+        "outputs": {
+          "type": "object",
+          "required": [
+            "exit_code",
+            "candidate_sha256",
+            "stdout_sha256",
+            "stderr_sha256"
+          ]
+        },
+        "executionMode": "sandbox",
+        "runtimeAdapter": "tools.run_capability_sandbox.execute",
+        "networkAccess": "disabled",
+        "requiresApproval": true,
+        "externalSideEffects": false,
+        "approvalScope": "sandbox:candidate_test",
+        "approvalReferenceInput": "approval_reference",
+        "allowedInputKeys": [
+          "candidate_path",
+          "image",
+          "approval_reference",
+          "timeout"
+        ],
+        "budget": {
+          "maxInputBytes": 65536,
+          "maxOutputBytes": 65536,
+          "maxLatencyMs": 900000,
+          "maxSteps": 1,
+          "maxCostUsd": 0,
+          "maxProviderCalls": 0
+        }
+      },
+      "permissions": [
+        "sandbox"
+      ],
+      "costProfile": {
+        "mode": "local_docker_only",
+        "maxCostUsd": 0,
+        "maxProviderCalls": 0
+      },
+      "latencyProfile": {
+        "maxLatencyMs": 900000
+      },
+      "securityClassification": "restricted_candidate_code",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "tools/run_capability_sandbox.py",
+          "symbol": "execute"
+        }
+      ]
+    },
+    {
+      "capabilityId": "dreamco.adapter.session_action",
+      "ownerDivision": "CommandCore",
+      "version": "1.0.0",
+      "contract": {
+        "inputs": {
+          "type": "object",
+          "required": [
+            "session_action_id",
+            "session_action_arguments",
+            "session_grant_ref"
+          ]
+        },
+        "outputs": {
+          "type": "object",
+          "required": [
+            "status",
+            "executed",
+            "adapter_id",
+            "action_id",
+            "output_hash",
+            "usage"
+          ]
+        },
+        "executionMode": "approved_adapter",
+        "runtimeAdapter": "buddy.capabilities.runtime.Session",
+        "networkAccess": "adapter_scoped",
+        "requiresApproval": true,
+        "externalSideEffects": true,
+        "approvalScope": "external:write",
+        "allowedInputKeys": [
+          "session_action_id",
+          "session_action_arguments",
+          "session_grant_ref"
+        ],
+        "budget": {
+          "maxInputBytes": 65536,
+          "maxOutputBytes": 65536,
+          "maxLatencyMs": 30000,
+          "maxSteps": 1,
+          "maxCostUsd": 0,
+          "maxProviderCalls": 0
+        }
+      },
+      "permissions": [
+        "external_side_effect"
+      ],
+      "costProfile": {
+        "mode": "explicitly_approved_adapter",
+        "maxCostUsd": 0,
+        "maxProviderCalls": 0
+      },
+      "latencyProfile": {
+        "maxLatencyMs": 30000
+      },
+      "securityClassification": "high_impact_user_approved",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "buddy/capabilities/runtime.py",
+          "symbol": "Session"
+        }
+      ]
+    }
+  ]
+}
