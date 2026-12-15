@@ -85,6 +85,8 @@ class MutualConsentVault:
             is_synthetic INTEGER NOT NULL DEFAULT 0,
             provenance_json TEXT NOT NULL,
             created_at REAL NOT NULL,
+            asset_signature TEXT NOT NULL,
+            signing_key_id TEXT NOT NULL,
             revoked_at REAL
         );
         CREATE TABLE IF NOT EXISTS buddy_asset_licenses (
@@ -119,6 +121,17 @@ class MutualConsentVault:
             details_json TEXT NOT NULL
         );
         """)
+        asset_columns = {row[1] for row in self.conn.execute("PRAGMA table_info(buddy_rights_assets)")}
+        if "asset_signature" not in asset_columns:
+            self.conn.execute("ALTER TABLE buddy_rights_assets ADD COLUMN asset_signature TEXT NOT NULL DEFAULT ''")
+        if "signing_key_id" not in asset_columns:
+            self.conn.execute("ALTER TABLE buddy_rights_assets ADD COLUMN signing_key_id TEXT NOT NULL DEFAULT 'legacy-unverified'")
+            self.conn.execute("UPDATE buddy_rights_assets SET revoked_at=COALESCE(revoked_at, ?) WHERE asset_signature=''", (time.time(),))
+        license_columns = {row[1] for row in self.conn.execute("PRAGMA table_info(buddy_asset_licenses)")}
+        if "signing_key_id" not in license_columns:
+            self.conn.execute("ALTER TABLE buddy_asset_licenses ADD COLUMN signing_key_id TEXT NOT NULL DEFAULT 'legacy-unverified'")
+            self.conn.execute("UPDATE buddy_asset_licenses SET status='REVOKED' WHERE status IN ('PENDING_ACCEPTANCE','ACTIVE')")
+        self.conn.commit()
 
     def _verify_account(self, buddy_uid: str) -> None:
         if not buddy_uid or not self.identity_verifier(buddy_uid):
@@ -156,13 +169,25 @@ class MutualConsentVault:
         if not self.asset_rights_verifier(owner_buddy_uid, asset_sha256.lower(), provenance, is_synthetic):
             raise PermissionError("BLOCKED: asset ownership/rights provenance is not verified.")
         asset_id = "asset_" + uuid.uuid4().hex
+        created_at = time.time()
+        asset_payload = {
+            "asset_id": asset_id, "owner_buddy_uid": owner_buddy_uid,
+            "asset_type": asset_type, "asset_sha256": asset_sha256.lower(),
+            "is_synthetic": bool(is_synthetic), "provenance": provenance,
+            "created_at": created_at, "signing_key_id": self.signer.key_id,
+        }
+        asset_signature = self._sign(asset_payload)
         with self.conn:
             self.conn.execute(
-                "INSERT INTO buddy_rights_assets VALUES (?,?,?,?,?,?,?,NULL)",
+                """INSERT INTO buddy_rights_assets
+                (asset_id,owner_buddy_uid,asset_type,asset_sha256,is_synthetic,provenance_json,
+                 created_at,asset_signature,signing_key_id,revoked_at)
+                VALUES (?,?,?,?,?,?,?,?,?,NULL)""",
                 (asset_id, owner_buddy_uid, asset_type, asset_sha256.lower(),
-                 int(is_synthetic), json.dumps(provenance, sort_keys=True), time.time()))
+                 int(is_synthetic), json.dumps(provenance, sort_keys=True), created_at,
+                 asset_signature, self.signer.key_id))
             self._audit(asset_id, owner_buddy_uid, "ASSET_REGISTERED",
-                        details={"is_synthetic": bool(is_synthetic)})
+                        details={"is_synthetic": bool(is_synthetic), "signing_key_id": self.signer.key_id})
         return asset_id
 
     def send_or_sell_license(self, *, asset_id: str, owner_buddy_uid: str,
@@ -184,6 +209,8 @@ class MutualConsentVault:
             (asset_id, owner_buddy_uid)).fetchone()
         if asset is None:
             raise PermissionError("BLOCKED: sender does not own an active asset.")
+        if not self._verify_signature(self._asset_payload(asset), asset["asset_signature"]):
+            raise PermissionError("BLOCKED: asset registration signature or key identity is invalid.")
         license_id, now = "lic_" + uuid.uuid4().hex, time.time()
         payload = {
             "license_id": license_id, "asset_id": asset_id,
@@ -217,6 +244,15 @@ class MutualConsentVault:
                         {"tier": terms.tier, "grantee": grantee_buddy_uid})
         return LicenseRecord(license_id, asset_id, owner_buddy_uid, grantee_buddy_uid,
                              "PENDING_ACCEPTANCE", signature, self.signer.key_id)
+
+    def _asset_payload(self, row: sqlite3.Row) -> dict:
+        return {
+            "asset_id": row["asset_id"], "owner_buddy_uid": row["owner_buddy_uid"],
+            "asset_type": row["asset_type"], "asset_sha256": row["asset_sha256"],
+            "is_synthetic": bool(row["is_synthetic"]),
+            "provenance": json.loads(row["provenance_json"]),
+            "created_at": row["created_at"], "signing_key_id": row["signing_key_id"],
+        }
 
     def _license_payload(self, row: sqlite3.Row) -> dict:
         asset = self.conn.execute("SELECT asset_sha256 FROM buddy_rights_assets WHERE asset_id=?",
@@ -288,6 +324,8 @@ class MutualConsentVault:
                                   (asset_id,)).fetchone()
         if asset is None or asset["revoked_at"] is not None:
             raise PermissionError("BLOCKED: unknown or revoked asset.")
+        if not self._verify_signature(self._asset_payload(asset), asset["asset_signature"]):
+            raise PermissionError("BLOCKED: asset registration signature or key identity is invalid.")
         if not hmac.compare_digest(asset["asset_sha256"], asset_sha256.lower()):
             raise PermissionError("BLOCKED: asset version/hash changed.")
         if asset["owner_buddy_uid"] == requester_buddy_uid:
