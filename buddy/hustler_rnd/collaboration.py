@@ -117,7 +117,7 @@ def create_collaboration_plan(*, opportunity_id: str, owner_id: str, tasks: list
     assigned_collaborators = {row["assigned_to"] for row in allocated if row["actor"] == "collaborator"}
     unused_collaborators = (seen - {owner_id}) - assigned_collaborators
     if unused_collaborators:
-        raise ValueError("collaborators must be assigned at least one task requiring their expertise or capacity")
+        raise ValueError("collaborators must be assigned at least one task requiring their expertise")
     body = {
         "schema": "dreamco.revenue_collaboration_plan.v1", "opportunity_id": opportunity_id,
         "owner_id": owner_id, "participants": people, "tasks": allocated,
@@ -127,7 +127,7 @@ def create_collaboration_plan(*, opportunity_id: str, owner_id: str, tasks: list
         "status": "DRAFT_AWAITING_HUMAN_AGREEMENT",
         "policy": {"buddy_first": True, "buddy_should_complete_all_safe_preparatory_work": True,
                    "users_are_required_only_for_declared_human_gates": True,
-                   "collaborators_are_invited_only_for_missing_expertise_or_capacity": True,
+                   "collaborators_are_invited_only_for_missing_expertise": True,
                    "all_participants_must_accept_the_same_plan_digest": True,
                    "no_private_user_data_is_shared_without_explicit_scope_consent": True,
                    "no_automatic_payouts_or_contract_signatures": True},
@@ -152,8 +152,15 @@ def activate_collaboration_plan(plan: dict[str, Any], acceptances: dict[str, Any
     ):
         raise ValueError("collaboration plan participant records are invalid")
     participant_ids = {row["participant_id"] for row in participants}
-    if len(participant_ids) != len(participants) or candidate.get("owner_id") not in participant_ids:
+    owner_id = candidate.get("owner_id")
+    if len(participant_ids) != len(participants) or owner_id not in participant_ids:
         raise ValueError("collaboration plan participants must be unique and include the owner")
+    if sum(1 for row in participants if row["participant_id"] == owner_id and row.get("role") == "owner") != 1:
+        raise ValueError("collaboration plan must contain exactly one owner participant")
+    if any(row.get("role") not in {"owner", "collaborator"} for row in participants):
+        raise ValueError("collaboration participant role is invalid")
+    if candidate.get("data_sharing") != "DENY_BY_DEFAULT" or candidate.get("payment_execution") is not False or candidate.get("external_side_effects") is not False:
+        raise ValueError("collaboration plan contains an unauthorized data or payment side effect")
     if not isinstance(acceptances, dict) or set(acceptances) != participant_ids:
         raise PermissionError("every participant must explicitly accept the plan")
     if acceptance_verifier is None:
@@ -165,9 +172,11 @@ def activate_collaboration_plan(plan: dict[str, Any], acceptances: dict[str, Any
             verified = False
         if not verified:
             raise PermissionError("participant acceptance verification failed")
-    if candidate["revenue_share_bps"] is None:
+    if candidate.get("revenue_share_bps") is None:
         raise PermissionError("revenue shares must be agreed before a joint revenue plan can activate")
-    _basis_points(candidate["revenue_share_bps"], participant_ids)
+    shares = _basis_points(candidate.get("revenue_share_bps"), participant_ids)
+    if any(row.get("revenue_share_bps") != shares[row["participant_id"]] for row in participants):
+        raise ValueError("participant revenue shares do not match the plan allocation")
     candidate.update(status="ACTIVE_WITHIN_APPROVED_SCOPE", participant_acceptances=sorted(participant_ids),
                      plan_digest=expected, payment_execution=False, external_side_effects=False)
     return candidate
