@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 import tempfile
 from pathlib import Path
 from typing import Any, Mapping
@@ -48,7 +49,7 @@ def _validate_manifest(manifest: Mapping[str, Any]) -> None:
     if not isinstance(splits, dict) or set(("train", "validation", "private_holdout")) - set(splits):
         raise VisionTrainingError("train, validation, and private_holdout hashes are required")
     hashes = [splits[key] for key in ("train", "validation", "private_holdout")]
-    if any(not isinstance(value, str) or len(value) != 64 for value in hashes) or len(set(hashes)) != 3:
+    if any(not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value) for value in hashes) or len(set(hashes)) != 3:
         raise VisionTrainingError("all dataset splits require distinct SHA-256 hashes")
     if manifest.get("private_holdout_locked") is not True:
         raise VisionTrainingError("private holdout must be locked from training and tuning")
@@ -74,6 +75,10 @@ def _validate_gate(gate_result: GateResult, dataset_manifest: Mapping[str, Any])
         raise VisionTrainingError("canonical gate private-holdout hash does not match the dataset manifest")
     if dataset_manifest.get("division_id") != gate_result.target_id:
         raise VisionTrainingError("canonical gate target does not match the dataset division_id")
+
+
+def _validate_device(device: str) -> None:
+    _validate_device(device)
 
 
 def train_image_classifier(
