@@ -6,6 +6,7 @@ from buddy.learning.engineering_competency import (
     PASS_SCORE,
     QUESTION_COUNT,
     create_exam,
+    create_repository_test_exam,
     exam_for_student,
     grade_exam,
     load_exam,
@@ -19,6 +20,26 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
 
     def tearDown(self):
         self.temp.cleanup()
+
+    def practical_checks(self, **overrides):
+        checks = {
+            "isolated_execution": True,
+            "exact_head_ci": True,
+            "regression_tests": True,
+            "security_privacy_checks": True,
+            "branch_pr_handling": True,
+        }
+        checks.update(overrides)
+        return checks
+
+    def practical_evidence(self):
+        return {
+            key: f"https://github.com/DreamCo-Technologies/Dreamcobots/actions/runs/{index + 1}"
+            for index, key in enumerate((
+                "isolated_execution", "exact_head_ci", "regression_tests",
+                "security_privacy_checks", "branch_pr_handling",
+            ))
+        }
 
     def perfect_answers(self, exam, wrong=0):
         answers = dict(exam._answer_key)
@@ -57,7 +78,8 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
         result = grade_exam(
             exam,
             self.perfect_answers(exam, wrong=QUESTION_COUNT - PASS_SCORE),
-            practical_checks={"isolated_repair": True, "exact_head_ci": True, "security_review": True},
+            practical_checks=self.practical_checks(),
+            practical_evidence=self.practical_evidence(),
             independent_reviewer="instructor-gpt6",
             database=self.database,
         )
@@ -70,7 +92,8 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
         result = grade_exam(
             exam,
             self.perfect_answers(exam),
-            practical_checks={"isolated_repair": True, "exact_head_ci": False},
+            practical_checks=self.practical_checks(exact_head_ci=False),
+            practical_evidence=self.practical_evidence(),
             independent_reviewer="instructor-gpt6",
             database=self.database,
         )
@@ -83,7 +106,8 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
         result = grade_exam(
             exam,
             self.perfect_answers(exam, wrong=9),
-            practical_checks={"repair": True},
+            practical_checks=self.practical_checks(),
+            practical_evidence=self.practical_evidence(),
             independent_reviewer="instructor-gpt6",
             database=self.database,
         )
@@ -108,7 +132,8 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
                          [q["question_id"] for q in reloaded.questions])
         self.assertEqual(dict(exam._answer_key), dict(reloaded._answer_key))
         result = grade_exam(reloaded, self.perfect_answers(reloaded),
-                            practical_checks={"isolated_repair": True},
+                            practical_checks=self.practical_checks(),
+                            practical_evidence=self.practical_evidence(),
                             independent_reviewer="instructor-gpt6", database=self.database)
         self.assertTrue(result["qualified"])
 
@@ -122,6 +147,37 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
             grade_exam(exam, self.perfect_answers(exam), practical_checks={"repair": True},
                        independent_reviewer="instructor", database=self.database)
 
+
+
+    def test_repository_test_cycle_requires_exact_repo_branch_commit_and_run(self):
+        exam = create_repository_test_exam(
+            "DreamCo-Technologies/Dreamcobots",
+            "feat/buddy-engineering-action-learning-ledger-20261215",
+            "a" * 40,
+            123456,
+            self.database,
+        )
+        self.assertIn("DreamCo-Technologies/Dreamcobots:", exam.cycle_id)
+        self.assertIn(":" + "a" * 40 + ":123456", exam.cycle_id)
+        with self.assertRaisesRegex(ValueError, "40-character"):
+            create_repository_test_exam("DreamCo-Technologies/Dreamcobots", "main", "bad", 123457, self.database)
+
+    def test_practical_gate_requires_all_five_checks_and_evidence_references(self):
+        exam = create_exam("repo-test:main:mandatory-practical", self.database)
+        with self.assertRaisesRegex(ValueError, "all five mandatory"):
+            grade_exam(
+                exam, self.perfect_answers(exam),
+                practical_checks={"isolated_execution": True},
+                practical_evidence={"isolated_execution": "https://github.com/example/run/1"},
+                independent_reviewer="instructor-gpt6", database=self.database,
+            )
+        with self.assertRaisesRegex(ValueError, "evidence reference"):
+            grade_exam(
+                exam, self.perfect_answers(exam),
+                practical_checks=self.practical_checks(),
+                practical_evidence={key: "" for key in self.practical_checks()},
+                independent_reviewer="instructor-gpt6", database=self.database,
+            )
 
 if __name__ == "__main__":
     unittest.main()
