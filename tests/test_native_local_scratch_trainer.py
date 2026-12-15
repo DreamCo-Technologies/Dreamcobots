@@ -376,6 +376,15 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertTrue(evidence["weight_updates_started"])
             self.assertGreater(evidence["optimizer_steps"], 0)
             self.assertNotEqual(evidence["before_weights_sha256"], evidence["after_weights_sha256"])
+            self.assertGreater(evidence["changed_parameter_count"], 0)
+            self.assertTrue(evidence["changed_parameter_names"])
+            loss_curve = result / "loss_curve.json"
+            self.assertTrue(loss_curve.is_file())
+            self.assertEqual(evidence["loss_curve_sha256"], hashlib.sha256(loss_curve.read_bytes()).hexdigest())
+            self.assertEqual(json.loads(loss_curve.read_text(encoding="utf-8"))["training_loss_points"], evidence["training_loss_points"])
+            self.assertEqual(evidence["optimizer"], "AdamW")
+            self.assertEqual(evidence["scheduler"], "none")
+            self.assertTrue(evidence["hardware"]["device"])
             self.assertTrue(np.isfinite(evidence["training_loss"]))
             optimizer_state = result / "optimizer_state.pt"
             self.assertTrue(optimizer_state.is_file())
