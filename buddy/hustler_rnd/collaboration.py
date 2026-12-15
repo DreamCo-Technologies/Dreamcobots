@@ -112,6 +112,10 @@ def create_collaboration_plan(*, opportunity_id: str, owner_id: str, tasks: list
                           "automation_safe": automation_safe, "human_required_reason": reason,
                           "required_expertise": required_expertise, "required_data_scopes": sorted(set(scopes)),
                           "assignment_reason": assignment_reason, "status": "planned"})
+    assigned_collaborators = {row["assigned_to"] for row in allocated if row["actor"] == "collaborator"}
+    unused_collaborators = (seen - {owner_id}) - assigned_collaborators
+    if unused_collaborators:
+        raise ValueError("collaborators must be assigned at least one task requiring their expertise or capacity")
     body = {
         "schema": "dreamco.revenue_collaboration_plan.v1", "opportunity_id": opportunity_id,
         "owner_id": owner_id, "participants": people, "tasks": allocated,
