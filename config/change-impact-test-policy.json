@@ -978,6 +978,15 @@
         "tests/test_governed_agent_contracts.py"
       ],
       "reason": "Governed-agent JSON Schema validation must report the exact invalid field path; direct negative-path regression coverage verifies malformed commit_sha rejection."
+    },
+    {
+      "sources": [
+        ".github/workflows/branch-health-daily.yml"
+      ],
+      "tests": [
+        "tests/test_buddy_control_plane.py"
+      ],
+      "reason": "Branch health dispatch exposes a reserved resolve input but must reject true until a PR-only resolver exists; control-plane regression tests enforce the read-only boundary."
     }
   ],
   "evidence_rules": {
