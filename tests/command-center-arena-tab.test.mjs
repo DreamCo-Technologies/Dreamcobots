@@ -16,6 +16,7 @@ test("Arena leaderboard distinguishes unavailable, legacy, and verified evidence
   assert.match(app, /data\.status !== "evidence_available"/);
   assert.match(app, /item\.elo_rating == null \? "Not rated"/);
   assert.match(app, /item\.peak_rss_bytes == null \? "Unavailable"/);
+  assert.match(app, /item\.peak_rss_status === "MEASURED"/);
   assert.match(app, /item\.score == null \? "Unavailable"/);
   assert.match(app, /safe\(item\.source_commit\)/);
   assert.doesNotMatch(app, /safe\(item\.test_input_sha256\)/);
