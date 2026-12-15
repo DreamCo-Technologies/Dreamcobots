@@ -43,11 +43,12 @@ def create_collaboration_plan(*, opportunity_id: str, owner_id: str, tasks: list
     """Assign safe work to Buddy first; reserve only genuinely human tasks for people."""
     opportunity_id = _text(opportunity_id, "opportunity_id", 128)
     owner_id = _text(owner_id, "owner_id", 128)
-    if owner_id == "buddy":
+    if owner_id.casefold() == "buddy":
         raise ValueError("owner_id cannot use the reserved buddy participant ID")
     if not isinstance(tasks, list) or not tasks or len(tasks) > 100:
         raise ValueError("tasks must contain 1 to 100 work items")
-    collaborators = collaborators or []
+    if collaborators is None:
+        collaborators = []
     if not isinstance(collaborators, list) or len(collaborators) > 20:
         raise ValueError("collaborators must be a list of at most 20 people")
     people = [{"participant_id": owner_id, "role": "owner", "expertise": [], "data_scopes": []}]
@@ -56,7 +57,7 @@ def create_collaboration_plan(*, opportunity_id: str, owner_id: str, tasks: list
         if not isinstance(person, dict):
             raise ValueError("each collaborator must be an object")
         participant_id = _text(person.get("participant_id"), "collaborator participant_id", 128)
-        if participant_id in seen or participant_id == "buddy":
+        if participant_id in seen or participant_id.casefold() == "buddy":
             raise ValueError("participant IDs must be unique and cannot use the reserved buddy ID")
         seen.add(participant_id)
         expertise, scopes = person.get("expertise", []), person.get("approved_data_scopes", [])
@@ -97,6 +98,7 @@ def create_collaboration_plan(*, opportunity_id: str, owner_id: str, tasks: list
         scopes = source.get("required_data_scopes", [])
         if not isinstance(scopes, list) or any(not isinstance(x, str) or not x.strip() for x in scopes):
             raise ValueError("required_data_scopes must be a list of non-empty strings")
+        normalized_required_scopes = sorted(set(x.strip() for x in scopes))
         assigned_to, actor = "buddy", "buddy"
         assignment_reason = "Buddy handles the work first; human time is not required by the declared task."
         if reason or not automation_safe:
@@ -104,13 +106,13 @@ def create_collaboration_plan(*, opportunity_id: str, owner_id: str, tasks: list
             assignment_reason = reason or "The task is not safe to automate and needs owner execution."
             if required_expertise:
                 matches = [p for p in people[1:] if required_expertise in p["expertise"]
-                           and set(scopes).issubset(set(p["data_scopes"]))]
+                           and set(normalized_required_scopes).issubset(set(p["data_scopes"]))]
                 if matches:
                     assigned_to, actor = matches[0]["participant_id"], "collaborator"
                     assignment_reason = "A collaborator with the required expertise and explicitly approved data scopes is available."
         allocated.append({"task_id": task_id, "title": title, "actor": actor, "assigned_to": assigned_to,
                           "automation_safe": automation_safe, "human_required_reason": reason,
-                          "required_expertise": required_expertise, "required_data_scopes": sorted(set(scopes)),
+                          "required_expertise": required_expertise, "required_data_scopes": normalized_required_scopes,
                           "assignment_reason": assignment_reason, "status": "planned"})
     assigned_collaborators = {row["assigned_to"] for row in allocated if row["actor"] == "collaborator"}
     unused_collaborators = (seen - {owner_id}) - assigned_collaborators
@@ -134,7 +136,7 @@ def create_collaboration_plan(*, opportunity_id: str, owner_id: str, tasks: list
     return body
 
 def activate_collaboration_plan(plan: dict[str, Any], acceptances: dict[str, Any], *,
-                                acceptance_verifier: Callable[[str, str, Any], bool] | None = None) -> dict[str, Any]:
+                                acceptance_verifier: Callable[[str, str, Any, dict[str, Any]], bool] | None = None) -> dict[str, Any]:
     """Activate only when every human participant accepts the exact same plan digest."""
     if not isinstance(plan, dict) or plan.get("schema") != "dreamco.revenue_collaboration_plan.v1":
         raise ValueError("a valid collaboration plan is required")
@@ -142,22 +144,30 @@ def activate_collaboration_plan(plan: dict[str, Any], acceptances: dict[str, Any
     expected = candidate.pop("plan_digest", None)
     if not isinstance(expected, str) or _digest(candidate) != expected:
         raise ValueError("collaboration plan digest mismatch")
-    participant_ids = {row["participant_id"] for row in candidate["participants"]}
+    participants = candidate.get("participants")
+    if not isinstance(participants, list) or not participants or any(
+        not isinstance(row, dict) or not isinstance(row.get("participant_id"), str)
+        or not row["participant_id"].strip() or row["participant_id"].casefold() == "buddy"
+        for row in participants
+    ):
+        raise ValueError("collaboration plan participant records are invalid")
+    participant_ids = {row["participant_id"] for row in participants}
+    if len(participant_ids) != len(participants) or candidate.get("owner_id") not in participant_ids:
+        raise ValueError("collaboration plan participants must be unique and include the owner")
     if not isinstance(acceptances, dict) or set(acceptances) != participant_ids:
         raise PermissionError("every participant must explicitly accept the plan")
     if acceptance_verifier is None:
         raise PermissionError("trusted participant identity and signature verification is required")
     for participant_id, acceptance in acceptances.items():
         try:
-            verified = acceptance_verifier(participant_id, expected, acceptance) is True
+            verified = acceptance_verifier(participant_id, expected, acceptance, candidate) is True
         except Exception:
             verified = False
         if not verified:
             raise PermissionError("participant acceptance verification failed")
     if candidate["revenue_share_bps"] is None:
         raise PermissionError("revenue shares must be agreed before a joint revenue plan can activate")
-    if sum(candidate["revenue_share_bps"].values()) != 10_000:
-        raise PermissionError("revenue shares must total 100 percent")
+    _basis_points(candidate["revenue_share_bps"], participant_ids)
     candidate.update(status="ACTIVE_WITHIN_APPROVED_SCOPE", participant_acceptances=sorted(participant_ids),
                      plan_digest=expected, payment_execution=False, external_side_effects=False)
     return candidate
@@ -173,6 +183,8 @@ def calculate_net_distribution(*, gross_receipts_cents: int, refunds_cents: int,
             raise ValueError(f"{name} must be a non-negative integer number of cents")
     if not isinstance(revenue_share_bps, dict):
         raise ValueError("revenue_share_bps must be an object")
+    if any(not isinstance(person, str) or person.casefold() == "buddy" for person in revenue_share_bps):
+        raise ValueError("Buddy is not a human revenue-share participant")
     shares = _basis_points(revenue_share_bps, set(revenue_share_bps))
     net = gross_receipts_cents - refunds_cents - platform_fees_cents - approved_expenses_cents
     distributable = max(0, net)
