@@ -203,8 +203,14 @@ def build(out,registry,day,workflow_url,progress_path):
           "run_control":{"label":"Open run controls","workflow_url":workflow_url,"workflow_input_model_id":target["model_id"],
             "workflow_input_package_id":pid,"execution_status":"RUNTIME_NOT_CONNECTED_BY_PACKAGE_BUILDER","execution_started":False},
           "image":f"{target['model_class']}/{target['slug']}/learning-map.svg"}
-        (folder/"package.json").write_text(json.dumps(package,indent=2,sort_keys=True)+"\n",encoding="utf-8")
-        (folder/"learning-map.svg").write_text(svg(target,day),encoding="utf-8")
+        image_content=svg(target,day)
+        package["exercise_set_sha256"]=hashlib.sha256(json.dumps(exercises,sort_keys=True,separators=(",",":")).encode("utf-8")).hexdigest()
+        package["learning_map_sha256"]=hashlib.sha256(image_content.encode("utf-8")).hexdigest()
+        manifest_path=folder/"package.json"
+        manifest_path.write_text(json.dumps(package,indent=2,sort_keys=True)+"\n",encoding="utf-8")
+        image_path=folder/"learning-map.svg"
+        image_path.write_text(image_content,encoding="utf-8")
+        package["_manifest_sha256"]=hashlib.sha256(manifest_path.read_bytes()).hexdigest()
         packages.append(package)
     index=["<!doctype html><html lang='en'><meta charset='utf-8'><title>Buddy Daily Bootcamp</title>",
       "<style>body{font:16px system-ui;background:#101827;color:#e7edf5;margin:2rem}a{color:#9cc7ff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1rem}.card{background:#1c2b40;padding:1rem;border-radius:12px}img{width:100%;border-radius:8px}button{padding:.65rem 1rem;border:0;border-radius:8px;background:#9cc7ff;color:#102033;font-weight:700}</style>",
@@ -226,7 +232,8 @@ def build(out,registry,day,workflow_url,progress_path):
       "rights_review_required":True,"training_eligible_by_default":False,
       "packages":[{"package_id":p["package_id"],"model_id":p["model"]["model_id"],"model_name":p["model"]["name"],
         "model_class":p["model"]["model_class"],"manifest":f"{p['model']['model_class']}/{p['model']['slug']}/package.json",
-        "image":p["image"]} for p in packages]}
+        "manifest_sha256":p["_manifest_sha256"],"exercise_set_sha256":p["exercise_set_sha256"],
+        "learning_map_sha256":p["learning_map_sha256"],"image":p["image"]} for p in packages]}
     (out/"catalog.json").write_text(json.dumps(summary,indent=2,sort_keys=True)+"\n",encoding="utf-8")
     lines=["# Buddy Daily Bootcamp Catalog","",f"- Date: {day}","- Independent targets: 120 (65 MasterBots + 55 domain models)",
       "- New exercises: 1,200 (10 per target)","- Image-distillation exercises: 120 (one per target)",
