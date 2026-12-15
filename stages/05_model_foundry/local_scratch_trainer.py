@@ -431,7 +431,7 @@ def _tokenizer_artifact_digest(directory: Path) -> str:
         digest.update(item.relative_to(directory).as_posix().encode("utf-8"))
         digest.update(b"\0")
         digest.update(item.read_bytes())
-        digest.update(b"\\0")
+        digest.update(b"\0")
     return digest.hexdigest()
 
 
