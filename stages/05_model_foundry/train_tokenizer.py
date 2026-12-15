@@ -23,10 +23,10 @@ except ImportError:
 
 SPECIAL_TOKENS = LOCAL_SPECIAL_TOKENS
 
-def corpus(manifest, division_id=None):
+def corpus(manifest, division_id=None, split="train"):
     """Yield first-seen unique normalized train text to avoid redundant tokenizer work."""
     seen = set()
-    for row in iter_authorized_records(manifest, categories={"study_guides", "verified_trajectories", "general_replay"}, splits={"train"}, division_id=division_id):
+    for row in iter_authorized_records(manifest, categories={"study_guides", "verified_trajectories", "general_replay"}, splits={split}, division_id=division_id):
         fields = [row.get("title", ""), row.get("core_concepts", ""),
                   row.get("worked_examples", ""), row.get("content", "")]
         objectives = row.get("learning_objectives", [])
@@ -45,6 +45,55 @@ def corpus(manifest, division_id=None):
                 continue
             seen.add(digest)
             yield normalized
+
+
+def _bounded_training_corpus(manifest, division_id, max_token_budget):
+    """Use UTF-8 bytes as a conservative upper bound for the signed token budget."""
+    if isinstance(max_token_budget, bool) or not isinstance(max_token_budget, int) or max_token_budget < 1:
+        raise ValueError("max-token-budget must be a positive integer")
+    stats = {"records": 0, "utf8_bytes": 0}
+
+    def rows():
+        for text in corpus(manifest, division_id, split="train"):
+            remaining = max_token_budget - stats["utf8_bytes"]
+            if remaining <= 0:
+                break
+            raw = text.encode("utf-8")[:remaining]
+            text = raw.decode("utf-8", errors="ignore")
+            if not text:
+                break
+            stats["records"] += 1
+            stats["utf8_bytes"] += len(text.encode("utf-8"))
+            yield text
+            if stats["utf8_bytes"] >= max_token_budget:
+                break
+
+    return rows(), stats
+
+
+def _evaluate_holdout(tokenizer, manifest, division_id, max_token_budget):
+    """Evaluate BPE coverage on the private holdout without fitting on it."""
+    records = byte_count = token_count = unknown_count = 0
+    for text in corpus(manifest, division_id, split="holdout"):
+        encoded = tokenizer.encode(text)
+        byte_count += len(text.encode("utf-8"))
+        if byte_count > max_token_budget:
+            raise ValueError("private holdout exceeds the signed tokenizer evaluation budget")
+        records += 1
+        token_count += len(encoded)
+        unknown_count += sum(token_id == tokenizer.unk_token_id for token_id in encoded)
+    if records < 1 or byte_count < 1 or token_count < 1:
+        raise ValueError("signed private holdout contains no tokenizer evaluation text")
+    return {
+        "records": records,
+        "utf8_bytes": byte_count,
+        "token_count": token_count,
+        "tokens_per_byte": token_count / byte_count,
+        "bytes_per_token": byte_count / token_count,
+        "unknown_token_count": unknown_count,
+        "holdout_used_for_training": False,
+        "complete": True,
+    }
 
 def main():
     parser = argparse.ArgumentParser(description="DreamCo signed-data tokenizer trainer")
@@ -83,24 +132,62 @@ def main():
             expected_commit_sha=args.expected_commit_sha, max_token_budget=args.max_token_budget,
         )
         args.output.mkdir(parents=True, exist_ok=True)
-        tokenizer = LocalByteTokenizer(args.vocab_size)
+        train_rows, train_stats = _bounded_training_corpus(manifest, args.division_id, args.max_token_budget)
+        from buddy.learning.byte_bpe_trainer import train_byte_bpe
+        learned = train_byte_bpe(
+            (text.encode("utf-8") for text in train_rows),
+            vocab_size=args.vocab_size - len(LOCAL_SPECIAL_TOKENS),
+        )
+        expected_byte_vocab = args.vocab_size - len(LOCAL_SPECIAL_TOKENS)
+        if learned["vocab_size"] != expected_byte_vocab:
+            raise ValueError(
+                f"signed train corpus learned {learned['vocab_size']} byte-BPE entries; "
+                f"exactly {expected_byte_vocab} are required"
+            )
+        tokenizer = LocalByteTokenizer(args.vocab_size, merges=learned["merges"])
         tokenizer.save_pretrained(args.output)
-        corpus_records = sum(1 for _ in corpus(manifest, args.division_id))
-        if corpus_records < 1:
-            raise ValueError("signed local tokenizer corpus contains no authorized train text")
+        holdout = _evaluate_holdout(tokenizer, manifest, args.division_id, args.max_token_budget)
+        tokenizer_path = args.output / "tokenizer.json"
         metadata = {
-            "schema": "dreamco.foundry.tokenizer_artifact.v1", "backend": "dreamco_local_byte",
-            "mode": "scratch", "vocab_size": len(tokenizer), "division_id": args.division_id,
+            "schema": "dreamco.foundry.tokenizer_artifact.v1",
+            "backend": "dreamco_local_byte",
+            "algorithm": "deterministic_byte_level_bpe_with_byte_fallback",
+            "mode": "scratch",
+            "vocab_size": len(tokenizer),
+            "division_id": args.division_id,
             "source_manifest_sha256": hashlib.sha256(args.manifest.read_bytes()).hexdigest(),
-            "training_splits": ["train"], "excluded_splits": ["validation", "holdout"],
+            "training_splits": ["train"],
+            "excluded_splits": ["validation", "holdout"],
             "policy_decisions": sorted({item["policy_decision_id"] for item in manifest["datasets"] if item.get("division_id") == args.division_id}),
-            "special_tokens": LOCAL_SPECIAL_TOKENS, "trainable_token_ids": [],
-            "mean_initialize_new_embeddings": False, "tokenizer_learned_from_corpus": False,
-            "corpus_records_reviewed": corpus_records, "network_access": "denied", "network_isolation_verified": True,
+            "special_tokens": LOCAL_SPECIAL_TOKENS,
+            "learned_token_count": len(learned["merges"]),
+            "learned_token_ids": list(range(len(LOCAL_SPECIAL_TOKENS) + 256, len(tokenizer))),
+            "trainable_token_ids": list(range(len(tokenizer))),
+            "mean_initialize_new_embeddings": False,
+            "tokenizer_learned_from_corpus": True,
+            "training_corpus_records": train_stats["records"],
+            "training_corpus_utf8_bytes": train_stats["utf8_bytes"],
+            "signed_token_budget": args.max_token_budget,
+            "budget_unit": "utf8_bytes_conservative_upper_bound_for_token_count",
+            "holdout_evaluation": holdout,
+            "tokenizer_sha256": hashlib.sha256(tokenizer_path.read_bytes()).hexdigest(),
+            "network_access": "denied",
+            "network_isolation_verified": True,
             "huggingface_dependency": False,
         }
+        if train_stats["records"] < 1 or not learned["merges"]:
+            raise ValueError("signed local tokenizer corpus did not produce learned BPE merges")
         (args.output / "foundry-tokenizer-manifest.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
-        print(json.dumps({"status": "LOCAL_BYTE_TOKENIZER_READY", "vocab_size": len(tokenizer), "corpus_records_reviewed": corpus_records, "network_access": "denied", "network_isolation_verified": True, "huggingface_dependency": False}, sort_keys=True))
+        print(json.dumps({
+            "status": "LOCAL_BYTE_BPE_TOKENIZER_TRAINED",
+            "vocab_size": len(tokenizer),
+            "learned_token_count": len(learned["merges"]),
+            "training_corpus_records": train_stats["records"],
+            "holdout_evaluation": holdout,
+            "tokenizer_sha256": metadata["tokenizer_sha256"],
+            "network_access": "denied",
+            "huggingface_dependency": False,
+        }, sort_keys=True))
         return
     if args.vocab_size < 256:
         raise ValueError("vocab-size must be at least 256")
