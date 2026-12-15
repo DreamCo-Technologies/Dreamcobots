@@ -32,6 +32,12 @@ The machine-readable companion `config/ci_failure_catalog_2026-12-15.json` now c
 
 The JSON records each PR number, title, state, draft flag, update timestamp, URL, and labels. This is complete for the returned search pages at capture time, not a claim that every PR has been individually reviewed. The oldest open PRs need stale-branch and duplicate-work reconciliation before closure or merge. No PR is automatically marked ready or merged by the cataloger.
 
+## Latest exact-head status
+
+- Dreamcobots PR #19526 head `302ff8ae0b16842ca3265ccc88155ab042a4064b`: 2 checks queued at the latest poll; no successful exact-head verification recorded yet.
+- Frontier Trust PR #7 head `8815425c157a09b6420eddd5330db1da6bfeb6bb`: no checks recorded yet; mergeability is currently false. The previous head's 20 `action_required` zero-job workflow runs require repository owner approval.
+- These states are intentionally recorded as pending/blocked, not failed test outcomes and not passes.
+
 ## Annotation evidence
 
 The incident triage workflow also records check-run annotation count and redacted file/line/severity metadata. It deliberately omits annotation message text and raw logs from issues because they may contain secrets or untrusted instructions. Full diagnostic text remains available in the linked GitHub run for authorized reviewers.
@@ -56,8 +62,8 @@ Draft/review-skipped is not an approval. A green Cloudflare deployment status is
 
 ## Additional Frontier Trust reconciliation
 
-- PR #7 current head: `c59607d5271b877759394755c11c441b5f058684`. Its current checks were observed as 3 in progress and 10 queued; this is not a pass.
-- PR #7 now handles `startup_failure` with zero jobs, records branch and exact SHA, and keeps the incident open for human verification.
+- PR #7 current head: `8815425c157a09b6420eddd5330db1da6bfeb6bb`. No check runs are attached to this newest head yet. The immediately preceding head `446da4e9356a9b33387b5b9bf4a238077fc960ae` had 20 workflow runs marked `action_required` with zero jobs, indicating owner approval is required before those workflows execute. The current PR metadata also reports `mergeable: false`; resolve the branch conflict and obtain owner workflow approval before calling this repair verified.
+- PR #7 now handles `startup_failure` with zero jobs, records branch and exact SHA, keeps incidents open for human verification, and avoids publishing raw job logs.
 - PR #7 no longer downloads raw job logs into workflow artifacts and no longer auto-closes root-cause issues after an unrelated successful run.
 - PR #6 current head `560a214de1a75a7701ce9dc588d827b57ca035cf` has an older check set with 22 failures and 16 successes. PR #7 includes the same Markdown compiler/unittest CLI changes plus an additional numeric-slug class-name fix. PR #6 is therefore a **candidate duplicate/superseded PR**, not safe to close until PR #7's exact-head checks pass and the full change overlap is reviewed.
 - GitHub Issues are disabled in Frontier Trust. The failure watcher must preserve reports/artifacts and skip issue create/close operations there; enabling Issues is an owner-level repository setting, not something this workflow should bypass.
