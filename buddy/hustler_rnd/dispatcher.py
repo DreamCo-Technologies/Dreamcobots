@@ -135,7 +135,7 @@ class BuddyHustlerAgentDispatcher:
                 opportunity_id=item.opportunity_id, title=item.title, category=item.category,
                 pitch=item.problem + "\n\n" + item.proposed_value,
                 evidence_urls=[row.url for row in item.evidence], controls=controls,
-                economics=item.economics, budget_usd=item.budget_usd,
+                economics=item.economics, budget_usd=item.budget_usd if item.budget_usd is not None else 0.0,
                 software_credentials_configured=False, software_spending_cap_usd=0.0,
             )
             plan_data = asdict(plan)
