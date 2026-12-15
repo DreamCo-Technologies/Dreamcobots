@@ -38,6 +38,8 @@ def test_daily_builder_creates_120_independent_packages_and_1200_exercises(tmp_p
         required_training_unit = {"capability_id","objective","lesson","practice","sandbox_task","transfer_task","rubric","benchmark","provenance"}
         assert all(required_training_unit.issubset(exercise) for exercise in package["exercises"])
         assert package["run_control"]["execution_started"] is False
+        assert package["training_execution"]["automatic_training"] is False
+        assert package["training_execution"]["status"] == "NOT_AUTHORIZED"
         assert all(not exercise["training_eligible"] for exercise in package["exercises"])
 
 
