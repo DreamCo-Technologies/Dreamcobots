@@ -65,7 +65,15 @@
           "approval_status",
           "privacy_review",
           "training_permission",
-          "commercial_use_permission"
+          "commercial_use_permission",
+          "division_id",
+          "domain",
+          "dataset_version",
+          "reviewer_identity",
+          "timestamp_utc",
+          "original_prompt",
+          "original_completion",
+          "license_id"
         ],
         "properties": {
           "record_id": {
@@ -134,6 +142,38 @@
           },
           "commercial_use_permission": {
             "type": "boolean"
+          },
+          "division_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "domain": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dataset_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reviewer_identity": {
+            "type": "string",
+            "minLength": 1
+          },
+          "timestamp_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "original_prompt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "original_completion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "license_id": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
