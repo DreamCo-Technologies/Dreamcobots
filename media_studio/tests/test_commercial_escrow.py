@@ -72,7 +72,7 @@ class FakeWebhookVerifier:
     def verify_and_parse(self, raw_body, signature):
         assert signature == "verified-signature"
         return {"id": "evt-1", "type": "charge.refunded",
-                "data": {"processor_tx_id": "processor-tx-1"}}
+                "data": {"processor_tx_id": "processor-tx-1", "processor_refund_id": "processor-refund-1"}}
 
 
 def test_commercial_escrow_requires_flag_and_live_adapters(monkeypatch):
