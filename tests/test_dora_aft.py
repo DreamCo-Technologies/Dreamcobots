@@ -108,6 +108,8 @@ class DoRAAFTTests(unittest.TestCase):
             _tensor_sha256(contiguous_offset_view),
             _tensor_sha256(contiguous_offset_view.clone()),
         )
+        scalar_buffer = torch.tensor(3.0)
+        self.assertEqual(_tensor_sha256(scalar_buffer), _tensor_sha256(scalar_buffer.clone()))
         non_contiguous_view = base.reshape(8, 5)[:, 1:4]
         self.assertEqual(
             _tensor_sha256(non_contiguous_view),
