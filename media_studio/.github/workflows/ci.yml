@@ -13,13 +13,16 @@ jobs:
   contracts:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: media_studio
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: pip
-          cache-dependency-path: pyproject.toml
+          cache-dependency-path: media_studio/pyproject.toml
       - name: Install CPU PyTorch and media dependencies
         run: |
           python -m pip install --upgrade pip
