@@ -1,4 +1,4 @@
-const tabs = ["Dashboard", "Data", "Docs", "Buddy", "Bots", "Deals", "Opportunities", "Capabilities", "Memory", "Schedule", "Vibe", "Legal"];
+const tabs = ["Dashboard", "Data", "Docs", "Buddy", "Bots", "Deals", "Opportunities", "Capabilities", "Memory", "Schedule", "Vibe", "Governance", "Legal"];
 let current = "Dashboard";
 
 async function api(path, opts) {
@@ -41,6 +41,49 @@ async function localApi(path, opts) {
 function setTab(name) {
   current = name;
   render();
+}
+
+async function renderGovernance(app) {
+  let report;
+  try {
+    const response = await fetch("/api/governed-receipts", { cache: "no-store" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    report = await response.json();
+  } catch {
+    app.innerHTML = `<div class="card"><h2>Governed execution evidence</h2><p class="warn">UNKNOWN — live evidence API unavailable. Cached repository data cannot certify runtime health.</p><p>No green status is available until Buddy OS returns a fresh, signed receipt for the current main commit.</p></div>`;
+    return;
+  }
+
+  const receipts = Array.isArray(report?.receipts) ? report.receipts.filter((item) => item && typeof item === "object") : [];
+  const hasCertifiedReceipt = receipts.some((item) =>
+    item?.status === "VERIFIED"
+    && item?.signature_valid === true
+    && item?.fresh === true
+    && item?.current_main_match === true
+    && item?.certified_for_current_main === true
+  );
+  const hasEvidence = Array.isArray(report?.evidence) && report.evidence.length > 0;
+  const commitIsPinned = typeof report?.commit_sha === "string" && /^[0-9a-f]{40}$/.test(report.commit_sha);
+  const green = report?.status === "HEALTHY"
+    && report?.green_badge_allowed === true
+    && hasCertifiedReceipt && hasEvidence && commitIsPinned;
+  const label = green ? "HEALTHY" : String(report?.status || "UNKNOWN").toUpperCase();
+  const safe = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+  }[char]));
+  const rows = receipts.map((item) => `<div class="card">
+    <strong>${safe(item.capability_id || "Unidentified capability")}</strong>
+    <p class="${item.certified_for_current_main === true ? "ok" : "warn"}">${safe(item.status || "UNKNOWN")} · signature ${item.signature_valid === true ? "valid" : "unverified"} · ${item.fresh === true ? "fresh" : "stale/unknown"}</p>
+    <p>Commit: <code>${safe(item.commit_sha || "unavailable")}</code></p>
+    <p>Receipt: <code>${safe(item.receipt_sha256 || "unavailable")}</code></p>
+  </div>`).join("");
+
+  app.innerHTML = `<div class="grid">
+    <div class="card"><h2>Governed evidence channel</h2><p class="${green ? "ok" : "warn"}">${safe(label)}</p><p>${green ? "A fresh signed receipt is pinned to the configured current main commit. This verifies the evidence channel only, not every capability or deployment." : "Not certified. Missing or stale evidence must never appear green."}</p></div>
+    <div class="card"><h2>Current main</h2><p><code>${safe(report.commit_sha || "not configured")}</code></p><p>Evidence TTL: ${safe(report.freshness_ttl_seconds ?? "unknown")} seconds</p></div>
+    <div class="card"><h2>Receipt evidence</h2><p>${safe(report.receipt_count ?? receipts.length)} receipts returned</p><p>HMAC key configured: ${report.checks?.receipt_hmac_key_configured === true ? "yes" : "no"}</p><p>Evidence database: ${report.checks?.receipt_table_available === true ? "available" : "unavailable"}</p></div>
+  </div>
+  <section><h2>Recent execution receipts</h2>${rows || '<div class="card"><p class="warn">No governed execution receipts are available.</p></div>'}</section>`;
 }
 
 async function render() {
@@ -335,6 +378,9 @@ async function render() {
         result.textContent = `Project build failed: ${error.message || "unknown error"}`;
       }
     };
+  }
+  if (current === "Governance") {
+    await renderGovernance(app);
   }
   if (current === "Legal") {
     const terms = await api("/api/legal/terms");
