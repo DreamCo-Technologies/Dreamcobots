@@ -102,6 +102,7 @@ def test_markdown_report_exposes_sources_and_unverified_sandbox_status():
 def _contents(payload):
     import base64
     import json
+from datetime import datetime, timezone
     return {"encoding": "base64", "content": base64.b64encode(json.dumps(payload).encode()).decode()}
 
 
@@ -171,3 +172,33 @@ def test_model_registry_population_mismatch_is_not_accepted():
     with patch("tools.dreamco_portfolio_scan.gh_json", side_effect=fake_gh_json):
         evidence = _central_evidence_summary("DreamCo-Technologies/Dreamcobots", [])
     assert evidence["model_registry_population_valid"] is False
+
+
+def test_recently_merged_prs_become_review_only_bootcamp_lessons(tmp_path):
+    merged = datetime.now(timezone.utc).isoformat()
+    meta = {"full_name":"DreamCo/demo","name":"demo","default_branch":"main","html_url":"https://github.com/DreamCo/demo",
+        "visibility":"public","archived":False,"description":"demo","language":"Python","updated_at":merged,
+        "pushed_at":merged,"size":10}
+    pr = {"number":42,"title":"Fix retry handling","html_url":"https://github.com/DreamCo/demo/pull/42",
+        "merged_at":merged,"merge_commit_sha":"a"*40,"head":{"ref":"fix/retry","sha":"b"*40},
+        "base":{"ref":"main","sha":"c"*40},"changed_files":3}
+    def pages(endpoint, max_pages=20, items_key=None):
+        coverage={"complete":True,"items_returned":1}
+        if endpoint.startswith("orgs/"):
+            return [meta], coverage
+        if "/pulls?state=closed" in endpoint:
+            return [pr], coverage
+        return [], {"complete":True,"items_returned":0}
+    tree={"tree_complete":True,"tracked_file_count":4,"test_file_count":1,"workflow_file_count":1,
+        "missing_basics":[],"tree_source":"https://github.com/DreamCo/demo/tree/main"}
+    with patch("tools.dreamco_portfolio_scan.api_pages", side_effect=pages), patch(
+        "tools.dreamco_portfolio_scan.tree_summary", return_value=tree
+    ):
+        report=build_portfolio("DreamCo")
+    assert report["summary"]["recently_merged_pull_request_count"] == 1
+    task=next(item for item in report["bootcamp_learning_queue"]["tasks"]
+        if item["task_type"]=="merged_change_learning_candidate")
+    assert task["merge_commit_sha"] == "a"*40
+    assert task["merge_is_not_proof_of_success"] is True
+    assert task["training_eligible"] is False
+    assert task["rights_status"] == "REVIEW_REQUIRED"
