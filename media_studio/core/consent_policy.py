@@ -843,6 +843,8 @@ class ConsentPolicyStore:
                     asset_id=asset_id, purpose=purpose, operation="enroll",
                 )
                 if error is None and consent_row is not None:
+                    if not consent_row["asset_sha256"] and os.environ.get("BUDDY_SIGNING_MODE", "kms").strip().lower() != "local_test":
+                        error = ConsentPolicyError("production identity assets must be hash-bound in signed consent before storage")
                     if consent_row["asset_name"] and consent_row["asset_name"] != asset_name:
                         error = ConsentPolicyError("asset name does not match the signed consent")
                     if consent_row["asset_sha256"] and not hmac.compare_digest(consent_row["asset_sha256"], digest):
@@ -874,29 +876,23 @@ class ConsentPolicyStore:
         with self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
             try:
-                consent_row, error = self._authorize_in_transaction(
-                    db, tenant_id=tenant_id, authenticated_requester_id=authenticated_requester_id,
-                    asset_id=asset_id, purpose=purpose, operation=operation,
-                    channel=channel, territory=territory,
-                    asset_sha256=None, asset_name=asset_name,
-                    required_transformations=required_transformations,
-                    synthetic_disclosure_provided=synthetic_disclosure_provided,
-                    attribution_included=attribution_included, required_tier=required_tier,
-                )
-                if error is None and consent_row is not None and consent_row["asset_sha256"]:
-                    if consent_row["asset_name"] != asset_name:
-                        error = ConsentPolicyError("requested asset name does not match signed consent")
-                    else:
-                        _, hash_error = self._authorize_in_transaction(
-                            db, tenant_id=tenant_id, authenticated_requester_id=authenticated_requester_id,
-                            asset_id=asset_id, purpose=purpose, operation=operation,
-                            channel=channel, territory=territory,
-                            asset_sha256=consent_row["asset_sha256"], asset_name=asset_name,
-                            required_transformations=required_transformations,
-                            synthetic_disclosure_provided=synthetic_disclosure_provided,
-                            attribution_included=attribution_included, required_tier=required_tier,
-                        )
-                        error = hash_error
+                consent_row = db.execute(
+                    "SELECT asset_sha256,asset_name FROM media_consents WHERE tenant_id=? AND asset_id=?",
+                    (tenant_id, asset_id),
+                ).fetchone()
+                if consent_row is not None and consent_row["asset_name"] and consent_row["asset_name"] != asset_name:
+                    error = ConsentPolicyError("requested asset name does not match signed consent")
+                else:
+                    _, error = self._authorize_in_transaction(
+                        db, tenant_id=tenant_id, authenticated_requester_id=authenticated_requester_id,
+                        asset_id=asset_id, purpose=purpose, operation=operation,
+                        channel=channel, territory=territory,
+                        asset_sha256=(consent_row["asset_sha256"] if consent_row and consent_row["asset_sha256"] else None),
+                        asset_name=asset_name,
+                        required_transformations=required_transformations,
+                        synthetic_disclosure_provided=synthetic_disclosure_provided,
+                        attribution_included=attribution_included, required_tier=required_tier,
+                    )
                 if error is None:
                     row = db.execute(
                         "SELECT nonce,ciphertext,plaintext_sha256 FROM media_identity_assets "
