@@ -1,4 +1,4 @@
-"""Fail-closed daily rollup for Buddy's three independent learning measurements."""
+"""Fail-closed daily rollup for Buddy's independent learning and distillation measurements."""
 from __future__ import annotations
 
 import argparse
@@ -11,7 +11,7 @@ from pathlib import Path
 
 SCHEMA = "dreamco.buddy.daily_distillation_events.v1"
 REPORT_SCHEMA = "dreamco.buddy.daily_distillation_report.v1"
-CATEGORIES = ("study_learning_completed", "coding_exercise_completed", "full_weight_update_completed")
+CATEGORIES = ("study_learning_completed", "coding_exercise_completed", "full_weight_update_completed", "image_distillation_completed")
 TARGET_PARAMETERS = 45_038_208
 
 
@@ -132,6 +132,31 @@ def _verify_event(event: dict, root: Path, key: bytes, day: str) -> tuple[str, s
             and artifact_ok and score_ok
         )
         return ("passed", "sandbox_artifact_tests_and_independent_rubric_verified", evidence) if passed else ("blocked", "coding_exercise_execution_or_verification_incomplete", evidence)
+    if category == "image_distillation_completed":
+        assessment = evidence.get("assessment") if isinstance(evidence.get("assessment"), dict) else {}
+        visual_runtime = evidence.get("visual_runtime") if isinstance(evidence.get("visual_runtime"), dict) else {}
+        try:
+            image_path = _safe_file(root, evidence.get("image_asset_path"))
+            output_path = _safe_file(root, evidence.get("visual_output_path"))
+            image_ok = sha256_file(image_path) == evidence.get("image_asset_sha256")
+            output_ok = sha256_file(output_path) == evidence.get("visual_output_sha256")
+        except (OSError, ValueError):
+            image_ok, output_ok = False, False
+        passed = (
+            image_ok and output_ok
+            and bool(evidence.get("image_source_url"))
+            and bool(evidence.get("image_license"))
+            and bool(evidence.get("rights_approval_ref"))
+            and evidence.get("rights_status") == "APPROVED_FOR_IMAGE_DISTILLATION"
+            and bool(evidence.get("task_id"))
+            and visual_runtime.get("vision_capable") is True
+            and bool(visual_runtime.get("runtime_id"))
+            and assessment.get("evaluator_id")
+            and assessment.get("passed") is True
+            and assessment.get("independent_holdout") is True
+            and assessment.get("holdout_used_for_training") is False
+        )
+        return ("passed", "rights_cleared_image_input_and_independent_visual_assessment_verified", evidence) if passed else ("blocked", "image_rights_runtime_or_visual_assessment_incomplete", evidence)
     training = evidence.get("training") if isinstance(evidence.get("training"), dict) else {}
     try:
         checkpoint = _safe_file(root, training.get("checkpoint_path"))
@@ -198,7 +223,7 @@ def build_report(registry_path: Path, events_path: Path, evidence_root: Path, da
             rejected.append({"event_id": event_id, "reason": "unknown_or_malformed_model_id"})
             continue
         category = event.get("category")
-        if category == "full_weight_update_completed" and event.get("model_class") != model_classes[model_id]:
+        if category in {"full_weight_update_completed", "image_distillation_completed"} and event.get("model_class") != model_classes[model_id]:
             status, reason = "failed", "model_class_does_not_match_canonical_registry"
         else:
             status, reason, _ = _verify_event(event, evidence_root, key, day)
@@ -241,10 +266,11 @@ def build_report(registry_path: Path, events_path: Path, evidence_root: Path, da
         "fleet": fleet, "models": model_rows, "rejected_events": rejected,
         "truth_boundary": {
             "measurement_categories_are_independent": True,
+            "image_distillation_is_separate_from_text_study_coding_and_weight_updates": True,
             "missing_evidence_is_not_a_pass": True,
             "weights_trained_claimed_by_default": False,
             "production_ready": False,
-            "reason": "This report measures signed daily evidence; it does not authorize training or production promotion.",
+            "reason": "This report measures signed daily evidence; it does not authorize training or production promotion. Image distillation additionally requires a vision-capable runtime and separately rights-cleared image assets.",
         },
     }
 
