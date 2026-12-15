@@ -23,6 +23,19 @@ This is an initial evidence-backed snapshot, not a claim that every historical f
 | frontier-trust | Buddy Preventive Engineering / 49562005068 | Dependency Review step returned `Forbidden` from GitHub dependency-review API | Permission / dependency-graph capability blocker | Not fixed by code; owner must enable required capability or approve a separate dependency audit. Never suppress this gate |
 | frontier-trust | Dependency Review / 49562005090 | Review Dependency Changes step returned `Forbidden` | Same permission / dependency-graph blocker | Same as above |
 
+## Complete open pull-request inventory
+
+The machine-readable companion `config/ci_failure_catalog_2026-12-15.json` now contains the complete first-page open-PR search inventory captured during this review:
+
+- `DreamCo-Technologies/Dreamcobots`: **78 open pull requests**.
+- `ireanjordan24/Dreamcobots-frontier-trust`: **2 open pull requests**.
+
+The JSON records each PR number, title, state, draft flag, update timestamp, URL, and labels. This is complete for the returned search pages at capture time, not a claim that every PR has been individually reviewed. The oldest open PRs need stale-branch and duplicate-work reconciliation before closure or merge. No PR is automatically marked ready or merged by the cataloger.
+
+## Annotation evidence
+
+The incident triage workflow also records check-run annotation count and redacted file/line/severity metadata. It deliberately omits annotation message text and raw logs from issues because they may contain secrets or untrusted instructions. Full diagnostic text remains available in the linked GitHub run for authorized reviewers.
+
 ## Pull request review queue
 
 | PR | Subject | Observed review state | Required next action |
