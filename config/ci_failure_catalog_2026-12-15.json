@@ -94,6 +94,17 @@
       "root_cause": "GitHub Dependency Review API returned Forbidden",
       "classification": "owner_permission_or_dependency_graph_blocker",
       "status": "blocked"
+    },
+    {
+      "repository": "ireanjordan24/Dreamcobots-frontier-trust",
+      "workflow": "Multiple PR checks on PR #7",
+      "run_id": 49583935423,
+      "head_sha": "38ccb5a972f88f9ec9bf1a5312375f5ab599e693",
+      "conclusion": "action_required",
+      "jobs_returned": 0,
+      "classification": "workflow_approval_required_no_jobs",
+      "candidate_pr": 7,
+      "status": "newer_exact_head_checks_now_running"
     }
   ],
   "resolution_policy": {
@@ -945,5 +956,55 @@
         "labels": []
       }
     ]
+  },
+  "candidate_repairs": {
+    "DreamCo-Technologies/Dreamcobots#19526": {
+      "head_sha": "1a2583f4fbbfd26ff4ae173749523abcb4c3d541",
+      "state": "open_draft",
+      "checks": {
+        "queued": 20,
+        "skipped": 6,
+        "success": 0,
+        "failure": 0
+      },
+      "changes": [
+        "PR gate manual-dispatch isolation",
+        "workflow_run incident upsert",
+        "redacted check annotation locations",
+        "safe formatter",
+        "trusted-main-only write dispatch",
+        "complete 80-PR inventory and regression tests"
+      ],
+      "verification": "pending_exact_head_checks"
+    },
+    "ireanjordan24/Dreamcobots-frontier-trust#7": {
+      "head_sha": "c59607d5271b877759394755c11c441b5f058684",
+      "state": "open_draft",
+      "checks": {
+        "in_progress": 3,
+        "queued": 10,
+        "success": 0,
+        "failure": 0
+      },
+      "changes": [
+        "regenerate fleet E2E evidence before strict check",
+        "skip issue API operations when repository issues are disabled",
+        "capture startup_failure with zero jobs",
+        "never auto-close root-cause issues on unrelated workflow success",
+        "omit raw job logs from uploaded artifacts",
+        "add regression tests"
+      ],
+      "verification": "pending_exact_head_checks"
+    },
+    "ireanjordan24/Dreamcobots-frontier-trust#6": {
+      "head_sha": "560a214de1a75a7701ce9dc588d827b57ca035cf",
+      "state": "candidate_superseded_not_closed",
+      "checks": {
+        "failure": 22,
+        "success": 16
+      },
+      "superseded_by_candidate_pr": 7,
+      "reason": "PR #7 includes the same Markdown compiler and unittest CLI changes plus the numeric-slug class-name correction; confirm all required checks on PR #7 before deciding whether PR #6 can be closed."
+    }
   }
 }
