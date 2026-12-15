@@ -102,6 +102,20 @@ class HustlerRndTests(unittest.TestCase):
             self.assertEqual(len(receipts), 1)
             self.assertEqual(receipts[0]["payload"]["payload"]["opportunity_id"], item.opportunity_id)
 
+    def test_commerce_dispatch_stages_local_product_draft_in_watchtower_shopping_lane(self):
+        with tempfile.TemporaryDirectory() as temp:
+            ledger = OpportunityLedger(Path(temp) / "watchtower.db")
+            dispatcher = BuddyHustlerAgentDispatcher(ledger)
+            item = self.opportunity()
+            item.category = "commerce"
+            item.economics = {"price_hypothesis": "$19/month"}
+            result = __import__("asyncio").run(dispatcher.dispatch_commerce([item]))
+            self.assertEqual(result["status"], "LOCAL_DRAFTS_STAGED")
+            self.assertFalse(result["shopify_api_write_performed"])
+            receipts = ledger.list_receipts("shopping")
+            self.assertEqual(len(receipts), 1)
+            self.assertEqual(receipts[0]["payload"]["payload"]["status"], "LOCAL_DRAFT_NOT_PUBLISHED")
+
     def test_dispatcher_rejects_cross_mode_opportunities(self):
         with tempfile.TemporaryDirectory() as temp:
             dispatcher = BuddyHustlerAgentDispatcher(OpportunityLedger(Path(temp) / "watchtower.db"))
