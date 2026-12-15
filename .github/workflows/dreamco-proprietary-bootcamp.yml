@@ -22,6 +22,11 @@ on:
       - "buddy/datasets/**"
       - "buddy/training/**"
       - "buddy/evaluation/**"
+      - "contracts/image-training-dataset.schema.json"
+      - "scripts/build_image_training_corpus.py"
+      - "scripts/evaluate_image_distillation.py"
+      - "docs/IMAGE_DISTILLATION.md"
+      - "tests/test_vision_training.py"
       - ".github/workflows/dreamco-proprietary-bootcamp.yml"
   workflow_dispatch:
 
@@ -60,7 +65,7 @@ jobs:
           python3 scripts/build_bootcamp_learning_maps.py
       - name: Run Bootcamp and documentation contract tests
         run: |
-          python3 -m unittest tests.test_proprietary_bootcamp tests.test_documentation_catalog tests.test_command_center_data
+          python3 -m unittest tests.test_proprietary_bootcamp tests.test_documentation_catalog tests.test_vision_training tests.test_command_center_data
       - name: Generate repository-wide Command Center snapshots
         run: |
           python3 tools/generate_command_center_data.py
