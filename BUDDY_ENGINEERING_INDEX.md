@@ -29,6 +29,7 @@
 | Bootcamp training-unit schema | config/buddy-bootcamp-curriculum-v1.json |
 | Bootcamp execution bridge | buddy/bootcamp/live_learning_bridge.py |
 | Daily 120-package builder | buddy/bootcamp/daily_package_builder.py |
+| 120-target training readiness plan | tools/dreamco_division_mastery_orchestrator.py, tools/render_buddy_training_readiness.py |
 | Mastery progress schema/state | buddy/bootcamp/mastery_progress.json |
 | Portfolio scanner | tools/dreamco_portfolio_scan.py |
 | Source-link scanner | tools/dreamco_portfolio_source_scan.py |
@@ -45,6 +46,7 @@
 - Open issues, PRs, exact base/head SHAs, Actions outcomes, source trees, missing foundations, and source-linked findings.
 - Status categories: working, failing, missing, needs testing, sandboxed, integration-tested, live-verified, production-ready.
 - 120 independent model identities, artifact path presence, training receipt path presence, production ledger and runtime connection evidence.
+- A 120-target training-readiness report that shows each target's data, rights, compute, runtime, ticket, test, benchmark, checkpoint, and holdout blockers. This is a plan, not execution.
 - Per-model and fleet-level study, coding exercise, actual full-weight update, and image-distillation measurements. These are four separate categories.
 - 120 category-specific daily Bootcamp packages, 1,200 new exercises (one image-distillation task per target), G0–G6 progression, 120 learning-map images, and package run controls.
 - Evidence completeness, blocked stages, denominators, and truth boundaries.
