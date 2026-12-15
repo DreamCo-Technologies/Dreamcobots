@@ -51,7 +51,7 @@ def load_division_model_registry()->dict[str,Any]:
             "training_scope":"all_model_parameters_full_weight",
             "adapter_only_qualifies":False,
             "base_model":{"model_id":None,"immutable_revision":None,"license_status":"UNVERIFIED","selection_requires_owner_approval":True},
-            "tokenizer":{"strategy":"division_owned_native_byte_fallback","implementation":"DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback","vocab_size":512,"division_owned":True,"fit_split":"train","base_tokenizer_id":None,"immutable_revision":None,"artifact_path":f"{root}/tokenizer","shared_tokenizer_runtime":False},
+            "tokenizer":{"strategy":"division_owned_native_byte_fallback","implementation":"DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback","algorithm":"deterministic_byte_level_bpe_with_byte_fallback","vocab_size":512,"learned_merges":244,"tokenizer_learned_from_corpus":True,"fit_method":"train_split_only","division_owned":True,"fit_split":"train","base_tokenizer_id":None,"immutable_revision":None,"artifact_path":f"{root}/tokenizer","shared_tokenizer_runtime":False},
             "artifacts":{"root":root,"weights_path":f"{root}/weights","checkpoints_path":f"{root}/checkpoints","training_evidence_path":f"{root}/training-evidence.json","benchmark_evidence_path":f"{root}/benchmark-evidence.json","model_card_path":f"{root}/MODEL_CARD.json"},
             "data":{"database_schema":f"dreamco_division_{division_id:03d}","resource_bundle_id":route["resource_bundle_id"],"dataset_owner_masterbot_id":division_id,"holdout_isolation_required":True},
             "teacher_policy":{"teacher_selection":"buddy_coordinator_routes_only_to_explicitly_approved_provider_or_pinned_local_teacher","provider_call_requires_per_request_approval":True,"teacher_output_rights_review_required":True,"teacher_outputs_are_not_ground_truth":True},
@@ -92,6 +92,9 @@ def validate_division_model_registry(payload:dict[str,Any])->None:
         if (tokenizer.get("strategy") != "division_owned_native_byte_fallback"
                 or tokenizer.get("implementation") != "DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback"
                 or tokenizer.get("vocab_size") != 512
+                or tokenizer.get("learned_merges") != 244
+                or tokenizer.get("tokenizer_learned_from_corpus") is not True
+                or tokenizer.get("fit_method") != "train_split_only"
                 or tokenizer.get("division_owned") is not True
                 or tokenizer.get("fit_split") != "train"
                 or tokenizer.get("shared_tokenizer_runtime") is not False):
