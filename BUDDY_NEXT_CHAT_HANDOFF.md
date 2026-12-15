@@ -12,7 +12,7 @@ Purpose: Resume this exact engineering session without repeating broad discovery
 - Earlier daily distillation evidence PR: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19470
 - Portfolio closure ledger: https://github.com/DreamCo-Technologies/Dreamcobots/issues/19454
 
-Start by fetching PR #19473 and its exact current head SHA, changed filenames, reviews, review threads, and workflow runs. The latest head observed before the handoff and index edits was 7e29e5f7d509135e3c83d8f2f9a57c735c4ef3a3. Subsequent commits may advance it. Never reuse an earlier SHA as proof of current CI.
+Start by fetching PR #19473 and its exact current head SHA, changed filenames, reviews, review threads, and workflow runs. The latest PR refresh during this session observed head 0436d211cdb0c68a1b271691289a238e863a51f6; subsequent handoff edits advance it. Refresh again before any status claim. Never reuse an earlier SHA as proof of current CI. PR #19473 was found marked ready-for-review despite the owner's review instruction and was explicitly converted back to draft. Keep it draft.
 
 ## Canonical architecture — preserve exactly
 
@@ -49,9 +49,10 @@ New files:
 - tests/test_buddy_daily_learning_cycle.py
 
 The daily cycle builder combines the live portfolio inventory with the 120-target daily package catalog. It prepares:
-- Five work items for each of 120 models: study/teach-back, coding exercise, image-distillation exercise, benchmark/transfer challenge, and independent grade/remediation.
+- Six work items for each of 120 models: study/teach-back, coding exercise, full-weight training request, image-distillation exercise, benchmark/transfer challenge, and independent grade/remediation.
 - Five work items for every accessible repository: architecture/contract review, safe test attempt, failure diagnosis, teach-back, and independent grade.
 - Rubrics with a minimum score of 85/100, critical-failure stops, and mastery requirements for three independent passes, unseen transfer, regression, safety, and fresh evidence.
+- A distinct full-weight training request for every target. These are blocked pending per-target rights, dataset/holdout, base-license, signed-ticket, compute, and protected-worker approvals; they require evidence of 45,038,208 trainable parameters, optimizer steps, actual weight-tensor delta, checkpoint reload, and independent evaluation.
 - Explicit inaccessible-repository blockers and execution truth boundaries.
 
 Integrated into .github/workflows/buddy-trusted-daily-distillation.yml; the workflow compiles the cycle builder, generates the queue and Markdown report after portfolio scan and 120-package generation, uploads the outputs, and requires cycle generation in the final fail-closed daily gate. Added the new contract test to the hourly continuous-learning workflow.
@@ -111,3 +112,29 @@ Do not merge, deploy, change credentials, enable paid compute, or mutate product
 - Distinguish queued, attempted, passed, failed, blocked, graded, mastered, sandbox-verified, integration-tested, live-verified, and production-ready.
 - Preserve partial artifacts on failure, but fail the overall gate closed.
 - Continue creating lessons, exercises, benchmarks, remediation tasks, and teach-back rubrics. Only the authorized runtime can record actual attempts and model training.
+
+
+## Owner's security review — mandatory design constraints
+
+The owner posted a detailed security/integration review on PR #19473. Treat it as binding. The supplied broad sample implementation must not be pasted as-is or described as production-ready.
+
+1. Do not create parallel rights, vault, or commerce databases. Reuse injected canonical ConsentPolicyStore / Dream Brain / portable vault / Money OS stores and authenticated tenant context.
+2. KMS callback support is an interface bridge, not a complete AWS/GCP/HSM production integration. Production must require asymmetric KMS/HSM signing and independent verification, persist and verify key ID/version, algorithm, signing context, rotation/revocation state, and fail closed if production signer/verifier is absent. Local HMAC is test-only.
+3. Identity cache must never manufacture liveness or KYC. Obtain separately verified, fresh, active claims bound to the authenticated session. Do not infer liveness from one identity_verified bit.
+4. License acceptance/use must re-check exact asset hash/version, owner/grantee, purpose, channel, territory, expiry, transformations, attribution, sublicensing, synthetic disclosure, status, and signature. Acceptance must bind the exact terms shown to the grantee. Asset self-use still requires a rights/provenance decision.
+5. Feature flags must guard every commercial path: offers, purchases, creator onboarding, monetized publishing, payouts, renewals, and provider callbacks.
+6. No simulated processor IDs in production. Production must fail closed without the canonical gateway, signed webhooks, idempotency, double-entry reconciliation, tax/fee handling, and payout-recipient verification.
+7. Refund/chargeback transitions must be atomic and idempotent using durable webhook inbox/outbox and unique processor event IDs. Freeze payouts before settlement; reconcile processor state; do not double-refund or revoke a license merely because a refund was requested.
+8. Vault encryption must use the existing portable-vault key abstraction, authenticated owner/source/item/version metadata as AAD, per-item nonces, key versioning, rotation/recovery, and verified manifests. Caller-supplied owner IDs are not authorization.
+9. FastAPI routes must derive actor and tenant from authenticated session middleware, not client-supplied requester/owner/grantee IDs. Enforce object-level access and cross-tenant/replay tests. A renderer result is not a published post until durable feed persistence and moderation/disclosure checks succeed.
+10. Evidence receipts must bind exact commit, job, artifact hash, renderer/model identity, rights decision IDs, and runtime measurements. Use the canonical ledger adapter and approved signature verifier; SHA-256 is integrity, not a signature.
+11. Existing PR scope already includes authorized source registration/export intake, opt-in workflow observations, asset-specific two-party consent, rights-gated creator-post primitives, and revenue split math. Do not duplicate them with parallel classes/tables.
+12. Keep PUBLIC_CREATOR_ONBOARDING=false and COMMERCIAL_LICENSING_ENABLED=false. PR #19473 must remain draft until exact-head CI, canonical-store integration, authenticated route mounting, KMS, payment/webhook, privacy, legal, and security gates have real evidence.
+
+Automated CodeRabbit comments about unused imports and ellipsis-only Protocol declarations were reviewed. Unused imports were removed and Protocol declarations were made explicit. Older review threads are now outdated; re-fetch current review threads rather than assuming all review comments are resolved.
+
+A Cloudflare bot posted a production-labeled deployment notice for commit af8002f8 while the PR discussion was active; that commit was not the PR head and its relationship to this branch was not established in the available evidence. The owner's existing deployment-isolation hold remains binding: verify branch-to-production isolation before any future action that could trigger deployment.
+
+## Daily ChatGPT teaching automation
+
+The existing enabled automation "Daily DreamCo Distillation & Repair" was updated in place (no duplicate automation created). It remains daily in America/Chicago, with next scheduled run reported as 2026-12-15 09:00 local. It now explicitly directs ChatGPT to read this handoff/index first, teach and author daily lessons for all 120 targets, prepare per-repository learning/test/teach-back/grade tasks, prepare full-weight training requests only behind authorization, grade supplied artifacts with rubric-based feedback, create remediation work, maintain four independent measurement streams, and update the handoff/index. This is a daily teacher/engineering session, not a claim of an always-running model-training worker. The repository's separate hourly workflow remains the hourly CI/evidence checkpoint.
