@@ -75,6 +75,7 @@ class VerifiedDatasetSplit:
     split_id: str
     loader_split_id: str
     data_plane: str
+    license_id: str
     rights_verified: bool
     provenance_verified: bool
     split_hash_verified: bool
@@ -91,10 +92,13 @@ class VerifiedDatasetSplit:
                   self.provenance_receipt_sha256, self.split_receipt_sha256)
         if any(not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value) for value in hashes):
             raise TrainingContractError("dataset manifest and verification receipts require SHA-256 identities")
+        allowed_licenses = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC-BY-4.0", "PUBLIC-DOMAIN", "PROPRIETARY"}
+        if self.license_id not in allowed_licenses:
+            raise TrainingContractError("dataset license is not approved for DreamCo commercial training")
         if any(value is not True for value in (self.rights_verified, self.provenance_verified, self.split_hash_verified)):
             raise TrainingContractError("dataset rights, provenance, and split hashes must be independently verified")
         if role == "training":
-            if self.data_plane not in {"dreamco_owned_training", "licensed_training", "user_contributed_opt_in_training"}:
+            if self.data_plane not in {"dreamco_owned_training", "licensed_training", "user_contributed_opt_in_training", "public_domain_training", "permissive_commercial_training", "proprietary_training"}:
                 raise TrainingContractError("training split uses a non-training data plane")
             if self.holdout is not False or self.training_approved is not True:
                 raise TrainingContractError("training split must be approved and cannot be a holdout")
