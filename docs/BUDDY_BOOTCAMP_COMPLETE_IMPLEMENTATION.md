@@ -37,6 +37,7 @@ python3 -m unittest tests.test_proprietary_bootcamp
 ```
 
 The compiler does not run generated code, grant training permission, publish lessons, or award mastery. Content ownership remains a candidate status until contributor assignments and rights records are verified. The clean-room ownership implementation is coordinated with PR #19475 rather than duplicated here.
+This branch also adds `scripts/source_rights_gate.py`, `scripts/cleanroom_blueprint_extractor.py`, `scripts/originality_similarity_checker.py`, `scripts/build_curriculum_ownership_manifest.py`, and `scripts/validate_training_corpus_rights.py`, plus `contracts/curriculum-ownership.schema.json`, `contracts/dataset-provenance.schema.json`, and the seven-family `config/dreamco-dataset-factory.json`. Ownership manifests remain candidate-only until independent contributor/owner review and signed provenance are verified. The clean-room ownership PR remains the integration authority for shared rights and distribution controls.
 
 ## Rights, training, and model distribution integration
 
