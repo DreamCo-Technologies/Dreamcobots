@@ -387,6 +387,13 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertEqual(evidence["optimizer"], "AdamW")
             self.assertEqual(evidence["scheduler"], "none")
             self.assertTrue(evidence["hardware"]["device"])
+            self.assertEqual(set(evidence["training_code_sha256"]), {
+                "local_scratch_trainer.py", "train_weights.py", "guardrails.py"
+            })
+            self.assertTrue(all(len(value) == 64 for value in evidence["training_code_sha256"].values()))
+            self.assertIn("python", evidence["runtime_versions"])
+            self.assertIn("torch", evidence["runtime_versions"])
+            self.assertIn("cryptography", evidence["runtime_versions"])
             self.assertTrue(np.isfinite(evidence["training_loss"]))
             optimizer_state = result / "optimizer_state.pt"
             self.assertTrue(optimizer_state.is_file())
