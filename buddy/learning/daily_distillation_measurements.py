@@ -144,14 +144,15 @@ def _verify_event(event: dict, root: Path, key: bytes, day: str) -> tuple[str, s
             image_ok, output_ok = False, False
         passed = (
             image_ok and output_ok
-            and bool(evidence.get("image_source_url"))
-            and bool(evidence.get("image_license"))
-            and bool(evidence.get("rights_approval_ref"))
+            and isinstance(evidence.get("image_source_url"), str) and bool(evidence["image_source_url"].strip())
+            and isinstance(evidence.get("image_license"), str) and bool(evidence["image_license"].strip())
+            and isinstance(evidence.get("rights_approval_ref"), str) and bool(evidence["rights_approval_ref"].strip())
+            and evidence.get("model_class") == event.get("model_class")
             and evidence.get("rights_status") == "APPROVED_FOR_IMAGE_DISTILLATION"
             and bool(evidence.get("task_id"))
             and visual_runtime.get("vision_capable") is True
             and bool(visual_runtime.get("runtime_id"))
-            and assessment.get("evaluator_id")
+            and isinstance(assessment.get("evaluator_id"), str) and bool(assessment["evaluator_id"].strip())
             and assessment.get("passed") is True
             and assessment.get("independent_holdout") is True
             and assessment.get("holdout_used_for_training") is False
