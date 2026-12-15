@@ -136,7 +136,7 @@ This section is the latest live snapshot and supersedes earlier PR heads, check 
 | PR | Exact head | Latest check state | Review state |
 |---|---|---|---|
 | #19523 — Buddy action-learning ledger | `45eeeec1a9420cef4c65477fca950ee76ccec10a` | 20 queued, 13 pending, 2 cancelled, 1 startup failure | Draft; mergeable |
-| #19526 — CI incident triage / safe formatter | `346d0cbe31366b1fe8b19c121b75db88df22732c` | 15 queued, 12 pending, 1 startup failure | Draft; mergeable |
+| #19526 — CI incident triage / safe formatter | Live head must be resolved from GitHub after catalog commits; pre-catalog head was `346d0cbe31366b1fe8b19c121b75db88df22732c` | Prior-head snapshot: 15 queued, 12 pending, 1 startup failure | Draft; recheck new head |
 | #19528 — tokenizer / native foundry | `16111bdde3c369147d8011939ae93a289693a5fe` | 23 queued, 18 pending, 2 cancelled, 1 startup failure | Draft; mergeable |
 | #19524 — post-merge CI contracts | `2d3826c740d8651fa5a9cfb7f6a2c3781adda6ff` | 6 queued, 16 pending, 2 cancelled | Draft; mergeable |
 | Frontier Trust #7 | `8815425c157a09b6420eddd5330db1da6bfeb6bb` | 20 action-required | Draft; owner approval needed |
@@ -156,6 +156,10 @@ PR #19528 now proposes signed byte-BPE tokenizer provenance, separate train/hold
 - The PR #19523 branch now binds exams to repository, branch, full commit SHA, and run ID, and requires five evidence-backed practical gates. However, no 100-question artifact has been generated for the current test cycle, no Buddy answer run exists, and reviewer identity is not externally attested. All affected test-cycle exams remain BLOCKED.
 - No Buddy daily report was submitted for independent grading. Rolling report score is NOT YET MEASURABLE: 0 claims scored out of the required 100, across 0 of 10 required daily reports. Buddy remains report-only.
 - Trace coverage for this audit: 0 structured events persisted; 0 Gmail threads correlated; 0 local tests executed; 0 updated-head CI runs completed; 0 training examples accepted or rejected. One Language Labs test failure/recovery pair was observed in GitHub logs, but it has not been written to Buddy's durable ledger. Historical trace coverage is incomplete.
+
+### Catalog self-reference note
+
+The failure catalog and this report are committed on PR #19526 itself. Each catalog update advances that PR's head, so the JSON deliberately leaves the PR's own current head SHA null and instructs reviewers to resolve it from GitHub. The last pre-catalog head observed was `346d0cbe31366b1fe8b19c121b75db88df22732c`; its startup-failure run `49592506769` had zero jobs. The final catalog commit must receive a fresh exact-head check review before PR #19526 can be called ready.
 
 ### Safety and next actions
 
