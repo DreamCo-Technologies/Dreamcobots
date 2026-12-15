@@ -445,7 +445,7 @@ def build_bootcamp_readiness() -> dict[str, Any]:
         "schema": "dreamco.command_center.bootcamp_readiness.v1",
         "summary": {
             "independent_training_targets": len(rows),
-            "masterbot_targets": model_statuses.get("SPECIFIED_NOT_TRAINED", 0) if False else sum(1 for row in rows if row.get("division_type") == "masterbot"),
+            "masterbot_targets": sum(1 for row in rows if row.get("division_type") == "masterbot"),
             "domain_model_targets": sum(1 for row in rows if row.get("division_type") == "domain"),
             "colleges": len(blueprint.get("colleges", [])),
             "levels": len(blueprint.get("levels", [])),
