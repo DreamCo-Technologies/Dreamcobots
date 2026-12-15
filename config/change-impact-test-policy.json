@@ -960,6 +960,15 @@
         "tests/test_backend_probes.py"
       ],
       "reason": "Loopback-only model backend probes, bounded local HTTP behavior, and explicit no-remote-fallback guarantees."
+    },
+    {
+      "sources": [
+        "tools/build_buddy_public_site.py"
+      ],
+      "tests": [
+        "tests/test_master_preflight_repair.py"
+      ],
+      "reason": "Public-site archival snapshot classification and fail-closed validation boundary."
     }
   ],
   "evidence_rules": {
