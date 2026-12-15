@@ -81,6 +81,44 @@ def _validate_gate(gate_result: GateResult, dataset_manifest: Mapping[str, Any])
         raise VisionTrainingError("canonical gate private-holdout hash does not match the dataset manifest")
     if dataset_manifest.get("division_id") != gate_result.target_id:
         raise VisionTrainingError("canonical gate target does not match the dataset division_id")
+    if checks["authorized_datasets"].get("manifest_sha256") != dataset_manifest.get("manifest_sha256"):
+        raise VisionTrainingError("caller dataset manifest is not the independently verified signed manifest")
+    for field in ("dataset_id", "dataset_version", "model_id"):
+        verified_value = checks["authorized_datasets"].get(field)
+        if verified_value is not None and dataset_manifest.get(field) != verified_value:
+            raise VisionTrainingError(f"caller dataset manifest {field} does not match the signed manifest")
+
+
+
+
+def _validate_loader_binding(
+    loader: Any, *, split_name: str, expected_sha256: str,
+    expected_path: str, expected_manifest_sha256: str,
+    target_id: str, workspace_root: str | Path,
+) -> None:
+    """Require each loader's dataset to bind to the exact gate-verified split bytes."""
+    dataset = getattr(loader, "dataset", None)
+    binding = getattr(dataset, "dreamco_split_binding", None)
+    if not isinstance(binding, Mapping):
+        raise VisionTrainingError(f"{split_name} loader dataset is missing its verified split binding")
+    expected = {
+        "split_name": split_name,
+        "target_id": target_id,
+        "sha256": expected_sha256,
+        "source_path": expected_path,
+        "manifest_sha256": expected_manifest_sha256,
+    }
+    if any(binding.get(key) != value for key, value in expected.items()):
+        raise VisionTrainingError(f"{split_name} loader is not bound to the gate-verified dataset split")
+    root = Path(workspace_root).resolve(strict=True)
+    source = root / expected_path
+    if source.is_symlink():
+        raise VisionTrainingError(f"{split_name} loader source cannot be a symlink")
+    resolved = source.resolve(strict=True)
+    if root not in resolved.parents or not resolved.is_file():
+        raise VisionTrainingError(f"{split_name} loader source must be a regular file inside the workspace")
+    if _sha256(resolved) != expected_sha256:
+        raise VisionTrainingError(f"{split_name} loader source bytes do not match the verified split hash")
 
 
 def _validate_device(device: str) -> None:
@@ -123,8 +161,24 @@ def train_image_classifier(
     )
     _validate_gate(gate_result, dataset_manifest)
     _validate_device(device)
-    if train_loader is private_holdout_loader:
-        raise VisionTrainingError("training and private holdout loaders must be distinct")
+    if train_loader is private_holdout_loader or getattr(train_loader, "dataset", None) is getattr(private_holdout_loader, "dataset", None):
+        raise VisionTrainingError("training and private holdout loaders must use distinct dataset instances")
+    checks = gate_result.checks
+    manifest_sha = checks["authorized_datasets"]["manifest_sha256"]
+    _validate_loader_binding(
+        train_loader, split_name="train",
+        expected_sha256=checks["authorized_datasets"]["sha256"],
+        expected_path=checks["authorized_datasets"]["path"],
+        expected_manifest_sha256=manifest_sha,
+        target_id=gate_result.target_id, workspace_root=workspace_root,
+    )
+    _validate_loader_binding(
+        private_holdout_loader, split_name="private_holdout",
+        expected_sha256=checks["private_holdouts"]["sha256"],
+        expected_path=checks["private_holdouts"]["path"],
+        expected_manifest_sha256=manifest_sha,
+        target_id=gate_result.target_id, workspace_root=workspace_root,
+    )
     if isinstance(epochs, bool) or not isinstance(epochs, int) or not 1 <= epochs <= 100:
         raise VisionTrainingError("epochs must be an integer from 1 to 100")
     if model is None or optimizer is None or criterion is None or train_loader is None or private_holdout_loader is None:
