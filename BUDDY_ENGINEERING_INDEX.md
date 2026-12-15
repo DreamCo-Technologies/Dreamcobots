@@ -15,6 +15,8 @@
 
 ## Read these first
 
+- Repository status, testing and sandbox lifecycle: [docs/REPOSITORY_STATUS_AND_TESTING_GUIDE.md](docs/REPOSITORY_STATUS_AND_TESTING_GUIDE.md)
+
 1. Next-chat handoff and exact continuation order: BUDDY_NEXT_CHAT_HANDOFF.md
 2. This engineering index: BUDDY_ENGINEERING_INDEX.md
 
