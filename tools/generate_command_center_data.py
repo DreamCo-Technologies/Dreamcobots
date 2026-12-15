@@ -44,6 +44,8 @@ GENERATED_NAMES = [
     "release-readiness.json",
     "index.json",
     "data-observability.json",
+    "documentation-catalog.json",
+    "bootcamp-readiness.json",
 ]
 IGNORED_PARTS = {".git", ".pytest_cache", "node_modules", "dist", ".cache", "__pycache__"}
 SECRET_NAME = re.compile(r"(^|/)(\.env($|\.)|.*\.(pem|p12|pfx|key)$|id_(rsa|ed25519)$)", re.I)
@@ -425,6 +427,70 @@ def build_repository_browser() -> dict[str, Any]:
 
 
 
+def build_bootcamp_readiness() -> dict[str, Any]:
+    """Project real curriculum and canonical division records without implying training."""
+    sys.path.insert(0, str(ROOT))
+    from scripts.build_dreamco_curriculum import SOURCE as CURRICULUM_SOURCE, build as build_curriculum
+    blueprint = read_json(CURRICULUM_SOURCE)
+    compiled = build_curriculum(blueprint)
+    divisions = read_json(ROOT / "config" / "generated" / "canonical-120-division-catalog.json")
+    rows = divisions.get("divisions", [])
+    model_statuses = Counter(str(row.get("model_status", "unknown")) for row in rows)
+    trained = sum(count for status, count in model_statuses.items()
+                  if status in {"TRAINED", "TRAINED_VERIFIED", "PRODUCTION_READY"})
+    vision_training = ROOT / "buddy" / "training" / "vision_training.py"
+    vision_evaluator = ROOT / "buddy" / "evaluation" / "vision_evaluator.py"
+    image_ingestion = ROOT / "buddy" / "datasets" / "image_distillation.py"
+    return {
+        "schema": "dreamco.command_center.bootcamp_readiness.v1",
+        "summary": {
+            "independent_training_targets": len(rows),
+            "masterbot_targets": model_statuses.get("SPECIFIED_NOT_TRAINED", 0) if False else sum(1 for row in rows if row.get("division_type") == "masterbot"),
+            "domain_model_targets": sum(1 for row in rows if row.get("division_type") == "domain"),
+            "colleges": len(blueprint.get("colleges", [])),
+            "levels": len(blueprint.get("levels", [])),
+            "course_blueprints": compiled["summary"]["course_count"],
+            "original_lesson_drafts": compiled["summary"]["lesson_count"],
+            "trained_full_weight_models": trained,
+            "published_courses": 0,
+            "vision_ingestion_module_present": image_ingestion.exists(),
+            "vision_training_module_present": vision_training.exists(),
+            "vision_evaluator_module_present": vision_evaluator.exists(),
+            "model_status_counts": dict(sorted(model_statuses.items()))
+        },
+        "percentages": {
+            "division_catalog_coverage": round(len(rows) / 120 * 100, 2) if rows else 0.0,
+            "college_blueprint_coverage": round(len(blueprint.get("colleges", [])) / 7 * 100, 2),
+            "G0_G6_blueprint_coverage": round(len(blueprint.get("levels", [])) / 7 * 100, 2),
+            "course_blueprint_coverage": round(compiled["summary"]["course_count"] / 49 * 100, 2),
+            "published_course_approval": 0.0,
+            "full_weight_model_training": round(trained / 120 * 100, 2),
+            "vision_model_training": 0.0,
+            "production_verified_training_targets": 0.0
+        },
+        "truth": {
+            "curriculum_generated_but_not_published": True,
+            "generated_lessons_are_not_mastery": True,
+            "model_status_is_read_from_canonical_120_catalog": True,
+            "training_jobs_started_by_generator": False,
+            "private_weights_or_dataset_rows_exposed": False,
+            "production_ready": False
+        },
+        "blockers": [
+            "Rights review, originality review, signed provenance, and publication approval are separate gates.",
+            "The five-prerequisite training readiness gate remains required before any model training.",
+            "A model specification or lesson draft is not evidence of trained weights, mastery, or production deployment."
+        ],
+        "evidence_refs": [
+            "config/dreamco-proprietary-education-curriculum.json",
+            "config/generated/canonical-120-division-catalog.json",
+            "scripts/build_dreamco_curriculum.py",
+            "buddy/datasets/image_distillation.py",
+            "buddy/certification/training_gate.py"
+        ]
+    }
+
+
 def build_bundle() -> dict[str, dict[str, Any]]:
     files = repository_files()
     registry = read_json(REGISTRY)
@@ -433,8 +499,11 @@ def build_bundle() -> dict[str, dict[str, Any]]:
     from tools.normalize_legacy_portfolios import build_legacy_portfolios
     from tools.build_command_center_data_observability import build as build_data_observability
     legacy = build_legacy_portfolios(ROOT, registry)
+    from tools.build_documentation_catalog import build_catalog as build_documentation_catalog
     payloads = {
         "repository-inventory.json": build_repository_inventory(files),
+        "documentation-catalog.json": build_documentation_catalog(),
+        "bootcamp-readiness.json": build_bootcamp_readiness(),
         "repository-browser.json": build_repository_browser(),
         "legacy-bots.json": legacy,
         "project-coverage.json": read_json(ROOT / "config/project-feature-coverage.json"),
