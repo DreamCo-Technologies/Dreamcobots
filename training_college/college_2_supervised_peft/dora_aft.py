@@ -41,7 +41,7 @@ def _tensor_sha256(tensor: Tensor) -> str:
     expected_bytes = value.numel() * value.element_size()
     if value.storage_offset() != 0 or storage.nbytes() != expected_bytes:
         value = value.clone(memory_format=torch.contiguous_format)
-    raw = value.view(torch.uint8).reshape(-1)
+    raw = value.reshape(-1).view(torch.uint8)
     digest = hashlib.sha256()
     digest.update(str(value.dtype).encode("ascii"))
     digest.update(json.dumps(list(value.shape), separators=(",", ":")).encode("ascii"))
