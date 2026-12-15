@@ -18,7 +18,7 @@ Daily sequence:
 7. Categorize source-linked findings and prepare Bootcamp diagnosis/repair requests through the existing Bootcamp learning bridge.
 8. Build a daily package for every one of the 120 independent training targets.
 9. Verify the four independent daily distillation measurement streams.
-10. Publish the combined Markdown summary and retain JSON, Markdown, package manifests, learning images, and evidence artifacts for 90 days.
+12. Publish the combined Markdown summary and retain JSON, Markdown, package manifests, learning images, training-readiness inventory, and evidence artifacts for 90 days.
 
 The workflow preserves partial artifacts when a stage fails, then fails the overall run closed. Missing access, missing receipts, skipped files, and incomplete pagination are blockers, not healthy/zero values.
 
@@ -40,6 +40,12 @@ Canonical sources:
 - config/buddy-bootcamp-curriculum-v1.json
 - config/divisions/ (canonical domain mission/profile files when present)
 - docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md
+
+## 120-target training readiness and execution boundary
+
+The existing tools/dreamco_division_mastery_orchestrator.py is run each day to produce a source-hashed 65-MasterBot plus 55-domain capability plan. tools/render_buddy_training_readiness.py joins that plan with the canonical 120-model registry and signed daily measurement report to list every target's model/training status, weights/tokenizer/training-receipt/holdout presence, dataset-rights approval, runtime route, task runner, tests, benchmark, mastery, and blockers. Output: reports/BUDDY_120_TRAINING_READINESS.md and reports/buddy-120-training-readiness.json.
+
+The report is deliberately read-only. Automatic training is disabled in the dataset routing policy. Actual weight updates require per-target rights-cleared train/validation data, an isolated private holdout, verified base-model license, signed run ticket, explicit compute approval, and the protected GPU worker. The existing manual 65-division workflow is not yet a universal 120-target execution path; domain-model training coverage must be completed before claiming all 120 can train automatically every day.
 
 ## Daily Bootcamp packages
 
