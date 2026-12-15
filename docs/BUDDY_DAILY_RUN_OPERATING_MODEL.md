@@ -68,7 +68,7 @@ The generated packages are workflow artifacts; the builder does not write genera
 
 ### Package run controls and current execution boundary
 
-The package catalog's button opens the trusted workflow's workflow_dispatch controls. Select prepare_package_run and provide the exact model ID and package ID. The workflow validates the pair and emits a run-request receipt.
+The package catalog's button opens the trusted workflow's workflow_dispatch controls. Select prepare_package_run and provide the exact model ID and package ID. The workflow rebuilds only that one package, validates the exact model/package pair, and emits a run-request receipt; it skips the full organization scan to save time.
 
 Current boundary: the request is explicitly BLOCKED_SANDBOX_RUNTIME_NOT_CONNECTED. This repository has not yet connected an authorized sandbox execution binding to this daily workflow. A button click, workflow dispatch, prepared request, or package file is not an exercise execution receipt. Do not mark an exercise as run until the isolated FleetExecutor/sandbox produces a signed receipt.
 
