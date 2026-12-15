@@ -4,8 +4,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from typing import Any
+import sys
 
-from scripts.build_dreamco_curriculum import ROOT, SOURCE, build
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from scripts.build_dreamco_curriculum import SOURCE, build
 
 
 def compiled() -> dict[str, Any]:
