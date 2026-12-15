@@ -18,7 +18,7 @@ Every accepted request follows one ordered path:
 
 ## Receipt and database guarantees
 
-The receipt includes the full `commit_sha`, `capability_id`, `inputs_hash`, `outputs_hash`, measured `latency_ms`, `exit_status`, status, failure code, timestamp, SHA-256 digest and HMAC signature. The HMAC key must be supplied as `DREAMCO_EXECUTION_RECEIPT_HMAC_KEY` or passed explicitly as at least 32 bytes. No default or generated key is permitted.
+The receipt includes the full `commit_sha`, `capability_id`, `inputs_hash`, `outputs_hash`, `verification_hash`, measured `latency_ms`, `exit_status`, status, failure code, timestamp, SHA-256 digest and HMAC signature. `verify_execution_receipt` checks the digest and HMAC and, when returned output/verifier artifacts are supplied, confirms that they match their signed hashes. The HMAC key must be supplied as `DREAMCO_EXECUTION_RECEIPT_HMAC_KEY` or passed explicitly as at least 32 bytes. No default or generated key is permitted.
 
 The ledger uses the existing `buddy_evidence.db` file, WAL mode, foreign keys, full synchronous commits and a write transaction. It creates namespaced tables; it does not create a second database. Failed and blocked attempts receive receipts, but never commit execution state.
 
