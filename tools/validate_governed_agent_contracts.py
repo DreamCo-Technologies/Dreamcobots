@@ -84,8 +84,11 @@ def validate_instance(contract_id: str, instance: Any, root: Path = ROOT) -> lis
     schema = _load_json(registry[contract_id])
     validator = Draft202012Validator(schema, format_checker=FormatChecker())
     errors = sorted(validator.iter_errors(instance), key=lambda item: list(item.path))
-    return [
-        f"{'.'.join(str(part) for part in error.absolute_path) or '
+    formatted = []
+    for error in errors:
+        path = ".".join(str(part) for part in error.absolute_path) or "$"
+        formatted.append(f"{path}: {error.message}")
+    return formatted
 
 
 def validate_registry(root: Path = ROOT) -> dict[str, Any]:
