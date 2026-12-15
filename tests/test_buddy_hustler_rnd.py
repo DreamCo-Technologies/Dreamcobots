@@ -36,12 +36,13 @@ class HustlerRndTests(unittest.TestCase):
         item = ScoutAgent().score(self.opportunity(rights="REVIEW_REQUIRED"))
         self.assertEqual(item.status, WorkStatus.NEEDS_EVIDENCE)
         self.assertLessEqual(item.confidence, 1.0)
+        self.assertEqual(ScoutAgent().score(self.opportunity(rights="VERIFIED")).status, WorkStatus.NEEDS_EVIDENCE)
 
     def test_builder_stages_only_after_evidence(self):
         item = self.opportunity()
         spec = BuilderAgent().build_spec(item)
         self.assertEqual(spec["status"], "BLOCKED")
-        item = ScoutAgent().score(item)
+        item = ScoutAgent(rights_verifier=lambda evidence_ref, mode: True).score(item)
         spec = BuilderAgent().build_spec(item)
         self.assertEqual(spec["status"], "STAGED_NOT_DEPLOYED")
         self.assertFalse(spec["external_side_effects"])
@@ -131,7 +132,7 @@ class HustlerRndTests(unittest.TestCase):
     def test_commerce_dispatch_stages_local_product_draft_in_watchtower_shopping_lane(self):
         with tempfile.TemporaryDirectory() as temp:
             ledger = OpportunityLedger(Path(temp) / "watchtower.db")
-            dispatcher = BuddyHustlerAgentDispatcher(ledger)
+            dispatcher = BuddyHustlerAgentDispatcher(ledger, rights_verifier=lambda evidence_ref, mode: True)
             item = self.opportunity()
             item.category = "commerce"
             item.economics = {"price_hypothesis": "$19/month"}
@@ -177,11 +178,14 @@ class HustlerRndTests(unittest.TestCase):
 
     def test_rd_dispatch_stages_hypothesis_only_with_matching_sources(self):
         with tempfile.TemporaryDirectory() as temp:
-            dispatcher = BuddyHustlerAgentDispatcher(OpportunityLedger(Path(temp) / "watchtower.db"))
+            dispatcher = BuddyHustlerAgentDispatcher(
+                OpportunityLedger(Path(temp) / "watchtower.db"),
+                rights_verifier=lambda evidence_ref, mode: mode == Mode.RND_INVENTION.value,
+            )
             item = self.opportunity(Mode.RND_INVENTION)
             item.evidence = [
-                EvidenceRef("pubmed", "1", "https://pubmed.ncbi.nlm.nih.gov/1/", "2026-12-14T00:00:00Z", "a" * 64),
-                EvidenceRef("chembl", "2", "https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL2/", "2026-12-14T00:00:00Z", "b" * 64),
+                EvidenceRef("pubmed", "1", "https://pubmed.ncbi.nlm.nih.gov/1/", "2026-12-14T00:00:00Z", "a" * 64, "APPROVED_FOR_RESEARCH"),
+                EvidenceRef("chembl", "2", "https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL2/", "2026-12-14T00:00:00Z", "b" * 64, "APPROVED_FOR_RESEARCH"),
             ]
             item.findings = [
                 {"source_id": "pubmed", "record_id": "1", "finding": "Finding A"},
