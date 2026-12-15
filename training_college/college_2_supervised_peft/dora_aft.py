@@ -492,7 +492,7 @@ class DoRAAFTStrategy(TrainerStrategy):
 
     def _assert_batch_binding(self, batch: Mapping[str, Any], role: str) -> None:
         if self.verified_data_binding is None or self.verified_record_ids is None or self.record_binding_sha256 is None:
-            raise TrainingContractError("verified dataset and record-set bindings must be attached before DoRA training or evaluation")
+            raise TrainingContractError("verified dataset binding and record-set binding must be attached before DoRA training or evaluation")
         key = "training" if role == "training" else "private_holdout"
         expected = self.verified_data_binding[key]
         if set(batch["dataset_ids"]) != {expected["dataset_id"]} or set(batch["split_ids"]) != {expected["split_id"]}:
