@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
 from abc import ABC, abstractmethod
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -62,6 +63,62 @@ class TrainingEvidence:
     checkpoint_sha256: str
     passed_gate: bool
     promotion_status: str
+    data_binding: Mapping[str, Any]
+    data_binding_sha256: str
+
+
+@dataclass(frozen=True)
+class VerifiedDatasetSplit:
+    """Receipt-backed identity and loader binding for one immutable dataset split."""
+    dataset_id: str
+    manifest_sha256: str
+    split_id: str
+    loader_split_id: str
+    data_plane: str
+    rights_verified: bool
+    provenance_verified: bool
+    split_hash_verified: bool
+    rights_receipt_sha256: str
+    provenance_receipt_sha256: str
+    split_receipt_sha256: str
+    holdout: bool
+    training_approved: bool
+
+    def validate(self, role: str) -> None:
+        if not self.dataset_id or not self.split_id or self.loader_split_id != self.split_id:
+            raise TrainingContractError("dataset loader must be bound to its exact immutable split ID")
+        hashes = (self.manifest_sha256, self.rights_receipt_sha256,
+                  self.provenance_receipt_sha256, self.split_receipt_sha256)
+        if any(not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value) for value in hashes):
+            raise TrainingContractError("dataset manifest and verification receipts require SHA-256 identities")
+        if not all((self.rights_verified, self.provenance_verified, self.split_hash_verified)):
+            raise TrainingContractError("dataset rights, provenance, and split hashes must be independently verified")
+        if role == "training":
+            if self.data_plane not in {"dreamco_owned_training", "licensed_training", "user_contributed_opt_in_training"}:
+                raise TrainingContractError("training split uses a non-training data plane")
+            if self.holdout is not False or self.training_approved is not True:
+                raise TrainingContractError("training split must be approved and cannot be a holdout")
+        elif role == "holdout":
+            if self.data_plane != "evaluation_only_holdout" or self.holdout is not True or self.training_approved is not False:
+                raise TrainingContractError("private holdout must be evaluation-only and blocked from training")
+        else:
+            raise TrainingContractError("unknown dataset split role")
+
+
+@dataclass(frozen=True)
+class VerifiedDataSplitBinding:
+    training: VerifiedDatasetSplit
+    private_holdout: VerifiedDatasetSplit
+
+    def validate(self, expected_holdout_split_id: str) -> None:
+        self.training.validate("training")
+        self.private_holdout.validate("holdout")
+        if self.training.dataset_id == self.private_holdout.dataset_id:
+            raise TrainingContractError("training and private holdout must use separate dataset identities")
+        if self.training.split_id == self.private_holdout.split_id:
+            raise TrainingContractError("training and private holdout split IDs must be distinct")
+        if self.private_holdout.split_id != expected_holdout_split_id:
+            raise TrainingContractError("evaluation loader is not bound to the requested private holdout split")
 
 
 class TrainerStrategy(ABC):
@@ -120,6 +177,7 @@ def _sha256(path: Path) -> str:
 
 def certify_strategy(*, candidate: TrainerStrategy, baseline: TrainerStrategy,
                      train_records: Sequence[Mapping[str, Any]], holdout_records: Sequence[Mapping[str, Any]],
+                     data_binding: VerifiedDataSplitBinding,
                      division_target: str, suite_id: str, split_id: str,
                      checkpoint_path: str | Path, evidence_ledger: str | Path,
                      min_improvement: float = 0.0) -> TrainingEvidence:
@@ -134,6 +192,9 @@ def certify_strategy(*, candidate: TrainerStrategy, baseline: TrainerStrategy,
     if isinstance(min_improvement, bool) or not math.isfinite(min_improvement) or min_improvement < 0:
         raise TrainingContractError("min_improvement must be a finite non-negative number")
     _validate_record_splits(train_records, holdout_records)
+    if not isinstance(data_binding, VerifiedDataSplitBinding):
+        raise TrainingContractError("a verified training/private-holdout data binding is required")
+    data_binding.validate(split_id)
     started = time.monotonic()
     baseline_stats = baseline.train_step(baseline.prepare_data(train_records))
     candidate_stats = candidate.train_step(candidate.prepare_data(train_records))
@@ -169,6 +230,8 @@ def certify_strategy(*, candidate: TrainerStrategy, baseline: TrainerStrategy,
         checkpoint_sha256=_sha256(destination),
         passed_gate=passed,
         promotion_status="ELIGIBLE_FOR_SEPARATE_REVIEW" if passed else "REJECTED",
+        data_binding=asdict(data_binding),
+        data_binding_sha256=hashlib.sha256(json.dumps(asdict(data_binding), sort_keys=True).encode("utf-8")).hexdigest(),
     )
     ledger = Path(evidence_ledger)
     ledger.parent.mkdir(parents=True, exist_ok=True)
