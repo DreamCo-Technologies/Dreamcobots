@@ -77,7 +77,7 @@ The daily report preserves four separate rows, statuses, evidence, blockers, num
 2. coding_exercise_completed: real isolated sandbox execution, immutable artifact, passing tests, rubric, and independent verification.
 3. full_weight_update_completed: actual full-weight training of exactly 45,038,208 parameters, positive optimizer steps, changed tensor digests, checkpoint reload, and independent holdout/regression/safety evidence.
 
-No category implies another. A coding pass is not a weight update. A study pass is not coding mastery. A recipe or checkpoint file is not proof of training. Missing receipts remain unknown or blocked.
+No category implies another. Image distillation is a fourth independent stream; it requires a vision-capable runtime and separately rights-cleared image assets. It does not imply study, coding, or weight updates. A coding pass is not a weight update. A study pass is not coding mastery. A recipe or checkpoint file is not proof of training. Missing receipts remain unknown or blocked.
 
 The current event inbox is intentionally empty until trusted runtime producers write receipts. The HMAC secret and durable append-only event store/ingestion must be configured. Until then, actual daily study, sandbox exercise, and weight-update completions are not established.
 
