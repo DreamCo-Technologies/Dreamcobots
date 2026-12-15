@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import os
 from pathlib import Path
+from datetime import datetime, timezone
 from typing import Protocol
 
 from media_studio.rights.signing import SignerProtocol, canonical_payload_digest
@@ -53,6 +54,7 @@ class MediaProvenanceReceiptEmitter:
             "title": title,
             "output_sha256": actual_sha256,
             "duration_sec": float(duration),
+            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
             "clearances": clearances,
             "kms_key_id": self.signer.key_id,
         }
