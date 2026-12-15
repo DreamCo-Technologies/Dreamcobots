@@ -65,6 +65,8 @@ def build(domain_registry: dict[str, Any], fleet: dict[str, Any]) -> dict[str, A
                 "vocab_size": 512,
                 "algorithm": "deterministic_byte_level_bpe_with_byte_fallback",
                 "learned_merges": 244,
+                "tokenizer_learned_from_corpus": True,
+                "fit_method": "train_split_only",
                 "artifact_path": str(Path(root) / domain["artifacts"]["tokenizer"]),
                 "domain_owned": True,
                 "training_split_only": True,
