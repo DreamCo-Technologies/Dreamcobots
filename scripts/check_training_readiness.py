@@ -6,7 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
-from buddy.training.training_gate import TrainingReadinessGate
+from buddy.training.training_gate import TrainingReadinessGate, trusted_key_fingerprints_from_env
 
 
 def main() -> int:
@@ -19,7 +19,10 @@ def main() -> int:
     parser.add_argument("--workspace-root", type=Path, default=Path("."))
     args = parser.parse_args()
 
-    result = TrainingReadinessGate(args.workspace_root).evaluate(
+    result = TrainingReadinessGate(
+        args.workspace_root,
+        trusted_key_sha256=trusted_key_fingerprints_from_env(),
+    ).evaluate(
         args.target_id,
         args.config,
         source_commit_sha=args.source_commit_sha,
