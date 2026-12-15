@@ -63,7 +63,7 @@
 - A 120-target training-readiness report that shows each target's data, rights, compute, runtime, ticket, test, benchmark, checkpoint, and holdout blockers. This is a plan, not execution.
 - Per-model and fleet-level study, coding exercise, actual full-weight update, and image-distillation measurements. These are four separate categories.
 - 120 category-specific daily Bootcamp packages, 1,200 new exercises (one image-distillation task per target), G0–G6 progression, 120 learning-map images, SHA-256 package/image fingerprints, and package run controls.
-- A daily learning-cycle queue with five tasks per model target and five tasks per accessible repository: study/teach-back, coding, image exercise, benchmark/transfer, and independent grading/remediation. The queue is a work plan, not proof of execution.
+- A daily learning-cycle queue with six tasks per model target and five tasks per accessible repository: study/teach-back, coding, full-weight training request, image exercise, benchmark/transfer, and independent grading/remediation. The queue is a work plan, not proof of execution.
 - Evidence completeness, blocked stages, denominators, and truth boundaries.
 
 ## Current implementation boundaries — do not overclaim
