@@ -153,8 +153,8 @@ class TrainingStrategyCollegeTests(unittest.TestCase):
             RUNTIME_IMPLEMENTATION_STATUS["higher_order_markov_ngram"],
             {
                 "python": "implemented_unverified",
-                "c": "implemented_unverified",
-                "rust": "implemented_unverified",
+                "c": "verified",
+                "rust": "verified",
                 "swift": "verified",
             },
         )
