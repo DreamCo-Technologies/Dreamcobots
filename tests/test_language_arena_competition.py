@@ -242,6 +242,15 @@ def test_legacy_evidence_database_migrates_without_relabeling_old_hashes(tmp_pat
                       'python','DreamCo-Technologies/dreamco-language-labs',
                       1,1,2,3,128,100,80,'legacy-composite-hash',NULL)
         """)
+        conn.execute("""
+            INSERT INTO language_arena_runs (
+                recorded_at, challenge_id, track, language, owner_repo,
+                compiled, passed_tests, compile_ms, exec_ms, peak_rss_kb,
+                artifact_bytes, score, evidence_sha256, error
+            ) VALUES ('2026-01-01T00:00:00Z','OLD-ZERO','reverse_engineering',
+                      'rust','DreamCo-Technologies/dreamco-rust-runtime',
+                      1,1,2,3,0,100,80,'legacy-zero-rss',NULL)
+        """)
     LanguageArenaEngine(str(db), str(tmp_path / "review.jsonl"))
     with sqlite3.connect(db) as conn:
         row = conn.execute("""
@@ -259,6 +268,12 @@ def test_legacy_evidence_database_migrates_without_relabeling_old_hashes(tmp_pat
     assert row[6] == ""
     assert row[7] == 128 * 1024
     assert row[8] == "MEASURED"
+    with sqlite3.connect(db) as conn:
+        zero_row = conn.execute("""
+            SELECT peak_rss_bytes_value, peak_rss_status
+            FROM language_arena_runs WHERE challenge_id='OLD-ZERO'
+        """).fetchone()
+    assert zero_row == (None, "UNAVAILABLE")
 
 
 def test_unavailable_rss_is_null_and_explicitly_unavailable(tmp_path, monkeypatch):
