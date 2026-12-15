@@ -220,7 +220,8 @@ class ResearchCollectors:
                 continue
             symbol = str(row.get("name") or "")
             description = str(row.get("description") or "")
-            organism = str((row.get("organism") or {}).get("scientificname") or "")
+            organism_data = row.get("organism")
+            organism = str(organism_data.get("scientificname") or "") if isinstance(organism_data, dict) else str(organism_data or "")
             finding = f"Gene record {uid}: {symbol}; {description}; organism: {organism}".strip()
             records.append({"source_id": "ncbi_gene", "record_id": str(uid),
                             "data_classification": "public", "rights_status": "REVIEW_REQUIRED",
