@@ -228,6 +228,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             training_digest = hashlib.sha256(json.dumps(training_entries, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
             (checkpoint / "checkpoint_manifest.json").write_text(json.dumps({
                 "division_id": "DIV-TEST",
+                "tokenizer_sha256": module._tokenizer_artifact_digest(tokenizer_path),
                 "training_dataset_entries": training_entries,
                 "training_dataset_sha256": training_digest,
                 "checkpoint_sha256": module._checkpoint_bundle_digest(checkpoint),
@@ -240,6 +241,14 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertTrue(self.torch.equal(generated[:, :prompt.shape[1]], prompt))
             sampled = loaded.generate(prompt, max_new_tokens=2, do_sample=True, temperature=0.8, top_p=0.95, num_return_sequences=2)
             self.assertEqual(sampled.shape[0], 2)
+
+            from buddy.learning.byte_bpe_trainer import train_byte_bpe
+            alternate_merges = train_byte_bpe([b"ba" * 80, b"ba" * 80], vocab_size=288)["merges"]
+            alternate_tokenizer = tokenizer_module_obj.LocalByteTokenizer(300, merges=alternate_merges)
+            alternate_tokenizer.save_pretrained(tokenizer_path)
+            self.assertEqual(len(alternate_tokenizer), len(tokenizer))
+            with self.assertRaisesRegex(ValueError, "tokenizer SHA-256"):
+                module.load_local_checkpoint(checkpoint, tokenizer_path, expected_division_id="DIV-TEST")
 
 
     def test_production_trainer_rejects_non_v2_recipe_before_optimizer_steps(self):
@@ -284,6 +293,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             with self.assertRaisesRegex(PermissionError, "does not match the requested lane"):
                 module.load_local_checkpoint(result, tokenizer_path, expected_division_id="DIV-OTHER")
             self.assertEqual(evidence["backend"], "dreamco_native_torch")
+            self.assertEqual(evidence["tokenizer_sha256"], module._tokenizer_artifact_digest(tokenizer_path))
             self.assertEqual(len(evidence["training_dataset_sha256"]), 64)
             canonical_entries = [{"dataset_id": "toy-train", "division_id": "DreamData", "sha256": manifest["datasets"][0]["sha256"]}]
             release_dataset_hash = hashlib.sha256(json.dumps(canonical_entries, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
