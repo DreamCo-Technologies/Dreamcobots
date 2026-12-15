@@ -411,6 +411,15 @@ def render_markdown(report:dict[str,Any])->str:
         for x in r["workflow_runs"]:
             if x["conclusion"] in {"failure","timed_out","action_required"}:
                 lines.append(f"- [{r['repository']} · {x['name']} · run {x['run_id']}]({x['url']}) — {x['conclusion']} on {x['head_sha']}")
+    merged_rows = report.get("recently_merged_pull_requests", [])
+    lines.extend(["", "## Recently merged changes for Buddy to study", ""])
+    if not merged_rows:
+        lines.append("No recently merged pull requests were observed in the configured time window.")
+    for row in merged_rows:
+        lines.append(
+            f"- [{row['repository']} PR #{row['number']}: {row['title']}]({row['url']}) — "
+            f"merge is a lesson candidate, not proof of success; merge commit: {row.get('merge_commit_sha') or 'unavailable'}."
+        )
     lines.extend(["","## Missing repository foundations",""])
     for r in report["repositories"]:
         if r["tree"]["missing_basics"]: lines.append(f"- [{r['repository']}]({r['html_url']}): "+", ".join(r["tree"]["missing_basics"]))
