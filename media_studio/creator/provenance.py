@@ -38,7 +38,11 @@ class MediaProvenanceReceiptEmitter:
         duration = render_output.get("duration_sec")
         if not isinstance(duration, (int, float)) or duration <= 0:
             raise ValueError("Renderer must provide a positive measured duration.")
-        actual_sha256 = hashlib.sha256(output_path.read_bytes()).hexdigest()
+        output_digest = hashlib.sha256()
+        with output_path.open("rb") as rendered_file:
+            for chunk in iter(lambda: rendered_file.read(1024 * 1024), b""):
+                output_digest.update(chunk)
+        actual_sha256 = output_digest.hexdigest()
         claimed_sha256 = render_output.get("output_sha256")
         if claimed_sha256 and claimed_sha256 != actual_sha256:
             raise ValueError("TAMPER_DETECTED: renderer output hash does not match file bytes.")
