@@ -117,7 +117,19 @@ class ConsentPolicyStore:
               commercial_requested INTEGER NOT NULL,
               expires_at REAL NOT NULL,
               consumed_at REAL,
-              consumed_by TEXT
+              consumed_by TEXT,
+              requested_channels TEXT NOT NULL DEFAULT '[]',
+              requested_territories TEXT NOT NULL DEFAULT '[]',
+              allowed_transformations TEXT NOT NULL DEFAULT '[]',
+              attribution_required INTEGER NOT NULL DEFAULT 1,
+              allow_sublicensing INTEGER NOT NULL DEFAULT 0,
+              synthetic_disclosure_required INTEGER NOT NULL DEFAULT 1,
+              asset_id TEXT NOT NULL DEFAULT '',
+              intended_subject_id TEXT NOT NULL DEFAULT '',
+              requested_modality TEXT NOT NULL DEFAULT '',
+              tier TEXT NOT NULL DEFAULT 'peer_shared',
+              royalty_bps INTEGER NOT NULL DEFAULT 0,
+              price_cents INTEGER NOT NULL DEFAULT 0
             );
             CREATE TABLE IF NOT EXISTS media_consents (
               consent_id TEXT PRIMARY KEY,
@@ -139,6 +151,17 @@ class ConsentPolicyStore:
               record_key_version TEXT NOT NULL DEFAULT 'legacy',
               record_signature_algorithm TEXT NOT NULL DEFAULT 'HMAC-SHA256',
               record_signing_context TEXT NOT NULL DEFAULT 'legacy',
+              allowed_channels TEXT NOT NULL DEFAULT '[]',
+              allowed_territories TEXT NOT NULL DEFAULT '[]',
+              allowed_transformations TEXT NOT NULL DEFAULT '[]',
+              attribution_required INTEGER NOT NULL DEFAULT 1,
+              allow_sublicensing INTEGER NOT NULL DEFAULT 0,
+              synthetic_disclosure_required INTEGER NOT NULL DEFAULT 1,
+              asset_sha256 TEXT NOT NULL DEFAULT '',
+              asset_name TEXT NOT NULL DEFAULT '',
+              tier TEXT NOT NULL DEFAULT 'peer_shared',
+              royalty_bps INTEGER NOT NULL DEFAULT 0,
+              price_cents INTEGER NOT NULL DEFAULT 0,
               UNIQUE(tenant_id, asset_id)
             );
             CREATE TABLE IF NOT EXISTS media_identity_assets (
@@ -175,6 +198,40 @@ class ConsentPolicyStore:
             for column, definition in migrations.items():
                 if column not in columns:
                     db.execute(f"ALTER TABLE media_consents ADD COLUMN {column} {definition}")
+            consent_scope_migrations = {
+                "allowed_channels": "TEXT NOT NULL DEFAULT '[]'",
+                "allowed_territories": "TEXT NOT NULL DEFAULT '[]'",
+                "allowed_transformations": "TEXT NOT NULL DEFAULT '[]'",
+                "attribution_required": "INTEGER NOT NULL DEFAULT 1",
+                "allow_sublicensing": "INTEGER NOT NULL DEFAULT 0",
+                "synthetic_disclosure_required": "INTEGER NOT NULL DEFAULT 1",
+                "asset_sha256": "TEXT NOT NULL DEFAULT ''",
+                "asset_name": "TEXT NOT NULL DEFAULT ''",
+                "tier": "TEXT NOT NULL DEFAULT 'peer_shared'",
+                "royalty_bps": "INTEGER NOT NULL DEFAULT 0",
+                "price_cents": "INTEGER NOT NULL DEFAULT 0",
+            }
+            for column, definition in consent_scope_migrations.items():
+                if column not in columns:
+                    db.execute(f"ALTER TABLE media_consents ADD COLUMN {column} {definition}")
+            invite_columns = {row[1] for row in db.execute("PRAGMA table_info(media_invites)")}
+            invite_migrations = {
+                "requested_channels": "TEXT NOT NULL DEFAULT '[]'",
+                "requested_territories": "TEXT NOT NULL DEFAULT '[]'",
+                "allowed_transformations": "TEXT NOT NULL DEFAULT '[]'",
+                "attribution_required": "INTEGER NOT NULL DEFAULT 1",
+                "allow_sublicensing": "INTEGER NOT NULL DEFAULT 0",
+                "synthetic_disclosure_required": "INTEGER NOT NULL DEFAULT 1",
+                "asset_id": "TEXT NOT NULL DEFAULT ''",
+                "intended_subject_id": "TEXT NOT NULL DEFAULT ''",
+                "requested_modality": "TEXT NOT NULL DEFAULT ''",
+                "tier": "TEXT NOT NULL DEFAULT 'peer_shared'",
+                "royalty_bps": "INTEGER NOT NULL DEFAULT 0",
+                "price_cents": "INTEGER NOT NULL DEFAULT 0",
+            }
+            for column, definition in invite_migrations.items():
+                if column not in invite_columns:
+                    db.execute(f"ALTER TABLE media_invites ADD COLUMN {column} {definition}")
 
     def _audit(self, db: sqlite3.Connection, tenant_id: str, actor_id: str,
                event: str, asset_id: str, outcome: str, detail: str = "") -> None:
