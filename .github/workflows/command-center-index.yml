@@ -74,6 +74,8 @@ jobs:
         run: python3 tools/build_command_center_data_observability.py
       - name: Verify data observability snapshot is current
         run: python3 tools/build_command_center_data_observability.py --check
+      - name: Regenerate both Markdown status snapshots
+        run: python3 tools/build_documentation_catalog.py
       - name: Verify Markdown status catalog is current
         run: python3 tools/build_documentation_catalog.py --check
       - name: Verify command-center route, controls, and JavaScript syntax
