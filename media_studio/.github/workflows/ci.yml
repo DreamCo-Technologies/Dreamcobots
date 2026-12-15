@@ -38,7 +38,7 @@ jobs:
           print("Capability manifest is structurally valid and remains unverified.")
           PY
       - name: Compile Python package
-        run: python -m compileall -q core engines training scripts
+        run: python -m compileall -q core engines training rights creator commerce scripts
       - name: Run package tests
         env:
           DREAMCO_VAULT_KEY: ci-only-test-key-with-more-than-32-bytes
