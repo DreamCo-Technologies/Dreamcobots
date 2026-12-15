@@ -69,13 +69,38 @@ jobs:
             const { data: jobs } = await github.rest.actions.listJobsForWorkflowRun({
               owner: context.repo.owner, repo: context.repo.repo, run_id: runId, per_page: 100
             });
-            const failedJobs = jobs.jobs.filter(j =>
+            const failedJobs = await Promise.all(jobs.jobs.filter(j =>
               ["failure", "timed_out", "action_required"].includes(j.conclusion)
-            ).map(j => ({
-              name: j.name, conclusion: j.conclusion,
-              steps: (j.steps || []).filter(s =>
-                ["failure", "timed_out", "action_required"].includes(s.conclusion)
-              ).map(s => ({ name: s.name, conclusion: s.conclusion, number: s.number }))
+            ).map(async j => {
+              const checkRunId = Number((j.check_run_url || "").split("/").pop());
+              let annotations = [];
+              if (Number.isSafeInteger(checkRunId) && checkRunId > 0) {
+                try {
+                  const response = await github.request(
+                    "GET /repos/{owner}/{repo}/check-runs/{check_run_id}/annotations",
+                    { owner: context.repo.owner, repo: context.repo.repo, check_run_id: checkRunId, per_page: 100 }
+                  );
+                  // Keep only non-sensitive location/severity metadata. Annotation
+                  // messages may contain user-controlled text or secret-like values.
+                  annotations = (response.data || []).map(a => ({
+                    path: a.path || null,
+                    start_line: a.start_line || null,
+                    end_line: a.end_line || null,
+                    level: a.annotation_level || null
+                  }));
+                } catch (error) {
+                  core.warning(`Could not retrieve annotations for check run ${checkRunId}: ${error.message}`);
+                }
+              }
+              return {
+                name: j.name,
+                conclusion: j.conclusion,
+                steps: (j.steps || []).filter(s =>
+                  ["failure", "timed_out", "action_required"].includes(s.conclusion)
+                ).map(s => ({ name: s.name, conclusion: s.conclusion, number: s.number })),
+                annotation_count: annotations.length,
+                annotations
+              };
             }));
             const startup = run.conclusion === "startup_failure" && jobs.jobs.length === 0;
             const marker = `<!-- dreamco-ci-run:${run.id} -->`;
@@ -103,7 +128,7 @@ jobs:
               summary,
               "",
               `Jobs inspected: ${jobs.jobs.length}`,
-              `Failed jobs/steps: ${JSON.stringify(failedJobs, null, 2)}`,
+              `Failed jobs, steps, and redacted annotation locations: ${JSON.stringify(failedJobs, null, 2)}`,
               "",
               "### Required repair protocol",
               "",
