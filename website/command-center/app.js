@@ -1,4 +1,4 @@
-const tabs = ["Dashboard", "Data", "Arena", "Buddy", "Bots", "Deals", "Capabilities", "Memory", "Schedule", "Vibe", "Legal"];
+const tabs = ["Dashboard", "Data", "Docs", "Bootcamp", "Arena", "Buddy", "Bots", "Deals", "Capabilities", "Memory", "Schedule", "Vibe", "Legal"];
 let current = "Dashboard";
 
 async function api(path, opts) {
@@ -80,6 +80,48 @@ async function render() {
     </div>
     <div class="card"><h2>Data sources</h2><p>Adapter presence is not proof of a live connection.</p><div class="grid">${(data.sources || []).map(x => `<div class="card"><strong>${safe(x.kind)}</strong><p>${safe(x.files)} repository files</p><p>${safe(x.status)}</p></div>`).join("")}</div></div>
     <div class="card"><h2>Governance and coverage</h2><p>Raw dataset rows, credentials and private cards are excluded from this public snapshot.</p><p>Training requests, model artifacts and benchmark outcomes are reported separately.</p><ul>${(data.observability_gaps || []).map(x => `<li>${safe(x)}</li>`).join("")}</ul></div>`;
+  }
+  if (current === "Docs") {
+    try {
+      const response = await fetch("data/command-center/documentation-catalog.json", { cache: "no-store" });
+      if (!response.ok) throw new Error("Documentation catalog unavailable");
+      const data = await response.json();
+      const safe = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[char]));
+      const categories = ["plan_only", "needs_work", "tested", "needs_testing", "catalogued"];
+      const cards = categories.map((key) => {
+        const count = data.summary?.counts?.[key] ?? 0;
+        const percent = data.summary?.percentages?.[key] ?? 0;
+        return `<div class="card"><h3>${safe(key.replaceAll("_", " "))}</h3><strong>${count}</strong><p>${percent}% of Markdown files</p></div>`;
+      }).join("");
+      const files = (data.files || []).filter((row) => row.status === "needs_work" || row.status === "needs_testing" || row.status === "plan_only").slice(0, 60);
+      app.innerHTML = `<div class="card"><h2>Repository documentation lifecycle</h2><p>${safe(data.summary?.markdown_files || 0)} tracked Markdown files catalogued. Every file receives a lifecycle category; unverified claims are never counted as tested.</p><p>Tested status requires a matching document SHA-256, exact test commit SHA, successful CI result, HTTPS run URL, and evidence references.</p></div><div class="grid">${cards}</div><div class="card"><h2>Work queue · first 60 items</h2><p>Plan-only and needs-work documents remain visible; no files are moved or deleted by this catalog.</p><div class="log">${files.map((row) => `<p><strong>${safe(row.status.replaceAll("_", " "))}</strong> · <code>${safe(row.path)}</code><br>${safe(row.reason)}</p>`).join("")}</div></div>`;
+    } catch (error) {
+      app.innerHTML = `<div class="card"><h2>Documentation lifecycle</h2><p class="warn">${String(error.message || error)}</p><p>Run the canonical Command Center data generator to publish the repository-wide Markdown catalog.</p></div>`;
+    }
+  }
+  if (current === "Bootcamp") {
+    try {
+      const response = await fetch("data/command-center/bootcamp-readiness.json", { cache: "no-store" });
+      if (!response.ok) throw new Error("Bootcamp readiness snapshot unavailable");
+      const data = await response.json();
+      const s = data.summary || {};
+      const p = data.percentages || {};
+      const safe = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[char]));
+      const metrics = [
+        ["120 independent targets", s.independent_training_targets, p.division_catalog_coverage],
+        ["65 MasterBots", s.masterbot_targets, null],
+        ["55 domain models", s.domain_model_targets, null],
+        ["Seven colleges", s.colleges, p.college_blueprint_coverage],
+        ["G0-G6 levels", s.levels, p.G0_G6_blueprint_coverage],
+        ["Course blueprints", s.course_blueprints, p.course_blueprint_coverage],
+        ["Original lesson drafts", s.original_lesson_drafts, null],
+        ["Full-weight models trained", s.trained_full_weight_models, p.full_weight_model_training],
+        ["Courses published", s.published_courses, p.published_course_approval]
+      ];
+      app.innerHTML = `<div class="card"><h2>Buddy Bootcamp · live evidence snapshot</h2><p>Structural coverage is separate from approved course publication, actual model training, and production verification. Drafts never count as mastery or trained weights.</p></div><div class="grid">${metrics.map(([label, value, percent]) => `<div class="card"><h3>${safe(label)}</h3><strong>${safe(value ?? 0)}</strong>${percent === null ? "" : `<p>${safe(percent)}% structural or verified progress</p>`}</div>`).join("")}</div><div class="card"><h2>Image and multimodal training</h2><p>Rights-governed image intake module: ${s.vision_ingestion_module_present ? "present" : "missing"}</p><p>Vision training runtime: ${s.vision_training_module_present ? "present" : "not implemented"}</p><p>Vision evaluator: ${s.vision_evaluator_module_present ? "present" : "not implemented"}</p><p>Verified image-model training: ${safe(p.vision_model_training ?? 0)}%</p></div><div class="card"><h2>Model status counts</h2><pre>${safe(JSON.stringify(s.model_status_counts || {}, null, 2))}</pre><p class="warn">Model specs and checkpoint paths are not proof of actual weight files. No production-ready claim is made by this snapshot.</p></div><div class="card"><h2>Remaining approval gates</h2><ul>${(data.blockers || []).map(x => `<li>${safe(x)}</li>`).join("")}</ul></div>`;
+    } catch (error) {
+      app.innerHTML = `<div class="card"><h2>Buddy Bootcamp</h2><p class="warn">${String(error.message || error)}</p></div>`;
+    }
   }
   if (current === "Arena") {
     let data;
