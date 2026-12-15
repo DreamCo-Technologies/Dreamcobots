@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.metadata
 import json
+import platform
 import re
 import sys
 from pathlib import Path
@@ -102,6 +104,58 @@ def _evaluate_holdout(tokenizer, manifest, division_id, max_token_budget):
         "complete": True,
     }
 
+def _dataset_lineage(manifest, division_id, categories):
+    rows = []
+    for item in manifest.get("datasets", []):
+        if item.get("division_id") != division_id or item.get("category") not in categories:
+            continue
+        rows.append({
+            "dataset_id": item["dataset_id"],
+            "category": item["category"],
+            "sha256": item["sha256"],
+            "license_tier": item["license_tier"],
+            "policy_decision_id": item["policy_decision_id"],
+        })
+    return sorted(rows, key=lambda row: row["dataset_id"])
+
+
+def _tokenizer_file_hashes(directory: Path) -> dict[str, str]:
+    names = {"tokenizer.json", "tokenizer_config.json", "special_tokens_map.json",
+             "added_tokens.json", "vocab.json", "merges.txt", "tokenizer.model", "spiece.model"}
+    files = sorted((path for path in directory.rglob("*") if path.is_file() and path.name in names),
+                   key=lambda path: path.relative_to(directory).as_posix())
+    if not files:
+        raise ValueError("tokenizer output contains no recognized tokenizer files")
+    return {
+        path.relative_to(directory).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in files
+    }
+
+
+def _artifact_digest(file_hashes: dict[str, str]) -> str:
+    payload = json.dumps(file_hashes, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def _training_code_hashes() -> dict[str, str]:
+    paths = {
+        "train_tokenizer.py": Path(__file__).resolve(),
+        "local_byte_tokenizer.py": Path(__file__).with_name("local_byte_tokenizer.py").resolve(),
+        "byte_bpe_trainer.py": ROOT / "buddy" / "learning" / "byte_bpe_trainer.py",
+    }
+    return {
+        name: hashlib.sha256(path.read_bytes()).hexdigest()
+        for name, path in paths.items()
+    }
+
+
+def _runtime_versions() -> dict[str, str]:
+    return {
+        "python": platform.python_version(),
+        "cryptography": importlib.metadata.version("cryptography"),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description="DreamCo signed-data tokenizer trainer")
     parser.add_argument("--manifest", type=Path, required=True)
@@ -155,18 +209,35 @@ def main():
         tokenizer.save_pretrained(args.output)
         holdout = _evaluate_holdout(tokenizer, manifest, args.division_id, args.max_token_budget)
         tokenizer_path = args.output / "tokenizer.json"
+        tokenizer_files = _tokenizer_file_hashes(args.output)
+        training_lineage = _dataset_lineage(
+            manifest, args.division_id, {"study_guides", "verified_trajectories", "general_replay"}
+        )
+        holdout_lineage = _dataset_lineage(manifest, args.division_id, {"holdout_benchmarks"})
+        if not training_lineage or not holdout_lineage:
+            raise ValueError("tokenizer artifact requires signed training and separate holdout dataset lineage")
         metadata = {
             "schema": "dreamco.foundry.tokenizer_artifact.v1",
             "backend": "dreamco_local_byte",
             "algorithm": "deterministic_byte_level_bpe_with_byte_fallback",
+            "algorithm_version": "1.0.0",
             "mode": "scratch",
             "vocab_size": len(tokenizer),
             "division_id": args.division_id,
             "source_manifest_sha256": hashlib.sha256(args.manifest.read_bytes()).hexdigest(),
             "training_splits": ["train"],
             "excluded_splits": ["validation", "holdout"],
+            "normalization": {
+                "corpus": "unicode_casefold_whitespace_collapse",
+                "tokenizer": "identity",
+            },
             "policy_decisions": sorted({item["policy_decision_id"] for item in manifest["datasets"] if item.get("division_id") == args.division_id}),
+            "training_dataset_lineage": training_lineage,
+            "holdout_dataset_lineage": holdout_lineage,
+            "training_split_manifest_sha256": hashlib.sha256(json.dumps(training_lineage, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest(),
+            "holdout_split_manifest_sha256": hashlib.sha256(json.dumps(holdout_lineage, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest(),
             "special_tokens": LOCAL_SPECIAL_TOKENS,
+            "special_tokens_sha256": hashlib.sha256(json.dumps(LOCAL_SPECIAL_TOKENS, separators=(",", ":")).encode("utf-8")).hexdigest(),
             "learned_token_count": len(learned["merges"]),
             "learned_token_ids": list(range(len(LOCAL_SPECIAL_TOKENS) + 256, len(tokenizer))),
             "trainable_token_ids": list(range(len(tokenizer))),
@@ -176,8 +247,20 @@ def main():
             "training_corpus_utf8_bytes": train_stats["utf8_bytes"],
             "signed_token_budget": args.max_token_budget,
             "budget_unit": "utf8_bytes_conservative_upper_bound_for_token_count",
+            "seed": None,
+            "seed_policy": "not_applicable_deterministic_bpe_pair_frequency_then_lexical_tie_break_v1",
+            "training_code_sha256": _training_code_hashes(),
+            "runtime_versions": _runtime_versions(),
             "holdout_evaluation": holdout,
-            "tokenizer_sha256": hashlib.sha256(tokenizer_path.read_bytes()).hexdigest(),
+            "tokenizer_sha256": tokenizer_files.get("tokenizer.json"),
+            "tokenizer_files_sha256": tokenizer_files,
+            "tokenizer_artifact_sha256": _artifact_digest(tokenizer_files),
+            "rollback_policy": {
+                "previous_signed_artifacts_are_immutable": True,
+                "restore_by_tokenizer_artifact_sha256": True,
+                "retokenize_all_bound_datasets": True,
+                "invalidate_incompatible_checkpoints": True,
+            },
             "network_access": "denied",
             "network_isolation_verified": True,
             "huggingface_dependency": False,
