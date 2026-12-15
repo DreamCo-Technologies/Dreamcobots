@@ -112,6 +112,18 @@ def validate_division(directory: Path, division_key: str) -> dict[str, Any]:
                 or len(tokenizer_data.get("special_tokens", {})) != 12
                 or len(tokenizer_data.get("reserved_tokens", {})) != 244):
             raise ValueError("DreamCo local tokenizer does not satisfy the complete 512-token v2 contract")
+    elif tokenizer_data.get("schema") == "dreamco.local_byte_tokenizer.v3":
+        learned = tokenizer_data.get("learned_tokens", {})
+        learned_ids = set(learned.values()) if isinstance(learned, dict) else set()
+        if (tokenizer_data.get("vocab_size") != 512
+                or tokenizer_data.get("byte_offset") != 12
+                or len(tokenizer_data.get("special_tokens", {})) != 12
+                or len(tokenizer_data.get("merges", [])) != 244
+                or len(learned) != 244
+                or learned_ids != set(range(268, 512))
+                or tokenizer_data.get("tokenizer_learned_from_corpus") is not True
+                or tokenizer_data.get("byte_fallback") is not True):
+            raise ValueError("DreamCo local byte-BPE tokenizer does not satisfy the complete learned 512-token v3 contract")
     else:
         if not isinstance(tokenizer_data.get("model"), dict):
             raise ValueError("tokenizer.json is not a supported tokenizer artifact")
