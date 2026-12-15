@@ -1,0 +1,93 @@
+{
+  "schema": "dreamco.ci_failure_catalog.v1",
+  "snapshot_date": "2026-12-15",
+  "coverage": {
+    "gmail": {
+      "initial_unread_threads_returned": 50,
+      "subsequent_queries_rate_limited": true,
+      "reported_unread_threads": 200,
+      "historical_reconciliation_complete": false
+    },
+    "DreamCo-Technologies/Dreamcobots": {
+      "actions_total_count": 40000,
+      "recent_runs_page_size": 100,
+      "failure_or_cancelled_or_startup_failure_on_page": 6,
+      "historical_reconciliation_complete": false
+    },
+    "ireanjordan24/Dreamcobots-frontier-trust": {
+      "actions_total_count": 5016,
+      "recent_runs_page_size": 100,
+      "failure_or_cancelled_on_page": 36,
+      "historical_reconciliation_complete": false,
+      "github_issues_enabled": false
+    }
+  },
+  "incidents": [
+    {
+      "repository": "DreamCo-Technologies/Dreamcobots",
+      "workflow": "DreamCo PR Review and MR Issue Gate",
+      "run_id": 49582543227,
+      "head_sha": "0a1df0e1235e1952ea49b303152c977db35add44",
+      "conclusion": "startup_failure",
+      "jobs_returned": 0,
+      "classification": "workflow_startup_failure",
+      "status": "unresolved"
+    },
+    {
+      "repository": "DreamCo-Technologies/Dreamcobots",
+      "workflow": "DreamCo PR Review and MR Issue Gate",
+      "run_id": 49582458435,
+      "head_sha": "df76ea4a78bf35245f3df4142604769d493003b5",
+      "conclusion": "startup_failure",
+      "jobs_returned": 0,
+      "classification": "workflow_startup_failure",
+      "status": "unresolved"
+    },
+    {
+      "repository": "ireanjordan24/Dreamcobots-frontier-trust",
+      "workflow": "DreamCo Core Health",
+      "run_id": 49562004963,
+      "head_sha": "3bdc325f41253e5ef455960684a0da23367ffd9a",
+      "failing_step": "npm run buddy:fleet:e2e",
+      "root_cause": "stale reports/BOT_FLEET_E2E.md",
+      "candidate_pr": 7,
+      "status": "candidate_fix_ci_pending"
+    },
+    {
+      "repository": "ireanjordan24/Dreamcobots-frontier-trust",
+      "workflow": "Actions Failure Watch",
+      "run_id": 49562413332,
+      "head_sha": "748bdef97b482282ee1d3891918bce03dac11945",
+      "failing_step": "Close matching root-cause issues after successful verification",
+      "root_cause": "GitHub Issues disabled for repository",
+      "candidate_pr": 7,
+      "status": "candidate_fix_ci_pending"
+    },
+    {
+      "repository": "ireanjordan24/Dreamcobots-frontier-trust",
+      "workflow": "Buddy Preventive Engineering",
+      "run_id": 49562005068,
+      "root_cause": "GitHub Dependency Review API returned Forbidden",
+      "classification": "owner_permission_or_dependency_graph_blocker",
+      "status": "blocked"
+    },
+    {
+      "repository": "ireanjordan24/Dreamcobots-frontier-trust",
+      "workflow": "Dependency Review",
+      "run_id": 49562005090,
+      "root_cause": "GitHub Dependency Review API returned Forbidden",
+      "classification": "owner_permission_or_dependency_graph_blocker",
+      "status": "blocked"
+    }
+  ],
+  "resolution_policy": {
+    "requires_exact_repaired_sha": true,
+    "requires_regression_test": true,
+    "requires_dependent_required_checks": true,
+    "requires_owner_review": true,
+    "requires_post_merge_verification": true,
+    "auto_merge": false,
+    "auto_deploy": false,
+    "allow_security_gate_suppression": false
+  }
+}
