@@ -8,6 +8,7 @@ from tools.workflow_inventory import (
     WorkflowInventoryError,
     build_inventory,
     inspect_workflow,
+    _action_is_pinned,
 )
 
 
@@ -17,6 +18,11 @@ class WorkflowInventoryTests(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
         return path
+
+    def test_action_pinning_requires_full_commit_sha(self):
+        self.assertTrue(_action_is_pinned("actions/checkout@" + "a" * 40))
+        self.assertFalse(_action_is_pinned("actions/checkout@v4"))
+        self.assertFalse(_action_is_pinned("actions/checkout@abcdef"))
 
     def test_detects_broad_pr_trigger_and_unpinned_action(self):
         with tempfile.TemporaryDirectory() as tmp:
