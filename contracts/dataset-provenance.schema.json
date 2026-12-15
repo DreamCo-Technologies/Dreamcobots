@@ -14,7 +14,10 @@
     "training_permission",
     "commercial_use_permission",
     "privacy_review",
-    "signature_status"
+    "signature_status",
+    "signed_provenance_receipt",
+    "provenance_signature_base64",
+    "provenance_public_key_pem"
   ],
   "properties": {
     "schema": {
@@ -206,10 +209,16 @@
       ]
     },
     "signed_provenance_receipt": {
-      "type": [
-        "string",
-        "null"
-      ]
+      "type": "string",
+      "minLength": 1
+    },
+    "provenance_signature_base64": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provenance_public_key_pem": {
+      "type": "string",
+      "minLength": 1
     },
     "holdout_split_sha256": {
       "type": [
