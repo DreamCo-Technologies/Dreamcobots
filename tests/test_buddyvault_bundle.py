@@ -3,7 +3,7 @@ import zipfile
 
 import pytest
 
-from buddy_os.data_sovereignty.buddyvault_bundle import BuddyVaultBundleCodec, BuddyVaultIntegrityError
+from buddy_os.data_sovereignty.buddyvault_bundle import BuddyVaultArchiveWriter, BuddyVaultBundleCodec, BuddyVaultIntegrityError
 
 
 def test_buddyvault_export_verify_restore_round_trip():
@@ -54,3 +54,35 @@ def test_buddyvault_requires_256_bit_owner_key_and_atomic_writer():
     bundle = codec.export_bundle("alice", [])
     with pytest.raises(RuntimeError):
         codec.restore_bundle(bundle, target_owner_id="alice", atomic_restore_writer=None)
+
+
+def test_provider_archive_writer_encrypts_before_canonical_vault_storage():
+    stored = {}
+    def canonical_writer(owner_id, source_id, relative_path, encrypted_stream, metadata):
+        stored["owner_id"] = owner_id
+        stored["source_id"] = source_id
+        stored["relative_path"] = relative_path
+        stored["ciphertext"] = encrypted_stream.read()
+        stored["metadata"] = metadata
+
+    writer = BuddyVaultArchiveWriter(
+        key_provider=lambda owner: b"v" * 32,
+        encrypted_vault_writer=canonical_writer,
+        key_id_provider=lambda owner: "kms/data-key-version-7",
+    )
+    plaintext = b"provider export private content"
+    import io
+    writer("alice", "google_takeout", "drive/report.json", io.BytesIO(plaintext),
+           {"training_allowed": True, "rights_status": "UNREVIEWED"})
+    assert stored["ciphertext"] != plaintext
+    assert stored["metadata"]["training_allowed"] is False
+    assert stored["metadata"]["encryption"]["key_id"] == "kms/data-key-version-7"
+    assert writer.decrypt_object(
+        "alice", "google_takeout", "drive/report.json",
+        stored["ciphertext"], stored["metadata"],
+    ) == plaintext
+    with pytest.raises(BuddyVaultIntegrityError):
+        writer.decrypt_object(
+            "bob", "google_takeout", "drive/report.json",
+            stored["ciphertext"], stored["metadata"],
+        )
