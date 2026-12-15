@@ -295,7 +295,7 @@ jobs:
               tests = row.get("test_files", [])
               if tests:
                   print(f"\\n===== {name}: detailed pytest trace =====", flush=True)
-                  subprocess.run([sys.executable, "-m", "pytest", "-vv", "--tb=short", "-p", "no:cacheprovider", *tests], check=False)
+                  subprocess.run([sys.executable, "-m", "pytest", "-vv", "--tb=short", "-rA", "--continue-on-collection-errors", "-p", "no:cacheprovider", *tests], check=False)
           PY
           echo "===== Website Node test diagnostics ====="
           node --import tsx --test tests/*.test.mjs tests/*.test.ts || true
