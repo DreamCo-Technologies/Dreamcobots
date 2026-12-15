@@ -297,7 +297,17 @@ class MasterFrontierEngine:
             "latency_ms": latency_ms,
             "exit_status": exit_status,
             "status": status,
-       def run(self, objective: str, inputs: Mapping[str, Any], *,
+            "failure_code": failure_code,
+            "created_at": created_at.isoformat(),
+            "expires_at": expires_at.isoformat(),
+            "signature_algorithm": "HMAC-SHA256",
+        }
+        digest = hashlib.sha256(canonical_json(payload)).hexdigest()
+        signature = hmac.new(self.receipt_key, canonical_json({**payload, "receipt_sha256": digest}),
+                             hashlib.sha256).hexdigest()
+        return {**payload, "receipt_sha256": digest, "receipt_signature": signature}
+
+    def run(self, objective: str, inputs: Mapping[str, Any], *,
             approval_record: Mapping[str, Any] | None = None) -> dict[str, Any]:
         if not isinstance(objective, str) or not objective.strip():
             raise ValueError("objective must be a non-empty string")
