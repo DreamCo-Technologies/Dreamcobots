@@ -66,6 +66,9 @@ class WatchtowerAuthorizationBridge:
         self._approval_verifier_configured = approval_verifier is not None
         self._rights_verifier_configured = rights_verifier is not None
         self._finding_authorizer_configured = finding_authorizer is not None
+        self._approval_verifier_configured = approval_verifier is not None
+        self._rights_verifier_configured = rights_verifier is not None
+        self._finding_authorizer_configured = finding_authorizer is not None
         self._approval_verifier = approval_verifier or (lambda source_id, approval: False)
         self._rights_verifier = rights_verifier or (lambda evidence_ref, mode: False)
         self._finding_authorizer = finding_authorizer or (lambda finding: False)
