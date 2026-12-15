@@ -173,7 +173,7 @@ def main():
             "padding_side": "right",
             "special_tokens": SPECIAL_TOKENS,
         }
-        (args.output / "tokenizer_config.json").write_text(json.dumps(config, indent=2) + "\\n", encoding="utf-8")
+        (args.output / "tokenizer_config.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
         vocab = tokenizer.get_vocab()
         learned = sorted(token for token, token_id in vocab.items() if token_id >= len(SPECIAL_TOKENS) + 256)
         metadata = {
@@ -205,7 +205,7 @@ def main():
         }
         if train_stats["records"] < 1 or not learned:
             raise ValueError("local BPE training did not learn any corpus-derived vocabulary entries")
-        (args.output / "foundry-tokenizer-manifest.json").write_text(json.dumps(metadata, indent=2) + "\\n", encoding="utf-8")
+        (args.output / "foundry-tokenizer-manifest.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
         print(json.dumps({
             "status": "LOCAL_BPE_TOKENIZER_TRAINED",
             "vocab_size": metadata["vocab_size"],
