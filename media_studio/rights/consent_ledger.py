@@ -61,8 +61,10 @@ class MutualConsentVault:
                  *, signer: SignerProtocol | None = None,
                  commercial_identity_verifier: Callable[[str], bool] | None = None):
         if signer is None:
+            if os.environ.get("BUDDY_SIGNING_MODE", "kms").strip().lower() != "local_test":
+                raise RuntimeError("FAIL-CLOSED: production rights signing requires an injected KMS/HSM signer.")
             if not signing_key or len(signing_key) < 32:
-                raise ValueError("A 256-bit local test key or an injected KMS signer is required.")
+                raise ValueError("A 256-bit local test key is required in explicit local_test mode.")
             signer = LocalHmacSigner(signing_key)
         elif signing_key is not None:
             raise ValueError("Provide either signer or signing_key, not both.")
