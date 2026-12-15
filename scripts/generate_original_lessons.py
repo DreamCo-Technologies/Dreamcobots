@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate original DreamCo lesson records from the approved first-party blueprint."""
 from pathlib import Path
-from scripts.bootcamp_content_export import ROOT, compiled, export
+from bootcamp_content_export import ROOT, compiled, export
 
 if __name__ == "__main__":
     courses = compiled()["courses"]
