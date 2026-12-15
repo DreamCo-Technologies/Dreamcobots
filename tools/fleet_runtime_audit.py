@@ -439,7 +439,7 @@ def parse_pytest(res: dict[str, Any]) -> dict[str, Any]:
         return {"ran": False, "reason": "no tests collected"}
     failure_examples = [
         line.strip()[:500] for line in tail
-        if re.match(r"^(?:FAILED|ERROR)\\s+tests?/", line.strip())
+        if re.match(r"^(?:FAILED|ERROR)\s+tests?/", line.strip())
     ][:15]
     return {"ran": True, "passed": counts.get("passed", 0), "failed": counts.get("failed", 0),
             "errors": counts.get("errors", counts.get("error", 0)), "skipped": counts.get("skipped", 0),
