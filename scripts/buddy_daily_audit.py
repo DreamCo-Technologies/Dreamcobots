@@ -119,11 +119,11 @@ def scan_for_placeholders(root: Path) -> list[dict[str, Any]]:
                         })
     return violations
 
-def run_command(command: list[str], cwd: Path, output_path: Path) -> dict[str, Any]:
+def run_command(command: list[str], cwd: Path, output_path: Path, *, env: dict[str, str] | None = None) -> dict[str, Any]:
     started = time.monotonic()
     try:
         proc = subprocess.run(
-            command, cwd=cwd, capture_output=True, text=True, check=False, timeout=1800
+            command, cwd=cwd, env=env, capture_output=True, text=True, check=False, timeout=1800
         )
         output_path.write_text(proc.stdout + "\n--- STDERR ---\n" + proc.stderr, encoding="utf-8")
         return {
@@ -180,10 +180,15 @@ def main() -> int:
         }
     else:
         junit = evidence_dir / "pytest-junit.xml"
+        test_env = os.environ.copy()
+        # Media Studio tests deliberately use LocalHmacSigner fixtures. This
+        # explicit test-only mode never changes the caller's or deployed runtime.
+        test_env["BUDDY_SIGNING_MODE"] = "local_test"
         checks["pytest_contract_suite"] = run_command(
             [sys.executable, "-m", "pytest", str(TEST_ROOT), "-q", f"--junitxml={junit}"],
             REPO_ROOT,
             evidence_dir / "pytest.log",
+            env=test_env,
         )
         if junit.exists():
             checks["pytest_contract_suite"]["junit_sha256"] = sha256_file(junit)
