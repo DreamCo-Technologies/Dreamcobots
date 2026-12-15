@@ -159,7 +159,7 @@ def build(out,registry,day,workflow_url,progress_path):
       "<p>Buttons open the trusted workflow controls. Select the exact model and package inputs. A click is not an execution receipt.</p><div class='grid'>"]
     for p in packages:
         m=p["model"]; img=p["image"]
-        index.append(f"<article class='card'><img loading='lazy' src='{img}' alt='{html.escape(m['name'])} learning map'><h2>{html.escape(m['name'])}</h2><p>{m['model_class']} · 10 exercises · G0–G6</p><p><code>{html.escape(m['model_id'])}</code></p><a href='{html.escape(workflow_url,quote=True)}' target='_blank' rel='noopener'><button type='button'>Run package controls</button></a><p>Execution: not run · mastery evidence pending</p><a href='{img.rsplit("/",1)[0]}/package.json'>Package manifest</a></article>")
+        index.append(f"<article class='card'><img loading='lazy' src='{img}' alt='{html.escape(m['name'])} learning map'><h2>{html.escape(m['name'])}</h2><p>{m['model_class']} · 10 exercises · G0–G6</p><p><code>{html.escape(m['model_id'])}</code></p><a href='{html.escape(workflow_url,quote=True)}' target='_blank' rel='noopener'><button type='button'>Run package controls</button></a> <a href='{html.escape(workflow_url,quote=True)}' target='_blank' rel='noopener'><button type='button'>Rebuild daily packages</button></a><p>Execution: not run · mastery evidence pending</p><a href='{img.rsplit("/",1)[0]}/package.json'>Package manifest</a></article>")
     index.append("</div></html>")
     (out/"index.html").write_text("\n".join(index)+"\n",encoding="utf-8")
     summary={"schema":"dreamco.buddy.daily_bootcamp_catalog.v1","date":day,"target_count":120,"package_count":120,
