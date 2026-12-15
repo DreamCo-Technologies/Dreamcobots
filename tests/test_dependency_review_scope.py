@@ -32,15 +32,13 @@ class DependencyReviewScopeTests(unittest.TestCase):
         self.assertRegex(text, r"uses: actions/dependency-review-action@[0-9a-f]{40}")
         self.assertIn("fail-on-severity: high", text)
 
-    def test_workflow_is_scoped_to_dependency_and_workflow_changes(self):
+    def test_workflow_is_still_triggered_for_all_main_pull_requests(self):
         text = WORKFLOW.read_text(encoding="utf-8")
         trigger = text.split("permissions:", 1)[0]
         self.assertIn("pull_request:", trigger)
         self.assertIn("branches: [main]", trigger)
-        self.assertIn("paths:", trigger)
-        self.assertIn('"**/package.json"', trigger)
-        self.assertIn('"**/requirements*.txt"', trigger)
-        self.assertIn('".github/workflows/**"', trigger)
+        # Every main PR gets an explicit review or not-applicable result.
+        self.assertNotIn("paths:", trigger)
 
 
 if __name__ == "__main__":
