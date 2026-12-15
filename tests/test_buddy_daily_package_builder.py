@@ -144,3 +144,23 @@ def test_exercises_embed_ordered_g0_g6_learning_path_objectives(tmp_path):
         assert exercise["curriculum_stage_id"] == f"stage-{level_index}"
         assert f"Goal for level {level_index}" in exercise["prompt"]
         assert f"Practice for level {level_index}" in exercise["prompt"]
+
+
+def test_selected_package_build_is_bounded_to_one_model_and_validates_identity(tmp_path):
+    registry = make_registry(tmp_path)
+    out = tmp_path / "selected"
+    result = build(out, registry, "2026-12-14", "https://github.com/example/actions",
+        tmp_path / "no-progress.json", "master/0", "2026-12-14-masterbot-master0")
+    assert result["target_count"] == 1
+    assert result["package_count"] == 1
+    assert result["exercise_count"] == 10
+    assert result["masterbot_package_count"] == 1
+    assert result["domain_package_count"] == 0
+    assert len(list(out.glob("**/package.json"))) == 1
+    try:
+        build(tmp_path / "invalid", registry, "2026-12-14", "https://github.com/example/actions",
+            tmp_path / "no-progress.json", "master/0", "wrong-package-id")
+    except ValueError as exc:
+        assert "does not match" in str(exc)
+    else:
+        raise AssertionError("mismatched model/package pair must fail closed")
