@@ -140,30 +140,40 @@ class BuddyVaultBundleCodec:
             raise BuddyVaultIntegrityError("Bundle authentication or integrity verification failed.") from exc
 
     def restore_bundle(self, bundle: bytes, *, target_owner_id: str,
-                       atomic_restore_writer: Callable[[str, str, bytes, dict], None]) -> dict:
-        """Writer must provide transaction/rollback semantics for all-or-nothing restore."""
-        if atomic_restore_writer is None:
-            raise RuntimeError("FAIL-CLOSED: canonical vault restore writer is required.")
+                       atomic_restore_writer) -> dict:
+        """Restore through a transaction-capable canonical vault writer."""
+        required_methods = ("begin", "write", "commit", "rollback")
+        if atomic_restore_writer is None or any(
+            not callable(getattr(atomic_restore_writer, name, None)) for name in required_methods
+        ):
+            raise RuntimeError("FAIL-CLOSED: canonical vault restore writer must implement begin/write/commit/rollback.")
         verification = self.verify_bundle(bundle, expected_owner_id=target_owner_id)
         key = self._key(target_owner_id, self.key_provider)
         aead = AESGCM(key)
         restored = 0
-        with zipfile.ZipFile(io.BytesIO(bundle), "r") as archive:
-            envelope = archive.read("manifest.enc")
-            nonce = envelope[len(_MAGIC):len(_MAGIC) + 12]
-            manifest_bytes = aead.decrypt(nonce, envelope[len(_MAGIC) + 12:],
-                                          self._aad(target_owner_id, "manifest"))
-            manifest = json.loads(manifest_bytes.decode("utf-8"))
-            for record in manifest["objects"]:
-                item = archive.read(record["encrypted_path"])
-                item_nonce = item[len(_MAGIC):len(_MAGIC) + 12]
-                plaintext = aead.decrypt(item_nonce, item[len(_MAGIC) + 12:],
-                                         self._aad(target_owner_id, record["object_id"]))
-                atomic_restore_writer(target_owner_id, record["object_id"], plaintext, record["metadata"])
-                restored += 1
+        atomic_restore_writer.begin(target_owner_id)
+        try:
+            with zipfile.ZipFile(io.BytesIO(bundle), "r") as archive:
+                envelope = archive.read("manifest.enc")
+                nonce = envelope[len(_MAGIC):len(_MAGIC) + 12]
+                manifest_bytes = aead.decrypt(nonce, envelope[len(_MAGIC) + 12:],
+                                              self._aad(target_owner_id, "manifest"))
+                manifest = json.loads(manifest_bytes.decode("utf-8"))
+                for record in manifest["objects"]:
+                    item = archive.read(record["encrypted_path"])
+                    item_nonce = item[len(_MAGIC):len(_MAGIC) + 12]
+                    plaintext = aead.decrypt(item_nonce, item[len(_MAGIC) + 12:],
+                                             self._aad(target_owner_id, record["object_id"]))
+                    atomic_restore_writer.write(
+                        target_owner_id, record["object_id"], plaintext, record["metadata"]
+                    )
+                    restored += 1
+            atomic_restore_writer.commit()
+        except Exception:
+            atomic_restore_writer.rollback()
+            raise
         return {"restored": restored, "owner_id": target_owner_id,
                 "manifest_sha256": verification["manifest_sha256"]}
-
 
 class BuddyVaultArchiveWriter:
     """Encrypt each authorized provider-export member before canonical-vault storage."""
