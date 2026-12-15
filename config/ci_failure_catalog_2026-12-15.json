@@ -1165,11 +1165,11 @@
       "verification": "unresolved_failing_required_checks_and_dependency_review"
     },
     "DreamCo-Technologies/Dreamcobots#19528": {
-      "head_sha": "16111bdde3c369147d8011939ae93a289693a5fe",
+      "head_sha": "43bcfaf9588b418a63999c0b775694ef6a090523",
       "state": "open_draft",
       "checks": {
-        "queued": 23,
-        "pending": 18,
+        "queued": 30,
+        "pending": 11,
         "cancelled": 2,
         "startup_failure": 1,
         "success": 0
@@ -1184,7 +1184,7 @@
         "division-scoped SFT and DPO data reads",
         "full-weight receipts for changed parameter count, loss curve, hardware, optimizer, code hashes, runtime versions, and cost estimates"
       ],
-      "verification": "pending_exact_head_checks; no tokenizer artifact or real full-weight training run"
+      "verification": "pending_exact_head_checks; latest head has no successful checks; no tokenizer artifact or real full-weight training run"
     }
   },
   "open_issues": {
@@ -2491,8 +2491,8 @@
       },
       "DreamCo-Technologies/Dreamcobots#19528": {
         "branch": "feat/native-byte-bpe-tokenizer-training-20261215",
-        "head_sha": "16111bdde3c369147d8011939ae93a289693a5fe",
-        "workflow_run_id": 49592166846,
+        "head_sha": "43bcfaf9588b418a63999c0b775694ef6a090523",
+        "workflow_run_id": 49592744860,
         "exam_status": "BLOCKED_EXAM_MODULE_NOT_PRESENT_ON_TESTED_BRANCH"
       },
       "DreamCo-Technologies/Dreamcobots#19526": {
