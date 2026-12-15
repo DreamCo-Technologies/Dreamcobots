@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+import json
 import os
 from unittest.mock import patch
 
@@ -70,6 +71,43 @@ class SpecializedEngineTests(unittest.TestCase):
                 self.assertEqual(result["records"][0]["record_id"], "123")
                 self.assertIn("Test abstract.", result["records"][0]["abstract"])
                 self.assertFalse(result["records"][0]["training_eligible"])
+
+    def test_ncbi_gene_summary_and_chembl_activity_records_are_synthesis_ready(self):
+        class FakeResponse:
+            status = 200
+            def __init__(self, payload):
+                self.payload = json.dumps(payload).encode("utf-8")
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def read(self, limit):
+                return self.payload
+        with tempfile.TemporaryDirectory() as temp:
+            with patch.dict(os.environ, {"NCBI_EMAIL": "research@example.org",
+                                         "YOUTUBE_QUOTA_DB": str(Path(temp) / "quota.sqlite3")}):
+                gene_collector = ResearchCollectors(
+                    opener=lambda request, timeout: FakeResponse({
+                        "result": {"uids": ["101"], "101": {"name": "TP53", "description": "tumor protein p53",
+                                                            "organism": {"scientificname": "Homo sapiens"}}}
+                    }),
+                    source_authorizer=lambda source_id, authorization: source_id == "ncbi_gene" and authorization == "approved",
+                )
+                gene = gene_collector.ncbi_gene_summaries(["101"], authorization="approved")
+                self.assertEqual(gene["records"][0]["record_id"], "101")
+                self.assertEqual(gene["records"][0]["data_classification"], "public")
+                chembl_collector = ResearchCollectors(
+                    opener=lambda request, timeout: FakeResponse({
+                        "activities": [{"activity_id": 7, "molecule_chembl_id": "CHEMBL2",
+                                        "assay_chembl_id": "CHEMBL3", "standard_type": "IC50",
+                                        "standard_value": "50", "standard_units": "nM", "pchembl_value": "7.3"}]
+                    }),
+                    source_authorizer=lambda source_id, authorization: source_id == "chembl" and authorization == "approved",
+                )
+                chembl = chembl_collector.chembl_activity_search("CHEMBL123", authorization="approved")
+                self.assertEqual(chembl["records"][0]["record_id"], "7")
+                self.assertIn("IC50", chembl["records"][0]["finding"])
+                self.assertEqual(chembl["records"][0]["data_classification"], "public")
 
     def test_rd_hypothesis_needs_multiple_evidence_records(self):
         with self.assertRaises(ValueError):
