@@ -273,8 +273,12 @@ def load_recipe(path: Path, training_target_kind: str | None = None, training_ta
                 or tokenizer.get("division_owned") is not True
                 or tokenizer.get("fit_split") != "train"):
             raise ValueError("recipe v2 tokenizer must match the native 12-token byte fallback and be division-owned")
-        if tokenizer.get("algorithm") != "DreamCo native byte-fallback tokenizer":
-            raise ValueError("recipe v2 must use the canonical native byte-fallback tokenizer")
+        if tokenizer.get("algorithm") != "DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback":
+            raise ValueError("recipe v2 must use the canonical native byte-level BPE tokenizer")
+        if (tokenizer.get("learned_merges") != 244
+                or tokenizer.get("requires_corpus_learned_tokenizer") is not True
+                or tokenizer.get("tokenizer_fit_method") != "deterministic_byte_level_bpe_train_split_only"):
+            raise PermissionError("recipe v3 requires 244 corpus-learned BPE merges fitted only on the train split")
         if not recipe.get("model_id") or recipe.get("run_name") != recipe.get("model_id") or not recipe.get("model_version"):
             raise ValueError("recipe v2 requires a canonical model ID, matching run_name, and version")
         if (contract.get("full_parameter_target") != 45038208
@@ -904,6 +908,8 @@ def main():
             raise PermissionError("optimizer execution requires --readiness-config and all five readiness checks")
         if args.estimated_cost_usd <= 0 or args.estimated_gpu_hours <= 0:
             raise PermissionError("optimizer execution requires positive estimated cost and GPU-hour limits")
+    manifest["_estimated_cost_usd"] = args.estimated_cost_usd
+    manifest["_estimated_gpu_hours"] = args.estimated_gpu_hours
     manifest["_recipe_sha256"] = hashlib.sha256(args.recipe.read_bytes()).hexdigest()
     manifest["_tokenizer_sha256"] = tokenizer_digest(args.tokenizer)
     manifest["_shard_manifest_sha256"] = (

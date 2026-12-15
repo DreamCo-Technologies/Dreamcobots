@@ -51,8 +51,11 @@ def exact_45m_recipe():
             "positional_embedding": "rotary_parameter_free",
         },
         "tokenizer": {
-            "algorithm": "DreamCo native byte-fallback tokenizer",
+            "algorithm": "DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback",
             "vocab_size": 512,
+            "learned_merges": 244,
+            "requires_corpus_learned_tokenizer": True,
+            "tokenizer_fit_method": "deterministic_byte_level_bpe_train_split_only",
             "division_owned": True,
             "fit_split": "train",
             "special_tokens": special_tokens,
@@ -103,6 +106,70 @@ weights_spec.loader.exec_module(weights_module)
 
 
 class NativeLocalScratchTrainerTests(unittest.TestCase):
+    def _write_lane_manifest(self, root, category, records):
+        guardrails = importlib.import_module("stages.05_model_foundry.guardrails")
+        datasets = []
+        for index, (division_id, payload) in enumerate(records, 1):
+            task_id = next(
+                f"{division_id}-task-{value}" for value in range(1000)
+                if guardrails.split_name(f"{division_id}-task-{value}") == "train"
+            )
+            row = {"task_id": task_id, "division_id": division_id, **payload}
+            path = root / f"{category}-{index}.jsonl"
+            path.write_text(json.dumps(row) + "\n", encoding="utf-8")
+            datasets.append({
+                "dataset_id": f"{category}-{index}", "division_id": division_id,
+                "category": category, "license_tier": "DREAMCO_ORIGINAL",
+                "commercial_use": True, "policy_decision_id": f"POL-{category}-{index}",
+                "approved_by": "DreamCo Owner",
+                "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                "_resolved_path": str(path),
+            })
+        return {"datasets": datasets}
+
+    def test_native_sft_masks_non_assistant_tokens_and_isolates_division(self):
+        tokenizer_module = importlib.util.spec_from_file_location("dreamco_sft_tokenizer", STAGE_DIR / "local_byte_tokenizer.py")
+        tokenizer_module_obj = importlib.util.module_from_spec(tokenizer_module)
+        tokenizer_module.loader.exec_module(tokenizer_module_obj)
+        tokenizer = tokenizer_module_obj.LocalByteTokenizer(512)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = self._write_lane_manifest(root, "study_guides", [
+                ("DIV-01", {"messages": [{"role": "assistant", "content": "LANE_ONE_ONLY"}]}),
+                ("DIV-02", {"messages": [{"role": "assistant", "content": "LANE_TWO_ONLY"}]}),
+            ])
+            dataset = module._sft_dataset(manifest, tokenizer, 256, "DIV-01")
+            self.assertEqual(len(dataset), 1)
+            item = dataset[0]
+            decoded = tokenizer.decode(item["input_ids"].tolist())
+            self.assertIn("LANE_ONE_ONLY", decoded)
+            self.assertNotIn("LANE_TWO_ONLY", decoded)
+            self.assertTrue((item["labels"] != -100).any().item())
+
+    def test_native_dpo_preferences_are_division_scoped(self):
+        tokenizer_module = importlib.util.spec_from_file_location("dreamco_dpo_tokenizer", STAGE_DIR / "local_byte_tokenizer.py")
+        tokenizer_module_obj = importlib.util.module_from_spec(tokenizer_module)
+        tokenizer_module.loader.exec_module(tokenizer_module_obj)
+        tokenizer = tokenizer_module_obj.LocalByteTokenizer(512)
+        evidence = {
+            "sandbox_run_id": "run-good", "rejected_sandbox_run_id": "run-bad",
+            "grader_version": "grader-v1", "test_suite_sha256": "a" * 64,
+            "rubric_sha256": "b" * 64, "grader_attestation_sha256": "c" * 64,
+            "rejected_grader_attestation_sha256": "d" * 64,
+            "chosen_status": "LAB_PASSED", "teach_back_verified": True,
+            "rejected_status": "LAB_FAILED",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = self._write_lane_manifest(root, "verified_preferences", [
+                ("DIV-01", {"prompt": "prompt", "chosen": "CHOSEN_LANE_ONE", "rejected": "bad-one", **evidence}),
+                ("DIV-02", {"prompt": "prompt", "chosen": "CHOSEN_LANE_TWO", "rejected": "bad-two", **evidence}),
+            ])
+            pairs = module._dpo_pairs(manifest, tokenizer, 256, "DIV-01")
+            self.assertEqual(len(pairs), 1)
+            self.assertIn("CHOSEN_LANE_ONE", tokenizer.decode(pairs[0][0]))
+            self.assertNotIn("CHOSEN_LANE_TWO", tokenizer.decode(pairs[0][0]))
+
     def test_network_namespace_contract_requires_isolated_loopback_only(self):
         self.assertTrue(weights_module.network_namespace_isolated("net:[100]", "net:[1]", {"lo"}))
         self.assertFalse(weights_module.network_namespace_isolated("net:[1]", "net:[1]", {"lo"}))
@@ -221,10 +288,15 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             tokenizer.save_pretrained(tokenizer_path)
             save_file({key: value.detach().cpu().contiguous() for key, value in model.state_dict().items()}, str(checkpoint / "model.safetensors"))
             (checkpoint / "config.json").write_text(json.dumps(config), encoding="utf-8")
-            training_entries = [{"dataset_id": "fixture-train", "division_id": "DIV-TEST", "sha256": "a" * 64}]
+            training_entries = [{
+                "dataset_id": "fixture-train", "division_id": "DIV-TEST",
+                "category": "study_guides", "license_tier": "DREAMCO_ORIGINAL",
+                "policy_decision_id": "POL-FIXTURE", "sha256": "a" * 64,
+            }]
             training_digest = hashlib.sha256(json.dumps(training_entries, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
             (checkpoint / "checkpoint_manifest.json").write_text(json.dumps({
                 "division_id": "DIV-TEST",
+                "tokenizer_sha256": module._tokenizer_artifact_digest(tokenizer_path),
                 "training_dataset_entries": training_entries,
                 "training_dataset_sha256": training_digest,
                 "checkpoint_sha256": module._checkpoint_bundle_digest(checkpoint),
@@ -237,6 +309,14 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertTrue(self.torch.equal(generated[:, :prompt.shape[1]], prompt))
             sampled = loaded.generate(prompt, max_new_tokens=2, do_sample=True, temperature=0.8, top_p=0.95, num_return_sequences=2)
             self.assertEqual(sampled.shape[0], 2)
+
+            from buddy.learning.byte_bpe_trainer import train_byte_bpe
+            alternate_merges = train_byte_bpe([b"ba" * 80, b"ba" * 80], vocab_size=288)["merges"]
+            alternate_tokenizer = tokenizer_module_obj.LocalByteTokenizer(300, merges=alternate_merges)
+            alternate_tokenizer.save_pretrained(tokenizer_path)
+            self.assertEqual(len(alternate_tokenizer), len(tokenizer))
+            with self.assertRaisesRegex(ValueError, "tokenizer SHA-256"):
+                module.load_local_checkpoint(checkpoint, tokenizer_path, expected_division_id="DIV-TEST")
 
 
     def test_production_trainer_rejects_non_v2_recipe_before_optimizer_steps(self):
@@ -268,6 +348,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             }
             manifest = {"_source_manifest_sha256": "a" * 64, "datasets": [{
                 "dataset_id": "toy-train", "division_id": "DreamData", "category": "general_replay", "splits": ["train"],
+                "license_tier": "DREAMCO_ORIGINAL", "policy_decision_id": "POL-TOY",
                 "sha256": hashlib.sha256(shard.read_bytes()).hexdigest(),
             }]}
             output = root / "checkpoint"
@@ -281,8 +362,13 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             with self.assertRaisesRegex(PermissionError, "does not match the requested lane"):
                 module.load_local_checkpoint(result, tokenizer_path, expected_division_id="DIV-OTHER")
             self.assertEqual(evidence["backend"], "dreamco_native_torch")
+            self.assertEqual(evidence["tokenizer_sha256"], module._tokenizer_artifact_digest(tokenizer_path))
             self.assertEqual(len(evidence["training_dataset_sha256"]), 64)
-            canonical_entries = [{"dataset_id": "toy-train", "division_id": "DreamData", "sha256": manifest["datasets"][0]["sha256"]}]
+            canonical_entries = [{
+                "dataset_id": "toy-train", "division_id": "DreamData",
+                "category": "general_replay", "license_tier": "DREAMCO_ORIGINAL",
+                "policy_decision_id": "POL-TOY", "sha256": manifest["datasets"][0]["sha256"],
+            }]
             release_dataset_hash = hashlib.sha256(json.dumps(canonical_entries, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
             self.assertEqual(evidence["training_dataset_sha256"], release_dataset_hash)
             self.assertEqual(evidence["network_access"], "not_verified")
@@ -293,6 +379,22 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertTrue(evidence["weight_updates_started"])
             self.assertGreater(evidence["optimizer_steps"], 0)
             self.assertNotEqual(evidence["before_weights_sha256"], evidence["after_weights_sha256"])
+            self.assertGreater(evidence["changed_parameter_count"], 0)
+            self.assertTrue(evidence["changed_parameter_names"])
+            loss_curve = result / "loss_curve.json"
+            self.assertTrue(loss_curve.is_file())
+            self.assertEqual(evidence["loss_curve_sha256"], hashlib.sha256(loss_curve.read_bytes()).hexdigest())
+            self.assertEqual(json.loads(loss_curve.read_text(encoding="utf-8"))["training_loss_points"], evidence["training_loss_points"])
+            self.assertEqual(evidence["optimizer"], "AdamW")
+            self.assertEqual(evidence["scheduler"], "none")
+            self.assertTrue(evidence["hardware"]["device"])
+            self.assertEqual(set(evidence["training_code_sha256"]), {
+                "local_scratch_trainer.py", "train_weights.py", "guardrails.py"
+            })
+            self.assertTrue(all(len(value) == 64 for value in evidence["training_code_sha256"].values()))
+            self.assertIn("python", evidence["runtime_versions"])
+            self.assertIn("torch", evidence["runtime_versions"])
+            self.assertIn("cryptography", evidence["runtime_versions"])
             self.assertTrue(np.isfinite(evidence["training_loss"]))
             optimizer_state = result / "optimizer_state.pt"
             self.assertTrue(optimizer_state.is_file())
@@ -303,10 +405,25 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertEqual(evaluator.checkpoint_digest(result), evidence["checkpoint_sha256"])
             self.assertEqual(hashlib.sha256((result / "model.safetensors").read_bytes()).hexdigest(), evidence["weights_sha256"])
 
-    def test_exact_45m_cpu_one_step_training_is_offline_and_updates_weights(self):
+    def test_exact_45m_cpu_one_step_training_uses_learned_bpe_and_updates_weights(self):
         from local_byte_tokenizer import LocalByteTokenizer
+        from buddy.learning.byte_bpe_trainer import train_byte_bpe
         self.torch.set_num_threads(2)
-        tokenizer = LocalByteTokenizer(512)
+        terms = [
+            "dreamco", "buddy", "assistant", "repository", "curriculum",
+            "workflow", "tokenizer", "model", "training", "verified",
+            "sandbox", "python", "rust", "swift", "numpy", "evidence",
+            "division", "benchmark", "checkpoint", "holdout", "optimizer",
+            "dataset", "manifest", "consent", "evaluation",
+        ]
+        rows = []
+        for index in range(500):
+            a, b = terms[index % len(terms)], terms[(index * 7 + 3) % len(terms)]
+            d, e = terms[(index * 11 + 5) % len(terms)], terms[(index * 13 + 9) % len(terms)]
+            rows.append(f"{a} {b} {d} {e} {a} {b} {index:04d}".encode("utf-8"))
+        trained = train_byte_bpe(rows + rows, vocab_size=500)
+        self.assertEqual(trained["vocab_size"], 500)
+        tokenizer = LocalByteTokenizer(512, merges=trained["merges"])
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             tokenizer_path = root / "tokenizer"

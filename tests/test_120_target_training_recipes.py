@@ -50,6 +50,13 @@ class Independent120TargetRecipeTests(unittest.TestCase):
                 self.assertEqual(recipe["independent_model_contract"]["adapter_only_is_not_compliant"], True)
                 self.assertFalse(Path(recipe["artifact_dir"]).is_absolute())
                 self.assertEqual(recipe["dataset"]["holdout_used_for_training"], False)
+                tokenizer = recipe["tokenizer"]
+                self.assertEqual(tokenizer["algorithm"], "DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback")
+                self.assertEqual(tokenizer["vocab_size"], 512)
+                self.assertEqual(tokenizer["learned_merges"], 244)
+                self.assertTrue(tokenizer["requires_corpus_learned_tokenizer"])
+                self.assertEqual(tokenizer["tokenizer_fit_method"], "deterministic_byte_level_bpe_train_split_only")
+                self.assertEqual(tokenizer["fit_split"], "train")
 
     def test_all_120_targets_declare_independent_lineage_optimizer_and_checkpoint(self):
         required = {

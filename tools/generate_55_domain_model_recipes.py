@@ -61,8 +61,12 @@ def build(domain_registry: dict[str, Any], fleet: dict[str, Any]) -> dict[str, A
             "shared_trainable_weights": False,
             "adapter_only_qualifies": False,
             "tokenizer": {
-                "schema": "dreamco.local_byte_tokenizer.v2",
+                "schema": "dreamco.local_byte_tokenizer.v3",
                 "vocab_size": 512,
+                "algorithm": "deterministic_byte_level_bpe_with_byte_fallback",
+                "learned_merges": 244,
+                "requires_corpus_learned_tokenizer": True,
+                "fit_method": "train_split_only",
                 "artifact_path": str(Path(root) / domain["artifacts"]["tokenizer"]),
                 "domain_owned": True,
                 "training_split_only": True,
