@@ -215,7 +215,7 @@ def verify_execution_receipt(receipt: Mapping[str, Any], key: bytes) -> bool:
 
 
 class MasterFrontierEngine:
-    """Objective to policy to capability to sandbox to verifier to receipt to state commit."""
+    """Objective, policy, capability, sandbox, verifier, receipt, and state commit."""
 
     def __init__(self, *, commit_sha: str, principal_id: str,
                  policy_check: Callable[[str, Mapping[str, Any]], bool],
