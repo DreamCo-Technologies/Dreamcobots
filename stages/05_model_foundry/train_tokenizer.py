@@ -84,10 +84,11 @@ def _evaluate_holdout(tokenizer, manifest, division_id, max_token_budget):
     """Evaluate BPE coverage on the private holdout without fitting on it."""
     records = byte_count = token_count = unknown_count = 0
     for text in corpus(manifest, division_id, split="holdout"):
-        encoded = tokenizer.encode(text)
-        byte_count += len(text.encode("utf-8"))
+        encoded_bytes = len(text.encode("utf-8"))
+        byte_count += encoded_bytes
         if byte_count > max_token_budget:
             raise ValueError("private holdout exceeds the signed tokenizer evaluation budget")
+        encoded = tokenizer.encode(text)
         records += 1
         token_count += len(encoded)
         unknown_count += sum(token_id == tokenizer.unk_token_id for token_id in encoded)
