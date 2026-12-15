@@ -1,4 +1,4 @@
-const tabs = ["Dashboard", "Data", "Buddy", "Bots", "Deals", "Opportunities", "Capabilities", "Memory", "Schedule", "Vibe", "Legal"];
+const tabs = ["Dashboard", "Data", "Docs", "Buddy", "Bots", "Deals", "Opportunities", "Capabilities", "Memory", "Schedule", "Vibe", "Legal"];
 let current = "Dashboard";
 
 async function api(path, opts) {
@@ -24,6 +24,7 @@ async function localApi(path, opts) {
   if (path === "/api/health") return { status: "ok", host: 'pages', bots: bots.length, mode: "local" };
   if (path.startsWith("/api/bots")) return { total: bots.length, bots: bots.slice(0, 200) };
   if (path === "/api/export/investor") return { dealsScored: 0, memoryItems: 0, revenue: "not connected" };
+  if (path === "/api/vibe/build") return { status: "API_UNAVAILABLE", detail: "The project build API is unavailable in this static fallback. Connect the Buddy OS build service to create a project." };
   if (path === "/api/capabilities") return { capabilities: [{ name: "Buddy router", status: "live" }, { name: "Voice", status: "needs_key" }] };
   if (path === "/api/memory") return { memory: [] };
   if (path === "/api/schedule") return { schedules: [] };
@@ -192,6 +193,54 @@ async function render() {
       app.appendChild(notice);
     }
   }
+  if (current === "Docs") {
+    let data;
+    try {
+      let response;
+      for (const path of ["data/command-center/documentation-status.json", "command-center/data/documentation-status.json"]) {
+        response = await fetch(path, { cache: "no-store" });
+        if (response.ok) break;
+      }
+      if (!response || !response.ok) throw new Error("Documentation catalog is not published yet.");
+      data = await response.json();
+    } catch (error) {
+      app.innerHTML = '<div class="card"><h2>Repository documentation</h2><p class="warn">Documentation status snapshot unavailable. Run tools/build_documentation_catalog.py and publish its generated JSON.</p></div>';
+      return;
+    }
+    const safe = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[char]));
+    const summary = data.summary || {};
+    const counts = summary.status_counts || {};
+    const statuses = ["plan", "needs_work", "tested", "needs_testing"];
+    app.innerHTML = `
+      <div class="grid">
+        <div class="card"><h2>Repository files</h2><p class="ok">${safe(summary.repository_file_count ?? 0)}</p></div>
+        <div class="card"><h2>Markdown files</h2><p class="ok">${safe(summary.markdown_file_count ?? 0)}</p></div>
+        <div class="card"><h2>Catalog coverage</h2><p>${safe(summary.classification_coverage_percent ?? 0)}%</p></div>
+        <div class="card"><h2>Top-level areas</h2><p>${safe(summary.top_level_areas ?? 0)}</p></div>
+      </div>
+      <div class="grid">${statuses.map(status => {
+        const row = counts[status] || {count: 0, percent: 0};
+        return `<div class="card"><h2>${safe(status.replaceAll("_", " "))}</h2><p class="ok">${safe(row.count)}</p><p>${safe(row.percent)}%</p></div>`;
+      }).join("")}</div>
+      <div class="card"><h2>Markdown status catalog</h2>
+        <p>Path-based plan and needs-work labels are triage hints. "Tested" requires an exact current commit, a GitHub Actions run and tracked tests. Unknown documents default to needs testing.</p>
+        <input id="docs-search" placeholder="Search document paths" />
+        <select id="docs-filter"><option value="all">All statuses</option>${statuses.map(x => `<option value="${x}">${x.replaceAll("_", " ")}</option>`).join("")}</select>
+        <p id="docs-result-count"></p><div id="docs-results"></div>
+      </div>`;
+    const draw = () => {
+      const query = document.getElementById("docs-search").value.toLowerCase();
+      const filter = document.getElementById("docs-filter").value;
+      const rows = (data.items || []).filter(item =>
+        (filter === "all" || item.status === filter) && item.path.toLowerCase().includes(query));
+      document.getElementById("docs-result-count").textContent = `${rows.length} matching documents; showing first 100.`;
+      document.getElementById("docs-results").innerHTML = rows.slice(0, 100).map(item =>
+        `<div class="card"><strong>${safe(item.path)}</strong><p>${safe(item.status)} · ${safe(item.basis)}</p><p>${safe(item.reason)}</p></div>`).join("") || "<p>No documents match this filter.</p>";
+    };
+    document.getElementById("docs-search").oninput = draw;
+    document.getElementById("docs-filter").onchange = draw;
+    draw();
+  }
   if (current === "Buddy") {
     app.innerHTML = `<form id="chat"><textarea id="msg" rows="4" placeholder="Ask Buddy to route a task"></textarea><button class="primary">Send</button></form><div class="log" id="log"></div>`;
     document.getElementById("chat").onsubmit = async (e) => {
@@ -237,8 +286,55 @@ async function render() {
     document.getElementById("sch").onsubmit = async (e) => { e.preventDefault(); await api("/api/schedule", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ slug: document.getElementById("slug").value, everyMinutes: document.getElementById("mins").value }) }); render(); };
   }
   if (current === "Vibe") {
-    app.innerHTML = `<form id="vibe"><select id="mode"><option>code</option><option>game</option><option>lesson</option><option>simulation</option></select><input id="prompt" placeholder="What should Buddy build?" /><button class="primary">Build</button></form><pre class="log" id="art"></pre>`;
-    document.getElementById("vibe").onsubmit = async (e) => { e.preventDefault(); const data = await api("/api/vibe/build", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ mode: document.getElementById("mode").value, prompt: document.getElementById("prompt").value }) }); document.getElementById("art").textContent = data.artifact; };
+    app.innerHTML = `<div class="card"><h2>Build a project with Buddy</h2><p>Buddy prepares a starter workspace and ZIP. Running generated code, automated tests, previews and production deployment are separate verified stages.</p>
+      <form id="vibe">
+        <input id="project-name" maxlength="120" required placeholder="Project name" />
+        <select id="domain">
+          <option value="software">Software / Micro-SaaS</option>
+          <option value="video_game">Video game</option>
+          <option value="3d_prototype">3D prototype</option>
+          <option value="hardware_invention">Hardware invention</option>
+          <option value="robotics">Robotics</option>
+        </select>
+        <textarea id="prompt" maxlength="8000" required rows="5" placeholder="Describe what Buddy should build, who it helps, and what success looks like."></textarea>
+        <button class="primary">Create starter project</button>
+      </form>
+      <div class="log" id="art" aria-live="polite"></div>
+    </div>`;
+    document.getElementById("vibe").onsubmit = async (e) => {
+      e.preventDefault();
+      const result = document.getElementById("art");
+      result.textContent = "Preparing your project scaffold…";
+      try {
+        const data = await api("/api/vibe/build", {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+            project_name: document.getElementById("project-name").value,
+            domain: document.getElementById("domain").value,
+            vibe_prompt: document.getElementById("prompt").value,
+            constraints: []
+          })
+        });
+        result.replaceChildren();
+        const message = document.createElement("p");
+        message.textContent = data.download_url
+          ? `Starter scaffold created: ${data.files_created?.length ?? 0} files. Verification: ${data.verification_status || "not externally verified"}.`
+          : data.detail || "The build service did not return a project artifact.";
+        result.append(message);
+        if (data.download_url) {
+          const link = document.createElement("a");
+          link.href = data.download_url;
+          link.textContent = "Download project ZIP";
+          link.rel = "noopener";
+          result.append(link);
+        }
+        const note = document.createElement("p");
+        note.textContent = "Scaffolding is not a passing test, running preview or production deployment. Those stages need separate evidence.";
+        result.append(note);
+      } catch (error) {
+        result.textContent = `Project build failed: ${error.message || "unknown error"}`;
+      }
+    };
   }
   if (current === "Legal") {
     const terms = await api("/api/legal/terms");
