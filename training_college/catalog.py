@@ -278,6 +278,8 @@ for _college in COLLEGES:
 # whose Swift Platform CI passed on commit 9e24be960b315eaa865511ff52e42231f87c41e3.
 RUNTIME_IMPLEMENTATION_STATUS["higher_order_markov_ngram"].update({
     "python": "implemented_unverified",
+    "c": "implemented_unverified",
+    "rust": "implemented_unverified",
     "swift": "verified",
 })
 
