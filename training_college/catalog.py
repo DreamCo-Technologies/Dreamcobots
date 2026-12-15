@@ -184,6 +184,8 @@ COLLEGES = (
         "hyperdimensional_computing": "planned",
         "bloom_filter_count_min_sketch": "planned",
         "workflow_state_markov_chain": "planned",
+        "tfidf_bm25": "planned",
+        "decision_trees_gbdt": "planned",
     }},
     {"college_id": "college_1_foundation", "name": "Foundation & Pretraining", "focus": "Representation learning and general-purpose pretraining", "strategies": {
         "causal_language_modeling": "planned",
@@ -269,6 +271,7 @@ def validate_catalog() -> list[str]:
     if len(expected) != len(CLASSICAL_METHODS):
         errors.append("classical method IDs must be unique")
     seen: dict[str, str] = {}
+    valid_statuses = {"implemented", "planned"}
     for index, college in enumerate(COLLEGES):
         college_id = college.get("college_id", "")
         if not college_id.startswith(f"college_{index}_"):
@@ -276,7 +279,7 @@ def validate_catalog() -> list[str]:
         if not college.get("strategies"):
             errors.append(f"{college_id} has no strategy declarations")
         for strategy_id, status in college.get("strategies", {}).items():
-            if status not in {"implemented", "planned"}:
+            if status not in valid_statuses:
                 errors.append(f"{strategy_id} has an invalid implementation status")
             if strategy_id in expected:
                 if strategy_id in seen:
