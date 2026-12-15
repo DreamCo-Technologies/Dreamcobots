@@ -41,8 +41,8 @@ Current PR #19477 head is `3e59ae18f08ab01c91e42076d3efa767e8ce1b1a`; one check 
 
 ## Latest exact-head status
 
-- Dreamcobots PR #19526 head `302ff8ae0b16842ca3265ccc88155ab042a4064b`: 2 checks queued at the latest poll; no successful exact-head verification recorded yet.
-- Frontier Trust PR #7 head `8815425c157a09b6420eddd5330db1da6bfeb6bb`: no checks recorded yet; mergeability is currently false. The previous head's 20 `action_required` zero-job workflow runs require repository owner approval.
+- Dreamcobots PR #19526 head `23adbc5239a8a04d45124a0a513613c2db2b98b7`: 20 checks queued and 6 skipped at the latest poll; no successful exact-head verification recorded yet.
+- Frontier Trust PR #7 head `8815425c157a09b6420eddd5330db1da6bfeb6bb`: no checks recorded yet; mergeability currently reports true. The previous head's 20 `action_required` zero-job workflow runs require repository owner approval before rerunning on the latest head.
 - These states are intentionally recorded as pending/blocked, not failed test outcomes and not passes.
 
 ## Annotation evidence
