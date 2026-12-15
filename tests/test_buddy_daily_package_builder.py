@@ -70,3 +70,24 @@ def test_daily_scenarios_change_with_day_for_same_target(tmp_path):
     a = json.loads(next(first.glob("**/package.json")).read_text(encoding="utf-8"))
     b = json.loads(next(second.glob("**/package.json")).read_text(encoding="utf-8"))
     assert [x["scenario"] for x in a["exercises"]] != [x["scenario"] for x in b["exercises"]]
+
+
+def test_packages_use_canonical_masterbot_missions_and_domain_profiles(tmp_path):
+    registry = make_registry(tmp_path)
+    mission = {"divisions":[{"masterbot_name":"Master0","mission":"Manage safe fleet observability.",
+        "focus_areas":["telemetry","reliability"],"serves":["platform teams"],"outcome":"Verified service health."}]}
+    (tmp_path / "masterbot-65-mission-contracts.json").write_text(json.dumps(mission), encoding="utf-8")
+    divisions = tmp_path / "divisions"
+    divisions.mkdir()
+    (divisions / "domain0.json").write_text(json.dumps({"mission":"Study domain-specific agricultural systems.",
+        "domainProfile":{"focusAreas":["soil","crop health"],"outcome":"Evidence-based crop decisions."}}), encoding="utf-8")
+    out = tmp_path / "out"
+    build(out, registry, "2026-12-14", "https://github.com/example/actions", tmp_path / "no-progress.json")
+    master = json.loads((out / "masterbot" / "master0" / "package.json").read_text(encoding="utf-8"))
+    domain = json.loads((out / "domain" / "domain0" / "package.json").read_text(encoding="utf-8"))
+    assert master["model"]["mission"] == "Manage safe fleet observability."
+    assert "telemetry" in master["model"]["focus_areas"]
+    assert domain["model"]["mission"] == "Study domain-specific agricultural systems."
+    assert "soil" in domain["model"]["focus_areas"]
+    assert master["curriculum_source_status"] == "MISSION_PROFILE_FOUND"
+    assert domain["curriculum_source_status"] == "MISSION_PROFILE_FOUND"
