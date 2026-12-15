@@ -45,9 +45,13 @@ def complete_json(provider: str, model: str, messages: list[dict[str, str]], *,
     elif provider == "anthropic":
         from buddy.models.native_provider_runtime import anthropic_messages
         allowed = [x.strip() for x in os.environ.get("DREAMCO_ANTHROPIC_ALLOWED_MODELS", "").split(",") if x.strip()]
-        result = anthropic_messages(model, messages, allowed_models=allowed,
+        system_text = "\\n".join(item["content"] for item in messages if item["role"] == "system")
+        anthropic_messages_list = [item for item in messages if item["role"] != "system"]
+        if not anthropic_messages_list:
+            raise LLMClientError("anthropic_requires_at_least_one_user_or_assistant_message")
+        result = anthropic_messages(model, anthropic_messages_list, allowed_models=allowed,
                                     paid_approval_id=paid_approval_id, max_tokens=max_tokens,
-                                    timeout_seconds=timeout_seconds)
+                                    timeout_seconds=timeout_seconds, system=system_text)
         text = result["response_text"]
     elif provider == "ollama":
         allowed = [x.strip() for x in os.environ.get("BUDDY_OLLAMA_ALLOWED_MODELS", "").split(",") if x.strip()]
