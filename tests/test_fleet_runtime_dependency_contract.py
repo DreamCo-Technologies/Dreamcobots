@@ -40,6 +40,7 @@ def test_all_declared_cryptography_install_paths_exclude_vulnerable_versions():
     dependency_files = [
         "requirements-ci-tools.txt",
         "requirements-media.txt",
+        "requirements-vibe-studio.txt",
         "media_studio/pyproject.toml",
         ".github/workflows/media-voice-studio-phase2.yml",
         ".github/workflows/cap11-media-studio-phase1.yml",
