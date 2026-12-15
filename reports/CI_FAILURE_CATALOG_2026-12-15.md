@@ -33,6 +33,12 @@ The machine-readable companion `config/ci_failure_catalog_2026-12-15.json` now c
 
 The JSON records each PR number, title, state, draft flag, update timestamp, URL, and labels. This is complete for the returned search pages at capture time, not a claim that every PR has been individually reviewed. The oldest open PRs need stale-branch and duplicate-work reconciliation before closure or merge. No PR is automatically marked ready or merged by the cataloger.
 
+## Bootcamp provenance security repair
+
+PR #19477 now has a candidate cryptographic correction for the earlier self-reported `signature_status: VERIFIED` weakness. The feature branch adds Ed25519 verification against the externally pinned `BUDDY_TRAINING_DATASET_PUBLIC_KEY_SHA256` trust anchor, signs the canonical dataset payload, binds each asset-manifest file hash into that signed payload, validates asset licenses and rights evidence, and requires the vision worker to verify the manifest independently. Regression tests cover forged status/receipt values, tampering, missing trust anchors, and disallowed licenses.
+
+Current PR #19477 head is `3e59ae18f08ab01c91e42076d3efa767e8ce1b1a`; one check was queued at the latest poll. The PR remains Draft and its mergeability is false against its recorded base. These changes are not verified or production-active until exact-head checks pass and the base-branch conflict is reconciled.
+
 ## Latest exact-head status
 
 - Dreamcobots PR #19526 head `302ff8ae0b16842ca3265ccc88155ab042a4064b`: 2 checks queued at the latest poll; no successful exact-head verification recorded yet.
@@ -56,7 +62,7 @@ The incident triage workflow also records check-run annotation count and redacte
 | #19521 | Runtime credential fixtures | Draft; CodeRabbit skipped | Verify secret-scanning and fixture behavior |
 | #19489 | Seven-college strategy contract | CodeRabbit P1 findings: requested suite/split identity, fresh checkpoint export; also checkpoint/ledger path aliasing | Candidate code and regression tests added to its feature branch; current PR head/CI must be reconciled before declaring addressed |
 | #19488 | Documentation classification and cryptography advisories | CodeRabbit P1 findings on trusted workflow trigger and undefined `stem`; review text says both were addressed in later commits; dependency review reported a vulnerable package | Verify current branch head, regenerated artifacts, dependency remediation, and exact-head checks |
-| #19477 | Proprietary G0-G6 Bootcamp | CodeRabbit requested provenance and gate-contract corrections | Verify each finding against current head and 120-target contracts |
+| #19477 | Proprietary G0-G6 Bootcamp | CodeRabbit requested provenance and gate-contract corrections | Candidate Ed25519 verifier, externally pinned key, signed asset-manifest hashes, allowlisted licenses, and regression tests added; head `3e59ae18f08ab01c91e42076d3efa767e8ce1b1a` has 1 queued check and is not mergeable against its recorded base yet |
 | #19441 | Approved crosswalk | Generated crosswalk artifact reported stale | Regenerate and verify artifact on current PR head |
 
 Draft/review-skipped is not an approval. A green Cloudflare deployment status is not a GitHub required-check pass. A mergeable flag is not a merge authorization.
