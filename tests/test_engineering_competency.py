@@ -117,13 +117,16 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
     def test_self_review_is_rejected(self):
         exam = create_exam("repo-test:main:self-review", self.database)
         with self.assertRaisesRegex(ValueError, "independent reviewer"):
-            grade_exam(exam, self.perfect_answers(exam), practical_checks={"repair": True},
+            grade_exam(exam, self.perfect_answers(exam), practical_checks=self.practical_checks(),
+                       practical_evidence=self.practical_evidence(),
                        independent_reviewer="buddy", candidate_id="buddy", database=self.database)
 
     def test_missing_or_extra_answers_are_rejected(self):
         exam = create_exam("repo-test:main:incomplete", self.database)
         with self.assertRaisesRegex(ValueError, "exactly one response"):
-            grade_exam(exam, {}, practical_checks={"repair": True}, independent_reviewer="instructor", database=self.database)
+            grade_exam(exam, {}, practical_checks=self.practical_checks(),
+                       practical_evidence=self.practical_evidence(),
+                       independent_reviewer="instructor", database=self.database)
 
     def test_exam_can_be_reloaded_for_independent_grading(self):
         exam = create_exam("repo-test:main:reload", self.database)
@@ -141,10 +144,12 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
         exam = create_exam("repo-test:main:unique-cycle", self.database)
         with self.assertRaisesRegex(ValueError, "already has an examination"):
             create_exam("repo-test:main:unique-cycle", self.database)
-        grade_exam(exam, self.perfect_answers(exam), practical_checks={"repair": True},
+        grade_exam(exam, self.perfect_answers(exam), practical_checks=self.practical_checks(),
+                   practical_evidence=self.practical_evidence(),
                    independent_reviewer="instructor", database=self.database)
         with self.assertRaisesRegex(ValueError, "already been graded"):
-            grade_exam(exam, self.perfect_answers(exam), practical_checks={"repair": True},
+            grade_exam(exam, self.perfect_answers(exam), practical_checks=self.practical_checks(),
+                       practical_evidence=self.practical_evidence(),
                        independent_reviewer="instructor", database=self.database)
 
 
