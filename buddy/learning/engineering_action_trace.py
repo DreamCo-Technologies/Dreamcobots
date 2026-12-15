@@ -91,6 +91,7 @@ class EngineeringActionTrace:
     privacy_reviewed: bool = False
     independent_holdout_id: str = ""
     reviewer_label: str = "unknown"
+    recovery_event_id: str = ""
 
 
 def _validate_event(event: EngineeringActionTrace) -> dict[str, Any]:
@@ -105,21 +106,31 @@ def _validate_event(event: EngineeringActionTrace) -> dict[str, Any]:
         raise ValueError("event_id must be a stable, non-sensitive identifier")
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", event.repository):
         raise ValueError("repository must be owner/name")
-    if event.commit_sha and not _SHA.fullmatch(event.commit_sha):
+    if not isinstance(event.commit_sha, str) or (event.commit_sha and not _SHA.fullmatch(event.commit_sha)):
         raise ValueError("commit_sha must be empty or a full lowercase 40-character SHA")
-    if event.status not in _ALLOWED_STATUSES:
+    if not isinstance(event.status, str) or event.status not in _ALLOWED_STATUSES:
         raise ValueError("status must be one of " + ", ".join(sorted(_ALLOWED_STATUSES)))
+    if not isinstance(event.occurred_at, str):
+        raise ValueError("occurred_at must be an ISO-8601 timestamp")
     try:
         timestamp = datetime.fromisoformat(event.occurred_at.replace("Z", "+00:00"))
     except (TypeError, ValueError) as exc:
         raise ValueError("occurred_at must be an ISO-8601 timestamp") from exc
     if timestamp.tzinfo is None:
         raise ValueError("occurred_at must include a timezone")
-    if event.split not in {"train", "holdout", "excluded"}:
+    if not isinstance(event.split, str) or event.split not in {"train", "holdout", "excluded"}:
         raise ValueError("split must be train, holdout, or excluded")
-    if event.reviewer_label not in {"correct", "incorrect", "unknown"}:
+    if not isinstance(event.reviewer_label, str) or event.reviewer_label not in {"correct", "incorrect", "unknown"}:
         raise ValueError("reviewer_label must be correct, incorrect, or unknown")
 
+    if not isinstance(event.gmail_ref, Mapping) or not isinstance(event.workflow_ref, Mapping):
+        raise ValueError("gmail_ref and workflow_ref must be mappings")
+    if any(type(flag) is not bool for flag in (event.permission_approved, event.source_rights_verified, event.privacy_reviewed)):
+        raise ValueError("permission, rights, and privacy flags must be JSON booleans")
+    if not isinstance(event.input_summary, Mapping):
+        raise ValueError("input_summary must be a mapping")
+    if not isinstance(event.file_refs, (tuple, list)) or not isinstance(event.curriculum_refs, (tuple, list)) or not isinstance(event.evidence_refs, (tuple, list)):
+        raise ValueError("file_refs, curriculum_refs, and evidence_refs must be sequences")
     gmail = dict(event.gmail_ref)
     if gmail:
         if len(event.outcome_summary) > 240:
@@ -174,6 +185,7 @@ def _validate_event(event: EngineeringActionTrace) -> dict[str, Any]:
         "privacy_reviewed": bool(event.privacy_reviewed),
         "independent_holdout_id": _scrub_text(event.independent_holdout_id, 160),
         "reviewer_label": event.reviewer_label,
+        "recovery_event_id": _scrub_text(event.recovery_event_id, 200),
     }
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     payload["trace_sha256"] = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
@@ -208,20 +220,25 @@ def record_trace(event: EngineeringActionTrace, database: str | Path | None = No
     """Insert one immutable trace. Returns False for an already-recorded event ID."""
     payload = _validate_event(event)
     target = database or default_database_path()
-    with _connect(target) as connection:
-        cursor = connection.execute(
-            "INSERT OR IGNORE INTO engineering_action_traces(event_id, occurred_at, repository, status, trace_json, trace_sha256) VALUES (?, ?, ?, ?, ?, ?)",
-            (payload["event_id"], payload["occurred_at"], payload["repository"], payload["status"],
-             json.dumps(payload, sort_keys=True, ensure_ascii=False), payload["trace_sha256"]),
-        )
-        return cursor.rowcount == 1
+    connection = _connect(target)
+    try:
+        with connection:
+            cursor = connection.execute(
+                "INSERT OR IGNORE INTO engineering_action_traces(event_id, occurred_at, repository, status, trace_json, trace_sha256) VALUES (?, ?, ?, ?, ?, ?)",
+                (payload["event_id"], payload["occurred_at"], payload["repository"], payload["status"],
+                 json.dumps(payload, sort_keys=True, ensure_ascii=False), payload["trace_sha256"]),
+            )
+            return cursor.rowcount == 1
+    finally:
+        connection.close()
 
 
 def list_traces(database: str | Path | None = None, repository: str | None = None) -> list[dict[str, Any]]:
     target = database or default_database_path()
     if not Path(target).expanduser().exists():
         return []
-    with _connect(target) as connection:
+    connection = _connect(target)
+    try:
         if repository:
             rows = connection.execute(
                 "SELECT trace_json FROM engineering_action_traces WHERE repository = ? ORDER BY occurred_at, event_id",
@@ -231,6 +248,8 @@ def list_traces(database: str | Path | None = None, repository: str | None = Non
             rows = connection.execute(
                 "SELECT trace_json FROM engineering_action_traces ORDER BY occurred_at, event_id"
             ).fetchall()
+    finally:
+        connection.close()
     return [json.loads(row[0]) for row in rows]
 
 
