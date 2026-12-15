@@ -138,12 +138,15 @@ def _validate_event(event: EngineeringActionTrace) -> dict[str, Any]:
         action = gmail.get("action", "")
         if action not in _ALLOWED_GMAIL_ACTIONS:
             raise ValueError("Gmail traces are restricted to read-only search_threads/get_thread")
-        if not gmail.get("classification"):
-            raise ValueError("Gmail trace requires a minimized classification")
+        classification = gmail.get("classification", "")
+        if not isinstance(classification, str) or not re.fullmatch(r"[a-z0-9_]{1,80}", classification):
+            raise ValueError("Gmail trace requires a short machine-readable classification")
+        if event.outcome_summary != classification:
+            raise ValueError("Gmail outcome_summary must equal its classification; message text is not stored")
         # Gmail thread IDs are private evidence pointers; they are never exported to training.
         gmail = {
             "action": action,
-            "classification": _scrub_text(str(gmail["classification"]), 120),
+            "classification": classification,
             "thread_id": _scrub_text(str(gmail.get("thread_id", "")), 120),
         }
 
