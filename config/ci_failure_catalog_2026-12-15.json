@@ -1074,6 +1074,49 @@
         "forgery, tampering, and asset-license regression tests"
       ],
       "verification": "pending_exact_head_checks_and_base_branch_reconciliation"
+    },
+    "DreamCo-Technologies/Dreamcobots#19523": {
+      "head_sha": "529723a5d681f17d0a70406d028730775e7670d2",
+      "state": "open_draft",
+      "checks": {
+        "success": 1,
+        "skipped": 5,
+        "queued": 26,
+        "failure": 0
+      },
+      "changes": [
+        "privacy-minimized engineering action trace ledger",
+        "fresh 100-question examination per repository test cycle",
+        "92/100 objective threshold",
+        "independent practical reviewer gate",
+        "supervised autonomy only after qualification"
+      ],
+      "verification": "pending_exact_head_checks_and_runtime_integration"
+    },
+    "DreamCo-Technologies/Dreamcobots#19489": {
+      "head_sha": "3f85b2a040acab5d1e090be01c2ee6a2c6ab1817",
+      "state": "open_not_draft",
+      "checks": {
+        "success": 18,
+        "skipped": 2,
+        "neutral": 2,
+        "failure": 5
+      },
+      "review_findings": "Two P1 findings on metric/suite binding and fresh checkpoint export appear addressed in current code; verify regression coverage. Five unrelated or dependent required checks remain failed on this head.",
+      "verification": "unresolved_failing_required_checks"
+    },
+    "DreamCo-Technologies/Dreamcobots#19488": {
+      "head_sha": "4ebddaabe2faa6e4f4a4d5640a2edb1cf10952e3",
+      "state": "open_not_draft",
+      "checks": {
+        "success": 25,
+        "skipped": 6,
+        "neutral": 2,
+        "failure": 13,
+        "cancelled": 1
+      },
+      "review_findings": "Earlier P1 workflow-control and stem findings were reported addressed in later commits; dependency-review vulnerability and exact-head failing checks still require reconciliation.",
+      "verification": "unresolved_failing_required_checks_and_dependency_review"
     }
   },
   "open_issues": {
