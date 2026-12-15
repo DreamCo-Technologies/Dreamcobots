@@ -16,6 +16,8 @@ from buddy.learning.engineering_competency import (
     exam_for_student,
     grade_exam,
     load_exam,
+    record_mastery_attempt,
+    get_mastery_status,
 )
 
 
@@ -297,6 +299,92 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
                 reviewer_attestation=self.reviewer_attestation(exam, self.practical_checks(), self.practical_evidence()),
             reviewer_policy_path=self.reviewer_policy, database=self.database,
             )
+
+
+    def test_mastery_requires_three_distinct_perfect_fresh_forms(self):
+        mastery_id = "DreamCo-Technologies/Dreamcobots:engineering"
+        for index in range(3):
+            exam = create_exam(f"mastery-form-{index + 1}", self.database)
+            result = grade_exam(
+                exam,
+                self.perfect_answers(exam),
+                practical_checks=self.practical_checks(),
+                practical_evidence=self.practical_evidence(),
+                reviewer_attestation=self.reviewer_attestation(exam, self.practical_checks(), self.practical_evidence()),
+                reviewer_policy_path=self.reviewer_policy,
+                database=self.database,
+            )
+            status = record_mastery_attempt(mastery_id, result, database=self.database)
+            self.assertEqual(status["mastery_forms_passed"], index + 1)
+            self.assertEqual(status["mastered"], index == 2)
+        self.assertEqual(status["next_action"], "mastery_verified")
+
+    def test_92_to_99_qualifies_for_supervised_work_but_not_mastery(self):
+        exam = create_exam("mastery-form-92-to-99", self.database)
+        result = grade_exam(
+            exam,
+            self.perfect_answers(exam, wrong=1),
+            practical_checks=self.practical_checks(),
+            practical_evidence=self.practical_evidence(),
+            reviewer_attestation=self.reviewer_attestation(exam, self.practical_checks(), self.practical_evidence()),
+            reviewer_policy_path=self.reviewer_policy,
+            database=self.database,
+        )
+        self.assertTrue(result["qualified"])
+        status = record_mastery_attempt("DreamCo-Technologies/Dreamcobots:engineering", result, database=self.database)
+        self.assertTrue(status["supervised_qualified"])
+        self.assertEqual(status["mastery_forms_passed"], 0)
+        self.assertFalse(status["mastered"])
+        self.assertEqual(status["next_action"], "generate_new_independent_exam_form")
+
+    def test_failed_exam_requires_targeted_remediation_and_new_form(self):
+        exam = create_exam("mastery-form-failed", self.database)
+        result = grade_exam(
+            exam,
+            self.perfect_answers(exam, wrong=9),
+            practical_checks=self.practical_checks(),
+            practical_evidence=self.practical_evidence(),
+            reviewer_attestation=self.reviewer_attestation(exam, self.practical_checks(), self.practical_evidence()),
+            reviewer_policy_path=self.reviewer_policy,
+            database=self.database,
+        )
+        status = record_mastery_attempt("DreamCo-Technologies/Dreamcobots:engineering", result, database=self.database)
+        self.assertTrue(status["remediation_required"])
+        self.assertEqual(status["next_action"], "targeted_remediation_then_new_exam")
+
+    def test_mastery_rejects_unpersisted_or_modified_grade_result(self):
+        exam = create_exam("mastery-form-forgery", self.database)
+        result = grade_exam(
+            exam,
+            self.perfect_answers(exam),
+            practical_checks=self.practical_checks(),
+            practical_evidence=self.practical_evidence(),
+            reviewer_attestation=self.reviewer_attestation(exam, self.practical_checks(), self.practical_evidence()),
+            reviewer_policy_path=self.reviewer_policy,
+            database=self.database,
+        )
+        modified = dict(result)
+        modified["score_percent"] = 100
+        modified["practical_passed"] = True
+        modified["qualified"] = True
+        with self.assertRaisesRegex(ValueError, "does not match the persisted"):
+            record_mastery_attempt("DreamCo-Technologies/Dreamcobots:engineering", modified, database=self.database)
+
+    def test_mastery_rejects_reused_question_form(self):
+        exam = create_exam("mastery-form-duplicate", self.database)
+        result = grade_exam(
+            exam,
+            self.perfect_answers(exam),
+            practical_checks=self.practical_checks(),
+            practical_evidence=self.practical_evidence(),
+            reviewer_attestation=self.reviewer_attestation(exam, self.practical_checks(), self.practical_evidence()),
+            reviewer_policy_path=self.reviewer_policy,
+            database=self.database,
+        )
+        mastery_id = "DreamCo-Technologies/Dreamcobots:engineering"
+        record_mastery_attempt(mastery_id, result, database=self.database)
+        with self.assertRaisesRegex(ValueError, "already been recorded"):
+            record_mastery_attempt(mastery_id, result, database=self.database)
 
 if __name__ == "__main__":
     unittest.main()
