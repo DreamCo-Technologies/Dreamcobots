@@ -727,9 +727,9 @@ def render_report(status: dict[str, Any], rows: list[dict[str, Any]]) -> str:
         lines += [f"- `{test}`" for test in deferred]
     fx = status.get("folder_test_side_effects") or {}
     if fx.get("restored_tracked_files") or fx.get("untracked_files_created"):
-        lines += ["", "### Tests that write into the checkout", "",
-                  "These files were modified/created by the folder test runs (tracked ones were restored by the auditor). "
-                  "Tests should write to temp dirs instead:", ""]
+        lines += ["", "### Files changed during the folder audit", "",
+                  "These paths changed while folder tests/import checks ran (tracked files are restored by the auditor). "
+                  "Generated outputs must use explicit output paths or temporary directories; import checks must remain side-effect free:", ""]
         lines += [f"- `{p}`" for p in fx.get("restored_tracked_files", []) + fx.get("untracked_files_created", [])]
     lines += ["", "## Bot / division folders", "", "| Folder | Kind | Verdict | Detail |", "|---|---|---|---|"]
     for f in status["bot_folders"]:
