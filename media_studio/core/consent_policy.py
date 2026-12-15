@@ -12,6 +12,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import sqlite3
 import time
@@ -437,8 +438,8 @@ class ConsentPolicyStore:
             raise ValueError("license tier, royalty, or price is invalid")
         if requested_modality and requested_modality not in MODALITIES:
             raise ValueError("requested modality is invalid")
-        if asset_id and not requested_modality:
-            raise ValueError("asset-specific invitations require an explicit modality")
+        if asset_id and (not requested_modality or not intended_subject_id):
+            raise ValueError("asset-specific invitations require a modality and intended identity owner")
         is_commercial = tier in {"creator_monetized", "commercial_broadcast", "theatrical_film"} or price_cents > 0
         if is_commercial and not commercial_requested:
             raise ConsentPolicyError("commercial tier or price requires an explicit commercial request")
