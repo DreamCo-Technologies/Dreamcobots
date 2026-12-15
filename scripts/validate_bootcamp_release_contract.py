@@ -67,11 +67,11 @@ def validate_release(
         errors.append("ownership manifest must contain candidate asset records")
         records = []
     asset_ids: set[str] = set()
-    expected_assets: dict[str, str] = {}
+    expected_asset_hashes: dict[str, str] = {}
     for course in curriculum.get("courses", []):
-        expected_assets[str(course.get("course_id", ""))] = str(course.get("course_sha256", ""))
+        expected_asset_hashes[str(course.get("course_id", ""))] = str(course.get("course_sha256", ""))
         for lesson in course.get("lessons", []):
-            expected_assets[str(lesson.get("lesson_id", ""))] = str(lesson.get("content_sha256", ""))
+            expected_asset_hashes[str(lesson.get("lesson_id", ""))] = str(lesson.get("content_sha256", ""))
     for index, record in enumerate(records):
         if not isinstance(record, dict):
             errors.append(f"ownership record {index} must be an object")
@@ -85,7 +85,7 @@ def validate_release(
             asset_ids.add(asset_id)
         if not isinstance(record.get("asset_sha256"), str) or not SHA256.fullmatch(record["asset_sha256"]):
             errors.append(f"ownership record {asset_id or index} has an invalid SHA-256")
-        if asset_id in expected_assets and record.get("asset_sha256") != expected_assets[asset_id]:
+        if asset_id in expected_asset_hashes and record.get("asset_sha256") != expected_asset_hashes[asset_id]:
             errors.append(f"ownership asset {asset_id} hash does not match compiled curriculum")
         if record.get("ownership_status") != "CANDIDATE":
             errors.append(f"ownership record {asset_id or index} must remain CANDIDATE until independent review")
@@ -102,10 +102,10 @@ def validate_release(
     if ownership_summary.get("training_eligible_count") != 0:
         errors.append("candidate manifest must not claim training eligibility")
 
-    expected_assets = sum(1 + len(course.get("lessons", [])) for course in curriculum.get("courses", []))
-    if len(records) != len(expected_assets):
-        errors.append(f"ownership manifest must cover every course and lesson asset ({len(expected_assets)}); found {len(records)}")
-    if asset_ids != set(expected_assets):
+    expected_asset_count = len(expected_asset_hashes)
+    if len(records) != expected_asset_count:
+        errors.append(f"ownership manifest must cover every course and lesson asset ({expected_asset_count}); found {len(records)}")
+    if asset_ids != set(expected_asset_hashes):
         errors.append("ownership manifest asset identities do not exactly match compiled course and lesson assets")
 
     source_levels = [row.get("id") for row in source.get("levels", [])]
