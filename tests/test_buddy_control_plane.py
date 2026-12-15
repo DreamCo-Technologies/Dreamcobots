@@ -500,6 +500,13 @@ class StatusTest(unittest.TestCase):
         self.assertNotRegex(text, r"gh[pousr]_[A-Za-z0-9]{20,}|github_pat_|Bearer ")
 
 
+    def test_branch_health_workflow_declares_resolve_and_stays_read_only(self):
+        text = (ROOT / ".github" / "workflows" / "branch-health-daily.yml").read_text(encoding="utf-8")
+        self.assertIn("resolve:", text)
+        self.assertIn("if: inputs.resolve", text)
+        self.assertIn("Branch resolution is disabled", text)
+
+
 class WorkflowAndPagesTest(unittest.TestCase):
     ROUTER = ROOT / ".github" / "workflows" / "buddy-command-router.yml"
 
