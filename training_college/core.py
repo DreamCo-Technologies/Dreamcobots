@@ -36,7 +36,7 @@ class MetricResult:
             raise TrainingContractError("sample_count must be a positive integer")
 
     def improvement_over(self, baseline: "MetricResult") -> float:
-        identity = ("metric_name", "suite_id", "split_id", "split_role", "direction")
+        identity = ("metric_name", "suite_id", "split_id", "split_role", "direction", "sample_count")
         mismatches = [key for key in identity if getattr(self, key) != getattr(baseline, key)]
         if mismatches:
             raise TrainingContractError("candidate and baseline metrics are not comparable: " + ", ".join(mismatches))
@@ -141,6 +141,8 @@ def certify_strategy(*, candidate: TrainerStrategy, baseline: TrainerStrategy,
         raise TrainingContractError("train_step must return a metrics mapping")
     baseline_metric = baseline.evaluate(holdout_records, suite_id=suite_id, split_id=split_id)
     candidate_metric = candidate.evaluate(holdout_records, suite_id=suite_id, split_id=split_id)
+    if not isinstance(baseline_metric, MetricResult) or not isinstance(candidate_metric, MetricResult):
+        raise TrainingContractError("evaluate must return a MetricResult")
     improvement = candidate_metric.improvement_over(baseline_metric)
     destination = Path(checkpoint_path)
     destination.parent.mkdir(parents=True, exist_ok=True)
