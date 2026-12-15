@@ -44,8 +44,8 @@ class CollaborationPlanTests(unittest.TestCase):
 
     def test_joint_plan_requires_host_verified_acceptances_and_written_agreement(self):
         plan = create_collaboration_plan(opportunity_id="opp-3", owner_id="owner-1",
-            collaborators=[{"participant_id": "partner-1"}], tasks=[{"title": "Build a customer portal"}],
-            revenue_share_bps={"owner-1": 7000, "partner-1": 3000})
+            collaborators=[{"participant_id": "partner-1"}], participant_verifier=lambda row: row["participant_id"] == "partner-1",
+            tasks=[{"title": "Build a customer portal"}], revenue_share_bps={"owner-1": 7000, "partner-1": 3000})
         with self.assertRaises(PermissionError):
             activate_collaboration_plan(plan, _acceptances(plan))
         active = activate_collaboration_plan(plan, _acceptances(plan), consent_verifier=_consent_verifier,
