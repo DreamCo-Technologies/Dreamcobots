@@ -78,3 +78,10 @@ The current repository adds a bounded supervised image-classification worker:
 - `scripts/evaluate_image_distillation.py` verifies the actual checkpoint hash and evaluation receipt.
 
 This is not yet an implemented detector, segmentation model, OCR system, video model, audio model, or general multimodal model. Those remain separate task-specific training and evaluation projects. The new worker has not been run on a real approved image dataset in this PR, so no vision weights, metrics, or trained status are claimed. All generated checkpoints remain unreleased until the independent model-release gate approves them.
+
+
+## Cryptographic provenance enforcement
+
+The image corpus builder and vision worker now verify an Ed25519 signature over the canonical dataset manifest. The public-key SHA-256 fingerprint must be provisioned outside the repository in `BUDDY_TRAINING_DATASET_PUBLIC_KEY_SHA256`; a manifest's self-reported `signature_status: VERIFIED` or a non-empty receipt string is not proof. The verifier reports the signed payload digest and pinned key fingerprint.
+
+Each asset row in the signed dataset manifest must also bind the SHA-256 digest of its asset-manifest file. This prevents an unsigned change to per-image privacy, training permission, commercial-use permission, or license metadata from being accepted after the dataset manifest was signed. Asset manifests must include an allowlisted license and rights-evidence reference. The corpus index remains `training_authorized: false`; the canonical five-prerequisite training gate is still required before any training run.
