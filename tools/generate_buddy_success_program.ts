@@ -85,11 +85,25 @@ export function isResourceInventorySource(entry: string) {
 }
 const URL_PATTERN = /https:\/\/[a-z0-9][a-z0-9.-]*(?::\d+)?(?:\/[A-Za-z0-9._~:/?#[\]@!$&'()*+,;=%-]*)?/gi;
 
+type FleetDivision = { name: string; profile_count: number; api_candidate_count: number };
+
 type Fleet = {
   summary: { profiles: number; divisions: number };
-  divisions: Array<{ name: string; profile_count: number; api_candidate_count: number }>;
+  divisions: FleetDivision[];
+  supplemental_divisions?: FleetDivision[];
   bots: Array<{ identity: { slug: string; division: string; category: string } }>;
 };
+
+/** Keep supplemental portfolios out of the canonical 45-division program even
+ * when a generated fleet projection includes both sets in its divisions list. */
+export function canonicalFleetDivisions(fleet: Pick<Fleet, "divisions" | "supplemental_divisions">): FleetDivision[] {
+  const supplementalNames = new Set((fleet.supplemental_divisions || []).map((division) => division.name));
+  const canonical = new Map<string, FleetDivision>();
+  for (const division of fleet.divisions) {
+    if (!supplementalNames.has(division.name)) canonical.set(division.name, division);
+  }
+  return [...canonical.values()];
+}
 
 function digest(value: string) {
   return createHash("sha256").update(value).digest("hex").slice(0, 16);
@@ -195,7 +209,7 @@ function divisionFocuses(fleet: Fleet, divisionName: string) {
 }
 
 function divisionPrograms(fleet: Fleet) {
-  return fleet.divisions.map((division, index) => {
+  return canonicalFleetDivisions(fleet).map((division, index) => {
     const domain = DIVISION_DOMAIN_PROFILES[division.name];
     if (!domain) throw new Error(`Missing professional domain profile for ${division.name}`);
     const focuses = divisionFocuses(fleet, division.name);
