@@ -279,6 +279,7 @@ jobs:
           printf '%s\n' "- 120-target training readiness report: **$TRAINING_READINESS_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "- Full daily package builder: **$PACKAGE_BUILDER_FULL_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "- Daily learning/benchmark/grading queue: **$DAILY_LEARNING_CYCLE_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "- Daily learning/benchmark/grading queue: **$DAILY_LEARNING_CYCLE_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "- Selected package builder: **$PACKAGE_BUILDER_SELECTED_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
           if [ -f artifacts/buddy-daily-bootcamp/run-request.json ]; then
             printf '%s\n' "- Selected package request: **prepared only; sandbox execution remains blocked until the FleetExecutor binding is connected**" >> "$GITHUB_STEP_SUMMARY"
