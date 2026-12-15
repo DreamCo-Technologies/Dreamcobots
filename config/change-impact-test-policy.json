@@ -969,6 +969,15 @@
         "tests/test_master_preflight_repair.py"
       ],
       "reason": "Public-site archival snapshot classification and fail-closed validation boundary."
+    },
+    {
+      "sources": [
+        "tools/validate_governed_agent_contracts.py"
+      ],
+      "tests": [
+        "tests/test_governed_agent_contracts.py"
+      ],
+      "reason": "Governed-agent schema validation must report precise failing property paths while enforcing strict field constraints."
     }
   ],
   "evidence_rules": {
