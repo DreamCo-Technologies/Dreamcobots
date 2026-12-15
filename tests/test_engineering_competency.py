@@ -124,6 +124,9 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
         )
         self.assertEqual(result["score_percent"], 92)
         self.assertTrue(result["qualified"])
+        self.assertEqual(result["independent_reviewer"], self.reviewer_id)
+        self.assertRegex(result["review_attestation_sha256"], r"^[0-9a-f]{64}$")
+        self.assertRegex(result["reviewer_policy_sha256"], r"^[0-9a-f]{64}$")
         self.assertEqual(result["autonomy_level"], "supervised_engineering")
 
     def test_perfect_quiz_cannot_override_failed_practical_gate(self):
