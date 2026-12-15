@@ -170,6 +170,11 @@ class FolderVerdictTests(unittest.TestCase):
             "code_folders": [{
                 "folder": "tools", "verdict": "partial", "code_files": 4,
                 "deferred_tests": ["tests/test_run_prospectus.py", "tests/test_file_prospectus.py"],
+                "tests": {
+                    "ran": True, "passed": 10, "failed": 2, "errors": 0,
+                    "summary": "2 failed, 10 passed",
+                    "failure_examples": ["FAILED tests/test_example.py::test_one", "FAILED tests/test_example.py::test_two"],
+                },
             }],
             "bot_folders": [],
             "links": {
@@ -181,6 +186,8 @@ class FolderVerdictTests(unittest.TestCase):
         self.assertIn("deferred tests not run", report)
         self.assertIn("tests/test_run_prospectus.py", report)
         self.assertIn("tests/test_file_prospectus.py", report)
+        self.assertIn("pytest failures:", report)
+        self.assertIn("tests/test_example.py::test_one", report)
 
     def test_verdicts(self):
         v = audit.verdict
