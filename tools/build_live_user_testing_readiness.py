@@ -91,7 +91,7 @@ def main() -> int:
     trust = load(TRUST)
     payload = build_readiness_payload(cert, sandbox, sandbox_runtime, smoke, trust, CFG)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2) + "\\n", encoding="utf-8")
+    OUT.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         "ok": payload["ready"],
         "stage": payload["recommended_stage"],
