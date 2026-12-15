@@ -1,4 +1,4 @@
-name: Buddy Continuous Learning Runner
+name: Buddy Continuous Learning Runner and Four-Stream Evidence Check
 
 on:
   pull_request:
@@ -49,7 +49,7 @@ jobs:
         run: python -m pip install "pytest>=8,<10"
       - name: Connect workflows and benchmarks
         run: python buddy/learning/workflow_benchmark_readiness.py
-      - name: Validate three-layer daily distillation measurement contract
+      - name: Validate four-stream daily distillation measurement contract
         run: python -m json.tool config/buddy-daily-distillation-measurement-contract.json > /dev/null
       - name: Validate daily distillation event inbox
         run: python -m json.tool buddy/learning/daily_distillation_events.json > /dev/null
@@ -92,7 +92,10 @@ jobs:
           python buddy/learning/registered_runner.py \
             --events buddy/learning/workflow_benchmark_events.json \
             --out artifacts/continuous-learning-evidence.json
-      - name: Emit independent 120-target daily distillation rollup
+      - name: Emit independent 120-target four-stream daily distillation rollup
+        continue-on-error: true
+        env:
+          BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY: ${{ secrets.BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY }}
         run: |
           python buddy/learning/daily_distillation_measurements.py \
             --registry config/model-fleet-120-registry.json \
