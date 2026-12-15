@@ -143,9 +143,12 @@ def svg(target,day):
 
 def build(out,registry,day,workflow_url,progress_path,selected_model_id=None,selected_package_id=None):
     targets=load_targets(registry)
-    if bool(selected_model_id) != bool(selected_package_id):
+    if (selected_model_id is None) != (selected_package_id is None):
         raise ValueError("selected_model_id and selected_package_id must be supplied together")
-    if selected_model_id:
+    if selected_model_id is not None:
+        if not selected_model_id.strip() or not selected_package_id.strip():
+            raise ValueError("selected model/package IDs must be non-empty")
+
         targets=[row for row in targets if row["model_id"]==selected_model_id]
         if len(targets)!=1:
             raise ValueError("selected model ID is not one of the 120 canonical targets")
