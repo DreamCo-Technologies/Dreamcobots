@@ -1,3 +1,4 @@
+import importlib
 import importlib.util
 import tempfile
 import unittest
@@ -10,7 +11,42 @@ spec.loader.exec_module(module)
 LocalByteTokenizer = module.LocalByteTokenizer
 
 
+TRAINER = importlib.import_module("stages.05_model_foundry.train_tokenizer")
+
+
 class LocalByteTokenizerTests(unittest.TestCase):
+    def test_tokenizer_lineage_helpers_keep_train_and_holdout_rights_separate(self):
+        manifest = {"datasets": [
+            {"dataset_id": "train-a", "division_id": "DIV-01", "category": "study_guides",
+             "sha256": "a" * 64, "license_tier": "DREAMCO_ORIGINAL", "policy_decision_id": "POL-TRAIN"},
+            {"dataset_id": "holdout-a", "division_id": "DIV-01", "category": "holdout_benchmarks",
+             "sha256": "b" * 64, "license_tier": "DREAMCO_ORIGINAL", "policy_decision_id": "POL-HOLDOUT"},
+            {"dataset_id": "other-lane", "division_id": "DIV-02", "category": "study_guides",
+             "sha256": "c" * 64, "license_tier": "DREAMCO_ORIGINAL", "policy_decision_id": "POL-OTHER"},
+        ]}
+        training = TRAINER._dataset_lineage(
+            manifest, "DIV-01", {"study_guides", "verified_trajectories", "general_replay"}
+        )
+        holdout = TRAINER._dataset_lineage(manifest, "DIV-01", {"holdout_benchmarks"})
+        self.assertEqual([row["dataset_id"] for row in training], ["train-a"])
+        self.assertEqual([row["dataset_id"] for row in holdout], ["holdout-a"])
+        self.assertNotEqual(training[0]["policy_decision_id"], holdout[0]["policy_decision_id"])
+
+    def test_tokenizer_artifact_hashes_are_complete_and_deterministic(self):
+        tokenizer = LocalByteTokenizer(512)
+        with tempfile.TemporaryDirectory() as tmp:
+            tokenizer.save_pretrained(Path(tmp))
+            hashes = TRAINER._tokenizer_file_hashes(Path(tmp))
+            self.assertIn("tokenizer.json", hashes)
+            self.assertIn("tokenizer_config.json", hashes)
+            self.assertEqual(len(TRAINER._artifact_digest(hashes)), 64)
+            self.assertEqual(TRAINER._artifact_digest(hashes), TRAINER._artifact_digest(dict(reversed(list(hashes.items())))))
+        code_hashes = TRAINER._training_code_hashes()
+        self.assertEqual(set(code_hashes), {"train_tokenizer.py", "local_byte_tokenizer.py", "byte_bpe_trainer.py"})
+        self.assertTrue(all(len(value) == 64 for value in code_hashes.values()))
+        self.assertIn("python", TRAINER._runtime_versions())
+        self.assertIn("cryptography", TRAINER._runtime_versions())
+
     def test_utf8_round_trip_and_special_tokens(self):
         tokenizer = LocalByteTokenizer(32000)
         text = "Hello, 世界! <|assistant|> teach-back"
