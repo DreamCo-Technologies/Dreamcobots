@@ -100,6 +100,10 @@ Every diagnosis packet carries repository identity, source URL, category, severi
 
 This is designed to let Buddy perform the diagnosis and prepare governed fixes while preventing it from granting itself production authority.
 
+## 120-target training readiness and execution boundary
+
+The daily workflow invokes tools/dreamco_division_mastery_orchestrator.py and tools/render_buddy_training_readiness.py. It reports all 65 MasterBots and 55 domain models with per-target registry status, training status, weights/tokenizer/receipt/holdout presence, rights approval, runtime, task runner, test, benchmark, mastery, daily measurement status, and blockers. The existing training execution policy sets automatic execution false and CI training false. A daily plan is not a training run. The current manual training execution workflow covers only the 65 MasterBot lane; a unified ticketed execution path for the 55 distinct domain models remains an implementation gap. Do not claim 120 daily weight updates until each target has approved data, private holdout, model license, compute approval, signed ticket, and protected worker execution evidence.
+
 ## 120-target daily Bootcamp
 
 The package builder preserves the independent 65 MasterBot + 55 domain-model population. It generates:
