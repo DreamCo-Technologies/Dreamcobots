@@ -1,4 +1,4 @@
-name: Buddy Continuous Learning Runner
+name: Buddy Continuous Learning Runner and Four-Stream Evidence Check
 
 on:
   pull_request:
@@ -7,10 +7,28 @@ on:
       - "buddy/learning/continuous_learning_controller_test.py"
       - "buddy/learning/registered_runner.py"
       - "buddy/learning/registered_runner_test.py"
+      - "buddy/learning/daily_distillation*"
+      - "docs/BUDDY_DAILY_DISTILLATION_MEASUREMENT_RUNBOOK.md"
       - "buddy/learning/workflow_benchmark_readiness.py"
       - "buddy/learning/workflow_benchmark_readiness_test.py"
       - "buddy/bootcamp/**"
+      - "tools/dreamco_portfolio_scan.py"
+      - "tools/dreamco_portfolio_source_scan.py"
+      - "tools/render_buddy_training_readiness.py"
+      - "tools/dreamco_division_mastery_orchestrator.py"
+      - "tests/test_dreamco_portfolio_scan.py"
+      - "tests/test_dreamco_portfolio_source_scan.py"
+      - "tests/test_buddy_portfolio_repair_intake.py"
+      - "tests/test_buddy_daily_package_builder.py"
+      - "tests/test_render_buddy_training_readiness.py"
+      - "docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md"
+      - "BUDDY_ENGINEERING_INDEX.md"
+      - "buddy/learning/continuous_learning_policy.md"
+      - "config/buddy-daily-distillation-measurement-contract.json"
+      - "config/model-fleet-120-registry.json"
+      - "config/domain-55-training-registry.json"
       - ".github/workflows/continuous-learning-runner.yml"
+      - ".github/workflows/buddy-trusted-daily-distillation.yml"
   workflow_dispatch:
   schedule:
     - cron: "17 * * * *"
@@ -31,6 +49,10 @@ jobs:
         run: python -m pip install "pytest>=8,<10"
       - name: Connect workflows and benchmarks
         run: python buddy/learning/workflow_benchmark_readiness.py
+      - name: Validate four-stream daily distillation measurement contract
+        run: python -m json.tool config/buddy-daily-distillation-measurement-contract.json > /dev/null
+      - name: Validate daily distillation event inbox
+        run: python -m json.tool buddy/learning/daily_distillation_events.json > /dev/null
       - name: Validate learning execution contract
         run: python -m json.tool buddy/bootcamp/learning_execution_contract.json > /dev/null
       - name: Verify focused pytest test discovery
@@ -38,15 +60,30 @@ jobs:
           python -m pytest --collect-only -q \
             buddy/learning/continuous_learning_controller_test.py \
             buddy/learning/registered_runner_test.py \
+            buddy/learning/daily_distillation_measurements_test.py \
             buddy/learning/workflow_benchmark_readiness_test.py \
-            buddy/bootcamp/live_learning_bridge_test.py
-      - name: Validate learning controller and Bootcamp bridge
+            buddy/bootcamp/live_learning_bridge_test.py \
+            tests/test_dreamco_portfolio_scan.py \
+            tests/test_dreamco_portfolio_source_scan.py \
+            tests/test_buddy_portfolio_repair_intake.py \
+            tests/test_buddy_daily_package_builder.py \
+            tests/test_render_buddy_training_readiness.py
+      - name: Validate learning controller, Bootcamp bridge, and daily measurements
         run: |
           python -m unittest \
             buddy.learning.continuous_learning_controller_test \
             buddy.learning.registered_runner_test \
+            buddy.learning.daily_distillation_measurements_test \
             buddy.learning.workflow_benchmark_readiness_test \
             buddy.bootcamp.live_learning_bridge_test
+      - name: Test portfolio intelligence and 120-target package generation
+        run: |
+          python -m pytest -q \
+            tests/test_dreamco_portfolio_scan.py \
+            tests/test_dreamco_portfolio_source_scan.py \
+            tests/test_buddy_portfolio_repair_intake.py \
+            tests/test_buddy_daily_package_builder.py \
+            tests/test_render_buddy_training_readiness.py
       - name: Run registered evidence runner
         shell: bash
         run: |
@@ -55,9 +92,19 @@ jobs:
           python buddy/learning/registered_runner.py \
             --events buddy/learning/workflow_benchmark_events.json \
             --out artifacts/continuous-learning-evidence.json
-      - name: Upload evidence
+      - name: Emit PR-safe four-stream schema rollup without production signing secret
+        continue-on-error: true
+        run: |
+          python buddy/learning/daily_distillation_measurements.py \
+            --registry config/model-fleet-120-registry.json \
+            --events buddy/learning/daily_distillation_events.json \
+            --evidence-root artifacts/daily-distillation-evidence \
+            --out artifacts/daily-distillation-report.json
+      - name: Upload learning and distillation evidence
         uses: actions/upload-artifact@v7
         with:
           name: buddy-continuous-learning-evidence
-          path: artifacts/continuous-learning-evidence.json
+          path: |
+            artifacts/continuous-learning-evidence.json
+            artifacts/daily-distillation-report.json
           if-no-files-found: error
