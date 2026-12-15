@@ -139,6 +139,35 @@ class VisionTrainingGateTests(unittest.TestCase):
                     target_id="MB-001", workspace_root=root,
                 )
 
+    def test_training_and_private_holdout_loaders_cannot_share_dataset_instance(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from buddy.training import vision_training
+
+        data = manifest()
+        shared_dataset = object()
+        loaders = [
+            (SimpleNamespace(dataset=shared_dataset), SimpleNamespace(dataset=shared_dataset)),
+            (SimpleNamespace(dataset=shared_dataset), SimpleNamespace(dataset=shared_dataset)),
+        ]
+        gate = gate_for(data)
+        fake_gate = SimpleNamespace(evaluate=lambda *args, **kwargs: gate)
+        for train_loader, holdout_loader in loaders:
+            with self.subTest(train_loader=train_loader is holdout_loader):
+                with patch.object(vision_training, "TrainingReadinessGate", return_value=fake_gate), patch.object(
+                    vision_training, "trusted_key_fingerprints_from_env", return_value=["e" * 64]
+                ):
+                    with self.assertRaisesRegex(
+                        VisionTrainingError, "training and private holdout loaders must use distinct dataset instances"
+                    ):
+                        train_image_classifier(
+                            model=None, train_loader=train_loader, private_holdout_loader=holdout_loader,
+                            optimizer=None, criterion=None, dataset_manifest=data,
+                            readiness_config_path="unused-readiness.json",
+                            source_commit_sha="a" * 40, estimated_cost_usd=0.0,
+                            estimated_gpu_hours=0.0, checkpoint_path="not-created.pt",
+                        )
+
     def test_accelerator_device_is_blocked_until_signed_device_allowlist_exists(self):
         data = manifest()
         _validate_manifest(data)
