@@ -56,6 +56,21 @@ class CollaborationPlanTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             activate_collaboration_plan(changed, {"owner-1": plan["plan_digest"]})
 
+    def test_unused_collaborator_is_rejected(self):
+        with self.assertRaises(ValueError):
+            create_collaboration_plan(
+                opportunity_id="opp-unused", owner_id="owner-1",
+                collaborators=[{"participant_id": "partner-1", "expertise": ["design"]}],
+                tasks=[{"title": "Draft a local outline"}],
+            )
+
+    def test_reserved_buddy_id_cannot_be_used_as_human_owner(self):
+        with self.assertRaises(ValueError):
+            create_collaboration_plan(
+                opportunity_id="opp-reserved", owner_id="buddy",
+                tasks=[{"title": "Research customer demand"}],
+            )
+
     def test_distribution_accounts_for_refunds_and_costs_without_paying(self):
         result = calculate_net_distribution(gross_receipts_cents=10000, refunds_cents=1000,
             platform_fees_cents=300, approved_expenses_cents=700,
