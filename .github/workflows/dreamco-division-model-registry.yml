@@ -15,6 +15,10 @@ on:
     branches: [main]
     paths:
       - "buddy/models/division_model_registry.py"
+      - "buddy/models/unified_model_fleet.py"
+      - "tests/test_unified_model_fleet.py"
+      - "config/domain-55-training-registry.json"
+      - "config/generated/masterbot-55-domain-crosswalk.json"
       - "config/division-model-lifecycle-policy.json"
       - "tests/test_division_model_registry.py"
 permissions:
