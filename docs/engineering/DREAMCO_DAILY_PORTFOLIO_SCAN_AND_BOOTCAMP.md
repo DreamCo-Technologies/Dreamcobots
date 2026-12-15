@@ -2,7 +2,7 @@
 
 ## Purpose and placement
 
-This system is integrated into the original trusted Buddy daily distillation workflow. It is not a second daily scheduled workflow. The existing hourly continuous-learning runner remains enabled and unchanged in purpose.
+This system is integrated into the original trusted Buddy daily distillation workflow. It is not a second daily scheduled workflow. The existing hourly continuous-learning runner remains enabled. Its PR-safe rollup has no production HMAC secret and is not a trusted evidence certification; only the main-only trusted daily workflow validates signed production receipts.
 
 - Daily orchestrator: .github/workflows/buddy-trusted-daily-distillation.yml
 - Existing hourly learning runner: .github/workflows/continuous-learning-runner.yml
