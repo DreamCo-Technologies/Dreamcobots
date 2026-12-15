@@ -25,7 +25,7 @@ try:
 except ImportError:
     from run_ticket import verify_run_ticket
 
-from buddy.training.training_gate import TrainingReadinessGate
+from buddy.training.training_gate import TrainingReadinessGate, trusted_key_fingerprints_from_env
 
 
 
@@ -751,7 +751,10 @@ def main():
     )
     readiness_result = None
     if args.readiness_config is not None:
-        readiness_result = TrainingReadinessGate(Path(__file__).resolve().parents[2]).evaluate(
+        readiness_result = TrainingReadinessGate(
+            Path(__file__).resolve().parents[2],
+            trusted_key_sha256=trusted_key_fingerprints_from_env(),
+        ).evaluate(
             args.model_id, args.readiness_config,
             source_commit_sha=args.expected_commit_sha,
             estimated_cost_usd=args.estimated_cost_usd,
