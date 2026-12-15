@@ -8,7 +8,7 @@ import json
 import math
 from datetime import datetime
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlparse
 from uuid import uuid4
 
 
@@ -53,6 +53,9 @@ class EvidenceRef:
         parsed = urlparse(self.url)
         if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
             raise ValueError("evidence URLs must be credential-free HTTPS URLs")
+        sensitive_query_keys = {"api_key", "key", "token", "access_token", "secret", "password", "authorization"}
+        if any(key.lower() in sensitive_query_keys for key, _ in parse_qsl(parsed.query, keep_blank_values=True)):
+            raise ValueError("evidence URLs must not contain credential query parameters")
         if len(self.content_sha256) != 64 or any(ch not in "0123456789abcdef" for ch in self.content_sha256.lower()):
             raise ValueError("content_sha256 must be a 64-character hexadecimal digest")
         try:
@@ -116,7 +119,7 @@ class Opportunity:
             canonical_json(self.economics)
         except (TypeError, ValueError):
             raise ValueError("controls and economics must contain finite JSON-compatible values") from None
-        if not isinstance(self.opportunity_id, str) or not self.opportunity_id.strip() or len(self.opportunity_id) > 128:
+        if not isinstance(self.opportunity_id, str) or not self.opportunity_id.strip() or self.opportunity_id != self.opportunity_id.strip() or len(self.opportunity_id) > 128:
             raise ValueError("opportunity_id must be a non-empty string up to 128 characters")
         if not isinstance(self.caveats, list) or len(self.caveats) > 100 or any(
             not isinstance(item, str) or len(item) > 1000 for item in self.caveats
