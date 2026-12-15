@@ -56,3 +56,24 @@ A guide enters internal search and the course queue only after it is approved an
 - The router never invokes a model, contacts a registry, downloads a package, or executes external code. External discovery remains a separate, explicit opt-in action.
 - Gap persistence is off by default because raw user queries should not be written to repository files without a deliberate caller choice. Set `record_gap=True` only when the caller is authorized to persist that query.
 - Results expose whether the route was an approved internal guide, a Bootcamp lesson, or a knowledge gap. External model routing is always reported as not performed.
+
+
+## Engineering action learning ledger
+
+`engineering_action_trace.py` records the observable steps used to engineer and verify DreamCo: repository and branch identity, exact commit, verified file hashes, curriculum IDs, workflow/run/job/step references, tool name and sanitized input summary, Gmail read-only action category, outcome, evidence status, and reviewer decision.
+
+- The default SQLite ledger is stored under `~/.dreamco/engineering_action_traces.sqlite3`, outside the repository. Tests use isolated temporary databases.
+- Gmail capture is limited to read-only `search_threads` and `get_thread` action metadata. The ledger never stores email bodies, subjects, recipients, raw search queries, attachments, or message content. Opaque thread IDs remain private evidence pointers and are omitted from exported training examples.
+- Secret-like keys, email addresses, bearer credentials, API tokens, private keys, raw body fields, prompt/instruction text, and unsupported values are filtered or redacted before persistence.
+- Failed, blocked, proposed, and unverified events are retained for diagnosis; they are not silently converted into successful training examples.
+- Training export accepts only exact events marked `VERIFIED`, assigned to the train split, independently labeled correct, privacy-reviewed, permission-approved, rights-verified, and linked to an independent holdout. Holdout, failed, unverified, unreviewed, and unapproved events are excluded.
+- Exported examples retain exact branch/commit/file/workflow/curriculum provenance and the tool category, but never private Gmail thread IDs or message content.
+- The ledger records action/result facts and concise decision summaries, not hidden chain-of-thought. It teaches reproducible engineering operations, safe tool use, root-cause validation, and evidence discipline.
+
+Run the contract locally with:
+
+```bash
+python -m unittest tests.test_engineering_action_trace -v
+```
+
+A passing ledger contract proves only safe trace handling and export gates. It does not prove Buddy has trained on the records or achieved the 92% independently graded reporting threshold.
