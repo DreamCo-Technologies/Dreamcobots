@@ -77,3 +77,10 @@ python -m unittest tests.test_training_strategy_college -v
 ~~~
 
 No training is started by the test suite or by importing this package.
+
+
+## Running all canonical targets
+
+Use `run_canonical_bakeoffs()` with a repository-backed `DatasetSplitLoader`, a candidate strategy factory, and a College 0 baseline factory. The runner validates the canonical 65 + 55 catalog, creates a separate candidate checkpoint path for each division, requires the same benchmark `suite_id` across all targets, and requires each target's baseline and candidate to use the same receipt-bound private holdout split. Target-specific dataset IDs and split IDs may differ; the benchmark suite definition must not. The runner stops on the first contract failure and never promotes a checkpoint.
+
+The production loader adapter must call the repository's signed-manifest, provenance, rights, and private-holdout verifiers before constructing `VerifiedDataSplitBinding`. The training college validates the returned receipt identities and record-to-loader split binding; it does not replace those upstream cryptographic verifiers.
