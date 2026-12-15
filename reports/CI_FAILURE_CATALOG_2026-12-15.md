@@ -136,8 +136,8 @@ This section is the latest live snapshot and supersedes earlier PR heads, check 
 | PR | Exact head | Latest check state | Review state |
 |---|---|---|---|
 | #19523 — Buddy action-learning ledger | `45eeeec1a9420cef4c65477fca950ee76ccec10a` | 20 queued, 13 pending, 2 cancelled, 1 startup failure | Draft; mergeable |
-| #19526 — CI incident triage / safe formatter | Live head must be resolved from GitHub after catalog commits; pre-catalog head was `346d0cbe31366b1fe8b19c121b75db88df22732c` | Prior-head snapshot: 15 queued, 12 pending, 1 startup failure | Draft; recheck new head |
-| #19528 — tokenizer / native foundry | `16111bdde3c369147d8011939ae93a289693a5fe` | 23 queued, 18 pending, 2 cancelled, 1 startup failure | Draft; mergeable |
+| #19526 — CI incident triage / safe formatter | Live head must be resolved from GitHub after catalog commits; last tested pre-catalog head was `346d0cbe31366b1fe8b19c121b75db88df22732c` | Latest catalog head had 0 checks returned at poll time; pre-catalog head had 15 queued, 12 pending, 1 startup failure | Draft; recheck new head |
+| #19528 — tokenizer / native foundry | `43bcfaf9588b418a63999c0b775694ef6a090523` | 30 queued, 11 pending, 2 cancelled, 1 startup failure | Draft; mergeable |
 | #19524 — post-merge CI contracts | `2d3826c740d8651fa5a9cfb7f6a2c3781adda6ff` | 6 queued, 16 pending, 2 cancelled | Draft; mergeable |
 | Frontier Trust #7 | `8815425c157a09b6420eddd5330db1da6bfeb6bb` | 20 action-required | Draft; owner approval needed |
 | #19477 — proprietary Bootcamp | `3e59ae18f08ab01c91e42076d3efa767e8ce1b1a` | prior exact-head checks incomplete | Draft; base conflict |
