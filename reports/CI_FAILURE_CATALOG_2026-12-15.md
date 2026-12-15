@@ -85,7 +85,7 @@ Draft/review-skipped is not an approval. A green Cloudflare deployment status is
 
 ### DreamCo-Technologies/Dreamcobots — PR #19526
 
-- `.github/workflows/dreamco-ci-incident-triage.yml`: workflow_run triage for selected failure workflows; records exact run/commit/job/step evidence; idempotently upserts one issue per run; classifies zero-job startup failures separately. Does not checkout or execute PR code.
+- `.github/workflows/dreamco-ci-incident-triage.yml`: workflow_run triage for selected failure workflows; records exact run/commit/job/step evidence and redacted annotation locations; groups recurring failures by a stable workflow/job/step fingerprint, with one idempotent run marker/comment per run; classifies zero-job startup failures separately. Does not checkout or execute PR code.
 - `.github/workflows/dreamco-safe-formatter.yml`: read-only Python format checks on PR events; explicit manual formatting only for changed Python files on an open same-repository PR targeting main. No semantic code patching.
 - `tests/test_dreamco_automation_workflows.py`: static safety-contract checks.
 
