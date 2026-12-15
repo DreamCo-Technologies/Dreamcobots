@@ -162,8 +162,12 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "independent reviewer"):
             grade_exam(exam, self.perfect_answers(exam), practical_checks=self.practical_checks(),
                        practical_evidence=self.practical_evidence(),
-                       reviewer_attestation=self.reviewer_attestation(exam, self.practical_checks(), self.practical_evidence()),
-            reviewer_policy_path=self.reviewer_policy, candidate_id="buddy", database=self.database)
+                       reviewer_attestation=self.reviewer_attestation(
+                           exam, self.practical_checks(), self.practical_evidence(),
+                           candidate_id="buddy", reviewer_id="buddy"
+                       ),
+                       reviewer_policy_path=self.reviewer_policy,
+                       candidate_id="buddy", database=self.database)
 
     def test_missing_or_extra_answers_are_rejected(self):
         exam = create_exam("repo-test:main:incomplete", self.database)
@@ -225,6 +229,18 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
                 practical_evidence=self.practical_evidence(),
                 reviewer_attestation={},
                 reviewer_policy_path=self.reviewer_policy,
+                database=self.database,
+            )
+
+    def test_repository_default_reviewer_policy_is_fail_closed(self):
+        exam = create_exam("repo-test:main:default-reviewer-deny", self.database)
+        with self.assertRaisesRegex(PermissionError, "not uniquely trusted"):
+            grade_exam(
+                exam,
+                self.perfect_answers(exam),
+                practical_checks=self.practical_checks(),
+                practical_evidence=self.practical_evidence(),
+                reviewer_attestation=self.reviewer_attestation(exam),
                 database=self.database,
             )
 
