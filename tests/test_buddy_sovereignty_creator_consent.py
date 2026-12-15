@@ -94,6 +94,7 @@ def test_workflow_observer_requires_opt_in_and_proposes_repeated_workflow():
 @pytest.fixture(autouse=True)
 def enable_creator_contract_flags(monkeypatch):
     monkeypatch.setenv("BUDDY_SIGNING_MODE", "local_test")
+    monkeypatch.setenv("BUDDY_WORKFLOW_MEMORY_MODE", "local_test")
     monkeypatch.setenv("PUBLIC_CREATOR_ONBOARDING", "true")
     monkeypatch.setenv("COMMERCIAL_LICENSING_ENABLED", "true")
 
