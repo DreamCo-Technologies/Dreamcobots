@@ -301,7 +301,15 @@ def build_failure_recovery_examples(database: str | Path | None = None,
     by_id = {event["event_id"]: event for event in events}
     pairs = []
     for failed in events:
-        if failed["status"] != "FAILED" or failed["reviewer_label"] != "incorrect":
+        if not (
+            failed["status"] == "FAILED"
+            and failed["split"] == "excluded"
+            and failed["reviewer_label"] == "incorrect"
+            and failed["permission_approved"]
+            and failed["source_rights_verified"]
+            and failed["privacy_reviewed"]
+            and failed["independent_holdout_id"]
+        ):
             continue
         recovery = by_id.get(failed.get("recovery_event_id", ""))
         if not recovery or not (
