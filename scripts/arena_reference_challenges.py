@@ -9,6 +9,7 @@ import ast
 import csv
 import io
 import json
+import math
 import re
 from datetime import datetime
 import sqlite3
@@ -49,7 +50,7 @@ def normalize_event_lines(lines: list[str]) -> dict[str, Any]:
 
         normalized: dict[str, Any] = {}
         for key, value in row.items():
-            clean_key = str(key).strip(" \\t\\r\\n\\v\\f")
+            clean_key = str(key).strip(" \t\r\n\v\f")
             if clean_key:
                 normalized[clean_key] = value
         if any(not is_scalar(value) for value in normalized.values()):
@@ -59,10 +60,10 @@ def normalize_event_lines(lines: list[str]) -> dict[str, Any]:
         required = [normalized.get("event_id"), normalized.get("timestamp"), normalized.get("event_type")]
         if any(
             not isinstance(value, str)
-            or not value.strip(" \\t\\r\\n\\v\\f")
-            or not value.strip(" \\t\\r\\n\\v\\f").isascii()
+            or not value.strip(" \t\r\n\v\f")
+            or not value.strip(" \t\r\n\v\f").isascii()
             or any(ord(character) < 0x20 or ord(character) == 0x7f
-                   for character in value.strip(" \\t\\r\\n\\v\\f"))
+                   for character in value.strip(" \t\r\n\v\f"))
             for value in required
         ):
             malformed.append({
@@ -71,10 +72,10 @@ def normalize_event_lines(lines: list[str]) -> dict[str, Any]:
             })
             continue
 
-        event_id = required[0].strip(" \\t\\r\\n\\v\\f")
-        timestamp = required[1].strip(" \\t\\r\\n\\v\\f")
-        event_type = required[2].strip(" \\t\\r\\n\\v\\f").lower()
-        if not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z", timestamp):
+        event_id = required[0].strip(" \t\r\n\v\f")
+        timestamp = required[1].strip(" \t\r\n\v\f")
+        event_type = required[2].strip(" \t\r\n\v\f").lower()
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z", timestamp):
             malformed.append({"line": line_number, "error": "timestamp_must_be_canonical_utc_microseconds"})
             continue
         try:
