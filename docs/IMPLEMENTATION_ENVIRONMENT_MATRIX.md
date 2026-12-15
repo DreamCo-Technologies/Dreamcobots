@@ -63,8 +63,8 @@ This is an access/inventory discrepancy, not proof that the repositories were de
 |---|---|---|
 | Python | Central higher-order n-gram Markov reference exists; certification hardening is in central PR review | Implemented, exact-head verification pending |
 | Swift | Native `TrainingStrategy` contract and n-gram Markov baseline; Swift Platform CI passed on exact PR commit `9e24be960b315eaa865511ff52e42231f87c41e3` | Verified on unmerged PR |
-| C | Native function-table training strategy and n-gram baseline proposed in PR #15 | Implemented, exact-head verification pending |
-| Rust | Native trait-based training strategy and n-gram baseline proposed in PR #16 | Implemented, exact-head verification pending |
+| C | Native function-table training strategy and n-gram baseline in PR #15; CMake/CTest passed on exact head `e010c5aba8d4375f47c29bc45f4c57518e638060` | Verified on unmerged PR |
+| Rust | Native trait-based training strategy and n-gram baseline in PR #16; formatting and cargo tests passed on exact head `d0398082c0b77ad038e888b189132709c10da4fb` | Verified on unmerged PR |
 | C++ | Separate inference repository exists; no Training Strategy College adapter verified yet | Planned |
 | Kotlin | Android repository exists; no Training Strategy College adapter verified yet | Planned |
 | Go | Cloud repository exists; no Training Strategy College adapter verified yet | Planned |
