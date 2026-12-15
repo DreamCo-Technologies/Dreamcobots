@@ -1,0 +1,56 @@
+import json
+from pathlib import Path
+from buddy.bootcamp.daily_package_builder import build, LEVELS
+
+
+def make_registry(root: Path):
+    domains = [{"domain_id": f"d{i}", "domain_name": f"Domain{i}", "model_id": f"domain/{i}", "parameter_count_target": 45038208} for i in range(55)]
+    master = [{"masterbot_id": i, "masterbot_name": f"Master{i}", "model_id": f"master/{i}", "parameter_count_target": 45038208} for i in range(65)]
+    (root / "domain.json").write_text(json.dumps({"domains": domains}), encoding="utf-8")
+    (root / "fleet.json").write_text(json.dumps({"canonical_model_count": 120, "masterbot_models": master, "domain_registry": "domain.json"}), encoding="utf-8")
+    return root / "fleet.json"
+
+
+def test_daily_builder_creates_120_independent_packages_and_1200_exercises(tmp_path):
+    registry = make_registry(tmp_path)
+    out = tmp_path / "out"
+    result = build(out, registry, "2026-12-14", "https://github.com/example/actions", tmp_path / "no-progress.json")
+    assert result["target_count"] == 120
+    assert result["masterbot_package_count"] == 65
+    assert result["domain_package_count"] == 55
+    assert result["exercise_count"] == 1200
+    assert sum(result["exercise_counts_by_level"].values()) == 1200
+    assert (out / "index.html").is_file()
+    assert (out / "BUDDY_DAILY_BOOTCAMP.md").is_file()
+    manifests = list(out.glob("**/package.json"))
+    images = list(out.glob("**/learning-map.svg"))
+    assert len(manifests) == 120
+    assert len(images) == 120
+    for path in manifests:
+        package = json.loads(path.read_text(encoding="utf-8"))
+        assert package["exercise_count"] == 10
+        assert len(package["exercises"]) == 10
+        assert package["run_control"]["execution_started"] is False
+        assert all(not exercise["training_eligible"] for exercise in package["exercises"])
+
+
+def test_daily_builder_rejects_registry_count_drift(tmp_path):
+    registry = make_registry(tmp_path)
+    payload = json.loads(registry.read_text(encoding="utf-8"))
+    payload["masterbot_models"].pop()
+    registry.write_text(json.dumps(payload), encoding="utf-8")
+    try:
+        build(tmp_path / "out", registry, "2026-12-14", "https://github.com/example/actions", tmp_path / "no-progress.json")
+    except ValueError as exc:
+        assert "65 MasterBots" in str(exc)
+    else:
+        raise AssertionError("registry count drift must fail closed")
+
+
+def test_mastery_state_is_not_claimed_without_signed_progress(tmp_path):
+    registry = make_registry(tmp_path)
+    out = tmp_path / "out"
+    build(out, registry, "2026-12-14", "https://github.com/example/actions", tmp_path / "no-progress.json")
+    package = json.loads(next(out.glob("**/package.json")).read_text(encoding="utf-8"))
+    assert package["mastery"]["source_status"] == "NOT_RECORDED"
+    assert all(item["status"] == "NOT_STARTED" for item in package["mastery"]["levels"].values())
