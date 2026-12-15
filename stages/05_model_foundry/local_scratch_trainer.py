@@ -367,6 +367,9 @@ def _training_dataset_evidence(manifest: dict[str, Any], stages: list[str], chec
     entries = {
         row["dataset_id"]: {
             "dataset_id": row["dataset_id"], "division_id": row.get("division_id"),
+            "category": row.get("category"),
+            "license_tier": row.get("license_tier"),
+            "policy_decision_id": row.get("policy_decision_id"),
             "sha256": str(row["sha256"]).lower(),
         }
         for row in manifest.get("datasets", [])
@@ -387,8 +390,8 @@ def _training_dataset_evidence(manifest: dict[str, Any], stages: list[str], chec
                 raise ValueError("input checkpoint training dataset provenance digest is invalid")
             for row in previous_entries:
                 existing = entries.get(row["dataset_id"])
-                if existing and existing["sha256"] != row["sha256"]:
-                    raise ValueError("training dataset identity changed between staged checkpoints")
+                if existing and existing != row:
+                    raise ValueError("training dataset identity, rights, or provenance changed between staged checkpoints")
                 entries[row["dataset_id"]] = row
     ordered = [entries[key] for key in sorted(entries)]
     if not ordered:
@@ -687,6 +690,8 @@ def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[s
         raise ValueError("native scratch stage completed without a positive optimizer-step count")
     if before_weights_sha256 == after_weights_sha256:
         raise ValueError("native scratch stage did not change any model tensor")
+    if changed_parameter_count <= 0 or not changed_parameter_names:
+        raise ValueError("native scratch stage changed no model parameters")
     if any(not torch.isfinite(parameter).all().item() for parameter in model.parameters()):
         raise ValueError("native scratch stage produced non-finite model weights")
     if not training_losses or any(not math.isfinite(value) for value in training_losses):
@@ -802,6 +807,18 @@ def load_local_checkpoint(checkpoint: Path, tokenizer_path: Path, expected_divis
     training_entries = checkpoint_manifest.get("training_dataset_entries", [])
     if not training_entries or any(row.get("division_id") != checkpoint_division_id for row in training_entries):
         raise PermissionError("native checkpoint dataset provenance is not division-isolated")
+    required_lineage = {"dataset_id", "division_id", "category", "license_tier", "policy_decision_id", "sha256"}
+    allowed_categories = {"study_guides", "verified_trajectories", "general_replay", "verified_preferences"}
+    allowed_licenses = {"PUBLIC_DOMAIN", "PERMISSIVE_COMMERCIAL", "DREAMCO_ORIGINAL"}
+    if any(
+        not required_lineage.issubset(row)
+        or row.get("category") not in allowed_categories
+        or row.get("license_tier") not in allowed_licenses
+        or not isinstance(row.get("policy_decision_id"), str) or not row["policy_decision_id"].strip()
+        or not isinstance(row.get("sha256"), str) or not re.fullmatch(r"[0-9a-f]{64}", row["sha256"])
+        for row in training_entries
+    ):
+        raise PermissionError("native checkpoint dataset provenance is missing license or policy lineage")
     expected_dataset_digest = hashlib.sha256(json.dumps(training_entries, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
     if checkpoint_manifest.get("training_dataset_sha256") != expected_dataset_digest:
         raise ValueError("native checkpoint dataset provenance digest is invalid")
