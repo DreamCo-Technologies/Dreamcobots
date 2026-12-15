@@ -24,6 +24,12 @@ This is an initial evidence-backed snapshot, not a claim that every historical f
 | frontier-trust | Buddy Preventive Engineering / 49562005068 | Dependency Review step returned `Forbidden` from GitHub dependency-review API | Permission / dependency-graph capability blocker | Not fixed by code; owner must enable required capability or approve a separate dependency audit. Never suppress this gate |
 | frontier-trust | Dependency Review / 49562005090 | Review Dependency Changes step returned `Forbidden` | Same permission / dependency-graph blocker | Same as above |
 
+## Open issue inventory
+
+The machine-readable companion catalog now records the first 100 open-issue search results for Dreamcobots, including issue number, title, labels, update time, and URL. This is the returned search page, not a verified total or a complete historical inventory. Many entries are automated workflow-run incident tickets, so they require correlation by run ID and root-cause fingerprint before treating them as distinct defects.
+
+Frontier Trust returned zero issue results because GitHub Issues are disabled for that repository in the observed configuration. This is not evidence that it has no unresolved engineering failures; preserve its evidence in CI artifacts and PRs.
+
 ## Complete open pull-request inventory
 
 The machine-readable companion `config/ci_failure_catalog_2026-12-15.json` now contains the complete first-page open-PR search inventory captured during this review:
