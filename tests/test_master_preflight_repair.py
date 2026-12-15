@@ -106,6 +106,9 @@ class MarkdownLinkRepairTests(unittest.TestCase):
         self.assertFalse(is_archival_repository_reconciliation_snapshot(
             "website/data/repository-reconciliation-2026-12-15.json"
         ))
+        self.assertFalse(is_archival_repository_reconciliation_snapshot(
+            "reports/reconciliation/repository-reconciliation-2026-02-30.json"
+        ))
 
 
 if __name__ == "__main__":
