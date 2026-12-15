@@ -116,9 +116,9 @@ The same receipt reports:
 - `live_end_to_end_profiles_passed = 0`
 - `verified_live_resource_hosts = 0`
 - `production_ready_divisions = 0`
-- `indexed_divisions = 55` (45 canonical plus 10 supplemental)
+- `indexed_divisions = 55` (45 canonical plus 10 supplemental in the older fleet/search catalog)
 
-That last count does not prove the required 120 independent training targets (65 MasterBots plus 55 separate domain models). The canonical 120-target registry, curriculum, datasets, artifact identity, training execution and evaluation evidence must be reconciled before the target architecture can be marked complete. Capability slots, profile counts, manifests and plans are not training runs or production-ready models.
+The canonical `config/model-fleet-120-registry.json` does independently contain **65 MasterBot records plus 55 separate domain-model records = 120 unique model targets**, with zero shared trainable backbones and zero adapter-only models counted. The 55 names in `config/generated/bots.catalog.json`'s division list exactly match the 55 domain-model names; the 65 MasterBot records are not all represented as separate division documents in the older DreamSearch index. Therefore the model-identity registry is present, but the user requirement that all 120 be represented as divisions is still an indexing/catalog integration gap. All 120 model records currently declare `SPECIFIED_NOT_TRAINED`, and their weight, tokenizer, lineage, optimizer, checkpoint, dataset-manifest, training-receipt and holdout paths are explicitly `PLANNED_PATHS_NOT_CREATED`. The registry is not training execution evidence. Capability slots, profile counts, manifests and plans are not training runs or production-ready models.
 
 ### Candidate repair status
 
