@@ -79,7 +79,7 @@ The four native submissions now use the same equal-timestamp rule: select the le
 | Python | [dreamco-language-labs #12](https://github.com/DreamCo-Technologies/dreamco-language-labs/pull/12) | Passed, run [49490756123](https://github.com/DreamCo-Technologies/dreamco-language-labs/actions/runs/49490756123) | Pending |
 | C | [dreamco-c-embedded #16](https://github.com/DreamCo-Technologies/dreamco-c-embedded/pull/16) | Passed, run [49490761077](https://github.com/DreamCo-Technologies/dreamco-c-embedded/actions/runs/49490761077) | Pending |
 | Rust | [dreamco-rust-runtime #17](https://github.com/DreamCo-Technologies/dreamco-rust-runtime/pull/17) | Passed, run [49490766728](https://github.com/DreamCo-Technologies/dreamco-rust-runtime/actions/runs/49490766728) | Pending |
-| Swift | [dreamco-swift-platform #19](https://github.com/DreamCo-Technologies/dreamco-swift-platform/pull/19) | Build, unit/security-contract tests, compiled Arena tests, and VC-LOG submission build passed; workflow completion pending | Pending |
+| Swift | [dreamco-swift-platform #19](https://github.com/DreamCo-Technologies/dreamco-swift-platform/pull/19) | Passed, run [49490775249](https://github.com/DreamCo-Technologies/dreamco-swift-platform/actions/runs/49490775249) | Pending |
 
 Central runner: [Dreamcobots PR #19499](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19499). It runs the full VC-LOG fixture plus forward and reversed duplicate-tie probes inside the network-disabled Docker sandbox. VC-LOG-001 remains catalogued as spec-only until that exact-head sandbox workflow passes.
 
