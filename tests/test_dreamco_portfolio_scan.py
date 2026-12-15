@@ -38,6 +38,9 @@ def test_repository_scan_classifies_issues_prs_runs_and_keeps_truth_boundaries()
     assert result["issues"][0]["failure_family"] == "workflow"
     assert result["pull_requests"][0]["head_sha"] == "a"*40
     assert result["failed_workflow_run_count"] == 1
+    assert result["status_board"]["failing_observation"] == "FAILED_WORKFLOW_RUNS_OBSERVED"
+    assert result["status_board"]["needs_testing"] == "CURRENT_EXACT_SHA_TEST_RECEIPTS_NOT_FETCHED"
+    assert result["status_board"]["sandboxed"] == "NOT_VERIFIED_BY_INVENTORY"
     assert result["sandbox_status"] == "NOT_VERIFIED_BY_INVENTORY"
     assert result["production_status"] == "NOT_VERIFIED_BY_INVENTORY"
 
@@ -76,7 +79,7 @@ def test_bootcamp_queue_links_source_and_requires_rights_review():
          patch("tools.dreamco_portfolio_scan.gh_json", return_value=tree_payload()):
         report = build_portfolio("DreamCo-Technologies")
     task = report["bootcamp_learning_queue"][0]
-    assert task["source_issue"] == "https://github.com/DreamCo/demo/issues/12"
+    assert task["source_url"] == "https://github.com/DreamCo/demo/issues/12"
     assert task["training_eligible"] is False
     assert task["rights_status"] == "REVIEW_REQUIRED"
     assert "independent_verification" in task["required_cycle"]
@@ -90,6 +93,9 @@ def test_markdown_report_exposes_sources_and_unverified_sandbox_status():
     assert "NOT VERIFIED" in rendered
     assert "Repository status" in rendered
     assert "Portfolio summary" in rendered
+    assert "Needs testing" in rendered
+    assert "Live" in rendered
+    assert "Workflow failure rate" in rendered
 
 
 def _contents(payload):
