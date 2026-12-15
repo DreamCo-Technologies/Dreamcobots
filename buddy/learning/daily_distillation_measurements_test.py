@@ -178,7 +178,8 @@ class DailyDistillationMeasurementsTest(unittest.TestCase):
             "model_id":"masterbot-001","source_ref":"approved-source","rights_status":"APPROVED",
             "teach_back":"complete","assessment":{"evaluator_id":"independent","passed":True}
         })
-        report = build_report(self.registry, [event], None, self.evidence)
+        self.write_events([event])
+        report = build_report(self.registry, self.events, self.evidence, "2026-12-14", None)
         self.assertEqual(report["models"][0]["measurements"][CATEGORIES[0]]["status"], "blocked")
         self.assertEqual(report["models"][0]["measurements"][CATEGORIES[0]]["reason"], "trusted_hmac_key_unavailable")
 
