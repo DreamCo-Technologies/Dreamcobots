@@ -25,7 +25,7 @@ The existing `stages/09_watchtower/hustle_router.py` remains the revenue-plan au
 
 ## Source boundaries
 
-PubMed E-utilities requires `NCBI_EMAIL`; an NCBI API key is optional. ChEMBL is queried through its public JSON web service. YouTube search requires `YOUTUBE_API_KEY`; the collector enforces a persistent UTC-day request budget (`YOUTUBE_SEARCH_DAILY_BUDGET`, default 50, maximum 100) stored in `YOUTUBE_QUOTA_DB` (default `.dreamco/hustler-rnd/youtube_quota.sqlite3`). Each collector is explicit-call only, requires a trusted host-injected per-source authorization callback, and enforces bounded query/result sizes. Returned records remain `REVIEW_REQUIRED` and are never automatically eligible for model training.
+PubMed E-utilities requires `NCBI_EMAIL`; an NCBI API key is optional. ChEMBL is queried through its public JSON web service. YouTube search requires `YOUTUBE_API_KEY`; the collector enforces a persistent UTC-day request budget (`YOUTUBE_SEARCH_DAILY_BUDGET`, default 50, maximum 100) stored in `YOUTUBE_QUOTA_DB` (default `.dreamco/hustler-rnd/youtube_quota.sqlite3`). Each collector is explicit-call only, requires a trusted host-injected per-source authorization callback, and enforces bounded query/result sizes. Revenue and R&D dispatch also require a separate host-injected `rights_verifier`; LLM synthesis requires a host-injected `finding_authorizer`. All three default to deny. Returned records remain `REVIEW_REQUIRED` and are never automatically eligible for model training.
 
 Other sources in the curriculum remain metadata contracts until their official APIs, terms, credentials, quota policies and retention requirements are individually verified. The system does not scrape websites, bypass rate limits, or assume unofficial Google Trends or social-network endpoints.
 
@@ -40,7 +40,7 @@ Other sources in the curriculum remain metadata contracts until their official A
 
 ## Dispatch a local batch
 
-From the repository root, provide a JSON array of opportunity records. The CLI only stages records in the canonical Watchtower ledger; it does not poll sources or perform external writes.
+From the repository root, provide a JSON array of opportunity records. The CLI only stages records in the canonical Watchtower ledger; it does not poll sources or perform external writes. Because the CLI does not install host authorization callbacks, its default behavior is to record evidence gaps rather than approve commercial or scientific reuse.
 
 ```bash
 python -m buddy.hustler_rnd.main_orchestrator --mode autonomous_revenue --input ./opportunities.json
