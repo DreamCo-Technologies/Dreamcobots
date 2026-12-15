@@ -225,6 +225,89 @@ class GovernedAgentSpineTests(unittest.TestCase):
         self.assertEqual(result["failure_code"], "explicit_signed_approval_required")
         self.assertEqual(self.calls, 0)
 
+    def test_receipt_expiry_is_explicit_signed_and_bounded(self):
+        result = self.engine().run("expiry contract", {})
+        created = datetime.fromisoformat(result["created_at"])
+        expires = datetime.fromisoformat(result["expires_at"])
+        self.assertGreater(expires, created)
+        self.assertLessEqual(expires - created, timedelta(hours=24))
+        self.assertTrue(verify_execution_receipt(
+            result, b"test-receipt-key-material-at-least-32-bytes"
+        ))
+
+    def test_input_budget_exceeded_blocks_before_execution(self):
+        capability = {**self.capability, "budget": {"max_input_bytes": 16}}
+        result = self.engine(capability=capability).run("large input", {"value": "x" * 100})
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertEqual(result["failure_code"], "execution_budget_input_bytes_exceeded")
+        self.assertEqual(self.calls, 0)
+
+    def test_trusted_deterministic_runtime_requires_offline_usage_attestation(self):
+        capability = {
+            "capability_id": "dreamco.fleet.analysis",
+            "enabled": True,
+            "execution_mode": "trusted_deterministic",
+            "trusted_runtime": "buddy.fleet_runtime.FleetExecutor",
+            "network_access": "disabled",
+            "requires_approval": False,
+            "external_side_effects": False,
+            "budget": {
+                "max_input_bytes": 65536, "max_output_bytes": 65536,
+                "max_latency_ms": 5000, "max_steps": 1,
+                "max_cost_usd": 0, "max_provider_calls": 0,
+            },
+        }
+        engine = MasterFrontierEngine(
+            commit_sha="a" * 40,
+            principal_id="test-principal",
+            policy_check=lambda *_: True,
+            capability_resolver=lambda *_: capability,
+            sandbox_executor=lambda *_: {
+                "status": "ok", "mode": "offline_deterministic",
+                "live_external_action_taken": False, "result": {"status": "ok"},
+                "usage": {"steps": 1, "cost_usd": 0.0, "provider_calls": 0, "network_access": "disabled"},
+            },
+            deterministic_verifier=lambda *_: {"passed": True, "checks": {"offline": True}},
+            ledger=self.ledger,
+            receipt_key=b"test-receipt-key-material-at-least-32-bytes",
+        )
+        result = engine.run("trusted deterministic", {"engine": "analysis", "task_input": {}})
+        self.assertEqual(result["status"], "VERIFIED")
+
+    def test_trusted_deterministic_cost_over_budget_blocks_commit(self):
+        capability = {
+            "capability_id": "dreamco.fleet.analysis",
+            "enabled": True,
+            "execution_mode": "trusted_deterministic",
+            "trusted_runtime": "buddy.fleet_runtime.FleetExecutor",
+            "network_access": "disabled",
+            "requires_approval": False,
+            "external_side_effects": False,
+            "budget": {
+                "max_input_bytes": 65536, "max_output_bytes": 65536,
+                "max_latency_ms": 5000, "max_steps": 1,
+                "max_cost_usd": 0, "max_provider_calls": 0,
+            },
+        }
+        engine = MasterFrontierEngine(
+            commit_sha="a" * 40,
+            principal_id="test-principal",
+            policy_check=lambda *_: True,
+            capability_resolver=lambda *_: capability,
+            sandbox_executor=lambda *_: {
+                "status": "ok", "mode": "offline_deterministic",
+                "live_external_action_taken": False, "result": {"status": "ok"},
+                "usage": {"steps": 1, "cost_usd": 0.01, "provider_calls": 0, "network_access": "disabled"},
+            },
+            deterministic_verifier=lambda *_: {"passed": True, "checks": {"offline": True}},
+            ledger=self.ledger,
+            receipt_key=b"test-receipt-key-material-at-least-32-bytes",
+        )
+        result = engine.run("budget violation", {"engine": "analysis", "task_input": {}})
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertEqual(result["failure_code"], "execution_budget_cost_exceeded")
+        self.assertEqual(self.rows("governed_execution_state"), 0)
+
     def test_canonical_hash_is_deterministic(self):
         self.assertEqual(sha256_json({"b": 2, "a": 1}), sha256_json({"a": 1, "b": 2}))
 
