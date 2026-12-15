@@ -975,7 +975,7 @@
         "media_studio/services/voice_studio.py"
       ],
       "tests": [
-        "media_studio/tests/test_voice_studio.py"
+        "tests/test_media_studio_consent_pipeline.py"
       ],
       "reason": "Voice enrollment validates the signed consent hash before encrypted storage; post-storage synthesis verifies the stored plaintext hash against the same signed digest."
     },
@@ -984,8 +984,7 @@
         "media_studio/services/creator_pipeline.py"
       ],
       "tests": [
-        "media_studio/tests/test_creator_pipeline.py",
-        "media_studio/tests/test_creator_renderers.py"
+        "tests/test_media_studio_consent_pipeline.py"
       ],
       "reason": "Pre-render and post-render consent authorization must preserve the same synthetic-disclosure and attribution evidence supplied with the production request."
     }
