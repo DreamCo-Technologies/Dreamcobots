@@ -105,7 +105,7 @@ def test_markdown_report_exposes_sources_and_unverified_sandbox_status():
 def _contents(payload):
     import base64
     import json
-from datetime import datetime, timezone
+    from datetime import datetime, timezone
     return {"encoding": "base64", "content": base64.b64encode(json.dumps(payload).encode()).decode()}
 
 
