@@ -395,9 +395,9 @@ class ConsentPolicyStore:
         requested_transformations = set(required_transformations)
         if not requested_transformations <= set(json.loads(row["allowed_transformations"])):
             reasons.append("transformation not permitted")
-        if row["synthetic_disclosure_required"] and not synthetic_disclosure_provided:
+        if operation in {"generate", "publish", "broadcast"} and row["synthetic_disclosure_required"] and not synthetic_disclosure_provided:
             reasons.append("synthetic-media disclosure missing")
-        if row["attribution_required"] and not attribution_included:
+        if operation in {"generate", "publish", "broadcast"} and row["attribution_required"] and not attribution_included:
             reasons.append("required attribution missing")
         if sublicense and not row["allow_sublicensing"]:
             reasons.append("sublicensing not permitted")
