@@ -201,7 +201,8 @@ COLLEGES = (
         "full_sft": "planned",
         "lora": "planned",
         "qlora": "planned",
-        "dora": "planned",
+        "dora": "implemented",
+        "assistant_only_label_masking": "implemented",
         "adalora": "planned",
         "prefix_prompt_tuning": "planned",
         "ia3": "planned",
@@ -276,6 +277,13 @@ for _college in COLLEGES:
 # Python contains the central reference implementation; its current-main
 # certification PR is still under exact-head CI. Swift has a native baseline
 # whose Swift Platform CI passed on commit 9e24be960b315eaa865511ff52e42231f87c41e3.
+RUNTIME_IMPLEMENTATION_STATUS["dora"].update({
+    "python": "implemented_unverified", "c": "planned", "rust": "planned", "swift": "planned",
+})
+RUNTIME_IMPLEMENTATION_STATUS["assistant_only_label_masking"].update({
+    "python": "implemented_unverified", "c": "planned", "rust": "planned", "swift": "planned",
+})
+
 RUNTIME_IMPLEMENTATION_STATUS["higher_order_markov_ngram"].update({
     "python": "implemented_unverified",
     "c": "verified",
