@@ -91,6 +91,8 @@ jobs:
             website/data/command-center/data-observability.json
             command-center/data/documentation-status.json
             website/data/command-center/documentation-status.json
+            command-center/data/bootcamp-readiness.json
+            website/data/command-center/bootcamp-readiness.json
           if-no-files-found: error
           retention-days: 30
       - name: Verify JSON syntax
