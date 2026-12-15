@@ -125,9 +125,9 @@ Every G0–G6 level requires three consecutive independently verified successful
 
 ### Package run controls
 
-Each package's Run controls button opens the trusted workflow page. Select prepare_package_run and provide the exact model ID and package ID shown in that package manifest. The workflow validates the selected pair and emits a request artifact.
+Each package's Run controls button opens the trusted workflow page. Select prepare_package_run and provide the exact model ID and package ID shown in that package manifest. The workflow rebuilds only the selected package, validates the exact pair, and emits a request artifact; it skips the full organization scan and training-readiness pass.
 
-Current execution boundary: the request remains BLOCKED_SANDBOX_RUNTIME_NOT_CONNECTED until an authorized sandbox/FleetExecutor binding is wired into the workflow. The button, workflow dispatch, and request artifact are not exercise execution receipts. The Rebuild controls open the same workflow; select build_daily_packages to regenerate the catalog.
+Current execution boundary: the request remains BLOCKED_SANDBOX_RUNTIME_NOT_CONNECTED until an authorized sandbox/FleetExecutor binding is wired into the workflow. The button, workflow dispatch, and request artifact are not exercise execution receipts. The Rebuild controls open the same workflow; select build_daily_packages to regenerate the full 120-package catalog and run the complete daily inventory.
 
 ## Four independent distillation measurements
 
