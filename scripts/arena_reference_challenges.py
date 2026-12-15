@@ -87,8 +87,16 @@ def normalize_event_lines(lines: list[str]) -> dict[str, Any]:
         normalized.update({"event_id": event_id, "timestamp": timestamp, "event_type": event_type})
         valid_count += 1
         previous = accepted.get(event_id)
-        # Shared rule: newest timestamp wins; equal timestamps preserve first occurrence.
-        if previous is None or timestamp > previous["timestamp"]:
+        canonical = json.dumps(normalized, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        previous_canonical = (
+            json.dumps(previous, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+            if previous is not None else ""
+        )
+        # Newest timestamp wins; equal timestamps use content-based ordering so
+        # the winner is independent of the input order in every runtime.
+        if previous is None or timestamp > previous["timestamp"] or (
+            timestamp == previous["timestamp"] and canonical > previous_canonical
+        ):
             accepted[event_id] = normalized
 
     records = sorted(accepted.values(), key=lambda row: (row["timestamp"], row["event_id"]))
