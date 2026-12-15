@@ -11,6 +11,7 @@ import hashlib
 import json
 import math
 import platform
+import re
 from pathlib import Path
 from typing import Any
 
