@@ -439,8 +439,9 @@ def _verify_reviewer_attestation(
         Path(__file__).resolve().parents[2] / "config" / "buddy-engineering-reviewers.json"
     )
     try:
-        policy = json.loads(trust_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        policy_bytes = trust_path.read_bytes()
+        policy = json.loads(policy_bytes.decode("utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise PermissionError("trusted engineering reviewer policy is unavailable") from exc
     if not isinstance(policy, dict) or policy.get("schema") != "dreamco.buddy_engineering_reviewers.v1" or policy.get("default") != "DENY":
         raise PermissionError("engineering reviewer policy must be the default-deny schema")
@@ -478,7 +479,7 @@ def _verify_reviewer_attestation(
         "reviewer_id": reviewer_id,
         "reviewed_at": reviewed.astimezone(timezone.utc).isoformat(),
         "attestation_sha256": attestation_digest,
-        "reviewer_policy_sha256": hashlib.sha256(trust_path.read_bytes()).hexdigest(),
+        "reviewer_policy_sha256": hashlib.sha256(policy_bytes).hexdigest(),
     }
 
 
