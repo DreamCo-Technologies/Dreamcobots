@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import math
 import struct
 import wave
@@ -62,6 +63,7 @@ def build_voice_studio(tmp_path):
         consent_verifier=lambda subject, attestation, context: attestation == "owner confirms voice use",
         signer=LocalHmacSigner(b"v" * 32),
     )
+    reference_audio = pcm_wav(1.5)
     store.create_self_consent(
         tenant_id="tenant-1",
         authenticated_subject_id="creator-1",
@@ -71,13 +73,15 @@ def build_voice_studio(tmp_path):
         allowed_operations=["enroll", "generate"],
         commercial_permitted=True,
         consent_attestation="owner confirms voice use",
+        asset_sha256=hashlib.sha256(reference_audio).hexdigest(),
+        asset_name="reference.wav",
     )
     store.store_encrypted_asset(
         tenant_id="tenant-1",
         authenticated_owner_id="creator-1",
         asset_id="voice-1",
         asset_name="reference.wav",
-        plaintext=pcm_wav(1.5),
+        plaintext=reference_audio,
         purpose="commercials",
     )
     return store, VoiceStudio(store, FakeMossEngine())
@@ -103,6 +107,8 @@ def test_moss_voiceover_renderer_runs_through_voice_studio_and_creator_pipeline(
         duration_seconds=30,
         commercial_intent=True,
         script_text="Welcome to DreamCo. Create anything you can imagine.",
+        synthetic_disclosure_text="AI-generated narration; voice use is explicitly consented.",
+        attribution_text="Voice identity used with the owner's explicit consent.",
     )
     job = pipeline.submit(
         tenant_id="tenant-1",
@@ -128,6 +134,8 @@ def test_moss_voiceover_rejects_missing_script_and_non_voice_asset(tmp_path):
         "model_ids": [MOSS_MODEL_ID],
         "assets": [{"asset_id": "voice-1", "modality": "voice", "source_type": "self"}],
         "commercial_intent": True,
+        "synthetic_disclosure_text": "AI-generated narration; voice use is explicitly consented.",
+        "attribution_text": "Voice identity used with the owner's explicit consent.",
     }
     with pytest.raises(CreatorRequestError, match="script_text"):
         list(renderer.render(
