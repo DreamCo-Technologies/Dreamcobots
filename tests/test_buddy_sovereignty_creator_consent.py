@@ -92,12 +92,12 @@ def test_workflow_observer_requires_opt_in_and_proposes_repeated_workflow():
 
 def make_vault():
     connection = sqlite3.connect(":memory:")
-    return MutualConsentVault(connection, b"x" * 32, lambda uid: uid in {"alice", "bob"})
+    return MutualConsentVault(connection, b"x" * 32, lambda uid: uid in {"alice", "bob"}, lambda owner, digest, provenance, synthetic: provenance.get("rights") == "verified" or provenance.get("rights") == "self_attested")
 
 
 def make_asset(vault):
     return vault.register_asset("alice", "voice", hashlib.sha256(b"voice").hexdigest(),
-                                provenance={"origin": "owner_uploaded", "rights": "self_attested"})
+                                provenance={"origin": "owner_uploaded", "rights": "verified"})
 
 
 def make_terms(**overrides):
