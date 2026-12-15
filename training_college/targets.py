@@ -31,6 +31,10 @@ def validate_canonical_catalog(document: Mapping[str, Any]) -> tuple[dict[str, A
             raise TrainingContractError("model IDs must be non-empty and unique")
         if kind not in counts:
             raise TrainingContractError("division_type must be masterbot or domain")
+        if kind == "masterbot" and not division_id.startswith("masterbot-"):
+            raise TrainingContractError("MasterBot division IDs must use the canonical masterbot- prefix")
+        if kind == "domain" and not division_id.startswith("domain-"):
+            raise TrainingContractError("domain division IDs must use the canonical domain- prefix")
         if row.get("model_status") != "SPECIFIED_NOT_TRAINED":
             raise TrainingContractError(f"{division_id}: catalog must not claim trained weights")
         if row.get("parameter_count_target") != CANONICAL_PARAMETER_TARGET:
