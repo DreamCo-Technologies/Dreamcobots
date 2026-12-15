@@ -8,15 +8,25 @@ from .contracts import Mode, Opportunity, WorkStatus
 
 
 class ScoutAgent:
+    def __init__(self, rights_verifier=None):
+        self._rights_verifier = rights_verifier or (lambda evidence_ref, mode: False)
+
     def score(self, opportunity: Opportunity) -> Opportunity:
         opportunity.validate()
         evidence_factor = min(len(opportunity.evidence) / 3.0, 1.0)
         allowed_rights = ({"VERIFIED", "APPROVED_FOR_COMMERCIAL_USE"}
                           if opportunity.mode == Mode.AUTONOMOUS_REVENUE
                           else {"VERIFIED", "APPROVED_FOR_RESEARCH"})
-        rights_factor = 1.0 if opportunity.evidence and all(
-            item.rights_status in allowed_rights for item in opportunity.evidence
-        ) else 0.0
+        rights_checks = []
+        for item in opportunity.evidence:
+            if item.rights_status not in allowed_rights:
+                rights_checks.append(False)
+                continue
+            try:
+                rights_checks.append(self._rights_verifier(item, opportunity.mode.value) is True)
+            except Exception:
+                rights_checks.append(False)
+        rights_factor = 1.0 if opportunity.evidence and all(rights_checks) else 0.0
         opportunity.confidence = round(
             0.35 * opportunity.demand_score + 0.25 * opportunity.feasibility_score
             + 0.20 * opportunity.novelty_score + 0.20 * evidence_factor, 4
