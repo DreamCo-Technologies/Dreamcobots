@@ -59,6 +59,7 @@ class TrainingReadinessGateTests(unittest.TestCase):
             "source_commit_sha": self.commit,
             "max_compute_budget_usd": 5.0,
             "max_gpu_hours": 2.0,
+            "compute_approval_id": "approval-test-001",
             "issued_at": now,
             "expires_at": now + 3600,
         }
