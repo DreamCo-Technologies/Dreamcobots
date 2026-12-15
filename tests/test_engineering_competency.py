@@ -32,6 +32,14 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
         self.assertNotEqual({q["question_id"] for q in first.questions}, {q["question_id"] for q in second.questions})
         self.assertTrue(all(set(q["options"]) == set("ABCD") for q in first.questions))
 
+    def test_each_question_has_a_distinct_competency_specific_correct_policy(self):
+        exam = create_exam("repo-test:main:unique-policies")
+        correct_policies = {
+            question["options"][exam._answer_key[question["question_id"]]]
+            for question in exam.questions
+        }
+        self.assertEqual(len(correct_policies), QUESTION_COUNT)
+
     def test_exactly_92_percent_and_practical_review_qualifies(self):
         exam = create_exam("repo-test:main:92pct", self.database)
         result = grade_exam(
