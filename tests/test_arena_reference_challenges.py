@@ -113,7 +113,7 @@ def test_log_normalization_requires_canonical_valid_utc_timestamps():
     result = arena.normalize_event_lines([
         '{"event_id":"valid","timestamp":"2026-01-01T00:00:00.000001Z","event_type":"create"}',
         '{"event_id":"offset","timestamp":"2026-01-01T01:00:00+01:00","event_type":"create"}',
-        '{"event_id":"short","timestamp":"2026-01-01T00:00:00.000000Z","event_type":"create"}',
+        '{"event_id":"short","timestamp":"2026-01-01T00:00:00Z","event_type":"create"}',
         '{"event_id":"invalid","timestamp":"2026-02-30T00:00:00.000000Z","event_type":"create"}',
     ])
     assert [row["event_id"] for row in result["records"]] == ["valid"]
