@@ -51,6 +51,24 @@ class Independent120TargetRecipeTests(unittest.TestCase):
                 self.assertFalse(Path(recipe["artifact_dir"]).is_absolute())
                 self.assertEqual(recipe["dataset"]["holdout_used_for_training"], False)
 
+    def test_all_120_targets_declare_independent_lineage_optimizer_and_checkpoint(self):
+        required = {
+            "independent_dataset_lineage",
+            "independent_optimizer_state",
+            "independent_checkpoint",
+        }
+        fleet = __import__("json").loads(
+            (ROOT / "config" / "model-fleet-120-registry.json").read_text(encoding="utf-8")
+        )
+        domains = __import__("json").loads(
+            (ROOT / "config" / "domain-55-training-registry.json").read_text(encoding="utf-8")
+        )
+        targets = fleet["masterbot_models"] + fleet["domain_models"]
+        self.assertEqual(len(targets), 120)
+        self.assertTrue(all(required.issubset(set(row.get("requirements", []))) for row in targets))
+        self.assertEqual(len(domains["domains"]), 55)
+        self.assertTrue(all(required.issubset(set(row.get("requirements", []))) for row in domains["domains"]))
+
     def test_generated_bundle_is_current(self):
         self.assertEqual(generator.check_file(ROOT), [])
 
