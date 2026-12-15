@@ -274,9 +274,9 @@ for _college in COLLEGES:
             _strategy_id, {runtime: "planned" for runtime in RUNTIMES}
         )
 
-# Python contains the central reference implementation; its current-main
-# certification PR is still under exact-head CI. Swift has a native baseline
-# whose Swift Platform CI passed on commit 9e24be960b315eaa865511ff52e42231f87c41e3.
+# Python DoRA/AFT is implemented on a draft PR and remains unverified until
+# exact-head repository CI passes. The Swift native baseline passed on the
+# current Swift Platform main commit 60a9982833fec6359a4e5f7bee263fe912074773.
 RUNTIME_IMPLEMENTATION_STATUS["dora"].update({
     "python": "implemented_unverified", "c": "planned", "rust": "planned", "swift": "planned",
 })
