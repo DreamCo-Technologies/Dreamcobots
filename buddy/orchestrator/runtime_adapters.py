@@ -132,6 +132,15 @@ def validate_candidate_path(root: str | Path, relative_path: str) -> Path:
     return resolved
 
 
+def assert_no_untrusted_tool_instructions(inputs: Mapping[str, Any]) -> None:
+    forbidden = {
+        "tool_calls", "tool_instructions", "commands", "shell", "exec",
+        "external_action", "candidate_path", "session_grant_ref",
+    }
+    if any(key in inputs for key in forbidden):
+        raise ExecutionBlocked("untrusted_tool_instruction_field_blocked")
+
+
 class SessionApprovalBroker:
     """One-use bridge to the canonical host-paired Buddy capability Session.
 
@@ -314,11 +323,8 @@ class FleetRuntimeBindings:
             allowed = set(entry["contract"].get("allowedInputKeys", []))
             if any(key not in allowed for key in task_input):
                 raise ExecutionBlocked("fleet_input_key_not_allowed")
-            if any(key in inputs for key in (
-                "tool_calls", "tool_instructions", "commands", "shell", "exec",
-                "external_action", "candidate_path", "session_grant_ref",
-            )):
-                raise ExecutionBlocked("untrusted_tool_instruction_field_blocked")
+            assert_no_untrusted_tool_instructions(task_input)
+            assert_no_untrusted_tool_instructions(inputs)
             return {
                 "capability_id": entry["capabilityId"],
                 "enabled": True,
