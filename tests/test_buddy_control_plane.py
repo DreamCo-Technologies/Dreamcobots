@@ -500,6 +500,20 @@ class StatusTest(unittest.TestCase):
         self.assertNotRegex(text, r"gh[pousr]_[A-Za-z0-9]{20,}|github_pat_|Bearer ")
 
 
+    def test_branch_health_workflow_declares_resolve_and_stays_read_only(self):
+        text = (ROOT / ".github" / "workflows" / "branch-health-daily.yml").read_text(encoding="utf-8")
+        self.assertIn("resolve:", text)
+        self.assertIn("default: false", text)
+        self.assertIn("permissions:", text)
+        self.assertIn("contents: read", text)
+        self.assertIn("pull-requests: read", text)
+        self.assertIn("Scan every branch without mutating GitHub", text)
+        self.assertIn('BRANCH_HEALTH_UPSERT_ISSUE: "0"', text)
+        self.assertIn("persist-credentials: false", text)
+        self.assertNotIn("contents: write", text)
+        self.assertNotIn("issues: write", text)
+
+
 class WorkflowAndPagesTest(unittest.TestCase):
     ROUTER = ROOT / ".github" / "workflows" / "buddy-command-router.yml"
 

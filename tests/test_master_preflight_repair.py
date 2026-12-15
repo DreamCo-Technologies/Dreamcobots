@@ -98,6 +98,14 @@ class MarkdownLinkRepairTests(unittest.TestCase):
         self.assertEqual(result.status, "PASS")
         self.assertFalse(any("missing on trigger" in item for item in result.details))
 
+    def test_branch_health_workflow_declares_read_only_resolve_input(self):
+        workflow = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "branch-health-daily.yml"
+        source = workflow.read_text(encoding="utf-8")
+        self.assertIn('"on":', source)
+        self.assertIn("resolve:", source)
+        self.assertIn("default: false", source)
+        self.assertIn("contents: read", source)
+
     def test_only_dated_internal_reconciliation_snapshots_are_exempt(self):
         self.assertTrue(is_archival_repository_reconciliation_snapshot(
             "reports/reconciliation/repository-reconciliation-2026-12-15.json"
@@ -107,6 +115,9 @@ class MarkdownLinkRepairTests(unittest.TestCase):
         ))
         self.assertFalse(is_archival_repository_reconciliation_snapshot(
             "website/data/repository-reconciliation-2026-12-15.json"
+        ))
+        self.assertFalse(is_archival_repository_reconciliation_snapshot(
+            "reports/reconciliation/repository-reconciliation-2026-02-30.json"
         ))
 
 

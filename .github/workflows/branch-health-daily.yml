@@ -1,10 +1,15 @@
 name: Daily branch health inventory
 
-on:
+"on":
   schedule:
     - cron: "0 11 * * *"
   workflow_dispatch:
-
+    inputs:
+      resolve:
+        description: "Compatibility input for the read-only branch-health control-plane job."
+        type: boolean
+        required: false
+        default: false
 permissions:
   contents: read
   pull-requests: read

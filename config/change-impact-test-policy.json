@@ -960,6 +960,42 @@
         "tests/test_backend_probes.py"
       ],
       "reason": "Loopback-only model backend probes, bounded local HTTP behavior, and explicit no-remote-fallback guarantees."
+    },
+    {
+      "sources": [
+        "tools/build_buddy_public_site.py"
+      ],
+      "tests": [
+        "tests/test_master_preflight_repair.py"
+      ],
+      "reason": "The public-site builder's dated internal reconciliation-snapshot exception is directly covered by boundary tests."
+    },
+    {
+      "sources": [
+        "tools/validate_governed_agent_contracts.py"
+      ],
+      "tests": [
+        "tests/test_governed_agent_contracts.py"
+      ],
+      "reason": "Field-path validation diagnostics are covered by the governed-agent contract schema regression tests."
+    },
+    {
+      "sources": [
+        "tools/build_live_user_testing_readiness.py"
+      ],
+      "tests": [
+        "tests/test_live_user_testing_readiness.py"
+      ],
+      "reason": "Separate internal sandbox readiness from live-user and production gates without weakening external-provider requirements."
+    },
+    {
+      "sources": [
+        "buddy_os/learning/app_workflow_analyzer.py"
+      ],
+      "tests": [
+        "tests/test_buddy_sovereignty_creator_consent.py"
+      ],
+      "reason": "Private workflow observer requires canonical Buddy private memory in production; isolated unit tests explicitly select the local in-memory test backend while verifying per-user opt-in and revocation."
     }
   ],
   "evidence_rules": {
