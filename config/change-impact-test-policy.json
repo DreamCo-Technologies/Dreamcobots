@@ -969,6 +969,25 @@
         "tests/test_governed_agent_contracts.py"
       ],
       "reason": "Schema validation errors preserve property paths so malformed approval and execution evidence identify the invalid field."
+    },
+    {
+      "sources": [
+        "media_studio/services/voice_studio.py"
+      ],
+      "tests": [
+        "media_studio/tests/test_voice_studio.py"
+      ],
+      "reason": "Voice enrollment validates the signed consent hash before encrypted storage; post-storage synthesis verifies the stored plaintext hash against the same signed digest."
+    },
+    {
+      "sources": [
+        "media_studio/services/creator_pipeline.py"
+      ],
+      "tests": [
+        "media_studio/tests/test_creator_pipeline.py",
+        "media_studio/tests/test_creator_renderers.py"
+      ],
+      "reason": "Pre-render and post-render consent authorization must preserve the same synthetic-disclosure and attribution evidence supplied with the production request."
     }
   ],
   "evidence_rules": {
