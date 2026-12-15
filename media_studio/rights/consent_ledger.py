@@ -52,7 +52,8 @@ class MutualConsentVault:
     """Use the existing Dream Brain connection and authenticated identity verifier."""
 
     def __init__(self, connection: sqlite3.Connection, signing_key: bytes,
-                 identity_verifier: Callable[[str], bool]):
+                 identity_verifier: Callable[[str], bool],
+                 asset_rights_verifier: Callable[[str, str, dict, bool], bool]):
         if not signing_key or len(signing_key) < 32:
             raise ValueError("A 256-bit-or-stronger signing key is required.")
         self.conn = connection
@@ -60,6 +61,7 @@ class MutualConsentVault:
         self.conn.execute("PRAGMA foreign_keys = ON")
         self.signing_key = signing_key
         self.identity_verifier = identity_verifier
+        self.asset_rights_verifier = asset_rights_verifier
         self._init_schema()
 
     def _init_schema(self) -> None:
@@ -134,6 +136,8 @@ class MutualConsentVault:
             raise ValueError("Asset content SHA-256 is required.")
         if not isinstance(provenance, dict) or not provenance:
             raise ValueError("Asset provenance/rights attestation is required.")
+        if not self.asset_rights_verifier(owner_buddy_uid, asset_sha256.lower(), provenance, is_synthetic):
+            raise PermissionError("BLOCKED: asset ownership/rights provenance is not verified.")
         asset_id = "asset_" + uuid.uuid4().hex
         with self.conn:
             self.conn.execute(
