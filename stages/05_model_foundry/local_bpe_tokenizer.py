@@ -79,6 +79,10 @@ class LocalBPETokenizer:
                 source = self._directory / name
                 if source.is_file():
                     (directory / name).write_bytes(source.read_bytes())
+            manifest_path = directory / MANIFEST
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            manifest["tokenizer_sha256"] = hashlib.sha256(tokenizer_path.read_bytes()).hexdigest()
+            manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
         else:
             config = {
                 "schema": SCHEMA,
