@@ -14,7 +14,7 @@ from scripts.build_image_training_corpus import build
 from scripts.provenance_signature_verifier import canonical_payload
 
 
-def signed_manifest(root: Path) -> tuple[Path, str]:
+def signed_manifest(root: Path) -> tuple[Path, str, Ed25519PrivateKey, str]:
     assets = []
     for index, split in enumerate(("TRAIN", "VALIDATION", "LOCKED_HOLDOUT")):
         asset_id = f"asset-{index}"
@@ -69,14 +69,14 @@ def signed_manifest(root: Path) -> tuple[Path, str]:
     fingerprint = hashlib.sha256(public_pem.encode("utf-8")).hexdigest()
     path = root / "dataset.json"
     path.write_text(json.dumps(manifest, sort_keys=True), encoding="utf-8")
-    return path, fingerprint
+    return path, fingerprint, private_key, public_pem
 
 
 class ImageTrainingCorpusTests(unittest.TestCase):
     def test_valid_external_key_signature_and_asset_manifest_hashes_are_required(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            manifest_path, fingerprint = signed_manifest(root)
+            manifest_path, fingerprint, _, _ = signed_manifest(root)
             with patch.dict(os.environ, {"BUDDY_TRAINING_DATASET_PUBLIC_KEY_SHA256": fingerprint}):
                 result = build(manifest_path, root=root)
             self.assertEqual(result["split_counts"], {
@@ -91,7 +91,7 @@ class ImageTrainingCorpusTests(unittest.TestCase):
     def test_self_reported_verified_status_and_receipt_are_not_enough(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            manifest_path, _ = signed_manifest(root)
+            manifest_path, _, _, _ = signed_manifest(root)
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
             manifest.pop("provenance_signature_base64")
             manifest.pop("provenance_public_key_pem")
@@ -113,6 +113,27 @@ class ImageTrainingCorpusTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "asset manifest is not bound"):
                     build(manifest_path, root=root)
 
+
+
+    def test_signed_asset_with_unknown_license_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            manifest_path, fingerprint, private_key, public_pem = signed_manifest(root)
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            asset_path = root / manifest["assets"][0]["asset_manifest_path"]
+            asset = json.loads(asset_path.read_text(encoding="utf-8"))
+            asset["license_id"] = "UNKNOWN"
+            asset_path.write_text(json.dumps(asset, sort_keys=True), encoding="utf-8")
+            manifest["assets"][0]["asset_manifest_sha256"] = hashlib.sha256(asset_path.read_bytes()).hexdigest()
+            manifest["provenance_public_key_pem"] = public_pem
+            manifest["provenance_signature_base64"] = ""
+            manifest["provenance_signature_base64"] = base64.b64encode(
+                private_key.sign(canonical_payload(manifest))
+            ).decode("ascii")
+            manifest_path.write_text(json.dumps(manifest, sort_keys=True), encoding="utf-8")
+            with patch.dict(os.environ, {"BUDDY_TRAINING_DATASET_PUBLIC_KEY_SHA256": fingerprint}):
+                with self.assertRaisesRegex(ValueError, "license is not allowlisted"):
+                    build(manifest_path, root=root)
 
 if __name__ == "__main__":
     unittest.main()
