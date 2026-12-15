@@ -908,6 +908,8 @@ def main():
             raise PermissionError("optimizer execution requires --readiness-config and all five readiness checks")
         if args.estimated_cost_usd <= 0 or args.estimated_gpu_hours <= 0:
             raise PermissionError("optimizer execution requires positive estimated cost and GPU-hour limits")
+    manifest["_estimated_cost_usd"] = args.estimated_cost_usd
+    manifest["_estimated_gpu_hours"] = args.estimated_gpu_hours
     manifest["_recipe_sha256"] = hashlib.sha256(args.recipe.read_bytes()).hexdigest()
     manifest["_tokenizer_sha256"] = tokenizer_digest(args.tokenizer)
     manifest["_shard_manifest_sha256"] = (
