@@ -150,7 +150,7 @@ class VoiceStudio:
         consent = self.consent_store.authorize(
             tenant_id=tenant_id, authenticated_requester_id=authenticated_owner_id,
             asset_id=voice_asset_id, purpose=purpose, operation="enroll",
-            asset_sha256=asset_sha256, asset_name=asset_name,
+            asset_name=asset_name,
             synthetic_disclosure_provided=bool(synthetic_disclosure_text.strip()),
             attribution_included=bool(attribution_text.strip()),
         )
