@@ -20,11 +20,21 @@
 
   const byId = (id) => document.getElementById(id);
 
+  function isLocalBridgeOrigin() {
+    const hostname = String(location.hostname || '').toLowerCase();
+    return ['localhost', '127.0.0.1', '::1', '[::1]'].includes(hostname)
+      && ['http:', 'https:'].includes(location.protocol);
+  }
+
   function captureLocalBridgeToken() {
     const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
     const token = String(hash.get(LOCAL_TOKEN_KEY) || '');
     if (!token) return;
-    if (/^[A-Za-z0-9_-]{32,256}$/.test(token)) sessionStorage.setItem(LOCAL_TOKEN_KEY, token);
+    if (isLocalBridgeOrigin() && /^[A-Za-z0-9_-]{32,256}$/.test(token)) {
+      sessionStorage.setItem(LOCAL_TOKEN_KEY, token);
+    } else {
+      sessionStorage.removeItem(LOCAL_TOKEN_KEY);
+    }
     history.replaceState(null, '', `${location.pathname}${location.search}`);
   }
 
@@ -450,7 +460,7 @@
     byId('secret-intake-account').value = byId('secret-reference').value.trim() || suggestedSecretName();
     byId('secret-intake-value').value = prefill;
     byId('secret-intake-approval').checked = false;
-    const localToken = sessionStorage.getItem(LOCAL_TOKEN_KEY) || '';
+    const localToken = isLocalBridgeOrigin() ? (sessionStorage.getItem(LOCAL_TOKEN_KEY) || '') : '';
     byId('secret-intake-submit').disabled = !localToken;
     byId('secret-intake-boundary').textContent = localToken
       ? "The key goes directly to this Mac's Keychain through Buddy's authenticated loopback bridge. It is never written to browser storage, logs, generated files, or the connection plan."
@@ -462,9 +472,9 @@
   async function storeSecretInKeychain(event) {
     event.preventDefault();
     setSecretIntakeStatus('');
-    const localToken = sessionStorage.getItem(LOCAL_TOKEN_KEY) || '';
-    if (!localToken) {
-      setSecretIntakeStatus('Start the local Buddy bridge before storing a key. Public and file previews never accept raw credentials.');
+    const localToken = isLocalBridgeOrigin() ? (sessionStorage.getItem(LOCAL_TOKEN_KEY) || '') : '';
+    if (!isLocalBridgeOrigin() || !localToken) {
+      setSecretIntakeStatus('Open App Connections on the local Buddy loopback bridge before storing a key. Public and file previews never accept raw credentials.');
       return;
     }
     const account = byId('secret-intake-account').value.trim();
@@ -473,14 +483,21 @@
       validatedSecretReference(account, 'os_keychain');
       if (secretValue.length < 8 || secretValue.length > 16384 || /[\0\r\n]/.test(secretValue)) throw new Error('Enter a key between 8 and 16,384 characters without line breaks.');
       if (!byId('secret-intake-approval').checked) throw new Error('Approve this one Keychain write.');
+      const requestBody = JSON.stringify({ provider: providerIdFromApp(), account, secret: secretValue, approved: true });
+      byId('secret-intake-value').value = '';
+      secretValue = '';
       const response = await fetch('/api/local/secrets/store', {
         method: 'POST',
         headers: { Authorization: `Bearer ${localToken}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ provider: providerIdFromApp(), account, secret: secretValue, approved: true }),
+        body: requestBody,
         cache: 'no-store',
+        credentials: 'omit',
+        redirect: 'error',
+        referrerPolicy: 'no-referrer',
       });
-      byId('secret-intake-value').value = '';
-      secretValue = '';
+      if (!(response.headers.get('content-type') || '').includes('application/json')) {
+        throw new Error('Local Keychain bridge returned an invalid response.');
+      }
       const result = await response.json();
       if (!response.ok || !result.ok || !result.reference) throw new Error(result.error || 'Local Keychain storage failed safely.');
       byId('secret-provider').value = 'os_keychain';
