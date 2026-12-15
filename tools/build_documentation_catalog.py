@@ -184,8 +184,10 @@ def main(argv: list[str] | None = None) -> int:
     if stale:
         print("Documentation catalog is stale or missing:", *stale, sep="\n- ", file=sys.stderr)
         return 1
-    print(f"Documentation catalog {'validated' if args.check else 'generated'}: {len(paths)} tracked files, "
-          f"{len(payload and json.loads(payload)['items'])} Markdown files.")
+    catalog_data = json.loads(payload)
+    print(f"Documentation catalog {'{'}'validated' if args.check else 'generated'{'}'}: "
+          f"{'{'}catalog_data['summary']['repository_file_count']{'}'} tracked files, "
+          f"{'{'}len(catalog_data['items']){'}'} Markdown files.")
     return 0
 
 
