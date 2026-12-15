@@ -302,6 +302,21 @@ def _connect(database: str | Path) -> sqlite3.Connection:
         connection.execute("ALTER TABLE buddy_engineering_exams ADD COLUMN questions_json TEXT NOT NULL DEFAULT '[]'")
     if "answer_key_json" not in columns:
         connection.execute("ALTER TABLE buddy_engineering_exams ADD COLUMN answer_key_json TEXT NOT NULL DEFAULT '{}'")
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS buddy_engineering_mastery_attempts (
+            mastery_id TEXT NOT NULL,
+            candidate_id TEXT NOT NULL,
+            cycle_id TEXT NOT NULL,
+            question_set_sha256 TEXT NOT NULL,
+            score_percent INTEGER NOT NULL,
+            practical_passed INTEGER NOT NULL,
+            qualified INTEGER NOT NULL,
+            reviewer_id TEXT NOT NULL,
+            recorded_at TEXT NOT NULL,
+            PRIMARY KEY (mastery_id, candidate_id, cycle_id),
+            UNIQUE (mastery_id, candidate_id, question_set_sha256)
+        )
+    """)
     return connection
 
 
@@ -354,6 +369,7 @@ def exam_for_student(exam: Exam) -> dict[str, Any]:
     return {
         "schema": "dreamco.buddy.engineering_exam.v1",
         "cycle_id": exam.cycle_id,
+        "candidate_id": candidate_id,
         "question_set_sha256": exam.question_set_sha256,
         "question_count": len(exam.questions),
         "questions": list(exam.questions),
@@ -546,3 +562,145 @@ def grade_exam(
     finally:
         connection.close()
     return result
+
+
+MASTERY_FORMS_REQUIRED = 3
+MASTERY_SCORE = 100
+
+
+def _validate_mastery_id(mastery_id: str) -> str:
+    if not isinstance(mastery_id, str) or not re.fullmatch(r"[A-Za-z0-9_.:/-]{8,180}", mastery_id):
+        raise ValueError("mastery_id must be a stable, non-sensitive identifier")
+    return mastery_id
+
+
+def record_mastery_attempt(
+    mastery_id: str,
+    result: Mapping[str, Any],
+    *,
+    database: str | Path | None = None,
+) -> dict[str, Any]:
+    """Record a persisted exam result; only fresh 100% forms count toward mastery."""
+    _validate_mastery_id(mastery_id)
+    if not isinstance(result, Mapping):
+        raise ValueError("result must be the persisted grade_exam result")
+    cycle_id = result.get("cycle_id")
+    candidate_id = result.get("candidate_id")
+    question_hash = result.get("question_set_sha256")
+    score = result.get("score_percent")
+    practical_passed = result.get("practical_passed")
+    qualified = result.get("qualified")
+    reviewer_id = result.get("independent_reviewer")
+    if not isinstance(cycle_id, str) or not cycle_id.strip():
+        raise ValueError("mastery attempt requires an exam cycle_id")
+    if not isinstance(candidate_id, str) or not candidate_id.strip():
+        raise ValueError("mastery attempt requires a candidate_id")
+    if not isinstance(question_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", question_hash):
+        raise ValueError("mastery attempt requires a full question-set SHA-256")
+    if type(score) is not int or not 0 <= score <= 100:
+        raise ValueError("mastery attempt score must be an integer from 0 to 100")
+    if type(practical_passed) is not bool or type(qualified) is not bool:
+        raise ValueError("mastery attempt requires boolean practical and qualification results")
+    if not isinstance(reviewer_id, str) or not reviewer_id.strip():
+        raise ValueError("mastery attempt requires an independent reviewer")
+    target = database or default_database_path()
+    connection = _connect(target)
+    try:
+        row = connection.execute(
+            "SELECT result_json, question_set_sha256, score, qualified FROM buddy_engineering_exams WHERE cycle_id=?",
+            (cycle_id,),
+        ).fetchone()
+        if not row or not row[0]:
+            raise ValueError("mastery attempt must reference an independently graded, persisted exam")
+        persisted = json.loads(row[0])
+        if json.dumps(dict(result), sort_keys=True, separators=(",", ":")) != json.dumps(persisted, sort_keys=True, separators=(",", ":")):
+            raise ValueError("mastery attempt does not match the persisted exam result")
+        if row[1] != question_hash or row[2] != score or bool(row[3]) != qualified:
+            raise ValueError("mastery attempt evidence does not match the persisted exam record")
+        now = datetime.now(timezone.utc).isoformat()
+        with connection:
+            connection.execute(
+                """INSERT INTO buddy_engineering_mastery_attempts
+                   (mastery_id, candidate_id, cycle_id, question_set_sha256, score_percent,
+                    practical_passed, qualified, reviewer_id, recorded_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (mastery_id, candidate_id, cycle_id, question_hash, score,
+                 int(practical_passed), int(qualified), reviewer_id, now),
+            )
+    except sqlite3.IntegrityError as exc:
+        raise ValueError("this mastery cycle or question form has already been recorded") from exc
+    finally:
+        connection.close()
+    return get_mastery_status(mastery_id, candidate_id=candidate_id, database=target)
+
+
+def get_mastery_status(
+    mastery_id: str,
+    *,
+    candidate_id: str = "buddy",
+    database: str | Path | None = None,
+) -> dict[str, Any]:
+    """Require three distinct, independently reviewed 100/100 forms for mastery."""
+    _validate_mastery_id(mastery_id)
+    if not isinstance(candidate_id, str) or not candidate_id.strip():
+        raise ValueError("candidate_id must be a non-empty string")
+    target = database or default_database_path()
+    if not Path(target).expanduser().exists():
+        attempts = []
+    else:
+        connection = _connect(target)
+        try:
+            rows = connection.execute(
+                """SELECT cycle_id, question_set_sha256, score_percent, practical_passed,
+                          qualified, reviewer_id, recorded_at
+                   FROM buddy_engineering_mastery_attempts
+                   WHERE mastery_id=? AND candidate_id=?
+                   ORDER BY recorded_at, cycle_id""",
+                (mastery_id, candidate_id),
+            ).fetchall()
+        finally:
+            connection.close()
+        attempts = [
+            {
+                "cycle_id": row[0],
+                "question_set_sha256": row[1],
+                "score_percent": row[2],
+                "practical_passed": bool(row[3]),
+                "qualified": bool(row[4]),
+                "independent_reviewer": row[5],
+                "recorded_at": row[6],
+            }
+            for row in rows
+        ]
+    mastery_forms = {
+        item["question_set_sha256"]
+        for item in attempts
+        if item["score_percent"] == MASTERY_SCORE
+        and item["practical_passed"]
+        and item["qualified"]
+    }
+    latest = attempts[-1] if attempts else None
+    mastered = len(mastery_forms) >= MASTERY_FORMS_REQUIRED
+    remediation_required = bool(
+        latest and (latest["score_percent"] < PASS_SCORE or not latest["practical_passed"])
+    )
+    if mastered:
+        next_action = "mastery_verified"
+    elif remediation_required:
+        next_action = "targeted_remediation_then_new_exam"
+    else:
+        next_action = "generate_new_independent_exam_form"
+    return {
+        "mastery_id": mastery_id,
+        "candidate_id": candidate_id,
+        "attempt_count": len(attempts),
+        "supervised_qualification_threshold": PASS_SCORE,
+        "mastery_threshold": MASTERY_SCORE,
+        "mastery_forms_required": MASTERY_FORMS_REQUIRED,
+        "mastery_forms_passed": len(mastery_forms),
+        "mastered": mastered,
+        "supervised_qualified": bool(latest and latest["qualified"]),
+        "remediation_required": remediation_required,
+        "next_action": next_action,
+        "attempts": attempts,
+    }
