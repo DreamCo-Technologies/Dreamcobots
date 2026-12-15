@@ -35,6 +35,8 @@ def test_daily_builder_creates_120_independent_packages_and_1200_exercises(tmp_p
         assert package["learning_map_is_training_data"] is False
         assert {exercise["level"] for exercise in package["exercises"]} == set(LEVELS)
         assert len({exercise["prompt"] for exercise in package["exercises"]}) == 10
+        required_training_unit = {"capability_id","objective","lesson","practice","sandbox_task","transfer_task","rubric","benchmark","provenance"}
+        assert all(required_training_unit.issubset(exercise) for exercise in package["exercises"])
         assert package["run_control"]["execution_started"] is False
         assert all(not exercise["training_eligible"] for exercise in package["exercises"])
 
