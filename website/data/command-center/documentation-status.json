@@ -10,7 +10,7 @@
     ],
     "tested_requires": [
       "verified commit SHA with unchanged document/test paths",
-      "GitHub Actions run URL",
+      "completed successful GitHub Actions run whose head SHA matches verified_commit",
       "existing tracked tests/ paths"
     ],
     "unknown_or_unverified_documents_default_to": "needs_testing"
@@ -234,6 +234,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "BUDDY_NEXT_CHAT_HANDOFF.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "CONSOLIDATION.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -283,6 +289,12 @@
     {
       "basis": "conservative_path_rule",
       "path": "SYSTEM_ARCHITECTURE.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "THIRD_PARTY_NOTICES.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -7854,6 +7866,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/BUDDY_CONTINUOUS_LEARNING_ENGINE.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/BUDDY_CONTINUOUS_LEARNING_OPERATING_MODEL.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -8562,6 +8580,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/CLEAN_ROOM_IP_AND_COMMERCIAL_RIGHTS_STANDARD.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/CODERABBIT_PARITY_MATRIX.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -9222,6 +9246,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/LOCAL_MODEL_WEIGHT_DISTRIBUTION.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/MARKDOWN_REQUIREMENTS_AUDIT.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -9661,6 +9691,12 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/THREE_RUNTIME_TRACEABILITY_LEDGER.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/TRAINING_READINESS_GATE.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -10176,7 +10212,19 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/engineering/BUDDY_CREATOR_RELEASE_GATES.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/engineering/BUDDY_DAILY_CAPABILITY_AUDIT.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/engineering/BUDDY_DATA_SOVEREIGNTY_AND_CREATOR_ECONOMY.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -11891,7 +11939,7 @@
   },
   "repository_areas": [
     {
-      "file_count": 108,
+      "file_count": 110,
       "path": "(root)"
     },
     {
@@ -11907,7 +11955,7 @@
       "path": ".githooks"
     },
     {
-      "file_count": 322,
+      "file_count": 325,
       "path": ".github"
     },
     {
@@ -11947,11 +11995,11 @@
       "path": "bots"
     },
     {
-      "file_count": 443,
+      "file_count": 447,
       "path": "buddy"
     },
     {
-      "file_count": 146,
+      "file_count": 150,
       "path": "buddy_os"
     },
     {
@@ -11975,11 +12023,11 @@
       "path": "command-center"
     },
     {
-      "file_count": 741,
+      "file_count": 745,
       "path": "config"
     },
     {
-      "file_count": 8,
+      "file_count": 9,
       "path": "contracts"
     },
     {
@@ -12007,7 +12055,7 @@
       "path": "docker"
     },
     {
-      "file_count": 522,
+      "file_count": 528,
       "path": "docs"
     },
     {
@@ -12063,7 +12111,7 @@
       "path": "masterbots"
     },
     {
-      "file_count": 61,
+      "file_count": 71,
       "path": "media_studio"
     },
     {
@@ -12119,7 +12167,7 @@
       "path": "script"
     },
     {
-      "file_count": 40,
+      "file_count": 42,
       "path": "scripts"
     },
     {
@@ -12155,11 +12203,11 @@
       "path": "team"
     },
     {
-      "file_count": 850,
+      "file_count": 863,
       "path": "tests"
     },
     {
-      "file_count": 473,
+      "file_count": 475,
       "path": "tools"
     },
     {
@@ -12175,12 +12223,12 @@
   "scope": "All Git-tracked Markdown files; full repository path inventory remains in repository-browser.json.",
   "summary": {
     "classification_coverage_percent_tenths": 1000,
-    "classified_markdown_count": 1978,
-    "markdown_file_count": 1978,
-    "repository_file_count": 7410,
+    "classified_markdown_count": 1986,
+    "markdown_file_count": 1986,
+    "repository_file_count": 7461,
     "status_counts": {
       "needs_testing": {
-        "count": 1945,
+        "count": 1953,
         "percent_tenths": 983
       },
       "needs_work": {
@@ -12199,5 +12247,5 @@
     "top_level_areas": 70,
     "verified_tested_documents": 0
   },
-  "tree_paths_sha256": "a421f046fd4632c349499576b91cc7a7f1fa2295631c8691ef8f2bcaae69b3c4"
+  "tree_paths_sha256": "2a10cbac4992331a6ca098d757ef626db6fb171a4bed87e0d47b679273573412"
 }
