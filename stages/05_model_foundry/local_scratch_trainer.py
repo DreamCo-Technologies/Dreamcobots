@@ -407,6 +407,28 @@ def _checkpoint_bundle_digest(directory: Path) -> str:
     return digest.hexdigest()
 
 
+def _tokenizer_artifact_digest(directory: Path) -> str:
+    """Bind checkpoints to the complete tokenizer artifact, not vocabulary size alone."""
+    names = {
+        "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json",
+        "added_tokens.json", "vocab.json", "merges.txt", "tokenizer.model",
+        "spiece.model", "foundry-tokenizer-manifest.json",
+    }
+    files = sorted(
+        (item for item in directory.rglob("*") if item.is_file() and item.name in names),
+        key=lambda item: item.relative_to(directory).as_posix(),
+    )
+    if not files:
+        raise ValueError("tokenizer directory has no recognized tokenizer artifacts")
+    digest = hashlib.sha256()
+    for item in files:
+        digest.update(item.relative_to(directory).as_posix().encode("utf-8"))
+        digest.update(b"\\0")
+        digest.update(item.read_bytes())
+        digest.update(b"\\0")
+    return digest.hexdigest()
+
+
 def _model_state_sha256(model: Any) -> str:
     import torch
     digest = hashlib.sha256()
@@ -462,6 +484,10 @@ def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[s
     from torch.utils.data import DataLoader
     from safetensors.torch import save_file, load_file
     torch, _, F, Model = _torch_components()
+    tokenizer_sha256 = _tokenizer_artifact_digest(tokenizer_path)
+    declared_tokenizer_sha256 = manifest.get("_tokenizer_sha256")
+    if declared_tokenizer_sha256 not in (None, tokenizer_sha256):
+        raise ValueError("current tokenizer artifact hash differs from the signed training preparation")
     seed = int(recipe.get("seed", 42))
     torch.manual_seed(seed)
     if torch.cuda.is_available():
@@ -501,6 +527,8 @@ def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[s
             raise ValueError("native input checkpoint weights do not match its checkpoint manifest")
         if prior_manifest.get("weights_sha256") != hashlib.sha256(state_path.read_bytes()).hexdigest():
             raise ValueError("native input checkpoint raw weight hash does not match its manifest")
+        if prior_manifest.get("tokenizer_sha256") != tokenizer_sha256:
+            raise ValueError("input checkpoint tokenizer hash differs; retokenization and a new checkpoint are required")
         if prior_config.get("backend") != "dreamco_native_torch":
             raise ValueError("input checkpoint is not a DreamCo-native local checkpoint")
         architecture_keys = ("vocab_size", "hidden_size", "intermediate_size", "num_hidden_layers", "num_attention_heads", "max_position_embeddings", "rope_theta")
@@ -662,7 +690,7 @@ def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[s
         "training_dataset_sha256": training_dataset_sha256,
         "training_dataset_entries": training_dataset_entries,
         "recipe_sha256": manifest.get("_recipe_sha256"),
-        "tokenizer_sha256": manifest.get("_tokenizer_sha256"),
+        "tokenizer_sha256": tokenizer_sha256,
         "authorization_reference_sha256": manifest.get("_authorization_reference_sha256"),
         "run_name": recipe.get("run_name"), "division_id": recipe.get("division_id"),
         "training_split": "train", "holdout_used_for_training": False,
@@ -714,6 +742,8 @@ def load_local_checkpoint(checkpoint: Path, tokenizer_path: Path, expected_divis
         raise ValueError("native checkpoint weights do not match checkpoint_manifest.json")
     if checkpoint_manifest.get("weights_sha256") != hashlib.sha256(weights_path.read_bytes()).hexdigest():
         raise ValueError("native checkpoint raw weight hash does not match checkpoint_manifest.json")
+    if checkpoint_manifest.get("tokenizer_sha256") != _tokenizer_artifact_digest(tokenizer_path):
+        raise ValueError("native checkpoint tokenizer SHA-256 does not match the supplied tokenizer artifact")
     if config.get("backend") != "dreamco_native_torch" or config.get("huggingface_dependency") is not False:
         raise ValueError("checkpoint does not attest the DreamCo-native local backend")
     if int(config.get("vocab_size", -1)) != len(tokenizer):
