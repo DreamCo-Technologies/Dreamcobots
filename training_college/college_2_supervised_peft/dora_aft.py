@@ -592,7 +592,7 @@ class DoRAAFTStrategy(TrainerStrategy):
 
     def export_checkpoint(self, destination: Path) -> Mapping[str, Any]:
         if self.verified_data_binding is None or self.data_binding_sha256 is None or self.record_binding_sha256 is None:
-            raise TrainingContractError("checkpoint export requires verified dataset and record-set bindings")
+            raise TrainingContractError("checkpoint export requires a verified dataset binding and record-set receipt")
         self._verify_frozen_base(include_fingerprint=True)
         payload = {
             "schema": _SCHEMA,
