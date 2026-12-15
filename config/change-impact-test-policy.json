@@ -966,9 +966,10 @@
         "tools/build_buddy_public_site.py"
       ],
       "tests": [
-        "tests/test_master_preflight_repair.py"
+        "tests/test_master_preflight_repair.py",
+        "tests/test_buddy_public_site_preflight.py"
       ],
-      "reason": "The public-site builder's dated internal reconciliation-snapshot exception is directly covered by boundary tests."
+      "reason": "The public-site builder's dated internal reconciliation-snapshot exception and read-only CLI preflight are directly covered by boundary and command-level tests."
     },
     {
       "sources": [
