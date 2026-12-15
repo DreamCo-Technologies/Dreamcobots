@@ -19,7 +19,7 @@ Buddy should learn continuously throughout the day, not only during the daily re
 
 ## Four independent daily learning measurements
 
-Every daily distillation cycle MUST report three separate outcomes. They are related but never interchangeable:
+Every daily distillation cycle MUST report four separate outcomes. They are related but never interchangeable:
 
 1. **Study/learning completed:** Buddy consumed an authorized lesson or source, produced a teach-back or knowledge-check response, and recorded source provenance plus assessment evidence. This measures learning activity and demonstrated understanding; it does not prove practical coding ability or a model-weight update.
 2. **Coding exercise completed:** Buddy independently executed a scoped coding task in an isolated sandbox, produced a reviewable artifact, ran the required tests, and recorded the task ID, source revision, artifact hash, test results, rubric score, and independent/repeat verification where required. This measures practical capability; it does not prove any model weights changed.
@@ -27,7 +27,7 @@ Every daily distillation cycle MUST report three separate outcomes. They are rel
 
 4. **Image distillation completed:** a rights-cleared image asset was processed by a vision-capable runtime, with source/license/hash provenance, structured visual output, and independent visual holdout assessment. The package's generated SVG learning map is a teaching aid, not proof of image-model training.
 
-Each category has its own status, numerator, denominator, evidence references, and blockers. A successful result in one category MUST NOT increment or imply success in either of the other categories. Missing evidence is `unknown` or `blocked`, never a pass. Daily rollups must report all three separately for each of the 120 model identities and at fleet level.
+Each category has its own status, numerator, denominator, evidence references, and blockers. A successful result in one category MUST NOT increment or imply success in any other category. Missing evidence is `unknown` or `blocked`, never a pass. Daily rollups must report all four separately for each of the 120 model identities and at fleet level.
 
 ## Learning gates
 
