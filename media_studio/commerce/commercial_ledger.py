@@ -110,23 +110,27 @@ class CommercialEscrowCoordinator:
         event_type = str(event.get("type", ""))
         if not event_id or event_type not in {"charge.refunded", "charge.dispute.created"}:
             raise ValueError("Unsupported or incomplete payment webhook event.")
-        if not self.ledger.claim_webhook_event(event_id, event_type):
-            return {"status": "DUPLICATE_IGNORED", "event_id": event_id}
         processor_tx_id = str((event.get("data") or {}).get("processor_tx_id", ""))
         tx = self.ledger.find_transaction_by_processor_id(processor_tx_id)
         if not tx:
             raise KeyError("Verified webhook references an unknown processor transaction.")
+        if not self.ledger.claim_webhook_event(event_id, event_type):
+            return {"status": "DUPLICATE_IGNORED", "event_id": event_id}
         tx_id = tx["tx_id"]
         refund = event_type == "charge.refunded"
         status = "REFUNDED" if refund else "FROZEN_DISPUTE"
+        license_id = tx.get("license_id")
+        if license_id and self.license_status_updater is None:
+            raise RuntimeError("FAIL-CLOSED: license revocation/freeze adapter is required for licensed transactions.")
         self.ledger.freeze_transaction(tx_id, status, event_id)
         if refund:
-            refund_id = self.gateway.refund_payment(
-                processor_tx_id, int(tx["gross_cents"]), event_id + ":refund"
-            )
+            # A charge.refunded event reports a refund already executed by the processor.
+            # Never issue a second refund from its webhook handler.
+            refund_id = str((event.get("data") or {}).get("processor_refund_id", ""))
+            if not refund_id:
+                raise ValueError("Verified refund webhook is missing its processor refund ID.")
             self.ledger.mark_refunded(tx_id, refund_id, event_id)
-        license_id = tx.get("license_id")
-        if license_id and self.license_status_updater is not None:
+        if license_id:
             self.license_status_updater(license_id, "REVOKED" if refund else "FROZEN_DISPUTE")
         return {"tx_id": tx_id, "status": status, "event_id": event_id}
 
