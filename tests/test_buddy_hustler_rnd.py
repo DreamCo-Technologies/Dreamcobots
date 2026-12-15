@@ -185,6 +185,21 @@ class HustlerRndTests(unittest.TestCase):
             result = __import__("asyncio").run(dispatcher.dispatch_rd([item]))
             self.assertEqual(result["results"][0]["hypothesis"]["status"], "NEEDS_EVIDENCE")
 
+    def test_rd_dispatch_defaults_to_evidence_gap_without_host_rights_verifier(self):
+        with tempfile.TemporaryDirectory() as temp:
+            dispatcher = BuddyHustlerAgentDispatcher(OpportunityLedger(Path(temp) / "watchtower.db"))
+            item = self.opportunity(Mode.RND_INVENTION)
+            item.evidence = [
+                EvidenceRef("pubmed", "1", "https://pubmed.ncbi.nlm.nih.gov/1/", "2026-12-14T00:00:00Z", "a" * 64, "APPROVED_FOR_RESEARCH"),
+                EvidenceRef("chembl", "2", "https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL2/", "2026-12-14T00:00:00Z", "b" * 64, "APPROVED_FOR_RESEARCH"),
+            ]
+            item.findings = [
+                {"source_id": "pubmed", "record_id": "1", "finding": "Finding A"},
+                {"source_id": "chembl", "record_id": "2", "finding": "Finding B"},
+            ]
+            result = __import__("asyncio").run(dispatcher.dispatch_rd([item]))
+            self.assertEqual(result["results"][0]["hypothesis"]["status"], "NEEDS_EVIDENCE")
+
     def test_rd_dispatch_stages_hypothesis_only_with_matching_sources(self):
         with tempfile.TemporaryDirectory() as temp:
             dispatcher = BuddyHustlerAgentDispatcher(
