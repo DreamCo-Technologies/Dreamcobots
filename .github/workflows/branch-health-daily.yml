@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: "0 11 * * *"
   workflow_dispatch:
+    inputs:
+      resolve:
+        description: "Reserved safety flag; branch resolution remains disabled until a PR-only workflow exists."
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -19,6 +25,12 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
+    steps:
+      - name: Reject branch mutation requests; this workflow is report-only
+        if: inputs.resolve
+        run: |
+          echo "Branch resolution is disabled; this workflow only inventories branches and publishes evidence." >&2
+          exit 1
     timeout-minutes: 30
     steps:
       - name: Check out trusted mainline
