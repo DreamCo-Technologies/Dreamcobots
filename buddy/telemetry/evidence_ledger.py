@@ -102,9 +102,11 @@ class BuddyEvidenceLedger:
         import re
 
         required = (
-            "receipt_id", "creator_buddy_uid", "media_type", "title",
-            "output_sha256", "duration_sec", "timestamp_utc", "clearances", "kms_key_id",
-            "provenance_signature",
+            "receipt_id", "tenant_id", "creator_buddy_uid", "media_type", "title",
+            "commit_sha", "job_id", "renderer_id", "model_id", "output_sha256",
+            "duration_sec", "runtime_metrics", "rights_decision_ids", "moderation_receipt_id",
+            "timestamp_utc", "clearances", "kms_key_id", "kms_key_version",
+            "signature_algorithm", "signing_context", "provenance_signature",
         )
         if not isinstance(receipt, dict) or any(key not in receipt for key in required):
             raise ValueError("Media provenance receipt is missing required fields.")
@@ -138,21 +140,42 @@ class BuddyEvidenceLedger:
                     media_type TEXT NOT NULL,
                     output_sha256 TEXT NOT NULL,
                     timestamp_utc TEXT NOT NULL,
+                    tenant_id TEXT NOT NULL DEFAULT '',
+                    commit_sha TEXT NOT NULL DEFAULT '',
+                    job_id TEXT NOT NULL DEFAULT '',
+                    renderer_id TEXT NOT NULL DEFAULT '',
+                    model_id TEXT NOT NULL DEFAULT '',
+                    moderation_receipt_id TEXT NOT NULL DEFAULT '',
                     receipt_json TEXT NOT NULL
                 )
             """)
             columns = {row[1] for row in conn.execute("PRAGMA table_info(media_provenance_receipts)")}
             if "timestamp_utc" not in columns:
                 conn.execute("ALTER TABLE media_provenance_receipts ADD COLUMN timestamp_utc TEXT NOT NULL DEFAULT ''")
+            provenance_columns = {row[1] for row in conn.execute("PRAGMA table_info(media_provenance_receipts)")}
+            provenance_migrations = {
+                "tenant_id": "TEXT NOT NULL DEFAULT ''",
+                "commit_sha": "TEXT NOT NULL DEFAULT ''",
+                "job_id": "TEXT NOT NULL DEFAULT ''",
+                "renderer_id": "TEXT NOT NULL DEFAULT ''",
+                "model_id": "TEXT NOT NULL DEFAULT ''",
+                "moderation_receipt_id": "TEXT NOT NULL DEFAULT ''",
+            }
+            for column, definition in provenance_migrations.items():
+                if column not in provenance_columns:
+                    conn.execute(f"ALTER TABLE media_provenance_receipts ADD COLUMN {column} {definition}")
             conn.execute("""
                 INSERT OR IGNORE INTO media_provenance_receipts
                 (receipt_id, receipt_sha256, kms_key_id, creator_buddy_uid,
-                 media_type, output_sha256, timestamp_utc, receipt_json)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                 media_type, output_sha256, timestamp_utc, tenant_id, commit_sha,
+                 job_id, renderer_id, model_id, moderation_receipt_id, receipt_json)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 receipt["receipt_id"], receipt_sha256, receipt["kms_key_id"],
-                receipt["creator_buddy_uid"], receipt["media_type"],
-                receipt["output_sha256"], receipt["timestamp_utc"], json.dumps(receipt, sort_keys=True),
+                receipt["creator_buddy_uid"], receipt["media_type"], receipt["output_sha256"],
+                receipt["timestamp_utc"], receipt["tenant_id"], receipt["commit_sha"],
+                receipt["job_id"], receipt["renderer_id"], receipt["model_id"],
+                receipt["moderation_receipt_id"], json.dumps(receipt, sort_keys=True),
             ))
             existing = conn.execute(
                 "SELECT receipt_sha256 FROM media_provenance_receipts WHERE receipt_id=?",
@@ -172,7 +195,8 @@ class BuddyEvidenceLedger:
             try:
                 rows = conn.execute(
                     """SELECT receipt_id, receipt_sha256, kms_key_id, creator_buddy_uid,
-                              media_type, output_sha256, timestamp_utc, receipt_json
+                              media_type, output_sha256, timestamp_utc, tenant_id, commit_sha,
+                              job_id, renderer_id, model_id, moderation_receipt_id, receipt_json
                        FROM media_provenance_receipts
                        WHERE creator_buddy_uid=? ORDER BY rowid DESC LIMIT ?""",
                     (creator_buddy_uid, limit),
