@@ -35,7 +35,7 @@ class TestBuddyTransientFailureClassifier(unittest.TestCase):
 
     def test_retry_workflow_triggers_match_the_safe_rerun_allowlist(self):
         workflow = Path(".github/workflows/buddy-bounded-transient-actions-retry.yml").read_text(encoding="utf-8")
-        trigger_block = workflow.split("  workflow_run:\\n", 1)[1].split("    types:", 1)[0]
+        trigger_block = workflow.split("  workflow_run:\n", 1)[1].split("    types:", 1)[0]
         actual = {
             line.strip()[3:-1]
             for line in trigger_block.splitlines()
