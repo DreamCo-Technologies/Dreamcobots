@@ -450,7 +450,7 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
             or independent_contract.get("independent_full_weights") is not True
             or independent_contract.get("shared_trainable_weights") is not False
             or independent_contract.get("adapter_only_is_not_compliant") is not True):
-        raise PermissionError("native optimizer steps require the validated exact 45M v2 recipe contract")
+        raise PermissionError("native optimizer steps require the validated exact 45M native recipe contract (v2/v3)")
     return _train_local_stage_impl(stage, recipe, manifest, tokenizer_path, shard_payload, checkpoint, output)
 
 
