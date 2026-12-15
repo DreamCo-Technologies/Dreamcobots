@@ -285,7 +285,11 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             tokenizer.save_pretrained(tokenizer_path)
             save_file({key: value.detach().cpu().contiguous() for key, value in model.state_dict().items()}, str(checkpoint / "model.safetensors"))
             (checkpoint / "config.json").write_text(json.dumps(config), encoding="utf-8")
-            training_entries = [{"dataset_id": "fixture-train", "division_id": "DIV-TEST", "sha256": "a" * 64}]
+            training_entries = [{
+                "dataset_id": "fixture-train", "division_id": "DIV-TEST",
+                "category": "study_guides", "license_tier": "DREAMCO_ORIGINAL",
+                "policy_decision_id": "POL-FIXTURE", "sha256": "a" * 64,
+            }]
             training_digest = hashlib.sha256(json.dumps(training_entries, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
             (checkpoint / "checkpoint_manifest.json").write_text(json.dumps({
                 "division_id": "DIV-TEST",
@@ -341,6 +345,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             }
             manifest = {"_source_manifest_sha256": "a" * 64, "datasets": [{
                 "dataset_id": "toy-train", "division_id": "DreamData", "category": "general_replay", "splits": ["train"],
+                "license_tier": "DREAMCO_ORIGINAL", "policy_decision_id": "POL-TOY",
                 "sha256": hashlib.sha256(shard.read_bytes()).hexdigest(),
             }]}
             output = root / "checkpoint"
@@ -356,7 +361,11 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertEqual(evidence["backend"], "dreamco_native_torch")
             self.assertEqual(evidence["tokenizer_sha256"], module._tokenizer_artifact_digest(tokenizer_path))
             self.assertEqual(len(evidence["training_dataset_sha256"]), 64)
-            canonical_entries = [{"dataset_id": "toy-train", "division_id": "DreamData", "sha256": manifest["datasets"][0]["sha256"]}]
+            canonical_entries = [{
+                "dataset_id": "toy-train", "division_id": "DreamData",
+                "category": "general_replay", "license_tier": "DREAMCO_ORIGINAL",
+                "policy_decision_id": "POL-TOY", "sha256": manifest["datasets"][0]["sha256"],
+            }]
             release_dataset_hash = hashlib.sha256(json.dumps(canonical_entries, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
             self.assertEqual(evidence["training_dataset_sha256"], release_dataset_hash)
             self.assertEqual(evidence["network_access"], "not_verified")
