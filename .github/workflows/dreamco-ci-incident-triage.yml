@@ -1,0 +1,143 @@
+name: DreamCo CI Incident Auto-Triage
+
+on:
+  workflow_run:
+    workflows:
+      - DreamCo PR Review and MR Issue Gate
+      - Training Strategy College Contract
+      - Master Preflight and Root Cause Gate
+      - DreamCo Four-Language Arena
+      - Fleet runtime truth
+      - DreamCo Core Health
+      - Repository Test Matrix
+      - Buddy Preventive Engineering
+      - Buddy Actions Test Lab
+      - Code Trust Gate
+      - Dependency Review
+      - Actions Failure Watch
+      - Issue Intelligence
+      - DreamCo Repository System Watch
+      - DreamCo Actions Command Center
+      - Parallel Benchmark Gap Builders
+      - Release Supply Chain Evidence
+      - Full System Certification
+      - Native Local Foundry Contract
+      - Buddy Pages Link Check
+      - Buddy Daily Capability Audit
+      - Media Studio Contract Tests
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Existing workflow run ID to triage"
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  issues: write
+
+concurrency:
+  group: dreamco-ci-incident-${{ github.event.workflow_run.id || inputs.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  create-or-update-incident:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.conclusion == 'failure' ||
+      github.event.workflow_run.conclusion == 'startup_failure' ||
+      github.event.workflow_run.conclusion == 'timed_out' ||
+      github.event.workflow_run.conclusion == 'action_required'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Capture exact run, jobs, and failed steps
+        uses: actions/github-script@v7
+        env:
+          REQUESTED_RUN_ID: ${{ inputs.run_id }}
+        with:
+          script: |
+            const runId = Number(process.env.REQUESTED_RUN_ID || context.payload.workflow_run?.id);
+            if (!Number.isSafeInteger(runId) || runId <= 0) {
+              core.setFailed("A valid workflow run ID is required.");
+              return;
+            }
+            const { data: run } = await github.rest.actions.getWorkflowRun({
+              owner: context.repo.owner, repo: context.repo.repo, run_id: runId
+            });
+            const { data: jobs } = await github.rest.actions.listJobsForWorkflowRun({
+              owner: context.repo.owner, repo: context.repo.repo, run_id: runId, per_page: 100
+            });
+            const failedJobs = jobs.jobs.filter(j =>
+              ["failure", "timed_out", "action_required"].includes(j.conclusion)
+            ).map(j => ({
+              name: j.name, conclusion: j.conclusion,
+              steps: (j.steps || []).filter(s =>
+                ["failure", "timed_out", "action_required"].includes(s.conclusion)
+              ).map(s => ({ name: s.name, conclusion: s.conclusion, number: s.number }))
+            }));
+            const startup = run.conclusion === "startup_failure" && jobs.jobs.length === 0;
+            const marker = `<!-- dreamco-ci-run:${run.id} -->`;
+            const title = `[CI-INCIDENT] run ${run.id}: ${run.name} (${run.conclusion})`;
+            const summary = startup
+              ? "GitHub reported startup_failure and returned zero jobs. Treat this as a workflow initialization/configuration failure; do not infer a test failure."
+              : failedJobs.length
+                ? "One or more jobs/steps failed. Reproduce the smallest failing contract before proposing a patch."
+                : "The run failed without a failed job in the available job metadata. Preserve as an unresolved evidence gap.";
+            const body = [
+              marker,
+              "## Canonical CI incident",
+              "",
+              `- Repository: ${context.repo.owner}/${context.repo.repo}`,
+              `- Workflow: **${run.name}**`,
+              `- Run: [#${run.run_number}](${run.html_url}) (ID ${run.id})`,
+              `- Conclusion: **${run.conclusion}**`,
+              `- Event: ${run.event}`,
+              `- Branch: \`${run.head_branch}\``,
+              `- Exact commit: \`${run.head_sha}\``,
+              `- Created: ${run.created_at}`,
+              "",
+              "### Evidence",
+              "",
+              summary,
+              "",
+              `Jobs inspected: ${jobs.jobs.length}`,
+              `Failed jobs/steps: ${JSON.stringify(failedJobs, null, 2)}`,
+              "",
+              "### Required repair protocol",
+              "",
+              "1. Inspect the linked run's logs and identify the first actionable failure.",
+              "2. Correlate duplicate alerts by workflow, failed job/step, branch, and exact commit; do not open duplicate incidents for this run.",
+              "3. Reproduce on an isolated branch from the current source-of-truth mainline.",
+              "4. Make the smallest correction and add a regression test. Never disable or weaken a required gate to make CI green.",
+              "5. Rerun the affected tests and all dependent required checks on the exact repaired commit.",
+              "6. Attach PR, commit SHA, run IDs, and independent verification. Keep the incident open until post-merge verification is complete.",
+              "",
+              "### Automation boundary",
+              "",
+              "This workflow catalogs and triages evidence only. It does not check out or execute PR code, expose raw logs in issue content, commit patches, merge PRs, change secrets, spend money, or deploy production. Buddy/GPT may propose a patch in a separate review branch after inspecting the evidence; a human must approve consequential changes."
+            ].join("\n");
+            const { data: existing } = await github.rest.search.issuesAndPullRequests({
+              q: `repo:${context.repo.owner}/${context.repo.repo} is:issue in:title "run ${run.id}"`,
+              per_page: 20
+            });
+            const incident = existing.items.find(item => !item.pull_request && item.title === title);
+            if (incident) {
+              await github.rest.issues.update({
+                owner: context.repo.owner, repo: context.repo.repo,
+                issue_number: incident.number, body
+              });
+              core.info(`Updated existing incident #${incident.number}`);
+              core.setOutput("incident_number", incident.number);
+            } else {
+              const { data: created } = await github.rest.issues.create({
+                owner: context.repo.owner, repo: context.repo.repo, title, body
+              });
+              core.info(`Created incident #${created.number}`);
+              core.setOutput("incident_number", created.number);
+            }
+            core.summary.addHeading("DreamCo CI incident captured")
+              .addLink(title, run.html_url)
+              .addList([ `Commit: ${run.head_sha}`, `Conclusion: ${run.conclusion}`, `Jobs inspected: ${jobs.jobs.length}` ]);
+            await core.summary.write();
