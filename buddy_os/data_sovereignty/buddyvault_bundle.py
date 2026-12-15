@@ -221,6 +221,12 @@ class BuddyVaultArchiveWriter:
         if not encrypted_envelope.startswith(_MAGIC) or len(encrypted_envelope) < len(_MAGIC) + 12 + 16:
             raise BuddyVaultIntegrityError("Invalid encrypted vault object envelope.")
         nonce = encrypted_envelope[len(_MAGIC):len(_MAGIC) + 12]
+        try:
+            recorded_nonce = base64.b64decode(encryption.get("nonce_b64", ""), validate=True)
+        except (ValueError, TypeError):
+            raise BuddyVaultIntegrityError("Vault object nonce metadata is invalid.")
+        if recorded_nonce != nonce:
+            raise BuddyVaultIntegrityError("Vault object nonce metadata does not match its envelope.")
         ciphertext = encrypted_envelope[len(_MAGIC) + 12:]
         aad = self._object_aad(owner_id, source_id, relative_path)
         if hashlib.sha256(aad).hexdigest() != encryption.get("aad_sha256"):
