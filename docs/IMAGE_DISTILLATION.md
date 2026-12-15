@@ -61,8 +61,27 @@ where applicable.
 
 ## Current implementation boundary
 
-The initial ingestion primitive returns DATASET_REVIEW_REQUIRED, never
-TRAINING_APPROVED. It does not yet provide a durable duplicate index, annotation
-service, dataset-signing workflow, vision trainer, independent evaluator, or production
-deployment. Those require separate implementation and evidence. The tests use tiny
-synthetic fixtures only; no private or copyrighted training corpus is committed.
+The ingestion primitive returns `DATASET_REVIEW_REQUIRED`, never
+`TRAINING_APPROVED`. The repository now includes a bounded supervised image-classification
+vertical slice:
+
+- `buddy/training/vision_training.py` invokes the canonical `TrainingReadinessGate`
+  using trusted key fingerprints, the exact source commit, and signed dataset, ticket,
+  compute, and worker evidence. It binds the gate-verified train and private-holdout
+  hashes to the corresponding loader datasets and rejects shared train/holdout datasets.
+- The vision worker is CPU-only. Accelerator execution remains blocked until the
+  canonical worker policy exposes and verifies a signed device allowlist.
+- `buddy/evaluation/vision_evaluator.py` performs no-gradient evaluation on the locked
+  private holdout after optimization.
+- `scripts/build_image_training_corpus.py` builds a metadata index only after signed
+  dataset approval, item-level rights, commercial-use permission, privacy review, and
+  group-preserving split validation.
+- `scripts/evaluate_image_distillation.py` verifies the actual checkpoint hash and
+  evaluation receipt.
+
+This vertical slice is not an implemented detector, segmentation model, OCR system,
+video model, audio model, or general multimodal foundation model. The worker has not
+been run on a real approved image dataset in this release, so no vision weights,
+training metrics, or trained status are claimed. Tests use small synthetic fixtures;
+no private or copyrighted training corpus is committed. Model release remains blocked
+until the independent release gate approves the actual checkpoint and receipts.
