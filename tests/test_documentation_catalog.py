@@ -36,7 +36,7 @@ class DocumentationCatalogTests(unittest.TestCase):
                   "workflow_run_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/runs/123",
                   "test_paths": ["tests/test_architecture.py"]}
         with self.assertRaises(ValueError):
-            validate_override(record["path"], record, set(paths), "a" * 40)
+            validate_override(record["path"], record, set(paths), "a" * 40, {"docs/architecture.md"})
 
     def test_all_markdown_files_are_counted_and_percentages_are_bounded(self):
         payload = build_catalog(["README.md", "docs/plans/a.md", "tests/test_docs.py"],
