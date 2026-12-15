@@ -290,7 +290,7 @@ jobs:
 
           status = json.loads(Path("website/data/fleet-runtime-status.json").read_text(encoding="utf-8"))
           folders = {row["folder"]: row for row in status["code_folders"]}
-          for name in ("buddy", "buddy_os"):
+          for name in ("buddy", "buddy_os", "dreamco_platform"):
               row = folders.get(name, {})
               tests = row.get("test_files", [])
               if tests:
