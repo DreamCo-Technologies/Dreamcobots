@@ -28,6 +28,14 @@ The engine intentionally does not invent an LLM, capability catalog, authenticat
 
 The receipt HMAC proves integrity and possession of the configured key; it is not a substitute for an independently managed signing service or immutable remote audit storage. The Ed25519 approval trust anchors must be pinned outside the approval record and protected from workspace mutation.
 
+## Live evidence API
+
+Buddy OS mounts `GET /api/governed-receipts`. It reads the governed receipt family from the same `buddy_evidence.db` file and returns a `repository_health` payload only as healthy when at least one receipt has a valid HMAC, a successful deterministic verification status, an unexpired timestamp, and a `commit_sha` equal to `DREAMCO_CURRENT_MAIN_SHA`.
+
+The host must configure `DREAMCO_CURRENT_MAIN_SHA` to the exact deployed main commit and `DREAMCO_EXECUTION_RECEIPT_HMAC_KEY` to the receipt key (at least 32 bytes). `DREAMCO_GOVERNED_RECEIPT_TTL_SECONDS` defaults to 900 seconds and is bounded to 24 hours. Missing SHA, missing key, missing database, invalid signature, stale receipt or commit mismatch never produces a green result. The API is read-only.
+
+The API is not yet consumed by the Command Center frontend in this change. Frontend green-badge wiring and deployment-time environment provisioning remain separate acceptance items.
+
 ## Locked contract set
 
 `schemas/governed-agent-contract-registry.json` locks exactly ten canonical contracts: capability manifest, execution evidence, approval record, repository health, capability release request, dataset manifest, division model manifest, benchmark result, Golden Division capability, and Buddy benchmark evidence. The registry reuses existing schemas where available and adds the missing approval, execution-evidence and repository-health schemas.
