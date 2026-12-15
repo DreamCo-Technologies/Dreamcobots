@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from scripts.provenance_signature_verifier import ProvenanceVerificationError, verify_provenance_signature
+
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_SPLITS = {"TRAIN", "VALIDATION", "LOCKED_HOLDOUT"}
 
@@ -22,8 +24,12 @@ def digest(path: Path) -> str:
 
 def build(manifest_path: Path, root: Path = ROOT) -> dict[str, Any]:
     source = json.loads(manifest_path.read_text(encoding="utf-8"))
-    if source.get("dataset_status") != "APPROVED" or source.get("signature_status") != "VERIFIED":
-        raise ValueError("signed, approved dataset provenance is required")
+    try:
+        provenance = verify_provenance_signature(source)
+    except ProvenanceVerificationError as exc:
+        raise ValueError("cryptographically verified dataset provenance is required") from exc
+    if source.get("dataset_status") != "APPROVED":
+        raise ValueError("dataset approval is required")
     if source.get("training_permission") is not True or source.get("commercial_use_permission") is not True or source.get("privacy_review") != "PASSED":
         raise ValueError("training permission, commercial-use permission, and privacy review must all pass")
     if source.get("private_holdout_locked") is not True:
@@ -56,6 +62,11 @@ def build(manifest_path: Path, root: Path = ROOT) -> dict[str, Any]:
         asset_manifest_path = (root / manifest_ref).resolve()
         if root.resolve() not in asset_manifest_path.parents:
             raise ValueError(f"{asset_id}: asset manifest path escapes the repository")
+        expected_asset_manifest_sha256 = row.get("asset_manifest_sha256")
+        if not isinstance(expected_asset_manifest_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_asset_manifest_sha256):
+            raise ValueError(f"{asset_id}: signed dataset row requires the asset manifest SHA-256")
+        if digest(asset_manifest_path) != expected_asset_manifest_sha256:
+            raise ValueError(f"{asset_id}: asset manifest is not bound to the signed dataset manifest")
         asset_manifest = json.loads(asset_manifest_path.read_text(encoding="utf-8"))
         if asset_manifest.get("asset_id") != asset_id:
             raise ValueError(f"{asset_id}: asset manifest identity mismatch")
@@ -91,6 +102,7 @@ def build(manifest_path: Path, root: Path = ROOT) -> dict[str, Any]:
         "dataset_version": source.get("dataset_version"),
         "signed_provenance_receipt": source.get("signed_provenance_receipt"),
         "signature_status": "VERIFIED",
+        "provenance_verification": provenance,
         "training_permission": True,
         "privacy_review": "PASSED",
         "split_counts": split_counts,
