@@ -217,3 +217,18 @@ The canonical learning fabric covers 55 domain profiles and 65 MasterBot identit
 The GitHub-hosted CPU micro-model training proof is documented in [Buddy GitHub CPU Training Proof](../../docs/BUDDY_GITHUB_CPU_TRAINING_PROOF.md). It executes real PyTorch optimizer steps on an original synthetic next-token task, verifies training/validation loss improvement, checks changed parameter hashes, saves and reloads a checkpoint, and records a SQLite integrity receipt. The scheduled/manual GitHub Actions workflow retains the evidence artifact.
 
 This is an educational micro-model and is not one of the 120 independent division targets or a sellable model. The production 120-target training path remains the canonical signed Foundry workflow and requires per-division rights-cleared datasets, immutable splits, signed run tickets, approved compute, isolated workers, full-weight checkpoints, and independent holdout evaluation. GitHub-hosted CPU training does not provide a free GPU.
+
+
+## Engineering Intelligence Academy
+
+The Engineering Intelligence Academy is part of Software and Platform Engineering and extends the existing GitHub Foundations, CI/CD/MLOps, failure-learning, and Buddy mastery systems. It is not a new division or competing curriculum engine.
+
+- **Instructor:** GPT-6 demonstrates safe, observable repository engineering steps and independently grades Buddy.
+- **Student:** Buddy studies verified examples, reproduces repairs in isolated branches/sandboxes, explains the method, and completes unseen transfer tasks.
+- **Evidence source:** minimized Gmail GitHub-alert classifications correlated to authoritative GitHub workflow, job, step, commit, branch, test, and PR evidence.
+- **Learning record:** `buddy/learning/engineering_action_trace.py` records redacted action/result facts with exact provenance. Raw Gmail bodies, secrets, private user data, and hidden reasoning are excluded.
+- **Assessment:** `buddy/learning/engineering_competency.py` creates a fresh 100-question examination for each unique repository test cycle. The exam covers ten domains and requires at least 92/100 plus independent practical verification.
+- **Remediation:** below 92%, or any failed practical/safety gate, routes Buddy back to targeted instruction and a new examination on the next test cycle.
+- **Qualification:** passing permits only supervised, bounded engineering tasks. Human approvals for code-change review, merges, production deployments, paid compute, credentials, and model training remain separate.
+
+See [Engineering Intelligence Academy and Qualification Contract](../../docs/bootcamp/GITHUB_FOUNDATIONS_AND_REPOSITORY_QUALITY.md#buddy-engineering-intelligence-academy) and [Buddy Learning](../learning/README.md). The implementation and its tests are being reviewed in PR #19523. Until exact-head CI and review pass, the academy is an implementation candidate, not a production-active feature.
