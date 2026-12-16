@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+import hashlib
 import unittest
 
-from tools.refresh_markdown_requirements_audit import CHECKS, reconcile
+from tools.refresh_markdown_requirements_audit import CHECKS, inventory_fingerprint, reconcile
 
 
 def manifest(items):
@@ -28,6 +29,17 @@ def item(path, sha, state="not_started", evidence=None):
 
 
 class MarkdownRequirementsAuditRefreshTests(unittest.TestCase):
+    def test_inventory_fingerprint_uses_null_and_newline_delimiters(self):
+        actual = {
+            "docs/b.md": {"blob_sha": "b" * 40, "size_bytes": 20},
+            "docs/a.md": {"blob_sha": "a" * 40, "size_bytes": 10},
+        }
+        expected_bytes = (
+            b"docs/a.md\0" + b"a" * 40 + b"\0" + b"10\n"
+            + b"docs/b.md\0" + b"b" * 40 + b"\0" + b"20\n"
+        )
+        self.assertEqual(inventory_fingerprint(actual), hashlib.sha1(expected_bytes).hexdigest())
+
     def test_unchanged_records_and_evidence_are_preserved(self):
         evidence = [{"type": "full_markdown_read", "blob_sha": "a" * 40}]
         old = item("docs/one.md", "a" * 40, "in_progress", evidence)

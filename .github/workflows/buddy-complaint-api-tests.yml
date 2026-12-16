@@ -10,7 +10,6 @@ on:
       - "website/command-center/app.js"
       - "package.json"
       - "package-lock.json"
-      - ".github/workflows/buddy-complaint-api-tests.yml"
 
 permissions:
   contents: read
@@ -32,7 +31,7 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
       - name: Run complaint privacy and deduplication tests
-        run: npm run test:buddy-complaints
+        run: node --import tsx --test tests/buddy-complaints.test.ts tests/routes-buddy-complaints.test.mjs tests/command-center-complaints.test.mjs
       - name: Syntax-check the Command Center complaint panel
         run: node --check website/command-center/app.js
       - name: Type-check the full application

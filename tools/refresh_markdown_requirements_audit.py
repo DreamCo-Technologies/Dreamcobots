@@ -13,7 +13,6 @@ import hashlib
 import json
 import subprocess
 import sys
-from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -154,11 +153,11 @@ def inventory_fingerprint(actual: dict[str, dict[str, Any]]) -> str:
     digest = hashlib.sha1()
     for path, metadata in sorted(actual.items()):
         digest.update(path.encode("utf-8"))
-        digest.update(b"\\0")
+        digest.update(b"\0")
         digest.update(metadata["blob_sha"].encode("ascii"))
-        digest.update(b"\\0")
+        digest.update(b"\0")
         digest.update(str(metadata["size_bytes"]).encode("ascii"))
-        digest.update(b"\\n")
+        digest.update(b"\n")
     return digest.hexdigest()
 
 
