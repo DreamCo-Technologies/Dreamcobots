@@ -1,6 +1,6 @@
 # DreamCo Documentation Category Bundles
 
-**Repository snapshot:** 2,011 tracked Markdown files · 51 navigation categories  
+**Repository snapshot:** 2,012 tracked Markdown files · 51 navigation categories  
 **Purpose:** A functional master index that groups related documents into larger collections without moving or deleting their source files.
 
 - [Open the searchable Documentation Library](../website/documentation-library.html) — direct links to individual files.
@@ -14,6 +14,8 @@
 This page combines navigation and discovery into 12 functional bundles. The source Markdown files remain in their original locations. No original content is overwritten by this index.
 
 A bundle is a navigation and review unit, not an implementation claim. Similar titles are not automatically duplicates. Exact byte-identical files are listed in the duplicate register below; both paths remain available until an owner-approved migration proves that references and workflows are safe.
+
+<a id="governance-architecture-and-engineering-standards"></a>
 
 ## 1. Governance, architecture and engineering standards
 
@@ -34,6 +36,8 @@ Use this bundle for repository rules, architecture, engineering handoffs, contri
 - [THIRD_PARTY_NOTICES.md — third-party notices](../website/documentation-library.html#cat-third-party-notices-md)
 - [Repository configuration](../website/documentation-library.html#cat-config)
 
+<a id="buddy-core-runtime-and-operating-systems"></a>
+
 ## 2. Buddy core, runtime and operating systems
 
 Use this bundle for Buddy's runtime, memory, autonomy, orchestration, system operations and platform foundations.
@@ -46,6 +50,8 @@ Use this bundle for Buddy's runtime, memory, autonomy, orchestration, system ope
 - [capabilities — capability documentation](../website/documentation-library.html#cat-capabilities)
 - [settings — configuration and settings documentation](../website/documentation-library.html#cat-settings)
 
+<a id="specialist-fleet-bots-and-divisions"></a>
+
 ## 3. Specialist fleet, bots and divisions
 
 Use this bundle for individual specialist profiles, division leadership, original bot records and fleet identity.
@@ -55,6 +61,8 @@ Use this bundle for individual specialist profiles, division leadership, origina
 - [original-bots — original and legacy bot records](../website/documentation-library.html#cat-original-bots)
 
 Profile existence is not proof of a running agent, completed training, an authenticated integration or production readiness.
+
+<a id="bootcamp-curriculum-and-education"></a>
 
 ## 4. Bootcamp, curriculum and education
 
@@ -68,6 +76,8 @@ Use this bundle for training programs, study packs, learning plans, lessons, exe
 
 Curriculum, completion checklists and planned training paths must not be described as actual model-weight updates without run-specific training evidence.
 
+<a id="data-knowledge-and-source-materials"></a>
+
 ## 5. Data, knowledge and source materials
 
 Use this bundle for datasets, knowledge assets, source discovery and learning data provenance.
@@ -76,6 +86,8 @@ Use this bundle for datasets, knowledge assets, source discovery and learning da
 - [huggingface — Hugging Face-related documentation](../website/documentation-library.html#cat-huggingface)
 - [licenses — licensing and rights documentation](../website/documentation-library.html#cat-licenses)
 - [schemas — data and contract schemas](../website/documentation-library.html#cat-schemas)
+
+<a id="research-models-and-evaluation"></a>
 
 ## 6. Research, models and evaluation
 
@@ -87,6 +99,8 @@ Use this bundle for model inventories, research programs, benchmarks, evaluation
 - [evals — evaluation documentation](../website/documentation-library.html#cat-evals)
 - [scoring-criteria.md — scoring criteria](../website/documentation-library.html#cat-scoring-criteria-md)
 - [huggingface — model and source ecosystem references](../website/documentation-library.html#cat-huggingface)
+
+<a id="evidence-audits-and-reports"></a>
 
 ## 7. Evidence, audits and reports
 
@@ -100,6 +114,8 @@ Use this bundle for repository audits, generated reports, certification evidence
 
 A report is a dated observation. It must be checked against current source, tests, runtime receipts and exact commit SHA before being treated as current.
 
+<a id="product-application-apis-and-integrations"></a>
+
 ## 8. Product, application, APIs and integrations
 
 Use this bundle for app surfaces, platform APIs, integration points, data contracts, tools and service boundaries.
@@ -112,6 +128,8 @@ Use this bundle for app surfaces, platform APIs, integration points, data contra
 - [capabilities — capability specifications](../website/documentation-library.html#cat-capabilities)
 - [framework — platform framework documentation](../website/documentation-library.html#cat-framework)
 
+<a id="revenue-finance-commerce-and-payments"></a>
+
 ## 9. Revenue, finance, commerce and payments
 
 Use this bundle for Money OS, revenue planning, payments and financial workflow documentation.
@@ -123,6 +141,8 @@ Use this bundle for Money OS, revenue planning, payments and financial workflow 
 
 Plans, fee estimates, product pages and payment UI are not evidence of collected revenue or successful settlement.
 
+<a id="media-creative-studio-and-creator-rights"></a>
+
 ## 10. Media, creative studio and creator rights
 
 Use this bundle for media production, creator workflows, licensing and rights documentation.
@@ -130,6 +150,8 @@ Use this bundle for media production, creator workflows, licensing and rights do
 - [media_studio — creator, media and rights workflows](../website/documentation-library.html#cat-media-studio)
 - [licenses — licensing and rights documentation](../website/documentation-library.html#cat-licenses)
 - [capabilities — media and other capability specifications](../website/documentation-library.html#cat-capabilities)
+
+<a id="plans-handoffs-and-historical-material"></a>
 
 ## 11. Plans, handoffs and historical material
 
@@ -142,6 +164,8 @@ Use this bundle to distinguish planned work, active proposals, continuation note
 - [Architecture reconciliation register](ARCHITECTURE_RECONCILIATION.md)
 
 Historical and planned documents stay discoverable. Their status is not silently upgraded by this consolidation.
+
+<a id="root-level-entry-points-and-repository-policy"></a>
 
 ## 12. Root-level entry points and repository policy
 
