@@ -1,6 +1,7 @@
 #!/usr/bin/env tsx
 /** Generate DreamSearch's evidence-labeled local index from repository sources. */
 
+import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -116,6 +117,54 @@ function document(input: DreamSearchDocument): DreamSearchDocument {
       ...keywords,
     ].join(" ")),
   };
+}
+
+function buildMarkdownDocuments(): DreamSearchDocument[] {
+  const paths = execFileSync("git", ["ls-files", "-z"], { cwd: ROOT, encoding: "utf8" })
+    .split("\0")
+    .filter((path) => path && /\.md$/i.test(path))
+    .sort((a, b) => a.localeCompare(b));
+
+  return paths.map((path) => {
+    const content = readFileSync(join(ROOT, path), "utf8");
+    const frontmatter = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    const metadata = frontmatter?.[1] || "";
+    const frontmatterTitle = metadata.match(/^title:\s*["']?(.+?)["']?\s*$/m)?.[1]?.trim();
+    const headingTitle = content.match(/^#\s+(.+)$/m)?.[1]?.trim();
+    const filename = path.split("/").pop() || path;
+    const title = frontmatterTitle || headingTitle || filename.replace(/\.md$/i, "").replace(/[-_]+/g, " ");
+    const headings = [...content.matchAll(/^#{1,3}\s+(.+)$/gm)]
+      .map((match) => match[1].trim())
+      .filter(Boolean)
+      .slice(0, 10);
+    const inlineTags = metadata.match(/^tags:\s*\[([^\]]*)\]/m)?.[1]
+      ?.split(",").map((tag) => tag.trim().replace(/^["']|["']$/g, "")) || [];
+    const blockTags = metadata.match(/^tags:\s*\n((?:\s+-\s+.*\n?)*)/m)?.[1]
+      ?.split(/\r?\n/).map((tag) => tag.replace(/^\s+-\s+/, "").trim().replace(/^["']|["']$/g, "")) || [];
+    const category = path.includes("/") ? path.split("/")[0] : "root";
+    const keywords = unique([
+      path.replace(/\.md$/i, "").replace(/[\/_-]+/g, " "),
+      filename.replace(/\.md$/i, "").replace(/[-_]+/g, " "),
+      category,
+      ...headings,
+      ...inlineTags,
+      ...blockTags,
+    ]);
+    const summary = ("Markdown reference in " + category + ": " + path + ". " + headings.slice(1, 5).join("; ")).slice(0, 360);
+    return document({
+      id: "document:" + path,
+      type: "document",
+      title,
+      summary,
+      url: "../" + path.split("/").map(encodeURIComponent).join("/"),
+      keywords,
+      category,
+      division: "",
+      status: "documentation_source_not_implementation_evidence",
+      evidence_level: "repository_documentation",
+      evidence: path,
+    });
+  });
 }
 
 export function buildDreamSearchIndex() {
@@ -340,6 +389,8 @@ export function buildDreamSearchIndex() {
     }));
   }
 
+  documents.push(...buildMarkdownDocuments());
+
   const duplicateIds = documents.filter((item, index) => documents.findIndex((candidate) => candidate.id === item.id) !== index);
   if (duplicateIds.length) throw new Error(`Duplicate search document IDs: ${unique(duplicateIds.map((item) => item.id)).join(", ")}`);
 
@@ -376,6 +427,7 @@ export function buildDreamSearchIndex() {
       indexed_organizations: organizationIntelligence.existingProviders.length + organizationIntelligence.allianceMembers.length,
       indexed_providers: AI_PROVIDERS.length,
       indexed_public_pages: countsByType.page || 0,
+      indexed_markdown_documents: countsByType.document || 0,
       web_results_claimed: 0,
     },
     filters: { divisions, evidence_levels: evidenceLevels },
@@ -409,6 +461,7 @@ function report(index: ReturnType<typeof buildDreamSearchIndex>): string {
     `- Organization intelligence records: ${index.summary.indexed_organizations.toLocaleString()}`,
     `- Provider reference records: ${index.summary.indexed_providers.toLocaleString()}`,
     `- Public pages: ${index.summary.indexed_public_pages.toLocaleString()}`,
+    `- Markdown documents: ${index.summary.indexed_markdown_documents.toLocaleString()}`,
     `- Live web results claimed: ${index.summary.web_results_claimed}`,
     "",
     "| Result type | Count |",
