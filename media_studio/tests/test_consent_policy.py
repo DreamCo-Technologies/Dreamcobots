@@ -358,7 +358,7 @@ def test_persona_self_consent_is_scoped_and_revocable(store):
         store.authorize(
             tenant_id="tenant-a", authenticated_requester_id="owner-a",
             asset_id="self-persona-voice", purpose="persona", operation="generate",
-        synthetic_disclosure_provided=True, attribution_included=True,
+            synthetic_disclosure_provided=True, attribution_included=True,
         )
 
 
