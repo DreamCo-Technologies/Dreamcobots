@@ -20,9 +20,9 @@ Every open GitHub issue in Dreamcobots is inventoried as a possible complaint or
 
 - The intake job has contents-read and issues-read permissions only. It cannot push commits, create PRs, or close issues.
 - Complaint bodies are untrusted. The workflow never runs, imports, evaluates, or passes issue content to an LLM.
-- The case register redacts common credentials, email addresses, phone numbers, and US SSN-shaped values before persisting issue titles or metadata.
+- The case register redacts common credentials, email addresses, phone numbers, and US SSN-shaped values before persisting issue titles or metadata. Each case is routed to the existing MasterBot failure-learning router and exported as a rights-gated Bootcamp learning request; training remains disabled.
 - Similar reports are grouped by a stable content fingerprint while every source issue URL remains attached.
-- Training eligibility remains false. Human review, privacy review, rights/provenance review, holdout protection, and explicit dataset approval are required before any learning export.
+- Training eligibility remains false. Human review, privacy review, rights/provenance review, holdout protection, and explicit dataset approval are required before any learning export. Bootcamp packets are planning requests only.
 - Security, permissions, secrets, data integrity, billing, and production incidents remain behind existing human approval gates.
 - Existing tools/buddy_safe_repair.py is preserved. It only permits its declared generated-artifact allowlist; this feature does not widen that allowlist or enable arbitrary source-code rewrites.
 - A generated report, unrelated green workflow, opened PR, or non-reproducing test is not proof of resolution.
