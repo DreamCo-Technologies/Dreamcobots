@@ -22,6 +22,7 @@ const SUCCESS_PROGRAM_PATH = join(ROOT, "config", "generated", "buddy_success_pr
 const ORGANIZATION_INTELLIGENCE_PATH = join(ROOT, "config", "generated", "ai_organization_intelligence.json");
 const REPORT_PATH = join(ROOT, "reports", "DREAMCO_SEARCH_INDEX.md");
 const KNOWLEDGE_CATALOG_PATH = join(ROOT, "docs", "KNOWLEDGE_CATALOG.json");
+const KNOWLEDGE_CATALOG_PATH = join(ROOT, "docs", "KNOWLEDGE_CATALOG.json");
 const WEBSITE_DIR = join(ROOT, "website");
 
 type PlatformExpansion = {
@@ -122,7 +123,7 @@ function document(input: DreamSearchDocument): DreamSearchDocument {
 function buildMarkdownDocuments(): DreamSearchDocument[] {
   const catalog = readJson<{ documents: Array<{ path: string; title: string; category: string }> }>(KNOWLEDGE_CATALOG_PATH);
   return catalog.documents.map((item) => {
-    const pathTerms = item.path.replace(/\\.md$/i, "").replace(/[\\/_-]+/g, " ");
+    const pathTerms = item.path.replace(/\.md$/i, "").replace(/[\/_-]+/g, " ");
     const filename = item.path.split("/").pop() || item.path;
     return document({
       id: "document:" + item.path,
@@ -130,7 +131,7 @@ function buildMarkdownDocuments(): DreamSearchDocument[] {
       title: item.title,
       summary: "Markdown source file in " + item.category + ": " + item.path + ". Open the original document for full content and evidence.",
       url: "../" + item.path.split("/").map(encodeURIComponent).join("/"),
-      keywords: unique([pathTerms, filename.replace(/\\.md$/i, "").replace(/[-_]+/g, " "), item.category]),
+      keywords: unique([pathTerms, filename.replace(/\.md$/i, "").replace(/[-_]+/g, " "), item.category]),
       category: item.category,
       division: "",
       status: "documentation_source_not_implementation_evidence",
