@@ -21,6 +21,8 @@ test('DreamSearch page exposes local, web, filter, and Buddy controls', () => {
     assert.match(html, new RegExp(`id=["']${id}["']`), `missing #${id}`);
   }
   assert.match(html, /data\/dreamco-search-index\.js/);
+  assert.match(html, /<option value="document">Documentation<\/option>/);
+  assert.match(script, /document: 'Documentation'/);
   assert.match(html, /DreamSearch does not crawl or invent web results/);
 });
 
