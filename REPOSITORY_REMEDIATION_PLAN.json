@@ -1,0 +1,1179 @@
+{
+  "schema": "dreamco.engineering_execution_tracker.v1",
+  "version": "1.0.0",
+  "baseline": {
+    "repository": "DreamCo-Technologies/Dreamcobots",
+    "ref": "main",
+    "commit": "9c1edaef7551d3257d1e13006f20570114b9381c",
+    "inventory_pr": 19573,
+    "zip": {
+      "name": "Dreamcobots-main.zip",
+      "reported_entries": 8210,
+      "compressed_bytes": 38015066,
+      "uncompressed_bytes": 226171201,
+      "available_for_hashing": false
+    }
+  },
+  "rules": {
+    "exclusive_path_ownership": true,
+    "shared_workflow_owner": "E",
+    "shared_dependency_manifest_owner": "F",
+    "cross_workstream_edit_requires_integration_request": true,
+    "production_deploy_merge_payment_secret_rotation_paid_compute_private_data_training_require_human_or_policy_approval": true,
+    "unexecuted_or_skipped_tests_never_pass": true,
+    "model_fleet": {
+      "total": 120,
+      "masterbots": 65,
+      "domain_models": 55,
+      "parameters_each": 45038208,
+      "independent_full_weight": true,
+      "adapter_only_not_qualifying": true
+    }
+  },
+  "workstreams": [
+    {
+      "id": "A",
+      "name": "Repository inventory, architecture and traceability",
+      "priority": "P0",
+      "exclusive_editable_paths": [
+        "REPOSITORY_INVENTORY.*",
+        "REPOSITORY_ARCHITECTURE.md",
+        "REPOSITORY_DEPENDENCY_MAP.md",
+        "REPOSITORY_FEATURE_MATRIX.md",
+        "REPOSITORY_BLOCKERS.md",
+        "REPOSITORY_REMEDIATION_PLAN.*",
+        "REPOSITORY_TESTING_MATRIX.md",
+        "REPOSITORY_PRODUCTION_READINESS.md",
+        "REPOSITORY_EVIDENCE_INDEX.md",
+        "CANONICAL_APPROVAL_REGISTER.*",
+        "ARCHITECTURE.md",
+        "SYSTEM_ARCHITECTURE.md"
+      ],
+      "tasks": [
+        "A-001",
+        "A-002"
+      ]
+    },
+    {
+      "id": "B",
+      "name": "Buddy core, operation lifecycle and memory",
+      "priority": "P1",
+      "exclusive_editable_paths": [
+        "buddy/core/**",
+        "buddy/memory/**",
+        "buddy_os/core/**",
+        "buddy_os/memory/**",
+        "database/**",
+        "migrations/**",
+        "schemas/memory/**",
+        "tests/core/**",
+        "App_bots/CommandCore.json"
+      ],
+      "tasks": [
+        "B-001",
+        "B-002"
+      ]
+    },
+    {
+      "id": "C",
+      "name": "120-target Model Foundry and independent training",
+      "priority": "P2",
+      "exclusive_editable_paths": [
+        "buddy/model_foundry/**",
+        "model_foundry/**",
+        "config/model-fleet-120-registry.json",
+        "config/domain-55-training-registry.json",
+        "config/generated/division-model-*/**",
+        "artifacts/models/**",
+        "eval/models/**",
+        "benchmarks/models/**",
+        "schemas/models/**",
+        "tests/models/**"
+      ],
+      "tasks": [
+        "C-001",
+        "C-002"
+      ]
+    },
+    {
+      "id": "D",
+      "name": "Bootcamp, curricula and continuous learning",
+      "priority": "P2",
+      "exclusive_editable_paths": [
+        "buddy/bootcamp/**",
+        "data/bootcamp/**",
+        "study_packs/**",
+        "config/buddy-bootcamp-curriculum-v1.json",
+        "buddy/learning/continuous_learning_policy.md",
+        "tests/bootcamp/**"
+      ],
+      "tasks": [
+        "D-001",
+        "D-002"
+      ]
+    },
+    {
+      "id": "E",
+      "name": "Shared test harness, CI/CD and workflow integration",
+      "priority": "P0",
+      "exclusive_editable_paths": [
+        ".github/workflows/**",
+        "pytest.ini",
+        "conftest.py",
+        ".vscode/settings.json",
+        "scripts/test_matrix/**",
+        "tests/harness/**"
+      ],
+      "tasks": [
+        "E-001",
+        "E-002"
+      ]
+    },
+    {
+      "id": "F",
+      "name": "Security, dependency hygiene, sandbox and certification",
+      "priority": "P0",
+      "exclusive_editable_paths": [
+        "security/**",
+        "scripts/security/**",
+        "scripts/sandbox/**",
+        "buddy/sandbox/**",
+        "config/security/**",
+        "schemas/security/**",
+        "sbom/**",
+        "requirements*.txt",
+        "package.json",
+        "package-lock.json",
+        "pyproject.toml"
+      ],
+      "tasks": [
+        "F-001",
+        "F-002"
+      ]
+    },
+    {
+      "id": "G",
+      "name": "GameTitan, ECS, quad-tree and GIS",
+      "priority": "P4",
+      "exclusive_editable_paths": [
+        "buddy/gaming/**",
+        "gaming/**",
+        "App_bots/GameTitan.json",
+        "game-builder.html",
+        "gaming.html",
+        "vibe-game-builder.html",
+        "schemas/gametitan/**",
+        "benchmarks/gametitan/**",
+        "tests/gaming/**"
+      ],
+      "tasks": [
+        "G-001",
+        "G-002"
+      ]
+    },
+    {
+      "id": "H",
+      "name": "CAP-11 Media Studio and ConsentVault",
+      "priority": "P4",
+      "exclusive_editable_paths": [
+        "media_studio/**",
+        "buddy/media/**",
+        "schemas/media/**",
+        "benchmarks/media/**",
+        "tests/media/**",
+        "config/buddy-creator-release-gates.json"
+      ],
+      "tasks": [
+        "H-001",
+        "H-002"
+      ]
+    },
+    {
+      "id": "I",
+      "name": "Command Center, operational UI and Gmail intake",
+      "priority": "P4",
+      "exclusive_editable_paths": [
+        "command-center/**",
+        "website/command-center*",
+        "website/data/command-center/**",
+        "buddy/integrations/gmail_intake.py",
+        "tests/command_center/**",
+        "tests/gmail_intake/**"
+      ],
+      "tasks": [
+        "I-001",
+        "I-002"
+      ]
+    },
+    {
+      "id": "J",
+      "name": "Fourteen specialist integrations and App_bots fleet",
+      "priority": "P4",
+      "exclusive_editable_paths": [
+        "specialists/**",
+        "buddy/specialists/**",
+        "config/specialist-fleet/**",
+        "tests/specialists/**",
+        "App_bots/*.json except GameTitan/CommandCore/DreamPayments"
+      ],
+      "tasks": [
+        "J-001",
+        "J-002"
+      ]
+    },
+    {
+      "id": "K",
+      "name": "DreamPayments, Money OS and Stripe test-mode billing",
+      "priority": "P4",
+      "exclusive_editable_paths": [
+        "DreamPayments/**",
+        "money_os/**",
+        "money/**",
+        "server/routes/billing/**",
+        "server/services/billing/**",
+        "schemas/billing/**",
+        "config/billing/**",
+        "tests/billing/**"
+      ],
+      "tasks": [
+        "K-001",
+        "K-002"
+      ]
+    },
+    {
+      "id": "L",
+      "name": "Observability, performance, deployment and disaster recovery",
+      "priority": "P5",
+      "exclusive_editable_paths": [
+        "observability/**",
+        "scripts/backup/**",
+        "scripts/deployment/**",
+        "scripts/benchmarks/platform/**",
+        "benchmarks/platform/**",
+        "config/observability/**",
+        "tests/observability/**",
+        "DEPLOYMENT_GUIDE.md",
+        "DISASTER_RECOVERY.md",
+        "BENCHMARK_RESULTS.json",
+        "MASTER_PRODUCTION_READINESS_REPORT.md"
+      ],
+      "tasks": [
+        "L-001",
+        "L-002"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "A-001",
+      "description": "Verify ZIP SHA-256, CRC, traversal safety and compare it byte-for-byte with live main",
+      "priority": "P0",
+      "workstream": "A",
+      "affected_files": [
+        "REPOSITORY_INVENTORY.*",
+        "REPOSITORY_ARCHITECTURE.md",
+        "REPOSITORY_DEPENDENCY_MAP.md",
+        "REPOSITORY_FEATURE_MATRIX.md",
+        "REPOSITORY_BLOCKERS.md",
+        "REPOSITORY_REMEDIATION_PLAN.*",
+        "REPOSITORY_TESTING_MATRIX.md",
+        "REPOSITORY_PRODUCTION_READINESS.md",
+        "REPOSITORY_EVIDENCE_INDEX.md",
+        "CANONICAL_APPROVAL_REGISTER.*",
+        "ARCHITECTURE.md",
+        "SYSTEM_ARCHITECTURE.md"
+      ],
+      "dependencies": [],
+      "implementation_status": "IN_PROGRESS",
+      "testing_status": "NOT_RUN",
+      "sandbox_status": "NOT_RUN",
+      "evidence": "ZIP bytes unavailable; hash and archive checks blocked.",
+      "blockers": [],
+      "completion_criteria": [
+        "Source changes reviewed against canonical owner and requirements",
+        "Focused regression tests pass on exact commit SHA",
+        "Broader integration and sandbox gates pass where applicable",
+        "Evidence logs and artifact SHA-256 recorded",
+        "No skipped, mocked, queued or unexecuted check counted as a pass"
+      ]
+    },
+    {
+      "id": "A-002",
+      "description": "Generate exact live tree inventory, deterministic manifest, topology and Markdown-to-code traceability",
+      "priority": "P0",
+      "workstream": "A",
+      "affected_files": [
+        "REPOSITORY_INVENTORY.*",
+        "REPOSITORY_ARCHITECTURE.md",
+        "REPOSITORY_DEPENDENCY_MAP.md",
+        "REPOSITORY_FEATURE_MATRIX.md",
+        "REPOSITORY_BLOCKERS.md",
+        "REPOSITORY_REMEDIATION_PLAN.*",
+        "REPOSITORY_TESTING_MATRIX.md",
+        "REPOSITORY_PRODUCTION_READINESS.md",
+        "REPOSITORY_EVIDENCE_INDEX.md",
+        "CANONICAL_APPROVAL_REGISTER.*",
+        "ARCHITECTURE.md",
+        "SYSTEM_ARCHITECTURE.md"
+      ],
+      "dependencies": [],
+      "implementation_status": "IMPLEMENTED",
+      "testing_status": "METADATA_VERIFIED",
+      "sandbox_status": "NOT_RUN",
+      "evidence": "PR #19573 inventory evidence: 8,209 tree entries; 7,597 blobs; 612 trees; 226,171,201 blob bytes.",
+      "blockers": [],
+      "completion_criteria": [
+        "Source changes reviewed against canonical owner and requirements",
+        "Focused regression tests pass on exact commit SHA",
+        "Broader integration and sandbox gates pass where applicable",
+        "Evidence logs and artifact SHA-256 recorded",
+        "No skipped, mocked, queued or unexecuted check counted as a pass"
+      ]
+    },
+    {
+      "id": "B-001",
+      "description": "Verify six-state operation lifecycle, authorization, sandboxed tool execution and postcondition verification",
+      "priority": "P1",
+      "workstream": "B",
+      "affected_files": [
+        "buddy/core/**",
+        "buddy/memory/**",
+        "buddy_os/core/**",
+        "buddy_os/memory/**",
+        "database/**",
+        "migrations/**",
+        "schemas/memory/**",
+        "tests/core/**",
+        "App_bots/CommandCore.json"
+      ],
+      "dependencies": [],
+      "implementation_status": "IN_PROGRESS",
+      "testing_status": "NOT_RUN",
+      "sandbox_status": "NOT_RUN",
+      "evidence": "Runtime certification not yet collected.",
+      "blockers": [],
+      "completion_criteria": [
+        "Source changes reviewed against canonical owner and requirements",
+        "Focused regression tests pass on exact commit SHA",
+        "Broader integration and sandbox gates pass where applicable",
+        "Evidence logs and artifact SHA-256 recorded",
+        "No skipped, mocked, queued or unexecuted check counted as a pass"
+      ]
+    },
+    {
+      "id": "B-002",
+      "description": "Audit dream_brain.db and buddy_evidence.db migrations, isolation, provenance, backup/restore and erasure",
+      "priority": "P1",
+      "workstream": "B",
+      "affected_files": [
+        "buddy/core/**",
+        "buddy/memory/**",
+        "buddy_os/core/**",
+        "buddy_os/memory/**",
+        "database/**",
+        "migrations/**",
+        "schemas/memory/**",
+        "tests/core/**",
+        "App_bots/CommandCore.json"
+      ],
+      "dependencies": [],
+      "implementation_status": "IN_PROGRESS",
+      "testing_status": "NOT_RUN",
+      "sandbox_status": "NOT_RUN",
+      "evidence": "No committed database files in tracked tree; runtime DB access remains unverified.",
+      "blockers": [],
+      "completion_criteria": [
+        "Source changes reviewed against canonical owner and requirements",
+        "Focused regression tests pass on exact commit SHA",
+        "Broader integration and sandbox gates pass where applicable",
+        "Evidence logs and artifact SHA-256 recorded",
+        "No skipped, mocked, queued or unexecuted check counted as a pass"
+      ]
+    },
+    {
+      "id": "C-001",
+      "description": "Validate 65 MasterBot plus 55 domain identities, approved crosswalk and independent artifact paths",
+      "priority": "P2",
+      "workstream": "C",
+      "affected_files": [
+        "buddy/model_foundry/**",
+        "model_foundry/**",
+        "config/model-fleet-120-registry.json",
+        "config/domain-55-training-registry.json",
+        "config/generated/division-model-*/**",
+        "artifacts/models/**",
+        "eval/models/**",
+        "benchmarks/models/**",
+        "schemas/models/**",
+        "tests/models/**"
+      ],
+      "dependencies": [],
+      "implementation_status": "IMPLEMENTED",
+      "testing_status": "REGISTRY_METADATA_VERIFIED",
+      "sandbox_status": "NOT_RUN",
+      "evidence": "120 unique identities; 45 primary + 10 collaborator + 20 shared-platform; zero unresolved mappings.",
+      "blockers": [],
+      "completion_criteria": [
+        "Source changes reviewed against canonical owner and requirements",
+        "Focused regression tests pass on exact commit SHA",
+        "Broader integration and sandbox gates pass where applicable",
+        "Evidence logs and artifact SHA-256 recorded",
+        "No skipped, mocked, queued or unexecuted check counted as a pass"
+      ]
+    },
+    {
+      "id": "C-002",
+      "description": "Migrate and verify APR-020 runtime, tokenizer, full-weight trainer, checkpoint and held-out evaluation",
+      "priority": "P2",
+      "workstream": "C",
+      "affected_files": [
+        "buddy/model_foundry/**",
+        "model_foundry/**",
+        "config/model-fleet-120-registry.json",
+        "config/domain-55-training-registry.json",
+        "config/generated/division-model-*/**",
+        "artifacts/models/**",
+        "eval/models/**",
+        "benchmarks/models/**",
+        "schemas/models/**",
+        "tests/models/**"
+      ],
+      "dependencies": [],
+      "implementation_status": "BLOCKED",
+      "testing_status": "NOT_RUN",
+      "sandbox_status": "NOT_RUN",
+      "evidence": "Canonical target is 45,038,208 parameters: vocab 512, hidden 384, 19 layers, 8 heads, FFN 1536. Runtime migration required; weights not trained.",
+      "blockers": [
+        "Canonical target is 45,038,208 parameters: vocab 512, hidden 384, 19 layers, 8 heads, FFN 1536. Runtime migration required; weights not trained."
+      ],
+      "completion_criteria": [
+        "Source changes reviewed against canonical owner and requirements",
+        "Focused regression tests pass on exact commit SHA",
+        "Broader integration and sandbox gates pass where applicable",
+        "Evidence logs and artifact SHA-256 recorded",
+        "No skipped, mocked, queued or unexecuted check counted as a pass"
+      ]
+    },
+    {
+      "id": "D-001",
+      "description": "Verify 65 division curricula, 260 bot assignments and shared G0-G6 goals/course documentation",
+      "priority": "P2",
+      "workstream": "D",
+      "affected_files": [
+        "buddy/bootcamp/**",
+        "data/bootcamp/**",
+        "study_packs/**",
+        "config/buddy-bootcamp-curriculum-v1.json",
+        "buddy/learning/continuous_learning_policy.md",
+        "tests/bootcamp/**"
+      ],
+      "dependencies": [],
+      "implementation_status": "IN_PROGRESS",
+      "testing_status": "NOT_RUN",
+      "sandbox_status": "NOT_RUN",
+      "evidence": "Canonical production contract requires 65 approved divisions and four canonical bots each.",
+      "blockers": [],
+      "completion_criteria": [
+        "Source changes reviewed against canonical owner and requirements",
+        "Focused regression tests pass on exact commit SHA",
+        "Broader integration and sandbox gates pass where applicable",
+        "Evidence logs and artifact SHA-256 recorded",
+        "No skipped, mocked, queued or unexecuted check counted as a pass"
+      ]
+    },
+    {
+      "id": "D-002",
+      "description": "Verify daily packages, six-task-per-model learning queue, license policy and measured retention",
+      "priority": "P2",
+      "workstream": "D",
+      "affected_files": [
+        "buddy/bootcamp/**",
+        "data/bootcamp/**",
+        "study_packs/**",
+        "config/buddy-bootcamp-curriculum-v1.json",
+        "buddy/learning/continuous_learning_policy.md",
+        "tests/bootcamp/**"
+      ],
+      "dependencies": [],
+      "implementation_status": "IN_PROGRESS",
+      "testing_status": "FOCUSED_TESTS_EXIST",
+      "sandbox_status": "NOT_RUN",
+      "evidence": "Queue generation is not execution; attempts, grades and mastery require signed receipts.",
+      "blockers": [],
+      "completion_criteria": [
+        "Source changes reviewed against canonical owner and requirements",
+        "Focused regression tests pass on exact commit SHA",
+        "Broader integration and sandbox gates pass where applicable",
+        "Evidence logs and artifact SHA-256 recorded",
+        "No skipped, mocked, queued or unexecuted check counted as a pass"
+      ]
+    },
+    {
+      "id": "E-001",
+      "description": "Repair daily distillation package entrypoints and upstream/downstream failure gating",
+      "priority": "P0",
+      "workstream": "E",
+      "affected_files": [
+        ".github/workflows/**",
+        "pytest.ini",
+        "conftest.py",
+        ".vscode/settings.json",
+        "scripts/test_matrix/**",
+        "tests/harness/**"
+      ],
+      "dependencies": [],
+      "implementation_status": "IN_PROGRESS",
+      "testing_status": "BASELINE_FAILURE_REPRODUCED",
+      "sandbox_status": "NOT_APPLICABLE",
+      "evidence": "Run 49819696197 failed: missing portfolio scan output caused daily cycle FileNotFoundError. PRs #19567/#19571/#19572 overlap.",
+      "blockers": [],
+      "completion_criteria": [
+        "Source changes reviewed against canonical owner and requirements",
+        "Focused regression tests pass on exact commit SHA",
+        "Broader integration and sandbox gates pass where applicable",
+        "Evidence logs and artifact SHA-256 recorded",
+        "No skipped, mocked, queued or unexecuted check counted as a pass"
+      ]
+    },
+    {
+      "id": "E-002",
+      "description": "Audit 309 workflow YAML files and run exact-head Python/JS/TS/HTML/JSON/YAML/Markdown/API/DB checks",
+      "priority": "P0",
+      "workstream": "E",
+      "affected_files": [
+        ".github/workflows/**",
+        "pytest.ini",
+        "conftest.py",
+        ".vscode/settings.json",
+        "scripts/test_matrix/**",
+        "tests/harness/**"
+      ],
+      "dependencies": [],
+      "implementation_status": "IN_PROGRESS",
+      "testing_status": "PENDING_EXACT_HEAD_CI",
+      "sandbox_status": "NOT_APPLICABLE",
+      "evidence": "896 test files; no Rust/C sources or manifests; one Swift file and no Package.swift.",
+      "blockers": [],
+      "completion_criteria": [
+        "Source changes reviewed against canonical owner and requirements",
+        "Focused regression tests pass on exact commit SHA",
+        "Broader integration and sandbox gates pass where applicable",
+        "Evidence logs and artifact SHA-256 recorded",
+        "No skipped, mocked, queued or unexecuted check counted as a pass"
+      ]
+    },
+    {
+      "id": "F-001",
+      "description": "Verify secrets, CVEs, SBOM, authn/authz, privacy, licensing and consent gates",
+      "priority": "P0",
+      "workstream": "F",
+      "affected_files": [
+        "security/**",
+        "scripts/security/**",
+        "scripts/sandbox/**",
+        "buddy/sandbox/**",
+        "config/security/**",
+        "schemas/security/**",
+        "sbom/**",
+        "requirements*.txt",
+        "package.json",
+        "package-lock.json",
+        "pyproject.toml"
+      ],
+      "dependencies": [],
+      "implementation_status": "IN_PROGRESS",
+      "testing_status": "NOT_RUN",
+      "sandbox_status": "NOT_RUN",
+      "evidence": "No secrets disclosed; existing fail-closed gates must remain.",
+      "blockers": [],
+      "completion_criteria": [
+        "Source changes reviewed against canonical owner and requirements",
+        "Focused regression tests pass on exact commit SHA",
+        "Broader integration and sandbox gates pass where applicable",
+        "Evidence logs and artifact SHA-256 recorded",
+        "No skipped, mocked, queued or unexecuted check counted as a pass"
+      ]
+    },
+    {
+      "id": "F-002",
+      "description": "Implement network-denied sandboxing and 13-check certification with signed evidence",
+      "priority": "P1",
+      "workstream": "F",
+      "affected_files": [
+        "security/**",
+        "scripts/security/**",
+        "scripts/sandbox/**",
+        "buddy/sandbox/**",
+        "config/security/**",
+        "schemas/security/**",
+        "sbom/**",
+        "requirements*.txt",
+        "package.json",
+        "package-lock.json",
+        "pyproject.toml"
+      ],
+      "dependencies": [],
+      "implementation_status": "IN_PROGRESS",
+      "testing_status": "NOT_RUN",
+      "sandbox_status": "NOT_RUN",
+      "evidence": "No sandbox/production certification claimed.",
+      "blockers": [],
+      "completion_criteria": [
+        "Source changes reviewed against canonical owner and requirements",
+        "Focused regression tests pass on exact commit SHA",
+        "Broader integration and sandbox gates pass where applicable",
+        "Evidence logs and artifact SHA-256 recorded",
+        "No skipped, mocked, queued or unexecuted check counted as a pass"
+      ]
+    },
+    {
+      "id": "G-001",
+      "description": "Integrate GameTitan studio core and CAD scene editor with canonical runtime",
+      "priority": "P4",
+      "workstream": "G",
+      "affected_files": [
+        "buddy/gaming/**",
+        "gaming/**",
+        "App_bots/GameTitan.json",
+        "game-builder.html",
+        "gaming.html",
+        "vibe-game-builder.html",
+        "schemas/gametitan/**",
+        "benchmarks/gametitan/**",
+        "tests/gaming/**"
+      ],
+      "dependencies": [],
+      "implementation_status": "IN_PROGRESS",
+      "testing_status": "PR_TESTS_PENDING",
+      "sandbox_status": "NOT_RUN",
+      "evidence": "PR #19566 open; current scope is an offline scene editor, not a full CAD kernel.",
+      "blockers": [],
+      "completion_criteria": [
+        "Source changes reviewed against canonical owner and requirements",
+        "Focused regression tests pass on exact commit SHA",
+        "Broader integration and sandbox gates pass where applicable",
+        "Evidence logs and artifact SHA-256 recorded",
+        "No skipped, mocked, queued or unexecuted check counted as a pass"
+      ]
+    },
+    {
+      "id": "G-002",
+      "description": "Verify deterministic ECS, quad-tree, GIS/OSM, save/load and gameplay sandbox",
+      "priority": "P4",
+      "workstream": "G",
+      "affected_files": [
+        "buddy/gaming/**",
+        "gaming/**",
+        "App_bots/GameTitan.json",
+        "game-builder.html",
+        "gaming.html",
+        "vibe-game-builder.html",
+        "schemas/gametitan/**",
+        "benchmarks/gametitan/**",
+        "tests/gaming/**"
+      ],
+      "dependencies": [],
+      "implementation_status": "IN_PROGRESS",
+      "testing_status": "NOT_RUN",
+      "sandbox_status": "NOT_RUN",
+      "evidence": "Live GIS and spatial benchmarks require real CI execution.",
+      "blockers": [],
+      "completion_criteria": [
+        "Source changes reviewed against canonical owner and requirements",
+        "Focused regression tests pass on exact commit SHA",
+        "Broader integration and sandbox gates pass where applicable",
+        "Evidence logs and artifact SHA-256 recorded",
+        "No skipped, mocked, queued or unexecuted check counted as a pass"
+      ]
+    },
+    {
+      "id": "H-001",
+      "description": "Verify media adapters, rendering, MP4 assembly, provenance and commercial certificate packaging",
+      "priority": "P4",
+      "workstream": "H",
+      "affected_files": [
+        "media_studio/**",
+        "buddy/media/**",
+        "schemas/media/**",
+        "benchmarks/media/**",
+        "tests/media/**",
+        "config/buddy-creator-release-gates.json"
+      ],
+      "dependencies": [],
+      "implementation_status": "IN_PROGRESS",
+      "testing_status": "NOT_RUN",
+      "sandbox_status": "NOT_RUN",
+      "evidence": "GPU weights/providers may remain external blockers.",
+      "blockers": [],
+      "completion_criteria": [
+        "Source changes reviewed against canonical owner and requirements",
+        "Focused regression tests pass on exact commit SHA",
+        "Broader integration and sandbox gates pass where applicable",
+        "Evidence logs and artifact SHA-256 recorded",
+        "No skipped, mocked, queued or unexecuted check counted as a pass"
+      ]
+    },
+    {
+      "id": "H-002",
+      "description": "Verify consent, KMS/HSM signing, identity, vault and commercial release gates",
+      "priority": "P1",
+      "workstream": "H",
+      "affected_files": [
+        "media_studio/**",
+        "buddy/media/**",
+        "schemas/media/**",
+        "benchmarks/media/**",
+        "tests/media/**",
+        "config/buddy-creator-release-gates.json"
+      ],
+      "dependencies": [],
+      "implementation_status": "IMPLEMENTED",
+      "testing_status": "FOCUSED_TESTS_EXIST",
+      "sandbox_status": "NOT_RUN",
+      "evidence": "PR #19473 merged; PR #19568 open. Public onboarding and commercial flags remain false.",
+      "blockers": [],
+      "completion_criteria": [
+        "Source changes reviewed against canonical owner and requirements",
+        "Focused regression tests pass on exact commit SHA",
+        "Broader integration and sandbox gates pass where applicable",
+        "Evidence logs and artifact SHA-256 recorded",
+        "No skipped, mocked, queued or unexecuted check counted as a pass"
+      ]
+    },
+    {
+      "id": "I-001",
+      "description": "Wire Command Center tabs to authenticated live APIs with truthful status/error states",
+      "priority": "P4",
+      "workstream": "I",
+      "affected_files": [
+        "command-center/**",
+        "website/command-center*",
+        "website/data/command-center/**",
+        "buddy/integrations/gmail_intake.py",
+        "tests/command_center/**",
+        "tests/gmail_intake/**"
+      ],
+      "dependencies": [],
+      "implementation_status": "IN_PROGRESS",
+      "testing_status": "NOT_RUN",
+      "sandbox_status": "NOT_RUN",
+      "evidence": "No live runtime UI verification collected.",
+      "blockers": [],
+      "completion_criteria": [
+        "Source changes reviewed against canonical owner and requirements",
+        "Focused regression tests pass on exact commit SHA",
+        "Broader integration and sandbox gates pass where applicable",
+        "Evidence logs and artifact SHA-256 recorded",
+        "No skipped, mocked, queued or unexecuted check counted as a pass"
+      ]
+    },
+    {
+      "id": "I-002",
+      "description": "Implement least-privilege Gmail failure intake and evidence-linked dashboard reporting",
+      "priority": "P4",
+      "workstream": "I",
+      "affected_files": [
+        "command-center/**",
+        "website/command-center*",
+        "website/data/command-center/**",
+        "buddy/integrations/gmail_intake.py",
+        "tests/command_center/**",
+        "tests/gmail_intake/**"
+      ],
+      "dependencies": [],
+      "implementation_status": "IN_PROGRESS",
+      "testing_status": "NOT_RUN",
+      "sandbox_status": "NOT_RUN",
+      "evidence": "No Gmail access used; user-provided repository/Actions evidence used instead.",
+      "blockers": [],
+      "completion_criteria": [
+        "Source changes reviewed against canonical owner and requirements",
+        "Focused regression tests pass on exact commit SHA",
+        "Broader integration and sandbox gates pass where applicable",
+        "Evidence logs and artifact SHA-256 recorded",
+        "No skipped, mocked, queued or unexecuted check counted as a pass"
+      ]
+    },
+    {
+      "id": "J-001",
+      "description": "Inventory 14 specialist repos and reconcile profiles to real implementations and permissions",
+      "priority": "P4",
+      "workstream": "J",
+      "affected_files": [
+        "specialists/**",
+        "buddy/specialists/**",
+        "config/specialist-fleet/**",
+        "tests/specialists/**",
+        "App_bots/*.json except GameTitan/CommandCore/DreamPayments"
+      ],
+      "dependencies": [],
+      "implementation_status": "IN_PROGRESS",
+      "testing_status": "NOT_RUN",
+      "sandbox_status": "NOT_RUN",
+      "evidence": "Dynamic org inventory needs read access to all intended repositories.",
+      "blockers": [],
+      "completion_criteria": [
+        "Source changes reviewed against canonical owner and requirements",
+        "Focused regression tests pass on exact commit SHA",
+        "Broader integration and sandbox gates pass where applicable",
+        "Evidence logs and artifact SHA-256 recorded",
+        "No skipped, mocked, queued or unexecuted check counted as a pass"
+      ]
+    },
+    {
+      "id": "J-002",
+      "description": "Verify real /health and /status contracts, authorization, worker pool, queue and recovery",
+      "priority": "P4",
+      "workstream": "J",
+      "affected_files": [
+        "specialists/**",
+        "buddy/specialists/**",
+        "config/specialist-fleet/**",
+        "tests/specialists/**",
+        "App_bots/*.json except GameTitan/CommandCore/DreamPayments"
+      ],
+      "dependencies": [],
+      "implementation_status": "NOT_STARTED",
+      "testing_status": "NOT_RUN",
+      "sandbox_status": "NOT_RUN",
+      "evidence": "Profiles/catalogues are not running services.",
+      "blockers": [],
+      "completion_criteria": [
+        "Source changes reviewed against canonical owner and requirements",
+        "Focused regression tests pass on exact commit SHA",
+        "Broader integration and sandbox gates pass where applicable",
+        "Evidence logs and artifact SHA-256 recorded",
+        "No skipped, mocked, queued or unexecuted check counted as a pass"
+      ]
+    },
+    {
+      "id": "K-001",
+      "description": "Verify billing APIs, account/entitlement contracts, Stripe test-mode signatures and idempotency",
+      "priority": "P4",
+      "workstream": "K",
+      "affected_files": [
+        "DreamPayments/**",
+        "money_os/**",
+        "money/**",
+        "server/routes/billing/**",
+        "server/services/billing/**",
+        "schemas/billing/**",
+        "config/billing/**",
+        "tests/billing/**"
+      ],
+      "dependencies": [],
+      "implementation_status": "IN_PROGRESS",
+      "testing_status": "NOT_RUN",
+      "sandbox_status": "NOT_RUN",
+      "evidence": "Requires test-mode credentials/provider sandbox; no live transactions.",
+      "blockers": [],
+      "completion_criteria": [
+        "Source changes reviewed against canonical owner and requirements",
+        "Focused regression tests pass on exact commit SHA",
+        "Broader integration and sandbox gates pass where applicable",
+        "Evidence logs and artifact SHA-256 recorded",
+        "No skipped, mocked, queued or unexecuted check counted as a pass"
+      ]
+    },
+    {
+      "id": "K-002",
+      "description": "Verify invoices, metered usage, refunds, disputes and commercial approval gates",
+      "priority": "P4",
+      "workstream": "K",
+      "affected_files": [
+        "DreamPayments/**",
+        "money_os/**",
+        "money/**",
+        "server/routes/billing/**",
+        "server/services/billing/**",
+        "schemas/billing/**",
+        "config/billing/**",
+        "tests/billing/**"
+      ],
+      "dependencies": [],
+      "implementation_status": "BLOCKED",
+      "testing_status": "NOT_RUN",
+      "sandbox_status": "NOT_RUN",
+      "evidence": "Processor, legal and owner approvals remain prerequisites.",
+      "blockers": [
+        "Processor, legal and owner approvals remain prerequisites."
+      ],
+      "completion_criteria": [
+        "Source changes reviewed against canonical owner and requirements",
+        "Focused regression tests pass on exact commit SHA",
+        "Broader integration and sandbox gates pass where applicable",
+        "Evidence logs and artifact SHA-256 recorded",
+        "No skipped, mocked, queued or unexecuted check counted as a pass"
+      ]
+    },
+    {
+      "id": "L-001",
+      "description": "Measure health, latency, throughput, memory, inference, queue and spatial performance",
+      "priority": "P5",
+      "workstream": "L",
+      "affected_files": [
+        "observability/**",
+        "scripts/backup/**",
+        "scripts/deployment/**",
+        "scripts/benchmarks/platform/**",
+        "benchmarks/platform/**",
+        "config/observability/**",
+        "tests/observability/**",
+        "DEPLOYMENT_GUIDE.md",
+        "DISASTER_RECOVERY.md",
+        "BENCHMARK_RESULTS.json",
+        "MASTER_PRODUCTION_READINESS_REPORT.md"
+      ],
+      "dependencies": [],
+      "implementation_status": "IN_PROGRESS",
+      "testing_status": "NOT_RUN",
+      "sandbox_status": "NOT_RUN",
+      "evidence": "No benchmark measurements fabricated.",
+      "blockers": [],
+      "completion_criteria": [
+        "Source changes reviewed against canonical owner and requirements",
+        "Focused regression tests pass on exact commit SHA",
+        "Broader integration and sandbox gates pass where applicable",
+        "Evidence logs and artifact SHA-256 recorded",
+        "No skipped, mocked, queued or unexecuted check counted as a pass"
+      ]
+    },
+    {
+      "id": "L-002",
+      "description": "Verify encrypted backup/restore, rollback, incident response and final certification",
+      "priority": "P5",
+      "workstream": "L",
+      "affected_files": [
+        "observability/**",
+        "scripts/backup/**",
+        "scripts/deployment/**",
+        "scripts/benchmarks/platform/**",
+        "benchmarks/platform/**",
+        "config/observability/**",
+        "tests/observability/**",
+        "DEPLOYMENT_GUIDE.md",
+        "DISASTER_RECOVERY.md",
+        "BENCHMARK_RESULTS.json",
+        "MASTER_PRODUCTION_READINESS_REPORT.md"
+      ],
+      "dependencies": [],
+      "implementation_status": "IN_PROGRESS",
+      "testing_status": "NOT_RUN",
+      "sandbox_status": "NOT_RUN",
+      "evidence": "Requires isolated recovery drills and exact-head evidence.",
+      "blockers": [],
+      "completion_criteria": [
+        "Source changes reviewed against canonical owner and requirements",
+        "Focused regression tests pass on exact commit SHA",
+        "Broader integration and sandbox gates pass where applicable",
+        "Evidence logs and artifact SHA-256 recorded",
+        "No skipped, mocked, queued or unexecuted check counted as a pass"
+      ]
+    }
+  ],
+  "pr_plan": [
+    {
+      "id": "PR-01",
+      "scope": "Repository integrity, inventory and architecture",
+      "owner": "A",
+      "current_reference": "#19573 draft",
+      "path_scope": "REPOSITORY_INVENTORY.*, REPOSITORY_REMEDIATION_PLAN.*, architecture and traceability",
+      "status": "PLANNED_NOT_READY",
+      "merge_policy": "No merge without exact-head CI, reviews and owner approval."
+    },
+    {
+      "id": "PR-02",
+      "scope": "Core CI/CD, test discovery and automated test matrix",
+      "owner": "E",
+      "current_reference": "#19567/#19571/#19572 overlap; consolidate",
+      "path_scope": "Daily distillation workflow and regression tests",
+      "status": "PLANNED_NOT_READY",
+      "merge_policy": "No merge without exact-head CI, reviews and owner approval."
+    },
+    {
+      "id": "PR-03",
+      "scope": "Security, secret hygiene, SBOM and dependency upgrades",
+      "owner": "F",
+      "current_reference": "Not yet reconciled",
+      "path_scope": "Security scanners, manifests, SBOM and privacy gates",
+      "status": "PLANNED_NOT_READY",
+      "merge_policy": "No merge without exact-head CI, reviews and owner approval."
+    },
+    {
+      "id": "PR-04",
+      "scope": "Buddy core, operation state machine and memory migrations",
+      "owner": "B",
+      "current_reference": "Not yet reconciled",
+      "path_scope": "Core runtime, DB schemas, migrations and lifecycle tests",
+      "status": "PLANNED_NOT_READY",
+      "merge_policy": "No merge without exact-head CI, reviews and owner approval."
+    },
+    {
+      "id": "PR-05",
+      "scope": "Model Foundry and exact 45,038,208-parameter runtime",
+      "owner": "C",
+      "current_reference": "#19437 stale; do not merge as-is",
+      "path_scope": "Factory, tokenizer, full-weight trainer, checkpoint validation",
+      "status": "PLANNED_NOT_READY",
+      "merge_policy": "No merge without exact-head CI, reviews and owner approval."
+    },
+    {
+      "id": "PR-06",
+      "scope": "120-target registry, graph integrity and curricula",
+      "owner": "C/D",
+      "current_reference": "#19518 follow-up tests; reconcile on current main",
+      "path_scope": "65+55 registries, crosswalk and independence tests",
+      "status": "PLANNED_NOT_READY",
+      "merge_policy": "No merge without exact-head CI, reviews and owner approval."
+    },
+    {
+      "id": "PR-07",
+      "scope": "Bootcamp, license policy and continuous learning",
+      "owner": "D",
+      "current_reference": "#19477 stale; reconcile #19519/#19515",
+      "path_scope": "Curricula, ingestion rights, learning loop and retention",
+      "status": "PLANNED_NOT_READY",
+      "merge_policy": "No merge without exact-head CI, reviews and owner approval."
+    },
+    {
+      "id": "PR-08",
+      "scope": "Held-out evaluation, contamination and 100-task benchmark",
+      "owner": "C",
+      "current_reference": "Not yet reconciled",
+      "path_scope": "Private holdouts, contamination and benchmark receipts",
+      "status": "PLANNED_NOT_READY",
+      "merge_policy": "No merge without exact-head CI, reviews and owner approval."
+    },
+    {
+      "id": "PR-09",
+      "scope": "Isolated sandbox and certification gate",
+      "owner": "F",
+      "current_reference": "#18997 stale/rebase required",
+      "path_scope": "Sandbox executor, isolation and certification",
+      "status": "PLANNED_NOT_READY",
+      "merge_policy": "No merge without exact-head CI, reviews and owner approval."
+    },
+    {
+      "id": "PR-10",
+      "scope": "Fourteen specialist health contracts and integrations",
+      "owner": "J",
+      "current_reference": "Not yet reconciled",
+      "path_scope": "Specialist registry, service contracts and integration tests",
+      "status": "PLANNED_NOT_READY",
+      "merge_policy": "No merge without exact-head CI, reviews and owner approval."
+    },
+    {
+      "id": "PR-11",
+      "scope": "Command Center live dashboards and telemetry",
+      "owner": "I",
+      "current_reference": "#19519 related projection",
+      "path_scope": "Authenticated API wiring and truthful live status",
+      "status": "PLANNED_NOT_READY",
+      "merge_policy": "No merge without exact-head CI, reviews and owner approval."
+    },
+    {
+      "id": "PR-12",
+      "scope": "GameTitan ECS, quad-tree, GIS/OSM and CAD",
+      "owner": "G",
+      "current_reference": "#19566 open; #19555 merged foundation",
+      "path_scope": "Studio core, ECS, spatial index and gameplay tests",
+      "status": "PLANNED_NOT_READY",
+      "merge_policy": "No merge without exact-head CI, reviews and owner approval."
+    },
+    {
+      "id": "PR-13",
+      "scope": "CAP-11 Media Studio and ConsentVault",
+      "owner": "H/F",
+      "current_reference": "#19473 merged; #19568 open",
+      "path_scope": "Media pipeline, rights, consent and provenance",
+      "status": "PLANNED_NOT_READY",
+      "merge_policy": "No merge without exact-head CI, reviews and owner approval."
+    },
+    {
+      "id": "PR-14",
+      "scope": "Python/C/Rust/Swift language arena",
+      "owner": "E/L",
+      "current_reference": "Not yet reconciled",
+      "path_scope": "Real runtime manifests, contracts and benchmarks",
+      "status": "PLANNED_NOT_READY",
+      "merge_policy": "No merge without exact-head CI, reviews and owner approval."
+    },
+    {
+      "id": "PR-15",
+      "scope": "DreamPayments and Stripe test-mode billing",
+      "owner": "K",
+      "current_reference": "Not yet reconciled",
+      "path_scope": "Billing APIs, webhook signatures and idempotency",
+      "status": "PLANNED_NOT_READY",
+      "merge_policy": "No merge without exact-head CI, reviews and owner approval."
+    },
+    {
+      "id": "PR-16",
+      "scope": "Observability, performance and disaster recovery",
+      "owner": "L",
+      "current_reference": "Not yet reconciled",
+      "path_scope": "Metrics, benchmarks, backups, rollback and recovery",
+      "status": "PLANNED_NOT_READY",
+      "merge_policy": "No merge without exact-head CI, reviews and owner approval."
+    }
+  ],
+  "baseline_findings": [
+    {
+      "id": "BASE-001",
+      "severity": "INFO",
+      "finding": "Live Git tree: 8,209 entries = 7,597 files + 612 directories; 226,171,201 tracked blob bytes.",
+      "evidence": "REPOSITORY_INVENTORY.json; PR #19573."
+    },
+    {
+      "id": "BASE-002",
+      "severity": "INFO",
+      "finding": "309 workflow YAML, 57 App_bots JSON specs, 896 test files and 541 docs files.",
+      "evidence": "Recursive Git tree at 9c1edaef7551d3257d1e13006f20570114b9381c."
+    },
+    {
+      "id": "BASE-003",
+      "severity": "BLOCKED",
+      "finding": "ZIP bytes unavailable; archive SHA-256, CRC, path traversal and byte equality remain unverified.",
+      "evidence": "Files Library/current conversation search."
+    },
+    {
+      "id": "BASE-004",
+      "severity": "BLOCKED",
+      "finding": "No tracked Rust/C/C++ source or Cargo/CMake manifests; one Swift source and no Package.swift.",
+      "evidence": "Recursive Git tree."
+    },
+    {
+      "id": "BASE-005",
+      "severity": "BLOCKED",
+      "finding": "120 models specified but not trained; zero tracked weight artifacts, committed DB files, runtime receipts or mastery progress records.",
+      "evidence": "Live registries and repository inventory."
+    },
+    {
+      "id": "BASE-006",
+      "severity": "FAILED",
+      "finding": "Daily rollup run 49819696197 failed because portfolio scan output was missing; daily cycle then raised FileNotFoundError. Repair PRs overlap.",
+      "evidence": "Actions job log 153498389816; PRs #19567/#19571/#19572."
+    },
+    {
+      "id": "BASE-007",
+      "severity": "PENDING",
+      "finding": "Main exact-head status was pending; Master Preflight run 49841076211 was queued at refresh.",
+      "evidence": "GitHub commit status and Actions API."
+    }
+  ],
+  "lifecycle": [
+    "Planned",
+    "Documented",
+    "Implemented",
+    "Repository-tested",
+    "Sandbox-tested",
+    "Integration-tested",
+    "Live-verified",
+    "Production-ready"
+  ],
+  "notes": [
+    "APR-020 is authoritative: vocab 512, hidden 384, 19 layers, 8 heads, FFN 1536; exact measured target 45,038,208. Older 512-hidden/12-layer notes are superseded.",
+    "This tracker is a persistent execution ledger, not a completion claim. Update only with exact commit, command, exit code and evidence receipt.",
+    "Queue generation, curriculum, registries and CI green do not prove actual training or production readiness."
+  ]
+}
