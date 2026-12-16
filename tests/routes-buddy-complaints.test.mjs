@@ -14,7 +14,7 @@ test("Buddy complaint writes require same-origin OAuth and strict bounded valida
   assert.match(block, /getAuthenticatedOAuthIdentity\(req\)/);
   assert.match(block, /buddyComplaintSubmissionSchema\.safeParse\(req\.body\)/);
   assert.match(block, /withBuddyConversationOwner\(identity\.ownerId/);
-  assert.match(block, /record_type = 'buddy_complaint'/);
+  assert.match(block, /recordType:\\s*"buddy_complaint"/);
   assert.match(block, /onConflictDoUpdate/);
   assert.match(block, /jsonb_build_object/);
   assert.match(block, /occurrenceCount/);
