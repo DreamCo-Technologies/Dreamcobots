@@ -73,6 +73,8 @@ class BuddyComplaintIntakeTests(unittest.TestCase):
             self.assertNotIn(secret, serialized)
 
     def test_all_complaint_families_have_masterbot_routes(self):
+        from tools.buddy_complaint_intake import COMPLAINT_MASTERBOT_ROUTES
+
         expected = {
             "workflow": [41, 63],
             "integration": [4, 41],
@@ -85,9 +87,6 @@ class BuddyComplaintIntakeTests(unittest.TestCase):
         }
         for family, bots in expected.items():
             with self.subTest(family=family):
-                issue = self.issue(30, "Example", "Example details")
-                report = build_report([issue], "DreamCo-Technologies/Dreamcobots")
-                from tools.buddy_complaint_intake import COMPLAINT_MASTERBOT_ROUTES
                 self.assertEqual(COMPLAINT_MASTERBOT_ROUTES[family], bots)
 
     def test_triggering_comment_is_classified_but_never_persisted(self):
