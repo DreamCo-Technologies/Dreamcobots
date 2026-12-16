@@ -234,7 +234,7 @@ class SocraticTutorEngine:
                     next_state, next_hint = "ASK", 0
                     next_q, next_key = row["followup_question"], row["followup_answer_key"]
                     msg = (alert + "\n\n" if alert else "") + "Let's reset with a new problem, not repeat the same answer.\n\n" + next_q
-            db.execute("""INSERT INTO practice_logs VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+            db.execute("""INSERT INTO practice_logs VALUES(?,?,?,?,?,?,?,?,?,?)""",
               ("att_"+uuid.uuid4().hex, session_id, tenant_id, student_id, row["skill_id"],
                confidence, 1, int(grade.correct), tag, now))
             db.execute("""UPDATE skill_mastery SET mastery=?,streak=?,illusions=?,under_confidence=?,
