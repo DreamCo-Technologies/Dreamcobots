@@ -113,7 +113,7 @@ jobs:
                   }.get(case["failure_family"], "unknown"),
                   "error_signature": source["title"],
                   "source_url": source["url"],
-                  "production_impact": case["severity"] == "critical",
+                  "production_impact": case["priority"] == "P0",
               }
               decision = recommend(observation, memory)
               decision["primary_masterbot_id"] = case["primary_masterbot_id"]
