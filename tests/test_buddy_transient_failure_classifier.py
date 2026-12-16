@@ -43,8 +43,10 @@ class TestBuddyTransientFailureClassifier(unittest.TestCase):
         }
         self.assertEqual(actual, SAFE_RERUN_WORKFLOWS)
         self.assertEqual(len(actual), len(SAFE_RERUN_WORKFLOWS))
-        self.assertIn("skip-retry-with-explicit-reason:", workflow)
-        self.assertIn("No retry requested:", workflow)
+        self.assertNotIn("skip-retry-with-explicit-reason:", workflow)
+        self.assertIn("github.event.workflow_run.conclusion == 'failure'", workflow)
+        classifier = Path("tools/buddy_transient_failure_classifier.py").read_text(encoding="utf-8")
+        self.assertIn("NO_RETRY_ROOT_CAUSE_TRIAGE_REQUIRED", classifier)
         self.assertIn("manual-run-inspection:", workflow)
         self.assertIn("run_attempt == 1", workflow)
         self.assertIn("workflow_dispatch:", workflow)
