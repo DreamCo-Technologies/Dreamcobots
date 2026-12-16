@@ -63,7 +63,7 @@ label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}input,te
 <label for="voice-text">Text to synthesize</label><textarea id="voice-text" placeholder="Write the lesson narration or spoken response."></textarea>
 <label for="voice-asset-name">Encrypted reference asset filename</label><input id="voice-asset-name" value="reference.wav">
 <label><input id="voice-commercial-use" type="checkbox" style="width:auto"> This generation is for commercial use (requires commercial consent).</label>
-<div class="actions"><button id="voice-health">Load and verify local Qwen3 voice model</button><button class="primary" id="voice-generate">Generate speech</button></div>
+<div class="actions"><button id="voice-health">Load local Qwen3 voice model</button><button class="primary" id="voice-generate">Generate speech</button></div>
 <div id="voice-status" class="status" aria-live="polite">The Qwen3-TTS model loads only after you request a model check or generation.</div>
 <audio id="voice-preview" controls class="hidden" style="width:100%;margin-top:12px"></audio>
 </div></section>
