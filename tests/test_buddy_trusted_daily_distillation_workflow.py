@@ -14,6 +14,11 @@ class BuddyTrustedDailyDistillationWorkflowTests(unittest.TestCase):
             "python -m tools.dreamco_portfolio_source_scan",
             "python -m buddy.bootcamp.portfolio_repair_intake",
             "python -m buddy.bootcamp.daily_learning_cycle",
+            "python -m tools.buddy_connector_capability_audit",
+            "python -m tools.dreamco_division_mastery_orchestrator",
+            "python -m buddy.learning.daily_distillation_measurements",
+            "python -m tools.render_buddy_training_readiness",
+            "python -m buddy.bootcamp.daily_package_builder",
         ):
             with self.subTest(command=command):
                 self.assertIn(command, self.workflow)
