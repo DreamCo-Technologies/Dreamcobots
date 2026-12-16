@@ -48,3 +48,10 @@ def test_rejects_secret_bearing_training_sample(tmp_path: Path) -> None:
     values["failure_traceback"] = "API_KEY=super-secret-value"
     with pytest.raises(ValueError, match="secret"):
         distill_verified_repair(**values)
+
+
+def test_rejects_truncated_patch_evidence(tmp_path: Path) -> None:
+    values = _kwargs(tmp_path / "lessons.jsonl")
+    values["verified_patch"] = "x" * 16001
+    with pytest.raises(ValueError, match="16 KB"):
+        distill_verified_repair(**values)
