@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import posixpath
+import re
 import subprocess
 import sys
 from collections import Counter, defaultdict
@@ -95,7 +96,7 @@ def validate_catalog(catalog: dict[str, Any], root: Path = ROOT) -> list[str]:
         return ["catalog.categories must be an array"]
 
     source_commit = catalog.get("source_commit")
-    if not isinstance(source_commit, str) or not __import__("re").fullmatch(r"[0-9a-f]{40}", source_commit):
+    if not isinstance(source_commit, str) or not re.fullmatch(r"[0-9a-f]{40}", source_commit):
         errors.append("source_commit must be a full 40-character commit SHA")
         return errors
 
