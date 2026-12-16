@@ -28,7 +28,7 @@ from media_studio.services.voice_studio import VoiceStudio, VoiceStudioError
 class LessonCreateRequest(BaseModel):
     topic: str = Field(min_length=3, max_length=240)
     audience: str = Field(default="both", pattern="^(human|ai_model|both)$")
-    human_script: str = Field(min_length=1, max_length=30000)
+    human_script: str = Field(default="", max_length=30000)
     human_hints: list[str] = Field(default_factory=list, max_length=3)
     model_training_prompt: str = Field(default="", max_length=30000)
     model_target_completion: str = Field(default="", max_length=50000)
@@ -130,8 +130,10 @@ def create_dual_teacher_router(
         engine: DualTeacherEngine = Depends(engine_dependency),
     ):
         require_educator(principal)
-        if req.audience in ("human", "both") and len(req.human_hints) != 3:
-            raise HTTPException(status_code=422, detail="Human lessons require exactly three progressive hints.")
+        if req.audience in ("human", "both") and (
+            not req.human_script.strip() or len(req.human_hints) != 3
+        ):
+            raise HTTPException(status_code=422, detail="Human lessons require a script and exactly three progressive hints.")
         assigned = sorted(set(req.assigned_student_ids))
         if assigned and student_membership_verifier is None:
             raise HTTPException(status_code=503, detail="Tenant roster verification is not configured; student assignment is blocked.")
