@@ -6,12 +6,15 @@ into app.state by the deployment; missing services return 503, never local mocks
 """
 from __future__ import annotations
 
+import hashlib
 import os
 from dataclasses import dataclass
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 
 from buddy.teaching.dual_teacher_api import create_dual_teacher_router
+from buddy.teaching.dual_teacher_studio import DualTeacherEngine
 
 
 @dataclass(frozen=True)\nclass DualTeacherPrincipal:\n    tenant_id: str\n    user_id: str\n    roles: tuple[str, ...]\n\n\ndef authenticated_principal(request: Request) -> DualTeacherPrincipal:
@@ -33,7 +36,21 @@ def _service(request: Request, name: str):
 
 
 def dual_teacher_engine(request: Request):
-    return _service(request, "dual_teacher_engine")
+    # Keep the prototype engine's unscoped lesson/evidence tables physically
+    # isolated by tenant; its SFT exporter is not a cross-tenant data boundary.
+    principal = authenticated_principal(request)
+    root = Path(os.getenv("BUDDY_DUAL_TEACHER_TENANT_ROOT", "artifacts/dual_teacher_tenants"))
+    tenant_key = hashlib.sha256(principal.tenant_id.encode("utf-8")).hexdigest()
+    cache = getattr(request.app.state, "dual_teacher_tenant_engines", None)
+    if cache is None:
+        cache = {}
+        request.app.state.dual_teacher_tenant_engines = cache
+    if tenant_key not in cache:
+        cache[tenant_key] = DualTeacherEngine(
+            db_path=root / tenant_key / "teacher.db",
+            output_dir=root / tenant_key / "media",
+        )
+    return cache[tenant_key]
 
 
 def consent_policy_store(request: Request):
