@@ -13,6 +13,13 @@ class RunEverythingNowTests(unittest.TestCase):
         steps = module.select_steps("standard")
         names = [name for name, _command in steps]
         required = [
+            "actions_workflow_inventory",
+            "actions_static_audit",
+            "actions_live_audit",
+            "bootcamp_coverage_audit",
+            "masterbot_division_readiness",
+            "model_fleet_120_checkpoint_audit",
+            "division_capability_contract_benchmarks",
             "production_verification",
             "full_certification",
             "live_user_readiness",
@@ -24,6 +31,15 @@ class RunEverythingNowTests(unittest.TestCase):
         self.assertLess(names.index("full_certification"), names.index("live_user_readiness"))
         self.assertLess(names.index("live_user_readiness"), names.index("system_progress"))
         module.validate_plan(steps)
+
+    def test_timeout_is_recorded_as_a_failure_without_aborting_the_audit(self) -> None:
+        module = importlib.import_module("tools.run_everything_now")
+        import subprocess
+        with patch.object(module.subprocess, "run", side_effect=subprocess.TimeoutExpired(["slow"], 1)):
+            result = module.run("slow", ["slow"], timeout_seconds=1)
+        self.assertEqual(result["exit_code"], 124)
+        self.assertEqual(result["status"], "timed_out")
+        self.assertTrue(result["timed_out"])
 
     def test_quick_mode_does_not_claim_full_certification(self) -> None:
         module = importlib.import_module("tools.run_everything_now")
