@@ -261,6 +261,8 @@ class DualTeacherEngine:
             consent = self._granted_consent(requester_id, teacher_owner_id, asset_type)
             if consent is None:
                 raise ConsentError(f"{asset_type} generation denied: valid granted consent is required")
+            if commercial_use and not bool(consent["commercial_rights"]):
+                raise ConsentError(f"{asset_type} commercial generation denied: commercial rights were not granted")
             if self.asset_resolver is None:
                 raise MediaBackendError("no trusted source-asset resolver is configured; likeness generation is blocked")
             source_asset = Path(self.asset_resolver(consent["asset_sha256"]))
@@ -269,8 +271,6 @@ class DualTeacherEngine:
             source_digest = hashlib.sha256(source_asset.read_bytes()).hexdigest()
             if not hmac.compare_digest(source_digest, consent["asset_sha256"]):
                 raise ConsentError("source asset digest does not match the consented identity asset")
-            if commercial_use and not bool(consent["commercial_rights"]):
-                raise ConsentError(f"{asset_type} commercial generation denied: commercial rights were not granted")
             if backend is None:
                 raise MediaBackendError(f"no real {asset_type} synthesis backend is configured; no placeholder media was created")
             target = self.output_dir / f"{lesson_id}_{asset_type}{suffix}"
