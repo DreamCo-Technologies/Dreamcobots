@@ -13,6 +13,13 @@ Before any implementation or readiness claim, read `docs/PRODUCTION_READY_DEFINI
 - Never describe docs, curriculum, generated catalogs, mocks, plans, or green static CI as proof of real datasets, trained weights, continuous training, model mastery, live integrations, or deployed services.
 - Use precise lifecycle labels: Planned, Documented, Implemented, Repository-tested, Sandbox-tested, Integration-tested, Live-verified, Production-ready. State the exact scope and evidence.
 
+
+## Documentation discovery
+
+- Start broad documentation discovery at `docs/knowledge/README.md` and `docs/MARKDOWN_CATEGORY_INDEX.md`.
+- Use `docs/KNOWLEDGE_CATALOG.json` and the generated `config/generated/markdown_documentation_search.json` for path/title/category lookup; open the original Markdown before acting.
+- Keep documentation, plans, generated reports, implementation evidence, and production readiness as separate states. A search result is not proof that a capability exists or works.
+
 ## Evidence-first debugging
 
 1. When a GitHub Actions check is failing, inspect the Actions run/job logs and available artifacts before changing code.
