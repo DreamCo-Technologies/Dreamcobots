@@ -365,7 +365,7 @@ def create_dual_teacher_router(
                 authenticated_subject_id=principal.user_id,
                 asset_id=req.asset_id,
                 modality="voice",
-                allowed_purposes=["persona", "creator_video", "social"],
+                allowed_purposes=["persona", "creator_video", "social", "commercials"],
                 allowed_operations=["enroll", "generate"],
                 commercial_permitted=req.commercial_use,
                 consent_attestation=req.consent_attestation,
