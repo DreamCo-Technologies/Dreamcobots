@@ -21,7 +21,7 @@ def local_test_signing_mode(monkeypatch):
 
 
 def synthesize_with_disclosure(studio, **kwargs):
-    return synthesize_with_disclosure(studio, 
+    return studio.synthesize(
         synthetic_disclosure_text="This audio contains AI-generated voice content.",
         attribution_text="Attribution for the consenting voice owner.",
         **kwargs,
