@@ -22,7 +22,8 @@ const SUCCESS_PROGRAM_PATH = join(ROOT, "config", "generated", "buddy_success_pr
 const ORGANIZATION_INTELLIGENCE_PATH = join(ROOT, "config", "generated", "ai_organization_intelligence.json");
 const REPORT_PATH = join(ROOT, "reports", "DREAMCO_SEARCH_INDEX.md");
 const KNOWLEDGE_CATALOG_PATH = join(ROOT, "docs", "KNOWLEDGE_CATALOG.json");
-const KNOWLEDGE_CATALOG_PATH = join(ROOT, "docs", "KNOWLEDGE_CATALOG.json");
+const MARKDOWN_GENERATED_PATH = join(ROOT, "config", "generated", "markdown_documentation_search.json");
+const MARKDOWN_WEBSITE_PATH = join(ROOT, "website", "data", "markdown-documentation-search.js");
 const WEBSITE_DIR = join(ROOT, "website");
 
 type PlatformExpansion = {
@@ -363,9 +364,7 @@ export function buildDreamSearchIndex() {
     }));
   }
 
-  documents.push(...buildMarkdownDocuments());
-
-  const duplicateIds = documents.filter((item, index) => documents.findIndex((candidate) => candidate.id === item.id) !== index);
+const duplicateIds = documents.filter((item, index) => documents.findIndex((candidate) => candidate.id === item.id) !== index);
   if (duplicateIds.length) throw new Error(`Duplicate search document IDs: ${unique(duplicateIds.map((item) => item.id)).join(", ")}`);
 
   const countsByType = Object.fromEntries(
@@ -413,8 +412,11 @@ function stableJson(value: unknown): string {
   return `${JSON.stringify(value, null, 2)}\n`;
 }
 
-function report(index: ReturnType<typeof buildDreamSearchIndex>): string {
-  const rows = Object.entries(index.summary.counts_by_type)
+function report(index: ReturnType<typeof buildDreamSearchIndex>, markdownCount: number): string {
+  const rows = [
+    ...Object.entries(index.summary.counts_by_type),
+    ["document", markdownCount] as [string, number],
+  ].sort(([left], [right]) => left.localeCompare(right))
     .map(([type, count]) => `| ${type} | ${Number(count).toLocaleString()} |`);
   return [
     "# DreamSearch Index",
@@ -435,7 +437,7 @@ function report(index: ReturnType<typeof buildDreamSearchIndex>): string {
     `- Organization intelligence records: ${index.summary.indexed_organizations.toLocaleString()}`,
     `- Provider reference records: ${index.summary.indexed_providers.toLocaleString()}`,
     `- Public pages: ${index.summary.indexed_public_pages.toLocaleString()}`,
-    `- Markdown documents: ${index.summary.indexed_markdown_documents.toLocaleString()}`,
+    `- Markdown documents: ${markdownCount.toLocaleString()}`,
     `- Live web results claimed: ${index.summary.web_results_claimed}`,
     "",
     "| Result type | Count |",
@@ -451,21 +453,30 @@ function report(index: ReturnType<typeof buildDreamSearchIndex>): string {
 
 export function writeDreamSearchIndex({ check = false } = {}) {
   const index = buildDreamSearchIndex();
+  const markdownDocuments = buildMarkdownDocuments();
+  const markdownIndex = {
+    schema: "dreamco.markdown_search_index.v1",
+    summary: { documents: markdownDocuments.length },
+    documents: markdownDocuments,
+  };
   const outputs = [
     [GENERATED_PATH, stableJson(index)],
-    [WEBSITE_PATH, `window.DREAMCO_SEARCH_DATA=${JSON.stringify(index)};\n`],
-    [REPORT_PATH, report(index)],
+    [WEBSITE_PATH, `window.DREAMCO_SEARCH_DATA=${JSON.stringify(index)};\\n`],
+    [MARKDOWN_GENERATED_PATH, stableJson(markdownIndex)],
+    [MARKDOWN_WEBSITE_PATH, `window.DREAMCO_MARKDOWN_DOCUMENTATION_DATA=${JSON.stringify(markdownIndex)};\\n`],
+    [REPORT_PATH, report(index, markdownDocuments.length)],
   ] as const;
   if (check) {
     for (const [path, expected] of outputs) {
-      if (readFileSync(path, "utf8") !== expected) throw new Error(`${relative(ROOT, path)} is stale; regenerate DreamSearch`);
+      if (!readFileSync(path, "utf8").equals?.(expected) && readFileSync(path, "utf8") !== expected) {
+        throw new Error(`${relative(ROOT, path)} is stale; regenerate DreamSearch`);
+      }
     }
   } else {
-    mkdirSync(dirname(GENERATED_PATH), { recursive: true });
-    mkdirSync(dirname(WEBSITE_PATH), { recursive: true });
+    for (const [path] of outputs) mkdirSync(dirname(path), { recursive: true });
     for (const [path, content] of outputs) writeFileSync(path, content, "utf8");
   }
-  return index.summary;
+  return { ...index.summary, indexed_markdown_documents: markdownDocuments.length };
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
