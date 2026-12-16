@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Evidence-gated PR repair batcher. Never edits an existing PR branch or main."""
 from __future__ import annotations
-import argparse, hashlib, json, os, re, subprocess, sys, tempfile, urllib.error, urllib.request
+import argparse, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -89,21 +89,21 @@ def pytest_gate(worktree: Path) -> tuple[bool, str, int]:
                 safe_env.pop(key, None)
         collect = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q"],
             cwd=sandbox, env=safe_env, text=True, capture_output=True, timeout=900)
-        output = collect.stdout + "\\n" + collect.stderr
-        match = re.search(r"(\\d+)\\s+tests?\\s+collected", output)
+        output = collect.stdout + "\n" + collect.stderr
+        match = re.search(r"(\d+)\s+tests?\s+collected", output)
         count = int(match.group(1)) if match else 0
         if collect.returncode != 0 or count < 1:
-            return False, "TEST_COLLECTION_FAILED\\n" + output[-8000:], count
+            return False, "TEST_COLLECTION_FAILED\n" + output[-8000:], count
         if subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"],
                           cwd=sandbox, capture_output=True, text=True).stdout:
-            return False, "TEST_COLLECTION_MODIFIED_SANDBOX\\n" + output[-4000:], count
+            return False, "TEST_COLLECTION_MODIFIED_SANDBOX\n" + output[-4000:], count
         run = subprocess.run([sys.executable, "-m", "pytest", "-q", "--tb=short"],
             cwd=sandbox, env=safe_env, text=True, capture_output=True, timeout=2400)
         final_status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"],
             cwd=sandbox, capture_output=True, text=True).stdout
         if final_status:
-            return False, "TEST_EXECUTION_MODIFIED_SANDBOX\\n" + final_status[-4000:] + "\\n" + run.stdout[-4000:], count
-        return run.returncode == 0, redact(run.stdout + "\\n" + run.stderr), count
+            return False, "TEST_EXECUTION_MODIFIED_SANDBOX\n" + final_status[-4000:] + "\n" + run.stdout[-4000:], count
+        return run.returncode == 0, redact(run.stdout + "\n" + run.stderr), count
 
 def list_broken(limit: int) -> list[dict[str, Any]]:
     prs = api(f"/pulls?state=open&per_page={min(limit, 100)}&sort=updated&direction=asc")
