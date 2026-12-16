@@ -23,6 +23,8 @@ jobs:
           python-version: "3.13"
       - name: Test classification and evidence rules
         run: python3 -m unittest tests.test_documentation_catalog tests.test_documentation_evidence
+      - name: Validate Markdown knowledge-base coverage and provenance
+        run: python3 -m unittest tests.test_markdown_knowledge_base -v
       - name: Verify registered successful Actions evidence
         env:
           GH_TOKEN: ${{ github.token }}
