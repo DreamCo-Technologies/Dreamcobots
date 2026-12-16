@@ -78,7 +78,7 @@ jobs:
           python -m json.tool artifacts/buddy-complaint-operations.json > /dev/null
           python -m json.tool artifacts/buddy-complaint-learning-queue.json > /dev/null
           python -m json.tool artifacts/buddy-complaint-learning-requests.json > /dev/null
-          python -m unittest tests.test_buddy_complaint_intake tests.test_buddy_portfolio_repair_intake
+          python -m unittest tests.test_buddy_complaint_intake tests.test_buddy_complaint_repair_workflow tests.test_buddy_portfolio_repair_intake
       - name: Publish complaint operations evidence
         uses: actions/upload-artifact@v4
         with:
