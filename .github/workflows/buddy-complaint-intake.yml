@@ -40,6 +40,7 @@ jobs:
           gh api --paginate "repos/${GITHUB_REPOSITORY}/issues?state=open&per_page=100" --jq '.[]' > /tmp/open-issues.ndjson
           python - <<'PY'
           import json
+          import os
           from pathlib import Path
           issues = []
           for line in Path("/tmp/open-issues.ndjson").read_text(encoding="utf-8").splitlines():
@@ -47,6 +48,15 @@ jobs:
                   item = json.loads(line)
                   if not item.get("pull_request"):
                       issues.append(item)
+          event_path = os.environ.get("GITHUB_EVENT_PATH")
+          if os.environ.get("GITHUB_EVENT_NAME") == "issue_comment" and event_path:
+              event = json.loads(Path(event_path).read_text(encoding="utf-8"))
+              issue_number = (event.get("issue") or {}).get("number")
+              comment_body = (event.get("comment") or {}).get("body", "")
+              for issue in issues:
+                  if issue.get("number") == issue_number:
+                      issue["triggering_comment"] = comment_body
+                      break
           Path("artifacts/open-issues.json").write_text(json.dumps(issues), encoding="utf-8")
           print(f"Collected {len(issues)} open issues.")
           PY
