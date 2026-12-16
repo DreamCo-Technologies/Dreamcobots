@@ -9,6 +9,8 @@ A single starting point for repository documentation, direct source links and co
 - [Knowledge Discovery Standard — Google, Buddy and retrieval rules](../KNOWLEDGE_DISCOVERY_STANDARD.md)
 - [Documentation preservation and status rules](../MARKDOWN_PRESERVATION_AND_STATUS_RULES.md)
 - [Searchable documentation library](../../website/documentation-library.html)
+- [DreamSearch — search all Markdown documentation inside Buddy](../../website/search.html)
+- [Generated Buddy documentation search index](../../config/generated/markdown_documentation_search.json)
 - [Buddy Engineering Index](../../BUDDY_ENGINEERING_INDEX.md)
 - [DreamCo search index generator](../../tools/generate_dreamco_search_index.ts)
 
@@ -29,7 +31,7 @@ A single starting point for repository documentation, direct source links and co
 ## How to use
 - People: start with the subject map, then follow category links to exact sources.
 - Google: crawl the linked Markdown and descriptive headings; use the JSON catalog for path/category metadata.
-- Buddy: retrieve the JSON catalog, filter by category/path/title, open the source, follow canonical links, and cite source path/revision.
+- Buddy: use DreamSearch's Documentation filter for path/title/category discovery, or retrieve the JSON catalog and generated search index directly. Open the original source, follow canonical links, and cite source path/revision.
 - Developers: update source owners, regenerate catalogs and bundles, and run documentation checks.
 
 ## Preservation and truth
