@@ -70,7 +70,7 @@ The non-truncated source tree recorded by [the Markdown catalog](MARKDOWN_DOCUME
 | `stages/` | 6 | Stage-oriented system documentation |
 | `money_os/` | 6 | Money OS documentation |
 | `benchmarks/` | 6 | Benchmark descriptions and evaluation material |
-| Other existing locations | 32 | Root guides, policies, evidence, integrations, schemas and smaller subsystems |
+| Other existing locations | 49 | Root guides, policies, evidence, integrations, schemas and smaller subsystems |
 
 The category table is a snapshot, not a permanent count. The full catalog is the exact path-level reference. The current branch contains the catalog and preservation policy additions; it does not physically relocate any existing document.
 
