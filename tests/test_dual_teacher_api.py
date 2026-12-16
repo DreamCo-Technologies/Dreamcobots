@@ -85,3 +85,72 @@ def test_dual_teacher_api_rejects_non_educator_lesson_creation(tmp_path):
         "human_hints": ["One", "Two", "Three"],
     })
     assert response.status_code == 403
+
+
+def test_voice_enrollment_requires_trusted_attestation_and_binds_asset_digest(tmp_path):
+    import base64
+    import io
+    import struct
+    import wave
+
+    from media_studio.core.consent_policy import ConsentPolicyStore
+    from media_studio.rights.signing import LocalHmacSigner
+    from media_studio.services.voice_studio import VoiceStudio
+
+    samples = [1000] * 24000
+    raw = struct.pack("<" + "h" * len(samples), *samples)
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(16000)
+        wav.writeframes(raw)
+    reference = buffer.getvalue()
+
+    store = ConsentPolicyStore(
+        tmp_path / "consent.db",
+        b"x" * 32,
+        consent_verifier=lambda subject, attestation, context: (
+            subject == "owner-1" and attestation == "signed-owner-attestation"
+        ),
+        signer=LocalHmacSigner(b"x" * 32),
+    )
+
+    class UnusedEngine:
+        model_id = "test-engine"
+
+        def synthesize(self, *, text, reference_audio, reference_text):
+            raise AssertionError("enrollment must not synthesize")
+
+    voice = VoiceStudio(store, UnusedEngine())
+    principal = DualTeacherPrincipal("tenant-a", "owner-1", ("student",))
+
+    def principal_dependency():
+        return principal
+
+    def consent_dependency():
+        return store
+
+    def voice_dependency():
+        return voice
+
+    engine = DualTeacherEngine(db_path=tmp_path / "engine.db", output_dir=tmp_path / "media")
+    app = FastAPI()
+    app.include_router(create_dual_teacher_router(
+        principal_dependency=principal_dependency,
+        engine_dependency=lambda: engine,
+        consent_store_dependency=consent_dependency,
+        voice_studio_dependency=voice_dependency,
+        database_path=tmp_path / "api.db",
+        educator_authorizer=lambda value: "educator" in value.roles,
+    ))
+    response = TestClient(app).post("/api/dual-teacher/voice/enroll", json={
+        "asset_id": "owner-voice-1",
+        "asset_name": "reference.wav",
+        "reference_audio_base64": base64.b64encode(reference).decode("ascii"),
+        "consent_attestation": "signed-owner-attestation",
+    })
+    assert response.status_code == 201
+    result = response.json()
+    assert result["status"] == "ENROLLED"
+    assert result["asset_sha256"] == __import__("hashlib").sha256(reference).hexdigest()
