@@ -468,7 +468,7 @@ export function writeDreamSearchIndex({ check = false } = {}) {
   ] as const;
   if (check) {
     for (const [path, expected] of outputs) {
-      if (!readFileSync(path, "utf8").equals?.(expected) && readFileSync(path, "utf8") !== expected) {
+      if (readFileSync(path, "utf8") !== expected) {
         throw new Error(`${relative(ROOT, path)} is stale; regenerate DreamSearch`);
       }
     }
