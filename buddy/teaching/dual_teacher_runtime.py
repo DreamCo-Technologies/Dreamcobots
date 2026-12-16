@@ -77,5 +77,6 @@ def install_dual_teacher_api(app: FastAPI) -> None:
         database_path=os.getenv("BUDDY_DUAL_TEACHER_DB", "artifacts/telemetry/dual_teacher_api.db"),
         educator_authorizer=educator_authorizer,
         assessment_grader=getattr(app.state, "dual_teacher_assessment_grader", None),
+        student_membership_verifier=getattr(app.state, "dual_teacher_student_membership_verifier", None),
     )
     app.include_router(router)
