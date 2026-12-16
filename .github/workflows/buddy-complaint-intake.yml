@@ -1,0 +1,67 @@
+name: Buddy Complaint Intake and Triage
+
+on:
+  issues:
+    types: [opened, edited, reopened, labeled]
+  schedule:
+    - cron: "23 */4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+
+concurrency:
+  group: buddy-complaint-intake
+  cancel-in-progress: false
+
+jobs:
+  intake:
+    if: github.repository == 'DreamCo-Technologies/Dreamcobots'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out trusted main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch all open issues as untrusted data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/issues?state=open&per_page=100" --jq '.[]' > /tmp/open-issues.ndjson
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          issues = []
+          for line in Path("/tmp/open-issues.ndjson").read_text(encoding="utf-8").splitlines():
+              if line.strip():
+                  item = json.loads(line)
+                  if not item.get("pull_request"):
+                      issues.append(item)
+          Path("artifacts/open-issues.json").write_text(json.dumps(issues), encoding="utf-8")
+          print(f"Collected {len(issues)} open issues.")
+          PY
+      - name: Build privacy-minimized complaint register
+        run: |
+          python -m tools.buddy_complaint_intake \
+            --input artifacts/open-issues.json \
+            --repository "${GITHUB_REPOSITORY}" \
+            --out artifacts/buddy-complaint-operations.json
+      - name: Validate complaint register and focused tests
+        run: |
+          python -m json.tool artifacts/buddy-complaint-operations.json > /dev/null
+          python -m unittest tests.test_buddy_complaint_intake
+      - name: Publish complaint operations evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: buddy-complaint-operations-${{ github.run_id }}
+          path: artifacts/buddy-complaint-operations.json
+          if-no-files-found: error
+          retention-days: 90
