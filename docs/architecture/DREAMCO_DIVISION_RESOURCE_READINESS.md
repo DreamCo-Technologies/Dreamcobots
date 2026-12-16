@@ -20,7 +20,7 @@ The generated map contains 65 MasterBot resource bundles and 55 domain-profile r
 
 ## Per-division model strategy
 
-Every division must have its own immutable model identity, version, lineage, logical endpoint/auth scope, benchmark suite and release record. The required target is 65 independently trained 45,000,000-parameter full-weight models, one per canonical MasterBot. Each model has its own complete trainable parameter set, run, checkpoint lineage, benchmark suite, endpoint identity and release record. Shared infrastructure, data tooling and approved teacher models may be reused; shared trainable weights or adapter-only substitutes do not count toward the 65. Training remains blocked until lane-specific rights, compute approval, isolated execution and independent evaluation evidence exist.
+The canonical fleet is **120 independent full-weight models**: 65 stable MasterBot identities plus 55 separate domain-specialist models. Every model targets exactly **45,038,208 measured trainable parameters** using the approved 384-hidden / 19-layer / 8-head / 1,536-intermediate / 512-vocabulary architecture. Each model requires its own immutable identity, version, tokenizer, rights-cleared dataset lineage, train/validation/private-holdout split, training run, optimizer/checkpoint lineage, independent benchmark suite, endpoint identity and release record. Shared infrastructure, data tooling and approved teacher models may be reused; shared trainable weights or adapter-only substitutes do not count as independent models. Training remains blocked until lane-specific rights, compute approval, isolated execution, owner authorization and independent evaluation evidence exist.
 
 ## Resource routing
 
@@ -34,7 +34,7 @@ Distillation is only allowed when the exact teacher/provider terms permit use of
 
 ## Crosswalk owner review
 
-The crosswalk contains **45 exact-name proposals awaiting GitHub identity attestation**, **20 shared-platform MasterBots (IDs 46–65)**, and **10 unassigned domain profiles**. The 20 shared-platform MasterBots are cross-domain services, not unresolved primary domain owners. All 55 domain profiles have resource routes: 45 reuse an explicitly proposed MasterBot bundle, while the 10 unassigned profiles receive separate domain-scoped bundles pending owner review. Similar names are not treated as evidence. An authorized owner must provide the mapping and supporting evidence before the canonical crosswalk changes.
+As of 2026-12-11, the owner-approved 55-domain crosswalk preserves **45 exact-name primary mappings and 10 explicit collaborator mappings**. Collaborator mappings do not replace primary ownership or merge model identities. MasterBot IDs 46–65 remain 20 shared-platform identities, separate from the 55 domain-specialist models. This mapping approval establishes identity and routing relationships only; it does not prove runtime implementation, health checks, benchmark passes, training, or production readiness. The 65-division readiness audit still reports the 20 shared-platform profiles without independently certified runtime/health/benchmark mappings.
 
 ## Truth and rollout
 

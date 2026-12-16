@@ -69,3 +69,8 @@ A model is not trained because a recipe, registry row, course, synthetic fixture
 ## 6. Approval provenance
 
 The project owner explicitly corrected the previous target in this conversation: “45,038,208 is a better target” and clarified that “The 55 domain names should be training like the masterbots.” This supersedes APR-019's 65-model / 45,000,000-parameter decision. Approval is conversational provenance, not a cryptographic signature.
+
+
+## Biomedical category extension
+
+DreamHealth (domain division 48) and DreamScience (domain division 47) remain independent 45,038,208-parameter domain model targets already included in the 55-domain/120-model fleet. DreamBiotech (domain division 23) is recorded as a 45M specialist category under the DreamScience collaboration, not as an additional independent full-weight model; this preserves the 120-model count. Its category is not trained, and no model weights or production readiness are claimed.

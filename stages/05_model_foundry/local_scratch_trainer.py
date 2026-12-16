@@ -8,8 +8,11 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import importlib.metadata
 import json
 import math
+import platform
+import re
 from pathlib import Path
 from typing import Any
 
@@ -218,7 +221,7 @@ def _packed_dataset(shard_paths: list[Path], sequence_length: int):
     return PackedDataset()
 
 
-def _sft_dataset(manifest: dict[str, Any], tokenizer: LocalByteTokenizer, max_length: int):
+def _sft_dataset(manifest: dict[str, Any], tokenizer: LocalByteTokenizer, max_length: int, division_id: str):
     torch, _, _, _ = _torch_components()
     from torch.utils.data import Dataset
     try:
@@ -228,7 +231,10 @@ def _sft_dataset(manifest: dict[str, Any], tokenizer: LocalByteTokenizer, max_le
 
     role_tokens = {"system": "<|system|>", "user": "<|user|>", "assistant": "<|assistant|>", "tool": "<|tool_call|>"}
     rows = []
-    for row in iter_authorized_records(manifest, categories={"study_guides", "verified_trajectories"}, splits={"train"}):
+    for row in iter_authorized_records(
+        manifest, categories={"study_guides", "verified_trajectories"},
+        splits={"train"}, division_id=division_id,
+    ):
         if isinstance(row.get("messages"), list):
             messages = row["messages"]
         else:
@@ -276,7 +282,7 @@ def _sft_dataset(manifest: dict[str, Any], tokenizer: LocalByteTokenizer, max_le
     return SFTDataset()
 
 
-def _dpo_pairs(manifest: dict[str, Any], tokenizer: LocalByteTokenizer, max_length: int):
+def _dpo_pairs(manifest: dict[str, Any], tokenizer: LocalByteTokenizer, max_length: int, division_id: str):
     try:
         from .guardrails import iter_authorized_records
     except ImportError:
@@ -285,7 +291,10 @@ def _dpo_pairs(manifest: dict[str, Any], tokenizer: LocalByteTokenizer, max_leng
     required = ("prompt", "chosen", "rejected", "sandbox_run_id", "rejected_sandbox_run_id",
                 "grader_version", "test_suite_sha256", "rubric_sha256",
                 "grader_attestation_sha256", "rejected_grader_attestation_sha256")
-    for row in iter_authorized_records(manifest, categories={"verified_preferences"}, splits={"train"}):
+    for row in iter_authorized_records(
+        manifest, categories={"verified_preferences"}, splits={"train"},
+        division_id=division_id,
+    ):
         if not all(isinstance(row.get(key), str) and row[key].strip() for key in required):
             continue
         if row.get("chosen_status") != "LAB_PASSED" or row.get("teach_back_verified") is not True or row.get("rejected_status") != "LAB_FAILED":
@@ -360,6 +369,9 @@ def _training_dataset_evidence(manifest: dict[str, Any], stages: list[str], chec
     entries = {
         row["dataset_id"]: {
             "dataset_id": row["dataset_id"], "division_id": row.get("division_id"),
+            "category": row.get("category"),
+            "license_tier": row.get("license_tier"),
+            "policy_decision_id": row.get("policy_decision_id"),
             "sha256": str(row["sha256"]).lower(),
         }
         for row in manifest.get("datasets", [])
@@ -380,8 +392,8 @@ def _training_dataset_evidence(manifest: dict[str, Any], stages: list[str], chec
                 raise ValueError("input checkpoint training dataset provenance digest is invalid")
             for row in previous_entries:
                 existing = entries.get(row["dataset_id"])
-                if existing and existing["sha256"] != row["sha256"]:
-                    raise ValueError("training dataset identity changed between staged checkpoints")
+                if existing and existing != row:
+                    raise ValueError("training dataset identity, rights, or provenance changed between staged checkpoints")
                 entries[row["dataset_id"]] = row
     ordered = [entries[key] for key in sorted(entries)]
     if not ordered:
@@ -407,6 +419,41 @@ def _checkpoint_bundle_digest(directory: Path) -> str:
     return digest.hexdigest()
 
 
+def _tokenizer_artifact_digest(directory: Path) -> str:
+    """Bind checkpoints to the complete tokenizer artifact, not vocabulary size alone."""
+    names = {
+        "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json",
+        "added_tokens.json", "vocab.json", "merges.txt", "tokenizer.model",
+        "spiece.model", "foundry-tokenizer-manifest.json",
+    }
+    files = sorted(
+        (item for item in directory.rglob("*") if item.is_file() and item.name in names),
+        key=lambda item: item.relative_to(directory).as_posix(),
+    )
+    if not files:
+        raise ValueError("tokenizer directory has no recognized tokenizer artifacts")
+    digest = hashlib.sha256()
+    for item in files:
+        digest.update(item.relative_to(directory).as_posix().encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(item.read_bytes())
+        digest.update(b"\0")
+    return digest.hexdigest()
+
+
+def _model_parameter_hashes(model: Any) -> dict[str, str]:
+    """Hash each independently named parameter to count actual changed tensors."""
+    result = {}
+    for name, parameter in sorted(model.named_parameters()):
+        value = parameter.detach().cpu().contiguous()
+        digest = hashlib.sha256()
+        digest.update(str(value.dtype).encode("ascii"))
+        digest.update(str(tuple(value.shape)).encode("ascii"))
+        digest.update(value.reshape(-1).view(__import__("torch").uint8).numpy().tobytes())
+        result[name] = digest.hexdigest()
+    return result
+
+
 def _model_state_sha256(model: Any) -> str:
     import torch
     digest = hashlib.sha256()
@@ -422,7 +469,7 @@ def _model_state_sha256(model: Any) -> str:
 def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
                       tokenizer_path: Path, shard_payload: dict[str, Any] | None,
                       checkpoint: Path | None, output: Path) -> Path:
-    """Production entry point: only the validated exact 45M native v2 contract may train."""
+    """Production entry point: only validated exact 45M native v2/v3 recipes may train."""
     architecture_contract = recipe.get("architecture", {})
     runtime_contract = recipe.get("offline_runtime", {})
     tokenizer_contract = recipe.get("tokenizer", {})
@@ -432,7 +479,7 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
         "family": "decoder_only_transformer", "vocab_size": 512, "hidden_size": 384,
         "layers": 19, "attention_heads": 8, "intermediate_size": 1536, "norms_per_layer": 2,
     }
-    if (recipe.get("schema") != "dreamco.foundry.recipe.v2"
+    if (recipe.get("schema") not in {"dreamco.foundry.recipe.v2", "dreamco.foundry.recipe.v3"}
             or recipe.get("status") != "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED"
             or recipe.get("mode") != "scratch"
             or runtime_contract.get("backend") != "native_pytorch"
@@ -442,7 +489,7 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
             or architecture_contract.get("parameters_target") != 45_038_208
             or architecture_contract.get("parameter_tolerance_fraction") != 0.0
             or any(architecture_contract.get(key) != value for key, value in expected_dimensions.items())
-            or tokenizer_contract.get("vocab_size") != 268
+            or tokenizer_contract.get("vocab_size") != 512
             or tokenizer_contract.get("division_owned") is not True
             or tokenizer_contract.get("fit_split") != "train"
             or packing_contract.get("sequence_length") != 1024
@@ -462,14 +509,19 @@ def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[s
     from torch.utils.data import DataLoader
     from safetensors.torch import save_file, load_file
     torch, _, F, Model = _torch_components()
+    tokenizer_sha256 = _tokenizer_artifact_digest(tokenizer_path)
+    declared_tokenizer_sha256 = manifest.get("_tokenizer_sha256")
+    if declared_tokenizer_sha256 not in (None, tokenizer_sha256):
+        raise ValueError("current tokenizer artifact hash differs from the signed training preparation")
     seed = int(recipe.get("seed", 42))
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
-    tokenizer = LocalByteTokenizer.from_pretrained(tokenizer_path)
-    config = local_model_config(recipe, tokenizer)
     active_stages = list(manifest.get("_active_training_stages", [stage]))
     training_dataset_entries, training_dataset_sha256 = _training_dataset_evidence(manifest, active_stages, checkpoint, recipe.get("division_id"))
+    # Fail on missing or unsigned target-scoped data before touching tokenizer/model artifacts.
+    tokenizer = LocalByteTokenizer.from_pretrained(tokenizer_path)
+    config = local_model_config(recipe, tokenizer)
     model = Model(config)
     actual_parameters = sum(parameter.numel() for parameter in model.parameters())
     trainable_parameters = sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad)
@@ -500,6 +552,8 @@ def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[s
             raise ValueError("native input checkpoint weights do not match its checkpoint manifest")
         if prior_manifest.get("weights_sha256") != hashlib.sha256(state_path.read_bytes()).hexdigest():
             raise ValueError("native input checkpoint raw weight hash does not match its manifest")
+        if prior_manifest.get("tokenizer_sha256") != tokenizer_sha256:
+            raise ValueError("input checkpoint tokenizer hash differs; retokenization and a new checkpoint are required")
         if prior_config.get("backend") != "dreamco_native_torch":
             raise ValueError("input checkpoint is not a DreamCo-native local checkpoint")
         architecture_keys = ("vocab_size", "hidden_size", "intermediate_size", "num_hidden_layers", "num_attention_heads", "max_position_embeddings", "rope_theta")
@@ -508,7 +562,9 @@ def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[s
         model.load_state_dict(load_file(str(state_path), device="cpu"), strict=True)
 
     before_weights_sha256 = _model_state_sha256(model)
+    before_parameter_hashes = _model_parameter_hashes(model)
     training_losses: list[float] = []
+    assistant_and_tool_target_tokens = None
     device = "mps" if hasattr(torch.backends, "mps") and torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu")
     model.to(device)
     stage_cfg = recipe.get(stage, {})
@@ -537,9 +593,13 @@ def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[s
         if validation_paths:
             validation_dataset = _packed_dataset(validation_paths, int(recipe["packing"]["sequence_length"]))
     elif stage == "sft":
-        dataset = _sft_dataset(manifest, tokenizer, int(stage_cfg.get("max_seq_length", 2048)))
+        dataset = _sft_dataset(manifest, tokenizer, int(stage_cfg.get("max_seq_length", 2048)), recipe.get("division_id"))
+        assistant_and_tool_target_tokens = sum(
+            int((dataset[index]["labels"] != -100).sum().item())
+            for index in range(len(dataset))
+        )
     elif stage == "dpo":
-        pairs = _dpo_pairs(manifest, tokenizer, int(stage_cfg.get("max_seq_length", 2048)))
+        pairs = _dpo_pairs(manifest, tokenizer, int(stage_cfg.get("max_seq_length", 2048)), recipe.get("division_id"))
         reference = copy.deepcopy(model).to(device).eval()
         for parameter in reference.parameters():
             parameter.requires_grad_(False)
@@ -621,10 +681,19 @@ def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[s
         validation_loss = sum(losses) / len(losses) if losses else None
 
     after_weights_sha256 = _model_state_sha256(model)
+    after_parameter_hashes = _model_parameter_hashes(model)
+    changed_parameter_names = sorted(
+        name for name, digest in before_parameter_hashes.items()
+        if after_parameter_hashes.get(name) != digest
+    )
+    parameter_sizes = {name: parameter.numel() for name, parameter in model.named_parameters()}
+    changed_parameter_count = sum(parameter_sizes[name] for name in changed_parameter_names)
     if step <= 0:
         raise ValueError("native scratch stage completed without a positive optimizer-step count")
     if before_weights_sha256 == after_weights_sha256:
         raise ValueError("native scratch stage did not change any model tensor")
+    if changed_parameter_count <= 0 or not changed_parameter_names:
+        raise ValueError("native scratch stage changed no model parameters")
     if any(not torch.isfinite(parameter).all().item() for parameter in model.parameters()):
         raise ValueError("native scratch stage produced non-finite model weights")
     if not training_losses or any(not math.isfinite(value) for value in training_losses):
@@ -638,6 +707,33 @@ def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[s
     optimizer_path = output / "optimizer_state.pt"
     torch.save(optimizer_state, optimizer_path)
     optimizer_state_sha256 = hashlib.sha256(optimizer_path.read_bytes()).hexdigest()
+    loss_curve_path = output / "loss_curve.json"
+    loss_curve_payload = {
+        "schema": "dreamco.foundry.loss_curve.v1",
+        "stage": stage,
+        "training_loss_per_batch": training_losses,
+        "validation_loss": validation_loss,
+        "training_loss_points": len(training_losses),
+    }
+    loss_curve_path.write_text(json.dumps(loss_curve_payload, indent=2) + "\n", encoding="utf-8")
+    loss_curve_sha256 = hashlib.sha256(loss_curve_path.read_bytes()).hexdigest()
+    training_code_sha256 = {
+        "local_scratch_trainer.py": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "train_weights.py": hashlib.sha256(Path(__file__).with_name("train_weights.py").read_bytes()).hexdigest(),
+        "guardrails.py": hashlib.sha256(Path(__file__).with_name("guardrails.py").read_bytes()).hexdigest(),
+    }
+    runtime_versions = {
+        "python": platform.python_version(),
+        "torch": str(torch.__version__),
+        "cryptography": importlib.metadata.version("cryptography"),
+    }
+    hardware = {
+        "device": device,
+        "device_name": torch.cuda.get_device_name(0) if device == "cuda" else (platform.processor() or platform.machine()),
+        "platform": platform.platform(),
+        "torch_version": str(torch.__version__),
+        "cuda_version": str(torch.version.cuda) if torch.version.cuda else None,
+    }
     _write_status(output, recipe, stage, "saving_artifacts", step, maximum_steps or max(step, 1))
     save_file({key: value.detach().cpu().contiguous() for key, value in model.state_dict().items()}, str(output / "model.safetensors"))
     (output / "config.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
@@ -661,7 +757,7 @@ def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[s
         "training_dataset_sha256": training_dataset_sha256,
         "training_dataset_entries": training_dataset_entries,
         "recipe_sha256": manifest.get("_recipe_sha256"),
-        "tokenizer_sha256": manifest.get("_tokenizer_sha256"),
+        "tokenizer_sha256": tokenizer_sha256,
         "authorization_reference_sha256": manifest.get("_authorization_reference_sha256"),
         "run_name": recipe.get("run_name"), "division_id": recipe.get("division_id"),
         "training_split": "train", "holdout_used_for_training": False,
@@ -675,6 +771,25 @@ def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[s
         "after_weights_sha256": after_weights_sha256,
         "optimizer_steps": int(step),
         "training_loss": sum(training_losses) / len(training_losses),
+        "training_loss_points": len(training_losses),
+        "loss_curve_path": str(loss_curve_path),
+        "loss_curve_sha256": loss_curve_sha256,
+        "changed_parameter_count": changed_parameter_count,
+        "changed_parameter_names": changed_parameter_names,
+        "assistant_only_token_metrics": {
+            "assistant_and_tool_target_tokens": assistant_and_tool_target_tokens,
+            "non_assistant_tokens_masked": stage == "sft",
+            "loss_scope": "assistant_and_tool_only" if stage == "sft" else "all_training_tokens",
+        },
+        "optimizer": "AdamW",
+        "scheduler": "none",
+        "learning_rate": learning_rate,
+        "estimated_cost_usd": manifest.get("_estimated_cost_usd"),
+        "actual_cost_usd": None,
+        "estimated_gpu_hours": manifest.get("_estimated_gpu_hours"),
+        "hardware": hardware,
+        "training_code_sha256": training_code_sha256,
+        "runtime_versions": runtime_versions,
         "optimizer_state_path": str(optimizer_path),
         "optimizer_state_sha256": optimizer_state_sha256,
         "seed": seed,
@@ -706,6 +821,18 @@ def load_local_checkpoint(checkpoint: Path, tokenizer_path: Path, expected_divis
     training_entries = checkpoint_manifest.get("training_dataset_entries", [])
     if not training_entries or any(row.get("division_id") != checkpoint_division_id for row in training_entries):
         raise PermissionError("native checkpoint dataset provenance is not division-isolated")
+    required_lineage = {"dataset_id", "division_id", "category", "license_tier", "policy_decision_id", "sha256"}
+    allowed_categories = {"study_guides", "verified_trajectories", "general_replay", "verified_preferences"}
+    allowed_licenses = {"PUBLIC_DOMAIN", "PERMISSIVE_COMMERCIAL", "DREAMCO_ORIGINAL"}
+    if any(
+        not required_lineage.issubset(row)
+        or row.get("category") not in allowed_categories
+        or row.get("license_tier") not in allowed_licenses
+        or not isinstance(row.get("policy_decision_id"), str) or not row["policy_decision_id"].strip()
+        or not isinstance(row.get("sha256"), str) or not re.fullmatch(r"[0-9a-f]{64}", row["sha256"])
+        for row in training_entries
+    ):
+        raise PermissionError("native checkpoint dataset provenance is missing license or policy lineage")
     expected_dataset_digest = hashlib.sha256(json.dumps(training_entries, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
     if checkpoint_manifest.get("training_dataset_sha256") != expected_dataset_digest:
         raise ValueError("native checkpoint dataset provenance digest is invalid")
@@ -713,6 +840,8 @@ def load_local_checkpoint(checkpoint: Path, tokenizer_path: Path, expected_divis
         raise ValueError("native checkpoint weights do not match checkpoint_manifest.json")
     if checkpoint_manifest.get("weights_sha256") != hashlib.sha256(weights_path.read_bytes()).hexdigest():
         raise ValueError("native checkpoint raw weight hash does not match checkpoint_manifest.json")
+    if checkpoint_manifest.get("tokenizer_sha256") != _tokenizer_artifact_digest(tokenizer_path):
+        raise ValueError("native checkpoint tokenizer SHA-256 does not match the supplied tokenizer artifact")
     if config.get("backend") != "dreamco_native_torch" or config.get("huggingface_dependency") is not False:
         raise ValueError("checkpoint does not attest the DreamCo-native local backend")
     if int(config.get("vocab_size", -1)) != len(tokenizer):

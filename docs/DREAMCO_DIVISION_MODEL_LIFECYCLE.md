@@ -2,7 +2,7 @@
 
 ## Canonical requirement
 
-The canonical 65-MasterBot registry defines 65 independent model lanes. Every division must own and train a complete **45,000,000-parameter full-weight model** with its own unique checkpoint, optimizer/run lineage, tokenizer artifact, dataset manifest, benchmark record, model card, and release evidence.
+The canonical fleet comprises 65 MasterBots plus 55 domain-specialist models: 120 independent model targets. Every model must own and train a complete **45,038,208-parameter full-weight model** with its own unique checkpoint, optimizer/run lineage, tokenizer artifact, dataset manifest, benchmark record, model card, and release evidence.
 
 Shared training code, schedulers, hardware pools, storage services, evaluation harnesses, and approved compatible initialization sources may be reused. Trainable model weights may not be shared between divisions. If a compatible initialization is used, it must match the exact architecture and parameter contract; every division must update and save all 45M parameters independently.
 
@@ -10,7 +10,7 @@ A LoRA/QLoRA adapter, prompt, retrieval index, API alias, routing rule, or froze
 
 ## Native architecture and tokenizer
 
-The reference implementation is \`buddy/models/native_45m.py\`. Its exact configuration is hidden size 576, 12 layers, 8 heads, intermediate size 1,394, and a 268-token byte-fallback vocabulary. The module graph is checked against the exact 45,000,000-parameter formula. The tokenizer maps UTF-8 bytes directly and defines twelve structural tokens; each division stores and hashes its own tokenizer snapshot.
+The reference implementation is \`buddy/models/native_45m.py\`. Its exact configuration is hidden size 384, 19 layers, 8 heads, intermediate size 1,536, and a 512-token byte-fallback vocabulary (12 structural tokens, 256 byte IDs, 244 reserved domain-token IDs). The module graph is checked against the exact 45,038,208-parameter formula. The tokenizer maps UTF-8 bytes directly and defines twelve structural tokens; each division stores and hashes its own tokenizer snapshot.
 
 The native trainer is wired through the v2 recipe path in `stages/05_model_foundry/train_weights.py`; it requires signed dataset evidence, a signed run ticket, explicit weight-update authorization, and Linux network-namespace isolation. The v2 path is implementation evidence only. It does not mean any of the 65 divisions has completed a run or passed evaluation.
 

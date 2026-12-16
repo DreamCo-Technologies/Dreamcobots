@@ -1,67 +1,66 @@
-name: Daily branch health and conflict team
+name: Daily branch health inventory
 
-on:
+"on":
   schedule:
     - cron: "0 11 * * *"
   workflow_dispatch:
     inputs:
       resolve:
-        description: "Run conflict team (update-from-main / resolution PRs)"
+        description: "Compatibility input for the read-only branch-health control-plane job."
         type: boolean
-        default: true
-
+        required: false
+        default: false
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+  pull-requests: read
   checks: read
   statuses: read
-  issues: write
+  issues: read
 
 concurrency:
   group: branch-health-daily
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   scan:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Check out
+      - name: Check out trusted mainline
         uses: actions/checkout@v7
         with:
+          ref: main
           fetch-depth: 0
-      - name: Fetch every branch
-        run: git fetch --prune --no-tags origin "+refs/heads/*:refs/remotes/origin/*"
-      - name: Scan every branch
+          persist-credentials: false
+
+      - name: Fetch branch refs for read-only inventory
+        run: git fetch --no-tags origin "+refs/heads/*:refs/remotes/origin/*"
+
+      - name: Scan every branch without mutating GitHub
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          BRANCH_HEALTH_UPSERT_ISSUE: "1"
+          GITHUB_TOKEN: ${{ github.token }}
+          BRANCH_HEALTH_UPSERT_ISSUE: "0"
         run: python3 tools/branch_health_daily.py
-      - name: Conflict team
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.resolve }}
-        continue-on-error: true
+
+      - name: Test PR work-preservation classification
+        run: python3 -m unittest tests.test_pr_continuity_audit -v
+
+      - name: Audit preservation of all open, merged, and closed PR work
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CONFLICT_TEAM_LIMIT: "5"
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
-          git reset --hard HEAD
-          python3 tools/branch_conflict_team.py
-      - name: Publish report to the original site
-        continue-on-error: true
-        run: |
-          git config user.name "dreamco-branch-health"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add reports/branch-health-daily.json reports/branch-health-daily.md website/data/branch-health.json reports/conflict-team-last.json || true
-          if git diff --cached --quiet; then
-            echo "No report changes"
-            exit 0
-          fi
-          git commit -m "chore: daily branch health report"
-          git push
-      - name: Keep the report even if main is protected
+          python3 -m py_compile tools/pr_continuity_audit.py
+          python3 tools/pr_continuity_audit.py --repo "$GITHUB_REPOSITORY" --base-ref origin/main --output reports/pr-work-preservation-audit.json
+
+      - name: Upload branch health report
+        if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: branch-health
+          name: branch-health-${{ github.run_id }}
           path: |
-            reports/
+            reports/branch-health-daily.json
+            reports/branch-health-daily.md
             website/data/branch-health.json
+          if-no-files-found: warn
+          retention-days: 30

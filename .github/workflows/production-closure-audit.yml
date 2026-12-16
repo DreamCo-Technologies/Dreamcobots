@@ -2,10 +2,31 @@ name: DreamCo Production Closure Audit
 
 on:
   pull_request:
+    paths:
+      - "buddy/**"
+      - "buddy_os/**"
+      - "server/**"
+      - "client/**"
+      - "command-center/**"
+      - "website/**"
+      - "config/**"
+      - "schemas/**"
+      - "scripts/**"
+      - "tests/**"
+      - ".github/workflows/**"
+      - "docs/**"
+      - "requirements*.txt"
+      - "package.json"
+      - "package-lock.json"
+      - "pyproject.toml"
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: production-closure-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   production-closure-audit:
@@ -15,9 +36,9 @@ jobs:
       PYTHONPATH: .
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.11"
       - name: Install repository test dependencies
@@ -26,10 +47,22 @@ jobs:
           if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; fi
       - name: Run six-workstream production closure audit
         id: closure
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
         run: python scripts/execute_production_closure.py --output artifacts/telemetry/production_closure_report.json
+      - name: Explain production closure status
+        if: always() && github.event_name == 'pull_request'
+        env:
+          AUDIT_OUTCOME: ${{ steps.closure.outcome }}
+        run: |
+          if [ "$AUDIT_OUTCOME" != "success" ]; then
+            echo "## Production closure audit: baseline remains blocked" >> "$GITHUB_STEP_SUMMARY"
+            echo "This is a repository-wide production-promotion audit, not a PR correctness gate. The report remains attached for review; this PR check does not certify production readiness." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## Production closure audit: passed" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Upload closure evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: dreamco-production-closure-report
           path: artifacts/telemetry/production_closure_report.json

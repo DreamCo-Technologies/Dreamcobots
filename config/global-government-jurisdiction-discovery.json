@@ -1,13 +1,215 @@
 {
   "schema": "dreamco.global_government_jurisdiction_discovery.v1",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "seed_standard": "United Nations Statistics Division M49 countries or areas",
   "mission": "Discover and maintain a source-grounded government map for every jurisdiction in scope, then enumerate departments/agencies, government levels, jobs, services, forms, fees, fiscal sources, procurement, grants and public data one jurisdiction at a time.",
-  "jurisdiction_discovery_fields": ["m49_code","iso_alpha2","iso_alpha3","country_or_area_name","region","subregion","official_government_portal","official_legislative_portal","official_judiciary_portal","official_finance_or_treasury","official_statistics_office","official_open_data_portal","official_service_directory","official_procurement_portal","official_grants_portal","official_civil_service_or_jobs_portal","official_local_government_directory","languages","currency","fiscal_year","last_verified"],
-  "department_discovery_fields": ["official_name","official_url","government_level","parent_government","functional_class","mandate_source","service_directory","jobs_or_careers","forms","fees","datasets","APIs","budget_source","spending_source","procurement_source","grants_source","performance_reports","contact_channels","last_verified"],
-  "discovery_states": ["seeded","official_portal_found","department_directory_found","sources_mapped","services_mapped","jobs_mapped","fiscal_sources_mapped","benchmark_ready","runtime_verified","needs_review"],
+  "jurisdiction_discovery_fields": [
+    "m49_code",
+    "iso_alpha2",
+    "iso_alpha3",
+    "country_or_area_name",
+    "region",
+    "subregion",
+    "official_government_portal",
+    "official_legislative_portal",
+    "official_judiciary_portal",
+    "official_finance_or_treasury",
+    "official_statistics_office",
+    "official_open_data_portal",
+    "official_service_directory",
+    "official_procurement_portal",
+    "official_grants_portal",
+    "official_civil_service_or_jobs_portal",
+    "official_local_government_directory",
+    "languages",
+    "currency",
+    "fiscal_year",
+    "last_verified"
+  ],
+  "department_discovery_fields": [
+    "official_name",
+    "official_url",
+    "government_level",
+    "parent_government",
+    "functional_class",
+    "mandate_source",
+    "service_directory",
+    "jobs_or_careers",
+    "forms",
+    "fees",
+    "datasets",
+    "APIs",
+    "budget_source",
+    "spending_source",
+    "procurement_source",
+    "grants_source",
+    "performance_reports",
+    "contact_channels",
+    "last_verified"
+  ],
+  "discovery_states": [
+    "seeded",
+    "official_portal_found",
+    "department_directory_found",
+    "sources_mapped",
+    "services_mapped",
+    "jobs_mapped",
+    "fiscal_sources_mapped",
+    "benchmark_ready",
+    "runtime_verified",
+    "needs_review",
+    "local_authority_directory_found",
+    "jurisdiction_tree_enumerated",
+    "multilateral_sources_mapped",
+    "cross_border_rules_mapped",
+    "coverage_audited",
+    "country_area_seed_imported",
+    "country_area_seed_reconciled"
+  ],
   "department_iteration_rule": "For each discovered department, generate independent service, job/task, spending, procurement, data/API, accessibility and productivity benchmark cases and route every gap to parallel builders.",
   "local_government_rule": "National jurisdiction discovery must also identify the authoritative directory or registry used to enumerate states/provinces/regions and local governments; do not assume every country uses U.S.-style state/county/city structures.",
   "freshness_rule": "Department existence, names, programs, fees, links and authorities can change; each record requires last_verified and source provenance.",
-  "truth_rule": "A jurisdiction or department is not considered mapped because a search result exists. DreamCo requires an authoritative government source or a clearly marked unresolved discovery state."
+  "truth_rule": "A jurisdiction or department is not considered mapped because a search result exists. DreamCo requires an authoritative government source or a clearly marked unresolved discovery state. UN M49 country-or-area records are statistical discovery seeds only; every government authority, portal and programme must be separately verified.",
+  "jurisdiction_hierarchy": {
+    "levels": [
+      "supranational_or_multilateral",
+      "country_or_sovereign_state",
+      "national_or_federal",
+      "state_or_province_or_region_or_canton_or_prefecture",
+      "county_or_district_or_department_or_municipality",
+      "city_or_town_or_village_or_local_council",
+      "tribal_or_indigenous_government",
+      "special_district_or_public_authority"
+    ],
+    "rule": "Use the jurisdiction types that exist in each country's legal system. Preserve parent-child relationships and overlapping authorities; never force a U.S.-specific hierarchy onto another country.",
+    "required_fields": [
+      "jurisdiction_id",
+      "parent_jurisdiction_id",
+      "country_or_area_code",
+      "official_name",
+      "local_name",
+      "jurisdiction_type",
+      "legal_authority_source",
+      "official_portal",
+      "service_directory",
+      "procurement_portal",
+      "grants_or_funding_portal",
+      "jobs_portal",
+      "open_data_portal",
+      "languages",
+      "currency_if_applicable",
+      "time_zone",
+      "last_verified",
+      "coverage_status"
+    ],
+    "local_enumeration": "For every country, discover official directories for all applicable first-level subdivisions and local authorities. Continue recursively until city, town, village, municipal, tribal/indigenous, special-district and equivalent local service authorities are enumerated or a documented boundary is reached."
+  },
+  "coverage_layers": [
+    {
+      "id": "city_local",
+      "scope": "city town village municipality local council and local special districts",
+      "must_discover": [
+        "resident services",
+        "local assistance and referrals",
+        "housing and utilities",
+        "permits and licenses",
+        "local grants and incentives",
+        "local procurement",
+        "jobs and workforce",
+        "taxes and fees",
+        "public meetings and records"
+      ]
+    },
+    {
+      "id": "county_district",
+      "scope": "county district department or equivalent intermediate authority",
+      "must_discover": [
+        "social services",
+        "public health",
+        "courts and records",
+        "transportation",
+        "housing",
+        "economic development",
+        "procurement",
+        "grants",
+        "tax administration"
+      ]
+    },
+    {
+      "id": "state_province_region",
+      "scope": "state province region canton prefecture or equivalent",
+      "must_discover": [
+        "benefits",
+        "education",
+        "health",
+        "labor and workforce",
+        "business registration",
+        "taxation",
+        "transport",
+        "housing",
+        "grants and loans",
+        "procurement",
+        "professional licensing"
+      ]
+    },
+    {
+      "id": "national_country",
+      "scope": "national or federal government and sovereign country authorities",
+      "must_discover": [
+        "national benefits",
+        "immigration and identity services",
+        "taxation",
+        "business and trade",
+        "public funding",
+        "national procurement",
+        "credit and development institutions",
+        "justice and regulatory services"
+      ]
+    },
+    {
+      "id": "global_multilateral",
+      "scope": "multilateral and international public institutions",
+      "must_discover": [
+        "development finance",
+        "international grants",
+        "humanitarian assistance",
+        "trade and export support",
+        "research funding",
+        "climate and infrastructure finance",
+        "cross-border procurement",
+        "international organization careers"
+      ]
+    }
+  ],
+  "cross_border_rules": [
+    "Determine residence, citizenship or nationality, business registration country, operating locations, tax residence and intended place of performance only when relevant and explicitly provided by the user.",
+    "Distinguish programs open to residents, citizens, registered entities, non-residents, foreign applicants, international consortia and country-specific partners.",
+    "Never assume a person can apply across borders merely because a program is globally visible.",
+    "Display local time zone, deadline time zone, currency, language, governing law and application jurisdiction for every opportunity.",
+    "Route immigration, tax, legal status and regulated financial questions to authoritative sources and qualified human review."
+  ],
+  "coverage_truth_rule": "Global target coverage is not achieved by listing countries alone. Each jurisdiction and service category needs an authoritative source, enumerated scope, last-verified date, adapter status and explicit missing-coverage record. No country, city or global completeness claim without an auditable denominator.",
+  "country_area_seed": {
+    "source_id": "un_m49_country_area_codes",
+    "official_url": "https://unstats.un.org/unsd/methodology/m49/overview/",
+    "fields": [
+      "m49_code",
+      "country_or_area_name",
+      "region_code",
+      "region_name",
+      "subregion_code",
+      "subregion_name",
+      "intermediate_region_code",
+      "intermediate_region_name",
+      "iso_alpha2",
+      "iso_alpha3"
+    ],
+    "refresh_policy": "Reconcile the current official table on each seed refresh; preserve historical values and source retrieval dates rather than silently rewriting jurisdiction identity.",
+    "identity_policy": "M49 and ISO codes are statistical identifiers. They do not determine sovereignty, diplomatic recognition, constitutional status, legal authority or eligibility for any program.",
+    "seed_status": "fetch_adapter_implemented_population_pending",
+    "normalizer_module": "stages/09_watchtower/global_jurisdiction_seed.py",
+    "test_module": "tests/test_global_jurisdiction_seed.py",
+    "fetch_function": "fetch_m49_overview_seed",
+    "parser_function": "parse_m49_overview_html"
+  }
 }

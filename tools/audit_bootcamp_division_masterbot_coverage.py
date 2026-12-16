@@ -9,6 +9,21 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def valid_owner_approval(row: dict[str, Any]) -> bool:
+    approval = row.get("owner_approval")
+    return bool(
+        isinstance(approval, dict)
+        and approval.get("approval_record_id")
+        and approval.get("approver_github_login")
+        and approval.get("approver_github_user_id")
+        and approval.get("repository") == "DreamCo-Technologies/Dreamcobots"
+        and approval.get("repository_permission") == "admin"
+        and approval.get("verification_method") == "authenticated_github_account_and_repository_permission_lookup"
+        and approval.get("verified_on")
+        and approval.get("cryptographic_signature") == "not_present"
+    )
+
+
 def audit(registry: dict[str, Any], crosswalk: dict[str, Any], course: dict[str, Any]) -> dict[str, Any]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -65,11 +80,15 @@ def audit(registry: dict[str, Any], crosswalk: dict[str, Any], course: dict[str,
             errors.append(f"MasterBot {bot_id} is missing shared AI/model foundation")
         if owner.get("mapping_status") != assignment.get("mapping_status"):
             errors.append(f"MasterBot {bot_id} mapping status differs from reviewed crosswalk")
-        approved = owner.get("owner_approval") is True
+        approved = valid_owner_approval(owner)
+        if owner.get("owner_approval") is not None and not approved:
+            errors.append(f"MasterBot {bot_id} has invalid owner approval evidence")
+        if approved and assignment.get("specialist_ownership_review_required") is not False:
+            errors.append(f"MasterBot {bot_id} owner-approved mapping is incorrectly marked pending")
         if not approved and assignment.get("specialist_ownership_review_required") is not True:
             errors.append(f"MasterBot {bot_id} bypasses owner review without approval")
-        if approved and not str(owner.get("approval_evidence_ref", "")).strip():
-            errors.append(f"MasterBot {bot_id} approval lacks evidence reference")
+        if owner.get("mapping_status") in {"approved_primary_domain_owner", "approved_shared_platform_service"} and not approved:
+            errors.append(f"MasterBot {bot_id} approved mapping lacks authenticated owner evidence")
 
     for domain_id, domain in domain_by_id.items():
         assignment = division_by_id.get(domain_id)
@@ -80,11 +99,20 @@ def audit(registry: dict[str, Any], crosswalk: dict[str, Any], course: dict[str,
             errors.append(f"division {domain_id} name mismatch across crosswalk/course")
         if assignment.get("delivery") != "shared_ai_model_literacy_foundation":
             errors.append(f"division {domain_id} is missing shared AI/model foundation")
-        approved = domain.get("owner_approval") is True
-        if not approved and assignment.get("specialist_assignment") != "review_required_before_owner_specific_work":
+        approved = valid_owner_approval(domain)
+        if domain.get("owner_approval") is not None and not approved:
+            errors.append(f"division {domain_id} has invalid owner approval evidence")
+        if domain.get("mapping_status") == "approved_exact_name_match":
+            if not approved or assignment.get("specialist_assignment") != "owner_approved_primary_mapping_runtime_not_verified" or assignment.get("masterbot_id") != domain.get("masterbot_id") or assignment.get("review_required") is not False:
+                errors.append(f"division {domain_id} approved primary mapping is inconsistent")
+        elif domain.get("mapping_status") == "approved_collaborator_mapping":
+            if (not approved or assignment.get("specialist_assignment") != "approved_collaborator_mapping_no_primary_domain_owner"
+                    or assignment.get("masterbot_id") is not None
+                    or assignment.get("collaborator_masterbot_ids") != domain.get("collaborator_masterbot_ids")
+                    or assignment.get("review_required") is not False):
+                errors.append(f"division {domain_id} approved collaborator mapping is inconsistent")
+        elif assignment.get("specialist_assignment") != "review_required_before_owner_specific_work" or assignment.get("review_required") is not True:
             errors.append(f"division {domain_id} bypasses specialist owner review without approval")
-        if approved and not str(domain.get("approval_evidence_ref", "")).strip():
-            errors.append(f"division {domain_id} approval lacks evidence reference")
 
     if not isinstance(modules, list) or not modules:
         errors.append("course modules must be a non-empty ordered array")
@@ -95,12 +123,15 @@ def audit(registry: dict[str, Any], crosswalk: dict[str, Any], course: dict[str,
     if module_ids and module_ids != [f"LLM25-{i:02d}" for i in range(1, len(module_ids) + 1)]:
         errors.append("course modules must be in contiguous LLM25 order")
 
-    approved_domains = sum(1 for row in domains if isinstance(row, dict) and row.get("owner_approval") is True)
-    approved_bots = sum(1 for row in mapped_bots if isinstance(row, dict) and row.get("owner_approval") is True)
-    unresolved_domains = sum(1 for row in domains if isinstance(row, dict) and row.get("mapping_status") == "unresolved")
-    unresolved_bots = sum(1 for row in mapped_bots if isinstance(row, dict) and row.get("mapping_status") == "unresolved")
-    if approved_domains < len(domains) or approved_bots < len(mapped_bots):
-        warnings.append("specialist ownership remains pending; shared foundations may be taught, but owner-specific routing must remain gated")
+    approved_domains = sum(1 for row in domains if isinstance(row, dict) and valid_owner_approval(row))
+    approved_bots = sum(1 for row in mapped_bots if isinstance(row, dict) and valid_owner_approval(row))
+    unresolved_domains = sum(1 for row in domains if isinstance(row, dict) and not valid_owner_approval(row))
+    unresolved_bots = sum(1 for row in mapped_bots if isinstance(row, dict) and not valid_owner_approval(row))
+    approved_primary = sum(1 for row in domains if isinstance(row, dict) and row.get("mapping_status") == "approved_exact_name_match" and valid_owner_approval(row))
+    approved_collaborators = sum(1 for row in domains if isinstance(row, dict) and row.get("mapping_status") == "approved_collaborator_mapping" and valid_owner_approval(row))
+    approved_shared = sum(1 for row in mapped_bots if isinstance(row, dict) and row.get("mapping_status") == "approved_shared_platform_service" and valid_owner_approval(row))
+    if unresolved_domains or unresolved_bots:
+        warnings.append("some owner mappings remain unresolved; shared foundations may be taught, but owner-specific routing must remain gated")
 
     return {
         "schema": "dreamco.bootcamp_division_masterbot_coverage_audit.v1",
@@ -111,8 +142,11 @@ def audit(registry: dict[str, Any], crosswalk: dict[str, Any], course: dict[str,
         "masterbot_foundation_assignments": len(masterbot_assignments),
         "course_modules": len(modules),
         "approved_division_owners": approved_domains,
+        "approved_primary_domain_mappings": approved_primary,
+        "approved_collaborator_mappings": approved_collaborators,
         "unresolved_divisions": unresolved_domains,
         "approved_masterbot_owners": approved_bots,
+        "approved_shared_platform_services": approved_shared,
         "unresolved_masterbots": unresolved_bots,
         "errors": errors,
         "warnings": warnings,

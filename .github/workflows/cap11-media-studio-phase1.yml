@@ -35,7 +35,7 @@ jobs:
       - name: Install test dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "cryptography>=42" pytest
+          python -m pip install "cryptography>=50.0.0,<51" pytest
       - name: Compile consent policy
         run: python -m py_compile media_studio/core/consent_policy.py
       - name: Run focused CAP-11 consent tests

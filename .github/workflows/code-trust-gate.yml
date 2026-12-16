@@ -6,6 +6,15 @@ on:
     branches: [main]
     paths:
       - "server/**"
+      - "buddy/**"
+      - "buddy_os/**"
+      - "contracts/**"
+      - "schemas/**"
+      - "stages/**"
+      - "requirements*.txt"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/**"
       - "shared/**"
       - "client/**"
       - "website/**"

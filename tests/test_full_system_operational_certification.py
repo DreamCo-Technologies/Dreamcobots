@@ -4,6 +4,7 @@ from pathlib import Path
 
 from tools.build_full_system_certification import (
     runtime_connection_evidence_valid,
+    production_runtime_smoke_ready,
     work_platform_benchmarks_ready,
 )
 
@@ -93,6 +94,41 @@ class FullSystemOperationalCertificationTests(unittest.TestCase):
         inconsistent_count = json.loads(json.dumps(valid))
         inconsistent_count["runtime_verified_count"] = 0
         self.assertFalse(runtime_connection_evidence_valid(inconsistent_count))
+        malformed_timestamp = json.loads(json.dumps(valid))
+        malformed_timestamp["connections"][0]["tested_at"] = "yesterday"
+        self.assertFalse(runtime_connection_evidence_valid(malformed_timestamp))
+        naive_timestamp = json.loads(json.dumps(valid))
+        naive_timestamp["connections"][0]["tested_at"] = "2026-11-25T12:00:00"
+        self.assertFalse(runtime_connection_evidence_valid(naive_timestamp))
+        whitespace_reference = json.loads(json.dumps(valid))
+        whitespace_reference["connections"][0]["evidence_reference"] = "   "
+        self.assertFalse(runtime_connection_evidence_valid(whitespace_reference))
+        unknown_state = json.loads(json.dumps(valid))
+        unknown_state["connections"][0]["state"] = "connected-ish"
+        self.assertFalse(runtime_connection_evidence_valid(unknown_state))
+        non_boolean_claim = json.loads(json.dumps(valid))
+        non_boolean_claim["all_declared_runtime_connections_verified"] = 1
+        self.assertFalse(runtime_connection_evidence_valid(non_boolean_claim))
+        non_integer_count = json.loads(json.dumps(valid))
+        non_integer_count["connection_count"] = True
+        self.assertFalse(runtime_connection_evidence_valid(non_integer_count))
+        mismatched_state_flag = json.loads(json.dumps(valid))
+        mismatched_state_flag["connections"][0]["runtime_verified"] = False
+        self.assertFalse(runtime_connection_evidence_valid(mismatched_state_flag))
+
+    def test_runtime_smoke_requires_application_readiness(self):
+        healthy_but_not_ready = {
+            "passed": True, "health_status": 200, "readiness_status": 503,
+            "application_ready": False,
+        }
+        self.assertFalse(production_runtime_smoke_ready(healthy_but_not_ready))
+        ready = {
+            "passed": True, "health_status": 200, "readiness_status": 200,
+            "application_ready": True,
+        }
+        self.assertTrue(production_runtime_smoke_ready(ready))
+        failed_liveness = dict(ready, health_status=503)
+        self.assertFalse(production_runtime_smoke_ready(failed_liveness))
 
     def test_work_platform_catalog_missing_or_empty_backlog_blocks_certification(self):
         self.assertFalse(work_platform_benchmarks_ready({

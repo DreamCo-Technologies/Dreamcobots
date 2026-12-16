@@ -131,6 +131,18 @@ class SpecialistRepositoryPromotionTests(unittest.TestCase):
                     )
             registry.mark_sandbox_verified("repo_dreamco_media_studio", VALID_SHA)
             self.assertEqual(registry.assets["repo_dreamco_media_studio"].current_state, "sandbox-verified")
+            self.assertFalse(registry.assets["repo_dreamco_media_studio"].runtime_verified)
+
+            sandbox_reload = DreamCoAssetRegistryExtension(
+                catalog_path=str(fixture),
+                state_path=Path(directory) / "state.json",
+                evidence_verifier=verifier,
+            )
+            self.assertEqual(
+                sandbox_reload.assets["repo_dreamco_media_studio"].current_state,
+                "sandbox-verified",
+            )
+            self.assertFalse(sandbox_reload.assets["repo_dreamco_media_studio"].runtime_verified)
 
             promoted = registry.promote_to_production("repo_dreamco_media_studio", VALID_SHA)
             self.assertEqual(promoted.current_state, "production-verified")

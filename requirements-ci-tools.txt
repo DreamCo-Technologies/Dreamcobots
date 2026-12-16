@@ -1,2 +1,7 @@
 # Minimal Python dependencies for repository CI tooling.
 PyYAML>=6.0.2,<7
+# cryptography 49.0.0 fixes GHSA-537c-gmf6-5ccf and GHSA-jwv3-5hgf-82ww.
+cryptography>=50.0.0,<51
+jsonschema>=4.22,<5
+fastapi>=0.115,<1
+pydantic>=2.8,<3

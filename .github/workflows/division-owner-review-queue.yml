@@ -9,6 +9,8 @@ on:
       - "config/generated/division-resource-readiness-map.json"
       - "config/generated/division-reconciliation.json"
       - "config/division-reconciliation-policy.json"
+      - "config/review/division-owner-conversation-approval.json"
+      - "config/review/masterbot-domain-crosswalk-owner-review.json"
       - "website/data/masterbot-homepage-featured.json"
   pull_request:
     paths:
@@ -18,7 +20,10 @@ on:
       - "config/generated/division-resource-readiness-map.json"
       - "config/generated/division-reconciliation.json"
       - "config/division-reconciliation-policy.json"
+      - "config/review/division-owner-conversation-approval.json"
+      - "config/review/masterbot-domain-crosswalk-owner-review.json"
       - "website/data/masterbot-homepage-featured.json"
+  workflow_dispatch:
   schedule:
     - cron: "41 8 * * *"
 permissions:

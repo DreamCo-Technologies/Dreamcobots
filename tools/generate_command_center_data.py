@@ -20,6 +20,7 @@ WEBSITE_DATA = ROOT / "website" / "data" / "command-center"
 REGISTRY = ROOT / "config" / "master_bot_registry.json"
 BENCHMARK_INDEX = ROOT / "config" / "buddy-benchmark-index.json"
 FLEET_E2E = ROOT / "website" / "data" / "bot-fleet-e2e.json"
+ARENA_EVIDENCE_DB = ROOT / "artifacts" / "telemetry" / "buddy_evidence.db"
 
 EVIDENCE_TAXONOMY = [
     "catalogued",
@@ -359,12 +360,17 @@ def build_benchmarks() -> dict[str, Any]:
     for row in source.get("programs", []):
         evidence_refs = [value for key, value in row.items() if key in {"generator", "public_page", "public_data"} and isinstance(value, str)]
         items.append({**row, "status": normalized_status(str(row.get("status", "catalogued")), evidence_refs), "evidence_refs": sorted(evidence_refs)})
+    # Keep the public Command Center snapshot fail-closed when the private
+    # SQLite evidence artifact has not been materialized in this checkout.
+    from scripts.generate_language_arena_leaderboard import build_leaderboard
+    arena = build_leaderboard(ARENA_EVIDENCE_DB)
     return artifact(
         "dreamco.command_center.benchmarks.v1",
-        [BENCHMARK_INDEX],
+        [BENCHMARK_INDEX, ROOT / "scripts" / "generate_language_arena_leaderboard.py"],
         summary={"registered_benchmark_programs": len(items), "executed_in_this_generation": 0},
-        truth="This catalog does not claim a benchmark ran; execution evidence must be recorded separately.",
+        truth="The catalog does not claim a benchmark ran; language-arena results are included only when verified SQLite evidence is available.",
         items=sorted(items, key=lambda item: str(item.get("id", ""))),
+        language_arena=arena,
     )
 
 

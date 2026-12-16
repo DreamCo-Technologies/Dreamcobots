@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamco.example/schemas/clean-room-source-rights.schema.json",
+  "title": "DreamCo Clean-Room Source Rights Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_id", "title", "url", "version", "sha256", "license", "license_url",
+    "ownership_class", "permissions", "attribution_required", "share_alike_required",
+    "rights_evidence_id", "rights_review_id", "reviewed_at", "rights_review_status",
+    "privacy_review", "consent_status", "withdrawal_check", "training_representation"
+  ],
+  "properties": {
+    "source_id": {"type": "string", "minLength": 1},
+    "title": {"type": "string", "minLength": 1},
+    "url": {"type": "string", "format": "uri", "pattern": "^https://"},
+    "version": {"type": "string", "minLength": 1},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "license": {"type": "string", "minLength": 1},
+    "license_url": {"type": "string", "format": "uri", "pattern": "^https://"},
+    "ownership_class": {
+      "enum": [
+        "dreamco_owned", "dreamco_commissioned_with_assignment", "licensed_for_use",
+        "open_license_with_conditions", "public_domain_or_publicly_reusable",
+        "synthetic_generated_by_dreamco", "user_contributed_with_permission",
+        "third_party_reference_only", "unknown_do_not_publish"
+      ]
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["access_collect", "retain_transform", "display_quote", "train_models", "commercial_use", "redistribute"],
+      "properties": {
+        "access_collect": {"type": "boolean"},
+        "retain_transform": {"type": "boolean"},
+        "display_quote": {"type": "boolean"},
+        "train_models": {"type": "boolean"},
+        "commercial_use": {"type": "boolean"},
+        "redistribute": {"type": "boolean"}
+      }
+    },
+    "attribution_required": {"type": "boolean"},
+    "attribution_text": {"type": "string"},
+    "share_alike_required": {"type": "boolean"},
+    "rights_evidence_id": {"type": "string", "minLength": 1},
+    "rights_review_id": {"type": "string", "minLength": 1},
+    "reviewed_at": {"type": "string", "format": "date-time"},
+    "rights_review_status": {"enum": ["PENDING", "APPROVED", "REJECTED", "REVOKED"]},
+    "privacy_review": {"enum": ["PENDING", "PASSED", "FAILED"]},
+    "consent_status": {"enum": ["NOT_APPLICABLE", "PENDING", "VERIFIED", "REVOKED", "UNKNOWN"]},
+    "withdrawal_check": {"enum": ["PENDING", "PASSED", "FAILED"]},
+    "training_representation": {
+      "enum": [
+        "factual_blueprint", "metadata_only", "dreamco_original",
+        "licensed_content_with_explicit_training_rights", "verbatim_source"
+      ]
+    }
+  }
+}

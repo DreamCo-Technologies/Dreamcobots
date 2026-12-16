@@ -7,7 +7,8 @@ from io import BytesIO
 
 import pytest
 
-from core.consent_policy import ConsentPolicyStore
+from media_studio.core.consent_policy import ConsentPolicyStore
+from media_studio.rights.signing import LocalHmacSigner
 from services.creator_pipeline import (
     AssetBinding,
     CreatorAuthorizationError,
@@ -17,6 +18,11 @@ from services.creator_pipeline import (
 )
 from services.creator_renderers import MOSS_MODEL_ID, MossVoiceoverRenderer
 from services.voice_studio import VoiceStudio
+
+
+@pytest.fixture(autouse=True)
+def local_test_signing_mode(monkeypatch):
+    monkeypatch.setenv("BUDDY_SIGNING_MODE", "local_test")
 
 
 def pcm_wav(duration_seconds: float, sample_rate: int = 24000) -> bytes:
@@ -59,6 +65,7 @@ def build_voice_studio(tmp_path):
         tmp_path / "consent.db",
         b"v" * 32,
         consent_verifier=lambda subject, attestation, context: attestation == "owner confirms voice use",
+        signer=LocalHmacSigner(b"v" * 32),
     )
     store.create_self_consent(
         tenant_id="tenant-1",
@@ -101,6 +108,8 @@ def test_moss_voiceover_renderer_runs_through_voice_studio_and_creator_pipeline(
         duration_seconds=30,
         commercial_intent=True,
         script_text="Welcome to DreamCo. Create anything you can imagine.",
+        attribution_text="Attribution for the consenting voice owner.",
+        synthetic_disclosure_text="This media contains AI-generated voice content.",
     )
     job = pipeline.submit(
         tenant_id="tenant-1",

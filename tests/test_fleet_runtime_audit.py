@@ -131,14 +131,25 @@ class FolderVerdictTests(unittest.TestCase):
         with mock.patch.object(audit, "run", return_value={"code": 1}):
             self.assertFalse(audit.unit_tests_pass(skip=False))
 
-    def test_buddy_folder_defers_prospectus_freshness_until_post_audit_refresh(self):
+    def test_generated_python_artifact_suites_are_deferred_for_every_importing_folder(self):
         probe = json.dumps({"modules": 0, "failed": {}, "missing_deps": {}, "script_style": {}})
         with mock.patch.object(
             audit, "run",
             return_value={"code": 0, "out": probe, "err": "", "timeout": False},
         ):
-            result = audit.python_checks("buddy", timeout=1, skip_tests=True)
+            result = audit.python_checks("tools", timeout=1, skip_tests=True)
         self.assertNotIn("tests/test_run_prospectus.py", result["test_files"])
+        self.assertIn("tests/test_run_prospectus.py", result["deferred_tests"])
+        self.assertIn("tests/test_buddy_learning_os_connections.py", result["deferred_tests"])
+
+    def test_generated_node_catalog_suites_are_deferred_until_post_audit_refresh(self):
+        tools_deferred = audit.deferred_node_tests_for("tools")
+        website_deferred = audit.deferred_node_tests_for("website")
+        self.assertIn("tests/bot-fleet-catalog.test.ts", tools_deferred)
+        self.assertIn("tests/dreamco-search.test.ts", website_deferred)
+        self.assertIn("tests/dream-search-page.test.mjs", website_deferred)
+        self.assertNotIn("tests/bot-fleet-catalog.test.ts", audit.node_tests_for("tools"))
+        self.assertNotIn("tests/dream-search-page.test.mjs", audit.node_tests_for("website"))
 
     def test_deferred_generated_artifact_tests_prevent_fully_tested_verdict(self):
         entry = {
@@ -159,6 +170,11 @@ class FolderVerdictTests(unittest.TestCase):
             "code_folders": [{
                 "folder": "tools", "verdict": "partial", "code_files": 4,
                 "deferred_tests": ["tests/test_run_prospectus.py", "tests/test_file_prospectus.py"],
+                "tests": {
+                    "ran": True, "passed": 10, "failed": 2, "errors": 0,
+                    "summary": "2 failed, 10 passed",
+                    "failure_examples": ["FAILED tests/test_example.py::test_one", "FAILED tests/test_example.py::test_two"],
+                },
             }],
             "bot_folders": [],
             "links": {
@@ -170,10 +186,12 @@ class FolderVerdictTests(unittest.TestCase):
         self.assertIn("deferred tests not run", report)
         self.assertIn("tests/test_run_prospectus.py", report)
         self.assertIn("tests/test_file_prospectus.py", report)
+        self.assertIn("pytest failures:", report)
+        self.assertIn("tests/test_example.py::test_one", report)
 
     def test_verdicts(self):
         v = audit.verdict
-        self.assertEqual(v({"code_files": 0}), "placeholder")
+        self.assertEqual(v({"code_files": 0}), "empty")
         self.assertEqual(v({"code_files": 4}), "untested")
         self.assertEqual(v({"code_files": 4, "tests": {"ran": True, "passed": 5, "failed": 0}}), "working")
         self.assertEqual(v({"code_files": 4, "tests": {"ran": True, "passed": 5, "failed": 1}}), "partial")
@@ -183,8 +201,21 @@ class FolderVerdictTests(unittest.TestCase):
         self.assertEqual(v({"code_files": 4, "tests": {"ran": False, "reason": "no tests collected"}}), "untested")
 
     def test_parse_pytest(self):
-        res = {"code": 1, "out": "== 1 failed, 107 passed in 2.65s ==", "err": "", "timeout": False}
-        self.assertEqual(audit.parse_pytest(res)["failed"], 1)
+        res = {
+            "code": 1,
+            "out": (
+                "FAILED tests/test_buddy_example.py::test_repair - AssertionError: mismatch\n"
+                "ERROR tests/test_buddy_os_example.py::test_import - ImportError: missing dependency\n"
+                "== 1 failed, 107 passed, 1 error in 2.65s =="
+            ),
+            "err": "",
+            "timeout": False,
+        }
+        parsed = audit.parse_pytest(res)
+        self.assertEqual(parsed["failed"], 1)
+        self.assertEqual(parsed["errors"], 1)
+        self.assertEqual(len(parsed["failure_examples"]), 2)
+        self.assertIn("test_repair", parsed["failure_examples"][0])
         self.assertFalse(audit.parse_pytest({"code": 5, "out": "no tests ran in 0.00s", "err": "", "timeout": False})["ran"])
         self.assertTrue(audit.parse_pytest({"code": None, "out": "", "err": "timeout", "timeout": True})["timeout"])
 

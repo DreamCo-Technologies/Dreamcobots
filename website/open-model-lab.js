@@ -2,7 +2,7 @@
   'use strict';
 
   const catalog = window.BUDDY_OPEN_MODEL_CODING_LAB || {
-    summary: {}, model_families: [], frontier_references: [], coding_tasks: [], local_runtimes: [], evidence_fields: [],
+    summary: {}, model_families: [], frontier_references: [], coding_tasks: [], local_runtimes: [], evidence_fields: [], model_artifact_sources: [], inference_provider_matrix: [], capability_taxonomy: [], weight_access_classes: [],
   };
   const selected = new Set(catalog.model_families.slice(0, 3).map((model) => model.id));
   const TRACKER_STORAGE_KEY = 'buddy-open-source-trackers-v1';
@@ -373,6 +373,29 @@
     form.reset();
   }
 
+  function renderResourceInventory() {
+    const sources = Array.isArray(catalog.model_artifact_sources) ? catalog.model_artifact_sources : [];
+    const providers = Array.isArray(catalog.inference_provider_matrix) ? catalog.inference_provider_matrix : [];
+    byId('model-artifact-source-count').textContent = sources.length.toLocaleString();
+    byId('model-inference-provider-count').textContent = providers.length.toLocaleString();
+    byId('model-capability-count').textContent = (catalog.capability_taxonomy || []).length.toLocaleString();
+    byId('model-weight-access-count').textContent = (catalog.weight_access_classes || []).length.toLocaleString();
+    byId('model-artifact-source-grid').innerHTML = sources.map((source) => `
+      <article class="open-model-card">
+        <header><div><h3>${escapeHtml(source.name)}</h3><p class="developer">${escapeHtml(source.access.replaceAll('_', ' '))}</p></div></header>
+        <div class="open-model-tags"><span>${escapeHtml(source.integration_status.replaceAll('_', ' '))}</span><span>${escapeHtml(source.metadata_status.replaceAll('_', ' '))}</span></div>
+        <p class="license">${escapeHtml(source.notes || 'Exact revision and license review required.')}</p>
+        <a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">Official resource</a>
+      </article>`).join('');
+    byId('model-inference-provider-grid').innerHTML = providers.map((provider) => `
+      <article class="open-model-card">
+        <header><div><h3>${escapeHtml(provider.provider)}</h3><p class="developer">${escapeHtml(provider.mode)} · ${escapeHtml(provider.protocol)}</p></div></header>
+        <div class="open-model-tags"><span>${escapeHtml(provider.implementation_status.replaceAll('_', ' '))}</span><span>${escapeHtml(provider.connection_truth.replaceAll('_', ' '))}</span></div>
+        <p class="license">${escapeHtml(provider.credential_references.length ? 'Credential references: ' + provider.credential_references.join(', ') : 'No external credential reference declared.')}</p>
+        <p class="open-lab-note">Automatic paid calls: no.</p>
+      </article>`).join('');
+  }
+
   function renderBrowserSupport() {
     const capabilities = {
       localPlanning: Boolean(window.JSON && window.URL && window.Blob),
@@ -423,6 +446,7 @@
   byId('add-repository-tracker').setAttribute('aria-describedby', 'repository-tracker-status');
 
   renderSummary();
+  renderResourceInventory();
   renderFilters();
   renderFrontierTargets();
   renderTasks();

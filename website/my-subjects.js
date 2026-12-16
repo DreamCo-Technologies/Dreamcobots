@@ -1,4 +1,4 @@
-const STORAGE_KEY = "dreamco.my-subjects.v1";
+const STORAGE_NAMESPACE = "dreamco.my-subjects.v1";
 const LIBRARY_SCHEMA = "dreamco.custom_subject_library.v1";
 const MAX_CATEGORIES = 500;
 const MAX_IMPORT_BYTES = 1_000_000;
@@ -50,7 +50,7 @@ export function buildLibraryExport(categories) {
 
 function readSavedLibrary() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_NAMESPACE);
     if (!raw) return [];
     return validateLibrary(JSON.parse(raw)).categories;
   } catch (error) {
@@ -132,7 +132,7 @@ function renderCustom() {
 
 function persistAndRender() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(buildLibraryExport(customCategories)));
+    localStorage.setItem(STORAGE_NAMESPACE, JSON.stringify(buildLibraryExport(customCategories)));
     renderCustom();
     setStatus("Saved " + customCategories.length + " custom subjects in this browser. Export a JSON backup to move them into another device or repository.");
   } catch (error) {
@@ -254,4 +254,4 @@ if (typeof document !== "undefined") {
   else init();
 }
 
-export { LIBRARY_SCHEMA, MAX_CATEGORIES, STORAGE_KEY };
+export { LIBRARY_SCHEMA, MAX_CATEGORIES, STORAGE_NAMESPACE };

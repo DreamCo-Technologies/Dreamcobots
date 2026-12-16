@@ -1,0 +1,122 @@
+name: Buddy Arena Dual-Teacher Distillation (Review Queue Only)
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: "Run teacher solution collection or generate new task/reference candidates"
+        type: choice
+        options: [solve, generate]
+        required: true
+        default: solve
+      prompt_file:
+        description: "DreamCo-owned, rights-approved, non-holdout JSONL task file (solve mode)"
+        required: false
+        default: "config/language_arena/teacher-prompts.jsonl"
+      max_tasks:
+        description: "Maximum solve-mode tasks (1-25)"
+        required: false
+        default: "10"
+      max_challenges:
+        description: "Maximum spec-only catalog challenges to generate (1-8)"
+        required: false
+        default: "2"
+permissions:
+  contents: read
+concurrency:
+  group: buddy-arena-dual-teacher
+  cancel-in-progress: false
+jobs:
+  collect-and-verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate pipeline syntax and policy schema
+        run: |
+          python3 -m py_compile scripts/arena_teacher_distill.py scripts/arena_teacher_task_factory.py
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          policy=json.loads(Path("config/language_arena/teacher-provider-policy.json").read_text())
+          assert policy["execution_policy"]["manual_dispatch_only"] is True
+          assert policy["execution_policy"]["sandbox_required"] is True
+          assert policy["execution_policy"]["automatic_weight_training"] is False
+          print("Teacher workflow is manual-only and review-queue-only.")
+          PY
+      - name: Validate model-specific teacher permissions before sandbox build
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          from scripts.arena_teacher_distill import approved_providers, load_policy
+          approved = approved_providers(load_policy())
+          assert {item["provider"] for item in approved} == {"openai", "xai"}
+          print("Both exact teacher models have explicit terms, rights, owner approvals, and API credentials.")
+          PY
+      - name: Build immutable four-language sandbox
+        run: |
+          docker pull swift:6.0.3-jammy
+          docker build -f docker/arena-sandbox/Dockerfile -t dreamco-arena-sandbox:teacher docker/arena-sandbox
+          IMAGE_ID="$(docker image inspect --format='{{.Id}}' dreamco-arena-sandbox:teacher)"
+          echo "DREAMCO_ARENA_SANDBOX_IMAGE=$IMAGE_ID" >> "$GITHUB_ENV"
+          echo "DREAMCO_ARENA_SANDBOX_REQUIRED=1" >> "$GITHUB_ENV"
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges:true --pids-limit 64 --memory 512m --cpus 1 --user 10001:10001 "$IMAGE_ID" /bin/bash -lc 'python3 --version && clang --version && rustc --version && swiftc --version'
+      - name: Run dual-teacher solution collection and sandbox grading
+        if: inputs.operation == 'solve'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          BUDDY_ARENA_HIDDEN_TESTS_JSON: ${{ secrets.BUDDY_ARENA_HIDDEN_TESTS_JSON }}
+          PROMPT_FILE: ${{ inputs.prompt_file }}
+          MAX_TASKS: ${{ inputs.max_tasks }}
+        run: |
+          case "$MAX_TASKS" in
+            ''|*[!0-9]*) echo "max_tasks must contain digits only" >&2; exit 2 ;;
+          esac
+          if [ "$MAX_TASKS" -lt 1 ] || [ "$MAX_TASKS" -gt 25 ]; then
+            echo "max_tasks must be between 1 and 25" >&2
+            exit 2
+          fi
+          hidden_args=()
+          if [ -n "$BUDDY_ARENA_HIDDEN_TESTS_JSON" ]; then
+            printf '%s' "$BUDDY_ARENA_HIDDEN_TESTS_JSON" > "$RUNNER_TEMP/buddy-hidden-tests.json"
+            hidden_args+=(--hidden-tests "$RUNNER_TEMP/buddy-hidden-tests.json")
+          fi
+          python3 scripts/arena_teacher_distill.py \
+            --prompts "$PROMPT_FILE" \
+            --max-tasks "$MAX_TASKS" \
+            --output-dir artifacts/teacher-distill \
+            "${hidden_args[@]}"
+      - name: Generate clean-room tasks, reference solutions, and adversarial assertions
+        if: inputs.operation == 'generate'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          MAX_CHALLENGES: ${{ inputs.max_challenges }}
+        run: |
+          case "$MAX_CHALLENGES" in
+            ''|*[!0-9]*) echo "max_challenges must contain digits only" >&2; exit 2 ;;
+          esac
+          if [ "$MAX_CHALLENGES" -lt 1 ] || [ "$MAX_CHALLENGES" -gt 8 ]; then
+            echo "max_challenges must be between 1 and 8" >&2
+            exit 2
+          fi
+          python3 scripts/arena_teacher_task_factory.py \
+            --max-challenges "$MAX_CHALLENGES" \
+            --batch-id "$GITHUB_RUN_ID" \
+            --output-dir artifacts/teacher-distill
+      - name: Upload review-only evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buddy-arena-teacher-review-${{ github.run_id }}
+          path: |
+            artifacts/teacher-distill/
+          if-no-files-found: warn
+          retention-days: 14

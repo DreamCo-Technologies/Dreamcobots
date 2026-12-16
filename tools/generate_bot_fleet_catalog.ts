@@ -14,6 +14,57 @@ import { SUPPLEMENTAL_BOTS } from "../server/seed-supplemental-bots.ts";
 import { DIVISION_DOMAIN_PROFILES, DIVISION_CAPABILITY_OPERATIONS } from "../shared/division-production-contract.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+const verifiedCapabilityEvidenceCache = new Map<string, Set<string>>();
+
+export function verifiedCapabilityTestIds(division: string, slug: string, root = ROOT) {
+  const cacheKey = `${root}:${division}:${slug}`;
+  const cached = verifiedCapabilityEvidenceCache.get(cacheKey);
+  if (cached) return new Set(cached);
+  const verified = new Set<string>();
+  const evidencePath = join(root, "website", "data", "bot-capability-tests", `${division}.json`);
+  try {
+    const divisionEvidence = JSON.parse(readFileSync(evidencePath, "utf8")) as {
+      schema?: string;
+      division?: string;
+      profiles?: Array<{
+        slug?: string;
+        checks?: {
+          noLiveSideEffectVerified?: boolean;
+          sandboxExecutionVerified?: boolean;
+          sandboxEvidenceVerified?: boolean;
+        };
+        capabilityTests?: Array<{
+          testId?: string;
+          status?: string;
+          liveExternalActionTaken?: boolean;
+        }>;
+      }>;
+    };
+    const profileEvidence = divisionEvidence.profiles?.find((profile) => profile.slug === slug);
+    if (
+      divisionEvidence.schema === "dreamco.bot_capability_test_division.v1" &&
+      divisionEvidence.division === division &&
+      profileEvidence?.checks?.noLiveSideEffectVerified === true &&
+      profileEvidence.checks.sandboxExecutionVerified === true &&
+      profileEvidence.checks.sandboxEvidenceVerified === true
+    ) {
+      for (const test of profileEvidence.capabilityTests || []) {
+        if (
+          typeof test.testId === "string" &&
+          test.status === "sandbox_contract_passed" &&
+          test.liveExternalActionTaken === false
+        ) {
+          verified.add(test.testId);
+        }
+      }
+    }
+  } catch {
+    // Missing, malformed, or unreadable evidence is a hard non-pass.
+  }
+  verifiedCapabilityEvidenceCache.set(cacheKey, verified);
+  return new Set(verified);
+}
 const APP_BOTS_DIR = join(ROOT, "App_bots");
 const MASTER_PATH = join(ROOT, "config", "master_bot_registry.json");
 const GENERATED_PATH = join(ROOT, "config", "generated", "bots.catalog.json");
@@ -477,6 +528,7 @@ export function buildFleetCatalog() {
       seen.add(profile.slug);
       const runtimeEvidence = runtime.get(profile.slug) || [];
       const apiCandidates = apiCandidatesFor(profile);
+      const verifiedCapabilityTests = verifiedCapabilityTestIds(profile.division, profile.slug);
       const business = businessBlueprint(profile);
       return {
         identity: {
@@ -505,12 +557,13 @@ export function buildFleetCatalog() {
         business_system: business,
         capabilities: profile.capabilities.map((name) => {
           const digest = createHash("sha256").update(`${profile.slug}:${name}`).digest("hex").slice(0, 20);
+          const testId = `capability-test-${digest}`;
           return {
             name,
             source: `App_bots/${content.division}.json`,
             evidence_level: "catalog_declared",
-            test_id: `capability-test-${digest}`,
-            test_status: "reported_by_fleet_e2e",
+            test_id: testId,
+            test_status: verifiedCapabilityTests.has(testId) ? "reported_by_fleet_e2e" : "missing",
             test_evidence: `website/data/bot-capability-tests/${content.division}.json#${profile.slug}`,
           };
         }),

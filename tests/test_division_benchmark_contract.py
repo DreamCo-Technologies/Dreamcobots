@@ -4,7 +4,7 @@ from buddy.benchmarks.division_benchmark_contract import create_benchmark_plan,v
 
 def make_plan(tmp):
  return create_benchmark_plan(1,"dreamco/dreamfinance-mini","0.1.0","a"*64,"b"*64,"c"*64,
-  "holdout-review-001","evaluation-approval-001",base_model_id="owner/base-model",base_model_revision="e"*40,training_method="full_weight_sft",measured_parameter_count=45000000,base_model_license="Apache-2.0",base_model_license_url="https://example.org/model-license",base_model_license_status="VERIFIED",base_model_license_evidence="model-license-review-1",output_dir=tmp)
+  "holdout-review-001","evaluation-approval-001",base_model_id="owner/base-model",base_model_revision="e"*40,training_method="full_weight_sft",measured_parameter_count=45038208,base_model_license="Apache-2.0",base_model_license_url="https://example.org/model-license",base_model_license_status="VERIFIED",base_model_license_evidence="model-license-review-1",output_dir=tmp)
 
 def make_evidence(plan):
  runs=[]
@@ -24,6 +24,14 @@ def make_evidence(plan):
   "holdout_rights_evidence":"holdout-review-001","private_holdout_used_for_training":False,"runs":runs}
 
 class DivisionBenchmarkContractTests(unittest.TestCase):
+ def test_plan_rejects_superseded_45000000_parameter_target(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   with self.assertRaisesRegex(ValueError,"measured_model_parameter_count_must_equal_45038208"):
+    create_benchmark_plan(1,"dreamco/dreamfinance-mini","0.1.0","a"*64,"b"*64,"c"*64,
+     "rights","approval",base_model_id="owner/base-model",base_model_revision="e"*40,
+     training_method="full_weight_sft",measured_parameter_count=45000000,
+     base_model_license="Apache-2.0",base_model_license_url="https://example.org/model-license",
+     base_model_license_status="VERIFIED",base_model_license_evidence="license-review",output_dir=tmp)
  def test_plan_requires_distinct_training_and_private_holdout(self):
   with tempfile.TemporaryDirectory() as tmp:
    with self.assertRaisesRegex(ValueError,"distinct"):

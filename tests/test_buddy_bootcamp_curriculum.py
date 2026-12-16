@@ -31,12 +31,15 @@ class BuddyBootcampCurriculumTests(unittest.TestCase):
    self.assertTrue(division["model"]["model_name"].startswith("dreamco/"))
    self.assertTrue(division["resources"]["database_schema"].startswith("dreamco_division_"))
   self.assertEqual(len({x["model"]["model_name"] for x in payload["divisions"]}),65)
- def test_unresolved_domain_crosswalks_remain_pending(self):
+ def test_shared_platform_roles_are_approved_but_have_no_primary_domain(self):
   payload=self.build()
-  unresolved=[x for x in payload["divisions"] if x["huggingface"]["domain_crosswalk"]["mapping_status"]=="unresolved"]
-  self.assertEqual(len(unresolved),20)
-  self.assertTrue(all(x["huggingface"]["owner_review_required"] for x in unresolved))
-  self.assertTrue(all(x["huggingface"]["owner_approval"] is None for x in unresolved))
+  shared=[x for x in payload["divisions"] if x["huggingface"]["domain_crosswalk"]["mapping_status"]=="approved_shared_platform_service"]
+  primary=[x for x in payload["divisions"] if x["huggingface"]["domain_crosswalk"]["mapping_status"]=="approved_primary_domain_owner"]
+  self.assertEqual(len(shared),20)
+  self.assertEqual(len(primary),45)
+  self.assertTrue(all(x["huggingface"]["domain_crosswalk"]["domain_id"] is None for x in shared))
+  self.assertTrue(all(x["huggingface"]["owner_review_required"] is False and x["huggingface"]["owner_approval"] is not None for x in shared))
+  self.assertTrue(all(x["huggingface"]["owner_review_required"] is False and x["huggingface"]["owner_approval"] is not None for x in primary))
  def test_curriculum_does_not_claim_training_or_teacher_model_readiness(self):
   payload=self.build()
   self.assertEqual(payload["status"],"CURRICULUM_SPECIFIED_NOT_TRAINED")

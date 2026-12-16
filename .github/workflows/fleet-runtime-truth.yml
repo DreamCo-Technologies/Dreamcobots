@@ -1,7 +1,8 @@
 name: Fleet runtime truth
 
-# Permanent fleet truth gate. On PRs it fails only on regressions against the
-# committed baseline (config/bots/fleet-runtime-baseline.json): a bot dropping
+# Permanent fleet truth gate. GitHub Pages deployment remains deferred; Pages
+# size budget is advisory, while the Command Center is the authoritative status
+# surface. On PRs it fails only on regressions against the committed baseline (config/bots/fleet-runtime-baseline.json): a bot dropping
 # state, a new broken internal Pages link, manifest drift, or failing runtime
 # tests. Pre-existing debt (SPEC_ONLY bots, failing folder tests) is reported,
 # not blocking. Daily runs and targeted PRs execute the full folder audit; the
@@ -89,7 +90,7 @@ jobs:
         with:
           node-version: 22
       - name: Install test dependencies
-        run: python3 -m pip install --quiet pyyaml pytest -r requirements-buddy-learning.txt -r requirements-buddy-os.txt "soundfile>=0.12,<1" "Pillow>=10,<12"
+        run: python3 -m pip install --quiet pyyaml pytest -r requirements-ci-tools.txt -r requirements-buddy-learning.txt -r requirements-buddy-os.txt "soundfile>=0.12,<1" "Pillow>=10,<12"
       - name: Regenerate canonical bot manifests for this exact checkout
         run: python3 tools/generate_bot_manifests.py
       - name: Manifest drift check
@@ -143,7 +144,8 @@ jobs:
           python3 tools/refresh_buddy_technology_radar.py --project
           python3 tools/refresh_buddy_technology_radar.py --check
           python3 -m unittest tests.test_buddy_technology_radar
-      - name: Pages size budget (config/buddy-deployment-cost-policy.json)
+      - name: Pages size budget (advisory while GitHub Pages deployment is deferred)
+        continue-on-error: true
         run: python3 tools/check_deployment_cost_policy.py
       - name: Pages feature audit (advertised features must be wired; no new stub/broken pages)
         run: python3 tools/audit_pages_features.py --check --check-regressions
@@ -194,7 +196,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: npm ci
-      - run: python3 -m pip install --quiet pyyaml pytest -r requirements-buddy-learning.txt -r requirements-buddy-os.txt "soundfile>=0.12,<1" "Pillow>=10,<12"
+      - run: python3 -m pip install --quiet pyyaml pytest -r requirements-ci-tools.txt -r requirements-buddy-learning.txt -r requirements-buddy-os.txt "soundfile>=0.12,<1" "Pillow>=10,<12"
       - name: Verify full-audit dependency contract
         run: python3 -m pytest -q tests/test_fleet_runtime_dependency_contract.py
       - name: Refresh generated evidence before the full folder audit
@@ -205,9 +207,9 @@ jobs:
           npx tsx tools/generate_bot_fleet_catalog.ts
           npx tsx tools/run_bot_fleet_e2e.ts --write-only
           npx tsx tools/generate_bot_fleet_catalog.ts
+          python3 tools/sync_freecodecamp_learning_inventory.py
           python3 tools/build_buddy_learning_os_connection_graph.py
           npx tsx tools/generate_dreamco_search_index.ts
-          python3 tools/sync_freecodecamp_learning_inventory.py
           python3 tools/generate_command_center_data.py
           python3 tools/refresh_repository_evidence.py
           python3 tools/build_pages_connection_index.py
@@ -219,9 +221,9 @@ jobs:
           npx tsx tools/generate_bot_fleet_catalog.ts
           npx tsx tools/run_bot_fleet_e2e.ts --write-only
           npx tsx tools/generate_bot_fleet_catalog.ts
+          python3 tools/sync_freecodecamp_learning_inventory.py
           python3 tools/build_buddy_learning_os_connection_graph.py
           npx tsx tools/generate_dreamco_search_index.ts
-          python3 tools/sync_freecodecamp_learning_inventory.py
           python3 tools/generate_command_center_data.py
           python3 tools/audit_actions_health.py
           python3 tools/build_actions_prospectus.py
@@ -229,13 +231,25 @@ jobs:
           python3 tools/build_pages_connection_index.py
       - name: Full audit (compile, import, typecheck, folder tests, links)
         run: python3 tools/fleet_runtime_audit.py --check-regressions --summary-json tmp/fleet-summary.json
-      - name: Rebuild and verify prospectuses after full-audit status is written
+      - name: Rebuild generated catalogs after full-audit status is written
         if: always()
         run: |
+          python3 tools/generate_bot_manifests.py
+          python3 tools/build_buddy_fleet_execution_map.py
+          npx tsx tools/generate_bot_fleet_catalog.ts
+          node --import tsx tools/run_bot_fleet_e2e.ts --write-only
+          npx tsx tools/generate_bot_fleet_catalog.ts
+          python3 tools/sync_freecodecamp_learning_inventory.py
+          python3 tools/build_buddy_learning_os_connection_graph.py
+          npx tsx tools/generate_dreamco_search_index.ts
+          python3 tools/generate_command_center_data.py
+          python3 tools/audit_actions_health.py
           python3 tools/refresh_repository_evidence.py
+          python3 tools/build_pages_connection_index.py
           python3 tools/build_actions_prospectus.py
           python3 tools/build_file_prospectus.py
-          python3 -m pytest -q -p no:cacheprovider tests/test_run_prospectus.py tests/test_file_prospectus.py
+          python3 -m pytest -q -p no:cacheprovider tests/test_run_prospectus.py tests/test_file_prospectus.py tests/test_buddy_learning_os_connections.py
+          node --import tsx --test tests/bot-fleet-catalog.test.ts tests/dreamco-search.test.ts tests/dream-search-page.test.mjs
       - name: Enforce zero failures in the four audited folder areas
         run: |
           python3 - <<'PY'

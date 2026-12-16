@@ -22,7 +22,7 @@ RESOURCE_MAP = ROOT / "config/generated/division-resource-readiness-map.json"
 GOALS = ROOT / "config/dreamco-mastery-continuity-registry.json"
 OUT = ROOT / "artifacts/division-mastery"
 MODEL_MANIFEST = ROOT / "config/generated/division-model-manifest.json"
-OWNER_REVIEW_QUEUE = ROOT / "config/generated/division-owner-review-queue.json"
+OWNER_REVIEW_QUEUE = ROOT / "config/review/masterbot-domain-crosswalk-owner-review.json"
 BENCHMARK_ADAPTER_MAP = ROOT / "config/benchmark-adapter-map.json"
 RECONCILIATION = ROOT / "config/generated/division-reconciliation.json"
 RUNTIME_ROUTER = "buddy/fleet_runtime/routing.py"
@@ -161,8 +161,8 @@ def build_capability_evidence():
     resource_routes = resources.get("routes", [])
     domain_routes = resources.get("domain_routes", [])
     model_rows = models.get("records", [])
-    core_reviews = owner_queue.get("masterbot_domain_decisions", [])
-    shared_reviews = owner_queue.get("shared_platform_masterbots", [])
+    core_reviews = owner_queue.get("proposed_exact_name_matches", [])
+    shared_reviews = owner_queue.get("shared_platform_services", [])
     supplemental_reviews = owner_queue.get("unassigned_domain_profiles", [])
     benchmark_rows = benchmark_map.get("routing", [])
     domain_rows = reconciliation.get("domain_divisions", [])
@@ -218,26 +218,26 @@ def build_capability_evidence():
             review = core_by_id[ident]
             ownership = {
                 "classification": "core_domain_masterbot",
-                "status": "pending_owner_review_and_github_identity_attestation",
-                "proposed_primary_domain_id": review.get("proposed_primary_domain_id"),
-                "approved_primary_domain_id": None,
+                "status": "owner_approved_primary_domain",
+                "proposed_primary_domain_id": review.get("primary_domain_id"),
+                "approved_primary_domain_id": review.get("primary_domain_id"),
                 "user_approval_status": review.get("user_approval_status"),
                 "owner_approval": review.get("owner_approval"),
             }
-            runtime_status = "proposed_core_route_pending_github_identity_attestation"
-            ownership_blocker = "The exact-name crosswalk remains a proposal: owner_approval is null and GitHub identity attestation is pending."
+            runtime_status = "owner_approved_primary_domain_runtime_not_verified"
+            ownership_blocker = "The primary domain mapping is owner-approved; runtime implementation, domain-specific tests, and production evidence remain unverified."
         else:
             review = shared_by_id[ident]
             ownership = {
                 "classification": "shared_platform_service",
-                "status": "shared_platform_role_confirmation_pending",
+                "status": "owner_approved_shared_platform_role",
                 "proposed_primary_domain_id": None,
                 "approved_primary_domain_id": None,
                 "user_approval_status": review.get("user_approval_status"),
                 "owner_approval": review.get("owner_approval"),
             }
             runtime_status = "shared_platform_service_no_primary_domain_owner"
-            ownership_blocker = "This MasterBot is a shared platform service, not a domain owner; shared-role confirmation remains pending."
+            ownership_blocker = "The shared-platform role is owner-approved; this service intentionally has no primary domain owner, and runtime evidence remains unverified."
 
         if benchmark:
             if benchmark.get("masterbot") != bot.get("name"):
@@ -262,7 +262,7 @@ def build_capability_evidence():
             "The model manifest is plan-only: no selected base model, trained weights, or deployed endpoint.",
         ]
         next_actions = [
-            "Complete the owner review and GitHub identity attestation for this proposed mapping or shared-platform role; do not infer a primary owner.",
+            "Implement and verify the approved ownership route; conversational approval does not authorize runtime execution or production promotion.",
             "Provision the isolated resource bundle and verify rights-cleared dataset evidence before any training use.",
             "Register a capability-specific task runner with implementation, sandbox, runtime-route, and MasterBot-specific test evidence.",
             "Register a domain benchmark adapter and private holdout, then measure quality, safety, privacy, reliability, latency, cost, and regression against a baseline.",
@@ -329,26 +329,32 @@ def build_capability_evidence():
         tier = domain.get("domain_tier")
         if tier == "original_core":
             masterbot_id = int(route["masterbot_id"])
-            if masterbot_id not in core_by_id or route.get("mapping_status") != "proposed_exact_name_match":
-                raise ValueError(f"capability_evidence_core_domain_not_pending_owner_review_{domain_id}")
+            if masterbot_id not in core_by_id or route.get("mapping_status") != "approved_exact_name_match":
+                raise ValueError(f"capability_evidence_core_domain_not_owner_approved_{domain_id}")
             review = core_by_id[masterbot_id]
+            if not review.get("owner_approval") or review.get("github_identity_attestation_required") is not False:
+                raise ValueError(f"capability_evidence_core_domain_approval_evidence_missing_{domain_id}")
             proposed_masterbot_id = masterbot_id
             proposed_collaborator_id = None
-            owner_status = "pending_owner_review_and_github_identity_attestation"
-            runtime_status = "proposed_core_route_pending_github_identity_attestation"
+            approved_primary_masterbot_id = masterbot_id
+            owner_status = "owner_approved_primary_mapping"
+            runtime_status = "owner_approved_primary_mapping_runtime_not_verified"
             benchmark_status = "planned_unverified" if masterbot_id in benchmark_by_id else "missing_adapter"
-            ownership_blocker = "The proposed exact-name primary mapping is not owner-approved."
+            ownership_blocker = "The primary mapping is owner-approved; domain runtime and capability evidence remain unverified."
         elif tier == "promoted_supplemental":
             masterbot_id = None
             review = supplemental_by_domain.get(domain_id)
-            if review is None:
-                raise ValueError(f"capability_evidence_supplemental_domain_review_missing_{domain_id}")
+            if review is None or route.get("mapping_status") != "approved_collaborator_mapping":
+                raise ValueError(f"capability_evidence_supplemental_domain_approval_missing_{domain_id}")
+            if not review.get("owner_approval") or review.get("github_identity_attestation_required", False):
+                raise ValueError(f"capability_evidence_supplemental_domain_approval_evidence_missing_{domain_id}")
             proposed_masterbot_id = None
-            proposed_collaborator_id = review.get("proposed_collaborator_masterbot_id")
-            owner_status = "pending_owner_review_and_github_identity_attestation"
-            runtime_status = "supplemental_domain_unassigned_pending_owner_review"
-            benchmark_status = "no_primary_masterbot_benchmark_route_pending_owner_review"
-            ownership_blocker = "The supplemental domain has no approved primary MasterBot; its collaborator link remains a proposal."
+            proposed_collaborator_id = review.get("collaborator_masterbot_id") or review.get("proposed_collaborator_masterbot_id")
+            approved_primary_masterbot_id = None
+            owner_status = "owner_approved_collaborator_mapping_no_primary_owner"
+            runtime_status = "owner_approved_collaborator_mapping_runtime_not_verified"
+            benchmark_status = "no_primary_masterbot_benchmark_route_collaborator_mapping"
+            ownership_blocker = "The collaborator mapping is owner-approved, but the domain intentionally has no primary MasterBot; runtime evidence remains unverified."
         else:
             raise ValueError(f"capability_evidence_unknown_domain_tier_{domain_id}")
 
@@ -365,7 +371,7 @@ def build_capability_evidence():
             "domain_tier": tier,
             "proposed_masterbot_id": proposed_masterbot_id,
             "proposed_collaborator_masterbot_id": proposed_collaborator_id,
-            "approved_primary_masterbot_id": None,
+            "approved_primary_masterbot_id": approved_primary_masterbot_id,
             "owner_review_status": owner_status,
             "owner_approval": review.get("owner_approval"),
             "resource": {
@@ -392,9 +398,12 @@ def build_capability_evidence():
         "original_core_domain_divisions": 45,
         "promoted_supplemental_domain_profiles": 10,
         "shared_platform_masterbots": 20,
-        "pending_core_owner_reviews": len(core_by_id),
-        "pending_shared_platform_confirmations": len(shared_by_id),
-        "pending_supplemental_collaborator_reviews": len(supplemental_by_domain),
+        "approved_core_primary_mappings": len(core_by_id),
+        "approved_shared_platform_roles": len(shared_by_id),
+        "approved_supplemental_collaborator_mappings": len(supplemental_by_domain),
+        "pending_core_owner_reviews": 0,
+        "pending_shared_platform_confirmations": 0,
+        "pending_supplemental_collaborator_reviews": 0,
         "capability_specific_task_runners_registered": 0,
         "masterbot_specific_test_paths_mapped": 0,
         "benchmark_adapter_entries": len(benchmark_by_id),

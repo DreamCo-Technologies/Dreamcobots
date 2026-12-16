@@ -21,7 +21,9 @@
     "Ten supplemental domains retain their own identities and approved collaborator links; no new MasterBot IDs are invented.",
     "MasterBots 46-65 are shared-platform services available to all 55 domains and have no primary domain owner.",
     "Each of the first 45 MasterBots has at most one primary domain; collaborator relationships are separate.",
-    "Mapping approval does not imply training, runtime integration, evaluation, or production readiness."
+    "Mapping approval does not imply training, runtime integration, evaluation, or production readiness.",
+    "Domain division numbers are a separate namespace from MasterBot numeric IDs; the user-authorized biomedical IDs do not reassign MasterBot identities.",
+    "DreamHealth domain division 48 and DreamScience domain division 47 retain MasterBot primary mappings 25 and 30; MasterBot IDs 47 and 48 remain DreamBenchmark and DreamKnowledge."
   ],
   "domains": [
     {
@@ -30,6 +32,9 @@
       "masterbot_id": 15,
       "masterbot_name": "CommandCore",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -43,10 +48,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamaiinfra",
@@ -54,6 +56,9 @@
       "masterbot_id": 4,
       "masterbot_name": "DreamAIInfra",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -67,10 +72,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamadmin",
@@ -78,6 +80,9 @@
       "masterbot_id": 37,
       "masterbot_name": "DreamAdmin",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -91,10 +96,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamagents",
@@ -102,6 +104,9 @@
       "masterbot_id": 45,
       "masterbot_name": "DreamAgents",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -115,10 +120,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamagriculture",
@@ -126,6 +128,9 @@
       "masterbot_id": 33,
       "masterbot_name": "DreamAgriculture",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -139,10 +144,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamarts",
@@ -150,6 +152,9 @@
       "masterbot_id": 31,
       "masterbot_name": "DreamArts",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -163,10 +168,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamautomation",
@@ -174,6 +176,9 @@
       "masterbot_id": 9,
       "masterbot_name": "DreamAutomation",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -187,10 +192,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreambizlaunch",
@@ -198,6 +200,9 @@
       "masterbot_id": 40,
       "masterbot_name": "DreamBizLaunch",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -211,10 +216,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamcodelab",
@@ -222,6 +224,9 @@
       "masterbot_id": 41,
       "masterbot_name": "DreamCodeLab",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -235,10 +240,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamconstruction",
@@ -246,6 +248,9 @@
       "masterbot_id": 27,
       "masterbot_name": "DreamConstruction",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -259,10 +264,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamcontent",
@@ -270,6 +272,9 @@
       "masterbot_id": 11,
       "masterbot_name": "DreamContent",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -283,10 +288,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamcrypto",
@@ -294,6 +296,9 @@
       "masterbot_id": 38,
       "masterbot_name": "DreamCrypto",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -307,10 +312,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamcustintel",
@@ -318,6 +320,9 @@
       "masterbot_id": 22,
       "masterbot_name": "DreamCustIntel",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -331,10 +336,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamcyber",
@@ -342,6 +344,9 @@
       "masterbot_id": 24,
       "masterbot_name": "DreamCyber",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -355,10 +360,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamdata",
@@ -366,6 +368,9 @@
       "masterbot_id": 7,
       "masterbot_name": "DreamData",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -379,10 +384,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamdecision",
@@ -390,6 +392,9 @@
       "masterbot_id": 18,
       "masterbot_name": "DreamDecision",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -403,10 +408,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreameducation",
@@ -414,6 +416,9 @@
       "masterbot_id": 26,
       "masterbot_name": "DreamEducation",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -427,10 +432,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamempire",
@@ -438,6 +440,9 @@
       "masterbot_id": 10,
       "masterbot_name": "DreamEmpire",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -451,10 +456,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamentfinance",
@@ -462,6 +464,9 @@
       "masterbot_id": 21,
       "masterbot_name": "DreamEntFinance",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -475,10 +480,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamfinance",
@@ -486,6 +488,9 @@
       "masterbot_id": 1,
       "masterbot_name": "DreamFinance",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -499,10 +504,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamflow",
@@ -510,6 +512,9 @@
       "masterbot_id": 13,
       "masterbot_name": "DreamFlow",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -523,10 +528,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamfood",
@@ -534,6 +536,9 @@
       "masterbot_id": 29,
       "masterbot_name": "DreamFood",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -547,10 +552,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamglobal",
@@ -558,6 +560,9 @@
       "masterbot_id": 8,
       "masterbot_name": "DreamGlobal",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -571,10 +576,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamhealth",
@@ -582,6 +584,9 @@
       "masterbot_id": 25,
       "masterbot_name": "DreamHealth",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -595,10 +600,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreaminfluence",
@@ -606,6 +608,9 @@
       "masterbot_id": 17,
       "masterbot_name": "DreamInfluence",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -619,10 +624,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamlegal",
@@ -630,6 +632,9 @@
       "masterbot_id": 23,
       "masterbot_name": "DreamLegal",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -643,10 +648,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamloans",
@@ -654,6 +656,9 @@
       "masterbot_id": 42,
       "masterbot_name": "DreamLoans",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -667,10 +672,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreammaintenance",
@@ -678,6 +680,9 @@
       "masterbot_id": 34,
       "masterbot_name": "DreamMaintenance",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -691,10 +696,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreammarket",
@@ -702,6 +704,9 @@
       "masterbot_id": 14,
       "masterbot_name": "DreamMarket",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -715,10 +720,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreammilitary",
@@ -726,6 +728,9 @@
       "masterbot_id": 44,
       "masterbot_name": "DreamMilitary",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -739,10 +744,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamops",
@@ -750,6 +752,9 @@
       "masterbot_id": 19,
       "masterbot_name": "DreamOps",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -763,10 +768,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreampayments",
@@ -774,6 +776,9 @@
       "masterbot_id": 39,
       "masterbot_name": "DreamPayments",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -787,10 +792,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreampersonalcare",
@@ -798,6 +800,9 @@
       "masterbot_id": 43,
       "masterbot_name": "DreamPersonalCare",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -811,10 +816,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamplanetary",
@@ -822,6 +824,9 @@
       "masterbot_id": 20,
       "masterbot_name": "DreamPlanetary",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -835,10 +840,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamproservices",
@@ -846,6 +848,9 @@
       "masterbot_id": 6,
       "masterbot_name": "DreamProServices",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -859,10 +864,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamproduction",
@@ -870,6 +872,9 @@
       "masterbot_id": 35,
       "masterbot_name": "DreamProduction",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -883,10 +888,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamprotection",
@@ -894,6 +896,9 @@
       "masterbot_id": 32,
       "masterbot_name": "DreamProtection",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -907,10 +912,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamrealestate",
@@ -918,6 +920,9 @@
       "masterbot_id": 2,
       "masterbot_name": "DreamRealEstate",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -931,10 +936,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamretail",
@@ -942,6 +944,9 @@
       "masterbot_id": 5,
       "masterbot_name": "DreamRetail",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -955,10 +960,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamsalespro",
@@ -966,6 +968,9 @@
       "masterbot_id": 3,
       "masterbot_name": "DreamSalesPro",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -979,10 +984,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamscience",
@@ -990,6 +992,9 @@
       "masterbot_id": 30,
       "masterbot_name": "DreamScience",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -1003,10 +1008,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamsocial",
@@ -1014,6 +1016,9 @@
       "masterbot_id": 36,
       "masterbot_name": "DreamSocial",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -1027,10 +1032,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamtrade",
@@ -1038,6 +1040,9 @@
       "masterbot_id": 12,
       "masterbot_name": "DreamTrade",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -1051,10 +1056,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamtransport",
@@ -1062,6 +1064,9 @@
       "masterbot_id": 28,
       "masterbot_name": "DreamTransport",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -1075,10 +1080,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "gametitan",
@@ -1086,6 +1088,9 @@
       "masterbot_id": 16,
       "masterbot_name": "GameTitan",
       "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null,
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -1099,10 +1104,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [],
-      "collaborator_masterbot_names": [],
-      "related_primary_domain": null
+      }
     },
     {
       "domain_id": "dreamaffiliate",
@@ -1110,6 +1112,13 @@
       "masterbot_id": null,
       "masterbot_name": null,
       "mapping_status": "approved_collaborator_mapping",
+      "collaborator_masterbot_ids": [
+        3
+      ],
+      "collaborator_masterbot_names": [
+        "DreamSalesPro"
+      ],
+      "related_primary_domain": "DreamSalesPro",
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -1123,14 +1132,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [
-        3
-      ],
-      "collaborator_masterbot_names": [
-        "DreamSalesPro"
-      ],
-      "related_primary_domain": "DreamSalesPro"
+      }
     },
     {
       "domain_id": "dreamagency",
@@ -1138,6 +1140,13 @@
       "masterbot_id": null,
       "masterbot_name": null,
       "mapping_status": "approved_collaborator_mapping",
+      "collaborator_masterbot_ids": [
+        6
+      ],
+      "collaborator_masterbot_names": [
+        "DreamProServices"
+      ],
+      "related_primary_domain": "DreamProServices",
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -1151,14 +1160,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [
-        6
-      ],
-      "collaborator_masterbot_names": [
-        "DreamProServices"
-      ],
-      "related_primary_domain": "DreamProServices"
+      }
     },
     {
       "domain_id": "dreamfoundry",
@@ -1166,6 +1168,13 @@
       "masterbot_id": null,
       "masterbot_name": null,
       "mapping_status": "approved_collaborator_mapping",
+      "collaborator_masterbot_ids": [
+        4
+      ],
+      "collaborator_masterbot_names": [
+        "DreamAIInfra"
+      ],
+      "related_primary_domain": "DreamAIInfra",
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -1179,14 +1188,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [
-        4
-      ],
-      "collaborator_masterbot_names": [
-        "DreamAIInfra"
-      ],
-      "related_primary_domain": "DreamAIInfra"
+      }
     },
     {
       "domain_id": "dreamfranchise",
@@ -1194,6 +1196,13 @@
       "masterbot_id": null,
       "masterbot_name": null,
       "mapping_status": "approved_collaborator_mapping",
+      "collaborator_masterbot_ids": [
+        40
+      ],
+      "collaborator_masterbot_names": [
+        "DreamBizLaunch"
+      ],
+      "related_primary_domain": "DreamBizLaunch",
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -1207,14 +1216,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [
-        40
-      ],
-      "collaborator_masterbot_names": [
-        "DreamBizLaunch"
-      ],
-      "related_primary_domain": "DreamBizLaunch"
+      }
     },
     {
       "domain_id": "dreamintegrations",
@@ -1222,6 +1224,13 @@
       "masterbot_id": null,
       "masterbot_name": null,
       "mapping_status": "approved_collaborator_mapping",
+      "collaborator_masterbot_ids": [
+        41
+      ],
+      "collaborator_masterbot_names": [
+        "DreamCodeLab"
+      ],
+      "related_primary_domain": "DreamCodeLab",
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -1235,14 +1244,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [
-        41
-      ],
-      "collaborator_masterbot_names": [
-        "DreamCodeLab"
-      ],
-      "related_primary_domain": "DreamCodeLab"
+      }
     },
     {
       "domain_id": "dreamlicensing",
@@ -1250,6 +1252,13 @@
       "masterbot_id": null,
       "masterbot_name": null,
       "mapping_status": "approved_collaborator_mapping",
+      "collaborator_masterbot_ids": [
+        23
+      ],
+      "collaborator_masterbot_names": [
+        "DreamLegal"
+      ],
+      "related_primary_domain": "DreamLegal",
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -1263,14 +1272,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [
-        23
-      ],
-      "collaborator_masterbot_names": [
-        "DreamLegal"
-      ],
-      "related_primary_domain": "DreamLegal"
+      }
     },
     {
       "domain_id": "dreamrobotics",
@@ -1278,6 +1280,13 @@
       "masterbot_id": null,
       "masterbot_name": null,
       "mapping_status": "approved_collaborator_mapping",
+      "collaborator_masterbot_ids": [
+        4
+      ],
+      "collaborator_masterbot_names": [
+        "DreamAIInfra"
+      ],
+      "related_primary_domain": "DreamAIInfra",
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -1291,14 +1300,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [
-        4
-      ],
-      "collaborator_masterbot_names": [
-        "DreamAIInfra"
-      ],
-      "related_primary_domain": "DreamAIInfra"
+      }
     },
     {
       "domain_id": "dreamsaas",
@@ -1306,6 +1308,13 @@
       "masterbot_id": null,
       "masterbot_name": null,
       "mapping_status": "approved_collaborator_mapping",
+      "collaborator_masterbot_ids": [
+        9
+      ],
+      "collaborator_masterbot_names": [
+        "DreamAutomation"
+      ],
+      "related_primary_domain": "DreamAutomation",
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -1319,14 +1328,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [
-        9
-      ],
-      "collaborator_masterbot_names": [
-        "DreamAutomation"
-      ],
-      "related_primary_domain": "DreamAutomation"
+      }
     },
     {
       "domain_id": "dreamstreaming",
@@ -1334,6 +1336,13 @@
       "masterbot_id": null,
       "masterbot_name": null,
       "mapping_status": "approved_collaborator_mapping",
+      "collaborator_masterbot_ids": [
+        11
+      ],
+      "collaborator_masterbot_names": [
+        "DreamContent"
+      ],
+      "related_primary_domain": "DreamContent",
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -1347,14 +1356,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [
-        11
-      ],
-      "collaborator_masterbot_names": [
-        "DreamContent"
-      ],
-      "related_primary_domain": "DreamContent"
+      }
     },
     {
       "domain_id": "dreamtravel",
@@ -1362,6 +1364,13 @@
       "masterbot_id": null,
       "masterbot_name": null,
       "mapping_status": "approved_collaborator_mapping",
+      "collaborator_masterbot_ids": [
+        28
+      ],
+      "collaborator_masterbot_names": [
+        "DreamTransport"
+      ],
+      "related_primary_domain": "DreamTransport",
       "evidence": [
         "shared/division-production-contract.ts"
       ],
@@ -1375,14 +1384,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "collaborator_masterbot_ids": [
-        28
-      ],
-      "collaborator_masterbot_names": [
-        "DreamTransport"
-      ],
-      "related_primary_domain": "DreamTransport"
+      }
     }
   ],
   "masterbots": [
@@ -1393,6 +1395,8 @@
       "primary_domain_name": "DreamFinance",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1403,9 +1407,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 2,
@@ -1414,6 +1416,8 @@
       "primary_domain_name": "DreamRealEstate",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1424,9 +1428,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 3,
@@ -1437,6 +1439,8 @@
       "collaborator_domain_ids": [
         "dreamaffiliate"
       ],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1447,9 +1451,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 4,
@@ -1461,6 +1463,8 @@
         "dreamfoundry",
         "dreamrobotics"
       ],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1471,9 +1475,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 5,
@@ -1482,6 +1484,8 @@
       "primary_domain_name": "DreamRetail",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1492,9 +1496,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 6,
@@ -1505,6 +1507,8 @@
       "collaborator_domain_ids": [
         "dreamagency"
       ],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1515,9 +1519,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 7,
@@ -1526,6 +1528,8 @@
       "primary_domain_name": "DreamData",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1536,9 +1540,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 8,
@@ -1547,6 +1549,8 @@
       "primary_domain_name": "DreamGlobal",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1557,9 +1561,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 9,
@@ -1570,6 +1572,8 @@
       "collaborator_domain_ids": [
         "dreamsaas"
       ],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1580,9 +1584,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 10,
@@ -1591,6 +1593,8 @@
       "primary_domain_name": "DreamEmpire",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1601,9 +1605,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 11,
@@ -1614,6 +1616,8 @@
       "collaborator_domain_ids": [
         "dreamstreaming"
       ],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1624,9 +1628,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 12,
@@ -1635,6 +1637,8 @@
       "primary_domain_name": "DreamTrade",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1645,9 +1649,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 13,
@@ -1656,6 +1658,8 @@
       "primary_domain_name": "DreamFlow",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1666,9 +1670,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 14,
@@ -1677,6 +1679,8 @@
       "primary_domain_name": "DreamMarket",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1687,9 +1691,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 15,
@@ -1698,6 +1700,8 @@
       "primary_domain_name": "CommandCore",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1708,9 +1712,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 16,
@@ -1719,6 +1721,8 @@
       "primary_domain_name": "GameTitan",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1729,9 +1733,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 17,
@@ -1740,6 +1742,8 @@
       "primary_domain_name": "DreamInfluence",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1750,9 +1754,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 18,
@@ -1761,6 +1763,8 @@
       "primary_domain_name": "DreamDecision",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1771,9 +1775,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 19,
@@ -1782,6 +1784,8 @@
       "primary_domain_name": "DreamOps",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1792,9 +1796,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 20,
@@ -1803,6 +1805,8 @@
       "primary_domain_name": "DreamPlanetary",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1813,9 +1817,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 21,
@@ -1824,6 +1826,8 @@
       "primary_domain_name": "DreamEntFinance",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1834,9 +1838,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 22,
@@ -1845,6 +1847,8 @@
       "primary_domain_name": "DreamCustIntel",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1855,9 +1859,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 23,
@@ -1868,6 +1870,8 @@
       "collaborator_domain_ids": [
         "dreamlicensing"
       ],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1878,9 +1882,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 24,
@@ -1889,6 +1891,8 @@
       "primary_domain_name": "DreamCyber",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1899,9 +1903,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 25,
@@ -1910,6 +1912,8 @@
       "primary_domain_name": "DreamHealth",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1920,9 +1924,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 26,
@@ -1931,6 +1933,8 @@
       "primary_domain_name": "DreamEducation",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1941,9 +1945,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 27,
@@ -1952,6 +1954,8 @@
       "primary_domain_name": "DreamConstruction",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1962,9 +1966,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 28,
@@ -1975,6 +1977,8 @@
       "collaborator_domain_ids": [
         "dreamtravel"
       ],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -1985,9 +1989,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 29,
@@ -1996,6 +1998,8 @@
       "primary_domain_name": "DreamFood",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2006,9 +2010,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 30,
@@ -2017,6 +2019,8 @@
       "primary_domain_name": "DreamScience",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2027,9 +2031,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 31,
@@ -2038,6 +2040,8 @@
       "primary_domain_name": "DreamArts",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2048,9 +2052,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 32,
@@ -2059,6 +2061,8 @@
       "primary_domain_name": "DreamProtection",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2069,9 +2073,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 33,
@@ -2080,6 +2082,8 @@
       "primary_domain_name": "DreamAgriculture",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2090,9 +2094,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 34,
@@ -2101,6 +2103,8 @@
       "primary_domain_name": "DreamMaintenance",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2111,9 +2115,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 35,
@@ -2122,6 +2124,8 @@
       "primary_domain_name": "DreamProduction",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2132,9 +2136,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 36,
@@ -2143,6 +2145,8 @@
       "primary_domain_name": "DreamSocial",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2153,9 +2157,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 37,
@@ -2164,6 +2166,8 @@
       "primary_domain_name": "DreamAdmin",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2174,9 +2178,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 38,
@@ -2185,6 +2187,8 @@
       "primary_domain_name": "DreamCrypto",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2195,9 +2199,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 39,
@@ -2206,6 +2208,8 @@
       "primary_domain_name": "DreamPayments",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2216,9 +2220,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 40,
@@ -2229,6 +2231,8 @@
       "collaborator_domain_ids": [
         "dreamfranchise"
       ],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2239,9 +2243,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 41,
@@ -2252,6 +2254,8 @@
       "collaborator_domain_ids": [
         "dreamintegrations"
       ],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2262,9 +2266,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 42,
@@ -2273,6 +2275,8 @@
       "primary_domain_name": "DreamLoans",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2283,9 +2287,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 43,
@@ -2294,6 +2296,8 @@
       "primary_domain_name": "DreamPersonalCare",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2304,9 +2308,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 44,
@@ -2315,6 +2317,8 @@
       "primary_domain_name": "DreamMilitary",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2325,9 +2329,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 45,
@@ -2336,6 +2338,8 @@
       "primary_domain_name": "DreamAgents",
       "mapping_status": "approved_primary_domain_owner",
       "collaborator_domain_ids": [],
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2346,9 +2350,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": false,
-      "available_to_all_domain_divisions": false
+      }
     },
     {
       "masterbot_id": 46,
@@ -2357,6 +2359,8 @@
       "primary_domain_name": null,
       "mapping_status": "approved_shared_platform_service",
       "collaborator_domain_ids": [],
+      "shared_platform_service": true,
+      "available_to_all_domain_divisions": true,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2367,9 +2371,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": true,
-      "available_to_all_domain_divisions": true
+      }
     },
     {
       "masterbot_id": 47,
@@ -2378,6 +2380,8 @@
       "primary_domain_name": null,
       "mapping_status": "approved_shared_platform_service",
       "collaborator_domain_ids": [],
+      "shared_platform_service": true,
+      "available_to_all_domain_divisions": true,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2388,9 +2392,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": true,
-      "available_to_all_domain_divisions": true
+      }
     },
     {
       "masterbot_id": 48,
@@ -2399,6 +2401,8 @@
       "primary_domain_name": null,
       "mapping_status": "approved_shared_platform_service",
       "collaborator_domain_ids": [],
+      "shared_platform_service": true,
+      "available_to_all_domain_divisions": true,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2409,9 +2413,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": true,
-      "available_to_all_domain_divisions": true
+      }
     },
     {
       "masterbot_id": 49,
@@ -2420,6 +2422,8 @@
       "primary_domain_name": null,
       "mapping_status": "approved_shared_platform_service",
       "collaborator_domain_ids": [],
+      "shared_platform_service": true,
+      "available_to_all_domain_divisions": true,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2430,9 +2434,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": true,
-      "available_to_all_domain_divisions": true
+      }
     },
     {
       "masterbot_id": 50,
@@ -2441,6 +2443,8 @@
       "primary_domain_name": null,
       "mapping_status": "approved_shared_platform_service",
       "collaborator_domain_ids": [],
+      "shared_platform_service": true,
+      "available_to_all_domain_divisions": true,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2451,9 +2455,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": true,
-      "available_to_all_domain_divisions": true
+      }
     },
     {
       "masterbot_id": 51,
@@ -2462,6 +2464,8 @@
       "primary_domain_name": null,
       "mapping_status": "approved_shared_platform_service",
       "collaborator_domain_ids": [],
+      "shared_platform_service": true,
+      "available_to_all_domain_divisions": true,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2472,9 +2476,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": true,
-      "available_to_all_domain_divisions": true
+      }
     },
     {
       "masterbot_id": 52,
@@ -2483,6 +2485,8 @@
       "primary_domain_name": null,
       "mapping_status": "approved_shared_platform_service",
       "collaborator_domain_ids": [],
+      "shared_platform_service": true,
+      "available_to_all_domain_divisions": true,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2493,9 +2497,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": true,
-      "available_to_all_domain_divisions": true
+      }
     },
     {
       "masterbot_id": 53,
@@ -2504,6 +2506,8 @@
       "primary_domain_name": null,
       "mapping_status": "approved_shared_platform_service",
       "collaborator_domain_ids": [],
+      "shared_platform_service": true,
+      "available_to_all_domain_divisions": true,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2514,9 +2518,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": true,
-      "available_to_all_domain_divisions": true
+      }
     },
     {
       "masterbot_id": 54,
@@ -2525,6 +2527,8 @@
       "primary_domain_name": null,
       "mapping_status": "approved_shared_platform_service",
       "collaborator_domain_ids": [],
+      "shared_platform_service": true,
+      "available_to_all_domain_divisions": true,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2535,9 +2539,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": true,
-      "available_to_all_domain_divisions": true
+      }
     },
     {
       "masterbot_id": 55,
@@ -2546,6 +2548,8 @@
       "primary_domain_name": null,
       "mapping_status": "approved_shared_platform_service",
       "collaborator_domain_ids": [],
+      "shared_platform_service": true,
+      "available_to_all_domain_divisions": true,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2556,9 +2560,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": true,
-      "available_to_all_domain_divisions": true
+      }
     },
     {
       "masterbot_id": 56,
@@ -2567,6 +2569,8 @@
       "primary_domain_name": null,
       "mapping_status": "approved_shared_platform_service",
       "collaborator_domain_ids": [],
+      "shared_platform_service": true,
+      "available_to_all_domain_divisions": true,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2577,9 +2581,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": true,
-      "available_to_all_domain_divisions": true
+      }
     },
     {
       "masterbot_id": 57,
@@ -2588,6 +2590,8 @@
       "primary_domain_name": null,
       "mapping_status": "approved_shared_platform_service",
       "collaborator_domain_ids": [],
+      "shared_platform_service": true,
+      "available_to_all_domain_divisions": true,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2598,9 +2602,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": true,
-      "available_to_all_domain_divisions": true
+      }
     },
     {
       "masterbot_id": 58,
@@ -2609,6 +2611,8 @@
       "primary_domain_name": null,
       "mapping_status": "approved_shared_platform_service",
       "collaborator_domain_ids": [],
+      "shared_platform_service": true,
+      "available_to_all_domain_divisions": true,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2619,9 +2623,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": true,
-      "available_to_all_domain_divisions": true
+      }
     },
     {
       "masterbot_id": 59,
@@ -2630,6 +2632,8 @@
       "primary_domain_name": null,
       "mapping_status": "approved_shared_platform_service",
       "collaborator_domain_ids": [],
+      "shared_platform_service": true,
+      "available_to_all_domain_divisions": true,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2640,9 +2644,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": true,
-      "available_to_all_domain_divisions": true
+      }
     },
     {
       "masterbot_id": 60,
@@ -2651,6 +2653,8 @@
       "primary_domain_name": null,
       "mapping_status": "approved_shared_platform_service",
       "collaborator_domain_ids": [],
+      "shared_platform_service": true,
+      "available_to_all_domain_divisions": true,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2661,9 +2665,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": true,
-      "available_to_all_domain_divisions": true
+      }
     },
     {
       "masterbot_id": 61,
@@ -2672,6 +2674,8 @@
       "primary_domain_name": null,
       "mapping_status": "approved_shared_platform_service",
       "collaborator_domain_ids": [],
+      "shared_platform_service": true,
+      "available_to_all_domain_divisions": true,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2682,9 +2686,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": true,
-      "available_to_all_domain_divisions": true
+      }
     },
     {
       "masterbot_id": 62,
@@ -2693,6 +2695,8 @@
       "primary_domain_name": null,
       "mapping_status": "approved_shared_platform_service",
       "collaborator_domain_ids": [],
+      "shared_platform_service": true,
+      "available_to_all_domain_divisions": true,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2703,9 +2707,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": true,
-      "available_to_all_domain_divisions": true
+      }
     },
     {
       "masterbot_id": 63,
@@ -2714,6 +2716,8 @@
       "primary_domain_name": null,
       "mapping_status": "approved_shared_platform_service",
       "collaborator_domain_ids": [],
+      "shared_platform_service": true,
+      "available_to_all_domain_divisions": true,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2724,9 +2728,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": true,
-      "available_to_all_domain_divisions": true
+      }
     },
     {
       "masterbot_id": 64,
@@ -2735,6 +2737,8 @@
       "primary_domain_name": null,
       "mapping_status": "approved_shared_platform_service",
       "collaborator_domain_ids": [],
+      "shared_platform_service": true,
+      "available_to_all_domain_divisions": true,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2745,9 +2749,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": true,
-      "available_to_all_domain_divisions": true
+      }
     },
     {
       "masterbot_id": 65,
@@ -2756,6 +2758,8 @@
       "primary_domain_name": null,
       "mapping_status": "approved_shared_platform_service",
       "collaborator_domain_ids": [],
+      "shared_platform_service": true,
+      "available_to_all_domain_divisions": true,
       "review_required": false,
       "owner_approval": {
         "approval_record_id": "chat-approval-2026-12-07-01",
@@ -2766,9 +2770,7 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      },
-      "shared_platform_service": true,
-      "available_to_all_domain_divisions": true
+      }
     }
   ]
 }

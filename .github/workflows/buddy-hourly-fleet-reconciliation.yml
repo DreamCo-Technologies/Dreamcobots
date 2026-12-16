@@ -1,0 +1,115 @@
+name: Buddy Hourly Fleet Reconciliation
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+  actions: read
+  checks: read
+
+concurrency:
+  group: buddy-hourly-fleet-reconciliation
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    name: Scan overlap, stale PRs, and existing failures
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout current main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Authenticate read-only GitHub CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh auth status
+
+      - name: Install test runner
+        run: python -m pip install --disable-pip-version-check "pytest>=8,<10"
+
+      - name: Test reconciliation heuristics
+        run: python -m pytest -q tests/test_buddy_hourly_reconciliation.py
+
+      - name: Audit Actions workflow definitions and command coverage
+        id: actions_audit
+        continue-on-error: true
+        run: python tools/audit_actions_health.py
+
+      - name: Audit every registered builder bot and specialist agent
+        id: agents_audit
+        continue-on-error: true
+        run: python tools/audit_all_bots_categories_and_agents.py
+
+      - name: Build schema-checked builder-bot and 120-model taxonomy index
+        id: taxonomy_index
+        continue-on-error: true
+        run: |
+          python -m py_compile tools/build_builder_bot_taxonomy_index.py
+          python tools/build_builder_bot_taxonomy_index.py
+
+      - name: Reconcile open work and recent failures
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python -m py_compile tools/buddy_hourly_reconciliation.py
+          python tools/buddy_hourly_reconciliation.py --output reports/buddy-hourly-reconciliation.json
+
+      - name: Build unified Actions, Issues, and builder-agent incident queue
+        id: orchestrator
+        continue-on-error: true
+        run: |
+          python -m py_compile tools/buddy_repair_orchestrator.py
+          python tools/buddy_repair_orchestrator.py
+
+      - name: Preserve audit outcomes as a failing signal when a source audit is blocked
+        if: always()
+        env:
+          ACTIONS_AUDIT_OUTCOME: ${{ steps.actions_audit.outcome }}
+          AGENTS_AUDIT_OUTCOME: ${{ steps.agents_audit.outcome }}
+          TAXONOMY_INDEX_OUTCOME: ${{ steps.taxonomy_index.outcome }}
+          ORCHESTRATOR_OUTCOME: ${{ steps.orchestrator.outcome }}
+        run: |
+          printf '%s\n' "- Actions source audit: **$ACTIONS_AUDIT_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "- Builder/agent inventory audit: **$AGENTS_AUDIT_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "- Builder taxonomy index: **$TAXONOMY_INDEX_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "- Unified incident orchestrator: **$ORCHESTRATOR_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$ACTIONS_AUDIT_OUTCOME" != "success" ] || [ "$AGENTS_AUDIT_OUTCOME" != "success" ] || [ "$TAXONOMY_INDEX_OUTCOME" != "success" ] || [ "$ORCHESTRATOR_OUTCOME" != "success" ]; then
+            echo "One or more source audits reported blockers; inspect the uploaded report artifacts."
+            exit 1
+          fi
+
+      - name: Upload reconciliation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buddy-hourly-reconciliation-${{ github.run_id }}
+          path: |
+            reports/buddy-hourly-reconciliation.json
+            reports/ACTIONS_HEALTH_REPORT.md
+            reports/BOT_ACCOUNTING_PLACEMENT_AUDIT.md
+            reports/BOT_DIVISION_PLACEMENT_AUDIT.md
+            reports/BUILDER_BOT_TAXONOMY_INDEX.md
+            reports/BUDDY_INCIDENT_ORCHESTRATOR.md
+            reports/buddy-incident-orchestrator.json
+            config/generated/builder-bot-taxonomy-index.json
+            config/generated/actions-health-report.json
+            config/generated/bot-accounting-placement-audit.json
+            config/generated/bot-division-placement-audit.json
+          if-no-files-found: warn
+          retention-days: 30

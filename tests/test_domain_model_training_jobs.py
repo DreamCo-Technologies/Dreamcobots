@@ -58,7 +58,7 @@ class DomainTrainingJobTests(unittest.TestCase):
         return {"domain-train": train, "domain-holdout": holdout}
 
 
-class DomainModelTrainingTests(unittest.TestCase):
+class DomainModelTrainingTests(DomainTrainingJobTests):
     def test_all_55_domains_have_independent_45038208_targets(self):
         from buddy.datasets.domain_training_jobs import DOMAIN_REGISTRY
         import json

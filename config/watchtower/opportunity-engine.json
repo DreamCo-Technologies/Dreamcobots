@@ -22,7 +22,13 @@
     "implicit_provider_fallback": false,
     "hustle_freebie_policy": "config/watchtower/hustle-freebie-policy.json",
     "civic_opportunity_sources": "config/watchtower/civic-opportunity-sources.json",
-    "civic_opportunity_policy": "config/watchtower/civic-opportunity-policy.json"
+    "civic_opportunity_policy": "config/watchtower/civic-opportunity-policy.json",
+    "211_coverage_registry": "config/watchtower/211-coverage-registry.json",
+    "consent_aware_matcher": "stages/09_watchtower/government_opportunity_matcher.py",
+    "specialist_agent_extension": "buddy/hustler_rnd/dispatcher.py",
+    "specialist_curriculum": "config/buddy_hustler_curriculum.json",
+    "second_scheduler": false,
+    "second_evidence_ledger": false
   },
   "lanes": {
     "shopping": {
@@ -42,7 +48,10 @@
         "historical_price_comparison",
         "cart_total_ranking",
         "median_reference_price",
-        "eligibility_aware_cart_comparison"
+        "eligibility_aware_cart_comparison",
+        "price_gap_analysis",
+        "product_arbitrage_research",
+        "bundle_opportunity_analysis"
       ],
       "minimum_history_distinct_days": 3
     },
@@ -82,7 +91,11 @@
         "side_hustle_discovery",
         "net_earnings_estimation_from_supplied_costs",
         "scam_red_flag_triage",
-        "source_provenance"
+        "source_provenance",
+        "micro_saas_opportunity_validation",
+        "b2b_problem_research",
+        "content_opportunity_discovery",
+        "pricing_and_unit_economics"
       ],
       "requires_human_review": true,
       "application_automation_enabled": false,
@@ -119,7 +132,9 @@
       "collaborator": "DreamFinance",
       "capabilities": [
         "211_style_local_referrals",
-        "food_housing_utility_health_transportation_support"
+        "food_housing_utility_health_transportation_support",
+        "county_scoped_211_coverage_verification",
+        "service_category_coverage_gaps"
       ],
       "requires_official_source_provenance": true,
       "eligibility_guaranteed": false,
@@ -146,7 +161,8 @@
         "sam_entity_registration_checklist",
         "naics_and_solicitation_matching",
         "apex_accelerator_referrals",
-        "prime_and_subcontract_opportunities"
+        "prime_and_subcontract_opportunities",
+        "consent_aware_applicant_and_jurisdiction_matching"
       ],
       "requires_official_source_provenance": true,
       "eligibility_guaranteed": false,
@@ -161,7 +177,9 @@
         "loan_and_microloan_comparison",
         "research_funding",
         "tax_credit_and_investment_pathways",
-        "funding_stack_planning"
+        "funding_stack_planning",
+        "consent_aware_profile_matching",
+        "source_freshness_reporting"
       ],
       "requires_official_source_provenance": true,
       "eligibility_guaranteed": false,
@@ -190,7 +208,12 @@
         "patent_pro_bono_referrals",
         "sbir_sttr_discovery",
         "prototype_and_commercialization_planning",
-        "licensing_and_partner_paths"
+        "licensing_and_partner_paths",
+        "biomedical_literature_synthesis",
+        "genomics_research_discovery",
+        "triz_invention_framing",
+        "prior_art_gap_analysis",
+        "simulation_test_planning"
       ],
       "requires_official_source_provenance": true,
       "eligibility_guaranteed": false,
@@ -211,7 +234,30 @@
     "scam_detection_is_definitive": false,
     "eligibility_determined_without_agency_confirmation": false,
     "application_submission_enabled": false,
-    "exhaustive_government_program_coverage_claimed": false
+    "exhaustive_government_program_coverage_claimed": false,
+    "211_nationwide_completeness_claimed": false,
+    "profile_matching_requires_field_consent": true
   },
-  "enterprise_consumer": "DreamEntFinance"
+  "enterprise_consumer": "DreamEntFinance",
+  "hustler_rnd_extension": {
+    "status": "implemented_offline_unverified",
+    "agent_dispatcher": "buddy/hustler_rnd/dispatcher.py",
+    "revenue_router": "stages/09_watchtower/hustle_router.py",
+    "evidence_ledger": "stages/09_watchtower/opportunity_engine.py",
+    "modes": [
+      "autonomous_revenue",
+      "rnd_invention"
+    ],
+    "no_second_scheduler": true,
+    "no_second_evidence_ledger": true,
+    "scheduled_execution_enabled": false,
+    "provider_connections_verified": false,
+    "external_side_effects_enabled": false,
+    "clinical_claims_authorized": false,
+    "patentability_established": false,
+    "training_eligibility_requires_separate_rights_review": true,
+    "rights_verifier_configured": false,
+    "finding_authorizer_configured": false,
+    "source_authorizers_configured": false
+  }
 }

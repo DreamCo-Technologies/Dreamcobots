@@ -243,10 +243,28 @@ test("Command Center records enforce database owner RLS on every private route",
   assert.match(storage, /export async function withBuddyConversationOwner/);
 
   const start = routes.indexOf('app.get("/api/command-center/records"');
-  const end = routes.indexOf("const localTestEntitlement", start);
+  const end = routes.indexOf('app.post("/api/buddy/memory/save"', start);
   assert.ok(start >= 0 && end > start, "private Command Center routes must remain grouped");
   const privateRoutes = routes.slice(start, end);
   assert.equal((privateRoutes.match(/withBuddyConversationOwner\(identity\.ownerId/g) ?? []).length, 5);
   assert.doesNotMatch(privateRoutes, /db\.(?:select|insert|delete)\(\s*\)\.from\(commandCenterRecords\)/);
   assert.doesNotMatch(privateRoutes, /db\.(?:insert|delete)\(commandCenterRecords\)/);
+});
+
+
+test("Buddy memory routes use the owner-scoped RLS transaction", () => {
+  const start = routes.indexOf('app.post("/api/buddy/memory/save"');
+  const end = routes.indexOf('app.post("/api/buddy/refactor"', start);
+  assert.ok(start >= 0 && end > start, "private Buddy memory routes must remain grouped");
+  const memoryRoutes = routes.slice(start, end);
+  for (const route of [
+    'app.post("/api/buddy/memory/save"',
+    'app.get("/api/buddy/memory"',
+    'app.delete("/api/buddy/memory/:id"',
+  ]) {
+    assert.ok(memoryRoutes.includes(route), `missing owner-scoped route: ${route}`);
+  }
+  assert.equal((memoryRoutes.match(/getAuthenticatedOAuthIdentity\(req\)/g) ?? []).length, 3);
+  assert.equal((memoryRoutes.match(/withBuddyConversationOwner\(identity\.ownerId/g) ?? []).length, 3);
+  assert.doesNotMatch(memoryRoutes, /db\\.(?:select|insert|delete)\\(\\s*\\)\\.from\\(commandCenterRecords\\)/);
 });

@@ -120,7 +120,7 @@ jobs:
               raise SystemExit("requested model/division identity does not match the recipe")
           if recipe.get("offline_runtime", {}).get("backend") != "native_pytorch" or recipe.get("offline_runtime", {}).get("huggingface_dependencies_allowed") is not False:
               raise SystemExit("native offline runtime contract is required")
-          if recipe.get("architecture", {}).get("parameters_target") != 45000000 or recipe.get("architecture", {}).get("parameter_tolerance_fraction") != 0:
+          if recipe.get("architecture", {}).get("parameters_target") != 45038208 or recipe.get("architecture", {}).get("parameter_tolerance_fraction") != 0:
               raise SystemExit("exact 45M full-weight recipe is required")
           if recipe.get("independent_model_contract", {}).get("independent_full_weights") is not True or recipe.get("independent_model_contract", {}).get("shared_trainable_weights") is not False:
               raise SystemExit("shared or adapter-only weights are not eligible")

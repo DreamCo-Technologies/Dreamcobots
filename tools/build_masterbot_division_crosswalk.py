@@ -149,6 +149,8 @@ def build_crosswalk(masterbot_doc: dict[str, Any], domain_names: list[str],
             "MasterBots 46-65 are shared-platform services available to all 55 domains and have no primary domain owner.",
             "Each of the first 45 MasterBots has at most one primary domain; collaborator relationships are separate.",
             "Mapping approval does not imply training, runtime integration, evaluation, or production readiness.",
+            "Domain division numbers are a separate namespace from MasterBot numeric IDs; the user-authorized biomedical IDs do not reassign MasterBot identities.",
+            "DreamHealth domain division 48 and DreamScience domain division 47 retain MasterBot primary mappings 25 and 30; MasterBot IDs 47 and 48 remain DreamBenchmark and DreamKnowledge.",
         ]
     else:
         counts = {

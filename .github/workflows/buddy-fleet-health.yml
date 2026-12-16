@@ -2,6 +2,19 @@ name: Buddy Fleet Health
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'bots/**'
+      - 'App_bots/**'
+      - 'buddy/**'
+      - 'buddy_os/**'
+      - 'tools/generate_bot_fleet_catalog.ts'
+      - 'tools/generate_buddy_fleet_quality_program.ts'
+      - '.github/workflows/buddy-fleet-health.yml'
+      - 'tests/bot-fleet-catalog.test.ts'
+      - 'tests/fleet-runtime.test.ts'
+      - 'tests/test_buddy_fleet_health_workflow.py'
   schedule:
     - cron: '41 4 * * *'
   push:
@@ -45,6 +58,10 @@ jobs:
         run: python3 -m unittest discover -s tests -p 'test_buddy_fleet_health_workflow.py' -v
       - name: Regenerate deterministic fleet catalog
         run: npx tsx tools/generate_bot_fleet_catalog.ts
+      - name: Regenerate dependent fleet-quality and calculator contracts
+        run: |
+          npx tsx tools/generate_buddy_fleet_quality_program.ts
+          python3 tools/generate_buddy_bot_calculators.py
       - name: Validate fleet catalog
         run: npm run buddy:fleet
       - name: Validate fleet quality contracts

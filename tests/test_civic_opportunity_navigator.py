@@ -107,6 +107,73 @@ class CivicOpportunityTests(unittest.TestCase):
         self.assertTrue(any("WIOA" in step.description for step in workforce.steps))
         self.assertTrue(any("NIGP" in step.description for step in procurement.steps))
 
+    def test_janesville_city_service_path_uses_exact_city_sources(self):
+        path = MODULE.build_jurisdiction_service_checklist(
+            "US-WI-ROCK-JANESVILLE", "community_support", self.catalog,
+        )
+        self.assertIn("wi-janesville-services", path.source_ids)
+        self.assertIn("wi-janesville-service-directory", path.source_ids)
+        self.assertTrue(all(step.official_url.startswith("https://") for step in path.steps))
+        self.assertFalse(path.application_submitted)
+
+    def test_rock_county_procurement_path_uses_county_bid_sources(self):
+        path = MODULE.build_jurisdiction_service_checklist(
+            "US-WI-ROCK", "government_contracts", self.catalog,
+        )
+        self.assertIn("wi-rock-purchasing", path.source_ids)
+        self.assertIn("wi-rock-current-bids", path.source_ids)
+        self.assertTrue(any("solicitation" in caution.lower() for caution in path.cautions))
+
+    def test_jurisdiction_path_does_not_fall_back_to_neighbor_or_parent_sources(self):
+        with self.assertRaisesRegex(ValueError, "no curated"):
+            MODULE.build_jurisdiction_service_checklist(
+                "US-WI-ROCK-NOT-A-CITY", "community_support", self.catalog,
+            )
+
+    def test_rock_county_211_path_requires_explicit_county_registry_match(self):
+        registry = json.loads((ROOT / "config/watchtower/211-coverage-registry.json").read_text())
+        path = MODULE.build_county_211_checklist("WI", "Rock County", registry)
+        self.assertEqual(path.lane, "community_support")
+        self.assertEqual(path.source_ids, ("united_way_dane_county_211",))
+        self.assertTrue(any("category" in caution.lower() for caution in path.cautions))
+        self.assertFalse(path.eligibility_determined)
+        self.assertFalse(path.application_submitted)
+
+    def test_211_path_never_infers_neighbor_county(self):
+        registry = json.loads((ROOT / "config/watchtower/211-coverage-registry.json").read_text())
+        with self.assertRaisesRegex(ValueError, "not catalogued"):
+            MODULE.build_county_211_checklist("WI", "Not a Wisconsin County", registry)
+
+    def test_hierarchical_funding_checklist_searches_exact_local_state_federal_and_global_sources(self):
+        result = MODULE.build_jurisdiction_chain_checklist(
+            ["US-WI-ROCK-JANESVILLE", "US-WI-ROCK", "US-WI", "US", "MULTI"],
+            "grants_and_funding",
+            self.catalog,
+        )
+        self.assertIn("wi-rock-community-funding", result["source_ids"])
+        self.assertIn("wi-dwd-funding", result["source_ids"])
+        self.assertIn("us-grants-gov", result["source_ids"])
+        self.assertIn("multi-eu-grants", result["source_ids"])
+        self.assertIn("US-WI-ROCK-JANESVILLE", result["unmapped_jurisdictions"])
+        self.assertFalse(result["application_submitted"])
+        self.assertFalse(result["eligibility_determined"])
+
+    def test_hierarchical_checklist_reports_gaps_without_geographic_fallback(self):
+        result = MODULE.build_jurisdiction_chain_checklist(
+            ["UNMAPPED-LOCALITY", "US"],
+            "public_benefits",
+            self.catalog,
+        )
+        self.assertEqual(result["unmapped_jurisdictions"], ["UNMAPPED-LOCALITY"])
+        self.assertEqual(result["covered_jurisdictions"], ["US"])
+        self.assertFalse(any("UNMAPPED-LOCALITY" == step["jurisdiction_id"] for step in result["steps"]))
+
+    def test_hierarchical_checklist_rejects_duplicate_or_empty_jurisdiction_ids(self):
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            MODULE.build_jurisdiction_chain_checklist(["US", "US"], "public_benefits", self.catalog)
+        with self.assertRaisesRegex(ValueError, "non-empty"):
+            MODULE.build_jurisdiction_chain_checklist([], "public_benefits", self.catalog)
+
     def test_unknown_registration_kind_is_rejected(self):
         with self.assertRaises(ValueError):
             MODULE.build_registration_checklist("unknown")
@@ -120,6 +187,8 @@ class CivicOpportunityTests(unittest.TestCase):
         self.assertGreaterEqual(len(coverage["service_categories"]), 40)
         self.assertIn("local_211_rule", coverage)
         self.assertIn("never claim all services are covered", coverage["completeness_rule"].lower())
+        self.assertIn("freshness", coverage["completeness_rule"].lower())
+        self.assertIn("unknown, unavailable, stale and unverified states", coverage["completeness_rule"].lower())
 
     def test_profile_matching_and_funding_opportunity_types_are_distinct(self):
         navigator = json.loads((ROOT / "config/buddy-211-government-service-navigator.json").read_text())

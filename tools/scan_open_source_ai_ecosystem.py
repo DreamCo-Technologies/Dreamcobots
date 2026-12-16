@@ -23,8 +23,21 @@ def get_json(url: str, headers: dict[str, str] | None = None) -> object:
         return json.loads(response.read().decode("utf-8"))
 
 
-def hf_list(kind: str, limit: int = 100) -> list[dict]:
-    query = urllib.parse.urlencode({"limit": limit, "sort": "lastModified", "direction": -1, "full": "true"})
+MODEL_TASK_TAGS = [
+    "text-generation", "text2text-generation", "image-text-to-text", "text-to-image",
+    "image-to-image", "image-classification", "object-detection", "visual-question-answering",
+    "document-question-answering", "automatic-speech-recognition", "text-to-speech",
+    "text-to-audio", "audio-to-audio", "translation", "summarization",
+    "feature-extraction", "sentence-similarity", "token-classification",
+    "video-classification", "depth-estimation", "zero-shot-image-classification",
+]
+
+
+def hf_list(kind: str, limit: int = 100, pipeline_tag: str | None = None) -> list[dict]:
+    params = {"limit": limit, "sort": "lastModified", "direction": -1, "full": "true"}
+    if pipeline_tag:
+        params["pipeline_tag"] = pipeline_tag
+    query = urllib.parse.urlencode(params)
     data = get_json(f"https://huggingface.co/api/{kind}?{query}")
     return data if isinstance(data, list) else []
 
@@ -91,10 +104,32 @@ def main() -> int:
     datasets: list[dict] = []
     repos: list[dict] = []
 
+    target_config_path = ROOT / "config" / "model-hub-scan-targets.json"
+    target_config = json.loads(target_config_path.read_text(encoding="utf-8"))
+    source_inventory = target_config.get("hubs", [])
+
+    for task_tag in MODEL_TASK_TAGS:
+        try:
+            models.extend(
+                normalize_hf(row, "model")
+                for row in hf_list("models", 100, task_tag)
+                if isinstance(row, dict)
+            )
+        except Exception as exc:
+            errors.append({"source": "huggingface_models", "task_tag": task_tag, "error": str(exc)})
+        time.sleep(0.15)
+    # Include recently updated general models not captured by the task-tag queries.
     try:
-        models = [normalize_hf(row, "model") for row in hf_list("models", 100) if isinstance(row, dict)]
+        models.extend(normalize_hf(row, "model") for row in hf_list("models", 100) if isinstance(row, dict))
     except Exception as exc:
-        errors.append({"source": "huggingface_models", "error": str(exc)})
+        errors.append({"source": "huggingface_models_recent", "error": str(exc)})
+    model_deduped = {}
+    for row in models:
+        key = row.get("id")
+        if key:
+            model_deduped[key] = row
+    models = sorted(model_deduped.values(), key=lambda row: (row.get("last_modified") or "", row.get("downloads") or 0), reverse=True)
+
     time.sleep(0.2)
     try:
         datasets = [normalize_hf(row, "dataset") for row in hf_list("datasets", 100) if isinstance(row, dict)]
@@ -132,6 +167,8 @@ def main() -> int:
         "network_scan": True,
         "metadata_only": True,
         "counts": {"models": len(models), "datasets": len(datasets), "repositories": len(repos), "errors": len(errors)},
+        "source_inventory": source_inventory,
+        "scan_coverage": {"live_metadata_scans": ["huggingface_models_by_task", "huggingface_datasets", "github_repositories"], "huggingface_task_tags": MODEL_TASK_TAGS, "catalog_only_sources": [item.get("id") for item in source_inventory if item.get("scan") == "catalog_only"], "retired_sources": target_config.get("retired_sources", [])},
         "models": models,
         "datasets": datasets,
         "repositories": repos,

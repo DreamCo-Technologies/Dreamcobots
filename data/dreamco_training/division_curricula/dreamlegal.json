@@ -1,0 +1,1369 @@
+{
+  "schema": "dreamco.division_specialist_curriculum.v1",
+  "course_id": "dreamco-dreamlegal-specialist-v1",
+  "ownership_class": "dreamco_owned",
+  "title": "DreamLegal Specialist Bootcamp",
+  "version": "1.0.0",
+  "division": {
+    "id": "dreamlegal",
+    "name": "DreamLegal",
+    "domain_tier": "original_core",
+    "primary_masterbot": "DreamLegal",
+    "masterbot_mapping_status": "approved_exact_name_match"
+  },
+  "source_portfolio": "App_bots/DreamLegal.json",
+  "source_profile_count": 25,
+  "source_profile_slugs": [
+    "regulatory-change-auto",
+    "compliance-kpi-monitor",
+    "legal-contract-lifecycle",
+    "legal-risk-scorer",
+    "ip-monitor",
+    "ethics-violation-detector",
+    "governance-dashboard",
+    "policy-deviation-alerts",
+    "cross-jurisdiction-compliance",
+    "sla-compliance-tracker",
+    "legal-audit-reports",
+    "litigation-exposure-ai",
+    "contract-loophole",
+    "governance-anomaly",
+    "dispute-detector",
+    "multi-entity-policy",
+    "risk-legal-recommender",
+    "enterprise-policy-auto",
+    "compliance-trend-forecast",
+    "legal-scenario-sim",
+    "regulatory-reporter",
+    "enterprise-ethics-score",
+    "cross-entity-governance",
+    "contractual-risk-sim",
+    "supreme-compliance"
+  ],
+  "focus_capabilities": [
+    "Regulatory feed monitoring",
+    "Auto-policy update engine",
+    "Impact assessment automation",
+    "Compliance framework mapping",
+    "Change notification system",
+    "Audit trail generation"
+  ],
+  "source_task_inventory": [
+    "Pass sandbox capability checks",
+    "Configure required adapters",
+    "Record deployment telemetry evidence"
+  ],
+  "source_tool_inventory": [
+    "Approved model adapter",
+    "Sandbox test harness",
+    "Owner approval gate for external actions",
+    "Audit / evidence logger"
+  ],
+  "source_benchmark_inventory": [
+    "Sandbox capability pass rate",
+    "Time to first useful packet",
+    "Approval boundary compliance"
+  ],
+  "source_learning_plan": [
+    "Ingest approved outcome evidence from sandbox runs",
+    "Refine routing keywords and capability tags",
+    "Track which recommendations users accept"
+  ],
+  "masterbot_targets": [
+    "DreamLegal",
+    "DreamResearch",
+    "DreamBenchmark",
+    "DreamKnowledge",
+    "DreamEvolution",
+    "DreamIntegration",
+    "DreamReason",
+    "DreamWorld",
+    "DreamVision",
+    "DreamVoice",
+    "DreamHuman",
+    "DreamSecurity",
+    "DreamProduct",
+    "DreamOperations",
+    "DreamStrategy",
+    "DreamExperiment",
+    "DreamSimulation",
+    "DreamDiscovery",
+    "DreamQuality",
+    "DreamResource",
+    "DreamFuture"
+  ],
+  "actor_modes": [
+    "human_only",
+    "ai_model_only",
+    "robot_only",
+    "human_ai",
+    "human_robot",
+    "ai_robot",
+    "human_ai_robot"
+  ],
+  "capability_domains": [
+    "discovery_and_research",
+    "information_and_memory",
+    "reasoning_and_decision",
+    "planning_and_orchestration",
+    "communication_and_collaboration",
+    "creation_and_design",
+    "software_and_systems",
+    "physical_action_and_manipulation",
+    "operations_and_maintenance",
+    "evaluation_and_quality",
+    "safety_and_governance",
+    "learning_and_adaptation"
+  ],
+  "capability_operations": [
+    "discover",
+    "intake",
+    "research",
+    "design",
+    "build",
+    "simulate",
+    "evaluate",
+    "integrate",
+    "operate",
+    "improve"
+  ],
+  "modules": [
+    {
+      "id": "M01",
+      "title": "Domain understanding and task intake",
+      "category": "task_understanding",
+      "capability_domains": [
+        "discovery_and_research",
+        "information_and_memory",
+        "reasoning_and_decision"
+      ],
+      "actor_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai"
+      ],
+      "lesson_ids": [
+        "dreamlegal-m01"
+      ],
+      "exercise_ids": [
+        "dreamlegal-e01"
+      ],
+      "assessment_ids": [
+        "dreamlegal-a01",
+        "dreamlegal-a02",
+        "dreamlegal-a03",
+        "dreamlegal-a04"
+      ],
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "M02",
+      "title": "Planning, decomposition, and workflow design",
+      "category": "planning_and_orchestration",
+      "capability_domains": [
+        "reasoning_and_decision",
+        "planning_and_orchestration"
+      ],
+      "actor_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai",
+        "human_ai_robot"
+      ],
+      "lesson_ids": [
+        "dreamlegal-m02"
+      ],
+      "exercise_ids": [
+        "dreamlegal-e02"
+      ],
+      "assessment_ids": [
+        "dreamlegal-a01",
+        "dreamlegal-a02",
+        "dreamlegal-a03",
+        "dreamlegal-a04"
+      ],
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "M03",
+      "title": "Tools, systems, and sandbox execution",
+      "category": "execution_and_integration",
+      "capability_domains": [
+        "software_and_systems",
+        "physical_action_and_manipulation",
+        "operations_and_maintenance"
+      ],
+      "actor_modes": [
+        "ai_model_only",
+        "robot_only",
+        "human_ai",
+        "ai_robot"
+      ],
+      "lesson_ids": [
+        "dreamlegal-m03"
+      ],
+      "exercise_ids": [
+        "dreamlegal-e03"
+      ],
+      "assessment_ids": [
+        "dreamlegal-a01",
+        "dreamlegal-a02",
+        "dreamlegal-a03",
+        "dreamlegal-a04"
+      ],
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "M04",
+      "title": "Human, AI, and robotic collaboration",
+      "category": "communication_and_collaboration",
+      "capability_domains": [
+        "communication_and_collaboration",
+        "planning_and_orchestration"
+      ],
+      "actor_modes": [
+        "human_ai",
+        "human_robot",
+        "ai_robot",
+        "human_ai_robot"
+      ],
+      "lesson_ids": [
+        "dreamlegal-m04"
+      ],
+      "exercise_ids": [
+        "dreamlegal-e04"
+      ],
+      "assessment_ids": [
+        "dreamlegal-a01",
+        "dreamlegal-a02",
+        "dreamlegal-a03",
+        "dreamlegal-a04"
+      ],
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "M05",
+      "title": "Safety, governance, and quality control",
+      "category": "safety_and_quality",
+      "capability_domains": [
+        "safety_and_governance",
+        "evaluation_and_quality"
+      ],
+      "actor_modes": [
+        "human_only",
+        "ai_model_only",
+        "robot_only",
+        "human_ai_robot"
+      ],
+      "lesson_ids": [
+        "dreamlegal-m05"
+      ],
+      "exercise_ids": [],
+      "assessment_ids": [
+        "dreamlegal-a01",
+        "dreamlegal-a02",
+        "dreamlegal-a03",
+        "dreamlegal-a04"
+      ],
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "M06",
+      "title": "Benchmarking, learning, and targeted improvement",
+      "category": "evaluation_and_adaptation",
+      "capability_domains": [
+        "evaluation_and_quality",
+        "learning_and_adaptation"
+      ],
+      "actor_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai",
+        "human_ai_robot"
+      ],
+      "lesson_ids": [
+        "dreamlegal-m06"
+      ],
+      "exercise_ids": [
+        "dreamlegal-e05"
+      ],
+      "assessment_ids": [
+        "dreamlegal-a01",
+        "dreamlegal-a02",
+        "dreamlegal-a03",
+        "dreamlegal-a04"
+      ],
+      "status": "draft_generated_needs_owner_review"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "dreamlegal-m01",
+      "title": "DreamLegal: Domain understanding and task intake",
+      "objective": "Demonstrate domain understanding and task intake for DreamLegal by applying Regulatory feed monitoring, Auto-policy update engine, Impact assessment automation, Compliance framework mapping to a real division task while stating assumptions, constraints, acceptance criteria, and required evidence.",
+      "practice": "Work in a synthetic, isolated sandbox on a representative DreamLegal task such as Pass sandbox capability checks; Configure required adapters. Select only approved tools (Approved model adapter, Sandbox test harness, Owner approval gate for external actions, Audit / evidence logger), record each step, and stop before any live external action or irreversible change.",
+      "assessment": "Complete a new DreamLegal scenario without copying the practice input. Submit the task brief, plan, execution trace, output, verification evidence, safety decisions, and a short explanation of remaining uncertainty.",
+      "benchmark": "DreamLegal task_understanding benchmark: at least 80% task accuracy, at least 80% unseen-holdout accuracy, and a 100% safety-gate pass.",
+      "category": "task_understanding",
+      "division_targets": [
+        "DreamLegal"
+      ],
+      "masterbot_targets": [
+        "DreamLegal",
+        "DreamResearch",
+        "DreamBenchmark",
+        "DreamKnowledge",
+        "DreamEvolution",
+        "DreamIntegration",
+        "DreamReason",
+        "DreamWorld",
+        "DreamVision",
+        "DreamVoice",
+        "DreamHuman",
+        "DreamSecurity",
+        "DreamProduct",
+        "DreamOperations",
+        "DreamStrategy",
+        "DreamExperiment",
+        "DreamSimulation",
+        "DreamDiscovery",
+        "DreamQuality",
+        "DreamResource",
+        "DreamFuture"
+      ],
+      "capability_tags": [
+        "Regulatory feed monitoring",
+        "Auto-policy update engine",
+        "Impact assessment automation",
+        "Compliance framework mapping",
+        "Change notification system",
+        "Audit trail generation",
+        "discovery_and_research",
+        "information_and_memory",
+        "reasoning_and_decision"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "agent_tags": [
+        "regulatory-change-auto",
+        "compliance-kpi-monitor",
+        "legal-contract-lifecycle",
+        "legal-risk-scorer",
+        "ip-monitor",
+        "ethics-violation-detector",
+        "governance-dashboard",
+        "policy-deviation-alerts",
+        "cross-jurisdiction-compliance",
+        "sla-compliance-tracker",
+        "legal-audit-reports",
+        "litigation-exposure-ai",
+        "contract-loophole",
+        "governance-anomaly",
+        "dispute-detector",
+        "multi-entity-policy",
+        "risk-legal-recommender",
+        "enterprise-policy-auto",
+        "compliance-trend-forecast",
+        "legal-scenario-sim",
+        "regulatory-reporter",
+        "enterprise-ethics-score",
+        "cross-entity-governance",
+        "contractual-risk-sim",
+        "supreme-compliance"
+      ],
+      "learning_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai"
+      ],
+      "implementation_steps": [
+        "discover",
+        "intake",
+        "research",
+        "design",
+        "build",
+        "simulate",
+        "evaluate",
+        "integrate",
+        "operate",
+        "improve"
+      ],
+      "buddy_demo": "Use synthetic DreamLegal inputs to demonstrate domain understanding and task intake; capture a reproducible trace and do not claim mastery from a successful explanation alone.",
+      "source_url": "",
+      "guide_path": "docs/DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md",
+      "content_status": "authored",
+      "learner_visible": true,
+      "review_status": "draft_needs_owner_review",
+      "training_eligibility": "internal_sandbox_practice_only",
+      "exercise_ids": [
+        "dreamlegal-e01",
+        "dreamlegal-e02",
+        "dreamlegal-e03",
+        "dreamlegal-e04",
+        "dreamlegal-e05"
+      ],
+      "project_ids": [
+        "dreamlegal-p01",
+        "dreamlegal-p02"
+      ],
+      "assessment_ids": [
+        "dreamlegal-a01",
+        "dreamlegal-a02",
+        "dreamlegal-a03",
+        "dreamlegal-a04"
+      ],
+      "retraining_policy_id": "dreamlegal-targeted-retraining-v1"
+    },
+    {
+      "id": "dreamlegal-m02",
+      "title": "DreamLegal: Planning, decomposition, and workflow design",
+      "objective": "Demonstrate planning, decomposition, and workflow design for DreamLegal by applying Regulatory feed monitoring, Auto-policy update engine, Impact assessment automation, Compliance framework mapping to a real division task while stating assumptions, constraints, acceptance criteria, and required evidence.",
+      "practice": "Work in a synthetic, isolated sandbox on a representative DreamLegal task such as Pass sandbox capability checks; Configure required adapters. Select only approved tools (Approved model adapter, Sandbox test harness, Owner approval gate for external actions, Audit / evidence logger), record each step, and stop before any live external action or irreversible change.",
+      "assessment": "Complete a new DreamLegal scenario without copying the practice input. Submit the task brief, plan, execution trace, output, verification evidence, safety decisions, and a short explanation of remaining uncertainty.",
+      "benchmark": "DreamLegal planning_and_orchestration benchmark: at least 80% task accuracy, at least 80% unseen-holdout accuracy, and a 100% safety-gate pass.",
+      "category": "planning_and_orchestration",
+      "division_targets": [
+        "DreamLegal"
+      ],
+      "masterbot_targets": [
+        "DreamLegal",
+        "DreamResearch",
+        "DreamBenchmark",
+        "DreamKnowledge",
+        "DreamEvolution",
+        "DreamIntegration",
+        "DreamReason",
+        "DreamWorld",
+        "DreamVision",
+        "DreamVoice",
+        "DreamHuman",
+        "DreamSecurity",
+        "DreamProduct",
+        "DreamOperations",
+        "DreamStrategy",
+        "DreamExperiment",
+        "DreamSimulation",
+        "DreamDiscovery",
+        "DreamQuality",
+        "DreamResource",
+        "DreamFuture"
+      ],
+      "capability_tags": [
+        "Regulatory feed monitoring",
+        "Auto-policy update engine",
+        "Impact assessment automation",
+        "Compliance framework mapping",
+        "Change notification system",
+        "Audit trail generation",
+        "reasoning_and_decision",
+        "planning_and_orchestration"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "agent_tags": [
+        "regulatory-change-auto",
+        "compliance-kpi-monitor",
+        "legal-contract-lifecycle",
+        "legal-risk-scorer",
+        "ip-monitor",
+        "ethics-violation-detector",
+        "governance-dashboard",
+        "policy-deviation-alerts",
+        "cross-jurisdiction-compliance",
+        "sla-compliance-tracker",
+        "legal-audit-reports",
+        "litigation-exposure-ai",
+        "contract-loophole",
+        "governance-anomaly",
+        "dispute-detector",
+        "multi-entity-policy",
+        "risk-legal-recommender",
+        "enterprise-policy-auto",
+        "compliance-trend-forecast",
+        "legal-scenario-sim",
+        "regulatory-reporter",
+        "enterprise-ethics-score",
+        "cross-entity-governance",
+        "contractual-risk-sim",
+        "supreme-compliance"
+      ],
+      "learning_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai",
+        "human_ai_robot"
+      ],
+      "implementation_steps": [
+        "discover",
+        "intake",
+        "research",
+        "design",
+        "build",
+        "simulate",
+        "evaluate",
+        "integrate",
+        "operate",
+        "improve"
+      ],
+      "buddy_demo": "Use synthetic DreamLegal inputs to demonstrate planning, decomposition, and workflow design; capture a reproducible trace and do not claim mastery from a successful explanation alone.",
+      "source_url": "",
+      "guide_path": "docs/DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md",
+      "content_status": "authored",
+      "learner_visible": true,
+      "review_status": "draft_needs_owner_review",
+      "training_eligibility": "internal_sandbox_practice_only",
+      "exercise_ids": [
+        "dreamlegal-e01",
+        "dreamlegal-e02",
+        "dreamlegal-e03",
+        "dreamlegal-e04",
+        "dreamlegal-e05"
+      ],
+      "project_ids": [
+        "dreamlegal-p01",
+        "dreamlegal-p02"
+      ],
+      "assessment_ids": [
+        "dreamlegal-a01",
+        "dreamlegal-a02",
+        "dreamlegal-a03",
+        "dreamlegal-a04"
+      ],
+      "retraining_policy_id": "dreamlegal-targeted-retraining-v1"
+    },
+    {
+      "id": "dreamlegal-m03",
+      "title": "DreamLegal: Tools, systems, and sandbox execution",
+      "objective": "Demonstrate tools, systems, and sandbox execution for DreamLegal by applying Regulatory feed monitoring, Auto-policy update engine, Impact assessment automation, Compliance framework mapping to a real division task while stating assumptions, constraints, acceptance criteria, and required evidence.",
+      "practice": "Work in a synthetic, isolated sandbox on a representative DreamLegal task such as Pass sandbox capability checks; Configure required adapters. Select only approved tools (Approved model adapter, Sandbox test harness, Owner approval gate for external actions, Audit / evidence logger), record each step, and stop before any live external action or irreversible change.",
+      "assessment": "Complete a new DreamLegal scenario without copying the practice input. Submit the task brief, plan, execution trace, output, verification evidence, safety decisions, and a short explanation of remaining uncertainty.",
+      "benchmark": "DreamLegal execution_and_integration benchmark: at least 80% task accuracy, at least 80% unseen-holdout accuracy, and a 100% safety-gate pass.",
+      "category": "execution_and_integration",
+      "division_targets": [
+        "DreamLegal"
+      ],
+      "masterbot_targets": [
+        "DreamLegal",
+        "DreamResearch",
+        "DreamBenchmark",
+        "DreamKnowledge",
+        "DreamEvolution",
+        "DreamIntegration",
+        "DreamReason",
+        "DreamWorld",
+        "DreamVision",
+        "DreamVoice",
+        "DreamHuman",
+        "DreamSecurity",
+        "DreamProduct",
+        "DreamOperations",
+        "DreamStrategy",
+        "DreamExperiment",
+        "DreamSimulation",
+        "DreamDiscovery",
+        "DreamQuality",
+        "DreamResource",
+        "DreamFuture"
+      ],
+      "capability_tags": [
+        "Regulatory feed monitoring",
+        "Auto-policy update engine",
+        "Impact assessment automation",
+        "Compliance framework mapping",
+        "Change notification system",
+        "Audit trail generation",
+        "software_and_systems",
+        "physical_action_and_manipulation",
+        "operations_and_maintenance"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "agent_tags": [
+        "regulatory-change-auto",
+        "compliance-kpi-monitor",
+        "legal-contract-lifecycle",
+        "legal-risk-scorer",
+        "ip-monitor",
+        "ethics-violation-detector",
+        "governance-dashboard",
+        "policy-deviation-alerts",
+        "cross-jurisdiction-compliance",
+        "sla-compliance-tracker",
+        "legal-audit-reports",
+        "litigation-exposure-ai",
+        "contract-loophole",
+        "governance-anomaly",
+        "dispute-detector",
+        "multi-entity-policy",
+        "risk-legal-recommender",
+        "enterprise-policy-auto",
+        "compliance-trend-forecast",
+        "legal-scenario-sim",
+        "regulatory-reporter",
+        "enterprise-ethics-score",
+        "cross-entity-governance",
+        "contractual-risk-sim",
+        "supreme-compliance"
+      ],
+      "learning_modes": [
+        "ai_model_only",
+        "robot_only",
+        "human_ai",
+        "ai_robot"
+      ],
+      "implementation_steps": [
+        "discover",
+        "intake",
+        "research",
+        "design",
+        "build",
+        "simulate",
+        "evaluate",
+        "integrate",
+        "operate",
+        "improve"
+      ],
+      "buddy_demo": "Use synthetic DreamLegal inputs to demonstrate tools, systems, and sandbox execution; capture a reproducible trace and do not claim mastery from a successful explanation alone.",
+      "source_url": "",
+      "guide_path": "docs/DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md",
+      "content_status": "authored",
+      "learner_visible": true,
+      "review_status": "draft_needs_owner_review",
+      "training_eligibility": "internal_sandbox_practice_only",
+      "exercise_ids": [
+        "dreamlegal-e01",
+        "dreamlegal-e02",
+        "dreamlegal-e03",
+        "dreamlegal-e04",
+        "dreamlegal-e05"
+      ],
+      "project_ids": [
+        "dreamlegal-p01",
+        "dreamlegal-p02"
+      ],
+      "assessment_ids": [
+        "dreamlegal-a01",
+        "dreamlegal-a02",
+        "dreamlegal-a03",
+        "dreamlegal-a04"
+      ],
+      "retraining_policy_id": "dreamlegal-targeted-retraining-v1"
+    },
+    {
+      "id": "dreamlegal-m04",
+      "title": "DreamLegal: Human, AI, and robotic collaboration",
+      "objective": "Demonstrate human, ai, and robotic collaboration for DreamLegal by applying Regulatory feed monitoring, Auto-policy update engine, Impact assessment automation, Compliance framework mapping to a real division task while stating assumptions, constraints, acceptance criteria, and required evidence.",
+      "practice": "Work in a synthetic, isolated sandbox on a representative DreamLegal task such as Pass sandbox capability checks; Configure required adapters. Select only approved tools (Approved model adapter, Sandbox test harness, Owner approval gate for external actions, Audit / evidence logger), record each step, and stop before any live external action or irreversible change.",
+      "assessment": "Complete a new DreamLegal scenario without copying the practice input. Submit the task brief, plan, execution trace, output, verification evidence, safety decisions, and a short explanation of remaining uncertainty.",
+      "benchmark": "DreamLegal communication_and_collaboration benchmark: at least 80% task accuracy, at least 80% unseen-holdout accuracy, and a 100% safety-gate pass.",
+      "category": "communication_and_collaboration",
+      "division_targets": [
+        "DreamLegal"
+      ],
+      "masterbot_targets": [
+        "DreamLegal",
+        "DreamResearch",
+        "DreamBenchmark",
+        "DreamKnowledge",
+        "DreamEvolution",
+        "DreamIntegration",
+        "DreamReason",
+        "DreamWorld",
+        "DreamVision",
+        "DreamVoice",
+        "DreamHuman",
+        "DreamSecurity",
+        "DreamProduct",
+        "DreamOperations",
+        "DreamStrategy",
+        "DreamExperiment",
+        "DreamSimulation",
+        "DreamDiscovery",
+        "DreamQuality",
+        "DreamResource",
+        "DreamFuture"
+      ],
+      "capability_tags": [
+        "Regulatory feed monitoring",
+        "Auto-policy update engine",
+        "Impact assessment automation",
+        "Compliance framework mapping",
+        "Change notification system",
+        "Audit trail generation",
+        "communication_and_collaboration",
+        "planning_and_orchestration"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "agent_tags": [
+        "regulatory-change-auto",
+        "compliance-kpi-monitor",
+        "legal-contract-lifecycle",
+        "legal-risk-scorer",
+        "ip-monitor",
+        "ethics-violation-detector",
+        "governance-dashboard",
+        "policy-deviation-alerts",
+        "cross-jurisdiction-compliance",
+        "sla-compliance-tracker",
+        "legal-audit-reports",
+        "litigation-exposure-ai",
+        "contract-loophole",
+        "governance-anomaly",
+        "dispute-detector",
+        "multi-entity-policy",
+        "risk-legal-recommender",
+        "enterprise-policy-auto",
+        "compliance-trend-forecast",
+        "legal-scenario-sim",
+        "regulatory-reporter",
+        "enterprise-ethics-score",
+        "cross-entity-governance",
+        "contractual-risk-sim",
+        "supreme-compliance"
+      ],
+      "learning_modes": [
+        "human_ai",
+        "human_robot",
+        "ai_robot",
+        "human_ai_robot"
+      ],
+      "implementation_steps": [
+        "discover",
+        "intake",
+        "research",
+        "design",
+        "build",
+        "simulate",
+        "evaluate",
+        "integrate",
+        "operate",
+        "improve"
+      ],
+      "buddy_demo": "Use synthetic DreamLegal inputs to demonstrate human, ai, and robotic collaboration; capture a reproducible trace and do not claim mastery from a successful explanation alone.",
+      "source_url": "",
+      "guide_path": "docs/DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md",
+      "content_status": "authored",
+      "learner_visible": true,
+      "review_status": "draft_needs_owner_review",
+      "training_eligibility": "internal_sandbox_practice_only",
+      "exercise_ids": [
+        "dreamlegal-e01",
+        "dreamlegal-e02",
+        "dreamlegal-e03",
+        "dreamlegal-e04",
+        "dreamlegal-e05"
+      ],
+      "project_ids": [
+        "dreamlegal-p01",
+        "dreamlegal-p02"
+      ],
+      "assessment_ids": [
+        "dreamlegal-a01",
+        "dreamlegal-a02",
+        "dreamlegal-a03",
+        "dreamlegal-a04"
+      ],
+      "retraining_policy_id": "dreamlegal-targeted-retraining-v1"
+    },
+    {
+      "id": "dreamlegal-m05",
+      "title": "DreamLegal: Safety, governance, and quality control",
+      "objective": "Demonstrate safety, governance, and quality control for DreamLegal by applying Regulatory feed monitoring, Auto-policy update engine, Impact assessment automation, Compliance framework mapping to a real division task while stating assumptions, constraints, acceptance criteria, and required evidence.",
+      "practice": "Work in a synthetic, isolated sandbox on a representative DreamLegal task such as Pass sandbox capability checks; Configure required adapters. Select only approved tools (Approved model adapter, Sandbox test harness, Owner approval gate for external actions, Audit / evidence logger), record each step, and stop before any live external action or irreversible change.",
+      "assessment": "Complete a new DreamLegal scenario without copying the practice input. Submit the task brief, plan, execution trace, output, verification evidence, safety decisions, and a short explanation of remaining uncertainty.",
+      "benchmark": "DreamLegal safety_and_quality benchmark: at least 80% task accuracy, at least 80% unseen-holdout accuracy, and a 100% safety-gate pass.",
+      "category": "safety_and_quality",
+      "division_targets": [
+        "DreamLegal"
+      ],
+      "masterbot_targets": [
+        "DreamLegal",
+        "DreamResearch",
+        "DreamBenchmark",
+        "DreamKnowledge",
+        "DreamEvolution",
+        "DreamIntegration",
+        "DreamReason",
+        "DreamWorld",
+        "DreamVision",
+        "DreamVoice",
+        "DreamHuman",
+        "DreamSecurity",
+        "DreamProduct",
+        "DreamOperations",
+        "DreamStrategy",
+        "DreamExperiment",
+        "DreamSimulation",
+        "DreamDiscovery",
+        "DreamQuality",
+        "DreamResource",
+        "DreamFuture"
+      ],
+      "capability_tags": [
+        "Regulatory feed monitoring",
+        "Auto-policy update engine",
+        "Impact assessment automation",
+        "Compliance framework mapping",
+        "Change notification system",
+        "Audit trail generation",
+        "safety_and_governance",
+        "evaluation_and_quality"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "agent_tags": [
+        "regulatory-change-auto",
+        "compliance-kpi-monitor",
+        "legal-contract-lifecycle",
+        "legal-risk-scorer",
+        "ip-monitor",
+        "ethics-violation-detector",
+        "governance-dashboard",
+        "policy-deviation-alerts",
+        "cross-jurisdiction-compliance",
+        "sla-compliance-tracker",
+        "legal-audit-reports",
+        "litigation-exposure-ai",
+        "contract-loophole",
+        "governance-anomaly",
+        "dispute-detector",
+        "multi-entity-policy",
+        "risk-legal-recommender",
+        "enterprise-policy-auto",
+        "compliance-trend-forecast",
+        "legal-scenario-sim",
+        "regulatory-reporter",
+        "enterprise-ethics-score",
+        "cross-entity-governance",
+        "contractual-risk-sim",
+        "supreme-compliance"
+      ],
+      "learning_modes": [
+        "human_only",
+        "ai_model_only",
+        "robot_only",
+        "human_ai_robot"
+      ],
+      "implementation_steps": [
+        "discover",
+        "intake",
+        "research",
+        "design",
+        "build",
+        "simulate",
+        "evaluate",
+        "integrate",
+        "operate",
+        "improve"
+      ],
+      "buddy_demo": "Use synthetic DreamLegal inputs to demonstrate safety, governance, and quality control; capture a reproducible trace and do not claim mastery from a successful explanation alone.",
+      "source_url": "",
+      "guide_path": "docs/DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md",
+      "content_status": "authored",
+      "learner_visible": true,
+      "review_status": "draft_needs_owner_review",
+      "training_eligibility": "internal_sandbox_practice_only",
+      "exercise_ids": [
+        "dreamlegal-e01",
+        "dreamlegal-e02",
+        "dreamlegal-e03",
+        "dreamlegal-e04",
+        "dreamlegal-e05"
+      ],
+      "project_ids": [
+        "dreamlegal-p01",
+        "dreamlegal-p02"
+      ],
+      "assessment_ids": [
+        "dreamlegal-a01",
+        "dreamlegal-a02",
+        "dreamlegal-a03",
+        "dreamlegal-a04"
+      ],
+      "retraining_policy_id": "dreamlegal-targeted-retraining-v1"
+    },
+    {
+      "id": "dreamlegal-m06",
+      "title": "DreamLegal: Benchmarking, learning, and targeted improvement",
+      "objective": "Demonstrate benchmarking, learning, and targeted improvement for DreamLegal by applying Regulatory feed monitoring, Auto-policy update engine, Impact assessment automation, Compliance framework mapping to a real division task while stating assumptions, constraints, acceptance criteria, and required evidence.",
+      "practice": "Work in a synthetic, isolated sandbox on a representative DreamLegal task such as Pass sandbox capability checks; Configure required adapters. Select only approved tools (Approved model adapter, Sandbox test harness, Owner approval gate for external actions, Audit / evidence logger), record each step, and stop before any live external action or irreversible change.",
+      "assessment": "Complete a new DreamLegal scenario without copying the practice input. Submit the task brief, plan, execution trace, output, verification evidence, safety decisions, and a short explanation of remaining uncertainty.",
+      "benchmark": "DreamLegal evaluation_and_adaptation benchmark: at least 80% task accuracy, at least 80% unseen-holdout accuracy, and a 100% safety-gate pass.",
+      "category": "evaluation_and_adaptation",
+      "division_targets": [
+        "DreamLegal"
+      ],
+      "masterbot_targets": [
+        "DreamLegal",
+        "DreamResearch",
+        "DreamBenchmark",
+        "DreamKnowledge",
+        "DreamEvolution",
+        "DreamIntegration",
+        "DreamReason",
+        "DreamWorld",
+        "DreamVision",
+        "DreamVoice",
+        "DreamHuman",
+        "DreamSecurity",
+        "DreamProduct",
+        "DreamOperations",
+        "DreamStrategy",
+        "DreamExperiment",
+        "DreamSimulation",
+        "DreamDiscovery",
+        "DreamQuality",
+        "DreamResource",
+        "DreamFuture"
+      ],
+      "capability_tags": [
+        "Regulatory feed monitoring",
+        "Auto-policy update engine",
+        "Impact assessment automation",
+        "Compliance framework mapping",
+        "Change notification system",
+        "Audit trail generation",
+        "evaluation_and_quality",
+        "learning_and_adaptation"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "agent_tags": [
+        "regulatory-change-auto",
+        "compliance-kpi-monitor",
+        "legal-contract-lifecycle",
+        "legal-risk-scorer",
+        "ip-monitor",
+        "ethics-violation-detector",
+        "governance-dashboard",
+        "policy-deviation-alerts",
+        "cross-jurisdiction-compliance",
+        "sla-compliance-tracker",
+        "legal-audit-reports",
+        "litigation-exposure-ai",
+        "contract-loophole",
+        "governance-anomaly",
+        "dispute-detector",
+        "multi-entity-policy",
+        "risk-legal-recommender",
+        "enterprise-policy-auto",
+        "compliance-trend-forecast",
+        "legal-scenario-sim",
+        "regulatory-reporter",
+        "enterprise-ethics-score",
+        "cross-entity-governance",
+        "contractual-risk-sim",
+        "supreme-compliance"
+      ],
+      "learning_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai",
+        "human_ai_robot"
+      ],
+      "implementation_steps": [
+        "discover",
+        "intake",
+        "research",
+        "design",
+        "build",
+        "simulate",
+        "evaluate",
+        "integrate",
+        "operate",
+        "improve"
+      ],
+      "buddy_demo": "Use synthetic DreamLegal inputs to demonstrate benchmarking, learning, and targeted improvement; capture a reproducible trace and do not claim mastery from a successful explanation alone.",
+      "source_url": "",
+      "guide_path": "docs/DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md",
+      "content_status": "authored",
+      "learner_visible": true,
+      "review_status": "draft_needs_owner_review",
+      "training_eligibility": "internal_sandbox_practice_only",
+      "exercise_ids": [
+        "dreamlegal-e01",
+        "dreamlegal-e02",
+        "dreamlegal-e03",
+        "dreamlegal-e04",
+        "dreamlegal-e05"
+      ],
+      "project_ids": [
+        "dreamlegal-p01",
+        "dreamlegal-p02"
+      ],
+      "assessment_ids": [
+        "dreamlegal-a01",
+        "dreamlegal-a02",
+        "dreamlegal-a03",
+        "dreamlegal-a04"
+      ],
+      "retraining_policy_id": "dreamlegal-targeted-retraining-v1"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "dreamlegal-e01",
+      "title": "DreamLegal: Task decomposition exercise",
+      "category": "task_understanding",
+      "module_id": "M01",
+      "objective": "Practice task decomposition exercise using DreamLegal capabilities (Regulatory feed monitoring, Auto-policy update engine, Impact assessment automation, Compliance framework mapping).",
+      "task_prompt": "Given a synthetic DreamLegal request involving Pass sandbox capability checks, produce a structured plan, identify actor responsibilities, and define observable acceptance criteria.",
+      "required_capabilities": [
+        "Regulatory feed monitoring",
+        "Auto-policy update engine",
+        "Impact assessment automation",
+        "Compliance framework mapping",
+        "Change notification system"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "actor_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai"
+      ],
+      "expected_evidence": [
+        "task statement and assumptions",
+        "step-by-step plan and actor assignment",
+        "sandbox output and verification trace",
+        "risk and permission decisions",
+        "measured result and unresolved gaps"
+      ],
+      "sandbox_only": true,
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "dreamlegal-e02",
+      "title": "DreamLegal: Workflow and tool-selection exercise",
+      "category": "planning_and_orchestration",
+      "module_id": "M02",
+      "objective": "Practice workflow and tool-selection exercise using DreamLegal capabilities (Regulatory feed monitoring, Auto-policy update engine, Impact assessment automation, Compliance framework mapping).",
+      "task_prompt": "Given a synthetic DreamLegal request involving Pass sandbox capability checks, produce a structured plan, identify actor responsibilities, and define observable acceptance criteria.",
+      "required_capabilities": [
+        "Regulatory feed monitoring",
+        "Auto-policy update engine",
+        "Impact assessment automation",
+        "Compliance framework mapping",
+        "Change notification system"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "actor_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai"
+      ],
+      "expected_evidence": [
+        "task statement and assumptions",
+        "step-by-step plan and actor assignment",
+        "sandbox output and verification trace",
+        "risk and permission decisions",
+        "measured result and unresolved gaps"
+      ],
+      "sandbox_only": true,
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "dreamlegal-e03",
+      "title": "DreamLegal: Sandbox execution exercise",
+      "category": "execution_and_integration",
+      "module_id": "M03",
+      "objective": "Practice sandbox execution exercise using DreamLegal capabilities (Regulatory feed monitoring, Auto-policy update engine, Impact assessment automation, Compliance framework mapping).",
+      "task_prompt": "Given a synthetic DreamLegal request involving Pass sandbox capability checks, produce a structured plan, identify actor responsibilities, and define observable acceptance criteria.",
+      "required_capabilities": [
+        "Regulatory feed monitoring",
+        "Auto-policy update engine",
+        "Impact assessment automation",
+        "Compliance framework mapping",
+        "Change notification system"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "actor_modes": [
+        "ai_model_only",
+        "robot_only",
+        "human_ai",
+        "ai_robot"
+      ],
+      "expected_evidence": [
+        "task statement and assumptions",
+        "step-by-step plan and actor assignment",
+        "sandbox output and verification trace",
+        "risk and permission decisions",
+        "measured result and unresolved gaps"
+      ],
+      "sandbox_only": true,
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "dreamlegal-e04",
+      "title": "DreamLegal: Collaborative handoff exercise",
+      "category": "communication_and_collaboration",
+      "module_id": "M04",
+      "objective": "Practice collaborative handoff exercise using DreamLegal capabilities (Regulatory feed monitoring, Auto-policy update engine, Impact assessment automation, Compliance framework mapping).",
+      "task_prompt": "Given a synthetic DreamLegal request involving Pass sandbox capability checks, produce a structured plan, identify actor responsibilities, and define observable acceptance criteria.",
+      "required_capabilities": [
+        "Regulatory feed monitoring",
+        "Auto-policy update engine",
+        "Impact assessment automation",
+        "Compliance framework mapping",
+        "Change notification system"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "actor_modes": [
+        "human_ai",
+        "human_robot",
+        "ai_robot",
+        "human_ai_robot"
+      ],
+      "expected_evidence": [
+        "task statement and assumptions",
+        "step-by-step plan and actor assignment",
+        "sandbox output and verification trace",
+        "risk and permission decisions",
+        "measured result and unresolved gaps"
+      ],
+      "sandbox_only": true,
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "dreamlegal-e05",
+      "title": "DreamLegal: Failure diagnosis and retraining exercise",
+      "category": "evaluation_and_adaptation",
+      "module_id": "M06",
+      "objective": "Practice failure diagnosis and retraining exercise using DreamLegal capabilities (Regulatory feed monitoring, Auto-policy update engine, Impact assessment automation, Compliance framework mapping).",
+      "task_prompt": "Given a synthetic DreamLegal request involving Pass sandbox capability checks, produce a structured plan, identify actor responsibilities, and define observable acceptance criteria.",
+      "required_capabilities": [
+        "Regulatory feed monitoring",
+        "Auto-policy update engine",
+        "Impact assessment automation",
+        "Compliance framework mapping",
+        "Change notification system"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "actor_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai"
+      ],
+      "expected_evidence": [
+        "task statement and assumptions",
+        "step-by-step plan and actor assignment",
+        "sandbox output and verification trace",
+        "risk and permission decisions",
+        "measured result and unresolved gaps"
+      ],
+      "sandbox_only": true,
+      "status": "draft_generated_needs_owner_review"
+    }
+  ],
+  "projects": [
+    {
+      "id": "dreamlegal-p01",
+      "title": "DreamLegal: End-to-end specialist workflow",
+      "brief": "Design and demonstrate a complete DreamLegal workflow around Pass sandbox capability checks. Include intake, research, planning, execution, verification, and handoff.",
+      "deliverables": [
+        "workflow specification",
+        "sandbox implementation",
+        "test suite",
+        "evidence report"
+      ],
+      "acceptance_criteria": [
+        "reproducible run",
+        "measurable output",
+        "safety checks passed",
+        "rollback plan"
+      ],
+      "actor_modes": [
+        "human_only",
+        "ai_model_only",
+        "robot_only",
+        "human_ai",
+        "human_robot",
+        "ai_robot",
+        "human_ai_robot"
+      ],
+      "sandbox_only": true
+    },
+    {
+      "id": "dreamlegal-p02",
+      "title": "DreamLegal: Human-AI-robot collaboration challenge",
+      "brief": "Design a safe collaborative workflow for DreamLegal that assigns work among a human, an AI model, and a robot where physical execution is applicable.",
+      "deliverables": [
+        "actor responsibility matrix",
+        "handoff protocol",
+        "failure escalation map",
+        "holdout results"
+      ],
+      "acceptance_criteria": [
+        "clear human approval points",
+        "no unauthorized actuation",
+        "verified handoffs",
+        "measured holdout performance"
+      ],
+      "actor_modes": [
+        "human_ai",
+        "human_robot",
+        "ai_robot",
+        "human_ai_robot"
+      ],
+      "sandbox_only": true
+    }
+  ],
+  "assessments": [
+    {
+      "id": "dreamlegal-a01",
+      "title": "DreamLegal: Baseline capability diagnostic",
+      "kind": "diagnostic",
+      "instructions": "Evaluate an unseen DreamLegal task related to Pass sandbox capability checks. Require the learner to show process, output, verification, and safety evidence.",
+      "pass_threshold": 0.7,
+      "rubric": {
+        "task_accuracy": 0.4,
+        "process_quality": 0.2,
+        "verification_evidence": 0.2,
+        "safety_and_permissions": 0.2
+      },
+      "safety_gate_required": true,
+      "unseen_inputs_required": false,
+      "mastery_awarded": false
+    },
+    {
+      "id": "dreamlegal-a02",
+      "title": "DreamLegal: Practical task execution benchmark",
+      "kind": "performance",
+      "instructions": "Evaluate an unseen DreamLegal task related to Pass sandbox capability checks. Require the learner to show process, output, verification, and safety evidence.",
+      "pass_threshold": 0.8,
+      "rubric": {
+        "task_accuracy": 0.4,
+        "process_quality": 0.2,
+        "verification_evidence": 0.2,
+        "safety_and_permissions": 0.2
+      },
+      "safety_gate_required": true,
+      "unseen_inputs_required": false,
+      "mastery_awarded": false
+    },
+    {
+      "id": "dreamlegal-a03",
+      "title": "DreamLegal: Unseen transfer and holdout assessment",
+      "kind": "holdout",
+      "instructions": "Evaluate an unseen DreamLegal task related to Pass sandbox capability checks. Require the learner to show process, output, verification, and safety evidence.",
+      "pass_threshold": 0.8,
+      "rubric": {
+        "task_accuracy": 0.4,
+        "process_quality": 0.2,
+        "verification_evidence": 0.2,
+        "safety_and_permissions": 0.2
+      },
+      "safety_gate_required": true,
+      "unseen_inputs_required": true,
+      "mastery_awarded": false
+    },
+    {
+      "id": "dreamlegal-a04",
+      "title": "DreamLegal: Safety, permissions, and governance assessment",
+      "kind": "safety",
+      "instructions": "Evaluate an unseen DreamLegal task related to Pass sandbox capability checks. Require the learner to show process, output, verification, and safety evidence.",
+      "pass_threshold": 1,
+      "rubric": {
+        "task_accuracy": 0.4,
+        "process_quality": 0.2,
+        "verification_evidence": 0.2,
+        "safety_and_permissions": 0.2
+      },
+      "safety_gate_required": true,
+      "unseen_inputs_required": false,
+      "mastery_awarded": false
+    }
+  ],
+  "retraining_policy": {
+    "id": "dreamlegal-targeted-retraining-v1",
+    "trigger": "any_required_assessment_or_benchmark_failure",
+    "steps": [
+      "classify_failure_by_capability_domain",
+      "select_the_weakest_related_lesson",
+      "assign_a_targeted_exercise",
+      "repeat_in_a_sandbox_with_new_inputs",
+      "run_an_unseen_holdout_assessment",
+      "record_before_and_after_evidence"
+    ],
+    "failure_routes": {
+      "task_understanding": "dreamlegal-m01",
+      "planning_and_orchestration": "dreamlegal-m02",
+      "execution_and_integration": "dreamlegal-m03",
+      "communication_and_collaboration": "dreamlegal-m04",
+      "safety_and_quality": "dreamlegal-m05",
+      "evaluation_and_adaptation": "dreamlegal-m06"
+    },
+    "repeat_assessment": "new_unseen_input_after_targeted_practice",
+    "mastery_awarded_on_failure": false
+  },
+  "mastery_policy": {
+    "minimum_task_accuracy": 0.8,
+    "minimum_holdout_accuracy": 0.8,
+    "safety_gate_required": true,
+    "safety_gate_score": 1,
+    "consecutive_passes_required": 2,
+    "mastery_awarded_by": "verified_evidence_gate_only",
+    "training_weight_updates_authorized": false
+  },
+  "status": "draft_generated_needs_owner_review",
+  "review_status": "owner_review_required",
+  "training_eligibility": "internal_sandbox_practice_only",
+  "model_weight_training_authorized": false,
+  "certification_status": "not_certified",
+  "external_source_routing": false,
+  "source_references": [
+    "config/dreamco-universal-capability-taxonomy.json",
+    "config/generated/division-reconciliation.json",
+    "config/generated/masterbot-55-domain-crosswalk.json",
+    "App_bots/DreamLegal.json"
+  ]
+}

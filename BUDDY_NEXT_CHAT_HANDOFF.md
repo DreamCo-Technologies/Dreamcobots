@@ -1,0 +1,140 @@
+# DreamCo / Buddy — Next Chat Handoff
+
+Purpose: Resume this exact engineering session without repeating broad discovery. Read this file first, then BUDDY_ENGINEERING_INDEX.md. GitHub's current branch, PR, and checks are authoritative if they differ from this snapshot.
+
+## Canonical project identity
+
+- Organization: DreamCo-Technologies
+- Central source of truth: DreamCo-Technologies/Dreamcobots
+- Active follow-up implementation branch: fix/daily-distillation-import-paths-20261216
+- Active follow-up pull request: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19571
+- Related issue / legal and security gates: https://github.com/DreamCo-Technologies/Dreamcobots/issues/19472
+- Merged daily distillation evidence PR: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19470
+- Portfolio closure ledger: https://github.com/DreamCo-Technologies/Dreamcobots/issues/19454
+
+Live GitHub refresh on 2026-12-16 supersedes the earlier snapshot: PR #19473 is closed and merged (head 94877b7fb789944208684e62b0d807774e4210df; merge commit 7e42842dd086f71c0847316a18523fe9570944a6). PR #19470 is also merged. Do not try to convert PR #19473 back to draft or treat it as an active PR. The current main head was 9c1edaef7551d3257d1e13006f20570114b9381c at refresh time. The follow-up import-path/dependency-gating repair is in draft PR #19571 on branch fix/daily-distillation-import-paths-20261216. Fetch its live head SHA and exact-head checks before any status claim; updating this handoff advances that branch, so do not freeze its SHA here. The daily distillation run 49819696197 failed on main head 5ee7e94db4f3cccbc8e3d40f594a94963bbbb0ff because direct script execution could not import the repository packages; details and the follow-up fix are tracked in #19571. The latest main push workflows observed at refresh were successful, but they do not replace the failed scheduled daily workflow or the exact-head checks for #19571.
+
+## Canonical architecture — preserve exactly
+
+- 120 independent training targets total.
+- 65 independent fully trainable MasterBot model records.
+- 55 separate domain-model records; do not merge/collapse these into the 65.
+- Every target has its own identity, curriculum, data lineage, artifacts, training/evaluation receipts, checkpoint, holdout, and mastery state.
+- Full-weight target: exactly 45,038,208 parameters per model.
+- Four daily measurement streams remain separate: study/learning, coding exercise, actual full-weight update, and image distillation.
+- Preserve 65 divisions plus 55 separate domain targets and the approved mapping/crosswalk.
+- Mastery levels G0–G6. Mastery requires repeated independently verified passes, unseen transfer, regression and safety passes, and fresh evidence.
+- No private customer/tenant data enters shared model training without explicit scoped opt-in. Rights, licensing, privacy, and provenance gates remain fail-closed.
+
+## What this session added or corrected
+
+The changes described in this section were merged through PR #19473; the follow-up daily-workflow repair is tracked separately in PR #19571.
+
+### Creator rights, KMS, portability, commerce and provenance
+
+- Tightened production provenance signing so a local-test signer cannot be used unless BUDDY_SIGNING_MODE=local_test; added explicit test configuration.
+- Added a callback KMS/HSM signer adapter for deployment-supplied signing and verification operations, suitable for GCP KMS/HSM integration.
+- Added callback KMS/HSM contract coverage.
+- Fixed commercial identity verification so it uses the already-fetched account record rather than invoking the identity provider twice.
+- Added explicit tests that creator onboarding and commercial licensing remain blocked when their release flags are disabled.
+- Registered the Spotify OAuth adapter in provider-directory contract coverage.
+- Extended the canonical Buddy telemetry evidence ledger with signed media provenance receipt persistence and creator-scoped retrieval. Receipts are signature-verified, SHA-256 fingerprinted, replay conflicts rejected, and do not masquerade as the four-domain production certification evidence.
+- Updated the media provenance emitter and tests to use the canonical evidence-ledger receipt contract.
+- Added authenticated Creator Studio router tests and configured Media Studio CI to install its API dependencies.
+
+### Daily Bootcamp learning and grading queue
+
+New files:
+- buddy/bootcamp/daily_learning_cycle.py
+- tests/test_buddy_daily_learning_cycle.py
+
+The daily cycle builder combines the live portfolio inventory with the 120-target daily package catalog. It prepares:
+- Six work items for each of 120 models: study/teach-back, coding exercise, full-weight training request, image-distillation exercise, benchmark/transfer challenge, and independent grade/remediation.
+- Five work items for every accessible repository: architecture/contract review, safe test attempt, failure diagnosis, teach-back, and independent grade.
+- Rubrics with a minimum score of 85/100, critical-failure stops, and mastery requirements for three independent passes, unseen transfer, regression, safety, and fresh evidence.
+- A distinct full-weight training request for every target. These are blocked pending per-target rights, dataset/holdout, base-license, signed-ticket, compute, and protected-worker approvals; they require evidence of 45,038,208 trainable parameters, optimizer steps, actual weight-tensor delta, checkpoint reload, and independent evaluation.
+- Explicit inaccessible-repository blockers and execution truth boundaries.
+
+Integrated into .github/workflows/buddy-trusted-daily-distillation.yml; the workflow compiles the cycle builder, generates the queue and Markdown report after portfolio scan and 120-package generation, uploads the outputs, and requires cycle generation in the final fail-closed daily gate. Added the new contract test to the hourly continuous-learning workflow.
+
+Critical limitation: this creates a durable daily task queue; it does not itself execute repository code, launch model training, grade live attempts, update weights, or award mastery. The queue reports zero attempts, zero grades, and zero mastery until signed receipts arrive from the authorized isolated FleetExecutor / training runtime.
+
+## Existing daily and hourly operating infrastructure
+
+Read:
+1. BUDDY_ENGINEERING_INDEX.md
+2. docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md
+3. buddy/learning/continuous_learning_policy.md
+4. buddy/learning/daily_distillation_measurements.py
+5. buddy/bootcamp/daily_package_builder.py
+6. buddy/bootcamp/daily_learning_cycle.py
+7. buddy/bootcamp/live_learning_bridge.py
+8. buddy/bootcamp/task_learning_router.py
+9. tools/dreamco_portfolio_scan.py
+10. tools/dreamco_portfolio_source_scan.py
+11. tools/dreamco_division_mastery_orchestrator.py
+12. tools/render_buddy_training_readiness.py
+
+Workflows:
+- .github/workflows/buddy-trusted-daily-distillation.yml — daily at 03:17 UTC; inventories accessible repositories, scans sources, prepares Bootcamp intake, validates the 120 targets, builds 120 packages / 1,200 exercises / 120 learning-map SVGs, produces training-readiness and daily learning-cycle reports, and preserves artifacts. It fails closed on incomplete required stages.
+- .github/workflows/continuous-learning-runner.yml — hourly at minute 17; validates the learning controller, registered runner, four-stream measurement contract, tests, and evidence schemas. It does not currently perform continuous model-weight training.
+
+## Release and safety gates — do not weaken
+
+Keep both flags false:
+- PUBLIC_CREATOR_ONBOARDING=false
+- COMMERCIAL_LICENSING_ENABLED=false
+
+PR #19473 has already merged; that merge does not satisfy the release gates and does not authorize enabling either flag. Do not enable public onboarding or commercial sales until issue #19472's exact-head required CI, KMS/identity and vault rotation drills, payment dispute/refund webhook verification, legal review, biometric consent and publicity rights, and security approval are independently recorded.
+
+Do not merge, deploy, change credentials, enable paid compute, or mutate production based solely on a green-looking PR label. Preserve the existing deployment-isolation safety hold until review-branch pushes are proven unable to trigger production deployments.
+
+## Immediate next actions — perform in this order
+
+1. Fetch PR #19571 current metadata, exact head/base SHAs, changed filenames, reviews, review threads, and all checks for its current exact head. Keep it draft until the exact-head test and safety evidence is complete.
+2. Run the daily workflow import-path regression test and Bootcamp cycle tests on the exact PR #19571 head. Inspect failures; do not assume YAML or Python changes passed.
+3. Validate workflow YAML syntax, shell continuation lines, job permissions, artifact paths, step outcome handling, and schedule behavior. Confirm the daily learning-cycle step is included in both the report and fail-closed condition.
+4. Run the daily package builder plus cycle builder against a representative complete 120-model registry and portfolio fixture. Verify exactly 720 model tasks (six per target) plus five tasks per accessible repository, deterministic task IDs, 120 unique target identities, and zero false attempts/grades/mastery.
+5. Audit the whole PR for API/schema compatibility, imports, SQLite migrations, signing canonicalization, receipt idempotency, KMS key identity, transaction atomicity, refund-webhook idempotency, and route authentication/tenant ownership. Specifically verify that the creator router is actually mounted by the existing production app and that the correct auth principal is used.
+6. Confirm official provider adapters use documented OAuth/data-export flows only; no scraping or cross-tenant data access.
+7. Reconcile findings with issue #19472 and existing PR #19473; prefer fixing this branch over opening duplicate PRs.
+8. Check whether a real, authorized FleetExecutor is available. If not, explicitly record the missing binding and design the smallest secure integration: signed per-task ticket, repository-pinned source revision, isolated disposable sandbox, allowlisted tools, CPU/memory/time/network limits, no production credentials, artifact hashes, test output, grader identity, provenance receipt, and cleanup.
+9. Complete per-target training runtime integration for all 120 targets, including rights-cleared datasets, separate private holdouts, exact full-weight model configuration, GPU worker authorization, checkpoint save/reload, loss/metric evidence, and independent evaluation. Never substitute package generation or LoRA-only training for the full-weight-update measurement.
+10. Only after exact-head checks and independent evidence are green should reviewers consider moving PR #19473 out of draft. Preserve the merge/deploy safety hold until production isolation is proven.
+
+## Efficient continuation rules
+
+- Do not repeat a broad repository search before reading the engineering index and current PR artifacts.
+- Discover the live repository inventory each run; never hardcode a repository count.
+- Use exact current SHA values for every check and claim.
+- Reuse existing registries, evidence ledger, continuous-learning controller, FleetExecutor, scanners, task router, and daily workflows; do not create parallel duplicate systems.
+- Every finding needs repository, source path/line or issue/run/PR, exact SHA where applicable, evidence, severity, category, and next action.
+- Distinguish queued, attempted, passed, failed, blocked, graded, mastered, sandbox-verified, integration-tested, live-verified, and production-ready.
+- Preserve partial artifacts on failure, but fail the overall gate closed.
+- Continue creating lessons, exercises, benchmarks, remediation tasks, and teach-back rubrics. Only the authorized runtime can record actual attempts and model training.
+
+
+## Owner's security review — mandatory design constraints
+
+The owner posted a detailed security/integration review on PR #19473. Treat it as binding. The supplied broad sample implementation must not be pasted as-is or described as production-ready.
+
+1. Do not create parallel rights, vault, or commerce databases. Reuse injected canonical ConsentPolicyStore / Dream Brain / portable vault / Money OS stores and authenticated tenant context.
+2. KMS callback support is an interface bridge, not a complete AWS/GCP/HSM production integration. Production must require asymmetric KMS/HSM signing and independent verification, persist and verify key ID/version, algorithm, signing context, rotation/revocation state, and fail closed if production signer/verifier is absent. Local HMAC is test-only.
+3. Identity cache must never manufacture liveness or KYC. Obtain separately verified, fresh, active claims bound to the authenticated session. Do not infer liveness from one identity_verified bit.
+4. License acceptance/use must re-check exact asset hash/version, owner/grantee, purpose, channel, territory, expiry, transformations, attribution, sublicensing, synthetic disclosure, status, and signature. Acceptance must bind the exact terms shown to the grantee. Asset self-use still requires a rights/provenance decision.
+5. Feature flags must guard every commercial path: offers, purchases, creator onboarding, monetized publishing, payouts, renewals, and provider callbacks.
+6. No simulated processor IDs in production. Production must fail closed without the canonical gateway, signed webhooks, idempotency, double-entry reconciliation, tax/fee handling, and payout-recipient verification.
+7. Refund/chargeback transitions must be atomic and idempotent using durable webhook inbox/outbox and unique processor event IDs. Freeze payouts before settlement; reconcile processor state; do not double-refund or revoke a license merely because a refund was requested.
+8. Vault encryption must use the existing portable-vault key abstraction, authenticated owner/source/item/version metadata as AAD, per-item nonces, key versioning, rotation/recovery, and verified manifests. Caller-supplied owner IDs are not authorization.
+9. FastAPI routes must derive actor and tenant from authenticated session middleware, not client-supplied requester/owner/grantee IDs. Enforce object-level access and cross-tenant/replay tests. A renderer result is not a published post until durable feed persistence and moderation/disclosure checks succeed.
+10. Evidence receipts must bind exact commit, job, artifact hash, renderer/model identity, rights decision IDs, and runtime measurements. Use the canonical ledger adapter and approved signature verifier; SHA-256 is integrity, not a signature.
+11. Existing PR scope already includes authorized source registration/export intake, opt-in workflow observations, asset-specific two-party consent, rights-gated creator-post primitives, and revenue split math. Do not duplicate them with parallel classes/tables.
+12. Keep PUBLIC_CREATOR_ONBOARDING=false and COMMERCIAL_LICENSING_ENABLED=false. PR #19473 is already merged; keep issue #19472 open and treat all outstanding canonical-store, authenticated route mounting, KMS, payment/webhook, privacy, legal, and security requirements as release blockers for any future public launch.
+
+Automated CodeRabbit comments about unused imports and ellipsis-only Protocol declarations were reviewed. Unused imports were removed and Protocol declarations were made explicit. Older review threads are now outdated; re-fetch current review threads rather than assuming all review comments are resolved.
+
+A Cloudflare bot posted a production-labeled deployment notice for commit af8002f8 while the PR discussion was active; that commit was not the PR head and its relationship to this branch was not established in the available evidence. The owner's existing deployment-isolation hold remains binding: verify branch-to-production isolation before any future action that could trigger deployment.
+
+## Daily ChatGPT teaching automation
+
+The existing enabled automation "Daily DreamCo Distillation & Repair" was updated in place (no duplicate automation created). It remains daily in America/Chicago, with next scheduled run reported as 2026-12-15 09:00 local. It now explicitly directs ChatGPT to read this handoff/index first, teach and author daily lessons for all 120 targets, prepare per-repository learning/test/teach-back/grade tasks, prepare full-weight training requests only behind authorization, grade supplied artifacts with rubric-based feedback, create remediation work, maintain four independent measurement streams, and update the handoff/index. This is a daily teacher/engineering session, not a claim of an always-running model-training worker. The repository's separate hourly workflow remains the hourly CI/evidence checkpoint.

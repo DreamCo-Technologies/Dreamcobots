@@ -155,3 +155,10 @@ Production certification requires all applicable evidence on the exact release c
 - No automatic betting, purchases, funding applications, withdrawals, or external financial actions without explicit authorization and provider permission.
 - No fake training, live data, broker connections, performance claims, or production status.
 - No live trading or customer funds in the initial product release.
+
+
+## 13. Risk Guardian implementation status (2026-12-10)
+
+A first paper-only Risk Guardian implementation now exists in buddy/trading/risk_guardian.py, with a guarded submission path in the existing PaperBroker. It provides deterministic pre-trade vetoes for daily loss, total drawdown, order/position notional, gross exposure, single-position concentration, order rate, quote freshness, price collars, duplicate IDs, market state, reconciliation state, and the kill switch. The default internal thresholds are 1.5% daily loss and 3% high-watermark drawdown.
+
+This is a local simulation milestone only. The current single-symbol backtest has not yet been upgraded to multi-symbol portfolio simulation; no authenticated Buddy OS order route is connected; no licensed live market-data provider or broker adapter is verified; and no live execution, customer funds, funded/rewards program, or strategy profitability is claimed. See docs/DREAMCO_TRADING_RISK_GUARDIAN.md for the exact contract and remaining gates.

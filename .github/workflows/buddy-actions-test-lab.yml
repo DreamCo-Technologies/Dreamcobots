@@ -75,6 +75,8 @@ jobs:
           python3 tools/generate_bot_manifests.py
           python3 tools/generate_repository_test_registry.py
           npx tsx tools/generate_bot_fleet_catalog.ts
+          python3 tools/generate_buddy_bot_calculators.py
+          npx tsx tools/generate_buddy_fleet_quality_program.ts
           npx tsx tools/generate_dreamco_search_index.ts
           python3 tools/generate_repository_test_registry.py
           case "$suite" in

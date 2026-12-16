@@ -37,7 +37,7 @@ class TicketedNativeFoundryWorkflowTests(unittest.TestCase):
         self.assertIn("generate_65_division_recipes.py", self.prep_steps["Generate the 65 canonical independent 45M recipes"]["run"])
         self.assertIn("dreamco.foundry.recipe.v2", run)
         self.assertIn("IMPLEMENTED_CODE_CONTRACT_TESTED_NOT_TRAINED", run)
-        self.assertIn("45000000", run)
+        self.assertIn("45038208", run)
         self.assertIn("dreamco-scratch-llama", run)
 
     def test_preparation_uses_local_dependencies_and_network_isolation(self):

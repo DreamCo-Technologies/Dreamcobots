@@ -1,0 +1,105 @@
+name: DreamCo Proprietary Bootcamp and Documentation Gates
+
+on:
+  pull_request:
+    paths:
+      - "config/dreamco-proprietary-education-curriculum.json"
+      - "config/generated/canonical-120-division-catalog.json"
+      - "scripts/build_dreamco_curriculum.py"
+      - "scripts/generate_original_*.py"
+      - "scripts/validate_curriculum_completeness.py"
+      - "scripts/validate_original_content.py"
+      - "scripts/validate_bootcamp_release_contract.py"
+      - "scripts/validate_120_division_education_contract.py"
+      - "scripts/build_bootcamp_learning_maps.py"
+      - "scripts/run_bootcamp_mastery_evaluations.py"
+      - "scripts/build_documentation_catalog.py"
+      - "docs/documentation-status-register.json"
+      - "tools/generate_command_center_data.py"
+      - "website/command-center/app.js"
+      - "tests/test_proprietary_bootcamp.py"
+      - "tests/test_bootcamp_release_contract.py"
+      - "tests/test_documentation_catalog.py"
+      - "tests/test_command_center_data.py"
+      - "buddy/datasets/**"
+      - "buddy/training/**"
+      - "buddy/evaluation/**"
+      - "contracts/image-training-dataset.schema.json"
+      - "contracts/curriculum-ownership.schema.json"
+      - "contracts/dataset-provenance.schema.json"
+      - "config/dreamco-dataset-factory.json"
+      - "scripts/source_rights_gate.py"
+      - "scripts/cleanroom_blueprint_extractor.py"
+      - "scripts/originality_similarity_checker.py"
+      - "scripts/build_curriculum_ownership_manifest.py"
+      - "scripts/validate_training_corpus_rights.py"
+      - "tests/test_cleanroom_ownership_pipeline.py"
+      - "scripts/build_image_training_corpus.py"
+      - "scripts/evaluate_image_distillation.py"
+      - "docs/IMAGE_DISTILLATION.md"
+      - "tests/test_vision_training.py"
+      - ".github/workflows/dreamco-proprietary-bootcamp.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dreamco-proprietary-bootcamp-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  first-party-curriculum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.13"
+      - name: Validate the canonical 120-target contract
+        run: python3 scripts/validate_120_division_education_contract.py
+      - name: Compile and validate seven-college G0-G6 curriculum
+        run: |
+          python3 scripts/build_dreamco_curriculum.py
+          python3 scripts/build_dreamco_curriculum.py --check
+          python3 scripts/validate_curriculum_completeness.py
+          python3 scripts/validate_original_content.py
+          python3 scripts/build_curriculum_ownership_manifest.py
+          python3 scripts/validate_bootcamp_release_contract.py
+      - name: Generate separate original content artifacts
+        run: |
+          python3 scripts/generate_original_lessons.py
+          python3 scripts/generate_original_labs.py
+          python3 scripts/generate_original_assessments.py
+          python3 scripts/generate_original_projects.py
+          python3 scripts/build_bootcamp_learning_maps.py
+      - name: Run Bootcamp and documentation contract tests
+        run: |
+          python3 -m unittest tests.test_proprietary_bootcamp tests.test_bootcamp_release_contract tests.test_cleanroom_ownership_pipeline tests.test_documentation_catalog tests.test_vision_training tests.test_command_center_data
+      - name: Generate repository-wide Command Center snapshots
+        run: |
+          python3 tools/generate_command_center_data.py
+          python3 tools/generate_command_center_data.py --check
+      - name: Validate Python and schema syntax
+        run: |
+          python3 -m compileall -q buddy/training/vision_training.py buddy/evaluation/vision_evaluator.py scripts/build_dreamco_curriculum.py scripts/validate_bootcamp_release_contract.py scripts/build_documentation_catalog.py scripts/source_rights_gate.py scripts/cleanroom_blueprint_extractor.py scripts/originality_similarity_checker.py scripts/build_curriculum_ownership_manifest.py scripts/build_image_training_corpus.py scripts/evaluate_image_distillation.py
+          python3 -m json.tool contracts/curriculum-ownership.schema.json >/dev/null
+          python3 -m json.tool contracts/dataset-provenance.schema.json >/dev/null
+          python3 -m json.tool contracts/image-training-dataset.schema.json >/dev/null
+          python3 -m json.tool config/dreamco-proprietary-education-curriculum.json >/dev/null
+          python3 -m json.tool config/dreamco-dataset-factory.json >/dev/null
+      - name: Validate browser JavaScript syntax
+        run: node --check website/command-center/app.js
+      - name: Upload reviewable generated curriculum and catalog
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dreamco-bootcamp-documentation-${{ github.sha }}
+          path: |
+            data/dreamco_training/bootcamp/generated/
+            command-center/data/documentation-catalog.json
+            command-center/data/bootcamp-readiness.json
+          if-no-files-found: error
+          retention-days: 30

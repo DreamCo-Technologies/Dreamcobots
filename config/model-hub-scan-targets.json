@@ -1,22 +1,255 @@
 {
   "schema": "dreamco.model_hub_scan_targets.v1",
   "automatic_download": false,
+  "automatic_execution": false,
+  "exact_checkpoint_license_review_required": true,
   "hubs": [
-    {"id": "huggingface", "name": "Hugging Face", "kind": "model-dataset-space-hub", "url": "https://huggingface.co", "scan": "metadata"},
-    {"id": "github-models", "name": "GitHub Models", "kind": "hosted-catalog", "url": "https://github.com/marketplace/models", "scan": "metadata"},
-    {"id": "ollama", "name": "Ollama Library", "kind": "local-packaging", "url": "https://ollama.com/library", "scan": "metadata"},
-    {"id": "modelscope", "name": "ModelScope", "kind": "model-dataset-hub", "url": "https://www.modelscope.cn", "scan": "metadata"},
-    {"id": "replicate", "name": "Replicate", "kind": "hosted-run", "url": "https://replicate.com", "scan": "metadata"},
-    {"id": "together", "name": "Together", "kind": "hosted-inference", "url": "https://www.together.ai", "scan": "metadata"},
-    {"id": "openrouter", "name": "OpenRouter", "kind": "router-catalog", "url": "https://openrouter.ai", "scan": "metadata"},
-    {"id": "kaggle-models", "name": "Kaggle Models", "kind": "model-hub", "url": "https://www.kaggle.com/models", "scan": "metadata"},
-    {"id": "allenai", "name": "Allen Institute OLMo artifacts", "kind": "open-training-artifacts", "url": "https://allenai.org/olmo", "scan": "metadata"},
-    {"id": "pytorch-hub", "name": "PyTorch Hub", "kind": "research-hub", "url": "https://pytorch.org/hub", "scan": "metadata"},
-    {"id": "nvidia-ngc", "name": "NVIDIA NGC", "kind": "enterprise-catalog", "url": "https://catalog.ngc.nvidia.com", "scan": "metadata"},
-    {"id": "xai", "name": "xAI / Grok API", "kind": "frontier-teacher", "url": "https://docs.x.ai", "scan": "metadata"}
+    {
+      "id": "huggingface_hub",
+      "name": "Hugging Face Hub",
+      "kind": "free_public_and_gated_downloads",
+      "url": "https://huggingface.co",
+      "scan": "metadata_api",
+      "integration_status": "needs_secret_for_authenticated_sync",
+      "router_connector_id": "huggingface"
+    },
+    {
+      "id": "modelscope",
+      "name": "ModelScope",
+      "kind": "free_public_and_gated_downloads",
+      "url": "https://www.modelscope.cn",
+      "scan": "catalog_only",
+      "integration_status": "not_connected",
+      "router_connector_id": null
+    },
+    {
+      "id": "ollama_library",
+      "name": "Ollama Library",
+      "kind": "free_packaged_downloads_upstream_license_applies",
+      "url": "https://ollama.com/library",
+      "scan": "catalog_only",
+      "integration_status": "local_runtime_not_verified",
+      "router_connector_id": "local_open_model"
+    },
+    {
+      "id": "kaggle_models",
+      "name": "Kaggle Models",
+      "kind": "free_and_gated_varies",
+      "url": "https://www.kaggle.com/models",
+      "scan": "catalog_only",
+      "integration_status": "not_connected",
+      "router_connector_id": null
+    },
+    {
+      "id": "nvidia_ngc",
+      "name": "NVIDIA NGC",
+      "kind": "free_and_paid_entitlement_gated",
+      "url": "https://catalog.ngc.nvidia.com",
+      "scan": "catalog_only",
+      "integration_status": "contract_only",
+      "router_connector_id": "nvidia_nim"
+    },
+    {
+      "id": "pytorch_hub",
+      "name": "PyTorch Hub",
+      "kind": "free_source_weights_license_varies",
+      "url": "https://pytorch.org/hub",
+      "scan": "catalog_only",
+      "integration_status": "not_connected",
+      "router_connector_id": null
+    },
+    {
+      "id": "github_model_repositories",
+      "name": "GitHub model repos and release assets",
+      "kind": "free_public_private_varies",
+      "url": "https://github.com/topics/machine-learning",
+      "scan": "metadata_api",
+      "integration_status": "connected_for_repository_metadata_only",
+      "router_connector_id": null
+    },
+    {
+      "id": "allenai_olmo",
+      "name": "AllenAI OLMo",
+      "kind": "free_open_weights_per_asset_terms",
+      "url": "https://allenai.org/olmo",
+      "scan": "catalog_only",
+      "integration_status": "not_connected",
+      "router_connector_id": null
+    },
+    {
+      "id": "google_model_garden",
+      "name": "Google Vertex AI Model Garden",
+      "kind": "open_weights_and_paid_hosted_varies",
+      "url": "https://cloud.google.com/model-garden",
+      "scan": "catalog_only",
+      "integration_status": "contract_only",
+      "router_connector_id": "google_gemini"
+    },
+    {
+      "id": "azure_ai_foundry",
+      "name": "Microsoft Azure AI Foundry",
+      "kind": "open_weights_and_paid_hosted_varies",
+      "url": "https://ai.azure.com",
+      "scan": "catalog_only",
+      "integration_status": "contract_only",
+      "router_connector_id": "azure_foundry"
+    },
+    {
+      "id": "aws_bedrock",
+      "name": "Amazon Bedrock",
+      "kind": "hosted_inference_no_weight_download",
+      "url": "https://aws.amazon.com/bedrock/",
+      "scan": "catalog_only",
+      "integration_status": "contract_only",
+      "router_connector_id": "amazon_bedrock"
+    },
+    {
+      "id": "replicate",
+      "name": "Replicate",
+      "kind": "hosted_api_and_public_source_varies",
+      "url": "https://replicate.com",
+      "scan": "catalog_only",
+      "integration_status": "contract_only",
+      "router_connector_id": "replicate"
+    },
+    {
+      "id": "together_ai",
+      "name": "Together AI",
+      "kind": "hosted_api_and_some_open_checkpoint_serving",
+      "url": "https://www.together.ai",
+      "scan": "catalog_only",
+      "integration_status": "contract_only",
+      "router_connector_id": "together_ai"
+    },
+    {
+      "id": "openrouter",
+      "name": "OpenRouter",
+      "kind": "hosted_api_only",
+      "url": "https://openrouter.ai",
+      "scan": "catalog_only",
+      "integration_status": "contract_only",
+      "router_connector_id": "openrouter"
+    },
+    {
+      "id": "fireworks_ai",
+      "name": "Fireworks AI",
+      "kind": "hosted_inference_and_deployment",
+      "url": "https://fireworks.ai",
+      "scan": "catalog_only",
+      "integration_status": "contract_only",
+      "router_connector_id": "fireworks_ai"
+    },
+    {
+      "id": "groq",
+      "name": "Groq",
+      "kind": "hosted_api_only",
+      "url": "https://groq.com",
+      "scan": "catalog_only",
+      "integration_status": "contract_only",
+      "router_connector_id": "groq"
+    },
+    {
+      "id": "cerebras",
+      "name": "Cerebras Inference",
+      "kind": "hosted_api_only",
+      "url": "https://cerebras.ai",
+      "scan": "catalog_only",
+      "integration_status": "contract_only",
+      "router_connector_id": "cerebras"
+    },
+    {
+      "id": "openai_platform",
+      "name": "OpenAI Platform",
+      "kind": "hosted_api_only_except_separate_gpt_oss_weights",
+      "url": "https://platform.openai.com",
+      "scan": "catalog_only",
+      "integration_status": "adapter_implemented_needs_secret",
+      "router_connector_id": "openai"
+    },
+    {
+      "id": "anthropic_api",
+      "name": "Anthropic API",
+      "kind": "hosted_api_only",
+      "url": "https://docs.anthropic.com",
+      "scan": "catalog_only",
+      "integration_status": "contract_only",
+      "router_connector_id": "anthropic"
+    },
+    {
+      "id": "mistral_ai",
+      "name": "Mistral AI",
+      "kind": "mixed_open_weights_and_hosted_api",
+      "url": "https://docs.mistral.ai",
+      "scan": "catalog_only",
+      "integration_status": "contract_only",
+      "router_connector_id": "mistral"
+    },
+    {
+      "id": "deepseek_platform",
+      "name": "DeepSeek Platform",
+      "kind": "mixed_open_weights_and_hosted_api",
+      "url": "https://platform.deepseek.com",
+      "scan": "catalog_only",
+      "integration_status": "contract_only",
+      "router_connector_id": "deepseek"
+    },
+    {
+      "id": "alibaba_model_studio",
+      "name": "Alibaba Cloud Model Studio",
+      "kind": "mixed_open_weights_and_hosted_api",
+      "url": "https://www.alibabacloud.com/product/model-studio",
+      "scan": "catalog_only",
+      "integration_status": "contract_only",
+      "router_connector_id": "alibaba_model_studio"
+    },
+    {
+      "id": "baidu_qianfan",
+      "name": "Baidu Qianfan",
+      "kind": "hosted_api_only_or_separate_open_releases",
+      "url": "https://cloud.baidu.com/product/wenxinworkshop",
+      "scan": "catalog_only",
+      "integration_status": "contract_only",
+      "router_connector_id": "baidu_qianfan"
+    }
+  ],
+  "retired_sources": [
+    {
+      "id": "github-models",
+      "name": "GitHub Models",
+      "url": "https://github.com/marketplace/models",
+      "status": "retired_upstream",
+      "reason": "Do not use the retired marketplace catalog or inference endpoint."
+    }
   ],
   "capability_topics": [
-    "instruction", "coding", "reasoning", "tools", "rag", "embeddings",
-    "safety", "vision", "speech", "translation", "summarization", "agents"
+    "text_generation_and_chat",
+    "coding_and_software_engineering",
+    "reasoning_and_math",
+    "agentic_tool_use",
+    "retrieval_and_rag",
+    "embeddings_and_vector_search",
+    "reranking",
+    "image_generation",
+    "image_editing_and_inpainting",
+    "vision_and_visual_question_answering",
+    "video_generation",
+    "video_understanding",
+    "speech_recognition_and_transcription",
+    "text_to_speech_and_voice",
+    "music_and_audio_generation",
+    "translation_and_multilingual",
+    "ocr_and_document_understanding",
+    "classification_and_sentiment",
+    "moderation_and_safety",
+    "structured_extraction",
+    "time_series_and_forecasting",
+    "scientific_and_research_models",
+    "medical_and_biomedical_models",
+    "finance_and_tabular_models",
+    "geospatial_and_remote_sensing",
+    "3d_and_spatial_generation",
+    "robotics_and_action_models",
+    "game_and_simulation_models",
+    "accessibility_and_captioning"
   ]
 }

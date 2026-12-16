@@ -1,0 +1,59 @@
+name: Buddy Hourly Safe PR Branch Refresh
+
+on:
+  schedule:
+    - cron: "15 * * * *"
+  workflow_dispatch:
+    inputs:
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+
+concurrency:
+  group: buddy-hourly-safe-pr-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Refresh eligible PR branches without conflict guessing
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout trusted mainline controller code
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Test branch refresh policy
+        run: python -m unittest tests.test_branch_conflict_team -v
+
+      - name: Reconcile eligible PR branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          APPLY: ${{ github.event_name != 'workflow_dispatch' || inputs.apply }}
+        run: |
+          python -m py_compile tools/branch_conflict_team.py
+          if [ "$APPLY" = "true" ]; then
+            python tools/branch_conflict_team.py --apply --max-updates 10 --output reports/buddy-safe-pr-refresh.json
+          else
+            python tools/branch_conflict_team.py --max-updates 10 --output reports/buddy-safe-pr-refresh.json
+          fi
+
+      - name: Upload branch refresh report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: buddy-safe-pr-refresh-${{ github.run_id }}
+          path: reports/buddy-safe-pr-refresh.json
+          if-no-files-found: warn
+          retention-days: 30

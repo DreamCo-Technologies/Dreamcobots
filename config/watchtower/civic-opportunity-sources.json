@@ -1,7 +1,7 @@
 {
   "schema": "dreamco.civic_opportunity_sources.v1",
-  "version": "1.1.0",
-  "last_curated": "2026-12-08",
+  "version": "1.3.0",
+  "last_curated": "2026-12-09",
   "sources": [
     {
       "source_id": "usa-benefit-finder",
@@ -239,6 +239,277 @@
       "url": "https://wedc.org/programs/small-business-development-grant/",
       "purpose": "Competitive grants to eligible communities and economic development partners to support local small-business programs; not a blanket direct grant to every business.",
       "state_code": "WI",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-211-rock",
+      "lane": "community_support",
+      "title": "211 Wisconsin Regional Coverage and Local Help",
+      "url": "https://211wisconsin.communityos.org/locations",
+      "purpose": "Find the explicitly listed regional 211 operator for Rock County and verify local service-area routing; categories and program availability require provider confirmation.",
+      "state_code": "WI",
+      "jurisdiction_id": "US-WI-ROCK",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-rock-dhs-resources",
+      "lane": "public_benefits",
+      "title": "Wisconsin DHS Rock County Resources",
+      "url": "https://www.dhs.wisconsin.gov/legislative/rock.htm",
+      "purpose": "Rock County-specific links for health coverage, FoodShare, WIC, aging and disability resources, utility assistance and legal aid.",
+      "state_code": "WI",
+      "jurisdiction_id": "US-WI-ROCK",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-rock-purchasing",
+      "lane": "government_contracts",
+      "title": "Rock County Purchasing",
+      "url": "https://www.co.rock.wi.us/departments/financial-services-purchasing",
+      "purpose": "County bids, DemandStar, bidder registration, purchasing ordinance and official procurement contacts.",
+      "state_code": "WI",
+      "jurisdiction_id": "US-WI-ROCK",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-rock-current-bids",
+      "lane": "government_contracts",
+      "title": "Rock County Current Bids and RFPs",
+      "url": "https://www.co.rock.wi.us/departments/financial-services-purchasing/current-bids",
+      "purpose": "Current county bids, requests for proposals and online bidding links; each notice and amendment must be checked at query time.",
+      "state_code": "WI",
+      "jurisdiction_id": "US-WI-ROCK",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-rock-community-funding",
+      "lane": "grants_and_funding",
+      "title": "Rock County Community Initiatives Funding",
+      "url": "https://www.co.rock.wi.us/departments/administration/community-initiatives-funding",
+      "purpose": "Local community project funding for eligible organizations and local partners; not a blanket personal grant or automatic business award.",
+      "state_code": "WI",
+      "jurisdiction_id": "US-WI-ROCK",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-janesville-services",
+      "lane": "community_support",
+      "title": "City of Janesville Departments and Services",
+      "url": "https://www.janesvillewi.gov/departments-services",
+      "purpose": "Municipal service directory spanning housing, transit, public works, utilities, fire/EMS, police, economic development and other city departments.",
+      "state_code": "WI",
+      "jurisdiction_id": "US-WI-ROCK-JANESVILLE",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-janesville-service-directory",
+      "lane": "community_support",
+      "title": "City of Janesville Service Directory",
+      "url": "https://www.janesvillewi.gov/about-janesville/contact-us/service-directory",
+      "purpose": "Official city service-to-department contact routing, including housing, rent assistance, tax billing, utility billing, permits and transit contacts.",
+      "state_code": "WI",
+      "jurisdiction_id": "US-WI-ROCK-JANESVILLE",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-janesville-online-requests",
+      "lane": "community_support",
+      "title": "City of Janesville Online Service Requests",
+      "url": "https://www.janesvillewi.gov/departments-services/online-service-requests",
+      "purpose": "Non-emergency municipal reports and requests; emergency issues must be directed to 911.",
+      "state_code": "WI",
+      "jurisdiction_id": "US-WI-ROCK-JANESVILLE",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-janesville-i-want-to",
+      "lane": "public_benefits",
+      "title": "City of Janesville Apply and Find Services",
+      "url": "https://www.janesvillewi.gov/i-want-to",
+      "purpose": "Municipal task directory for housing assistance, rent assistance, jobs, permits, licenses, records, utility payments and public bid postings.",
+      "state_code": "WI",
+      "jurisdiction_id": "US-WI-ROCK-JANESVILLE",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-dwd-funding",
+      "lane": "grants_and_funding",
+      "title": "Wisconsin DWD Grant Funding Opportunities",
+      "url": "https://dwd.wisconsin.gov/funding",
+      "purpose": "Current workforce and employer/organization grant opportunities, notices, application materials and deadlines; verify applicant class and current cycle.",
+      "state_code": "WI",
+      "jurisdiction_id": "US-WI",
+      "authoritative": true
+    },
+    {
+      "source_id": "us-usa-gov-services",
+      "lane": "public_benefits",
+      "title": "USA.gov Federal Services and Benefits",
+      "url": "https://www.usa.gov/",
+      "purpose": "Federal service and individual benefit navigation; follow each administering agency for current eligibility and application instructions.",
+      "jurisdiction_id": "US",
+      "authoritative": true
+    },
+    {
+      "source_id": "us-grants-gov",
+      "lane": "grants_and_funding",
+      "title": "Grants.gov Federal Grant Opportunities",
+      "url": "https://www.grants.gov/",
+      "purpose": "Federal discretionary grants for eligible organizations and entities. Not a personal cash-grant portal; individual needs should be routed to USA.gov and responsible agencies.",
+      "jurisdiction_id": "US",
+      "authoritative": true
+    },
+    {
+      "source_id": "us-sam-assistance",
+      "lane": "grants_and_funding",
+      "title": "SAM.gov Assistance Listings",
+      "url": "https://sam.gov/assistance-listings",
+      "purpose": "Federal assistance program descriptions including grants, loans, scholarships, insurance and other assistance awards; a listing does not mean applications are currently open.",
+      "jurisdiction_id": "US",
+      "authoritative": true
+    },
+    {
+      "source_id": "us-sam-contracts",
+      "lane": "government_contracts",
+      "title": "SAM.gov Contract Opportunities",
+      "url": "https://sam.gov/content/opportunities",
+      "purpose": "Federal contract solicitation discovery, amendments, deadlines, contracting offices and vendor requirements; registration and bid submission require user approval.",
+      "jurisdiction_id": "US",
+      "authoritative": true
+    },
+    {
+      "source_id": "us-sba-loans",
+      "lane": "grants_and_funding",
+      "title": "SBA Loan Programs",
+      "url": "https://www.sba.gov/funding-programs/loans",
+      "purpose": "Small-business loan program and lender pathway discovery; verify lender APR, fees, collateral, guarantees and repayment terms.",
+      "jurisdiction_id": "US",
+      "authoritative": true
+    },
+    {
+      "source_id": "us-govloans",
+      "lane": "grants_and_funding",
+      "title": "GovLoans Federal Loan Programs",
+      "url": "https://www.govloans.gov/",
+      "purpose": "Federal loan program discovery for individuals and businesses; confirm current eligibility and availability with the administering agency.",
+      "jurisdiction_id": "US",
+      "authoritative": true
+    },
+    {
+      "source_id": "us-studentaid",
+      "lane": "public_benefits",
+      "title": "Federal Student Aid",
+      "url": "https://studentaid.gov/",
+      "purpose": "Federal student aid, grants, loans, FAFSA and repayment program discovery; verify aid-year, enrollment, school and applicant rules.",
+      "jurisdiction_id": "US",
+      "authoritative": true
+    },
+    {
+      "source_id": "multi-ungm-procurement",
+      "lane": "government_contracts",
+      "title": "UN Global Marketplace Procurement",
+      "url": "https://www.ungm.org/",
+      "purpose": "United Nations system supplier registration guidance and procurement notice discovery; each agency notice controls eligibility and deadline.",
+      "jurisdiction_id": "MULTI",
+      "authoritative": true
+    },
+    {
+      "source_id": "multi-world-bank-procurement",
+      "lane": "government_contracts",
+      "title": "World Bank Project Procurement",
+      "url": "https://projects.worldbank.org/en/projects-operations/procurement",
+      "purpose": "World Bank-financed project procurement plans, notices and award information; verify borrower rules, country and current notice status.",
+      "jurisdiction_id": "MULTI",
+      "authoritative": true
+    },
+    {
+      "source_id": "multi-eu-grants",
+      "lane": "grants_and_funding",
+      "title": "EU Funding and Tenders — Grants",
+      "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/home",
+      "purpose": "EU calls for proposals and grant funding; verify eligible countries, applicant types, consortium and programme rules.",
+      "jurisdiction_id": "MULTI",
+      "authoritative": true
+    },
+    {
+      "source_id": "multi-eu-tenders",
+      "lane": "government_contracts",
+      "title": "EU Funding and Tenders — Procurement",
+      "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/home",
+      "purpose": "EU institutional procurement and tender opportunities; verify the contracting authority, place of performance and current notice.",
+      "jurisdiction_id": "MULTI",
+      "authoritative": true
+    },
+    {
+      "source_id": "multi-undp-procurement",
+      "lane": "government_contracts",
+      "title": "UNDP Procurement Notices",
+      "url": "https://procurement-notices.undp.org/",
+      "purpose": "UNDP procurement notices, RFPs and RFQs; verify issuing office, supplier requirements, amendments and deadline.",
+      "jurisdiction_id": "MULTI",
+      "authoritative": true
+    },
+    {
+      "source_id": "multi-adb-procurement",
+      "lane": "government_contracts",
+      "title": "Asian Development Bank Business Opportunities",
+      "url": "https://www.adb.org/business/main",
+      "purpose": "ADB-financed project procurement and consulting opportunities; verify member-country, borrower and procurement rules.",
+      "jurisdiction_id": "MULTI",
+      "authoritative": true
+    },
+    {
+      "source_id": "multi-afdb-procurement",
+      "lane": "government_contracts",
+      "title": "African Development Bank Procurement",
+      "url": "https://www.afdb.org/en/projects-and-operations/procurement",
+      "purpose": "AfDB project procurement and consulting opportunities; verify country, executing agency, procurement method and deadline.",
+      "jurisdiction_id": "MULTI",
+      "authoritative": true
+    },
+    {
+      "source_id": "multi-idb-procurement",
+      "lane": "government_contracts",
+      "title": "Inter-American Development Bank Procurement",
+      "url": "https://www.iadb.org/en/how-we-can-work-together/procurement",
+      "purpose": "IDB-financed project procurement and consulting opportunities; verify country, borrower, eligibility and solicitation status.",
+      "jurisdiction_id": "MULTI",
+      "authoritative": true
+    },
+    {
+      "source_id": "multi-gef-funding",
+      "lane": "grants_and_funding",
+      "title": "Global Environment Facility Projects",
+      "url": "https://www.thegef.org/projects-operations",
+      "purpose": "Environmental funding project and country-programme discovery; a project listing is not proof of an open grant application.",
+      "jurisdiction_id": "MULTI",
+      "authoritative": true
+    },
+    {
+      "source_id": "multi-green-climate-fund",
+      "lane": "grants_and_funding",
+      "title": "Green Climate Fund Projects",
+      "url": "https://www.greenclimate.fund/projects",
+      "purpose": "Climate-finance projects, country programmes and accredited-entity pathways; verify current calls and country access rules.",
+      "jurisdiction_id": "MULTI",
+      "authoritative": true
+    },
+    {
+      "source_id": "us-cfpb-card-agreements",
+      "lane": "credit",
+      "title": "CFPB Credit Card Agreement Database",
+      "url": "https://www.consumerfinance.gov/credit-cards/agreements/",
+      "purpose": "Compare issuer-submitted general credit-card agreement terms, APRs and fees; database records are not individualized offers and may omit issuers or differ from current issuer offers.",
+      "jurisdiction_id": "US",
+      "authoritative": true
+    },
+    {
+      "source_id": "us-cfpb-card-terms-survey",
+      "lane": "credit",
+      "title": "CFPB Terms of Credit Card Plans Survey",
+      "url": "https://www.consumerfinance.gov/data-research/credit-card-data/terms-credit-card-plans-survey/",
+      "purpose": "Use public semiannual credit-card terms survey data for market context; do not present it as a live offer feed or approval decision.",
+      "jurisdiction_id": "US",
       "authoritative": true
     },
     {

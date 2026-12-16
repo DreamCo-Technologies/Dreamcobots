@@ -126,7 +126,7 @@ def build_public_map() -> dict[str, Any]:
             "name": "DreamCo-Technologies/Dreamcobots",
             "default_branch": "main",
             "public_site_source": "website/",
-            "deployment": "GitHub Pages",
+            "deployment": "not_deployed",
         },
         "summary": {
             "registered_bots": int(registry_summary.get("profiles", 0)),
@@ -156,7 +156,7 @@ def build_public_map() -> dict[str, Any]:
             system_status(
                 "ready",
                 "Public website",
-                "Static Buddy, Studio, dashboard, division, and catalog pages pass deployment preflight.",
+                "Static Buddy, Studio, dashboard, division, and catalog assets pass repository preflight; deployment remains disabled.",
                 "website/",
             ),
             system_status(
@@ -286,6 +286,26 @@ def is_archival_inventory_snapshot(relative: str) -> bool:
     Keep the exception narrow so ordinary reports and source files remain scanned.
     """
     return bool(re.fullmatch(r"reports/repository-markdown-inventory-\d{4}-\d{2}-\d{2}\.json", relative))
+
+def is_archival_repository_reconciliation_snapshot(relative: str) -> bool:
+    """Return True only for dated, calendar-valid internal reconciliation snapshots.
+
+    These snapshots preserve historical branch names and repository metadata;
+    they are not public product copy or assets deployed from website/.
+    """
+    if not re.fullmatch(
+        r"reports/reconciliation/repository-reconciliation-\d{4}-\d{2}-\d{2}\.json",
+        relative,
+    ):
+        return False
+    date_text = relative.removeprefix(
+        "reports/reconciliation/repository-reconciliation-"
+    ).removesuffix(".json")
+    try:
+        datetime.strptime(date_text, "%Y-%m-%d")
+    except ValueError:
+        return False
+    return True
 
 
 def validate_site() -> dict[str, Any]:
@@ -640,6 +660,13 @@ def validate_site() -> dict[str, Any]:
             continue
         # Dated full-repository inventory snapshots preserve factual source names for audit.
         if is_archival_inventory_snapshot(relative):
+            continue
+        # Internal reconciliation snapshots retain historical repository/branch names.
+        if is_archival_repository_reconciliation_snapshot(relative):
+            continue
+        # The dated repository problem catalog is an internal audit snapshot; its issue titles
+        # must remain historically accurate and are not copied into public-site branding.
+        if relative == "docs/REPOSITORY_PROBLEM_CATALOG_2026-12-09.md":
             continue
         if LEGACY_PROVIDER_NAME.search(relative):
             branding_hits.append(relative)

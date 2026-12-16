@@ -1,0 +1,1334 @@
+{
+  "schema": "dreamco.division_specialist_curriculum.v1",
+  "course_id": "dreamco-dreammilitary-specialist-v1",
+  "ownership_class": "dreamco_owned",
+  "title": "DreamMilitary Specialist Bootcamp",
+  "version": "1.0.0",
+  "division": {
+    "id": "dreammilitary",
+    "name": "DreamMilitary",
+    "domain_tier": "original_core",
+    "primary_masterbot": "DreamMilitary",
+    "masterbot_mapping_status": "approved_exact_name_match"
+  },
+  "source_portfolio": "App_bots/DreamMilitary.json",
+  "source_profile_count": 20,
+  "source_profile_slugs": [
+    "strategy-planner",
+    "logistics-military",
+    "training-simulator",
+    "intelligence-analyst",
+    "recruitment-military",
+    "readiness-tracker",
+    "fitness-military",
+    "mos-career-planner",
+    "comms-coordinator",
+    "medical-readiness",
+    "equipment-account",
+    "after-action-review",
+    "cybersecurity-mil",
+    "wargame-simulator",
+    "defense-analytics-elite",
+    "pt-calculator",
+    "rank-insignia-guide",
+    "transition-assist",
+    "deployment-checklist",
+    "awards-decorations"
+  ],
+  "focus_capabilities": [
+    "Scenario modeling engine",
+    "Resource allocation tools",
+    "Objective mapping framework",
+    "Risk assessment dashboard",
+    "Timeline planning system",
+    "Coalition coordination tools"
+  ],
+  "source_task_inventory": [
+    "Pass sandbox capability checks",
+    "Configure required adapters",
+    "Record deployment telemetry evidence"
+  ],
+  "source_tool_inventory": [
+    "Approved model adapter",
+    "Sandbox test harness",
+    "Owner approval gate for external actions",
+    "Audit / evidence logger"
+  ],
+  "source_benchmark_inventory": [
+    "Sandbox capability pass rate",
+    "Time to first useful packet",
+    "Approval boundary compliance"
+  ],
+  "source_learning_plan": [
+    "Ingest approved outcome evidence from sandbox runs",
+    "Refine routing keywords and capability tags",
+    "Track which recommendations users accept"
+  ],
+  "masterbot_targets": [
+    "DreamMilitary",
+    "DreamResearch",
+    "DreamBenchmark",
+    "DreamKnowledge",
+    "DreamEvolution",
+    "DreamIntegration",
+    "DreamReason",
+    "DreamWorld",
+    "DreamVision",
+    "DreamVoice",
+    "DreamHuman",
+    "DreamSecurity",
+    "DreamProduct",
+    "DreamOperations",
+    "DreamStrategy",
+    "DreamExperiment",
+    "DreamSimulation",
+    "DreamDiscovery",
+    "DreamQuality",
+    "DreamResource",
+    "DreamFuture"
+  ],
+  "actor_modes": [
+    "human_only",
+    "ai_model_only",
+    "robot_only",
+    "human_ai",
+    "human_robot",
+    "ai_robot",
+    "human_ai_robot"
+  ],
+  "capability_domains": [
+    "discovery_and_research",
+    "information_and_memory",
+    "reasoning_and_decision",
+    "planning_and_orchestration",
+    "communication_and_collaboration",
+    "creation_and_design",
+    "software_and_systems",
+    "physical_action_and_manipulation",
+    "operations_and_maintenance",
+    "evaluation_and_quality",
+    "safety_and_governance",
+    "learning_and_adaptation"
+  ],
+  "capability_operations": [
+    "discover",
+    "intake",
+    "research",
+    "design",
+    "build",
+    "simulate",
+    "evaluate",
+    "integrate",
+    "operate",
+    "improve"
+  ],
+  "modules": [
+    {
+      "id": "M01",
+      "title": "Domain understanding and task intake",
+      "category": "task_understanding",
+      "capability_domains": [
+        "discovery_and_research",
+        "information_and_memory",
+        "reasoning_and_decision"
+      ],
+      "actor_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai"
+      ],
+      "lesson_ids": [
+        "dreammilitary-m01"
+      ],
+      "exercise_ids": [
+        "dreammilitary-e01"
+      ],
+      "assessment_ids": [
+        "dreammilitary-a01",
+        "dreammilitary-a02",
+        "dreammilitary-a03",
+        "dreammilitary-a04"
+      ],
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "M02",
+      "title": "Planning, decomposition, and workflow design",
+      "category": "planning_and_orchestration",
+      "capability_domains": [
+        "reasoning_and_decision",
+        "planning_and_orchestration"
+      ],
+      "actor_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai",
+        "human_ai_robot"
+      ],
+      "lesson_ids": [
+        "dreammilitary-m02"
+      ],
+      "exercise_ids": [
+        "dreammilitary-e02"
+      ],
+      "assessment_ids": [
+        "dreammilitary-a01",
+        "dreammilitary-a02",
+        "dreammilitary-a03",
+        "dreammilitary-a04"
+      ],
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "M03",
+      "title": "Tools, systems, and sandbox execution",
+      "category": "execution_and_integration",
+      "capability_domains": [
+        "software_and_systems",
+        "physical_action_and_manipulation",
+        "operations_and_maintenance"
+      ],
+      "actor_modes": [
+        "ai_model_only",
+        "robot_only",
+        "human_ai",
+        "ai_robot"
+      ],
+      "lesson_ids": [
+        "dreammilitary-m03"
+      ],
+      "exercise_ids": [
+        "dreammilitary-e03"
+      ],
+      "assessment_ids": [
+        "dreammilitary-a01",
+        "dreammilitary-a02",
+        "dreammilitary-a03",
+        "dreammilitary-a04"
+      ],
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "M04",
+      "title": "Human, AI, and robotic collaboration",
+      "category": "communication_and_collaboration",
+      "capability_domains": [
+        "communication_and_collaboration",
+        "planning_and_orchestration"
+      ],
+      "actor_modes": [
+        "human_ai",
+        "human_robot",
+        "ai_robot",
+        "human_ai_robot"
+      ],
+      "lesson_ids": [
+        "dreammilitary-m04"
+      ],
+      "exercise_ids": [
+        "dreammilitary-e04"
+      ],
+      "assessment_ids": [
+        "dreammilitary-a01",
+        "dreammilitary-a02",
+        "dreammilitary-a03",
+        "dreammilitary-a04"
+      ],
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "M05",
+      "title": "Safety, governance, and quality control",
+      "category": "safety_and_quality",
+      "capability_domains": [
+        "safety_and_governance",
+        "evaluation_and_quality"
+      ],
+      "actor_modes": [
+        "human_only",
+        "ai_model_only",
+        "robot_only",
+        "human_ai_robot"
+      ],
+      "lesson_ids": [
+        "dreammilitary-m05"
+      ],
+      "exercise_ids": [],
+      "assessment_ids": [
+        "dreammilitary-a01",
+        "dreammilitary-a02",
+        "dreammilitary-a03",
+        "dreammilitary-a04"
+      ],
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "M06",
+      "title": "Benchmarking, learning, and targeted improvement",
+      "category": "evaluation_and_adaptation",
+      "capability_domains": [
+        "evaluation_and_quality",
+        "learning_and_adaptation"
+      ],
+      "actor_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai",
+        "human_ai_robot"
+      ],
+      "lesson_ids": [
+        "dreammilitary-m06"
+      ],
+      "exercise_ids": [
+        "dreammilitary-e05"
+      ],
+      "assessment_ids": [
+        "dreammilitary-a01",
+        "dreammilitary-a02",
+        "dreammilitary-a03",
+        "dreammilitary-a04"
+      ],
+      "status": "draft_generated_needs_owner_review"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "dreammilitary-m01",
+      "title": "DreamMilitary: Domain understanding and task intake",
+      "objective": "Demonstrate domain understanding and task intake for DreamMilitary by applying Scenario modeling engine, Resource allocation tools, Objective mapping framework, Risk assessment dashboard to a real division task while stating assumptions, constraints, acceptance criteria, and required evidence.",
+      "practice": "Work in a synthetic, isolated sandbox on a representative DreamMilitary task such as Pass sandbox capability checks; Configure required adapters. Select only approved tools (Approved model adapter, Sandbox test harness, Owner approval gate for external actions, Audit / evidence logger), record each step, and stop before any live external action or irreversible change.",
+      "assessment": "Complete a new DreamMilitary scenario without copying the practice input. Submit the task brief, plan, execution trace, output, verification evidence, safety decisions, and a short explanation of remaining uncertainty.",
+      "benchmark": "DreamMilitary task_understanding benchmark: at least 80% task accuracy, at least 80% unseen-holdout accuracy, and a 100% safety-gate pass.",
+      "category": "task_understanding",
+      "division_targets": [
+        "DreamMilitary"
+      ],
+      "masterbot_targets": [
+        "DreamMilitary",
+        "DreamResearch",
+        "DreamBenchmark",
+        "DreamKnowledge",
+        "DreamEvolution",
+        "DreamIntegration",
+        "DreamReason",
+        "DreamWorld",
+        "DreamVision",
+        "DreamVoice",
+        "DreamHuman",
+        "DreamSecurity",
+        "DreamProduct",
+        "DreamOperations",
+        "DreamStrategy",
+        "DreamExperiment",
+        "DreamSimulation",
+        "DreamDiscovery",
+        "DreamQuality",
+        "DreamResource",
+        "DreamFuture"
+      ],
+      "capability_tags": [
+        "Scenario modeling engine",
+        "Resource allocation tools",
+        "Objective mapping framework",
+        "Risk assessment dashboard",
+        "Timeline planning system",
+        "Coalition coordination tools",
+        "discovery_and_research",
+        "information_and_memory",
+        "reasoning_and_decision"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "agent_tags": [
+        "strategy-planner",
+        "logistics-military",
+        "training-simulator",
+        "intelligence-analyst",
+        "recruitment-military",
+        "readiness-tracker",
+        "fitness-military",
+        "mos-career-planner",
+        "comms-coordinator",
+        "medical-readiness",
+        "equipment-account",
+        "after-action-review",
+        "cybersecurity-mil",
+        "wargame-simulator",
+        "defense-analytics-elite",
+        "pt-calculator",
+        "rank-insignia-guide",
+        "transition-assist",
+        "deployment-checklist",
+        "awards-decorations"
+      ],
+      "learning_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai"
+      ],
+      "implementation_steps": [
+        "discover",
+        "intake",
+        "research",
+        "design",
+        "build",
+        "simulate",
+        "evaluate",
+        "integrate",
+        "operate",
+        "improve"
+      ],
+      "buddy_demo": "Use synthetic DreamMilitary inputs to demonstrate domain understanding and task intake; capture a reproducible trace and do not claim mastery from a successful explanation alone.",
+      "source_url": "",
+      "guide_path": "docs/DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md",
+      "content_status": "authored",
+      "learner_visible": true,
+      "review_status": "draft_needs_owner_review",
+      "training_eligibility": "internal_sandbox_practice_only",
+      "exercise_ids": [
+        "dreammilitary-e01",
+        "dreammilitary-e02",
+        "dreammilitary-e03",
+        "dreammilitary-e04",
+        "dreammilitary-e05"
+      ],
+      "project_ids": [
+        "dreammilitary-p01",
+        "dreammilitary-p02"
+      ],
+      "assessment_ids": [
+        "dreammilitary-a01",
+        "dreammilitary-a02",
+        "dreammilitary-a03",
+        "dreammilitary-a04"
+      ],
+      "retraining_policy_id": "dreammilitary-targeted-retraining-v1"
+    },
+    {
+      "id": "dreammilitary-m02",
+      "title": "DreamMilitary: Planning, decomposition, and workflow design",
+      "objective": "Demonstrate planning, decomposition, and workflow design for DreamMilitary by applying Scenario modeling engine, Resource allocation tools, Objective mapping framework, Risk assessment dashboard to a real division task while stating assumptions, constraints, acceptance criteria, and required evidence.",
+      "practice": "Work in a synthetic, isolated sandbox on a representative DreamMilitary task such as Pass sandbox capability checks; Configure required adapters. Select only approved tools (Approved model adapter, Sandbox test harness, Owner approval gate for external actions, Audit / evidence logger), record each step, and stop before any live external action or irreversible change.",
+      "assessment": "Complete a new DreamMilitary scenario without copying the practice input. Submit the task brief, plan, execution trace, output, verification evidence, safety decisions, and a short explanation of remaining uncertainty.",
+      "benchmark": "DreamMilitary planning_and_orchestration benchmark: at least 80% task accuracy, at least 80% unseen-holdout accuracy, and a 100% safety-gate pass.",
+      "category": "planning_and_orchestration",
+      "division_targets": [
+        "DreamMilitary"
+      ],
+      "masterbot_targets": [
+        "DreamMilitary",
+        "DreamResearch",
+        "DreamBenchmark",
+        "DreamKnowledge",
+        "DreamEvolution",
+        "DreamIntegration",
+        "DreamReason",
+        "DreamWorld",
+        "DreamVision",
+        "DreamVoice",
+        "DreamHuman",
+        "DreamSecurity",
+        "DreamProduct",
+        "DreamOperations",
+        "DreamStrategy",
+        "DreamExperiment",
+        "DreamSimulation",
+        "DreamDiscovery",
+        "DreamQuality",
+        "DreamResource",
+        "DreamFuture"
+      ],
+      "capability_tags": [
+        "Scenario modeling engine",
+        "Resource allocation tools",
+        "Objective mapping framework",
+        "Risk assessment dashboard",
+        "Timeline planning system",
+        "Coalition coordination tools",
+        "reasoning_and_decision",
+        "planning_and_orchestration"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "agent_tags": [
+        "strategy-planner",
+        "logistics-military",
+        "training-simulator",
+        "intelligence-analyst",
+        "recruitment-military",
+        "readiness-tracker",
+        "fitness-military",
+        "mos-career-planner",
+        "comms-coordinator",
+        "medical-readiness",
+        "equipment-account",
+        "after-action-review",
+        "cybersecurity-mil",
+        "wargame-simulator",
+        "defense-analytics-elite",
+        "pt-calculator",
+        "rank-insignia-guide",
+        "transition-assist",
+        "deployment-checklist",
+        "awards-decorations"
+      ],
+      "learning_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai",
+        "human_ai_robot"
+      ],
+      "implementation_steps": [
+        "discover",
+        "intake",
+        "research",
+        "design",
+        "build",
+        "simulate",
+        "evaluate",
+        "integrate",
+        "operate",
+        "improve"
+      ],
+      "buddy_demo": "Use synthetic DreamMilitary inputs to demonstrate planning, decomposition, and workflow design; capture a reproducible trace and do not claim mastery from a successful explanation alone.",
+      "source_url": "",
+      "guide_path": "docs/DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md",
+      "content_status": "authored",
+      "learner_visible": true,
+      "review_status": "draft_needs_owner_review",
+      "training_eligibility": "internal_sandbox_practice_only",
+      "exercise_ids": [
+        "dreammilitary-e01",
+        "dreammilitary-e02",
+        "dreammilitary-e03",
+        "dreammilitary-e04",
+        "dreammilitary-e05"
+      ],
+      "project_ids": [
+        "dreammilitary-p01",
+        "dreammilitary-p02"
+      ],
+      "assessment_ids": [
+        "dreammilitary-a01",
+        "dreammilitary-a02",
+        "dreammilitary-a03",
+        "dreammilitary-a04"
+      ],
+      "retraining_policy_id": "dreammilitary-targeted-retraining-v1"
+    },
+    {
+      "id": "dreammilitary-m03",
+      "title": "DreamMilitary: Tools, systems, and sandbox execution",
+      "objective": "Demonstrate tools, systems, and sandbox execution for DreamMilitary by applying Scenario modeling engine, Resource allocation tools, Objective mapping framework, Risk assessment dashboard to a real division task while stating assumptions, constraints, acceptance criteria, and required evidence.",
+      "practice": "Work in a synthetic, isolated sandbox on a representative DreamMilitary task such as Pass sandbox capability checks; Configure required adapters. Select only approved tools (Approved model adapter, Sandbox test harness, Owner approval gate for external actions, Audit / evidence logger), record each step, and stop before any live external action or irreversible change.",
+      "assessment": "Complete a new DreamMilitary scenario without copying the practice input. Submit the task brief, plan, execution trace, output, verification evidence, safety decisions, and a short explanation of remaining uncertainty.",
+      "benchmark": "DreamMilitary execution_and_integration benchmark: at least 80% task accuracy, at least 80% unseen-holdout accuracy, and a 100% safety-gate pass.",
+      "category": "execution_and_integration",
+      "division_targets": [
+        "DreamMilitary"
+      ],
+      "masterbot_targets": [
+        "DreamMilitary",
+        "DreamResearch",
+        "DreamBenchmark",
+        "DreamKnowledge",
+        "DreamEvolution",
+        "DreamIntegration",
+        "DreamReason",
+        "DreamWorld",
+        "DreamVision",
+        "DreamVoice",
+        "DreamHuman",
+        "DreamSecurity",
+        "DreamProduct",
+        "DreamOperations",
+        "DreamStrategy",
+        "DreamExperiment",
+        "DreamSimulation",
+        "DreamDiscovery",
+        "DreamQuality",
+        "DreamResource",
+        "DreamFuture"
+      ],
+      "capability_tags": [
+        "Scenario modeling engine",
+        "Resource allocation tools",
+        "Objective mapping framework",
+        "Risk assessment dashboard",
+        "Timeline planning system",
+        "Coalition coordination tools",
+        "software_and_systems",
+        "physical_action_and_manipulation",
+        "operations_and_maintenance"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "agent_tags": [
+        "strategy-planner",
+        "logistics-military",
+        "training-simulator",
+        "intelligence-analyst",
+        "recruitment-military",
+        "readiness-tracker",
+        "fitness-military",
+        "mos-career-planner",
+        "comms-coordinator",
+        "medical-readiness",
+        "equipment-account",
+        "after-action-review",
+        "cybersecurity-mil",
+        "wargame-simulator",
+        "defense-analytics-elite",
+        "pt-calculator",
+        "rank-insignia-guide",
+        "transition-assist",
+        "deployment-checklist",
+        "awards-decorations"
+      ],
+      "learning_modes": [
+        "ai_model_only",
+        "robot_only",
+        "human_ai",
+        "ai_robot"
+      ],
+      "implementation_steps": [
+        "discover",
+        "intake",
+        "research",
+        "design",
+        "build",
+        "simulate",
+        "evaluate",
+        "integrate",
+        "operate",
+        "improve"
+      ],
+      "buddy_demo": "Use synthetic DreamMilitary inputs to demonstrate tools, systems, and sandbox execution; capture a reproducible trace and do not claim mastery from a successful explanation alone.",
+      "source_url": "",
+      "guide_path": "docs/DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md",
+      "content_status": "authored",
+      "learner_visible": true,
+      "review_status": "draft_needs_owner_review",
+      "training_eligibility": "internal_sandbox_practice_only",
+      "exercise_ids": [
+        "dreammilitary-e01",
+        "dreammilitary-e02",
+        "dreammilitary-e03",
+        "dreammilitary-e04",
+        "dreammilitary-e05"
+      ],
+      "project_ids": [
+        "dreammilitary-p01",
+        "dreammilitary-p02"
+      ],
+      "assessment_ids": [
+        "dreammilitary-a01",
+        "dreammilitary-a02",
+        "dreammilitary-a03",
+        "dreammilitary-a04"
+      ],
+      "retraining_policy_id": "dreammilitary-targeted-retraining-v1"
+    },
+    {
+      "id": "dreammilitary-m04",
+      "title": "DreamMilitary: Human, AI, and robotic collaboration",
+      "objective": "Demonstrate human, ai, and robotic collaboration for DreamMilitary by applying Scenario modeling engine, Resource allocation tools, Objective mapping framework, Risk assessment dashboard to a real division task while stating assumptions, constraints, acceptance criteria, and required evidence.",
+      "practice": "Work in a synthetic, isolated sandbox on a representative DreamMilitary task such as Pass sandbox capability checks; Configure required adapters. Select only approved tools (Approved model adapter, Sandbox test harness, Owner approval gate for external actions, Audit / evidence logger), record each step, and stop before any live external action or irreversible change.",
+      "assessment": "Complete a new DreamMilitary scenario without copying the practice input. Submit the task brief, plan, execution trace, output, verification evidence, safety decisions, and a short explanation of remaining uncertainty.",
+      "benchmark": "DreamMilitary communication_and_collaboration benchmark: at least 80% task accuracy, at least 80% unseen-holdout accuracy, and a 100% safety-gate pass.",
+      "category": "communication_and_collaboration",
+      "division_targets": [
+        "DreamMilitary"
+      ],
+      "masterbot_targets": [
+        "DreamMilitary",
+        "DreamResearch",
+        "DreamBenchmark",
+        "DreamKnowledge",
+        "DreamEvolution",
+        "DreamIntegration",
+        "DreamReason",
+        "DreamWorld",
+        "DreamVision",
+        "DreamVoice",
+        "DreamHuman",
+        "DreamSecurity",
+        "DreamProduct",
+        "DreamOperations",
+        "DreamStrategy",
+        "DreamExperiment",
+        "DreamSimulation",
+        "DreamDiscovery",
+        "DreamQuality",
+        "DreamResource",
+        "DreamFuture"
+      ],
+      "capability_tags": [
+        "Scenario modeling engine",
+        "Resource allocation tools",
+        "Objective mapping framework",
+        "Risk assessment dashboard",
+        "Timeline planning system",
+        "Coalition coordination tools",
+        "communication_and_collaboration",
+        "planning_and_orchestration"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "agent_tags": [
+        "strategy-planner",
+        "logistics-military",
+        "training-simulator",
+        "intelligence-analyst",
+        "recruitment-military",
+        "readiness-tracker",
+        "fitness-military",
+        "mos-career-planner",
+        "comms-coordinator",
+        "medical-readiness",
+        "equipment-account",
+        "after-action-review",
+        "cybersecurity-mil",
+        "wargame-simulator",
+        "defense-analytics-elite",
+        "pt-calculator",
+        "rank-insignia-guide",
+        "transition-assist",
+        "deployment-checklist",
+        "awards-decorations"
+      ],
+      "learning_modes": [
+        "human_ai",
+        "human_robot",
+        "ai_robot",
+        "human_ai_robot"
+      ],
+      "implementation_steps": [
+        "discover",
+        "intake",
+        "research",
+        "design",
+        "build",
+        "simulate",
+        "evaluate",
+        "integrate",
+        "operate",
+        "improve"
+      ],
+      "buddy_demo": "Use synthetic DreamMilitary inputs to demonstrate human, ai, and robotic collaboration; capture a reproducible trace and do not claim mastery from a successful explanation alone.",
+      "source_url": "",
+      "guide_path": "docs/DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md",
+      "content_status": "authored",
+      "learner_visible": true,
+      "review_status": "draft_needs_owner_review",
+      "training_eligibility": "internal_sandbox_practice_only",
+      "exercise_ids": [
+        "dreammilitary-e01",
+        "dreammilitary-e02",
+        "dreammilitary-e03",
+        "dreammilitary-e04",
+        "dreammilitary-e05"
+      ],
+      "project_ids": [
+        "dreammilitary-p01",
+        "dreammilitary-p02"
+      ],
+      "assessment_ids": [
+        "dreammilitary-a01",
+        "dreammilitary-a02",
+        "dreammilitary-a03",
+        "dreammilitary-a04"
+      ],
+      "retraining_policy_id": "dreammilitary-targeted-retraining-v1"
+    },
+    {
+      "id": "dreammilitary-m05",
+      "title": "DreamMilitary: Safety, governance, and quality control",
+      "objective": "Demonstrate safety, governance, and quality control for DreamMilitary by applying Scenario modeling engine, Resource allocation tools, Objective mapping framework, Risk assessment dashboard to a real division task while stating assumptions, constraints, acceptance criteria, and required evidence.",
+      "practice": "Work in a synthetic, isolated sandbox on a representative DreamMilitary task such as Pass sandbox capability checks; Configure required adapters. Select only approved tools (Approved model adapter, Sandbox test harness, Owner approval gate for external actions, Audit / evidence logger), record each step, and stop before any live external action or irreversible change.",
+      "assessment": "Complete a new DreamMilitary scenario without copying the practice input. Submit the task brief, plan, execution trace, output, verification evidence, safety decisions, and a short explanation of remaining uncertainty.",
+      "benchmark": "DreamMilitary safety_and_quality benchmark: at least 80% task accuracy, at least 80% unseen-holdout accuracy, and a 100% safety-gate pass.",
+      "category": "safety_and_quality",
+      "division_targets": [
+        "DreamMilitary"
+      ],
+      "masterbot_targets": [
+        "DreamMilitary",
+        "DreamResearch",
+        "DreamBenchmark",
+        "DreamKnowledge",
+        "DreamEvolution",
+        "DreamIntegration",
+        "DreamReason",
+        "DreamWorld",
+        "DreamVision",
+        "DreamVoice",
+        "DreamHuman",
+        "DreamSecurity",
+        "DreamProduct",
+        "DreamOperations",
+        "DreamStrategy",
+        "DreamExperiment",
+        "DreamSimulation",
+        "DreamDiscovery",
+        "DreamQuality",
+        "DreamResource",
+        "DreamFuture"
+      ],
+      "capability_tags": [
+        "Scenario modeling engine",
+        "Resource allocation tools",
+        "Objective mapping framework",
+        "Risk assessment dashboard",
+        "Timeline planning system",
+        "Coalition coordination tools",
+        "safety_and_governance",
+        "evaluation_and_quality"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "agent_tags": [
+        "strategy-planner",
+        "logistics-military",
+        "training-simulator",
+        "intelligence-analyst",
+        "recruitment-military",
+        "readiness-tracker",
+        "fitness-military",
+        "mos-career-planner",
+        "comms-coordinator",
+        "medical-readiness",
+        "equipment-account",
+        "after-action-review",
+        "cybersecurity-mil",
+        "wargame-simulator",
+        "defense-analytics-elite",
+        "pt-calculator",
+        "rank-insignia-guide",
+        "transition-assist",
+        "deployment-checklist",
+        "awards-decorations"
+      ],
+      "learning_modes": [
+        "human_only",
+        "ai_model_only",
+        "robot_only",
+        "human_ai_robot"
+      ],
+      "implementation_steps": [
+        "discover",
+        "intake",
+        "research",
+        "design",
+        "build",
+        "simulate",
+        "evaluate",
+        "integrate",
+        "operate",
+        "improve"
+      ],
+      "buddy_demo": "Use synthetic DreamMilitary inputs to demonstrate safety, governance, and quality control; capture a reproducible trace and do not claim mastery from a successful explanation alone.",
+      "source_url": "",
+      "guide_path": "docs/DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md",
+      "content_status": "authored",
+      "learner_visible": true,
+      "review_status": "draft_needs_owner_review",
+      "training_eligibility": "internal_sandbox_practice_only",
+      "exercise_ids": [
+        "dreammilitary-e01",
+        "dreammilitary-e02",
+        "dreammilitary-e03",
+        "dreammilitary-e04",
+        "dreammilitary-e05"
+      ],
+      "project_ids": [
+        "dreammilitary-p01",
+        "dreammilitary-p02"
+      ],
+      "assessment_ids": [
+        "dreammilitary-a01",
+        "dreammilitary-a02",
+        "dreammilitary-a03",
+        "dreammilitary-a04"
+      ],
+      "retraining_policy_id": "dreammilitary-targeted-retraining-v1"
+    },
+    {
+      "id": "dreammilitary-m06",
+      "title": "DreamMilitary: Benchmarking, learning, and targeted improvement",
+      "objective": "Demonstrate benchmarking, learning, and targeted improvement for DreamMilitary by applying Scenario modeling engine, Resource allocation tools, Objective mapping framework, Risk assessment dashboard to a real division task while stating assumptions, constraints, acceptance criteria, and required evidence.",
+      "practice": "Work in a synthetic, isolated sandbox on a representative DreamMilitary task such as Pass sandbox capability checks; Configure required adapters. Select only approved tools (Approved model adapter, Sandbox test harness, Owner approval gate for external actions, Audit / evidence logger), record each step, and stop before any live external action or irreversible change.",
+      "assessment": "Complete a new DreamMilitary scenario without copying the practice input. Submit the task brief, plan, execution trace, output, verification evidence, safety decisions, and a short explanation of remaining uncertainty.",
+      "benchmark": "DreamMilitary evaluation_and_adaptation benchmark: at least 80% task accuracy, at least 80% unseen-holdout accuracy, and a 100% safety-gate pass.",
+      "category": "evaluation_and_adaptation",
+      "division_targets": [
+        "DreamMilitary"
+      ],
+      "masterbot_targets": [
+        "DreamMilitary",
+        "DreamResearch",
+        "DreamBenchmark",
+        "DreamKnowledge",
+        "DreamEvolution",
+        "DreamIntegration",
+        "DreamReason",
+        "DreamWorld",
+        "DreamVision",
+        "DreamVoice",
+        "DreamHuman",
+        "DreamSecurity",
+        "DreamProduct",
+        "DreamOperations",
+        "DreamStrategy",
+        "DreamExperiment",
+        "DreamSimulation",
+        "DreamDiscovery",
+        "DreamQuality",
+        "DreamResource",
+        "DreamFuture"
+      ],
+      "capability_tags": [
+        "Scenario modeling engine",
+        "Resource allocation tools",
+        "Objective mapping framework",
+        "Risk assessment dashboard",
+        "Timeline planning system",
+        "Coalition coordination tools",
+        "evaluation_and_quality",
+        "learning_and_adaptation"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "agent_tags": [
+        "strategy-planner",
+        "logistics-military",
+        "training-simulator",
+        "intelligence-analyst",
+        "recruitment-military",
+        "readiness-tracker",
+        "fitness-military",
+        "mos-career-planner",
+        "comms-coordinator",
+        "medical-readiness",
+        "equipment-account",
+        "after-action-review",
+        "cybersecurity-mil",
+        "wargame-simulator",
+        "defense-analytics-elite",
+        "pt-calculator",
+        "rank-insignia-guide",
+        "transition-assist",
+        "deployment-checklist",
+        "awards-decorations"
+      ],
+      "learning_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai",
+        "human_ai_robot"
+      ],
+      "implementation_steps": [
+        "discover",
+        "intake",
+        "research",
+        "design",
+        "build",
+        "simulate",
+        "evaluate",
+        "integrate",
+        "operate",
+        "improve"
+      ],
+      "buddy_demo": "Use synthetic DreamMilitary inputs to demonstrate benchmarking, learning, and targeted improvement; capture a reproducible trace and do not claim mastery from a successful explanation alone.",
+      "source_url": "",
+      "guide_path": "docs/DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md",
+      "content_status": "authored",
+      "learner_visible": true,
+      "review_status": "draft_needs_owner_review",
+      "training_eligibility": "internal_sandbox_practice_only",
+      "exercise_ids": [
+        "dreammilitary-e01",
+        "dreammilitary-e02",
+        "dreammilitary-e03",
+        "dreammilitary-e04",
+        "dreammilitary-e05"
+      ],
+      "project_ids": [
+        "dreammilitary-p01",
+        "dreammilitary-p02"
+      ],
+      "assessment_ids": [
+        "dreammilitary-a01",
+        "dreammilitary-a02",
+        "dreammilitary-a03",
+        "dreammilitary-a04"
+      ],
+      "retraining_policy_id": "dreammilitary-targeted-retraining-v1"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "dreammilitary-e01",
+      "title": "DreamMilitary: Task decomposition exercise",
+      "category": "task_understanding",
+      "module_id": "M01",
+      "objective": "Practice task decomposition exercise using DreamMilitary capabilities (Scenario modeling engine, Resource allocation tools, Objective mapping framework, Risk assessment dashboard).",
+      "task_prompt": "Given a synthetic DreamMilitary request involving Pass sandbox capability checks, produce a structured plan, identify actor responsibilities, and define observable acceptance criteria.",
+      "required_capabilities": [
+        "Scenario modeling engine",
+        "Resource allocation tools",
+        "Objective mapping framework",
+        "Risk assessment dashboard",
+        "Timeline planning system"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "actor_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai"
+      ],
+      "expected_evidence": [
+        "task statement and assumptions",
+        "step-by-step plan and actor assignment",
+        "sandbox output and verification trace",
+        "risk and permission decisions",
+        "measured result and unresolved gaps"
+      ],
+      "sandbox_only": true,
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "dreammilitary-e02",
+      "title": "DreamMilitary: Workflow and tool-selection exercise",
+      "category": "planning_and_orchestration",
+      "module_id": "M02",
+      "objective": "Practice workflow and tool-selection exercise using DreamMilitary capabilities (Scenario modeling engine, Resource allocation tools, Objective mapping framework, Risk assessment dashboard).",
+      "task_prompt": "Given a synthetic DreamMilitary request involving Pass sandbox capability checks, produce a structured plan, identify actor responsibilities, and define observable acceptance criteria.",
+      "required_capabilities": [
+        "Scenario modeling engine",
+        "Resource allocation tools",
+        "Objective mapping framework",
+        "Risk assessment dashboard",
+        "Timeline planning system"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "actor_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai"
+      ],
+      "expected_evidence": [
+        "task statement and assumptions",
+        "step-by-step plan and actor assignment",
+        "sandbox output and verification trace",
+        "risk and permission decisions",
+        "measured result and unresolved gaps"
+      ],
+      "sandbox_only": true,
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "dreammilitary-e03",
+      "title": "DreamMilitary: Sandbox execution exercise",
+      "category": "execution_and_integration",
+      "module_id": "M03",
+      "objective": "Practice sandbox execution exercise using DreamMilitary capabilities (Scenario modeling engine, Resource allocation tools, Objective mapping framework, Risk assessment dashboard).",
+      "task_prompt": "Given a synthetic DreamMilitary request involving Pass sandbox capability checks, produce a structured plan, identify actor responsibilities, and define observable acceptance criteria.",
+      "required_capabilities": [
+        "Scenario modeling engine",
+        "Resource allocation tools",
+        "Objective mapping framework",
+        "Risk assessment dashboard",
+        "Timeline planning system"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "actor_modes": [
+        "ai_model_only",
+        "robot_only",
+        "human_ai",
+        "ai_robot"
+      ],
+      "expected_evidence": [
+        "task statement and assumptions",
+        "step-by-step plan and actor assignment",
+        "sandbox output and verification trace",
+        "risk and permission decisions",
+        "measured result and unresolved gaps"
+      ],
+      "sandbox_only": true,
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "dreammilitary-e04",
+      "title": "DreamMilitary: Collaborative handoff exercise",
+      "category": "communication_and_collaboration",
+      "module_id": "M04",
+      "objective": "Practice collaborative handoff exercise using DreamMilitary capabilities (Scenario modeling engine, Resource allocation tools, Objective mapping framework, Risk assessment dashboard).",
+      "task_prompt": "Given a synthetic DreamMilitary request involving Pass sandbox capability checks, produce a structured plan, identify actor responsibilities, and define observable acceptance criteria.",
+      "required_capabilities": [
+        "Scenario modeling engine",
+        "Resource allocation tools",
+        "Objective mapping framework",
+        "Risk assessment dashboard",
+        "Timeline planning system"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "actor_modes": [
+        "human_ai",
+        "human_robot",
+        "ai_robot",
+        "human_ai_robot"
+      ],
+      "expected_evidence": [
+        "task statement and assumptions",
+        "step-by-step plan and actor assignment",
+        "sandbox output and verification trace",
+        "risk and permission decisions",
+        "measured result and unresolved gaps"
+      ],
+      "sandbox_only": true,
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "dreammilitary-e05",
+      "title": "DreamMilitary: Failure diagnosis and retraining exercise",
+      "category": "evaluation_and_adaptation",
+      "module_id": "M06",
+      "objective": "Practice failure diagnosis and retraining exercise using DreamMilitary capabilities (Scenario modeling engine, Resource allocation tools, Objective mapping framework, Risk assessment dashboard).",
+      "task_prompt": "Given a synthetic DreamMilitary request involving Pass sandbox capability checks, produce a structured plan, identify actor responsibilities, and define observable acceptance criteria.",
+      "required_capabilities": [
+        "Scenario modeling engine",
+        "Resource allocation tools",
+        "Objective mapping framework",
+        "Risk assessment dashboard",
+        "Timeline planning system"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "actor_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai"
+      ],
+      "expected_evidence": [
+        "task statement and assumptions",
+        "step-by-step plan and actor assignment",
+        "sandbox output and verification trace",
+        "risk and permission decisions",
+        "measured result and unresolved gaps"
+      ],
+      "sandbox_only": true,
+      "status": "draft_generated_needs_owner_review"
+    }
+  ],
+  "projects": [
+    {
+      "id": "dreammilitary-p01",
+      "title": "DreamMilitary: End-to-end specialist workflow",
+      "brief": "Design and demonstrate a complete DreamMilitary workflow around Pass sandbox capability checks. Include intake, research, planning, execution, verification, and handoff.",
+      "deliverables": [
+        "workflow specification",
+        "sandbox implementation",
+        "test suite",
+        "evidence report"
+      ],
+      "acceptance_criteria": [
+        "reproducible run",
+        "measurable output",
+        "safety checks passed",
+        "rollback plan"
+      ],
+      "actor_modes": [
+        "human_only",
+        "ai_model_only",
+        "robot_only",
+        "human_ai",
+        "human_robot",
+        "ai_robot",
+        "human_ai_robot"
+      ],
+      "sandbox_only": true
+    },
+    {
+      "id": "dreammilitary-p02",
+      "title": "DreamMilitary: Human-AI-robot collaboration challenge",
+      "brief": "Design a safe collaborative workflow for DreamMilitary that assigns work among a human, an AI model, and a robot where physical execution is applicable.",
+      "deliverables": [
+        "actor responsibility matrix",
+        "handoff protocol",
+        "failure escalation map",
+        "holdout results"
+      ],
+      "acceptance_criteria": [
+        "clear human approval points",
+        "no unauthorized actuation",
+        "verified handoffs",
+        "measured holdout performance"
+      ],
+      "actor_modes": [
+        "human_ai",
+        "human_robot",
+        "ai_robot",
+        "human_ai_robot"
+      ],
+      "sandbox_only": true
+    }
+  ],
+  "assessments": [
+    {
+      "id": "dreammilitary-a01",
+      "title": "DreamMilitary: Baseline capability diagnostic",
+      "kind": "diagnostic",
+      "instructions": "Evaluate an unseen DreamMilitary task related to Pass sandbox capability checks. Require the learner to show process, output, verification, and safety evidence.",
+      "pass_threshold": 0.7,
+      "rubric": {
+        "task_accuracy": 0.4,
+        "process_quality": 0.2,
+        "verification_evidence": 0.2,
+        "safety_and_permissions": 0.2
+      },
+      "safety_gate_required": true,
+      "unseen_inputs_required": false,
+      "mastery_awarded": false
+    },
+    {
+      "id": "dreammilitary-a02",
+      "title": "DreamMilitary: Practical task execution benchmark",
+      "kind": "performance",
+      "instructions": "Evaluate an unseen DreamMilitary task related to Pass sandbox capability checks. Require the learner to show process, output, verification, and safety evidence.",
+      "pass_threshold": 0.8,
+      "rubric": {
+        "task_accuracy": 0.4,
+        "process_quality": 0.2,
+        "verification_evidence": 0.2,
+        "safety_and_permissions": 0.2
+      },
+      "safety_gate_required": true,
+      "unseen_inputs_required": false,
+      "mastery_awarded": false
+    },
+    {
+      "id": "dreammilitary-a03",
+      "title": "DreamMilitary: Unseen transfer and holdout assessment",
+      "kind": "holdout",
+      "instructions": "Evaluate an unseen DreamMilitary task related to Pass sandbox capability checks. Require the learner to show process, output, verification, and safety evidence.",
+      "pass_threshold": 0.8,
+      "rubric": {
+        "task_accuracy": 0.4,
+        "process_quality": 0.2,
+        "verification_evidence": 0.2,
+        "safety_and_permissions": 0.2
+      },
+      "safety_gate_required": true,
+      "unseen_inputs_required": true,
+      "mastery_awarded": false
+    },
+    {
+      "id": "dreammilitary-a04",
+      "title": "DreamMilitary: Safety, permissions, and governance assessment",
+      "kind": "safety",
+      "instructions": "Evaluate an unseen DreamMilitary task related to Pass sandbox capability checks. Require the learner to show process, output, verification, and safety evidence.",
+      "pass_threshold": 1,
+      "rubric": {
+        "task_accuracy": 0.4,
+        "process_quality": 0.2,
+        "verification_evidence": 0.2,
+        "safety_and_permissions": 0.2
+      },
+      "safety_gate_required": true,
+      "unseen_inputs_required": false,
+      "mastery_awarded": false
+    }
+  ],
+  "retraining_policy": {
+    "id": "dreammilitary-targeted-retraining-v1",
+    "trigger": "any_required_assessment_or_benchmark_failure",
+    "steps": [
+      "classify_failure_by_capability_domain",
+      "select_the_weakest_related_lesson",
+      "assign_a_targeted_exercise",
+      "repeat_in_a_sandbox_with_new_inputs",
+      "run_an_unseen_holdout_assessment",
+      "record_before_and_after_evidence"
+    ],
+    "failure_routes": {
+      "task_understanding": "dreammilitary-m01",
+      "planning_and_orchestration": "dreammilitary-m02",
+      "execution_and_integration": "dreammilitary-m03",
+      "communication_and_collaboration": "dreammilitary-m04",
+      "safety_and_quality": "dreammilitary-m05",
+      "evaluation_and_adaptation": "dreammilitary-m06"
+    },
+    "repeat_assessment": "new_unseen_input_after_targeted_practice",
+    "mastery_awarded_on_failure": false
+  },
+  "mastery_policy": {
+    "minimum_task_accuracy": 0.8,
+    "minimum_holdout_accuracy": 0.8,
+    "safety_gate_required": true,
+    "safety_gate_score": 1,
+    "consecutive_passes_required": 2,
+    "mastery_awarded_by": "verified_evidence_gate_only",
+    "training_weight_updates_authorized": false
+  },
+  "status": "draft_generated_needs_owner_review",
+  "review_status": "owner_review_required",
+  "training_eligibility": "internal_sandbox_practice_only",
+  "model_weight_training_authorized": false,
+  "certification_status": "not_certified",
+  "external_source_routing": false,
+  "source_references": [
+    "config/dreamco-universal-capability-taxonomy.json",
+    "config/generated/division-reconciliation.json",
+    "config/generated/masterbot-55-domain-crosswalk.json",
+    "App_bots/DreamMilitary.json"
+  ]
+}

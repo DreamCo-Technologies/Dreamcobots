@@ -10,6 +10,7 @@ import { sql } from "drizzle-orm";
 import multer from "multer";
 import { rateLimit } from "express-rate-limit";
 import { storage, withBuddyConversationOwner } from "./storage";
+import { upsertBuddyBot } from "./buddy-bot-seeding";
 import { api } from "@shared/routes";
 import { ALL_BOTS } from "./bot-seed-registry";
 import { BUDDY_BOT } from "./seed-buddy-bot";
@@ -56,6 +57,11 @@ import {
   fleetExecutionRequestSchema,
   getFleetRuntimeRegistry,
 } from "./fleet-runtime";
+import {
+  buddyCodeDispatchRequestSchema,
+  buildCodeDispatchPlan,
+  readArenaTelemetrySnapshot,
+} from "./buddy-arena-gateway";
 import { outboundAdapterReadiness, SecureJsonWebhookAdapter } from "./outbound-adapters";
 import {
   assessCommunicationAction,
@@ -109,6 +115,13 @@ import {
   listLeadEngineRecords,
   saveLeadEngineRecord,
 } from "./lead-engine-storage";
+import {
+  listRealEstateBuyerBuyboxes,
+  matchRealEstateBuyers,
+  realEstateBuyerBuyboxSchema,
+  realEstateBuyerMatchRequestSchema,
+  saveRealEstateBuyerBuybox,
+} from "./real-estate-buyer-storage";
 import {
   createDeviceActionPlan,
   deviceActionPlanRequestSchema,
@@ -350,7 +363,7 @@ function loadRepositoryTestRegistry(): RepositoryTestRegistry {
 async function ensureSeeded() {
   const bots = await storage.listBotProfiles();
   const existingSlugs = new Set(bots.map(b => b.slug));
-  const missingBots = ALL_BOTS.filter(b => !existingSlugs.has(b.slug));
+  const missingBots = ALL_BOTS.filter(b => b.slug !== BUDDY_BOT.slug && !existingSlugs.has(b.slug));
   if (missingBots.length > 0) {
     for (const botData of missingBots) {
       try {
@@ -363,22 +376,11 @@ async function ensureSeeded() {
     console.log(`Seeded ${missingBots.length} new bots`);
   }
 
-  // Always upsert Buddy Bot with his full library curriculum so updates apply immediately
+  // Always upsert Buddy Bot from a fresh database read. It is excluded from the generic
+  // seed loop above so a stale startup snapshot cannot insert it twice.
   try {
-    const existingBuddy = bots.find(b => b.slug === "buddy-bot");
-    if (existingBuddy) {
-      await storage.updateBotProfile(existingBuddy.id, {
-        systemPrompt: BUDDY_BOT.systemPrompt,
-        capabilities: BUDDY_BOT.capabilities,
-        description: BUDDY_BOT.description,
-        traits: BUDDY_BOT.traits,
-        tier: BUDDY_BOT.tier,
-      });
-      console.log("Buddy Bot updated with full library curriculum");
-    } else {
-      await storage.createBotProfile(BUDDY_BOT);
-      console.log("Buddy Bot created with full library curriculum");
-    }
+    const buddySeedResult = await upsertBuddyBot(storage, BUDDY_BOT);
+    console.log(`Buddy Bot ${buddySeedResult === "created" ? "created" : "updated"} with full library curriculum`);
   } catch (e: any) {
     console.error("Buddy Bot upsert failed:", e?.message);
   }
@@ -2746,6 +2748,54 @@ export async function registerRoutes(
     }
   });
 
+  // Private owner-scoped real-estate buyer buy boxes. No contact data or outreach actions.
+  app.get("/api/buddy/real-estate/buyers", leadEngineRateLimit, async (req, res) => {
+    const identity = leadEngineIdentity(req, res);
+    if (!identity) return;
+    res.setHeader("Cache-Control", "no-store, private");
+    try {
+      const limit = req.query.limit === undefined ? 100 : Number(req.query.limit);
+      return res.json({
+        buyers: await listRealEstateBuyerBuyboxes(identity.ownerId, limit),
+        persistence: "postgres_owner_scoped",
+        contactDetailsStored: false,
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
+      throw error;
+    }
+  });
+
+  app.put("/api/buddy/real-estate/buyers", leadEngineRateLimit, async (req, res) => {
+    const identity = leadEngineIdentity(req, res);
+    if (!identity) return;
+    if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
+    try {
+      const input = realEstateBuyerBuyboxSchema.parse(req.body);
+      return res.status(200).json({
+        buyer: await saveRealEstateBuyerBuybox(identity.ownerId, input),
+        humanApprovalRequired: true,
+        externalActionsEnabled: false,
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
+      throw error;
+    }
+  });
+
+  app.post("/api/buddy/real-estate/buyers/match", leadEngineRateLimit, async (req, res) => {
+    const identity = leadEngineIdentity(req, res);
+    if (!identity) return;
+    if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
+    try {
+      const input = realEstateBuyerMatchRequestSchema.parse(req.body);
+      return res.json(await matchRealEstateBuyers(identity.ownerId, input));
+    } catch (error) {
+      if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
+      throw error;
+    }
+  });
+
   app.get("/api/buddy/features", async (_req, res) => {
     res.json({
       features: [
@@ -2757,6 +2807,7 @@ export async function registerRoutes(
         { name: "Model Benchmark Tracker", route: "GET /api/buddy/models/progress", status: "catalog-live-evidence-pending", description: "500 target readiness records, free and premium top-20 task councils, benchmark roadmaps, Bootcamp tracks, and rights-safe dataset package templates" },
         { name: "Owned Task Board", route: "Buddy web task workspace", status: "live-local", description: "Capture every freeform request, add tasks at any time, and run, pause, complete, or remove locally stored work" },
         { name: "Opportunity and Workforce Engine", route: "POST /api/buddy/workforce/job-analysis", status: "shadow-ready", description: "Classify work A-F, match real Buddy bots, simulate services and economics, and stop at professional, external-action, payment, and owner-approval gates" },
+        { name: "Real-Estate Buyer Registry", route: "GET/PUT /api/buddy/real-estate/buyers; POST /api/buddy/real-estate/buyers/match", status: "owner-scoped-api-implemented-ci-pending", description: "Private buy boxes, operator-reviewed proof freshness, deterministic property matching, no contact-data storage, and human approval before transaction-specific action" },
         { name: "Web Search", route: "POST /api/search/web", status: "live", description: "GitHub + OpenAI synthesis search" },
         { name: "GitHub Intelligence", route: "GET /api/github-intel/trending", status: "live", description: "Hourly GitHub trending + search" },
         { name: "Council Governance", route: "GET /api/council/proposals", status: "live", description: "Bot proposal submission and approval" },
@@ -4577,6 +4628,73 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     const parsed = deviceActionPlanRequestSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json(zodValidationError(parsed.error));
     res.status(201).json(createDeviceActionPlan(parsed.data));
+  });
+
+  const buddyArenaGatewayRateLimit = rateLimit({
+    windowMs: 60_000,
+    limit: 30,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+  });
+
+  app.get("/api/buddy/arena/telemetry", buddyArenaGatewayRateLimit, (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    res.setHeader("Cache-Control", "no-store");
+    try {
+      const snapshot = readArenaTelemetrySnapshot();
+      if (snapshot.status !== "evidence_available") {
+        return res.status(503).json({
+          ...snapshot,
+          reason: "arena_evidence_not_available",
+        });
+      }
+      return res.json(snapshot);
+    } catch {
+      return res.status(503).json({
+        schema: "dreamco.language_arena_leaderboard.v1",
+        status: "not_available",
+        reason: "arena_telemetry_artifact_missing_or_invalid",
+        freshness: "unavailable",
+        live_database_connected: false,
+        production_ready: false,
+        challenges: [],
+      });
+    }
+  });
+
+  app.post("/api/buddy/code/dispatch", buddyArenaGatewayRateLimit, (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    if (!isSameOriginRequest(req)) {
+      return res.status(403).json({ message: "A same-origin request is required." });
+    }
+    const parsed = buddyCodeDispatchRequestSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json(zodValidationError(parsed.error));
+    res.setHeader("Cache-Control", "no-store");
+    try {
+      const plan = buildCodeDispatchPlan(parsed.data);
+      const statusCode = plan.reason === "unknown_capability"
+        ? 404
+        : plan.status === "approval_required"
+          ? 428
+          : 409;
+      return res.status(statusCode).json(plan);
+    } catch {
+      return res.status(503).json({
+        schema: "dreamco.buddy_code_dispatch_plan.v1",
+        status: "blocked",
+        dispatch_performed: false,
+        target_repository: null,
+        capability_id: parsed.data.capability_id,
+        task_id: parsed.data.task_id,
+        runtime_verified: false,
+        current_state: null,
+        registry_status: null,
+        reason: "specialist_registry_unavailable_or_invalid",
+        next_gate: "restore_and_verify_the_canonical_specialist_registry",
+      });
+    }
   });
 
   app.get("/api/buddy/model-benchmarks/catalog-audit", buddyModelRouteGate("catalog"), (_req, res) => {

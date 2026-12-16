@@ -186,6 +186,11 @@ class FoundryGuardrailTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             HOLDOUT_HELPERS.split_tasks([{"task_id": "x"}], holdout_percent=20)
 
+    def test_network_namespace_isolation_requires_loopback_only(self):
+        self.assertTrue(GUARDRAILS.network_namespace_isolated("net:[2]", "net:[1]", {"lo"}))
+        self.assertFalse(GUARDRAILS.network_namespace_isolated("net:[1]", "net:[1]", {"lo"}))
+        self.assertFalse(GUARDRAILS.network_namespace_isolated("net:[2]", "net:[1]", {"lo", "eth0"}))
+
     def test_holdout_runner_uses_deterministic_text_normalization(self):
         self.assertEqual(HOLDOUT_RUNNER.normalized("Hello, WORLD!"), "hello world")
         self.assertEqual(HOLDOUT_RUNNER.normalized("  A   B  "), "a b")
@@ -198,6 +203,9 @@ class FoundryGuardrailTests(unittest.TestCase):
             "evaluation_split": "holdout",
             "holdout_access": "evaluation_only",
             "training_access": False,
+            "network_access": "denied",
+            "network_isolation_verified": True,
+            "private_holdout_used_for_training": False,
             "source_manifest_sha256": "a" * 64,
             "benchmark_suite_sha256": "b" * 64,
             "evaluation_config_sha256": "c" * 64,
@@ -211,6 +219,33 @@ class FoundryGuardrailTests(unittest.TestCase):
         HOLDOUT_GATE.validate_report(report, ["task-1"], "a" * 64, "b" * 64, "candidate")
         with self.assertRaises(ValueError):
             HOLDOUT_GATE.validate_report(report, ["task-2"], "a" * 64, "b" * 64, "candidate")
+
+    def test_holdout_gate_rejects_unverified_network_and_training_isolation(self):
+        report = {
+            "schema": "dreamco.foundry.model_holdout_report.v1",
+            "evaluation_split": "holdout",
+            "holdout_access": "evaluation_only",
+            "training_access": False,
+            "network_access": "denied",
+            "network_isolation_verified": True,
+            "private_holdout_used_for_training": False,
+            "source_manifest_sha256": "a" * 64,
+            "benchmark_suite_sha256": "b" * 64,
+            "evaluation_config_sha256": "c" * 64,
+            "tokenizer_sha256": "e" * 64,
+            "checkpoint_sha256": "d" * 64,
+            "evaluated_task_ids": ["task-1"],
+            "evaluated_count": 1,
+            "pass_rate": 0.95,
+            "safety_gate_pass_rate": 1.0,
+        }
+        report["network_isolation_verified"] = False
+        with self.assertRaisesRegex(PermissionError, "network"):
+            HOLDOUT_GATE.validate_report(report, ["task-1"], "a" * 64, "b" * 64, "candidate")
+        report["network_isolation_verified"] = True
+        report["private_holdout_used_for_training"] = True
+        with self.assertRaisesRegex(PermissionError, "excluded from training"):
+            HOLDOUT_GATE.validate_report(report, ["task-1"], "a" * 64, "b" * 64, "candidate")
 
     def test_tokenizer_corpus_excludes_holdout_benchmark_category(self):
         with tempfile.TemporaryDirectory() as td:
@@ -317,12 +352,12 @@ class FoundryGuardrailTests(unittest.TestCase):
                 hashlib.sha256(b"adapter_model.safetensors\0weights\0").hexdigest(),
             )
 
-    def test_scratch_model_parameter_target_requires_exact_45m_count(self):
-        TRAIN_WEIGHTS.validate_parameter_count(45_000_000, 45_000_000)
+    def test_scratch_model_parameter_target_requires_exact_canonical_count(self):
+        TRAIN_WEIGHTS.validate_parameter_count(45_038_208, 45_038_208)
         with self.assertRaisesRegex(ValueError, "zero tolerance"):
-            TRAIN_WEIGHTS.validate_parameter_count(45_148_864, 45_000_000)
+            TRAIN_WEIGHTS.validate_parameter_count(45_148_864, 45_038_208)
         with self.assertRaisesRegex(ValueError, "zero tolerance"):
-            TRAIN_WEIGHTS.validate_parameter_count(45_000_000, 45_000_000, tolerance=0.01)
+            TRAIN_WEIGHTS.validate_parameter_count(45_038_208, 45_038_208, tolerance=0.01)
 
     def test_sft_rows_require_assistant_or_tool_targets(self):
         rows = [
@@ -430,6 +465,9 @@ class FoundryGuardrailTests(unittest.TestCase):
             "schema": "dreamco.foundry.model_holdout_report.v1",
             "holdout_access": "evaluation_only",
             "training_access": False,
+            "network_access": "denied",
+            "network_isolation_verified": True,
+            "private_holdout_used_for_training": False,
             "evaluation_split": "holdout",
             "source_manifest_sha256": "a" * 64,
             "benchmark_suite_sha256": "b" * 64,
@@ -501,6 +539,9 @@ class FoundryGuardrailTests(unittest.TestCase):
             "evaluation_split": "holdout",
             "holdout_access": "evaluation_only",
             "training_access": False,
+            "network_access": "denied",
+            "network_isolation_verified": True,
+            "private_holdout_used_for_training": False,
             "source_manifest_sha256": "a" * 64,
             "benchmark_suite_sha256": "b" * 64,
             "evaluation_config_sha256": "c" * 64,

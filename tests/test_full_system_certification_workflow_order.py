@@ -36,15 +36,29 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
         self.assertLess(generator_step, fleet_check_step)
         self.assertLess(fleet_check_command, production_step)
 
-    def test_pr_receipt_is_report_only_while_main_certification_stays_strict(self):
+    def test_exact_head_receipt_is_enforced_after_receipt_generation(self):
         root = Path(__file__).resolve().parents[1]
         workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
-        step = workflow.index("- name: Build full certification receipt")
-        summary = workflow.index("- name: Build live-user readiness", step)
-        block = workflow[step:summary]
-        self.assertIn("if: always()", block)
-        self.assertIn("continue-on-error: ${{ github.event_name == 'pull_request' }}", block)
+        build = workflow.index("- name: Build full certification receipt")
+        enforce = workflow.index("- name: Enforce exact-head full system certification")
+        summary = workflow.index("- name: Build live-user readiness", enforce)
+        build_block = workflow[build:enforce]
+        enforce_block = workflow[enforce:summary]
+        self.assertIn("if: always()", build_block)
+        self.assertIn("continue-on-error: ${{ github.event_name == 'pull_request' }}", build_block)
+        self.assertIn('receipt.get("status") == "certified"', enforce_block)
+        self.assertIn('receipt.get("all_declared_runtime_connections_verified") is True', enforce_block)
+        self.assertIn('receipt.get("fully_operational_and_connected_claim_allowed") is True', enforce_block)
+        self.assertLess(build, enforce)
+        self.assertLess(enforce, summary)
 
+    def test_model_foundry_policy_tests_install_pyyaml(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
+        install = workflow.split("- name: Clean locked dependency install", 1)[1].split("- name: Refresh generated verification contracts", 1)[0]
+        self.assertIn("pip install --disable-pip-version-check -r requirements/ci-model-foundry.txt", install)
+        requirements = (root / "requirements/ci-model-foundry.txt").read_text(encoding="utf-8")
+        self.assertIn("PyYAML==6.0.4", requirements)
     def test_fleet_catalog_is_refreshed_after_legacy_recovery(self):
         root = Path(__file__).resolve().parents[1]
         workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
@@ -71,6 +85,17 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
         for path in required:
             self.assertIn(f'"{path}"', pull_request_paths)
             self.assertIn(f'"{path}"', push_paths)
+
+    def test_ephemeral_database_schema_bootstrap_precedes_runtime_smoke(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
+        bootstrap = workflow.index("- name: Bootstrap ephemeral CI database schema")
+        smoke = workflow.index("- name: Smoke-test built production runtime")
+        block = workflow[bootstrap:smoke]
+        self.assertIn("npm run db:push", block)
+        self.assertIn("POSTGRES_DB: dreamco_ci", workflow)
+        self.assertIn("DATABASE_URL: postgresql://dreamco_ci:dreamco_ci_only@localhost:5432/dreamco_ci", workflow)
+        self.assertLess(bootstrap, smoke)
 
 if __name__ == "__main__":
     unittest.main()

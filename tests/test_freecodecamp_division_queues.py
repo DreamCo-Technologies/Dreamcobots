@@ -9,11 +9,12 @@ def crosswalk_fixture():
     domains = []
     for index, name in enumerate(core_names, 1):
         domains.append({"domain_id": name.casefold(), "domain_name": name, "masterbot_id": index,
-                        "mapping_status": "proposed_exact_name_match", "review_required": True,
+                        "mapping_status": "approved_exact_name_match", "review_required": False,
                         "owner_approval": None})
     for name in supplemental_names:
         domains.append({"domain_id": name.casefold(), "domain_name": name, "masterbot_id": None,
-                        "mapping_status": "unresolved", "review_required": True, "owner_approval": None})
+                        "mapping_status": "approved_collaborator_mapping", "review_required": False, "owner_approval": None,
+                        "collaborator_masterbot_ids": [3], "related_primary_domain": "DreamCyber"})
     return {"domains": domains}
 
 
@@ -49,8 +50,8 @@ class FreeCodeCampDomainQueueTests(unittest.TestCase):
         self.assertEqual(result["domain_count"], 55)
         self.assertEqual(len(result["domains"]), 55)
         self.assertEqual(len({x["domain_id"] for x in result["domains"]}), 55)
-        self.assertEqual(sum(x["mapping_status"] == "proposed_exact_name_match" for x in result["domains"]), 45)
-        self.assertEqual(sum(x["mapping_status"] == "unresolved" for x in result["domains"]), 10)
+        self.assertEqual(sum(x["mapping_status"] == "approved_exact_name_match" for x in result["domains"]), 45)
+        self.assertEqual(sum(x["mapping_status"] == "approved_collaborator_mapping" for x in result["domains"]), 10)
         # Only the three fixture domains with explicit category signals are specialist-routed.
         self.assertEqual(sum(x["queue_status"] == "subject_routed" for x in result["domains"]), 3)
         self.assertEqual(sum(x["queue_status"] == "foundation_only_owner_mapping_pending" for x in result["domains"]), 52)
@@ -64,7 +65,7 @@ class FreeCodeCampDomainQueueTests(unittest.TestCase):
     def test_unassigned_supplemental_domain_keeps_owner_review_pending(self):
         result = build_queues(self.catalog, self.crosswalk, limit=10)
         food = next(x for x in result["domains"] if x["domain_name"] == "DreamFood")
-        self.assertEqual(food["mapping_status"], "unresolved")
+        self.assertEqual(food["mapping_status"], "approved_collaborator_mapping")
         self.assertIsNone(food["masterbot_id"])
         self.assertTrue(food["owner_review_required"])
         self.assertEqual(food["queue_status"], "foundation_only_owner_mapping_pending")
@@ -185,8 +186,8 @@ class FreeCodeCampDomainQueueTests(unittest.TestCase):
         catalog = json.loads((ROOT / "buddy/bootcamp/sources/freecodecamp/catalog.json").read_text(encoding="utf-8"))
         result = build_queues(catalog, crosswalk, limit=10, allow_partial=True)
         validate(result)
-        core = [row for row in result["domains"] if row["mapping_status"] == "proposed_exact_name_match"]
-        unresolved = [row for row in result["domains"] if row["mapping_status"] == "unresolved"]
+        core = [row for row in result["domains"] if row["mapping_status"] == "approved_exact_name_match"]
+        unresolved = [row for row in result["domains"] if row["mapping_status"] == "approved_collaborator_mapping"]
         self.assertEqual(len(core), 45)
         self.assertEqual(len(unresolved), 10)
         self.assertTrue(all(row["target_categories"] for row in core))
@@ -197,9 +198,10 @@ class FreeCodeCampDomainQueueTests(unittest.TestCase):
                 row["domain_name"],
             )
         self.assertTrue(all(row["target_categories"] for row in unresolved))
-        self.assertTrue(all(row["queue_status"] == "subject_routed_learning_only_owner_mapping_pending" for row in unresolved))
+        self.assertTrue(all(row["queue_status"] == "subject_routed_learning_only_no_primary_owner" for row in unresolved))
         self.assertTrue(all(row["learning_route_status"] == "owner_approved_learning_only" for row in unresolved))
-        self.assertTrue(all(row["masterbot_id"] is None and row["masterbot_ownership_status"] == "unresolved" for row in unresolved))
+        self.assertTrue(all(row["owner_review_required"] is False for row in unresolved))
+        self.assertTrue(all(row["masterbot_id"] is None and row["masterbot_ownership_status"] == "approved_collaborator_mapping_no_primary_owner" for row in unresolved))
         for row in core + unresolved:
             self.assertTrue(
                 any(set(item["categories"]) & set(row["target_categories"]) for item in row["items"]),

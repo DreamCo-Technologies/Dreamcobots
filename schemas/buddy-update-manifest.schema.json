@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamco.tech/schemas/buddy-update-manifest.schema.json",
+  "title": "Buddy Signed Update Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "release_id", "component", "version", "channel", "platform", "created_at", "expires_at", "minimum_supported_version", "package", "signature"],
+  "properties": {
+    "schema": {"const": "dreamco.buddy_update_manifest.v1"},
+    "release_id": {"type": "string", "minLength": 3, "maxLength": 128},
+    "component": {"type": "string", "pattern": "^[a-z][a-z0-9._-]{1,63}$"},
+    "version": {"type": "string", "pattern": "^[0-9]+[.][0-9]+[.][0-9]+(?:[-+][A-Za-z0-9.-]+)?$"},
+    "channel": {"enum": ["stable", "security", "beta"]},
+    "platform": {"type": "string", "minLength": 2, "maxLength": 80},
+    "created_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "minimum_supported_version": {"type": "string", "minLength": 5, "maxLength": 64},
+    "package": {
+      "type": "object", "additionalProperties": false,
+      "required": ["uri", "size_bytes", "sha256", "media_type"],
+      "properties": {
+        "uri": {"type": "string", "format": "uri", "pattern": "^https://"},
+        "size_bytes": {"type": "integer", "minimum": 1, "maximum": 2147483648},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "media_type": {"type": "string", "minLength": 3, "maxLength": 128}
+      }
+    },
+    "migration": {
+      "type": "object", "additionalProperties": false,
+      "required": ["required", "reversible", "minimum_data_schema"],
+      "properties": {
+        "required": {"type": "boolean"},
+        "reversible": {"type": "boolean"},
+        "minimum_data_schema": {"type": "string", "minLength": 1, "maxLength": 64}
+      }
+    },
+    "signature": {
+      "type": "object", "additionalProperties": false,
+      "required": ["algorithm", "key_id", "value"],
+      "properties": {
+        "algorithm": {"const": "Ed25519"},
+        "key_id": {"type": "string", "pattern": "^[a-zA-Z0-9._-]{3,80}$"},
+        "value": {"type": "string", "minLength": 80, "maxLength": 256, "contentEncoding": "base64"}
+      }
+    }
+  }
+}

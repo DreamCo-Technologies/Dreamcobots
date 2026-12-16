@@ -1,25 +1,35 @@
-version: 1
+version: 2
 name: buddy-failure-taxonomy
 
 categories:
   build:
     examples: [compile, typecheck, bundler, dependency, asset]
   runtime:
-    examples: [startup, crash, timeout, memory, concurrency]
+    examples: [startup, crash, timeout, memory, concurrency, availability]
   integration:
-    examples: [api, auth, mcp, webhook, provider, rate_limit]
+    examples: [api, auth, mcp, webhook, provider, rate_limit, connector]
   data:
-    examples: [schema, migration, corruption, stale_cache, serialization]
+    examples: [schema, migration, corruption, stale_cache, serialization, provenance]
   workflow:
-    examples: [ci, deployment, permissions, artifact, secret]
+    examples: [ci, deployment, permissions, artifact, secret, action_configuration]
   security:
-    examples: [vulnerability, secret_leak, privilege, policy_violation]
+    examples: [vulnerability, secret_leak, privilege, policy_violation, unsafe_execution]
   quality:
-    examples: [test_flake, regression, accessibility, visual, performance]
+    examples: [test_flake, regression, accessibility, visual, performance, coverage]
   architecture:
-    examples: [duplicate_system, circular_dependency, contract_drift, coupling]
+    examples: [duplicate_system, circular_dependency, contract_drift, coupling, ownership_overlap]
   product:
     examples: [broken_user_flow, missing_capability, misleading_status, bad_default]
+  branch_management:
+    examples: [branch_drift, behind_main, merge_conflict, stale_base, branch_protection, patch_loss]
+  bot_agent:
+    examples: [tool_contract, unsafe_tool_call, sandbox_escape, retry_exhaustion, agent_loop, bot_identity]
+  evidence:
+    examples: [missing_receipt, stale_commit_sha, invalid_attestation, incomplete_coverage, unverifiable_claim]
+  traceability:
+    examples: [orphaned_issue, orphaned_pr, missing_requirement_link, missing_test_link, untracked_approved_work]
+  external_blocker:
+    examples: [missing_owner_secret, unavailable_hardware, provider_outage, license_restriction, approval_required]
 
 severity:
   sev0: emergency_security_or_data_loss
@@ -27,6 +37,12 @@ severity:
   sev2: major_degraded_capability
   sev3: limited_bug_or_noncritical_regression
   sev4: improvement_or_technical_debt
+
+priority_mapping:
+  P0: [sev0]
+  P1: [sev1]
+  P2: [sev2]
+  P3: [sev3, sev4]
 
 states:
   - detected
@@ -37,5 +53,17 @@ states:
   - fixed
   - verified
   - monitored
+  - blocked_owner
+  - awaiting_human_review
   - closed
   - reopened
+
+readiness_lifecycle:
+  - CATALOGUED
+  - DESIGNED
+  - IMPLEMENTED
+  - REPOSITORY_TESTED
+  - SANDBOX_TESTED
+  - INTEGRATION_TESTED
+  - LIVE_VERIFIED
+  - PRODUCTION_READY

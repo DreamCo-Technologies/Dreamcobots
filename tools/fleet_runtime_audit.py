@@ -69,6 +69,10 @@ CODE_EXT = {".py", ".ts", ".tsx", ".js", ".mjs", ".cjs"}
 DEFERRED_GENERATED_ARTIFACT_TESTS = (
     "tests/test_run_prospectus.py",
     "tests/test_file_prospectus.py",
+    "tests/test_buddy_learning_os_connections.py",
+    "tests/bot-fleet-catalog.test.ts",
+    "tests/dreamco-search.test.ts",
+    "tests/dream-search-page.test.mjs",
 )
 
 
@@ -292,7 +296,7 @@ def audit_bot_folders(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         states = Counter(state_of[s] for s in by_source.get(rel(path), []))
         entry["states"] = {s: states.get(s, 0) for s in STATES_ALL if states.get(s)}
         if not entry.get("bots_declared"):
-            entry["verdict"] = "placeholder"
+            entry["verdict"] = "empty"
         else:
             entry["verdict"] = min(states, key=lambda s: STATE_RANK[s]) if states else "SPEC_ONLY"
         entry["note"] = "division state = lowest state any of its bots holds"
@@ -387,18 +391,26 @@ def python_checks(folder: str, timeout: int, skip_tests: bool) -> dict[str, Any]
                                   "modules_needing_missing_deps": len(data["missing_deps"]),
                                   "script_style_imports": len(data["script_style"])}
     pat = re.compile(rf"^\s*(from|import)\s+{re.escape(folder)}(\.|\s|$)", re.M)
-    tests = sorted({rel(p) for p in (ROOT / "tests").glob("test_*.py") if pat.search(p.read_text(encoding="utf-8", errors="replace"))}
-                   | {rel(p) for p in base.rglob("test_*.py")})
-    # These generated prospectus assertions depend on repository evidence
-    # refreshed later in fleet-runtime-truth.yml. Record them explicitly as
-    # deferred rather than reporting the folder as fully tested prematurely.
-    if folder == "buddy":
-        deferred = list(DEFERRED_GENERATED_ARTIFACT_TESTS)
-        tests = [name for name in tests if name not in DEFERRED_GENERATED_ARTIFACT_TESTS]
+    # Some tests add a source folder to sys.path and import modules by bare
+    # filename. Count those tests as consumers of that folder too.
+    path_insertion = re.compile(rf"""(?:ROOT|root)\s*/\s*["']{re.escape(folder)}["']""")
+    tests = sorted({
+        rel(p) for p in (ROOT / "tests").glob("test_*.py")
+        if (
+            pat.search(p.read_text(encoding="utf-8", errors="replace"))
+            or path_insertion.search(p.read_text(encoding="utf-8", errors="replace"))
+        )
+    } | {rel(p) for p in base.rglob("test_*.py")})
+    # Generated-catalog assertions are deferred in every folder that imports
+    # them. fleet-runtime-truth.yml refreshes their source evidence after the
+    # audit status is written, then reruns the complete deferred suite.
+    deferred = sorted(set(tests) & set(DEFERRED_GENERATED_ARTIFACT_TESTS))
+    tests = [name for name in tests if name not in DEFERRED_GENERATED_ARTIFACT_TESTS]
+    if deferred:
         result["deferred_tests"] = deferred
     result["test_files"] = tests
     if tests and not skip_tests:
-        res = run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--no-header", "-rN",
+        res = run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--no-header", "-r", "fE", "--tb=short",
                    "--continue-on-collection-errors", *tests],
                   timeout=timeout)
         result["tests"] = parse_pytest(res)
@@ -425,9 +437,13 @@ def parse_pytest(res: dict[str, Any]) -> dict[str, Any]:
         return {"ran": False, "reason": "pytest not installed"}
     if not counts or res["code"] == 5:
         return {"ran": False, "reason": "no tests collected"}
+    failure_examples = [
+        line.strip()[:500] for line in tail
+        if re.match(r"^(?:FAILED|ERROR)\s+tests?/", line.strip())
+    ][:15]
     return {"ran": True, "passed": counts.get("passed", 0), "failed": counts.get("failed", 0),
             "errors": counts.get("errors", counts.get("error", 0)), "skipped": counts.get("skipped", 0),
-            "summary": summary.strip("= ").strip()[:200]}
+            "summary": summary.strip("= ").strip()[:200], "failure_examples": failure_examples}
 
 
 def tsc_check(timeout: int) -> dict[str, Any]:
@@ -449,11 +465,18 @@ def tsc_check(timeout: int) -> dict[str, Any]:
     return {"ran": True, "exit_code": res["code"], "errors_by_folder": dict(errors), "samples": dict(samples)}
 
 
-def node_tests_for(folder: str) -> list[str]:
-    needle = re.compile(rf"(\.\./|['\"`]){re.escape(folder)}/")
+def node_test_candidates_for(folder: str) -> list[str]:
+    needle = re.compile(rf"(\.\./|['\"\x60]){re.escape(folder)}/")
     return sorted(rel(p) for p in (ROOT / "tests").glob("*.test.*")
                   if p.suffix in {".ts", ".mjs", ".js"} and needle.search(p.read_text(encoding="utf-8", errors="replace")))
 
+
+def node_tests_for(folder: str) -> list[str]:
+    return [name for name in node_test_candidates_for(folder) if name not in DEFERRED_GENERATED_ARTIFACT_TESTS]
+
+
+def deferred_node_tests_for(folder: str) -> list[str]:
+    return [name for name in node_test_candidates_for(folder) if name in DEFERRED_GENERATED_ARTIFACT_TESTS]
 
 def run_node_tests(files: list[str], timeout: int) -> dict[str, Any]:
     if not files:
@@ -481,7 +504,7 @@ def js_syntax(folder: str) -> dict[str, Any]:
 
 def verdict(entry: dict[str, Any]) -> str:
     if not entry.get("code_files"):
-        return "placeholder"
+        return "empty"
     syntax = len(entry.get("syntax_errors", [])) + len((entry.get("js") or {}).get("syntax_errors", []))
     imp = entry.get("import_probe") or {}
     imp_fail_ratio = (imp.get("failed", 0) / imp["modules"]) if imp.get("modules") else 0.0
@@ -541,7 +564,7 @@ def _audit_code_folders(timeout: int, skip_tests: bool, links: dict[str, Any]) -
         base = ROOT / folder
         entry: dict[str, Any] = {"folder": folder, "kind": spec["kind"]}
         if not base.exists():
-            entry.update({"code_files": 0, "verdict": "placeholder", "note": "folder missing"})
+            entry.update({"code_files": 0, "verdict": "empty", "note": "folder missing"})
             out.append(entry)
             continue
         all_files = [p for p in base.rglob("*") if p.is_file() and "node_modules" not in p.parts and "__pycache__" not in p.parts]
@@ -560,6 +583,9 @@ def _audit_code_folders(timeout: int, skip_tests: bool, links: dict[str, Any]) -
         elif spec["kind"] == "typescript":
             entry["typecheck"] = {"ran": False, "reason": "folder is outside tsconfig.json include"}
         if spec.get("node_tests"):
+            deferred_node = deferred_node_tests_for(folder)
+            if deferred_node:
+                entry["deferred_tests"] = sorted(set(entry.get("deferred_tests", [])) | set(deferred_node))
             files = node_tests_for(folder)
             entry["node_test_files"] = len(files)
             entry["node_tests"] = {"ran": False, "reason": "skipped (--skip-folder-tests)"} if skip_tests else run_node_tests(files, timeout)
@@ -678,6 +704,8 @@ def render_report(status: dict[str, Any], rows: list[dict[str, Any]]) -> str:
             details.append("imports: " + "; ".join(f"{k} ({v})" for k, v in list(f["import_probe"]["failures"].items())[:5]))
         if (f.get("tests") or {}).get("summary") and (f["tests"].get("failed") or f["tests"].get("errors")):
             details.append("pytest: " + f["tests"]["summary"])
+        if (f.get("tests") or {}).get("failure_examples"):
+            details.append("pytest failures: " + "; ".join(f["tests"]["failure_examples"][:8]))
         if (f.get("node_tests") or {}).get("failing_examples"):
             details.append("node: " + "; ".join(f["node_tests"]["failing_examples"][:5]))
         if (f.get("typecheck") or {}).get("samples"):
@@ -730,7 +758,7 @@ def render_report(status: dict[str, Any], rows: list[dict[str, Any]]) -> str:
         policy.setdefault(r.get("run_policy", "spec_only"), []).append(r["slug"])
     reasons = {"blocked_money": "money movement / payments / billing / trading: never triggerable from Buddy",
                "blocked_destructive": "delete / purge / wipe: never triggerable from Buddy",
-               "spec_only": "no shared engine fits (placeholder spec without specific capabilities)"}
+               "spec_only": "no shared engine fits (specification without runnable capabilities)"}
     lines += ["## Run with Buddy", "", f"Run buttons enabled: **{len(policy.get('allowed', []))}**. Bots that cannot be run, and why:", ""]
     for key in ("blocked_money", "blocked_destructive", "spec_only"):
         items = policy.get(key, [])

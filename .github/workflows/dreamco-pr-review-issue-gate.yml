@@ -1,34 +1,39 @@
 name: DreamCo PR Review and MR Issue Gate
 
-on:
-  pull_request_target:
+"on":
+  pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
 
+# Public-repository-safe PR audit: only the trusted default branch is checked out;
+# PR diffs are data, and write operations are limited to same-repository PRs.
 permissions:
   contents: read
   pull-requests: write
   issues: write
 
 concurrency:
-  group: dreamco-pr-trust-${{ github.event.pull_request.number }}
+  group: dreamco-pr-trust-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
   review-and-triage:
+    if: github.event_name == 'pull_request'
     name: PR Trust and MR Issue Gate
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
       - name: Checkout trusted base revision only
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Always run the trusted auditor from the current default branch.
           # The PR target branch may predate the auditor or omit the trust-gate tool.
           ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.0.0
         with:
           python-version: "3.11"
 
@@ -59,6 +64,7 @@ jobs:
           exit 0
 
       - name: Update PR audit comment and deduplicated remediation issue
+        if: github.event.pull_request.head.repo.full_name == github.repository
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -95,7 +101,18 @@ jobs:
               else:
                   gh(["api", "--method", "POST", f"repos/{repo}/issues", "-f", f"title={title}", "-f", f"body={ticket_body}"])
           elif ticket:
-              gh(["api", "--method", "PATCH", f"repos/{repo}/issues/{ticket['number']}", "-f", "state=closed", "-f", "state_reason=completed"])
+              current_body = (ticket.get("body") or "").rstrip()
+              verification_note = (
+                  "\n\n## Current status\n"
+                  "No patch-level findings remain in the latest review. This remediation issue remains open "
+                  "until the source PR is merged and post-merge verification passes. "
+                  "The review bot must not close remediation issues automatically.\n"
+              )
+              if "post-merge verification passes" not in current_body:
+                  gh([
+                      "api", "--method", "PATCH", f"repos/{repo}/issues/{ticket['number']}",
+                      "-f", f"body={current_body}{verification_note}",
+                  ])
           summary = [
               "## DreamCo PR Trust and MR Issue Gate",
               f"- Review status: **{report['review_status']}**",
@@ -115,9 +132,32 @@ jobs:
 
       - name: Upload audit evidence
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.0
         with:
           name: dreamco-pr-audit-${{ github.run_id }}
           path: artifacts/pr-audit/
           if-no-files-found: error
           retention-days: 30
+
+  manual-auditor-health:
+    if: github.event_name == 'workflow_dispatch'
+    name: Manual PR auditor startup check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Check out trusted default branch
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Validate auditor import and syntax
+        run: |
+          python3 -m py_compile scripts/dreamco_pr_and_issue_auditor.py
+          python3 -c "import scripts.dreamco_pr_and_issue_auditor"

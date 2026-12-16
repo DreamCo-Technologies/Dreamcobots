@@ -11,12 +11,41 @@ on:
       - "website/**"
       - "tools/**"
       - "tests/**"
+      - "training_college/**"
+      - "requirements-training-college.txt"
+      - "docs/TRAINING_STRATEGY_COLLEGE.md"
       - "config/**"
       - "App_bots/**"
       - ".github/agents/**"
       - "package.json"
       - ".github/workflows/repository-test-matrix.yml"
   pull_request:
+    paths:
+      - "server/**"
+      - "shared/**"
+      - "client/**"
+      - "website/**"
+      - "tools/**"
+      - "tests/**"
+      - "config/**"
+      - "App_bots/**"
+      - ".github/agents/**"
+      - ".github/workflows/**"
+      - "buddy/**"
+      - "training_college/**"
+      - "docs/TRAINING_STRATEGY_COLLEGE.md"
+      - "buddy_os/**"
+      - "media_studio/**"
+      - "dreamco_platform/**"
+      - "schemas/**"
+      - "command-center/**"
+      - "scripts/**"
+      - "package.json"
+      - "package-lock.json"
+      - "requirements*.txt"
+      - "pyproject.toml"
+      - "Dockerfile"
+      - "docker-compose.yml"
   schedule:
     - cron: "17 11 * * *"
 
@@ -45,15 +74,40 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
+    env:
+      BUDDY_RLS_TEST_ADMIN_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/dreamco_test
+      BUDDY_RLS_TEST_DATABASE_URL: postgresql://buddy_app:buddy_app@localhost:5432/dreamco_test
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - uses: actions/setup-node@v7
+          fetch-depth: 0
+      - name: Detect Training College changes
+        id: training-college-change
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "schedule" || "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ -z "$BASE_SHA" || "$BASE_SHA" == "0000000000000000000000000000000000000000" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff --name-only "$BASE_SHA"...HEAD > /tmp/dreamco-changed-files.txt
+          if grep -Eq '^(training_college/|tests/test_dora_aft.py|tests/test_training_strategy_college.py|requirements-training-college.txt)' /tmp/dreamco-changed-files.txt; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 22
           cache: npm
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
       - name: Install declared Buddy OS and learning test dependencies
@@ -61,8 +115,14 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements-buddy-os.txt -r requirements-buddy-learning.txt
           python -m pip check
+      - name: Install Training College CPU dependencies
+        if: steps.training-college-change.outputs.changed == 'true'
+        run: python -m pip install -r requirements-training-college.txt && python -m pip check
       - name: Compile DreamCo Model Foundry source and entry points
         run: python -m compileall -q buddy/learning/model_foundry.py tools/build_division_training_matrix.py tools/train_buddy_division_model.py tools/build_model_release_candidate.py
+      - name: Verify Training Strategy College and DoRA/AFT contracts
+        if: steps.training-college-change.outputs.changed == 'true'
+        run: python -m unittest tests.test_training_strategy_college tests.test_dora_aft -v
       - name: Verify Buddy tokenizer curriculum and study-guide coverage
         run: python3 -m unittest tests.test_buddy_tokenizer_training_curriculum -v
       - name: Test Model Foundry rights gate and parallel division planner
@@ -72,20 +132,45 @@ jobs:
       - name: Test evidence-linked model release candidate gates
         run: python -m compileall -q tools/build_model_release_candidate.py && python -m unittest tests.test_model_release_candidate -v
       - run: npm ci
-      - name: Verify Buddy conversation RLS on PostgreSQL
+      - name: Verify real-estate buyer registry API and privacy contracts
+        run: node --test tests/real-estate-buyer-registry-contract.test.mjs
+      - name: Provision schema and least-privilege RLS test role
         env:
-          BUDDY_RLS_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/dreamco_test
+          DATABASE_URL: ${{ env.BUDDY_RLS_TEST_ADMIN_DATABASE_URL }}
+        run: |
+          npm run db:push
+          psql "$BUDDY_RLS_TEST_ADMIN_DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          BEGIN
+            IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'buddy_app') THEN
+              CREATE ROLE buddy_app LOGIN PASSWORD 'buddy_app'
+                NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+            END IF;
+          END
+          $$;
+          GRANT CONNECT ON DATABASE dreamco_test TO buddy_app;
+          GRANT USAGE ON SCHEMA public TO buddy_app;
+          GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO buddy_app;
+          GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO buddy_app;
+          SQL
+      - name: Verify governed RLS workflow contract
+        run: python -m unittest tests.test_repository_test_matrix_rls -v
+      - name: Verify Buddy conversation RLS on PostgreSQL
         run: npm run test:oauth-login
       - name: Verify Buddy model progress center
         run: npm run buddy:model-progress
       - name: Check Actions health
         run: python3 tools/audit_actions_health.py
+      - name: Test safe Buddy branch reconciliation and deletion guards
+        run: python3 -m unittest tests.test_buddy_fleet_reconciler -v
       - name: Check builder team readiness
         run: npx tsx tools/check_builder_team_readiness.ts
       - name: Validate Buddy personality and acting program
         run: python3 tools/check_buddy_personality_acting_program.py
       - name: Refresh canonical bot fleet catalog
         run: npx tsx tools/generate_bot_fleet_catalog.ts
+      - name: Refresh dependent Buddy calculator contracts
+        run: python3 tools/generate_buddy_bot_calculators.py
       - name: Refresh Buddy search index
         run: npx tsx tools/generate_dreamco_search_index.ts
       - name: Refresh Buddy success program
@@ -94,8 +179,22 @@ jobs:
         run: npx tsx tools/generate_buddy_fleet_quality_program.ts
       - name: Audit bot division placement
         run: python3 tools/audit_bot_division_placement.py
+      - name: Test schema-checked builder-bot taxonomy index
+        run: python3 -m pytest -q tests/test_builder_bot_taxonomy_index.py
+      - name: Test hourly issue taxonomy, pagination, and PR traceability
+        run: python3 -m pytest -q tests/test_buddy_hourly_reconciliation.py
+      - name: Test daily portfolio pipeline module entrypoints and workflow dependencies
+        run: python3 -m pytest -q tests/test_daily_pipeline_module_entrypoints.py tests/test_buddy_trusted_daily_distillation_workflow.py
+      - name: Test unified Actions Issues and builder-agent incident orchestration
+        run: python3 -m pytest -q tests/test_buddy_repair_orchestrator.py
+      - name: Test bounded transient Actions failure classifier
+        run: python3 -m pytest -q tests/test_buddy_transient_failure_classifier.py
       - name: Audit all bots categories divisions and specialist agents
         run: python3 tools/audit_all_bots_categories_and_agents.py
+      - name: Build and validate the full builder-bot and 120-model taxonomy index
+        run: |
+          python3 -m py_compile tools/build_builder_bot_taxonomy_index.py
+          python3 tools/build_builder_bot_taxonomy_index.py
       - name: Regenerate canonical bot runtime manifests before repository inventory
         run: python3 tools/generate_bot_manifests.py
       - name: Generate offline fleet E2E evidence after manifests
@@ -129,7 +228,7 @@ jobs:
           echo "Generated registry changes remain in the workflow artifact; CI does not push to PR branches."
       - name: Save debugging evidence
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: repository-test-${{ github.run_id }}
           path: |
@@ -140,6 +239,8 @@ jobs:
             config/generated/actions-health-report.json
             config/generated/bot-division-placement-audit.json
             config/generated/bot-accounting-placement-audit.json
+            config/generated/builder-bot-taxonomy-index.json
+            reports/BUILDER_BOT_TAXONOMY_INDEX.md
             config/generated/buddy_success_program.json
             website/data/buddy-success-program.js
             config/generated/repository_test_registry.json
@@ -171,10 +272,10 @@ jobs:
       BUDDY_APP_DATABASE_URL: postgres://buddy_app:buddy_app@localhost:5432/dreamco_test
       NODE_ENV: test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
           cache: npm
@@ -200,3 +301,59 @@ jobs:
           SQL
       - name: Verify real PostgreSQL owner isolation and legacy quarantine
         run: npm run test:conversation-owner-integration
+
+  detect-training-college-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.filter.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Detect DoRA/AFT contract changes
+        id: filter
+        shell: bash
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            base="${{ github.event.pull_request.base.sha }}"
+            head="${{ github.event.pull_request.head.sha }}"
+          else
+            base="${{ github.event.before }}"
+            head="$GITHUB_SHA"
+          fi
+          if [[ -z "$base" || "$base" == "0000000000000000000000000000000000000000" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git diff --name-only "$base" "$head" | grep -Eq '^(training_college/|requirements-training-college\.txt$|tests/test_dora_aft\.py$|tests/test_training_strategy_college\.py$|docs/TRAINING_STRATEGY_COLLEGE\.md$|\.github/workflows/training-strategy-college\.yml$)'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  training-college-contract:
+    needs: detect-training-college-changes
+    if: needs.detect-training-college-changes.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned CPU PyTorch
+        run: python -m pip install -r requirements-training-college.txt
+      - name: Compile training college
+        run: python -m compileall -q training_college
+      - name: Run DoRA/AFT and College 0 contract tests
+        run: python -m unittest tests.test_training_strategy_college tests.test_dora_aft -v
+

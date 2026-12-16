@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.buddy_government_operating_system.v1",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "mission": "Turn Buddy's original 211-style government navigator into a continuously refreshed government services, public-work, spending, needs and opportunity intelligence layer across federal, state, local, tribal, territorial and public-authority systems.",
   "operating_lanes": {
     "resident_navigator": [
@@ -14,7 +14,14 @@
       "status/follow-up plan",
       "appeal-navigation information",
       "accessibility and language support",
-      "community/nonprofit referrals"
+      "community/nonprofit referrals",
+      "cross-program benefit discovery",
+      "211 provider and referral matching",
+      "multi-agency application workspace",
+      "renewal and recertification reminders",
+      "case-status and missing-document follow-up",
+      "appeal and hearing deadline calendar",
+      "public-service accessibility and language accommodations"
     ],
     "government_work_assistant": [
       "map every government job family",
@@ -74,7 +81,17 @@
       "past-performance evidence map",
       "pricing inputs",
       "submission checklist",
-      "post-award operations"
+      "post-award operations",
+      "profile-to-funding eligibility matching",
+      "personal versus business versus nonprofit applicant classification",
+      "loan repayment and total-cost comparison",
+      "credit-card fee/APR/prequalification comparison",
+      "credit-pull consent and inquiry-impact explanation",
+      "grant restriction and allowable-cost analysis",
+      "contract capacity and bid/no-bid scoring",
+      "subcontractor/team matching",
+      "application and bid package assembly",
+      "post-award reporting and compliance calendar"
     ],
     "public_service_builder": [
       "find high-friction service",
@@ -125,10 +142,82 @@
       "runtime_claim": "never infer one jurisdiction's rules from another"
     },
     {
+      "id": "211_local_provider_directories",
+      "purpose": "local 211 service-provider and referral discovery",
+      "auth": "public directory, local partner feed or authorized provider integration",
+      "runtime_claim": "coverage varies by local 211 operator; expose geographic gaps and verify provider availability at runtime"
+    },
+    {
+      "id": "benefit_application_portals",
+      "purpose": "official federal and state benefit application and case-status portals",
+      "auth": "jurisdiction and program specific; user-controlled authentication",
+      "runtime_claim": "automated entry only where permitted; user completes identity verification, attestations and submission approval"
+    },
+    {
+      "id": "federal_student_aid",
+      "purpose": "FAFSA, federal student aid and repayment program guidance",
+      "auth": "public guidance and authorized user-controlled portal access",
+      "runtime_claim": "deadlines and program rules must be refreshed; no credential or FSA ID collection"
+    },
+    {
       "id": "hud_housing",
-      "purpose": "HUD housing counseling, rental and housing assistance navigation",
-      "auth": "public official information; local program availability varies",
-      "runtime_claim": "verify current local program status and service area"
+      "purpose": "housing counseling, rental and homeownership programs",
+      "auth": "public official guidance and provider referrals",
+      "runtime_claim": "local availability and household eligibility must be verified with responsible program"
+    },
+    {
+      "id": "va_services",
+      "purpose": "veterans benefits, health, education and housing services",
+      "auth": "public official guidance and user-authorized portal access",
+      "runtime_claim": "never infer veteran status or claim entitlement; agency decides eligibility"
+    },
+    {
+      "id": "ssa_services",
+      "purpose": "Social Security, disability and retirement service navigation",
+      "auth": "public official guidance and user-authorized portal access",
+      "runtime_claim": "agency makes determinations; protect identity and medical records"
+    },
+    {
+      "id": "irs_taxpayer_services",
+      "purpose": "taxpayer assistance, credits, payment plans and filing resources",
+      "auth": "public official guidance; filing through authorized providers",
+      "runtime_claim": "tax advice and filing require current rules and qualified review where needed"
+    },
+    {
+      "id": "fema_disaster_assistance",
+      "purpose": "disaster assistance and recovery programs",
+      "auth": "public official guidance and authorized portal access",
+      "runtime_claim": "disaster declarations, deadlines and geographic eligibility must be current"
+    },
+    {
+      "id": "usda_rural_programs",
+      "purpose": "rural housing, business, agriculture and community development programs",
+      "auth": "public official guidance and program-specific systems",
+      "runtime_claim": "distinguish grants, loans, guarantees and eligible applicant classes"
+    },
+    {
+      "id": "dol_workforce_services",
+      "purpose": "unemployment, worker services, apprenticeship and workforce funding",
+      "auth": "public official guidance and state workforce systems",
+      "runtime_claim": "state rules and claimant facts control; preserve deadlines"
+    },
+    {
+      "id": "cfpb_credit_card_disclosures",
+      "purpose": "credit-card terms, consumer protections and issuer disclosure comparison",
+      "auth": "public consumer information and issuer-published terms",
+      "runtime_claim": "APR, fees, rewards and offer terms must be dated and issuer-verified"
+    },
+    {
+      "id": "cdfi_lender_directory",
+      "purpose": "community development financial institution and mission lender discovery",
+      "auth": "public directories and lender-published criteria",
+      "runtime_claim": "financing is not a grant; lender underwriting and approval control"
+    },
+    {
+      "id": "state_procurement_portals",
+      "purpose": "state, county, municipal, tribal and public-authority solicitations",
+      "auth": "jurisdiction-specific public portals and feeds",
+      "runtime_claim": "registration, deadlines, bonding, insurance and bid rules must be verified per buyer"
     },
     {
       "id": "fema_assistance",
@@ -141,12 +230,6 @@
       "purpose": "veterans and military-family benefits",
       "auth": "public information; authenticated portal actions require user authorization",
       "runtime_claim": "verify current program and service-specific criteria"
-    },
-    {
-      "id": "ssa_services",
-      "purpose": "Social Security retirement, disability, survivors and replacement-card navigation",
-      "auth": "public information; identity proofing remains with SSA",
-      "runtime_claim": "never perform identity verification or claim submission as the user"
     },
     {
       "id": "studentaid",
@@ -236,6 +319,69 @@
     "unapproved money movement"
   ],
   "truth_rule": "Buddy may navigate, research, organize, draft, benchmark and surface opportunities, but it is not a government agency and does not possess government authority. Current services, rules, spending, grants and contracts require authoritative runtime evidence.",
+  "coverage_policy": {
+    "scope": [
+      "federal",
+      "state",
+      "county",
+      "municipal",
+      "tribal",
+      "territorial",
+      "public_authority",
+      "211_local_network",
+      "verified_nonprofit_and_community_provider"
+    ],
+    "completeness": "Do not claim every 211 provider or government service is covered until a jurisdiction-by-jurisdiction source inventory and freshness audit proves coverage. Show covered, partial, unavailable and stale areas explicitly.",
+    "discovery": "Use official agency directories and 211 local operators to discover providers; deduplicate records and preserve source, service area, accessibility, contact, eligibility, availability and last-verified timestamp.",
+    "service_delivery": "One Buddy front door should route the user to the responsible official agency/provider, explain the next step, prepare documents and track user-approved follow-up."
+  },
+  "automation_policy": {
+    "automate_without_external_effect": [
+      "search and compare public programs",
+      "pre-screen against published criteria",
+      "prepare checklists",
+      "draft forms and narratives",
+      "extract deadlines",
+      "build document packets",
+      "prepare bid matrices and budgets",
+      "monitor public notices and reminders"
+    ],
+    "automate_with_explicit_user_approval": [
+      "enter data into official portals where terms permit",
+      "send agency/provider messages",
+      "submit benefit or grant applications",
+      "submit bids or proposals",
+      "create accounts",
+      "accept loan or credit offers",
+      "authorize credit inquiries",
+      "sign or attest",
+      "pay fees or move money"
+    ],
+    "never_automate": [
+      "identity proofing on behalf of user",
+      "signature or attestation impersonation",
+      "final eligibility or underwriting decisions",
+      "fabricated income, credentials, experience, bids or documents",
+      "concealing conflicts or material facts",
+      "unapproved borrowing, card applications or financial transactions"
+    ]
+  },
+  "safety_and_truth": {
+    "profile_consent": "Build a user-controlled profile using only relevant volunteered facts; explain each use and allow correction, export and deletion through supported privacy controls.",
+    "sensitive_data": "Never request passwords, MFA codes, full SSNs, full payment-card numbers or bank credentials in chat. Use official portals and user-controlled secure handoff.",
+    "eligibility": "Pre-screening is indicative, not an agency decision or guarantee.",
+    "funding": "Keep grants, benefits, loans, contracts, tax credits, prizes, investments and credit products distinct; show restrictions, repayment, dilution, fees and deadlines.",
+    "lending": "Never infer protected characteristics or use proxies for discriminatory targeting. Do not submit a credit application or trigger a hard inquiry without specific informed approval.",
+    "source_provenance": "Every result carries source URL, source owner, retrieval time, jurisdiction, last-verified time, eligibility basis, and confidence/unknown fields.",
+    "credit_cards": {
+      "matching": "Compare issuer terms using only relevant user-consented information; do not infer credit score, income or approval likelihood.",
+      "source_freshness": "Verify the current issuer product page and cardholder agreement; CFPB agreements and semiannual surveys are disclosure context, not live personalized offers.",
+      "hard_inquiry": "No hard credit inquiry or application without separate informed approval for the exact issuer and product.",
+      "prequalification": "Use only issuer-confirmed soft-pull prequalification when the user explicitly authorizes it; prequalification is not approval.",
+      "comparison": "Show APR, promotional duration, annual fee, balance-transfer and cash-advance fees, foreign-transaction fees, penalty APR, rewards restrictions and total cost assumptions.",
+      "data_minimization": "Never request full SSNs, full card numbers, passwords, MFA codes or bank credentials in chat."
+    }
+  },
   "resident_and_funding_automation": {
     "resident_service_flow": [
       "resolve_country_and_jurisdiction",

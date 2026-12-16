@@ -1,7 +1,7 @@
 {
   "schema": "dreamco.specialist_repository_registry.v1",
-  "version": "1.0.0",
-  "updated_at": "2026-12-01",
+  "version": "1.3.0",
+  "updated_at": "2026-12-12",
   "orchestration": {
     "owner": "DreamCo-Technologies/Dreamcobots",
     "component": "Buddy OS / CommandCore",
@@ -11,10 +11,13 @@
     "result_contract": "dreamco.specialist_result.v1"
   },
   "summary": {
-    "specialist_repositories": 14,
-    "manifest_pull_requests_open": 14,
+    "specialist_repositories": 15,
+    "manifest_pull_requests_open": 0,
     "runtime_verified": 0,
-    "note": "All fourteen repositories had no .dreamco/capability.json at audit time. Manifest-only PRs were opened; none is yet runtime verified."
+    "note": "Six of fourteen standalone specialist repositories have merged their capability manifests; eight manifest PRs are closed without merge and require a fresh current-main replacement or documented supersession; none remain open. A merged manifest is not a verified implementation. Industrial Automation has also merged bounded simulation-only interlock implementation. All fourteen standalone repositories remain runtime-unverified; passing repository CI is not Buddy dispatch, sandbox execution, or production evidence. dreamco-media-studio remains catalogued inside Dreamcobots but has no standalone repository and is not dispatchable or verified.",
+    "manifest_pull_requests_merged": 6,
+    "implementation_pull_requests_merged": 1,
+    "manifest_pull_requests_closed_unmerged": 8
   },
   "specialist_repositories": [
     {
@@ -22,140 +25,535 @@
       "capability_id": "dreamco.game_simulation",
       "domain": "simulation_and_testing",
       "manifest_path": ".dreamco/capability.json",
-      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-game-simulation/pull/2",
-      "status": "manifest_pr_open",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-game-simulation/pull/5",
+      "status": "manifest_merged_unverified",
       "runtime_verified": false,
-      "local_orchestration": false
+      "local_orchestration": false,
+      "promotion_requirements": {
+        "to_sandbox_verified": [
+          "manifest_schema_valid",
+          "repository_access_verified",
+          "ci_green",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ],
+        "to_production_verified": [
+          "ci_green",
+          "headless_frame_tick_verified",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ]
+      },
+      "division_owners": [
+        "GameTitan",
+        "DreamDiscovery"
+      ],
+      "current_state": "discovered",
+      "asset_id": "repo_dreamco_game_simulation",
+      "repository_exists": true
     },
     {
       "repository": "dreamco-rust-runtime",
       "capability_id": "dreamco.rust_runtime",
       "domain": "native_runtime",
       "manifest_path": ".dreamco/capability.json",
-      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-rust-runtime/pull/2",
-      "status": "manifest_pr_open",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-rust-runtime/pull/11",
+      "status": "manifest_merged_unverified",
       "runtime_verified": false,
-      "local_orchestration": false
+      "local_orchestration": false,
+      "promotion_requirements": {
+        "to_sandbox_verified": [
+          "manifest_schema_valid",
+          "repository_access_verified",
+          "ci_green",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ],
+        "to_production_verified": [
+          "ci_green",
+          "cargo_audit_clean",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ]
+      },
+      "division_owners": [
+        "DreamAIInfra",
+        "DreamCodeLab"
+      ],
+      "current_state": "discovered",
+      "asset_id": "repo_dreamco_rust_runtime",
+      "repository_exists": true
     },
     {
       "repository": "dreamco-cpp-inference",
       "capability_id": "dreamco.cpp_inference",
       "domain": "model_inference",
       "manifest_path": ".dreamco/capability.json",
-      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-cpp-inference/pull/2",
-      "status": "manifest_pr_open",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-cpp-inference/pull/6",
+      "status": "manifest_pr_closed_unmerged",
       "runtime_verified": false,
-      "local_orchestration": false
+      "local_orchestration": false,
+      "promotion_requirements": {
+        "to_sandbox_verified": [
+          "manifest_schema_valid",
+          "repository_access_verified",
+          "ci_green",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ],
+        "to_production_verified": [
+          "ci_green",
+          "latency_benchmark_verified",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ]
+      },
+      "division_owners": [
+        "DreamAIInfra",
+        "DreamBenchmark"
+      ],
+      "current_state": "discovered",
+      "asset_id": "repo_dreamco_cpp_inference",
+      "repository_exists": true
     },
     {
       "repository": "dreamco-c-embedded",
       "capability_id": "dreamco.c_embedded",
       "domain": "embedded_systems",
       "manifest_path": ".dreamco/capability.json",
-      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-c-embedded/pull/2",
-      "status": "manifest_pr_open",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-c-embedded/pull/10",
+      "status": "manifest_pr_closed_unmerged",
       "runtime_verified": false,
-      "local_orchestration": false
+      "local_orchestration": false,
+      "promotion_requirements": {
+        "to_sandbox_verified": [
+          "manifest_schema_valid",
+          "repository_access_verified",
+          "ci_green",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ],
+        "to_production_verified": [
+          "ci_green",
+          "static_memory_bounds_verified",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ]
+      },
+      "division_owners": [
+        "DreamRobotics",
+        "DreamProduction"
+      ],
+      "current_state": "discovered",
+      "asset_id": "repo_dreamco_c_embedded",
+      "repository_exists": true
     },
     {
       "repository": "dreamco-swift-platform",
       "capability_id": "dreamco.swift_platform",
       "domain": "apple_platform",
       "manifest_path": ".dreamco/capability.json",
-      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-swift-platform/pull/2",
-      "status": "manifest_pr_open",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-swift-platform/pull/11",
+      "status": "manifest_pr_closed_unmerged",
       "runtime_verified": false,
-      "local_orchestration": false
+      "local_orchestration": false,
+      "promotion_requirements": {
+        "to_sandbox_verified": [
+          "manifest_schema_valid",
+          "repository_access_verified",
+          "ci_green",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ],
+        "to_production_verified": [
+          "ci_green",
+          "swift_package_tests_passed",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ]
+      },
+      "division_owners": [
+        "DreamCodeLab",
+        "DreamPersonalCare"
+      ],
+      "current_state": "discovered",
+      "asset_id": "repo_dreamco_swift_platform",
+      "repository_exists": true
     },
     {
       "repository": "dreamco-kotlin-android",
       "capability_id": "dreamco.kotlin_android",
       "domain": "android_platform",
       "manifest_path": ".dreamco/capability.json",
-      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-kotlin-android/pull/2",
-      "status": "manifest_pr_open",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-kotlin-android/pull/6",
+      "status": "manifest_pr_closed_unmerged",
       "runtime_verified": false,
-      "local_orchestration": false
+      "local_orchestration": false,
+      "promotion_requirements": {
+        "to_sandbox_verified": [
+          "manifest_schema_valid",
+          "repository_access_verified",
+          "ci_green",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ],
+        "to_production_verified": [
+          "ci_green",
+          "gradle_unit_tests_passed",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ]
+      },
+      "division_owners": [
+        "DreamCodeLab",
+        "DreamRetail"
+      ],
+      "current_state": "discovered",
+      "asset_id": "repo_dreamco_kotlin_android",
+      "repository_exists": true
     },
     {
       "repository": "dreamco-go-cloud",
       "capability_id": "dreamco.go_cloud",
       "domain": "cloud_services",
       "manifest_path": ".dreamco/capability.json",
-      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-go-cloud/pull/2",
-      "status": "manifest_pr_open",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-go-cloud/pull/6",
+      "status": "manifest_merged_unverified",
       "runtime_verified": false,
-      "local_orchestration": false
+      "local_orchestration": false,
+      "promotion_requirements": {
+        "to_sandbox_verified": [
+          "manifest_schema_valid",
+          "repository_access_verified",
+          "ci_green",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ],
+        "to_production_verified": [
+          "ci_green",
+          "go_race_detector_passed",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ]
+      },
+      "division_owners": [
+        "DreamAIInfra",
+        "DreamPayments"
+      ],
+      "current_state": "discovered",
+      "asset_id": "repo_dreamco_go_cloud",
+      "repository_exists": true
     },
     {
       "repository": "dreamco-data-science",
       "capability_id": "dreamco.data_science",
       "domain": "data_analytics",
       "manifest_path": ".dreamco/capability.json",
-      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-data-science/pull/2",
-      "status": "manifest_pr_open",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-data-science/pull/6",
+      "status": "manifest_pr_closed_unmerged",
       "runtime_verified": false,
-      "local_orchestration": false
+      "local_orchestration": false,
+      "promotion_requirements": {
+        "to_sandbox_verified": [
+          "manifest_schema_valid",
+          "repository_access_verified",
+          "ci_green",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ],
+        "to_production_verified": [
+          "ci_green",
+          "schema_determinism_verified",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ]
+      },
+      "division_owners": [
+        "DreamData",
+        "DreamScience",
+        "DreamMarket"
+      ],
+      "current_state": "discovered",
+      "asset_id": "repo_dreamco_data_science",
+      "repository_exists": true
     },
     {
       "repository": "dreamco-robotics",
       "capability_id": "dreamco.robotics",
       "domain": "robotics",
       "manifest_path": ".dreamco/capability.json",
-      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-robotics/pull/2",
-      "status": "manifest_pr_open",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-robotics/pull/6",
+      "status": "manifest_pr_closed_unmerged",
       "runtime_verified": false,
-      "local_orchestration": false
+      "local_orchestration": false,
+      "promotion_requirements": {
+        "to_sandbox_verified": [
+          "manifest_schema_valid",
+          "repository_access_verified",
+          "ci_green",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ],
+        "to_production_verified": [
+          "ci_green",
+          "safety_envelope_bounds_passed",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ]
+      },
+      "division_owners": [
+        "DreamRobotics",
+        "DreamTransport"
+      ],
+      "current_state": "discovered",
+      "asset_id": "repo_dreamco_robotics",
+      "repository_exists": true
     },
     {
       "repository": "dreamco-gpu-compute",
       "capability_id": "dreamco.gpu_compute",
       "domain": "accelerated_compute",
       "manifest_path": ".dreamco/capability.json",
-      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-gpu-compute/pull/2",
-      "status": "manifest_pr_open",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-gpu-compute/pull/6",
+      "status": "manifest_pr_closed_unmerged",
       "runtime_verified": false,
-      "local_orchestration": false
+      "local_orchestration": false,
+      "promotion_requirements": {
+        "to_sandbox_verified": [
+          "manifest_schema_valid",
+          "repository_access_verified",
+          "ci_green",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ],
+        "to_production_verified": [
+          "ci_green",
+          "kernel_numerics_verified",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ]
+      },
+      "division_owners": [
+        "DreamAIInfra",
+        "DreamEvolution"
+      ],
+      "current_state": "discovered",
+      "asset_id": "repo_dreamco_gpu_compute",
+      "repository_exists": true
     },
     {
       "repository": "dreamco-devops-infrastructure",
       "capability_id": "dreamco.devops_infrastructure",
       "domain": "infrastructure",
       "manifest_path": ".dreamco/capability.json",
-      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-devops-infrastructure/pull/2",
-      "status": "manifest_pr_open",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-devops-infrastructure/pull/5",
+      "status": "manifest_merged_unverified",
       "runtime_verified": false,
-      "local_orchestration": false
+      "local_orchestration": false,
+      "promotion_requirements": {
+        "to_sandbox_verified": [
+          "manifest_schema_valid",
+          "repository_access_verified",
+          "ci_green",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ],
+        "to_production_verified": [
+          "ci_green",
+          "drift_check_passed",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ]
+      },
+      "division_owners": [
+        "DreamOps",
+        "DreamAutomation"
+      ],
+      "current_state": "discovered",
+      "asset_id": "repo_dreamco_devops_infrastructure",
+      "repository_exists": true
     },
     {
       "repository": "dreamco-security-engineering",
       "capability_id": "dreamco.security_engineering",
       "domain": "security",
       "manifest_path": ".dreamco/capability.json",
-      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-security-engineering/pull/2",
-      "status": "manifest_pr_open",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-security-engineering/pull/6",
+      "status": "manifest_merged_unverified",
       "runtime_verified": false,
-      "local_orchestration": false
+      "local_orchestration": false,
+      "promotion_requirements": {
+        "to_sandbox_verified": [
+          "manifest_schema_valid",
+          "repository_access_verified",
+          "ci_green",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ],
+        "to_production_verified": [
+          "ci_green",
+          "zero_high_severity_findings",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ]
+      },
+      "division_owners": [
+        "CommandCore",
+        "DreamProtection"
+      ],
+      "current_state": "discovered",
+      "asset_id": "repo_dreamco_security_engineering",
+      "repository_exists": true
     },
     {
       "repository": "dreamco-industrial-automation",
       "capability_id": "dreamco.industrial_automation",
       "domain": "industrial_control",
       "manifest_path": ".dreamco/capability.json",
-      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-industrial-automation/pull/2",
-      "status": "manifest_pr_open",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-industrial-automation/pull/1",
+      "status": "manifest_merged_unverified",
       "runtime_verified": false,
-      "local_orchestration": false
+      "local_orchestration": false,
+      "promotion_requirements": {
+        "to_sandbox_verified": [
+          "manifest_schema_valid",
+          "repository_access_verified",
+          "ci_green",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ],
+        "to_production_verified": [
+          "ci_green",
+          "interlock_safety_verified",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ]
+      },
+      "division_owners": [
+        "DreamProduction",
+        "DreamAutomation"
+      ],
+      "current_state": "discovered",
+      "asset_id": "repo_dreamco_industrial_automation",
+      "implementation_pr_url": "https://github.com/DreamCo-Technologies/dreamco-industrial-automation/pull/5",
+      "repository_exists": true
     },
     {
       "repository": "dreamco-language-labs",
       "capability_id": "dreamco.language_labs",
       "domain": "language_tooling",
       "manifest_path": ".dreamco/capability.json",
-      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-language-labs/pull/2",
-      "status": "manifest_pr_open",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-language-labs/pull/8",
+      "status": "manifest_pr_closed_unmerged",
       "runtime_verified": false,
-      "local_orchestration": false
+      "local_orchestration": false,
+      "promotion_requirements": {
+        "to_sandbox_verified": [
+          "manifest_schema_valid",
+          "repository_access_verified",
+          "ci_green",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ],
+        "to_production_verified": [
+          "ci_green",
+          "tokenizer_roundtrip_verified",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ]
+      },
+      "division_owners": [
+        "DreamKnowledge",
+        "DreamEducation",
+        "DreamReason"
+      ],
+      "current_state": "discovered",
+      "asset_id": "repo_dreamco_language_labs",
+      "repository_exists": true
+    },
+    {
+      "repository": "dreamco-media-studio",
+      "capability_id": "dreamco.media_studio",
+      "domain": "multimodal_media_generation",
+      "manifest_path": ".dreamco/capability.json",
+      "status": "catalogued",
+      "runtime_verified": false,
+      "local_orchestration": false,
+      "repository_exists": false,
+      "standalone_release_ready": false,
+      "promotion_requirements": {
+        "to_sandbox_verified": [
+          "standalone_repository_exists",
+          "manifest_schema_valid",
+          "ci_media_studio_green",
+          "consent_vault_tamper_test_passed",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded"
+        ],
+        "to_production_verified": [
+          "ci_media_studio_green",
+          "consent_vault_tamper_test_passed",
+          "dispatch_receipt_sha256_verified",
+          "human_approval_recorded",
+          "pinned_commit_verified"
+        ]
+      },
+      "division_owners": [
+        "DreamContent",
+        "DreamArts",
+        "DreamInfluence"
+      ],
+      "current_state": "discovered",
+      "asset_id": "repo_dreamco_media_studio"
     }
+  ],
+  "division_roster": [
+    "CommandCore",
+    "DreamAIInfra",
+    "DreamAgents",
+    "DreamAutomation",
+    "DreamCodeLab",
+    "DreamData",
+    "DreamMarket",
+    "DreamGlobal",
+    "DreamEmpire",
+    "DreamOps",
+    "DreamResearch",
+    "DreamBenchmark",
+    "DreamKnowledge",
+    "DreamEvolution",
+    "DreamReason",
+    "DreamDiscovery",
+    "DreamFuture",
+    "DreamAdmin",
+    "DreamBizLaunch",
+    "DreamFinance",
+    "DreamEntFinance",
+    "DreamLoans",
+    "DreamPayments",
+    "DreamSalesPro",
+    "DreamAffiliate",
+    "DreamAgency",
+    "DreamFranchise",
+    "DreamSaaS",
+    "DreamProServices",
+    "DreamTrade",
+    "DreamRetail",
+    "DreamProduction",
+    "DreamTransport",
+    "DreamFood",
+    "DreamProtection",
+    "DreamMilitary",
+    "DreamRobotics",
+    "DreamEducation",
+    "DreamScience",
+    "DreamHealth",
+    "DreamPersonalCare",
+    "DreamLegal",
+    "DreamArts",
+    "DreamContent",
+    "DreamInfluence",
+    "DreamSocial",
+    "GameTitan"
   ]
 }

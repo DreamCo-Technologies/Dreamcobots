@@ -1,6 +1,6 @@
 # DreamCo Empire OS - Bot Registry
 
-**Start here:** [Owner guide: what exists and what needs setup](docs/REPOSITORY_OWNER_GUIDE.md) · [Website directory](https://dreamco-technologies.github.io/Dreamcobots/repository-guide.html) · [Repository map](https://dreamco-technologies.github.io/Dreamcobots/system-map.html)
+**Start here:** [Buddy Engineering Index for ChatGPT, Google, and developers](BUDDY_ENGINEERING_INDEX.md) · [Daily distillation and Bootcamp operating model](docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md) · [Owner guide: what exists and what needs setup](docs/REPOSITORY_OWNER_GUIDE.md) · [Public issue catalog](docs/ISSUE_CATALOG.md) · [Repository map](docs/REPOSITORY_OWNER_GUIDE.md)
 
 [![Bots](https://img.shields.io/badge/bots-live%20registry-blue)](App_bots/)
 [![Divisions](https://img.shields.io/badge/divisions-dynamic-purple)](App_bots/)

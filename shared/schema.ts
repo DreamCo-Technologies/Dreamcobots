@@ -701,6 +701,31 @@ export const learningMasteryEvidence = pgTable("learning_mastery_evidence", {
   ),
 }));
 
+/** Owner-scoped, privacy-minimized real-estate buyer buy boxes. */
+export const realEstateBuyerBuyBoxes = pgTable("real_estate_buyer_buyboxes", {
+  id: serial("id").primaryKey(),
+  ownerId: text("owner_id").notNull(),
+  buyerId: text("buyer_id").notNull(),
+  states: jsonb("states").$type<string[]>().notNull(),
+  zipPrefixes: jsonb("zip_prefixes").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+  propertyTypes: jsonb("property_types").$type<string[]>().notNull(),
+  minPurchasePrice: doublePrecision("min_purchase_price").notNull(),
+  maxPurchasePrice: doublePrecision("max_purchase_price").notNull(),
+  maxRepairBudget: doublePrecision("max_repair_budget").notNull(),
+  maxLtvRatio: doublePrecision("max_ltv_ratio").notNull(),
+  cashProofReviewed: boolean("cash_proof_reviewed").notNull().default(false),
+  proofReference: text("proof_reference").notNull(),
+  proofVerifiedAt: timestamp("proof_verified_at", { withTimezone: true }).notNull(),
+  proofExpiresAt: timestamp("proof_expires_at", { withTimezone: true }).notNull(),
+  termsReviewed: boolean("terms_reviewed").notNull().default(false),
+  consentToDealSummaries: boolean("consent_to_deal_summaries").notNull().default(false),
+  active: boolean("active").notNull().default(true),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  ownerBuyerUnique: unique("real_estate_buyer_buyboxes_owner_buyer_uq").on(table.ownerId, table.buyerId),
+  ownerActiveIdx: index("real_estate_buyer_buyboxes_owner_active_idx").on(table.ownerId, table.active),
+}));
+
 /**
  * Owner-scoped CRM persistence for the DreamCo Lead Engine.
  * Access is additionally protected by PostgreSQL RLS in migration 0002.
@@ -718,7 +743,7 @@ export const leadEngineRecords = pgTable("lead_engine_records", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 }, (table) => ({
-  ownerLeadUnique: uniqueIndex("lead_engine_records_owner_lead_uq").on(table.ownerId, table.leadId),
+  ownerLeadUnique: unique("lead_engine_records_owner_lead_uq_constraint").on(table.ownerId, table.leadId),
   ownerStageIdx: index("lead_engine_records_owner_stage_idx").on(table.ownerId, table.stage),
   ownerUpdatedIdx: index("lead_engine_records_owner_updated_idx").on(table.ownerId, table.updatedAt),
 }));

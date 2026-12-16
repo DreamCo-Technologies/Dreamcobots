@@ -52,5 +52,6 @@ jobs:
             config/divisions/*.json
             division-superbot-manifests.patch
           retention-days: 14
+
       - name: Require generated manifests to be committed
         run: git diff --exit-code -- config/divisions/

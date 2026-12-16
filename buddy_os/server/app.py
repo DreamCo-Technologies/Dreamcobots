@@ -21,6 +21,10 @@ import zipfile
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, StreamingResponse
+from starlette.middleware.wsgi import WSGIMiddleware
+
+from buddy.api.platform_routes import router as buddy_platform_router
+from buddy.api.model_hub_app import create_model_hub_wsgi_app
 from pydantic import BaseModel, Field
 
 from buddy.fleet_runtime.executor import FleetExecutor
@@ -31,6 +35,8 @@ from server.routes.vibe_studio_factory import router as business_factory_router
 from server.routes.github_branch_publisher import router as business_publisher_router
 from buddy_os.server.division_registry_api import division_router
 from buddy_os.server.duplex_gateway import duplex_router
+from buddy_os.server.civic_navigator_api import router as civic_navigator_router
+from buddy_os.server.governed_receipts_api import governed_receipts_router
 
 app = FastAPI(
     title="DreamCo Buddy OS — Local Vibe Coding Studio",
@@ -41,6 +47,10 @@ app.include_router(business_factory_router)
 app.include_router(business_publisher_router)
 app.include_router(division_router)
 app.include_router(duplex_router)
+app.include_router(civic_navigator_router)
+app.include_router(governed_receipts_router)
+app.include_router(buddy_platform_router)
+app.mount("/model-hub", WSGIMiddleware(create_model_hub_wsgi_app()))
 
 BUILDS_ROOT = Path(os.getenv("DREAMCO_VIBE_BUILDS_ROOT", "workspace/builds"))
 DB_PATH = Path("artifacts/telemetry/buddy_evidence.db")

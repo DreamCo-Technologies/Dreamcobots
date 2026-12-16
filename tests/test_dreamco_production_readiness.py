@@ -61,7 +61,7 @@ class ProductionReadinessContractTests(unittest.TestCase):
   self.assertEqual([(item["source"],item["candidate_count"]) for item in result],[("docs/a.md",2),("docs/b.md",1)])
   self.assertLessEqual(len(result[0]["sample_requirement_ids"]),5)
 
- def test_production_gates_require_existing_same_sha_artifacts_and_successful_checks(self):
+ def test_production_gates_require_immutable_artifacts_and_successful_evidence_checks(self):
   from tools.dreamco_production_readiness import build_production_gate_records
   policy={"production_gates":["tests_pass"]}
   current_sha="a"*40
@@ -78,7 +78,8 @@ class ProductionReadinessContractTests(unittest.TestCase):
    ]}}}
    verifier=lambda repository,check_id,sha,token: repository=="DreamCo-Technologies/Dreamcobots" and check_id=="12345" and sha==current_sha and token=="test-token"
    records,findings=build_production_gate_records(
-    policy,evidence,current_sha,"DreamCo-Technologies/Dreamcobots","test-token",root=root,verify_check=verifier
+    policy,evidence,current_sha,"DreamCo-Technologies/Dreamcobots","test-token",root=root,verify_check=verifier,
+    verify_artifact_revision=lambda path,evidence_sha,current,repo_root: evidence_sha==current and (repo_root/path).is_file()
    )
    self.assertEqual(records[0]["status"],"VERIFIED")
    self.assertEqual(findings,[])
@@ -86,16 +87,49 @@ class ProductionReadinessContractTests(unittest.TestCase):
     {"path":"tests/test_example.py","sha":"b"*40,"check_id":"12345"}
    ]}}}
    records,findings=build_production_gate_records(
-    policy,stale,current_sha,"DreamCo-Technologies/Dreamcobots","test-token",root=root,verify_check=verifier
+    policy,stale,current_sha,"DreamCo-Technologies/Dreamcobots","test-token",root=root,verify_check=verifier,
+    verify_artifact_revision=lambda path,evidence_sha,current,repo_root: evidence_sha==current and (repo_root/path).is_file()
    )
    self.assertEqual(records[0]["status"],"BLOCKED")
-   self.assertTrue(any("SHA" in item for item in records[0]["verification_errors"]))
+   self.assertTrue(any("changed since its recorded SHA" in item for item in records[0]["verification_errors"]))
    failed=lambda *args: False
    records,findings=build_production_gate_records(
-    policy,evidence,current_sha,"DreamCo-Technologies/Dreamcobots","test-token",root=root,verify_check=failed
+    policy,evidence,current_sha,"DreamCo-Technologies/Dreamcobots","test-token",root=root,verify_check=failed,
+    verify_artifact_revision=lambda path,evidence_sha,current,repo_root: evidence_sha==current and (repo_root/path).is_file()
    )
    self.assertEqual(records[0]["status"],"BLOCKED")
-   self.assertTrue(any("successfully" in item for item in records[0]["verification_errors"]))
+   self.assertTrue(any("recorded evidence SHA" in item for item in records[0]["verification_errors"]))
+
+ def test_production_gate_accepts_prior_evidence_revision_when_artifact_is_unchanged(self):
+  from tools.dreamco_production_readiness import build_production_gate_records
+  policy={"production_gates":["tests_pass"]}
+  evidence_sha="b"*40
+  current_sha="a"*40
+  with tempfile.TemporaryDirectory() as temp:
+   root=Path(temp)
+   artifact=root/"tests/test_example.py"
+   artifact.parent.mkdir(parents=True)
+   artifact.write_text("unchanged test evidence",encoding="utf-8")
+   evidence={"production_gates":{"tests_pass":{"status":"VERIFIED","evidence":[
+    {"path":"tests/test_example.py","sha":evidence_sha,"check_id":"12345"}
+   ]}}}
+   check_verifier=lambda repository,check_id,sha,token: sha==evidence_sha and check_id=="12345"
+   artifact_verifier=lambda path,sha,current,repo_root: (
+    (repo_root/path).is_file() and sha==evidence_sha and current==current_sha
+   )
+   records,findings=build_production_gate_records(
+    policy,evidence,current_sha,"DreamCo-Technologies/Dreamcobots","test-token",
+    root=root,verify_check=check_verifier,verify_artifact_revision=artifact_verifier,
+   )
+   self.assertEqual(records[0]["status"],"VERIFIED")
+   self.assertEqual(findings,[])
+   changed_artifact=lambda *args: False
+   records,findings=build_production_gate_records(
+    policy,evidence,current_sha,"DreamCo-Technologies/Dreamcobots","test-token",
+    root=root,verify_check=check_verifier,verify_artifact_revision=changed_artifact,
+   )
+   self.assertEqual(records[0]["status"],"BLOCKED")
+   self.assertTrue(any("changed since its recorded SHA" in item for item in records[0]["verification_errors"]))
 
  def test_github_check_verification_requires_success_and_exact_sha(self):
   from tools.dreamco_production_readiness import verify_github_check

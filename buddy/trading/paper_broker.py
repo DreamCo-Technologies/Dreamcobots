@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import math
+
+from .risk_guardian import OrderIntent, RiskContext, RiskDecision, RiskGuardian
 
 
 LIVE_TRADING_ENABLED = False
@@ -67,6 +69,55 @@ class PaperBroker:
         self.allow_short = bool(allow_short)
         self.positions: dict[str, float] = {}
         self.fills: list[Fill] = []
+        self._accepted_order_ids: set[str] = set()
+        self._accepted_order_timestamps: list[str] = []
+
+    def submit_guarded_market_order(
+        self,
+        intent: OrderIntent,
+        guardian: RiskGuardian,
+        context: RiskContext,
+    ) -> tuple[Fill, RiskDecision]:
+        """Run the independent Risk Guardian before a simulated market fill.
+
+        The low-level submit_market_order method remains available for isolated
+        unit fixtures. Runtime/order-router code must use this guarded method.
+        """
+        if not isinstance(intent, OrderIntent) or not isinstance(guardian, RiskGuardian):
+            raise TypeError("OrderIntent and RiskGuardian are required")
+        if not isinstance(context, RiskContext):
+            raise TypeError("RiskContext is required")
+        if not isinstance(intent.side, str):
+            raise ValueError("order side must be a string")
+        execution_factor = 1 + self.slippage_bps / 10_000.0 if intent.side.strip().lower() == "buy" else 1 - self.slippage_bps / 10_000.0
+        estimated_execution_price = float(intent.reference_price) * execution_factor
+        risk_intent = replace(intent, reference_price=estimated_execution_price)
+        recent_timestamps = tuple(dict.fromkeys(
+            (*context.recent_order_timestamps, *self._accepted_order_timestamps)
+        ))
+        known_ids = tuple(dict.fromkeys(
+            (*context.known_order_ids, *self._accepted_order_ids)
+        ))
+        broker_context = replace(
+            context,
+            cash=self.cash,
+            positions=dict(self.positions),
+            recent_order_timestamps=recent_timestamps,
+            known_order_ids=known_ids,
+        )
+        decision = guardian.evaluate_order(risk_intent, broker_context)
+        if not decision.allowed:
+            raise RiskLimitError(f"Risk Guardian veto: {decision.reason_code}")
+        fill = self.submit_market_order(
+            intent.symbol,
+            intent.side,
+            intent.quantity,
+            intent.reference_price,
+            intent.timestamp,
+        )
+        self._accepted_order_ids.add(intent.order_id)
+        self._accepted_order_timestamps.append(intent.timestamp)
+        return fill, decision
 
     def submit_market_order(
         self,

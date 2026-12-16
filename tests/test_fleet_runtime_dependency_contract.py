@@ -17,6 +17,8 @@ def test_fleet_runtime_full_audit_installs_scipy_from_declared_learning_requirem
         if "pip install" in str(step.get("run", ""))
     )
     requirements = (ROOT / "requirements-buddy-learning.txt").read_text(encoding="utf-8")
+    assert "-r requirements-ci-tools.txt" in install
+    assert "jsonschema>=4.22,<5" in (ROOT / "requirements-ci-tools.txt").read_text(encoding="utf-8")
     assert "-r requirements-buddy-learning.txt" in install
     assert "soundfile>=0.12,<1" in install
     assert "Pillow>=10,<12" in install
@@ -35,9 +37,17 @@ def test_all_declared_cryptography_install_paths_exclude_vulnerable_versions():
         if "pip install" in str(step.get("run", ""))
     ]
     assert install_commands
+    assert all("-r requirements-ci-tools.txt" in command for command in install_commands)
     assert all("-r requirements-buddy-learning.txt" in command for command in install_commands)
     assert all("-r requirements-buddy-os.txt" in command for command in install_commands)
     dependency_files = [
+        "requirements-ci-tools.txt",
+        "requirements-media.txt",
+        "requirements-vibe-studio.txt",
+        "media_studio/pyproject.toml",
+        ".github/workflows/media-voice-studio-phase2.yml",
+        ".github/workflows/cap11-media-studio-phase1.yml",
+        ".github/workflows/media-creator-pipeline.yml",
         "requirements-tools.txt",
         "requirements-foundry.txt",
         "requirements-buddy-learning.txt",
@@ -102,7 +112,7 @@ def test_all_declared_cryptography_install_paths_exclude_vulnerable_versions():
     assert "tests/test_run_prospectus.py" in audit_source
     assert "tests/test_file_prospectus.py" in audit_source
     assert any(
-        step.get("name") in {"Rebuild and verify prospectuses after full-audit status is written", "Rebuild generated catalogs after full-audit status is written"}
+        step.get("name") == "Rebuild generated catalogs after full-audit status is written"
         for step in steps
     )
     package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))

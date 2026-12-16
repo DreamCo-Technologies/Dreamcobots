@@ -127,7 +127,7 @@ class R2CheckpointStoreTests(unittest.TestCase):
                 source, masterbot_id=7, job_id="train-0123456789abcdef",
                 run_id="run-126", tested_commit_sha="a" * 40, checkpoint_sha256="b" * 64,
             )
-            prefix = uploaded["uri"].rsplit("/manifest.json", 1)[0]
+            prefix = uploaded["uri"].split("/", 3)[-1].rsplit("/manifest.json", 1)[0]
             object_key = prefix + "/files/weights/model.safetensors"
             self.client.objects[("dreamco-checkpoints", object_key)]["body"] = b"tampered"
             destination = Path(tmp) / "restored"
