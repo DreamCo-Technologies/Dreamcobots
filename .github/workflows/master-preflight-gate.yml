@@ -39,7 +39,7 @@ jobs:
           python3 tools/build_documentation_catalog.py
       - name: Test preflight, link-repair, and documentation classification
         run: |
-          python3 -m unittest tests.test_master_preflight_repair tests.test_documentation_catalog -v
+          python3 -m unittest tests.test_master_preflight_repair tests.test_documentation_catalog tests.test_actions_queue_concurrency -v
       - name: Run changed-file preflight without mutating the checkout
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
