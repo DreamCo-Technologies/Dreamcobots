@@ -56,7 +56,9 @@ def test_portfolio_learning_request_requires_source_link_and_unique_task_id():
 
 def test_daily_workflow_sets_repo_root_and_gates_dependent_steps():
     workflow = Path(".github/workflows/buddy-trusted-daily-distillation.yml").read_text(encoding="utf-8")
-    assert "    env:\\n      PYTHONPATH: ${{ github.workspace }}\\n    steps:" in workflow
+    assert """    env:
+      PYTHONPATH: ${{ github.workspace }}
+    steps:""" in workflow
     assert "&& steps.metadata_scan.outcome == 'success'" in workflow
     assert "&& steps.source_scan.outcome == 'success'" in workflow
     assert "&& steps.package_builder_full.outcome == 'success'" in workflow
