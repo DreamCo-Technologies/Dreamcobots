@@ -129,13 +129,23 @@ def test_commercial_media_requires_explicit_commercial_rights(tmp_path):
 def test_model_lessons_export_as_jsonl_with_evidence(tmp_path):
     studio = engine(tmp_path)
     lesson = studio.create_dual_lesson(
-        topic="Rust ownership", requester_id="student", teacher_owner_id="teacher",
-        human_script="", human_hints=[], model_training_prompt="Explain borrowing",
-        model_target_completion="Borrowing references data", verification_test_code="assert True",
+        topic="Rust ownership",
+        requester_id="student",
+        teacher_owner_id="teacher",
+        human_script="",
+        human_hints=[],
+        model_training_prompt="Explain borrowing",
+        model_target_completion="Borrowing references data",
+        verification_test_code="assert True",
         audience="ai_model",
+        dataset_split="train",
+        training_rights_confirmed=True,
+        source_license="MIT",
+        source_provenance="https://github.com/DreamCo-Technologies/Dreamcobots",
+        privacy_reviewed=True,
     )
     output = tmp_path / "sft.jsonl"
-    assert studio.export_sft_jsonl(output) == 1
+    assert studio.export_sft_jsonl(output, split="train") == 1
     row = json.loads(output.read_text().strip())
     assert row["metadata"]["evidence_sha256"] == lesson.evidence_sha256
     assert row["metadata"]["split"] == "train"
