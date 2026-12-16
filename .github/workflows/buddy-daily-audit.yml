@@ -62,6 +62,10 @@ jobs:
 
       - name: Run Buddy daily audit
         if: steps.schedule_gate.outputs.run_audit == 'true'
+        env:
+          # This workflow runs isolated test fixtures; production services must
+          # continue to use the injected KMS/HSM signer.
+          BUDDY_SIGNING_MODE: local_test
         run: python scripts/buddy_daily_audit.py
 
       - name: Upload inspectable evidence

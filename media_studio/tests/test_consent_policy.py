@@ -21,8 +21,11 @@ def local_test_signing_mode(monkeypatch):
 
 @pytest.fixture
 def store(tmp_path):
-    verifier = lambda subject, attestation, context: attestation == f"consent:{subject}:{context['asset_id']}"
-    live = lambda subject, attestation, context: attestation == f"live:{subject}:{context['asset_id']}"
+    def verifier(subject, attestation, context):
+        return attestation == f"consent:{subject}:{context['asset_id']}"
+
+    def live(subject, attestation, context):
+        return attestation == f"live:{subject}:{context['asset_id']}"
     return ConsentPolicyStore(
         tmp_path / "consent.db",
         b"x" * 32,
@@ -292,6 +295,7 @@ def test_active_legacy_consent_is_verified_then_upgraded(store):
     authorized = store.authorize(
         tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="voice-1",
         purpose="movies", operation="generate",
+        synthetic_disclosure_provided=True, attribution_included=True,
     )
     assert authorized["asset_id"] == "voice-1"
     with sqlite3.connect(store.db_path) as db:
@@ -317,6 +321,7 @@ def test_persona_purpose_can_be_granted_and_authorized(store):
     grant = store.authorize(
         tenant_id="tenant-a", authenticated_requester_id="owner-a",
         asset_id="persona-voice", purpose="persona", operation="generate",
+        synthetic_disclosure_provided=True, attribution_included=True,
     )
     assert grant["consent_id"] == consent_id
     assert grant["modality"] == "voice"
@@ -345,6 +350,7 @@ def test_persona_self_consent_is_scoped_and_revocable(store):
     grant = store.authorize(
         tenant_id="tenant-a", authenticated_requester_id="owner-a",
         asset_id="self-persona-voice", purpose="persona", operation="generate",
+        synthetic_disclosure_provided=True, attribution_included=True,
     )
     assert grant["consent_id"] == consent_id
     store.revoke(
@@ -355,6 +361,7 @@ def test_persona_self_consent_is_scoped_and_revocable(store):
         store.authorize(
             tenant_id="tenant-a", authenticated_requester_id="owner-a",
             asset_id="self-persona-voice", purpose="persona", operation="generate",
+            synthetic_disclosure_provided=True, attribution_included=True,
         )
 
 

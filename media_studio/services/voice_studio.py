@@ -7,7 +7,7 @@ import math
 import struct
 import wave
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Callable, Protocol
 
 from media_studio.core.consent_policy import ConsentPolicyError, ConsentPolicyStore
 
@@ -34,6 +34,8 @@ class GeneratedSpeech:
     duration_seconds: float
     sha256: str
     model_id: str
+    synthetic_disclosure_text: str = ""
+    attribution_text: str = ""
 
 
 class SpeechEngine(Protocol):
@@ -167,13 +169,21 @@ class VoiceStudio:
         purpose: str,
         require_commercial: bool = False,
         asset_name: str = "reference.wav",
+        synthetic_disclosure_text: str = "",
+        attribution_text: str = "",
     ) -> GeneratedSpeech:
         if not isinstance(text, str) or not text.strip() or len(text) > 12000:
             raise ValueError("text must contain 1 to 12000 characters")
+        if not isinstance(synthetic_disclosure_text, str) or len(synthetic_disclosure_text) > 2000:
+            raise ValueError("synthetic_disclosure_text must be a string of at most 2000 characters")
+        if not isinstance(attribution_text, str) or len(attribution_text) > 2000:
+            raise ValueError("attribution_text must be a string of at most 2000 characters")
         consent = self.consent_store.authorize(
             tenant_id=tenant_id, authenticated_requester_id=authenticated_requester_id,
             asset_id=voice_asset_id, purpose=purpose, operation="generate",
             require_commercial=require_commercial,
+            synthetic_disclosure_provided=bool(synthetic_disclosure_text.strip()),
+            attribution_included=bool(attribution_text.strip()),
         )
         if consent["modality"] != "voice":
             raise ConsentPolicyError("selected identity asset is not a voice asset")
@@ -181,6 +191,8 @@ class VoiceStudio:
             tenant_id=tenant_id, authenticated_requester_id=authenticated_requester_id,
             asset_id=voice_asset_id, asset_name=asset_name, purpose=purpose,
             operation="generate",
+            synthetic_disclosure_provided=bool(synthetic_disclosure_text.strip()),
+            attribution_included=bool(attribution_text.strip()),
         )
         inspect_pcm_wav(reference)
         output = self.engine.synthesize(text=text, reference_audio=reference)
@@ -190,10 +202,14 @@ class VoiceStudio:
             tenant_id=tenant_id, authenticated_requester_id=authenticated_requester_id,
             asset_id=voice_asset_id, purpose=purpose, operation="generate",
             require_commercial=require_commercial,
+            synthetic_disclosure_provided=bool(synthetic_disclosure_text.strip()),
+            attribution_included=bool(attribution_text.strip()),
         )
         sample_rate, channels, duration = inspect_generated_wav(output)
         return GeneratedSpeech(
             audio=output, sample_rate=sample_rate, channels=channels,
             duration_seconds=duration, sha256=hashlib.sha256(output).hexdigest(),
             model_id=self.engine.model_id,
+            synthetic_disclosure_text=synthetic_disclosure_text.strip(),
+            attribution_text=attribution_text.strip(),
         )
