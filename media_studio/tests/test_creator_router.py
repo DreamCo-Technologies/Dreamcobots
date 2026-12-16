@@ -32,9 +32,18 @@ class Renderer:
     def __init__(self, output_path):
         self.output_path = output_path
 
-    def render_media(self, media_type, prompt, asset_ids):
-        return {"output_path": str(self.output_path), "media_uri": "vault://render/1",
-                "duration_sec": 8.0}
+    def render_media(self, media_type, prompt, asset_ids, job_id):
+        return {
+            "output_path": str(self.output_path), "media_uri": "vault://render/1",
+            "duration_sec": 8.0, "renderer_id": "test-renderer",
+            "model_id": "test-model",
+            "runtime_metrics": {"latency_ms": 12.0, "peak_memory_bytes": 4096, "duration_sec": 8.0},
+        }
+
+
+class Moderation:
+    def review_output(self, **kwargs):
+        return {"approved": True, "disclosure_verified": True, "receipt_id": "moderation-1"}
 
 
 def make_client(tmp_path, monkeypatch):
@@ -59,6 +68,8 @@ def make_client(tmp_path, monkeypatch):
         renderer_dependency=lambda: Renderer(output),
         creator_studio_dependency=lambda: studio,
         provenance_emitter_dependency=lambda: emitter,
+        moderation_dependency=lambda: Moderation(),
+        commit_sha_dependency=lambda: "a" * 40,
     )
     return TestClient(app), posts
 
