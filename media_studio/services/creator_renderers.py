@@ -74,8 +74,11 @@ class MossVoiceoverRenderer:
             authenticated_requester_id=authenticated_owner_id,
             voice_asset_id=voice_asset["asset_id"],
             text=script_text,
+            reference_text=request.get("reference_text", ""),
             purpose=purpose,
             require_commercial=commercial,
+            synthetic_disclosure_provided=bool(request.get("synthetic_disclosure_text")),
+            attribution_included=bool(request.get("attribution_text")),
         )
         if speech.model_id != engine_model_id or not isinstance(speech.audio, bytes) or not speech.audio:
             raise CreatorAuthorizationError("voice engine returned an unexpected model or invalid audio artifact")
