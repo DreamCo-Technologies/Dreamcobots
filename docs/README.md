@@ -3,6 +3,13 @@
 This is the human entry point for the repository's Markdown documentation. It complements the full path inventory, existing status catalogs, Markdown requirements audit, and implementation-gap tooling. It does not replace any of them.
 
 ## Start here
+## Knowledge base navigation (new canonical entry points)
+
+- [Knowledge Base Home](KNOWLEDGE_BASE_HOME.md) — role-based navigation.
+- [Consolidated Knowledge Handbook](CONSOLIDATED_KNOWLEDGE_HANDBOOK.md) — subject-level synthesis; originals remain authoritative.
+- [Complete Markdown/MDX Index](KNOWLEDGE_BASE_INDEX.md) — every indexed source path with direct links.
+- [Machine-readable manifest](knowledge-base/manifest.json) — structured metadata for Buddy and search indexing.
+
 
 1. [Buddy Engineering Index](../BUDDY_ENGINEERING_INDEX.md) — current engineering source map and continuation rules.
 2. [Repository Owner Guide](REPOSITORY_OWNER_GUIDE.md) — what exists, where it lives, and what is not yet established.

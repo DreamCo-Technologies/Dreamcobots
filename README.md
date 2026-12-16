@@ -8,6 +8,14 @@
 
 DreamCo is a governed AI workbench with a changing specialist and division inventory. Current totals are derived from the canonical registries and audits; no badge, list, or historical count is a permanent ceiling. Buddy routes requests, prepares testable task packets, and pauses before external writes, publishing, outreach, account changes, or spending.
 
+
+## Knowledge Base and Search
+
+- [Knowledge Base Home](docs/KNOWLEDGE_BASE_HOME.md) — role-based entry point for owners, Buddy, Google crawlers, engineers and data scientists.
+- [Complete Markdown/MDX path index](docs/KNOWLEDGE_BASE_INDEX.md) — direct links to all 2,011 source documents at the indexed revision.
+- [Consolidated Knowledge Handbook](docs/CONSOLIDATED_KNOWLEDGE_HANDBOOK.md) — subject-level synthesis with traceable canonical links.
+- [Machine-readable knowledge manifest](docs/knowledge-base/manifest.json) — paths, categories, blob SHAs, sizes and direct GitHub URLs for Buddy/search tooling.
+
 ## Documentation Library — all files by category
 
 - [Open the searchable Documentation Library](website/documentation-library.html) — every tracked Markdown file, grouped by repository category, with direct links to the original files.
