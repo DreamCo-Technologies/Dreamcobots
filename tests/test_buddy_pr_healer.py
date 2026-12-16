@@ -21,6 +21,28 @@ def test_root_cause_does_not_treat_approval_gate_as_code_failure() -> None:
     assert root_cause(pr, "") == ["blocked_workflow_approval"]
 
 
+
+def test_pytest_gate_keeps_runner_temp_dirs_outside_source_snapshot(tmp_path: Path, monkeypatch) -> None:
+    real_run = subprocess.run
+
+    def fake_run(args, *positional, **kwargs):
+        if args[:3] == [sys.executable, "-m", "pytest"]:
+            env = kwargs["env"]
+            cwd = Path(kwargs["cwd"]).resolve()
+            assert not Path(env["HOME"]).resolve().is_relative_to(cwd)
+            assert not Path(env["TMPDIR"]).resolve().is_relative_to(cwd)
+            if "--collect-only" in args:
+                return subprocess.CompletedProcess(args, 0, "1 test collected", "")
+            return subprocess.CompletedProcess(args, 0, "1 passed", "")
+        return real_run(args, *positional, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    (tmp_path / "sample.py").write_text("VALUE = 1\\n", encoding="utf-8")
+    passed, output, count = pytest_gate(tmp_path)
+    assert passed
+    assert count == 1
+    assert "1 passed" in output
+
 def test_pytest_gate_rejects_empty_collection(tmp_path: Path, monkeypatch) -> None:
     real_run = subprocess.run
 
