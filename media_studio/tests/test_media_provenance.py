@@ -45,7 +45,7 @@ def test_provenance_receipt_hashes_actual_render_bytes_and_signs(tmp_path, monke
         signer=LocalHmacSigner(b"x" * 32), evidence_ledger=ledger, media_root=tmp_path
     )
     receipt = emitter.emit(
-        tenant_id="tenant-1", creator_buddy_uid="creator", media_type="movie", title="Short",
+        creator_buddy_uid="creator", media_type="movie", title="Short",
         render_output={"output_path": str(output), "duration_sec": 12.5},
         clearances=[], receipt_id="prov-1", **receipt_context(12.5),
     )
