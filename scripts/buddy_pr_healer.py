@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+"""Evidence-gated PR repair batcher. Never edits an existing PR branch or main."""
+from __future__ import annotations
+import argparse, hashlib, json, os, re, subprocess, sys, tempfile, urllib.error, urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+API = "https://api.github.com"
+REPO = os.environ.get("GITHUB_REPOSITORY", "DreamCo-Technologies/Dreamcobots")
+TOKEN = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+OUT = Path("artifacts/pr_healing_receipt.json")
+LESSONS = Path("data/training/self_healing_lessons.jsonl")
+FAILURES = {"failure", "timed_out"}
+SECRET_PATTERNS = [
+    re.compile(r"(?i)(authorization\s*:\s*bearer\s+)[A-Za-z0-9._~+/=-]+"),
+    re.compile(r"(?i)((?:api[_-]?key|token|password|secret)\s*[=:]\s*)[^\s,;]+"),
+    re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b"),
+    re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"),
+]
+
+class HealerError(RuntimeError):
+    pass
+
+def redact(value: str) -> str:
+    for pattern in SECRET_PATTERNS:
+        value = pattern.sub(r"\1[REDACTED]" if pattern.groups else "[REDACTED]", value)
+    return value[:12000]
+
+def api(path: str, method: str = "GET", payload: dict | None = None) -> Any:
+    if not TOKEN:
+        raise HealerError("GH_TOKEN or GITHUB_TOKEN is required.")
+    url = path if path.startswith("https://") else f"{API}/repos/{REPO}{path}"
+    body = json.dumps(payload).encode() if payload is not None else None
+    request = urllib.request.Request(url, data=body, method=method, headers={
+        "Authorization": f"Bearer {TOKEN}", "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=45) as response:
+            raw = response.read()
+            return json.loads(raw) if raw else {}
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", "replace")[:1000]
+        raise HealerError(f"GitHub API {exc.code} for {path}: {detail}") from exc
+
+def git(args: list[str], cwd: Path, check: bool = False) -> subprocess.CompletedProcess[str]:
+    result = subprocess.run(["git", *args], cwd=cwd, text=True, capture_output=True, timeout=180)
+    if check and result.returncode:
+        raise HealerError(f"git {' '.join(args)} failed: {result.stderr[-2000:]}")
+    return result
+
+def pytest_gate(worktree: Path) -> tuple[bool, str, int]:
+    collect = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q"],
+        cwd=worktree, text=True, capture_output=True, timeout=900)
+    output = collect.stdout + "\n" + collect.stderr
+    match = re.search(r"(\d+)\s+tests?\s+collected", output)
+    count = int(match.group(1)) if match else 0
+    if collect.returncode != 0 or count < 1:
+        return False, "TEST_COLLECTION_FAILED\n" + output[-8000:], count
+    run = subprocess.run([sys.executable, "-m", "pytest", "-q", "--tb=short"],
+        cwd=worktree, text=True, capture_output=True, timeout=2400)
+    return run.returncode == 0, redact(run.stdout + "\n" + run.stderr), count
+
+def list_broken(limit: int) -> list[dict[str, Any]]:
+    prs = api(f"/pulls?state=open&per_page={min(limit, 100)}&sort=updated&direction=asc")
+    broken = []
+    for item in prs[:limit]:
+        number = item["number"]
+        detail = api(f"/pulls/{number}")
+        head = detail["head"]
+        if head.get("repo", {}).get("full_name", "").lower() != REPO.lower():
+            continue
+        checks = api(f"/commits/{head['sha']}/check-runs?per_page=100")
+        runs = checks.get("check_runs", [])
+        failed = [c for c in runs if c.get("conclusion") in FAILURES]
+        blocked = [c for c in runs if c.get("conclusion") == "action_required"]
+        conflict = detail.get("mergeable") is False
+        if failed or conflict or blocked:
+            broken.append({"number": number, "title": detail["title"], "branch": head["ref"],
+                "base": detail["base"]["ref"], "sha": head["sha"],
+                "failed_checks": [c["name"] for c in failed],
+                "blocked_checks": [c["name"] for c in blocked],
+                "merge_conflict": conflict, "draft": detail.get("draft", False)})
+    return broken
+
+def resolve_jsonl_conflicts(worktree: Path) -> list[str]:
+    unresolved = git(["diff", "--name-only", "--diff-filter=U"], worktree).stdout.splitlines()
+    resolved = []
+    for rel in unresolved:
+        if not rel.endswith(".jsonl"):
+            continue
+        sides = []
+        for stage in ("2", "3"):
+            blob = git(["show", f":{stage}:{rel}"], worktree)
+            if blob.returncode:
+                sides = []
+                break
+            sides.append(blob.stdout)
+        if not sides:
+            continue
+        records = {}
+        try:
+            for side in sides:
+                for line in side.splitlines():
+                    if not line.strip():
+                        continue
+                    value = json.loads(line)
+                    if not isinstance(value, dict):
+                        raise ValueError("JSONL rows must be objects")
+                    canonical = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+                    records[hashlib.sha256(canonical.encode()).hexdigest()] = canonical
+        except (ValueError, json.JSONDecodeError):
+            continue
+        path = worktree / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("\n".join(records[k] for k in sorted(records)) + "\n", encoding="utf-8")
+        git(["add", "--", rel], worktree, check=True)
+        resolved.append(rel)
+    return resolved
+
+def root_cause(pr: dict[str, Any], log: str) -> list[str]:
+    text = log.lower()
+    categories = []
+    if pr["merge_conflict"]: categories.append("merge_conflict")
+    if "modulenotfounderror" in text or "no module named" in text: categories.append("missing_dependency_or_import")
+    if "ruff" in text or "format" in text or "lint" in text: categories.append("format_or_lint")
+    if "assertionerror" in text or "failed" in text: categories.append("test_regression")
+    return categories or (["blocked_workflow_approval"] if pr["blocked_checks"] else ["unclassified_ci_failure"])
+
+def distill(pr: dict[str, Any], trace: str, patch: str, categories: list[str],
+            test_count: int, base_sha: str, repaired_sha: str) -> dict[str, Any]:
+    trace, patch = redact(trace), redact(patch)
+    if not patch.strip() or not trace.strip():
+        raise HealerError("A lesson requires a non-empty failure trace and verified patch.")
+    source = f"{pr['number']}:{pr['sha']}:{repaired_sha}:{hashlib.sha256(patch.encode()).hexdigest()}"
+    record = {
+        "schema_version": 1, "lesson_id": "dreamco-pr-heal-" + hashlib.sha256(source.encode()).hexdigest()[:20],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "source": {"repository": REPO, "pr": pr["number"], "head_sha": pr["sha"],
+                   "base_sha": base_sha, "verified_commit": repaired_sha},
+        "root_cause_categories": categories, "failure_traceback": trace[-8000:],
+        "verified_patch": patch[:16000],
+        "verification": {"command": "python -m pytest --collect-only -q && python -m pytest -q --tb=short",
+                         "collected_tests": test_count, "exit_code": 0,
+                         "claim": "repository pytest suite passed in isolated worktree"},
+        "provenance": {"patch_sha256": hashlib.sha256(patch.encode()).hexdigest(),
+                       "trace_sha256": hashlib.sha256(trace.encode()).hexdigest(),
+                       "receipt_sha256": hashlib.sha256(source.encode()).hexdigest()},
+        "ownership": "DreamCo Technologies; source contribution rights require separate review",
+        "training_status": "VERIFIED_REPAIR_CANDIDATE_NOT_YET_TRAINED"}
+    LESSONS.parent.mkdir(parents=True, exist_ok=True)
+    with LESSONS.open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps(record, sort_keys=True) + "\n")
+    return record
+
+def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
+    result = {"pr": pr["number"], "status": "escalated", "strategies": []}
+    if pr["blocked_checks"]:
+        result["reason"] = "workflow_approval_required_not_a_code_failure"
+        return result
+    if pr["base"] == pr["branch"] or pr["base"].startswith("buddy-healer/"):
+        result["reason"] = "unsafe_base_or_healer_branch"
+        return result
+    with tempfile.TemporaryDirectory(prefix=f"buddy-heal-{pr['number']}-") as tmp:
+        wt = Path(tmp) / "worktree"
+        repair_branch = f"buddy-healer/pr-{pr['number']}-{pr['sha'][:8]}"
+        git(["fetch", "origin", pr["branch"], pr["base"]], repo_root, check=True)
+        git(["worktree", "add", "--detach", str(wt), f"origin/{pr['branch']}"], repo_root, check=True)
+        try:
+            merge = git(["merge", "--no-edit", f"origin/{pr['base']}"], wt)
+            trace = redact(merge.stdout + "\n" + merge.stderr)
+            if merge.returncode:
+                resolved = resolve_jsonl_conflicts(wt)
+                remaining = git(["diff", "--name-only", "--diff-filter=U"], wt).stdout.strip()
+                if remaining:
+                    git(["merge", "--abort"], wt)
+                    result.update(reason="manual_conflict_review_required", conflicted_files=remaining.splitlines())
+                    return result
+                if resolved:
+                    result["strategies"].append("validated_jsonl_union:" + ",".join(resolved))
+                git(["commit", "-m", f"chore(healer): reconcile PR #{pr['number']} with {pr['base']}"], wt, check=True)
+            changed = git(["diff", "--name-only", f"origin/{pr['base']}...HEAD"], wt).stdout.splitlines()
+            py_files = [f for f in changed if f.endswith(".py") and (wt / f).is_file()]
+            if py_files:
+                lint = subprocess.run(["ruff", "check", "--fix", *py_files], cwd=wt,
+                                      text=True, capture_output=True, timeout=300)
+                if lint.returncode == 0 and git(["diff", "--quiet"], wt).returncode != 0:
+                    result["strategies"].append("ruff_fix_changed_python_files")
+            passed, test_log, count = pytest_gate(wt)
+            if not passed:
+                result.update(reason="sandbox_test_gate_failed_or_empty",
+                              root_causes=root_cause(pr, test_log), trace_tail=test_log[-3000:])
+                return result
+            patch = git(["diff", f"origin/{pr['branch']}...HEAD"], wt).stdout
+            if not patch.strip():
+                result.update(status="already_current_and_green", collected_tests=count)
+                return result
+            categories = root_cause(pr, trace + "\n" + test_log)
+            base_sha = git(["rev-parse", f"origin/{pr['base']}"], wt, check=True).stdout.strip()
+            verified_sha = git(["rev-parse", "HEAD"], wt, check=True).stdout.strip()
+            lesson = distill(pr, trace or "Base-branch reconciliation", patch, categories, count, base_sha, verified_sha)
+            passed, final_log, final_count = pytest_gate(wt)
+            if not passed:
+                result.update(reason="post_distillation_test_gate_failed", trace_tail=final_log[-3000:])
+                return result
+            git(["add", "--", str(LESSONS)], wt, check=True)
+            git(["add", "-u"], wt, check=True)
+            git(["commit", "-m", f"fix(healer): verified repair for PR #{pr['number']}"], wt, check=True)
+            git(["branch", "-f", repair_branch, "HEAD"], repo_root, check=True)
+            git(["push", "origin", f"{repair_branch}:{repair_branch}"], repo_root, check=True)
+            created = api("/pulls", "POST", {"title": f"Verified repair for PR #{pr['number']}: {', '.join(categories)}",
+                "head": repair_branch, "base": pr["branch"], "draft": True,
+                "body": (f"Isolated repair for PR #{pr['number']}.\n\n"
+                         f"- Root causes: {', '.join(categories)}\n"
+                         f"- Sandbox: {final_count} tests collected; pytest exit 0 after repair and distillation.\n"
+                         f"- Lesson: {lesson['lesson_id']} (candidate only; not yet trained).\n"
+                         "- Draft PR; the original PR branch and base branch were not force-pushed.")})
+            result.update(status="verified_repair_pr_opened", repair_pr=created["number"],
+                          repair_branch=repair_branch, lesson_id=lesson["lesson_id"], collected_tests=final_count)
+            return result
+        finally:
+            git(["worktree", "remove", "--force", str(wt)], repo_root)
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--limit", type=int, default=80)
+    parser.add_argument("--repo-root", type=Path, default=Path.cwd())
+    args = parser.parse_args()
+    if not 1 <= args.limit <= 80: parser.error("--limit must be between 1 and 80")
+    if not TOKEN: parser.error("Set GH_TOKEN or GITHUB_TOKEN.")
+    results = []
+    for pr in list_broken(args.limit):
+        try:
+            results.append(heal(pr, args.repo_root))
+        except Exception as exc:
+            results.append({"pr": pr["number"], "status": "escalated",
+                            "reason": type(exc).__name__, "detail": redact(str(exc))[:1500]})
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    summary = {"created_at": datetime.now(timezone.utc).isoformat(), "repository": REPO,
+               "scanned_limit": args.limit, "processed": len(results), "results": results}
+    OUT.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    print(json.dumps({"processed": len(results),
+        "verified_repair_prs": sum(x["status"] == "verified_repair_pr_opened" for x in results),
+        "escalated": sum(x["status"] == "escalated" for x in results)}, indent=2))
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())
