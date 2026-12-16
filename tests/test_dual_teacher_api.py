@@ -47,6 +47,10 @@ def test_dual_teacher_api_scopes_lessons_to_tenant_and_assignment(tmp_path):
     visible = client.get("/api/dual-teacher/lessons")
     assert visible.status_code == 200
     assert [row["lesson"]["lesson_id"] for row in visible.json()["lessons"]] == [lesson_id]
+    student_payload = visible.json()["lessons"][0]["lesson"]
+    assert "model_training_prompt" not in student_payload
+    assert "model_target_completion" not in student_payload
+    assert "verification_test_code" not in student_payload
 
     submitted = client.post(
         f"/api/dual-teacher/lessons/{lesson_id}/submit",
