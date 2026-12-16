@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { z } from "zod";
 
 export const buddyComplaintSubmissionSchema = z.object({
@@ -51,7 +51,19 @@ export function buildBuddyComplaintRecord(
     reproductionSteps: redactComplaintText(submission.reproductionSteps),
   };
   const normalized = [safe.title, safe.details].join(" ").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-  const recordKey = createHash("sha256").update(ownerId).update("\0").update(normalized).digest("hex").slice(0, 32);
+  const sessionSecret = process.env.AUTH_SESSION_SECRET;
+  if (!sessionSecret || Buffer.byteLength(sessionSecret, "utf8") < 32) {
+    throw new Error("AUTH_SESSION_SECRET must contain at least 32 bytes before complaint fingerprints can be created.");
+  }
+  const purposeKey = createHmac("sha256", sessionSecret)
+    .update("dreamco:buddy-complaint-record-key:v1")
+    .digest();
+  const recordKey = createHmac("sha256", purposeKey)
+    .update(ownerId)
+    .update("\\0")
+    .update(normalized)
+    .digest("hex")
+    .slice(0, 32);
   return {
     recordKey,
     payload: {
