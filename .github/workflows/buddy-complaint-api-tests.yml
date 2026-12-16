@@ -1,0 +1,36 @@
+name: Buddy Complaint API Tests
+
+on:
+  pull_request:
+    paths:
+      - "server/buddy-complaints.ts"
+      - "server/routes.ts"
+      - "tests/buddy-complaints.test.ts"
+      - "shared/schema.ts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/buddy-complaint-api-tests.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: buddy-complaint-api-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  complaint-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run complaint privacy and deduplication tests
+        run: npm run test:buddy-complaints
+      - name: Type-check the full application
+        run: npm run check
