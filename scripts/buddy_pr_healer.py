@@ -118,6 +118,21 @@ def resolve_jsonl_conflicts(worktree: Path) -> list[str]:
         resolved.append(rel)
     return resolved
 
+def fetch_failure_logs(pr: dict[str, Any]) -> str:
+    runs = api(f"/actions/runs?head_sha={pr['sha']}&per_page=100").get("workflow_runs", [])
+    failed = [run for run in runs if run.get("conclusion") in FAILURES]
+    chunks = []
+    for run in failed:
+        command = subprocess.run(
+            ["gh", "run", "view", str(run["id"]), "--repo", REPO, "--log-failed"],
+            text=True, capture_output=True, timeout=180,
+            env={**os.environ, "GH_TOKEN": TOKEN or ""},
+        )
+        if command.returncode == 0 and command.stdout.strip():
+            chunks.append(f"RUN {run['id']} {run.get('name', '')}\n{command.stdout[-16000:]}")
+    return redact("\n\n".join(chunks))
+
+
 def root_cause(pr: dict[str, Any], log: str) -> list[str]:
     text = log.lower()
     categories = []
@@ -163,13 +178,17 @@ def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
         return result
     with tempfile.TemporaryDirectory(prefix=f"buddy-heal-{pr['number']}-") as tmp:
         wt = Path(tmp) / "worktree"
-        repair_branch = f"buddy-healer/pr-{pr['number']}-{pr['sha'][:8]}"
+        repair_branch = f"buddy-healer/pr-{pr['number']}-{pr['sha'][:8]}-{hashlib.sha256(pr['base'].encode()).hexdigest()[:8]}"
         git(["fetch", "origin", pr["branch"], pr["base"]], repo_root, check=True)
         git(["worktree", "add", "--detach", str(wt), f"origin/{pr['branch']}"], repo_root, check=True)
         try:
             merge = git(["merge", "--no-edit", f"origin/{pr['base']}"], wt)
-            trace = redact(merge.stdout + "\n" + merge.stderr)
+            trace = fetch_failure_logs(pr)
+            if pr["failed_checks"] and not trace:
+                result["reason"] = "failed_workflow_logs_unavailable_no_repair_or_distillation"
+                return result
             if merge.returncode:
+                trace = redact(trace + "\n" + merge.stdout + "\n" + merge.stderr)
                 resolved = resolve_jsonl_conflicts(wt)
                 remaining = git(["diff", "--name-only", "--diff-filter=U"], wt).stdout.strip()
                 if remaining:
@@ -198,7 +217,7 @@ def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
             categories = root_cause(pr, trace + "\n" + test_log)
             base_sha = git(["rev-parse", f"origin/{pr['base']}"], wt, check=True).stdout.strip()
             verified_sha = git(["rev-parse", "HEAD"], wt, check=True).stdout.strip()
-            lesson = distill(pr, trace or "Base-branch reconciliation", patch, categories, count, base_sha, verified_sha)
+            lesson = distill(pr, trace, patch, categories, count, base_sha, verified_sha)
             passed, final_log, final_count = pytest_gate(wt)
             if not passed:
                 result.update(reason="post_distillation_test_gate_failed", trace_tail=final_log[-3000:])
