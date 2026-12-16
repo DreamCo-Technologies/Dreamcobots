@@ -60,7 +60,7 @@ export function buildBuddyComplaintRecord(
     .digest();
   const recordKey = createHmac("sha256", purposeKey)
     .update(ownerId)
-    .update("\\0")
+    .update("\0")
     .update(normalized)
     .digest("hex")
     .slice(0, 32);
