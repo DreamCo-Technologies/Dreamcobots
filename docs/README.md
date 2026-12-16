@@ -4,6 +4,8 @@ This is the human entry point for the repository's Markdown documentation. It co
 
 ## Start here
 
+0. [12 Functional Documentation Category Bundles](DOCUMENTATION_CATEGORY_BUNDLES.md) — master collections across Buddy, bots, training, data, research, evidence, platform, revenue and media.
+
 1. [Buddy Engineering Index](../BUDDY_ENGINEERING_INDEX.md) — current engineering source map and continuation rules.
 2. [Repository Owner Guide](REPOSITORY_OWNER_GUIDE.md) — what exists, where it lives, and what is not yet established.
 3. [Documentation organization policy](NOTES_ORGANIZATION.md) — canonical documents, plans, implementation guides, generated reports, historical notes, and archive-candidate rules.
