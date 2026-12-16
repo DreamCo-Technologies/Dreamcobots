@@ -94,7 +94,7 @@ def workflow_inventory(root: Path) -> dict:
                 "sha256": hashlib.sha256(raw.encode()).hexdigest(),
                 "system_group": classify_workflow(path.stem, path.as_posix()),
                 "lines": len(raw.splitlines()),
-                "name": next((line.split(":", 1)[1].strip().strip("'\\"") for line in raw.splitlines() if line.startswith("name:")), path.stem),
+                "name": next((line.split(":", 1)[1].strip().strip("'\\\"") for line in raw.splitlines() if line.startswith("name:")), path.stem),
                 "has_schedule": "schedule:" in raw,
                 "has_workflow_dispatch": "workflow_dispatch:" in raw,
                 "has_pull_request": "pull_request:" in raw or "pull_request_target:" in raw,
