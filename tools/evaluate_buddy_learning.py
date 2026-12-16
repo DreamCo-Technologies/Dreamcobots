@@ -87,6 +87,24 @@ def evaluate(registry_path: Path, evidence_path: Path) -> dict:
             "holdout_dataset_sha256": holdout_sha, "evaluator_version": evaluator_version,
         })
 
+    human_results = []
+    for row in human_records:
+        try:
+            assessment = LearningAssessment(
+                learner_id=str(row["learner_id"]), capability_id=str(row["capability_id"]),
+                audience="human", accuracy=float(row["accuracy"]), retention=float(row["retention"]),
+                transfer=float(row["transfer"]), hints_used=int(row.get("hints_used", 0)),
+                attempts=int(row["attempts"]),
+            )
+            decision = assess_and_adapt(assessment)
+            human_results.append({
+                "learner_id": decision.learner_id, "capability_id": decision.capability_id,
+                "score": decision.score, "confidence": decision.confidence,
+                "next_action": decision.next_action, "mastery_verified": decision.mastery_verified,
+            })
+        except (KeyError, TypeError, ValueError) as exc:
+            human_results.append({"status": "BLOCKED", "reason": f"Invalid human assessment: {exc}"})
+
     measured = [row for row in model_results if row.get("score") is not None]
     mastered = sum(row["status"] == "MASTERED" for row in model_results)
     status = "NOT_MEASURED" if not measured else ("COMPLETE" if len(measured) == 120 else "PARTIAL")
@@ -101,6 +119,7 @@ def evaluate(registry_path: Path, evidence_path: Path) -> dict:
         "mastered_model_count": mastered,
         "average_verified_score": round(sum(row["score"] for row in measured) / len(measured), 4) if measured else None,
         "human_assessment_count": len(human_records),
+        "human_results": human_results,
         "human_assessment_parse_errors": parse_errors,
         "models": model_results,
         "truth_boundary": "Only assessments with independent holdout dataset SHA-256, checkpoint SHA-256, evaluator version, and valid scores are measured. Missing evidence is NOT_MEASURED, never zero or PASS.",
