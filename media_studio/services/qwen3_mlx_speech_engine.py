@@ -29,9 +29,11 @@ class Qwen3MLXSpeechEngine:
         model_id: str = MODEL_ID,
         *,
         model_path: str | Path | None = None,
-        model_loader: Callable[[str], object] | None = None,
+        revision: str | None = None,
+        model_loader: Callable[..., object] | None = None,
     ) -> None:
         self.model_id = str(model_path) if model_path else model_id
+        self.revision = revision
         self._model_loader = model_loader
         self._model = None
         self._lock = threading.RLock()
@@ -54,7 +56,10 @@ class Qwen3MLXSpeechEngine:
                     ) from exc
                 loader = load_model
             try:
-                self._model = loader(self.model_id)
+                if self.revision:
+                    self._model = loader(self.model_id, revision=self.revision)
+                else:
+                    self._model = loader(self.model_id)
             except Exception as exc:
                 raise Qwen3MLXEngineError("Qwen3-TTS model failed to load.") from exc
 
