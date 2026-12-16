@@ -1,3 +1,4 @@
+import gc
 import hashlib
 import importlib.util
 import json
@@ -251,6 +252,27 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
         trainable = sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad)
         self.assertEqual(measured, 45038208)
         self.assertEqual(trainable, measured)
+
+    def test_v3_masterbot_and_domain_recipes_instantiate_exact_45m_runtime(self):
+        from local_byte_tokenizer import LocalByteTokenizer
+
+        bundle = ROOT / "config" / "generated" / "training-recipes-120.json"
+        tokenizer = LocalByteTokenizer(512)
+        self.torch.set_num_threads(2)
+        for target_kind, target_id in (("masterbot", "001"), ("domain_model", "commandcore")):
+            with self.subTest(target_kind=target_kind, target_id=target_id):
+                recipe = weights_module.load_recipe(bundle, target_kind, target_id)
+                config = module.local_model_config(recipe, tokenizer)
+                self.assertEqual(config["vocab_size"], 512)
+                self.assertEqual(config["hidden_size"], 384)
+                self.assertEqual(config["num_hidden_layers"], 19)
+                self.assertEqual(config["num_attention_heads"], 8)
+                self.assertEqual(config["intermediate_size"], 1536)
+                model = self.Model(config)
+                measured = sum(parameter.numel() for parameter in model.parameters())
+                self.assertEqual(measured, 45_038_208)
+                del model
+                gc.collect()
 
     def test_forward_logits_and_causal_loss(self):
         model = self.Model(self.config())
