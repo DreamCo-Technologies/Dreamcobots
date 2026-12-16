@@ -4,6 +4,10 @@ This is the human entry point for the repository's Markdown documentation. It co
 
 ## Start here
 
+- [Unified Knowledge Library](knowledge/README.md) — category navigation, machine-readable catalog, and consolidated core handbook.
+- [Knowledge Discovery Standard](KNOWLEDGE_DISCOVERY_STANDARD.md) — retrieval rules for Google, Buddy, and coding agents.
+- [Machine-readable Markdown Catalog](KNOWLEDGE_CATALOG.json) — structured path, title, category, SHA, and real-link metadata.
+
 1. [Buddy Engineering Index](../BUDDY_ENGINEERING_INDEX.md) — current engineering source map and continuation rules.
 2. [Repository Owner Guide](REPOSITORY_OWNER_GUIDE.md) — what exists, where it lives, and what is not yet established.
 3. [Documentation organization policy](NOTES_ORGANIZATION.md) — canonical documents, plans, implementation guides, generated reports, historical notes, and archive-candidate rules.
@@ -52,15 +56,15 @@ The existing `.github/workflows/documentation-catalog.yml` and `.github/workflow
 
 ## Repository Markdown inventory
 
-The non-truncated source tree recorded by [the Markdown catalog](MARKDOWN_DOCUMENTATION_CATALOG.md) contained **2,004 tracked Markdown files** at source commit `e12c264373db2556657d5a24e0b2288d1a963a18`. The inventory is grouped by these existing top-level locations:
+The current main tree inspected for this refresh contains **2,014 tracked Markdown files**. The refreshed [category index](MARKDOWN_CATEGORY_INDEX.md) and [machine-readable catalog](KNOWLEDGE_CATALOG.json) were built from the exact recursive Git tree at `0fd272d6ee9d08bebc2bc3f05945186566f76a31`. The older [path catalog](MARKDOWN_DOCUMENTATION_CATALOG.md) remains a historical baseline and is not a current count. The inventory is grouped by these existing top-level locations:
 
 | Existing location | Files | Main role |
 |---|---:|---|
 | `bots/` | 1,120 | Specialist bot profiles and role descriptions |
-| `docs/` | 536 | Architecture, engineering, operations, governance, product and learning documentation |
+| `docs/` | 545 | Architecture, engineering, operations, governance, product and learning documentation |
 | `study_packs/` | 78 | Structured curricula, lessons, drills and evaluation material |
 | `reports/` | 70 | Audits, status snapshots, evidence and generated reports |
-| `buddy/` | 38 | Buddy runtime, bootcamp, learning, autonomy and specialist subsystems |
+| `buddy/` | 39 | Buddy runtime, bootcamp, learning, autonomy and specialist subsystems |
 | `original-bots/` | 21 | Original/legacy bot definitions and system material |
 | `.github/` | 21 | Agent instructions, issue/PR templates and workflow-adjacent guidance |
 | `data/` | 18 | Knowledge, training and dataset documentation |
@@ -72,7 +76,7 @@ The non-truncated source tree recorded by [the Markdown catalog](MARKDOWN_DOCUME
 | `benchmarks/` | 6 | Benchmark descriptions and evaluation material |
 | Other existing locations | 49 | Root guides, policies, evidence, integrations, schemas and smaller subsystems |
 
-The category table is a snapshot, not a permanent count. The full catalog is the exact path-level reference. The current branch contains the catalog and preservation policy additions; it does not physically relocate any existing document.
+The category table is a snapshot, not a permanent count. The refreshed category index and JSON catalog are the current path-level reference for the inspected source commit. The consolidated core handbook is an additional verbatim compilation of ten owner/engineering source documents; the originals remain unchanged.
 
 ## Existing subcategories inside `docs/`
 

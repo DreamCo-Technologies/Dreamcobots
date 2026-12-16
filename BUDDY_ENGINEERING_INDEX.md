@@ -2,6 +2,17 @@
 
 **Purpose:** Canonical entry point for ChatGPT, Google, developers, reviewers, and future Buddy agents helping with DreamCo. Read this before proposing code changes. Repository source files and exact commit history remain authoritative.
 
+
+## Documentation discovery and retrieval
+
+- Human/category landing page: `docs/knowledge/README.md`.
+- Complete tracked Markdown category index: `docs/MARKDOWN_CATEGORY_INDEX.md`.
+- Machine-readable path/title/category catalog: `docs/KNOWLEDGE_CATALOG.json`.
+- Buddy/DreamSearch Markdown records: `config/generated/markdown_documentation_search.json`.
+- Search UI: `website/search.html` (Documentation filter).
+- Generator: `tools/generate_dreamco_search_index.ts`; run `npm run buddy:search` to verify generated search artifacts.
+- Search records point to original source files and are explicitly documentation-only, not implementation evidence.
+
 ## Current source of truth
 
 - Central repository: DreamCo-Technologies/Dreamcobots

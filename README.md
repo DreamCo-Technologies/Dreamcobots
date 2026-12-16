@@ -10,6 +10,9 @@ DreamCo is a governed AI workbench with a changing specialist and division inven
 
 ## Documentation Library — all files by category
 
+- [Unified Knowledge Library](docs/knowledge/README.md) — subject map, consolidated core handbook, and machine-readable catalog for Buddy and search tools.
+- [Knowledge Discovery Standard](docs/KNOWLEDGE_DISCOVERY_STANDARD.md) — rules for Google indexing and Buddy retrieval.
+
 - [Open the searchable Documentation Library](website/documentation-library.html) — every tracked Markdown file, grouped by repository category, with direct links to the original files.
 - [Complete Markdown Category Index](docs/MARKDOWN_CATEGORY_INDEX.md) — repository-side index of all document paths.
 - [Documentation index](docs/README.md) — canonical start-here guide, governance rules, and documentation tooling.
