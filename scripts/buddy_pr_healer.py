@@ -247,6 +247,10 @@ def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
         fetch = git_authenticated(["fetch", "origin", pr["branch"], pr["base"]], repo_root)
         if fetch.returncode:
             raise HealerError("Could not fetch PR and base refs: " + fetch.stderr[-1500:])
+        fetched_head = git(["rev-parse", f"origin/{pr['branch']}"], repo_root, check=True).stdout.strip()
+        if fetched_head != pr["sha"]:
+            result["reason"] = "pr_head_changed_since_triage"
+            return result
         git(["worktree", "add", "--detach", str(wt), f"origin/{pr['branch']}"], repo_root, check=True)
         try:
             merge = git(["merge", "--no-edit", f"origin/{pr['base']}"], wt)
