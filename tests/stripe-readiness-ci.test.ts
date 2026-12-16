@@ -18,7 +18,7 @@ async function freePort(): Promise<number> {
 
 test("GET /api/ready fails closed in CI when Stripe credentials are absent", async () => {
   const port = await freePort();
-  const env = { ...process.env, NODE_ENV: "production", PORT: String(port), DREAMCO_DISABLE_AUTO_SYNC: "1" };
+  const env = { ...process.env, NODE_ENV: "production", HOST: "127.0.0.1", PORT: String(port), DREAMCO_DISABLE_AUTO_SYNC: "1", DREAMCO_DISABLE_STATIC: "1" };
   for (const key of ["DATABASE_URL", "STRIPE_SECRET_KEY", "STRIPE_LIVE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"]) {
     delete env[key];
   }
