@@ -236,7 +236,7 @@ class DualTeacherEngine:
 
     def synthesize_teacher_media(
         self, lesson_id: str, script_text: str, requester_id: str, teacher_owner_id: str,
-        *, use_voice: bool = True, use_avatar: bool = True,
+        *, use_voice: bool = True, use_avatar: bool = True, commercial_use: bool = False,
     ) -> dict[str, str | None]:
         outputs: dict[str, str | None] = {"audio_output_path": None, "avatar_video_path": None}
         requests = [
@@ -249,6 +249,8 @@ class DualTeacherEngine:
             consent = self._granted_consent(requester_id, teacher_owner_id, asset_type)
             if consent is None:
                 raise ConsentError(f"{asset_type} generation denied: valid granted consent is required")
+            if commercial_use and not bool(consent["commercial_rights"]):
+                raise ConsentError(f"{asset_type} commercial generation denied: commercial rights were not granted")
             if backend is None:
                 raise MediaBackendError(f"no real {asset_type} synthesis backend is configured; no placeholder media was created")
             target = self.output_dir / f"{lesson_id}_{asset_type}{suffix}"
@@ -265,6 +267,7 @@ class DualTeacherEngine:
         human_script: str, human_hints: list[str], model_training_prompt: str,
         model_target_completion: str, verification_test_code: str,
         audience: Audience = "both", use_voice: bool = False, use_avatar: bool = False,
+        commercial_use: bool = False,
     ) -> LessonArtifact:
         if not topic.strip() or audience not in ("human", "ai_model", "both"):
             raise ValueError("topic and a supported audience are required")
@@ -278,7 +281,7 @@ class DualTeacherEngine:
         if audience in ("human", "both") and (use_voice or use_avatar):
             media = self.synthesize_teacher_media(
                 lesson_id, human_script, requester_id, teacher_owner_id,
-                use_voice=use_voice, use_avatar=use_avatar,
+                use_voice=use_voice, use_avatar=use_avatar, commercial_use=commercial_use,
             )
         artifact = LessonArtifact(
             lesson_id=lesson_id, topic=topic, audience=audience, teacher_id=teacher_owner_id,
