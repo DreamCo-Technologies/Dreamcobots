@@ -915,26 +915,24 @@ export async function registerRoutes(
     try {
       const candidate = buildBuddyComplaintRecord(identity.ownerId, parsed.data);
       const saved = await withBuddyConversationOwner(identity.ownerId, async (tx) => {
-        const [previous] = await tx.select().from(commandCenterRecords)
-          .where(sql`owner_id = ${identity.ownerId} AND record_type = 'buddy_complaint' AND record_key = ${candidate.recordKey}`)
-          .limit(1);
-        const previousPayload = (previous?.payload ?? {}) as Record<string, unknown>;
-        const occurrenceCount = Number(previousPayload.occurrenceCount ?? 0) + 1;
-        const payload = {
-          ...candidate.payload,
-          occurrenceCount,
-          firstSubmittedAt: previousPayload.firstSubmittedAt ?? candidate.payload.submittedAt,
-        };
         const [record] = await tx.insert(commandCenterRecords).values({
           ownerId: identity.ownerId,
           recordType: "buddy_complaint",
           recordKey: candidate.recordKey,
           source: "authenticated-buddy-client",
           status: "catalogued",
-          payload,
+          payload: candidate.payload,
         }).onConflictDoUpdate({
           target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
-          set: { payload, updatedAt: new Date() },
+          set: {
+            payload: sql`${commandCenterRecords.payload} || jsonb_build_object(
+              'occurrenceCount',
+              COALESCE(NULLIF(${commandCenterRecords.payload}->>'occurrenceCount', '')::integer, 0) + 1,
+              'submittedAt', ${candidate.payload.submittedAt},
+              'lastSubmittedAt', ${candidate.payload.submittedAt}
+            )`,
+            updatedAt: new Date(),
+          },
         }).returning();
         return record;
       });
