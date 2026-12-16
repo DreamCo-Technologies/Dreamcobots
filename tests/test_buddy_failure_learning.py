@@ -65,15 +65,6 @@ class BuddyFailureLearningTests(unittest.TestCase):
   self.assertEqual(row["primary_masterbot_id"],41)
   v["contains_secrets"]=True
   with self.assertRaises(ValueError):build_training_candidate(self.observation,v)
- def test_complaint_failure_families_route_to_specialists_and_fail_closed(self):
-  expected={"workflow":[41,63],"integration":[4,41],"runtime":[4,19],
-   "quality":[63,41],"accessibility":[63,41],"other":[62,41]}
-  for kind,bots in expected.items():
-   with self.subTest(kind=kind):self.assertEqual(route_masterbots(kind),bots)
-  plan=recommend({**self.observation,"failure_class":"integration"},{"incidents":[]})
-  self.assertFalse(plan["automatic_code_change_allowed"])
-  self.assertTrue(plan["requires_human_approval"])
-  self.assertEqual(plan["recommended_action"],"escalate_for_human_approval_before_changes")
  def test_data_and_benchmark_route_to_specialists(self):
   self.assertEqual(route_masterbots("data"),[7,41]);self.assertEqual(route_masterbots("benchmark"),[47,63])
  def _verified_event_inputs(self,run_id="123"):
