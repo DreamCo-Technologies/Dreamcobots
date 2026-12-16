@@ -100,12 +100,22 @@ def build_report(issues: list[dict[str, Any]], repository: str, generated_at: st
             continue
         title = _text(issue.get("title"))
         body = _text(issue.get("body"))
-        comment_text = " ".join(_text(comment) for comment in issue.get("comments", []) if isinstance(comment, str))
+        raw_comments = issue.get("comments")
+        comment_text = " ".join(
+            _text(comment)
+            for comment in raw_comments
+            if isinstance(comment, str)
+        ) if isinstance(raw_comments, list) else ""
         triggering_comment = _text(issue.get("triggering_comment"))
         triage_context = _text(" ".join((body, comment_text, triggering_comment)))
         fingerprint = _fingerprint(repository, title, body)
         family, severity, priority = _classify(f"{title} {triage_context}")
-        labels = [str(x.get("name", "")) for x in issue.get("labels", []) if isinstance(x, dict)]
+        raw_labels = issue.get("labels")
+        labels = [
+            str(label.get("name", ""))
+            for label in raw_labels
+            if isinstance(label, dict)
+        ] if isinstance(raw_labels, list) else []
         grouped[fingerprint].append({
             "number": number, "url": _issue_url(issue, repository), "title": title[:240],
             "created_at": str(issue.get("created_at") or ""), "updated_at": str(issue.get("updated_at") or ""),
