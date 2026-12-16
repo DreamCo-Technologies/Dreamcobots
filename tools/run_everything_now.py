@@ -7,6 +7,13 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 CFG=json.loads((ROOT/'config/run-everything-now.json').read_text()); OUT=ROOT/'config/generated/run-everything-now-latest.json'; REPORT=ROOT/'reports/RUN_EVERYTHING_NOW.md'
 MAX_STEPS=[
+ ('actions_workflow_inventory',[sys.executable,'tools/workflow_inventory.py','--report','artifacts/workflow-inventory.json']),
+ ('actions_static_audit',[sys.executable,'tools/audit_actions_health.py']),
+ ('actions_live_audit',[sys.executable,'tools/audit_actions_live.py']),
+ ('bootcamp_coverage_audit',[sys.executable,'tools/audit_buddy_bootcamp_coverage.py']),
+ ('masterbot_division_readiness',[sys.executable,'scripts/audit_65_divisions_readiness.py']),
+ ('model_fleet_120_checkpoint_audit',[sys.executable,'tools/verify_model_fleet_120_checkpoints.py','--output','config/generated/model-fleet-120-checkpoint-audit.json']),
+ ('division_capability_contract_benchmarks',['node','--import','tsx','tools/run_daily_division_benchmarks.ts','--concurrency=16']),
  ('legacy_recovery',[sys.executable,'tools/recover_legacy_bots.py']),('legacy_capability_merge_proposals',[sys.executable,'tools/build_legacy_capability_merge_proposals.py']),('legacy_promotion_backlog',[sys.executable,'tools/build_legacy_promotion_backlog.py']),('unified_bot_system',[sys.executable,'tools/build_unified_bot_system.py']),('runtime_sync_plan',[sys.executable,'tools/build_runtime_sync_plan.py']),('bot_accounting',[sys.executable,'tools/audit_all_bots_categories_and_agents.py']),
  ('universal_capability_benchmark',[sys.executable,'tools/build_universal_capability_benchmark.py']),('universal_app_computer_use_benchmarks',[sys.executable,'tools/build_universal_app_computer_use_benchmarks.py']),('buddy_211_government_service_benchmarks',[sys.executable,'tools/build_buddy_211_government_service_benchmarks.py']),('public_sector_ai_work_roles',[sys.executable,'tools/build_public_sector_ai_work_roles.py']),('business_lifecycle_benchmarks',[sys.executable,'tools/build_business_lifecycle_benchmarks.py']),('creative_mastery_benchmarks',[sys.executable,'tools/build_creative_mastery_benchmarks.py']),('government_public_sector_benchmarks',[sys.executable,'tools/build_government_public_sector_benchmarks.py']),('global_government_benchmarks',[sys.executable,'tools/build_global_government_benchmarks.py']),('government_department_improvement',[sys.executable,'tools/build_government_department_improvement_backlog.py']),('public_fiscal_refresh',[sys.executable,'tools/refresh_public_fiscal_data.py','--allow-offline']),('government_needs_spending_watch',[sys.executable,'tools/build_government_needs_spending_watch.py']),('government_signal_gap_backlog',[sys.executable,'tools/build_government_signal_gap_backlog.py']),('public_money_transparency',[sys.executable,'tools/build_public_money_transparency.py']),('continuous_value_discovery',[sys.executable,'tools/build_continuous_value_discovery_backlog.py']),('work_platform_benchmarks',[sys.executable,'tools/build_work_platform_benchmarks.py']),('manufacturing_productivity_benchmarks',[sys.executable,'tools/build_manufacturing_productivity_benchmarks.py']),('parallel_benchmark_gap_registry',[sys.executable,'tools/build_parallel_benchmark_gap_registry.py']),
  ('universal_task_sandbox',[sys.executable,'tools/build_universal_human_ai_task_sandbox.py']),('full_potential_sandbox',[sys.executable,'tools/build_full_potential_sandbox_catalog.py']),('bot_sandbox_curriculum',[sys.executable,'tools/build_bot_sandbox_curriculum.py']),('business_owner_curriculum',[sys.executable,'tools/build_bot_business_owner_curriculum.py']),('github_parity',[sys.executable,'tools/build_github_platform_benchmark.py']),('engineering_gap_plan',[sys.executable,'tools/build_engineering_gap_closure_plan.py']),('notes_to_code',[sys.executable,'tools/build_notes_to_code_backlog.py']),('resource_matrix',[sys.executable,'tools/build_resource_sandbox_matrix.py']),('connection_truth',[sys.executable,'tools/audit_runtime_connections.py']),('repository_connections',[sys.executable,'tools/audit_repository_connections.py']),('ontology_snapshot',[sys.executable,'tools/build_ontology_snapshot.py']),('trusted_code',[sys.executable,'tools/audit_trusted_code_delivery.py']),('maximum_sandbox',[sys.executable,'tools/build_maximum_sandbox_matrix.py']),
@@ -56,14 +63,42 @@ def select_steps(mode):
     return validate_plan(steps)
 
 
-def run(name,command):
-    started=time.perf_counter(); p=subprocess.run(command,cwd=ROOT,capture_output=True,text=True); return {'name':name,'command':command,'exit_code':p.returncode,'duration_seconds':round(time.perf_counter()-started,3),'stdout_tail':p.stdout[-4000:],'stderr_tail':p.stderr[-4000:]}
+def run(name, command, timeout_seconds=1800):
+    started_at = datetime.now(timezone.utc).isoformat()
+    started = time.perf_counter()
+    try:
+        proc = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=timeout_seconds, check=False)
+        exit_code, stdout, stderr, timed_out = proc.returncode, proc.stdout or "", proc.stderr or "", False
+    except subprocess.TimeoutExpired as exc:
+        stdout = exc.stdout.decode(errors="replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
+        stderr = exc.stderr.decode(errors="replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
+        exit_code, timed_out = 124, True
+        stderr += f"\\nTimed out after {timeout_seconds} seconds."
+    except OSError as exc:
+        exit_code, stdout, stderr, timed_out = 127, "", f"{type(exc).__name__}: {exc}", False
+    return {
+        "name": name, "command": command, "exit_code": exit_code,
+        "status": "timed_out" if timed_out else ("passed" if exit_code == 0 else "failed"),
+        "timed_out": timed_out, "timeout_seconds": timeout_seconds,
+        "started_at": started_at, "finished_at": datetime.now(timezone.utc).isoformat(),
+        "duration_seconds": round(time.perf_counter() - started, 3),
+        "stdout_tail": stdout[-4000:], "stderr_tail": stderr[-4000:],
+    }
 
 def write_snapshot(mode, step_count, results, in_progress):
     failures=[r for r in results if r['exit_code']!=0]
     payload={
         'schema':'dreamco.run_everything_now_result.v16',
         'generated_at':datetime.now(timezone.utc).isoformat(),
+        'repository': __import__('os').environ.get('GITHUB_REPOSITORY', 'local'),
+        'commit_sha': __import__('os').environ.get('GITHUB_SHA', 'UNVERIFIED_LOCAL_COMMIT'),
+        'workflow_run_id': __import__('os').environ.get('GITHUB_RUN_ID'),
+        'workflow_run_url': (
+            f"{__import__('os').environ.get('GITHUB_SERVER_URL', 'https://github.com')}/"
+            f"{__import__('os').environ.get('GITHUB_REPOSITORY', '')}/actions/runs/"
+            f"{__import__('os').environ.get('GITHUB_RUN_ID', '')}"
+            if __import__('os').environ.get('GITHUB_RUN_ID') else None
+        ),
         'mode':mode,
         'step_count':len(results),
         'total_planned_steps':step_count,
@@ -75,6 +110,7 @@ def write_snapshot(mode, step_count, results, in_progress):
         'results':results,
         'first_failure':failures[0] if failures else None,
         'truth_boundary':CFG['truth_rule'],
+        'result_status': 'failed' if failures else ('running' if in_progress else 'passed'),
     }
     OUT.parent.mkdir(parents=True,exist_ok=True); REPORT.parent.mkdir(parents=True,exist_ok=True); OUT.write_text(json.dumps(payload,indent=2)+'\n')
     lines=['# Run Everything Now','',f"- Mode: **{mode}**",f"- Completed: **{len(results)}/{step_count}**",f"- Passed: **{payload['passed']}/{len(results)}**",f"- Failed: **{len(failures)}**",f"- In progress: **{in_progress}**",'','| Step | Seconds | Result |','| --- | ---: | --- |']
