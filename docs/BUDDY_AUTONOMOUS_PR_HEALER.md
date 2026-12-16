@@ -8,7 +8,7 @@ Each eligible PR is handled in a detached temporary Git worktree. The healer fet
 
 For changed Python files, Ruff may apply its supported safe fixes. The workflow does not infer package names from import names, run pip installs based on tracebacks, rewrite generated model registries, choose one side of lockfiles, or apply unreviewed model-generated code.
 
-The full repository pytest collection must succeed and collect at least one test. The complete pytest suite must then pass. Test subprocesses do not inherit GitHub, cloud-provider, or action tokens. Checkout credentials are not persisted. Tests are rejected if they modify the tracked/untracked worktree state.
+The full repository pytest collection must succeed and collect at least one test. The complete pytest suite must then pass. Test subprocesses receive a small environment allowlist (PATH, temporary HOME/TMPDIR, locale, and Python bytecode control), not inherited runner variables or GitHub/cloud credentials. Checkout credentials are not persisted. Tests are rejected if they modify the tracked/untracked worktree state. This is an isolated source snapshot, not an OS/container or network sandbox: test code still runs with the runner user's filesystem and network privileges. Fork PRs are excluded, and this workflow must not be given unrelated secrets.
 
 A verified repair is pushed to a new deterministic healer branch and opened as a **draft child PR targeting the original PR branch**. The original PR branch and main are never force-pushed. No PR is auto-merged.
 
