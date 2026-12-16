@@ -46,6 +46,8 @@ test("deduplicates within an owner but isolates different owners", () => {
   const otherOwner = buildBuddyComplaintRecord("owner-b", valid, "2026-12-16T00:00:00.000Z");
   assert.equal(first.recordKey, duplicate.recordKey);
   assert.notEqual(first.recordKey, otherOwner.recordKey);
+  assert.equal(first.payload.firstSubmittedAt, first.payload.submittedAt);
+  assert.equal(first.payload.lastSubmittedAt, first.payload.submittedAt);
   assert.equal(first.payload.trainingEligible, false);
   assert.equal(first.payload.lifecycle, "detected");
 });
