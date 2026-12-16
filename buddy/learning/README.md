@@ -66,6 +66,8 @@ A guide enters internal search and the course queue only after it is approved an
 
 `engineering_competency.py` creates a fresh, cycle-specific examination of exactly 100 questions after each repository test cycle. It covers GitHub/branches, Gmail failure investigation, CI/CD, Python/C/Rust/Swift selection, testing/sandboxing, pull requests/issues, Bootcamp/model training, security/production, data/evaluation, and failure recovery/operations.
 
+- `tools/create_buddy_engineering_exam.py` creates a fresh exam bound to owner/repository, branch, exact 40-character commit SHA, and test-run ID. It writes only the student question set to a local file with restrictive permissions; the private answer key remains in `~/.dreamco/engineering_action_traces.sqlite3`. Run it on a persistent trusted local runner, not an ephemeral hosted runner that would discard the private grading ledger.
+
 - Each exam is keyed to a unique repository test-cycle ID; duplicate cycle IDs are rejected. The question set and private answer key are stored in `~/.dreamco/engineering_action_traces.sqlite3` outside the repository; `load_exam()` reloads the instructor-side grading record. Only the question set is presented to Buddy.
 - Buddy must answer all 100 questions. The minimum objective score is 92/100.
 - A score of 92–99/100 permits supervised engineering only; it does not count as mastery. Scores below 92 or failed practical checks require targeted remediation followed by a new, cycle-specific examination.
