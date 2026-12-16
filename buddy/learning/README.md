@@ -57,7 +57,7 @@ A guide enters internal search and the course queue only after it is approved an
 `engineering_action_trace.py` records observable engineering actions, exact repository/branch/commit identity, verified file hashes, curriculum IDs, workflow/run/job/step references, sanitized tool summaries, Gmail read-only action categories, outcomes, evidence status, and independent reviewer decisions.
 
 - The default SQLite ledger is `~/.dreamco/engineering_action_traces.sqlite3`, outside the repository.
-- Gmail capture is limited to read-only search/thread inspection. Never persist raw email bodies, subjects, recipients, attachments, secrets, or unrelated personal data.
+- Gmail capture is limited to read-only labels and minimized metadata. Do not open or persist raw message bodies, subjects, recipients, attachments, secrets, or unrelated personal data; correlate failure causes from authoritative GitHub run/job/step evidence.
 - Failed, blocked, proposed, and unverified events remain available for diagnosis but cannot become positive training examples.
 - Training export requires VERIFIED status, train split, independent correct label, privacy review, explicit permission, source-rights verification, and a separate holdout assignment.
 - The ledger stores observable action/result facts, not hidden chain-of-thought.
@@ -65,6 +65,8 @@ A guide enters internal search and the course queue only after it is approved an
 ## Engineering Intelligence Academy and 92% qualification
 
 `engineering_competency.py` creates a fresh, cycle-specific examination of exactly 100 questions after each repository test cycle. It covers GitHub/branches, Gmail failure investigation, CI/CD, Python/C/Rust/Swift selection, testing/sandboxing, pull requests/issues, Bootcamp/model training, security/production, data/evaluation, and failure recovery/operations.
+
+- `tools/create_buddy_engineering_exam.py` creates a fresh exam bound to owner/repository, branch, exact 40-character commit SHA, and test-run ID. It writes only the student question set to a local file with restrictive permissions; the private answer key remains in `~/.dreamco/engineering_action_traces.sqlite3`. Run it on a persistent trusted local runner, not an ephemeral hosted runner that would discard the private grading ledger.
 
 - Each exam is keyed to a unique repository test-cycle ID; duplicate cycle IDs are rejected. The question set and private answer key are stored in `~/.dreamco/engineering_action_traces.sqlite3` outside the repository; `load_exam()` reloads the instructor-side grading record. Only the question set is presented to Buddy.
 - Buddy must answer all 100 questions. The minimum objective score is 92/100.

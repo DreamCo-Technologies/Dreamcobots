@@ -10,6 +10,7 @@ from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
 from buddy.learning.engineering_competency import (
     PASS_SCORE,
+    POLICIES,
     QUESTION_COUNT,
     create_exam,
     create_repository_test_exam,
@@ -107,11 +108,24 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
         exam = create_exam("repo-test:main:student-export", self.database)
         student_payload = exam_for_student(exam)
         serialized = str(student_payload)
+        self.assertEqual(student_payload["candidate_id"], "buddy")
         self.assertEqual(student_payload["question_count"], QUESTION_COUNT)
         self.assertEqual(student_payload["question_set_sha256"], exam.question_set_sha256)
         self.assertNotIn("_answer_key", serialized)
         self.assertNotIn("correct_letter", serialized)
         self.assertEqual(len(student_payload["questions"]), QUESTION_COUNT)
+
+    def test_student_export_binds_a_valid_candidate_id(self):
+        exam = create_exam("repo-test:main:candidate-binding", self.database)
+        payload = exam_for_student(exam, candidate_id="buddy-review")
+        self.assertEqual(payload["candidate_id"], "buddy-review")
+        with self.assertRaisesRegex(ValueError, "candidate_id"):
+            exam_for_student(exam, candidate_id=" ")
+
+    def test_gmail_triage_policy_uses_metadata_only(self):
+        policy = " ".join(POLICIES["gmail_failure_investigation"])
+        self.assertIn("Gmail labels", policy)
+        self.assertIn("Never open or persist raw email bodies", policy)
 
     def test_exactly_92_percent_and_practical_review_qualifies(self):
         exam = create_exam("repo-test:main:92pct", self.database)
@@ -314,7 +328,7 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
                 reviewer_policy_path=self.reviewer_policy,
                 database=self.database,
             )
-            status = record_mastery_attempt(mastery_id, result, database=self.database)
+            status = record_mastery_attempt(mastery_id, result, candidate_id="buddy-test", database=self.database)
             self.assertEqual(status["mastery_forms_passed"], index + 1)
             self.assertEqual(status["mastered"], index == 2)
         self.assertEqual(status["next_action"], "mastery_verified")
@@ -331,7 +345,7 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
             database=self.database,
         )
         self.assertTrue(result["qualified"])
-        status = record_mastery_attempt("DreamCo-Technologies/Dreamcobots:engineering", result, database=self.database)
+        status = record_mastery_attempt("DreamCo-Technologies/Dreamcobots:engineering", result, candidate_id="buddy-test", database=self.database)
         self.assertTrue(status["supervised_qualified"])
         self.assertEqual(status["mastery_forms_passed"], 0)
         self.assertFalse(status["mastered"])
@@ -348,7 +362,7 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
             reviewer_policy_path=self.reviewer_policy,
             database=self.database,
         )
-        status = record_mastery_attempt("DreamCo-Technologies/Dreamcobots:engineering", result, database=self.database)
+        status = record_mastery_attempt("DreamCo-Technologies/Dreamcobots:engineering", result, candidate_id="buddy-test", database=self.database)
         self.assertTrue(status["remediation_required"])
         self.assertEqual(status["next_action"], "targeted_remediation_then_new_exam")
 
@@ -368,7 +382,7 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
         modified["practical_passed"] = True
         modified["qualified"] = True
         with self.assertRaisesRegex(ValueError, "does not match the persisted"):
-            record_mastery_attempt("DreamCo-Technologies/Dreamcobots:engineering", modified, database=self.database)
+            record_mastery_attempt("DreamCo-Technologies/Dreamcobots:engineering", modified, candidate_id="buddy-test", database=self.database)
 
     def test_mastery_rejects_reused_question_form(self):
         exam = create_exam("mastery-form-duplicate", self.database)
@@ -382,9 +396,9 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
             database=self.database,
         )
         mastery_id = "DreamCo-Technologies/Dreamcobots:engineering"
-        record_mastery_attempt(mastery_id, result, database=self.database)
+        record_mastery_attempt(mastery_id, result, candidate_id="buddy-test", database=self.database)
         with self.assertRaisesRegex(ValueError, "already been recorded"):
-            record_mastery_attempt(mastery_id, result, database=self.database)
+            record_mastery_attempt(mastery_id, result, candidate_id="buddy-test", database=self.database)
 
 if __name__ == "__main__":
     unittest.main()
