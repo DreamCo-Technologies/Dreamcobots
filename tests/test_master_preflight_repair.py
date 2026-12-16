@@ -68,7 +68,8 @@ class MarkdownLinkRepairTests(unittest.TestCase):
 
     def test_private_key_marker_without_key_material_is_not_a_secret(self):
         source = self.root / "marker.py"
-        begin = "-----BEGIN " + "PRIVATE KEY-----"
+        private_key_label = "PRIVATE" + " KEY"
+        begin = "-----BEGIN " + private_key_label + "-----"
         source.write_text(f'SECRET_MARKER = "{begin}"\n', encoding="utf-8")
         with patch.object(preflight, "ROOT", self.root):
             result = preflight.check_trust([source])
@@ -77,7 +78,7 @@ class MarkdownLinkRepairTests(unittest.TestCase):
     def test_complete_private_key_pem_material_remains_blocked(self):
         source = self.root / "private.md"
         begin = "-----BEGIN " + "PRIVATE KEY-----"
-        end = "-----END " + "PRIVATE KEY-----"
+        end = "-----END " + private_key_label + "-----"
         body = "A" * 80  # base64-shaped test payload, not a real private key
         source.write_text("\n".join((begin, body, end, "")), encoding="utf-8")
         with patch.object(preflight, "ROOT", self.root):
