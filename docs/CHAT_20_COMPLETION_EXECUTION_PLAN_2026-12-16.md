@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-12-16  
 **Canonical repository:** `DreamCo-Technologies/Dreamcobots`  
-**Baseline:** `main` at `5ee7e94db4f3cccbc8e3d40f594a94963bbbb0ff`  
+**Baseline:** `main` at `9c1edaef7551d3257d1e13006f20570114b9381c` (after the owner-merged execution-plan and GameTitan spatial/GIS PRs)  
 **Status:** Active plan and audit; not production certification.  
 **Merge policy:** The repository owner reviews and merges every PR. No automatic merges.
 
@@ -15,10 +15,10 @@ DreamCo original products, models, software, books, datasets, and inventions rem
 ## 2. Consolidated scope
 
 1. **Repository-wide completion:** dynamically inventory all accessible DreamCo repositories, default branches, current heads, branches, PRs, issues, workflows, test commands, and ownership boundaries on every run.
-2. **Gmail failure intake:** inspect GitHub Actions, security, CI, training, deployment, and project notifications; correlate messages with exact repository, run, job, step, commit, and issue. Gmail is evidence intake, not a substitute for GitHub logs.
+2. **Gmail failure intake:** read-only labels and minimized metadata only; correlate alerts with exact repository, run, job, step, commit, and issue. Never open or persist raw message bodies, subjects, recipients, attachments, or unrelated personal data. GitHub run/job/step evidence is authoritative.
 3. **PR reconciliation:** reuse existing PRs, classify duplicates/superseded/stale/conflicting work, replay only required changes on current main, and never merge for the user.
 4. **Buddy core and independence:** complete orchestration, policy enforcement, durable/idempotent conversations, private per-user context, model/tool routing, workflow learning, and safe capability-gap handling. User data remains private by default and is not shared training data without explicit authorization.
-5. **Buddy learning evidence:** preserve Collect → Categorize → Teach → Evaluate → Improve → Verify → Repeat. Learning, mastery, and benchmark claims require inspectable receipts; generated fixtures and PRs are not proof of learning.
+5. **Buddy learning evidence:** preserve Collect → Categorize → Teach → Evaluate → Improve → Verify → Repeat. Learning, mastery, and benchmark claims require inspectable receipts; generated fixtures and PRs are not proof of learning. Every repository test cycle must create a fresh 100-question exam bound to repository, branch, exact commit, and run ID. A score of at least 92/100 plus all five practical gates and an independently signed reviewer attestation qualifies only for supervised engineering; it never authorizes merges, deployments, production access, or autonomous takeover. Full mastery remains a separate, stricter gate requiring three fresh 100/100 forms with all practical gates.
 6. **Bootcamp:** complete proprietary G0–G6 curricula, original lessons, assessments, capstones, school/division mapping, source catalog, rights gates, and Command Center evidence. Reconcile existing specifications rather than creating parallel curricula.
 7. **120 independent training targets:** preserve exactly 65 independent MasterBot targets plus 55 separate domain-model targets. Every target has its own identity, curriculum, dataset lineage, training configuration, artifacts, evaluation, and evidence. Do not collapse the 55 into the 65.
 8. **Model Foundry:** real full-weight 45M training, separate holdouts, authorized datasets, reproducible checkpoints, optimizer/lineage records, artifact hashes, independent evaluation, distillation, rollback, and resource measurements. Never fabricate weights, runs, scores, or mastery.
@@ -120,6 +120,24 @@ Production-ready requires the appropriate live environment and recovery evidence
 5. Reconcile overlapping Foundry, Bootcamp, fleet, and CI PRs.
 6. Create/update implementation PRs in dependency order and monitor exact-head checks.
 7. Continue fixing newly exposed failures until required checks/evidence pass or a genuine external/owner-action blocker is documented.
+
+## 9. Buddy qualification, privacy, and current evidence
+
+- The engineering competency generator/grader is present on main. Its five practical gates are isolated execution, exact-head CI, regression tests, security/privacy checks, and branch/PR handling.
+- A fresh 100-question exam must be bound to the exact repository, branch, full commit SHA, and CI run ID. Student export must contain questions only; the instructor answer key stays outside the repository in the private local ledger.
+- A 92/100 result plus all five practical gates and an independent Ed25519 reviewer attestation permits supervised engineering only. A score alone never authorizes merge, deployment, production credentials, paid compute, or autonomous takeover. Full mastery requires three distinct fresh 100/100 forms with all gates.
+- Current audit found no current-cycle question artifact, Buddy answer submission, or independent reviewer attestation. No Buddy qualification score or pass is claimed. The local persistent exam ledger/runner still needs to be connected to the test-cycle workflow without exposing the answer key.
+- Gmail is restricted to read-only labels and minimized metadata. Do not read or store raw email bodies, subjects, recipients, or attachments; use GitHub logs as the source of technical root cause.
+- The accessible DreamCo-Technologies organization inventory contains 19 repositories. The 14 named specialist repositories (buddy-core, onet-classifier, curriculum-forge, fcc-delta-sync, reverse-architect, data-foundry, model-foundry, division-evaluator, edge-runner, repo-sentinel, ci-autofixer, pr-auditor, sandbox-executor, portal-gateway) were not found in that organization inventory/search and remain unresolved rather than assumed present.
+
+### Current evidence snapshot
+
+- PR #19555 merged the GameTitan spatial/GIS, quadtree, and ECS investigation foundation. PR #19565 merged this 20-work-package execution plan.
+- PR #19566 adds the offline GameTitan studio core, CAD-style HTML editor, and dedicated CI; deterministic spatial/GIS and Stripe readiness contract checks passed on its inspected head. The live Overpass job was skipped for the PR event.
+- PR #19567 repairs daily distillation module invocation and preserves fail-closed signed evidence. The real Actions secret BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY is still an owner-managed prerequisite.
+- PR #19568 repairs Media Studio consent/disclosure/provenance test integration; exact-head validation is still in progress.
+- The inspected 120-target readiness artifact contains 120 target records but reports zero verified trained weights. Daily distillation could not produce a signed report because the HMAC key was absent. No trained checkpoint or holdout pass is claimed.
+- Full-system certification on the inspected GameTitan PR head passed sandbox readiness and benchmark suites but remained blocked: /api/ready returned 503 with Stripe, Stripe webhook, and OpenAI configuration absent; runtime connection receipts were 0/3. No provider secrets were fabricated and no gates were weakened.
 
 ## 8. Explicit non-claims
 
