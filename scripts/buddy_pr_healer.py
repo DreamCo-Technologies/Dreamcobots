@@ -309,6 +309,10 @@ def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
             git(["add", "--", str(LESSONS)], wt, check=True)
             git(["add", "-u"], wt, check=True)
             git(["commit", "-m", f"fix(healer): verified repair for PR #{pr['number']}"], wt, check=True)
+            latest_pr = api(f"/pulls/{pr['number']}")
+            if latest_pr.get("state") != "open" or latest_pr.get("head", {}).get("sha") != pr["sha"]:
+                result["reason"] = "original_pr_closed_or_head_changed_during_repair"
+                return result
             git(["branch", "-f", repair_branch, "HEAD"], repo_root, check=True)
             push_repair_branch(repo_root, repair_branch)
             created = api("/pulls", "POST", {"title": f"Verified repair for PR #{pr['number']}: {', '.join(categories)}",
