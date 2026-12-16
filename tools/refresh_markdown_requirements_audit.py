@@ -9,6 +9,7 @@ Missing formerly tracked paths are a hard error; this tool never silently drops 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import subprocess
 import sys
@@ -136,14 +137,29 @@ def reconcile(manifest: dict[str, Any], actual: dict[str, dict[str, Any]],
     result = dict(manifest)
     result["generated_from"] = "tracked-markdown-reconciliation"
     result["source_tree_sha"] = source_tree_sha
+    result["source_tree_sha_kind"] = "sha1_of_sorted_tracked_markdown_path_blob_sha_and_size_records"
     result["generated_at"] = generated_at
     result["scope"] = (
-        "All tracked .md and .mdx files in this repository at source_tree_sha. "
+        "All tracked .md and .mdx files in this repository. source_tree_sha is a stable "
+        "SHA-1 fingerprint of sorted Markdown path/blob-SHA/size records, not a Git commit or tree object. "
         "This is a path/checklist inventory; semantic review remains evidence-gated."
     )
     result["counts"] = counts
     result["items"] = items
     return result
+
+
+def inventory_fingerprint(actual: dict[str, dict[str, Any]]) -> str:
+    """Stable SHA-1 fingerprint of tracked Markdown paths, blob SHAs, and sizes."""
+    digest = hashlib.sha1()
+    for path, metadata in sorted(actual.items()):
+        digest.update(path.encode("utf-8"))
+        digest.update(b"\\0")
+        digest.update(metadata["blob_sha"].encode("ascii"))
+        digest.update(b"\\0")
+        digest.update(str(metadata["size_bytes"]).encode("ascii"))
+        digest.update(b"\\n")
+    return digest.hexdigest()
 
 
 def serialize(payload: dict[str, Any]) -> str:
@@ -156,9 +172,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     manifest = json.loads(SOURCE.read_text(encoding="utf-8"))
     head = git("rev-parse", "HEAD")
-    tree = git("rev-parse", "HEAD^{tree}")
+    actual = tracked_markdown()
+    fingerprint = inventory_fingerprint(actual)
     commit_date = git("show", "-s", "--format=%cs", "HEAD")
-    payload = serialize(reconcile(manifest, tracked_markdown(), tree, head, commit_date))
+    generated_at = commit_date if manifest.get("source_tree_sha") != fingerprint else manifest.get("generated_at", commit_date)
+    payload = serialize(reconcile(manifest, actual, fingerprint, head, generated_at))
     stale = []
     for output in (SOURCE, PAGES):
         if args.check:
