@@ -24,5 +24,5 @@ test("Command Center complaint history escapes returned text and fails closed", 
   assert.match(app, /item\.repairStatus/);
   assert.match(app, /item\.verificationStatus/);
   assert.match(app, /Sign in to view your private complaint history/);
-  assert.match(app, /Complaint history is not connected on this host/);
+  assert.match(app, /Private complaint history is not connected on this host/);
 });
