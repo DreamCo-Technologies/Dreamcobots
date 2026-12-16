@@ -171,6 +171,10 @@ class VoiceStudio:
         require_commercial: bool = False,
         asset_name: str = "reference.wav",
         reference_text: str = "",
+        channel: str | None = None,
+        territory: str | None = None,
+        synthetic_disclosure_provided: bool = False,
+        attribution_included: bool = False,
     ) -> GeneratedSpeech:
         if not isinstance(text, str) or not text.strip() or len(text) > 12000:
             raise ValueError("text must contain 1 to 12000 characters")
@@ -179,14 +183,18 @@ class VoiceStudio:
         consent = self.consent_store.authorize(
             tenant_id=tenant_id, authenticated_requester_id=authenticated_requester_id,
             asset_id=voice_asset_id, purpose=purpose, operation="generate",
-            require_commercial=require_commercial,
+            require_commercial=require_commercial, channel=channel, territory=territory,
+            synthetic_disclosure_provided=synthetic_disclosure_provided,
+            attribution_included=attribution_included,
         )
         if consent["modality"] != "voice":
             raise ConsentPolicyError("selected identity asset is not a voice asset")
         reference = self.consent_store.load_encrypted_asset(
             tenant_id=tenant_id, authenticated_requester_id=authenticated_requester_id,
             asset_id=voice_asset_id, asset_name=asset_name, purpose=purpose,
-            operation="generate",
+            operation="generate", channel=channel, territory=territory,
+            synthetic_disclosure_provided=synthetic_disclosure_provided,
+            attribution_included=attribution_included,
         )
         inspect_pcm_wav(reference)
         output = self.engine.synthesize(text=text, reference_audio=reference, reference_text=reference_text)
@@ -195,7 +203,9 @@ class VoiceStudio:
         self.consent_store.authorize(
             tenant_id=tenant_id, authenticated_requester_id=authenticated_requester_id,
             asset_id=voice_asset_id, purpose=purpose, operation="generate",
-            require_commercial=require_commercial,
+            require_commercial=require_commercial, channel=channel, territory=territory,
+            synthetic_disclosure_provided=synthetic_disclosure_provided,
+            attribution_included=attribution_included,
         )
         sample_rate, channels, duration = inspect_generated_wav(output)
         return GeneratedSpeech(
