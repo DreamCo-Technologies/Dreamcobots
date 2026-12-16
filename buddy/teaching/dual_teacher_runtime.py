@@ -56,10 +56,18 @@ def dual_teacher_engine(request: Request):
         cache = {}
         request.app.state.dual_teacher_tenant_engines = cache
     if tenant_key not in cache:
-        cache[tenant_key] = DualTeacherEngine(
-            db_path=root / tenant_key / "teacher.db",
-            output_dir=root / tenant_key / "media",
+        tenant_root = root / tenant_key
+        tenant_root.mkdir(parents=True, exist_ok=True)
+        os.chmod(tenant_root, 0o700)
+        media_root = tenant_root / "media"
+        media_root.mkdir(parents=True, exist_ok=True)
+        os.chmod(media_root, 0o700)
+        engine = DualTeacherEngine(
+            db_path=tenant_root / "teacher.db",
+            output_dir=media_root,
         )
+        os.chmod(tenant_root / "teacher.db", 0o600)
+        cache[tenant_key] = engine
     return cache[tenant_key]
 
 
