@@ -338,7 +338,8 @@ async function render() {
     };
     document.getElementById("buddy-complaint-form").onsubmit = async (event) => {
       event.preventDefault();
-      const button = event.currentTarget.querySelector("button[type=submit]");
+      const form = event.currentTarget;
+      const button = form.querySelector("button[type=submit]");
       button.disabled = true;
       complaintStatus.textContent = "Submitting securely…";
       try {
@@ -358,7 +359,7 @@ async function render() {
         const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error || "Complaint was not confirmed saved.");
         complaintStatus.textContent = "Complaint saved to your private Buddy account. Case: " + data.complaint.caseId;
-        event.currentTarget.reset();
+        form.reset();
         await loadComplaints();
       } catch (error) { complaintStatus.textContent = error.message || "Complaint was not confirmed saved."; }
       finally { button.disabled = false; }
