@@ -75,6 +75,24 @@ def test_real_backend_output_is_hashed_and_receipted(tmp_path):
         assert conn.execute("SELECT COUNT(*) FROM media_receipts").fetchone()[0] == 1
 
 
+def test_commercial_media_requires_explicit_commercial_rights(tmp_path):
+    def voice_backend(script, target):
+        target.write_bytes(b"RIFF-real-test-fixture")
+        return target
+    studio = engine(tmp_path, voice_backend=voice_backend)
+    pending = studio.register_teacher_asset(
+        "teacher", "student", "voice", b"voice", commercial_rights=False,
+    )
+    studio.approve_consent(pending.consent_id, "teacher", owner_authenticated=True)
+    with pytest.raises(ConsentError, match="commercial rights"):
+        studio.create_dual_lesson(
+            topic="Commercial course", requester_id="student", teacher_owner_id="teacher",
+            human_script="Lesson", human_hints=["Concept", "Edge case", "Skeleton"],
+            model_training_prompt="", model_target_completion="", verification_test_code="",
+            audience="human", use_voice=True, commercial_use=True,
+        )
+
+
 def test_model_lessons_export_as_jsonl_with_evidence(tmp_path):
     studio = engine(tmp_path)
     lesson = studio.create_dual_lesson(
