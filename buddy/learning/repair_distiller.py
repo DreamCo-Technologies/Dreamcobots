@@ -22,7 +22,7 @@ _SECRET_PATTERNS = (
 def _redact(value: str) -> str:
     for pattern in _SECRET_PATTERNS:
         value = pattern.sub(r"\1[REDACTED]" if pattern.groups else "[REDACTED]", value)
-    return value[:16000]
+    return value
 
 
 def distill_verified_repair(
@@ -50,6 +50,9 @@ def distill_verified_repair(
     patch = _redact(verified_patch)
     if "[REDACTED]" in patch or "[REDACTED]" in trace:
         raise ValueError("Potential secret detected; lesson requires manual sanitization.")
+    if len(patch) > 16000:
+        raise ValueError("Patch exceeds the 16 KB lesson limit; split it before distillation.")
+    trace = trace[-8000:]
     patch_sha = hashlib.sha256(patch.encode("utf-8")).hexdigest()
     trace_sha = hashlib.sha256(trace.encode("utf-8")).hexdigest()
     identity = f"{repository}:{pr_number}:{source_head_sha}:{base_sha}:{verified_commit_sha}:{patch_sha}"
@@ -66,7 +69,7 @@ def distill_verified_repair(
             "verified_commit": verified_commit_sha,
         },
         "root_cause_categories": sorted(set(root_cause_categories)),
-        "failure_traceback": trace[-8000:],
+        "failure_traceback": trace,
         "verified_patch": patch,
         "verification": {
             "command": "python -m pytest --collect-only -q && python -m pytest -q --tb=short",
