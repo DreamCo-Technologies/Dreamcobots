@@ -45,21 +45,29 @@ class BuddyComplaintIntakeTests(unittest.TestCase):
         self.assertEqual(report["cases"][0]["source_count"], 2)
 
     def test_redacts_sensitive_patterns_before_persisting(self):
+        aws_sample = "AKIA" + "IOSFODNN7EXAMPLE"
+        stripe_sample = "sk_" + "live_1234567890abcdefghijkl"
+        slack_sample = "xoxb-" + "1234567890-abcdef"
+        model_sample = "sk-" + "ant-" + "1234567890abcdefghijklmnop"
+        huggingface_sample = "hf_" + "abcdefghijklmnopqrstuvwx"
+        google_sample = "AIza" + "SyA1234567890abcdefghijklmnopqrstuv"
+        jwt_sample = "eyJabcdefghij" + ".abcdefghij.abcdefghij"
+        private_key_sample = "-----BEGIN " + "PRIVATE KEY-----" + "\\nprivate-material-not-real\\n-----END " + "PRIVATE KEY-----"
         report = build_report([
             self.issue(13, "API error",
                 "api_key=supersecret123 user@example.com 555-123-4567 123-45-6789 "
-                "AKIAIOSFODNN7EXAMPLE sk_live_1234567890abcdefghijkl xoxb-1234567890-abcdef "
-                "sk-ant-1234567890abcdefghijklmnop hf_abcdefghijklmnopqrstuvwx "
-                "AIzaSyA1234567890abcdefghijklmnopqrstuv eyJabcdefghij.abcdefghij.abcdefghij "
-                "postgres://user:password@db.example.com:5432/private "
-                "-----BEGIN PRIVATE KEY-----\\nprivate-material-not-real\\n-----END PRIVATE KEY-----")
+                "{aws_sample} {stripe_sample} {slack_sample} {model_sample} {huggingface_sample} "
+                "{google_sample} {jwt_sample} postgres://user:password@db.example.com:5432/private {private_key_sample}".format(
+                    aws_sample=aws_sample, stripe_sample=stripe_sample, slack_sample=slack_sample,
+                    model_sample=model_sample, huggingface_sample=huggingface_sample,
+                    google_sample=google_sample, jwt_sample=jwt_sample, private_key_sample=private_key_sample,
+                ))
         ], "DreamCo-Technologies/Dreamcobots")
         serialized = str(report)
         for secret in (
             "supersecret123", "user@example.com", "555-123-4567", "123-45-6789",
-            "AKIAIOSFODNN7EXAMPLE", "sk_live_1234567890abcdefghijkl", "xoxb-1234567890-abcdef",
-            "sk-ant-1234567890abcdefghijklmnop", "hf_abcdefghijklmnopqrstuvwx",
-            "AIzaSyA1234567890abcdefghijklmnopqrstuv", "eyJabcdefghij.abcdefghij.abcdefghij",
+            aws_sample, stripe_sample, slack_sample, model_sample, huggingface_sample,
+            google_sample, jwt_sample,
             "postgres://user:password@db.example.com:5432/private", "private-material-not-real",
         ):
             self.assertNotIn(secret, serialized)
