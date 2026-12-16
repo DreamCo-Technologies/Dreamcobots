@@ -107,7 +107,9 @@ def test_voice_synthesis_denies_non_owner_and_revoked_consent(consent_store):
     with pytest.raises(ConsentPolicyError, match="revoked"):
         studio.synthesize(
             tenant_id="tenant-1", authenticated_requester_id="voice-owner",
-            voice_asset_id="voice-asset-1", text="No.", purpose="movies",
+            voice_asset_id="voice-asset-1", text="No.",
+            reference_text="A faithful reference transcript.", purpose="movies",
+            synthetic_disclosure_provided=True, attribution_included=True,
         )
 
 
@@ -288,7 +290,9 @@ def test_revocation_during_generation_discards_output(consent_store):
     with pytest.raises(ConsentPolicyError, match="revoked"):
         studio.synthesize(
             tenant_id="tenant-1", authenticated_requester_id="voice-owner",
-            voice_asset_id="voice-asset-1", text="Discard this output.", purpose="movies",
+            voice_asset_id="voice-asset-1", text="Discard this output.",
+            reference_text="A faithful reference transcript.", purpose="movies",
+            synthetic_disclosure_provided=True, attribution_included=True,
         )
 
 
@@ -307,7 +311,9 @@ def test_generated_silence_is_rejected(consent_store):
     with pytest.raises(VoiceStudioError, match="silent"):
         studio.synthesize(
             tenant_id="tenant-1", authenticated_requester_id="voice-owner",
-            voice_asset_id="voice-asset-1", text="No silence.", purpose="movies",
+            voice_asset_id="voice-asset-1", text="No silence.",
+            reference_text="A faithful reference transcript.", purpose="movies",
+            synthetic_disclosure_provided=True, attribution_included=True,
         )
 
 def test_moss_engine_rejects_symlink_model_root(tmp_path, monkeypatch):
