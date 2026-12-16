@@ -178,7 +178,7 @@ jobs:
             --out-markdown reports/BUDDY_DAILY_LEARNING_CYCLE.md
       - name: Build only the selected daily Bootcamp package
         id: package_builder_selected
-        if: github.event_name == 'workflow_dispatch' && inputs.run_mode == 'prepare_package_run' && steps.package_builder_selected.outcome == 'success'
+        if: github.event_name == 'workflow_dispatch' && inputs.run_mode == 'prepare_package_run'
         continue-on-error: true
         env:
           SELECTED_MODEL_ID: ${{ inputs.model_id }}
