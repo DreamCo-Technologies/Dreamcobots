@@ -21,8 +21,11 @@ def local_test_signing_mode(monkeypatch):
 
 @pytest.fixture
 def store(tmp_path):
-    verifier = lambda subject, attestation, context: attestation == f"consent:{subject}:{context['asset_id']}"
-    live = lambda subject, attestation, context: attestation == f"live:{subject}:{context['asset_id']}"
+    def verifier(subject, attestation, context):
+        return attestation == f"consent:{subject}:{context['asset_id']}"
+
+    def live(subject, attestation, context):
+        return attestation == f"live:{subject}:{context['asset_id']}"
     return ConsentPolicyStore(
         tmp_path / "consent.db",
         b"x" * 32,
