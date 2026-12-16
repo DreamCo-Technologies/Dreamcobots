@@ -5,6 +5,20 @@ import sys
 from scripts.buddy_pr_healer import pytest_gate, redact, root_cause
 
 
+def test_script_entrypoint_help_resolves_repo_package() -> None:
+    repository_root = Path(__file__).resolve().parents[1]
+    script = repository_root / "scripts" / "buddy_pr_healer.py"
+    result = subprocess.run(
+        [sys.executable, str(script), "--help"],
+        cwd=repository_root,
+        text=True,
+        capture_output=True,
+        timeout=30,
+    )
+    assert result.returncode == 0
+    assert "--limit" in result.stdout
+
+
 def test_redact_removes_common_secret_shapes() -> None:
     value = redact("Authorization: Bearer abcdefghijklmnop API_KEY=secret-value")
     assert "abcdefghijklmnop" not in value
