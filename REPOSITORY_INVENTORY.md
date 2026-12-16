@@ -125,7 +125,7 @@ The production evidence ledger reports zero trained weight artifacts and zero pr
 
 ## Archive verification status
 
-<badge color="warning">ZIP verification pending</badge>
+**ZIP verification pending.**
 
 The requested `Dreamcobots-main.zip` was not available among current-conversation attachments or in the searchable Library. Therefore:
 - ZIP SHA-256: **not computed**;
