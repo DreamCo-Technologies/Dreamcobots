@@ -34,7 +34,7 @@ def inventory(root: Path) -> dict:
     unreadable = []
     total_bytes = 0
     for directory, dirs, names in os.walk(root):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith("."))
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and (not d.startswith(".") or d == ".github"))
         for name in sorted(names):
             path = Path(directory) / name
             try:
@@ -47,7 +47,11 @@ def inventory(root: Path) -> dict:
                 source_count += int(is_source)
                 if is_source and any(hint in name.lower() or hint in relative.lower().split("/") for hint in TEST_HINTS):
                     test_candidates.append(relative)
-                files.append({"path": relative, "bytes": stat.st_size, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+                digest = hashlib.sha256()
+                with path.open("rb") as stream:
+                    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                        digest.update(chunk)
+                files.append({"path": relative, "bytes": stat.st_size, "sha256": digest.hexdigest()})
             except (OSError, PermissionError) as exc:
                 unreadable.append({"path": str(path.relative_to(root)), "reason": type(exc).__name__})
     return {
