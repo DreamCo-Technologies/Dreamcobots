@@ -90,7 +90,7 @@ class SocraticTutorEngine:
         return "skl_" + hashlib.sha256(f"{course_id}:{topic_name.casefold()}".encode()).hexdigest()[:16]
 
     def ingest_course_note(self, *, tenant_id: str, course_id: str, topic_name: str,
-                           content: str, source_ref: str, student_id: str,
+                           content: str, source_ref: str,
                            exam_date: str | None = None) -> str:
         if not all(x.strip() for x in (tenant_id, course_id, topic_name, content, source_ref, student_id)):
             raise ValueError("tenant, student, course, topic, content and source reference are required")
@@ -109,9 +109,6 @@ class SocraticTutorEngine:
                        (note_id, tenant_id, course_id, topic_name, content, source_ref, digest, now))
             db.execute("INSERT INTO course_notes_fts VALUES(?,?,?,?,?,?)",
                        (note_id, tenant_id, course_id, topic_name, content, source_ref))
-            db.execute("""INSERT OR IGNORE INTO skill_mastery
-              (tenant_id,student_id,skill_id,course_id,topic_name,mastery,last_reviewed,next_review)
-              VALUES(?,?,?,?,?,0.25,?,?)""", (tenant_id, student_id, skill, course_id, topic_name, now, now))
         return skill
 
     def retrieve_syllabus_grounding(self, tenant_id: str, course_id: str, topic_name: str):
@@ -144,9 +141,6 @@ class SocraticTutorEngine:
             raise ValueError("diagnostic and novel follow-up questions plus answer keys are required")
         now = time.time()
         with self._connect() as db:
-            db.execute("""INSERT OR IGNORE INTO skill_mastery
-              (tenant_id,student_id,skill_id,course_id,topic_name,mastery,last_reviewed,next_review)
-              VALUES(?,?,?,?,?,0.25,?,?)""", (tenant_id, student_id, skill, course_id, topic_name, now, now))
             mastery = db.execute("SELECT mastery FROM skill_mastery WHERE tenant_id=? AND student_id=? AND skill_id=?",
                                  (tenant_id, student_id, skill)).fetchone()["mastery"]
             db.execute("""INSERT INTO tutor_sessions VALUES(?,?,?,?,?,'ASK',0,? ,?,'',?,?,?, ?,?)""",
