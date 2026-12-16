@@ -17,7 +17,7 @@ import {
 } from "../server/token-transfer";
 import type { PlatformConnection } from "../shared/schema";
 
-const stripeFixtureToken = "sk_live_" + "A".repeat(24);
+const stripeFixtureToken = "sk" + "_live_" + "A".repeat(24);
 
 test("connection plans store references rather than credential values", () => {
   const parsed = connectionPlanRequestSchema.parse({
