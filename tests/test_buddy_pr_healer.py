@@ -1,5 +1,6 @@
 from pathlib import Path
 import subprocess
+import sys
 
 from scripts.buddy_pr_healer import pytest_gate, redact, root_cause
 
@@ -21,9 +22,15 @@ def test_root_cause_does_not_treat_approval_gate_as_code_failure() -> None:
 
 
 def test_pytest_gate_rejects_empty_collection(tmp_path: Path, monkeypatch) -> None:
-    def fake_run(*args, **kwargs):
-        return subprocess.CompletedProcess(args[0], 5, "no tests ran", "")
+    real_run = subprocess.run
+
+    def fake_run(args, *positional, **kwargs):
+        if args[:3] == [sys.executable, "-m", "pytest"]:
+            return subprocess.CompletedProcess(args, 5, "no tests ran", "")
+        return real_run(args, *positional, **kwargs)
+
     monkeypatch.setattr(subprocess, "run", fake_run)
+    (tmp_path / "sample.py").write_text("VALUE = 1\\n", encoding="utf-8")
     passed, output, count = pytest_gate(tmp_path)
     assert not passed
     assert count == 0
