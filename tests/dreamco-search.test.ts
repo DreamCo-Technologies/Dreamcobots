@@ -47,6 +47,24 @@ test("DreamSearch indexes the complete routed fleet and reference catalogs", () 
   }
 });
 
+test("DreamSearch indexes every tracked Markdown file as documentation, not implementation evidence", () => {
+  const docs = index.documents.filter((item) => item.type === "document");
+  const catalog = JSON.parse(readFileSync("docs/KNOWLEDGE_CATALOG.json", "utf8"));
+  assert.equal(docs.length, catalog.totals.markdown_files);
+  assert.equal(index.summary.indexed_markdown_documents, catalog.totals.markdown_files);
+  assert.equal(new Set(docs.map((item) => item.evidence)).size, docs.length);
+  for (const item of docs) {
+    assert.equal(item.status, "documentation_source_not_implementation_evidence");
+    assert.equal(item.evidence_level, "repository_documentation");
+    assert.ok(readFileSync(item.evidence, "utf8").length > 0, item.evidence);
+    assert.ok(item.url.startsWith("../"));
+  }
+  const handoff = docs.find((item) => item.evidence === "BUDDY_NEXT_CHAT_HANDOFF.md");
+  assert.ok(handoff);
+  assert.ok(rankDreamSearchDocuments(index.documents, "BUDDY_NEXT_CHAT_HANDOFF", searchConfig, { type: "document" })
+    .some((result) => result.document.id === handoff.id));
+});
+
 test("supplemental division documents are usable search results with source evidence and planning boundaries", () => {
   const divisions = index.documents.filter((item) => item.type === "division");
   assert.equal(divisions.length, fleet.divisions.length + fleet.supplemental_divisions.length);
