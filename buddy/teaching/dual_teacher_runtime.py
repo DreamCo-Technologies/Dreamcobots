@@ -7,14 +7,14 @@ into app.state by the deployment; missing services return 503, never local mocks
 from __future__ import annotations
 
 import os
+from dataclasses import dataclass
 
 from fastapi import FastAPI, HTTPException, Request
 
-from buddy.persona.custom_persona_studio import AuthenticatedPrincipal
 from buddy.teaching.dual_teacher_api import create_dual_teacher_router
 
 
-def authenticated_principal(request: Request) -> AuthenticatedPrincipal:
+@dataclass(frozen=True)\nclass DualTeacherPrincipal:\n    tenant_id: str\n    user_id: str\n    roles: tuple[str, ...]\n\n\ndef authenticated_principal(request: Request) -> DualTeacherPrincipal:
     user = request.scope.get("user")
     if user is None or not bool(getattr(user, "is_authenticated", False)):
         raise HTTPException(status_code=401, detail="A verified upstream login is required.")
@@ -22,7 +22,7 @@ def authenticated_principal(request: Request) -> AuthenticatedPrincipal:
     user_id = getattr(user, "user_id", None) or getattr(user, "id", None)
     if not isinstance(tenant_id, str) or not tenant_id.strip() or not isinstance(user_id, str) or not user_id.strip():
         raise HTTPException(status_code=401, detail="Authenticated identity is missing tenant/user claims.")
-    return AuthenticatedPrincipal(tenant_id=tenant_id, user_id=user_id)
+    roles = getattr(user, "roles", ())\n    if isinstance(roles, str):\n        roles = (roles,)\n    return DualTeacherPrincipal(tenant_id=tenant_id, user_id=user_id, roles=tuple(str(role) for role in roles))
 
 
 def _service(request: Request, name: str):
@@ -44,7 +44,7 @@ def voice_studio(request: Request):
     return _service(request, "voice_studio")
 
 
-def educator_authorizer(principal: AuthenticatedPrincipal) -> bool:
+def educator_authorizer(principal: DualTeacherPrincipal) -> bool:
     # Role claims must be set by the upstream identity provider, never by request data.
     request_roles = getattr(principal, "roles", ())
     return "educator" in request_roles or "tenant_admin" in request_roles
