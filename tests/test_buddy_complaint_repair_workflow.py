@@ -11,9 +11,11 @@ class BuddyComplaintRepairWorkflowTests(unittest.TestCase):
     def test_repair_workflow_is_manual_only_and_requires_approval(self):
         source = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:", source)
+        self.assertIn("inputs.complaint_issue_number", source)
         self.assertNotIn("\n  issues:", source)
         self.assertNotIn("\n  issue_comment:", source)
         self.assertIn("environment:", source)
+        self.assertIn("buddy-complaint-repair-approval", source)
         self.assertIn("name: buddy-complaint-repair-approval", source)
         self.assertIn("vars.BUDDY_COMPLAINT_REPAIR_ENABLED == 'true'", source)
         self.assertIn("buddy-safe-repair-approved", source)
