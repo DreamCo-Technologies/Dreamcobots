@@ -6,6 +6,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from buddy.learning.repair_distiller import distill_verified_repair
+
 API = "https://api.github.com"
 REPO = os.environ.get("GITHUB_REPOSITORY", "DreamCo-Technologies/Dreamcobots")
 TOKEN = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
@@ -142,32 +144,6 @@ def root_cause(pr: dict[str, Any], log: str) -> list[str]:
     if "assertionerror" in text or "failed" in text: categories.append("test_regression")
     return categories or (["blocked_workflow_approval"] if pr["blocked_checks"] else ["unclassified_ci_failure"])
 
-def distill(pr: dict[str, Any], trace: str, patch: str, categories: list[str],
-            test_count: int, base_sha: str, repaired_sha: str) -> dict[str, Any]:
-    trace, patch = redact(trace), redact(patch)
-    if not patch.strip() or not trace.strip():
-        raise HealerError("A lesson requires a non-empty failure trace and verified patch.")
-    source = f"{pr['number']}:{pr['sha']}:{repaired_sha}:{hashlib.sha256(patch.encode()).hexdigest()}"
-    record = {
-        "schema_version": 1, "lesson_id": "dreamco-pr-heal-" + hashlib.sha256(source.encode()).hexdigest()[:20],
-        "created_at": datetime.now(timezone.utc).isoformat(),
-        "source": {"repository": REPO, "pr": pr["number"], "head_sha": pr["sha"],
-                   "base_sha": base_sha, "verified_commit": repaired_sha},
-        "root_cause_categories": categories, "failure_traceback": trace[-8000:],
-        "verified_patch": patch[:16000],
-        "verification": {"command": "python -m pytest --collect-only -q && python -m pytest -q --tb=short",
-                         "collected_tests": test_count, "exit_code": 0,
-                         "claim": "repository pytest suite passed in isolated worktree"},
-        "provenance": {"patch_sha256": hashlib.sha256(patch.encode()).hexdigest(),
-                       "trace_sha256": hashlib.sha256(trace.encode()).hexdigest(),
-                       "receipt_sha256": hashlib.sha256(source.encode()).hexdigest()},
-        "ownership": "DreamCo Technologies; source contribution rights require separate review",
-        "training_status": "VERIFIED_REPAIR_CANDIDATE_NOT_YET_TRAINED"}
-    LESSONS.parent.mkdir(parents=True, exist_ok=True)
-    with LESSONS.open("a", encoding="utf-8") as stream:
-        stream.write(json.dumps(record, sort_keys=True) + "\n")
-    return record
-
 def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
     result = {"pr": pr["number"], "status": "escalated", "strategies": []}
     if pr["blocked_checks"]:
@@ -217,7 +193,12 @@ def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
             categories = root_cause(pr, trace + "\n" + test_log)
             base_sha = git(["rev-parse", f"origin/{pr['base']}"], wt, check=True).stdout.strip()
             verified_sha = git(["rev-parse", "HEAD"], wt, check=True).stdout.strip()
-            lesson = distill(pr, trace, patch, categories, count, base_sha, verified_sha)
+            lesson = distill_verified_repair(
+                output_path=LESSONS, repository=REPO, pr_number=pr["number"],
+                source_head_sha=pr["sha"], base_sha=base_sha,
+                verified_commit_sha=verified_sha, root_cause_categories=categories,
+                failure_traceback=trace, verified_patch=patch,
+                collected_tests=count, pytest_exit_code=0)
             passed, final_log, final_count = pytest_gate(wt)
             if not passed:
                 result.update(reason="post_distillation_test_gate_failed", trace_tail=final_log[-3000:])
