@@ -77,7 +77,11 @@ class BuddyComplaintIntakeTests(unittest.TestCase):
             self.issue(17, "Follow-up", "Additional context", triggering_comment="API token api_key=hiddenvalue returned HTTP 401")
         ], "DreamCo-Technologies/Dreamcobots")
         serialized = json.dumps(report)
+        baseline = build_report([
+            self.issue(17, "Follow-up", "Additional context")
+        ], "DreamCo-Technologies/Dreamcobots")
         self.assertEqual(report["cases"][0]["failure_family"], "integration")
+        self.assertEqual(report["cases"][0]["case_id"], baseline["cases"][0]["case_id"])
         self.assertNotIn("hiddenvalue", serialized)
         self.assertNotIn("returned HTTP 401", serialized)
 
