@@ -82,8 +82,8 @@ class DualTeacherEngine:
         db_path: str | Path = "data/buddy_teacher_vault.db",
         output_dir: str | Path = "artifacts/lessons",
         consent_key: bytes | None = None,
-        voice_backend: Callable[[str, Path], Path] | None = None,
-        avatar_backend: Callable[[str, Path], Path] | None = None,
+        voice_backend: Callable[[str, Path, Path], Path] | None = None,
+        avatar_backend: Callable[[str, Path, Path], Path] | None = None,
         asset_resolver: Callable[[str], Path] | None = None,
     ) -> None:
         self.db_path = Path(db_path)
