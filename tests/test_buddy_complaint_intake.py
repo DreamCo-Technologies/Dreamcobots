@@ -14,7 +14,11 @@ class BuddyComplaintIntakeTests(unittest.TestCase):
     def test_detects_runtime_case_without_claiming_repair(self):
         report = build_report([self.issue(10, "[Bug] Buddy crashes", "App crashes at startup")],
                               "DreamCo-Technologies/Dreamcobots")
-        self.assertTrue(report["generated_at"])\n        self.assertEqual(report["bootcamp_learning_queue"]["schema"], "dreamco.buddy.portfolio_bootcamp_queue.v1")\n        self.assertFalse(report["bootcamp_learning_queue"]["tasks"][0]["training_eligible"])\n        self.assertIn("primary_masterbot_id", report["cases"][0])\n        self.assertEqual(report["case_count"], 1)
+        self.assertTrue(report["generated_at"])
+        self.assertEqual(report["bootcamp_learning_queue"]["schema"], "dreamco.buddy.portfolio_bootcamp_queue.v1")
+        self.assertFalse(report["bootcamp_learning_queue"]["tasks"][0]["training_eligible"])
+        self.assertIn("primary_masterbot_id", report["cases"][0])
+        self.assertEqual(report["case_count"], 1)
         case = report["cases"][0]
         self.assertEqual(case["failure_family"], "runtime")
         self.assertEqual(case["priority"], "P1")
