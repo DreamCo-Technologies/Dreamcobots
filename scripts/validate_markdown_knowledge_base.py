@@ -46,7 +46,7 @@ def read_tree(root: Path, commit: str) -> dict[str, tuple[str, str]]:
         if not item:
             continue
         metadata, raw_path = item.split(b"\t", 1)
-        mode, object_type, sha = metadata.decode("ascii").split()
+        _mode, object_type, sha = metadata.decode("ascii").split()
         path = raw_path.decode("utf-8", "surrogateescape")
         entries[path] = (object_type, sha)
     return entries
