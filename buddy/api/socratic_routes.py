@@ -82,7 +82,7 @@ def create_socratic_tutor_router(*, principal_dependency: Callable,
                _: None = Depends(educator_authorizer)):
         try:
             skill_id = engine.ingest_course_note(tenant_id=principal.tenant_id,
-                student_id=principal.user_id, **req.model_dump())
+                **req.model_dump())
             return {"status": "INGESTED", "skill_id": skill_id}
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
