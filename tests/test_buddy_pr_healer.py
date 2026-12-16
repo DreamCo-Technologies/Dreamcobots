@@ -26,8 +26,10 @@ def test_pytest_gate_rejects_empty_collection(tmp_path: Path, monkeypatch) -> No
 
     def fake_run(args, *positional, **kwargs):
         if args[:3] == [sys.executable, "-m", "pytest"]:
-            assert not any(key.startswith(("GH_", "GITHUB_", "ACTIONS_", "AWS_", "AZURE_", "GOOGLE_"))
-                           for key in kwargs["env"])
+            assert set(kwargs["env"]).issubset({
+                "PATH", "HOME", "TMPDIR", "TEMP", "TMP", "LANG", "LC_ALL",
+                "PYTHONDONTWRITEBYTECODE",
+            })
             return subprocess.CompletedProcess(args, 5, "no tests ran", "")
         return real_run(args, *positional, **kwargs)
 
