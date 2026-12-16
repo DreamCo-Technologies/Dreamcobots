@@ -4,6 +4,8 @@ GameTitan is DreamCo's games and simulations division. This package provides sha
 
 ## Implemented here
 
+- `gametitan_studio_core`: offline-first, engine-neutral scene/project contract with strict geometry validation, deterministic JSON export, and project integrity hash.
+- `website/gametitan-studio.html` / `website/gametitan-studio.js`: local CAD-style isometric scene editor with primitive objects, transform/dimension editing, local draft persistence, and JSON import/export. This is an editor scaffold, not a full CAD kernel or production runtime.
 - `spatial.quadtree`: bounded 2D point index with deterministic splitting, inclusive bounds, sorted query results, update/remove, and no third-party dependency.
 - `gis.osm`: read-only Overpass client with bounded queries, HTTPS, descriptive User-Agent, transient-error backoff, successful-response cache, response validation, and required attribution.
 - `ecs/ARCHITECTURE.md`: ECS storage/scheduling investigation and adoption recommendation.
