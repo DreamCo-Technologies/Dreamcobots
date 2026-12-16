@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Evidence-gated PR repair batcher. Never edits an existing PR branch or main."""
 from __future__ import annotations
+
 import argparse
 import hashlib
 import json
