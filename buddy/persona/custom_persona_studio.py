@@ -78,7 +78,7 @@ class IdentityAssetBinding:
                     consent_id=self.consent_grant_id,
                     modality=self.modality,
                     purpose="persona",
-                    operation="generate",
+                    operation="enroll",
                 )
             except Exception as exc:
                 raise PersonaGovernanceError("USER_SELF enrollment authorization failed; asset binding denied.") from exc
@@ -96,7 +96,7 @@ class IdentityAssetBinding:
                     consent_id=self.consent_grant_id,
                     modality=self.modality,
                     purpose="persona",
-                    operation="generate",
+                    operation="enroll",
                 )
             except Exception as exc:
                 raise PersonaGovernanceError("CAP-11 consent authorization failed; asset binding denied.") from exc
