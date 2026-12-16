@@ -74,6 +74,8 @@ def grant(store, *, commercial=True):
         allowed_operations=["generate"],
         commercial_permitted=commercial,
         consent_attestation="creator confirms authorized voice use",
+        attribution_required=False,
+        synthetic_disclosure_required=False,
     )
 
 
