@@ -15,6 +15,19 @@ from engines.moss_tts_nano import ModelArtifactError, MossTTSNanoEngine, verify_
 from services.voice_studio import VoiceStudio, VoiceStudioError
 
 
+@pytest.fixture(autouse=True)
+def local_test_signing_mode(monkeypatch):
+    monkeypatch.setenv("BUDDY_SIGNING_MODE", "local_test")
+
+
+def synthesize_with_disclosure(studio, **kwargs):
+    return synthesize_with_disclosure(studio, 
+        synthetic_disclosure_text="This audio contains AI-generated voice content.",
+        attribution_text="Attribution for the consenting voice owner.",
+        **kwargs,
+    )
+
+
 def wav_bytes(*, seconds=2.0, sample_rate=24000, amplitude=5000):
     frames = int(seconds * sample_rate)
     payload = bytearray()
@@ -71,7 +84,7 @@ def test_enroll_and_synthesize_uses_encrypted_reference_and_returns_verified_met
         voice_asset_id="voice-asset-1", reference_audio=wav_bytes(), purpose="movies",
     )
     assert quality.duration_seconds == pytest.approx(2.0)
-    result = studio.synthesize(
+    result = synthesize_with_disclosure(studio, 
         tenant_id="tenant-1", authenticated_requester_id="voice-owner",
         voice_asset_id="voice-asset-1", text="A complete local voice test.",
         purpose="movies", require_commercial=True,
@@ -91,7 +104,7 @@ def test_voice_synthesis_denies_non_owner_and_revoked_consent(consent_store):
         voice_asset_id="voice-asset-1", reference_audio=wav_bytes(), purpose="movies",
     )
     with pytest.raises(ConsentPolicyError):
-        studio.synthesize(
+        synthesize_with_disclosure(studio, 
             tenant_id="tenant-1", authenticated_requester_id="intruder",
             voice_asset_id="voice-asset-1", text="No.", purpose="movies",
         )
@@ -99,7 +112,7 @@ def test_voice_synthesis_denies_non_owner_and_revoked_consent(consent_store):
         tenant_id="tenant-1", authenticated_actor_id="voice-owner", asset_id="voice-asset-1"
     )
     with pytest.raises(ConsentPolicyError, match="revoked"):
-        studio.synthesize(
+        synthesize_with_disclosure(studio, 
             tenant_id="tenant-1", authenticated_requester_id="voice-owner",
             voice_asset_id="voice-asset-1", text="No.", purpose="movies",
         )
@@ -113,7 +126,7 @@ def test_commercial_generation_requires_commercial_scope(consent_store):
         voice_asset_id="voice-asset-1", reference_audio=wav_bytes(), purpose="movies",
     )
     with pytest.raises(ConsentPolicyError, match="commercial use not permitted"):
-        studio.synthesize(
+        synthesize_with_disclosure(studio, 
             tenant_id="tenant-1", authenticated_requester_id="voice-owner",
             voice_asset_id="voice-asset-1", text="Commercial use denied.",
             purpose="movies", require_commercial=True,
@@ -146,7 +159,7 @@ def test_generation_rejects_wrong_modality(consent_store):
     )
     studio = VoiceStudio(consent_store, DeterministicEngine())
     with pytest.raises(ConsentPolicyError, match="not a voice"):
-        studio.synthesize(
+        synthesize_with_disclosure(studio, 
             tenant_id="tenant-1", authenticated_requester_id="voice-owner",
             voice_asset_id="voice-asset-1", text="Wrong modality.", purpose="movies",
         )
@@ -165,7 +178,7 @@ def test_output_is_rejected_when_engine_returns_corrupt_audio(consent_store):
         voice_asset_id="voice-asset-1", reference_audio=wav_bytes(), purpose="movies",
     )
     with pytest.raises(VoiceStudioError, match="invalid WAV"):
-        studio.synthesize(
+        synthesize_with_disclosure(studio, 
             tenant_id="tenant-1", authenticated_requester_id="voice-owner",
             voice_asset_id="voice-asset-1", text="Must fail.", purpose="movies",
         )
@@ -274,7 +287,7 @@ def test_revocation_during_generation_discards_output(consent_store):
         voice_asset_id="voice-asset-1", reference_audio=wav_bytes(), purpose="movies",
     )
     with pytest.raises(ConsentPolicyError, match="revoked"):
-        studio.synthesize(
+        synthesize_with_disclosure(studio, 
             tenant_id="tenant-1", authenticated_requester_id="voice-owner",
             voice_asset_id="voice-asset-1", text="Discard this output.", purpose="movies",
         )
@@ -293,7 +306,7 @@ def test_generated_silence_is_rejected(consent_store):
         voice_asset_id="voice-asset-1", reference_audio=wav_bytes(), purpose="movies",
     )
     with pytest.raises(VoiceStudioError, match="silent"):
-        studio.synthesize(
+        synthesize_with_disclosure(studio, 
             tenant_id="tenant-1", authenticated_requester_id="voice-owner",
             voice_asset_id="voice-asset-1", text="No silence.", purpose="movies",
         )
