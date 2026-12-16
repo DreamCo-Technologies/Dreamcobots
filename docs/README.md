@@ -3,6 +3,8 @@
 This is the human entry point for the repository's Markdown documentation. It complements the full path inventory, existing status catalogs, Markdown requirements audit, and implementation-gap tooling. It does not replace any of them.
 
 ## Start here
+
+- [Consolidated Source Compendium](CONSOLIDATED_SOURCE_COMPENDIUM.md) — nine complete source documents combined verbatim with SHA provenance; originals retained.
 ## Knowledge base navigation (new canonical entry points)
 
 - [Knowledge Base Home](KNOWLEDGE_BASE_HOME.md) — role-based navigation.

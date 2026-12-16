@@ -2,6 +2,10 @@
 
 > A subject-oriented synthesis and routing guide built from the current repository architecture and engineering contracts. This handbook reduces repeated discovery; it does not replace or delete original specifications. When a summary and a source contract differ, the linked canonical source wins.
 
+## Verbatim source compendium
+
+- [Consolidated Source Compendium](CONSOLIDATED_SOURCE_COMPENDIUM.md) — full-text, provenance-preserving compilation of nine architecture, ownership, governance, training, rights and traceability documents. Originals remain intact.
+
 ## 1. System identity and architecture
 
 DreamCo is a governed AI workbench and software ecosystem. Buddy is its task router, learning interface, repository assistant and coordinator. The repository contains user interfaces, backend services, shared contracts, specialist catalogs, training systems, governance controls, evaluation tools and evidence records.
