@@ -125,6 +125,8 @@ def main() -> int:
     report = build_report(issues, args.repository)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    args.bootcamp_out.parent.mkdir(parents=True, exist_ok=True)
+    args.bootcamp_out.write_text(json.dumps(report["bootcamp_learning_queue"], indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({k: report[k] for k in ("repository", "case_count", "source_issue_count", "deduplicated_count")}, sort_keys=True))
     return 0
 
