@@ -33,6 +33,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    env:
+      PYTHONPATH: ${{ github.workspace }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -67,7 +69,9 @@ jobs:
             tests/test_buddy_connector_capability_audit.py \
             tests/test_buddy_daily_package_builder.py \
             tests/test_buddy_daily_learning_cycle.py \
-            tests/test_render_buddy_training_readiness.py
+            tests/test_render_buddy_training_readiness.py \
+            tests/test_buddy_trusted_daily_distillation_workflow.py \
+            tests/test_daily_pipeline_module_entrypoints.py
       - name: Authenticate read-only organization inventory
         id: github_auth
         if: github.event_name != 'workflow_dispatch' || inputs.run_mode != 'prepare_package_run'
@@ -83,19 +87,19 @@ jobs:
           GH_TOKEN: ${{ secrets.DREAMCO_PORTFOLIO_READ_TOKEN || github.token }}
         run: |
           set -euo pipefail
-          python tools/dreamco_portfolio_scan.py --org DreamCo-Technologies --max-pages 20 --workflow-days 30 \
+          python -m tools.dreamco_portfolio_scan --org DreamCo-Technologies --max-pages 20 --workflow-days 30 \
             --out-json reports/dreamco-portfolio-scan.json \
             --out-markdown reports/DREAMCO_PORTFOLIO_HEALTH.md \
             --out-learning-queue reports/buddy-portfolio-bootcamp-queue.json
       - name: Scan source files and attach exact source links
         id: source_scan
-        if: github.event_name != 'workflow_dispatch' || inputs.run_mode != 'prepare_package_run'
+        if: (github.event_name != 'workflow_dispatch' || inputs.run_mode != 'prepare_package_run') && steps.metadata_scan.outcome == 'success'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.DREAMCO_PORTFOLIO_READ_TOKEN || github.token }}
         run: |
           set -euo pipefail
-          python tools/dreamco_portfolio_source_scan.py \
+          python -m tools.dreamco_portfolio_source_scan \
             --portfolio-report reports/dreamco-portfolio-scan.json \
             --queue reports/buddy-portfolio-bootcamp-queue.json \
             --out reports/dreamco-portfolio-source-scan.json \
@@ -103,10 +107,10 @@ jobs:
             --out-queue reports/buddy-portfolio-bootcamp-queue.json
       - name: Prepare source-linked repair requests for Buddy Bootcamp
         id: bootcamp_intake
-        if: github.event_name != 'workflow_dispatch' || inputs.run_mode != 'prepare_package_run'
+        if: (github.event_name != 'workflow_dispatch' || inputs.run_mode != 'prepare_package_run') && steps.source_scan.outcome == 'success'
         continue-on-error: true
         run: |
-          python buddy/bootcamp/portfolio_repair_intake.py \
+          python -m buddy.bootcamp.portfolio_repair_intake \
             --queue reports/buddy-portfolio-bootcamp-queue.json \
             --out reports/buddy-portfolio-learning-requests.json
       - name: Audit connector and data-portability capability without reading user data
@@ -114,7 +118,7 @@ jobs:
         if: github.event_name != 'workflow_dispatch' || inputs.run_mode != 'prepare_package_run'
         continue-on-error: true
         run: |
-          python tools/buddy_connector_capability_audit.py \
+          python -m tools.buddy_connector_capability_audit \
             --root . \
             --out-json reports/buddy-connector-capability-audit.json \
             --out-markdown reports/BUDDY_CONNECTOR_CAPABILITY_AUDIT.md
@@ -123,7 +127,7 @@ jobs:
         if: github.event_name != 'workflow_dispatch' || inputs.run_mode != 'prepare_package_run'
         continue-on-error: true
         run: |
-          python tools/dreamco_division_mastery_orchestrator.py
+          python -m tools.dreamco_division_mastery_orchestrator
       - name: Run trusted signed-evidence verifier
         id: distillation_rollup
         if: github.event_name != 'workflow_dispatch' || inputs.run_mode != 'prepare_package_run'
@@ -132,18 +136,21 @@ jobs:
           BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY: ${{ secrets.BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY }}
         run: |
           set -euo pipefail
-          test -n "$BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY"
-          python buddy/learning/daily_distillation_measurements.py \
+          if [ -z "$BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY" ]; then
+            echo "::error::Required repository Actions secret BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY is not configured. Add the HMAC signing key in repository Settings > Secrets and variables > Actions. Verification remains blocked; no fallback key is generated."
+            exit 1
+          fi
+          python -m buddy.learning.daily_distillation_measurements \
             --registry config/model-fleet-120-registry.json \
             --events buddy/learning/daily_distillation_events.json \
             --evidence-root artifacts/daily-distillation-evidence \
             --out artifacts/daily-distillation-report.json
       - name: Render per-target training readiness and blockers for all 120 models
         id: training_readiness_report
-        if: github.event_name != 'workflow_dispatch' || inputs.run_mode != 'prepare_package_run'
+        if: (github.event_name != 'workflow_dispatch' || inputs.run_mode != 'prepare_package_run') && steps.training_plan.outcome == 'success' && steps.distillation_rollup.outcome == 'success'
         continue-on-error: true
         run: |
-          python tools/render_buddy_training_readiness.py \
+          python -m tools.render_buddy_training_readiness \
             --queue artifacts/division-mastery/division-mastery-queue.json \
             --distillation-report artifacts/daily-distillation-report.json \
             --out-json reports/buddy-120-training-readiness.json \
@@ -153,18 +160,18 @@ jobs:
         if: github.event_name != 'workflow_dispatch' || inputs.run_mode == 'build_daily_packages'
         continue-on-error: true
         run: |
-          python buddy/bootcamp/daily_package_builder.py \
+          python -m buddy.bootcamp.daily_package_builder \
             --registry config/model-fleet-120-registry.json \
             --out artifacts/buddy-daily-bootcamp \
             --workflow-url https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-trusted-daily-distillation.yml \
             --progress buddy/bootcamp/mastery_progress.json
       - name: Build daily learning, benchmark, and grading queue for every repository and all 120 models
         id: daily_learning_cycle
-        if: github.event_name != 'workflow_dispatch' || inputs.run_mode == 'build_daily_packages'
+        if: (github.event_name != 'workflow_dispatch' || inputs.run_mode == 'build_daily_packages') && steps.metadata_scan.outcome == 'success' && steps.package_builder_full.outcome == 'success'
         continue-on-error: true
         run: |
           python -m py_compile buddy/bootcamp/daily_learning_cycle.py
-          python buddy/bootcamp/daily_learning_cycle.py \
+          python -m buddy.bootcamp.daily_learning_cycle \
             --portfolio reports/dreamco-portfolio-scan.json \
             --catalog artifacts/buddy-daily-bootcamp/catalog.json \
             --out-json artifacts/buddy-daily-learning-cycle.json \
@@ -177,7 +184,7 @@ jobs:
           SELECTED_MODEL_ID: ${{ inputs.model_id }}
           SELECTED_PACKAGE_ID: ${{ inputs.package_id }}
         run: |
-          python buddy/bootcamp/daily_package_builder.py \
+          python -m buddy.bootcamp.daily_package_builder \
             --registry config/model-fleet-120-registry.json \
             --out artifacts/buddy-daily-bootcamp \
             --workflow-url https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-trusted-daily-distillation.yml \
@@ -186,7 +193,7 @@ jobs:
             --package-id "$SELECTED_PACKAGE_ID"
       - name: Prepare selected package run request (execution remains separately blocked)
         id: package_run_request
-        if: github.event_name == 'workflow_dispatch' && inputs.run_mode == 'prepare_package_run'
+        if: github.event_name == 'workflow_dispatch' && inputs.run_mode == 'prepare_package_run' && steps.package_builder_selected.outcome == 'success'
         continue-on-error: true
         env:
           SELECTED_MODEL_ID: ${{ inputs.model_id }}

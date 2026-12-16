@@ -321,7 +321,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
 
     def test_production_trainer_rejects_non_v2_recipe_before_optimizer_steps(self):
         with tempfile.TemporaryDirectory() as temp:
-            with self.assertRaisesRegex(PermissionError, "validated exact 45M native recipe contract"):
+            with self.assertRaisesRegex(PermissionError, "native optimizer steps require the validated exact 45M v2 recipe contract"):
                 module.train_local_stage(
                     "pretrain", {"mode": "scratch"}, {}, Path(temp) / "tokenizer",
                     None, None, Path(temp) / "checkpoint",
