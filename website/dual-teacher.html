@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buddy Dual Teacher Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#10131a;--panel:#191f2b;--line:#30394a;--ink:#f3f6fc;--muted:#aab5c7;--accent:#82b4ff;--good:#75d6a2;--warn:#f0c879}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{padding:24px max(20px,calc((100vw - 1120px)/2));border-bottom:1px solid var(--line);background:#151b25}
+main{max-width:1120px;margin:auto;padding:24px 20px 60px}h1{font-size:clamp(26px,4vw,38px);margin:0}h2{font-size:20px;margin:0 0 14px}p{color:var(--muted)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}.tab,button{border:1px solid var(--line);background:#222b3a;color:var(--ink);padding:10px 14px;border-radius:10px;cursor:pointer}.tab[aria-selected=true],button.primary{background:#28528b;border-color:#477fbe}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}input,textarea,select{width:100%;background:#101722;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:11px;font:inherit}textarea{min-height:90px;resize:vertical}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.hidden{display:none!important}.status{padding:10px 12px;border-radius:8px;background:#202a39;color:var(--muted);margin:12px 0}.lesson{border-top:1px solid var(--line);padding:14px 0}.lesson:first-child{border:0}.meta{font-size:12px;color:var(--muted)}.pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:2px 8px;font-size:12px;color:var(--good)}
+</style>
+</head>
+<body>
+<header><div style="max-width:1120px;margin:auto"><div class="meta">DREAMCO · LEARNING STUDIO</div><h1>Buddy Dual Teacher</h1><p>One learning space for human students, educators, and AI-model training—with evidence kept separate from assumptions.</p></div></header>
+<main>
+<div id="session" class="status" role="status">Checking authenticated session…</div>
+<nav aria-label="Studio sections">
+<button class="tab" data-tab="student" aria-selected="true">Student workspace</button>
+<button class="tab" data-tab="educator" aria-selected="false">Educator studio</button>
+<button class="tab" data-tab="progress" aria-selected="false">My progress</button>
+</nav>
+<section id="student">
+<div class="panel"><h2>Assigned lessons</h2><p>Lessons assigned to your authenticated account appear here.</p><div id="student-lessons">Loading lessons…</div></div>
+<div class="panel"><h2>Submit your work</h2><p id="selected-lesson">Choose an assigned lesson to begin.</p><textarea id="answer" placeholder="Write your answer or demonstration…"></textarea><div class="actions"><button class="primary" id="submit-answer">Submit assessment</button></div><div id="submission-result" class="status" aria-live="polite">Assessment results are evidence-backed only when a verified grader is configured.</div></div>
+</section>
+<section id="educator" class="hidden">
+<div class="panel"><h2>Create a lesson</h2><p>Educator access is checked by the server. Human lessons require three progressive hints. Model training exports remain gated by rights, provenance, privacy review, and split assignment.</p>
+<label for="topic">Lesson topic</label><input id="topic" maxlength="240" placeholder="e.g. Build and test a REST API">
+<label for="audience">Audience</label><select id="audience"><option value="both">Human students and AI model</option><option value="human">Human students</option><option value="ai_model">AI model training</option></select>
+<label for="script">Teaching explanation / lesson script</label><textarea id="script" placeholder="Explain the concept, steps, examples, and expected result."></textarea>
+<div class="grid"><div><label for="hint1">Progressive hint 1</label><input id="hint1"></div><div><label for="hint2">Progressive hint 2</label><input id="hint2"></div><div><label for="hint3">Progressive hint 3</label><input id="hint3"></div></div>
+<label for="assigned">Assigned student IDs (comma-separated)</label><input id="assigned" placeholder="IDs from your authenticated tenant">
+<label for="prompt">Model training prompt</label><textarea id="prompt"></textarea>
+<label for="completion">Expected model completion</label><textarea id="completion"></textarea>
+<label for="testcode">Verification test code</label><textarea id="testcode"></textarea>
+<div class="grid"><div><label for="split">Dataset split</label><select id="split"><option>unassigned</option><option>train</option><option>validation</option><option>holdout</option></select></div><div><label for="license">Source license</label><select id="license"><option value="">Not attested</option><option>CC0-1.0</option><option>MIT</option><option>Apache-2.0</option><option>BSD-2-Clause</option><option>BSD-3-Clause</option><option>CC-BY-4.0</option></select></div></div>
+<label for="provenance">HTTPS source provenance</label><input id="provenance" placeholder="https://…">
+<label><input id="rights" type="checkbox" style="width:auto"> I have verified the rights to use this content for training.</label>
+<label><input id="privacy" type="checkbox" style="width:auto"> Privacy review completed.</label>
+<label for="attribution">Attribution notice (required for CC-BY-4.0)</label><input id="attribution">
+<div class="actions"><button class="primary" id="create-lesson">Create lesson</button><button id="refresh-educator">Refresh lessons</button></div>
+<div id="create-result" class="status" aria-live="polite">No lesson created yet.</div></div>
+<div class="panel"><h2>Lessons you teach</h2><div id="educator-lessons">Loading lessons…</div></div>
+</section>
+<section id="progress" class="hidden"><div class="panel"><h2>Learning progress</h2><div id="progress-data">Loading progress…</div></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let selectedLesson=null;let sessionRole="student";
+async function api(path,options={}){const response=await fetch("/api/dual-teacher"+path,{credentials:"same-origin",headers:{"Content-Type":"application/json",...(options.headers||{})},...options});const data=await response.json().catch(()=>({detail:"Server returned a non-JSON response."}));if(!response.ok)throw new Error(typeof data.detail==="string"?data.detail:JSON.stringify(data.detail||data));return data}
+function message(id,text){$(id).textContent=text}
+function lessonCard(entry,educator=false){const lesson=entry.lesson;const el=document.createElement("div");el.className="lesson";const title=document.createElement("strong");title.textContent=lesson.topic;const meta=document.createElement("div");meta.className="meta";meta.textContent=lesson.lesson_id+" · "+lesson.audience;const body=document.createElement("p");body.textContent=lesson.human_script||"Model-training lesson";el.append(title,meta,body);if(!educator){const b=document.createElement("button");b.textContent="Open lesson";b.onclick=()=>{selectedLesson=lesson.lesson_id;message("selected-lesson",lesson.topic+" — "+lesson.human_script)};el.append(b)}return el}
+async function refreshLessons(){try{const data=await api("/lessons");$("student-lessons").replaceChildren();$("educator-lessons").replaceChildren();for(const entry of data.lessons){$("student-lessons").append(lessonCard(entry,false));if(entry.is_educator)$("educator-lessons").append(lessonCard(entry,true))}if(!data.lessons.length){message("student-lessons","No lessons are assigned to this account yet.");message("educator-lessons","No lessons created by this educator yet.")}}catch(e){message("student-lessons","Unable to load lessons: "+e.message);message("educator-lessons","Unable to load lessons: "+e.message)}}
+async function refreshProgress(){try{const p=await api("/progress");message("progress-data",JSON.stringify(p,null,2))}catch(e){message("progress-data","Progress unavailable: "+e.message)}}
+async function init(){try{const s=await api("/session");sessionRole=s.role;message("session","Authenticated · "+s.role+" · "+s.user_id);document.querySelector('[data-tab="educator"]').classList.toggle("hidden",s.role!=="educator")}catch(e){message("session","Authentication/API not configured: "+e.message+" — no unauthenticated fallback is available.")}await refreshLessons();await refreshProgress()}
+document.querySelectorAll(".tab").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",String(x===button)));["student","educator","progress"].forEach(id=>$(id).classList.toggle("hidden",id!==button.dataset.tab))}));
+$("submit-answer").onclick=async()=>{if(!selectedLesson){message("submission-result","Choose a lesson first.");return}try{const result=await api("/lessons/"+encodeURIComponent(selectedLesson)+"/submit",{method:"POST",body:JSON.stringify({answer:$("answer").value})});message("submission-result",JSON.stringify(result.grade));await refreshProgress()}catch(e){message("submission-result","Submission failed: "+e.message)}};
+$("create-lesson").onclick=async()=>{const payload={topic:$("topic").value,audience:$("audience").value,human_script:$("script").value,human_hints:[$("hint1").value,$("hint2").value,$("hint3").value],assigned_student_ids:$("assigned").value.split(",").map(x=>x.trim()).filter(Boolean),model_training_prompt:$("prompt").value,model_target_completion:$("completion").value,verification_test_code:$("testcode").value,dataset_split:$("split").value,training_rights_confirmed:$("rights").checked,source_license:$("license").value||null,source_provenance:$("provenance").value||null,privacy_reviewed:$("privacy").checked,attribution_notice:$("attribution").value||null};try{const result=await api("/lessons",{method:"POST",body:JSON.stringify(payload)});message("create-result","Created "+result.lesson.lesson_id+" · SHA-256 "+result.payload_sha256);await refreshLessons()}catch(e){message("create-result","Lesson creation failed: "+e.message)}};
+$("refresh-educator").onclick=refreshLessons;init();
+</script>
+</body></html>
