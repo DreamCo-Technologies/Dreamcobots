@@ -43,6 +43,10 @@ class RunEverythingNowTests(unittest.TestCase):
         self.assertLess(names.index("live_user_readiness"), names.index("system_progress"))
         module.validate_plan(steps)
 
+    def test_standard_and_maximum_modes_run_the_complete_pipeline(self) -> None:
+        module = importlib.import_module("tools.run_everything_now")
+        self.assertEqual(module.select_steps("standard"), module.select_steps("maximum"))
+
     def test_timeout_is_recorded_as_a_failure_without_aborting_the_audit(self) -> None:
         module = importlib.import_module("tools.run_everything_now")
         import subprocess
