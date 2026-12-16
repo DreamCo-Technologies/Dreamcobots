@@ -7,10 +7,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sqlite3
 import time
-from contextlib import contextmanager
 import uuid
+from contextlib import contextmanager
 from dataclasses import asdict
 from pathlib import Path
 from typing import Callable
@@ -103,6 +104,8 @@ def create_dual_teacher_router(
           FOREIGN KEY(tenant_id, lesson_id) REFERENCES dual_teacher_lessons(tenant_id, lesson_id)
         );
         """)
+
+    os.chmod(db_path, 0o600)
 
     def require_educator(principal: AuthenticatedPrincipal):
         if educator_authorizer(principal) is not True:
