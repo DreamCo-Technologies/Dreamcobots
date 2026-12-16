@@ -116,7 +116,9 @@ jobs:
         with:
           name: run-everything-now-${{ github.run_id }}
           path: |
+            artifacts/run-all/**
             config/generated/*.json
+            config/generated/model-fleet-120-checkpoint-audit.json
             artifacts/workflow-inventory.json
             reports/ACTIONS_HEALTH_REPORT.md
             reports/ACTIONS_LIVE_HEALTH.md
@@ -141,16 +143,3 @@ jobs:
           if not p.exists(): raise SystemExit(1)
           raise SystemExit(1 if json.loads(p.read_text()).get('failed') else 0)
           PY
-      - name: Retain Run All evidence bundle
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: dreamco-run-all-evidence-${{ github.run_id }}
-          path: |
-            artifacts/run-all/**
-            artifacts/workflow-inventory.json
-            config/generated/run-everything-now-latest.json
-            config/generated/model-fleet-120-checkpoint-audit.json
-            reports/RUN_EVERYTHING_NOW.md
-          if-no-files-found: warn
-          retention-days: 30
