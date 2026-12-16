@@ -7,7 +7,6 @@ reference asset before calling this engine.
 from __future__ import annotations
 
 import io
-import os
 import platform
 import tempfile
 import threading
