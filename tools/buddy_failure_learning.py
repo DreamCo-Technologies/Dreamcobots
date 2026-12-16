@@ -16,6 +16,8 @@ ROUTES={
  "documentation":[41,48],"deterministic-test-fixture":[63,41],
  "test":[63,41],"data":[7,41],"database":[7,4],
  "deployment":[4,19],"infrastructure":[4,19],"benchmark":[47,63],
+ "workflow":[41,63],"integration":[4,41],"runtime":[4,19],
+ "quality":[63,41],"accessibility":[63,41],"other":[62,41],
  "unknown":[62,41]
 }
 def _clean(value:Any)->str:return re.sub(r"\s+"," ",str(value or "").strip().lower())
