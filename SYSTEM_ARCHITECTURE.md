@@ -1,5 +1,8 @@
 # DreamCo Empire OS
 
+> **Status: historical architecture snapshot — reconciliation required.** Preserve this document for its original product and implementation context, but do not treat its bot/division/provider counts, “full autonomy” wording, named integrations, API inventory, database-table count, or deployment claims as current verified facts. This file contains multiple incompatible historical bot totals internally and predates the current evidence-first governance and the owner-approved 120-independent-model target. For current architectural boundaries, start with [ARCHITECTURE.md](ARCHITECTURE.md), [Repository Status and Testing Guide](docs/REPOSITORY_STATUS_AND_TESTING_GUIDE.md), and the [canonical 120-model fleet contract](docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md). Reconcile individual claims against current source, tests, runtime receipts, and exact commit SHAs before reusing them.
+
+
 ## Overview
 DreamCo Empire OS is a 6-layer autonomous wealth-generation system orchestrating over 875+ AI bots across 45 divisions (including the new DreamAgents autonomous agent division). Its primary purpose is revenue generation through a SaaS model, covering a vast array of job categories, including specialized areas like crypto, payments, coding, business launch, and loan services. The system features three autonomy modes (Guided, Semi-Autonomous, Full Autonomy) and provides comprehensive bot tracking and metrics. The vision is to offer a powerful, adaptive, and revenue-focused AI ecosystem.
 
