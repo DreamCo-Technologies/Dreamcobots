@@ -47,7 +47,9 @@ class GameTitanStudioCoreTests(unittest.TestCase):
         with self.assertRaisesRegex(StudioValidationError, "remain offline"):
             self.core.validate_scene(scene)
         with self.assertRaisesRegex(StudioValidationError, "exactly"):
-            self.core.add_object(self.scene, object_id="remote", kind="box", asset_url="https://example.invalid/a.glb")
+            scene_with_object = self.core.add_object(self.scene, object_id="remote", kind="box")
+            scene_with_object["objects"][0]["asset_url"] = "https://example.invalid/a.glb"
+            self.core.validate_scene(scene_with_object)
 
     def test_project_manifest_hashes_canonical_scene(self):
         scene = self.core.add_object(self.scene, object_id="spawn-1", kind="spawn")
