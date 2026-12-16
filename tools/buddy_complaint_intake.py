@@ -3,9 +3,11 @@
 from __future__ import annotations
 import argparse, hashlib, json, re
 from collections import defaultdict
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse\n\nfrom tools.buddy_failure_learning import route_masterbots
+from urllib.parse import urlparse
+from tools.buddy_failure_learning import route_masterbots
 
 SCHEMA = "dreamco.buddy.complaint_operations.v1"
 MAX_ISSUES = 5000
@@ -83,7 +85,10 @@ def build_report(issues: list[dict[str, Any]], repository: str, generated_at: st
         cases.append({
             "case_id": f"BC-{fingerprint}", "fingerprint": fingerprint, "repository": repository,
             "source_issues": sources, "source_count": len(sources), "failure_family": first["failure_family"],
-            "severity": first["severity"], "priority": first["priority"],\n            "primary_masterbot_id": route_masterbots(first["failure_family"])[0],\n            "collaborating_masterbot_ids": route_masterbots(first["failure_family"])[1:],\n            "lifecycle": "detected",
+            "severity": first["severity"], "priority": first["priority"],
+            "primary_masterbot_id": route_masterbots(first["failure_family"])[0],
+            "collaborating_masterbot_ids": route_masterbots(first["failure_family"])[1:],
+            "lifecycle": "detected",
             "next_action": "reproduce_and_confirm_root_cause",
             "reproduction": {"status": "not_attempted", "evidence": []},
             "repair": {"status": "not_started", "pull_request": None, "commit_sha": None},
@@ -91,12 +96,21 @@ def build_report(issues: list[dict[str, Any]], repository: str, generated_at: st
             "training": {"eligible": False, "reason": "Untrusted complaint text requires privacy, rights, and human review."},
             "automatic_source_mutation_allowed": False, "issue_closure_allowed": False,
         })
+    bootcamp_tasks = [{
+        "task_id": case["case_id"], "repository": repository,
+        "source_url": case["source_issues"][0]["url"], "source_issue": case["source_issues"][0]["url"],
+        "source_title": case["source_issues"][0]["title"], "failure_family": case["failure_family"],
+        "severity": case["severity"], "priority": case["priority"], "training_eligible": False,
+        "rights_status": "REVIEW_REQUIRED",
+        "learning_objective": "Reproduce and diagnose the user-reported defect with an isolated regression test.",
+    } for case in cases]
     return {
         "schema": SCHEMA, "repository": repository, "generated_at": generated_at or datetime.now(timezone.utc).isoformat(),
         "case_count": len(cases), "source_issue_count": sum(c["source_count"] for c in cases),
         "deduplicated_count": sum(max(0, c["source_count"] - 1) for c in cases),
         "coverage": {"source": "GitHub open issues", "complete": True, "limit": MAX_ISSUES},
         "cases": cases,
+        "bootcamp_learning_queue": {"schema": "dreamco.buddy.portfolio_bootcamp_queue.v1", "tasks": bootcamp_tasks},
         "truth_boundary": "Intake is not diagnosis, reproduction, repair, test pass, deployment, or production verification. Issue text is never executed.",
     }
 
