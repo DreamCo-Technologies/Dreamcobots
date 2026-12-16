@@ -53,7 +53,7 @@ def read_tree(root: Path, commit: str) -> dict[str, tuple[str, str]]:
 
 def read_index(root: Path) -> dict[str, str]:
     raw = subprocess.run(
-        ["git", "ls-files", "-s", "-z", "--", "*.md"],
+        ["git", "ls-files", "-s", "-z"],
         cwd=root,
         capture_output=True,
         check=False,
@@ -67,7 +67,8 @@ def read_index(root: Path) -> dict[str, str]:
         metadata, raw_path = item.split(b"\t", 1)
         fields = metadata.decode("ascii").split()
         path = raw_path.decode("utf-8", "surrogateescape")
-        entries[path] = fields[1]
+        if path.lower().endswith(".md"):
+            entries[path] = fields[1]
     return entries
 
 
@@ -94,7 +95,7 @@ def validate_catalog(catalog: dict[str, Any], root: Path = ROOT) -> list[str]:
         return ["catalog.categories must be an array"]
 
     source_commit = catalog.get("source_commit")
-    if not isinstance(source_commit, str) or len(source_commit) != 40:
+    if not isinstance(source_commit, str) or not __import__("re").fullmatch(r"[0-9a-f]{40}", source_commit):
         errors.append("source_commit must be a full 40-character commit SHA")
         return errors
 
@@ -133,7 +134,7 @@ def validate_catalog(catalog: dict[str, Any], root: Path = ROOT) -> list[str]:
             errors.append("document entries must be objects")
             continue
         path = document.get("path")
-        if not isinstance(path, str) or not path.endswith(".md"):
+        if not isinstance(path, str) or not path.lower().endswith(".md"):
             errors.append(f"invalid Markdown source path: {path!r}")
             continue
         if path.startswith(GENERATED_PREFIX):
@@ -192,7 +193,7 @@ def validate_catalog(catalog: dict[str, Any], root: Path = ROOT) -> list[str]:
 
     indexed_source_paths = {
         path for path in source_tree
-        if path.endswith(".md") and not path.startswith(GENERATED_PREFIX)
+        if path.lower().endswith(".md") and not path.startswith(GENERATED_PREFIX)
     }
     catalog_paths = {doc.get("path") for doc in documents if isinstance(doc, dict)}
     if catalog_paths != indexed_source_paths:
@@ -205,7 +206,7 @@ def validate_catalog(catalog: dict[str, Any], root: Path = ROOT) -> list[str]:
 
     current_source_paths = {
         path for path in current_index
-        if path.endswith(".md") and not path.startswith(GENERATED_PREFIX)
+        if path.lower().endswith(".md") and not path.startswith(GENERATED_PREFIX)
     }
     if current_source_paths != catalog_paths:
         errors.append("current tracked Markdown inventory differs from catalog; regenerate the catalog")
