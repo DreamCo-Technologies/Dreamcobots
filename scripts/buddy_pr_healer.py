@@ -6,12 +6,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 from buddy.learning.repair_distiller import distill_verified_repair
 
 API = "https://api.github.com"
 REPO = os.environ.get("GITHUB_REPOSITORY", "DreamCo-Technologies/Dreamcobots")
 TOKEN = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
-OUT = Path("artifacts/pr_healing_receipt.json")
+OUT = ROOT / "artifacts/pr_healing_receipt.json"
 LESSONS = Path("data/training/self_healing_lessons.jsonl")
 FAILURES = {"failure", "timed_out"}
 SECRET_PATTERNS = [
@@ -346,7 +350,7 @@ def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=80)
-    parser.add_argument("--repo-root", type=Path, default=Path.cwd())
+    parser.add_argument("--repo-root", type=Path, default=ROOT)
     parser.add_argument("--max-seconds", type=int, default=16200)
     args = parser.parse_args()
     if not 1 <= args.limit <= 80: parser.error("--limit must be between 1 and 80")
