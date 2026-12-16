@@ -183,6 +183,8 @@ jobs:
         run: python3 -m pytest -q tests/test_builder_bot_taxonomy_index.py
       - name: Test hourly issue taxonomy, pagination, and PR traceability
         run: python3 -m pytest -q tests/test_buddy_hourly_reconciliation.py
+      - name: Test daily portfolio pipeline module entrypoints
+        run: python3 -m pytest -q tests/test_daily_pipeline_module_entrypoints.py
       - name: Test unified Actions Issues and builder-agent incident orchestration
         run: python3 -m pytest -q tests/test_buddy_repair_orchestrator.py
       - name: Test bounded transient Actions failure classifier
