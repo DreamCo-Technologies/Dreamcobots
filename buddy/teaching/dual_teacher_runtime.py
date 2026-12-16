@@ -86,7 +86,11 @@ def voice_studio(request: Request):
         "BUDDY_QWEN3_TTS_MODEL_ID",
         "mlx-community/Qwen3-TTS-12Hz-0.6B-Base-8bit",
     )
-    engine = Qwen3MLXSpeechEngine(model_id=model_id)
+    engine = Qwen3MLXSpeechEngine(
+        model_id=model_id,
+        model_path=os.getenv("BUDDY_QWEN3_TTS_MODEL_PATH") or None,
+        revision=os.getenv("BUDDY_QWEN3_TTS_REVISION") or None,
+    )
     configured = VoiceStudio(consent_store, engine)
     request.app.state.voice_studio = configured
     return configured
