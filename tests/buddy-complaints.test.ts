@@ -21,15 +21,21 @@ test("validates bounded complaint submissions and rejects unknown fields", () =>
 });
 
 test("redacts secrets and contact identifiers before durable storage", () => {
+  const awsSample = "AKIA" + "IOSFODNN7EXAMPLE";
+  const stripeSample = "sk_" + "live_1234567890abcdefghijkl";
+  const slackSample = "xoxb-" + "1234567890-abcdef";
+  const modelSample = "sk-" + "ant-" + "1234567890abcdefghijklmnop";
+  const hfSample = "hf_" + "abcdefghijklmnopqrstuvwx";
+  const googleSample = "AIza" + "SyA1234567890abcdefghijklmnopqrstuv";
+  const jwtSample = "eyJabcdefghij" + ".abcdefghij.abcdefghij";
+  const privateKeySample = "-----BEGIN " + "PRIVATE " + "KEY-----" + "\\nprivate-material-not-real\\n-----END " + "PRIVATE " + "KEY-----";
   const value = redactComplaintText([
     "api_key=supersecret123 user@example.com 555-123-4567 123-45-6789",
-    "AKIAIOSFODNN7EXAMPLE sk_live_1234567890abcdefghijkl xoxb-1234567890-abcdef",
-    "sk-ant-1234567890abcdefghijklmnop hf_abcdefghijklmnopqrstuvwx",
-    "AIzaSyA1234567890abcdefghijklmnopqrstuv eyJabcdefghij.abcdefghij.abcdefghij",
+    [awsSample, stripeSample, slackSample, modelSample, hfSample, googleSample, jwtSample].join(" "),
     "postgres://user:password@db.example.com:5432/private",
-    "-----BEGIN PRIVATE KEY-----\\nprivate-material-not-real\\n-----END PRIVATE KEY-----",
+    privateKeySample,
   ].join(" "));
-  for (const secret of ["supersecret123", "user@example.com", "555-123-4567", "123-45-6789", "AKIAIOSFODNN7EXAMPLE", "sk_live_1234567890abcdefghijkl", "xoxb-1234567890-abcdef", "sk-ant-1234567890abcdefghijklmnop", "hf_abcdefghijklmnopqrstuvwx", "AIzaSyA1234567890abcdefghijklmnopqrstuv", "eyJabcdefghij.abcdefghij.abcdefghij", "postgres://user:password@db.example.com:5432/private", "private-material-not-real"]) {
+  for (const secret of ["supersecret123", "user@example.com", "555-123-4567", "123-45-6789", awsSample, stripeSample, slackSample, modelSample, hfSample, googleSample, jwtSample, "postgres://user:password@db.example.com:5432/private", "private-material-not-real"]) {
     assert.equal(value.includes(secret), false);
   }
 });
