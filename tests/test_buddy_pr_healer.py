@@ -35,7 +35,6 @@ def test_root_cause_does_not_treat_approval_gate_as_code_failure() -> None:
     assert root_cause(pr, "") == ["blocked_workflow_approval"]
 
 
-
 def test_pytest_gate_keeps_runner_temp_dirs_outside_source_snapshot(tmp_path: Path, monkeypatch) -> None:
     real_run = subprocess.run
 
@@ -56,6 +55,7 @@ def test_pytest_gate_keeps_runner_temp_dirs_outside_source_snapshot(tmp_path: Pa
     assert passed
     assert count == 1
     assert "1 passed" in output
+
 
 def test_pytest_gate_rejects_empty_collection(tmp_path: Path, monkeypatch) -> None:
     real_run = subprocess.run
