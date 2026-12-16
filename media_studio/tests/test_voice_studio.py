@@ -96,6 +96,21 @@ def test_enroll_and_synthesize_uses_encrypted_reference_and_returns_verified_met
     assert result.audio.startswith(b"RIFF")
 
 
+def test_voice_synthesis_requires_explicit_disclosure_and_attribution(consent_store):
+    grant_voice_consent(consent_store)
+    studio = VoiceStudio(consent_store, DeterministicEngine())
+    studio.enroll_reference(
+        tenant_id="tenant-1", authenticated_owner_id="voice-owner",
+        voice_asset_id="voice-asset-1", reference_audio=wav_bytes(), purpose="movies",
+    )
+    with pytest.raises(ConsentPolicyError, match="synthetic-media disclosure missing"):
+        studio.synthesize(
+            tenant_id="tenant-1", authenticated_requester_id="voice-owner",
+            voice_asset_id="voice-asset-1", text="Must remain blocked.",
+            purpose="movies",
+        )
+
+
 def test_voice_synthesis_denies_non_owner_and_revoked_consent(consent_store):
     grant_voice_consent(consent_store)
     studio = VoiceStudio(consent_store, DeterministicEngine())
