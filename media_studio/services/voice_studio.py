@@ -7,7 +7,7 @@ import math
 import struct
 import wave
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Callable, Protocol
 
 from media_studio.core.consent_policy import ConsentPolicyError, ConsentPolicyStore
 
