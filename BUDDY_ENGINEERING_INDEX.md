@@ -39,7 +39,7 @@
 | Daily cycle contract tests | tests/test_buddy_daily_learning_cycle.py |
 | 120-target training readiness plan | tools/dreamco_division_mastery_orchestrator.py, tools/render_buddy_training_readiness.py |
 | Mastery progress schema/state | buddy/bootcamp/mastery_progress.json |
-| Complaint intake, private owner-scoped API, and deduplicated operations queue | server/buddy-complaints.ts, server/routes.ts, tools/buddy_complaint_intake.py, .github/workflows/buddy-complaint-intake.yml, docs/BUDDY_COMPLAINT_SELF_HEALING.md |
+| Complaint intake, private owner-scoped API, and deduplicated operations queue | server/buddy-complaints.ts, server/routes.ts, tools/buddy_complaint_intake.py, .github/workflows/buddy-complaint-intake.yml, .github/workflows/buddy-complaint-repair.yml, docs/BUDDY_COMPLAINT_SELF_HEALING.md |
 | Portfolio scanner | tools/dreamco_portfolio_scan.py |
 | Source-link scanner | tools/dreamco_portfolio_source_scan.py |
 | Failure taxonomy | buddy_os/debugging/failure_taxonomy.yaml |
