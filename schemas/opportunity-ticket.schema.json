@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamco.example/schemas/opportunity-ticket.schema.json",
+  "title": "DreamCo Governed Revenue Opportunity Ticket",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ticket_id","vertical","masterbot_id","risk_tier","execution_mode","approval_status","currency","gross_revenue_usd","total_costs_usd","expected_net_profit_usd","max_capital_at_risk_usd","source_receipts","created_at","expires_at","evidence_hash","idempotency_key"],
+  "properties": {
+    "ticket_id": {"type":"string","pattern":"^OPP-[0-9]{6}$"},
+    "vertical": {"type":"string","enum":["amazon_alibaba","shopify","fiverr_services","real_estate","equities_bonds","penny_stocks","sports_betting","day_trading"]},
+    "masterbot_id": {"type":"string","pattern":"^MB-(00[1-9]|0[1-5][0-9]|06[0-5])$"},
+    "risk_tier": {"type":"string","enum":["LOW","MEDIUM","HIGH","EXTREME"]},
+    "execution_mode": {"type":"string","enum":["RESEARCH_ONLY","BACKTEST","PAPER_TRADE","DRAFT_ONLY","LIVE_GATED"]},
+    "approval_status": {"type":"string","enum":["NOT_REQUIRED","PENDING_HUMAN_REVIEW","APPROVED","REJECTED","EXPIRED","REVOKED","CONSUMED","CIRCUIT_BREAKER_HALTED"]},
+    "currency": {"type":"string","const":"USD"},
+    "gross_revenue_usd": {"type":"number"},
+    "total_costs_usd": {"type":"number","minimum":0},
+    "tax_reserve_usd": {"type":"number","minimum":0,"default":0},
+    "expected_net_profit_usd": {"type":"number"},
+    "realized_net_profit_usd": {"type":["number","null"]},
+    "max_capital_at_risk_usd": {"type":"number","minimum":0},
+    "confidence_score": {"type":"number","minimum":0,"maximum":1},
+    "source_receipts": {"type":"array","minItems":1,"items":{"type":"object","required":["source","observed_at","content_hash"],"properties":{"source":{"type":"string","minLength":1},"observed_at":{"type":"string","format":"date-time"},"content_hash":{"type":"string","pattern":"^[a-f0-9]{64}$"},"uri":{"type":"string","format":"uri"}},"additionalProperties":false}},
+    "risk_controls": {"type":"object","properties":{"daily_loss_limit_usd":{"type":"number","minimum":0},"per_trade_risk_limit_usd":{"type":"number","minimum":0},"max_position_notional_usd":{"type":"number","minimum":0},"circuit_breaker_state":{"type":"string","enum":["ARMED","HALTED"]}},"additionalProperties":false},
+    "created_at": {"type":"string","format":"date-time"},
+    "expires_at": {"type":"string","format":"date-time"},
+    "approval_receipt_id": {"type":["string","null"]},
+    "approved_action_hash": {"type":["string","null"],"pattern":"^[a-f0-9]{64}$"},
+    "idempotency_key": {"type":"string","minLength":16,"maxLength":128},
+    "execution_result": {"type":["object","null"]},
+    "evidence_hash": {"type":"string","pattern":"^[a-f0-9]{64}$"}
+  },
+  "allOf": [
+    {"if":{"properties":{"execution_mode":{"const":"LIVE_GATED"}},"required":["execution_mode"]},"then":{"properties":{"approval_status":{"enum":["PENDING_HUMAN_REVIEW","APPROVED","REJECTED","EXPIRED","REVOKED","CONSUMED","CIRCUIT_BREAKER_HALTED"]}}}},
+    {"if":{"properties":{"vertical":{"const":"day_trading"}},"required":["vertical"]},"then":{"required":["risk_controls","confidence_score"]}}
+  ]
+}
