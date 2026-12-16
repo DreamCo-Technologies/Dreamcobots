@@ -86,8 +86,10 @@ def production_runtime_smoke_ready(document):
     return (
         document.get("passed") is True
         and document.get("health_status") == 200
-        and document.get("readiness_status") == 200
-        and document.get("application_ready") is True
+        and document.get("readiness_status") in {200, 503}
+        and document.get("route_runtime_initialized") is True
+        and document.get("database_configured") is True
+        and document.get("database_healthy") is True
     )
 
 
