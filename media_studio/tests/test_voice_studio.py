@@ -40,7 +40,8 @@ class DeterministicEngine:
 
 
 @pytest.fixture
-def consent_store(tmp_path):
+def consent_store(tmp_path, monkeypatch):
+    monkeypatch.setenv("BUDDY_SIGNING_MODE", "local_test")
     verifier = lambda subject, attestation, context: attestation == f"consent:{subject}:{context['asset_id']}"
     return ConsentPolicyStore(
         tmp_path / "consent.db",
@@ -51,6 +52,7 @@ def consent_store(tmp_path):
 
 
 def grant_voice_consent(store, *, subject="voice-owner", commercial=True, operations=None):
+    reference = wav_bytes()
     store.create_self_consent(
         tenant_id="tenant-1",
         authenticated_subject_id=subject,
@@ -60,6 +62,8 @@ def grant_voice_consent(store, *, subject="voice-owner", commercial=True, operat
         allowed_operations=operations or ["enroll", "generate"],
         commercial_permitted=commercial,
         consent_attestation=f"consent:{subject}:voice-asset-1",
+        asset_sha256=hashlib.sha256(reference).hexdigest(),
+        asset_name="reference.wav",
     )
 
 
@@ -93,7 +97,9 @@ def test_voice_synthesis_denies_non_owner_and_revoked_consent(consent_store):
     with pytest.raises(ConsentPolicyError):
         studio.synthesize(
             tenant_id="tenant-1", authenticated_requester_id="intruder",
-            voice_asset_id="voice-asset-1", text="No.", purpose="movies",
+            voice_asset_id="voice-asset-1", text="No.",
+            reference_text="A faithful reference transcript.", purpose="movies",
+            synthetic_disclosure_provided=True, attribution_included=True,
         )
     consent_store.revoke(
         tenant_id="tenant-1", authenticated_actor_id="voice-owner", asset_id="voice-asset-1"
@@ -116,7 +122,9 @@ def test_commercial_generation_requires_commercial_scope(consent_store):
         studio.synthesize(
             tenant_id="tenant-1", authenticated_requester_id="voice-owner",
             voice_asset_id="voice-asset-1", text="Commercial use denied.",
+            reference_text="A faithful reference transcript.",
             purpose="movies", require_commercial=True,
+            synthetic_disclosure_provided=True, attribution_included=True,
         )
 
 
@@ -148,7 +156,9 @@ def test_generation_rejects_wrong_modality(consent_store):
     with pytest.raises(ConsentPolicyError, match="not a voice"):
         studio.synthesize(
             tenant_id="tenant-1", authenticated_requester_id="voice-owner",
-            voice_asset_id="voice-asset-1", text="Wrong modality.", purpose="movies",
+            voice_asset_id="voice-asset-1", text="Wrong modality.",
+            reference_text="A faithful reference transcript.", purpose="movies",
+            synthetic_disclosure_provided=True, attribution_included=True,
         )
 
 
@@ -167,7 +177,9 @@ def test_output_is_rejected_when_engine_returns_corrupt_audio(consent_store):
     with pytest.raises(VoiceStudioError, match="invalid WAV"):
         studio.synthesize(
             tenant_id="tenant-1", authenticated_requester_id="voice-owner",
-            voice_asset_id="voice-asset-1", text="Must fail.", purpose="movies",
+            voice_asset_id="voice-asset-1", text="Must fail.",
+            reference_text="A faithful reference transcript.", purpose="movies",
+            synthetic_disclosure_provided=True, attribution_included=True,
         )
 
 
