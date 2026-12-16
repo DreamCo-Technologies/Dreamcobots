@@ -86,10 +86,22 @@ def pytest_gate(worktree: Path) -> tuple[bool, str, int]:
                                   cwd=sandbox, text=True, capture_output=True, timeout=120)
         if snapshot.returncode:
             return False, "SANDBOX_SNAPSHOT_FAILED: " + snapshot.stderr[-3000:], 0
-        safe_env = os.environ.copy()
-        for key in list(safe_env):
-            if key.startswith(("GH_", "GITHUB_", "ACTIONS_", "AWS_", "AZURE_", "GOOGLE_")):
-                safe_env.pop(key, None)
+        # Use an allowlist rather than trying to enumerate every possible secret prefix.
+        # The test process gets no GitHub/cloud credentials or runner control-plane variables.
+        home = sandbox / ".home"
+        temp_dir = sandbox / ".tmp"
+        home.mkdir()
+        temp_dir.mkdir()
+        safe_env = {
+            "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+            "HOME": str(home),
+            "TMPDIR": str(temp_dir),
+            "TEMP": str(temp_dir),
+            "TMP": str(temp_dir),
+            "LANG": os.environ.get("LANG", "C.UTF-8"),
+            "LC_ALL": os.environ.get("LC_ALL", "C.UTF-8"),
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
         collect = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q"],
             cwd=sandbox, env=safe_env, text=True, capture_output=True, timeout=900)
         output = collect.stdout + "\n" + collect.stderr
