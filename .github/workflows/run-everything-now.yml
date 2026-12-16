@@ -31,7 +31,7 @@ jobs:
           npm ci
           python3 -m pip install --disable-pip-version-check openpyxl pyyaml pytest
       - name: Verify dual-teacher consent and evidence contracts
-        run: python3 -m pytest tests/test_dual_teacher_studio.py tests/test_adaptive_learning.py tests/test_dreamco_control_plane_audit.py -q
+        run: python3 -m pytest tests/test_dual_teacher_studio.py tests/test_adaptive_learning.py tests/test_dreamco_control_plane_audit.py tests/test_evaluate_buddy_learning.py -q
       - name: Validate Run Everything mode dependency plans
         run: python3 -m unittest discover -s tests -p 'test_run_everything_now.py' -v
       - name: Refresh generated verification contracts
@@ -119,6 +119,7 @@ jobs:
             artifacts/run-all/**
             config/generated/*.json
             config/generated/model-fleet-120-checkpoint-audit.json
+            config/generated/buddy-learning-evaluation.json
             artifacts/workflow-inventory.json
             reports/ACTIONS_HEALTH_REPORT.md
             reports/ACTIONS_LIVE_HEALTH.md
