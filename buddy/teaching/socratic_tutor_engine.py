@@ -92,8 +92,8 @@ class SocraticTutorEngine:
     def ingest_course_note(self, *, tenant_id: str, course_id: str, topic_name: str,
                            content: str, source_ref: str,
                            exam_date: str | None = None) -> str:
-        if not all(x.strip() for x in (tenant_id, course_id, topic_name, content, source_ref, student_id)):
-            raise ValueError("tenant, student, course, topic, content and source reference are required")
+        if not all(x.strip() for x in (tenant_id, course_id, topic_name, content, source_ref)):
+            raise ValueError("tenant, course, topic, content and source reference are required")
         if len(content.encode("utf-8")) > 2_000_000:
             raise ValueError("syllabus note exceeds the 2 MB ingestion limit")
         digest = hashlib.sha256(content.encode()).hexdigest()
@@ -141,6 +141,9 @@ class SocraticTutorEngine:
             raise ValueError("diagnostic and novel follow-up questions plus answer keys are required")
         now = time.time()
         with self._connect() as db:
+            db.execute("""INSERT OR IGNORE INTO skill_mastery
+              (tenant_id,student_id,skill_id,course_id,topic_name,mastery,last_reviewed,next_review)
+              VALUES(?,?,?,?,?,0.25,?,?)""", (tenant_id, student_id, skill, course_id, topic_name, now, now))
             mastery = db.execute("SELECT mastery FROM skill_mastery WHERE tenant_id=? AND student_id=? AND skill_id=?",
                                  (tenant_id, student_id, skill)).fetchone()["mastery"]
             db.execute("""INSERT INTO tutor_sessions VALUES(?,?,?,?,?,'ASK',0,? ,?,'',?,?,?, ?,?)""",
