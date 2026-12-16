@@ -909,3 +909,684 @@ This is a targeted review of PRs directly affecting Markdown governance, Buddy, 
 - The specialist federation registry currently records five merged capability-manifest PRs, nine open manifest PRs, and one additional Industrial Automation implementation PR. All 14 engineering specialists remain runtime-unverified until dispatch receipts, sandbox execution and production evidence are independently verified. Media Studio remains catalogued within Dreamcobots and is not dispatchable as a standalone specialist repository.
 - Mapping, manifests, and green repository CI do not establish trained weights, Buddy execution, sandbox verification, or production readiness. Keep the lifecycle evidence-gated and preserve the distinction between repository implementation and live integration.
 
+
+
+---
+
+# Additional source collection: platform, policy and navigation
+
+> The following additional source files are included verbatim. Originals remain in their existing paths.
+
+## Additional provenance
+
+| # | Source path | Source blob SHA | Character count |
+|---:|---|---|---:|
+| 10 | `SYSTEM_ARCHITECTURE.md` | `f3c8a0a563028ec6221217c47e5237716574bc0e` | 7975 |
+| 11 | `BUDDY.md` | `0191d815ab9f1963419f555b8f08d569f00fd05a` | 3582 |
+| 12 | `AGENTS.md` | `9e6a50f7a8cbfdda2c23344015c16f58e800bc9e` | 5066 |
+| 13 | `SECURITY.md` | `d40ee607325033f86130e4947e2f6130ed760bcb` | 1423 |
+| 14 | `CONTRIBUTING.md` | `d45816f99799b0ea615dec7b17e816640c8ada1f` | 2969 |
+| 15 | `START_HERE.md` | `6179966888ed4138f898cbaf6553835515a9dcfb` | 1287 |
+| 16 | `BUDDY_NEXT_CHAT_HANDOFF.md` | `b25a2984d97421273c6a163d74b53a96b0fcef9e` | 16790 |
+| 17 | `docs/README.md` | `6ddf14f9db8de459415eaeaaf4f95866d0647a59` | 10720 |
+| 18 | `docs/KNOWLEDGE_BASE_HOME.md` | `c968da862ecded9c3a5a72ff9a25079c8aafac3c` | 3536 |
+
+
+---
+
+# Source 10: `SYSTEM_ARCHITECTURE.md`
+
+> Original source blob: `f3c8a0a563028ec6221217c47e5237716574bc0e`
+
+# DreamCo Empire OS
+
+> **Status: historical architecture snapshot — reconciliation required.** Preserve this document for its original product and implementation context, but do not treat its bot/division/provider counts, “full autonomy” wording, named integrations, API inventory, database-table count, or deployment claims as current verified facts. This file contains multiple incompatible historical bot totals internally and predates the current evidence-first governance and the owner-approved 120-independent-model target. For current architectural boundaries, start with [ARCHITECTURE.md](ARCHITECTURE.md), [Repository Status and Testing Guide](docs/REPOSITORY_STATUS_AND_TESTING_GUIDE.md), and the [canonical 120-model fleet contract](docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md). Reconcile individual claims against current source, tests, runtime receipts, and exact commit SHAs before reusing them.
+
+
+## Overview
+DreamCo Empire OS is a 6-layer autonomous wealth-generation system orchestrating over 875+ AI bots across 45 divisions (including the new DreamAgents autonomous agent division). Its primary purpose is revenue generation through a SaaS model, covering a vast array of job categories, including specialized areas like crypto, payments, coding, business launch, and loan services. The system features three autonomy modes (Guided, Semi-Autonomous, Full Autonomy) and provides comprehensive bot tracking and metrics. The vision is to offer a powerful, adaptive, and revenue-focused AI ecosystem.
+
+## User Preferences
+I prefer detailed explanations.
+I want iterative development.
+Ask before making major changes.
+
+## System Architecture
+The system employs a modern web stack:
+- **Frontend**: React, Vite, TailwindCSS, and shadcn/ui for a responsive and consistent user experience.
+- **Backend**: An Express.js API server handles all business logic and data interactions.
+- **Database**: PostgreSQL, specifically Neon-backed, managed with Drizzle ORM.
+- **AI**: Uses Buddy Native for free planning and routing, with optional owner-configured model provider adapters.
+
+**Core Architectural Decisions & Design Patterns:**
+- **Modular Design**: The system is structured into 45 divisions, each comprising multiple specialized AI bots, allowing for scalability and clear separation of concerns.
+- **Autonomy Modes**: Three distinct operational modes (Guided, Semi-Autonomous, Full Autonomy) offer flexibility in bot control and user intervention, with tier-based access.
+- **Data Schemas**: A centralized `shared/schema.ts` defines 17 core database tables for managing conversations, bots, tasks, metrics, financials, system settings, platform connections, plugins, bot memory, system snapshots, and cost events.
+- **API-Driven Control**: All bot and system controls, including autonomy levels and operational modes (sandbox/live/offline), are managed via a comprehensive RESTful API.
+- **Revenue Architecture**: Built-in SaaS pricing tiers (Free, Pro, Enterprise, Elite) gate access to features and higher autonomy levels. A dedicated API Integration Registry supports diverse service connections.
+- **Debug Intelligence System (DIS)**: A robust error handling and monitoring system with 12 error categories, an auto-fix engine, revenue leak detection, and security scanning, all presented through an 8-tab dashboard.
+- **Deal Analyzer System**: Specialized calculators for real estate and car flipping, featuring KPI aggregation, scoring, and capital efficiency comparisons.
+- **AI Ecosystem & Orchestration (MOE)**: A registry of 200+ AI providers, a Model Orchestration Engine for intelligent task routing based on various criteria (accuracy, speed, cost), and a marketplace for subscription tiers, skill packs, and industry verticals.
+- **Global AI Learning Matrix**: A sophisticated system for tracking global AI developments, learning methods, features, and labs across multiple countries, designed to inform the evolution of the Empire OS. It also houses a vast library of division-specific, high-profit formulas.
+
+**UI/UX Decisions:**
+- A consistent `AppShell` with sidebar navigation ensures easy access to all system modules.
+- Dedicated pages for Dashboard, Divisions, Bots, Autonomy, Chat (with Plan/Build/Execute/Teach mode selector), Ecosystem, Orchestration, Marketplace (with Plugins tab), Formulas, Deals, Debug, Learning Matrix, AI Leaders (Top 100 AI companies), AI Models Hub (100 models with free/paid tiers, package deals, Stripe checkout), Connections (multi-platform access + kill switch), Time Capsule (system snapshots), and Cost Tracking provide specialized views and controls.
+- **Universal Tool Belt** (`shared/tool-belt.ts`): Runtime-injected system prompt enhancement giving all 857 bots entrepreneurship tools, AI safety principles, mode-specific instructions, and Top 100 AI companies context. Uses `buildEnhancedSystemPrompt()` to compose final prompts.
+- **Chat Mode Selector**: Plan/Build/Execute/Teach modes shape bot behavior and suggested prompts. Mode is passed in streaming requests and injected into system prompts at runtime.
+- **Bot Normalization Endpoint**: POST `/api/bots/normalize` validates and fills missing fields across all bot profiles.
+- Bot cards are interactive, leading to detailed profile pages with control panels, metrics, and capabilities.
+- Color-coded status indicators are used in the Deal Analyzer for quick assessment of deal viability.
+
+## Bot Sources (1,051+ Total Bots)
+- `server/seed-bots.ts` — 884 original DreamCo bots across all 45 divisions
+- `server/seed-github-bots.ts` — 67 bots merged from github.com/DreamCo-Technologies/Dreamcobots (App_bots + specialty bots from bots/ directory)
+- `server/seed-codelabs.ts` — 100+ coding library bots in DreamCodeLab division, one bot per major library/framework/tool
+- Deduplication logic in `server/routes.ts` merges all three sources and removes slugs already present
+- **Buddy Bot** (`slug: buddy-bot`, `server/seed-buddy-bot.ts`) — Elite CommandCore master coding brain. System prompt covers 500+ libraries across every language, framework, and tool in existence. All 1,051 bots are wired to route coding tasks through Buddy. Always upserted on startup so curriculum stays current.
+- Every non-Buddy bot's system prompt now contains `BUDDY_BOT_PROTOCOL` (from `shared/tool-belt.ts`) instructing them to route coding tasks to Buddy Bot
+- Frontend: "Call Buddy" button on every ConversationPage toolbar; "Buddy Bot" quick-switch shortcut in AppShell sidebar
+
+## PWA (Progressive Web App)
+- `client/public/manifest.json` — Full PWA manifest with shortcuts to Dashboard, Bots, Divisions, Chat
+- `client/public/sw.js` — Service worker for offline caching (skips /api/ routes)
+- `client/index.html` — Updated with PWA meta tags for iOS, Android, Windows, Open Graph, Twitter Card
+- `client/src/main.tsx` — Registers service worker on load
+- **ConnectionsPage** — New "Install App" tab with step-by-step install guides for: Android, iPhone/iPad, Windows, Mac, Smart TV (Samsung/LG/Fire TV), Gaming Consoles (Xbox/PS5/Switch), Chromebook, Roku/Apple TV/Streaming Sticks. Includes a live "Install Now" button that triggers the browser's native PWA install prompt when available.
+
+## GitHub Integration
+- GitHub OAuth integration (`connector:ccfg_github_01K4B9XD3VRVD2F99YM91YTCAF`) was proposed but dismissed by the user.
+- Push through the configured repository remote and GitHub Desktop credential helper. Keep personal access tokens out of commands, URLs, logs, and committed files.
+
+## External Dependencies
+- **OpenAI GPT-4.1-mini**: Utilized for core AI functionalities and integrations.
+- **PostgreSQL (Neon-backed)**: The primary database solution, offering scalable and managed data storage.
+- **Drizzle ORM**: Used for interacting with the PostgreSQL database.
+- **Various Third-Party APIs**: Over 200 APIs are integrated across all divisions, especially within DreamSalesPro (e.g., CRM, Lead Databases, Email, SMS, Payments).
+
+
+
+---
+
+# Source 11: `BUDDY.md`
+
+> Original source blob: `0191d815ab9f1963419f555b8f08d569f00fd05a`
+
+# BUDDY.md — DreamCo Repository Engineering Contract
+
+## Operating principles
+
+1. Inspect the current repository, active PRs, issues, tests, and existing implementations before proposing a new subsystem.
+2. Prefer deterministic local tools, AST inspection, repository search, and existing verified adapters before optional model reasoning.
+3. Treat model output as an untrusted proposal. Validate every path, patch, command, result, and claim independently.
+4. Never expose credentials, tokens, private prompts, private user data, or protected reasoning to an untrusted branch, model, tool, log, or public artifact.
+5. Keep personal user data private by default. Cross-user training, public contribution, and publication require separate informed opt-in and rights review.
+
+## Repository safety
+
+- Never edit protected workflows, release policy, identity/authentication, authorization, evidence schemas, model-fleet registries, data-rights records, migrations, or verification gates through an autonomous patch tool.
+- Do not run arbitrary shell strings. Terminal execution must use argv arrays, explicit allowlists, bounded timeouts, and sanitized environments.
+- Never execute code from an untrusted pull request while holding write credentials.
+- Never force-push, auto-merge, delete branches, resolve semantic conflicts by choosing ours/theirs, or purge evidence artifacts automatically.
+- Do not overwrite existing files through a create operation. Use reviewed, version-aware changes.
+- GitHub comment-triggered requests are untrusted input and require repository, actor, issue/PR, head SHA, and permission validation.
+
+## Evidence and readiness
+
+- Bind every test and review result to the exact commit SHA it evaluated.
+- Distinguish planned, implemented, repository-tested, sandbox-tested, integration-tested, live-verified, and production-ready.
+- Missing, queued, skipped, cancelled, stale, or unavailable checks are not passes.
+- A local static review is not a complete security audit; a green unit test is not production certification.
+- Never claim training, mastery, runtime connectivity, commercial eligibility, or production readiness without the corresponding real evidence.
+- Preserve the canonical 120 independent model identities: 65 MasterBots plus 55 distinct domain models. Do not synthesize replacement identities or count adapters as independent full-weight models.
+
+## Coding workflow
+
+1. Read the relevant instructions and existing code before editing.
+2. Search for existing capability, schema, tests, and related PRs before creating new files.
+3. Make the smallest scoped change and add meaningful regression tests.
+4. Run only allowlisted, bounded local checks; record exact commands and exit codes.
+5. Review the final diff and protected-path impact.
+6. Open or update a PR from current main and report its exact head SHA and check state.
+7. Leave merge and production release decisions to the repository owner.
+
+## Adapter boundaries
+
+- Reasoning providers, FIM model inference, MCP servers, and GitHub write operations are optional adapters, not implied by the presence of this contract.
+- Do not use a provider until its endpoint, model, data policy, credentials, rate limits, and failure behavior are configured and tested.
+- MCP server commands must come from an owner-reviewed local registry; user or issue text must never select executable paths or arbitrary server arguments.
+- A completion endpoint may only claim a model is available when the checkpoint manifest, tokenizer, architecture, load, inference, and output-quality tests all pass.
+
+
+
+---
+
+# Source 12: `AGENTS.md`
+
+> Original source blob: `9e6a50f7a8cbfdda2c23344015c16f58e800bc9e`
+
+# DreamCo Agent Instructions
+
+These instructions apply to coding agents working anywhere in this repository unless a nearer `AGENTS.md` overrides them.
+
+## Mandatory production-readiness contract
+
+Before any implementation or readiness claim, read `docs/PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md`. It defines the scope-specific readiness states, the HQ UI and 65-division/four-bot curriculum milestone, the shared G0–G6 ladder, CI expectations, and explicit non-claims for datasets, model weights and continuous training.
+
+- Treat the canonical registry and approved taxonomy crosswalk as the authority. The current 55-domain-route versus 65-MasterBot-lane distinction must be reconciled by its owner; do not silently relabel or fabricate 65 division records.
+- For the requested curriculum milestone, validate 65 approved division records, four canonical bot assignments per division, and goals/course Markdown for every division and bot (260 assignments total).
+- Follow APR-020: 120 independent full-weight models (65 MasterBots plus 55 domain-specialist models), exactly 45,038,208 measured trainable parameters each. Domain-to-MasterBot mappings never merge model identities, weights, tokenizers, datasets, optimizer state, checkpoints, run IDs, or evaluation lineage. Never substitute a shared backbone or adapter-only model; see `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+- Map existing goals into G0–G6 without discarding domain outcomes: G0 orientation/prerequisites; G1 foundations; G2 guided practice; G3 independent execution; G4 integrated projects; G5 specialization/optimization; G6 mastery/teach-back/independent assessment.
+- Never describe docs, curriculum, generated catalogs, mocks, plans, or green static CI as proof of real datasets, trained weights, continuous training, model mastery, live integrations, or deployed services.
+- Use precise lifecycle labels: Planned, Documented, Implemented, Repository-tested, Sandbox-tested, Integration-tested, Live-verified, Production-ready. State the exact scope and evidence.
+
+## Evidence-first debugging
+
+1. When a GitHub Actions check is failing, inspect the Actions run/job logs and available artifacts before changing code.
+2. Prefer the `Buddy Actions Test Lab` as the owner-facing manual verification entry point.
+3. Reproduce the smallest relevant failure before broad edits.
+4. Search for the canonical owner and related tests/config/generators before implementing a fix.
+5. Fix root causes. Never make CI green by deleting tests, weakening assertions, suppressing meaningful errors, reducing safety thresholds, or silently skipping required work.
+6. Add or strengthen a regression test when a genuine defect is repaired.
+7. Run focused verification first, then the relevant Buddy suite, then broader repository verification when the change has wide impact.
+
+## Canonical verification
+
+- `npx tsx tools/run_universal_verification.ts --quick` — fast gate.
+- `npx tsx tools/run_universal_verification.ts` — merge-level verification.
+- `npx tsx tools/run_universal_verification.ts --full` — broad/full verification.
+- `npm run test:governed` — governed application, policy, bot, UI, and Python tests.
+- `npm run test:repository` — broad repository verification.
+- `npm run buddy:fleet:e2e` — fleet execution-profile verification.
+- `npm run buddy:site:check` — public Buddy website verification.
+
+## Generated artifacts
+
+Generated files are evidence derived from canonical source. If a generated file is stale, run its canonical generator and fix the source/generator when necessary. Do not hand-edit generated evidence just to satisfy a check.
+
+## Shared fleet rule
+
+Before adding bot-specific infrastructure, determine whether the capability belongs in shared Buddy/fleet infrastructure. Prefer one canonical reusable implementation with per-bot configuration over many copies.
+
+## Capability truth
+
+A configuration, Markdown plan, generated catalog, or declared capability is not proof that a runtime capability is operational. Use executable test, integration, deployment, or runtime evidence for operational claims.
+
+## Safety, permissions, and external effects
+
+Keep external network access, paid services, real outreach, publishing, account changes, financial actions, production writes, and destructive operations behind repository permission/approval gates. Tests should use local, synthetic, mock, staging, or provider-sandbox fixtures whenever possible.
+
+## Agent handoff
+
+For CI/debugging tasks, use the repository custom agent `.github/agents/buddy-debugger.agent.md` when available. Preserve the failing command, root cause, focused fix, verification evidence, and residual risk in the task/PR summary.
+
+- Model-factory and Bootcamp changes must target 120 independently trained models: 65 MasterBots plus all 55 domain profiles, each with exactly 45,038,208 measured trainable parameters. Do not treat domain profiles as routing-only labels or merge same-name domain and MasterBot models. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+
+
+
+---
+
+# Source 13: `SECURITY.md`
+
+> Original source blob: `d40ee607325033f86130e4947e2f6130ed760bcb`
+
+# DreamCo Security Policy
+
+DreamCo treats security, privacy, permissions, provenance, and recoverability as release requirements.
+
+## Report a vulnerability
+
+Do not post exploitable details, credentials, private user data, or active secrets in a public issue.
+
+Use GitHub's private vulnerability reporting / Security features when available for this repository. If a private reporting channel is not available, open a minimal public issue that says a security problem exists without including exploit details, secrets, or private data.
+
+## What to include
+
+Provide the affected file/component, the observed behavior, reproduction steps that are safe to share, likely impact, and any suggested mitigation. Remove tokens, credentials, personal data, and customer data from screenshots and logs.
+
+## DreamCo security gates
+
+Changes should preserve least-privilege GitHub Actions permissions, approval gates for consequential actions, secret redaction, user/tenant separation, dependency review, CodeQL/code scanning, sandbox-first external integrations, and evidence-backed repair/regression tests.
+
+## Actions failures
+
+Failed workflows are captured by DreamCo's Actions failure watcher and all-workflow sweep. Use **Buddy Debugger** to trace the first root cause rather than weakening checks.
+
+## Supported branch
+
+Security fixes target the default `main` branch unless a maintained release branch is explicitly documented.
+
+
+
+---
+
+# Source 14: `CONTRIBUTING.md`
+
+> Original source blob: `d45816f99799b0ea615dec7b17e816640c8ada1f`
+
+# Contributing to DreamCo
+
+DreamCo should be easy to improve without knowing the whole repository.
+
+## Before you code
+
+Read `AGENTS.md` and `docs/PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md` first. The contract is mandatory for human contributors and coding assistants. It defines the scope-specific meaning of production readiness, the HQ UI and Bootcamp documentation/curriculum milestone, the 65-division/four-bot target, G0–G6 ladder, CI requirements, and what must not be claimed without evidence.
+
+## The simple path
+
+1. Describe the change in plain language.
+2. Find the canonical registry, owner, schema, generator and existing tests before adding a new implementation.
+3. Use **Easy Updater** or make the smallest focused change yourself.
+4. Reuse the canonical shared owner instead of duplicating systems.
+5. Run the focused test.
+6. Run `npm run easy:check` for normal changes, `npm run easy:fleet` for bot/division changes, or `npm run easy:resources` for resource/scout changes.
+7. Open a pull request when review is appropriate.
+8. Do not merge while required checks are red, skipped, cancelled or pending.
+
+## Rules
+
+- Do not weaken or delete meaningful tests to make CI green.
+- Do not call a configuration or catalog entry a working runtime capability without executable evidence.
+- Do not call curriculum documentation readiness proof of real datasets, trained model weights, continuous training, model mastery, live integrations or deployment.
+- For curriculum work, preserve the canonical 55-domain-route/65-MasterBot-lane distinction until the registry owner approves a reconciled taxonomy; never invent or duplicate IDs.
+- Map existing goals to the shared G0–G6 ladder without losing division-specific learning outcomes.
+- Model-foundry changes must implement APR-020: 120 independent, fully trainable models (65 MasterBots plus 55 domain profiles), each with exactly 45,038,208 measured parameters. Shared infrastructure is allowed; shared trainable weights, optimizer state, checkpoints, or adapter-only substitutes are not. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+- Keep consequential external actions behind approval gates.
+- Prefer shared infrastructure improvements over copying the same fix into many bots.
+- Add regression coverage when fixing a real bug.
+- Keep generated files generated; fix their canonical source or generator.
+- Report exact commit SHA, tests, CI evidence, skipped checks and remaining blockers in every PR.
+
+## If Actions fails
+
+Open the failed run, inspect its logs/artifacts, then use **Agents → Buddy Debugger**. Give it the run URL and ask it to fix the first root cause and rerun the affected suite.
+
+- Model-foundry changes must implement 120 independent, fully trainable models: 65 MasterBots plus 55 domain profiles, each with exactly 45,038,208 measured parameters. Shared training infrastructure is allowed; shared trainable weights and adapter-only substitutes are not.
+
+
+
+---
+
+# Source 15: `START_HERE.md`
+
+> Original source blob: `6179966888ed4138f898cbaf6553835515a9dcfb`
+
+# Start here
+
+[What the repository has and what needs setup](docs/REPOSITORY_OWNER_GUIDE.md) · [All website pages](https://dreamco-technologies.github.io/Dreamcobots/repository-guide.html)
+
+**Buddy is the easy way to use this GitHub project.**
+
+You can talk in normal words. Buddy translates.
+
+## Go next
+
+1. [Easy words](buddy/easy_github/WORDS.md) — issue, pull request, CI → ticket, change request, robot check
+2. [Say this](buddy/easy_github/SAY_THIS.md) — copy-paste sentences
+3. [Map](buddy/easy_github/MAP.md) — rooms of the house
+4. [Easy GitHub tool](buddy/easy_github/buddy_easy_github.py)
+
+```bash
+python3 buddy/easy_github/buddy_easy_github.py say "what's broken"
+```
+
+## What this project is
+
+DreamCo is a large helper-bot project. There is a long official list of specialists (`App_bots/`) and a website. A name on the list is **not** the same as "this helper is fully live." Buddy will tell you the difference when you ask.
+
+## What we already built in recent work
+
+- Intelligent ticket cleaner (noisy robot tickets)
+- Bot production-profile completeness tool
+- Big lists: what Grok can do + suggestions
+- Reasoning techniques + learning strategies catalogs
+- This Easy GitHub layer
+
+Details: [reports/GROK_CHAT_SESSION_SNAPSHOT.md](reports/GROK_CHAT_SESSION_SNAPSHOT.md)
+
+
+
+---
+
+# Source 16: `BUDDY_NEXT_CHAT_HANDOFF.md`
+
+> Original source blob: `b25a2984d97421273c6a163d74b53a96b0fcef9e`
+
+# DreamCo / Buddy — Next Chat Handoff
+
+Purpose: Resume this exact engineering session without repeating broad discovery. Read this file first, then BUDDY_ENGINEERING_INDEX.md. GitHub's current branch, PR, and checks are authoritative if they differ from this snapshot.
+
+## Canonical project identity
+
+- Organization: DreamCo-Technologies
+- Central source of truth: DreamCo-Technologies/Dreamcobots
+- Active follow-up implementation branch: fix/daily-distillation-import-paths-20261216
+- Active follow-up pull request: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19571
+- Related issue / legal and security gates: https://github.com/DreamCo-Technologies/Dreamcobots/issues/19472
+- Merged daily distillation evidence PR: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19470
+- Portfolio closure ledger: https://github.com/DreamCo-Technologies/Dreamcobots/issues/19454
+
+Live GitHub refresh on 2026-12-16 supersedes the earlier snapshot: PR #19473 is closed and merged (head 94877b7fb789944208684e62b0d807774e4210df; merge commit 7e42842dd086f71c0847316a18523fe9570944a6). PR #19470 is also merged. Do not try to convert PR #19473 back to draft or treat it as an active PR. The current main head was 9c1edaef7551d3257d1e13006f20570114b9381c at refresh time. The follow-up import-path/dependency-gating repair is in draft PR #19571 on branch fix/daily-distillation-import-paths-20261216. Fetch its live head SHA and exact-head checks before any status claim; updating this handoff advances that branch, so do not freeze its SHA here. The daily distillation run 49819696197 failed on main head 5ee7e94db4f3cccbc8e3d40f594a94963bbbb0ff because direct script execution could not import the repository packages; details and the follow-up fix are tracked in #19571. The latest main push workflows observed at refresh were successful, but they do not replace the failed scheduled daily workflow or the exact-head checks for #19571.
+
+## Canonical architecture — preserve exactly
+
+- 120 independent training targets total.
+- 65 independent fully trainable MasterBot model records.
+- 55 separate domain-model records; do not merge/collapse these into the 65.
+- Every target has its own identity, curriculum, data lineage, artifacts, training/evaluation receipts, checkpoint, holdout, and mastery state.
+- Full-weight target: exactly 45,038,208 parameters per model.
+- Four daily measurement streams remain separate: study/learning, coding exercise, actual full-weight update, and image distillation.
+- Preserve 65 divisions plus 55 separate domain targets and the approved mapping/crosswalk.
+- Mastery levels G0–G6. Mastery requires repeated independently verified passes, unseen transfer, regression and safety passes, and fresh evidence.
+- No private customer/tenant data enters shared model training without explicit scoped opt-in. Rights, licensing, privacy, and provenance gates remain fail-closed.
+
+## What this session added or corrected
+
+The changes described in this section were merged through PR #19473; the follow-up daily-workflow repair is tracked separately in PR #19571.
+
+### Creator rights, KMS, portability, commerce and provenance
+
+- Tightened production provenance signing so a local-test signer cannot be used unless BUDDY_SIGNING_MODE=local_test; added explicit test configuration.
+- Added a callback KMS/HSM signer adapter for deployment-supplied signing and verification operations, suitable for GCP KMS/HSM integration.
+- Added callback KMS/HSM contract coverage.
+- Fixed commercial identity verification so it uses the already-fetched account record rather than invoking the identity provider twice.
+- Added explicit tests that creator onboarding and commercial licensing remain blocked when their release flags are disabled.
+- Registered the Spotify OAuth adapter in provider-directory contract coverage.
+- Extended the canonical Buddy telemetry evidence ledger with signed media provenance receipt persistence and creator-scoped retrieval. Receipts are signature-verified, SHA-256 fingerprinted, replay conflicts rejected, and do not masquerade as the four-domain production certification evidence.
+- Updated the media provenance emitter and tests to use the canonical evidence-ledger receipt contract.
+- Added authenticated Creator Studio router tests and configured Media Studio CI to install its API dependencies.
+
+### Daily Bootcamp learning and grading queue
+
+New files:
+- buddy/bootcamp/daily_learning_cycle.py
+- tests/test_buddy_daily_learning_cycle.py
+
+The daily cycle builder combines the live portfolio inventory with the 120-target daily package catalog. It prepares:
+- Six work items for each of 120 models: study/teach-back, coding exercise, full-weight training request, image-distillation exercise, benchmark/transfer challenge, and independent grade/remediation.
+- Five work items for every accessible repository: architecture/contract review, safe test attempt, failure diagnosis, teach-back, and independent grade.
+- Rubrics with a minimum score of 85/100, critical-failure stops, and mastery requirements for three independent passes, unseen transfer, regression, safety, and fresh evidence.
+- A distinct full-weight training request for every target. These are blocked pending per-target rights, dataset/holdout, base-license, signed-ticket, compute, and protected-worker approvals; they require evidence of 45,038,208 trainable parameters, optimizer steps, actual weight-tensor delta, checkpoint reload, and independent evaluation.
+- Explicit inaccessible-repository blockers and execution truth boundaries.
+
+Integrated into .github/workflows/buddy-trusted-daily-distillation.yml; the workflow compiles the cycle builder, generates the queue and Markdown report after portfolio scan and 120-package generation, uploads the outputs, and requires cycle generation in the final fail-closed daily gate. Added the new contract test to the hourly continuous-learning workflow.
+
+Critical limitation: this creates a durable daily task queue; it does not itself execute repository code, launch model training, grade live attempts, update weights, or award mastery. The queue reports zero attempts, zero grades, and zero mastery until signed receipts arrive from the authorized isolated FleetExecutor / training runtime.
+
+## Existing daily and hourly operating infrastructure
+
+Read:
+1. BUDDY_ENGINEERING_INDEX.md
+2. docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md
+3. buddy/learning/continuous_learning_policy.md
+4. buddy/learning/daily_distillation_measurements.py
+5. buddy/bootcamp/daily_package_builder.py
+6. buddy/bootcamp/daily_learning_cycle.py
+7. buddy/bootcamp/live_learning_bridge.py
+8. buddy/bootcamp/task_learning_router.py
+9. tools/dreamco_portfolio_scan.py
+10. tools/dreamco_portfolio_source_scan.py
+11. tools/dreamco_division_mastery_orchestrator.py
+12. tools/render_buddy_training_readiness.py
+
+Workflows:
+- .github/workflows/buddy-trusted-daily-distillation.yml — daily at 03:17 UTC; inventories accessible repositories, scans sources, prepares Bootcamp intake, validates the 120 targets, builds 120 packages / 1,200 exercises / 120 learning-map SVGs, produces training-readiness and daily learning-cycle reports, and preserves artifacts. It fails closed on incomplete required stages.
+- .github/workflows/continuous-learning-runner.yml — hourly at minute 17; validates the learning controller, registered runner, four-stream measurement contract, tests, and evidence schemas. It does not currently perform continuous model-weight training.
+
+## Release and safety gates — do not weaken
+
+Keep both flags false:
+- PUBLIC_CREATOR_ONBOARDING=false
+- COMMERCIAL_LICENSING_ENABLED=false
+
+PR #19473 has already merged; that merge does not satisfy the release gates and does not authorize enabling either flag. Do not enable public onboarding or commercial sales until issue #19472's exact-head required CI, KMS/identity and vault rotation drills, payment dispute/refund webhook verification, legal review, biometric consent and publicity rights, and security approval are independently recorded.
+
+Do not merge, deploy, change credentials, enable paid compute, or mutate production based solely on a green-looking PR label. Preserve the existing deployment-isolation safety hold until review-branch pushes are proven unable to trigger production deployments.
+
+## Immediate next actions — perform in this order
+
+1. Fetch PR #19571 current metadata, exact head/base SHAs, changed filenames, reviews, review threads, and all checks for its current exact head. Keep it draft until the exact-head test and safety evidence is complete.
+2. Run the daily workflow import-path regression test and Bootcamp cycle tests on the exact PR #19571 head. Inspect failures; do not assume YAML or Python changes passed.
+3. Validate workflow YAML syntax, shell continuation lines, job permissions, artifact paths, step outcome handling, and schedule behavior. Confirm the daily learning-cycle step is included in both the report and fail-closed condition.
+4. Run the daily package builder plus cycle builder against a representative complete 120-model registry and portfolio fixture. Verify exactly 720 model tasks (six per target) plus five tasks per accessible repository, deterministic task IDs, 120 unique target identities, and zero false attempts/grades/mastery.
+5. Audit the whole PR for API/schema compatibility, imports, SQLite migrations, signing canonicalization, receipt idempotency, KMS key identity, transaction atomicity, refund-webhook idempotency, and route authentication/tenant ownership. Specifically verify that the creator router is actually mounted by the existing production app and that the correct auth principal is used.
+6. Confirm official provider adapters use documented OAuth/data-export flows only; no scraping or cross-tenant data access.
+7. Reconcile findings with issue #19472 and existing PR #19473; prefer fixing this branch over opening duplicate PRs.
+8. Check whether a real, authorized FleetExecutor is available. If not, explicitly record the missing binding and design the smallest secure integration: signed per-task ticket, repository-pinned source revision, isolated disposable sandbox, allowlisted tools, CPU/memory/time/network limits, no production credentials, artifact hashes, test output, grader identity, provenance receipt, and cleanup.
+9. Complete per-target training runtime integration for all 120 targets, including rights-cleared datasets, separate private holdouts, exact full-weight model configuration, GPU worker authorization, checkpoint save/reload, loss/metric evidence, and independent evaluation. Never substitute package generation or LoRA-only training for the full-weight-update measurement.
+10. Only after exact-head checks and independent evidence are green should reviewers consider moving PR #19473 out of draft. Preserve the merge/deploy safety hold until production isolation is proven.
+
+## Efficient continuation rules
+
+- Do not repeat a broad repository search before reading the engineering index and current PR artifacts.
+- Discover the live repository inventory each run; never hardcode a repository count.
+- Use exact current SHA values for every check and claim.
+- Reuse existing registries, evidence ledger, continuous-learning controller, FleetExecutor, scanners, task router, and daily workflows; do not create parallel duplicate systems.
+- Every finding needs repository, source path/line or issue/run/PR, exact SHA where applicable, evidence, severity, category, and next action.
+- Distinguish queued, attempted, passed, failed, blocked, graded, mastered, sandbox-verified, integration-tested, live-verified, and production-ready.
+- Preserve partial artifacts on failure, but fail the overall gate closed.
+- Continue creating lessons, exercises, benchmarks, remediation tasks, and teach-back rubrics. Only the authorized runtime can record actual attempts and model training.
+
+
+## Owner's security review — mandatory design constraints
+
+The owner posted a detailed security/integration review on PR #19473. Treat it as binding. The supplied broad sample implementation must not be pasted as-is or described as production-ready.
+
+1. Do not create parallel rights, vault, or commerce databases. Reuse injected canonical ConsentPolicyStore / Dream Brain / portable vault / Money OS stores and authenticated tenant context.
+2. KMS callback support is an interface bridge, not a complete AWS/GCP/HSM production integration. Production must require asymmetric KMS/HSM signing and independent verification, persist and verify key ID/version, algorithm, signing context, rotation/revocation state, and fail closed if production signer/verifier is absent. Local HMAC is test-only.
+3. Identity cache must never manufacture liveness or KYC. Obtain separately verified, fresh, active claims bound to the authenticated session. Do not infer liveness from one identity_verified bit.
+4. License acceptance/use must re-check exact asset hash/version, owner/grantee, purpose, channel, territory, expiry, transformations, attribution, sublicensing, synthetic disclosure, status, and signature. Acceptance must bind the exact terms shown to the grantee. Asset self-use still requires a rights/provenance decision.
+5. Feature flags must guard every commercial path: offers, purchases, creator onboarding, monetized publishing, payouts, renewals, and provider callbacks.
+6. No simulated processor IDs in production. Production must fail closed without the canonical gateway, signed webhooks, idempotency, double-entry reconciliation, tax/fee handling, and payout-recipient verification.
+7. Refund/chargeback transitions must be atomic and idempotent using durable webhook inbox/outbox and unique processor event IDs. Freeze payouts before settlement; reconcile processor state; do not double-refund or revoke a license merely because a refund was requested.
+8. Vault encryption must use the existing portable-vault key abstraction, authenticated owner/source/item/version metadata as AAD, per-item nonces, key versioning, rotation/recovery, and verified manifests. Caller-supplied owner IDs are not authorization.
+9. FastAPI routes must derive actor and tenant from authenticated session middleware, not client-supplied requester/owner/grantee IDs. Enforce object-level access and cross-tenant/replay tests. A renderer result is not a published post until durable feed persistence and moderation/disclosure checks succeed.
+10. Evidence receipts must bind exact commit, job, artifact hash, renderer/model identity, rights decision IDs, and runtime measurements. Use the canonical ledger adapter and approved signature verifier; SHA-256 is integrity, not a signature.
+11. Existing PR scope already includes authorized source registration/export intake, opt-in workflow observations, asset-specific two-party consent, rights-gated creator-post primitives, and revenue split math. Do not duplicate them with parallel classes/tables.
+12. Keep PUBLIC_CREATOR_ONBOARDING=false and COMMERCIAL_LICENSING_ENABLED=false. PR #19473 is already merged; keep issue #19472 open and treat all outstanding canonical-store, authenticated route mounting, KMS, payment/webhook, privacy, legal, and security requirements as release blockers for any future public launch.
+
+Automated CodeRabbit comments about unused imports and ellipsis-only Protocol declarations were reviewed. Unused imports were removed and Protocol declarations were made explicit. Older review threads are now outdated; re-fetch current review threads rather than assuming all review comments are resolved.
+
+A Cloudflare bot posted a production-labeled deployment notice for commit af8002f8 while the PR discussion was active; that commit was not the PR head and its relationship to this branch was not established in the available evidence. The owner's existing deployment-isolation hold remains binding: verify branch-to-production isolation before any future action that could trigger deployment.
+
+## Daily ChatGPT teaching automation
+
+The existing enabled automation "Daily DreamCo Distillation & Repair" was updated in place (no duplicate automation created). It remains daily in America/Chicago, with next scheduled run reported as 2026-12-15 09:00 local. It now explicitly directs ChatGPT to read this handoff/index first, teach and author daily lessons for all 120 targets, prepare per-repository learning/test/teach-back/grade tasks, prepare full-weight training requests only behind authorization, grade supplied artifacts with rubric-based feedback, create remediation work, maintain four independent measurement streams, and update the handoff/index. This is a daily teacher/engineering session, not a claim of an always-running model-training worker. The repository's separate hourly workflow remains the hourly CI/evidence checkpoint.
+
+
+
+---
+
+# Source 17: `docs/README.md`
+
+> Original source blob: `6ddf14f9db8de459415eaeaaf4f95866d0647a59`
+
+# DreamCo / Buddy Documentation Index
+
+This is the human entry point for the repository's Markdown documentation. It complements the full path inventory, existing status catalogs, Markdown requirements audit, and implementation-gap tooling. It does not replace any of them.
+
+## Start here
+
+- [Consolidated Source Compendium](CONSOLIDATED_SOURCE_COMPENDIUM.md) — nine complete source documents combined verbatim with SHA provenance; originals retained.
+## Knowledge base navigation (new canonical entry points)
+
+- [Knowledge Base Home](KNOWLEDGE_BASE_HOME.md) — role-based navigation.
+- [Consolidated Knowledge Handbook](CONSOLIDATED_KNOWLEDGE_HANDBOOK.md) — subject-level synthesis; originals remain authoritative.
+- [Complete Markdown/MDX Index](KNOWLEDGE_BASE_INDEX.md) — every indexed source path with direct links.
+- [Machine-readable manifest](knowledge-base/manifest.json) — structured metadata for Buddy and search indexing.
+
+
+1. [Buddy Engineering Index](../BUDDY_ENGINEERING_INDEX.md) — current engineering source map and continuation rules.
+2. [Repository Owner Guide](REPOSITORY_OWNER_GUIDE.md) — what exists, where it lives, and what is not yet established.
+3. [Documentation organization policy](NOTES_ORGANIZATION.md) — canonical documents, plans, implementation guides, generated reports, historical notes, and archive-candidate rules.
+4. [Repository documentation status standard](REPOSITORY_DOCUMENTATION_STATUS_STANDARD.md) — conservative document status definitions.
+5. [Complete Markdown path catalog](MARKDOWN_DOCUMENTATION_CATALOG.md) — path, original blob SHA, size, and baseline status for every Markdown file at its recorded source tree.
+6. [Markdown preservation and status rules](MARKDOWN_PRESERVATION_AND_STATUS_RULES.md) — non-destructive change and evidence rules.
+
+## Existing documentation quality and traceability system
+
+These are existing repository systems. Extend them instead of creating parallel registries.
+
+| Need | Canonical owner | Purpose |
+|---|---|---|
+| Full tracked-file inventory | Repository browser / generated repository map | All tracked paths, not just Markdown |
+| Per-document review checklist | [Markdown requirements audit](MARKDOWN_REQUIREMENTS_AUDIT.md) and `config/markdown-requirements-audit.json` | Read, extract requirements, trace implementation, verify tests/pages/links/conflicts, owner review |
+| Current status catalog | `tools/build_documentation_catalog.py` | Four conservative states: `plan`, `needs_work`, `tested`, `needs_testing` |
+| Status evidence verification | `tools/verify_documentation_evidence.py` and `config/documentation-status-overrides.json` | Exact commit, successful Actions run, and unchanged tracked test paths required for `tested` |
+| Markdown-to-code gap audit | `tools/audit_markdown_implementation_gaps.py` | Identify references and implementation gaps; generated outputs are not hand-edited |
+| Structured capability compiler | [Markdown-to-Capability Compiler](MARKDOWN_TO_CAPABILITY_COMPILER.md) | Compile only explicit structured capability blocks into reviewable candidate bundles |
+| Requirement-to-code map | [Markdown-to-code traceability inventory](MARKDOWN_TO_CODE_TRACEABILITY_INVENTORY.md) | Link requirement sources, code owners, tests, workflows, and known gaps |
+| Organization and consolidation policy | [Notes organization](NOTES_ORGANIZATION.md) | Prevent competing sources of truth and preserve provenance |
+
+## Run the existing checks
+
+Run from the repository root with Python 3.13 where the workflow specifies it:
+
+```bash
+# Rebuild both generated documentation status snapshots.
+python3 tools/build_documentation_catalog.py
+
+# Confirm the committed snapshots match the current tracked tree.
+python3 tools/build_documentation_catalog.py --check
+
+# Run the focused documentation catalog and evidence tests.
+python3 -m unittest tests.test_documentation_catalog tests.test_documentation_evidence
+
+# Verify the registered successful GitHub Actions evidence.
+python3 tools/verify_documentation_evidence.py
+
+# Rebuild/check the Markdown-to-code implementation-gap outputs.
+python3 tools/audit_markdown_implementation_gaps.py --write
+python3 tools/audit_markdown_implementation_gaps.py --check
+```
+
+The existing `.github/workflows/documentation-catalog.yml` and `.github/workflows/buddy-markdown-gap-audit.yml` run related checks in CI. Inspect the exact workflow run and head SHA before reporting a pass. A local command being available or a workflow file existing is not a passing run.
+
+## Repository Markdown inventory
+
+The non-truncated source tree recorded by [the Markdown catalog](MARKDOWN_DOCUMENTATION_CATALOG.md) contained **2,004 tracked Markdown files** at source commit `e12c264373db2556657d5a24e0b2288d1a963a18`. The inventory is grouped by these existing top-level locations:
+
+| Existing location | Files | Main role |
+|---|---:|---|
+| `bots/` | 1,120 | Specialist bot profiles and role descriptions |
+| `docs/` | 536 | Architecture, engineering, operations, governance, product and learning documentation |
+| `study_packs/` | 78 | Structured curricula, lessons, drills and evaluation material |
+| `reports/` | 70 | Audits, status snapshots, evidence and generated reports |
+| `buddy/` | 38 | Buddy runtime, bootcamp, learning, autonomy and specialist subsystems |
+| `original-bots/` | 21 | Original/legacy bot definitions and system material |
+| `.github/` | 21 | Agent instructions, issue/PR templates and workflow-adjacent guidance |
+| `data/` | 18 | Knowledge, training and dataset documentation |
+| `masterbots/` | 16 | MasterBot division documentation |
+| `.agents/` | 11 | Agent memory/context notes |
+| `media_studio/` | 8 | Media Studio and creator workflows |
+| `stages/` | 6 | Stage-oriented system documentation |
+| `money_os/` | 6 | Money OS documentation |
+| `benchmarks/` | 6 | Benchmark descriptions and evaluation material |
+| Other existing locations | 49 | Root guides, policies, evidence, integrations, schemas and smaller subsystems |
+
+The category table is a snapshot, not a permanent count. The full catalog is the exact path-level reference. The current branch contains the catalog and preservation policy additions; it does not physically relocate any existing document.
+
+## Existing subcategories inside `docs/`
+
+The repository already has meaningful subject folders. Keep documents in their existing source locations unless a reviewed migration proves that moving them is safe.
+
+- `docs/architecture/` — system and runtime architecture
+- `docs/engineering/` — engineering execution, repair, CI and operating standards
+- `docs/bootcamp/`, `docs/training-methodology/`, `docs/training/`, `docs/learning/` — curriculum, training and mastery
+- `docs/benchmarks/`, `docs/capabilities/` — evaluation and capability definitions
+- `docs/governance/`, `docs/security/`, `docs/adr/` — policy, safety, security and architecture decisions
+- `docs/audits/`, `docs/production/` — audits and production-readiness evidence
+- `docs/product/`, `docs/real_estate/`, `docs/dreamco-lite/` — product and domain documentation
+- `docs/books/`, `docs/institute/`, `docs/k12/`, `docs/hf/` — learning resources and institute material
+- `docs/system/`, `docs/public_development/` — platform and public-development documentation
+
+## Document classes
+
+Use the classification rules in [NOTES_ORGANIZATION.md](NOTES_ORGANIZATION.md):
+
+- **Canonical** — current approved source of truth for a subject.
+- **Active plan** — approved future work, not proof of delivery.
+- **Implementation guide** — instructions tied to a canonical system.
+- **Generated report** — machine-produced evidence with a generation date and source revision.
+- **Historical note** — retained context or a prior snapshot; not current guidance by default.
+- **Archive candidate** — considered for archival only after requirements, links, provenance and owner review.
+
+The automated status catalog's `plan`, `needs_work`, `tested`, and `needs_testing` values are a separate triage axis. A document class is not an implementation status.
+
+## Non-negotiable truth and preservation rules
+
+- Do not delete, rename, move, or merge original Markdown files during inventory and first-pass organization.
+- Never remove a unique requirement because another document looks similar.
+- Keep conflicting and historical statements discoverable; reconcile them with evidence and owner decisions.
+- Do not label a feature implemented because a plan, bot profile, UI control, workflow, mock, checklist, or generated artifact exists.
+- A verified implementation claim must link the requirement to current source, relevant passing tests, runtime evidence where applicable, and the exact tested commit SHA.
+- Generated reports must be regenerated through their owning tools, not hand-edited.
+- Update inventories and run link checks after any approved rename or move.
+- Preserve exact training and model fleet boundaries, including separate model identities and separate evidence streams; documentation cleanup must not rewrite system contracts.
+
+## Known reconciliation work
+
+- [`ARCHITECTURE.md`](../ARCHITECTURE.md) is the current concise repository architecture overview and links to the [canonical 120-model fleet contract](architecture/CANONICAL_120_MODEL_FLEET_45038208.md). [`SYSTEM_ARCHITECTURE.md`](../SYSTEM_ARCHITECTURE.md) is retained with an explicit historical-snapshot warning because its bot totals, autonomy wording, integrations and stack claims need source-backed reconciliation. Neither document is deleted or silently substituted for the other. See the [architecture reconciliation register](ARCHITECTURE_RECONCILIATION.md) for the claim-by-claim evidence needed before publishing a unified current-state architecture.
+- The Markdown requirements audit and older JSON snapshot contain an earlier 1,816-file baseline. Treat that number as historical until the owning validator regenerates its outputs against the current tree.
+- The December 6 multi-repository traceability inventory is a dated snapshot. Refresh its counts before using it as a current repository inventory.
+- The 2,004-entry catalog is a path-level snapshot. It does not mean all files have been read, all requirements extracted, all links checked, or all implementation claims verified.
+
+## Completion definition
+
+Documentation organization is ready for owner review when the inventory reconciles to the target branch; all original paths and unique requirements are preserved; navigation resolves; duplicate/conflict decisions are recorded; generated catalogs pass their owning validators; and each implementation assertion has source/test/evidence provenance. Until then, report the remaining audit scope rather than a blanket “documentation complete” claim.
+
+
+
+---
+
+# Source 18: `docs/KNOWLEDGE_BASE_HOME.md`
+
+> Original source blob: `c968da862ecded9c3a5a72ff9a25079c8aafac3c`
+
+# DreamCo Knowledge Base — Start Here
+
+**Purpose:** one reliable front door for people, Buddy, coding agents, Google indexing and data-science research.
+
+## Start by role
+
+| Audience | Start here | Then use |
+|---|---|---|
+| Owner / operator | [Repository owner guide](REPOSITORY_OWNER_GUIDE.md) | [Consolidated handbook](CONSOLIDATED_KNOWLEDGE_HANDBOOK.md) |
+| Buddy / coding agents | [Buddy engineering index](../BUDDY_ENGINEERING_INDEX.md) | [Machine-readable manifest](knowledge-base/manifest.json), [full path index](KNOWLEDGE_BASE_INDEX.md) |
+| Google / search crawlers | [Full category index](KNOWLEDGE_BASE_INDEX.md) | [Documentation index](README.md), [repository README](../README.md) |
+| Data scientists / evaluators | [Data-science and evidence section](CONSOLIDATED_KNOWLEDGE_HANDBOOK.md#5-data-science-datasets-metrics-and-evidence) | [Benchmarks](../benchmarks/), [evaluation](../eval/), [evidence](../evidence/), [reports](../reports/) |
+| Engineers | [Engineering contracts](../AGENTS.md) | [Architecture](../ARCHITECTURE.md), [tests and verification guidance](README.md#run-the-existing-checks) |
+| Trainers / curriculum authors | [120-model fleet contract](architecture/CANONICAL_120_MODEL_FLEET_45038208.md) | [Study packs](../study_packs/), [training docs](training/), [Buddy Bootcamp](../buddy/bootcamp/) |
+
+## Subject categories
+
+- [Architecture and platform design](CONSOLIDATED_KNOWLEDGE_HANDBOOK.md#1-system-identity-and-architecture)
+- [Engineering and repository operations](CONSOLIDATED_KNOWLEDGE_HANDBOOK.md#2-engineering-repository-operations-and-agent-behavior)
+- [Buddy runtime, agents and bots](CONSOLIDATED_KNOWLEDGE_HANDBOOK.md#3-buddy-runtime-orchestration-and-specialist-fleet)
+- [Models, training and curriculum](CONSOLIDATED_KNOWLEDGE_HANDBOOK.md#4-model-fleet-training-curriculum-and-learning-science)
+- [Data science, datasets and metrics](CONSOLIDATED_KNOWLEDGE_HANDBOOK.md#5-data-science-datasets-metrics-and-evidence)
+- [Security, governance and rights](CONSOLIDATED_KNOWLEDGE_HANDBOOK.md#6-security-governance-privacy-licensing-and-provenance)
+- [Products, revenue and payments](CONSOLIDATED_KNOWLEDGE_HANDBOOK.md#7-product-revenue-payments-and-domain-systems)
+- [Full 2,011-file path index](KNOWLEDGE_BASE_INDEX.md)
+
+## Search and retrieval rules
+
+1. Search the exact topic and synonyms in the category index and manifest.
+2. Use repository-relative paths as stable IDs; do not rely on ambiguous filenames.
+3. Fetch the original document before extracting requirements or making changes.
+4. Follow canonical links and record source SHA, heading and retrieval date.
+5. Keep plans, historical notes, generated reports and implementation evidence in separate classes.
+6. Preserve original documents during consolidation; only an owner-reviewed migration can retire an original.
+
+## Knowledge quality contract
+
+Every consolidated claim should be traceable to source paths. Every metric should state definition, unit, numerator, denominator, time window, source and missing-data policy. Every implementation status should be supported by exact-revision tests or runtime receipts. Unknown, stale, conflicting and unverified values must remain explicit.
+
+## Canonical navigation tools
+
+- [Consolidated knowledge handbook](CONSOLIDATED_KNOWLEDGE_HANDBOOK.md)
+- [Complete category index](KNOWLEDGE_BASE_INDEX.md)
+- [Machine-readable manifest](knowledge-base/manifest.json)
+- [Existing documentation index](README.md)
+- [Documentation preservation policy](MARKDOWN_PRESERVATION_AND_STATUS_RULES.md)
+
