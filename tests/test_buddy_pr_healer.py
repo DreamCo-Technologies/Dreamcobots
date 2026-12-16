@@ -2,7 +2,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from scripts.buddy_pr_healer import pytest_gate, redact, root_cause
+from scripts.buddy_pr_healer import pytest_gate, redact, resolve_token, root_cause
 
 
 def test_resolve_token_accepts_dedicated_healer_secret(monkeypatch) -> None:
