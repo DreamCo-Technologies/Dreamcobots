@@ -48,6 +48,9 @@ class MossVoiceoverRenderer:
         script_text = request.get("script_text")
         if not isinstance(script_text, str) or not script_text.strip():
             raise CreatorRequestError("voiceover, podcast and audiobook jobs require script_text")
+        reference_text = request.get("reference_text")
+        if not isinstance(reference_text, str) or not reference_text.strip() or len(reference_text) > 4000:
+            raise CreatorRequestError("voiceover, podcast and audiobook jobs require the exact reference_text transcript")
         assets = request.get("assets")
         if not isinstance(assets, list):
             raise CreatorRequestError("voiceover asset bindings are invalid")
@@ -74,7 +77,7 @@ class MossVoiceoverRenderer:
             authenticated_requester_id=authenticated_owner_id,
             voice_asset_id=voice_asset["asset_id"],
             text=script_text,
-            reference_text=request.get("reference_text", ""),
+            reference_text=reference_text,
             purpose=purpose,
             require_commercial=commercial,
             synthetic_disclosure_provided=bool(request.get("synthetic_disclosure_text")),
