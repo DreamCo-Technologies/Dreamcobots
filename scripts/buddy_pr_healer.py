@@ -155,9 +155,9 @@ def worktree_status(worktree: Path) -> str:
     return git(["status", "--porcelain", "--untracked-files=all"], worktree).stdout
 
 
-def push_repair_branch(repo_root: Path, branch_name: str) -> None:
+def git_authenticated(args: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
     if not TOKEN:
-        raise HealerError("Repair token is unavailable for the post-verification push.")
+        raise HealerError("Repair token is unavailable for authenticated Git operations.")
     with tempfile.TemporaryDirectory(prefix="buddy-git-auth-") as tmp:
         askpass = Path(tmp) / "askpass.sh"
         askpass.write_text(
@@ -169,10 +169,14 @@ def push_repair_branch(repo_root: Path, branch_name: str) -> None:
         askpass.chmod(0o700)
         env = {**os.environ, "GIT_ASKPASS": str(askpass), "GIT_TERMINAL_PROMPT": "0",
                "BUDDY_GIT_TOKEN": TOKEN}
-        result = subprocess.run(["git", "push", "origin", f"{branch_name}:{branch_name}"],
-                                cwd=repo_root, env=env, text=True, capture_output=True, timeout=180)
-        if result.returncode:
-            raise HealerError("Isolated repair branch push failed: " + result.stderr[-1500:])
+        return subprocess.run(["git", *args], cwd=cwd, env=env, text=True,
+                              capture_output=True, timeout=180)
+
+
+def push_repair_branch(repo_root: Path, branch_name: str) -> None:
+    result = git_authenticated(["push", "origin", f"{branch_name}:{branch_name}"], repo_root)
+    if result.returncode:
+        raise HealerError("Isolated repair branch push failed: " + result.stderr[-1500:])
 
 
 def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
@@ -186,7 +190,9 @@ def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
     with tempfile.TemporaryDirectory(prefix=f"buddy-heal-{pr['number']}-") as tmp:
         wt = Path(tmp) / "worktree"
         repair_branch = f"buddy-healer/pr-{pr['number']}-{pr['sha'][:8]}-{hashlib.sha256(pr['base'].encode()).hexdigest()[:8]}"
-        git(["fetch", "origin", pr["branch"], pr["base"]], repo_root, check=True)
+        fetch = git_authenticated(["fetch", "origin", pr["branch"], pr["base"]], repo_root)
+        if fetch.returncode:
+            raise HealerError("Could not fetch PR and base refs: " + fetch.stderr[-1500:])
         git(["worktree", "add", "--detach", str(wt), f"origin/{pr['branch']}"], repo_root, check=True)
         try:
             merge = git(["merge", "--no-edit", f"origin/{pr['base']}"], wt)
