@@ -27,7 +27,16 @@ from buddy.learning.repair_distiller import distill_verified_repair  # noqa: E40
 
 API = "https://api.github.com"
 REPO = os.environ.get("GITHUB_REPOSITORY", "DreamCo-Technologies/Dreamcobots")
-TOKEN = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+def resolve_token() -> str | None:
+    """Resolve the dedicated healer secret first, then standard GitHub token names."""
+    return (
+        os.environ.get("BUDDY_HEALER_TOKEN")
+        or os.environ.get("GH_TOKEN")
+        or os.environ.get("GITHUB_TOKEN")
+    )
+
+
+TOKEN = resolve_token()
 OUT = ROOT / "artifacts/pr_healing_receipt.json"
 LESSONS = Path("data/training/self_healing_lessons.jsonl")
 FAILURES = {"failure", "timed_out"}
@@ -54,7 +63,7 @@ def redact(value: str) -> str:
 
 def api(path: str, method: str = "GET", payload: dict | None = None) -> Any:
     if not TOKEN:
-        raise HealerError("GH_TOKEN or GITHUB_TOKEN is required.")
+        raise HealerError("BUDDY_HEALER_TOKEN, GH_TOKEN, or GITHUB_TOKEN is required.")
     url = path if path.startswith("https://") else f"{API}/repos/{REPO}{path}"
     body = json.dumps(payload).encode() if payload is not None else None
     request = urllib.request.Request(url, data=body, method=method, headers={
@@ -375,7 +384,7 @@ def main() -> int:
     if args.max_seconds < 60:
         parser.error("--max-seconds must be at least 60")
     if not TOKEN:
-        parser.error("Set GH_TOKEN or GITHUB_TOKEN.")
+        parser.error("Set BUDDY_HEALER_TOKEN, GH_TOKEN, or GITHUB_TOKEN.")
     for credential_name in list(os.environ):
         if credential_name.startswith(("GH_", "GITHUB_", "ACTIONS_")):
             os.environ.pop(credential_name, None)
