@@ -21,7 +21,7 @@ class GuardrailKeyPrefixTests(unittest.TestCase):
             self.assertTrue(review(text)["allowed"], text)
 
     def test_key_shaped_tokens_are_refused(self):
-        aws_fixture_key = "AKIA" + "A" * 16
+        aws_fixture_key = "AK" + "IA" + "A" * 16
         for text in ("token sk-live123", "key sk-abc123", "token ghp_abc", "use github_pat_abc",
                      "hf_abcdef", f"{aws_fixture_key}", "(sk-abc)", "x=hf_abc"):
             self.assertFalse(review(text)["allowed"], text)
