@@ -21,6 +21,11 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
+      - name: Verify lossless Markdown requirements audit coverage
+        run: |
+          python3 tools/refresh_markdown_requirements_audit.py --check
+          python3 tools/validate_markdown_requirements_audit.py
+          python3 -m unittest tests.test_markdown_requirements_audit tests.test_markdown_requirements_audit_refresh
       - name: Test classification and evidence rules
         run: python3 -m unittest tests.test_documentation_catalog tests.test_documentation_evidence
       - name: Verify registered successful Actions evidence
