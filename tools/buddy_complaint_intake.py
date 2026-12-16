@@ -63,8 +63,15 @@ def _classify(text: str) -> tuple[str, str, str]:
 def _issue_url(issue: dict[str, Any], repository: str) -> str:
     url = str(issue.get("html_url") or issue.get("url") or "")
     parsed = urlparse(url)
-    if parsed.scheme != "https" or parsed.netloc != "github.com" or not parsed.path.startswith(f"/{repository}/issues/"):
-        raise ValueError("issue must include a canonical GitHub issue URL for its repository")
+    expected_path = f"/{repository}/issues/{issue.get('number')}"
+    if (
+        parsed.scheme != "https"
+        or parsed.netloc != "github.com"
+        or parsed.path != expected_path
+        or parsed.query
+        or parsed.fragment
+    ):
+        raise ValueError("issue must include its exact canonical GitHub issue URL for its repository")
     if issue.get("pull_request"):
         raise ValueError("pull requests are not complaint issues")
     return url
