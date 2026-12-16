@@ -3,6 +3,8 @@ name: Buddy Complaint Intake and Triage
 on:
   issues:
     types: [opened, edited, reopened, labeled]
+  issue_comment:
+    types: [created, edited]
   schedule:
     - cron: "23 */4 * * *"
   workflow_dispatch:
