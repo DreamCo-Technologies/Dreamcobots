@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from buddy.bootcamp.portfolio_repair_intake import build_learning_requests
@@ -51,3 +53,13 @@ def test_portfolio_learning_request_requires_source_link_and_unique_task_id():
     payload["tasks"].append(dict(payload["tasks"][0]))
     with pytest.raises(ValueError, match="unique"):
         build_learning_requests(payload)
+
+
+def test_daily_workflow_sets_repo_root_and_gates_dependent_steps():
+    workflow = Path(".github/workflows/buddy-trusted-daily-distillation.yml").read_text(encoding="utf-8")
+    assert """    env:
+      PYTHONPATH: ${{ github.workspace }}
+    steps:""" in workflow
+    assert "&& steps.metadata_scan.outcome == 'success'" in workflow
+    assert "&& steps.source_scan.outcome == 'success'" in workflow
+    assert "&& steps.package_builder_full.outcome == 'success'" in workflow
