@@ -22,6 +22,8 @@ from typing import Callable, Literal
 AssetType = Literal["voice", "image", "both"]
 ConsentStatus = Literal["PENDING", "GRANTED", "REVOKED"]
 Audience = Literal["human", "ai_model", "both"]
+DatasetSplit = Literal["unassigned", "train", "validation", "holdout"]
+ALLOWED_TRAINING_LICENSES = frozenset({"CC0-1.0", "MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC-BY-4.0"})
 
 
 @dataclass(frozen=True)
@@ -52,6 +54,11 @@ class LessonArtifact:
     audio_output_path: str | None = None
     avatar_video_path: str | None = None
     evidence_sha256: str = ""
+    dataset_split: DatasetSplit = "unassigned"
+    training_rights_confirmed: bool = False
+    source_license: str | None = None
+    source_provenance: str | None = None
+    privacy_reviewed: bool = False
 
 
 class ConsentError(PermissionError):
@@ -77,6 +84,7 @@ class DualTeacherEngine:
         consent_key: bytes | None = None,
         voice_backend: Callable[[str, Path], Path] | None = None,
         avatar_backend: Callable[[str, Path], Path] | None = None,
+        asset_resolver: Callable[[str], Path] | None = None,
     ) -> None:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -86,6 +94,7 @@ class DualTeacherEngine:
         self._consent_key = consent_key or (configured.encode() if configured else None)
         self.voice_backend = voice_backend
         self.avatar_backend = avatar_backend
+        self.asset_resolver = asset_resolver
         self._local = local()
         self._init_db()
 
@@ -252,12 +261,20 @@ class DualTeacherEngine:
             consent = self._granted_consent(requester_id, teacher_owner_id, asset_type)
             if consent is None:
                 raise ConsentError(f"{asset_type} generation denied: valid granted consent is required")
+            if self.asset_resolver is None:
+                raise MediaBackendError("no trusted source-asset resolver is configured; likeness generation is blocked")
+            source_asset = Path(self.asset_resolver(consent["asset_sha256"]))
+            if not source_asset.is_file() or not source_asset.stat().st_size:
+                raise MediaBackendError("trusted source asset is missing; likeness generation is blocked")
+            source_digest = hashlib.sha256(source_asset.read_bytes()).hexdigest()
+            if not hmac.compare_digest(source_digest, consent["asset_sha256"]):
+                raise ConsentError("source asset digest does not match the consented identity asset")
             if commercial_use and not bool(consent["commercial_rights"]):
                 raise ConsentError(f"{asset_type} commercial generation denied: commercial rights were not granted")
             if backend is None:
                 raise MediaBackendError(f"no real {asset_type} synthesis backend is configured; no placeholder media was created")
             target = self.output_dir / f"{lesson_id}_{asset_type}{suffix}"
-            produced = Path(backend(script_text, target))
+            produced = Path(backend(script_text, target, source_asset))
             if not produced.is_file() or produced.stat().st_size == 0:
                 raise MediaBackendError(f"{asset_type} backend did not produce a non-empty file")
             if asset_type == "voice":
@@ -283,6 +300,11 @@ class DualTeacherEngine:
         model_target_completion: str, verification_test_code: str,
         audience: Audience = "both", use_voice: bool = False, use_avatar: bool = False,
         commercial_use: bool = False,
+        dataset_split: DatasetSplit = "unassigned",
+        training_rights_confirmed: bool = False,
+        source_license: str | None = None,
+        source_provenance: str | None = None,
+        privacy_reviewed: bool = False,
     ) -> LessonArtifact:
         if not topic.strip() or audience not in ("human", "ai_model", "both"):
             raise ValueError("topic and a supported audience are required")
@@ -290,6 +312,17 @@ class DualTeacherEngine:
             raise ValueError("human lessons require exactly three progressive hints")
         if audience in ("ai_model", "both") and not all((model_training_prompt.strip(), model_target_completion.strip(), verification_test_code.strip())):
             raise ValueError("model lessons require prompt, target completion, and executable verification code")
+        if dataset_split not in ("unassigned", "train", "validation", "holdout"):
+            raise ValueError("dataset_split must be unassigned, train, validation, or holdout")
+        if audience in ("ai_model", "both") and dataset_split != "unassigned":
+            if not training_rights_confirmed:
+                raise ValueError("model dataset export requires explicit training rights")
+            if source_license not in ALLOWED_TRAINING_LICENSES:
+                raise ValueError("model dataset export requires a permissive commercial-use license")
+            if not source_provenance or not source_provenance.strip():
+                raise ValueError("model dataset export requires source provenance")
+            if not privacy_reviewed:
+                raise ValueError("model dataset export requires a completed privacy review")
         lesson_id = "lsn_" + uuid.uuid4().hex
         self._local.pending_media = []
         media = {"audio_output_path": None, "avatar_video_path": None}
@@ -304,6 +337,11 @@ class DualTeacherEngine:
             model_training_prompt=model_training_prompt, model_target_completion=model_target_completion,
             verification_test_code=verification_test_code,
             audio_output_path=media["audio_output_path"], avatar_video_path=media["avatar_video_path"],
+            dataset_split=dataset_split,
+            training_rights_confirmed=training_rights_confirmed,
+            source_license=source_license,
+            source_provenance=source_provenance,
+            privacy_reviewed=privacy_reviewed,
         )
         payload = json.dumps(asdict(artifact), sort_keys=True, separators=(",", ":"))
         digest = hashlib.sha256(payload.encode()).hexdigest()
@@ -322,7 +360,9 @@ class DualTeacherEngine:
                 )
         return artifact
 
-    def export_sft_jsonl(self, output_jsonl_path: str | Path) -> int:
+    def export_sft_jsonl(self, output_jsonl_path: str | Path, split: Literal["train", "validation", "holdout"] = "train") -> int:
+        if split not in ("train", "validation", "holdout"):
+            raise ValueError("SFT export requires an explicit train, validation, or holdout split")
         output = Path(output_jsonl_path)
         output.parent.mkdir(parents=True, exist_ok=True)
         count = 0
@@ -332,6 +372,14 @@ class DualTeacherEngine:
                 lesson = json.loads(row["payload_json"])
                 if lesson["audience"] not in ("ai_model", "both"):
                     continue
+                if lesson.get("dataset_split") != split:
+                    continue
+                if lesson.get("training_rights_confirmed") is not True:
+                    continue
+                if lesson.get("source_license") not in ALLOWED_TRAINING_LICENSES:
+                    continue
+                if not lesson.get("source_provenance") or lesson.get("privacy_reviewed") is not True:
+                    continue
                 stream.write(json.dumps({
                     "messages": [
                         {"role": "system", "content": "You are Buddy, an expert AI engineer and teacher."},
@@ -339,7 +387,9 @@ class DualTeacherEngine:
                         {"role": "assistant", "content": lesson["model_target_completion"]},
                     ],
                     "metadata": {"lesson_id": lesson["lesson_id"], "topic": lesson["topic"],
-                                 "evidence_sha256": row["evidence_sha256"], "split": "train"},
+                                 "evidence_sha256": row["evidence_sha256"], "split": split,
+                                 "source_license": lesson["source_license"],
+                                 "source_provenance": lesson["source_provenance"]},
                 }, ensure_ascii=False) + "\n")
                 count += 1
         return count
