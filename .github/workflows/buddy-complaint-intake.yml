@@ -105,15 +105,23 @@ jobs:
                   "workflow": "Buddy Complaint Intake",
                   "job": "GitHub issue triage",
                   "failed_step": case["failure_family"],
-                  "failure_class": case["failure_family"],
+                  "failure_class": {
+                      "runtime": "deployment",
+                      "quality": "test",
+                      "security": "security",
+                      "data": "data",
+                  }.get(case["failure_family"], "unknown"),
                   "error_signature": source["title"],
                   "source_url": source["url"],
                   "production_impact": case["severity"] == "critical",
               }
+              decision = recommend(observation, memory)
+              decision["primary_masterbot_id"] = case["primary_masterbot_id"]
+              decision["collaborating_masterbot_ids"] = case["collaborating_masterbot_ids"]
               recommendations.append({
                   "case_id": case["case_id"],
                   "source_url": source["url"],
-                  "recommendation": recommend(observation, memory),
+                  "recommendation": decision,
                   "training_eligible": False,
               })
           Path("artifacts/buddy-complaint-failure-learning.json").write_text(
