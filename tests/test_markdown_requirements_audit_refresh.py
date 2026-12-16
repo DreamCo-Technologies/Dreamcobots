@@ -35,8 +35,8 @@ class MarkdownRequirementsAuditRefreshTests(unittest.TestCase):
             "docs/a.md": {"blob_sha": "a" * 40, "size_bytes": 10},
         }
         expected_bytes = (
-            b"docs/a.md\\0" + b"a" * 40 + b"\\0" + b"10\\n"
-            + b"docs/b.md\\0" + b"b" * 40 + b"\\0" + b"20\\n"
+            b"docs/a.md\0" + b"a" * 40 + b"\0" + b"10\n"
+            + b"docs/b.md\0" + b"b" * 40 + b"\0" + b"20\n"
         )
         self.assertEqual(inventory_fingerprint(actual), hashlib.sha1(expected_bytes).hexdigest())
 
