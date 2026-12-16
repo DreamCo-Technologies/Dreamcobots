@@ -22,6 +22,7 @@ label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}input,te
 <button class="tab" data-tab="student" aria-selected="true">Student workspace</button>
 <button class="tab" data-tab="educator" aria-selected="false">Educator studio</button>
 <button class="tab" data-tab="progress" aria-selected="false">My progress</button>
+<button class="tab" data-tab="voice" aria-selected="false">Voice Studio</button>
 </nav>
 <section id="student">
 <div class="panel"><h2>Assigned lessons</h2><p>Lessons assigned to your authenticated account appear here.</p><div id="student-lessons">Loading lessons…</div></div>
@@ -48,6 +49,17 @@ label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}input,te
 <div class="panel"><h2>Lessons you teach</h2><div id="educator-lessons">Loading lessons…</div><div id="educator-submissions" class="status">Choose a lesson to inspect its submissions.</div></div>
 </section>
 <section id="progress" class="hidden"><div class="panel"><h2>Learning progress</h2><div id="progress-data">Loading progress…</div></div></section>
+<section id="voice" class="hidden">
+<div class="panel"><h2>Consent-gated voice cloning</h2><p>Use an identity asset that already has an active CAP-11 voice grant. The server checks consent and commercial scope before decrypting the recording. The reference transcript must match the recording.</p>
+<label for="voice-asset">Consented voice asset ID</label><input id="voice-asset" placeholder="CAP-11 asset ID">
+<label for="voice-reference-text">Exact transcript of the reference recording</label><textarea id="voice-reference-text" placeholder="Type the words spoken in the reference clip exactly."></textarea>
+<label for="voice-text">Text to synthesize</label><textarea id="voice-text" placeholder="Write the lesson narration or spoken response."></textarea>
+<label for="voice-asset-name">Encrypted reference asset filename</label><input id="voice-asset-name" value="reference.wav">
+<label><input id="voice-commercial" type="checkbox" style="width:auto"> This generation is for commercial use (requires commercial consent).</label>
+<div class="actions"><button id="voice-health">Load and verify local Qwen3 voice model</button><button class="primary" id="voice-generate">Generate speech</button></div>
+<div id="voice-status" class="status" aria-live="polite">The Qwen3-TTS model loads only after you request a model check or generation.</div>
+<audio id="voice-preview" controls class="hidden" style="width:100%;margin-top:12px"></audio>
+</div></section>
 </main>
 <script>
 const $=id=>document.getElementById(id);let selectedLesson=null;let sessionRole="student";
@@ -57,9 +69,12 @@ function lessonCard(entry,educator=false){const lesson=entry.lesson;const el=doc
 async function refreshLessons(){try{const data=await api("/lessons");$("student-lessons").replaceChildren();$("educator-lessons").replaceChildren();for(const entry of data.lessons){if(entry.is_educator)$("educator-lessons").append(lessonCard(entry,true));else $("student-lessons").append(lessonCard(entry,false))}if(!data.lessons.length){message("student-lessons","No lessons are assigned to this account yet.");message("educator-lessons","No lessons created by this educator yet.")}}catch(e){message("student-lessons","Unable to load lessons: "+e.message);message("educator-lessons","Unable to load lessons: "+e.message)}}
 async function refreshProgress(){try{const p=await api("/progress");message("progress-data",JSON.stringify(p,null,2))}catch(e){message("progress-data","Progress unavailable: "+e.message)}if(sessionRole==="educator"){try{const summary=await api("/educator/overview");message("educator-overview",JSON.stringify(summary,null,2))}catch(e){message("educator-overview","Educator analytics unavailable: "+e.message)}}}
 async function init(){try{const s=await api("/session");sessionRole=s.role;message("session","Authenticated · "+s.role+" · "+s.user_id);document.querySelector('[data-tab="educator"]').classList.toggle("hidden",s.role!=="educator")}catch(e){message("session","Authentication/API not configured: "+e.message+" — no unauthenticated fallback is available.")}await refreshLessons();await refreshProgress()}
-document.querySelectorAll(".tab").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",String(x===button)));["student","educator","progress"].forEach(id=>$(id).classList.toggle("hidden",id!==button.dataset.tab))}));
+document.querySelectorAll(".tab").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",String(x===button)));["student","educator","progress","voice"].forEach(id=>$(id).classList.toggle("hidden",id!==button.dataset.tab))}));
 $("submit-answer").onclick=async()=>{if(!selectedLesson){message("submission-result","Choose a lesson first.");return}try{const result=await api("/lessons/"+encodeURIComponent(selectedLesson)+"/submit",{method:"POST",body:JSON.stringify({answer:$("answer").value})});message("submission-result",JSON.stringify(result.grade));await refreshProgress()}catch(e){message("submission-result","Submission failed: "+e.message)}};
 $("create-lesson").onclick=async()=>{const payload={topic:$("topic").value,audience:$("audience").value,human_script:$("script").value,human_hints:[$("hint1").value,$("hint2").value,$("hint3").value],assigned_student_ids:$("assigned").value.split(",").map(x=>x.trim()).filter(Boolean),model_training_prompt:$("prompt").value,model_target_completion:$("completion").value,verification_test_code:$("testcode").value,dataset_split:$("split").value,training_rights_confirmed:$("rights").checked,source_license:$("license").value||null,source_provenance:$("provenance").value||null,privacy_reviewed:$("privacy").checked,attribution_notice:$("attribution").value||null};try{const result=await api("/lessons",{method:"POST",body:JSON.stringify(payload)});message("create-result","Created "+result.lesson.lesson_id+" · SHA-256 "+result.payload_sha256);await refreshLessons()}catch(e){message("create-result","Lesson creation failed: "+e.message)}};
-$("refresh-educator").onclick=refreshLessons;init();
+$("refresh-educator").onclick=refreshLessons;
+$("voice-health").onclick=async()=>{message("voice-status","Loading the local Qwen3-TTS model and checking its runtime…");try{const result=await api("/media/health");message("voice-status","Ready · "+result.model_id)}catch(e){message("voice-status","Model check failed: "+e.message)}};
+$("voice-generate").onclick=async()=>{const payload={asset_id:$("voice-asset").value,text:$("voice-text").value,reference_text:$("voice-reference-text").value,asset_name:$("voice-asset-name").value,commercial_use:$("voice-commercial").checked};try{message("voice-status","Checking consent and generating audio…");const result=await api("/voice/synthesize",{method:"POST",body:JSON.stringify(payload)});$("voice-preview").src="data:audio/wav;base64,"+result.audio_base64;$("voice-preview").classList.remove("hidden");message("voice-status","Generated · "+result.model_id+" · "+result.duration_seconds.toFixed(2)+" seconds · SHA-256 "+result.sha256)}catch(e){message("voice-status","Generation failed: "+e.message)}};
+init();
 </script>
 </body></html>
