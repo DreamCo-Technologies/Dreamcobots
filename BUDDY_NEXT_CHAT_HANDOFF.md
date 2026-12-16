@@ -6,13 +6,13 @@ Purpose: Resume this exact engineering session without repeating broad discovery
 
 - Organization: DreamCo-Technologies
 - Central source of truth: DreamCo-Technologies/Dreamcobots
-- Active implementation branch: feat/buddy-sovereignty-creator-consent
-- Active pull request: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19473
+- Active follow-up implementation branch: fix/daily-distillation-import-paths-20261216
+- Active follow-up pull request: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19571
 - Related issue / legal and security gates: https://github.com/DreamCo-Technologies/Dreamcobots/issues/19472
-- Earlier daily distillation evidence PR: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19470
+- Merged daily distillation evidence PR: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19470
 - Portfolio closure ledger: https://github.com/DreamCo-Technologies/Dreamcobots/issues/19454
 
-Start by fetching PR #19473 and its exact current head SHA, changed filenames, reviews, review threads, and workflow runs. The latest live refresh in this session confirmed PR #19473 is open, draft=true, and mergeable=true. Workflow runs on the previous code head were queued/pending; no passing result is established for the current final handoff commit. This document intentionally does not freeze a head SHA because updating the handoff itself advances the branch. Fetch the live PR head SHA and checks before any status claim. Never reuse an earlier SHA as proof of current CI. PR #19473 was found marked ready-for-review despite the owner's review instruction and was explicitly converted back to draft. Keep it draft.
+Live GitHub refresh on 2026-12-16 supersedes the earlier snapshot: PR #19473 is closed and merged (head 94877b7fb789944208684e62b0d807774e4210df; merge commit 7e42842dd086f71c0847316a18523fe9570944a6). PR #19470 is also merged. Do not try to convert PR #19473 back to draft or treat it as an active PR. The current main head was 9c1edaef7551d3257d1e13006f20570114b9381c at refresh time. The follow-up import-path/dependency-gating repair is in draft PR #19571 on branch fix/daily-distillation-import-paths-20261216. Fetch its live head SHA and exact-head checks before any status claim; updating this handoff advances that branch, so do not freeze its SHA here. The daily distillation run 49819696197 failed on main head 5ee7e94db4f3cccbc8e3d40f594a94963bbbb0ff because direct script execution could not import the repository packages; details and the follow-up fix are tracked in #19571. The latest main push workflows observed at refresh were successful, but they do not replace the failed scheduled daily workflow or the exact-head checks for #19571.
 
 ## Canonical architecture — preserve exactly
 
@@ -28,7 +28,7 @@ Start by fetching PR #19473 and its exact current head SHA, changed filenames, r
 
 ## What this session added or corrected
 
-All changes are on the active branch and intended for PR #19473.
+The changes described in this section were merged through PR #19473; the follow-up daily-workflow repair is tracked separately in PR #19571.
 
 ### Creator rights, KMS, portability, commerce and provenance
 
@@ -85,14 +85,14 @@ Keep both flags false:
 - PUBLIC_CREATOR_ONBOARDING=false
 - COMMERCIAL_LICENSING_ENABLED=false
 
-Do not enable public onboarding or commercial sales until PR #19472's exact-head required CI, KMS/identity and vault rotation drills, payment dispute/refund webhook verification, legal review, biometric consent and publicity rights, and security approval are independently recorded.
+PR #19473 has already merged; that merge does not satisfy the release gates and does not authorize enabling either flag. Do not enable public onboarding or commercial sales until issue #19472's exact-head required CI, KMS/identity and vault rotation drills, payment dispute/refund webhook verification, legal review, biometric consent and publicity rights, and security approval are independently recorded.
 
 Do not merge, deploy, change credentials, enable paid compute, or mutate production based solely on a green-looking PR label. Preserve the existing deployment-isolation safety hold until review-branch pushes are proven unable to trigger production deployments.
 
 ## Immediate next actions — perform in this order
 
-1. Fetch PR #19473 current metadata, exact head/base SHAs, changed filenames, reviews, review threads, and all checks for the current exact head. Refresh this handoff's SHA/status.
-2. Run the new Bootcamp cycle tests and relevant existing suites on the exact PR head. Inspect failures; do not assume YAML or Python changes passed.
+1. Fetch PR #19571 current metadata, exact head/base SHAs, changed filenames, reviews, review threads, and all checks for its current exact head. Keep it draft until the exact-head test and safety evidence is complete.
+2. Run the daily workflow import-path regression test and Bootcamp cycle tests on the exact PR #19571 head. Inspect failures; do not assume YAML or Python changes passed.
 3. Validate workflow YAML syntax, shell continuation lines, job permissions, artifact paths, step outcome handling, and schedule behavior. Confirm the daily learning-cycle step is included in both the report and fail-closed condition.
 4. Run the daily package builder plus cycle builder against a representative complete 120-model registry and portfolio fixture. Verify exactly 720 model tasks (six per target) plus five tasks per accessible repository, deterministic task IDs, 120 unique target identities, and zero false attempts/grades/mastery.
 5. Audit the whole PR for API/schema compatibility, imports, SQLite migrations, signing canonicalization, receipt idempotency, KMS key identity, transaction atomicity, refund-webhook idempotency, and route authentication/tenant ownership. Specifically verify that the creator router is actually mounted by the existing production app and that the correct auth principal is used.
@@ -129,7 +129,7 @@ The owner posted a detailed security/integration review on PR #19473. Treat it a
 9. FastAPI routes must derive actor and tenant from authenticated session middleware, not client-supplied requester/owner/grantee IDs. Enforce object-level access and cross-tenant/replay tests. A renderer result is not a published post until durable feed persistence and moderation/disclosure checks succeed.
 10. Evidence receipts must bind exact commit, job, artifact hash, renderer/model identity, rights decision IDs, and runtime measurements. Use the canonical ledger adapter and approved signature verifier; SHA-256 is integrity, not a signature.
 11. Existing PR scope already includes authorized source registration/export intake, opt-in workflow observations, asset-specific two-party consent, rights-gated creator-post primitives, and revenue split math. Do not duplicate them with parallel classes/tables.
-12. Keep PUBLIC_CREATOR_ONBOARDING=false and COMMERCIAL_LICENSING_ENABLED=false. PR #19473 must remain draft until exact-head CI, canonical-store integration, authenticated route mounting, KMS, payment/webhook, privacy, legal, and security gates have real evidence.
+12. Keep PUBLIC_CREATOR_ONBOARDING=false and COMMERCIAL_LICENSING_ENABLED=false. PR #19473 is already merged; keep issue #19472 open and treat all outstanding canonical-store, authenticated route mounting, KMS, payment/webhook, privacy, legal, and security requirements as release blockers for any future public launch.
 
 Automated CodeRabbit comments about unused imports and ellipsis-only Protocol declarations were reviewed. Unused imports were removed and Protocol declarations were made explicit. Older review threads are now outdated; re-fetch current review threads rather than assuming all review comments are resolved.
 
