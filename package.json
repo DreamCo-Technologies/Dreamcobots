@@ -46,7 +46,7 @@
     "test:institute": "python3 -m unittest tests.test_dreamco_institute_registrar tests.test_dreamco_institute_catalog_build tests.test_institute_competitive_benchmark tests.test_institute_competitive_fleet tests.test_buddy_resource_harvester tests.test_dreamco_pr_and_issue_auditor",
     "institute:benchmark": "python3 scripts/benchmark_vs_baselines.py",
     "test:professional-bootcamp": "python3 tools/generate_professional_bootcamp.py --check && python3 -m unittest tests.test_professional_training && node --test tests/professional-bootcamp-page.test.mjs && node --check website/professional-bootcamp.js",
-    "test:buddy-complaints": "node --import tsx --test tests/buddy-complaints.test.ts",
+    "test:buddy-complaints": "node --import tsx --test tests/buddy-complaints.test.ts tests/routes-buddy-complaints.test.mjs tests/command-center-complaints.test.mjs",
     "test:production-evidence": "python3 tools/generate_production_evidence_ledger.py --check && python3 -m unittest tests.test_production_evidence_ledger tests.test_frontier_claim_trust_gates tests.test_build_user_money_map && node --test tests/production-evidence-page.test.mjs && node --check website/production-evidence.js",
     "buddy:learning-os-connections": "python3 tools/build_buddy_learning_os_connection_graph.py && python3 -m unittest tests.test_buddy_learning_os_connections",
     "buddy:models": "python3 tools/generate_buddy_model_router.py --check",
