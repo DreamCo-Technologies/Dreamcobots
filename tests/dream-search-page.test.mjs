@@ -7,8 +7,11 @@ const html = readFileSync('website/search.html', 'utf8');
 const script = readFileSync('website/dream-search.js', 'utf8');
 const css = readFileSync('website/dream-search.css', 'utf8');
 const indexSource = readFileSync('website/data/dreamco-search-index.js', 'utf8');
+const markdownIndexSource = readFileSync('website/data/markdown-documentation-search.js', 'utf8');
 const context = { window: {} };
 vm.runInNewContext(indexSource, context);
+vm.runInNewContext(markdownIndexSource, context);
+const markdownIndex = context.window.DREAMCO_MARKDOWN_DOCUMENTATION_DATA;
 const searchIndex = context.window.DREAMCO_SEARCH_DATA;
 const fleet = JSON.parse(readFileSync('config/generated/bots.catalog.json', 'utf8'));
 
@@ -21,6 +24,7 @@ test('DreamSearch page exposes local, web, filter, and Buddy controls', () => {
     assert.match(html, new RegExp(`id=["']${id}["']`), `missing #${id}`);
   }
   assert.match(html, /data\/dreamco-search-index\.js/);
+  assert.match(html, /data\/markdown-documentation-search\.js/);
   assert.match(html, /<option value="document">Documentation<\/option>/);
   assert.match(script, /document: 'Documentation'/);
   assert.match(html, /DreamSearch does not crawl or invent web results/);
@@ -36,6 +40,8 @@ test('DreamSearch renders repository records without injecting indexed HTML', ()
 
 test('DreamSearch publishes the current governed repository inventory', () => {
   assert.equal(searchIndex.schema, 'dreamco.search_index.v1');
+  assert.equal(markdownIndex.schema, 'dreamco.markdown_search_index.v1');
+  assert.ok(markdownIndex.documents.length >= 2000);
   assert.ok(searchIndex.documents.length >= 2300);
   assert.equal(searchIndex.summary.counts_by_type.bot, fleet.bots.length + fleet.supplemental_bots.length);
   assert.equal(searchIndex.summary.canonical_indexed_bot_profiles, fleet.bots.length);
