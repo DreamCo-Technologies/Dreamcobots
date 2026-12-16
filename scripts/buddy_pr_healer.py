@@ -373,6 +373,21 @@ def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
         finally:
             git(["worktree", "remove", "--force", str(wt)], repo_root)
 
+def strip_process_secrets() -> None:
+    """Remove credentials from the parent environment before running PR-controlled tests."""
+    secret_suffixes = (
+        "_TOKEN", "_API_KEY", "_SECRET", "_PASSWORD", "_CREDENTIALS",
+        "_PRIVATE_KEY", "_ACCESS_KEY",
+    )
+    for credential_name in list(os.environ):
+        if (
+            credential_name.startswith(("GH_", "GITHUB_", "ACTIONS_", "AWS_", "AZURE_", "GOOGLE_"))
+            or credential_name.endswith(secret_suffixes)
+            or credential_name == "BUDDY_HEALER_TOKEN"
+        ):
+            os.environ.pop(credential_name, None)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=80)
@@ -385,9 +400,7 @@ def main() -> int:
         parser.error("--max-seconds must be at least 60")
     if not TOKEN:
         parser.error("Set BUDDY_HEALER_TOKEN, GH_TOKEN, or GITHUB_TOKEN.")
-    for credential_name in list(os.environ):
-        if credential_name.startswith(("GH_", "GITHUB_", "ACTIONS_")):
-            os.environ.pop(credential_name, None)
+    strip_process_secrets()
     deadline = time.monotonic() + args.max_seconds
     results = []
     candidates = list_broken(args.limit)
