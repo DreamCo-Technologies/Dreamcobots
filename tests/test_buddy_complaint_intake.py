@@ -65,7 +65,7 @@ class BuddyComplaintIntakeTests(unittest.TestCase):
 
     def test_triggering_comment_is_classified_but_never_persisted(self):
         report = build_report([
-            self.issue(17, "Follow-up", "Additional context", triggering_comment="API token api_key=hiddenvalue caused a crash")
+            self.issue(17, "Follow-up", "Additional context", triggering_comment="API token api_key=hiddenvalue returned HTTP 401")
         ], "DreamCo-Technologies/Dreamcobots")
         serialized = json.dumps(report)
         self.assertEqual(report["cases"][0]["failure_family"], "integration")
