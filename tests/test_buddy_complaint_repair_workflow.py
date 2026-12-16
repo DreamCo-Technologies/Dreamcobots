@@ -42,6 +42,8 @@ class BuddyComplaintRepairWorkflowTests(unittest.TestCase):
         self.assertNotIn("gh issue close", source)
         self.assertIn("GITHUB_EVENT_NAME", source)
         self.assertIn("triggering_comment", source)
+        self.assertIn("tools.greenkeeper_orchestrator", source)
+        self.assertIn("tools.greenkeeper_root_cause", source)
 
 
 if __name__ == "__main__":
