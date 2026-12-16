@@ -35,6 +35,7 @@ Use this bundle for repository rules, architecture, engineering handoffs, contri
 - [SECURITY.md — security policy](../website/documentation-library.html#cat-security-md)
 - [THIRD_PARTY_NOTICES.md — third-party notices](../website/documentation-library.html#cat-third-party-notices-md)
 - [Repository configuration](../website/documentation-library.html#cat-config)
+- [governance — repository governance documentation](../website/documentation-library.html#cat-governance)
 
 <a id="buddy-core-runtime-and-operating-systems"></a>
 
