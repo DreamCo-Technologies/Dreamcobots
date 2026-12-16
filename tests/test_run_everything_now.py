@@ -66,6 +66,7 @@ class RunEverythingNowTests(unittest.TestCase):
     def test_maximum_mode_includes_every_declared_step_in_dependency_order(self) -> None:
         module = importlib.import_module("tools.run_everything_now")
         steps = module.select_steps("maximum")
+        self.assertEqual(len(steps), len(module.MAX_STEPS))
         self.assertEqual([name for name, _command in steps], [name for name, _command in module.MAX_STEPS])
         module.validate_plan(steps)
 
