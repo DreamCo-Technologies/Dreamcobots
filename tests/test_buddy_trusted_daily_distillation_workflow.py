@@ -8,6 +8,9 @@ class BuddyTrustedDailyDistillationWorkflowTests(unittest.TestCase):
             ".github/workflows/buddy-trusted-daily-distillation.yml"
         ).read_text(encoding="utf-8")
 
+    def test_job_sets_repository_root_on_python_path(self):
+        self.assertIn("PYTHONPATH: ${{ github.workspace }}", self.workflow)
+
     def test_project_modules_are_invoked_with_repository_root_on_python_path(self):
         for command in (
             "python -m tools.dreamco_portfolio_scan",
