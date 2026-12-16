@@ -29,7 +29,9 @@ jobs:
       - name: Install dependencies
         run: |
           npm ci
-          python3 -m pip install --disable-pip-version-check openpyxl pyyaml
+          python3 -m pip install --disable-pip-version-check openpyxl pyyaml pytest
+      - name: Verify dual-teacher consent and evidence contracts
+        run: python3 -m pytest tests/test_dual_teacher_studio.py -q
       - name: Validate Run Everything mode dependency plans
         run: python3 -m unittest discover -s tests -p 'test_run_everything_now.py' -v
       - name: Refresh generated verification contracts
@@ -139,3 +141,16 @@ jobs:
           if not p.exists(): raise SystemExit(1)
           raise SystemExit(1 if json.loads(p.read_text()).get('failed') else 0)
           PY
+      - name: Retain Run All evidence bundle
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dreamco-run-all-evidence-${{ github.run_id }}
+          path: |
+            artifacts/run-all/**
+            artifacts/workflow-inventory.json
+            config/generated/run-everything-now-latest.json
+            config/generated/model-fleet-120-checkpoint-audit.json
+            reports/RUN_EVERYTHING_NOW.md
+          if-no-files-found: warn
+          retention-days: 30
