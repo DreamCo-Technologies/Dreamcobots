@@ -128,6 +128,14 @@ class BuddyComplaintIntakeTests(unittest.TestCase):
                     {"number": 18, "state": "open", "title": "Bug", "html_url": url}
                 ], "DreamCo-Technologies/Dreamcobots")
 
+    def test_malformed_comment_and_label_collections_fail_closed_without_crashing(self):
+        issue = self.issue(28, "Unexpected behavior", "The feature behaves unexpectedly")
+        issue["comments"] = None
+        issue["labels"] = None
+        report = build_report([issue], "DreamCo-Technologies/Dreamcobots")
+        self.assertEqual(report["case_count"], 1)
+        self.assertEqual(report["cases"][0]["source_issues"][0]["labels"], [])
+
     def test_rejects_oversized_issue_inventory(self):
         with self.assertRaises(ValueError):
             build_report([{}] * 5001, "DreamCo-Technologies/Dreamcobots")
