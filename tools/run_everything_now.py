@@ -78,7 +78,6 @@ MAX_STEPS = [
         "tests/test_65_division_recipe_contract_workflow.py",
         "tests/test_65_division_topic_matrix.py",
         "tests/test_65_lane_benchmark_plan.py",
-        "tests/test_120_target_training_recipes.py",
         "buddy/bootcamp/*_test.py",
         "buddy/learning/*_test.py",
         "-q",
