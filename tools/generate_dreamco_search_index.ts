@@ -1,7 +1,6 @@
 #!/usr/bin/env tsx
 /** Generate DreamSearch's evidence-labeled local index from repository sources. */
 
-import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -22,6 +21,7 @@ const PLATFORM_PATH = join(ROOT, "config", "generated", "buddy_platform_expansio
 const SUCCESS_PROGRAM_PATH = join(ROOT, "config", "generated", "buddy_success_program.json");
 const ORGANIZATION_INTELLIGENCE_PATH = join(ROOT, "config", "generated", "ai_organization_intelligence.json");
 const REPORT_PATH = join(ROOT, "reports", "DREAMCO_SEARCH_INDEX.md");
+const KNOWLEDGE_CATALOG_PATH = join(ROOT, "docs", "KNOWLEDGE_CATALOG.json");
 const WEBSITE_DIR = join(ROOT, "website");
 
 type PlatformExpansion = {
@@ -120,49 +120,22 @@ function document(input: DreamSearchDocument): DreamSearchDocument {
 }
 
 function buildMarkdownDocuments(): DreamSearchDocument[] {
-  const paths = execFileSync("git", ["ls-files", "-z"], { cwd: ROOT, encoding: "utf8" })
-    .split("\0")
-    .filter((path) => path && /\.md$/i.test(path))
-    .sort((a, b) => a.localeCompare(b));
-
-  return paths.map((path) => {
-    const content = readFileSync(join(ROOT, path), "utf8");
-    const frontmatter = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-    const metadata = frontmatter?.[1] || "";
-    const frontmatterTitle = metadata.match(/^title:\s*["']?(.+?)["']?\s*$/m)?.[1]?.trim();
-    const headingTitle = content.match(/^#\s+(.+)$/m)?.[1]?.trim();
-    const filename = path.split("/").pop() || path;
-    const title = frontmatterTitle || headingTitle || filename.replace(/\.md$/i, "").replace(/[-_]+/g, " ");
-    const headings = [...content.matchAll(/^#{1,3}\s+(.+)$/gm)]
-      .map((match) => match[1].trim())
-      .filter(Boolean)
-      .slice(0, 10);
-    const inlineTags = metadata.match(/^tags:\s*\[([^\]]*)\]/m)?.[1]
-      ?.split(",").map((tag) => tag.trim().replace(/^["']|["']$/g, "")) || [];
-    const blockTags = metadata.match(/^tags:\s*\n((?:\s+-\s+.*\n?)*)/m)?.[1]
-      ?.split(/\r?\n/).map((tag) => tag.replace(/^\s+-\s+/, "").trim().replace(/^["']|["']$/g, "")) || [];
-    const category = path.includes("/") ? path.split("/")[0] : "root";
-    const keywords = unique([
-      path.replace(/\.md$/i, "").replace(/[\/_-]+/g, " "),
-      filename.replace(/\.md$/i, "").replace(/[-_]+/g, " "),
-      category,
-      ...headings,
-      ...inlineTags,
-      ...blockTags,
-    ]);
-    const summary = ("Markdown reference in " + category + ": " + path + ". " + headings.slice(1, 5).join("; ")).slice(0, 360);
+  const catalog = readJson<{ documents: Array<{ path: string; title: string; category: string }> }>(KNOWLEDGE_CATALOG_PATH);
+  return catalog.documents.map((item) => {
+    const pathTerms = item.path.replace(/\\.md$/i, "").replace(/[\\/_-]+/g, " ");
+    const filename = item.path.split("/").pop() || item.path;
     return document({
-      id: "document:" + path,
+      id: "document:" + item.path,
       type: "document",
-      title,
-      summary,
-      url: "../" + path.split("/").map(encodeURIComponent).join("/"),
-      keywords,
-      category,
+      title: item.title,
+      summary: "Markdown source file in " + item.category + ": " + item.path + ". Open the original document for full content and evidence.",
+      url: "../" + item.path.split("/").map(encodeURIComponent).join("/"),
+      keywords: unique([pathTerms, filename.replace(/\\.md$/i, "").replace(/[-_]+/g, " "), item.category]),
+      category: item.category,
       division: "",
       status: "documentation_source_not_implementation_evidence",
       evidence_level: "repository_documentation",
-      evidence: path,
+      evidence: item.path,
     });
   });
 }
