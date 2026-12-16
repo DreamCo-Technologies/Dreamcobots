@@ -67,7 +67,8 @@ jobs:
             tests/test_buddy_connector_capability_audit.py \
             tests/test_buddy_daily_package_builder.py \
             tests/test_buddy_daily_learning_cycle.py \
-            tests/test_render_buddy_training_readiness.py
+            tests/test_render_buddy_training_readiness.py \
+            tests/test_buddy_trusted_daily_distillation_workflow.py
       - name: Authenticate read-only organization inventory
         id: github_auth
         if: github.event_name != 'workflow_dispatch' || inputs.run_mode != 'prepare_package_run'
