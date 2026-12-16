@@ -56,7 +56,7 @@ def test_media_is_never_stubbed_and_requires_backend(tmp_path):
     studio = engine(tmp_path)
     pending = studio.register_teacher_asset("teacher", "student", "voice", b"voice")
     studio.approve_consent(pending.consent_id, "teacher", owner_authenticated=True)
-    with pytest.raises(MediaBackendError, match="no real voice"):
+    with pytest.raises(MediaBackendError, match="no trusted source-asset resolver"):
         studio.create_dual_lesson(
             topic="Testing", requester_id="student", teacher_owner_id="teacher",
             human_script="Lesson", human_hints=["Concept", "Edge case", "Skeleton"],
@@ -66,10 +66,19 @@ def test_media_is_never_stubbed_and_requires_backend(tmp_path):
 
 
 def test_real_backend_output_is_hashed_and_receipted(tmp_path):
-    def voice_backend(script, target):
+    source_asset = tmp_path / "consented-reference.wav"
+    write_test_wav(source_asset)
+
+    def voice_backend(script, target, reference):
+        assert reference == source_asset
         write_test_wav(target)
         return target
-    studio = engine(tmp_path, voice_backend=voice_backend)
+
+    studio = engine(
+        tmp_path,
+        voice_backend=voice_backend,
+        asset_resolver=lambda _digest: source_asset,
+    )
     pending = studio.register_teacher_asset("teacher", "student", "voice", b"voice")
     studio.approve_consent(pending.consent_id, "teacher", owner_authenticated=True)
     lesson = studio.create_dual_lesson(
@@ -85,10 +94,19 @@ def test_real_backend_output_is_hashed_and_receipted(tmp_path):
 
 
 def test_commercial_media_requires_explicit_commercial_rights(tmp_path):
-    def voice_backend(script, target):
+    source_asset = tmp_path / "consented-reference.wav"
+    write_test_wav(source_asset)
+
+    def voice_backend(script, target, reference):
+        assert reference == source_asset
         target.write_bytes(b"RIFF-real-test-fixture")
         return target
-    studio = engine(tmp_path, voice_backend=voice_backend)
+
+    studio = engine(
+        tmp_path,
+        voice_backend=voice_backend,
+        asset_resolver=lambda _digest: source_asset,
+    )
     pending = studio.register_teacher_asset(
         "teacher", "student", "voice", b"voice", commercial_rights=False,
     )
@@ -115,3 +133,55 @@ def test_model_lessons_export_as_jsonl_with_evidence(tmp_path):
     row = json.loads(output.read_text().strip())
     assert row["metadata"]["evidence_sha256"] == lesson.evidence_sha256
     assert row["metadata"]["split"] == "train"
+
+
+def test_likeness_generation_rejects_source_asset_digest_mismatch(tmp_path):
+    source_asset = tmp_path / "wrong-reference.wav"
+    write_test_wav(source_asset)
+    backend_called = False
+
+    def voice_backend(script, target, reference):
+        nonlocal backend_called
+        backend_called = True
+        write_test_wav(target)
+        return target
+
+    studio = engine(
+        tmp_path,
+        voice_backend=voice_backend,
+        asset_resolver=lambda _digest: source_asset,
+    )
+    pending = studio.register_teacher_asset("teacher", "student", "voice", b"the-consented-source")
+    studio.approve_consent(pending.consent_id, "teacher", owner_authenticated=True)
+    with pytest.raises(ConsentError, match="digest does not match"):
+        studio.create_dual_lesson(
+            topic="Testing",
+            requester_id="student",
+            teacher_owner_id="teacher",
+            human_script="Lesson",
+            human_hints=["Concept", "Edge case", "Skeleton"],
+            model_training_prompt="",
+            model_target_completion="",
+            verification_test_code="",
+            audience="human",
+            use_voice=True,
+        )
+    assert backend_called is False
+
+
+def test_unlicensed_model_lessons_are_not_exported(tmp_path):
+    studio = engine(tmp_path)
+    studio.create_dual_lesson(
+        topic="Unlicensed source",
+        requester_id="student",
+        teacher_owner_id="teacher",
+        human_script="",
+        human_hints=[],
+        model_training_prompt="Explain ownership",
+        model_target_completion="Ownership controls resource lifetimes",
+        verification_test_code="assert True",
+        audience="ai_model",
+    )
+    output = tmp_path / "sft.jsonl"
+    assert studio.export_sft_jsonl(output, split="train") == 0
+    assert output.read_text(encoding="utf-8") == ""
