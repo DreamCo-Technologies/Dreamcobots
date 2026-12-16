@@ -1,7 +1,14 @@
 (function () {
   'use strict';
 
-  const data = window.DREAMCO_SEARCH_DATA;
+  const baseData = window.DREAMCO_SEARCH_DATA;
+  const markdownData = window.DREAMCO_MARKDOWN_DOCUMENTATION_DATA;
+  const data = markdownData?.documents?.length ? {
+    ...baseData,
+    summary: { ...baseData.summary, documents: baseData.summary.documents + markdownData.documents.length, indexed_markdown_documents: markdownData.documents.length, counts_by_type: { ...baseData.summary.counts_by_type, document: markdownData.documents.length } },
+    filters: { ...baseData.filters, evidence_levels: [...new Set([...baseData.filters.evidence_levels, "repository_documentation"])].sort() },
+    documents: [...baseData.documents, ...markdownData.documents],
+  } : baseData;
   const byId = (id) => document.getElementById(id);
   const input = byId('dream-search-input');
   const submitButton = byId('dream-search-submit');
