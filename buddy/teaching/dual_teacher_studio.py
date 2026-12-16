@@ -343,8 +343,8 @@ class DualTeacherEngine:
                 raise ValueError("model dataset export requires explicit training rights")
             if source_license not in ALLOWED_TRAINING_LICENSES:
                 raise ValueError("model dataset export requires a permissive commercial-use license")
-            if not source_provenance or not source_provenance.strip():
-                raise ValueError("model dataset export requires source provenance")
+            if not source_provenance or not source_provenance.strip().startswith("https://"):
+                raise ValueError("model dataset export requires an HTTPS source provenance URI")
             if not privacy_reviewed:
                 raise ValueError("model dataset export requires a completed privacy review")
             if source_license == "CC-BY-4.0" and not (attribution_notice or "").strip():
@@ -405,7 +405,15 @@ class DualTeacherEngine:
                     continue
                 if lesson.get("source_license") not in ALLOWED_TRAINING_LICENSES:
                     continue
-                if not lesson.get("source_provenance") or lesson.get("privacy_reviewed") is not True:
+                if (
+                    not lesson.get("source_provenance", "").startswith("https://")
+                    or lesson.get("privacy_reviewed") is not True
+                ):
+                    continue
+                if (
+                    lesson.get("source_license") == "CC-BY-4.0"
+                    and not (lesson.get("attribution_notice") or "").strip()
+                ):
                     continue
                 stream.write(json.dumps({
                     "messages": [
