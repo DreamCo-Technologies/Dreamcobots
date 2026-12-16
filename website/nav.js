@@ -11,6 +11,7 @@
     { href: 'buddy-bootcamp.html', label: '🥾 Buddy Bootcamp' },
     { href: 'production-evidence.html', label: '🧾 Production Evidence' },
     { href: 'repository-guide.html', label: '📚 Start Here' },
+    { href: 'documentation-library.html', label: '🗂️ Documentation Library' },
     { href: 'markdown-audit.html', label: '📝 Markdown Audit' },
     { href: 'buddy.html', label: '🧠 Buddy Bot' },
     { href: 'buddy-capabilities.html', label: 'Public Buddy overview' },
