@@ -34,7 +34,13 @@ class RunEverythingNowTests(unittest.TestCase):
             "actions_static_audit",
             "actions_live_audit",
             "bootcamp_coverage_audit",
+            "bootcamp_contract_tests",
             "masterbot_division_readiness",
+            "division_mastery_orchestrator_plan",
+            "division_markdown_capability_compile",
+            "division_contract_benchmark_plan",
+            "training_recipe_120_generation",
+            "training_recipe_120_contract_tests",
             "model_fleet_120_checkpoint_audit",
             "division_capability_contract_benchmarks",
             "production_verification",
@@ -45,6 +51,9 @@ class RunEverythingNowTests(unittest.TestCase):
         for name in required:
             self.assertIn(name, names)
         self.assertIn("fleet_e2e", names)
+        self.assertLess(names.index("bootcamp_contract_tests"), names.index("full_certification"))
+        self.assertLess(names.index("training_recipe_120_generation"), names.index("training_recipe_120_contract_tests"))
+        self.assertLess(names.index("training_recipe_120_contract_tests"), names.index("full_certification"))
         self.assertLess(
             names.index("production_verification"), names.index("fleet_e2e")
         )
