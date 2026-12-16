@@ -56,15 +56,15 @@ The existing `.github/workflows/documentation-catalog.yml` and `.github/workflow
 
 ## Repository Markdown inventory
 
-The current main tree inspected for this refresh contains **2,011 tracked Markdown files**. The refreshed [category index](MARKDOWN_CATEGORY_INDEX.md) and [machine-readable catalog](KNOWLEDGE_CATALOG.json) were built from the exact recursive Git tree at `0fd272d6ee9d08bebc2bc3f05945186566f76a31`. The older [path catalog](MARKDOWN_DOCUMENTATION_CATALOG.md) remains a historical baseline and is not a current count. The inventory is grouped by these existing top-level locations:
+The current main tree inspected for this refresh contains **2,014 tracked Markdown files**. The refreshed [category index](MARKDOWN_CATEGORY_INDEX.md) and [machine-readable catalog](KNOWLEDGE_CATALOG.json) were built from the exact recursive Git tree at `0fd272d6ee9d08bebc2bc3f05945186566f76a31`. The older [path catalog](MARKDOWN_DOCUMENTATION_CATALOG.md) remains a historical baseline and is not a current count. The inventory is grouped by these existing top-level locations:
 
 | Existing location | Files | Main role |
 |---|---:|---|
 | `bots/` | 1,120 | Specialist bot profiles and role descriptions |
-| `docs/` | 445 | Architecture, engineering, operations, governance, product and learning documentation |
+| `docs/` | 545 | Architecture, engineering, operations, governance, product and learning documentation |
 | `study_packs/` | 78 | Structured curricula, lessons, drills and evaluation material |
-| `reports/` | 67 | Audits, status snapshots, evidence and generated reports |
-| `buddy/` | 38 | Buddy runtime, bootcamp, learning, autonomy and specialist subsystems |
+| `reports/` | 70 | Audits, status snapshots, evidence and generated reports |
+| `buddy/` | 39 | Buddy runtime, bootcamp, learning, autonomy and specialist subsystems |
 | `original-bots/` | 21 | Original/legacy bot definitions and system material |
 | `.github/` | 21 | Agent instructions, issue/PR templates and workflow-adjacent guidance |
 | `data/` | 18 | Knowledge, training and dataset documentation |
