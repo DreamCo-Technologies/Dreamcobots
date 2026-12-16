@@ -44,10 +44,16 @@ def build_triage(
     else:
         findings = report
     if not isinstance(findings, list):
-        raise ValueError("Gitleaks report must be a JSON array or an object with a findings array")
+        raise ValueError(
+            "Gitleaks report must be a JSON array or an object with a findings array"
+        )
 
-    if scanned_commit_sha is not None and not re.fullmatch(r"[0-9a-f]{40}", scanned_commit_sha):
-        raise ValueError("scanned_commit_sha must be a full lowercase 40-character Git SHA")
+    if scanned_commit_sha is not None and not re.fullmatch(
+        r"[0-9a-f]{40}", scanned_commit_sha
+    ):
+        raise ValueError(
+            "scanned_commit_sha must be a full lowercase 40-character Git SHA"
+        )
     root = Path(repository_root).resolve()
     by_identity: dict[str, dict[str, Any]] = {}
     by_rule: Counter[str] = Counter()
@@ -73,8 +79,12 @@ def build_triage(
         # Never hash, fingerprint, or otherwise derive identifiers from a
         # secret value. Gitleaks fingerprints and location metadata are safe
         # correlation keys and intentionally do not deduplicate across files.
-        identity_material = fingerprint or f"{rule}:{path}:{commit}:{item.get('StartLine', index)}"
-        identity = "occurrence:" + hashlib.sha256(identity_material.encode("utf-8")).hexdigest()
+        identity_material = (
+            fingerprint or f"{rule}:{path}:{commit}:{item.get('StartLine', index)}"
+        )
+        identity = "occurrence:" + hashlib.sha256(
+            identity_material.encode("utf-8")
+        ).hexdigest()
 
         group = by_identity.setdefault(identity, {
             "identity": "redacted_occurrence_only",
@@ -99,20 +109,26 @@ def build_triage(
             group["commits"].add(commit)
         date = item.get("Date")
         if isinstance(date, str) and date:
-            group["first_seen"] = min(group["first_seen"], date) if group["first_seen"] else date
-            group["last_seen"] = max(group["last_seen"], date) if group["last_seen"] else date
+            group["first_seen"] = (
+                min(group["first_seen"], date) if group["first_seen"] else date
+            )
+            group["last_seen"] = (
+                max(group["last_seen"], date) if group["last_seen"] else date
+            )
         by_rule[rule] += 1
 
         # Strict metadata allowlist: never copy Secret, Match, Email, or Message.
         safe = {key: item[key] for key in _FINDING_FIELDS if key in item}
         safe["Secret"] = "[REDACTED]"
         safe["Match"] = "[REDACTED]"
+        safe["TriageGroupId"] = identity
         redacted_findings.append(safe)
 
     groups = []
     for identity, group in sorted(by_identity.items(), key=lambda pair: pair[0]):
         groups.append({
             "identity": group["identity"],
+            "group_id": identity,
             "occurrences": group["occurrences"],
             "rule_ids": sorted(group["rule_ids"]),
             "files": sorted(group["files"]),
@@ -139,16 +155,25 @@ def build_triage(
         "secret_values_redacted_count": secret_values_redacted_count,
         "findings_by_rule": dict(sorted(by_rule.items())),
         "findings_by_path": dict(sorted(path_occurrences.items())),
-        "paths_at_scanned_tree": {path: (root / path).is_file() for path in sorted(path_occurrences)},
+        "paths_at_scanned_tree": {
+            path: (root / path).is_file() for path in sorted(path_occurrences)
+        },
         "groups": groups,
-        "release_policy": "Any finding blocks release until individually reviewed; no finding is auto-classified as a false positive.",
+        "release_policy": (
+            "Any finding blocks release until individually reviewed; "
+            "no finding is auto-classified as a false positive."
+        ),
     }
     return redacted_findings, triage
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("report", type=Path, help="Path to the private, unredacted Gitleaks JSON report")
+    parser.add_argument(
+        "report",
+        type=Path,
+        help="Path to the private, unredacted Gitleaks JSON report",
+    )
     parser.add_argument("--repository-root", type=Path, default=Path("."))
     parser.add_argument("--redacted-report-output", type=Path, required=True)
     parser.add_argument("--triage-output", type=Path, required=True)
@@ -157,11 +182,17 @@ def main() -> int:
     args = parser.parse_args()
 
     report = json.loads(args.report.read_text(encoding="utf-8"))
-    redacted, triage = build_triage(report, args.repository_root, args.scanned_commit_sha, args.tool_version)
+    redacted, triage = build_triage(
+        report, args.repository_root, args.scanned_commit_sha, args.tool_version
+    )
     args.redacted_report_output.parent.mkdir(parents=True, exist_ok=True)
     args.triage_output.parent.mkdir(parents=True, exist_ok=True)
-    args.redacted_report_output.write_text(json.dumps(redacted, indent=2) + chr(10), encoding="utf-8")
-    args.triage_output.write_text(json.dumps(triage, indent=2) + chr(10), encoding="utf-8")
+    args.redacted_report_output.write_text(
+        json.dumps(redacted, indent=2) + chr(10), encoding="utf-8"
+    )
+    args.triage_output.write_text(
+        json.dumps(triage, indent=2) + chr(10), encoding="utf-8"
+    )
     print(
         "Gitleaks triage generated: "
         f"{triage['finding_count']} findings, "
