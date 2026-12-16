@@ -5,6 +5,8 @@ No request body field can select a tenant, user, educator, or identity owner.
 """
 from __future__ import annotations
 
+import base64
+import binascii
 import hashlib
 import json
 import os
@@ -48,6 +50,16 @@ class AssessmentRequest(BaseModel):
 
 class AssignmentRequest(BaseModel):
     student_ids: list[str] = Field(default_factory=list, max_length=500)
+
+
+class VoiceEnrollmentRequest(BaseModel):
+    asset_id: str = Field(min_length=1, max_length=256)
+    asset_name: str = Field(default="reference.wav", min_length=1, max_length=128)
+    reference_audio_base64: str = Field(min_length=1, max_length=20000000)
+    consent_attestation: str = Field(min_length=1, max_length=12000)
+    commercial_use: bool = False
+    allowed_channels: list[str] = Field(default_factory=list, max_length=20)
+    allowed_territories: list[str] = Field(default_factory=list, max_length=100)
 
 
 class VoiceRequest(BaseModel):
@@ -329,6 +341,63 @@ def create_dual_teacher_router(
                  for row in submissions}
         return {"assigned_count": len(assigned), "submitted_count": len(set(assigned) & by_id.keys()),
                 "submissions": [dict(lesson_id=k, **v) for k, v in by_id.items() if k in assigned]}
+
+    @router.post("/voice/enroll", status_code=201)
+    def enroll_voice(
+        req: VoiceEnrollmentRequest,
+        principal: AuthenticatedPrincipal = Depends(principal_dependency),
+        store: ConsentPolicyStore = Depends(consent_store_dependency),
+        studio: VoiceStudio = Depends(voice_studio_dependency),
+    ):
+        try:
+            reference_audio = base64.b64decode(req.reference_audio_base64, validate=True)
+        except (binascii.Error, ValueError) as exc:
+            raise HTTPException(status_code=422, detail="Reference audio must be valid base64.") from exc
+        if not reference_audio or len(reference_audio) > 15_000_000:
+            raise HTTPException(status_code=413, detail="Reference audio must be between 1 byte and 15 MB.")
+        if bool(req.allowed_channels) != bool(req.allowed_territories):
+            raise HTTPException(status_code=422, detail="Commercial channels and territories must be supplied together.")
+        digest = hashlib.sha256(reference_audio).hexdigest()
+        try:
+            consent_id = store.create_self_consent(
+                tenant_id=principal.tenant_id,
+                authenticated_subject_id=principal.user_id,
+                asset_id=req.asset_id,
+                modality="voice",
+                allowed_purposes=["persona", "creator_video", "social"],
+                allowed_operations=["enroll", "generate"],
+                commercial_permitted=req.commercial_use,
+                consent_attestation=req.consent_attestation,
+                allowed_channels=req.allowed_channels,
+                allowed_territories=req.allowed_territories,
+                attribution_required=True,
+                allow_sublicensing=False,
+                synthetic_disclosure_required=True,
+                asset_sha256=digest,
+                asset_name=req.asset_name,
+            )
+            report = studio.enroll_reference(
+                tenant_id=principal.tenant_id,
+                authenticated_owner_id=principal.user_id,
+                voice_asset_id=req.asset_id,
+                reference_audio=reference_audio,
+                purpose="persona",
+                asset_name=req.asset_name,
+            )
+        except Exception as exc:
+            try:
+                store.revoke(
+                    tenant_id=principal.tenant_id,
+                    authenticated_actor_id=principal.user_id,
+                    asset_id=req.asset_id,
+                )
+            except Exception:
+                pass
+            raise HTTPException(status_code=422, detail=f"Voice enrollment was denied: {type(exc).__name__}") from exc
+        return {"asset_id": req.asset_id, "consent_id": consent_id,
+                "asset_sha256": digest, "status": "ENROLLED",
+                "sample_rate": report.sample_rate, "duration_seconds": report.duration_seconds,
+                "channels": report.channels, "commercial_permitted": req.commercial_use}
 
     @router.get("/media/health")
     def media_health(
