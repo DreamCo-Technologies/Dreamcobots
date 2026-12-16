@@ -14,10 +14,18 @@ class RunEverythingNowTests(unittest.TestCase):
         commands = {name: command for name, command in steps}
         self.assertIn("control_plane_repository_and_actions_audit", commands)
         self.assertIn("dual_teacher_consent_and_receipt_tests", commands)
-        self.assertIn("tools/audit_dreamco_control_plane.py", commands["control_plane_repository_and_actions_audit"])
-        self.assertIn("tests/test_dual_teacher_studio.py", commands["dual_teacher_consent_and_receipt_tests"])
+        self.assertIn(
+            "tools/audit_dreamco_control_plane.py",
+            commands["control_plane_repository_and_actions_audit"],
+        )
+        self.assertIn(
+            "tests/test_dual_teacher_studio.py",
+            commands["dual_teacher_consent_and_receipt_tests"],
+        )
 
-    def test_standard_plan_runs_certification_before_readiness_and_progress(self) -> None:
+    def test_standard_plan_runs_certification_before_readiness_and_progress(
+        self,
+    ) -> None:
         module = importlib.import_module("tools.run_everything_now")
         steps = module.select_steps("standard")
         names = [name for name, _command in steps]
@@ -37,20 +45,31 @@ class RunEverythingNowTests(unittest.TestCase):
         for name in required:
             self.assertIn(name, names)
         self.assertIn("fleet_e2e", names)
-        self.assertLess(names.index("production_verification"), names.index("fleet_e2e"))
+        self.assertLess(
+            names.index("production_verification"), names.index("fleet_e2e")
+        )
         self.assertLess(names.index("fleet_e2e"), names.index("full_certification"))
-        self.assertLess(names.index("full_certification"), names.index("live_user_readiness"))
-        self.assertLess(names.index("live_user_readiness"), names.index("system_progress"))
+        self.assertLess(
+            names.index("full_certification"), names.index("live_user_readiness")
+        )
+        self.assertLess(
+            names.index("live_user_readiness"), names.index("system_progress")
+        )
         module.validate_plan(steps)
 
     def test_standard_and_maximum_modes_run_the_complete_pipeline(self) -> None:
         module = importlib.import_module("tools.run_everything_now")
-        self.assertEqual(module.select_steps("standard"), module.select_steps("maximum"))
+        self.assertEqual(
+            module.select_steps("standard"), module.select_steps("maximum")
+        )
 
     def test_timeout_is_recorded_as_a_failure_without_aborting_the_audit(self) -> None:
         module = importlib.import_module("tools.run_everything_now")
         import subprocess
-        with patch.object(module.subprocess, "run", side_effect=subprocess.TimeoutExpired(["slow"], 1)):
+
+        with patch.object(
+            module.subprocess, "run", side_effect=subprocess.TimeoutExpired(["slow"], 1)
+        ):
             result = module.run("slow", ["slow"], timeout_seconds=1)
         self.assertEqual(result["exit_code"], 124)
         self.assertEqual(result["status"], "timed_out")
@@ -63,11 +82,16 @@ class RunEverythingNowTests(unittest.TestCase):
         self.assertNotIn("live_user_readiness", names)
         self.assertNotIn("system_progress", names)
 
-    def test_maximum_mode_includes_every_declared_step_in_dependency_order(self) -> None:
+    def test_maximum_mode_includes_every_declared_step_in_dependency_order(
+        self,
+    ) -> None:
         module = importlib.import_module("tools.run_everything_now")
         steps = module.select_steps("maximum")
         self.assertEqual(len(steps), len(module.MAX_STEPS))
-        self.assertEqual([name for name, _command in steps], [name for name, _command in module.MAX_STEPS])
+        self.assertEqual(
+            [name for name, _command in steps],
+            [name for name, _command in module.MAX_STEPS],
+        )
         module.validate_plan(steps)
 
     def test_writes_inflight_status_before_dependent_step(self) -> None:
@@ -107,10 +131,14 @@ class RunEverythingNowTests(unittest.TestCase):
             try:
                 module.ROOT = root
                 module.CFG = {"truth_rule": "test truth rule"}
-                module.OUT = root / "config" / "generated" / "run-everything-now-latest.json"
+                module.OUT = (
+                    root / "config" / "generated" / "run-everything-now-latest.json"
+                )
                 module.REPORT = root / "reports" / "RUN_EVERYTHING_NOW.md"
                 module.MAX_STEPS = steps
-                with patch.object(sys, "argv", ["run_everything_now.py", "--mode", "maximum"]):
+                with patch.object(
+                    sys, "argv", ["run_everything_now.py", "--mode", "maximum"]
+                ):
                     self.assertEqual(module.main(), 0)
                 final = json.loads(module.OUT.read_text(encoding="utf-8"))
                 self.assertFalse(final["in_progress"])

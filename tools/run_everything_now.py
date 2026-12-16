@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Run the complete DreamCo verification and evidence-generation pipeline."""
+
 from __future__ import annotations
 
 import argparse
@@ -278,7 +279,9 @@ def run(name: str, command: list[str], timeout_seconds: int = 1800) -> dict:
         "name": name,
         "command": command,
         "exit_code": exit_code,
-        "status": "timed_out" if timed_out else ("passed" if exit_code == 0 else "failed"),
+        "status": (
+            "timed_out" if timed_out else ("passed" if exit_code == 0 else "failed")
+        ),
         "timed_out": timed_out,
         "timeout_seconds": timeout_seconds,
         "started_at": started_at,

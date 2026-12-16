@@ -4,7 +4,9 @@ import wave
 import pytest
 
 from buddy.teaching.dual_teacher_studio import (
-    ConsentError, DualTeacherEngine, MediaBackendError,
+    ConsentError,
+    DualTeacherEngine,
+    MediaBackendError,
 )
 
 
@@ -27,11 +29,15 @@ def engine(tmp_path, **kwargs):
 
 def test_consent_requires_owner_authentication_and_is_signed(tmp_path):
     studio = engine(tmp_path)
-    pending = studio.register_teacher_asset("teacher", "student", "both", b"portrait-and-voice")
+    pending = studio.register_teacher_asset(
+        "teacher", "student", "both", b"portrait-and-voice"
+    )
     assert pending.status == "PENDING"
     with pytest.raises(ConsentError):
         studio.approve_consent(pending.consent_id, "teacher")
-    assert studio.approve_consent(pending.consent_id, "teacher", owner_authenticated=True)
+    assert studio.approve_consent(
+        pending.consent_id, "teacher", owner_authenticated=True
+    )
     assert studio.verify_likeness_permission("student", "teacher", "voice")
     assert studio.verify_likeness_permission("student", "teacher", "image")
 
@@ -39,8 +45,12 @@ def test_consent_requires_owner_authentication_and_is_signed(tmp_path):
 def test_wrong_owner_cannot_approve_or_revoke(tmp_path):
     studio = engine(tmp_path)
     pending = studio.register_teacher_asset("teacher", "student", "voice", b"voice")
-    assert not studio.approve_consent(pending.consent_id, "attacker", owner_authenticated=True)
-    assert not studio.revoke_consent(pending.consent_id, "attacker", owner_authenticated=True)
+    assert not studio.approve_consent(
+        pending.consent_id, "attacker", owner_authenticated=True
+    )
+    assert not studio.revoke_consent(
+        pending.consent_id, "attacker", owner_authenticated=True
+    )
 
 
 def test_revocation_invalidates_permission(tmp_path):
@@ -48,7 +58,9 @@ def test_revocation_invalidates_permission(tmp_path):
     pending = studio.register_teacher_asset("teacher", "student", "voice", b"voice")
     studio.approve_consent(pending.consent_id, "teacher", owner_authenticated=True)
     assert studio.verify_likeness_permission("student", "teacher", "voice")
-    assert studio.revoke_consent(pending.consent_id, "teacher", owner_authenticated=True)
+    assert studio.revoke_consent(
+        pending.consent_id, "teacher", owner_authenticated=True
+    )
     assert not studio.verify_likeness_permission("student", "teacher", "voice")
 
 
@@ -62,10 +74,16 @@ def test_media_is_never_stubbed_and_requires_backend(tmp_path):
     studio.approve_consent(pending.consent_id, "teacher", owner_authenticated=True)
     with pytest.raises(MediaBackendError, match="no real voice"):
         studio.create_dual_lesson(
-            topic="Testing", requester_id="student", teacher_owner_id="teacher",
-            human_script="Lesson", human_hints=["Concept", "Edge case", "Skeleton"],
-            model_training_prompt="Explain tests", model_target_completion="Use tests",
-            verification_test_code="assert True", audience="human", use_voice=True,
+            topic="Testing",
+            requester_id="student",
+            teacher_owner_id="teacher",
+            human_script="Lesson",
+            human_hints=["Concept", "Edge case", "Skeleton"],
+            model_training_prompt="Explain tests",
+            model_target_completion="Use tests",
+            verification_test_code="assert True",
+            audience="human",
+            use_voice=True,
         )
 
 
@@ -88,10 +106,16 @@ def test_real_backend_output_is_hashed_and_receipted(tmp_path):
     )
     studio.approve_consent(pending.consent_id, "teacher", owner_authenticated=True)
     lesson = studio.create_dual_lesson(
-        topic="Testing", requester_id="student", teacher_owner_id="teacher",
-        human_script="Lesson", human_hints=["Concept", "Edge case", "Skeleton"],
-        model_training_prompt="Explain tests", model_target_completion="Use tests",
-        verification_test_code="assert True", audience="human", use_voice=True,
+        topic="Testing",
+        requester_id="student",
+        teacher_owner_id="teacher",
+        human_script="Lesson",
+        human_hints=["Concept", "Edge case", "Skeleton"],
+        model_training_prompt="Explain tests",
+        model_target_completion="Use tests",
+        verification_test_code="assert True",
+        audience="human",
+        use_voice=True,
     )
     assert lesson.audio_output_path
     assert hashlib.sha256(open(lesson.audio_output_path, "rb").read()).hexdigest()
@@ -114,15 +138,26 @@ def test_commercial_media_requires_explicit_commercial_rights(tmp_path):
         asset_resolver=lambda _digest, _owner: source_asset,
     )
     pending = studio.register_teacher_asset(
-        "teacher", "student", "voice", source_asset.read_bytes(), commercial_rights=False,
+        "teacher",
+        "student",
+        "voice",
+        source_asset.read_bytes(),
+        commercial_rights=False,
     )
     studio.approve_consent(pending.consent_id, "teacher", owner_authenticated=True)
     with pytest.raises(ConsentError, match="commercial rights"):
         studio.create_dual_lesson(
-            topic="Commercial course", requester_id="student", teacher_owner_id="teacher",
-            human_script="Lesson", human_hints=["Concept", "Edge case", "Skeleton"],
-            model_training_prompt="", model_target_completion="", verification_test_code="",
-            audience="human", use_voice=True, commercial_use=True,
+            topic="Commercial course",
+            requester_id="student",
+            teacher_owner_id="teacher",
+            human_script="Lesson",
+            human_hints=["Concept", "Edge case", "Skeleton"],
+            model_training_prompt="",
+            model_target_completion="",
+            verification_test_code="",
+            audience="human",
+            use_voice=True,
+            commercial_use=True,
         )
 
 
@@ -167,7 +202,9 @@ def test_likeness_generation_rejects_source_asset_digest_mismatch(tmp_path):
         voice_backend=voice_backend,
         asset_resolver=lambda _digest, _owner: source_asset,
     )
-    pending = studio.register_teacher_asset("teacher", "student", "voice", b"the-consented-source")
+    pending = studio.register_teacher_asset(
+        "teacher", "student", "voice", b"the-consented-source"
+    )
     studio.approve_consent(pending.consent_id, "teacher", owner_authenticated=True)
     with pytest.raises(ConsentError, match="digest does not match"):
         studio.create_dual_lesson(
@@ -228,7 +265,5 @@ def test_file_consent_is_bound_to_exact_source_digest(tmp_path):
     source = tmp_path / "teacher.wav"
     write_test_wav(source)
     studio = engine(tmp_path)
-    record = studio.register_teacher_asset_file(
-        "teacher", "student", "voice", source
-    )
+    record = studio.register_teacher_asset_file("teacher", "student", "voice", source)
     assert record.asset_sha256 == hashlib.sha256(source.read_bytes()).hexdigest()

@@ -1,12 +1,27 @@
 from pathlib import Path
 
-from tools.audit_dreamco_control_plane import classify_workflow, inventory, workflow_inventory
+from tools.audit_dreamco_control_plane import (
+    classify_workflow,
+    inventory,
+    workflow_inventory,
+)
 
 
 def test_workflow_classifier_groups_major_operating_systems():
-    assert classify_workflow("Buddy Model Training", ".github/workflows/model-train.yml") == "training_and_model_evaluation"
-    assert classify_workflow("Security Scan", ".github/workflows/security-scan.yml") == "security_and_supply_chain"
-    assert classify_workflow("Deploy Production", ".github/workflows/deploy-production.yml") == "release_and_deployment"
+    assert (
+        classify_workflow("Buddy Model Training", ".github/workflows/model-train.yml")
+        == "training_and_model_evaluation"
+    )
+    assert (
+        classify_workflow("Security Scan", ".github/workflows/security-scan.yml")
+        == "security_and_supply_chain"
+    )
+    assert (
+        classify_workflow(
+            "Deploy Production", ".github/workflows/deploy-production.yml"
+        )
+        == "release_and_deployment"
+    )
 
 
 def test_workflow_inventory_includes_hidden_github_directory(tmp_path: Path):
@@ -26,7 +41,9 @@ def test_repository_inventory_hashes_files_and_reports_source_counts(tmp_path: P
     (tmp_path / "src").mkdir()
     (tmp_path / "src" / "module.py").write_text("print('hello')\n", encoding="utf-8")
     (tmp_path / ".github" / "workflows").mkdir(parents=True)
-    (tmp_path / ".github" / "workflows" / "ci.yml").write_text("name: CI\n", encoding="utf-8")
+    (tmp_path / ".github" / "workflows" / "ci.yml").write_text(
+        "name: CI\n", encoding="utf-8"
+    )
     report = inventory(tmp_path)
     assert report["file_count"] == 2
     assert report["source_file_count"] == 1
