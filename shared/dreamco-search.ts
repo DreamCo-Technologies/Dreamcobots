@@ -2,6 +2,7 @@ export type DreamSearchDocumentType =
   | "bot"
   | "capability"
   | "division"
+  | "document"
   | "library"
   | "model"
   | "organization"
