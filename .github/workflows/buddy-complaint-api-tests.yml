@@ -11,6 +11,16 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/buddy-complaint-api-tests.yml"
+      - ".github/workflows/buddy-complaint-intake.yml"
+      - ".github/workflows/buddy-complaint-repair.yml"
+      - "tools/buddy_complaint_intake.py"
+      - "buddy/bootcamp/portfolio_repair_intake.py"
+      - "tests/test_buddy_complaint_intake.py"
+      - "tests/test_buddy_complaint_repair_workflow.py"
+      - "tests/test_buddy_portfolio_repair_intake.py"
+      - "tools/buddy_safe_repair.py"
+      - "tools/buddy_failure_learning.py"
+      - "docs/BUDDY_COMPLAINT_SELF_HEALING.md"
 
 permissions:
   contents: read
@@ -35,5 +45,12 @@ jobs:
         run: npm run test:buddy-complaints
       - name: Syntax-check the Command Center complaint panel
         run: node --check website/command-center/app.js
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile complaint intake and repair modules
+        run: python -m py_compile tools/buddy_complaint_intake.py buddy/bootcamp/portfolio_repair_intake.py tools/buddy_safe_repair.py tools/buddy_failure_learning.py
+      - name: Run complaint intake, repair boundary, and Bootcamp tests
+        run: python -m unittest tests.test_buddy_complaint_intake tests.test_buddy_complaint_repair_workflow tests.test_buddy_portfolio_repair_intake tests.test_buddy_safe_repair tests.test_buddy_failure_learning
       - name: Type-check the full application
         run: npm run check
