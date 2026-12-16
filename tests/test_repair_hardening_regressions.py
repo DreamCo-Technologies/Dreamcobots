@@ -12,8 +12,9 @@ def test_sanitizer_redacts_quoted_credentials_with_spaces_and_closing_quote():
 
 
 def test_sanitizer_redacts_complete_multiline_pem_block():
-    begin = "-----BEGIN RSA " + "PRIVATE KEY-----"
-    end = "-----END RSA " + "PRIVATE KEY-----"
+    private_key_label = "PRIVATE" + " KEY"
+    begin = "-----BEGIN RSA " + private_key_label + "-----"
+    end = "-----END RSA " + private_key_label + "-----"
     pem = (
         "before\n" + begin + "\n"
         "private-key-body-line-one\nprivate-key-body-line-two\n"
@@ -27,7 +28,8 @@ def test_sanitizer_redacts_complete_multiline_pem_block():
 
 
 def test_sanitizer_redacts_unterminated_private_key_to_end_of_input():
-    begin = "-----BEGIN " + "PRIVATE KEY-----"
+    private_key_label = "PRIVATE" + " KEY"
+    begin = "-----BEGIN " + private_key_label + "-----"
     cleaned = sanitize("prefix\n" + begin + "\nsecret-material-without-footer")
     assert "secret-material-without-footer" not in cleaned
     assert "[REDACTED_PRIVATE_KEY]" in cleaned
