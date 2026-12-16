@@ -358,6 +358,7 @@ def create_dual_teacher_router(
         if bool(req.allowed_channels) != bool(req.allowed_territories):
             raise HTTPException(status_code=422, detail="Commercial channels and territories must be supplied together.")
         digest = hashlib.sha256(reference_audio).hexdigest()
+        consent_id = None
         try:
             consent_id = store.create_self_consent(
                 tenant_id=principal.tenant_id,
@@ -385,14 +386,18 @@ def create_dual_teacher_router(
                 asset_name=req.asset_name,
             )
         except Exception as exc:
-            try:
-                store.revoke(
-                    tenant_id=principal.tenant_id,
-                    authenticated_actor_id=principal.user_id,
-                    asset_id=req.asset_id,
-                )
-            except Exception:
-                pass
+            if consent_id is not None:
+                try:
+                    store.revoke(
+                        tenant_id=principal.tenant_id,
+                        authenticated_actor_id=principal.user_id,
+                        asset_id=req.asset_id,
+                    )
+                except Exception as revoke_exc:
+                    raise HTTPException(
+                        status_code=503,
+                        detail="Voice enrollment failed and consent cleanup could not be verified; asset generation remains blocked.",
+                    ) from revoke_exc
             raise HTTPException(status_code=422, detail=f"Voice enrollment was denied: {type(exc).__name__}") from exc
         return {"asset_id": req.asset_id, "consent_id": consent_id,
                 "asset_sha256": digest, "status": "ENROLLED",
