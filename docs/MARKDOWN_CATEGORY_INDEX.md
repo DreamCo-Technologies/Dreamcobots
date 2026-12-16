@@ -1,8 +1,12 @@
 # DreamCo / Buddy Markdown Category Index
 
-**2010 tracked Markdown files · 51 top-level categories**
+**2012 tracked Markdown files · 51 top-level categories**
 
 Generated navigation only: every tracked `.md` and `.mdx` file is linked in its existing repository location. This index does not move, rename, delete, or merge source documents.
+
+## Functional bundles
+
+- [12 functional category bundles](DOCUMENTATION_CATEGORY_BUNDLES.md) — larger collections spanning related repository areas, with original files preserved.
 
 ## Categories
 
@@ -25,7 +29,7 @@ Generated navigation only: every tracked `.md` and `.mdx` file is linked in its 
 - [**courses** (1)](#cat-courses) — Repository documents.
 - [**data** (18)](#cat-data) — Knowledge, training datasets and data documentation
 - [**database** (1)](#cat-database) — Repository documents.
-- [**docs** (541)](#cat-docs) — Architecture, engineering, governance, product and operating documentation
+- [**docs** (543)](#cat-docs) — Architecture, engineering, governance, product and operating documentation
 - [**DreamPayments** (2)](#cat-dreampayments) — Repository documents.
 - [**EASY_UPDATE.md** (1)](#cat-easy-update-md) — Repository documents.
 - [**eval** (4)](#cat-eval) — Repository documents.
@@ -1366,7 +1370,10 @@ Generated navigation only: every tracked `.md` and `.mdx` file is linked in its 
 - [README_DIVISION_DATASET_CATALOG.md](../database/migrations/README_DIVISION_DATASET_CATALOG.md) — `database/migrations/README_DIVISION_DATASET_CATALOG.md`
 
 <a id="cat-docs"></a>
-## docs (541)
+## docs (543)
+
+- [DOCUMENTATION_CATEGORY_BUNDLES.md](DOCUMENTATION_CATEGORY_BUNDLES.md) — 12 functional category bundles.
+- [MARKDOWN_CATEGORY_INDEX.md](MARKDOWN_CATEGORY_INDEX.md) — complete path-level index (this file).
 
 - [500_MODEL_RESEARCH.md](500_MODEL_RESEARCH.md) — `docs/500_MODEL_RESEARCH.md`
 - [65_INDEPENDENT_45M_OFFLINE_TRAINING.md](65_INDEPENDENT_45M_OFFLINE_TRAINING.md) — `docs/65_INDEPENDENT_45M_OFFLINE_TRAINING.md`
