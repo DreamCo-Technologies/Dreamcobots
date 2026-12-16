@@ -38,21 +38,22 @@ def git(*args: str) -> str:
 
 
 def tracked_markdown() -> dict[str, dict[str, Any]]:
-    paths = subprocess.run(
-        ["git", "ls-files", "-z"], cwd=ROOT, check=True, capture_output=True
-    ).stdout.split(b"\0")
+    raw_tree = subprocess.run(
+        ["git", "ls-tree", "-r", "-l", "-z", "HEAD"],
+        cwd=ROOT, check=True, capture_output=True,
+    ).stdout
     result: dict[str, dict[str, Any]] = {}
-    for raw in paths:
-        if not raw:
+    for record in raw_tree.split(b"\0"):
+        if not record:
             continue
-        path = raw.decode("utf-8")
-        if not path.lower().endswith((".md", ".mdx")):
+        metadata, raw_path = record.split(b"\t", 1)
+        mode, object_type, blob_sha, raw_size = metadata.split()
+        path = raw_path.decode("utf-8")
+        if object_type != b"blob" or not path.lower().endswith((".md", ".mdx")):
             continue
-        absolute = ROOT / path
-        result[path] = {
-            "size_bytes": absolute.stat().st_size,
-            "blob_sha": git("hash-object", "--", path),
-        }
+        if raw_size == b"-":
+            raise ValueError(f"tracked Markdown blob has no reported size: {path}")
+        result[path] = {"size_bytes": int(raw_size), "blob_sha": blob_sha.decode("ascii")}
     return result
 
 
@@ -72,7 +73,7 @@ def default_item(path: str, metadata: dict[str, Any]) -> dict[str, Any]:
 
 
 def reconcile(manifest: dict[str, Any], actual: dict[str, dict[str, Any]],
-              head_sha: str, generated_at: str) -> dict[str, Any]:
+              source_tree_sha: str, head_sha: str, generated_at: str) -> dict[str, Any]:
     if manifest.get("schema") != "dreamco.markdown_requirements_audit.v1":
         raise ValueError("unexpected Markdown requirements audit schema")
     criteria_ids = [item.get("id") for item in manifest.get("criteria", [])]
@@ -134,7 +135,7 @@ def reconcile(manifest: dict[str, Any], actual: dict[str, dict[str, Any]],
     }
     result = dict(manifest)
     result["generated_from"] = "tracked-markdown-reconciliation"
-    result["source_tree_sha"] = head_sha
+    result["source_tree_sha"] = source_tree_sha
     result["generated_at"] = generated_at
     result["scope"] = (
         "All tracked .md and .mdx files in this repository at source_tree_sha. "
@@ -155,8 +156,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     manifest = json.loads(SOURCE.read_text(encoding="utf-8"))
     head = git("rev-parse", "HEAD")
+    tree = git("rev-parse", "HEAD^{tree}")
     commit_date = git("show", "-s", "--format=%cs", "HEAD")
-    payload = serialize(reconcile(manifest, tracked_markdown(), head, commit_date))
+    payload = serialize(reconcile(manifest, tracked_markdown(), tree, head, commit_date))
     stale = []
     for output in (SOURCE, PAGES):
         if args.check:
