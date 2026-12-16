@@ -31,15 +31,13 @@ class MarkdownRequirementsAuditRefreshTests(unittest.TestCase):
     def test_unchanged_records_and_evidence_are_preserved(self):
         evidence = [{"type": "full_markdown_read", "blob_sha": "a" * 40}]
         old = item("docs/one.md", "a" * 40, "in_progress", evidence)
-        result = reconcile(manifest([old]), {"docs/one.md": {"blob_sha": "a" * 40, "size_bytes": 12}},
-                           "b" * 40, "2026-12-16")
+        result = reconcile(manifest([old]), {"docs/one.md": {"blob_sha": "a" * 40, "size_bytes": 12}}, "c" * 40, "b" * 40, "2026-12-16")
         self.assertEqual(result["items"][0]["audit_state"], "in_progress")
         self.assertEqual(result["items"][0]["evidence"], evidence)
         self.assertEqual(result["items"][0]["size_bytes"], 12)
 
     def test_new_paths_are_added_as_not_started(self):
-        result = reconcile(manifest([]), {"docs/new.md": {"blob_sha": "c" * 40, "size_bytes": 20}},
-                           "b" * 40, "2026-12-16")
+        result = reconcile(manifest([]), {"docs/new.md": {"blob_sha": "c" * 40, "size_bytes": 20}}, "c" * 40, "b" * 40, "2026-12-16")
         self.assertEqual(result["counts"]["markdown_files"], 1)
         self.assertEqual(result["items"][0]["audit_state"], "not_started")
         self.assertEqual(result["items"][0]["checklist"], {key: "pending" for key in CHECKS})
@@ -48,8 +46,7 @@ class MarkdownRequirementsAuditRefreshTests(unittest.TestCase):
         evidence = [{"type": "full_markdown_read", "blob_sha": "a" * 40}]
         old = item("docs/one.md", "a" * 40, "in_progress", evidence)
         old["checklist"]["read_studied"] = "complete"
-        result = reconcile(manifest([old]), {"docs/one.md": {"blob_sha": "d" * 40, "size_bytes": 30}},
-                           "b" * 40, "2026-12-16")
+        result = reconcile(manifest([old]), {"docs/one.md": {"blob_sha": "d" * 40, "size_bytes": 30}}, "c" * 40, "b" * 40, "2026-12-16")
         updated = result["items"][0]
         self.assertEqual(updated["audit_state"], "not_started")
         self.assertEqual(updated["checklist"], {key: "pending" for key in CHECKS})
@@ -59,13 +56,13 @@ class MarkdownRequirementsAuditRefreshTests(unittest.TestCase):
 
     def test_removed_paths_fail_instead_of_silently_dropping_records(self):
         with self.assertRaisesRegex(ValueError, "refusing to discard"):
-            reconcile(manifest([item("docs/old.md", "a" * 40)]), {}, "b" * 40, "2026-12-16")
+            reconcile(manifest([item("docs/old.md", "a" * 40)]), {}, "c" * 40, "b" * 40, "2026-12-16")
 
     def test_counts_and_source_revision_are_refreshed(self):
         result = reconcile(manifest([]), {
             "README.md": {"blob_sha": "e" * 40, "size_bytes": 100},
             "docs/new.md": {"blob_sha": "f" * 40, "size_bytes": 200},
-        }, "b" * 40, "2026-12-16")
+        }, "c" * 40, "b" * 40, "2026-12-16")
         self.assertEqual(result["source_tree_sha"], "b" * 40)
         self.assertEqual(result["counts"], {"markdown_files": 2, "completed": 0, "in_progress": 0,
                                              "not_started": 2, "blocked": 0})
