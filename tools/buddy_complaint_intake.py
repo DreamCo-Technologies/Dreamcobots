@@ -5,7 +5,7 @@ import argparse, hashlib, json, re
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import urlparse\n\nfrom tools.buddy_failure_learning import route_masterbots
 
 SCHEMA = "dreamco.buddy.complaint_operations.v1"
 MAX_ISSUES = 5000
@@ -83,7 +83,7 @@ def build_report(issues: list[dict[str, Any]], repository: str, generated_at: st
         cases.append({
             "case_id": f"BC-{fingerprint}", "fingerprint": fingerprint, "repository": repository,
             "source_issues": sources, "source_count": len(sources), "failure_family": first["failure_family"],
-            "severity": first["severity"], "priority": first["priority"], "lifecycle": "detected",
+            "severity": first["severity"], "priority": first["priority"],\n            "primary_masterbot_id": route_masterbots(first["failure_family"])[0],\n            "collaborating_masterbot_ids": route_masterbots(first["failure_family"])[1:],\n            "lifecycle": "detected",
             "next_action": "reproduce_and_confirm_root_cause",
             "reproduction": {"status": "not_attempted", "evidence": []},
             "repair": {"status": "not_started", "pull_request": None, "commit_sha": None},
@@ -104,7 +104,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--repository", required=True)
-    parser.add_argument("--out", type=Path, default=Path("reports/buddy-complaint-operations.json"))
+    parser.add_argument("--out", type=Path, default=Path("reports/buddy-complaint-operations.json"))\n    parser.add_argument("--bootcamp-out", type=Path, default=Path("reports/buddy-complaint-learning-queue.json"))
     args = parser.parse_args()
     issues = json.loads(args.input.read_text(encoding="utf-8"))
     report = build_report(issues, args.repository)
