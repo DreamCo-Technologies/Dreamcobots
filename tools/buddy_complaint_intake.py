@@ -18,6 +18,15 @@ _REDACTIONS = [
     (re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I), "[REDACTED_EMAIL]"),
     (re.compile(r"(?<!\d)(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?!\d)"), "[REDACTED_PHONE]"),
     (re.compile(r"\b\d{3}-\d{2}-\d{4}\b"), "[REDACTED_IDENTIFIER]"),
+    (re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----", re.I), "[REDACTED_PRIVATE_KEY]"),
+    (re.compile(r"\bAKIA[0-9A-Z]{16}\b"), "[REDACTED_AWS_KEY]"),
+    (re.compile(r"\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9_-]{16,}\b", re.I), "[REDACTED_STRIPE_KEY]"),
+    (re.compile(r"\bsk-(?:proj|ant)-[A-Za-z0-9_-]{16,}\b", re.I), "[REDACTED_MODEL_API_KEY]"),
+    (re.compile(r"\b(?:xox[baprs])-[A-Za-z0-9-]{10,}\b", re.I), "[REDACTED_SLACK_TOKEN]"),
+    (re.compile(r"\b(?:glpat-[A-Za-z0-9_-]{20,}|npm_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,})\b", re.I), "[REDACTED_PROVIDER_TOKEN]"),
+    (re.compile(r"\bAIza[0-9A-Za-z_-]{30,}\b"), "[REDACTED_GOOGLE_KEY]"),
+    (re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b"), "[REDACTED_JWT]"),
+    (re.compile(r"\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?):\/\/[^\s]+", re.I), "[REDACTED_CONNECTION_STRING]"),
 ]
 
 def _text(value: Any) -> str:
