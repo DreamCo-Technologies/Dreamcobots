@@ -88,8 +88,8 @@ def pytest_gate(worktree: Path) -> tuple[bool, str, int]:
             return False, "SANDBOX_SNAPSHOT_FAILED: " + snapshot.stderr[-3000:], 0
         # Use an allowlist rather than trying to enumerate every possible secret prefix.
         # The test process gets no GitHub/cloud credentials or runner control-plane variables.
-        home = sandbox / ".home"
-        temp_dir = sandbox / ".tmp"
+        home = Path(tmp) / "home"
+        temp_dir = Path(tmp) / "tmp"
         home.mkdir()
         temp_dir.mkdir()
         safe_env = {
@@ -308,7 +308,7 @@ def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
             base_sha = git(["rev-parse", f"origin/{pr['base']}"], wt, check=True).stdout.strip()
             verified_sha = git(["rev-parse", "HEAD"], wt, check=True).stdout.strip()
             lesson = distill_verified_repair(
-                output_path=LESSONS, repository=REPO, pr_number=pr["number"],
+                output_path=wt / LESSONS, repository=REPO, pr_number=pr["number"],
                 source_head_sha=pr["sha"], base_sha=base_sha,
                 verified_commit_sha=verified_sha, root_cause_categories=categories,
                 failure_traceback=trace, verified_patch=patch,
