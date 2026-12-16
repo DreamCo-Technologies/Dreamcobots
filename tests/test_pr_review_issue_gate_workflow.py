@@ -1,14 +1,49 @@
 from pathlib import Path
+import re
 
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "dreamco-pr-review-issue-gate.yml"
 
 
-def test_pr_review_job_only_runs_for_pull_request_target_events():
+def test_pr_review_job_runs_for_pull_request_events_not_pull_request_target():
     text = WORKFLOW.read_text(encoding="utf-8")
-    job = text.split("  review-and-triage:", 1)[1].split("\n  manual-auditor-health:", 1)[0]
-    assert "if: github.event_name == 'pull_request_target'" in job
+    assert "  pull_request:" in text
+    assert "pull_request_target:" not in text
+    job = text.split("  review-and-triage:", 1)[1].split(
+        "\n  manual-auditor-health:", 1
+    )[0]
+    assert "if: github.event_name == 'pull_request'" in job
+
+
+def test_pr_review_job_uses_trusted_default_branch_and_never_checks_out_pr_head():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    job = text.split("  review-and-triage:", 1)[1].split(
+        "\n  manual-auditor-health:", 1
+    )[0]
+    assert "ref: ${{ github.event.repository.default_branch }}" in job
+    assert "persist-credentials: false" in job
+    assert "gh pr diff" in job
+    assert "github.event.pull_request.head.sha" not in job
+
+
+def test_write_operations_are_limited_to_same_repository_prs():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    step = text.split(
+        "      - name: Update PR audit comment and deduplicated remediation issue", 1
+    )[1]
+    step = step.split("      - name: Enforce fail-closed result", 1)[0]
+    assert (
+        "if: github.event.pull_request.head.repo.full_name == github.repository"
+        in step
+    )
+
+
+def test_all_external_actions_are_pinned_to_full_commit_shas():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    uses = re.findall(r"^\s*uses:\s+([^\s#]+)", text, flags=re.MULTILINE)
+    assert uses
+    assert all(re.search(r"@[0-9a-f]{40}$", action) for action in uses)
 
 
 def test_manual_auditor_health_job_only_runs_for_workflow_dispatch():
@@ -20,10 +55,3 @@ def test_manual_auditor_health_job_only_runs_for_workflow_dispatch():
 def test_concurrency_group_is_unique_for_manual_dispatch():
     text = WORKFLOW.read_text(encoding="utf-8")
     assert "github.event.pull_request.number || github.run_id" in text
-
-
-def test_unconditional_trigger_diagnostic_prevents_zero_job_runs():
-    text = WORKFLOW.read_text(encoding="utf-8")
-    job = text.split("  workflow-trigger-diagnostic:", 1)[1]
-    assert "runs-on: ubuntu-latest" in job
-    assert "Record the event that started this workflow" in job

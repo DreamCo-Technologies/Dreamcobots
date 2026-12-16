@@ -91,6 +91,7 @@ The same principles apply to any other deployment target: explicit ownership, mi
 - Never print secrets, dump credential JSON, or store tokens in source, artifacts, issues, or logs.
 - Set workflow-level permissions to read-only by default; elevate only the job that needs a narrowly scoped write.
 - Do not run untrusted pull-request code with privileged secrets or write tokens. Avoid privileged `pull_request_target` patterns that check out and execute untrusted PR code.
+- For public repositories, `pull_request_target` is blocked by default unless an applicable Actions event policy explicitly allows it. Prefer `pull_request` for patch auditing: check out the trusted default branch only, treat the PR diff as data, and guard write steps to same-repository PRs; fork PRs receive a read-only token.
 - Pin external Actions to reviewed immutable commit SHAs and automate update review.
 - Use protected branches, required status checks, CODEOWNERS/reviews, dependency review, secret scanning, and artifact attestations where available.
 - Treat third-party workflow actions and downloaded build tools as supply-chain dependencies.
