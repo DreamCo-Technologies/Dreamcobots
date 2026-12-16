@@ -5,6 +5,13 @@ import sys
 from scripts.buddy_pr_healer import pytest_gate, redact, root_cause
 
 
+def test_resolve_token_accepts_dedicated_healer_secret(monkeypatch) -> None:
+    monkeypatch.setenv("BUDDY_HEALER_TOKEN", "dedicated-test-token")
+    monkeypatch.delenv("GH_TOKEN", raising=False)
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    assert resolve_token() == "dedicated-test-token"
+
+
 def test_script_entrypoint_help_resolves_repo_package() -> None:
     repository_root = Path(__file__).resolve().parents[1]
     script = repository_root / "scripts" / "buddy_pr_healer.py"
