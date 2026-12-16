@@ -54,7 +54,8 @@ class DeterministicEngine:
 
 @pytest.fixture
 def consent_store(tmp_path):
-    verifier = lambda subject, attestation, context: attestation == f"consent:{subject}:{context['asset_id']}"
+    def verifier(subject, attestation, context):
+        return attestation == f"consent:{subject}:{context['asset_id']}"
     return ConsentPolicyStore(
         tmp_path / "consent.db",
         b"v" * 32,
