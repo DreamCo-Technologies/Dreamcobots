@@ -11,9 +11,6 @@ from buddy.learning.repair_distiller import distill_verified_repair
 API = "https://api.github.com"
 REPO = os.environ.get("GITHUB_REPOSITORY", "DreamCo-Technologies/Dreamcobots")
 TOKEN = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
-for _credential_name in ("GH_TOKEN", "GITHUB_TOKEN", "ACTIONS_ID_TOKEN_REQUEST_TOKEN",
-                         "ACTIONS_ID_TOKEN_REQUEST_URL"):
-    os.environ.pop(_credential_name, None)
 OUT = Path("artifacts/pr_healing_receipt.json")
 LESSONS = Path("data/training/self_healing_lessons.jsonl")
 FAILURES = {"failure", "timed_out"}
@@ -270,11 +267,23 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=80)
     parser.add_argument("--repo-root", type=Path, default=Path.cwd())
+    parser.add_argument("--max-seconds", type=int, default=16200)
     args = parser.parse_args()
     if not 1 <= args.limit <= 80: parser.error("--limit must be between 1 and 80")
+    if args.max_seconds < 60: parser.error("--max-seconds must be at least 60")
     if not TOKEN: parser.error("Set GH_TOKEN or GITHUB_TOKEN.")
+    for credential_name in ("GH_TOKEN", "GITHUB_TOKEN", "ACTIONS_ID_TOKEN_REQUEST_TOKEN",
+                             "ACTIONS_ID_TOKEN_REQUEST_URL"):
+        os.environ.pop(credential_name, None)
+    deadline = time.monotonic() + args.max_seconds
     results = []
-    for pr in list_broken(args.limit):
+    candidates = list_broken(args.limit)
+    for pr in candidates:
+        if time.monotonic() >= deadline:
+            results.extend({"pr": item["number"], "status": "deferred",
+                            "reason": "batch_time_budget_exhausted"}
+                           for item in candidates[len(results):])
+            break
         try:
             results.append(heal(pr, args.repo_root))
         except Exception as exc:
@@ -282,7 +291,8 @@ def main() -> int:
                             "reason": type(exc).__name__, "detail": redact(str(exc))[:1500]})
     OUT.parent.mkdir(parents=True, exist_ok=True)
     summary = {"created_at": datetime.now(timezone.utc).isoformat(), "repository": REPO,
-               "scanned_limit": args.limit, "processed": len(results), "results": results}
+               "scanned_limit": args.limit, "processed": len(results),
+               "deferred": sum(x["status"] == "deferred" for x in results), "results": results}
     OUT.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps({"processed": len(results),
         "verified_repair_prs": sum(x["status"] == "verified_repair_pr_opened" for x in results),
