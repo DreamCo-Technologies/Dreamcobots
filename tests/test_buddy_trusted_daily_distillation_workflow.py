@@ -28,6 +28,27 @@ class BuddyTrustedDailyDistillationWorkflowTests(unittest.TestCase):
         self.assertIn("steps.source_scan.outcome == 'success'", self.workflow)
         self.assertIn("steps.package_builder_full.outcome == 'success'", self.workflow)
 
+    def test_selected_package_request_runs_only_after_selected_package_build(self):
+        selected = self.workflow.split("id: package_builder_selected", 1)[1].split(
+            "id: package_run_request", 1
+        )[0]
+        request = self.workflow.split("id: package_run_request", 1)[1].split(
+            "name: Publish daily repository", 1
+        )[0]
+        self.assertIn(
+            "if: github.event_name == 'workflow_dispatch' && inputs.run_mode == 'prepare_package_run'",
+            selected,
+        )
+        self.assertNotIn("steps.package_builder_selected.outcome", selected)
+        self.assertIn("steps.package_builder_selected.outcome == 'success'", request)
+
+    def test_readiness_report_waits_for_its_required_inputs(self):
+        readiness = self.workflow.split("id: training_readiness_report", 1)[1].split(
+            "id: package_builder_full", 1
+        )[0]
+        self.assertIn("steps.training_plan.outcome == 'success'", readiness)
+        self.assertIn("steps.distillation_rollup.outcome == 'success'", readiness)
+
     def test_distillation_signing_key_remains_required_without_fallback(self):
         self.assertIn("BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY", self.workflow)
         self.assertIn("no fallback key is generated", self.workflow)
