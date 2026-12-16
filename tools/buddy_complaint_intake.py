@@ -13,6 +13,16 @@ from urllib.parse import urlparse
 from tools.buddy_failure_learning import route_masterbots
 
 SCHEMA = "dreamco.buddy.complaint_operations.v1"
+COMPLAINT_MASTERBOT_ROUTES = {
+    "workflow": [41, 63],
+    "integration": [4, 41],
+    "security": [24, 56],
+    "runtime": [4, 19],
+    "data": [7, 41],
+    "quality": [63, 41],
+    "accessibility": [63, 41],
+    "other": [62, 41],
+}
 MAX_ISSUES = 5000
 MAX_TEXT = 100_000
 _REDACTIONS = [
@@ -109,8 +119,8 @@ def build_report(issues: list[dict[str, Any]], repository: str, generated_at: st
             "case_id": f"BC-{fingerprint}", "fingerprint": fingerprint, "repository": repository,
             "source_issues": sources, "source_count": len(sources), "failure_family": first["failure_family"],
             "severity": first["severity"], "priority": first["priority"],
-            "primary_masterbot_id": route_masterbots(first["failure_family"])[0],
-            "collaborating_masterbot_ids": route_masterbots(first["failure_family"])[1:],
+            "primary_masterbot_id": COMPLAINT_MASTERBOT_ROUTES[first["failure_family"]][0],
+            "collaborating_masterbot_ids": COMPLAINT_MASTERBOT_ROUTES[first["failure_family"]][1:],
             "lifecycle": "detected",
             "next_action": "reproduce_and_confirm_root_cause",
             "reproduction": {"status": "not_attempted", "evidence": []},
