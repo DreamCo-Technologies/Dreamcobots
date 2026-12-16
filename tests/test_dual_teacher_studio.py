@@ -1,10 +1,19 @@
 import json
 import hashlib
+import wave
 import pytest
 
 from buddy.teaching.dual_teacher_studio import (
     ConsentError, DualTeacherEngine, MediaBackendError,
 )
+
+
+def write_test_wav(target):
+    with wave.open(str(target), "wb") as audio:
+        audio.setnchannels(1)
+        audio.setsampwidth(2)
+        audio.setframerate(24000)
+        audio.writeframes(b"\x00\x00" * 240)
 
 
 def engine(tmp_path, **kwargs):
@@ -58,7 +67,7 @@ def test_media_is_never_stubbed_and_requires_backend(tmp_path):
 
 def test_real_backend_output_is_hashed_and_receipted(tmp_path):
     def voice_backend(script, target):
-        target.write_bytes(b"RIFF-real-test-fixture")
+        write_test_wav(target)
         return target
     studio = engine(tmp_path, voice_backend=voice_backend)
     pending = studio.register_teacher_asset("teacher", "student", "voice", b"voice")
