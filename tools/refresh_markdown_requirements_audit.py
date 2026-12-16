@@ -165,6 +165,28 @@ def inventory_fingerprint(actual: dict[str, dict[str, Any]]) -> str:
 def serialize(payload: dict[str, Any]) -> str:
     return json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
 
+def first_difference(expected: Any, actual: Any, path: str = "$") -> tuple[str, Any, Any] | None:
+    """Return the first structural mismatch for actionable --check diagnostics."""
+    if type(expected) is not type(actual):
+        return path, expected, actual
+    if isinstance(expected, dict):
+        for key in sorted(set(expected) | set(actual)):
+            if key not in expected or key not in actual:
+                return f"{path}.{key}", expected.get(key), actual.get(key)
+            mismatch = first_difference(expected[key], actual[key], f"{path}.{key}")
+            if mismatch:
+                return mismatch
+    elif isinstance(expected, list):
+        if len(expected) != len(actual):
+            return f"{path}.length", len(expected), len(actual)
+        for index, (left, right) in enumerate(zip(expected, actual)):
+            mismatch = first_difference(left, right, f"{path}[{index}]")
+            if mismatch:
+                return mismatch
+    elif expected != actual:
+        return path, expected, actual
+    return None
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -186,6 +208,18 @@ def main(argv: list[str] | None = None) -> int:
             output.write_text(payload, encoding="utf-8")
     if stale:
         print("Markdown requirements audit snapshots are stale:", *stale, sep="\n- ", file=sys.stderr)
+        expected = json.loads(payload)
+        for relative in stale:
+            output = ROOT / relative
+            if output.is_file():
+                try:
+                    existing = json.loads(output.read_text(encoding="utf-8"))
+                    mismatch = first_difference(expected, existing)
+                    if mismatch:
+                        path, wanted, found = mismatch
+                        print(f"{relative}: first mismatch at {path}; expected={str(wanted)[:240]!r}; actual={str(found)[:240]!r}", file=sys.stderr)
+                except (json.JSONDecodeError, OSError) as exc:
+                    print(f"{relative}: cannot compare JSON: {exc}", file=sys.stderr)
         return 1
     print(
         f"Markdown requirements audit {'validated' if args.check else 'refreshed'}: "
