@@ -1,4 +1,5 @@
 import unittest
+from pathlib import Path
 
 from tools.buddy_complaint_intake import build_report
 
@@ -26,6 +27,12 @@ class BuddyComplaintIntakeTests(unittest.TestCase):
         self.assertFalse(case["automatic_source_mutation_allowed"])
         self.assertFalse(case["issue_closure_allowed"])
 
+    def test_engineering_index_uses_real_markdown_line_breaks(self):
+        index = (Path(__file__).resolve().parents[1] / "BUDDY_ENGINEERING_INDEX.md").read_text(encoding="utf-8")
+        self.assertNotIn("\\n", index)
+        self.assertIn("| Portfolio scanner | tools/dreamco_portfolio_scan.py |", index)
+        self.assertIn("## How to help efficiently", index)
+
     def test_deduplicates_equivalent_reports_and_keeps_all_source_links(self):
         report = build_report([
             self.issue(11, "Buddy is broken", "It does not work"),
@@ -38,10 +45,22 @@ class BuddyComplaintIntakeTests(unittest.TestCase):
 
     def test_redacts_sensitive_patterns_before_persisting(self):
         report = build_report([
-            self.issue(13, "API error", "api_key=supersecret123 user@example.com 555-123-4567 123-45-6789")
+            self.issue(13, "API error",
+                "api_key=supersecret123 user@example.com 555-123-4567 123-45-6789 "
+                "AKIAIOSFODNN7EXAMPLE sk_live_1234567890abcdefghijkl xoxb-1234567890-abcdef "
+                "sk-ant-1234567890abcdefghijklmnop hf_abcdefghijklmnopqrstuvwx "
+                "AIzaSyA1234567890abcdefghijklmnopqrstuv eyJabcdefghij.abcdefghij.abcdefghij "
+                "postgres://user:password@db.example.com:5432/private "
+                "-----BEGIN PRIVATE KEY-----\\nprivate-material-not-real\\n-----END PRIVATE KEY-----")
         ], "DreamCo-Technologies/Dreamcobots")
         serialized = str(report)
-        for secret in ("supersecret123", "user@example.com", "555-123-4567", "123-45-6789"):
+        for secret in (
+            "supersecret123", "user@example.com", "555-123-4567", "123-45-6789",
+            "AKIAIOSFODNN7EXAMPLE", "sk_live_1234567890abcdefghijkl", "xoxb-1234567890-abcdef",
+            "sk-ant-1234567890abcdefghijklmnop", "hf_abcdefghijklmnopqrstuvwx",
+            "AIzaSyA1234567890abcdefghijklmnopqrstuv", "eyJabcdefghij.abcdefghij.abcdefghij",
+            "postgres://user:password@db.example.com:5432/private", "private-material-not-real",
+        ):
             self.assertNotIn(secret, serialized)
 
     def test_excludes_pull_requests_and_closed_issues(self):
