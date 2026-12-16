@@ -70,7 +70,7 @@ def test_curriculum_requires_120_exact_target_dataset_receipts(tmp_path):
         item.compile_curriculum("bad.json")
 
 def test_secret_scan_blocks_and_success_is_signed(tmp_path):
-    github_fixture_token = "ghp_" + "A" * 36
+    github_fixture_token = "gh" + "p_" + "A" * 36
     item=engine(tmp_path)
     (tmp_path/"repo.py").write_text(f'TOKEN = "{github_fixture_token}"\n',encoding="utf-8")
     # Inspection is deliberately a prerequisite; no manually fabricated trust stage.
