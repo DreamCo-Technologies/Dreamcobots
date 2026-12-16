@@ -33,9 +33,9 @@ jobs:
     steps:
       - name: Require dedicated repair token
         env:
-          GH_TOKEN: ${{ secrets.BUDDY_HEALER_TOKEN }}
+          BUDDY_HEALER_TOKEN: ${{ secrets.BUDDY_HEALER_TOKEN }}
         run: |
-          if [ -z "$GH_TOKEN" ]; then
+          if [ -z "$BUDDY_HEALER_TOKEN" ]; then
             echo "::error::Configure BUDDY_HEALER_TOKEN with contents:write, pull_requests:write, checks:read, and actions:read."
             exit 1
           fi
@@ -65,8 +65,7 @@ jobs:
 
       - name: Triage and repair isolated PR worktrees
         env:
-          GH_TOKEN: ${{ secrets.BUDDY_HEALER_TOKEN }}
-          GITHUB_TOKEN: ${{ secrets.BUDDY_HEALER_TOKEN }}
+          BUDDY_HEALER_TOKEN: ${{ secrets.BUDDY_HEALER_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           LIMIT="${{ inputs.max_prs || '80' }}"
