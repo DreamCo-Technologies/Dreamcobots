@@ -31,6 +31,8 @@ tags:
 Metadata is descriptive, not evidence. A tested status is permitted only when the existing evidence verifier accepts the exact commit, successful workflow run and unchanged test paths.
 
 ## Retrieval rules for Buddy and agents
+
+DreamSearch now has a separate generated documentation index at `config/generated/markdown_documentation_search.json`, loaded by `website/search.html`. It indexes the complete tracked Markdown inventory by path, filename-derived title, and category. It does not claim full-text semantic indexing of every document; open the original source for complete content. Each result is labeled `repository_documentation` and `documentation_source_not_implementation_evidence`.
 1. Search the catalog by exact path, title terms, category, domain and synonyms.
 2. Read the canonical owner first, then linked implementation guides, plans, tests and evidence.
 3. Prefer current source code, configuration, schemas, tests and exact-head CI evidence over prose claims.
