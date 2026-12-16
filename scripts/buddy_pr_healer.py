@@ -61,8 +61,8 @@ def pytest_gate(worktree: Path) -> tuple[bool, str, int]:
         )
         shutil.copytree(worktree, sandbox, ignore=ignored, symlinks=True)
         root = sandbox.resolve()
-        for directory, _, files in os.walk(sandbox):
-            for name in files:
+        for directory, directories, files in os.walk(sandbox):
+            for name in [*directories, *files]:
                 candidate = Path(directory) / name
                 if candidate.is_symlink():
                     try:
@@ -307,9 +307,9 @@ def main() -> int:
     if not 1 <= args.limit <= 80: parser.error("--limit must be between 1 and 80")
     if args.max_seconds < 60: parser.error("--max-seconds must be at least 60")
     if not TOKEN: parser.error("Set GH_TOKEN or GITHUB_TOKEN.")
-    for credential_name in ("GH_TOKEN", "GITHUB_TOKEN", "ACTIONS_ID_TOKEN_REQUEST_TOKEN",
-                             "ACTIONS_ID_TOKEN_REQUEST_URL"):
-        os.environ.pop(credential_name, None)
+    for credential_name in list(os.environ):
+        if credential_name.startswith(("GH_", "GITHUB_", "ACTIONS_")):
+            os.environ.pop(credential_name, None)
     deadline = time.monotonic() + args.max_seconds
     results = []
     candidates = list_broken(args.limit)
