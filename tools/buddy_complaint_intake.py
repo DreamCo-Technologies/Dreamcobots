@@ -89,11 +89,12 @@ def build_report(issues: list[dict[str, Any]], repository: str, generated_at: st
         if isinstance(number, bool) or not isinstance(number, int) or number < 1:
             continue
         title = _text(issue.get("title"))
+        body = _text(issue.get("body"))
         comment_text = " ".join(_text(comment) for comment in issue.get("comments", []) if isinstance(comment, str))
         triggering_comment = _text(issue.get("triggering_comment"))
-        body = _text(" ".join((str(issue.get("body") or ""), comment_text, triggering_comment)))
+        triage_context = _text(" ".join((body, comment_text, triggering_comment)))
         fingerprint = _fingerprint(repository, title, body)
-        family, severity, priority = _classify(f"{title} {body}")
+        family, severity, priority = _classify(f"{title} {triage_context}")
         labels = [str(x.get("name", "")) for x in issue.get("labels", []) if isinstance(x, dict)]
         grouped[fingerprint].append({
             "number": number, "url": _issue_url(issue, repository), "title": title[:240],
