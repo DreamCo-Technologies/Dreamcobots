@@ -26,7 +26,10 @@ class BuddyTrustedDailyDistillationWorkflowTests(unittest.TestCase):
     def test_distillation_signing_key_remains_required_without_fallback(self):
         self.assertIn("BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY", self.workflow)
         self.assertIn("no fallback key is generated", self.workflow)
-        self.assertIn('if [ -z "$BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY" ]', self.workflow)
+        self.assertIn(
+            'if [ -z "$BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY" ]',
+            self.workflow,
+        )
         self.assertIn('DISTILLATION_OUTCOME" != "success"', self.workflow)
 
 
