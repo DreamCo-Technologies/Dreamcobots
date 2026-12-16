@@ -8,6 +8,10 @@
 
 DreamCo is a governed AI workbench with a changing specialist and division inventory. Current totals are derived from the canonical registries and audits; no badge, list, or historical count is a permanent ceiling. Buddy routes requests, prepares testable task packets, and pauses before external writes, publishing, outreach, account changes, or spending.
 
+## Seven-volume Knowledge Library
+
+- [Seven-volume documentation hub](docs/volumes/README.md) — architecture, Buddy/runtime, training, data science, governance, product/revenue, and historical evidence. Each volume contains source mapping, duplicate/conflict handling, and provenance. Original records remain in place.
+
 ## Documentation Library — all files by category
 
 - [Open the searchable Documentation Library](website/documentation-library.html) — every tracked Markdown file, grouped by repository category, with direct links to the original files.
