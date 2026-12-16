@@ -72,12 +72,31 @@ jobs:
           python -m buddy.bootcamp.portfolio_repair_intake \
             --queue artifacts/buddy-complaint-learning-queue.json \
             --out artifacts/buddy-complaint-learning-requests.json
+      - name: Route complaint cases through existing Greenkeeper diagnosis
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("artifacts/buddy-complaint-operations.json").read_text(encoding="utf-8"))
+          observations = {"failures": report.get("cases", [])}
+          Path("artifacts/buddy-complaint-greenkeeper-observations.json").write_text(
+              json.dumps(observations, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+          python -m tools.greenkeeper_orchestrator \
+            --input artifacts/buddy-complaint-greenkeeper-observations.json \
+            --output artifacts/buddy-complaint-greenkeeper-plan.json
+          python -m tools.greenkeeper_root_cause \
+            --input artifacts/buddy-complaint-greenkeeper-observations.json \
+            --output artifacts/buddy-complaint-root-causes.json
       - name: Validate complaint register and focused tests
         run: |
           python -m py_compile tools/buddy_complaint_intake.py buddy/bootcamp/portfolio_repair_intake.py
           python -m json.tool artifacts/buddy-complaint-operations.json > /dev/null
           python -m json.tool artifacts/buddy-complaint-learning-queue.json > /dev/null
           python -m json.tool artifacts/buddy-complaint-learning-requests.json > /dev/null
+          python -m json.tool artifacts/buddy-complaint-greenkeeper-plan.json > /dev/null
+          python -m json.tool artifacts/buddy-complaint-root-causes.json > /dev/null
           python -m unittest tests.test_buddy_complaint_intake tests.test_buddy_complaint_repair_workflow tests.test_buddy_portfolio_repair_intake
       - name: Publish complaint operations evidence
         uses: actions/upload-artifact@v4
@@ -87,5 +106,7 @@ jobs:
             artifacts/buddy-complaint-operations.json
             artifacts/buddy-complaint-learning-queue.json
             artifacts/buddy-complaint-learning-requests.json
+            artifacts/buddy-complaint-greenkeeper-plan.json
+            artifacts/buddy-complaint-root-causes.json
           if-no-files-found: error
           retention-days: 90
