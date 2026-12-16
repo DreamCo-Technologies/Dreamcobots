@@ -120,13 +120,17 @@ class PaperTradingEngine:
         return sum((D(row[0]) for row in rows),ZERO)
     def submit_paper_order(self, r: OrderRequest, now: datetime | None = None) -> dict:
         at=utc(now or datetime.now(timezone.utc))
-        old=self.db.execute("SELECT * FROM orders WHERE idempotency_key=?",(r.idempotency_key,)).fetchone()
-        if old: return {"status":old["status"],"order_id":old["order_id"],"duplicate":True}
-        open_count=int(self.db.execute("SELECT COUNT(*) FROM orders WHERE status IN ('PAPER_PENDING','PAPER_OPEN')").fetchone()[0])
-        trusted=replace(r,daily_realized_pnl=self.realized_pnl(at.date().isoformat()),open_positions=open_count)
-        decision=evaluate_order(trusted,self.policy,at)
+        # Serialize idempotency and risk-state reads with the write to prevent
+        # concurrent requests from passing stale loss/position snapshots.
         self.db.execute("BEGIN IMMEDIATE")
         try:
+            old=self.db.execute("SELECT * FROM orders WHERE idempotency_key=?",(r.idempotency_key,)).fetchone()
+            if old:
+                self.db.execute("COMMIT")
+                return {"status":old["status"],"order_id":old["order_id"],"duplicate":True}
+            open_count=int(self.db.execute("SELECT COUNT(*) FROM orders WHERE status IN ('PAPER_PENDING','PAPER_OPEN')").fetchone()[0])
+            trusted=replace(r,daily_realized_pnl=self.realized_pnl(at.date().isoformat()),open_positions=open_count)
+            decision=evaluate_order(trusted,self.policy,at)
             if not decision.approved:
                 self._event("ORDER_REJECTED",{"symbol":r.symbol,"reason":decision.reason,"idempotency_key":r.idempotency_key},at)
                 self.db.execute("COMMIT")
