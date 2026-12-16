@@ -25,6 +25,10 @@ def node_step(name: str, *arguments: str) -> tuple[str, list[str]]:
     return name, ["node", *arguments]
 
 
+def npm_step(name: str, *arguments: str) -> tuple[str, list[str]]:
+    return name, ["npm", "run", *arguments]
+
+
 MAX_STEPS = [
     py_step("control_plane_repository_and_actions_audit", "tools/audit_dreamco_control_plane.py", "--output", "artifacts/run-all/control-plane-audit.json"),
     py_step("dual_teacher_consent_and_receipt_tests", "-m", "pytest", "tests/test_dual_teacher_studio.py", "-q"),
@@ -76,7 +80,7 @@ MAX_STEPS = [
     py_step("trusted_code", "tools/audit_trusted_code_delivery.py"),
     py_step("maximum_sandbox", "tools/build_maximum_sandbox_matrix.py"),
     node_step("production_verification", "--import", "tsx", "tools/run_universal_verification.ts", "--production"),
-    node_step("fleet_e2e", "--run", "buddy:fleet:e2e"),
+    npm_step("fleet_e2e", "buddy:fleet:e2e"),
     py_step("maximum_sandbox_runtime", "tools/audit_maximum_sandbox_runtime.py"),
     py_step("speed_accuracy", "tools/run_system_speed_accuracy_benchmarks.py"),
     py_step("production_smoke", "tools/smoke_production_runtime.py"),
