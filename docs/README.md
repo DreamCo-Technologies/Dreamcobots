@@ -114,7 +114,7 @@ The automated status catalog's `plan`, `needs_work`, `tested`, and `needs_testin
 
 ## Known reconciliation work
 
-- `ARCHITECTURE.md` and `SYSTEM_ARCHITECTURE.md` are both retained. Their architectural descriptions need a source-backed reconciliation; neither is silently substituted for the other.
+- [`ARCHITECTURE.md`](../ARCHITECTURE.md) is the current concise repository architecture overview and links to the [canonical 120-model fleet contract](architecture/CANONICAL_120_MODEL_FLEET_45038208.md). [`SYSTEM_ARCHITECTURE.md`](../SYSTEM_ARCHITECTURE.md) is retained with an explicit historical-snapshot warning because its bot totals, autonomy wording, integrations and stack claims need source-backed reconciliation. Neither document is deleted or silently substituted for the other.
 - The Markdown requirements audit and older JSON snapshot contain an earlier 1,816-file baseline. Treat that number as historical until the owning validator regenerates its outputs against the current tree.
 - The December 6 multi-repository traceability inventory is a dated snapshot. Refresh its counts before using it as a current repository inventory.
 - The 2,004-entry catalog is a path-level snapshot. It does not mean all files have been read, all requirements extracted, all links checked, or all implementation claims verified.
