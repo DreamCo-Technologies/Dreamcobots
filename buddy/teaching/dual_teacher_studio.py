@@ -13,6 +13,7 @@ import secrets
 import sqlite3
 import time
 import uuid
+import wave
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Callable, Literal
@@ -257,6 +258,18 @@ class DualTeacherEngine:
             produced = Path(backend(script_text, target))
             if not produced.is_file() or produced.stat().st_size == 0:
                 raise MediaBackendError(f"{asset_type} backend did not produce a non-empty file")
+            if asset_type == "voice":
+                try:
+                    with wave.open(str(produced), "rb") as audio:
+                        if audio.getnchannels() < 1 or audio.getframerate() < 1 or audio.getnframes() < 1:
+                            raise MediaBackendError("voice backend output is not a playable WAV stream")
+                except (wave.Error, EOFError) as exc:
+                    raise MediaBackendError("voice backend output is not a valid WAV file") from exc
+            else:
+                with produced.open("rb") as video:
+                    header = video.read(16)
+                if len(header) < 12 or header[4:8] != b"ftyp":
+                    raise MediaBackendError("avatar backend output is not a valid ISO-BMFF/MP4 container")
             digest = hashlib.sha256(produced.read_bytes()).hexdigest()
             outputs[key] = str(produced)
             self._pending_media.append((asset_type, consent["consent_id"], digest, str(produced)))
