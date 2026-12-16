@@ -72,22 +72,24 @@ class BuddyComplaintIntakeTests(unittest.TestCase):
         ):
             self.assertNotIn(secret, serialized)
 
-    def test_all_complaint_families_have_masterbot_routes(self):
-        from tools.buddy_complaint_intake import COMPLAINT_MASTERBOT_ROUTES
-
-        expected = {
-            "workflow": [41, 63],
-            "integration": [4, 41],
-            "security": [24, 56],
-            "runtime": [4, 19],
-            "data": [7, 41],
-            "quality": [63, 41],
-            "product": [62, 41],
-            "unclassified": [62, 41],
-        }
-        for family, bots in expected.items():
+    def test_all_complaint_families_route_to_the_expected_masterbots(self):
+        expected = [
+            (20, "GitHub Actions workflow failed", "CI workflow failed", "workflow", [41, 63]),
+            (21, "API connector returns 401", "Provider authentication failed", "integration", [4, 41]),
+            (22, "Security permission leak", "Unauthorized access detected", "security", [24, 56]),
+            (23, "Buddy crashes on startup", "The application crashes", "runtime", [4, 19]),
+            (24, "Data loss after migration", "Records were corrupted", "data", [7, 41]),
+            (25, "Accessibility regression test failed", "Keyboard navigation regression", "quality", [63, 41]),
+            (26, "Feature is broken", "The feature does not work", "product", [62, 41]),
+            (27, "Unmapped observation", "Unexpected behavior reported", "unclassified", [62, 41]),
+        ]
+        for number, title, body, family, bots in expected:
             with self.subTest(family=family):
-                self.assertEqual(COMPLAINT_MASTERBOT_ROUTES[family], bots)
+                report = build_report([self.issue(number, title, body)], "DreamCo-Technologies/Dreamcobots")
+                case = report["cases"][0]
+                self.assertEqual(case["failure_family"], family)
+                self.assertEqual(case["primary_masterbot_id"], bots[0])
+                self.assertEqual(case["collaborating_masterbot_ids"], bots[1:])
 
     def test_triggering_comment_is_classified_but_never_persisted(self):
         report = build_report([
