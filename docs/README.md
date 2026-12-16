@@ -2,6 +2,10 @@
 
 This is the human entry point for the repository's Markdown documentation. It complements the full path inventory, existing status catalogs, Markdown requirements audit, and implementation-gap tooling. It does not replace any of them.
 
+## Seven-volume knowledge volumes
+
+The [seven-volume knowledge hub](volumes/README.md) provides subject-level synthesis and source maps for architecture, Buddy/runtime, training, data science, governance, product/revenue, and historical evidence. Every volume carries a duplicate/conflict register and provenance. These volumes supplement—not replace—the original path catalog, requirements audit, traceability inventory, and source files.
+
 ## Start here
 
 - [Unified Knowledge Library](knowledge/README.md) — category navigation, machine-readable catalog, and consolidated core handbook.

@@ -24,6 +24,10 @@
 - [Daily run history and generated package/report artifacts](https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-trusted-daily-distillation.yml)
 - Existing continuous learning workflow: .github/workflows/continuous-learning-runner.yml (preserve it; daily pipeline extends it, never replaces it).
 
+## Seven-volume knowledge map
+
+Start with [the seven-volume knowledge hub](docs/volumes/README.md). Use the dedicated architecture, Buddy/runtime, training, data science, governance, product/revenue, and historical-evidence volumes for subject navigation. Each volume points back to original source paths and records unresolved duplicates/conflicts; source code, registries, tests, exact SHAs, and runtime receipts remain authoritative.
+
 ## Read these first
 
 - Repository status, testing and sandbox lifecycle: [docs/REPOSITORY_STATUS_AND_TESTING_GUIDE.md](docs/REPOSITORY_STATUS_AND_TESTING_GUIDE.md)
