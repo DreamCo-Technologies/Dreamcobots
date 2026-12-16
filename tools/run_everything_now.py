@@ -7,6 +7,8 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 CFG=json.loads((ROOT/'config/run-everything-now.json').read_text()); OUT=ROOT/'config/generated/run-everything-now-latest.json'; REPORT=ROOT/'reports/RUN_EVERYTHING_NOW.md'
 MAX_STEPS=[
+ ('control_plane_repository_and_actions_audit',[sys.executable,'tools/audit_dreamco_control_plane.py','--output','artifacts/run-all/control-plane-audit.json']),
+ ('dual_teacher_consent_and_receipt_tests',[sys.executable,'-m','pytest','tests/test_dual_teacher_studio.py','-q']),
  ('actions_workflow_inventory',[sys.executable,'tools/workflow_inventory.py','--report','artifacts/workflow-inventory.json']),
  ('actions_static_audit',[sys.executable,'tools/audit_actions_health.py']),
  ('actions_live_audit',[sys.executable,'tools/audit_actions_live.py']),
