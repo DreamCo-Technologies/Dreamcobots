@@ -8,6 +8,15 @@ from unittest.mock import patch
 
 
 class RunEverythingNowTests(unittest.TestCase):
+    def test_maximum_plan_includes_control_plane_and_dual_teacher_audits(self) -> None:
+        module = importlib.import_module("tools.run_everything_now")
+        steps = module.select_steps("maximum")
+        commands = {name: command for name, command in steps}
+        self.assertIn("control_plane_repository_and_actions_audit", commands)
+        self.assertIn("dual_teacher_consent_and_receipt_tests", commands)
+        self.assertIn("tools/audit_dreamco_control_plane.py", commands["control_plane_repository_and_actions_audit"])
+        self.assertIn("tests/test_dual_teacher_studio.py", commands["dual_teacher_consent_and_receipt_tests"])
+
     def test_standard_plan_runs_certification_before_readiness_and_progress(self) -> None:
         module = importlib.import_module("tools.run_everything_now")
         steps = module.select_steps("standard")
