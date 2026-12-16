@@ -79,7 +79,7 @@ class BuddyComplaintIntakeTests(unittest.TestCase):
         serialized = json.dumps(report)
         self.assertEqual(report["cases"][0]["failure_family"], "integration")
         self.assertNotIn("hiddenvalue", serialized)
-        self.assertNotIn("caused a crash", serialized)
+        self.assertNotIn("returned HTTP 401", serialized)
 
     def test_excludes_pull_requests_and_closed_issues(self):
         report = build_report([
@@ -93,6 +93,17 @@ class BuddyComplaintIntakeTests(unittest.TestCase):
             build_report([{"number": 16, "state": "open", "title": "Bug",
                            "html_url": "https://github.com/other/repo/issues/16"}],
                          "DreamCo-Technologies/Dreamcobots")
+
+    def test_rejects_noncanonical_issue_paths_and_url_fragments(self):
+        for url in (
+            "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18/comments",
+            "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18?token=example",
+            "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18#discussion",
+        ):
+            with self.subTest(url=url), self.assertRaises(ValueError):
+                build_report([
+                    {"number": 18, "state": "open", "title": "Bug", "html_url": url}
+                ], "DreamCo-Technologies/Dreamcobots")
 
     def test_rejects_oversized_issue_inventory(self):
         with self.assertRaises(ValueError):
