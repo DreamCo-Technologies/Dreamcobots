@@ -7,7 +7,8 @@ on:
     branches:
       - codex/run-all-evidence-first-control-plane
     paths:
-      - "**.py"
+      - "*.py"
+      - "**/*.py"
   workflow_dispatch:
     inputs:
       pr_number:
