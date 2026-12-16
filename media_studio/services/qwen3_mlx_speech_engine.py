@@ -97,6 +97,8 @@ class Qwen3MLXSpeechEngine:
             if len(sample_rates) != 1:
                 raise Qwen3MLXEngineError("Qwen3-TTS returned inconsistent audio sample rates.")
             sample_rate = sample_rates.pop()
+            if not 16000 <= sample_rate <= 96000:
+                raise Qwen3MLXEngineError("Qwen3-TTS returned an unsupported sample rate.")
             segments = [np.asarray(result.audio, dtype=np.float32).reshape(-1) for result in results]
             audio = np.concatenate(segments)
             if audio.size == 0 or not np.isfinite(audio).all():
