@@ -44,6 +44,8 @@ class BuddyComplaintRepairWorkflowTests(unittest.TestCase):
         self.assertIn("triggering_comment", source)
         self.assertIn("tools.greenkeeper_orchestrator", source)
         self.assertIn("tools.greenkeeper_root_cause", source)
+        self.assertIn("tools.buddy_failure_learning import recommend", source)
+        self.assertIn("training_eligible", source)
 
 
 if __name__ == "__main__":
