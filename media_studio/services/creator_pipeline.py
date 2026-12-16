@@ -86,6 +86,7 @@ class CreatorProductionRequest:
     music_genre: str = ""
     target_platform: str = "youtube"
     script_text: str = ""
+    reference_text: str = ""
 
 
 @dataclass(frozen=True)
@@ -193,6 +194,7 @@ class CreatorPipeline:
             "music_genre": request.music_genre,
             "target_platform": request.target_platform,
             "script_text": request.script_text,
+            "reference_text": request.reference_text,
         }
 
     def _validate(self, request: CreatorProductionRequest) -> dict[str, Any]:
@@ -220,6 +222,8 @@ class CreatorPipeline:
             raise CreatorRequestError("target_platform is unsupported")
         if not isinstance(request.script_text, str) or len(request.script_text) > 12000:
             raise CreatorRequestError("script_text must be a string of at most 12000 characters")
+        if not isinstance(request.reference_text, str) or len(request.reference_text) > 4000:
+            raise CreatorRequestError("reference_text must be a string of at most 4000 characters")
         purpose = "commercials" if request.commercial_intent else PURPOSE_BY_TYPE[request.production_type]
         if not isinstance(request.model_ids, (tuple, list)) or not 1 <= len(request.model_ids) <= 8:
             raise CreatorRequestError("one to eight model_ids are required")
