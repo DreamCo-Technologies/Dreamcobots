@@ -78,7 +78,9 @@ def test_enroll_and_synthesize_uses_encrypted_reference_and_returns_verified_met
     result = studio.synthesize(
         tenant_id="tenant-1", authenticated_requester_id="voice-owner",
         voice_asset_id="voice-asset-1", text="A complete local voice test.",
+        reference_text="A faithful reference transcript.",
         purpose="movies", require_commercial=True,
+        synthetic_disclosure_provided=True, attribution_included=True,
     )
     assert result.sample_rate == 48000
     assert result.channels == 1
