@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Privacy-minimized, deduplicated Buddy complaint intake from GitHub issues."""
 from __future__ import annotations
-import argparse, hashlib, json, re
+import argparse
+import hashlib
+import json
+import re
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -76,16 +79,19 @@ def build_report(issues: list[dict[str, Any]], repository: str, generated_at: st
         if not isinstance(issue, dict) or issue.get("state", "open") != "open" or issue.get("pull_request"):
             continue
         number = issue.get("number")
-        if not isinstance(number, int) or number < 1:
+        if isinstance(number, bool) or not isinstance(number, int) or number < 1:
             continue
-        title, body = _text(issue.get("title")), _text(issue.get("body"))
+        title = _text(issue.get("title"))
+        comment_text = " ".join(_text(comment) for comment in issue.get("comments", []) if isinstance(comment, str))
+        triggering_comment = _text(issue.get("triggering_comment"))
+        body = _text(" ".join((str(issue.get("body") or ""), comment_text, triggering_comment)))
         fingerprint = _fingerprint(repository, title, body)
         family, severity, priority = _classify(f"{title} {body}")
         labels = [str(x.get("name", "")) for x in issue.get("labels", []) if isinstance(x, dict)]
         grouped[fingerprint].append({
             "number": number, "url": _issue_url(issue, repository), "title": title[:240],
             "created_at": str(issue.get("created_at") or ""), "updated_at": str(issue.get("updated_at") or ""),
-            "labels": labels[:30], "failure_family": family, "severity": severity, "priority": priority,
+            "labels": [_text(label)[:80] for label in labels[:30]], "failure_family": family, "severity": severity, "priority": priority,
         })
     cases = []
     for fingerprint, sources in sorted(grouped.items()):
