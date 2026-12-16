@@ -52,20 +52,55 @@ def git(args: list[str], cwd: Path, check: bool = False) -> subprocess.Completed
     return result
 
 def pytest_gate(worktree: Path) -> tuple[bool, str, int]:
-    safe_env = os.environ.copy()
-    for key in list(safe_env):
-        if key.startswith(("GH_", "GITHUB_", "ACTIONS_", "AWS_", "AZURE_", "GOOGLE_")):
-            safe_env.pop(key, None)
-    collect = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q"],
-        cwd=worktree, env=safe_env, text=True, capture_output=True, timeout=900)
-    output = collect.stdout + "\n" + collect.stderr
-    match = re.search(r"(\d+)\s+tests?\s+collected", output)
-    count = int(match.group(1)) if match else 0
-    if collect.returncode != 0 or count < 1:
-        return False, "TEST_COLLECTION_FAILED\n" + output[-8000:], count
-    run = subprocess.run([sys.executable, "-m", "pytest", "-q", "--tb=short"],
-        cwd=worktree, env=safe_env, text=True, capture_output=True, timeout=2400)
-    return run.returncode == 0, redact(run.stdout + "\n" + run.stderr), count
+    """Run untrusted PR tests in a source snapshot with an independent local Git repo."""
+    with tempfile.TemporaryDirectory(prefix="buddy-pytest-sandbox-") as tmp:
+        sandbox = Path(tmp) / "repository"
+        ignored = shutil.ignore_patterns(
+            ".git", ".venv", ".venv-*", "__pycache__", ".pytest_cache",
+            ".ruff_cache", ".mypy_cache", "node_modules",
+        )
+        shutil.copytree(worktree, sandbox, ignore=ignored, symlinks=True)
+        root = sandbox.resolve()
+        for directory, _, files in os.walk(sandbox):
+            for name in files:
+                candidate = Path(directory) / name
+                if candidate.is_symlink():
+                    try:
+                        candidate.resolve(strict=True).relative_to(root)
+                    except (OSError, ValueError):
+                        return False, "SANDBOX_REJECTED_EXTERNAL_SYMLINK: " + str(candidate), 0
+        init = subprocess.run(["git", "init", "-b", "main"], cwd=sandbox,
+                              text=True, capture_output=True, timeout=60)
+        if init.returncode:
+            return False, "SANDBOX_GIT_INIT_FAILED: " + init.stderr[-3000:], 0
+        subprocess.run(["git", "config", "user.name", "Buddy Test Sandbox"], cwd=sandbox, check=True)
+        subprocess.run(["git", "config", "user.email", "sandbox@invalid.local"], cwd=sandbox, check=True)
+        subprocess.run(["git", "add", "-A"], cwd=sandbox, check=True)
+        snapshot = subprocess.run(["git", "commit", "-m", "isolated candidate snapshot"],
+                                  cwd=sandbox, text=True, capture_output=True, timeout=120)
+        if snapshot.returncode:
+            return False, "SANDBOX_SNAPSHOT_FAILED: " + snapshot.stderr[-3000:], 0
+        safe_env = os.environ.copy()
+        for key in list(safe_env):
+            if key.startswith(("GH_", "GITHUB_", "ACTIONS_", "AWS_", "AZURE_", "GOOGLE_")):
+                safe_env.pop(key, None)
+        collect = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q"],
+            cwd=sandbox, env=safe_env, text=True, capture_output=True, timeout=900)
+        output = collect.stdout + "\\n" + collect.stderr
+        match = re.search(r"(\\d+)\\s+tests?\\s+collected", output)
+        count = int(match.group(1)) if match else 0
+        if collect.returncode != 0 or count < 1:
+            return False, "TEST_COLLECTION_FAILED\\n" + output[-8000:], count
+        if subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"],
+                          cwd=sandbox, capture_output=True, text=True).stdout:
+            return False, "TEST_COLLECTION_MODIFIED_SANDBOX\\n" + output[-4000:], count
+        run = subprocess.run([sys.executable, "-m", "pytest", "-q", "--tb=short"],
+            cwd=sandbox, env=safe_env, text=True, capture_output=True, timeout=2400)
+        final_status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"],
+            cwd=sandbox, capture_output=True, text=True).stdout
+        if final_status:
+            return False, "TEST_EXECUTION_MODIFIED_SANDBOX\\n" + final_status[-4000:] + "\\n" + run.stdout[-4000:], count
+        return run.returncode == 0, redact(run.stdout + "\\n" + run.stderr), count
 
 def list_broken(limit: int) -> list[dict[str, Any]]:
     prs = api(f"/pulls?state=open&per_page={min(limit, 100)}&sort=updated&direction=asc")
