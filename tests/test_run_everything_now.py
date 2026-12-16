@@ -36,7 +36,9 @@ class RunEverythingNowTests(unittest.TestCase):
         ]
         for name in required:
             self.assertIn(name, names)
-        self.assertLess(names.index("production_verification"), names.index("full_certification"))
+        self.assertIn("fleet_e2e", names)
+        self.assertLess(names.index("production_verification"), names.index("fleet_e2e"))
+        self.assertLess(names.index("fleet_e2e"), names.index("full_certification"))
         self.assertLess(names.index("full_certification"), names.index("live_user_readiness"))
         self.assertLess(names.index("live_user_readiness"), names.index("system_progress"))
         module.validate_plan(steps)
