@@ -3,7 +3,6 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from buddy.persona.custom_persona_studio import AuthenticatedPrincipal
 from buddy.teaching.dual_teacher_api import create_dual_teacher_router
 from buddy.teaching.dual_teacher_runtime import DualTeacherPrincipal
 from buddy.teaching.dual_teacher_studio import DualTeacherEngine
@@ -11,7 +10,8 @@ from buddy.teaching.dual_teacher_studio import DualTeacherEngine
 
 def test_dual_teacher_api_scopes_lessons_to_tenant_and_assignment(tmp_path):
     current = {"principal": DualTeacherPrincipal("tenant-a", "educator-1", ("educator",))}
-    principal_dependency = lambda: current["principal"]
+    def principal_dependency():
+        return current["principal"]
     engine = DualTeacherEngine(db_path=tmp_path / "engine.db", output_dir=tmp_path / "media")
 
     def engine_dependency():
@@ -29,7 +29,7 @@ def test_dual_teacher_api_scopes_lessons_to_tenant_and_assignment(tmp_path):
         database_path=tmp_path / "api.db",
         educator_authorizer=lambda principal: "educator" in principal.roles,
     ))
-    app.dependency_overrides[principal_dependency] = lambda: current["principal"]
+    app.dependency_overrides[principal_dependency] = principal_dependency
     client = TestClient(app)
 
     created = client.post("/api/dual-teacher/lessons", json={
@@ -61,7 +61,8 @@ def test_dual_teacher_api_scopes_lessons_to_tenant_and_assignment(tmp_path):
 
 def test_dual_teacher_api_rejects_non_educator_lesson_creation(tmp_path):
     principal = DualTeacherPrincipal("tenant-a", "student-1", ("student",))
-    principal_dependency = lambda: principal
+    def principal_dependency():
+        return principal
     engine = DualTeacherEngine(db_path=tmp_path / "engine.db", output_dir=tmp_path / "media")
     app = FastAPI()
     app.include_router(create_dual_teacher_router(
