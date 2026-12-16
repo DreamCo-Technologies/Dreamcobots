@@ -67,7 +67,45 @@ MAX_STEPS = [
     py_step("actions_static_audit", "tools/audit_actions_health.py"),
     py_step("actions_live_audit", "tools/audit_actions_live.py"),
     py_step("bootcamp_coverage_audit", "tools/audit_buddy_bootcamp_coverage.py"),
+    py_step(
+        "bootcamp_contract_tests",
+        "-m",
+        "pytest",
+        "tests/test_bootcamp_*.py",
+        "tests/test_ai_college_course_router.py",
+        "tests/test_ai_college_graduation_evidence.py",
+        "buddy/bootcamp/*_test.py",
+        "buddy/learning/continuous_learning_controller_test.py",
+        "buddy/learning/registered_runner_test.py",
+        "buddy/learning/workflow_benchmark_readiness_test.py",
+        "-q",
+    ),
     py_step("masterbot_division_readiness", "scripts/audit_65_divisions_readiness.py"),
+    py_step(
+        "division_mastery_orchestrator_plan",
+        "tools/dreamco_division_mastery_orchestrator.py",
+    ),
+    py_step(
+        "division_markdown_capability_compile",
+        "tools/dreamco_division_mastery_orchestrator.py",
+        "--compile-markdown",
+    ),
+    py_step(
+        "division_contract_benchmark_plan",
+        "tools/dreamco_division_mastery_orchestrator.py",
+        "--benchmark-plan",
+    ),
+    py_step(
+        "training_recipe_120_generation",
+        "tools/generate_120_target_training_recipes.py",
+        "--write",
+    ),
+    py_step(
+        "training_recipe_120_contract_tests",
+        "-m",
+        "unittest",
+        "tests.test_120_target_training_recipes",
+    ),
     py_step(
         "model_fleet_120_checkpoint_audit",
         "tools/verify_model_fleet_120_checkpoints.py",
@@ -207,9 +245,17 @@ STEP_DEPENDENCIES = {
         "maximum_sandbox",
         "maximum_sandbox_runtime",
         "fleet_e2e",
+        "bootcamp_contract_tests",
+        "division_mastery_orchestrator_plan",
+        "division_markdown_capability_compile",
+        "division_contract_benchmark_plan",
+        "training_recipe_120_contract_tests",
     ),
     "live_user_readiness": ("full_certification",),
     "system_progress": ("full_certification", "live_user_readiness"),
+    "training_recipe_120_contract_tests": ("training_recipe_120_generation",),
+    "division_markdown_capability_compile": ("division_mastery_orchestrator_plan",),
+    "division_contract_benchmark_plan": ("division_mastery_orchestrator_plan",),
 }
 
 
