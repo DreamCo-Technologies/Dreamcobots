@@ -132,6 +132,18 @@ def create_dual_teacher_router(
         require_educator(principal)
         if req.audience in ("human", "both") and len(req.human_hints) != 3:
             raise HTTPException(status_code=422, detail="Human lessons require exactly three progressive hints.")
+        assigned = sorted(set(req.assigned_student_ids))
+        if assigned and student_membership_verifier is None:
+            raise HTTPException(status_code=503, detail="Tenant roster verification is not configured; student assignment is blocked.")
+        try:
+            membership_results = [
+                student_membership_verifier(principal.tenant_id, student_id)
+                for student_id in assigned
+            ]
+        except Exception as exc:
+            raise HTTPException(status_code=503, detail="Tenant roster verification failed; assignment is blocked.") from exc
+        if any(result is not True for result in membership_results):
+            raise HTTPException(status_code=422, detail="One or more assigned learners are not verified members of this tenant.")
         try:
             artifact = engine.create_dual_lesson(
                 topic=req.topic, requester_id=principal.user_id,
@@ -150,11 +162,6 @@ def create_dual_teacher_router(
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         payload = asdict(artifact)
         digest = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-        assigned = sorted(set(req.assigned_student_ids))
-        if assigned and student_membership_verifier is None:
-            raise HTTPException(status_code=503, detail="Tenant roster verification is not configured; student assignment is blocked.")
-        if any(not student_membership_verifier(principal.tenant_id, student_id) for student_id in assigned):
-            raise HTTPException(status_code=422, detail="One or more assigned learners are not verified members of this tenant.")
         with connect() as db:
             db.execute(
                 "INSERT INTO dual_teacher_lessons VALUES (?,?,?,?,?,?,?)",
