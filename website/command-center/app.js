@@ -333,7 +333,7 @@ async function render() {
         if (!response.ok) throw new Error("Complaint service unavailable.");
         const data = await response.json();
         const rows = Array.isArray(data.complaints) ? data.complaints : [];
-        complaintList.innerHTML = rows.length ? rows.map((item) => '<div class="card"><strong>' + escapeComplaint(item.title) + '</strong><p>' + escapeComplaint(item.lifecycle) + " · " + escapeComplaint(item.severity) + '</p><p>' + escapeComplaint(item.details) + '</p></div>').join("") : "<p>No complaints submitted yet.</p>";
+        complaintList.innerHTML = rows.length ? rows.map((item) => '<div class="card"><strong>' + escapeComplaint(item.title) + '</strong><p>' + escapeComplaint(item.lifecycle) + " · " + escapeComplaint(item.severity) + '</p><p>Repair: ' + escapeComplaint(item.repairStatus) + " · Verification: " + escapeComplaint(item.verificationStatus) + '</p><p>' + escapeComplaint(item.details) + '</p></div>').join("") : "<p>No complaints submitted yet.</p>";
       } catch { complaintList.textContent = "Private complaint history is not connected on this host. Use the authenticated Buddy application backend."; }
     };
     document.getElementById("buddy-complaint-form").onsubmit = async (event) => {
