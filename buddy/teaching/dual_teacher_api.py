@@ -330,6 +330,22 @@ def create_dual_teacher_router(
         return {"assigned_count": len(assigned), "submitted_count": len(set(assigned) & by_id.keys()),
                 "submissions": [dict(lesson_id=k, **v) for k, v in by_id.items() if k in assigned]}
 
+    @router.get("/media/health")
+    def media_health(
+        principal: AuthenticatedPrincipal = Depends(principal_dependency),
+        studio: VoiceStudio = Depends(voice_studio_dependency),
+    ):
+        engine = studio.engine
+        load = getattr(engine, "load", None)
+        if not callable(load):
+            raise HTTPException(status_code=503, detail="Configured speech engine does not expose a load/health operation.")
+        try:
+            load()
+        except Exception as exc:
+            raise HTTPException(status_code=503, detail=f"Speech model failed its load check: {type(exc).__name__}") from exc
+        return {"status": "MODEL_LOADED", "model_id": engine.model_id,
+                "tenant_id": principal.tenant_id}
+
     @router.post("/voice/synthesize")
     def synthesize_voice(
         req: VoiceRequest,
