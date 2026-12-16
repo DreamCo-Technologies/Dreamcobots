@@ -6,6 +6,8 @@ import {
   redactComplaintText,
 } from "../server/buddy-complaints";
 
+process.env.AUTH_SESSION_SECRET ||= "complaint-test-session-secret-32-bytes-minimum";
+
 const valid = {
   title: "Buddy crashes on startup",
   details: "The application closes as soon as I open the Buddy chat.",
@@ -50,6 +52,19 @@ test("deduplicates within an owner but isolates different owners", () => {
   assert.equal(first.payload.lastSubmittedAt, first.payload.submittedAt);
   assert.equal(first.payload.trainingEligible, false);
   assert.equal(first.payload.lifecycle, "detected");
+});
+
+test("complaint fingerprint generation fails closed without a configured session secret", () => {
+  const secret = process.env.AUTH_SESSION_SECRET;
+  delete process.env.AUTH_SESSION_SECRET;
+  try {
+    assert.throws(
+      () => buildBuddyComplaintRecord("owner-a", valid),
+      /AUTH_SESSION_SECRET must contain at least 32 bytes/,
+    );
+  } finally {
+    if (secret !== undefined) process.env.AUTH_SESSION_SECRET = secret;
+  }
 });
 
 test("persisted payload contains no raw secrets and records consent separately", () => {
