@@ -114,6 +114,8 @@ def list_broken(limit: int) -> list[dict[str, Any]]:
         head = detail["head"]
         if head.get("repo", {}).get("full_name", "").lower() != REPO.lower():
             continue
+        if head.get("ref", "").startswith("buddy-healer/"):
+            continue
         checks = api(f"/commits/{head['sha']}/check-runs?per_page=100")
         runs = checks.get("check_runs", [])
         failed = [c for c in runs if c.get("conclusion") in FAILURES]
@@ -225,6 +227,23 @@ def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
     with tempfile.TemporaryDirectory(prefix=f"buddy-heal-{pr['number']}-") as tmp:
         wt = Path(tmp) / "worktree"
         repair_branch = f"buddy-healer/pr-{pr['number']}-{pr['sha'][:8]}-{hashlib.sha256(pr['base'].encode()).hexdigest()[:8]}"
+        owner = REPO.split("/", 1)[0]
+        query = urllib.parse.urlencode({"state": "open", "head": f"{owner}:{repair_branch}",
+                                        "base": pr["branch"]})
+        existing = api(f"/pulls?{query}")
+        if existing:
+            result.update(status="repair_pr_already_open", repair_pr=existing[0]["number"],
+                          repair_branch=repair_branch)
+            return result
+        branch_ref = urllib.parse.quote(repair_branch, safe="")
+        try:
+            api(f"/branches/{branch_ref}")
+        except HealerError as exc:
+            if "404" not in str(exc):
+                raise
+        else:
+            result.update(reason="orphaned_repair_branch_requires_review", repair_branch=repair_branch)
+            return result
         fetch = git_authenticated(["fetch", "origin", pr["branch"], pr["base"]], repo_root)
         if fetch.returncode:
             raise HealerError("Could not fetch PR and base refs: " + fetch.stderr[-1500:])
