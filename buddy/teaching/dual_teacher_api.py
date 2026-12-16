@@ -62,6 +62,7 @@ def create_dual_teacher_router(
     database_path: str | Path,
     educator_authorizer: Callable[[AuthenticatedPrincipal], bool],
     assessment_grader: Callable[[dict, str], dict] | None = None,
+    student_membership_verifier: Callable[[str, str], bool] | None = None,
 ) -> APIRouter:
     """Build routes around host-verified auth and injected production services."""
     router = APIRouter(prefix="/api/dual-teacher", tags=["Dual Teacher"])
@@ -137,6 +138,10 @@ def create_dual_teacher_router(
         payload = asdict(artifact)
         digest = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         assigned = sorted(set(req.assigned_student_ids))
+        if assigned and student_membership_verifier is None:
+            raise HTTPException(status_code=503, detail="Tenant roster verification is not configured; student assignment is blocked.")
+        if any(not student_membership_verifier(principal.tenant_id, student_id) for student_id in assigned):
+            raise HTTPException(status_code=422, detail="One or more assigned learners are not verified members of this tenant.")
         with connect() as db:
             db.execute(
                 "INSERT INTO dual_teacher_lessons VALUES (?,?,?,?,?,?,?)",
