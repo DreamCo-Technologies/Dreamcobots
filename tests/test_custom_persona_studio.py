@@ -234,13 +234,13 @@ def test_persona_family_binding_uses_real_cap11_owner_scope_and_revocation(tmp_p
     )
     token = consent_store.create_invite(
         tenant_id="tenant-a", inviter_id="user-a",
-        requested_purposes=["persona"], requested_operations=["generate"],
+        requested_purposes=["persona"], requested_operations=["enroll", "generate"],
         commercial_requested=False,
     )
     consent_id = consent_store.accept_invite(
         token, authenticated_subject_id="friend-a", modality="voice",
         asset_id="friend-voice", approved_purposes=["persona"],
-        approved_operations=["generate"], commercial_approved=False,
+        approved_operations=["enroll", "generate"], commercial_approved=False,
         consent_attestation="consent:friend-a:friend-voice",
         liveness_attestation="live:friend-a:friend-voice",
     )
