@@ -53,6 +53,7 @@ class AssignmentRequest(BaseModel):
 class VoiceRequest(BaseModel):
     asset_id: str = Field(min_length=1, max_length=256)
     text: str = Field(min_length=1, max_length=12000)
+    reference_text: str = Field(min_length=1, max_length=4000)
     purpose: str = Field(default="persona", pattern="^(persona|creator_video|social|commercials)$")
     commercial_use: bool = False
     asset_name: str = Field(default="reference.wav", min_length=1, max_length=128)
@@ -340,6 +341,7 @@ def create_dual_teacher_router(
                 tenant_id=principal.tenant_id, authenticated_requester_id=principal.user_id,
                 voice_asset_id=req.asset_id, text=req.text, purpose=req.purpose,
                 require_commercial=req.commercial_use, asset_name=req.asset_name,
+                reference_text=req.reference_text,
             )
         except ConsentPolicyError as exc:
             raise HTTPException(status_code=403, detail="Voice consent does not authorize this operation.") from exc
