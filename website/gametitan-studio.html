@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GameTitan Studio — Offline CAD / World Editor</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .gt-shell{max-width:1400px;margin:0 auto;padding:24px}
+    .gt-toolbar,.gt-layout,.gt-properties{display:flex;gap:12px;flex-wrap:wrap}
+    .gt-layout{align-items:stretch;margin-top:16px}
+    .gt-viewport{flex:1 1 640px;min-width:280px;background:#101827;border:1px solid #33415c;border-radius:12px;overflow:hidden}
+    #scene-canvas{display:block;width:100%;height:auto;touch-action:pan-y}
+    .gt-panel{flex:0 1 300px;min-width:260px;background:var(--card,#172235);border:1px solid #33415c;border-radius:12px;padding:16px}
+    .gt-panel label{display:block;margin:10px 0}
+    .gt-panel input,.gt-panel select{width:100%;max-width:100%}
+    .gt-status{min-height:1.5em}
+    .gt-muted{opacity:.8;font-size:.92rem}
+    .gt-badge{display:inline-block;padding:4px 9px;border:1px solid #4a678b;border-radius:99px;font-size:.8rem}
+    .gt-object-list{max-height:180px;overflow:auto}
+    .gt-toolbar button{margin:3px}
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder"></div>
+  <script src="nav.js"></script>
+  <main class="gt-shell">
+    <header>
+      <p class="gt-muted">DreamCo GameTitan · local-first creation</p>
+      <h1>GameTitan Studio</h1>
+      <p>Offline CAD-style scene and world editor scaffold. Create and arrange original geometry, edit transforms, and export a validated scene contract. This is not yet a full CAD kernel or production game runtime.</p>
+      <p><span class="gt-badge">Offline mode</span> <span class="gt-badge">No external asset fetches</span> <span class="gt-badge">JSON project export</span></p>
+    </header>
+    <section class="gt-toolbar" aria-label="Add scene objects">
+      <button class="btn btn-outline" type="button" data-add-kind="box">Add box</button>
+      <button class="btn btn-outline" type="button" data-add-kind="sphere">Add sphere</button>
+      <button class="btn btn-outline" type="button" data-add-kind="cylinder">Add cylinder</button>
+      <button class="btn btn-outline" type="button" data-add-kind="plane">Add plane</button>
+      <button class="btn btn-outline" type="button" data-add-kind="light">Add light</button>
+      <button class="btn btn-outline" type="button" data-add-kind="camera">Add camera</button>
+      <button class="btn btn-outline" type="button" data-add-kind="spawn">Add spawn</button>
+      <button class="btn btn-primary" id="export-scene" type="button">Export scene JSON</button>
+      <label class="btn btn-outline">Import scene JSON <input id="import-scene" type="file" accept="application/json,.json" hidden></label>
+    </section>
+    <div class="gt-layout">
+      <section class="gt-viewport" aria-label="Scene viewport">
+        <canvas id="scene-canvas" width="960" height="620" aria-label="Isometric scene preview"></canvas>
+      </section>
+      <aside class="gt-panel">
+        <h2>Scene objects</h2>
+        <div id="object-list" class="gt-object-list" role="listbox" aria-label="Select scene object"></div>
+        <button class="btn btn-outline" id="delete-object" type="button">Delete selected</button>
+        <hr>
+        <h2>Object properties</h2>
+        <label>Name <input id="object-name" maxlength="80" value="" disabled></label>
+        <div class="gt-properties">
+          <label>X <input id="pos-x" type="number" step="0.1" disabled></label>
+          <label>Y <input id="pos-y" type="number" step="0.1" disabled></label>
+          <label>Z <input id="pos-z" type="number" step="0.1" disabled></label>
+        </div>
+        <div class="gt-properties">
+          <label>Width <input id="dim-x" type="number" min="0.1" step="0.1" disabled></label>
+          <label>Height <input id="dim-y" type="number" min="0.1" step="0.1" disabled></label>
+          <label>Depth <input id="dim-z" type="number" min="0.1" step="0.1" disabled></label>
+        </div>
+        <label>Color <input id="object-color" type="color" value="#7eb6ff" disabled></label>
+        <label>Grid spacing <input id="grid-spacing" type="number" min="0.1" max="100" step="0.1" value="1"></label>
+        <p id="studio-status" class="gt-status" role="status" aria-live="polite">Ready. Add a primitive to begin.</p>
+        <p class="gt-muted">Drafts are stored only in this browser. Export JSON to keep a portable project snapshot. Imported files are validated before use.</p>
+        <p><a href="game-builder.html">Open the gameplay prototype builder</a></p>
+      </aside>
+    </div>
+  </main>
+  <script src="gametitan-studio.js"></script>
+</body>
+</html>
