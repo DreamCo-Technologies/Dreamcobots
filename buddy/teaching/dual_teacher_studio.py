@@ -1,0 +1,327 @@
+"""Dual human/model teaching with fail-closed likeness consent and auditable receipts.
+
+Media generation is deliberately adapter-driven: this module never writes fake WAV/MP4
+files. A configured backend must return a real file and a matching SHA-256 digest.
+"""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import os
+import secrets
+import sqlite3
+import time
+import uuid
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Callable, Literal
+
+AssetType = Literal["voice", "image", "both"]
+ConsentStatus = Literal["PENDING", "GRANTED", "REVOKED"]
+Audience = Literal["human", "ai_model", "both"]
+
+
+@dataclass(frozen=True)
+class IdentityConsentRecord:
+    consent_id: str
+    owner_user_id: str
+    grantee_user_id: str
+    asset_type: AssetType
+    asset_sha256: str
+    status: ConsentStatus
+    commercial_rights: bool
+    created_at: float
+    updated_at: float
+    signature: str | None = None
+
+
+@dataclass(frozen=True)
+class LessonArtifact:
+    lesson_id: str
+    topic: str
+    audience: Audience
+    teacher_id: str
+    human_script: str
+    human_hints: list[str]
+    model_training_prompt: str
+    model_target_completion: str
+    verification_test_code: str
+    audio_output_path: str | None = None
+    avatar_video_path: str | None = None
+    evidence_sha256: str = ""
+
+
+class ConsentError(PermissionError):
+    """Raised when identity permission is missing, invalid, or revoked."""
+
+
+class MediaBackendError(RuntimeError):
+    """Raised when a media adapter does not produce verifiable media."""
+
+
+class DualTeacherEngine:
+    """SQLite-backed dual pedagogy and likeness governance engine.
+
+    Set BUDDY_CONSENT_HMAC_KEY to a high-entropy secret in production. HMAC is
+    tamper-evident shared-secret signing, not a public-key/non-repudiation signature.
+    The API layer must authenticate the owner before calling approve_consent().
+    """
+
+    def __init__(
+        self,
+        db_path: str | Path = "data/buddy_teacher_vault.db",
+        output_dir: str | Path = "artifacts/lessons",
+        consent_key: bytes | None = None,
+        voice_backend: Callable[[str, Path], Path] | None = None,
+        avatar_backend: Callable[[str, Path], Path] | None = None,
+    ) -> None:
+        self.db_path = Path(db_path)
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self.output_dir = Path(output_dir)
+        self.output_dir.mkdir(parents=True, exist_ok=True)
+        configured = os.environ.get("BUDDY_CONSENT_HMAC_KEY")
+        self._consent_key = consent_key or (configured.encode() if configured else None)
+        self.voice_backend = voice_backend
+        self.avatar_backend = avatar_backend
+        self._init_db()
+
+    def _connect(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(self.db_path)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys=ON")
+        return conn
+
+    def _init_db(self) -> None:
+        with self._connect() as conn:
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS identity_consents (
+                    consent_id TEXT PRIMARY KEY,
+                    owner_user_id TEXT NOT NULL,
+                    grantee_user_id TEXT NOT NULL,
+                    asset_type TEXT NOT NULL CHECK(asset_type IN ('voice','image','both')),
+                    asset_sha256 TEXT NOT NULL,
+                    status TEXT NOT NULL CHECK(status IN ('PENDING','GRANTED','REVOKED')),
+                    commercial_rights INTEGER NOT NULL CHECK(commercial_rights IN (0,1)),
+                    created_at REAL NOT NULL,
+                    updated_at REAL NOT NULL,
+                    signature TEXT
+                )
+            """)
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS lesson_receipts (
+                    lesson_id TEXT PRIMARY KEY,
+                    topic TEXT NOT NULL,
+                    audience TEXT NOT NULL,
+                    teacher_id TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    evidence_sha256 TEXT NOT NULL,
+                    created_at REAL NOT NULL
+                )
+            """)
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS media_receipts (
+                    media_id TEXT PRIMARY KEY,
+                    lesson_id TEXT NOT NULL,
+                    media_type TEXT NOT NULL,
+                    consent_id TEXT NOT NULL,
+                    output_sha256 TEXT NOT NULL,
+                    output_path TEXT NOT NULL,
+                    created_at REAL NOT NULL,
+                    FOREIGN KEY(lesson_id) REFERENCES lesson_receipts(lesson_id),
+                    FOREIGN KEY(consent_id) REFERENCES identity_consents(consent_id)
+                )
+            """)
+
+    @staticmethod
+    def hash_bytes(data: bytes) -> str:
+        return hashlib.sha256(data).hexdigest()
+
+    def _signature(self, consent_id: str, owner: str, grantee: str, asset_type: str,
+                   asset_hash: str, commercial_rights: bool, updated_at: float) -> str:
+        if not self._consent_key or len(self._consent_key) < 32:
+            raise ConsentError("BUDDY_CONSENT_HMAC_KEY must be configured with at least 32 bytes")
+        message = json.dumps(
+            [consent_id, owner, grantee, asset_type, asset_hash, commercial_rights, updated_at],
+            separators=(",", ":"), ensure_ascii=False,
+        ).encode()
+        return hmac.new(self._consent_key, message, hashlib.sha256).hexdigest()
+
+    def register_teacher_asset(
+        self, owner_user_id: str, grantee_user_id: str, asset_type: AssetType,
+        raw_asset_bytes: bytes, commercial_rights: bool = False,
+    ) -> IdentityConsentRecord:
+        if not owner_user_id.strip() or not grantee_user_id.strip() or not raw_asset_bytes:
+            raise ValueError("owner, grantee, and non-empty source asset are required")
+        if asset_type not in ("voice", "image", "both"):
+            raise ValueError("unsupported asset_type")
+        now = time.time()
+        record = IdentityConsentRecord(
+            consent_id="cns_" + uuid.uuid4().hex,
+            owner_user_id=owner_user_id,
+            grantee_user_id=grantee_user_id,
+            asset_type=asset_type,
+            asset_sha256=self.hash_bytes(raw_asset_bytes),
+            status="PENDING",
+            commercial_rights=bool(commercial_rights),
+            created_at=now,
+            updated_at=now,
+        )
+        with self._connect() as conn:
+            conn.execute(
+                """INSERT INTO identity_consents
+                (consent_id,owner_user_id,grantee_user_id,asset_type,asset_sha256,status,
+                 commercial_rights,created_at,updated_at,signature)
+                VALUES (?,?,?,?,?,'PENDING',?,?,?,NULL)""",
+                (record.consent_id, owner_user_id, grantee_user_id, asset_type,
+                 record.asset_sha256, int(record.commercial_rights), now, now),
+            )
+        return record
+
+    def approve_consent(self, consent_id: str, owner_user_id: str, *, owner_authenticated: bool = False) -> bool:
+        if not owner_authenticated:
+            raise ConsentError("owner authentication is required before consent approval")
+        with self._connect() as conn:
+            row = conn.execute("SELECT * FROM identity_consents WHERE consent_id=?", (consent_id,)).fetchone()
+            if not row or row["owner_user_id"] != owner_user_id or row["status"] != "PENDING":
+                return False
+            now = time.time()
+            signature = self._signature(
+                row["consent_id"], row["owner_user_id"], row["grantee_user_id"],
+                row["asset_type"], row["asset_sha256"], bool(row["commercial_rights"]), now,
+            )
+            conn.execute(
+                "UPDATE identity_consents SET status='GRANTED',updated_at=?,signature=? WHERE consent_id=? AND status='PENDING'",
+                (now, signature, consent_id),
+            )
+            return True
+
+    def revoke_consent(self, consent_id: str, owner_user_id: str, *, owner_authenticated: bool = False) -> bool:
+        if not owner_authenticated:
+            raise ConsentError("owner authentication is required before consent revocation")
+        with self._connect() as conn:
+            row = conn.execute("SELECT owner_user_id,status FROM identity_consents WHERE consent_id=?", (consent_id,)).fetchone()
+            if not row or row["owner_user_id"] != owner_user_id or row["status"] == "REVOKED":
+                return False
+            conn.execute(
+                "UPDATE identity_consents SET status='REVOKED',updated_at=?,signature=NULL WHERE consent_id=?",
+                (time.time(), consent_id),
+            )
+            return True
+
+    def _granted_consent(self, grantee: str, owner: str, required_type: str) -> sqlite3.Row | None:
+        if not self._consent_key:
+            return None
+        with self._connect() as conn:
+            rows = conn.execute(
+                """SELECT * FROM identity_consents
+                WHERE owner_user_id=? AND grantee_user_id=? AND status='GRANTED'
+                ORDER BY updated_at DESC""", (owner, grantee),
+            ).fetchall()
+        for row in rows:
+            if row["asset_type"] not in ("both", required_type) or not row["signature"]:
+                continue
+            expected = self._signature(
+                row["consent_id"], row["owner_user_id"], row["grantee_user_id"],
+                row["asset_type"], row["asset_sha256"], bool(row["commercial_rights"]), row["updated_at"],
+            )
+            if hmac.compare_digest(row["signature"], expected):
+                return row
+        return None
+
+    def verify_likeness_permission(self, grantee_user_id: str, owner_user_id: str, required_type: str) -> bool:
+        if required_type not in ("voice", "image"):
+            return False
+        return self._granted_consent(grantee_user_id, owner_user_id, required_type) is not None
+
+    def synthesize_teacher_media(
+        self, lesson_id: str, script_text: str, requester_id: str, teacher_owner_id: str,
+        *, use_voice: bool = True, use_avatar: bool = True,
+    ) -> dict[str, str | None]:
+        outputs: dict[str, str | None] = {"audio_output_path": None, "avatar_video_path": None}
+        requests = [
+            ("voice", use_voice, self.voice_backend, "audio_output_path", ".wav"),
+            ("image", use_avatar, self.avatar_backend, "avatar_video_path", ".mp4"),
+        ]
+        for asset_type, enabled, backend, key, suffix in requests:
+            if not enabled:
+                continue
+            consent = self._granted_consent(requester_id, teacher_owner_id, asset_type)
+            if consent is None:
+                raise ConsentError(f"{asset_type} generation denied: valid granted consent is required")
+            if backend is None:
+                raise MediaBackendError(f"no real {asset_type} synthesis backend is configured; no placeholder media was created")
+            target = self.output_dir / f"{lesson_id}_{asset_type}{suffix}"
+            produced = Path(backend(script_text, target))
+            if not produced.is_file() or produced.stat().st_size == 0:
+                raise MediaBackendError(f"{asset_type} backend did not produce a non-empty file")
+            digest = hashlib.sha256(produced.read_bytes()).hexdigest()
+            outputs[key] = str(produced)
+            self._pending_media.append((asset_type, consent["consent_id"], digest, str(produced)))
+        return outputs
+
+    def create_dual_lesson(
+        self, *, topic: str, requester_id: str, teacher_owner_id: str,
+        human_script: str, human_hints: list[str], model_training_prompt: str,
+        model_target_completion: str, verification_test_code: str,
+        audience: Audience = "both", use_voice: bool = False, use_avatar: bool = False,
+    ) -> LessonArtifact:
+        if not topic.strip() or audience not in ("human", "ai_model", "both"):
+            raise ValueError("topic and a supported audience are required")
+        if audience in ("human", "both") and len(human_hints) != 3:
+            raise ValueError("human lessons require exactly three progressive hints")
+        if audience in ("ai_model", "both") and not all((model_training_prompt.strip(), model_target_completion.strip(), verification_test_code.strip())):
+            raise ValueError("model lessons require prompt, target completion, and executable verification code")
+        lesson_id = "lsn_" + uuid.uuid4().hex
+        self._pending_media: list[tuple[str, str, str, str]] = []
+        media = {"audio_output_path": None, "avatar_video_path": None}
+        if audience in ("human", "both") and (use_voice or use_avatar):
+            media = self.synthesize_teacher_media(
+                lesson_id, human_script, requester_id, teacher_owner_id,
+                use_voice=use_voice, use_avatar=use_avatar,
+            )
+        artifact = LessonArtifact(
+            lesson_id=lesson_id, topic=topic, audience=audience, teacher_id=teacher_owner_id,
+            human_script=human_script, human_hints=list(human_hints),
+            model_training_prompt=model_training_prompt, model_target_completion=model_target_completion,
+            verification_test_code=verification_test_code,
+            audio_output_path=media["audio_output_path"], avatar_video_path=media["avatar_video_path"],
+        )
+        payload = json.dumps(asdict(artifact), sort_keys=True, separators=(",", ":"))
+        digest = hashlib.sha256(payload.encode()).hexdigest()
+        artifact = LessonArtifact(**{**asdict(artifact), "evidence_sha256": digest})
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT INTO lesson_receipts VALUES (?,?,?,?,?,?,?)",
+                (lesson_id, topic, audience, teacher_owner_id,
+                 json.dumps(asdict(artifact), sort_keys=True), digest, time.time()),
+            )
+            for media_type, consent_id, media_hash, media_path in self._pending_media:
+                conn.execute(
+                    "INSERT INTO media_receipts VALUES (?,?,?,?,?,?,?)",
+                    ("med_" + secrets.token_hex(12), lesson_id, media_type, consent_id,
+                     media_hash, media_path, time.time()),
+                )
+        return artifact
+
+    def export_sft_jsonl(self, output_jsonl_path: str | Path) -> int:
+        output = Path(output_jsonl_path)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        count = 0
+        with self._connect() as conn, output.open("w", encoding="utf-8") as stream:
+            rows = conn.execute("SELECT payload_json,evidence_sha256 FROM lesson_receipts ORDER BY created_at").fetchall()
+            for row in rows:
+                lesson = json.loads(row["payload_json"])
+                if lesson["audience"] not in ("ai_model", "both"):
+                    continue
+                stream.write(json.dumps({
+                    "messages": [
+                        {"role": "system", "content": "You are Buddy, an expert AI engineer and teacher."},
+                        {"role": "user", "content": lesson["model_training_prompt"]},
+                        {"role": "assistant", "content": lesson["model_target_completion"]},
+                    ],
+                    "metadata": {"lesson_id": lesson["lesson_id"], "topic": lesson["topic"],
+                                 "evidence_sha256": row["evidence_sha256"], "split": "train"},
+                }, ensure_ascii=False) + "\n")
+                count += 1
+        return count
