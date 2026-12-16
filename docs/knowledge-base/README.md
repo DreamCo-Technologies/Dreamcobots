@@ -4,6 +4,7 @@ This is the navigational and analytical index for the repository's Markdown corp
 
 - [Taxonomy and governance rules](TAXONOMY.md)
 - [Machine-readable document catalog](catalog.json)
+- [Classification distribution and data-quality report](QUALITY_REPORT.md)
 
 ## Corpus snapshot
 
@@ -39,3 +40,15 @@ This is the navigational and analytical index for the repository's Markdown corp
 ## Important interpretation
 
 This is a **path- and filename-derived first-pass classification**. It does not claim that all documents have been semantically read, that their requirements are implemented, or that their evidence is verified. The catalog records each source path and Git blob SHA so later audits can detect changes and preserve provenance.
+
+## Validation
+
+Run the repository-backed provenance and index checks from the repository root:
+
+```bash
+python -m unittest tests.test_markdown_knowledge_base
+python -m unittest tests.test_markdown_knowledge_base_validator
+python scripts/validate_markdown_knowledge_base.py
+```
+
+The validator checks source commit/tree identity, all tracked Markdown paths, blob hashes and sizes, category counts and links, evidence-status defaults, and duplicate groups. The quality report documents current category imbalance and the need for a semantic classification pass.
