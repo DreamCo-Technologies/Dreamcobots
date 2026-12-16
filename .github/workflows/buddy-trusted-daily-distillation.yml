@@ -33,6 +33,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    env:
+      PYTHONPATH: ${{ github.workspace }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -89,7 +91,7 @@ jobs:
             --out-learning-queue reports/buddy-portfolio-bootcamp-queue.json
       - name: Scan source files and attach exact source links
         id: source_scan
-        if: github.event_name != 'workflow_dispatch' || inputs.run_mode != 'prepare_package_run'
+        if: (github.event_name != 'workflow_dispatch' || inputs.run_mode != 'prepare_package_run') && steps.metadata_scan.outcome == 'success'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.DREAMCO_PORTFOLIO_READ_TOKEN || github.token }}
@@ -103,7 +105,7 @@ jobs:
             --out-queue reports/buddy-portfolio-bootcamp-queue.json
       - name: Prepare source-linked repair requests for Buddy Bootcamp
         id: bootcamp_intake
-        if: github.event_name != 'workflow_dispatch' || inputs.run_mode != 'prepare_package_run'
+        if: (github.event_name != 'workflow_dispatch' || inputs.run_mode != 'prepare_package_run') && steps.source_scan.outcome == 'success'
         continue-on-error: true
         run: |
           python buddy/bootcamp/portfolio_repair_intake.py \
@@ -160,7 +162,7 @@ jobs:
             --progress buddy/bootcamp/mastery_progress.json
       - name: Build daily learning, benchmark, and grading queue for every repository and all 120 models
         id: daily_learning_cycle
-        if: github.event_name != 'workflow_dispatch' || inputs.run_mode == 'build_daily_packages'
+        if: (github.event_name != 'workflow_dispatch' || inputs.run_mode == 'build_daily_packages') && steps.metadata_scan.outcome == 'success' && steps.package_builder_full.outcome == 'success'
         continue-on-error: true
         run: |
           python -m py_compile buddy/bootcamp/daily_learning_cycle.py
