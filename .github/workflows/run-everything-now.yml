@@ -71,6 +71,8 @@ jobs:
           print('# Run Everything Now\n')
           d=load('config/generated/run-everything-now-latest.json')
           if d: print(f"- Mode: **{d['mode']}**\n- Passed: **{d['passed']}/{d['step_count']}**\n- Failed: **{d['failed']}**")
+          e=load('config/generated/buddy-learning-evaluation.json')
+          if e: print(f"- Buddy model learning evidence: **{e['status']}** · **{e['measured_model_count']}/120 measured** · **{e['mastered_model_count']} mastered** · human assessments: **{e['human_assessment_count']}**")
           u=load('config/generated/universal-capability-benchmark.json')
           if u: print(f"- Universal capability cases/domains: **{u['case_count']}/{u['domain_count']}**")
           g=load('config/generated/universal-capability-gap-workers.json')
