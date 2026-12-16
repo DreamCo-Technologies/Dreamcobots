@@ -72,6 +72,24 @@ class BuddyComplaintIntakeTests(unittest.TestCase):
         ):
             self.assertNotIn(secret, serialized)
 
+    def test_all_complaint_families_have_masterbot_routes(self):
+        expected = {
+            "workflow": [41, 63],
+            "integration": [4, 41],
+            "security": [24, 56],
+            "runtime": [4, 19],
+            "data": [7, 41],
+            "quality": [63, 41],
+            "product": [62, 41],
+            "unclassified": [62, 41],
+        }
+        for family, bots in expected.items():
+            with self.subTest(family=family):
+                issue = self.issue(30, "Example", "Example details")
+                report = build_report([issue], "DreamCo-Technologies/Dreamcobots")
+                from tools.buddy_complaint_intake import COMPLAINT_MASTERBOT_ROUTES
+                self.assertEqual(COMPLAINT_MASTERBOT_ROUTES[family], bots)
+
     def test_triggering_comment_is_classified_but_never_persisted(self):
         report = build_report([
             self.issue(17, "Follow-up", "Additional context", triggering_comment="API token api_key=hiddenvalue returned HTTP 401")
