@@ -55,7 +55,7 @@ def test_revocation_invalidates_permission(tmp_path):
 def test_media_is_never_stubbed_and_requires_backend(tmp_path):
     source_asset = tmp_path / "consented-reference.wav"
     write_test_wav(source_asset)
-    studio = engine(tmp_path, asset_resolver=lambda _digest: source_asset)
+    studio = engine(tmp_path, asset_resolver=lambda _digest, _owner: source_asset)
     pending = studio.register_teacher_asset(
         "teacher", "student", "voice", source_asset.read_bytes()
     )
@@ -81,7 +81,7 @@ def test_real_backend_output_is_hashed_and_receipted(tmp_path):
     studio = engine(
         tmp_path,
         voice_backend=voice_backend,
-        asset_resolver=lambda _digest: source_asset,
+        asset_resolver=lambda _digest, _owner: source_asset,
     )
     pending = studio.register_teacher_asset(
         "teacher", "student", "voice", source_asset.read_bytes()
@@ -111,7 +111,7 @@ def test_commercial_media_requires_explicit_commercial_rights(tmp_path):
     studio = engine(
         tmp_path,
         voice_backend=voice_backend,
-        asset_resolver=lambda _digest: source_asset,
+        asset_resolver=lambda _digest, _owner: source_asset,
     )
     pending = studio.register_teacher_asset(
         "teacher", "student", "voice", source_asset.read_bytes(), commercial_rights=False,
@@ -155,7 +155,7 @@ def test_likeness_generation_rejects_source_asset_digest_mismatch(tmp_path):
     studio = engine(
         tmp_path,
         voice_backend=voice_backend,
-        asset_resolver=lambda _digest: source_asset,
+        asset_resolver=lambda _digest, _owner: source_asset,
     )
     pending = studio.register_teacher_asset("teacher", "student", "voice", b"the-consented-source")
     studio.approve_consent(pending.consent_id, "teacher", owner_authenticated=True)
@@ -191,3 +191,34 @@ def test_unlicensed_model_lessons_are_not_exported(tmp_path):
     output = tmp_path / "sft.jsonl"
     assert studio.export_sft_jsonl(output, split="train") == 0
     assert output.read_text(encoding="utf-8") == ""
+
+
+def test_cc_by_training_data_requires_attribution(tmp_path):
+    studio = engine(tmp_path)
+    with pytest.raises(ValueError, match="attribution notice"):
+        studio.create_dual_lesson(
+            topic="Attribution",
+            requester_id="student",
+            teacher_owner_id="teacher",
+            human_script="",
+            human_hints=[],
+            model_training_prompt="Explain attribution",
+            model_target_completion="Credit the source",
+            verification_test_code="assert True",
+            audience="ai_model",
+            dataset_split="train",
+            training_rights_confirmed=True,
+            source_license="CC-BY-4.0",
+            source_provenance="https://example.org/source",
+            privacy_reviewed=True,
+        )
+
+
+def test_file_consent_is_bound_to_exact_source_digest(tmp_path):
+    source = tmp_path / "teacher.wav"
+    write_test_wav(source)
+    studio = engine(tmp_path)
+    record = studio.register_teacher_asset_file(
+        "teacher", "student", "voice", source
+    )
+    assert record.asset_sha256 == hashlib.sha256(source.read_bytes()).hexdigest()
