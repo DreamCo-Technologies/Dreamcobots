@@ -28,6 +28,7 @@ def test_dual_teacher_api_scopes_lessons_to_tenant_and_assignment(tmp_path):
         voice_studio_dependency=unavailable_dependency,
         database_path=tmp_path / "api.db",
         educator_authorizer=lambda principal: "educator" in principal.roles,
+        student_membership_verifier=lambda tenant_id, student_id: tenant_id == "tenant-a" and student_id == "student-1",
     ))
     app.dependency_overrides[principal_dependency] = principal_dependency
     client = TestClient(app)
