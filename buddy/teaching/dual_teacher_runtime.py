@@ -15,6 +15,8 @@ from fastapi import FastAPI, HTTPException, Request
 
 from buddy.teaching.dual_teacher_api import create_dual_teacher_router
 from buddy.teaching.dual_teacher_studio import DualTeacherEngine
+from media_studio.services.qwen3_mlx_speech_engine import Qwen3MLXSpeechEngine
+from media_studio.services.voice_studio import VoiceStudio
 
 
 @dataclass(frozen=True)
@@ -76,7 +78,18 @@ def consent_policy_store(request: Request):
 
 
 def voice_studio(request: Request):
-    return _service(request, "voice_studio")
+    configured = getattr(request.app.state, "voice_studio", None)
+    if configured is not None:
+        return configured
+    consent_store = _service(request, "consent_policy_store")
+    model_id = os.getenv(
+        "BUDDY_QWEN3_TTS_MODEL_ID",
+        "mlx-community/Qwen3-TTS-12Hz-0.6B-Base-8bit",
+    )
+    engine = Qwen3MLXSpeechEngine(model_id=model_id)
+    configured = VoiceStudio(consent_store, engine)
+    request.app.state.voice_studio = configured
+    return configured
 
 
 def educator_authorizer(principal: DualTeacherPrincipal) -> bool:
