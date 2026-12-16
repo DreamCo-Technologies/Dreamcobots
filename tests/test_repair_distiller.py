@@ -53,7 +53,7 @@ def test_rejects_secret_bearing_training_sample(tmp_path: Path) -> None:
 
 def test_rejects_multiline_private_key_and_fine_grained_github_token(tmp_path: Path) -> None:
     for secret in (
-        "-----BEGIN PRIVATE KEY-----\\nFAKE-PRIVATE-KEY-MATERIAL\\n-----END PRIVATE KEY-----",
+        "-----BEGIN PRIVATE KEY-----\nFAKE-PRIVATE-KEY-MATERIAL\n-----END PRIVATE KEY-----",
         "github_pat_abcdefghijklmnopqrstuvwxyz0123456789",
     ):
         values = _kwargs(tmp_path / "lessons.jsonl")
