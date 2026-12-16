@@ -52,3 +52,16 @@ def test_holdout_without_dataset_identity_is_blocked(tmp_path):
     report = evaluate(registry, evidence)
     assert report["blocked_model_count"] == 1
     assert report["measured_model_count"] == 0
+
+def test_human_learning_evidence_is_scored_and_adapted(tmp_path):
+    registry = tmp_path / "registry.json"
+    evidence = tmp_path / "assessments.jsonl"
+    registry_file(registry)
+    record = {
+        "audience": "human", "learner_id": "learner-123", "capability_id": "python.functions",
+        "accuracy": 0.92, "retention": 0.90, "transfer": 0.86, "hints_used": 0, "attempts": 4,
+    }
+    evidence.write_text(json.dumps(record) + "\\n", encoding="utf-8")
+    report = evaluate(registry, evidence)
+    assert report["human_assessment_count"] == 1
+    assert report["human_results"][0]["mastery_verified"] is True
