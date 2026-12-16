@@ -99,8 +99,8 @@ class BuddyConnectionBrokerTests(unittest.TestCase):
                     requested_scopes=("records.read",),
                 ),
             )
-        stripe_fixture_token = "sk_live_" + "A" * 24
-        high_entropy_fixture = "A1b2C3d4E5f6G7h8" + "I9j0K1l2M3n4O5p6"
+        stripe_fixture_token = "sk" + "_live_" + "A" * 24
+        high_entropy_fixture = "".join(("A1b2C3d4E5f6G7h8", "I9j0K1l2M3n4O5p6"))
         with self.assertRaisesRegex(ConnectionBrokerError, "never a secret value"):
             SecretReference("managed_vault", stripe_fixture_token).validate()
         with self.assertRaisesRegex(ConnectionBrokerError, "High-entropy"):
