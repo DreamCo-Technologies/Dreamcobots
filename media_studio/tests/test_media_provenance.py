@@ -31,6 +31,10 @@ def test_provenance_receipt_hashes_actual_render_bytes_and_signs(tmp_path, monke
         creator_buddy_uid="creator", media_type="movie", title="Short",
         render_output={"output_path": str(output), "duration_sec": 12.5},
         clearances=[], receipt_id="prov-1",
+            tenant_id="tenant-1", commit_sha="a" * 40, job_id="job-prov-1",
+            renderer_id="test-renderer", model_id="test-model",
+            runtime_metrics={"latency_ms": 10.0, "peak_memory_bytes": 2048, "duration_sec": 12.5},
+            rights_decision_ids=["rights-test-1"], moderation_receipt_id="moderation-test-1",
     )
     assert receipt["output_sha256"] == hashlib.sha256(b"actual rendered bytes").hexdigest()
     assert receipt["evidence_receipt_id"] == "evidence-1"
@@ -52,6 +56,10 @@ def test_provenance_receipt_rejects_outside_root_and_hash_mismatch(tmp_path, mon
             creator_buddy_uid="creator", media_type="movie", title="Short",
             render_output={"output_path": str(outside), "duration_sec": 2},
             clearances=[], receipt_id="prov-2",
+            tenant_id="tenant-1", commit_sha="a" * 40, job_id="job-prov-2",
+            renderer_id="test-renderer", model_id="test-model",
+            runtime_metrics={"latency_ms": 10.0, "peak_memory_bytes": 2048, "duration_sec": 2.0},
+            rights_decision_ids=["rights-test-1"], moderation_receipt_id="moderation-test-1",
         )
     inside = root / "inside.mp4"
     inside.write_bytes(b"actual")
@@ -60,4 +68,8 @@ def test_provenance_receipt_rejects_outside_root_and_hash_mismatch(tmp_path, mon
             creator_buddy_uid="creator", media_type="movie", title="Short",
             render_output={"output_path": str(inside), "duration_sec": 2, "output_sha256": "0" * 64},
             clearances=[], receipt_id="prov-3",
+            tenant_id="tenant-1", commit_sha="a" * 40, job_id="job-prov-3",
+            renderer_id="test-renderer", model_id="test-model",
+            runtime_metrics={"latency_ms": 10.0, "peak_memory_bytes": 2048, "duration_sec": 2.0},
+            rights_decision_ids=["rights-test-1"], moderation_receipt_id="moderation-test-1",
         )
