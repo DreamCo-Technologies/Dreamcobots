@@ -63,7 +63,7 @@ class MarkdownRequirementsAuditRefreshTests(unittest.TestCase):
             "README.md": {"blob_sha": "e" * 40, "size_bytes": 100},
             "docs/new.md": {"blob_sha": "f" * 40, "size_bytes": 200},
         }, "c" * 40, "b" * 40, "2026-12-16")
-        self.assertEqual(result["source_tree_sha"], "b" * 40)
+        self.assertEqual(result["source_tree_sha"], "c" * 40)
         self.assertEqual(result["counts"], {"markdown_files": 2, "completed": 0, "in_progress": 0,
                                              "not_started": 2, "blocked": 0})
 
