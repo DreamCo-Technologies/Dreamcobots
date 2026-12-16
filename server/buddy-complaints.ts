@@ -62,6 +62,8 @@ export function buildBuddyComplaintRecord(
       severity: submission.severity,
       consentToDiagnostics: submission.consentToDiagnostics,
       submittedAt,
+      firstSubmittedAt: submittedAt,
+      lastSubmittedAt: submittedAt,
       occurrenceCount: 1,
       lifecycle: "detected",
       reproductionStatus: "not_attempted",
