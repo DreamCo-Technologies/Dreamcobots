@@ -14,6 +14,7 @@ import sqlite3
 import time
 import uuid
 import wave
+from threading import local
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Callable, Literal
@@ -85,6 +86,7 @@ class DualTeacherEngine:
         self._consent_key = consent_key or (configured.encode() if configured else None)
         self.voice_backend = voice_backend
         self.avatar_backend = avatar_backend
+        self._local = local()
         self._init_db()
 
     def _connect(self) -> sqlite3.Connection:
@@ -272,7 +274,7 @@ class DualTeacherEngine:
                     raise MediaBackendError("avatar backend output is not a valid ISO-BMFF/MP4 container")
             digest = hashlib.sha256(produced.read_bytes()).hexdigest()
             outputs[key] = str(produced)
-            self._pending_media.append((asset_type, consent["consent_id"], digest, str(produced)))
+            self._local.pending_media.append((asset_type, consent["consent_id"], digest, str(produced)))
         return outputs
 
     def create_dual_lesson(
@@ -289,7 +291,7 @@ class DualTeacherEngine:
         if audience in ("ai_model", "both") and not all((model_training_prompt.strip(), model_target_completion.strip(), verification_test_code.strip())):
             raise ValueError("model lessons require prompt, target completion, and executable verification code")
         lesson_id = "lsn_" + uuid.uuid4().hex
-        self._pending_media: list[tuple[str, str, str, str]] = []
+        self._local.pending_media = []
         media = {"audio_output_path": None, "avatar_video_path": None}
         if audience in ("human", "both") and (use_voice or use_avatar):
             media = self.synthesize_teacher_media(
@@ -312,7 +314,7 @@ class DualTeacherEngine:
                 (lesson_id, topic, audience, teacher_owner_id,
                  json.dumps(asdict(artifact), sort_keys=True), digest, time.time()),
             )
-            for media_type, consent_id, media_hash, media_path in self._pending_media:
+            for media_type, consent_id, media_hash, media_path in self._local.pending_media:
                 conn.execute(
                     "INSERT INTO media_receipts VALUES (?,?,?,?,?,?,?)",
                     ("med_" + secrets.token_hex(12), lesson_id, media_type, consent_id,
