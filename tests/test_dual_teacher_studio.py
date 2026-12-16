@@ -1,0 +1,90 @@
+import json
+import hashlib
+import pytest
+
+from buddy.teaching.dual_teacher_studio import (
+    ConsentError, DualTeacherEngine, MediaBackendError,
+)
+
+
+def engine(tmp_path, **kwargs):
+    return DualTeacherEngine(
+        db_path=tmp_path / "vault.sqlite3",
+        output_dir=tmp_path / "media",
+        consent_key=b"x" * 32,
+        **kwargs,
+    )
+
+
+def test_consent_requires_owner_authentication_and_is_signed(tmp_path):
+    studio = engine(tmp_path)
+    pending = studio.register_teacher_asset("teacher", "student", "both", b"portrait-and-voice")
+    assert pending.status == "PENDING"
+    with pytest.raises(ConsentError):
+        studio.approve_consent(pending.consent_id, "teacher")
+    assert studio.approve_consent(pending.consent_id, "teacher", owner_authenticated=True)
+    assert studio.verify_likeness_permission("student", "teacher", "voice")
+    assert studio.verify_likeness_permission("student", "teacher", "image")
+
+
+def test_wrong_owner_cannot_approve_or_revoke(tmp_path):
+    studio = engine(tmp_path)
+    pending = studio.register_teacher_asset("teacher", "student", "voice", b"voice")
+    assert not studio.approve_consent(pending.consent_id, "attacker", owner_authenticated=True)
+    assert not studio.revoke_consent(pending.consent_id, "attacker", owner_authenticated=True)
+
+
+def test_revocation_invalidates_permission(tmp_path):
+    studio = engine(tmp_path)
+    pending = studio.register_teacher_asset("teacher", "student", "voice", b"voice")
+    studio.approve_consent(pending.consent_id, "teacher", owner_authenticated=True)
+    assert studio.verify_likeness_permission("student", "teacher", "voice")
+    assert studio.revoke_consent(pending.consent_id, "teacher", owner_authenticated=True)
+    assert not studio.verify_likeness_permission("student", "teacher", "voice")
+
+
+def test_media_is_never_stubbed_and_requires_backend(tmp_path):
+    studio = engine(tmp_path)
+    pending = studio.register_teacher_asset("teacher", "student", "voice", b"voice")
+    studio.approve_consent(pending.consent_id, "teacher", owner_authenticated=True)
+    with pytest.raises(MediaBackendError, match="no real voice"):
+        studio.create_dual_lesson(
+            topic="Testing", requester_id="student", teacher_owner_id="teacher",
+            human_script="Lesson", human_hints=["Concept", "Edge case", "Skeleton"],
+            model_training_prompt="Explain tests", model_target_completion="Use tests",
+            verification_test_code="assert True", audience="human", use_voice=True,
+        )
+
+
+def test_real_backend_output_is_hashed_and_receipted(tmp_path):
+    def voice_backend(script, target):
+        target.write_bytes(b"RIFF-real-test-fixture")
+        return target
+    studio = engine(tmp_path, voice_backend=voice_backend)
+    pending = studio.register_teacher_asset("teacher", "student", "voice", b"voice")
+    studio.approve_consent(pending.consent_id, "teacher", owner_authenticated=True)
+    lesson = studio.create_dual_lesson(
+        topic="Testing", requester_id="student", teacher_owner_id="teacher",
+        human_script="Lesson", human_hints=["Concept", "Edge case", "Skeleton"],
+        model_training_prompt="Explain tests", model_target_completion="Use tests",
+        verification_test_code="assert True", audience="human", use_voice=True,
+    )
+    assert lesson.audio_output_path
+    assert hashlib.sha256(open(lesson.audio_output_path, "rb").read()).hexdigest()
+    with studio._connect() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM media_receipts").fetchone()[0] == 1
+
+
+def test_model_lessons_export_as_jsonl_with_evidence(tmp_path):
+    studio = engine(tmp_path)
+    lesson = studio.create_dual_lesson(
+        topic="Rust ownership", requester_id="student", teacher_owner_id="teacher",
+        human_script="", human_hints=[], model_training_prompt="Explain borrowing",
+        model_target_completion="Borrowing references data", verification_test_code="assert True",
+        audience="ai_model",
+    )
+    output = tmp_path / "sft.jsonl"
+    assert studio.export_sft_jsonl(output) == 1
+    row = json.loads(output.read_text().strip())
+    assert row["metadata"]["evidence_sha256"] == lesson.evidence_sha256
+    assert row["metadata"]["split"] == "train"
