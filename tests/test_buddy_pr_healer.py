@@ -2,7 +2,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from scripts.buddy_pr_healer import pytest_gate, redact, resolve_token, root_cause
+from scripts.buddy_pr_healer import pytest_gate, redact, resolve_token, root_cause, strip_process_secrets
 
 
 def test_resolve_token_accepts_dedicated_healer_secret(monkeypatch) -> None:
@@ -10,6 +10,18 @@ def test_resolve_token_accepts_dedicated_healer_secret(monkeypatch) -> None:
     monkeypatch.delenv("GH_TOKEN", raising=False)
     monkeypatch.delenv("GITHUB_TOKEN", raising=False)
     assert resolve_token() == "dedicated-test-token"
+
+
+def test_strip_process_secrets_removes_dedicated_and_common_credentials(monkeypatch) -> None:
+    monkeypatch.setenv("BUDDY_HEALER_TOKEN", "dedicated-test-token")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-api-key")
+    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "test-aws-key")
+    monkeypatch.setenv("GH_TOKEN", "test-gh-token")
+    strip_process_secrets()
+    assert "BUDDY_HEALER_TOKEN" not in __import__("os").environ
+    assert "OPENAI_API_KEY" not in __import__("os").environ
+    assert "AWS_SECRET_ACCESS_KEY" not in __import__("os").environ
+    assert "GH_TOKEN" not in __import__("os").environ
 
 
 def test_script_entrypoint_help_resolves_repo_package() -> None:
