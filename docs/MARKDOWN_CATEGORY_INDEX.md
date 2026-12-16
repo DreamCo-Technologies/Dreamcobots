@@ -1370,7 +1370,10 @@ Generated navigation only: every tracked `.md` and `.mdx` file is linked in its 
 - [README_DIVISION_DATASET_CATALOG.md](../database/migrations/README_DIVISION_DATASET_CATALOG.md) — `database/migrations/README_DIVISION_DATASET_CATALOG.md`
 
 <a id="cat-docs"></a>
-## docs (541)
+## docs (543)
+
+- [DOCUMENTATION_CATEGORY_BUNDLES.md](DOCUMENTATION_CATEGORY_BUNDLES.md) — 12 functional category bundles.
+- [MARKDOWN_CATEGORY_INDEX.md](MARKDOWN_CATEGORY_INDEX.md) — complete path-level index (this file).
 
 - [500_MODEL_RESEARCH.md](500_MODEL_RESEARCH.md) — `docs/500_MODEL_RESEARCH.md`
 - [65_INDEPENDENT_45M_OFFLINE_TRAINING.md](65_INDEPENDENT_45M_OFFLINE_TRAINING.md) — `docs/65_INDEPENDENT_45M_OFFLINE_TRAINING.md`
