@@ -89,6 +89,38 @@ jobs:
           python -m tools.greenkeeper_root_cause \
             --input artifacts/buddy-complaint-greenkeeper-observations.json \
             --output artifacts/buddy-complaint-root-causes.json
+      - name: Route complaints through existing Buddy failure-learning policy
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from tools.buddy_failure_learning import recommend
+          report = json.loads(Path("artifacts/buddy-complaint-operations.json").read_text(encoding="utf-8"))
+          memory = {"incidents": []}
+          recommendations = []
+          for case in report.get("cases", []):
+              source = case["source_issues"][0]
+              observation = {
+                  "repository": report["repository"],
+                  "workflow": "Buddy Complaint Intake",
+                  "job": "GitHub issue triage",
+                  "failed_step": case["failure_family"],
+                  "failure_class": case["failure_family"],
+                  "error_signature": source["title"],
+                  "source_url": source["url"],
+                  "production_impact": case["severity"] == "critical",
+              }
+              recommendations.append({
+                  "case_id": case["case_id"],
+                  "source_url": source["url"],
+                  "recommendation": recommend(observation, memory),
+                  "training_eligible": False,
+              })
+          Path("artifacts/buddy-complaint-failure-learning.json").write_text(
+              json.dumps({"schema": "dreamco.buddy.complaint_failure_learning.v1", "cases": recommendations}, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          PY
       - name: Validate complaint register and focused tests
         run: |
           python -m py_compile tools/buddy_complaint_intake.py buddy/bootcamp/portfolio_repair_intake.py
@@ -97,6 +129,7 @@ jobs:
           python -m json.tool artifacts/buddy-complaint-learning-requests.json > /dev/null
           python -m json.tool artifacts/buddy-complaint-greenkeeper-plan.json > /dev/null
           python -m json.tool artifacts/buddy-complaint-root-causes.json > /dev/null
+          python -m json.tool artifacts/buddy-complaint-failure-learning.json > /dev/null
           python -m unittest tests.test_buddy_complaint_intake tests.test_buddy_complaint_repair_workflow tests.test_buddy_portfolio_repair_intake
       - name: Publish complaint operations evidence
         uses: actions/upload-artifact@v4
@@ -108,5 +141,6 @@ jobs:
             artifacts/buddy-complaint-learning-requests.json
             artifacts/buddy-complaint-greenkeeper-plan.json
             artifacts/buddy-complaint-root-causes.json
+            artifacts/buddy-complaint-failure-learning.json
           if-no-files-found: error
           retention-days: 90
