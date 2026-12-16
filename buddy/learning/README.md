@@ -57,7 +57,7 @@ A guide enters internal search and the course queue only after it is approved an
 `engineering_action_trace.py` records observable engineering actions, exact repository/branch/commit identity, verified file hashes, curriculum IDs, workflow/run/job/step references, sanitized tool summaries, Gmail read-only action categories, outcomes, evidence status, and independent reviewer decisions.
 
 - The default SQLite ledger is `~/.dreamco/engineering_action_traces.sqlite3`, outside the repository.
-- Gmail capture is limited to read-only search/thread inspection. Never persist raw email bodies, subjects, recipients, attachments, secrets, or unrelated personal data.
+- Gmail capture is limited to read-only labels and minimized metadata. Do not open or persist raw message bodies, subjects, recipients, attachments, secrets, or unrelated personal data; correlate failure causes from authoritative GitHub run/job/step evidence.
 - Failed, blocked, proposed, and unverified events remain available for diagnosis but cannot become positive training examples.
 - Training export requires VERIFIED status, train split, independent correct label, privacy review, explicit permission, source-rights verification, and a separate holdout assignment.
 - The ledger stores observable action/result facts, not hidden chain-of-thought.
