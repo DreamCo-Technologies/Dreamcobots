@@ -1,6 +1,6 @@
 # DreamCo / Buddy Markdown Category Index
 
-**2,011 tracked Markdown files · 38 top-level categories**
+**2,014 tracked Markdown files · 38 top-level categories**
 
 Generated navigation for the exact repository tree inspected at `0fd272d6ee9d08bebc2bc3f05945186566f76a31`. Every link targets an existing tracked Markdown file in its current location. This index does not move, rename, delete, or overwrite source documents.
 
@@ -1342,6 +1342,12 @@ Generated navigation for the exact repository tree inspected at `0fd272d6ee9d08b
 ## database (1)
 
 - [README_DIVISION_DATASET_CATALOG.md](../database/migrations/README_DIVISION_DATASET_CATALOG.md) — `database/migrations/README_DIVISION_DATASET_CATALOG.md` · 3550 bytes
+
+- [KNOWLEDGE_DISCOVERY_STANDARD.md](../docs/KNOWLEDGE_DISCOVERY_STANDARD.md) — `docs/KNOWLEDGE_DISCOVERY_STANDARD.md` · source blob `bfa490e61168ec1ed169a6bd0b16b0cdd9670bca`
+
+- [README.md](../docs/knowledge/README.md) — `docs/knowledge/README.md` · source blob `b96e5f4c242ced7abf5738a4e2868f4784fb774a`
+
+- [CORE_OPERATING_HANDBOOK.md](../docs/knowledge/CORE_OPERATING_HANDBOOK.md) — `docs/knowledge/CORE_OPERATING_HANDBOOK.md` · source blob `49d58e7ac734545eef6763549ec96b9f7bac7241`
 
 <a id="cat-docs"></a>
 ## docs (542)
