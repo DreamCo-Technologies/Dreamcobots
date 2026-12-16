@@ -25,6 +25,14 @@ def test_strip_process_secrets_removes_dedicated_and_common_credentials(monkeypa
     assert "GH_TOKEN" not in __import__("os").environ
 
 
+def test_workflow_passes_the_dedicated_secret_name() -> None:
+    workflow = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "buddy-autonomous-pr-healer.yml"
+    source = workflow.read_text(encoding="utf-8")
+    assert "BUDDY_HEALER_TOKEN: ${{ secrets.BUDDY_HEALER_TOKEN }}" in source
+    assert "GH_TOKEN: ${{ secrets.BUDDY_HEALER_TOKEN }}" not in source
+    assert "GITHUB_TOKEN: ${{ secrets.BUDDY_HEALER_TOKEN }}" not in source
+
+
 def test_script_entrypoint_help_resolves_repo_package() -> None:
     repository_root = Path(__file__).resolve().parents[1]
     script = repository_root / "scripts" / "buddy_pr_healer.py"
