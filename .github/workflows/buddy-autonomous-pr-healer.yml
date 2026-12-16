@@ -1,0 +1,82 @@
+name: Buddy Autonomous PR Healer and Repair Distiller
+
+on:
+  schedule:
+    - cron: "0 */4 * * *"
+  workflow_dispatch:
+    inputs:
+      max_prs:
+        description: "Maximum open PRs to inspect (1-80)"
+        required: false
+        default: "80"
+        type: string
+
+concurrency:
+  group: buddy-autonomous-pr-healer
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pull-requests: read
+  checks: read
+  actions: read
+
+jobs:
+  batch-heal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+      actions: read
+    steps:
+      - name: Require dedicated repair token
+        env:
+          GH_TOKEN: \${{ secrets.BUDDY_HEALER_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Configure BUDDY_HEALER_TOKEN with contents:write, pull_requests:write, checks:read, and actions:read."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: \${{ secrets.BUDDY_HEALER_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install repository test dependencies
+        run: |
+          python -m pip install --upgrade pip pytest ruff
+          if [ -f requirements.txt ]; then python -m pip install -r requirements.txt; fi
+          if [ -f requirements-dev.txt ]; then python -m pip install -r requirements-dev.txt; fi
+
+      - name: Configure Git identity
+        run: |
+          git config user.name "Buddy Autonomous Healer"
+          git config user.email "buddy-healer@dreamco.ai"
+
+      - name: Triage and repair isolated PR worktrees
+        env:
+          GH_TOKEN: \${{ secrets.BUDDY_HEALER_TOKEN }}
+          GITHUB_TOKEN: \${{ secrets.BUDDY_HEALER_TOKEN }}
+          GITHUB_REPOSITORY: \${{ github.repository }}
+        run: |
+          LIMIT="\${{ inputs.max_prs || '80' }}"
+          python scripts/buddy_pr_healer.py --limit "$LIMIT"
+
+      - name: Upload batch receipt and distilled lesson evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buddy-pr-healing-\${{ github.run_id }}
+          if-no-files-found: warn
+          path: |
+            artifacts/pr_healing_receipt.json
+            data/training/self_healing_lessons.jsonl
