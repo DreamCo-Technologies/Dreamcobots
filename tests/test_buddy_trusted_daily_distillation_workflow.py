@@ -1,0 +1,32 @@
+from pathlib import Path
+import unittest
+
+
+class BuddyTrustedDailyDistillationWorkflowTests(unittest.TestCase):
+    def setUp(self):
+        self.workflow = Path(".github/workflows/buddy-trusted-daily-distillation.yml").read_text(encoding="utf-8")
+
+    def test_project_modules_are_invoked_with_repository_root_on_python_path(self):
+        for command in (
+            "python -m tools.dreamco_portfolio_scan",
+            "python -m tools.dreamco_portfolio_source_scan",
+            "python -m buddy.bootcamp.portfolio_repair_intake",
+            "python -m buddy.bootcamp.daily_learning_cycle",
+        ):
+            with self.subTest(command=command):
+                self.assertIn(command, self.workflow)
+
+    def test_downstream_steps_do_not_cascade_after_missing_upstream_reports(self):
+        self.assertIn("steps.metadata_scan.outcome == 'success'", self.workflow)
+        self.assertIn("steps.source_scan.outcome == 'success'", self.workflow)
+        self.assertIn("steps.package_builder_full.outcome == 'success'", self.workflow)
+
+    def test_distillation_signing_key_remains_required_without_fallback(self):
+        self.assertIn("BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY", self.workflow)
+        self.assertIn("no fallback key is generated", self.workflow)
+        self.assertIn('if [ -z "$BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY" ]', self.workflow)
+        self.assertIn('DISTILLATION_OUTCOME" != "success"', self.workflow)
+
+
+if __name__ == "__main__":
+    unittest.main()
