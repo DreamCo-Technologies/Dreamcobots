@@ -35,7 +35,7 @@ class TestBuddyTransientFailureClassifier(unittest.TestCase):
 
     def test_retry_workflow_triggers_match_the_safe_rerun_allowlist(self):
         workflow = Path(".github/workflows/buddy-bounded-transient-actions-retry.yml").read_text(encoding="utf-8")
-        trigger_block = workflow.split("  workflow_run:\n", 1)[1].split("    types:", 1)[0]
+        trigger_block = workflow.split("  workflow_run:\n", 1)[1].split("  workflow_dispatch:", 1)[0]
         actual = {
             line.strip()[3:-1]
             for line in trigger_block.splitlines()
@@ -43,6 +43,10 @@ class TestBuddyTransientFailureClassifier(unittest.TestCase):
         }
         self.assertEqual(actual, SAFE_RERUN_WORKFLOWS)
         self.assertEqual(len(actual), len(SAFE_RERUN_WORKFLOWS))
+        self.assertIn("branches: [main]", trigger_block)
+        self.assertIn("no-retry-needed:", workflow)
+        self.assertIn("workflow_run.conclusion != 'failure'", workflow)
+        self.assertIn("No retry is eligible", workflow)
         self.assertNotIn("skip-retry-with-explicit-reason:", workflow)
         self.assertIn("github.event.workflow_run.conclusion == 'failure'", workflow)
         classifier = Path("tools/buddy_transient_failure_classifier.py").read_text(encoding="utf-8")
