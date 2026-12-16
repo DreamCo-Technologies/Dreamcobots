@@ -33,6 +33,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    env:
+      PYTHONPATH: ${{ github.workspace }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -68,7 +70,8 @@ jobs:
             tests/test_buddy_daily_package_builder.py \
             tests/test_buddy_daily_learning_cycle.py \
             tests/test_render_buddy_training_readiness.py \
-            tests/test_buddy_trusted_daily_distillation_workflow.py
+            tests/test_buddy_trusted_daily_distillation_workflow.py \
+            tests/test_daily_pipeline_module_entrypoints.py
       - name: Authenticate read-only organization inventory
         id: github_auth
         if: github.event_name != 'workflow_dispatch' || inputs.run_mode != 'prepare_package_run'
@@ -115,7 +118,7 @@ jobs:
         if: github.event_name != 'workflow_dispatch' || inputs.run_mode != 'prepare_package_run'
         continue-on-error: true
         run: |
-          python tools/buddy_connector_capability_audit.py \
+          python -m tools.buddy_connector_capability_audit \
             --root . \
             --out-json reports/buddy-connector-capability-audit.json \
             --out-markdown reports/BUDDY_CONNECTOR_CAPABILITY_AUDIT.md
@@ -124,7 +127,7 @@ jobs:
         if: github.event_name != 'workflow_dispatch' || inputs.run_mode != 'prepare_package_run'
         continue-on-error: true
         run: |
-          python tools/dreamco_division_mastery_orchestrator.py
+          python -m tools.dreamco_division_mastery_orchestrator
       - name: Run trusted signed-evidence verifier
         id: distillation_rollup
         if: github.event_name != 'workflow_dispatch' || inputs.run_mode != 'prepare_package_run'
@@ -137,17 +140,17 @@ jobs:
             echo "::error::Required repository Actions secret BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY is not configured. Add the HMAC signing key in repository Settings > Secrets and variables > Actions. Verification remains blocked; no fallback key is generated."
             exit 1
           fi
-          python buddy/learning/daily_distillation_measurements.py \
+          python -m buddy.learning.daily_distillation_measurements \
             --registry config/model-fleet-120-registry.json \
             --events buddy/learning/daily_distillation_events.json \
             --evidence-root artifacts/daily-distillation-evidence \
             --out artifacts/daily-distillation-report.json
       - name: Render per-target training readiness and blockers for all 120 models
         id: training_readiness_report
-        if: github.event_name != 'workflow_dispatch' || inputs.run_mode != 'prepare_package_run'
+        if: (github.event_name != 'workflow_dispatch' || inputs.run_mode != 'prepare_package_run') && steps.training_plan.outcome == 'success' && steps.distillation_rollup.outcome == 'success'
         continue-on-error: true
         run: |
-          python tools/render_buddy_training_readiness.py \
+          python -m tools.render_buddy_training_readiness \
             --queue artifacts/division-mastery/division-mastery-queue.json \
             --distillation-report artifacts/daily-distillation-report.json \
             --out-json reports/buddy-120-training-readiness.json \
@@ -157,7 +160,7 @@ jobs:
         if: github.event_name != 'workflow_dispatch' || inputs.run_mode == 'build_daily_packages'
         continue-on-error: true
         run: |
-          python buddy/bootcamp/daily_package_builder.py \
+          python -m buddy.bootcamp.daily_package_builder \
             --registry config/model-fleet-120-registry.json \
             --out artifacts/buddy-daily-bootcamp \
             --workflow-url https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-trusted-daily-distillation.yml \
@@ -175,13 +178,13 @@ jobs:
             --out-markdown reports/BUDDY_DAILY_LEARNING_CYCLE.md
       - name: Build only the selected daily Bootcamp package
         id: package_builder_selected
-        if: github.event_name == 'workflow_dispatch' && inputs.run_mode == 'prepare_package_run'
+        if: github.event_name == 'workflow_dispatch' && inputs.run_mode == 'prepare_package_run' && steps.package_builder_selected.outcome == 'success'
         continue-on-error: true
         env:
           SELECTED_MODEL_ID: ${{ inputs.model_id }}
           SELECTED_PACKAGE_ID: ${{ inputs.package_id }}
         run: |
-          python buddy/bootcamp/daily_package_builder.py \
+          python -m buddy.bootcamp.daily_package_builder \
             --registry config/model-fleet-120-registry.json \
             --out artifacts/buddy-daily-bootcamp \
             --workflow-url https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-trusted-daily-distillation.yml \
@@ -190,7 +193,7 @@ jobs:
             --package-id "$SELECTED_PACKAGE_ID"
       - name: Prepare selected package run request (execution remains separately blocked)
         id: package_run_request
-        if: github.event_name == 'workflow_dispatch' && inputs.run_mode == 'prepare_package_run'
+        if: github.event_name == 'workflow_dispatch' && inputs.run_mode == 'prepare_package_run' && steps.package_builder_selected.outcome == 'success'
         continue-on-error: true
         env:
           SELECTED_MODEL_ID: ${{ inputs.model_id }}
