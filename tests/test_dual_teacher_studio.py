@@ -53,10 +53,14 @@ def test_revocation_invalidates_permission(tmp_path):
 
 
 def test_media_is_never_stubbed_and_requires_backend(tmp_path):
-    studio = engine(tmp_path)
-    pending = studio.register_teacher_asset("teacher", "student", "voice", b"voice")
+    source_asset = tmp_path / "consented-reference.wav"
+    write_test_wav(source_asset)
+    studio = engine(tmp_path, asset_resolver=lambda _digest: source_asset)
+    pending = studio.register_teacher_asset(
+        "teacher", "student", "voice", source_asset.read_bytes()
+    )
     studio.approve_consent(pending.consent_id, "teacher", owner_authenticated=True)
-    with pytest.raises(MediaBackendError, match="no trusted source-asset resolver"):
+    with pytest.raises(MediaBackendError, match="no real voice"):
         studio.create_dual_lesson(
             topic="Testing", requester_id="student", teacher_owner_id="teacher",
             human_script="Lesson", human_hints=["Concept", "Edge case", "Skeleton"],
@@ -79,7 +83,9 @@ def test_real_backend_output_is_hashed_and_receipted(tmp_path):
         voice_backend=voice_backend,
         asset_resolver=lambda _digest: source_asset,
     )
-    pending = studio.register_teacher_asset("teacher", "student", "voice", b"voice")
+    pending = studio.register_teacher_asset(
+        "teacher", "student", "voice", source_asset.read_bytes()
+    )
     studio.approve_consent(pending.consent_id, "teacher", owner_authenticated=True)
     lesson = studio.create_dual_lesson(
         topic="Testing", requester_id="student", teacher_owner_id="teacher",
@@ -108,7 +114,7 @@ def test_commercial_media_requires_explicit_commercial_rights(tmp_path):
         asset_resolver=lambda _digest: source_asset,
     )
     pending = studio.register_teacher_asset(
-        "teacher", "student", "voice", b"voice", commercial_rights=False,
+        "teacher", "student", "voice", source_asset.read_bytes(), commercial_rights=False,
     )
     studio.approve_consent(pending.consent_id, "teacher", owner_authenticated=True)
     with pytest.raises(ConsentError, match="commercial rights"):
