@@ -8,6 +8,12 @@
 
 DreamCo is a governed AI workbench with a changing specialist and division inventory. Current totals are derived from the canonical registries and audits; no badge, list, or historical count is a permanent ceiling. Buddy routes requests, prepares testable task packets, and pauses before external writes, publishing, outreach, account changes, or spending.
 
+## Documentation Library — all files by category
+
+- [Open the searchable Documentation Library](website/documentation-library.html) — every tracked Markdown file, grouped by repository category, with direct links to the original files.
+- [Complete Markdown Category Index](docs/MARKDOWN_CATEGORY_INDEX.md) — repository-side index of all document paths.
+- [Documentation index](docs/README.md) — canonical start-here guide, governance rules, and documentation tooling.
+
 ## Capability Workbench and verified boundaries
 
 - [Capability workbench](website/capability-workbench.html) — browse repository evidence, bot routes, guided build tools, and permission-gated capabilities. This is a static public interface, not proof of universal live execution.
