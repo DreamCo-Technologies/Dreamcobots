@@ -63,6 +63,15 @@ class BuddyComplaintIntakeTests(unittest.TestCase):
         ):
             self.assertNotIn(secret, serialized)
 
+    def test_triggering_comment_is_classified_but_never_persisted(self):
+        report = build_report([
+            self.issue(17, "Follow-up", "Additional context", triggering_comment="API token api_key=hiddenvalue caused a crash")
+        ], "DreamCo-Technologies/Dreamcobots")
+        serialized = json.dumps(report)
+        self.assertEqual(report["cases"][0]["failure_family"], "integration")
+        self.assertNotIn("hiddenvalue", serialized)
+        self.assertNotIn("caused a crash", serialized)
+
     def test_excludes_pull_requests_and_closed_issues(self):
         report = build_report([
             self.issue(14, "A bug", pull_request={"url": "https://api.github.com/pulls/14"}),
