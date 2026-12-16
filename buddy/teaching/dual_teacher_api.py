@@ -9,6 +9,7 @@ import hashlib
 import json
 import sqlite3
 import time
+from contextlib import contextmanager
 import uuid
 from dataclasses import asdict
 from pathlib import Path
@@ -66,13 +67,21 @@ def create_dual_teacher_router(
     router = APIRouter(prefix="/api/dual-teacher", tags=["Dual Teacher"])
     db_path = Path(database_path)
 
+    @contextmanager
     def connect():
         db_path.parent.mkdir(parents=True, exist_ok=True)
         db = sqlite3.connect(db_path, timeout=15)
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys=ON")
         db.execute("PRAGMA busy_timeout=15000")
-        return db
+        try:
+            yield db
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
+        finally:
+            db.close()
 
     with connect() as db:
         db.executescript("""
