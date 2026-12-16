@@ -10,7 +10,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
-from tools.buddy_failure_learning import route_masterbots
 
 SCHEMA = "dreamco.buddy.complaint_operations.v1"
 COMPLAINT_MASTERBOT_ROUTES = {
@@ -20,7 +19,8 @@ COMPLAINT_MASTERBOT_ROUTES = {
     "runtime": [4, 19],
     "data": [7, 41],
     "quality": [63, 41],
-    "accessibility": [63, 41],
+    "product": [62, 41],
+    "unclassified": [62, 41],
     "other": [62, 41],
 }
 MAX_ISSUES = 5000
