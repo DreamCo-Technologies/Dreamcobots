@@ -1,7 +1,19 @@
 #!/usr/bin/env python3
 """Evidence-gated PR repair batcher. Never edits an existing PR branch or main."""
 from __future__ import annotations
-import argparse, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -10,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from buddy.learning.repair_distiller import distill_verified_repair
+from buddy.learning.repair_distiller import distill_verified_repair  # noqa: E402
 
 API = "https://api.github.com"
 REPO = os.environ.get("GITHUB_REPOSITORY", "DreamCo-Technologies/Dreamcobots")
@@ -201,10 +213,14 @@ def fetch_failure_logs(pr: dict[str, Any]) -> str:
 def root_cause(pr: dict[str, Any], log: str) -> list[str]:
     text = log.lower()
     categories = []
-    if pr["merge_conflict"]: categories.append("merge_conflict")
-    if "modulenotfounderror" in text or "no module named" in text: categories.append("missing_dependency_or_import")
-    if "ruff" in text or "format" in text or "lint" in text: categories.append("format_or_lint")
-    if "assertionerror" in text or "failed" in text: categories.append("test_regression")
+    if pr["merge_conflict"]:
+        categories.append("merge_conflict")
+    if "modulenotfounderror" in text or "no module named" in text:
+        categories.append("missing_dependency_or_import")
+    if "ruff" in text or "format" in text or "lint" in text:
+        categories.append("format_or_lint")
+    if "assertionerror" in text or "failed" in text:
+        categories.append("test_regression")
     return categories or (["blocked_workflow_approval"] if pr["blocked_checks"] else ["unclassified_ci_failure"])
 
 def worktree_status(worktree: Path) -> str:
@@ -353,9 +369,12 @@ def main() -> int:
     parser.add_argument("--repo-root", type=Path, default=ROOT)
     parser.add_argument("--max-seconds", type=int, default=16200)
     args = parser.parse_args()
-    if not 1 <= args.limit <= 80: parser.error("--limit must be between 1 and 80")
-    if args.max_seconds < 60: parser.error("--max-seconds must be at least 60")
-    if not TOKEN: parser.error("Set GH_TOKEN or GITHUB_TOKEN.")
+    if not 1 <= args.limit <= 80:
+        parser.error("--limit must be between 1 and 80")
+    if args.max_seconds < 60:
+        parser.error("--max-seconds must be at least 60")
+    if not TOKEN:
+        parser.error("Set GH_TOKEN or GITHUB_TOKEN.")
     for credential_name in list(os.environ):
         if credential_name.startswith(("GH_", "GITHUB_", "ACTIONS_")):
             os.environ.pop(credential_name, None)
