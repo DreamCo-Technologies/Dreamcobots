@@ -68,6 +68,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: buddy-complaint-operations-${{ github.run_id }}
-          path: |\n            artifacts/buddy-complaint-operations.json\n            artifacts/buddy-complaint-learning-queue.json\n            artifacts/buddy-complaint-learning-requests.json
+          path: |
+            artifacts/buddy-complaint-operations.json
+            artifacts/buddy-complaint-learning-queue.json
+            artifacts/buddy-complaint-learning-requests.json
           if-no-files-found: error
           retention-days: 90
