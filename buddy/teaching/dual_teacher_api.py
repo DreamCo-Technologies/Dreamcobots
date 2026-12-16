@@ -45,6 +45,10 @@ class AssessmentRequest(BaseModel):
     answer: str = Field(min_length=1, max_length=20000)
 
 
+class AssignmentRequest(BaseModel):
+    student_ids: list[str] = Field(default_factory=list, max_length=500)
+
+
 class VoiceRequest(BaseModel):
     asset_id: str = Field(min_length=1, max_length=256)
     text: str = Field(min_length=1, max_length=12000)
@@ -104,6 +108,12 @@ def create_dual_teacher_router(
         if educator_authorizer(principal) is not True:
             raise HTTPException(status_code=403, detail="Educator role is required.")
         return principal
+
+    def student_lesson_view(payload: dict) -> dict:
+        # Never disclose model targets, verification code, or training prompts to learners.
+        visible = ("lesson_id", "topic", "audience", "teacher_id", "human_script",
+                   "human_hints", "audio_output_path", "avatar_video_path", "evidence_sha256")
+        return {key: payload.get(key) for key in visible if key in payload}
 
     @router.get("/session")
     def session(principal: AuthenticatedPrincipal = Depends(principal_dependency)):
@@ -166,8 +176,10 @@ def create_dual_teacher_router(
             payload = json.loads(row["payload_json"])
             if hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest() != row["payload_sha256"]:
                 raise HTTPException(status_code=500, detail="Lesson integrity verification failed.")
-            result.append({"lesson": payload, "educator_id": row["educator_id"],
-                           "created_at": row["created_at"], "is_educator": row["educator_id"] == principal.user_id})
+            is_educator = row["educator_id"] == principal.user_id
+            result.append({"lesson": payload if is_educator else student_lesson_view(payload),
+                           "educator_id": row["educator_id"],
+                           "created_at": row["created_at"], "is_educator": is_educator})
         return {"lessons": result}
 
     @router.get("/lessons/{lesson_id}")
@@ -186,7 +198,78 @@ def create_dual_teacher_router(
         actual = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         if actual != row["payload_sha256"]:
             raise HTTPException(status_code=500, detail="Lesson integrity verification failed.")
-        return {"lesson": payload, "is_educator": row["educator_id"] == principal.user_id}
+        is_educator = row["educator_id"] == principal.user_id
+        return {"lesson": payload if is_educator else student_lesson_view(payload),
+                "is_educator": is_educator}
+
+    @router.put("/educator/lessons/{lesson_id}/assignments")
+    def update_assignments(
+        lesson_id: str, req: AssignmentRequest,
+        principal: AuthenticatedPrincipal = Depends(principal_dependency),
+    ):
+        require_educator(principal)
+        assigned = sorted(set(req.student_ids))
+        if assigned and student_membership_verifier is None:
+            raise HTTPException(status_code=503, detail="Tenant roster verification is not configured; student assignment is blocked.")
+        if any(not student_membership_verifier(principal.tenant_id, student_id) for student_id in assigned):
+            raise HTTPException(status_code=422, detail="One or more assigned learners are not verified members of this tenant.")
+        with connect() as db:
+            row = db.execute(
+                "SELECT educator_id FROM dual_teacher_lessons WHERE tenant_id=? AND lesson_id=?",
+                (principal.tenant_id, lesson_id),
+            ).fetchone()
+            if row is None or row["educator_id"] != principal.user_id:
+                raise HTTPException(status_code=404, detail="Lesson not found.")
+            db.execute(
+                "UPDATE dual_teacher_lessons SET assigned_students_json=? WHERE tenant_id=? AND lesson_id=?",
+                (json.dumps(assigned), principal.tenant_id, lesson_id),
+            )
+        return {"lesson_id": lesson_id, "assigned_student_count": len(assigned)}
+
+    @router.get("/educator/lessons/{lesson_id}/submissions")
+    def educator_submissions(
+        lesson_id: str,
+        principal: AuthenticatedPrincipal = Depends(principal_dependency),
+    ):
+        require_educator(principal)
+        with connect() as db:
+            row = db.execute(
+                "SELECT educator_id FROM dual_teacher_lessons WHERE tenant_id=? AND lesson_id=?",
+                (principal.tenant_id, lesson_id),
+            ).fetchone()
+            if row is None or row["educator_id"] != principal.user_id:
+                raise HTTPException(status_code=404, detail="Lesson not found.")
+            rows = db.execute(
+                "SELECT student_id,answer,grade_json,submitted_at FROM dual_teacher_submissions "
+                "WHERE tenant_id=? AND lesson_id=? ORDER BY submitted_at DESC",
+                (principal.tenant_id, lesson_id),
+            ).fetchall()
+        return {"lesson_id": lesson_id, "submissions": [
+            {"student_id": row["student_id"], "answer": row["answer"],
+             "grade": json.loads(row["grade_json"]), "submitted_at": row["submitted_at"]}
+            for row in rows
+        ]}
+
+    @router.get("/educator/overview")
+    def educator_overview(principal: AuthenticatedPrincipal = Depends(principal_dependency)):
+        require_educator(principal)
+        with connect() as db:
+            lessons = db.execute(
+                "SELECT lesson_id,assigned_students_json FROM dual_teacher_lessons "
+                "WHERE tenant_id=? AND educator_id=?", (principal.tenant_id, principal.user_id),
+            ).fetchall()
+            submissions = db.execute(
+                "SELECT grade_json FROM dual_teacher_submissions WHERE tenant_id=? "
+                "AND lesson_id IN (SELECT lesson_id FROM dual_teacher_lessons WHERE tenant_id=? AND educator_id=?)",
+                (principal.tenant_id, principal.tenant_id, principal.user_id),
+            ).fetchall()
+        grades = [json.loads(row["grade_json"]).get("status", "UNKNOWN") for row in submissions]
+        return {"lesson_count": len(lessons),
+                "assigned_learner_count": len({student for row in lessons for student in json.loads(row["assigned_students_json"])}),
+                "submission_count": len(submissions),
+                "graded_pass_count": grades.count("PASS"),
+                "graded_fail_count": grades.count("FAIL"),
+                "not_graded_count": grades.count("NOT_GRADED")}
 
     @router.post("/lessons/{lesson_id}/submit")
     def submit_assessment(
