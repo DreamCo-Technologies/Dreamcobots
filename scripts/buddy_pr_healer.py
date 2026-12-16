@@ -11,6 +11,9 @@ from buddy.learning.repair_distiller import distill_verified_repair
 API = "https://api.github.com"
 REPO = os.environ.get("GITHUB_REPOSITORY", "DreamCo-Technologies/Dreamcobots")
 TOKEN = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+for _credential_name in ("GH_TOKEN", "GITHUB_TOKEN", "ACTIONS_ID_TOKEN_REQUEST_TOKEN",
+                         "ACTIONS_ID_TOKEN_REQUEST_URL"):
+    os.environ.pop(_credential_name, None)
 OUT = Path("artifacts/pr_healing_receipt.json")
 LESSONS = Path("data/training/self_healing_lessons.jsonl")
 FAILURES = {"failure", "timed_out"}
@@ -52,15 +55,19 @@ def git(args: list[str], cwd: Path, check: bool = False) -> subprocess.Completed
     return result
 
 def pytest_gate(worktree: Path) -> tuple[bool, str, int]:
+    safe_env = os.environ.copy()
+    for key in list(safe_env):
+        if key.startswith(("GH_", "GITHUB_", "ACTIONS_", "AWS_", "AZURE_", "GOOGLE_")):
+            safe_env.pop(key, None)
     collect = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q"],
-        cwd=worktree, text=True, capture_output=True, timeout=900)
+        cwd=worktree, env=safe_env, text=True, capture_output=True, timeout=900)
     output = collect.stdout + "\n" + collect.stderr
     match = re.search(r"(\d+)\s+tests?\s+collected", output)
     count = int(match.group(1)) if match else 0
     if collect.returncode != 0 or count < 1:
         return False, "TEST_COLLECTION_FAILED\n" + output[-8000:], count
     run = subprocess.run([sys.executable, "-m", "pytest", "-q", "--tb=short"],
-        cwd=worktree, text=True, capture_output=True, timeout=2400)
+        cwd=worktree, env=safe_env, text=True, capture_output=True, timeout=2400)
     return run.returncode == 0, redact(run.stdout + "\n" + run.stderr), count
 
 def list_broken(limit: int) -> list[dict[str, Any]]:
@@ -144,6 +151,28 @@ def root_cause(pr: dict[str, Any], log: str) -> list[str]:
     if "assertionerror" in text or "failed" in text: categories.append("test_regression")
     return categories or (["blocked_workflow_approval"] if pr["blocked_checks"] else ["unclassified_ci_failure"])
 
+def worktree_status(worktree: Path) -> str:
+    return git(["status", "--porcelain", "--untracked-files=all"], worktree).stdout
+
+
+def push_repair_branch(repo_root: Path, branch_name: str) -> None:
+    if not TOKEN:
+        raise HealerError("Repair token is unavailable for the post-verification push.")
+    with tempfile.TemporaryDirectory(prefix="buddy-git-auth-") as tmp:
+        askpass = Path(tmp) / "askpass.sh"
+        askpass.write_text(
+            '#!/bin/sh\\ncase "$1" in *Username*) echo x-access-token ;; *) echo "$BUDDY_GIT_TOKEN" ;; esac\\n',
+            encoding="utf-8",
+        )
+        askpass.chmod(0o700)
+        env = {**os.environ, "GIT_ASKPASS": str(askpass), "GIT_TERMINAL_PROMPT": "0",
+               "BUDDY_GIT_TOKEN": TOKEN}
+        result = subprocess.run(["git", "push", "origin", f"{branch_name}:{branch_name}"],
+                                cwd=repo_root, env=env, text=True, capture_output=True, timeout=180)
+        if result.returncode:
+            raise HealerError("Isolated repair branch push failed: " + result.stderr[-1500:])
+
+
 def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
     result = {"pr": pr["number"], "status": "escalated", "strategies": []}
     if pr["blocked_checks"]:
@@ -181,7 +210,11 @@ def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
                                       text=True, capture_output=True, timeout=300)
                 if lint.returncode == 0 and git(["diff", "--quiet"], wt).returncode != 0:
                     result["strategies"].append("ruff_fix_changed_python_files")
+            candidate_status = worktree_status(wt)
             passed, test_log, count = pytest_gate(wt)
+            if worktree_status(wt) != candidate_status:
+                result["reason"] = "test_execution_modified_worktree"
+                return result
             if not passed:
                 result.update(reason="sandbox_test_gate_failed_or_empty",
                               root_causes=root_cause(pr, test_log), trace_tail=test_log[-3000:])
@@ -199,7 +232,11 @@ def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
                 verified_commit_sha=verified_sha, root_cause_categories=categories,
                 failure_traceback=trace, verified_patch=patch,
                 collected_tests=count, pytest_exit_code=0)
+            final_status = worktree_status(wt)
             passed, final_log, final_count = pytest_gate(wt)
+            if worktree_status(wt) != final_status:
+                result["reason"] = "post_distillation_tests_modified_worktree"
+                return result
             if not passed:
                 result.update(reason="post_distillation_test_gate_failed", trace_tail=final_log[-3000:])
                 return result
@@ -207,7 +244,7 @@ def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
             git(["add", "-u"], wt, check=True)
             git(["commit", "-m", f"fix(healer): verified repair for PR #{pr['number']}"], wt, check=True)
             git(["branch", "-f", repair_branch, "HEAD"], repo_root, check=True)
-            git(["push", "origin", f"{repair_branch}:{repair_branch}"], repo_root, check=True)
+            push_repair_branch(repo_root, repair_branch)
             created = api("/pulls", "POST", {"title": f"Verified repair for PR #{pr['number']}: {', '.join(categories)}",
                 "head": repair_branch, "base": pr["branch"], "draft": True,
                 "body": (f"Isolated repair for PR #{pr['number']}.\n\n"
