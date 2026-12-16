@@ -1,5 +1,5 @@
-from pathlib import Path
 import os
+from pathlib import Path
 import subprocess
 import sys
 
@@ -20,9 +20,9 @@ def test_strip_process_secrets_removes_dedicated_and_common_credentials(monkeypa
     monkeypatch.setenv("GH_TOKEN", "test-gh-token")
     strip_process_secrets()
     assert "BUDDY_HEALER_TOKEN" not in os.environ
-    assert "OPENAI_API_KEY" not in __import__("os").environ
-    assert "AWS_SECRET_ACCESS_KEY" not in __import__("os").environ
-    assert "GH_TOKEN" not in __import__("os").environ
+    assert "OPENAI_API_KEY" not in os.environ
+    assert "AWS_SECRET_ACCESS_KEY" not in os.environ
+    assert "GH_TOKEN" not in os.environ
 
 
 def test_workflow_passes_the_dedicated_secret_name() -> None:
