@@ -53,9 +53,14 @@ jobs:
           python -m tools.buddy_complaint_intake \
             --input artifacts/open-issues.json \
             --repository "${GITHUB_REPOSITORY}" \
-            --out artifacts/buddy-complaint-operations.json \\
+            --out artifacts/buddy-complaint-operations.json \
             --bootcamp-out artifacts/buddy-complaint-learning-queue.json
-      - name: Prepare owner-reviewed Bootcamp learning requests\n        run: |\n          python -m buddy.bootcamp.portfolio_repair_intake \\\n            --queue artifacts/buddy-complaint-learning-queue.json \\\n            --out artifacts/buddy-complaint-learning-requests.json\n      - name: Validate complaint register and focused tests
+      - name: Prepare owner-reviewed Bootcamp learning requests
+        run: |
+          python -m buddy.bootcamp.portfolio_repair_intake \
+            --queue artifacts/buddy-complaint-learning-queue.json \
+            --out artifacts/buddy-complaint-learning-requests.json
+      - name: Validate complaint register and focused tests
         run: |
           python -m json.tool artifacts/buddy-complaint-operations.json > /dev/null
           python -m unittest tests.test_buddy_complaint_intake
