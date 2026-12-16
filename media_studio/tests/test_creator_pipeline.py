@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import stat
+from dataclasses import replace
 
 import pytest
 
@@ -101,6 +102,18 @@ def pipeline(tmp_path, store, renderer=None, models=None, asset_rights=None):
         db_path=tmp_path / "jobs.db",
         artifact_root=tmp_path / "artifacts",
     )
+
+
+def test_identity_generation_requires_explicit_disclosure_and_attribution(tmp_path):
+    store = build_store(tmp_path)
+    grant(store)
+    service = pipeline(tmp_path, store)
+    incomplete = replace(request(), synthetic_disclosure_text="")
+    with pytest.raises(CreatorAuthorizationError, match="asset consent"):
+        service.submit(
+            tenant_id="tenant-1", authenticated_owner_id="creator-1",
+            idempotency_key="missing-disclosure", request=incomplete,
+        )
 
 
 def test_submit_execute_persists_artifacts_and_provenance_manifest(tmp_path):
