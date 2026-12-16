@@ -1,0 +1,46 @@
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+WORKFLOW = ROOT / ".github/workflows/buddy-complaint-repair.yml"
+INTAKE_WORKFLOW = ROOT / ".github/workflows/buddy-complaint-intake.yml"
+
+
+class BuddyComplaintRepairWorkflowTests(unittest.TestCase):
+    def test_repair_workflow_is_manual_only_and_requires_approval(self):
+        source = WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("workflow_dispatch:", source)
+        self.assertNotIn("\n  issues:", source)
+        self.assertNotIn("\n  issue_comment:", source)
+        self.assertIn("environment:", source)
+        self.assertIn("name: buddy-complaint-repair-approval", source)
+        self.assertIn("vars.BUDDY_COMPLAINT_REPAIR_ENABLED == 'true'", source)
+        self.assertIn("buddy-safe-repair-approved", source)
+        self.assertIn("buddy-repair:generated-index", source)
+
+    def test_repair_workflow_uses_only_the_existing_safe_repair_and_review_branch(self):
+        source = WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("python -m tools.buddy_safe_repair", source)
+        self.assertIn("tests.test_buddy_safe_repair", source)
+        self.assertIn("git switch -c", source)
+        self.assertIn("git push", source)
+        self.assertNotIn("gh pr merge", source)
+        self.assertNotIn("gh issue close", source)
+        self.assertNotIn("pull_request:", source)
+        self.assertNotIn("openai", source.lower())
+        self.assertNotIn("ANTHROPIC_API_KEY", source)
+
+    def test_issue_intake_is_read_only_and_never_runs_issue_text(self):
+        source = INTAKE_WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("contents: read", source)
+        self.assertIn("issues: read", source)
+        self.assertNotIn("contents: write", source)
+        self.assertNotIn("pull-requests: write", source)
+        self.assertNotIn("gh issue close", source)
+        self.assertIn("GITHUB_EVENT_NAME", source)
+        self.assertIn("triggering_comment", source)
+
+
+if __name__ == "__main__":
+    unittest.main()
