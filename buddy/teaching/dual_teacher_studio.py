@@ -59,6 +59,7 @@ class LessonArtifact:
     source_license: str | None = None
     source_provenance: str | None = None
     privacy_reviewed: bool = False
+    attribution_notice: str | None = None
 
 
 class ConsentError(PermissionError):
@@ -84,7 +85,7 @@ class DualTeacherEngine:
         consent_key: bytes | None = None,
         voice_backend: Callable[[str, Path, Path], Path] | None = None,
         avatar_backend: Callable[[str, Path, Path], Path] | None = None,
-        asset_resolver: Callable[[str], Path] | None = None,
+        asset_resolver: Callable[[str, str], Path] | None = None,
     ) -> None:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -190,6 +191,26 @@ class DualTeacherEngine:
             )
         return record
 
+    def register_teacher_asset_file(
+        self,
+        owner_user_id: str,
+        grantee_user_id: str,
+        asset_type: AssetType,
+        asset_path: str | Path,
+        commercial_rights: bool = False,
+    ) -> IdentityConsentRecord:
+        """Register consent against the digest of an existing trusted source file."""
+        source = Path(asset_path)
+        if not source.is_file() or source.stat().st_size == 0:
+            raise ValueError("source asset must be an existing non-empty file")
+        return self.register_teacher_asset(
+            owner_user_id,
+            grantee_user_id,
+            asset_type,
+            source.read_bytes(),
+            commercial_rights=commercial_rights,
+        )
+
     def approve_consent(self, consent_id: str, owner_user_id: str, *, owner_authenticated: bool = False) -> bool:
         if not owner_authenticated:
             raise ConsentError("owner authentication is required before consent approval")
@@ -265,7 +286,9 @@ class DualTeacherEngine:
                 raise ConsentError(f"{asset_type} commercial generation denied: commercial rights were not granted")
             if self.asset_resolver is None:
                 raise MediaBackendError("no trusted source-asset resolver is configured; likeness generation is blocked")
-            source_asset = Path(self.asset_resolver(consent["asset_sha256"]))
+            source_asset = Path(
+                self.asset_resolver(consent["asset_sha256"], consent["owner_user_id"])
+            )
             if not source_asset.is_file() or not source_asset.stat().st_size:
                 raise MediaBackendError("trusted source asset is missing; likeness generation is blocked")
             source_digest = hashlib.sha256(source_asset.read_bytes()).hexdigest()
@@ -305,6 +328,7 @@ class DualTeacherEngine:
         source_license: str | None = None,
         source_provenance: str | None = None,
         privacy_reviewed: bool = False,
+        attribution_notice: str | None = None,
     ) -> LessonArtifact:
         if not topic.strip() or audience not in ("human", "ai_model", "both"):
             raise ValueError("topic and a supported audience are required")
@@ -323,6 +347,8 @@ class DualTeacherEngine:
                 raise ValueError("model dataset export requires source provenance")
             if not privacy_reviewed:
                 raise ValueError("model dataset export requires a completed privacy review")
+            if source_license == "CC-BY-4.0" and not (attribution_notice or "").strip():
+                raise ValueError("CC-BY-4.0 model data requires an attribution notice")
         lesson_id = "lsn_" + uuid.uuid4().hex
         self._local.pending_media = []
         media = {"audio_output_path": None, "avatar_video_path": None}
@@ -342,6 +368,7 @@ class DualTeacherEngine:
             source_license=source_license,
             source_provenance=source_provenance,
             privacy_reviewed=privacy_reviewed,
+            attribution_notice=attribution_notice,
         )
         payload = json.dumps(asdict(artifact), sort_keys=True, separators=(",", ":"))
         digest = hashlib.sha256(payload.encode()).hexdigest()
@@ -389,7 +416,8 @@ class DualTeacherEngine:
                     "metadata": {"lesson_id": lesson["lesson_id"], "topic": lesson["topic"],
                                  "evidence_sha256": row["evidence_sha256"], "split": split,
                                  "source_license": lesson["source_license"],
-                                 "source_provenance": lesson["source_provenance"]},
+                                 "source_provenance": lesson["source_provenance"],
+                                 "attribution_notice": lesson.get("attribution_notice")},
                 }, ensure_ascii=False) + "\n")
                 count += 1
         return count
