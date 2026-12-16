@@ -202,7 +202,7 @@ def test_recently_merged_prs_become_review_only_bootcamp_lessons(tmp_path):
     ):
         report=build_portfolio("DreamCo")
     assert report["summary"]["recently_merged_pull_request_count"] == 1
-    task=next(item for item in report["bootcamp_learning_queue"]["tasks"]
+    task=next(item for item in report["bootcamp_learning_queue"]
         if item["task_type"]=="merged_change_learning_candidate")
     assert task["merge_commit_sha"] == "a"*40
     assert task["merge_is_not_proof_of_success"] is True

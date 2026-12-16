@@ -191,7 +191,7 @@ class FolderVerdictTests(unittest.TestCase):
 
     def test_verdicts(self):
         v = audit.verdict
-        self.assertEqual(v({"code_files": 0}), "placeholder")
+        self.assertEqual(v({"code_files": 0}), "empty")
         self.assertEqual(v({"code_files": 4}), "untested")
         self.assertEqual(v({"code_files": 4, "tests": {"ran": True, "passed": 5, "failed": 0}}), "working")
         self.assertEqual(v({"code_files": 4, "tests": {"ran": True, "passed": 5, "failed": 1}}), "partial")
@@ -204,8 +204,8 @@ class FolderVerdictTests(unittest.TestCase):
         res = {
             "code": 1,
             "out": (
-                "FAILED tests/test_buddy_example.py::test_repair - AssertionError: mismatch\\n"
-                "ERROR tests/test_buddy_os_example.py::test_import - ImportError: missing dependency\\n"
+                "FAILED tests/test_buddy_example.py::test_repair - AssertionError: mismatch\n"
+                "ERROR tests/test_buddy_os_example.py::test_import - ImportError: missing dependency\n"
                 "== 1 failed, 107 passed, 1 error in 2.65s =="
             ),
             "err": "",
