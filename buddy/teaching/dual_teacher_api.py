@@ -68,6 +68,10 @@ class VoiceRequest(BaseModel):
     reference_text: str = Field(min_length=1, max_length=4000)
     purpose: str = Field(default="persona", pattern="^(persona|creator_video|social|commercials)$")
     commercial_use: bool = False
+    channel: str | None = Field(default=None, max_length=128)
+    territory: str | None = Field(default=None, max_length=128)
+    synthetic_disclosure_text: str = Field(min_length=1, max_length=1000)
+    attribution_text: str = Field(min_length=1, max_length=1000)
     asset_name: str = Field(default="reference.wav", min_length=1, max_length=128)
 
 
@@ -426,12 +430,16 @@ def create_dual_teacher_router(
         principal: AuthenticatedPrincipal = Depends(principal_dependency),
         studio: VoiceStudio = Depends(voice_studio_dependency),
     ):
+        if req.commercial_use and (not req.channel or not req.territory):
+            raise HTTPException(status_code=422, detail="Commercial voice use requires an authorized channel and territory.")
         try:
             generated = studio.synthesize(
                 tenant_id=principal.tenant_id, authenticated_requester_id=principal.user_id,
                 voice_asset_id=req.asset_id, text=req.text, purpose=req.purpose,
                 require_commercial=req.commercial_use, asset_name=req.asset_name,
-                reference_text=req.reference_text,
+                reference_text=req.reference_text, channel=req.channel, territory=req.territory,
+                synthetic_disclosure_provided=bool(req.synthetic_disclosure_text.strip()),
+                attribution_included=bool(req.attribution_text.strip()),
             )
         except ConsentPolicyError as exc:
             raise HTTPException(status_code=403, detail="Voice consent does not authorize this operation.") from exc
@@ -439,7 +447,9 @@ def create_dual_teacher_router(
             raise HTTPException(status_code=503, detail=f"Voice backend unavailable or output invalid: {type(exc).__name__}") from exc
         return {"sha256": generated.sha256, "sample_rate": generated.sample_rate,
                 "channels": generated.channels, "duration_seconds": generated.duration_seconds,
-                "model_id": generated.model_id, "audio_base64": __import__("base64").b64encode(generated.audio).decode("ascii")}
+                "model_id": generated.model_id, "audio_base64": base64.b64encode(generated.audio).decode("ascii"),
+                "synthetic_disclosure": req.synthetic_disclosure_text,
+                "attribution": req.attribution_text}
 
     @router.post("/consent/{asset_id}/revoke")
     def revoke_consent(
