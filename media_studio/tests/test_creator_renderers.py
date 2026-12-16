@@ -20,6 +20,11 @@ from services.creator_renderers import MOSS_MODEL_ID, MossVoiceoverRenderer
 from services.voice_studio import VoiceStudio
 
 
+@pytest.fixture(autouse=True)
+def local_test_signing_mode(monkeypatch):
+    monkeypatch.setenv("BUDDY_SIGNING_MODE", "local_test")
+
+
 def pcm_wav(duration_seconds: float, sample_rate: int = 24000) -> bytes:
     buffer = BytesIO()
     frame_count = int(duration_seconds * sample_rate)
@@ -103,6 +108,8 @@ def test_moss_voiceover_renderer_runs_through_voice_studio_and_creator_pipeline(
         duration_seconds=30,
         commercial_intent=True,
         script_text="Welcome to DreamCo. Create anything you can imagine.",
+        attribution_text="Attribution for the consenting voice owner.",
+        synthetic_disclosure_text="This media contains AI-generated voice content.",
     )
     job = pipeline.submit(
         tenant_id="tenant-1",
