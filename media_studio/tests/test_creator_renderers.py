@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import math
 import struct
 import wave
@@ -62,6 +63,7 @@ def build_voice_studio(tmp_path):
         consent_verifier=lambda subject, attestation, context: attestation == "owner confirms voice use",
         signer=LocalHmacSigner(b"v" * 32),
     )
+    reference_audio = pcm_wav(1.5)
     store.create_self_consent(
         tenant_id="tenant-1",
         authenticated_subject_id="creator-1",
@@ -71,13 +73,17 @@ def build_voice_studio(tmp_path):
         allowed_operations=["enroll", "generate"],
         commercial_permitted=True,
         consent_attestation="owner confirms voice use",
+        asset_sha256=hashlib.sha256(reference_audio).hexdigest(),
+        asset_name="reference.wav",
+        attribution_required=False,
+        synthetic_disclosure_required=False,
     )
     store.store_encrypted_asset(
         tenant_id="tenant-1",
         authenticated_owner_id="creator-1",
         asset_id="voice-1",
         asset_name="reference.wav",
-        plaintext=pcm_wav(1.5),
+        plaintext=reference_audio,
         purpose="commercials",
     )
     return store, VoiceStudio(store, FakeMossEngine())
@@ -103,6 +109,7 @@ def test_moss_voiceover_renderer_runs_through_voice_studio_and_creator_pipeline(
         duration_seconds=30,
         commercial_intent=True,
         script_text="Welcome to DreamCo. Create anything you can imagine.",
+        reference_text="Welcome to DreamCo. This is the authorized voice sample transcript.",
     )
     job = pipeline.submit(
         tenant_id="tenant-1",
