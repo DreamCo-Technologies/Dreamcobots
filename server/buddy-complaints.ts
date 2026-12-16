@@ -1,0 +1,70 @@
+import { createHash } from "node:crypto";
+import { z } from "zod";
+
+export const buddyComplaintSubmissionSchema = z.object({
+  title: z.string().trim().min(5).max(160),
+  details: z.string().trim().min(10).max(4000),
+  expectedBehavior: z.string().trim().max(1500).optional(),
+  actualBehavior: z.string().trim().max(1500).optional(),
+  reproductionSteps: z.string().trim().max(2000).optional(),
+  area: z.enum(["buddy", "bot_fleet", "website", "api", "data", "other"]).default("other"),
+  severity: z.enum(["low", "normal", "high", "critical"]).default("normal"),
+  consentToDiagnostics: z.boolean().default(false),
+}).strict();
+
+export type BuddyComplaintSubmission = z.infer<typeof buddyComplaintSubmissionSchema>;
+
+const REDACTIONS: Array<[RegExp, string]> = [
+  [/\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/gi, "[REDACTED_SECRET]"],
+  [/\b(?:api[_-]?key|access[_-]?token|secret|password)\s*[:=]\s*[^\s,;]+/gi, "[REDACTED_CREDENTIAL]"],
+  [/\bBearer\s+[A-Za-z0-9._~+/-]{12,}/gi, "Bearer [REDACTED_TOKEN]"],
+  [/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[REDACTED_EMAIL]"],
+  [/(?<!\d)(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?!\d)/g, "[REDACTED_PHONE]"],
+  [/\b\d{3}-\d{2}-\d{4}\b/g, "[REDACTED_IDENTIFIER]"],
+];
+
+export function redactComplaintText(value: string | undefined): string {
+  let result = (value ?? "").slice(0, 4000);
+  for (const [pattern, replacement] of REDACTIONS) result = result.replace(pattern, replacement);
+  return result.trim();
+}
+
+export function buildBuddyComplaintRecord(
+  ownerId: string,
+  submission: BuddyComplaintSubmission,
+  submittedAt = new Date().toISOString(),
+) {
+  const safe = {
+    title: redactComplaintText(submission.title),
+    details: redactComplaintText(submission.details),
+    expectedBehavior: redactComplaintText(submission.expectedBehavior),
+    actualBehavior: redactComplaintText(submission.actualBehavior),
+    reproductionSteps: redactComplaintText(submission.reproductionSteps),
+  };
+  const normalized = [safe.title, safe.details].join(" ").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const recordKey = createHash("sha256").update(ownerId).update("\0").update(normalized).digest("hex").slice(0, 32);
+  return {
+    recordKey,
+    payload: {
+      schema: "dreamco.buddy.user_complaint.v1",
+      caseId: `BC-${recordKey}`,
+      ...safe,
+      area: submission.area,
+      severity: submission.severity,
+      consentToDiagnostics: submission.consentToDiagnostics,
+      submittedAt,
+      occurrenceCount: 1,
+      lifecycle: "detected",
+      reproductionStatus: "not_attempted",
+      repairStatus: "not_started",
+      verificationStatus: "not_run",
+      trainingEligible: false,
+      source: "authenticated_buddy_client",
+      privacy: {
+        commonSecretsAndContactIdentifiersRedacted: true,
+        ownerScoped: true,
+        rawRequestNotLogged: true,
+      },
+    },
+  };
+}
