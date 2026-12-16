@@ -2,8 +2,15 @@ name: Run Everything Now
 on:
   workflow_dispatch:
     inputs:
-      mode: {description: "quick, standard, or maximum", required: false, default: "standard"}
+      mode:
+        description: "quick, standard, or maximum"
+        required: true
+        default: maximum
+        type: choice
+        options: [quick, standard, maximum]
 permissions: {contents: read, issues: write, actions: read}
+env:
+  GITHUB_TOKEN: ${{ github.token }}
 concurrency:
   group: "run-everything-now-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && 'manual' || 'automatic' }}"
   cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
@@ -22,7 +29,7 @@ jobs:
       - name: Install dependencies
         run: |
           npm ci
-          python3 -m pip install --disable-pip-version-check openpyxl
+          python3 -m pip install --disable-pip-version-check openpyxl pyyaml
       - name: Validate Run Everything mode dependency plans
         run: python3 -m unittest discover -s tests -p 'test_run_everything_now.py' -v
       - name: Refresh generated verification contracts
@@ -108,6 +115,9 @@ jobs:
           name: run-everything-now-${{ github.run_id }}
           path: |
             config/generated/*.json
+            artifacts/workflow-inventory.json
+            reports/ACTIONS_HEALTH_REPORT.md
+            reports/ACTIONS_LIVE_HEALTH.md
             reports/RUN_EVERYTHING_NOW.md
             reports/LEGACY_BOT_RECOVERY.md
             reports/LEGACY_BOT_PROMOTION_BACKLOG.md
