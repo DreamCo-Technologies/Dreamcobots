@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Every open GitHub issue in Dreamcobots is inventoried as a possible complaint or defect report. Intake runs when an issue is opened, edited, reopened or labeled, every four hours, and on manual dispatch. It emits a privacy-minimized, deduplicated case register as a 90-day Actions artifact.
+Every open GitHub issue in Dreamcobots is inventoried as a possible complaint or defect report. Intake runs when an issue is opened, edited, reopened or labeled, every four hours, and on manual dispatch. It emits a privacy-minimized, deduplicated case register as a 90-day Actions artifact. For an `issue_comment` event, the triggering comment is also considered for classification and fingerprinting; comment text is never persisted in the artifact.
 
 ## Lifecycle
 
@@ -31,9 +31,17 @@ Every open GitHub issue in Dreamcobots is inventoried as a possible complaint or
 
 This implementation has two separate intake paths: (1) the authenticated Buddy application API at POST/GET /api/buddy/complaints, which stores privacy-minimized complaints in the existing owner-scoped PostgreSQL Command Center record table; and (2) the GitHub issue workflow, which inventories repository issues into a 90-day Actions artifact. User-account complaints are isolated by verified OAuth owner ID and are never published into the public GitHub artifact. The static GitHub Pages Command Center cannot call the private API unless served from the authenticated application backend origin. External support inboxes and other customer-app deployments still require separately authorized adapters.
 
-## Authenticated Buddy application API\n\n- POST /api/buddy/complaints requires a verified OAuth session and same-origin request, validates bounded fields, redacts common credentials/contact identifiers, and stores the case in owner-scoped PostgreSQL.\n- GET /api/buddy/complaints returns only the signed-in owner\'s latest 100 complaint records.\n- Repeated matching reports from the same owner are deduplicated by a stable fingerprint; different owners receive different keys.\n- The optional diagnostics consent flag authorizes follow-up diagnostic questions only; it does not authorize device access, file access, or background telemetry.\n- The API does not automatically read conversations, messages, device data, or uploaded files.\n\n## Local verification
+## Authenticated Buddy application API
+
+- POST /api/buddy/complaints requires a verified OAuth session and same-origin request, validates bounded fields, redacts common credentials/contact identifiers, and stores the case in owner-scoped PostgreSQL.
+- GET /api/buddy/complaints returns only the signed-in owner's latest 100 complaint records.
+- Repeated matching reports from the same owner are deduplicated by a stable fingerprint; different owners receive different keys.
+- The optional diagnostics consent flag authorizes follow-up diagnostic questions only; it does not authorize device access, file access, or background telemetry.
+- The API does not automatically read conversations, messages, device data, or uploaded files.
+
+## Local verification
 
 Run:
 
-    python -m tools.buddy_complaint_intake --input open-issues.json --repository DreamCo-Technologies/Dreamcobots --out reports/buddy-complaint-operations.json
+    python -m tools.buddy_complaint_intake --input open-issues.json --repository DreamCo-Technologies/Dreamcobots --out reports/buddy-complaint-operations.json --bootcamp-out reports/buddy-complaint-learning-queue.json
     python -m unittest tests.test_buddy_complaint_intake
