@@ -63,6 +63,24 @@ def inventory(root: Path) -> dict:
     }
 
 
+def classify_workflow(name: str, path: str) -> str:
+    value = (name + " " + path).lower()
+    groups = {
+        "security_and_supply_chain": ("security", "secret", "dependabot", "codeql", "supply", "license", "sbom"),
+        "testing_and_verification": ("test", "verify", "verification", "e2e", "smoke", "quality", "matrix", "benchmark"),
+        "training_and_model_evaluation": ("train", "model", "distill", "learning", "bootcamp", "curriculum", "masterbot"),
+        "release_and_deployment": ("deploy", "release", "publish", "pages", "package", "production"),
+        "observability_and_recovery": ("health", "monitor", "watch", "failure", "incident", "recovery", "repair", "audit"),
+        "data_and_curriculum": ("data", "dataset", "onet", "catalog", "course", "lesson"),
+        "maintenance_and_automation": ("sync", "cleanup", "stale", "automation", "schedule", "refresh"),
+        "pull_request_and_ci": ("pull", "pr-", "ci", "build", "lint", "typecheck"),
+    }
+    for group, keywords in groups.items():
+        if any(word in value for word in keywords):
+            return group
+    return "specialized_or_unclassified"
+
+
 def workflow_inventory(root: Path) -> dict:
     directory = root / ".github" / "workflows"
     rows = []
@@ -74,6 +92,7 @@ def workflow_inventory(root: Path) -> dict:
             rows.append({
                 "path": path.relative_to(root).as_posix(),
                 "sha256": hashlib.sha256(raw.encode()).hexdigest(),
+                "system_group": classify_workflow(path.stem, path.as_posix()),
                 "lines": len(raw.splitlines()),
                 "name": next((line.split(":", 1)[1].strip().strip("'\\"") for line in raw.splitlines() if line.startswith("name:")), path.stem),
                 "has_schedule": "schedule:" in raw,
@@ -90,6 +109,7 @@ def workflow_inventory(root: Path) -> dict:
         "without_concurrency": [row["path"] for row in rows if not row["has_concurrency"]],
         "without_timeout": [row["path"] for row in rows if not row["has_timeout"]],
         "without_artifact_upload": [row["path"] for row in rows if not row["has_artifact_upload"]],
+        "system_groups": {group: sum(1 for row in rows if row["system_group"] == group) for group in sorted({row["system_group"] for row in rows})},
         "workflows": rows,
         "consolidation_policy": "Inventory and classify before changing triggers or disabling workflows; preserve branch protection, required checks, schedules, secrets, permissions, and unique release duties.",
     }
