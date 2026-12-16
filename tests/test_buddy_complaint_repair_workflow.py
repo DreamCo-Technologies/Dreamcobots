@@ -8,7 +8,7 @@ INTAKE_WORKFLOW = ROOT / ".github/workflows/buddy-complaint-intake.yml"
 
 
 class BuddyComplaintRepairWorkflowTests(unittest.TestCase):
-    def test_repair_workflow_is_manual_only_and_requires_approval(self):
+    def test_complaint_repair_dispatch_requires_approval_and_labels(self):
         source = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:", source)
         self.assertIn("inputs.complaint_issue_number", source)
