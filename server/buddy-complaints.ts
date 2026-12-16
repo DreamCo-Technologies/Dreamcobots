@@ -21,6 +21,15 @@ const REDACTIONS: Array<[RegExp, string]> = [
   [/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[REDACTED_EMAIL]"],
   [/(?<!\d)(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?!\d)/g, "[REDACTED_PHONE]"],
   [/\b\d{3}-\d{2}-\d{4}\b/g, "[REDACTED_IDENTIFIER]"],
+  [/-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/gi, "[REDACTED_PRIVATE_KEY]"],
+  [/\bAKIA[0-9A-Z]{16}\b/g, "[REDACTED_AWS_KEY]"],
+  [/\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9_-]{16,}\b/gi, "[REDACTED_STRIPE_KEY]"],
+  [/\bsk-(?:proj|ant)-[A-Za-z0-9_-]{16,}\b/gi, "[REDACTED_MODEL_API_KEY]"],
+  [/\b(?:xox[baprs])-[A-Za-z0-9-]{10,}\b/gi, "[REDACTED_SLACK_TOKEN]"],
+  [/\b(?:glpat-[A-Za-z0-9_-]{20,}|npm_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,})\b/gi, "[REDACTED_PROVIDER_TOKEN]"],
+  [/\bAIza[0-9A-Za-z_-]{30,}\b/g, "[REDACTED_GOOGLE_KEY]"],
+  [/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g, "[REDACTED_JWT]"],
+  [/\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?):\/\/[^\s]+/gi, "[REDACTED_CONNECTION_STRING]"],
 ];
 
 export function redactComplaintText(value: string | undefined): string {
