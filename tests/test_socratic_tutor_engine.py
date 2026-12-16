@@ -2,7 +2,7 @@ from buddy.teaching.socratic_tutor_engine import Grade, SocraticTutorEngine
 
 
 def make_session(engine, tenant="t1", student="s1"):
-    engine.ingest_course_note(tenant_id=tenant, student_id=student, course_id="CS101",
+    engine.ingest_course_note(tenant_id=tenant, course_id="CS101",
         topic_name="Binary Search", content="The invariant preserves the candidate interval.",
         source_ref="owned:cs101/week2.md")
     return engine.start_session(tenant_id=tenant, student_id=student, course_id="CS101",
