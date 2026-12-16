@@ -61,7 +61,7 @@ The current main tree inspected for this refresh contains **2,011 tracked Markdo
 | Existing location | Files | Main role |
 |---|---:|---|
 | `bots/` | 1,120 | Specialist bot profiles and role descriptions |
-| `docs/` | 442 | Architecture, engineering, operations, governance, product and learning documentation |
+| `docs/` | 445 | Architecture, engineering, operations, governance, product and learning documentation |
 | `study_packs/` | 78 | Structured curricula, lessons, drills and evaluation material |
 | `reports/` | 67 | Audits, status snapshots, evidence and generated reports |
 | `buddy/` | 38 | Buddy runtime, bootcamp, learning, autonomy and specialist subsystems |
