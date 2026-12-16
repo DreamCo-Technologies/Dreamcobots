@@ -37,7 +37,7 @@ def test_pytest_gate_keeps_runner_temp_dirs_outside_source_snapshot(tmp_path: Pa
         return real_run(args, *positional, **kwargs)
 
     monkeypatch.setattr(subprocess, "run", fake_run)
-    (tmp_path / "sample.py").write_text("VALUE = 1\\n", encoding="utf-8")
+    (tmp_path / "sample.py").write_text("VALUE = 1", encoding="utf-8")
     passed, output, count = pytest_gate(tmp_path)
     assert passed
     assert count == 1
