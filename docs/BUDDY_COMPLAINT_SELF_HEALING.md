@@ -41,13 +41,13 @@ This implementation has two separate intake paths: (1) the authenticated Buddy a
 
 ## Approval-gated repair path
 
-The separate `.github/workflows/buddy-complaint-repair.yml` workflow is manual-only. It is not triggered by issue text or comments. Before it can run, repository administrators must:
+The existing `.github/workflows/buddy-ci-safe-repair.yml` workflow now accepts an optional manual complaint issue number; this extends the existing repair lane rather than creating a second repair control plane. It is not triggered by issue text or comments. Before it can run, repository administrators must:
 
 1. Create the `buddy-safe-repair-approved` label and the `buddy-repair:generated-index` label.
 2. Configure the `buddy-complaint-repair-approval` GitHub Environment with required reviewers.
 3. Set the repository Actions variable `BUDDY_COMPLAINT_REPAIR_ENABLED=true` only after that environment protection is configured.
 
-A maintainer first investigates an issue, applies both labels only when the defect is a generated-index drift, then manually dispatches the workflow with that issue number. The workflow checks the labels again, runs only `tools/buddy_safe_repair.py` and its fixed command allowlist, verifies regenerated artifacts and regression tests, and pushes a review branch. It never creates a merge, closes an issue, or changes arbitrary source files.
+A maintainer first investigates an issue, applies both labels only when the defect is a generated-index drift, configures the `buddy-complaint-repair-approval` environment with required reviewers, sets `BUDDY_COMPLAINT_REPAIR_ENABLED=true`, then manually dispatches the existing safe-repair workflow with that issue number. The workflow checks the labels again, requires the protected environment approval, runs only `tools/buddy_safe_repair.py` and its fixed command allowlist, verifies regenerated artifacts and regression tests, and pushes a review branch. It never creates a merge, closes an issue, or changes arbitrary source files.
 
 This path is intentionally limited to deterministic generated-index repairs. All other complaint classes remain in triage/escalation until a separate isolated source-repair executor with reproducible regression tests, per-repository policy, reviewer approval, and exact-commit evidence is implemented. The private authenticated Buddy complaint API stores user complaints, but a private-complaint-to-repair-worker adapter is not yet connected; those cases remain recorded as detected until an authorized support/repair workflow is deployed.
 
