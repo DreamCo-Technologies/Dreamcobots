@@ -17,7 +17,14 @@ from buddy.teaching.dual_teacher_api import create_dual_teacher_router
 from buddy.teaching.dual_teacher_studio import DualTeacherEngine
 
 
-@dataclass(frozen=True)\nclass DualTeacherPrincipal:\n    tenant_id: str\n    user_id: str\n    roles: tuple[str, ...]\n\n\ndef authenticated_principal(request: Request) -> DualTeacherPrincipal:
+@dataclass(frozen=True)
+class DualTeacherPrincipal:
+    tenant_id: str
+    user_id: str
+    roles: tuple[str, ...]
+
+
+def authenticated_principal(request: Request) -> DualTeacherPrincipal:
     user = request.scope.get("user")
     if user is None or not bool(getattr(user, "is_authenticated", False)):
         raise HTTPException(status_code=401, detail="A verified upstream login is required.")
@@ -25,7 +32,10 @@ from buddy.teaching.dual_teacher_studio import DualTeacherEngine
     user_id = getattr(user, "user_id", None) or getattr(user, "id", None)
     if not isinstance(tenant_id, str) or not tenant_id.strip() or not isinstance(user_id, str) or not user_id.strip():
         raise HTTPException(status_code=401, detail="Authenticated identity is missing tenant/user claims.")
-    roles = getattr(user, "roles", ())\n    if isinstance(roles, str):\n        roles = (roles,)\n    return DualTeacherPrincipal(tenant_id=tenant_id, user_id=user_id, roles=tuple(str(role) for role in roles))
+    roles = getattr(user, "roles", ())
+    if isinstance(roles, str):
+        roles = (roles,)
+    return DualTeacherPrincipal(tenant_id=tenant_id, user_id=user_id, roles=tuple(str(role) for role in roles))
 
 
 def _service(request: Request, name: str):
