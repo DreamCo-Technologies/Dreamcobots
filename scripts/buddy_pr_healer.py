@@ -161,7 +161,9 @@ def push_repair_branch(repo_root: Path, branch_name: str) -> None:
     with tempfile.TemporaryDirectory(prefix="buddy-git-auth-") as tmp:
         askpass = Path(tmp) / "askpass.sh"
         askpass.write_text(
-            '#!/bin/sh\\ncase "$1" in *Username*) echo x-access-token ;; *) echo "$BUDDY_GIT_TOKEN" ;; esac\\n',
+            "#!/bin/sh" + chr(10)
+            + 'case "$1" in *Username*) echo x-access-token ;; *) echo "$BUDDY_GIT_TOKEN" ;; esac'
+            + chr(10),
             encoding="utf-8",
         )
         askpass.chmod(0o700)
