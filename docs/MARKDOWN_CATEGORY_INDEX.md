@@ -1,0 +1,2276 @@
+# DreamCo / Buddy Markdown Category Index
+
+**2010 tracked Markdown files · 51 top-level categories**
+
+Generated navigation only: every tracked `.md` and `.mdx` file is linked in its existing repository location. This index does not move, rename, delete, or merge source documents.
+
+## Categories
+
+- [**.agents** (11)](#cat-agents) — Agent instructions and working context
+- [**.github** (21)](#cat-github) — Repository instructions, contribution templates and workflow guidance
+- [**AGENTS.md** (1)](#cat-agents-md) — Repository documents.
+- [**ARCHITECTURE.md** (1)](#cat-architecture-md) — Repository documents.
+- [**benchmarks** (6)](#cat-benchmarks) — Benchmark definitions and evaluation resources
+- [**bots** (1120)](#cat-bots) — Specialist bot profiles and role definitions
+- [**buddy** (39)](#cat-buddy) — Buddy runtime, learning, bootcamp, autonomy and specialist systems
+- [**BUDDY_ENGINEERING_INDEX.md** (1)](#cat-buddy-engineering-index-md) — Repository documents.
+- [**BUDDY_NEXT_CHAT_HANDOFF.md** (1)](#cat-buddy-next-chat-handoff-md) — Repository documents.
+- [**buddy_os** (1)](#cat-buddy-os) — Repository documents.
+- [**BUDDY.md** (1)](#cat-buddy-md) — Repository documents.
+- [**capabilities** (3)](#cat-capabilities) — Repository documents.
+- [**client** (1)](#cat-client) — Repository documents.
+- [**config** (2)](#cat-config) — Repository documents.
+- [**CONSOLIDATION.md** (1)](#cat-consolidation-md) — Repository documents.
+- [**CONTRIBUTING.md** (1)](#cat-contributing-md) — Repository documents.
+- [**courses** (1)](#cat-courses) — Repository documents.
+- [**data** (18)](#cat-data) — Knowledge, training datasets and data documentation
+- [**database** (1)](#cat-database) — Repository documents.
+- [**docs** (541)](#cat-docs) — Architecture, engineering, governance, product and operating documentation
+- [**DreamPayments** (2)](#cat-dreampayments) — Repository documents.
+- [**EASY_UPDATE.md** (1)](#cat-easy-update-md) — Repository documents.
+- [**eval** (4)](#cat-eval) — Repository documents.
+- [**evals** (1)](#cat-evals) — Repository documents.
+- [**evidence** (4)](#cat-evidence) — Evidence ledgers, certification and verification records
+- [**framework** (2)](#cat-framework) — Repository documents.
+- [**governance** (1)](#cat-governance) — Repository documents.
+- [**huggingface** (1)](#cat-huggingface) — Repository documents.
+- [**integration** (1)](#cat-integration) — Repository documents.
+- [**licenses** (1)](#cat-licenses) — Repository documents.
+- [**masterbots** (16)](#cat-masterbots) — MasterBot division and platform documentation
+- [**media_studio** (8)](#cat-media-studio) — Creator, media and rights workflows
+- [**models** (1)](#cat-models) — Repository documents.
+- [**money** (1)](#cat-money) — Repository documents.
+- [**money_os** (6)](#cat-money-os) — Money OS, financial workflow and revenue documentation
+- [**original-bots** (21)](#cat-original-bots) — Original and legacy bot records
+- [**plans** (2)](#cat-plans) — Repository documents.
+- [**README.md** (1)](#cat-readme-md) — Repository documents.
+- [**reports** (70)](#cat-reports) — Audits, generated reports, status snapshots and evidence
+- [**schemas** (1)](#cat-schemas) — Repository documents.
+- [**scoring-criteria.md** (1)](#cat-scoring-criteria-md) — Repository documents.
+- [**SECURITY.md** (1)](#cat-security-md) — Repository documents.
+- [**settings** (1)](#cat-settings) — Repository documents.
+- [**stages** (6)](#cat-stages) — Repository documents.
+- [**START_HERE.md** (1)](#cat-start-here-md) — Repository documents.
+- [**study_packs** (78)](#cat-study-packs) — Structured curricula, lessons, drills and evaluation material
+- [**study_plans** (1)](#cat-study-plans) — Repository documents.
+- [**SYSTEM_ARCHITECTURE.md** (1)](#cat-system-architecture-md) — Repository documents.
+- [**systems** (1)](#cat-systems) — System-level operating and integration documentation
+- [**THIRD_PARTY_NOTICES.md** (1)](#cat-third-party-notices-md) — Repository documents.
+- [**tools** (1)](#cat-tools) — Repository documents.
+
+<a id="cat-agents"></a>
+## .agents (11)
+
+- [ai-cost-optimization.md](../.agents/memory/ai-cost-optimization.md) — `.agents/memory/ai-cost-optimization.md`
+- [browser-cache-fix.md](../.agents/memory/browser-cache-fix.md) — `.agents/memory/browser-cache-fix.md`
+- [buddy-auth.md](../.agents/memory/buddy-auth.md) — `.agents/memory/buddy-auth.md`
+- [buddy-feature-routes.md](../.agents/memory/buddy-feature-routes.md) — `.agents/memory/buddy-feature-routes.md`
+- [codelabs-bot-icon.md](../.agents/memory/codelabs-bot-icon.md) — `.agents/memory/codelabs-bot-icon.md`
+- [express-vite-route-order.md](../.agents/memory/express-vite-route-order.md) — `.agents/memory/express-vite-route-order.md`
+- [github-push.md](../.agents/memory/github-push.md) — `.agents/memory/github-push.md`
+- [MEMORY.md](../.agents/memory/MEMORY.md) — `.agents/memory/MEMORY.md`
+- [service-worker-blank-page.md](../.agents/memory/service-worker-blank-page.md) — `.agents/memory/service-worker-blank-page.md`
+- [stripe-status.md](../.agents/memory/stripe-status.md) — `.agents/memory/stripe-status.md`
+- [tool-belt-upgrade.md](../.agents/memory/tool-belt-upgrade.md) — `.agents/memory/tool-belt-upgrade.md`
+
+<a id="cat-github"></a>
+## .github (21)
+
+- [buddy-debugger.agent.md](../.github/agents/buddy-debugger.agent.md) — `.github/agents/buddy-debugger.agent.md`
+- [china-us-tech-manufacturing-scout.agent.md](../.github/agents/china-us-tech-manufacturing-scout.agent.md) — `.github/agents/china-us-tech-manufacturing-scout.agent.md`
+- [easy-updater.agent.md](../.github/agents/easy-updater.agent.md) — `.github/agents/easy-updater.agent.md`
+- [grok-actions-operator.agent.md](../.github/agents/grok-actions-operator.agent.md) — `.github/agents/grok-actions-operator.agent.md`
+- [grok-buddy-bridge.agent.md](../.github/agents/grok-buddy-bridge.agent.md) — `.github/agents/grok-buddy-bridge.agent.md`
+- [grok-fleet-debugger.agent.md](../.github/agents/grok-fleet-debugger.agent.md) — `.github/agents/grok-fleet-debugger.agent.md`
+- [grok-legacy-placer.agent.md](../.github/agents/grok-legacy-placer.agent.md) — `.github/agents/grok-legacy-placer.agent.md`
+- [grok-md-compiler.agent.md](../.github/agents/grok-md-compiler.agent.md) — `.github/agents/grok-md-compiler.agent.md`
+- [grok-pr-pilot.agent.md](../.github/agents/grok-pr-pilot.agent.md) — `.github/agents/grok-pr-pilot.agent.md`
+- [grok-repo-scanner.agent.md](../.github/agents/grok-repo-scanner.agent.md) — `.github/agents/grok-repo-scanner.agent.md`
+- [grok-research.agent.md](../.github/agents/grok-research.agent.md) — `.github/agents/grok-research.agent.md`
+- [grok-safety-gate.agent.md](../.github/agents/grok-safety-gate.agent.md) — `.github/agents/grok-safety-gate.agent.md`
+- [grok-systems-builder.agent.md](../.github/agents/grok-systems-builder.agent.md) — `.github/agents/grok-systems-builder.agent.md`
+- [manufacturer-marketplace-bot.agent.md](../.github/agents/manufacturer-marketplace-bot.agent.md) — `.github/agents/manufacturer-marketplace-bot.agent.md`
+- [notes-to-code-builder.agent.md](../.github/agents/notes-to-code-builder.agent.md) — `.github/agents/notes-to-code-builder.agent.md`
+- [trusted-code-reviewer.agent.md](../.github/agents/trusted-code-reviewer.agent.md) — `.github/agents/trusted-code-reviewer.agent.md`
+- [copilot-instructions.md](../.github/copilot-instructions.md) — `.github/copilot-instructions.md`
+- [thing-to-fix.md](../.github/ISSUE_TEMPLATE/thing-to-fix.md) — `.github/ISSUE_TEMPLATE/thing-to-fix.md`
+- [pull_request_template.md](../.github/pull_request_template.md) — `.github/pull_request_template.md`
+- [PULL_REQUEST_TEMPLATE.md](../.github/PULL_REQUEST_TEMPLATE.md) — `.github/PULL_REQUEST_TEMPLATE.md`
+- [SKILL.md](../.github/skills/buddy-duplex-persona/SKILL.md) — `.github/skills/buddy-duplex-persona/SKILL.md`
+
+<a id="cat-agents-md"></a>
+## AGENTS.md (1)
+
+- [AGENTS.md](../AGENTS.md) — `AGENTS.md`
+
+<a id="cat-architecture-md"></a>
+## ARCHITECTURE.md (1)
+
+- [ARCHITECTURE.md](../ARCHITECTURE.md) — `ARCHITECTURE.md`
+
+<a id="cat-benchmarks"></a>
+## benchmarks (6)
+
+- [README.md](../benchmarks/america_gov/README.md) — `benchmarks/america_gov/README.md`
+- [README.md](../benchmarks/hf_model_ranker/README.md) — `benchmarks/hf_model_ranker/README.md`
+- [README.md](../benchmarks/README.md) — `benchmarks/README.md`
+- [README.md](../benchmarks/resource_mastery/README.md) — `benchmarks/resource_mastery/README.md`
+- [source_adapter_contract.md](../benchmarks/source_adapter_contract.md) — `benchmarks/source_adapter_contract.md`
+- [source_discovery_policy.md](../benchmarks/source_discovery_policy.md) — `benchmarks/source_discovery_policy.md`
+
+<a id="cat-bots"></a>
+## bots (1120)
+
+- [3d-asset-mgr.md](../bots/3d-asset-mgr.md) — `bots/3d-asset-mgr.md`
+- [5s-audit-tool.md](../bots/5s-audit-tool.md) — `bots/5s-audit-tool.md`
+- [ab-testing-bot.md](../bots/ab-testing-bot.md) — `bots/ab-testing-bot.md`
+- [accelerator-prep.md](../bots/accelerator-prep.md) — `bots/accelerator-prep.md`
+- [access-control-mgr.md](../bots/access-control-mgr.md) — `bots/access-control-mgr.md`
+- [accessibility-auditor.md](../bots/accessibility-auditor.md) — `bots/accessibility-auditor.md`
+- [ach-processor.md](../bots/ach-processor.md) — `bots/ach-processor.md`
+- [ad-copy.md](../bots/ad-copy.md) — `bots/ad-copy.md`
+- [adaptive-learning.md](../bots/adaptive-learning.md) — `bots/adaptive-learning.md`
+- [admin-analytics-elite.md](../bots/admin-analytics-elite.md) — `bots/admin-analytics-elite.md`
+- [adversarial-ai-defense.md](../bots/adversarial-ai-defense.md) — `bots/adversarial-ai-defense.md`
+- [advocacy-scorer.md](../bots/advocacy-scorer.md) — `bots/advocacy-scorer.md`
+- [advocacy-tracker.md](../bots/advocacy-tracker.md) — `bots/advocacy-tracker.md`
+- [affiliate-marketing.md](../bots/affiliate-marketing.md) — `bots/affiliate-marketing.md`
+- [after-action-review.md](../bots/after-action-review.md) — `bots/after-action-review.md`
+- [ag-analytics-elite.md](../bots/ag-analytics-elite.md) — `bots/ag-analytics-elite.md`
+- [agentgpt-browser.md](../bots/agentgpt-browser.md) — `bots/agentgpt-browser.md`
+- [ai-governance-hub.md](../bots/ai-governance-hub.md) — `bots/ai-governance-hub.md`
+- [ai-pair-prog.md](../bots/ai-pair-prog.md) — `bots/ai-pair-prog.md`
+- [ai-security-scanner.md](../bots/ai-security-scanner.md) — `bots/ai-security-scanner.md`
+- [ai-self-learner.md](../bots/ai-self-learner.md) — `bots/ai-self-learner.md`
+- [alarm-monitoring.md](../bots/alarm-monitoring.md) — `bots/alarm-monitoring.md`
+- [algo-trading.md](../bots/algo-trading.md) — `bots/algo-trading.md`
+- [analytics-hub.md](../bots/analytics-hub.md) — `bots/analytics-hub.md`
+- [animation-pipeline.md](../bots/animation-pipeline.md) — `bots/animation-pipeline.md`
+- [api-designer.md](../bots/api-designer.md) — `bots/api-designer.md`
+- [api-integration-hub.md](../bots/api-integration-hub.md) — `bots/api-integration-hub.md`
+- [api-map.md](../bots/api-map.md) — `bots/api-map.md`
+- [api-monetization.md](../bots/api-monetization.md) — `bots/api-monetization.md`
+- [app-perf-monitor.md](../bots/app-perf-monitor.md) — `bots/app-perf-monitor.md`
+- [app-store-optimizer.md](../bots/app-store-optimizer.md) — `bots/app-store-optimizer.md`
+- [apple-google-pay.md](../bots/apple-google-pay.md) — `bots/apple-google-pay.md`
+- [appliance-repair.md](../bots/appliance-repair.md) — `bots/appliance-repair.md`
+- [appointment-setter.md](../bots/appointment-setter.md) — `bots/appointment-setter.md`
+- [approval-workflow.md](../bots/approval-workflow.md) — `bots/approval-workflow.md`
+- [aquaculture-mgr.md](../bots/aquaculture-mgr.md) — `bots/aquaculture-mgr.md`
+- [arbitrage-finder.md](../bots/arbitrage-finder.md) — `bots/arbitrage-finder.md`
+- [art-portfolio.md](../bots/art-portfolio.md) — `bots/art-portfolio.md`
+- [assembly-line.md](../bots/assembly-line.md) — `bots/assembly-line.md`
+- [assessment-builder.md](../bots/assessment-builder.md) — `bots/assessment-builder.md`
+- [asset-perf-scorer.md](../bots/asset-perf-scorer.md) — `bots/asset-perf-scorer.md`
+- [attack-surface-reducer.md](../bots/attack-surface-reducer.md) — `bots/attack-surface-reducer.md`
+- [attendance-tracker.md](../bots/attendance-tracker.md) — `bots/attendance-tracker.md`
+- [audience-notes.md](../bots/audience-notes.md) — `bots/audience-notes.md`
+- [auth-matrix.md](../bots/auth-matrix.md) — `bots/auth-matrix.md`
+- [auto-defense-deploy.md](../bots/auto-defense-deploy.md) — `bots/auto-defense-deploy.md`
+- [auto-failover-ops.md](../bots/auto-failover-ops.md) — `bots/auto-failover-ops.md`
+- [auto-loan.md](../bots/auto-loan.md) — `bots/auto-loan.md`
+- [auto-patch-mgr.md](../bots/auto-patch-mgr.md) — `bots/auto-patch-mgr.md`
+- [auto-recommender.md](../bots/auto-recommender.md) — `bots/auto-recommender.md`
+- [auto-scaler.md](../bots/auto-scaler.md) — `bots/auto-scaler.md`
+- [auto-scaling-tasks.md](../bots/auto-scaling-tasks.md) — `bots/auto-scaling-tasks.md`
+- [autogen-agent.md](../bots/autogen-agent.md) — `bots/autogen-agent.md`
+- [autogpt-agent.md](../bots/autogpt-agent.md) — `bots/autogpt-agent.md`
+- [automation-gap-detector.md](../bots/automation-gap-detector.md) — `bots/automation-gap-detector.md`
+- [autonomous-fleet.md](../bots/autonomous-fleet.md) — `bots/autonomous-fleet.md`
+- [awards-decorations.md](../bots/awards-decorations.md) — `bots/awards-decorations.md`
+- [babyagi-agent.md](../bots/babyagi-agent.md) — `bots/babyagi-agent.md`
+- [barber-booking.md](../bots/barber-booking.md) — `bots/barber-booking.md`
+- [bartender-ai.md](../bots/bartender-ai.md) — `bots/bartender-ai.md`
+- [beam-agent.md](../bots/beam-agent.md) — `bots/beam-agent.md`
+- [beauty-school.md](../bots/beauty-school.md) — `bots/beauty-school.md`
+- [behavioral-anomaly-alert.md](../bots/behavioral-anomaly-alert.md) — `bots/behavioral-anomaly-alert.md`
+- [benchmark-runner.md](../bots/benchmark-runner.md) — `bots/benchmark-runner.md`
+- [beta-tester-bot.md](../bots/beta-tester-bot.md) — `bots/beta-tester-bot.md`
+- [bi-dashboard.md](../bots/bi-dashboard.md) — `bots/bi-dashboard.md`
+- [bill-reminder.md](../bots/bill-reminder.md) — `bots/bill-reminder.md`
+- [bim-coordinator.md](../bots/bim-coordinator.md) — `bots/bim-coordinator.md`
+- [blindspot-detector.md](../bots/blindspot-detector.md) — `bots/blindspot-detector.md`
+- [blockchain-analytics.md](../bots/blockchain-analytics.md) — `bots/blockchain-analytics.md`
+- [blog-writer.md](../bots/blog-writer.md) — `bots/blog-writer.md`
+- [blueprint-analyzer.md](../bots/blueprint-analyzer.md) — `bots/blueprint-analyzer.md`
+- [bond-income.md](../bots/bond-income.md) — `bots/bond-income.md`
+- [books-app-bot.md](../bots/books-app-bot.md) — `bots/books-app-bot.md`
+- [bottleneck-predictor.md](../bots/bottleneck-predictor.md) — `bots/bottleneck-predictor.md`
+- [brand-builder.md](../bots/brand-builder.md) — `bots/brand-builder.md`
+- [brand-guidelines.md](../bots/brand-guidelines.md) — `bots/brand-guidelines.md`
+- [brand-impersonation.md](../bots/brand-impersonation.md) — `bots/brand-impersonation.md`
+- [brand-perception-monitor.md](../bots/brand-perception-monitor.md) — `bots/brand-perception-monitor.md`
+- [brand-perception-steer.md](../bots/brand-perception-steer.md) — `bots/brand-perception-steer.md`
+- [brand-protector.md](../bots/brand-protector.md) — `bots/brand-protector.md`
+- [brand-trust-monitor.md](../bots/brand-trust-monitor.md) — `bots/brand-trust-monitor.md`
+- [brand-voice.md](../bots/brand-voice.md) — `bots/brand-voice.md`
+- [btc-wallet.md](../bots/btc-wallet.md) — `bots/btc-wallet.md`
+- [buddy-bot.md](../bots/buddy-bot.md) — `bots/buddy-bot.md`
+- [buddy-code-replicator.md](../bots/buddy-code-replicator.md) — `bots/buddy-code-replicator.md`
+- [buddy-library-indexer.md](../bots/buddy-library-indexer.md) — `bots/buddy-library-indexer.md`
+- [buddy-self-teacher.md](../bots/buddy-self-teacher.md) — `bots/buddy-self-teacher.md`
+- [buddy-tool-builder.md](../bots/buddy-tool-builder.md) — `bots/buddy-tool-builder.md`
+- [budget-allocation-ai.md](../bots/budget-allocation-ai.md) — `bots/budget-allocation-ai.md`
+- [budget-realloc-ai.md](../bots/budget-realloc-ai.md) — `bots/budget-realloc-ai.md`
+- [budget-trip.md](../bots/budget-trip.md) — `bots/budget-trip.md`
+- [building-automation.md](../bots/building-automation.md) — `bots/building-automation.md`
+- [business-card-scanner.md](../bots/business-card-scanner.md) — `bots/business-card-scanner.md`
+- [business-loan.md](../bots/business-loan.md) — `bots/business-loan.md`
+- [business-plan-gen.md](../bots/business-plan-gen.md) — `bots/business-plan-gen.md`
+- [cac-optimizer.md](../bots/cac-optimizer.md) — `bots/cac-optimizer.md`
+- [campaign-alignment-opt.md](../bots/campaign-alignment-opt.md) — `bots/campaign-alignment-opt.md`
+- [campaign-controller.md](../bots/campaign-controller.md) — `bots/campaign-controller.md`
+- [campaign-roi-analyzer.md](../bots/campaign-roi-analyzer.md) — `bots/campaign-roi-analyzer.md`
+- [campaign-roi.md](../bots/campaign-roi.md) — `bots/campaign-roi.md`
+- [capacity-planner.md](../bots/capacity-planner.md) — `bots/capacity-planner.md`
+- [capex-opex-engine.md](../bots/capex-opex-engine.md) — `bots/capex-opex-engine.md`
+- [capital-alloc-ai.md](../bots/capital-alloc-ai.md) — `bots/capital-alloc-ai.md`
+- [capital-alloc-optimizer.md](../bots/capital-alloc-optimizer.md) — `bots/capital-alloc-optimizer.md`
+- [capital-sustainability.md](../bots/capital-sustainability.md) — `bots/capital-sustainability.md`
+- [captcha-handler.md](../bots/captcha-handler.md) — `bots/captcha-handler.md`
+- [case-manager.md](../bots/case-manager.md) — `bots/case-manager.md`
+- [case-study.md](../bots/case-study.md) — `bots/case-study.md`
+- [cashback-tracker.md](../bots/cashback-tracker.md) — `bots/cashback-tracker.md`
+- [cashflow-stress-test.md](../bots/cashflow-stress-test.md) — `bots/cashflow-stress-test.md`
+- [catalog-manager.md](../bots/catalog-manager.md) — `bots/catalog-manager.md`
+- [catering-coordinator.md](../bots/catering-coordinator.md) — `bots/catering-coordinator.md`
+- [change-manager.md](../bots/change-manager.md) — `bots/change-manager.md`
+- [change-order-mgr.md](../bots/change-order-mgr.md) — `bots/change-order-mgr.md`
+- [channel-planner.md](../bots/channel-planner.md) — `bots/channel-planner.md`
+- [chargeback-mgr.md](../bots/chargeback-mgr.md) — `bots/chargeback-mgr.md`
+- [chatbot-builder.md](../bots/chatbot-builder.md) — `bots/chatbot-builder.md`
+- [chemical-inventory.md](../bots/chemical-inventory.md) — `bots/chemical-inventory.md`
+- [chronic-care-mgr.md](../bots/chronic-care-mgr.md) — `bots/chronic-care-mgr.md`
+- [churn-mitigation.md](../bots/churn-mitigation.md) — `bots/churn-mitigation.md`
+- [churn-predictor-bot.md](../bots/churn-predictor-bot.md) — `bots/churn-predictor-bot.md`
+- [citation-formatter.md](../bots/citation-formatter.md) — `bots/citation-formatter.md`
+- [class-scheduler.md](../bots/class-scheduler.md) — `bots/class-scheduler.md`
+- [classroom-behavior.md](../bots/classroom-behavior.md) — `bots/classroom-behavior.md`
+- [client-billing.md](../bots/client-billing.md) — `bots/client-billing.md`
+- [client-intake-care.md](../bots/client-intake-care.md) — `bots/client-intake-care.md`
+- [client-portal.md](../bots/client-portal.md) — `bots/client-portal.md`
+- [client-satisfaction.md](../bots/client-satisfaction.md) — `bots/client-satisfaction.md`
+- [client-success.md](../bots/client-success.md) — `bots/client-success.md`
+- [clinical-decision.md](../bots/clinical-decision.md) — `bots/clinical-decision.md`
+- [clinical-trial-mgr.md](../bots/clinical-trial-mgr.md) — `bots/clinical-trial-mgr.md`
+- [cloud-scaler.md](../bots/cloud-scaler.md) — `bots/cloud-scaler.md`
+- [clv-anomaly-detector.md](../bots/clv-anomaly-detector.md) — `bots/clv-anomaly-detector.md`
+- [clv-predictor.md](../bots/clv-predictor.md) — `bots/clv-predictor.md`
+- [cmms-analytics-elite.md](../bots/cmms-analytics-elite.md) — `bots/cmms-analytics-elite.md`
+- [cnc-optimizer.md](../bots/cnc-optimizer.md) — `bots/cnc-optimizer.md`
+- [code-architect.md](../bots/code-architect.md) — `bots/code-architect.md`
+- [code-reader.md](../bots/code-reader.md) — `bots/code-reader.md`
+- [code-review-ai.md](../bots/code-review-ai.md) — `bots/code-review-ai.md`
+- [cohort-segmentation.md](../bots/cohort-segmentation.md) — `bots/cohort-segmentation.md`
+- [cold-chain-monitor.md](../bots/cold-chain-monitor.md) — `bots/cold-chain-monitor.md`
+- [cold-email-engine.md](../bots/cold-email-engine.md) — `bots/cold-email-engine.md`
+- [college-readiness.md](../bots/college-readiness.md) — `bots/college-readiness.md`
+- [color-palette.md](../bots/color-palette.md) — `bots/color-palette.md`
+- [commercial-scanner.md](../bots/commercial-scanner.md) — `bots/commercial-scanner.md`
+- [commodity-trader.md](../bots/commodity-trader.md) — `bots/commodity-trader.md`
+- [comms-coordinator.md](../bots/comms-coordinator.md) — `bots/comms-coordinator.md`
+- [community-health-elite.md](../bots/community-health-elite.md) — `bots/community-health-elite.md`
+- [competitive-benchmark.md](../bots/competitive-benchmark.md) — `bots/competitive-benchmark.md`
+- [competitive-intel.md](../bots/competitive-intel.md) — `bots/competitive-intel.md`
+- [competitor-monitor.md](../bots/competitor-monitor.md) — `bots/competitor-monitor.md`
+- [competitor-narrative.md](../bots/competitor-narrative.md) — `bots/competitor-narrative.md`
+- [compliance-auditor.md](../bots/compliance-auditor.md) — `bots/compliance-auditor.md`
+- [compliance-automation.md](../bots/compliance-automation.md) — `bots/compliance-automation.md`
+- [compliance-kpi-monitor.md](../bots/compliance-kpi-monitor.md) — `bots/compliance-kpi-monitor.md`
+- [compliance-mfg.md](../bots/compliance-mfg.md) — `bots/compliance-mfg.md`
+- [compliance-scanner.md](../bots/compliance-scanner.md) — `bots/compliance-scanner.md`
+- [compliance-trend-forecast.md](../bots/compliance-trend-forecast.md) — `bots/compliance-trend-forecast.md`
+- [component-library.md](../bots/component-library.md) — `bots/component-library.md`
+- [concrete-mix-ai.md](../bots/concrete-mix-ai.md) — `bots/concrete-mix-ai.md`
+- [consequence-simulator.md](../bots/consequence-simulator.md) — `bots/consequence-simulator.md`
+- [construction-analytics-elite.md](../bots/construction-analytics-elite.md) — `bots/construction-analytics-elite.md`
+- [construction-budget.md](../bots/construction-budget.md) — `bots/construction-budget.md`
+- [construction-estimator.md](../bots/construction-estimator.md) — `bots/construction-estimator.md`
+- [consulting-proposal.md](../bots/consulting-proposal.md) — `bots/consulting-proposal.md`
+- [container-mgr.md](../bots/container-mgr.md) — `bots/container-mgr.md`
+- [content-analytics.md](../bots/content-analytics.md) — `bots/content-analytics.md`
+- [content-calendar.md](../bots/content-calendar.md) — `bots/content-calendar.md`
+- [contingency-planner.md](../bots/contingency-planner.md) — `bots/contingency-planner.md`
+- [continuous-task-opt.md](../bots/continuous-task-opt.md) — `bots/continuous-task-opt.md`
+- [contract-admin.md](../bots/contract-admin.md) — `bots/contract-admin.md`
+- [contract-lifecycle.md](../bots/contract-lifecycle.md) — `bots/contract-lifecycle.md`
+- [contract-loophole.md](../bots/contract-loophole.md) — `bots/contract-loophole.md`
+- [contract-manager.md](../bots/contract-manager.md) — `bots/contract-manager.md`
+- [contractual-risk-sim.md](../bots/contractual-risk-sim.md) — `bots/contractual-risk-sim.md`
+- [conversion-funnel.md](../bots/conversion-funnel.md) — `bots/conversion-funnel.md`
+- [coordinated-attack-sim.md](../bots/coordinated-attack-sim.md) — `bots/coordinated-attack-sim.md`
+- [copywriting-ai.md](../bots/copywriting-ai.md) — `bots/copywriting-ai.md`
+- [cosmetology-license.md](../bots/cosmetology-license.md) — `bots/cosmetology-license.md`
+- [cost-consolidation.md](../bots/cost-consolidation.md) — `bots/cost-consolidation.md`
+- [cost-reduction-engine.md](../bots/cost-reduction-engine.md) — `bots/cost-reduction-engine.md`
+- [coupon-aggregator.md](../bots/coupon-aggregator.md) — `bots/coupon-aggregator.md`
+- [coze-agent.md](../bots/coze-agent.md) — `bots/coze-agent.md`
+- [crane-operations.md](../bots/crane-operations.md) — `bots/crane-operations.md`
+- [crash-reporter-bot.md](../bots/crash-reporter-bot.md) — `bots/crash-reporter-bot.md`
+- [creative-analytics-elite.md](../bots/creative-analytics-elite.md) — `bots/creative-analytics-elite.md`
+- [creative-brief-gen.md](../bots/creative-brief-gen.md) — `bots/creative-brief-gen.md`
+- [creative-tester.md](../bots/creative-tester.md) — `bots/creative-tester.md`
+- [creative-writer.md](../bots/creative-writer.md) — `bots/creative-writer.md`
+- [credentialing-ai.md](../bots/credentialing-ai.md) — `bots/credentialing-ai.md`
+- [credit-optimizer.md](../bots/credit-optimizer.md) — `bots/credit-optimizer.md`
+- [credit-underwriter.md](../bots/credit-underwriter.md) — `bots/credit-underwriter.md`
+- [crewai-agent.md](../bots/crewai-agent.md) — `bots/crewai-agent.md`
+- [crisis-hotline.md](../bots/crisis-hotline.md) — `bots/crisis-hotline.md`
+- [crisis-management.md](../bots/crisis-management.md) — `bots/crisis-management.md`
+- [crm-exporter.md](../bots/crm-exporter.md) — `bots/crm-exporter.md`
+- [cro-engine.md](../bots/cro-engine.md) — `bots/cro-engine.md`
+- [crop-planner.md](../bots/crop-planner.md) — `bots/crop-planner.md`
+- [cross-border-ma.md](../bots/cross-border-ma.md) — `bots/cross-border-ma.md`
+- [cross-border-pay.md](../bots/cross-border-pay.md) — `bots/cross-border-pay.md`
+- [cross-border-payments.md](../bots/cross-border-payments.md) — `bots/cross-border-payments.md`
+- [cross-border-task-opt.md](../bots/cross-border-task-opt.md) — `bots/cross-border-task-opt.md`
+- [cross-chain-bridge.md](../bots/cross-chain-bridge.md) — `bots/cross-chain-bridge.md`
+- [cross-continent-redundancy.md](../bots/cross-continent-redundancy.md) — `bots/cross-continent-redundancy.md`
+- [cross-dept-harmonizer.md](../bots/cross-dept-harmonizer.md) — `bots/cross-dept-harmonizer.md`
+- [cross-entity-governance.md](../bots/cross-entity-governance.md) — `bots/cross-entity-governance.md`
+- [cross-industry-influence.md](../bots/cross-industry-influence.md) — `bots/cross-industry-influence.md`
+- [cross-jurisdiction-compliance.md](../bots/cross-jurisdiction-compliance.md) — `bots/cross-jurisdiction-compliance.md`
+- [cross-region-deploy.md](../bots/cross-region-deploy.md) — `bots/cross-region-deploy.md`
+- [cross-sell-engine.md](../bots/cross-sell-engine.md) — `bots/cross-sell-engine.md`
+- [cross-team-efficiency.md](../bots/cross-team-efficiency.md) — `bots/cross-team-efficiency.md`
+- [cross-tenant-correlation.md](../bots/cross-tenant-correlation.md) — `bots/cross-tenant-correlation.md`
+- [crowd-management.md](../bots/crowd-management.md) — `bots/crowd-management.md`
+- [crypto-compliance.md](../bots/crypto-compliance.md) — `bots/crypto-compliance.md`
+- [crypto-fund-mgr.md](../bots/crypto-fund-mgr.md) — `bots/crypto-fund-mgr.md`
+- [crypto-news.md](../bots/crypto-news.md) — `bots/crypto-news.md`
+- [crypto-security.md](../bots/crypto-security.md) — `bots/crypto-security.md`
+- [crypto-staking.md](../bots/crypto-staking.md) — `bots/crypto-staking.md`
+- [crypto-tax.md](../bots/crypto-tax.md) — `bots/crypto-tax.md`
+- [crypto-trading.md](../bots/crypto-trading.md) — `bots/crypto-trading.md`
+- [cultural-intel.md](../bots/cultural-intel.md) — `bots/cultural-intel.md`
+- [currency-hedging.md](../bots/currency-hedging.md) — `bots/currency-hedging.md`
+- [curriculum-mapper.md](../bots/curriculum-mapper.md) — `bots/curriculum-mapper.md`
+- [customer-data.md](../bots/customer-data.md) — `bots/customer-data.md`
+- [customer-discovery.md](../bots/customer-discovery.md) — `bots/customer-discovery.md`
+- [customer-segmentation.md](../bots/customer-segmentation.md) — `bots/customer-segmentation.md`
+- [customs-clearance.md](../bots/customs-clearance.md) — `bots/customs-clearance.md`
+- [customs-tariffs.md](../bots/customs-tariffs.md) — `bots/customs-tariffs.md`
+- [cyber-physical.md](../bots/cyber-physical.md) — `bots/cyber-physical.md`
+- [cyberattack-predictor.md](../bots/cyberattack-predictor.md) — `bots/cyberattack-predictor.md`
+- [cybersecurity-mil.md](../bots/cybersecurity-mil.md) — `bots/cybersecurity-mil.md`
+- [daily-report-gen.md](../bots/daily-report-gen.md) — `bots/daily-report-gen.md`
+- [dairy-manager.md](../bots/dairy-manager.md) — `bots/dairy-manager.md`
+- [dao-governance.md](../bots/dao-governance.md) — `bots/dao-governance.md`
+- [dark-web-monitor.md](../bots/dark-web-monitor.md) — `bots/dark-web-monitor.md`
+- [data-analysis-sci.md](../bots/data-analysis-sci.md) — `bots/data-analysis-sci.md`
+- [data-catalog.md](../bots/data-catalog.md) — `bots/data-catalog.md`
+- [data-cleaner.md](../bots/data-cleaner.md) — `bots/data-cleaner.md`
+- [data-governance.md](../bots/data-governance.md) — `bots/data-governance.md`
+- [data-lake.md](../bots/data-lake.md) — `bots/data-lake.md`
+- [data-monetization.md](../bots/data-monetization.md) — `bots/data-monetization.md`
+- [data-quality-engine.md](../bots/data-quality-engine.md) — `bots/data-quality-engine.md`
+- [data-quality.md](../bots/data-quality.md) — `bots/data-quality.md`
+- [data-scientist.md](../bots/data-scientist.md) — `bots/data-scientist.md`
+- [data-sync.md](../bots/data-sync.md) — `bots/data-sync.md`
+- [data-warehouse.md](../bots/data-warehouse.md) — `bots/data-warehouse.md`
+- [db-designer.md](../bots/db-designer.md) — `bots/db-designer.md`
+- [deal-intelligence.md](../bots/deal-intelligence.md) — `bots/deal-intelligence.md`
+- [debt-payoff.md](../bots/debt-payoff.md) — `bots/debt-payoff.md`
+- [debug-detective.md](../bots/debug-detective.md) — `bots/debug-detective.md`
+- [decision-confidence.md](../bots/decision-confidence.md) — `bots/decision-confidence.md`
+- [decision-validator.md](../bots/decision-validator.md) — `bots/decision-validator.md`
+- [deep-link-mgr.md](../bots/deep-link-mgr.md) — `bots/deep-link-mgr.md`
+- [deep-research-agent.md](../bots/deep-research-agent.md) — `bots/deep-research-agent.md`
+- [defense-analytics-elite.md](../bots/defense-analytics-elite.md) — `bots/defense-analytics-elite.md`
+- [defi-yield.md](../bots/defi-yield.md) — `bots/defi-yield.md`
+- [deliverability-mgr.md](../bots/deliverability-mgr.md) — `bots/deliverability-mgr.md`
+- [deliverable-tracker.md](../bots/deliverable-tracker.md) — `bots/deliverable-tracker.md`
+- [delivery-board.md](../bots/delivery-board.md) — `bots/delivery-board.md`
+- [delivery-integration.md](../bots/delivery-integration.md) — `bots/delivery-integration.md`
+- [delivery-rating.md](../bots/delivery-rating.md) — `bots/delivery-rating.md`
+- [demand-fluctuation.md](../bots/demand-fluctuation.md) — `bots/demand-fluctuation.md`
+- [demand-forecaster.md](../bots/demand-forecaster.md) — `bots/demand-forecaster.md`
+- [demand-planner.md](../bots/demand-planner.md) — `bots/demand-planner.md`
+- [deployment-checklist.md](../bots/deployment-checklist.md) — `bots/deployment-checklist.md`
+- [deployment-manager.md](../bots/deployment-manager.md) — `bots/deployment-manager.md`
+- [deployment-mgr.md](../bots/deployment-mgr.md) — `bots/deployment-mgr.md`
+- [derivatives-strategy.md](../bots/derivatives-strategy.md) — `bots/derivatives-strategy.md`
+- [devin-agent.md](../bots/devin-agent.md) — `bots/devin-agent.md`
+- [devops-analytics-elite.md](../bots/devops-analytics-elite.md) — `bots/devops-analytics-elite.md`
+- [digital-franchise.md](../bots/digital-franchise.md) — `bots/digital-franchise.md`
+- [disability-services.md](../bots/disability-services.md) — `bots/disability-services.md`
+- [disaster-recovery.md](../bots/disaster-recovery.md) — `bots/disaster-recovery.md`
+- [disaster-response-coord.md](../bots/disaster-response-coord.md) — `bots/disaster-response-coord.md`
+- [disaster-sim-multi-region.md](../bots/disaster-sim-multi-region.md) — `bots/disaster-sim-multi-region.md`
+- [disclosure-checker.md](../bots/disclosure-checker.md) — `bots/disclosure-checker.md`
+- [discount-dominator.md](../bots/discount-dominator.md) — `bots/discount-dominator.md`
+- [dispatch-center.md](../bots/dispatch-center.md) — `bots/dispatch-center.md`
+- [dispute-detector.md](../bots/dispute-detector.md) — `bots/dispute-detector.md`
+- [distressed-asset.md](../bots/distressed-asset.md) — `bots/distressed-asset.md`
+- [district-analytics-elite.md](../bots/district-analytics-elite.md) — `bots/district-analytics-elite.md`
+- [dividend-investor.md](../bots/dividend-investor.md) — `bots/dividend-investor.md`
+- [docs-generator.md](../bots/docs-generator.md) — `bots/docs-generator.md`
+- [document-manager.md](../bots/document-manager.md) — `bots/document-manager.md`
+- [document-processor.md](../bots/document-processor.md) — `bots/document-processor.md`
+- [donation-tracker.md](../bots/donation-tracker.md) — `bots/donation-tracker.md`
+- [dr-simulation.md](../bots/dr-simulation.md) — `bots/dr-simulation.md`
+- [dreambot.md](../bots/dreambot.md) — `bots/dreambot.md`
+- [drift-detector.md](../bots/drift-detector.md) — `bots/drift-detector.md`
+- [driver-compliance.md](../bots/driver-compliance.md) — `bots/driver-compliance.md`
+- [driver-training-ai.md](../bots/driver-training-ai.md) — `bots/driver-training-ai.md`
+- [drone-scouting.md](../bots/drone-scouting.md) — `bots/drone-scouting.md`
+- [drone-security.md](../bots/drone-security.md) — `bots/drone-security.md`
+- [dropshipping-engine.md](../bots/dropshipping-engine.md) — `bots/dropshipping-engine.md`
+- [drug-discovery-ai.md](../bots/drug-discovery-ai.md) — `bots/drug-discovery-ai.md`
+- [dynamic-pricing.md](../bots/dynamic-pricing.md) — `bots/dynamic-pricing.md`
+- [edtech-evaluator.md](../bots/edtech-evaluator.md) — `bots/edtech-evaluator.md`
+- [education-app-bot.md](../bots/education-app-bot.md) — `bots/education-app-bot.md`
+- [ehr-migration.md](../bots/ehr-migration.md) — `bots/ehr-migration.md`
+- [elder-care.md](../bots/elder-care.md) — `bots/elder-care.md`
+- [electrical-inspector.md](../bots/electrical-inspector.md) — `bots/electrical-inspector.md`
+- [elevator-maint.md](../bots/elevator-maint.md) — `bots/elevator-maint.md`
+- [email-automation.md](../bots/email-automation.md) — `bots/email-automation.md`
+- [email-newsletter.md](../bots/email-newsletter.md) — `bots/email-newsletter.md`
+- [embedded-finance.md](../bots/embedded-finance.md) — `bots/embedded-finance.md`
+- [emergency-dispatch.md](../bots/emergency-dispatch.md) — `bots/emergency-dispatch.md`
+- [emergency-triage.md](../bots/emergency-triage.md) — `bots/emergency-triage.md`
+- [emerging-pattern-detector.md](../bots/emerging-pattern-detector.md) — `bots/emerging-pattern-detector.md`
+- [emerging-trend-detector.md](../bots/emerging-trend-detector.md) — `bots/emerging-trend-detector.md`
+- [empire-monitor.md](../bots/empire-monitor.md) — `bots/empire-monitor.md`
+- [employee-directory.md](../bots/employee-directory.md) — `bots/employee-directory.md`
+- [energy-auditor.md](../bots/energy-auditor.md) — `bots/energy-auditor.md`
+- [energy-optimizer.md](../bots/energy-optimizer.md) — `bots/energy-optimizer.md`
+- [enrollment-forecast.md](../bots/enrollment-forecast.md) — `bots/enrollment-forecast.md`
+- [enterprise-ethics-score.md](../bots/enterprise-ethics-score.md) — `bots/enterprise-ethics-score.md`
+- [enterprise-policy-auto.md](../bots/enterprise-policy-auto.md) — `bots/enterprise-policy-auto.md`
+- [entertainment-app-bot.md](../bots/entertainment-app-bot.md) — `bots/entertainment-app-bot.md`
+- [equipment-account.md](../bots/equipment-account.md) — `bots/equipment-account.md`
+- [equipment-tracker.md](../bots/equipment-tracker.md) — `bots/equipment-tracker.md`
+- [esg-optimizer.md](../bots/esg-optimizer.md) — `bots/esg-optimizer.md`
+- [etf-rotator.md](../bots/etf-rotator.md) — `bots/etf-rotator.md`
+- [eth-defi.md](../bots/eth-defi.md) — `bots/eth-defi.md`
+- [ethics-violation-detector.md](../bots/ethics-violation-detector.md) — `bots/ethics-violation-detector.md`
+- [etl-pipeline.md](../bots/etl-pipeline.md) — `bots/etl-pipeline.md`
+- [eval-card.md](../bots/eval-card.md) — `bots/eval-card.md`
+- [event-production.md](../bots/event-production.md) — `bots/event-production.md`
+- [exchange-1031.md](../bots/exchange-1031.md) — `bots/exchange-1031.md`
+- [executive-protection.md](../bots/executive-protection.md) — `bots/executive-protection.md`
+- [expense-anomaly-ai.md](../bots/expense-anomaly-ai.md) — `bots/expense-anomaly-ai.md`
+- [expense-reporter.md](../bots/expense-reporter.md) — `bots/expense-reporter.md`
+- [experiment-tracker.md](../bots/experiment-tracker.md) — `bots/experiment-tracker.md`
+- [export-docs.md](../bots/export-docs.md) — `bots/export-docs.md`
+- [facilities-request.md](../bots/facilities-request.md) — `bots/facilities-request.md`
+- [fairness-auditor.md](../bots/fairness-auditor.md) — `bots/fairness-auditor.md`
+- [farm-accounting.md](../bots/farm-accounting.md) — `bots/farm-accounting.md`
+- [farm-safety-check.md](../bots/farm-safety-check.md) — `bots/farm-safety-check.md`
+- [feature-adoption.md](../bots/feature-adoption.md) — `bots/feature-adoption.md`
+- [feature-flag-mgr.md](../bots/feature-flag-mgr.md) — `bots/feature-flag-mgr.md`
+- [feature-flag.md](../bots/feature-flag.md) — `bots/feature-flag.md`
+- [feature-store.md](../bots/feature-store.md) — `bots/feature-store.md`
+- [feedback-sentiment.md](../bots/feedback-sentiment.md) — `bots/feedback-sentiment.md`
+- [fertilizer-calc.md](../bots/fertilizer-calc.md) — `bots/fertilizer-calc.md`
+- [field-log.md](../bots/field-log.md) — `bots/field-log.md`
+- [finance-app-bot.md](../bots/finance-app-bot.md) — `bots/finance-app-bot.md`
+- [financial-dashboard-gen.md](../bots/financial-dashboard-gen.md) — `bots/financial-dashboard-gen.md`
+- [financial-impact-sim.md](../bots/financial-impact-sim.md) — `bots/financial-impact-sim.md`
+- [financial-kpi-auto.md](../bots/financial-kpi-auto.md) — `bots/financial-kpi-auto.md`
+- [financial-literacy.md](../bots/financial-literacy.md) — `bots/financial-literacy.md`
+- [financial-resilience-index.md](../bots/financial-resilience-index.md) — `bots/financial-resilience-index.md`
+- [financial-scenario-modeler.md](../bots/financial-scenario-modeler.md) — `bots/financial-scenario-modeler.md`
+- [finetune-orchestrator.md](../bots/finetune-orchestrator.md) — `bots/finetune-orchestrator.md`
+- [fire-investigation.md](../bots/fire-investigation.md) — `bots/fire-investigation.md`
+- [fire-safety-ai.md](../bots/fire-safety-ai.md) — `bots/fire-safety-ai.md`
+- [fire-sprinkler.md](../bots/fire-sprinkler.md) — `bots/fire-sprinkler.md`
+- [fitness-military.md](../bots/fitness-military.md) — `bots/fitness-military.md`
+- [fitness-trainer.md](../bots/fitness-trainer.md) — `bots/fitness-trainer.md`
+- [fleet-admin.md](../bots/fleet-admin.md) — `bots/fleet-admin.md`
+- [fleet-tracker.md](../bots/fleet-tracker.md) — `bots/fleet-tracker.md`
+- [font-manager.md](../bots/font-manager.md) — `bots/font-manager.md`
+- [food-analytics-elite.md](../bots/food-analytics-elite.md) — `bots/food-analytics-elite.md`
+- [food-bank-ops.md](../bots/food-bank-ops.md) — `bots/food-bank-ops.md`
+- [food-cost-ctrl.md](../bots/food-cost-ctrl.md) — `bots/food-cost-ctrl.md`
+- [food-drink-app-bot.md](../bots/food-drink-app-bot.md) — `bots/food-drink-app-bot.md`
+- [food-inventory.md](../bots/food-inventory.md) — `bots/food-inventory.md`
+- [food-truck-ops.md](../bots/food-truck-ops.md) — `bots/food-truck-ops.md`
+- [foreclosure-finder.md](../bots/foreclosure-finder.md) — `bots/foreclosure-finder.md`
+- [forex-trader.md](../bots/forex-trader.md) — `bots/forex-trader.md`
+- [form-automation.md](../bots/form-automation.md) — `bots/form-automation.md`
+- [franchise-compliance.md](../bots/franchise-compliance.md) — `bots/franchise-compliance.md`
+- [franchise-launcher.md](../bots/franchise-launcher.md) — `bots/franchise-launcher.md`
+- [franchise-ops.md](../bots/franchise-ops.md) — `bots/franchise-ops.md`
+- [franchise-packager.md](../bots/franchise-packager.md) — `bots/franchise-packager.md`
+- [fraud-detection-pay.md](../bots/fraud-detection-pay.md) — `bots/fraud-detection-pay.md`
+- [fraud-ring-detector.md](../bots/fraud-ring-detector.md) — `bots/fraud-ring-detector.md`
+- [fraud-shield.md](../bots/fraud-shield.md) — `bots/fraud-shield.md`
+- [freebie-finder.md](../bots/freebie-finder.md) — `bots/freebie-finder.md`
+- [freight-broker.md](../bots/freight-broker.md) — `bots/freight-broker.md`
+- [fuel-optimizer.md](../bots/fuel-optimizer.md) — `bots/fuel-optimizer.md`
+- [funding-finder.md](../bots/funding-finder.md) — `bots/funding-finder.md`
+- [funnel-optimizer.md](../bots/funnel-optimizer.md) — `bots/funnel-optimizer.md`
+- [fx-arbitrage.md](../bots/fx-arbitrage.md) — `bots/fx-arbitrage.md`
+- [game-ai-player.md](../bots/game-ai-player.md) — `bots/game-ai-player.md`
+- [game-analytics.md](../bots/game-analytics.md) — `bots/game-analytics.md`
+- [game-coach.md](../bots/game-coach.md) — `bots/game-coach.md`
+- [games-app-bot.md](../bots/games-app-bot.md) — `bots/games-app-bot.md`
+- [gamification-engine.md](../bots/gamification-engine.md) — `bots/gamification-engine.md`
+- [gaming-titan.md](../bots/gaming-titan.md) — `bots/gaming-titan.md`
+- [gas-tracker.md](../bots/gas-tracker.md) — `bots/gas-tracker.md`
+- [generator-monitor.md](../bots/generator-monitor.md) — `bots/generator-monitor.md`
+- [genomics-pipeline.md](../bots/genomics-pipeline.md) — `bots/genomics-pipeline.md`
+- [geo-load-sim.md](../bots/geo-load-sim.md) — `bots/geo-load-sim.md`
+- [geo-perf-analytics.md](../bots/geo-perf-analytics.md) — `bots/geo-perf-analytics.md`
+- [geo-resiliency-index.md](../bots/geo-resiliency-index.md) — `bots/geo-resiliency-index.md`
+- [geospatial.md](../bots/geospatial.md) — `bots/geospatial.md`
+- [ghost-kitchen.md](../bots/ghost-kitchen.md) — `bots/ghost-kitchen.md`
+- [git-workflow.md](../bots/git-workflow.md) — `bots/git-workflow.md`
+- [global-availability.md](../bots/global-availability.md) — `bots/global-availability.md`
+- [global-bot-network.md](../bots/global-bot-network.md) — `bots/global-bot-network.md`
+- [global-compliance.md](../bots/global-compliance.md) — `bots/global-compliance.md`
+- [global-influence-index.md](../bots/global-influence-index.md) — `bots/global-influence-index.md`
+- [global-ip.md](../bots/global-ip.md) — `bots/global-ip.md`
+- [global-outage-estimator.md](../bots/global-outage-estimator.md) — `bots/global-outage-estimator.md`
+- [global-redundancy-alert.md](../bots/global-redundancy-alert.md) — `bots/global-redundancy-alert.md`
+- [global-supply-chain.md](../bots/global-supply-chain.md) — `bots/global-supply-chain.md`
+- [go-to-market.md](../bots/go-to-market.md) — `bots/go-to-market.md`
+- [god-mode-bot.md](../bots/god-mode-bot.md) — `bots/god-mode-bot.md`
+- [gov-contract-bot.md](../bots/gov-contract-bot.md) — `bots/gov-contract-bot.md`
+- [governance-anomaly.md](../bots/governance-anomaly.md) — `bots/governance-anomaly.md`
+- [governance-dashboard.md](../bots/governance-dashboard.md) — `bots/governance-dashboard.md`
+- [gpt-engineer-agent.md](../bots/gpt-engineer-agent.md) — `bots/gpt-engineer-agent.md`
+- [grain-marketing.md](../bots/grain-marketing.md) — `bots/grain-marketing.md`
+- [grant-finder.md](../bots/grant-finder.md) — `bots/grant-finder.md`
+- [grant-tracker-social.md](../bots/grant-tracker-social.md) — `bots/grant-tracker-social.md`
+- [grant-writer-edu.md](../bots/grant-writer-edu.md) — `bots/grant-writer-edu.md`
+- [grant-writer-sci.md](../bots/grant-writer-sci.md) — `bots/grant-writer-sci.md`
+- [graphic-design-mgr.md](../bots/graphic-design-mgr.md) — `bots/graphic-design-mgr.md`
+- [greenhouse-controller.md](../bots/greenhouse-controller.md) — `bots/greenhouse-controller.md`
+- [guard-scheduling.md](../bots/guard-scheduling.md) — `bots/guard-scheduling.md`
+- [hair-color-formula.md](../bots/hair-color-formula.md) — `bots/hair-color-formula.md`
+- [harvest-planner.md](../bots/harvest-planner.md) — `bots/harvest-planner.md`
+- [health-analytics-elite.md](../bots/health-analytics-elite.md) — `bots/health-analytics-elite.md`
+- [health-compliance.md](../bots/health-compliance.md) — `bots/health-compliance.md`
+- [health-fitness-app-bot.md](../bots/health-fitness-app-bot.md) — `bots/health-fitness-app-bot.md`
+- [health-inspection.md](../bots/health-inspection.md) — `bots/health-inspection.md`
+- [hedge-fund-strategy.md](../bots/hedge-fund-strategy.md) — `bots/hedge-fund-strategy.md`
+- [hft-market-maker.md](../bots/hft-market-maker.md) — `bots/hft-market-maker.md`
+- [home-buyer-bot.md](../bots/home-buyer-bot.md) — `bots/home-buyer-bot.md`
+- [home-maint-checklist.md](../bots/home-maint-checklist.md) — `bots/home-maint-checklist.md`
+- [hotel-room-service.md](../bots/hotel-room-service.md) — `bots/hotel-room-service.md`
+- [housing-services.md](../bots/housing-services.md) — `bots/housing-services.md`
+- [hr-onboarding.md](../bots/hr-onboarding.md) — `bots/hr-onboarding.md`
+- [hustle-finder-bot.md](../bots/hustle-finder-bot.md) — `bots/hustle-finder-bot.md`
+- [hvac-diagnostic.md](../bots/hvac-diagnostic.md) — `bots/hvac-diagnostic.md`
+- [hyper-resilient-defense.md](../bots/hyper-resilient-defense.md) — `bots/hyper-resilient-defense.md`
+- [hyper-resilient-mode.md](../bots/hyper-resilient-mode.md) — `bots/hyper-resilient-mode.md`
+- [icp-builder.md](../bots/icp-builder.md) — `bots/icp-builder.md`
+- [idea-validator.md](../bots/idea-validator.md) — `bots/idea-validator.md`
+- [idempotency-check.md](../bots/idempotency-check.md) — `bots/idempotency-check.md`
+- [idle-time-minimizer.md](../bots/idle-time-minimizer.md) — `bots/idle-time-minimizer.md`
+- [iep-manager.md](../bots/iep-manager.md) — `bots/iep-manager.md`
+- [illustration-mgr.md](../bots/illustration-mgr.md) — `bots/illustration-mgr.md`
+- [immersive-xr.md](../bots/immersive-xr.md) — `bots/immersive-xr.md`
+- [immigrant-services.md](../bots/immigrant-services.md) — `bots/immigrant-services.md`
+- [import-export.md](../bots/import-export.md) — `bots/import-export.md`
+- [improvement-engine.md](../bots/improvement-engine.md) — `bots/improvement-engine.md`
+- [in-app-purchase-opt.md](../bots/in-app-purchase-opt.md) — `bots/in-app-purchase-opt.md`
+- [incident-reporter.md](../bots/incident-reporter.md) — `bots/incident-reporter.md`
+- [incident-response-auto.md](../bots/incident-response-auto.md) — `bots/incident-response-auto.md`
+- [influence-gap-detector.md](../bots/influence-gap-detector.md) — `bots/influence-gap-detector.md`
+- [influence-mapping.md](../bots/influence-mapping.md) — `bots/influence-mapping.md`
+- [influence-network-opt.md](../bots/influence-network-opt.md) — `bots/influence-network-opt.md`
+- [influencer-bot.md](../bots/influencer-bot.md) — `bots/influencer-bot.md`
+- [influencer-engagement.md](../bots/influencer-engagement.md) — `bots/influencer-engagement.md`
+- [influencer-outreach.md](../bots/influencer-outreach.md) — `bots/influencer-outreach.md`
+- [infra-risk-map.md](../bots/infra-risk-map.md) — `bots/infra-risk-map.md`
+- [insider-threat-ai.md](../bots/insider-threat-ai.md) — `bots/insider-threat-ai.md`
+- [insurance-fraud.md](../bots/insurance-fraud.md) — `bots/insurance-fraud.md`
+- [insurance-shopper.md](../bots/insurance-shopper.md) — `bots/insurance-shopper.md`
+- [integration-runbook.md](../bots/integration-runbook.md) — `bots/integration-runbook.md`
+- [intelligence-analyst.md](../bots/intelligence-analyst.md) — `bots/intelligence-analyst.md`
+- [intermodal-coordinator.md](../bots/intermodal-coordinator.md) — `bots/intermodal-coordinator.md`
+- [international-sla.md](../bots/international-sla.md) — `bots/international-sla.md`
+- [intl-franchise.md](../bots/intl-franchise.md) — `bots/intl-franchise.md`
+- [intl-hr.md](../bots/intl-hr.md) — `bots/intl-hr.md`
+- [intl-tax.md](../bots/intl-tax.md) — `bots/intl-tax.md`
+- [intrusion-anomaly.md](../bots/intrusion-anomaly.md) — `bots/intrusion-anomaly.md`
+- [inventory-forecaster.md](../bots/inventory-forecaster.md) — `bots/inventory-forecaster.md`
+- [inventory-manager.md](../bots/inventory-manager.md) — `bots/inventory-manager.md`
+- [inventory-mfg.md](../bots/inventory-mfg.md) — `bots/inventory-mfg.md`
+- [investigation-mgr.md](../bots/investigation-mgr.md) — `bots/investigation-mgr.md`
+- [investment-opp-scorer.md](../bots/investment-opp-scorer.md) — `bots/investment-opp-scorer.md`
+- [investor-report-empire.md](../bots/investor-report-empire.md) — `bots/investor-report-empire.md`
+- [investor-reporting.md](../bots/investor-reporting.md) — `bots/investor-reporting.md`
+- [invoice-processor.md](../bots/invoice-processor.md) — `bots/invoice-processor.md`
+- [ip-monitor.md](../bots/ip-monitor.md) — `bots/ip-monitor.md`
+- [ip-valuator.md](../bots/ip-valuator.md) — `bots/ip-valuator.md`
+- [irrigation-ai.md](../bots/irrigation-ai.md) — `bots/irrigation-ai.md`
+- [it-service-desk.md](../bots/it-service-desk.md) — `bots/it-service-desk.md`
+- [itinerary-builder.md](../bots/itinerary-builder.md) — `bots/itinerary-builder.md`
+- [job-application-bot.md](../bots/job-application-bot.md) — `bots/job-application-bot.md`
+- [journey-bottleneck.md](../bots/journey-bottleneck.md) — `bots/journey-bottleneck.md`
+- [json-formatter.md](../bots/json-formatter.md) — `bots/json-formatter.md`
+- [k9-unit-tracker.md](../bots/k9-unit-tracker.md) — `bots/k9-unit-tracker.md`
+- [kids-family-app-bot.md](../bots/kids-family-app-bot.md) — `bots/kids-family-app-bot.md`
+- [kitchen-order.md](../bots/kitchen-order.md) — `bots/kitchen-order.md`
+- [knowledge-base.md](../bots/knowledge-base.md) — `bots/knowledge-base.md`
+- [lab-equipment-mgr.md](../bots/lab-equipment-mgr.md) — `bots/lab-equipment-mgr.md`
+- [lab-notebook.md](../bots/lab-notebook.md) — `bots/lab-notebook.md`
+- [lab-results-tracker.md](../bots/lab-results-tracker.md) — `bots/lab-results-tracker.md`
+- [lab-safety-training.md](../bots/lab-safety-training.md) — `bots/lab-safety-training.md`
+- [land-bank.md](../bots/land-bank.md) — `bots/land-bank.md`
+- [landing-page-ai.md](../bots/landing-page-ai.md) — `bots/landing-page-ai.md`
+- [landscaping-mgr.md](../bots/landscaping-mgr.md) — `bots/landscaping-mgr.md`
+- [langchain-agent.md](../bots/langchain-agent.md) — `bots/langchain-agent.md`
+- [last-mile-ai.md](../bots/last-mile-ai.md) — `bots/last-mile-ai.md`
+- [latency-anomaly.md](../bots/latency-anomaly.md) — `bots/latency-anomaly.md`
+- [latency-optimizer.md](../bots/latency-optimizer.md) — `bots/latency-optimizer.md`
+- [lead-scraper.md](../bots/lead-scraper.md) — `bots/lead-scraper.md`
+- [lead-validator.md](../bots/lead-validator.md) — `bots/lead-validator.md`
+- [lean-six-sigma.md](../bots/lean-six-sigma.md) — `bots/lean-six-sigma.md`
+- [lease-analyzer.md](../bots/lease-analyzer.md) — `bots/lease-analyzer.md`
+- [lease-optimizer.md](../bots/lease-optimizer.md) — `bots/lease-optimizer.md`
+- [legal-audit-reports.md](../bots/legal-audit-reports.md) — `bots/legal-audit-reports.md`
+- [legal-contract-lifecycle.md](../bots/legal-contract-lifecycle.md) — `bots/legal-contract-lifecycle.md`
+- [legal-money-bot.md](../bots/legal-money-bot.md) — `bots/legal-money-bot.md`
+- [legal-risk-scorer.md](../bots/legal-risk-scorer.md) — `bots/legal-risk-scorer.md`
+- [legal-scenario-sim.md](../bots/legal-scenario-sim.md) — `bots/legal-scenario-sim.md`
+- [lending-platform.md](../bots/lending-platform.md) — `bots/lending-platform.md`
+- [lesson-planner.md](../bots/lesson-planner.md) — `bots/lesson-planner.md`
+- [lib-angular.md](../bots/lib-angular.md) — `bots/lib-angular.md`
+- [lib-anthropic.md](../bots/lib-anthropic.md) — `bots/lib-anthropic.md`
+- [lib-astro.md](../bots/lib-astro.md) — `bots/lib-astro.md`
+- [lib-aws.md](../bots/lib-aws.md) — `bots/lib-aws.md`
+- [lib-axios.md](../bots/lib-axios.md) — `bots/lib-axios.md`
+- [lib-azure.md](../bots/lib-azure.md) — `bots/lib-azure.md`
+- [lib-bun.md](../bots/lib-bun.md) — `bots/lib-bun.md`
+- [lib-celery.md](../bots/lib-celery.md) — `bots/lib-celery.md`
+- [lib-cloudflare.md](../bots/lib-cloudflare.md) — `bots/lib-cloudflare.md`
+- [lib-cypress.md](../bots/lib-cypress.md) — `bots/lib-cypress.md`
+- [lib-date-fns.md](../bots/lib-date-fns.md) — `bots/lib-date-fns.md`
+- [lib-deno.md](../bots/lib-deno.md) — `bots/lib-deno.md`
+- [lib-docker.md](../bots/lib-docker.md) — `bots/lib-docker.md`
+- [lib-drizzle.md](../bots/lib-drizzle.md) — `bots/lib-drizzle.md`
+- [lib-elasticsearch.md](../bots/lib-elasticsearch.md) — `bots/lib-elasticsearch.md`
+- [lib-electron.md](../bots/lib-electron.md) — `bots/lib-electron.md`
+- [lib-elysiajs.md](../bots/lib-elysiajs.md) — `bots/lib-elysiajs.md`
+- [lib-esbuild.md](../bots/lib-esbuild.md) — `bots/lib-esbuild.md`
+- [lib-ethers.md](../bots/lib-ethers.md) — `bots/lib-ethers.md`
+- [lib-express.md](../bots/lib-express.md) — `bots/lib-express.md`
+- [lib-fastify.md](../bots/lib-fastify.md) — `bots/lib-fastify.md`
+- [lib-firebase.md](../bots/lib-firebase.md) — `bots/lib-firebase.md`
+- [lib-flutter.md](../bots/lib-flutter.md) — `bots/lib-flutter.md`
+- [lib-framer-motion.md](../bots/lib-framer-motion.md) — `bots/lib-framer-motion.md`
+- [lib-gcp.md](../bots/lib-gcp.md) — `bots/lib-gcp.md`
+- [lib-github-actions.md](../bots/lib-github-actions.md) — `bots/lib-github-actions.md`
+- [lib-godot.md](../bots/lib-godot.md) — `bots/lib-godot.md`
+- [lib-golang.md](../bots/lib-golang.md) — `bots/lib-golang.md`
+- [lib-hono.md](../bots/lib-hono.md) — `bots/lib-hono.md`
+- [lib-huggingface.md](../bots/lib-huggingface.md) — `bots/lib-huggingface.md`
+- [lib-java-spring.md](../bots/lib-java-spring.md) — `bots/lib-java-spring.md`
+- [lib-javascript-es.md](../bots/lib-javascript-es.md) — `bots/lib-javascript-es.md`
+- [lib-jest.md](../bots/lib-jest.md) — `bots/lib-jest.md`
+- [lib-jetpack-compose.md](../bots/lib-jetpack-compose.md) — `bots/lib-jetpack-compose.md`
+- [lib-kotlin-multiplatform.md](../bots/lib-kotlin-multiplatform.md) — `bots/lib-kotlin-multiplatform.md`
+- [lib-kotlin.md](../bots/lib-kotlin.md) — `bots/lib-kotlin.md`
+- [lib-kubernetes.md](../bots/lib-kubernetes.md) — `bots/lib-kubernetes.md`
+- [lib-langchain.md](../bots/lib-langchain.md) — `bots/lib-langchain.md`
+- [lib-llamaindex.md](../bots/lib-llamaindex.md) — `bots/lib-llamaindex.md`
+- [lib-lodash.md](../bots/lib-lodash.md) — `bots/lib-lodash.md`
+- [lib-matplotlib.md](../bots/lib-matplotlib.md) — `bots/lib-matplotlib.md`
+- [lib-mongoose.md](../bots/lib-mongoose.md) — `bots/lib-mongoose.md`
+- [lib-nestjs.md](../bots/lib-nestjs.md) — `bots/lib-nestjs.md`
+- [lib-nextjs.md](../bots/lib-nextjs.md) — `bots/lib-nextjs.md`
+- [lib-ngrx.md](../bots/lib-ngrx.md) — `bots/lib-ngrx.md`
+- [lib-numpy.md](../bots/lib-numpy.md) — `bots/lib-numpy.md`
+- [lib-nuxt.md](../bots/lib-nuxt.md) — `bots/lib-nuxt.md`
+- [lib-ollama.md](../bots/lib-ollama.md) — `bots/lib-ollama.md`
+- [lib-openai-sdk.md](../bots/lib-openai-sdk.md) — `bots/lib-openai-sdk.md`
+- [lib-opencv.md](../bots/lib-opencv.md) — `bots/lib-opencv.md`
+- [lib-pandas.md](../bots/lib-pandas.md) — `bots/lib-pandas.md`
+- [lib-parcel.md](../bots/lib-parcel.md) — `bots/lib-parcel.md`
+- [lib-phaserjs.md](../bots/lib-phaserjs.md) — `bots/lib-phaserjs.md`
+- [lib-php-laravel.md](../bots/lib-php-laravel.md) — `bots/lib-php-laravel.md`
+- [lib-planetscale.md](../bots/lib-planetscale.md) — `bots/lib-planetscale.md`
+- [lib-playwright.md](../bots/lib-playwright.md) — `bots/lib-playwright.md`
+- [lib-polars.md](../bots/lib-polars.md) — `bots/lib-polars.md`
+- [lib-postgresql.md](../bots/lib-postgresql.md) — `bots/lib-postgresql.md`
+- [lib-prisma.md](../bots/lib-prisma.md) — `bots/lib-prisma.md`
+- [lib-pydantic.md](../bots/lib-pydantic.md) — `bots/lib-pydantic.md`
+- [lib-python-django.md](../bots/lib-python-django.md) — `bots/lib-python-django.md`
+- [lib-python-fastapi.md](../bots/lib-python-fastapi.md) — `bots/lib-python-fastapi.md`
+- [lib-python-flask.md](../bots/lib-python-flask.md) — `bots/lib-python-flask.md`
+- [lib-pytorch.md](../bots/lib-pytorch.md) — `bots/lib-pytorch.md`
+- [lib-qwik.md](../bots/lib-qwik.md) — `bots/lib-qwik.md`
+- [lib-react-native.md](../bots/lib-react-native.md) — `bots/lib-react-native.md`
+- [lib-react-query.md](../bots/lib-react-query.md) — `bots/lib-react-query.md`
+- [lib-react.md](../bots/lib-react.md) — `bots/lib-react.md`
+- [lib-reanimated.md](../bots/lib-reanimated.md) — `bots/lib-reanimated.md`
+- [lib-redis.md](../bots/lib-redis.md) — `bots/lib-redis.md`
+- [lib-redux.md](../bots/lib-redux.md) — `bots/lib-redux.md`
+- [lib-ruby-rails.md](../bots/lib-ruby-rails.md) — `bots/lib-ruby-rails.md`
+- [lib-rust.md](../bots/lib-rust.md) — `bots/lib-rust.md`
+- [lib-rxjs.md](../bots/lib-rxjs.md) — `bots/lib-rxjs.md`
+- [lib-scikit-learn.md](../bots/lib-scikit-learn.md) — `bots/lib-scikit-learn.md`
+- [lib-shadcn.md](../bots/lib-shadcn.md) — `bots/lib-shadcn.md`
+- [lib-solidity.md](../bots/lib-solidity.md) — `bots/lib-solidity.md`
+- [lib-solidjs.md](../bots/lib-solidjs.md) — `bots/lib-solidjs.md`
+- [lib-sqlalchemy.md](../bots/lib-sqlalchemy.md) — `bots/lib-sqlalchemy.md`
+- [lib-sqlite.md](../bots/lib-sqlite.md) — `bots/lib-sqlite.md`
+- [lib-stable-diffusion.md](../bots/lib-stable-diffusion.md) — `bots/lib-stable-diffusion.md`
+- [lib-storybook.md](../bots/lib-storybook.md) — `bots/lib-storybook.md`
+- [lib-streamlit.md](../bots/lib-streamlit.md) — `bots/lib-streamlit.md`
+- [lib-supabase.md](../bots/lib-supabase.md) — `bots/lib-supabase.md`
+- [lib-svelte.md](../bots/lib-svelte.md) — `bots/lib-svelte.md`
+- [lib-swiftui.md](../bots/lib-swiftui.md) — `bots/lib-swiftui.md`
+- [lib-tailwind.md](../bots/lib-tailwind.md) — `bots/lib-tailwind.md`
+- [lib-tauri.md](../bots/lib-tauri.md) — `bots/lib-tauri.md`
+- [lib-tensorflow.md](../bots/lib-tensorflow.md) — `bots/lib-tensorflow.md`
+- [lib-terraform.md](../bots/lib-terraform.md) — `bots/lib-terraform.md`
+- [lib-threejs.md](../bots/lib-threejs.md) — `bots/lib-threejs.md`
+- [lib-trpc.md](../bots/lib-trpc.md) — `bots/lib-trpc.md`
+- [lib-typescript.md](../bots/lib-typescript.md) — `bots/lib-typescript.md`
+- [lib-unity.md](../bots/lib-unity.md) — `bots/lib-unity.md`
+- [lib-vercel-ai.md](../bots/lib-vercel-ai.md) — `bots/lib-vercel-ai.md`
+- [lib-vercel.md](../bots/lib-vercel.md) — `bots/lib-vercel.md`
+- [lib-vite.md](../bots/lib-vite.md) — `bots/lib-vite.md`
+- [lib-vitest.md](../bots/lib-vitest.md) — `bots/lib-vitest.md`
+- [lib-vue.md](../bots/lib-vue.md) — `bots/lib-vue.md`
+- [lib-web3-storage.md](../bots/lib-web3-storage.md) — `bots/lib-web3-storage.md`
+- [lib-webpack.md](../bots/lib-webpack.md) — `bots/lib-webpack.md`
+- [lib-websockets.md](../bots/lib-websockets.md) — `bots/lib-websockets.md`
+- [lib-zod.md](../bots/lib-zod.md) — `bots/lib-zod.md`
+- [lib-zustand.md](../bots/lib-zustand.md) — `bots/lib-zustand.md`
+- [license-chooser.md](../bots/license-chooser.md) — `bots/license-chooser.md`
+- [lifestyle-app-bot.md](../bots/lifestyle-app-bot.md) — `bots/lifestyle-app-bot.md`
+- [listing-optimizer.md](../bots/listing-optimizer.md) — `bots/listing-optimizer.md`
+- [literature-review.md](../bots/literature-review.md) — `bots/literature-review.md`
+- [litigation-exposure-ai.md](../bots/litigation-exposure-ai.md) — `bots/litigation-exposure-ai.md`
+- [livestock-tracker.md](../bots/livestock-tracker.md) — `bots/livestock-tracker.md`
+- [llc-formation.md](../bots/llc-formation.md) — `bots/llc-formation.md`
+- [llm-cost-optimizer.md](../bots/llm-cost-optimizer.md) — `bots/llm-cost-optimizer.md`
+- [lms-integrator.md](../bots/lms-integrator.md) — `bots/lms-integrator.md`
+- [load-calculator.md](../bots/load-calculator.md) — `bots/load-calculator.md`
+- [loan-finder.md](../bots/loan-finder.md) — `bots/loan-finder.md`
+- [loan-servicing.md](../bots/loan-servicing.md) — `bots/loan-servicing.md`
+- [lobbying-detector.md](../bots/lobbying-detector.md) — `bots/lobbying-detector.md`
+- [localization-i18n.md](../bots/localization-i18n.md) — `bots/localization-i18n.md`
+- [localization.md](../bots/localization.md) — `bots/localization.md`
+- [logistics-military.md](../bots/logistics-military.md) — `bots/logistics-military.md`
+- [logistics-router.md](../bots/logistics-router.md) — `bots/logistics-router.md`
+- [long-cycle-roi-sim.md](../bots/long-cycle-roi-sim.md) — `bots/long-cycle-roi-sim.md`
+- [long-horizon-predictor.md](../bots/long-horizon-predictor.md) — `bots/long-horizon-predictor.md`
+- [lora-plan.md](../bots/lora-plan.md) — `bots/lora-plan.md`
+- [loyalty-impact-sim.md](../bots/loyalty-impact-sim.md) — `bots/loyalty-impact-sim.md`
+- [loyalty-program.md](../bots/loyalty-program.md) — `bots/loyalty-program.md`
+- [loyalty-rewards.md](../bots/loyalty-rewards.md) — `bots/loyalty-rewards.md`
+- [ma-advisory.md](../bots/ma-advisory.md) — `bots/ma-advisory.md`
+- [mail-room.md](../bots/mail-room.md) — `bots/mail-room.md`
+- [maintenance-mfg.md](../bots/maintenance-mfg.md) — `bots/maintenance-mfg.md`
+- [manus-agent.md](../bots/manus-agent.md) — `bots/manus-agent.md`
+- [mariner-agent.md](../bots/mariner-agent.md) — `bots/mariner-agent.md`
+- [market-anomaly.md](../bots/market-anomaly.md) — `bots/market-anomaly.md`
+- [market-entry.md](../bots/market-entry.md) — `bots/market-entry.md`
+- [market-intel-dashboard.md](../bots/market-intel-dashboard.md) — `bots/market-intel-dashboard.md`
+- [market-intel.md](../bots/market-intel.md) — `bots/market-intel.md`
+- [market-maker.md](../bots/market-maker.md) — `bots/market-maker.md`
+- [market-opp-scorer.md](../bots/market-opp-scorer.md) — `bots/market-opp-scorer.md`
+- [market-price-alert.md](../bots/market-price-alert.md) — `bots/market-price-alert.md`
+- [market-research-biz.md](../bots/market-research-biz.md) — `bots/market-research-biz.md`
+- [market-sentiment.md](../bots/market-sentiment.md) — `bots/market-sentiment.md`
+- [marketplace-hub.md](../bots/marketplace-hub.md) — `bots/marketplace-hub.md`
+- [marketplace-manager.md](../bots/marketplace-manager.md) — `bots/marketplace-manager.md`
+- [marketplace-sync.md](../bots/marketplace-sync.md) — `bots/marketplace-sync.md`
+- [massage-therapist.md](../bots/massage-therapist.md) — `bots/massage-therapist.md`
+- [med-spa-mgr.md](../bots/med-spa-mgr.md) — `bots/med-spa-mgr.md`
+- [medical-app-bot.md](../bots/medical-app-bot.md) — `bots/medical-app-bot.md`
+- [medical-billing.md](../bots/medical-billing.md) — `bots/medical-billing.md`
+- [medical-device-tracker.md](../bots/medical-device-tracker.md) — `bots/medical-device-tracker.md`
+- [medical-readiness.md](../bots/medical-readiness.md) — `bots/medical-readiness.md`
+- [meeting-notes.md](../bots/meeting-notes.md) — `bots/meeting-notes.md`
+- [meeting-scheduler.md](../bots/meeting-scheduler.md) — `bots/meeting-scheduler.md`
+- [membership-mgr-care.md](../bots/membership-mgr-care.md) — `bots/membership-mgr-care.md`
+- [memory-vault.md](../bots/memory-vault.md) — `bots/memory-vault.md`
+- [mental-health-screen.md](../bots/mental-health-screen.md) — `bots/mental-health-screen.md`
+- [mentorship-platform.md](../bots/mentorship-platform.md) — `bots/mentorship-platform.md`
+- [menu-engineer.md](../bots/menu-engineer.md) — `bots/menu-engineer.md`
+- [merchant-onboarding.md](../bots/merchant-onboarding.md) — `bots/merchant-onboarding.md`
+- [messaging-impact-ai.md](../bots/messaging-impact-ai.md) — `bots/messaging-impact-ai.md`
+- [metagpt-agent.md](../bots/metagpt-agent.md) — `bots/metagpt-agent.md`
+- [mfg-analytics-elite.md](../bots/mfg-analytics-elite.md) — `bots/mfg-analytics-elite.md`
+- [micro-segment-cluster.md](../bots/micro-segment-cluster.md) — `bots/micro-segment-cluster.md`
+- [microscopy-ai.md](../bots/microscopy-ai.md) — `bots/microscopy-ai.md`
+- [milestone-tracker.md](../bots/milestone-tracker.md) — `bots/milestone-tracker.md`
+- [mining-monitor.md](../bots/mining-monitor.md) — `bots/mining-monitor.md`
+- [mitigation-recommender.md](../bots/mitigation-recommender.md) — `bots/mitigation-recommender.md`
+- [ml-cicd.md](../bots/ml-cicd.md) — `bots/ml-cicd.md`
+- [mobile-pay.md](../bots/mobile-pay.md) — `bots/mobile-pay.md`
+- [model-card.md](../bots/model-card.md) — `bots/model-card.md`
+- [model-lifecycle.md](../bots/model-lifecycle.md) — `bots/model-lifecycle.md`
+- [model-routing-engine.md](../bots/model-routing-engine.md) — `bots/model-routing-engine.md`
+- [monetization-optimizer.md](../bots/monetization-optimizer.md) — `bots/monetization-optimizer.md`
+- [monorepo-mgr.md](../bots/monorepo-mgr.md) — `bots/monorepo-mgr.md`
+- [mortgage-advisor.md](../bots/mortgage-advisor.md) — `bots/mortgage-advisor.md`
+- [mos-career-planner.md](../bots/mos-career-planner.md) — `bots/mos-career-planner.md`
+- [multi-channel-outreach.md](../bots/multi-channel-outreach.md) — `bots/multi-channel-outreach.md`
+- [multi-currency-optimizer.md](../bots/multi-currency-optimizer.md) — `bots/multi-currency-optimizer.md`
+- [multi-entity-cashflow.md](../bots/multi-entity-cashflow.md) — `bots/multi-entity-cashflow.md`
+- [multi-entity-policy.md](../bots/multi-entity-policy.md) — `bots/multi-entity-policy.md`
+- [multi-layer-defense.md](../bots/multi-layer-defense.md) — `bots/multi-layer-defense.md`
+- [multi-market-alignment.md](../bots/multi-market-alignment.md) — `bots/multi-market-alignment.md`
+- [multi-obj-optimizer.md](../bots/multi-obj-optimizer.md) — `bots/multi-obj-optimizer.md`
+- [multi-process-coord.md](../bots/multi-process-coord.md) — `bots/multi-process-coord.md`
+- [multi-region-cost-opt.md](../bots/multi-region-cost-opt.md) — `bots/multi-region-cost-opt.md`
+- [multi-region-recovery.md](../bots/multi-region-recovery.md) — `bots/multi-region-recovery.md`
+- [multi-scenario-forecast.md](../bots/multi-scenario-forecast.md) — `bots/multi-scenario-forecast.md`
+- [multi-tenant-scaler.md](../bots/multi-tenant-scaler.md) — `bots/multi-tenant-scaler.md`
+- [multi-tz-scheduler.md](../bots/multi-tz-scheduler.md) — `bots/multi-tz-scheduler.md`
+- [multi-var-decision.md](../bots/multi-var-decision.md) — `bots/multi-var-decision.md`
+- [multichannel-amplifier.md](../bots/multichannel-amplifier.md) — `bots/multichannel-amplifier.md`
+- [multichannel-customer.md](../bots/multichannel-customer.md) — `bots/multichannel-customer.md`
+- [multifamily-acquisition.md](../bots/multifamily-acquisition.md) — `bots/multifamily-acquisition.md`
+- [music-app-bot.md](../bots/music-app-bot.md) — `bots/music-app-bot.md`
+- [music-production.md](../bots/music-production.md) — `bots/music-production.md`
+- [mvp-planner.md](../bots/mvp-planner.md) — `bots/mvp-planner.md`
+- [narrative-disruption-sim.md](../bots/narrative-disruption-sim.md) — `bots/narrative-disruption-sim.md`
+- [narrative-prioritizer.md](../bots/narrative-prioritizer.md) — `bots/narrative-prioritizer.md`
+- [nav-app-bot.md](../bots/nav-app-bot.md) — `bots/nav-app-bot.md`
+- [network-attack-sim.md](../bots/network-attack-sim.md) — `bots/network-attack-sim.md`
+- [networking-mgr.md](../bots/networking-mgr.md) — `bots/networking-mgr.md`
+- [news-app-bot.md](../bots/news-app-bot.md) — `bots/news-app-bot.md`
+- [nft-portfolio.md](../bots/nft-portfolio.md) — `bots/nft-portfolio.md`
+- [nlp-analytics.md](../bots/nlp-analytics.md) — `bots/nlp-analytics.md`
+- [nonprofit-mgr.md](../bots/nonprofit-mgr.md) — `bots/nonprofit-mgr.md`
+- [notification-engine.md](../bots/notification-engine.md) — `bots/notification-engine.md`
+- [nurse-scheduler.md](../bots/nurse-scheduler.md) — `bots/nurse-scheduler.md`
+- [nutrition-planner.md](../bots/nutrition-planner.md) — `bots/nutrition-planner.md`
+- [objection-handler-ai.md](../bots/objection-handler-ai.md) — `bots/objection-handler-ai.md`
+- [oee-tracker.md](../bots/oee-tracker.md) — `bots/oee-tracker.md`
+- [offer-researcher.md](../bots/offer-researcher.md) — `bots/offer-researcher.md`
+- [office-supplies.md](../bots/office-supplies.md) — `bots/office-supplies.md`
+- [offline-pack.md](../bots/offline-pack.md) — `bots/offline-pack.md`
+- [onboarding-funnel-bot.md](../bots/onboarding-funnel-bot.md) — `bots/onboarding-funnel-bot.md`
+- [openagents-web3.md](../bots/openagents-web3.md) — `bots/openagents-web3.md`
+- [operations-setup.md](../bots/operations-setup.md) — `bots/operations-setup.md`
+- [operator-agent.md](../bots/operator-agent.md) — `bots/operator-agent.md`
+- [opinion-leadership-map.md](../bots/opinion-leadership-map.md) — `bots/opinion-leadership-map.md`
+- [opinion-shift-predictor.md](../bots/opinion-shift-predictor.md) — `bots/opinion-shift-predictor.md`
+- [opportunity-risk-scorer.md](../bots/opportunity-risk-scorer.md) — `bots/opportunity-risk-scorer.md`
+- [ops-commander.md](../bots/ops-commander.md) — `bots/ops-commander.md`
+- [options-trader.md](../bots/options-trader.md) — `bots/options-trader.md`
+- [orchestration-engine.md](../bots/orchestration-engine.md) — `bots/orchestration-engine.md`
+- [outcome-clustering.md](../bots/outcome-clustering.md) — `bots/outcome-clustering.md`
+- [outreach-coordinator.md](../bots/outreach-coordinator.md) — `bots/outreach-coordinator.md`
+- [painting-estimator.md](../bots/painting-estimator.md) — `bots/painting-estimator.md`
+- [parent-comm-hub.md](../bots/parent-comm-hub.md) — `bots/parent-comm-hub.md`
+- [partner-tracker.md](../bots/partner-tracker.md) — `bots/partner-tracker.md`
+- [partnership-dev.md](../bots/partnership-dev.md) — `bots/partnership-dev.md`
+- [partnership-leverage.md](../bots/partnership-leverage.md) — `bots/partnership-leverage.md`
+- [partnership-manager.md](../bots/partnership-manager.md) — `bots/partnership-manager.md`
+- [parts-list.md](../bots/parts-list.md) — `bots/parts-list.md`
+- [patent-research.md](../bots/patent-research.md) — `bots/patent-research.md`
+- [patient-engagement.md](../bots/patient-engagement.md) — `bots/patient-engagement.md`
+- [patient-intake-ai.md](../bots/patient-intake-ai.md) — `bots/patient-intake-ai.md`
+- [payment-analytics-elite.md](../bots/payment-analytics-elite.md) — `bots/payment-analytics-elite.md`
+- [payment-gateway-bot.md](../bots/payment-gateway-bot.md) — `bots/payment-gateway-bot.md`
+- [payment-gateway.md](../bots/payment-gateway.md) — `bots/payment-gateway.md`
+- [payment-reconciliation.md](../bots/payment-reconciliation.md) — `bots/payment-reconciliation.md`
+- [payout-reconciler.md](../bots/payout-reconciler.md) — `bots/payout-reconciler.md`
+- [payroll-processor.md](../bots/payroll-processor.md) — `bots/payroll-processor.md`
+- [pci-compliance.md](../bots/pci-compliance.md) — `bots/pci-compliance.md`
+- [peer-review-ai.md](../bots/peer-review-ai.md) — `bots/peer-review-ai.md`
+- [penny-stock.md](../bots/penny-stock.md) — `bots/penny-stock.md`
+- [perf-per-dollar.md](../bots/perf-per-dollar.md) — `bots/perf-per-dollar.md`
+- [perf-profiler.md](../bots/perf-profiler.md) — `bots/perf-profiler.md`
+- [permit-tracker.md](../bots/permit-tracker.md) — `bots/permit-tracker.md`
+- [perplexity-agent.md](../bots/perplexity-agent.md) — `bots/perplexity-agent.md`
+- [personal-care-analytics-elite.md](../bots/personal-care-analytics-elite.md) — `bots/personal-care-analytics-elite.md`
+- [personalization-engine.md](../bots/personalization-engine.md) — `bots/personalization-engine.md`
+- [pest-control-mgr.md](../bots/pest-control-mgr.md) — `bots/pest-control-mgr.md`
+- [pest-disease-scout.md](../bots/pest-disease-scout.md) — `bots/pest-disease-scout.md`
+- [pharmacy-inventory.md](../bots/pharmacy-inventory.md) — `bots/pharmacy-inventory.md`
+- [photo-video-app-bot.md](../bots/photo-video-app-bot.md) — `bots/photo-video-app-bot.md`
+- [photography-workflow.md](../bots/photography-workflow.md) — `bots/photography-workflow.md`
+- [pipeline-manager.md](../bots/pipeline-manager.md) — `bots/pipeline-manager.md`
+- [pitch-craft-ai.md](../bots/pitch-craft-ai.md) — `bots/pitch-craft-ai.md`
+- [pitch-deck.md](../bots/pitch-deck.md) — `bots/pitch-deck.md`
+- [pivot-detector.md](../bots/pivot-detector.md) — `bots/pivot-detector.md`
+- [planetary-risk-engine.md](../bots/planetary-risk-engine.md) — `bots/planetary-risk-engine.md`
+- [platform-eng.md](../bots/platform-eng.md) — `bots/platform-eng.md`
+- [playbook-writer.md](../bots/playbook-writer.md) — `bots/playbook-writer.md`
+- [plumbing-estimator.md](../bots/plumbing-estimator.md) — `bots/plumbing-estimator.md`
+- [podcast-producer.md](../bots/podcast-producer.md) — `bots/podcast-producer.md`
+- [policy-deviation-alerts.md](../bots/policy-deviation-alerts.md) — `bots/policy-deviation-alerts.md`
+- [policy-manager.md](../bots/policy-manager.md) — `bots/policy-manager.md`
+- [pool-maintenance.md](../bots/pool-maintenance.md) — `bots/pool-maintenance.md`
+- [portfolio-rebalancer.md](../bots/portfolio-rebalancer.md) — `bots/portfolio-rebalancer.md`
+- [pos-analytics.md](../bots/pos-analytics.md) — `bots/pos-analytics.md`
+- [pos-integrator.md](../bots/pos-integrator.md) — `bots/pos-integrator.md`
+- [pos-terminal.md](../bots/pos-terminal.md) — `bots/pos-terminal.md`
+- [ppe-tracker.md](../bots/ppe-tracker.md) — `bots/ppe-tracker.md`
+- [pr-impact-sim.md](../bots/pr-impact-sim.md) — `bots/pr-impact-sim.md`
+- [pr-press.md](../bots/pr-press.md) — `bots/pr-press.md`
+- [precision-ag.md](../bots/precision-ag.md) — `bots/precision-ag.md`
+- [predictive-analytics.md](../bots/predictive-analytics.md) — `bots/predictive-analytics.md`
+- [predictive-engagement.md](../bots/predictive-engagement.md) — `bots/predictive-engagement.md`
+- [predictive-maintenance.md](../bots/predictive-maintenance.md) — `bots/predictive-maintenance.md`
+- [predictive-modeler.md](../bots/predictive-modeler.md) — `bots/predictive-modeler.md`
+- [premiere-checklist.md](../bots/premiere-checklist.md) — `bots/premiere-checklist.md`
+- [preventive-maint.md](../bots/preventive-maint.md) — `bots/preventive-maint.md`
+- [price-tracker.md](../bots/price-tracker.md) — `bots/price-tracker.md`
+- [print-mgr.md](../bots/print-mgr.md) — `bots/print-mgr.md`
+- [privacy-compliance.md](../bots/privacy-compliance.md) — `bots/privacy-compliance.md`
+- [probability-ranker.md](../bots/probability-ranker.md) — `bots/probability-ranker.md`
+- [process-control.md](../bots/process-control.md) — `bots/process-control.md`
+- [process-lifecycle.md](../bots/process-lifecycle.md) — `bots/process-lifecycle.md`
+- [process-miner.md](../bots/process-miner.md) — `bots/process-miner.md`
+- [process-redundancy-eliminator.md](../bots/process-redundancy-eliminator.md) — `bots/process-redundancy-eliminator.md`
+- [procurement-auto.md](../bots/procurement-auto.md) — `bots/procurement-auto.md`
+- [product-description.md](../bots/product-description.md) — `bots/product-description.md`
+- [product-market-fit.md](../bots/product-market-fit.md) — `bots/product-market-fit.md`
+- [product-photo.md](../bots/product-photo.md) — `bots/product-photo.md`
+- [production-agency.md](../bots/production-agency.md) — `bots/production-agency.md`
+- [production-scheduler.md](../bots/production-scheduler.md) — `bots/production-scheduler.md`
+- [productivity-app-bot.md](../bots/productivity-app-bot.md) — `bots/productivity-app-bot.md`
+- [professional-dev.md](../bots/professional-dev.md) — `bots/professional-dev.md`
+- [profit-center-tracker.md](../bots/profit-center-tracker.md) — `bots/profit-center-tracker.md`
+- [profit-per-feature.md](../bots/profit-per-feature.md) — `bots/profit-per-feature.md`
+- [profitability-anomaly.md](../bots/profitability-anomaly.md) — `bots/profitability-anomaly.md`
+- [project-management.md](../bots/project-management.md) — `bots/project-management.md`
+- [project-scheduler.md](../bots/project-scheduler.md) — `bots/project-scheduler.md`
+- [prompt-engineer.md](../bots/prompt-engineer.md) — `bots/prompt-engineer.md`
+- [property-liquidity.md](../bots/property-liquidity.md) — `bots/property-liquidity.md`
+- [property-mgmt.md](../bots/property-mgmt.md) — `bots/property-mgmt.md`
+- [property-risk-sim.md](../bots/property-risk-sim.md) — `bots/property-risk-sim.md`
+- [property-value.md](../bots/property-value.md) — `bots/property-value.md`
+- [protocol-builder.md](../bots/protocol-builder.md) — `bots/protocol-builder.md`
+- [proxy-rotator.md](../bots/proxy-rotator.md) — `bots/proxy-rotator.md`
+- [pt-calculator.md](../bots/pt-calculator.md) — `bots/pt-calculator.md`
+- [punch-list-app.md](../bots/punch-list-app.md) — `bots/punch-list-app.md`
+- [push-notification-mgr.md](../bots/push-notification-mgr.md) — `bots/push-notification-mgr.md`
+- [qa-assurance.md](../bots/qa-assurance.md) — `bots/qa-assurance.md`
+- [quality-control.md](../bots/quality-control.md) — `bots/quality-control.md`
+- [quality-inspector.md](../bots/quality-inspector.md) — `bots/quality-inspector.md`
+- [quant-backtester.md](../bots/quant-backtester.md) — `bots/quant-backtester.md`
+- [quantum-ai-bot.md](../bots/quantum-ai-bot.md) — `bots/quantum-ai-bot.md`
+- [radiology-ai.md](../bots/radiology-ai.md) — `bots/radiology-ai.md`
+- [rag-index.md](../bots/rag-index.md) — `bots/rag-index.md`
+- [rank-insignia-guide.md](../bots/rank-insignia-guide.md) — `bots/rank-insignia-guide.md`
+- [re-crowdfunding.md](../bots/re-crowdfunding.md) — `bots/re-crowdfunding.md`
+- [re-investment.md](../bots/re-investment.md) — `bots/re-investment.md`
+- [re-rebalancer.md](../bots/re-rebalancer.md) — `bots/re-rebalancer.md`
+- [readiness-tracker.md](../bots/readiness-tracker.md) — `bots/readiness-tracker.md`
+- [reading-level-ai.md](../bots/reading-level-ai.md) — `bots/reading-level-ai.md`
+- [rebate-tracker.md](../bots/rebate-tracker.md) — `bots/rebate-tracker.md`
+- [receipt-scanner.md](../bots/receipt-scanner.md) — `bots/receipt-scanner.md`
+- [reception-bot.md](../bots/reception-bot.md) — `bots/reception-bot.md`
+- [recipe-scaler.md](../bots/recipe-scaler.md) — `bots/recipe-scaler.md`
+- [recruitment-military.md](../bots/recruitment-military.md) — `bots/recruitment-military.md`
+- [recurring-task-optimizer.md](../bots/recurring-task-optimizer.md) — `bots/recurring-task-optimizer.md`
+- [reentry-program.md](../bots/reentry-program.md) — `bots/reentry-program.md`
+- [reference-app-bot.md](../bots/reference-app-bot.md) — `bots/reference-app-bot.md`
+- [referral-program-mgr.md](../bots/referral-program-mgr.md) — `bots/referral-program-mgr.md`
+- [regex-builder.md](../bots/regex-builder.md) — `bots/regex-builder.md`
+- [regional-anomaly-cluster.md](../bots/regional-anomaly-cluster.md) — `bots/regional-anomaly-cluster.md`
+- [regional-downtime-alert.md](../bots/regional-downtime-alert.md) — `bots/regional-downtime-alert.md`
+- [regulatory-change-auto.md](../bots/regulatory-change-auto.md) — `bots/regulatory-change-auto.md`
+- [regulatory-reporter.md](../bots/regulatory-reporter.md) — `bots/regulatory-reporter.md`
+- [reit-predictor.md](../bots/reit-predictor.md) — `bots/reit-predictor.md`
+- [relevance-agent.md](../bots/relevance-agent.md) — `bots/relevance-agent.md`
+- [renewal-calendar.md](../bots/renewal-calendar.md) — `bots/renewal-calendar.md`
+- [rental-cashflow-bot.md](../bots/rental-cashflow-bot.md) — `bots/rental-cashflow-bot.md`
+- [report-automation.md](../bots/report-automation.md) — `bots/report-automation.md`
+- [reputation-attack-monitor.md](../bots/reputation-attack-monitor.md) — `bots/reputation-attack-monitor.md`
+- [research-analyst.md](../bots/research-analyst.md) — `bots/research-analyst.md`
+- [research-analytics-elite.md](../bots/research-analytics-elite.md) — `bots/research-analytics-elite.md`
+- [research-bot.md](../bots/research-bot.md) — `bots/research-bot.md`
+- [research-compliance.md](../bots/research-compliance.md) — `bots/research-compliance.md`
+- [research-data-mgr.md](../bots/research-data-mgr.md) — `bots/research-data-mgr.md`
+- [reservation-ai.md](../bots/reservation-ai.md) — `bots/reservation-ai.md`
+- [resilience-scorer.md](../bots/resilience-scorer.md) — `bots/resilience-scorer.md`
+- [resource-alloc-optimizer.md](../bots/resource-alloc-optimizer.md) — `bots/resource-alloc-optimizer.md`
+- [resource-directory.md](../bots/resource-directory.md) — `bots/resource-directory.md`
+- [resource-eligibility-bot.md](../bots/resource-eligibility-bot.md) — `bots/resource-eligibility-bot.md`
+- [resource-forecaster.md](../bots/resource-forecaster.md) — `bots/resource-forecaster.md`
+- [resource-scheduler.md](../bots/resource-scheduler.md) — `bots/resource-scheduler.md`
+- [resume-builder-bot.md](../bots/resume-builder-bot.md) — `bots/resume-builder-bot.md`
+- [retail-product-mgr.md](../bots/retail-product-mgr.md) — `bots/retail-product-mgr.md`
+- [retainer-model.md](../bots/retainer-model.md) — `bots/retainer-model.md`
+- [retention-risk-ai.md](../bots/retention-risk-ai.md) — `bots/retention-risk-ai.md`
+- [returns-optimizer.md](../bots/returns-optimizer.md) — `bots/returns-optimizer.md`
+- [revenue-continuity.md](../bots/revenue-continuity.md) — `bots/revenue-continuity.md`
+- [revenue-engine.md](../bots/revenue-engine.md) — `bots/revenue-engine.md`
+- [revenue-impact-prioritizer.md](../bots/revenue-impact-prioritizer.md) — `bots/revenue-impact-prioritizer.md`
+- [revenue-journey-optimizer.md](../bots/revenue-journey-optimizer.md) — `bots/revenue-journey-optimizer.md`
+- [revenue-leakage-alert.md](../bots/revenue-leakage-alert.md) — `bots/revenue-leakage-alert.md`
+- [revenue-max-engine.md](../bots/revenue-max-engine.md) — `bots/revenue-max-engine.md`
+- [revenue-model.md](../bots/revenue-model.md) — `bots/revenue-model.md`
+- [revenue-optimizer.md](../bots/revenue-optimizer.md) — `bots/revenue-optimizer.md`
+- [revenue-per-cohort.md](../bots/revenue-per-cohort.md) — `bots/revenue-per-cohort.md`
+- [revenue-per-task.md](../bots/revenue-per-task.md) — `bots/revenue-per-task.md`
+- [review-collector-bot.md](../bots/review-collector-bot.md) — `bots/review-collector-bot.md`
+- [review-manager.md](../bots/review-manager.md) — `bots/review-manager.md`
+- [rewards-maximizer.md](../bots/rewards-maximizer.md) — `bots/rewards-maximizer.md`
+- [rfi-tracker.md](../bots/rfi-tracker.md) — `bots/rfi-tracker.md`
+- [risk-escalation-predictor.md](../bots/risk-escalation-predictor.md) — `bots/risk-escalation-predictor.md`
+- [risk-legal-recommender.md](../bots/risk-legal-recommender.md) — `bots/risk-legal-recommender.md`
+- [risk-manager.md](../bots/risk-manager.md) — `bots/risk-manager.md`
+- [risk-monitor.md](../bots/risk-monitor.md) — `bots/risk-monitor.md`
+- [risk-scenario-modeler.md](../bots/risk-scenario-modeler.md) — `bots/risk-scenario-modeler.md`
+- [robo-advisor.md](../bots/robo-advisor.md) — `bots/robo-advisor.md`
+- [robot-task-spec.md](../bots/robot-task-spec.md) — `bots/robot-task-spec.md`
+- [rogue-bot-isolator.md](../bots/rogue-bot-isolator.md) — `bots/rogue-bot-isolator.md`
+- [roi-per-client.md](../bots/roi-per-client.md) — `bots/roi-per-client.md`
+- [roofing-estimator.md](../bots/roofing-estimator.md) — `bots/roofing-estimator.md`
+- [route-optimizer.md](../bots/route-optimizer.md) — `bots/route-optimizer.md`
+- [royalty-modeler.md](../bots/royalty-modeler.md) — `bots/royalty-modeler.md`
+- [royalty-split.md](../bots/royalty-split.md) — `bots/royalty-split.md`
+- [rpa-bot.md](../bots/rpa-bot.md) — `bots/rpa-bot.md`
+- [rumor-validation.md](../bots/rumor-validation.md) — `bots/rumor-validation.md`
+- [saas-builder.md](../bots/saas-builder.md) — `bots/saas-builder.md`
+- [saas-churn.md](../bots/saas-churn.md) — `bots/saas-churn.md`
+- [saas-onboarding.md](../bots/saas-onboarding.md) — `bots/saas-onboarding.md`
+- [saas-package-bot.md](../bots/saas-package-bot.md) — `bots/saas-package-bot.md`
+- [saas-pricing.md](../bots/saas-pricing.md) — `bots/saas-pricing.md`
+- [saas-status-page.md](../bots/saas-status-page.md) — `bots/saas-status-page.md`
+- [safety-checklist.md](../bots/safety-checklist.md) — `bots/safety-checklist.md`
+- [safety-compliance-const.md](../bots/safety-compliance-const.md) — `bots/safety-compliance-const.md`
+- [safety-envelope.md](../bots/safety-envelope.md) — `bots/safety-envelope.md`
+- [safety-mfg.md](../bots/safety-mfg.md) — `bots/safety-mfg.md`
+- [sales-performance.md](../bots/sales-performance.md) — `bots/sales-performance.md`
+- [salon-scheduler.md](../bots/salon-scheduler.md) — `bots/salon-scheduler.md`
+- [sample-tracker.md](../bots/sample-tracker.md) — `bots/sample-tracker.md`
+- [savings-analytics-elite.md](../bots/savings-analytics-elite.md) — `bots/savings-analytics-elite.md`
+- [scaling-playbook.md](../bots/scaling-playbook.md) — `bots/scaling-playbook.md`
+- [scenario-comparison.md](../bots/scenario-comparison.md) — `bots/scenario-comparison.md`
+- [scheduling-bot.md](../bots/scheduling-bot.md) — `bots/scheduling-bot.md`
+- [school-safety-ai.md](../bots/school-safety-ai.md) — `bots/school-safety-ai.md`
+- [scope-manager.md](../bots/scope-manager.md) — `bots/scope-manager.md`
+- [scope-writer.md](../bots/scope-writer.md) — `bots/scope-writer.md`
+- [scrap-tracker.md](../bots/scrap-tracker.md) — `bots/scrap-tracker.md`
+- [script-coach.md](../bots/script-coach.md) — `bots/script-coach.md`
+- [seasonal-planner.md](../bots/seasonal-planner.md) — `bots/seasonal-planner.md`
+- [security-compliance.md](../bots/security-compliance.md) — `bots/security-compliance.md`
+- [security-patrol.md](../bots/security-patrol.md) — `bots/security-patrol.md`
+- [security-posture.md](../bots/security-posture.md) — `bots/security-posture.md`
+- [security-scanner.md](../bots/security-scanner.md) — `bots/security-scanner.md`
+- [self-debug-engine.md](../bots/self-debug-engine.md) — `bots/self-debug-engine.md`
+- [sentiment-drift-detector.md](../bots/sentiment-drift-detector.md) — `bots/sentiment-drift-detector.md`
+- [sentiment-manipulation-alert.md](../bots/sentiment-manipulation-alert.md) — `bots/sentiment-manipulation-alert.md`
+- [seo-optimizer.md](../bots/seo-optimizer.md) — `bots/seo-optimizer.md`
+- [session-tracker-bot.md](../bots/session-tracker-bot.md) — `bots/session-tracker-bot.md`
+- [shift-handover.md](../bots/shift-handover.md) — `bots/shift-handover.md`
+- [shipment-visibility.md](../bots/shipment-visibility.md) — `bots/shipment-visibility.md`
+- [shipping-dock.md](../bots/shipping-dock.md) — `bots/shipping-dock.md`
+- [shipping-optimizer.md](../bots/shipping-optimizer.md) — `bots/shipping-optimizer.md`
+- [shopify-bot.md](../bots/shopify-bot.md) — `bots/shopify-bot.md`
+- [shopping-app-bot.md](../bots/shopping-app-bot.md) — `bots/shopping-app-bot.md`
+- [sim-scenario.md](../bots/sim-scenario.md) — `bots/sim-scenario.md`
+- [site-logistics.md](../bots/site-logistics.md) — `bots/site-logistics.md`
+- [skincare-routine.md](../bots/skincare-routine.md) — `bots/skincare-routine.md`
+- [sku-rights.md](../bots/sku-rights.md) — `bots/sku-rights.md`
+- [sla-compliance-tracker.md](../bots/sla-compliance-tracker.md) — `bots/sla-compliance-tracker.md`
+- [sla-monitor.md](../bots/sla-monitor.md) — `bots/sla-monitor.md`
+- [smart-building-ai.md](../bots/smart-building-ai.md) — `bots/smart-building-ai.md`
+- [smart-building-elite.md](../bots/smart-building-elite.md) — `bots/smart-building-elite.md`
+- [smart-building.md](../bots/smart-building.md) — `bots/smart-building.md`
+- [smart-factory.md](../bots/smart-factory.md) — `bots/smart-factory.md`
+- [social-commerce.md](../bots/social-commerce.md) — `bots/social-commerce.md`
+- [social-content.md](../bots/social-content.md) — `bots/social-content.md`
+- [social-impact-elite.md](../bots/social-impact-elite.md) — `bots/social-impact-elite.md`
+- [social-net-app-bot.md](../bots/social-net-app-bot.md) — `bots/social-net-app-bot.md`
+- [social-scheduler.md](../bots/social-scheduler.md) — `bots/social-scheduler.md`
+- [social-sharing-bot.md](../bots/social-sharing-bot.md) — `bots/social-sharing-bot.md`
+- [soil-analyzer.md](../bots/soil-analyzer.md) — `bots/soil-analyzer.md`
+- [sow-generator.md](../bots/sow-generator.md) — `bots/sow-generator.md`
+- [spa-manager.md](../bots/spa-manager.md) — `bots/spa-manager.md`
+- [space-ai-bot.md](../bots/space-ai-bot.md) — `bots/space-ai-bot.md`
+- [split-pay-calc.md](../bots/split-pay-calc.md) — `bots/split-pay-calc.md`
+- [sports-app-bot.md](../bots/sports-app-bot.md) — `bots/sports-app-bot.md`
+- [staff-scheduler-food.md](../bots/staff-scheduler-food.md) — `bots/staff-scheduler-food.md`
+- [staffing-plan.md](../bots/staffing-plan.md) — `bots/staffing-plan.md`
+- [stakeholder-impact.md](../bots/stakeholder-impact.md) — `bots/stakeholder-impact.md`
+- [stakeholder-risk-mitigator.md](../bots/stakeholder-risk-mitigator.md) — `bots/stakeholder-risk-mitigator.md`
+- [staking-mgr.md](../bots/staking-mgr.md) — `bots/staking-mgr.md`
+- [startup-analytics-elite.md](../bots/startup-analytics-elite.md) — `bots/startup-analytics-elite.md`
+- [startup-costs.md](../bots/startup-costs.md) — `bots/startup-costs.md`
+- [stock-asset-finder.md](../bots/stock-asset-finder.md) — `bots/stock-asset-finder.md`
+- [stock-trading-bot.md](../bots/stock-trading-bot.md) — `bots/stock-trading-bot.md`
+- [strategic-revenue-proj.md](../bots/strategic-revenue-proj.md) — `bots/strategic-revenue-proj.md`
+- [strategic-timing.md](../bots/strategic-timing.md) — `bots/strategic-timing.md`
+- [strategy-planner.md](../bots/strategy-planner.md) — `bots/strategy-planner.md`
+- [streaming-engine.md](../bots/streaming-engine.md) — `bots/streaming-engine.md`
+- [stripe-billing.md](../bots/stripe-billing.md) — `bots/stripe-billing.md`
+- [student-analytics.md](../bots/student-analytics.md) — `bots/student-analytics.md`
+- [student-loan.md](../bots/student-loan.md) — `bots/student-loan.md`
+- [subcontractor-mgr.md](../bots/subcontractor-mgr.md) — `bots/subcontractor-mgr.md`
+- [subscription-billing.md](../bots/subscription-billing.md) — `bots/subscription-billing.md`
+- [subscription-box.md](../bots/subscription-box.md) — `bots/subscription-box.md`
+- [subscription-lifecycle-mgr.md](../bots/subscription-lifecycle-mgr.md) — `bots/subscription-lifecycle-mgr.md`
+- [subscription-lifecycle.md](../bots/subscription-lifecycle.md) — `bots/subscription-lifecycle.md`
+- [substance-abuse.md](../bots/substance-abuse.md) — `bots/substance-abuse.md`
+- [substitute-mgr.md](../bots/substitute-mgr.md) — `bots/substitute-mgr.md`
+- [succession-planner.md](../bots/succession-planner.md) — `bots/succession-planner.md`
+- [superagi-agent.md](../bots/superagi-agent.md) — `bots/superagi-agent.md`
+- [supplier-manager.md](../bots/supplier-manager.md) — `bots/supplier-manager.md`
+- [supply-chain-ag.md](../bots/supply-chain-ag.md) — `bots/supply-chain-ag.md`
+- [supply-chain-mfg.md](../bots/supply-chain-mfg.md) — `bots/supply-chain-mfg.md`
+- [supply-chain-optimizer.md](../bots/supply-chain-optimizer.md) — `bots/supply-chain-optimizer.md`
+- [supreme-compliance.md](../bots/supreme-compliance.md) — `bots/supreme-compliance.md`
+- [surgical-scheduler.md](../bots/surgical-scheduler.md) — `bots/surgical-scheduler.md`
+- [surveillance-analytics.md](../bots/surveillance-analytics.md) — `bots/surveillance-analytics.md`
+- [sustainability-food.md](../bots/sustainability-food.md) — `bots/sustainability-food.md`
+- [swarm-agent.md](../bots/swarm-agent.md) — `bots/swarm-agent.md`
+- [syndication-mgr.md](../bots/syndication-mgr.md) — `bots/syndication-mgr.md`
+- [tactical-strategic-tradeoff.md](../bots/tactical-strategic-tradeoff.md) — `bots/tactical-strategic-tradeoff.md`
+- [takedown-draft.md](../bots/takedown-draft.md) — `bots/takedown-draft.md`
+- [talent-matcher.md](../bots/talent-matcher.md) — `bots/talent-matcher.md`
+- [task-acceleration.md](../bots/task-acceleration.md) — `bots/task-acceleration.md`
+- [task-delegation-ai.md](../bots/task-delegation-ai.md) — `bots/task-delegation-ai.md`
+- [task-dependency-mgr.md](../bots/task-dependency-mgr.md) — `bots/task-dependency-mgr.md`
+- [task-impact-scorer.md](../bots/task-impact-scorer.md) — `bots/task-impact-scorer.md`
+- [task-reliability-opt.md](../bots/task-reliability-opt.md) — `bots/task-reliability-opt.md`
+- [task-scheduler.md](../bots/task-scheduler.md) — `bots/task-scheduler.md`
+- [tax-incentive-finder.md](../bots/tax-incentive-finder.md) — `bots/tax-incentive-finder.md`
+- [tax-lien.md](../bots/tax-lien.md) — `bots/tax-lien.md`
+- [tax-optimizer.md](../bots/tax-optimizer.md) — `bots/tax-optimizer.md`
+- [telehealth-assistant.md](../bots/telehealth-assistant.md) — `bots/telehealth-assistant.md`
+- [terminal-deploy.md](../bots/terminal-deploy.md) — `bots/terminal-deploy.md`
+- [territory-planner.md](../bots/territory-planner.md) — `bots/territory-planner.md`
+- [test-generator.md](../bots/test-generator.md) — `bots/test-generator.md`
+- [therapy-notes-ai.md](../bots/therapy-notes-ai.md) — `bots/therapy-notes-ai.md`
+- [thesis-writing-ai.md](../bots/thesis-writing-ai.md) — `bots/thesis-writing-ai.md`
+- [threat-assessment.md](../bots/threat-assessment.md) — `bots/threat-assessment.md`
+- [threat-intel-integrator.md](../bots/threat-intel-integrator.md) — `bots/threat-intel-integrator.md`
+- [threat-prioritizer.md](../bots/threat-prioritizer.md) — `bots/threat-prioritizer.md`
+- [threejs-addons.md](../bots/threejs-addons.md) — `bots/threejs-addons.md`
+- [threejs-animation.md](../bots/threejs-animation.md) — `bots/threejs-animation.md`
+- [threejs-audio.md](../bots/threejs-audio.md) — `bots/threejs-audio.md`
+- [threejs-cameras.md](../bots/threejs-cameras.md) — `bots/threejs-cameras.md`
+- [threejs-core.md](../bots/threejs-core.md) — `bots/threejs-core.md`
+- [threejs-extras.md](../bots/threejs-extras.md) — `bots/threejs-extras.md`
+- [threejs-geometries.md](../bots/threejs-geometries.md) — `bots/threejs-geometries.md`
+- [threejs-global.md](../bots/threejs-global.md) — `bots/threejs-global.md`
+- [threejs-helpers.md](../bots/threejs-helpers.md) — `bots/threejs-helpers.md`
+- [threejs-lights.md](../bots/threejs-lights.md) — `bots/threejs-lights.md`
+- [threejs-loaders.md](../bots/threejs-loaders.md) — `bots/threejs-loaders.md`
+- [threejs-materials.md](../bots/threejs-materials.md) — `bots/threejs-materials.md`
+- [threejs-math.md](../bots/threejs-math.md) — `bots/threejs-math.md`
+- [threejs-nodes.md](../bots/threejs-nodes.md) — `bots/threejs-nodes.md`
+- [threejs-objects.md](../bots/threejs-objects.md) — `bots/threejs-objects.md`
+- [threejs-renderers.md](../bots/threejs-renderers.md) — `bots/threejs-renderers.md`
+- [threejs-scenes.md](../bots/threejs-scenes.md) — `bots/threejs-scenes.md`
+- [threejs-textures.md](../bots/threejs-textures.md) — `bots/threejs-textures.md`
+- [threejs-tsl.md](../bots/threejs-tsl.md) — `bots/threejs-tsl.md`
+- [throughput-maximizer.md](../bots/throughput-maximizer.md) — `bots/throughput-maximizer.md`
+- [thumbnail-brief.md](../bots/thumbnail-brief.md) — `bots/thumbnail-brief.md`
+- [time-attendance.md](../bots/time-attendance.md) — `bots/time-attendance.md`
+- [time-tracker.md](../bots/time-tracker.md) — `bots/time-tracker.md`
+- [tip-calculator.md](../bots/tip-calculator.md) — `bots/tip-calculator.md`
+- [tip-processing.md](../bots/tip-processing.md) — `bots/tip-processing.md`
+- [tms-integrator.md](../bots/tms-integrator.md) — `bots/tms-integrator.md`
+- [token-billing.md](../bots/token-billing.md) — `bots/token-billing.md`
+- [token-launch.md](../bots/token-launch.md) — `bots/token-launch.md`
+- [tool-inventory.md](../bots/tool-inventory.md) — `bots/tool-inventory.md`
+- [toolbox-talks.md](../bots/toolbox-talks.md) — `bots/toolbox-talks.md`
+- [track-chooser.md](../bots/track-chooser.md) — `bots/track-chooser.md`
+- [trade-compliance-engine.md](../bots/trade-compliance-engine.md) — `bots/trade-compliance-engine.md`
+- [trade-finance.md](../bots/trade-finance.md) — `bots/trade-finance.md`
+- [trade-master.md](../bots/trade-master.md) — `bots/trade-master.md`
+- [tradeoff-analyzer.md](../bots/tradeoff-analyzer.md) — `bots/tradeoff-analyzer.md`
+- [trading-bot-mgr.md](../bots/trading-bot-mgr.md) — `bots/trading-bot-mgr.md`
+- [traffic-spike-predictor.md](../bots/traffic-spike-predictor.md) — `bots/traffic-spike-predictor.md`
+- [trailer-tracker.md](../bots/trailer-tracker.md) — `bots/trailer-tracker.md`
+- [training-cert.md](../bots/training-cert.md) — `bots/training-cert.md`
+- [training-matrix.md](../bots/training-matrix.md) — `bots/training-matrix.md`
+- [training-simulator.md](../bots/training-simulator.md) — `bots/training-simulator.md`
+- [transition-assist.md](../bots/transition-assist.md) — `bots/transition-assist.md`
+- [transport-analytics-elite.md](../bots/transport-analytics-elite.md) — `bots/transport-analytics-elite.md`
+- [travel-agency.md](../bots/travel-agency.md) — `bots/travel-agency.md`
+- [travel-app-bot.md](../bots/travel-app-bot.md) — `bots/travel-app-bot.md`
+- [travel-coordinator.md](../bots/travel-coordinator.md) — `bots/travel-coordinator.md`
+- [treasury-analyzer.md](../bots/treasury-analyzer.md) — `bots/treasury-analyzer.md`
+- [tutoring-matcher.md](../bots/tutoring-matcher.md) — `bots/tutoring-matcher.md`
+- [uptime-probability.md](../bots/uptime-probability.md) — `bots/uptime-probability.md`
+- [urban-heatmap.md](../bots/urban-heatmap.md) — `bots/urban-heatmap.md`
+- [user-feedback-aggregator.md](../bots/user-feedback-aggregator.md) — `bots/user-feedback-aggregator.md`
+- [user-retention-engine.md](../bots/user-retention-engine.md) — `bots/user-retention-engine.md`
+- [user-segmentation-bot.md](../bots/user-segmentation-bot.md) — `bots/user-segmentation-bot.md`
+- [utilities-app-bot.md](../bots/utilities-app-bot.md) — `bots/utilities-app-bot.md`
+- [utilization-optimizer.md](../bots/utilization-optimizer.md) — `bots/utilization-optimizer.md`
+- [vaccine-tracker.md](../bots/vaccine-tracker.md) — `bots/vaccine-tracker.md`
+- [vector-db-optimizer.md](../bots/vector-db-optimizer.md) — `bots/vector-db-optimizer.md`
+- [vehicle-maintenance.md](../bots/vehicle-maintenance.md) — `bots/vehicle-maintenance.md`
+- [vendor-compare.md](../bots/vendor-compare.md) — `bots/vendor-compare.md`
+- [vendor-manager.md](../bots/vendor-manager.md) — `bots/vendor-manager.md`
+- [venture-dealflow.md](../bots/venture-dealflow.md) — `bots/venture-dealflow.md`
+- [venture-studio.md](../bots/venture-studio.md) — `bots/venture-studio.md`
+- [vertical-farm.md](../bots/vertical-farm.md) — `bots/vertical-farm.md`
+- [vfx-supervisor.md](../bots/vfx-supervisor.md) — `bots/vfx-supervisor.md`
+- [video-editor-ai.md](../bots/video-editor-ai.md) — `bots/video-editor-ai.md`
+- [video-script.md](../bots/video-script.md) — `bots/video-script.md`
+- [visa-checklist.md](../bots/visa-checklist.md) — `bots/visa-checklist.md`
+- [visual-merch.md](../bots/visual-merch.md) — `bots/visual-merch.md`
+- [visual-planner.md](../bots/visual-planner.md) — `bots/visual-planner.md`
+- [volunteer-mgr.md](../bots/volunteer-mgr.md) — `bots/volunteer-mgr.md`
+- [vuln-propagation.md](../bots/vuln-propagation.md) — `bots/vuln-propagation.md`
+- [warehouse-manager.md](../bots/warehouse-manager.md) — `bots/warehouse-manager.md`
+- [warehouse-ops.md](../bots/warehouse-ops.md) — `bots/warehouse-ops.md`
+- [warehouse-robot.md](../bots/warehouse-robot.md) — `bots/warehouse-robot.md`
+- [wargame-simulator.md](../bots/wargame-simulator.md) — `bots/wargame-simulator.md`
+- [weather-app-bot.md](../bots/weather-app-bot.md) — `bots/weather-app-bot.md`
+- [weather-farming.md](../bots/weather-farming.md) — `bots/weather-farming.md`
+- [weather-impact.md](../bots/weather-impact.md) — `bots/weather-impact.md`
+- [web-scraper.md](../bots/web-scraper.md) — `bots/web-scraper.md`
+- [webhook-tester.md](../bots/webhook-tester.md) — `bots/webhook-tester.md`
+- [website-builder.md](../bots/website-builder.md) — `bots/website-builder.md`
+- [wellness-coach.md](../bots/wellness-coach.md) — `bots/wellness-coach.md`
+- [wellness-retreat.md](../bots/wellness-retreat.md) — `bots/wellness-retreat.md`
+- [whale-tracker.md](../bots/whale-tracker.md) — `bots/whale-tracker.md`
+- [white-label-saas.md](../bots/white-label-saas.md) — `bots/white-label-saas.md`
+- [whitelabel-empire.md](../bots/whitelabel-empire.md) — `bots/whitelabel-empire.md`
+- [whitelabel-publisher.md](../bots/whitelabel-publisher.md) — `bots/whitelabel-publisher.md`
+- [whitepaper-ebook.md](../bots/whitepaper-ebook.md) — `bots/whitepaper-ebook.md`
+- [wholesale-manager.md](../bots/wholesale-manager.md) — `bots/wholesale-manager.md`
+- [wholesale-trade-bot.md](../bots/wholesale-trade-bot.md) — `bots/wholesale-trade-bot.md`
+- [wine-sommelier.md](../bots/wine-sommelier.md) — `bots/wine-sommelier.md`
+- [work-order-mgr.md](../bots/work-order-mgr.md) — `bots/work-order-mgr.md`
+- [workflow-anomaly-alerts.md](../bots/workflow-anomaly-alerts.md) — `bots/workflow-anomaly-alerts.md`
+- [workflow-bottleneck.md](../bots/workflow-bottleneck.md) — `bots/workflow-bottleneck.md`
+- [workflow-builder.md](../bots/workflow-builder.md) — `bots/workflow-builder.md`
+- [workflow-harmonizer.md](../bots/workflow-harmonizer.md) — `bots/workflow-harmonizer.md`
+- [workflow-team-builder.md](../bots/workflow-team-builder.md) — `bots/workflow-team-builder.md`
+- [workout-timer.md](../bots/workout-timer.md) — `bots/workout-timer.md`
+- [workplace-experience.md](../bots/workplace-experience.md) — `bots/workplace-experience.md`
+- [yield-farmer.md](../bots/yield-farmer.md) — `bots/yield-farmer.md`
+- [yoga-studio.md](../bots/yoga-studio.md) — `bots/yoga-studio.md`
+- [youth-program.md](../bots/youth-program.md) — `bots/youth-program.md`
+- [zero-day-alert.md](../bots/zero-day-alert.md) — `bots/zero-day-alert.md`
+- [zoning-compliance.md](../bots/zoning-compliance.md) — `bots/zoning-compliance.md`
+
+<a id="cat-buddy"></a>
+## buddy (39)
+
+- [pr_backlog_recovery_plan.md](../buddy/autonomy/pr_backlog_recovery_plan.md) — `buddy/autonomy/pr_backlog_recovery_plan.md`
+- [README.md](../buddy/autonomy/README.md) — `buddy/autonomy/README.md`
+- [GOALS.md](../buddy/bench/GOALS.md) — `buddy/bench/GOALS.md`
+- [LIVE_LEARNING_BRIDGE.md](../buddy/bootcamp/LIVE_LEARNING_BRIDGE.md) — `buddy/bootcamp/LIVE_LEARNING_BRIDGE.md`
+- [buddy-university-teacher-authoring.md](../buddy/bootcamp/prompts/buddy-university-teacher-authoring.md) — `buddy/bootcamp/prompts/buddy-university-teacher-authoring.md`
+- [freecodecamp-video-study-guide-authoring.md](../buddy/bootcamp/prompts/freecodecamp-video-study-guide-authoring.md) — `buddy/bootcamp/prompts/freecodecamp-video-study-guide-authoring.md`
+- [open-source-study-guide-authoring.md](../buddy/bootcamp/prompts/open-source-study-guide-authoring.md) — `buddy/bootcamp/prompts/open-source-study-guide-authoring.md`
+- [README.md](../buddy/bootcamp/README.md) — `buddy/bootcamp/README.md`
+- [DREAMCO_MODEL_FOUNDRY_ROADMAP.md](../buddy/bootcamp/sources/DREAMCO_MODEL_FOUNDRY_ROADMAP.md) — `buddy/bootcamp/sources/DREAMCO_MODEL_FOUNDRY_ROADMAP.md`
+- [README.md](../buddy/bootcamp/sources/freecodecamp/README.md) — `buddy/bootcamp/sources/freecodecamp/README.md`
+- [MULTI_SOURCE_STUDY_AND_MODEL_BUILD.md](../buddy/bootcamp/sources/MULTI_SOURCE_STUDY_AND_MODEL_BUILD.md) — `buddy/bootcamp/sources/MULTI_SOURCE_STUDY_AND_MODEL_BUILD.md`
+- [TRANSCRIPT_EVALUATION.md](../buddy/bootcamp/sources/TRANSCRIPT_EVALUATION.md) — `buddy/bootcamp/sources/TRANSCRIPT_EVALUATION.md`
+- [original-lesson.md](../buddy/bootcamp/templates/original-lesson.md) — `buddy/bootcamp/templates/original-lesson.md`
+- [study-guide-template.md](../buddy/bootcamp/templates/study-guide-template.md) — `buddy/bootcamp/templates/study-guide-template.md`
+- [lesson-pack.md](../buddy/bootcamp/visual_learning/2026-12-04-hydraulic/lesson-pack.md) — `buddy/bootcamp/visual_learning/2026-12-04-hydraulic/lesson-pack.md`
+- [FOR_ANY_REPOSITORY.md](../buddy/easy_github/FOR_ANY_REPOSITORY.md) — `buddy/easy_github/FOR_ANY_REPOSITORY.md`
+- [MAP.md](../buddy/easy_github/MAP.md) — `buddy/easy_github/MAP.md`
+- [SAY_THIS.md](../buddy/easy_github/SAY_THIS.md) — `buddy/easy_github/SAY_THIS.md`
+- [START_HERE.md](../buddy/easy_github/START_HERE.md) — `buddy/easy_github/START_HERE.md`
+- [WORDS.md](../buddy/easy_github/WORDS.md) — `buddy/easy_github/WORDS.md`
+- [evaluation_matrix.md](../buddy/frontier/evaluation_matrix.md) — `buddy/frontier/evaluation_matrix.md`
+- [FRONTIER_BUILD_PLAN.md](../buddy/frontier/FRONTIER_BUILD_PLAN.md) — `buddy/frontier/FRONTIER_BUILD_PLAN.md`
+- [README.md](../buddy/frontier/README.md) — `buddy/frontier/README.md`
+- [ARCHITECTURE.md](../buddy/gaming/ecs/ARCHITECTURE.md) — `buddy/gaming/ecs/ARCHITECTURE.md`
+- [README.md](../buddy/gaming/README.md) — `buddy/gaming/README.md`
+- [continuous_learning_policy.md](../buddy/learning/continuous_learning_policy.md) — `buddy/learning/continuous_learning_policy.md`
+- [DEPENDENCY_REDUCTION_CHECKLIST.md](../buddy/learning/DEPENDENCY_REDUCTION_CHECKLIST.md) — `buddy/learning/DEPENDENCY_REDUCTION_CHECKLIST.md`
+- [DEPENDENCY_REDUCTION.md](../buddy/learning/DEPENDENCY_REDUCTION.md) — `buddy/learning/DEPENDENCY_REDUCTION.md`
+- [learning_cycle_contract.md](../buddy/learning/learning_cycle_contract.md) — `buddy/learning/learning_cycle_contract.md`
+- [LEARNING_FROM_FAILURES.md](../buddy/learning/LEARNING_FROM_FAILURES.md) — `buddy/learning/LEARNING_FROM_FAILURES.md`
+- [LEARNING_METRICS.md](../buddy/learning/LEARNING_METRICS.md) — `buddy/learning/LEARNING_METRICS.md`
+- [MODEL_CARD.md](../buddy/learning/MODEL_CARD.md) — `buddy/learning/MODEL_CARD.md`
+- [README.md](../buddy/learning/README.md) — `buddy/learning/README.md`
+- [REASONING_AND_LEARNING.md](../buddy/learning/REASONING_AND_LEARNING.md) — `buddy/learning/REASONING_AND_LEARNING.md`
+- [WIKIPEDIA_LEARNING_BRIDGE.md](../buddy/learning/WIKIPEDIA_LEARNING_BRIDGE.md) — `buddy/learning/WIKIPEDIA_LEARNING_BRIDGE.md`
+- [README.md](../buddy/memory/README.md) — `buddy/memory/README.md`
+- [OPENROUTER_INTEGRATION.md](../buddy/openrouter/OPENROUTER_INTEGRATION.md) — `buddy/openrouter/OPENROUTER_INTEGRATION.md`
+- [README.md](../buddy/openrouter/README.md) — `buddy/openrouter/README.md`
+- [README.md](../buddy/revenue_engine/README.md) — `buddy/revenue_engine/README.md`
+
+<a id="cat-buddy-engineering-index-md"></a>
+## BUDDY_ENGINEERING_INDEX.md (1)
+
+- [BUDDY_ENGINEERING_INDEX.md](../BUDDY_ENGINEERING_INDEX.md) — `BUDDY_ENGINEERING_INDEX.md`
+
+<a id="cat-buddy-next-chat-handoff-md"></a>
+## BUDDY_NEXT_CHAT_HANDOFF.md (1)
+
+- [BUDDY_NEXT_CHAT_HANDOFF.md](../BUDDY_NEXT_CHAT_HANDOFF.md) — `BUDDY_NEXT_CHAT_HANDOFF.md`
+
+<a id="cat-buddy-os"></a>
+## buddy_os (1)
+
+- [README.md](../buddy_os/README.md) — `buddy_os/README.md`
+
+<a id="cat-buddy-md"></a>
+## BUDDY.md (1)
+
+- [BUDDY.md](../BUDDY.md) — `BUDDY.md`
+
+<a id="cat-capabilities"></a>
+## capabilities (3)
+
+- [BUDDY_CAPABILITIES_CATALOG.md](../capabilities/BUDDY_CAPABILITIES_CATALOG.md) — `capabilities/BUDDY_CAPABILITIES_CATALOG.md`
+- [BUDDY_CAPABILITY_CATALOG.md](../capabilities/BUDDY_CAPABILITY_CATALOG.md) — `capabilities/BUDDY_CAPABILITY_CATALOG.md`
+- [README.md](../capabilities/media_cloning/README.md) — `capabilities/media_cloning/README.md`
+
+<a id="cat-client"></a>
+## client (1)
+
+- [requirements.md](../client/requirements.md) — `client/requirements.md`
+
+<a id="cat-config"></a>
+## config (2)
+
+- [repository_scan_update_pr_scope_final.md](../config/repository_scan_update_pr_scope_final.md) — `config/repository_scan_update_pr_scope_final.md`
+- [repository_scan_update_pr_scope.md](../config/repository_scan_update_pr_scope.md) — `config/repository_scan_update_pr_scope.md`
+
+<a id="cat-consolidation-md"></a>
+## CONSOLIDATION.md (1)
+
+- [CONSOLIDATION.md](../CONSOLIDATION.md) — `CONSOLIDATION.md`
+
+<a id="cat-contributing-md"></a>
+## CONTRIBUTING.md (1)
+
+- [CONTRIBUTING.md](../CONTRIBUTING.md) — `CONTRIBUTING.md`
+
+<a id="cat-courses"></a>
+## courses (1)
+
+- [README.md](../courses/dream_ai_401/README.md) — `courses/dream_ai_401/README.md`
+
+<a id="cat-data"></a>
+## data (18)
+
+- [README.md](../data/buddy-study-guides/README.md) — `data/buddy-study-guides/README.md`
+- [README.md](../data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/README.md) — `data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/README.md`
+- [README.md](../data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v2/README.md) — `data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v2/README.md`
+- [README.md](../data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v3/README.md) — `data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v3/README.md`
+- [README.md](../data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v4/README.md) — `data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v4/README.md`
+- [README.md](../data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v5/README.md) — `data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v5/README.md`
+- [ATTRIBUTION.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/ATTRIBUTION.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/ATTRIBUTION.md`
+- [data_dictionary.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/data_dictionary.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/data_dictionary.md`
+- [dataset_card.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/dataset_card.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/dataset_card.md`
+- [MODIFICATIONS.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/MODIFICATIONS.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/MODIFICATIONS.md`
+- [ATTRIBUTION.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/ATTRIBUTION.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/ATTRIBUTION.md`
+- [data_dictionary.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/data_dictionary.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/data_dictionary.md`
+- [dataset_card.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/dataset_card.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/dataset_card.md`
+- [MODIFICATIONS.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/MODIFICATIONS.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/MODIFICATIONS.md`
+- [occupation_cards.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/sample/occupation_cards.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/sample/occupation_cards.md`
+- [README.md](../data/dreamco_training/catalog/README.md) — `data/dreamco_training/catalog/README.md`
+- [README.md](../data/dreamco_training/README.md) — `data/dreamco_training/README.md`
+- [README.md](../data/onet/README.md) — `data/onet/README.md`
+
+<a id="cat-database"></a>
+## database (1)
+
+- [README_DIVISION_DATASET_CATALOG.md](../database/migrations/README_DIVISION_DATASET_CATALOG.md) — `database/migrations/README_DIVISION_DATASET_CATALOG.md`
+
+<a id="cat-docs"></a>
+## docs (541)
+
+- [500_MODEL_RESEARCH.md](500_MODEL_RESEARCH.md) — `docs/500_MODEL_RESEARCH.md`
+- [65_INDEPENDENT_45M_OFFLINE_TRAINING.md](65_INDEPENDENT_45M_OFFLINE_TRAINING.md) — `docs/65_INDEPENDENT_45M_OFFLINE_TRAINING.md`
+- [65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md](65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md) — `docs/65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md`
+- [ACTIONS_CONTROL_PLANE.md](ACTIONS_CONTROL_PLANE.md) — `docs/ACTIONS_CONTROL_PLANE.md`
+- [ACTIONS_MASTER_GOALS_TRACKER_SPEC.md](ACTIONS_MASTER_GOALS_TRACKER_SPEC.md) — `docs/ACTIONS_MASTER_GOALS_TRACKER_SPEC.md`
+- [ACTIONS_RECOVERY_AND_BENCHMARK_DASHBOARD.md](ACTIONS_RECOVERY_AND_BENCHMARK_DASHBOARD.md) — `docs/ACTIONS_RECOVERY_AND_BENCHMARK_DASHBOARD.md`
+- [ACTIONS_RECOVERY_BUTTONS.md](ACTIONS_RECOVERY_BUTTONS.md) — `docs/ACTIONS_RECOVERY_BUTTONS.md`
+- [0001-superbot-operating-model.md](adr/0001-superbot-operating-model.md) — `docs/adr/0001-superbot-operating-model.md`
+- [ADVANCED_BENCHMARKING.md](ADVANCED_BENCHMARKING.md) — `docs/ADVANCED_BENCHMARKING.md`
+- [AGI_CAPABILITY_ARCHITECTURE.md](AGI_CAPABILITY_ARCHITECTURE.md) — `docs/AGI_CAPABILITY_ARCHITECTURE.md`
+- [AI_ADVANCEMENT_MUSIC_VIDEO.md](AI_ADVANCEMENT_MUSIC_VIDEO.md) — `docs/AI_ADVANCEMENT_MUSIC_VIDEO.md`
+- [AI_COLLEGE_FOUR_TIER_EXECUTION.md](AI_COLLEGE_FOUR_TIER_EXECUTION.md) — `docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md`
+- [AI_RESEARCH_OBSERVATORY.md](AI_RESEARCH_OBSERVATORY.md) — `docs/AI_RESEARCH_OBSERVATORY.md`
+- [ARCHITECTURE_RECONCILIATION.md](ARCHITECTURE_RECONCILIATION.md) — `docs/ARCHITECTURE_RECONCILIATION.md`
+- [ARCHITECTURE.md](ARCHITECTURE.md) — `docs/ARCHITECTURE.md`
+- [BUDDY_ARENA_GATEWAY_ENDPOINTS.md](architecture/BUDDY_ARENA_GATEWAY_ENDPOINTS.md) — `docs/architecture/BUDDY_ARENA_GATEWAY_ENDPOINTS.md`
+- [BUDDY_BOOTCAMP_VIDEO_STUDY_AND_MASTERY_SYSTEM.md](architecture/BUDDY_BOOTCAMP_VIDEO_STUDY_AND_MASTERY_SYSTEM.md) — `docs/architecture/BUDDY_BOOTCAMP_VIDEO_STUDY_AND_MASTERY_SYSTEM.md`
+- [BUDDY_FAULT_TOLERANT_DIVISION_RUNTIME.md](architecture/BUDDY_FAULT_TOLERANT_DIVISION_RUNTIME.md) — `docs/architecture/BUDDY_FAULT_TOLERANT_DIVISION_RUNTIME.md`
+- [BUDDY_POSTGRES_HYBRID_RETRIEVAL_PROTOTYPE.md](architecture/BUDDY_POSTGRES_HYBRID_RETRIEVAL_PROTOTYPE.md) — `docs/architecture/BUDDY_POSTGRES_HYBRID_RETRIEVAL_PROTOTYPE.md`
+- [BUDDY_UNIFIED_MODEL_TRAINING_EVALUATION_INTEGRATION.md](architecture/BUDDY_UNIFIED_MODEL_TRAINING_EVALUATION_INTEGRATION.md) — `docs/architecture/BUDDY_UNIFIED_MODEL_TRAINING_EVALUATION_INTEGRATION.md`
+- [BUSINESS_KNOWLEDGE_AND_APP_FACTORY.md](architecture/BUSINESS_KNOWLEDGE_AND_APP_FACTORY.md) — `docs/architecture/BUSINESS_KNOWLEDGE_AND_APP_FACTORY.md`
+- [CANONICAL_120_FIRST_CLASS_DIVISIONS.md](architecture/CANONICAL_120_FIRST_CLASS_DIVISIONS.md) — `docs/architecture/CANONICAL_120_FIRST_CLASS_DIVISIONS.md`
+- [CANONICAL_120_MODEL_FLEET_45038208.md](architecture/CANONICAL_120_MODEL_FLEET_45038208.md) — `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`
+- [CANONICAL_65_INDEPENDENT_45M_MASTERBOT_ARCHITECTURE.md](architecture/CANONICAL_65_INDEPENDENT_45M_MASTERBOT_ARCHITECTURE.md) — `docs/architecture/CANONICAL_65_INDEPENDENT_45M_MASTERBOT_ARCHITECTURE.md`
+- [CUSTOMER_MODEL_TENANT_BOUNDARY.md](architecture/CUSTOMER_MODEL_TENANT_BOUNDARY.md) — `docs/architecture/CUSTOMER_MODEL_TENANT_BOUNDARY.md`
+- [DREAMCO_65_MODEL_LANE_CURRICULUM.md](architecture/DREAMCO_65_MODEL_LANE_CURRICULUM.md) — `docs/architecture/DREAMCO_65_MODEL_LANE_CURRICULUM.md`
+- [DREAMCO_DIVISION_RESOURCE_READINESS.md](architecture/DREAMCO_DIVISION_RESOURCE_READINESS.md) — `docs/architecture/DREAMCO_DIVISION_RESOURCE_READINESS.md`
+- [DREAMCO_FIRST_PARTY_MODEL_FACTORY_AND_BUDDY_BOOTCAMP.md](architecture/DREAMCO_FIRST_PARTY_MODEL_FACTORY_AND_BUDDY_BOOTCAMP.md) — `docs/architecture/DREAMCO_FIRST_PARTY_MODEL_FACTORY_AND_BUDDY_BOOTCAMP.md`
+- [DREAMCO_FREE_GITHUB_EXECUTION_PLAN.md](architecture/DREAMCO_FREE_GITHUB_EXECUTION_PLAN.md) — `docs/architecture/DREAMCO_FREE_GITHUB_EXECUTION_PLAN.md`
+- [DREAMCO_HUGGINGFACE_DIVISION_TAXONOMY.md](architecture/DREAMCO_HUGGINGFACE_DIVISION_TAXONOMY.md) — `docs/architecture/DREAMCO_HUGGINGFACE_DIVISION_TAXONOMY.md`
+- [DREAMCO_UNIVERSAL_DIVISION_MASTERY_STANDARD.md](architecture/DREAMCO_UNIVERSAL_DIVISION_MASTERY_STANDARD.md) — `docs/architecture/DREAMCO_UNIVERSAL_DIVISION_MASTERY_STANDARD.md`
+- [PROPRIETARY_DIVISION_MODEL_PROGRAM.md](architecture/PROPRIETARY_DIVISION_MODEL_PROGRAM.md) — `docs/architecture/PROPRIETARY_DIVISION_MODEL_PROGRAM.md`
+- [SHARED_45M_BACKBONE_65_ADAPTER_PLAN.md](architecture/SHARED_45M_BACKBONE_65_ADAPTER_PLAN.md) — `docs/architecture/SHARED_45M_BACKBONE_65_ADAPTER_PLAN.md`
+- [BATCH_01_TOP_20_ROOT_CAUSES_2026-12-12.md](audits/BATCH_01_TOP_20_ROOT_CAUSES_2026-12-12.md) — `docs/audits/BATCH_01_TOP_20_ROOT_CAUSES_2026-12-12.md`
+- [ISSUE_ROOT_CAUSE_AUDIT_2026-12-11.md](audits/ISSUE_ROOT_CAUSE_AUDIT_2026-12-11.md) — `docs/audits/ISSUE_ROOT_CAUSE_AUDIT_2026-12-11.md`
+- [BENCHMARK_DRIVEN_CAPABILITY_ENGINE.md](BENCHMARK_DRIVEN_CAPABILITY_ENGINE.md) — `docs/BENCHMARK_DRIVEN_CAPABILITY_ENGINE.md`
+- [BENCHMARK_EVIDENCE_LIFECYCLE.md](BENCHMARK_EVIDENCE_LIFECYCLE.md) — `docs/BENCHMARK_EVIDENCE_LIFECYCLE.md`
+- [benchmark-candidate-selection.md](benchmark-candidate-selection.md) — `docs/benchmark-candidate-selection.md`
+- [benchmark-command-center-contract.md](benchmark-command-center-contract.md) — `docs/benchmark-command-center-contract.md`
+- [benchmark-dataset-factory.md](benchmark-dataset-factory.md) — `docs/benchmark-dataset-factory.md`
+- [benchmark-evolution-loop.md](benchmark-evolution-loop.md) — `docs/benchmark-evolution-loop.md`
+- [benchmark-orchestrator.md](benchmark-orchestrator.md) — `docs/benchmark-orchestrator.md`
+- [BENCHMARK_RUNNER_TRUTH_BOUNDARY.md](benchmarks/BENCHMARK_RUNNER_TRUTH_BOUNDARY.md) — `docs/benchmarks/BENCHMARK_RUNNER_TRUTH_BOUNDARY.md`
+- [BENCHMARKS_801_1000.md](benchmarks/BENCHMARKS_801_1000.md) — `docs/benchmarks/BENCHMARKS_801_1000.md`
+- [BUDDY_UNIVERSAL_1000.md](benchmarks/BUDDY_UNIVERSAL_1000.md) — `docs/benchmarks/BUDDY_UNIVERSAL_1000.md`
+- [CORE_CAPABILITY_BENCHMARKS.md](benchmarks/CORE_CAPABILITY_BENCHMARKS.md) — `docs/benchmarks/CORE_CAPABILITY_BENCHMARKS.md`
+- [BIOMED_45M_DIVISION_ID_MIGRATION.md](BIOMED_45M_DIVISION_ID_MIGRATION.md) — `docs/BIOMED_45M_DIVISION_ID_MIGRATION.md`
+- [BIOMED_GENOMICS_ALIGNMENT_SCOPE.md](BIOMED_GENOMICS_ALIGNMENT_SCOPE.md) — `docs/BIOMED_GENOMICS_ALIGNMENT_SCOPE.md`
+- [README.md](books/README.md) — `docs/books/README.md`
+- [THE_BUDDY_BOOTCAMP_HANDBOOK_HOW_TO_LEARN_ANYTHING.md](books/THE_BUDDY_BOOTCAMP_HANDBOOK_HOW_TO_LEARN_ANYTHING.md) — `docs/books/THE_BUDDY_BOOTCAMP_HANDBOOK_HOW_TO_LEARN_ANYTHING.md`
+- [THE_BUDDY_USERS_GUIDE_HOW_TO_USE_BUDDY.md](books/THE_BUDDY_USERS_GUIDE_HOW_TO_USE_BUDDY.md) — `docs/books/THE_BUDDY_USERS_GUIDE_HOW_TO_USE_BUDDY.md`
+- [BOOTCAMP_120_TARGET_CANDIDATE_PIPELINE.md](BOOTCAMP_120_TARGET_CANDIDATE_PIPELINE.md) — `docs/BOOTCAMP_120_TARGET_CANDIDATE_PIPELINE.md`
+- [BOOTCAMP_COMMERCIAL_RIGHTS_AND_PROVENANCE_POLICY.md](BOOTCAMP_COMMERCIAL_RIGHTS_AND_PROVENANCE_POLICY.md) — `docs/BOOTCAMP_COMMERCIAL_RIGHTS_AND_PROVENANCE_POLICY.md`
+- [BOOTCAMP_GLOBAL_KNOWLEDGE_STUDY_ARCHITECTURE.md](BOOTCAMP_GLOBAL_KNOWLEDGE_STUDY_ARCHITECTURE.md) — `docs/BOOTCAMP_GLOBAL_KNOWLEDGE_STUDY_ARCHITECTURE.md`
+- [BOOTCAMP_GOOGLE_AND_FREECODECAMP_INTEGRATION.md](BOOTCAMP_GOOGLE_AND_FREECODECAMP_INTEGRATION.md) — `docs/BOOTCAMP_GOOGLE_AND_FREECODECAMP_INTEGRATION.md`
+- [BOOTCAMP_HUMAN_ROBOTICS_COVERAGE.md](BOOTCAMP_HUMAN_ROBOTICS_COVERAGE.md) — `docs/BOOTCAMP_HUMAN_ROBOTICS_COVERAGE.md`
+- [BOOTCAMP_KNOWLEDGE_LIBRARY.md](BOOTCAMP_KNOWLEDGE_LIBRARY.md) — `docs/BOOTCAMP_KNOWLEDGE_LIBRARY.md`
+- [BOOTCAMP_MULTI_PROVIDER_TRAINING_WORKSPACE.md](BOOTCAMP_MULTI_PROVIDER_TRAINING_WORKSPACE.md) — `docs/BOOTCAMP_MULTI_PROVIDER_TRAINING_WORKSPACE.md`
+- [BOOTCAMP_SEVEN_STAGE_IMPLEMENTATION.md](BOOTCAMP_SEVEN_STAGE_IMPLEMENTATION.md) — `docs/BOOTCAMP_SEVEN_STAGE_IMPLEMENTATION.md`
+- [BOOTCAMP_SOURCE_CATALOG_AND_POLICY_GATES.md](BOOTCAMP_SOURCE_CATALOG_AND_POLICY_GATES.md) — `docs/BOOTCAMP_SOURCE_CATALOG_AND_POLICY_GATES.md`
+- [BOOTCAMP_USER_SELECTABLE_SOURCES.md](BOOTCAMP_USER_SELECTABLE_SOURCES.md) — `docs/BOOTCAMP_USER_SELECTABLE_SOURCES.md`
+- [CI_CD_AND_MLOPS_COLLEGE_STANDARD.md](bootcamp/CI_CD_AND_MLOPS_COLLEGE_STANDARD.md) — `docs/bootcamp/CI_CD_AND_MLOPS_COLLEGE_STANDARD.md`
+- [COVERAGE_GATE.md](bootcamp/COVERAGE_GATE.md) — `docs/bootcamp/COVERAGE_GATE.md`
+- [DIVISION_MASTERBOT_COVERAGE_AUDIT.md](bootcamp/DIVISION_MASTERBOT_COVERAGE_AUDIT.md) — `docs/bootcamp/DIVISION_MASTERBOT_COVERAGE_AUDIT.md`
+- [DIVISION_SPECIALIST_COURSE_READINESS.md](bootcamp/DIVISION_SPECIALIST_COURSE_READINESS.md) — `docs/bootcamp/DIVISION_SPECIALIST_COURSE_READINESS.md`
+- [DREAMCO_INSTITUTE_100_RESOURCE_FOUNDATION.md](bootcamp/DREAMCO_INSTITUTE_100_RESOURCE_FOUNDATION.md) — `docs/bootcamp/DREAMCO_INSTITUTE_100_RESOURCE_FOUNDATION.md`
+- [FREECODECAMP_DREAMCO_ALIGNMENT_PLAN.md](bootcamp/FREECODECAMP_DREAMCO_ALIGNMENT_PLAN.md) — `docs/bootcamp/FREECODECAMP_DREAMCO_ALIGNMENT_PLAN.md`
+- [FREECODECAMP_GITHUB_INGESTION.md](bootcamp/FREECODECAMP_GITHUB_INGESTION.md) — `docs/bootcamp/FREECODECAMP_GITHUB_INGESTION.md`
+- [FREECODECAMP_STUDY_GUIDE_REVIEW_POLICY.md](bootcamp/FREECODECAMP_STUDY_GUIDE_REVIEW_POLICY.md) — `docs/bootcamp/FREECODECAMP_STUDY_GUIDE_REVIEW_POLICY.md`
+- [GITHUB_FOUNDATIONS_AND_REPOSITORY_QUALITY.md](bootcamp/GITHUB_FOUNDATIONS_AND_REPOSITORY_QUALITY.md) — `docs/bootcamp/GITHUB_FOUNDATIONS_AND_REPOSITORY_QUALITY.md`
+- [HUGGING_FACE_OLLAMA_TRAINING_ACADEMY.md](bootcamp/HUGGING_FACE_OLLAMA_TRAINING_ACADEMY.md) — `docs/bootcamp/HUGGING_FACE_OLLAMA_TRAINING_ACADEMY.md`
+- [HUGGINGFACE_BOOTCAMP_COVERAGE.md](bootcamp/HUGGINGFACE_BOOTCAMP_COVERAGE.md) — `docs/bootcamp/HUGGINGFACE_BOOTCAMP_COVERAGE.md`
+- [HUGGINGFACE_MODULE_REVIEW_READINESS.md](bootcamp/HUGGINGFACE_MODULE_REVIEW_READINESS.md) — `docs/bootcamp/HUGGINGFACE_MODULE_REVIEW_READINESS.md`
+- [LIBRARY_CANDIDATE_VERIFICATION_QUEUE.md](bootcamp/LIBRARY_CANDIDATE_VERIFICATION_QUEUE.md) — `docs/bootcamp/LIBRARY_CANDIDATE_VERIFICATION_QUEUE.md`
+- [ONET_TASK_GUIDE_READINESS.md](bootcamp/ONET_TASK_GUIDE_READINESS.md) — `docs/bootcamp/ONET_TASK_GUIDE_READINESS.md`
+- [REVENUE_LANE_LEARNING_PLAYBOOKS.md](bootcamp/REVENUE_LANE_LEARNING_PLAYBOOKS.md) — `docs/bootcamp/REVENUE_LANE_LEARNING_PLAYBOOKS.md`
+- [REVENUE_SCOUT_CURRICULUM_COVERAGE.md](bootcamp/REVENUE_SCOUT_CURRICULUM_COVERAGE.md) — `docs/bootcamp/REVENUE_SCOUT_CURRICULUM_COVERAGE.md`
+- [TOKENIZER_TOLKIEN_CURRICULUM_READINESS.md](bootcamp/TOKENIZER_TOLKIEN_CURRICULUM_READINESS.md) — `docs/bootcamp/TOKENIZER_TOLKIEN_CURRICULUM_READINESS.md`
+- [VISUAL_LEARNING_COLLECTION_GOVERNANCE.md](bootcamp/VISUAL_LEARNING_COLLECTION_GOVERNANCE.md) — `docs/bootcamp/VISUAL_LEARNING_COLLECTION_GOVERNANCE.md`
+- [BOT_PRODUCTION_READINESS.md](BOT_PRODUCTION_READINESS.md) — `docs/BOT_PRODUCTION_READINESS.md`
+- [BOT_TO_CAPABILITY_MIGRATION.md](BOT_TO_CAPABILITY_MIGRATION.md) — `docs/BOT_TO_CAPABILITY_MIGRATION.md`
+- [BUDDY_1000_SOURCE_BOOTCAMP.md](BUDDY_1000_SOURCE_BOOTCAMP.md) — `docs/BUDDY_1000_SOURCE_BOOTCAMP.md`
+- [BUDDY_1000_SOURCE_BOT_TRAINING_GROUND.md](BUDDY_1000_SOURCE_BOT_TRAINING_GROUND.md) — `docs/BUDDY_1000_SOURCE_BOT_TRAINING_GROUND.md`
+- [BUDDY_13_BENCHMARK_PROGRAM_GUIDES.md](BUDDY_13_BENCHMARK_PROGRAM_GUIDES.md) — `docs/BUDDY_13_BENCHMARK_PROGRAM_GUIDES.md`
+- [BUDDY_14_DAY_MODEL_GROWTH_PLAN.md](BUDDY_14_DAY_MODEL_GROWTH_PLAN.md) — `docs/BUDDY_14_DAY_MODEL_GROWTH_PLAN.md`
+- [BUDDY_24H_GAP_CLOSURE.md](BUDDY_24H_GAP_CLOSURE.md) — `docs/BUDDY_24H_GAP_CLOSURE.md`
+- [BUDDY_25M_CPU_ARCHITECTURE_PREFLIGHT.md](BUDDY_25M_CPU_ARCHITECTURE_PREFLIGHT.md) — `docs/BUDDY_25M_CPU_ARCHITECTURE_PREFLIGHT.md`
+- [BUDDY_25M_CPU_LLM_RESOURCE_CATALOG.md](BUDDY_25M_CPU_LLM_RESOURCE_CATALOG.md) — `docs/BUDDY_25M_CPU_LLM_RESOURCE_CATALOG.md`
+- [BUDDY_25M_CPU_LLM_STUDY_GUIDE.md](BUDDY_25M_CPU_LLM_STUDY_GUIDE.md) — `docs/BUDDY_25M_CPU_LLM_STUDY_GUIDE.md`
+- [BUDDY_55_DIVISION_SPECIALIST_COURSES.md](BUDDY_55_DIVISION_SPECIALIST_COURSES.md) — `docs/BUDDY_55_DIVISION_SPECIALIST_COURSES.md`
+- [BUDDY_65_MASTERBOT_OPERATING_SYSTEM.md](BUDDY_65_MASTERBOT_OPERATING_SYSTEM.md) — `docs/BUDDY_65_MASTERBOT_OPERATING_SYSTEM.md`
+- [BUDDY_ACTION_MEMORY_AND_CONTEXT.md](BUDDY_ACTION_MEMORY_AND_CONTEXT.md) — `docs/BUDDY_ACTION_MEMORY_AND_CONTEXT.md`
+- [BUDDY_ACTIONS_ACCEPTANCE_TESTS.md](BUDDY_ACTIONS_ACCEPTANCE_TESTS.md) — `docs/BUDDY_ACTIONS_ACCEPTANCE_TESTS.md`
+- [BUDDY_ACTIONS_AGI_EXPERIENCE.md](BUDDY_ACTIONS_AGI_EXPERIENCE.md) — `docs/BUDDY_ACTIONS_AGI_EXPERIENCE.md`
+- [BUDDY_ACTIONS_BUTTON_CONTRACT.md](BUDDY_ACTIONS_BUTTON_CONTRACT.md) — `docs/BUDDY_ACTIONS_BUTTON_CONTRACT.md`
+- [BUDDY_ACTIONS_ENGINE.md](BUDDY_ACTIONS_ENGINE.md) — `docs/BUDDY_ACTIONS_ENGINE.md`
+- [BUDDY_ACTIONS_EXECUTION_MATRIX.md](BUDDY_ACTIONS_EXECUTION_MATRIX.md) — `docs/BUDDY_ACTIONS_EXECUTION_MATRIX.md`
+- [BUDDY_ACTIONS_MASTER_ROADMAP.md](BUDDY_ACTIONS_MASTER_ROADMAP.md) — `docs/BUDDY_ACTIONS_MASTER_ROADMAP.md`
+- [BUDDY_ACTIONS_OS.md](BUDDY_ACTIONS_OS.md) — `docs/BUDDY_ACTIONS_OS.md`
+- [BUDDY_ACTIONS_UNIFIED_OPERATING_SYSTEM.md](BUDDY_ACTIONS_UNIFIED_OPERATING_SYSTEM.md) — `docs/BUDDY_ACTIONS_UNIFIED_OPERATING_SYSTEM.md`
+- [BUDDY_ADDITIONAL_TAXONOMY_SYSTEMS.md](BUDDY_ADDITIONAL_TAXONOMY_SYSTEMS.md) — `docs/BUDDY_ADDITIONAL_TAXONOMY_SYSTEMS.md`
+- [BUDDY_AGI_STYLE_REPAIR_ARCHITECTURE.md](BUDDY_AGI_STYLE_REPAIR_ARCHITECTURE.md) — `docs/BUDDY_AGI_STYLE_REPAIR_ARCHITECTURE.md`
+- [BUDDY_AI_COLLEGE_TRAINING_STANDARD.md](BUDDY_AI_COLLEGE_TRAINING_STANDARD.md) — `docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md`
+- [BUDDY_AUTOMATIC_BOT_ONBOARDING.md](BUDDY_AUTOMATIC_BOT_ONBOARDING.md) — `docs/BUDDY_AUTOMATIC_BOT_ONBOARDING.md`
+- [BUDDY_AUTONOMY_LEVELS_AND_GATES.md](BUDDY_AUTONOMY_LEVELS_AND_GATES.md) — `docs/BUDDY_AUTONOMY_LEVELS_AND_GATES.md`
+- [BUDDY_BENCHMARK_EVIDENCE_EVALUATOR.md](BUDDY_BENCHMARK_EVIDENCE_EVALUATOR.md) — `docs/BUDDY_BENCHMARK_EVIDENCE_EVALUATOR.md`
+- [BUDDY_BENCHMARK_GUIDE_BACKLOG.md](BUDDY_BENCHMARK_GUIDE_BACKLOG.md) — `docs/BUDDY_BENCHMARK_GUIDE_BACKLOG.md`
+- [BUDDY_BENCHMARK_OBSTACLE_PLAYBOOK.md](BUDDY_BENCHMARK_OBSTACLE_PLAYBOOK.md) — `docs/BUDDY_BENCHMARK_OBSTACLE_PLAYBOOK.md`
+- [BUDDY_BENCHMARKS_101_200.md](BUDDY_BENCHMARKS_101_200.md) — `docs/BUDDY_BENCHMARKS_101_200.md`
+- [BUDDY_BENCHMARKS_201_250.md](BUDDY_BENCHMARKS_201_250.md) — `docs/BUDDY_BENCHMARKS_201_250.md`
+- [BUDDY_BOOTCAMP_65_DIVISION_CURRICULUM.md](BUDDY_BOOTCAMP_65_DIVISION_CURRICULUM.md) — `docs/BUDDY_BOOTCAMP_65_DIVISION_CURRICULUM.md`
+- [BUDDY_BOOTCAMP_AND_TRUST_FRAMEWORK.md](BUDDY_BOOTCAMP_AND_TRUST_FRAMEWORK.md) — `docs/BUDDY_BOOTCAMP_AND_TRUST_FRAMEWORK.md`
+- [BUDDY_BOOTCAMP_COMPLETE_IMPLEMENTATION.md](BUDDY_BOOTCAMP_COMPLETE_IMPLEMENTATION.md) — `docs/BUDDY_BOOTCAMP_COMPLETE_IMPLEMENTATION.md`
+- [BUDDY_BOOTCAMP_FREE_RESOURCE_MAP.md](BUDDY_BOOTCAMP_FREE_RESOURCE_MAP.md) — `docs/BUDDY_BOOTCAMP_FREE_RESOURCE_MAP.md`
+- [BUDDY_BOOTCAMP_FREE_TRAINING_ECOSYSTEM.md](BUDDY_BOOTCAMP_FREE_TRAINING_ECOSYSTEM.md) — `docs/BUDDY_BOOTCAMP_FREE_TRAINING_ECOSYSTEM.md`
+- [BUDDY_BOOTCAMP_MASTERY_TIERS.md](BUDDY_BOOTCAMP_MASTERY_TIERS.md) — `docs/BUDDY_BOOTCAMP_MASTERY_TIERS.md`
+- [BUDDY_BOOTCAMP_SANDBOX_SPEC.md](BUDDY_BOOTCAMP_SANDBOX_SPEC.md) — `docs/BUDDY_BOOTCAMP_SANDBOX_SPEC.md`
+- [BUDDY_BOT_BOOTCAMP.md](BUDDY_BOT_BOOTCAMP.md) — `docs/BUDDY_BOT_BOOTCAMP.md`
+- [BUDDY_BUILD_RUNTIME.md](BUDDY_BUILD_RUNTIME.md) — `docs/BUDDY_BUILD_RUNTIME.md`
+- [BUDDY_BYTE_BPE_TRAINER.md](BUDDY_BYTE_BPE_TRAINER.md) — `docs/BUDDY_BYTE_BPE_TRAINER.md`
+- [BUDDY_CAPABILITY_BENCHMARK_REGISTRY.md](BUDDY_CAPABILITY_BENCHMARK_REGISTRY.md) — `docs/BUDDY_CAPABILITY_BENCHMARK_REGISTRY.md`
+- [BUDDY_CAPABILITY_GRAPH_V2.md](BUDDY_CAPABILITY_GRAPH_V2.md) — `docs/BUDDY_CAPABILITY_GRAPH_V2.md`
+- [BUDDY_CAPABILITY_MASTERY_AND_REVENUE_CURRICULUM.md](BUDDY_CAPABILITY_MASTERY_AND_REVENUE_CURRICULUM.md) — `docs/BUDDY_CAPABILITY_MASTERY_AND_REVENUE_CURRICULUM.md`
+- [BUDDY_CI_REPAIR_DATASETS_DATABASES_BENCHMARKS_AND_DISTILLATION.md](BUDDY_CI_REPAIR_DATASETS_DATABASES_BENCHMARKS_AND_DISTILLATION.md) — `docs/BUDDY_CI_REPAIR_DATASETS_DATABASES_BENCHMARKS_AND_DISTILLATION.md`
+- [BUDDY_CONNECTION_SETUP_GUIDES.md](BUDDY_CONNECTION_SETUP_GUIDES.md) — `docs/BUDDY_CONNECTION_SETUP_GUIDES.md`
+- [BUDDY_CONTINUOUS_LEARNING_ENGINE.md](BUDDY_CONTINUOUS_LEARNING_ENGINE.md) — `docs/BUDDY_CONTINUOUS_LEARNING_ENGINE.md`
+- [BUDDY_CONTINUOUS_LEARNING_OPERATING_MODEL.md](BUDDY_CONTINUOUS_LEARNING_OPERATING_MODEL.md) — `docs/BUDDY_CONTINUOUS_LEARNING_OPERATING_MODEL.md`
+- [BUDDY_CONTROL_PLANE.md](BUDDY_CONTROL_PLANE.md) — `docs/BUDDY_CONTROL_PLANE.md`
+- [BUDDY_CONVERSATION_POSTGRES_RLS.md](BUDDY_CONVERSATION_POSTGRES_RLS.md) — `docs/BUDDY_CONVERSATION_POSTGRES_RLS.md`
+- [BUDDY_DAILY_DISTILLATION_MEASUREMENT_RUNBOOK.md](BUDDY_DAILY_DISTILLATION_MEASUREMENT_RUNBOOK.md) — `docs/BUDDY_DAILY_DISTILLATION_MEASUREMENT_RUNBOOK.md`
+- [BUDDY_DAILY_RUN_OPERATING_MODEL.md](BUDDY_DAILY_RUN_OPERATING_MODEL.md) — `docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md`
+- [BUDDY_DATABASE_AND_DATASET_STUDY_TRACK.md](BUDDY_DATABASE_AND_DATASET_STUDY_TRACK.md) — `docs/BUDDY_DATABASE_AND_DATASET_STUDY_TRACK.md`
+- [BUDDY_DATABASE_ROUTING_CONTRACT.md](BUDDY_DATABASE_ROUTING_CONTRACT.md) — `docs/BUDDY_DATABASE_ROUTING_CONTRACT.md`
+- [BUDDY_DATASET_HUB_AND_UNKNOWN_PROBLEM_ROUTER.md](BUDDY_DATASET_HUB_AND_UNKNOWN_PROBLEM_ROUTER.md) — `docs/BUDDY_DATASET_HUB_AND_UNKNOWN_PROBLEM_ROUTER.md`
+- [BUDDY_DATASET_HUB_RUNTIME_IMPLEMENTATION.md](BUDDY_DATASET_HUB_RUNTIME_IMPLEMENTATION.md) — `docs/BUDDY_DATASET_HUB_RUNTIME_IMPLEMENTATION.md`
+- [BUDDY_DATASET_PROFILE_BUILDER.md](BUDDY_DATASET_PROFILE_BUILDER.md) — `docs/BUDDY_DATASET_PROFILE_BUILDER.md`
+- [BUDDY_DEVICE_FABRIC.md](BUDDY_DEVICE_FABRIC.md) — `docs/BUDDY_DEVICE_FABRIC.md`
+- [BUDDY_DEVICE_INTELLIGENCE.md](BUDDY_DEVICE_INTELLIGENCE.md) — `docs/BUDDY_DEVICE_INTELLIGENCE.md`
+- [BUDDY_DISTILL_CONTRACT.md](BUDDY_DISTILL_CONTRACT.md) — `docs/BUDDY_DISTILL_CONTRACT.md`
+- [BUDDY_DISTILLATION_EXCELLENCE_STANDARD.md](BUDDY_DISTILLATION_EXCELLENCE_STANDARD.md) — `docs/BUDDY_DISTILLATION_EXCELLENCE_STANDARD.md`
+- [BUDDY_DIVISION_MASTERBOT_LEARNING_PATHS.md](BUDDY_DIVISION_MASTERBOT_LEARNING_PATHS.md) — `docs/BUDDY_DIVISION_MASTERBOT_LEARNING_PATHS.md`
+- [BUDDY_DREAMCO_MASTER_COMPLETION_AND_PRODUCTION_PLAN.md](BUDDY_DREAMCO_MASTER_COMPLETION_AND_PRODUCTION_PLAN.md) — `docs/BUDDY_DREAMCO_MASTER_COMPLETION_AND_PRODUCTION_PLAN.md`
+- [BUDDY_DREAMCO_MASTER_VISION.md](BUDDY_DREAMCO_MASTER_VISION.md) — `docs/BUDDY_DREAMCO_MASTER_VISION.md`
+- [BUDDY_DREAMCO_REPOSITORY_LEARNING.md](BUDDY_DREAMCO_REPOSITORY_LEARNING.md) — `docs/BUDDY_DREAMCO_REPOSITORY_LEARNING.md`
+- [BUDDY_EIGHT_STAGE_PLATFORM_GUIDE.md](BUDDY_EIGHT_STAGE_PLATFORM_GUIDE.md) — `docs/BUDDY_EIGHT_STAGE_PLATFORM_GUIDE.md`
+- [BUDDY_END_TO_END_BUILD_WORKSPACE.md](BUDDY_END_TO_END_BUILD_WORKSPACE.md) — `docs/BUDDY_END_TO_END_BUILD_WORKSPACE.md`
+- [BUDDY_ENDGAME_ARCHITECTURE.md](BUDDY_ENDGAME_ARCHITECTURE.md) — `docs/BUDDY_ENDGAME_ARCHITECTURE.md`
+- [BUDDY_F0_EVIDENCE_PACKET.md](BUDDY_F0_EVIDENCE_PACKET.md) — `docs/BUDDY_F0_EVIDENCE_PACKET.md`
+- [BUDDY_F0_PATHS_TO_CREATE.md](BUDDY_F0_PATHS_TO_CREATE.md) — `docs/BUDDY_F0_PATHS_TO_CREATE.md`
+- [BUDDY_FAILURE_DETECTION_RECOVERY_LEARNING.md](BUDDY_FAILURE_DETECTION_RECOVERY_LEARNING.md) — `docs/BUDDY_FAILURE_DETECTION_RECOVERY_LEARNING.md`
+- [BUDDY_FIRST_REVENUE_AND_COLLABORATION.md](BUDDY_FIRST_REVENUE_AND_COLLABORATION.md) — `docs/BUDDY_FIRST_REVENUE_AND_COLLABORATION.md`
+- [BUDDY_FREECODECAMP_22_CATEGORY_STUDY_GUIDES.md](BUDDY_FREECODECAMP_22_CATEGORY_STUDY_GUIDES.md) — `docs/BUDDY_FREECODECAMP_22_CATEGORY_STUDY_GUIDES.md`
+- [BUDDY_FRONTIER_EVALUATION_HARNESS.md](BUDDY_FRONTIER_EVALUATION_HARNESS.md) — `docs/BUDDY_FRONTIER_EVALUATION_HARNESS.md`
+- [BUDDY_FRONTIER_PROMOTION_CHECKLIST.md](BUDDY_FRONTIER_PROMOTION_CHECKLIST.md) — `docs/BUDDY_FRONTIER_PROMOTION_CHECKLIST.md`
+- [BUDDY_FRONTIER_STUDY_PROGRAM.md](BUDDY_FRONTIER_STUDY_PROGRAM.md) — `docs/BUDDY_FRONTIER_STUDY_PROGRAM.md`
+- [BUDDY_FULL_DUPLEX_PERSONA_AND_MEDIA_CONSENT.md](BUDDY_FULL_DUPLEX_PERSONA_AND_MEDIA_CONSENT.md) — `docs/BUDDY_FULL_DUPLEX_PERSONA_AND_MEDIA_CONSENT.md`
+- [BUDDY_FULL_FLEET_EXECUTION_AND_REVENUE_PLANS.md](BUDDY_FULL_FLEET_EXECUTION_AND_REVENUE_PLANS.md) — `docs/BUDDY_FULL_FLEET_EXECUTION_AND_REVENUE_PLANS.md`
+- [BUDDY_GAIN_TO_PRODUCTION_PIPELINE.md](BUDDY_GAIN_TO_PRODUCTION_PIPELINE.md) — `docs/BUDDY_GAIN_TO_PRODUCTION_PIPELINE.md`
+- [BUDDY_GITHUB_COMPETITOR_MASTER_PLAN.md](BUDDY_GITHUB_COMPETITOR_MASTER_PLAN.md) — `docs/BUDDY_GITHUB_COMPETITOR_MASTER_PLAN.md`
+- [BUDDY_GITHUB_CPU_TRAINING_PROOF.md](BUDDY_GITHUB_CPU_TRAINING_PROOF.md) — `docs/BUDDY_GITHUB_CPU_TRAINING_PROOF.md`
+- [BUDDY_GITHUB_TRANSITION_CONTRACT.md](BUDDY_GITHUB_TRANSITION_CONTRACT.md) — `docs/BUDDY_GITHUB_TRANSITION_CONTRACT.md`
+- [BUDDY_GLM_FLASH_25M_WEEK_ONE.md](BUDDY_GLM_FLASH_25M_WEEK_ONE.md) — `docs/BUDDY_GLM_FLASH_25M_WEEK_ONE.md`
+- [BUDDY_GOVERNANCE_STATUS.md](BUDDY_GOVERNANCE_STATUS.md) — `docs/BUDDY_GOVERNANCE_STATUS.md`
+- [BUDDY_GOVERNED_AGENT_SPINE.md](BUDDY_GOVERNED_AGENT_SPINE.md) — `docs/BUDDY_GOVERNED_AGENT_SPINE.md`
+- [BUDDY_GOVERNED_EXPERIMENT_SANDBOX.md](BUDDY_GOVERNED_EXPERIMENT_SANDBOX.md) — `docs/BUDDY_GOVERNED_EXPERIMENT_SANDBOX.md`
+- [BUDDY_GPT_STYLE_MODEL_BOOTCAMP.md](BUDDY_GPT_STYLE_MODEL_BOOTCAMP.md) — `docs/BUDDY_GPT_STYLE_MODEL_BOOTCAMP.md`
+- [BUDDY_GREEN_BY_TONIGHT_RUNBOOK.md](BUDDY_GREEN_BY_TONIGHT_RUNBOOK.md) — `docs/BUDDY_GREEN_BY_TONIGHT_RUNBOOK.md`
+- [BUDDY_HF_PACKAGES.md](BUDDY_HF_PACKAGES.md) — `docs/BUDDY_HF_PACKAGES.md`
+- [BUDDY_HUGGINGFACE_18_ECOSYSTEM_MODULE_GUIDES.md](BUDDY_HUGGINGFACE_18_ECOSYSTEM_MODULE_GUIDES.md) — `docs/BUDDY_HUGGINGFACE_18_ECOSYSTEM_MODULE_GUIDES.md`
+- [BUDDY_HUGGINGFACE_TASK_FAMILY_PLAYBOOKS.md](BUDDY_HUGGINGFACE_TASK_FAMILY_PLAYBOOKS.md) — `docs/BUDDY_HUGGINGFACE_TASK_FAMILY_PLAYBOOKS.md`
+- [BUDDY_HUMAN_CENTRIC_MULTIMODAL_REQUIREMENTS.md](BUDDY_HUMAN_CENTRIC_MULTIMODAL_REQUIREMENTS.md) — `docs/BUDDY_HUMAN_CENTRIC_MULTIMODAL_REQUIREMENTS.md`
+- [BUDDY_HUSTLER_RND_DISCOVERY.md](BUDDY_HUSTLER_RND_DISCOVERY.md) — `docs/BUDDY_HUSTLER_RND_DISCOVERY.md`
+- [BUDDY_INHOUSE_CAPABILITY_CERTIFICATION.md](BUDDY_INHOUSE_CAPABILITY_CERTIFICATION.md) — `docs/BUDDY_INHOUSE_CAPABILITY_CERTIFICATION.md`
+- [BUDDY_IOS_ANDROID_MESSAGING_BRIDGE.md](BUDDY_IOS_ANDROID_MESSAGING_BRIDGE.md) — `docs/BUDDY_IOS_ANDROID_MESSAGING_BRIDGE.md`
+- [BUDDY_LAPTOP_APP_TESTING.md](BUDDY_LAPTOP_APP_TESTING.md) — `docs/BUDDY_LAPTOP_APP_TESTING.md`
+- [BUDDY_LAPTOP_CLI_20_OPTIONS.md](BUDDY_LAPTOP_CLI_20_OPTIONS.md) — `docs/BUDDY_LAPTOP_CLI_20_OPTIONS.md`
+- [BUDDY_LEARNING_ASSETS_AND_PROGRESS.md](BUDDY_LEARNING_ASSETS_AND_PROGRESS.md) — `docs/BUDDY_LEARNING_ASSETS_AND_PROGRESS.md`
+- [BUDDY_LIBRARY_MASTERY_WORK_QUEUE.md](BUDDY_LIBRARY_MASTERY_WORK_QUEUE.md) — `docs/BUDDY_LIBRARY_MASTERY_WORK_QUEUE.md`
+- [BUDDY_LONG_TERM_SUCCESS_PATH.md](BUDDY_LONG_TERM_SUCCESS_PATH.md) — `docs/BUDDY_LONG_TERM_SUCCESS_PATH.md`
+- [BUDDY_MARKDOWN_TO_IMPLEMENTATION_GAP_POLICY.md](BUDDY_MARKDOWN_TO_IMPLEMENTATION_GAP_POLICY.md) — `docs/BUDDY_MARKDOWN_TO_IMPLEMENTATION_GAP_POLICY.md`
+- [BUDDY_MODEL_FOUNDRY_25M_PROFILE_INTEGRATION.md](BUDDY_MODEL_FOUNDRY_25M_PROFILE_INTEGRATION.md) — `docs/BUDDY_MODEL_FOUNDRY_25M_PROFILE_INTEGRATION.md`
+- [BUDDY_MODEL_PURPOSE_AND_DEPLOYMENT_PROFILES.md](BUDDY_MODEL_PURPOSE_AND_DEPLOYMENT_PROFILES.md) — `docs/BUDDY_MODEL_PURPOSE_AND_DEPLOYMENT_PROFILES.md`
+- [BUDDY_MODEL_REGISTRY_AND_USER_DEFINED_SIZES.md](BUDDY_MODEL_REGISTRY_AND_USER_DEFINED_SIZES.md) — `docs/BUDDY_MODEL_REGISTRY_AND_USER_DEFINED_SIZES.md`
+- [BUDDY_OBSERVED_CAPABILITY_RUNTIME.md](BUDDY_OBSERVED_CAPABILITY_RUNTIME.md) — `docs/BUDDY_OBSERVED_CAPABILITY_RUNTIME.md`
+- [BUDDY_ONET_31_SUBJECT_STUDY_GUIDES.md](BUDDY_ONET_31_SUBJECT_STUDY_GUIDES.md) — `docs/BUDDY_ONET_31_SUBJECT_STUDY_GUIDES.md`
+- [BUDDY_ONET_FULL_CONTENT_MODEL_AND_TASK_PLAYBOOKS.md](BUDDY_ONET_FULL_CONTENT_MODEL_AND_TASK_PLAYBOOKS.md) — `docs/BUDDY_ONET_FULL_CONTENT_MODEL_AND_TASK_PLAYBOOKS.md`
+- [BUDDY_OPEN_SOURCE_MULTIMODAL_BOOTCAMP.md](BUDDY_OPEN_SOURCE_MULTIMODAL_BOOTCAMP.md) — `docs/BUDDY_OPEN_SOURCE_MULTIMODAL_BOOTCAMP.md`
+- [BUDDY_OPEN_WEIGHT_BASELINE_REVIEW_20261023.md](BUDDY_OPEN_WEIGHT_BASELINE_REVIEW_20261023.md) — `docs/BUDDY_OPEN_WEIGHT_BASELINE_REVIEW_20261023.md`
+- [BUDDY_OPT_IN_EVIDENCE_LEARNING.md](BUDDY_OPT_IN_EVIDENCE_LEARNING.md) — `docs/BUDDY_OPT_IN_EVIDENCE_LEARNING.md`
+- [BUDDY_PERSONAL_COMMUNICATION_TWIN.md](BUDDY_PERSONAL_COMMUNICATION_TWIN.md) — `docs/BUDDY_PERSONAL_COMMUNICATION_TWIN.md`
+- [BUDDY_PERSONAL_MEMORY_SHARED_LEARNING_AND_PERSONALITY.md](BUDDY_PERSONAL_MEMORY_SHARED_LEARNING_AND_PERSONALITY.md) — `docs/BUDDY_PERSONAL_MEMORY_SHARED_LEARNING_AND_PERSONALITY.md`
+- [BUDDY_PLATFORM_READINESS_SCORECARD.md](BUDDY_PLATFORM_READINESS_SCORECARD.md) — `docs/BUDDY_PLATFORM_READINESS_SCORECARD.md`
+- [BUDDY_PROPERTY_INTELLIGENCE_CONTRACT_MARKETPLACE_SPEC.md](BUDDY_PROPERTY_INTELLIGENCE_CONTRACT_MARKETPLACE_SPEC.md) — `docs/BUDDY_PROPERTY_INTELLIGENCE_CONTRACT_MARKETPLACE_SPEC.md`
+- [BUDDY_PROVIDER_AND_MODEL_ONBOARDING.md](BUDDY_PROVIDER_AND_MODEL_ONBOARDING.md) — `docs/BUDDY_PROVIDER_AND_MODEL_ONBOARDING.md`
+- [BUDDY_REA_REVERSE_ENGINEERING.md](BUDDY_REA_REVERSE_ENGINEERING.md) — `docs/BUDDY_REA_REVERSE_ENGINEERING.md`
+- [BUDDY_REAL_ESTATE_BUYER_WORKSPACE.md](BUDDY_REAL_ESTATE_BUYER_WORKSPACE.md) — `docs/BUDDY_REAL_ESTATE_BUYER_WORKSPACE.md`
+- [BUDDY_REAL_ESTATE_EARNINGS_MODEL.md](BUDDY_REAL_ESTATE_EARNINGS_MODEL.md) — `docs/BUDDY_REAL_ESTATE_EARNINGS_MODEL.md`
+- [BUDDY_REAL_ESTATE_PROPERTY_TO_BUYER_WORKFLOW.md](BUDDY_REAL_ESTATE_PROPERTY_TO_BUYER_WORKFLOW.md) — `docs/BUDDY_REAL_ESTATE_PROPERTY_TO_BUYER_WORKFLOW.md`
+- [BUDDY_REALTIME_CHAT_RUNTIME.md](BUDDY_REALTIME_CHAT_RUNTIME.md) — `docs/BUDDY_REALTIME_CHAT_RUNTIME.md`
+- [BUDDY_REPAIR_EVENT_SCHEMA.md](BUDDY_REPAIR_EVENT_SCHEMA.md) — `docs/BUDDY_REPAIR_EVENT_SCHEMA.md`
+- [BUDDY_REPAIR_INTELLIGENCE_SCORECARD.md](BUDDY_REPAIR_INTELLIGENCE_SCORECARD.md) — `docs/BUDDY_REPAIR_INTELLIGENCE_SCORECARD.md`
+- [BUDDY_REPAIR_ORCHESTRATOR_IMPLEMENTATION_PLAN.md](BUDDY_REPAIR_ORCHESTRATOR_IMPLEMENTATION_PLAN.md) — `docs/BUDDY_REPAIR_ORCHESTRATOR_IMPLEMENTATION_PLAN.md`
+- [BUDDY_REPAIR_ORCHESTRATOR_SPEC.md](BUDDY_REPAIR_ORCHESTRATOR_SPEC.md) — `docs/BUDDY_REPAIR_ORCHESTRATOR_SPEC.md`
+- [BUDDY_REPO_INGESTION.md](BUDDY_REPO_INGESTION.md) — `docs/BUDDY_REPO_INGESTION.md`
+- [BUDDY_REPOSITORY_REPAIR_DATASETS_BENCHMARKS_AND_DISTILLATION.md](BUDDY_REPOSITORY_REPAIR_DATASETS_BENCHMARKS_AND_DISTILLATION.md) — `docs/BUDDY_REPOSITORY_REPAIR_DATASETS_BENCHMARKS_AND_DISTILLATION.md`
+- [BUDDY_RESEARCH_BENCHMARK_TOKEN_INTEGRATION.md](BUDDY_RESEARCH_BENCHMARK_TOKEN_INTEGRATION.md) — `docs/BUDDY_RESEARCH_BENCHMARK_TOKEN_INTEGRATION.md`
+- [BUDDY_RESOURCE_COVERAGE_FRAMEWORK.md](BUDDY_RESOURCE_COVERAGE_FRAMEWORK.md) — `docs/BUDDY_RESOURCE_COVERAGE_FRAMEWORK.md`
+- [BUDDY_RESOURCE_MAP.md](BUDDY_RESOURCE_MAP.md) — `docs/BUDDY_RESOURCE_MAP.md`
+- [BUDDY_RESOURCE_PREFLIGHT.md](BUDDY_RESOURCE_PREFLIGHT.md) — `docs/BUDDY_RESOURCE_PREFLIGHT.md`
+- [BUDDY_RESUMABLE_256_TEST_MATRIX.md](BUDDY_RESUMABLE_256_TEST_MATRIX.md) — `docs/BUDDY_RESUMABLE_256_TEST_MATRIX.md`
+- [BUDDY_REVENUE_LANE_PLAYBOOK_FRAMEWORK.md](BUDDY_REVENUE_LANE_PLAYBOOK_FRAMEWORK.md) — `docs/BUDDY_REVENUE_LANE_PLAYBOOK_FRAMEWORK.md`
+- [BUDDY_REVENUE_PLAYBOOK_QUEUE.md](BUDDY_REVENUE_PLAYBOOK_QUEUE.md) — `docs/BUDDY_REVENUE_PLAYBOOK_QUEUE.md`
+- [BUDDY_SANDBOX_BOOTCAMP_DATA_PACKAGE.md](BUDDY_SANDBOX_BOOTCAMP_DATA_PACKAGE.md) — `docs/BUDDY_SANDBOX_BOOTCAMP_DATA_PACKAGE.md`
+- [BUDDY_SOCRATIC_TUTOR_CWKT.md](BUDDY_SOCRATIC_TUTOR_CWKT.md) — `docs/BUDDY_SOCRATIC_TUTOR_CWKT.md`
+- [BUDDY_SUCCESS_GENERATED_ARTIFACT_REFRESH.md](BUDDY_SUCCESS_GENERATED_ARTIFACT_REFRESH.md) — `docs/BUDDY_SUCCESS_GENERATED_ARTIFACT_REFRESH.md`
+- [BUDDY_TASK_AND_MARKDOWN_TAXONOMY_SYSTEMS.md](BUDDY_TASK_AND_MARKDOWN_TAXONOMY_SYSTEMS.md) — `docs/BUDDY_TASK_AND_MARKDOWN_TAXONOMY_SYSTEMS.md`
+- [BUDDY_TASK_TO_LEARNING_PLATFORM_ROADMAP.md](BUDDY_TASK_TO_LEARNING_PLATFORM_ROADMAP.md) — `docs/BUDDY_TASK_TO_LEARNING_PLATFORM_ROADMAP.md`
+- [BUDDY_TEACHER_COVERAGE_AUDIT.md](BUDDY_TEACHER_COVERAGE_AUDIT.md) — `docs/BUDDY_TEACHER_COVERAGE_AUDIT.md`
+- [BUDDY_TECHNOLOGY_RADAR_PUBLIC_PROJECTION.md](BUDDY_TECHNOLOGY_RADAR_PUBLIC_PROJECTION.md) — `docs/BUDDY_TECHNOLOGY_RADAR_PUBLIC_PROJECTION.md`
+- [BUDDY_THREE_QUEUE_OPERATING_MODEL.md](BUDDY_THREE_QUEUE_OPERATING_MODEL.md) — `docs/BUDDY_THREE_QUEUE_OPERATING_MODEL.md`
+- [BUDDY_TINY_GPT_BASELINE_MODEL_CARD.md](BUDDY_TINY_GPT_BASELINE_MODEL_CARD.md) — `docs/BUDDY_TINY_GPT_BASELINE_MODEL_CARD.md`
+- [BUDDY_TOKENIZER_TRAINING_STUDY_GUIDE.md](BUDDY_TOKENIZER_TRAINING_STUDY_GUIDE.md) — `docs/BUDDY_TOKENIZER_TRAINING_STUDY_GUIDE.md`
+- [BUDDY_TOLKIEN_STUDY_TRACK.md](BUDDY_TOLKIEN_STUDY_TRACK.md) — `docs/BUDDY_TOLKIEN_STUDY_TRACK.md`
+- [BUDDY_TOOL_SKILL_CATALOG.md](BUDDY_TOOL_SKILL_CATALOG.md) — `docs/BUDDY_TOOL_SKILL_CATALOG.md`
+- [BUDDY_TRAINING_METHODS_AND_COMPUTE_HUB.md](BUDDY_TRAINING_METHODS_AND_COMPUTE_HUB.md) — `docs/BUDDY_TRAINING_METHODS_AND_COMPUTE_HUB.md`
+- [BUDDY_UNIVERSAL_CREATION_ENGINE.md](BUDDY_UNIVERSAL_CREATION_ENGINE.md) — `docs/BUDDY_UNIVERSAL_CREATION_ENGINE.md`
+- [BUDDY_UNIVERSAL_LEARNING_AND_MASTERY_LOOP.md](BUDDY_UNIVERSAL_LEARNING_AND_MASTERY_LOOP.md) — `docs/BUDDY_UNIVERSAL_LEARNING_AND_MASTERY_LOOP.md`
+- [BUDDY_UNIVERSAL_LEARNING_ENGINE.md](BUDDY_UNIVERSAL_LEARNING_ENGINE.md) — `docs/BUDDY_UNIVERSAL_LEARNING_ENGINE.md`
+- [BUDDY_UNIVERSAL_LIBRARY_STUDY_GUIDE_STANDARD.md](BUDDY_UNIVERSAL_LIBRARY_STUDY_GUIDE_STANDARD.md) — `docs/BUDDY_UNIVERSAL_LIBRARY_STUDY_GUIDE_STANDARD.md`
+- [BUDDY_USER_DATA_OWNERSHIP_AND_SUBSCRIPTION_CONTROL.md](BUDDY_USER_DATA_OWNERSHIP_AND_SUBSCRIPTION_CONTROL.md) — `docs/BUDDY_USER_DATA_OWNERSHIP_AND_SUBSCRIPTION_CONTROL.md`
+- [BUDDY_USER_SCOPED_TASK_STORE.md](BUDDY_USER_SCOPED_TASK_STORE.md) — `docs/BUDDY_USER_SCOPED_TASK_STORE.md`
+- [BUDDY_USER_TESTING_CATALOG.md](BUDDY_USER_TESTING_CATALOG.md) — `docs/BUDDY_USER_TESTING_CATALOG.md`
+- [BUDDY_VERIFIED_BUYER_REGISTRY.md](BUDDY_VERIFIED_BUYER_REGISTRY.md) — `docs/BUDDY_VERIFIED_BUYER_REGISTRY.md`
+- [BUDDY_VIBE_CODING_CONTRACT.md](BUDDY_VIBE_CODING_CONTRACT.md) — `docs/BUDDY_VIBE_CODING_CONTRACT.md`
+- [BUDDY_VIBE_CODING_REVERSE_ENGINEERING_DISTILLATION_AND_TRAINING.md](BUDDY_VIBE_CODING_REVERSE_ENGINEERING_DISTILLATION_AND_TRAINING.md) — `docs/BUDDY_VIBE_CODING_REVERSE_ENGINEERING_DISTILLATION_AND_TRAINING.md`
+- [BUDDY_VS_PIVEX_COMPETITIVE_TRADING_PLATFORM_2026-12-09.md](BUDDY_VS_PIVEX_COMPETITIVE_TRADING_PLATFORM_2026-12-09.md) — `docs/BUDDY_VS_PIVEX_COMPETITIVE_TRADING_PLATFORM_2026-12-09.md`
+- [BUDDY_WEB_LEARNING_FABRIC.md](BUDDY_WEB_LEARNING_FABRIC.md) — `docs/BUDDY_WEB_LEARNING_FABRIC.md`
+- [BUDDY_WEB_SOURCE_CONNECTION.md](BUDDY_WEB_SOURCE_CONNECTION.md) — `docs/BUDDY_WEB_SOURCE_CONNECTION.md`
+- [BUDDY_WEIGHT_OWNERSHIP.md](BUDDY_WEIGHT_OWNERSHIP.md) — `docs/BUDDY_WEIGHT_OWNERSHIP.md`
+- [buddy-asset-composition.md](buddy-asset-composition.md) — `docs/buddy-asset-composition.md`
+- [buddy-bootcamp-resource-foundry.md](buddy-bootcamp-resource-foundry.md) — `docs/buddy-bootcamp-resource-foundry.md`
+- [buddy-decision-engine.md](buddy-decision-engine.md) — `docs/buddy-decision-engine.md`
+- [buddy-mathematical-intelligence.md](buddy-mathematical-intelligence.md) — `docs/buddy-mathematical-intelligence.md`
+- [GATES.md](buddy-multimodal-trainer/GATES.md) — `docs/buddy-multimodal-trainer/GATES.md`
+- [NEXT_STEPS.md](buddy-multimodal-trainer/NEXT_STEPS.md) — `docs/buddy-multimodal-trainer/NEXT_STEPS.md`
+- [SCOPE_MAP.md](buddy-multimodal-trainer/SCOPE_MAP.md) — `docs/buddy-multimodal-trainer/SCOPE_MAP.md`
+- [buddy-vibe-coding-game-engine.md](buddy-vibe-coding-game-engine.md) — `docs/buddy-vibe-coding-game-engine.md`
+- [buddy-vibe-game-engine.md](buddy-vibe-game-engine.md) — `docs/buddy-vibe-game-engine.md`
+- [BATCH_13_2401_2600.md](capabilities/BATCH_13_2401_2600.md) — `docs/capabilities/BATCH_13_2401_2600.md`
+- [BATCH_14_2601_2800.md](capabilities/BATCH_14_2601_2800.md) — `docs/capabilities/BATCH_14_2601_2800.md`
+- [BATCH_15_2801_3000.md](capabilities/BATCH_15_2801_3000.md) — `docs/capabilities/BATCH_15_2801_3000.md`
+- [CAPABILITY_BENCHMARK_LADDER.md](CAPABILITY_BENCHMARK_LADDER.md) — `docs/CAPABILITY_BENCHMARK_LADDER.md`
+- [CAPABILITY_FIRST_DEVELOPER_GUIDE.md](CAPABILITY_FIRST_DEVELOPER_GUIDE.md) — `docs/CAPABILITY_FIRST_DEVELOPER_GUIDE.md`
+- [CAPABILITY_GENOME_EXPERIMENT_ENGINE.md](CAPABILITY_GENOME_EXPERIMENT_ENGINE.md) — `docs/CAPABILITY_GENOME_EXPERIMENT_ENGINE.md`
+- [CAPABILITY_RELEASE_VALIDATION.md](CAPABILITY_RELEASE_VALIDATION.md) — `docs/CAPABILITY_RELEASE_VALIDATION.md`
+- [capability-package-marketplace.md](capability-package-marketplace.md) — `docs/capability-package-marketplace.md`
+- [CHAT_20_COMPLETION_EXECUTION_PLAN_2026-12-16.md](CHAT_20_COMPLETION_EXECUTION_PLAN_2026-12-16.md) — `docs/CHAT_20_COMPLETION_EXECUTION_PLAN_2026-12-16.md`
+- [CHAT_HISTORY_2026-08-28.md](CHAT_HISTORY_2026-08-28.md) — `docs/CHAT_HISTORY_2026-08-28.md`
+- [CHAT_PRODUCTION_WORKLOG.md](CHAT_PRODUCTION_WORKLOG.md) — `docs/CHAT_PRODUCTION_WORKLOG.md`
+- [CHATBOT_RUNTIME_ENGINEERING_HANDBOOK.md](CHATBOT_RUNTIME_ENGINEERING_HANDBOOK.md) — `docs/CHATBOT_RUNTIME_ENGINEERING_HANDBOOK.md`
+- [CI_CD_HANDBOOK_DREAMCO.md](CI_CD_HANDBOOK_DREAMCO.md) — `docs/CI_CD_HANDBOOK_DREAMCO.md`
+- [CLEAN_ROOM_IP_AND_COMMERCIAL_RIGHTS_STANDARD.md](CLEAN_ROOM_IP_AND_COMMERCIAL_RIGHTS_STANDARD.md) — `docs/CLEAN_ROOM_IP_AND_COMMERCIAL_RIGHTS_STANDARD.md`
+- [CLEAN_ROOM_IP_ENFORCEMENT_STANDARD.md](CLEAN_ROOM_IP_ENFORCEMENT_STANDARD.md) — `docs/CLEAN_ROOM_IP_ENFORCEMENT_STANDARD.md`
+- [CODERABBIT_PARITY_MATRIX.md](CODERABBIT_PARITY_MATRIX.md) — `docs/CODERABBIT_PARITY_MATRIX.md`
+- [CODING_CAPABILITY_BENCHMARK_LAB.md](CODING_CAPABILITY_BENCHMARK_LAB.md) — `docs/CODING_CAPABILITY_BENCHMARK_LAB.md`
+- [COMMUNITY_DATA_SHARING_AND_DEVICE_UPDATES.md](COMMUNITY_DATA_SHARING_AND_DEVICE_UPDATES.md) — `docs/COMMUNITY_DATA_SHARING_AND_DEVICE_UPDATES.md`
+- [CONSOLIDATED_PR_INTEGRATION_MANIFEST.md](CONSOLIDATED_PR_INTEGRATION_MANIFEST.md) — `docs/CONSOLIDATED_PR_INTEGRATION_MANIFEST.md`
+- [CONTINUOUS_INNOVATION_AND_LIBRARY_SPECIALISTS.md](CONTINUOUS_INNOVATION_AND_LIBRARY_SPECIALISTS.md) — `docs/CONTINUOUS_INNOVATION_AND_LIBRARY_SPECIALISTS.md`
+- [CONVERSATION_APPROVAL_REGISTER.md](CONVERSATION_APPROVAL_REGISTER.md) — `docs/CONVERSATION_APPROVAL_REGISTER.md`
+- [CONVERSATION_SYSTEM_INTEGRATION_SPEC.md](CONVERSATION_SYSTEM_INTEGRATION_SPEC.md) — `docs/CONVERSATION_SYSTEM_INTEGRATION_SPEC.md`
+- [CROSS_REPOSITORY_COMPLETION_AND_COMPETITION.md](CROSS_REPOSITORY_COMPLETION_AND_COMPETITION.md) — `docs/CROSS_REPOSITORY_COMPLETION_AND_COMPETITION.md`
+- [CURRICULUM_FACTORY.md](CURRICULUM_FACTORY.md) — `docs/CURRICULUM_FACTORY.md`
+- [CUSTOM_COURSE_TO_MODEL.md](CUSTOM_COURSE_TO_MODEL.md) — `docs/CUSTOM_COURSE_TO_MODEL.md`
+- [CUSTOMER_PRODUCTION_RUNBOOK.md](CUSTOMER_PRODUCTION_RUNBOOK.md) — `docs/CUSTOMER_PRODUCTION_RUNBOOK.md`
+- [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md) — `docs/DEFINITION_OF_DONE.md`
+- [DEFINITION_OF_READY.md](DEFINITION_OF_READY.md) — `docs/DEFINITION_OF_READY.md`
+- [DEPLOYMENT_COST_POLICY.md](DEPLOYMENT_COST_POLICY.md) — `docs/DEPLOYMENT_COST_POLICY.md`
+- [DEVELOPER_ONRAMP.md](DEVELOPER_ONRAMP.md) — `docs/DEVELOPER_ONRAMP.md`
+- [digital-asset-strategy.md](digital-asset-strategy.md) — `docs/digital-asset-strategy.md`
+- [DREAMCO_10_PILLAR_OPERATIONS.md](DREAMCO_10_PILLAR_OPERATIONS.md) — `docs/DREAMCO_10_PILLAR_OPERATIONS.md`
+- [DREAMCO_2027_VERIFIED_DELIVERY_PROGRAM.md](DREAMCO_2027_VERIFIED_DELIVERY_PROGRAM.md) — `docs/DREAMCO_2027_VERIFIED_DELIVERY_PROGRAM.md`
+- [DREAMCO_ALWAYS_ON_RECONCILIATION.md](DREAMCO_ALWAYS_ON_RECONCILIATION.md) — `docs/DREAMCO_ALWAYS_ON_RECONCILIATION.md`
+- [DREAMCO_APPROVED_TRAINING_EXECUTION.md](DREAMCO_APPROVED_TRAINING_EXECUTION.md) — `docs/DREAMCO_APPROVED_TRAINING_EXECUTION.md`
+- [DREAMCO_BEGINNER_FIRST_PRODUCT_EXPERIENCE.md](DREAMCO_BEGINNER_FIRST_PRODUCT_EXPERIENCE.md) — `docs/DREAMCO_BEGINNER_FIRST_PRODUCT_EXPERIENCE.md`
+- [DREAMCO_BUDDY_MASTER_CODEX_DIRECTIVE.md](DREAMCO_BUDDY_MASTER_CODEX_DIRECTIVE.md) — `docs/DREAMCO_BUDDY_MASTER_CODEX_DIRECTIVE.md`
+- [DREAMCO_BUILD_YOUR_OWN_AI_FLAGSHIP.md](DREAMCO_BUILD_YOUR_OWN_AI_FLAGSHIP.md) — `docs/DREAMCO_BUILD_YOUR_OWN_AI_FLAGSHIP.md`
+- [DREAMCO_CHAT_CONTEXT_2026-08-11.md](DREAMCO_CHAT_CONTEXT_2026-08-11.md) — `docs/DREAMCO_CHAT_CONTEXT_2026-08-11.md`
+- [DREAMCO_CONTINUOUS_LEARNING_EXECUTION_TRUTH.md](DREAMCO_CONTINUOUS_LEARNING_EXECUTION_TRUTH.md) — `docs/DREAMCO_CONTINUOUS_LEARNING_EXECUTION_TRUTH.md`
+- [DREAMCO_CREATIVE_AI_FRONTIER_GOALS.md](DREAMCO_CREATIVE_AI_FRONTIER_GOALS.md) — `docs/DREAMCO_CREATIVE_AI_FRONTIER_GOALS.md`
+- [DREAMCO_DELIVERY_PLAN.md](DREAMCO_DELIVERY_PLAN.md) — `docs/DREAMCO_DELIVERY_PLAN.md`
+- [DREAMCO_DIVISION_BENCHMARK_EVIDENCE_GATES.md](DREAMCO_DIVISION_BENCHMARK_EVIDENCE_GATES.md) — `docs/DREAMCO_DIVISION_BENCHMARK_EVIDENCE_GATES.md`
+- [DREAMCO_DIVISION_DOMAIN_OWNER_REVIEW.md](DREAMCO_DIVISION_DOMAIN_OWNER_REVIEW.md) — `docs/DREAMCO_DIVISION_DOMAIN_OWNER_REVIEW.md`
+- [DREAMCO_DIVISION_MODEL_COMPETITIVENESS.md](DREAMCO_DIVISION_MODEL_COMPETITIVENESS.md) — `docs/DREAMCO_DIVISION_MODEL_COMPETITIVENESS.md`
+- [DREAMCO_DIVISION_MODEL_EVIDENCE_GATE.md](DREAMCO_DIVISION_MODEL_EVIDENCE_GATE.md) — `docs/DREAMCO_DIVISION_MODEL_EVIDENCE_GATE.md`
+- [DREAMCO_DIVISION_MODEL_LIFECYCLE.md](DREAMCO_DIVISION_MODEL_LIFECYCLE.md) — `docs/DREAMCO_DIVISION_MODEL_LIFECYCLE.md`
+- [DREAMCO_DIVISION_SCHEMA_PROVISIONING.md](DREAMCO_DIVISION_SCHEMA_PROVISIONING.md) — `docs/DREAMCO_DIVISION_SCHEMA_PROVISIONING.md`
+- [DREAMCO_ENGINEERING_OPERATING_SYSTEM.md](DREAMCO_ENGINEERING_OPERATING_SYSTEM.md) — `docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md`
+- [DREAMCO_FIRST_PARTY_TRAINING_DATA_FACTORY.md](DREAMCO_FIRST_PARTY_TRAINING_DATA_FACTORY.md) — `docs/DREAMCO_FIRST_PARTY_TRAINING_DATA_FACTORY.md`
+- [DREAMCO_FIRST_PARTY_TRAINING_FACTORY_AND_BOOTCAMP.md](DREAMCO_FIRST_PARTY_TRAINING_FACTORY_AND_BOOTCAMP.md) — `docs/DREAMCO_FIRST_PARTY_TRAINING_FACTORY_AND_BOOTCAMP.md`
+- [DREAMCO_FIVE_STAGE_PIPELINE.md](DREAMCO_FIVE_STAGE_PIPELINE.md) — `docs/DREAMCO_FIVE_STAGE_PIPELINE.md`
+- [DREAMCO_FLAGSHIP_GO_TO_MARKET.md](DREAMCO_FLAGSHIP_GO_TO_MARKET.md) — `docs/DREAMCO_FLAGSHIP_GO_TO_MARKET.md`
+- [DREAMCO_GLOBAL_RECONCILIATION.md](DREAMCO_GLOBAL_RECONCILIATION.md) — `docs/DREAMCO_GLOBAL_RECONCILIATION.md`
+- [DREAMCO_GOVERNED_DATASET_INGESTION.md](DREAMCO_GOVERNED_DATASET_INGESTION.md) — `docs/DREAMCO_GOVERNED_DATASET_INGESTION.md`
+- [DREAMCO_INDEPENDENT_DIVISION_MODEL_LIFECYCLE.md](DREAMCO_INDEPENDENT_DIVISION_MODEL_LIFECYCLE.md) — `docs/DREAMCO_INDEPENDENT_DIVISION_MODEL_LIFECYCLE.md`
+- [DREAMCO_INSTITUTE_100_RESOURCE_PIPELINE.md](DREAMCO_INSTITUTE_100_RESOURCE_PIPELINE.md) — `docs/DREAMCO_INSTITUTE_100_RESOURCE_PIPELINE.md`
+- [DREAMCO_INSTITUTE_ACADEMIC_MODEL.md](DREAMCO_INSTITUTE_ACADEMIC_MODEL.md) — `docs/DREAMCO_INSTITUTE_ACADEMIC_MODEL.md`
+- [DREAMCO_INSTITUTE_MODEL_FOUNDRY.md](DREAMCO_INSTITUTE_MODEL_FOUNDRY.md) — `docs/DREAMCO_INSTITUTE_MODEL_FOUNDRY.md`
+- [DREAMCO_LEAD_ENGINE.md](DREAMCO_LEAD_ENGINE.md) — `docs/DREAMCO_LEAD_ENGINE.md`
+- [DREAMCO_LOCAL_MODEL_RUNTIME_AND_HUB_ARCHITECTURE.md](DREAMCO_LOCAL_MODEL_RUNTIME_AND_HUB_ARCHITECTURE.md) — `docs/DREAMCO_LOCAL_MODEL_RUNTIME_AND_HUB_ARCHITECTURE.md`
+- [DREAMCO_MASTER_CONSOLIDATION_2026-12-03.md](DREAMCO_MASTER_CONSOLIDATION_2026-12-03.md) — `docs/DREAMCO_MASTER_CONSOLIDATION_2026-12-03.md`
+- [DREAMCO_MASTER_PLAN.md](DREAMCO_MASTER_PLAN.md) — `docs/DREAMCO_MASTER_PLAN.md`
+- [DREAMCO_MASTER_ROADMAP_2026.md](DREAMCO_MASTER_ROADMAP_2026.md) — `docs/DREAMCO_MASTER_ROADMAP_2026.md`
+- [DREAMCO_MASTERY_CONTINUITY_SYSTEM.md](DREAMCO_MASTERY_CONTINUITY_SYSTEM.md) — `docs/DREAMCO_MASTERY_CONTINUITY_SYSTEM.md`
+- [DREAMCO_MEDIA_FOUNDRY.md](DREAMCO_MEDIA_FOUNDRY.md) — `docs/DREAMCO_MEDIA_FOUNDRY.md`
+- [DREAMCO_MEDIA_STUDIO_STAGE3.md](DREAMCO_MEDIA_STUDIO_STAGE3.md) — `docs/DREAMCO_MEDIA_STUDIO_STAGE3.md`
+- [DREAMCO_MODEL_PROVIDER_DATA_GOVERNANCE.md](DREAMCO_MODEL_PROVIDER_DATA_GOVERNANCE.md) — `docs/DREAMCO_MODEL_PROVIDER_DATA_GOVERNANCE.md`
+- [DREAMCO_NATIVE_TEACHER_MODEL_ADAPTERS.md](DREAMCO_NATIVE_TEACHER_MODEL_ADAPTERS.md) — `docs/DREAMCO_NATIVE_TEACHER_MODEL_ADAPTERS.md`
+- [DREAMCO_OBJECT_STORAGE_EVIDENCE.md](DREAMCO_OBJECT_STORAGE_EVIDENCE.md) — `docs/DREAMCO_OBJECT_STORAGE_EVIDENCE.md`
+- [DREAMCO_OWNED_LEARNING_FABRIC.md](DREAMCO_OWNED_LEARNING_FABRIC.md) — `docs/DREAMCO_OWNED_LEARNING_FABRIC.md`
+- [DREAMCO_POSTGRES_DIVISION_LIFECYCLE_MIGRATION.md](DREAMCO_POSTGRES_DIVISION_LIFECYCLE_MIGRATION.md) — `docs/DREAMCO_POSTGRES_DIVISION_LIFECYCLE_MIGRATION.md`
+- [DREAMCO_POSTGRES_DIVISION_PROBE.md](DREAMCO_POSTGRES_DIVISION_PROBE.md) — `docs/DREAMCO_POSTGRES_DIVISION_PROBE.md`
+- [DREAMCO_PRIVATE_HOLDOUT_BENCHMARKS.md](DREAMCO_PRIVATE_HOLDOUT_BENCHMARKS.md) — `docs/DREAMCO_PRIVATE_HOLDOUT_BENCHMARKS.md`
+- [DREAMCO_PRODUCTION_CONSOLIDATION_BUDDY_PIVEX_GENOMICS_2026-12-09.md](DREAMCO_PRODUCTION_CONSOLIDATION_BUDDY_PIVEX_GENOMICS_2026-12-09.md) — `docs/DREAMCO_PRODUCTION_CONSOLIDATION_BUDDY_PIVEX_GENOMICS_2026-12-09.md`
+- [DREAMCO_REBUILD_V2.md](DREAMCO_REBUILD_V2.md) — `docs/DREAMCO_REBUILD_V2.md`
+- [DREAMCO_REVENUE_OPERATING_GUIDE.md](DREAMCO_REVENUE_OPERATING_GUIDE.md) — `docs/DREAMCO_REVENUE_OPERATING_GUIDE.md`
+- [DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md](DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md) — `docs/DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md`
+- [DREAMCO_TECHNOLOGIES_BUDDY_BOOTCAMP_COMPLETE_PROPRIETARY_EDUCATION_DIRECTIVE.md](DREAMCO_TECHNOLOGIES_BUDDY_BOOTCAMP_COMPLETE_PROPRIETARY_EDUCATION_DIRECTIVE.md) — `docs/DREAMCO_TECHNOLOGIES_BUDDY_BOOTCAMP_COMPLETE_PROPRIETARY_EDUCATION_DIRECTIVE.md`
+- [DREAMCO_TRADING_RISK_GUARDIAN.md](DREAMCO_TRADING_RISK_GUARDIAN.md) — `docs/DREAMCO_TRADING_RISK_GUARDIAN.md`
+- [DREAMCO_UNIFIED_8_PR_PRODUCTION_EXECUTION_PLAN.md](DREAMCO_UNIFIED_8_PR_PRODUCTION_EXECUTION_PLAN.md) — `docs/DREAMCO_UNIFIED_8_PR_PRODUCTION_EXECUTION_PLAN.md`
+- [DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md](DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md) — `docs/DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md`
+- [DREAMCO_UNIVERSAL_BOT_LEARNING_FOUNDRY.md](DREAMCO_UNIVERSAL_BOT_LEARNING_FOUNDRY.md) — `docs/DREAMCO_UNIVERSAL_BOT_LEARNING_FOUNDRY.md`
+- [DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md](DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md) — `docs/DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md`
+- [DREAMCO_LITE_MVP.md](dreamco-lite/DREAMCO_LITE_MVP.md) — `docs/dreamco-lite/DREAMCO_LITE_MVP.md`
+- [PROOF_MODE.md](dreamco-lite/PROOF_MODE.md) — `docs/dreamco-lite/PROOF_MODE.md`
+- [UPGRADE_LADDER.md](dreamco-lite/UPGRADE_LADDER.md) — `docs/dreamco-lite/UPGRADE_LADDER.md`
+- [dreampayments_benchmark.md](dreampayments_benchmark.md) — `docs/dreampayments_benchmark.md`
+- [DREAMTRADE_PAPER_TRADING_SANDBOX.md](DREAMTRADE_PAPER_TRADING_SANDBOX.md) — `docs/DREAMTRADE_PAPER_TRADING_SANDBOX.md`
+- [DUAL_TEACHER_ARENA_PIPELINE.md](DUAL_TEACHER_ARENA_PIPELINE.md) — `docs/DUAL_TEACHER_ARENA_PIPELINE.md`
+- [ENGINEERING_CONVENTIONS.md](ENGINEERING_CONVENTIONS.md) — `docs/ENGINEERING_CONVENTIONS.md`
+- [BUDDY_AGENTIC_WORKBENCH_REVIEW_ENGINE_2026-12-14.md](engineering/BUDDY_AGENTIC_WORKBENCH_REVIEW_ENGINE_2026-12-14.md) — `docs/engineering/BUDDY_AGENTIC_WORKBENCH_REVIEW_ENGINE_2026-12-14.md`
+- [BUDDY_AUTONOMOUS_ENGINEERING_FLEET_RECOVERY_ADOPTION_2026-12-14.md](engineering/BUDDY_AUTONOMOUS_ENGINEERING_FLEET_RECOVERY_ADOPTION_2026-12-14.md) — `docs/engineering/BUDDY_AUTONOMOUS_ENGINEERING_FLEET_RECOVERY_ADOPTION_2026-12-14.md`
+- [BUDDY_CHAT_RUNTIME_P0_FINDINGS.md](engineering/BUDDY_CHAT_RUNTIME_P0_FINDINGS.md) — `docs/engineering/BUDDY_CHAT_RUNTIME_P0_FINDINGS.md`
+- [BUDDY_CREATOR_RELEASE_GATES.md](engineering/BUDDY_CREATOR_RELEASE_GATES.md) — `docs/engineering/BUDDY_CREATOR_RELEASE_GATES.md`
+- [BUDDY_DAILY_CAPABILITY_AUDIT.md](engineering/BUDDY_DAILY_CAPABILITY_AUDIT.md) — `docs/engineering/BUDDY_DAILY_CAPABILITY_AUDIT.md`
+- [BUDDY_DATA_SOVEREIGNTY_AND_CREATOR_ECONOMY.md](engineering/BUDDY_DATA_SOVEREIGNTY_AND_CREATOR_ECONOMY.md) — `docs/engineering/BUDDY_DATA_SOVEREIGNTY_AND_CREATOR_ECONOMY.md`
+- [BUILDER_BOT_FAILURE_TAXONOMY_2026-12-14.md](engineering/BUILDER_BOT_FAILURE_TAXONOMY_2026-12-14.md) — `docs/engineering/BUILDER_BOT_FAILURE_TAXONOMY_2026-12-14.md`
+- [COMMITTED_TREE_PRE_PUSH.md](engineering/COMMITTED_TREE_PRE_PUSH.md) — `docs/engineering/COMMITTED_TREE_PRE_PUSH.md`
+- [DREAMCO_BUDDY_MASTER_CLEANUP_AUDIT_2026-12-03.md](engineering/DREAMCO_BUDDY_MASTER_CLEANUP_AUDIT_2026-12-03.md) — `docs/engineering/DREAMCO_BUDDY_MASTER_CLEANUP_AUDIT_2026-12-03.md`
+- [DREAMCO_DAILY_PORTFOLIO_SCAN_AND_BOOTCAMP.md](engineering/DREAMCO_DAILY_PORTFOLIO_SCAN_AND_BOOTCAMP.md) — `docs/engineering/DREAMCO_DAILY_PORTFOLIO_SCAN_AND_BOOTCAMP.md`
+- [DREAMCO_END_TO_END_PRODUCTION_READINESS_PLAN_2026-12-03.md](engineering/DREAMCO_END_TO_END_PRODUCTION_READINESS_PLAN_2026-12-03.md) — `docs/engineering/DREAMCO_END_TO_END_PRODUCTION_READINESS_PLAN_2026-12-03.md`
+- [DREAMCO_ENTERPRISE_REPAIR_PLAN_2026-11-25.md](engineering/DREAMCO_ENTERPRISE_REPAIR_PLAN_2026-11-25.md) — `docs/engineering/DREAMCO_ENTERPRISE_REPAIR_PLAN_2026-11-25.md`
+- [DREAMCO_PROJECT_CHAT_CORPUS.md](engineering/DREAMCO_PROJECT_CHAT_CORPUS.md) — `docs/engineering/DREAMCO_PROJECT_CHAT_CORPUS.md`
+- [FAILURE_REGISTRY.md](engineering/FAILURE_REGISTRY.md) — `docs/engineering/FAILURE_REGISTRY.md`
+- [MARKDOWN_AND_AGENT_INSTRUCTION_STANDARDS.md](engineering/MARKDOWN_AND_AGENT_INSTRUCTION_STANDARDS.md) — `docs/engineering/MARKDOWN_AND_AGENT_INSTRUCTION_STANDARDS.md`
+- [PR_RECONCILIATION_LEDGER_2026-11-26.md](engineering/PR_RECONCILIATION_LEDGER_2026-11-26.md) — `docs/engineering/PR_RECONCILIATION_LEDGER_2026-11-26.md`
+- [PR_RECONCILIATION_LEDGER.md](engineering/PR_RECONCILIATION_LEDGER.md) — `docs/engineering/PR_RECONCILIATION_LEDGER.md`
+- [PYTEST_VSCODE_DISCOVERY.md](engineering/PYTEST_VSCODE_DISCOVERY.md) — `docs/engineering/PYTEST_VSCODE_DISCOVERY.md`
+- [FAST_TRACK_MASTERY.md](FAST_TRACK_MASTERY.md) — `docs/FAST_TRACK_MASTERY.md`
+- [FLEET_ONE_WEEK_BUILD_PLAN.md](FLEET_ONE_WEEK_BUILD_PLAN.md) — `docs/FLEET_ONE_WEEK_BUILD_PLAN.md`
+- [FOUNDRY_GPU_AND_DISTILLATION.md](FOUNDRY_GPU_AND_DISTILLATION.md) — `docs/FOUNDRY_GPU_AND_DISTILLATION.md`
+- [FOUNDRY_RUN_TICKETS.md](FOUNDRY_RUN_TICKETS.md) — `docs/FOUNDRY_RUN_TICKETS.md`
+- [FOUNDRY_SELF_PLAY_PIPELINE.md](FOUNDRY_SELF_PLAY_PIPELINE.md) — `docs/FOUNDRY_SELF_PLAY_PIPELINE.md`
+- [FOUNDRY_TOKENIZER_PRETRAIN_POSTTRAIN.md](FOUNDRY_TOKENIZER_PRETRAIN_POSTTRAIN.md) — `docs/FOUNDRY_TOKENIZER_PRETRAIN_POSTTRAIN.md`
+- [FOUR_LANGUAGE_ARENA.md](FOUR_LANGUAGE_ARENA.md) — `docs/FOUR_LANGUAGE_ARENA.md`
+- [FREE_FIRST_LEARNING_POLICY.md](FREE_FIRST_LEARNING_POLICY.md) — `docs/FREE_FIRST_LEARNING_POLICY.md`
+- [FREECODECAMP_COMPLETE_BUDDY_LEARNING_PATH.md](FREECODECAMP_COMPLETE_BUDDY_LEARNING_PATH.md) — `docs/FREECODECAMP_COMPLETE_BUDDY_LEARNING_PATH.md`
+- [FREECODECAMP_GITHUB_CURRICULUM_INGESTION.md](FREECODECAMP_GITHUB_CURRICULUM_INGESTION.md) — `docs/FREECODECAMP_GITHUB_CURRICULUM_INGESTION.md`
+- [FREECODECAMP_PROVISIONAL_DIVISION_QUEUES.md](FREECODECAMP_PROVISIONAL_DIVISION_QUEUES.md) — `docs/FREECODECAMP_PROVISIONAL_DIVISION_QUEUES.md`
+- [FREECODECAMP_TRANSCRIPT_RIGHTS_AND_WEEKLY_TESTS.md](FREECODECAMP_TRANSCRIPT_RIGHTS_AND_WEEKLY_TESTS.md) — `docs/FREECODECAMP_TRANSCRIPT_RIGHTS_AND_WEEKLY_TESTS.md`
+- [FREECODECAMP_YOUTUBE_LEARNING_LIBRARY.md](FREECODECAMP_YOUTUBE_LEARNING_LIBRARY.md) — `docs/FREECODECAMP_YOUTUBE_LEARNING_LIBRARY.md`
+- [FRONTIER_CLAIM_TRUST_GATES.md](FRONTIER_CLAIM_TRUST_GATES.md) — `docs/FRONTIER_CLAIM_TRUST_GATES.md`
+- [FRONTIER_EVIDENCE_PLAN_2026.md](FRONTIER_EVIDENCE_PLAN_2026.md) — `docs/FRONTIER_EVIDENCE_PLAN_2026.md`
+- [FRONTIER_SUPERBOT_LOOP.md](FRONTIER_SUPERBOT_LOOP.md) — `docs/FRONTIER_SUPERBOT_LOOP.md`
+- [FULL_SYSTEM_CERTIFICATION_AND_HOLDOUT_VALIDATION.md](FULL_SYSTEM_CERTIFICATION_AND_HOLDOUT_VALIDATION.md) — `docs/FULL_SYSTEM_CERTIFICATION_AND_HOLDOUT_VALIDATION.md`
+- [GAIN_PRODUCTION_PIPELINE_PLAN.md](GAIN_PRODUCTION_PIPELINE_PLAN.md) — `docs/GAIN_PRODUCTION_PIPELINE_PLAN.md`
+- [GEOMETRIC_REASONING.md](GEOMETRIC_REASONING.md) — `docs/GEOMETRIC_REASONING.md`
+- [GITHUB_ACTIONS_CONSOLIDATION.md](GITHUB_ACTIONS_CONSOLIDATION.md) — `docs/GITHUB_ACTIONS_CONSOLIDATION.md`
+- [GITHUB_FIRST_PERSONAL_AI_SETUP.md](GITHUB_FIRST_PERSONAL_AI_SETUP.md) — `docs/GITHUB_FIRST_PERSONAL_AI_SETUP.md`
+- [GITHUB_MODEL_REPOSITORY.md](GITHUB_MODEL_REPOSITORY.md) — `docs/GITHUB_MODEL_REPOSITORY.md`
+- [GITHUB_PAGES_UNIVERSE_LINK_PLAN.md](GITHUB_PAGES_UNIVERSE_LINK_PLAN.md) — `docs/GITHUB_PAGES_UNIVERSE_LINK_PLAN.md`
+- [GITHUB_SAFE_REPAIR_FOUNDATION.md](GITHUB_SAFE_REPAIR_FOUNDATION.md) — `docs/GITHUB_SAFE_REPAIR_FOUNDATION.md`
+- [GLOBAL_AI_SOURCES_FLOW_SPEC.md](GLOBAL_AI_SOURCES_FLOW_SPEC.md) — `docs/GLOBAL_AI_SOURCES_FLOW_SPEC.md`
+- [GLOBAL_GOVERNMENT_IMPROVEMENT_PROGRAM.md](GLOBAL_GOVERNMENT_IMPROVEMENT_PROGRAM.md) — `docs/GLOBAL_GOVERNMENT_IMPROVEMENT_PROGRAM.md`
+- [GOLDEN_DIVISION_BLUEPRINT.md](GOLDEN_DIVISION_BLUEPRINT.md) — `docs/GOLDEN_DIVISION_BLUEPRINT.md`
+- [CI_CD_ENGINEERING_ROADMAP.md](governance/CI_CD_ENGINEERING_ROADMAP.md) — `docs/governance/CI_CD_ENGINEERING_ROADMAP.md`
+- [PR_REVIEW_AND_MR_TRIAGE.md](governance/PR_REVIEW_AND_MR_TRIAGE.md) — `docs/governance/PR_REVIEW_AND_MR_TRIAGE.md`
+- [GPU_TRAINING_FACTORY.md](GPU_TRAINING_FACTORY.md) — `docs/GPU_TRAINING_FACTORY.md`
+- [GREENKEEPER_AUTOBUILDER.md](GREENKEEPER_AUTOBUILDER.md) — `docs/GREENKEEPER_AUTOBUILDER.md`
+- [GROK_CAPABILITIES_FOR_DREAMCO.md](GROK_CAPABILITIES_FOR_DREAMCO.md) — `docs/GROK_CAPABILITIES_FOR_DREAMCO.md`
+- [GROK_TEACHES_BUDDY_SYLLABUS_v0.md](GROK_TEACHES_BUDDY_SYLLABUS_v0.md) — `docs/GROK_TEACHES_BUDDY_SYLLABUS_v0.md`
+- [HF_PIN_MATRIX.md](hf/HF_PIN_MATRIX.md) — `docs/hf/HF_PIN_MATRIX.md`
+- [HUGGINGFACE_MASTERY_PLAN.md](HUGGINGFACE_MASTERY_PLAN.md) — `docs/HUGGINGFACE_MASTERY_PLAN.md`
+- [IMAGE_DISTILLATION.md](IMAGE_DISTILLATION.md) — `docs/IMAGE_DISTILLATION.md`
+- [IMPLEMENTATION_ENVIRONMENT_MATRIX.md](IMPLEMENTATION_ENVIRONMENT_MATRIX.md) — `docs/IMPLEMENTATION_ENVIRONMENT_MATRIX.md`
+- [index.md](index.md) — `docs/index.md`
+- [BUDDY_RESOURCE_INTAKE.md](institute/BUDDY_RESOURCE_INTAKE.md) — `docs/institute/BUDDY_RESOURCE_INTAKE.md`
+- [COMPETITIVE_MODEL_LAB.md](institute/COMPETITIVE_MODEL_LAB.md) — `docs/institute/COMPETITIVE_MODEL_LAB.md`
+- [VERIFIED_45M_ARTIFACT_CONTRACT.md](institute/VERIFIED_45M_ARTIFACT_CONTRACT.md) — `docs/institute/VERIFIED_45M_ARTIFACT_CONTRACT.md`
+- [IP_AUDIT_AND_GIT_HOOKS.md](IP_AUDIT_AND_GIT_HOOKS.md) — `docs/IP_AUDIT_AND_GIT_HOOKS.md`
+- [ISOLATED_CAPABILITY_EXECUTION.md](ISOLATED_CAPABILITY_EXECUTION.md) — `docs/ISOLATED_CAPABILITY_EXECUTION.md`
+- [ISSUE_CATALOG.md](ISSUE_CATALOG.md) — `docs/ISSUE_CATALOG.md`
+- [ISSUE_ROOT_CAUSE_AUDIT_2026-12.md](ISSUE_ROOT_CAUSE_AUDIT_2026-12.md) — `docs/ISSUE_ROOT_CAUSE_AUDIT_2026-12.md`
+- [K12_CURRICULUM_MAP_README.md](k12/K12_CURRICULUM_MAP_README.md) — `docs/k12/K12_CURRICULUM_MAP_README.md`
+- [LANGUAGE_ARENA_REFERENCE_KERNELS.md](LANGUAGE_ARENA_REFERENCE_KERNELS.md) — `docs/LANGUAGE_ARENA_REFERENCE_KERNELS.md`
+- [LAPTOP_VR_ARCHITECTURE.md](LAPTOP_VR_ARCHITECTURE.md) — `docs/LAPTOP_VR_ARCHITECTURE.md`
+- [BUDDY_ADAPTIVE_SPACED_REPETITION.md](learning/BUDDY_ADAPTIVE_SPACED_REPETITION.md) — `docs/learning/BUDDY_ADAPTIVE_SPACED_REPETITION.md`
+- [LEGACY_BOT_LINEAGE_AND_DIVISION_MAP.md](LEGACY_BOT_LINEAGE_AND_DIVISION_MAP.md) — `docs/LEGACY_BOT_LINEAGE_AND_DIVISION_MAP.md`
+- [LOCAL_BACKEND.md](LOCAL_BACKEND.md) — `docs/LOCAL_BACKEND.md`
+- [LOCAL_BUDDY_MODEL_BLUEPRINT.md](LOCAL_BUDDY_MODEL_BLUEPRINT.md) — `docs/LOCAL_BUDDY_MODEL_BLUEPRINT.md`
+- [LOCAL_MODEL_WEIGHT_DISTRIBUTION.md](LOCAL_MODEL_WEIGHT_DISTRIBUTION.md) — `docs/LOCAL_MODEL_WEIGHT_DISTRIBUTION.md`
+- [local-command-center.md](local-command-center.md) — `docs/local-command-center.md`
+- [MARKDOWN_DOCUMENTATION_CATALOG.md](MARKDOWN_DOCUMENTATION_CATALOG.md) — `docs/MARKDOWN_DOCUMENTATION_CATALOG.md`
+- [MARKDOWN_PRESERVATION_AND_STATUS_RULES.md](MARKDOWN_PRESERVATION_AND_STATUS_RULES.md) — `docs/MARKDOWN_PRESERVATION_AND_STATUS_RULES.md`
+- [MARKDOWN_REQUIREMENTS_AUDIT.md](MARKDOWN_REQUIREMENTS_AUDIT.md) — `docs/MARKDOWN_REQUIREMENTS_AUDIT.md`
+- [MARKDOWN_TO_CAPABILITY_COMPILER.md](MARKDOWN_TO_CAPABILITY_COMPILER.md) — `docs/MARKDOWN_TO_CAPABILITY_COMPILER.md`
+- [MARKDOWN_TO_CODE_TRACEABILITY_INVENTORY.md](MARKDOWN_TO_CODE_TRACEABILITY_INVENTORY.md) — `docs/MARKDOWN_TO_CODE_TRACEABILITY_INVENTORY.md`
+- [MASTER_COMPLETION_PLAN_2026-11-28.md](MASTER_COMPLETION_PLAN_2026-11-28.md) — `docs/MASTER_COMPLETION_PLAN_2026-11-28.md`
+- [MASTER_PLAN.md](MASTER_PLAN.md) — `docs/MASTER_PLAN.md`
+- [MASTER_TEACHER_EVIDENCE_GATE.md](MASTER_TEACHER_EVIDENCE_GATE.md) — `docs/MASTER_TEACHER_EVIDENCE_GATE.md`
+- [MASTERBOT_45_DOMAIN_CROSSWALK.md](MASTERBOT_45_DOMAIN_CROSSWALK.md) — `docs/MASTERBOT_45_DOMAIN_CROSSWALK.md`
+- [MASTERBOT_DIVISION_BRIDGE.md](MASTERBOT_DIVISION_BRIDGE.md) — `docs/MASTERBOT_DIVISION_BRIDGE.md`
+- [MEDIA_FOUNDRY.md](MEDIA_FOUNDRY.md) — `docs/MEDIA_FOUNDRY.md`
+- [MEDIA_GAME_CAPABILITY_ROADMAP.md](MEDIA_GAME_CAPABILITY_ROADMAP.md) — `docs/MEDIA_GAME_CAPABILITY_ROADMAP.md`
+- [media-to-game-mastery.md](media-to-game-mastery.md) — `docs/media-to-game-mastery.md`
+- [MODEL_FORGE_GRPO_AND_INFERENCE.md](MODEL_FORGE_GRPO_AND_INFERENCE.md) — `docs/MODEL_FORGE_GRPO_AND_INFERENCE.md`
+- [MODEL_LAB_BENCHMARK_SCHEMA.md](MODEL_LAB_BENCHMARK_SCHEMA.md) — `docs/MODEL_LAB_BENCHMARK_SCHEMA.md`
+- [MODEL_LAB_FOR_USERS.md](MODEL_LAB_FOR_USERS.md) — `docs/MODEL_LAB_FOR_USERS.md`
+- [MODEL_PROSPECTUS_AND_COMPARISON_PLAN.md](MODEL_PROSPECTUS_AND_COMPARISON_PLAN.md) — `docs/MODEL_PROSPECTUS_AND_COMPARISON_PLAN.md`
+- [MODEL_WEIGHTS_AND_PROVIDER_CONNECTIVITY.md](MODEL_WEIGHTS_AND_PROVIDER_CONNECTIVITY.md) — `docs/MODEL_WEIGHTS_AND_PROVIDER_CONNECTIVITY.md`
+- [MODERNIZATION_EXECUTION_PLAN.md](MODERNIZATION_EXECUTION_PLAN.md) — `docs/MODERNIZATION_EXECUTION_PLAN.md`
+- [multimodal-learning-fabric.md](multimodal-learning-fabric.md) — `docs/multimodal-learning-fabric.md`
+- [NEW_BOT_AUTO_ROUTING.md](NEW_BOT_AUTO_ROUTING.md) — `docs/NEW_BOT_AUTO_ROUTING.md`
+- [NEXT_100_DEEP_REPO_UPGRADES.md](NEXT_100_DEEP_REPO_UPGRADES.md) — `docs/NEXT_100_DEEP_REPO_UPGRADES.md`
+- [NEXT_100_OWNER_UPGRADES.md](NEXT_100_OWNER_UPGRADES.md) — `docs/NEXT_100_OWNER_UPGRADES.md`
+- [NOTES_ORGANIZATION.md](NOTES_ORGANIZATION.md) — `docs/NOTES_ORGANIZATION.md`
+- [nvidia-video-mastery-bot.md](nvidia-video-mastery-bot.md) — `docs/nvidia-video-mastery-bot.md`
+- [OFFLINE_FIRST_LOCAL_RUNTIME.md](OFFLINE_FIRST_LOCAL_RUNTIME.md) — `docs/OFFLINE_FIRST_LOCAL_RUNTIME.md`
+- [OPEN_SOURCE_ADVANCEMENT_PROGRAM.md](OPEN_SOURCE_ADVANCEMENT_PROGRAM.md) — `docs/OPEN_SOURCE_ADVANCEMENT_PROGRAM.md`
+- [ORIGINAL_COURSE_GENERATION_AND_MASTERY.md](ORIGINAL_COURSE_GENERATION_AND_MASTERY.md) — `docs/ORIGINAL_COURSE_GENERATION_AND_MASTERY.md`
+- [PAGES_COPY_PASTE.md](PAGES_COPY_PASTE.md) — `docs/PAGES_COPY_PASTE.md`
+- [PASS_ALL_500_BENCHMARKS.md](PASS_ALL_500_BENCHMARKS.md) — `docs/PASS_ALL_500_BENCHMARKS.md`
+- [PERSONA_STUDIO_CAP11_INTEGRATION.md](PERSONA_STUDIO_CAP11_INTEGRATION.md) — `docs/PERSONA_STUDIO_CAP11_INTEGRATION.md`
+- [PLAN_MODEL_ACCESS.md](PLAN_MODEL_ACCESS.md) — `docs/PLAN_MODEL_ACCESS.md`
+- [plan-study-skills-os.md](plans/plan-study-skills-os.md) — `docs/plans/plan-study-skills-os.md`
+- [PR_INTEGRATION_LEDGER_2026-08-12.md](PR_INTEGRATION_LEDGER_2026-08-12.md) — `docs/PR_INTEGRATION_LEDGER_2026-08-12.md`
+- [PR_REBUILD_PROCESS.md](PR_REBUILD_PROCESS.md) — `docs/PR_REBUILD_PROCESS.md`
+- [PR_REVIEW_CODERABBIT_PARITY.md](PR_REVIEW_CODERABBIT_PARITY.md) — `docs/PR_REVIEW_CODERABBIT_PARITY.md`
+- [PR_REVIEW_DECISION_PROTOCOL.md](PR_REVIEW_DECISION_PROTOCOL.md) — `docs/PR_REVIEW_DECISION_PROTOCOL.md`
+- [PRODUCT_ENGINEERING_STANDARD.md](PRODUCT_ENGINEERING_STANDARD.md) — `docs/PRODUCT_ENGINEERING_STANDARD.md`
+- [DREAMCO_DATASET_STUDIO_AND_MARKETPLACE.md](product/DREAMCO_DATASET_STUDIO_AND_MARKETPLACE.md) — `docs/product/DREAMCO_DATASET_STUDIO_AND_MARKETPLACE.md`
+- [DREAMCO_MODEL_STUDIO_AND_MARKETPLACE.md](product/DREAMCO_MODEL_STUDIO_AND_MARKETPLACE.md) — `docs/product/DREAMCO_MODEL_STUDIO_AND_MARKETPLACE.md`
+- [DREAMCO_SUBJECT_LIBRARY_EDITOR.md](product/DREAMCO_SUBJECT_LIBRARY_EDITOR.md) — `docs/product/DREAMCO_SUBJECT_LIBRARY_EDITOR.md`
+- [PRODUCTION_GREENKEEPER.md](PRODUCTION_GREENKEEPER.md) — `docs/PRODUCTION_GREENKEEPER.md`
+- [PRODUCTION_PUSH_GUIDE.md](PRODUCTION_PUSH_GUIDE.md) — `docs/PRODUCTION_PUSH_GUIDE.md`
+- [PRODUCTION_READINESS_AREA_EVIDENCE.md](PRODUCTION_READINESS_AREA_EVIDENCE.md) — `docs/PRODUCTION_READINESS_AREA_EVIDENCE.md`
+- [PRODUCTION_READINESS_EXECUTION_PLAN.md](PRODUCTION_READINESS_EXECUTION_PLAN.md) — `docs/PRODUCTION_READINESS_EXECUTION_PLAN.md`
+- [PRODUCTION_READINESS_MASTER_PLAN.md](PRODUCTION_READINESS_MASTER_PLAN.md) — `docs/PRODUCTION_READINESS_MASTER_PLAN.md`
+- [PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md](PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md) — `docs/PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md`
+- [2026-12-05-last-ten-chats-production-closure-plan.md](production/2026-12-05-last-ten-chats-production-closure-plan.md) — `docs/production/2026-12-05-last-ten-chats-production-closure-plan.md`
+- [PROPOSED_65_LANE_CURRICULUM_GENERATOR.md](PROPOSED_65_LANE_CURRICULUM_GENERATOR.md) — `docs/PROPOSED_65_LANE_CURRICULUM_GENERATOR.md`
+- [PROPRIETARY_OWNERSHIP_AND_RIGHTS_GOVERNANCE.md](PROPRIETARY_OWNERSHIP_AND_RIGHTS_GOVERNANCE.md) — `docs/PROPRIETARY_OWNERSHIP_AND_RIGHTS_GOVERNANCE.md`
+- [BUDDY_PUBLIC_DEVELOPMENT.md](public_development/BUDDY_PUBLIC_DEVELOPMENT.md) — `docs/public_development/BUDDY_PUBLIC_DEVELOPMENT.md`
+- [PUBLIC_DISCOVERY_AND_INDEXING.md](PUBLIC_DISCOVERY_AND_INDEXING.md) — `docs/PUBLIC_DISCOVERY_AND_INDEXING.md`
+- [PUBLIC_GITHUB_PAGES_MASTER_DASHBOARD.md](PUBLIC_GITHUB_PAGES_MASTER_DASHBOARD.md) — `docs/PUBLIC_GITHUB_PAGES_MASTER_DASHBOARD.md`
+- [DREAMCO_LEARNING_PR_CICD_STANDARD.md](QUALITY/DREAMCO_LEARNING_PR_CICD_STANDARD.md) — `docs/QUALITY/DREAMCO_LEARNING_PR_CICD_STANDARD.md`
+- [READINESS_GATE_PLAN.md](READINESS_GATE_PLAN.md) — `docs/READINESS_GATE_PLAN.md`
+- [README.md](README.md) — `docs/README.md`
+- [REAL_ESTATE_MOTIVATED_SELLER_SIGNAL_POLICY.md](REAL_ESTATE_MOTIVATED_SELLER_SIGNAL_POLICY.md) — `docs/REAL_ESTATE_MOTIVATED_SELLER_SIGNAL_POLICY.md`
+- [BUDDY_REAL_ESTATE_DEVELOPMENT.md](real_estate/BUDDY_REAL_ESTATE_DEVELOPMENT.md) — `docs/real_estate/BUDDY_REAL_ESTATE_DEVELOPMENT.md`
+- [reality-simulation-engine.md](reality-simulation-engine.md) — `docs/reality-simulation-engine.md`
+- [REASONING_EFFICIENCY_AND_AI_COURSE_SYSTEM.md](REASONING_EFFICIENCY_AND_AI_COURSE_SYSTEM.md) — `docs/REASONING_EFFICIENCY_AND_AI_COURSE_SYSTEM.md`
+- [REPO_SENTINEL.md](REPO_SENTINEL.md) — `docs/REPO_SENTINEL.md`
+- [REPOSITORY_BENCHMARK_ARTIFACT_DISCOVERY.md](REPOSITORY_BENCHMARK_ARTIFACT_DISCOVERY.md) — `docs/REPOSITORY_BENCHMARK_ARTIFACT_DISCOVERY.md`
+- [REPOSITORY_CAPABILITY_INTEGRATION_MATRIX.md](REPOSITORY_CAPABILITY_INTEGRATION_MATRIX.md) — `docs/REPOSITORY_CAPABILITY_INTEGRATION_MATRIX.md`
+- [REPOSITORY_DOCUMENTATION_STATUS_STANDARD.md](REPOSITORY_DOCUMENTATION_STATUS_STANDARD.md) — `docs/REPOSITORY_DOCUMENTATION_STATUS_STANDARD.md`
+- [REPOSITORY_GOVERNANCE.md](REPOSITORY_GOVERNANCE.md) — `docs/REPOSITORY_GOVERNANCE.md`
+- [REPOSITORY_HEALTH_REPAIR_RUNBOOK.md](REPOSITORY_HEALTH_REPAIR_RUNBOOK.md) — `docs/REPOSITORY_HEALTH_REPAIR_RUNBOOK.md`
+- [REPOSITORY_IMPLEMENTATION_QUALITY_GATE.md](REPOSITORY_IMPLEMENTATION_QUALITY_GATE.md) — `docs/REPOSITORY_IMPLEMENTATION_QUALITY_GATE.md`
+- [REPOSITORY_IMPROVEMENT_SUGGESTIONS.md](REPOSITORY_IMPROVEMENT_SUGGESTIONS.md) — `docs/REPOSITORY_IMPROVEMENT_SUGGESTIONS.md`
+- [REPOSITORY_OWNER_GUIDE.md](REPOSITORY_OWNER_GUIDE.md) — `docs/REPOSITORY_OWNER_GUIDE.md`
+- [REPOSITORY_PROBLEM_CATALOG_2026-12-09.md](REPOSITORY_PROBLEM_CATALOG_2026-12-09.md) — `docs/REPOSITORY_PROBLEM_CATALOG_2026-12-09.md`
+- [REPOSITORY_STATUS_AND_TESTING_GUIDE.md](REPOSITORY_STATUS_AND_TESTING_GUIDE.md) — `docs/REPOSITORY_STATUS_AND_TESTING_GUIDE.md`
+- [repository-scan-update-pr.md](repository-scan-update-pr.md) — `docs/repository-scan-update-pr.md`
+- [repository-scan-update-standard-v2.md](repository-scan-update-standard-v2.md) — `docs/repository-scan-update-standard-v2.md`
+- [repository-scan-update-standard.md](repository-scan-update-standard.md) — `docs/repository-scan-update-standard.md`
+- [REVENUE_ENGINE_GOVERNANCE.md](REVENUE_ENGINE_GOVERNANCE.md) — `docs/REVENUE_ENGINE_GOVERNANCE.md`
+- [REVERSE_ENGINEERING_CLEAN_ROOM.md](REVERSE_ENGINEERING_CLEAN_ROOM.md) — `docs/REVERSE_ENGINEERING_CLEAN_ROOM.md`
+- [RUNTIME_HEALTH_AND_READINESS.md](RUNTIME_HEALTH_AND_READINESS.md) — `docs/RUNTIME_HEALTH_AND_READINESS.md`
+- [SCIENCE_MEDICINE_COLLEGE_ROBOTICS_INGESTION.md](SCIENCE_MEDICINE_COLLEGE_ROBOTICS_INGESTION.md) — `docs/SCIENCE_MEDICINE_COLLEGE_ROBOTICS_INGESTION.md`
+- [FULL_SYSTEM_CERTIFICATION_EVIDENCE_GATES.md](security/FULL_SYSTEM_CERTIFICATION_EVIDENCE_GATES.md) — `docs/security/FULL_SYSTEM_CERTIFICATION_EVIDENCE_GATES.md`
+- [MODEL_TRAINING_AUTHORIZATION.md](security/MODEL_TRAINING_AUTHORIZATION.md) — `docs/security/MODEL_TRAINING_AUTHORIZATION.md`
+- [SECRET_STORE.md](security/SECRET_STORE.md) — `docs/security/SECRET_STORE.md`
+- [SELF_CONTAINED_LOCAL_BOOTCAMP.md](SELF_CONTAINED_LOCAL_BOOTCAMP.md) — `docs/SELF_CONTAINED_LOCAL_BOOTCAMP.md`
+- [SELF_CONTAINED_LOCAL_FOUNDRY.md](SELF_CONTAINED_LOCAL_FOUNDRY.md) — `docs/SELF_CONTAINED_LOCAL_FOUNDRY.md`
+- [SPECIALIST_REPOSITORY_ACCESS.md](SPECIALIST_REPOSITORY_ACCESS.md) — `docs/SPECIALIST_REPOSITORY_ACCESS.md`
+- [SPECIALIST_REPOSITORY_FEDERATION.md](SPECIALIST_REPOSITORY_FEDERATION.md) — `docs/SPECIALIST_REPOSITORY_FEDERATION.md`
+- [STARTUP_FACTORY.md](STARTUP_FACTORY.md) — `docs/STARTUP_FACTORY.md`
+- [subject-ai-productivity-mastery.md](subject-ai-productivity-mastery.md) — `docs/subject-ai-productivity-mastery.md`
+- [SUPERBOT_AGENT_ECONOMY.md](SUPERBOT_AGENT_ECONOMY.md) — `docs/SUPERBOT_AGENT_ECONOMY.md`
+- [SUPERBOT_COGNITIVE_MATURITY_MODEL.md](SUPERBOT_COGNITIVE_MATURITY_MODEL.md) — `docs/SUPERBOT_COGNITIVE_MATURITY_MODEL.md`
+- [SUPERBOT_META_ORCHESTRATOR.md](SUPERBOT_META_ORCHESTRATOR.md) — `docs/SUPERBOT_META_ORCHESTRATOR.md`
+- [SUPERBOT_MIGRATION_CHECKLIST.md](SUPERBOT_MIGRATION_CHECKLIST.md) — `docs/SUPERBOT_MIGRATION_CHECKLIST.md`
+- [SUPERBOT_MIGRATION_PLAN.md](SUPERBOT_MIGRATION_PLAN.md) — `docs/SUPERBOT_MIGRATION_PLAN.md`
+- [SUPERBOT_REBUILD_BLUEPRINT.md](SUPERBOT_REBUILD_BLUEPRINT.md) — `docs/SUPERBOT_REBUILD_BLUEPRINT.md`
+- [SUPERBOT_SELF_DISCOVERY_SYSTEM.md](SUPERBOT_SELF_DISCOVERY_SYSTEM.md) — `docs/SUPERBOT_SELF_DISCOVERY_SYSTEM.md`
+- [SUPERBOT_SIMULATION_LAB.md](SUPERBOT_SIMULATION_LAB.md) — `docs/SUPERBOT_SIMULATION_LAB.md`
+- [SUPERBOT_WORLD_MODEL.md](SUPERBOT_WORLD_MODEL.md) — `docs/SUPERBOT_WORLD_MODEL.md`
+- [PLUGIN_REGISTRY.md](system/PLUGIN_REGISTRY.md) — `docs/system/PLUGIN_REGISTRY.md`
+- [SHARED_SYSTEM_PROMPT.md](system/SHARED_SYSTEM_PROMPT.md) — `docs/system/SHARED_SYSTEM_PROMPT.md`
+- [THREE_RUNTIME_TRACEABILITY_LEDGER.md](THREE_RUNTIME_TRACEABILITY_LEDGER.md) — `docs/THREE_RUNTIME_TRACEABILITY_LEDGER.md`
+- [top-200-ideas-set-02.md](top-200-ideas-set-02.md) — `docs/top-200-ideas-set-02.md`
+- [TRAINING_READINESS_GATE.md](TRAINING_READINESS_GATE.md) — `docs/TRAINING_READINESS_GATE.md`
+- [TRAINING_STRATEGY_COLLEGE.md](TRAINING_STRATEGY_COLLEGE.md) — `docs/TRAINING_STRATEGY_COLLEGE.md`
+- [BUDDY_BOOTCAMP_1000_SITE_CURRICULUM.md](training-methodology/BUDDY_BOOTCAMP_1000_SITE_CURRICULUM.md) — `docs/training-methodology/BUDDY_BOOTCAMP_1000_SITE_CURRICULUM.md`
+- [DACL_CUSTOMER_OFFER.md](training-methodology/DACL_CUSTOMER_OFFER.md) — `docs/training-methodology/DACL_CUSTOMER_OFFER.md`
+- [DACL_EVALUATION_PROTOCOL.md](training-methodology/DACL_EVALUATION_PROTOCOL.md) — `docs/training-methodology/DACL_EVALUATION_PROTOCOL.md`
+- [DREAMCO_ADAPTIVE_LEARNING.md](training-methodology/DREAMCO_ADAPTIVE_LEARNING.md) — `docs/training-methodology/DREAMCO_ADAPTIVE_LEARNING.md`
+- [DREAMCO_KNOWLEDGE_REWRITE_STANDARD.md](training-methodology/DREAMCO_KNOWLEDGE_REWRITE_STANDARD.md) — `docs/training-methodology/DREAMCO_KNOWLEDGE_REWRITE_STANDARD.md`
+- [r2-checkpoint-storage.md](training/r2-checkpoint-storage.md) — `docs/training/r2-checkpoint-storage.md`
+- [UNIFIED_500_MODEL_BENCHMARK_OPERATING_PLAN.md](UNIFIED_500_MODEL_BENCHMARK_OPERATING_PLAN.md) — `docs/UNIFIED_500_MODEL_BENCHMARK_OPERATING_PLAN.md`
+- [UNIVERSAL_BOT_RUNTIME_CONTRACT.md](UNIVERSAL_BOT_RUNTIME_CONTRACT.md) — `docs/UNIVERSAL_BOT_RUNTIME_CONTRACT.md`
+- [UNIVERSAL_CAPABILITY_ARCHITECTURE.md](UNIVERSAL_CAPABILITY_ARCHITECTURE.md) — `docs/UNIVERSAL_CAPABILITY_ARCHITECTURE.md`
+- [UNIVERSAL_HUMAN_PRODUCTIVITY_AND_MONEY_ADVISOR.md](UNIVERSAL_HUMAN_PRODUCTIVITY_AND_MONEY_ADVISOR.md) — `docs/UNIVERSAL_HUMAN_PRODUCTIVITY_AND_MONEY_ADVISOR.md`
+- [UNIVERSAL_STUDY_RESOURCE_EXPANSION.md](UNIVERSAL_STUDY_RESOURCE_EXPANSION.md) — `docs/UNIVERSAL_STUDY_RESOURCE_EXPANSION.md`
+- [universal-benchmark-and-sandbox-blueprint.md](universal-benchmark-and-sandbox-blueprint.md) — `docs/universal-benchmark-and-sandbox-blueprint.md`
+- [universal-benchmark-scanner.md](universal-benchmark-scanner.md) — `docs/universal-benchmark-scanner.md`
+- [universal-education-engine.md](universal-education-engine.md) — `docs/universal-education-engine.md`
+- [UNMERGEABLE_PR_RECONCILIATION_2026-08-12.md](UNMERGEABLE_PR_RECONCILIATION_2026-08-12.md) — `docs/UNMERGEABLE_PR_RECONCILIATION_2026-08-12.md`
+- [US_OPEN_MODEL_FOUNDRY.md](US_OPEN_MODEL_FOUNDRY.md) — `docs/US_OPEN_MODEL_FOUNDRY.md`
+- [US_WEIGHT_SYSTEM.md](US_WEIGHT_SYSTEM.md) — `docs/US_WEIGHT_SYSTEM.md`
+- [VIBE_CODING_CATEGORY_MAP.md](VIBE_CODING_CATEGORY_MAP.md) — `docs/VIBE_CODING_CATEGORY_MAP.md`
+- [VIBE_CODING_ENGINE.md](VIBE_CODING_ENGINE.md) — `docs/VIBE_CODING_ENGINE.md`
+- [video-benchmark-mastery.md](video-benchmark-mastery.md) — `docs/video-benchmark-mastery.md`
+- [video-intelligence.md](video-intelligence.md) — `docs/video-intelligence.md`
+- [video-knowledge-quality-gates.md](video-knowledge-quality-gates.md) — `docs/video-knowledge-quality-gates.md`
+- [video-learning-worker-architecture.md](video-learning-worker-architecture.md) — `docs/video-learning-worker-architecture.md`
+- [VOICE_CLONING_PLAN.md](VOICE_CLONING_PLAN.md) — `docs/VOICE_CLONING_PLAN.md`
+- [WORKSTREAM_6_CAPABILITY_LIBRARY.md](WORKSTREAM_6_CAPABILITY_LIBRARY.md) — `docs/WORKSTREAM_6_CAPABILITY_LIBRARY.md`
+- [world-model-benchmark-teachers.md](world-model-benchmark-teachers.md) — `docs/world-model-benchmark-teachers.md`
+- [world-model-candidate-discovery.md](world-model-candidate-discovery.md) — `docs/world-model-candidate-discovery.md`
+- [YOUTUBE_DISCOVERY_AND_RIGHTS.md](YOUTUBE_DISCOVERY_AND_RIGHTS.md) — `docs/YOUTUBE_DISCOVERY_AND_RIGHTS.md`
+
+<a id="cat-dreampayments"></a>
+## DreamPayments (2)
+
+- [README.md](../DreamPayments/README.md) — `DreamPayments/README.md`
+- [SECURITY.md](../DreamPayments/SECURITY.md) — `DreamPayments/SECURITY.md`
+
+<a id="cat-easy-update-md"></a>
+## EASY_UPDATE.md (1)
+
+- [EASY_UPDATE.md](../EASY_UPDATE.md) — `EASY_UPDATE.md`
+
+<a id="cat-eval"></a>
+## eval (4)
+
+- [ALIGNMENT_NOTES.md](../eval/edu_benchmark/ALIGNMENT_NOTES.md) — `eval/edu_benchmark/ALIGNMENT_NOTES.md`
+- [README.md](../eval/edu_benchmark/README.md) — `eval/edu_benchmark/README.md`
+- [SET7_COURSE_MASTERY_FLOORS_AND_HOLDOUT_POLICY.md](../eval/edu_benchmark/SET7_COURSE_MASTERY_FLOORS_AND_HOLDOUT_POLICY.md) — `eval/edu_benchmark/SET7_COURSE_MASTERY_FLOORS_AND_HOLDOUT_POLICY.md`
+- [EVIDENCE_CARD_SPEC.md](../eval/edu_mastery_scorecards/docs/EVIDENCE_CARD_SPEC.md) — `eval/edu_mastery_scorecards/docs/EVIDENCE_CARD_SPEC.md`
+
+<a id="cat-evals"></a>
+## evals (1)
+
+- [README.md](../evals/README.md) — `evals/README.md`
+
+<a id="cat-evidence"></a>
+## evidence (4)
+
+- [README.md](../evidence/frontier/f0/README.md) — `evidence/frontier/f0/README.md`
+- [FOUR_DOMAIN_GATE.md](../evidence/ledger/FOUR_DOMAIN_GATE.md) — `evidence/ledger/FOUR_DOMAIN_GATE.md`
+- [README.md](../evidence/ledger/README.md) — `evidence/ledger/README.md`
+- [EVIDENCE.md](../evidence/plan-business-productivity-programs/manufacturing-productivity/EVIDENCE.md) — `evidence/plan-business-productivity-programs/manufacturing-productivity/EVIDENCE.md`
+
+<a id="cat-framework"></a>
+## framework (2)
+
+- [README.md](../framework/buddy-platform/README.md) — `framework/buddy-platform/README.md`
+- [README.md](../framework/game-engine/README.md) — `framework/game-engine/README.md`
+
+<a id="cat-governance"></a>
+## governance (1)
+
+- [README.md](../governance/dreamco-chat-sources/README.md) — `governance/dreamco-chat-sources/README.md`
+
+<a id="cat-huggingface"></a>
+## huggingface (1)
+
+- [README.md](../huggingface/dreamco-router/README.md) — `huggingface/dreamco-router/README.md`
+
+<a id="cat-integration"></a>
+## integration (1)
+
+- [three-month-merge-audit-20261106.md](../integration/three-month-merge-audit-20261106.md) — `integration/three-month-merge-audit-20261106.md`
+
+<a id="cat-licenses"></a>
+## licenses (1)
+
+- [DREAMCO-FIRST-PARTY-TRAINING-DATA-LICENSE-TEMPLATE.md](../licenses/DREAMCO-FIRST-PARTY-TRAINING-DATA-LICENSE-TEMPLATE.md) — `licenses/DREAMCO-FIRST-PARTY-TRAINING-DATA-LICENSE-TEMPLATE.md`
+
+<a id="cat-masterbots"></a>
+## masterbots (16)
+
+- [README.md](../masterbots/command-core/README.md) — `masterbots/command-core/README.md`
+- [README.md](../masterbots/dream-agents/README.md) — `masterbots/dream-agents/README.md`
+- [README.md](../masterbots/dream-aiinfra/README.md) — `masterbots/dream-aiinfra/README.md`
+- [README.md](../masterbots/dream-automation/README.md) — `masterbots/dream-automation/README.md`
+- [README.md](../masterbots/dream-benchmark/README.md) — `masterbots/dream-benchmark/README.md`
+- [README.md](../masterbots/dream-code-lab/README.md) — `masterbots/dream-code-lab/README.md`
+- [README.md](../masterbots/dream-data/README.md) — `masterbots/dream-data/README.md`
+- [README.md](../masterbots/dream-evolution/README.md) — `masterbots/dream-evolution/README.md`
+- [README.md](../masterbots/dream-finance/README.md) — `masterbots/dream-finance/README.md`
+- [README.md](../masterbots/dream-integration/README.md) — `masterbots/dream-integration/README.md`
+- [README.md](../masterbots/dream-knowledge/README.md) — `masterbots/dream-knowledge/README.md`
+- [README.md](../masterbots/dream-operations/README.md) — `masterbots/dream-operations/README.md`
+- [README.md](../masterbots/dream-product/README.md) — `masterbots/dream-product/README.md`
+- [README.md](../masterbots/dream-research/README.md) — `masterbots/dream-research/README.md`
+- [README.md](../masterbots/dream-security/README.md) — `masterbots/dream-security/README.md`
+- [README.md](../masterbots/README.md) — `masterbots/README.md`
+
+<a id="cat-media-studio"></a>
+## media_studio (8)
+
+- [CAP11_MODEL_LICENSE_MATRIX.md](../media_studio/docs/CAP11_MODEL_LICENSE_MATRIX.md) — `media_studio/docs/CAP11_MODEL_LICENSE_MATRIX.md`
+- [CAP11_PHASE1_CONSENT_POLICY.md](../media_studio/docs/CAP11_PHASE1_CONSENT_POLICY.md) — `media_studio/docs/CAP11_PHASE1_CONSENT_POLICY.md`
+- [CREATOR_PIPELINE.md](../media_studio/docs/CREATOR_PIPELINE.md) — `media_studio/docs/CREATOR_PIPELINE.md`
+- [CROSS_REPO_DISPATCH_READINESS.md](../media_studio/docs/CROSS_REPO_DISPATCH_READINESS.md) — `media_studio/docs/CROSS_REPO_DISPATCH_READINESS.md`
+- [DATASETS_CHECKPOINTS_AND_EXPORT.md](../media_studio/docs/DATASETS_CHECKPOINTS_AND_EXPORT.md) — `media_studio/docs/DATASETS_CHECKPOINTS_AND_EXPORT.md`
+- [STORYBOARD_PLANNER.md](../media_studio/docs/STORYBOARD_PLANNER.md) — `media_studio/docs/STORYBOARD_PLANNER.md`
+- [VOICE_STUDIO.md](../media_studio/docs/VOICE_STUDIO.md) — `media_studio/docs/VOICE_STUDIO.md`
+- [README.md](../media_studio/README.md) — `media_studio/README.md`
+
+<a id="cat-models"></a>
+## models (1)
+
+- [README.md](../models/buddy-tiny-gpt/README.md) — `models/buddy-tiny-gpt/README.md`
+
+<a id="cat-money"></a>
+## money (1)
+
+- [BUDDY_HUSTLE_ENGINE.md](../money/BUDDY_HUSTLE_ENGINE.md) — `money/BUDDY_HUSTLE_ENGINE.md`
+
+<a id="cat-money-os"></a>
+## money_os (6)
+
+- [bot-definition-of-done.md](../money_os/docs/bot-definition-of-done.md) — `money_os/docs/bot-definition-of-done.md`
+- [conversation-requirements.md](../money_os/docs/conversation-requirements.md) — `money_os/docs/conversation-requirements.md`
+- [launch.md](../money_os/docs/launch.md) — `money_os/docs/launch.md`
+- [repository-audit-and-revenue-expansion.md](../money_os/docs/repository-audit-and-revenue-expansion.md) — `money_os/docs/repository-audit-and-revenue-expansion.md`
+- [README.md](../money_os/frontend/README.md) — `money_os/frontend/README.md`
+- [README.md](../money_os/README.md) — `money_os/README.md`
+
+<a id="cat-original-bots"></a>
+## original-bots (21)
+
+- [category-1-digital-saas.md](../original-bots/autonomous-income-network/category-1-digital-saas.md) — `original-bots/autonomous-income-network/category-1-digital-saas.md`
+- [category-2-finance-trading.md](../original-bots/autonomous-income-network/category-2-finance-trading.md) — `original-bots/autonomous-income-network/category-2-finance-trading.md`
+- [category-3-ecommerce-retail.md](../original-bots/autonomous-income-network/category-3-ecommerce-retail.md) — `original-bots/autonomous-income-network/category-3-ecommerce-retail.md`
+- [category-4-media-content.md](../original-bots/autonomous-income-network/category-4-media-content.md) — `original-bots/autonomous-income-network/category-4-media-content.md`
+- [category-5-ai-robotics.md](../original-bots/autonomous-income-network/category-5-ai-robotics.md) — `original-bots/autonomous-income-network/category-5-ai-robotics.md`
+- [category-6-franchising-licensing.md](../original-bots/autonomous-income-network/category-6-franchising-licensing.md) — `original-bots/autonomous-income-network/category-6-franchising-licensing.md`
+- [category-7-ecommerce-automation.md](../original-bots/autonomous-income-network/category-7-ecommerce-automation.md) — `original-bots/autonomous-income-network/category-7-ecommerce-automation.md`
+- [category-8-services-global.md](../original-bots/autonomous-income-network/category-8-services-global.md) — `original-bots/autonomous-income-network/category-8-services-global.md`
+- [README.md](../original-bots/README.md) — `original-bots/README.md`
+- [ai-leaps-robot-bot.md](../original-bots/systems/ai-leaps-robot-bot.md) — `original-bots/systems/ai-leaps-robot-bot.md`
+- [api-automation-bot.md](../original-bots/systems/api-automation-bot.md) — `original-bots/systems/api-automation-bot.md`
+- [consulting-agency-bot.md](../original-bots/systems/consulting-agency-bot.md) — `original-bots/systems/consulting-agency-bot.md`
+- [contracts-legal-bot.md](../original-bots/systems/contracts-legal-bot.md) — `original-bots/systems/contracts-legal-bot.md`
+- [crypto-mining-bot.md](../original-bots/systems/crypto-mining-bot.md) — `original-bots/systems/crypto-mining-bot.md`
+- [drop-shipping-bot.md](../original-bots/systems/drop-shipping-bot.md) — `original-bots/systems/drop-shipping-bot.md`
+- [import-export-bot.md](../original-bots/systems/import-export-bot.md) — `original-bots/systems/import-export-bot.md`
+- [master-bot-system.md](../original-bots/systems/master-bot-system.md) — `original-bots/systems/master-bot-system.md`
+- [penny-stock-trading-bot.md](../original-bots/systems/penny-stock-trading-bot.md) — `original-bots/systems/penny-stock-trading-bot.md`
+- [saas-automation-bot.md](../original-bots/systems/saas-automation-bot.md) — `original-bots/systems/saas-automation-bot.md`
+- [schools-coaching-bot.md](../original-bots/systems/schools-coaching-bot.md) — `original-bots/systems/schools-coaching-bot.md`
+- [youtube-streaming-bot.md](../original-bots/systems/youtube-streaming-bot.md) — `original-bots/systems/youtube-streaming-bot.md`
+
+<a id="cat-plans"></a>
+## plans (2)
+
+- [OER_LICENSE_GATE_v1.md](../plans/OER_LICENSE_GATE_v1.md) — `plans/OER_LICENSE_GATE_v1.md`
+- [plan-media-game-mastery.md](../plans/plan-media-game-mastery.md) — `plans/plan-media-game-mastery.md`
+
+<a id="cat-readme-md"></a>
+## README.md (1)
+
+- [README.md](../README.md) — `README.md`
+
+<a id="cat-reports"></a>
+## reports (70)
+
+- [ACTIONS_LIVE_HEALTH.md](../reports/ACTIONS_LIVE_HEALTH.md) — `reports/ACTIONS_LIVE_HEALTH.md`
+- [AI_ORGANIZATION_INTELLIGENCE.md](../reports/AI_ORGANIZATION_INTELLIGENCE.md) — `reports/AI_ORGANIZATION_INTELLIGENCE.md`
+- [AUTONOMOUS_WORKLIST.md](../reports/AUTONOMOUS_WORKLIST.md) — `reports/AUTONOMOUS_WORKLIST.md`
+- [BOT_ACCOUNTING_PLACEMENT_AUDIT.md](../reports/BOT_ACCOUNTING_PLACEMENT_AUDIT.md) — `reports/BOT_ACCOUNTING_PLACEMENT_AUDIT.md`
+- [BOT_CALCULATORS.md](../reports/BOT_CALCULATORS.md) — `reports/BOT_CALCULATORS.md`
+- [BOT_DIVISION_PLACEMENT_AUDIT.md](../reports/BOT_DIVISION_PLACEMENT_AUDIT.md) — `reports/BOT_DIVISION_PLACEMENT_AUDIT.md`
+- [BOT_FLEET_E2E.md](../reports/BOT_FLEET_E2E.md) — `reports/BOT_FLEET_E2E.md`
+- [BOT_FLEET_PROSPECTUS.md](../reports/BOT_FLEET_PROSPECTUS.md) — `reports/BOT_FLEET_PROSPECTUS.md`
+- [BOT_PRODUCTION_READINESS.md](../reports/BOT_PRODUCTION_READINESS.md) — `reports/BOT_PRODUCTION_READINESS.md`
+- [BRANCH_AND_PR_READINESS_AUDIT.md](../reports/BRANCH_AND_PR_READINESS_AUDIT.md) — `reports/BRANCH_AND_PR_READINESS_AUDIT.md`
+- [BRANCH_PLAN_READINESS.md](../reports/BRANCH_PLAN_READINESS.md) — `reports/BRANCH_PLAN_READINESS.md`
+- [branch-health-daily.md](../reports/branch-health-daily.md) — `reports/branch-health-daily.md`
+- [BUDDY_BENCHMARK_INDEX.md](../reports/BUDDY_BENCHMARK_INDEX.md) — `reports/BUDDY_BENCHMARK_INDEX.md`
+- [BUDDY_DISTRIBUTION_CATALOG.md](../reports/BUDDY_DISTRIBUTION_CATALOG.md) — `reports/BUDDY_DISTRIBUTION_CATALOG.md`
+- [BUDDY_FLEET_QUALITY_PROGRAM.md](../reports/BUDDY_FLEET_QUALITY_PROGRAM.md) — `reports/BUDDY_FLEET_QUALITY_PROGRAM.md`
+- [BUDDY_LOCAL_OWNER_AND_MODEL_LAB.md](../reports/BUDDY_LOCAL_OWNER_AND_MODEL_LAB.md) — `reports/BUDDY_LOCAL_OWNER_AND_MODEL_LAB.md`
+- [BUDDY_MULTIMODAL_STUDIO.md](../reports/BUDDY_MULTIMODAL_STUDIO.md) — `reports/BUDDY_MULTIMODAL_STUDIO.md`
+- [BUDDY_OS_SHELL.md](../reports/BUDDY_OS_SHELL.md) — `reports/BUDDY_OS_SHELL.md`
+- [BUDDY_PLATFORM_EXPANSION.md](../reports/BUDDY_PLATFORM_EXPANSION.md) — `reports/BUDDY_PLATFORM_EXPANSION.md`
+- [BUDDY_RESOURCE_LIST.md](../reports/BUDDY_RESOURCE_LIST.md) — `reports/BUDDY_RESOURCE_LIST.md`
+- [BUDDY_SUCCESS_PROGRAM.md](../reports/BUDDY_SUCCESS_PROGRAM.md) — `reports/BUDDY_SUCCESS_PROGRAM.md`
+- [BUDDY_USER_TESTING_CATALOG.md](../reports/BUDDY_USER_TESTING_CATALOG.md) — `reports/BUDDY_USER_TESTING_CATALOG.md`
+- [BUDDY_WEBSITE_BUILD_SYNC.md](../reports/BUDDY_WEBSITE_BUILD_SYNC.md) — `reports/BUDDY_WEBSITE_BUILD_SYNC.md`
+- [session-report.md](../reports/buddy-study-evidence/2026-11-26/session-45842272031/session-report.md) — `reports/buddy-study-evidence/2026-11-26/session-45842272031/session-report.md`
+- [session-report.md](../reports/buddy-study-evidence/2026-11-26/session-45846724922/session-report.md) — `reports/buddy-study-evidence/2026-11-26/session-45846724922/session-report.md`
+- [BUILD_LIST.md](../reports/BUILD_LIST.md) — `reports/BUILD_LIST.md`
+- [BUILD_PLAN.md](../reports/BUILD_PLAN.md) — `reports/BUILD_PLAN.md`
+- [CAPABILITY_WORKBENCH_VALIDATION.md](../reports/CAPABILITY_WORKBENCH_VALIDATION.md) — `reports/CAPABILITY_WORKBENCH_VALIDATION.md`
+- [CERTIFY_FIRST_ORDER.md](../reports/CERTIFY_FIRST_ORDER.md) — `reports/CERTIFY_FIRST_ORDER.md`
+- [CHAT_VS_REPO_TRUTH.md](../reports/CHAT_VS_REPO_TRUTH.md) — `reports/CHAT_VS_REPO_TRUTH.md`
+- [CI_FAILURE_CATALOG_2026-12-15.md](../reports/CI_FAILURE_CATALOG_2026-12-15.md) — `reports/CI_FAILURE_CATALOG_2026-12-15.md`
+- [DAILY_APPROVAL_LIST.md](../reports/DAILY_APPROVAL_LIST.md) — `reports/DAILY_APPROVAL_LIST.md`
+- [DAILY_BOT_STUDY_SCAN.md](../reports/DAILY_BOT_STUDY_SCAN.md) — `reports/DAILY_BOT_STUDY_SCAN.md`
+- [DAILY_LEARNING.md](../reports/DAILY_LEARNING.md) — `reports/DAILY_LEARNING.md`
+- [DAILY_PRODUCTION_SCAN.md](../reports/DAILY_PRODUCTION_SCAN.md) — `reports/DAILY_PRODUCTION_SCAN.md`
+- [DATA_PACKAGE_LICENSE_QA_REVIEW.md](../reports/DATA_PACKAGE_LICENSE_QA_REVIEW.md) — `reports/DATA_PACKAGE_LICENSE_QA_REVIEW.md`
+- [DATA_PACKAGE_PRODUCT_PLAN.md](../reports/DATA_PACKAGE_PRODUCT_PLAN.md) — `reports/DATA_PACKAGE_PRODUCT_PLAN.md`
+- [DATA_PACKAGE_WEEK1_EVIDENCE.md](../reports/DATA_PACKAGE_WEEK1_EVIDENCE.md) — `reports/DATA_PACKAGE_WEEK1_EVIDENCE.md`
+- [DREAMCO_SEARCH_INDEX.md](../reports/DREAMCO_SEARCH_INDEX.md) — `reports/DREAMCO_SEARCH_INDEX.md`
+- [FLEET_MASSIVE_UPDATE_2026-10-03.md](../reports/FLEET_MASSIVE_UPDATE_2026-10-03.md) — `reports/FLEET_MASSIVE_UPDATE_2026-10-03.md`
+- [FLEET_RUNTIME_AUDIT.md](../reports/FLEET_RUNTIME_AUDIT.md) — `reports/FLEET_RUNTIME_AUDIT.md`
+- [FREE_ACTIONS.md](../reports/FREE_ACTIONS.md) — `reports/FREE_ACTIONS.md`
+- [GENERATED_ARTIFACT_REFRESH_REVIEW_2026-12-14.md](../reports/GENERATED_ARTIFACT_REFRESH_REVIEW_2026-12-14.md) — `reports/GENERATED_ARTIFACT_REFRESH_REVIEW_2026-12-14.md`
+- [GOALS_TO_PRODUCTION_GATES.md](../reports/GOALS_TO_PRODUCTION_GATES.md) — `reports/GOALS_TO_PRODUCTION_GATES.md`
+- [GROK_CHAT_SESSION_SNAPSHOT.md](../reports/GROK_CHAT_SESSION_SNAPSHOT.md) — `reports/GROK_CHAT_SESSION_SNAPSHOT.md`
+- [GROK_HELP_AND_SUGGESTIONS_INDEX.md](../reports/GROK_HELP_AND_SUGGESTIONS_INDEX.md) — `reports/GROK_HELP_AND_SUGGESTIONS_INDEX.md`
+- [HF_DAY1_EVIDENCE_PACKET.md](../reports/HF_DAY1_EVIDENCE_PACKET.md) — `reports/HF_DAY1_EVIDENCE_PACKET.md`
+- [HF_REPEAT_RUNS_DAY1.md](../reports/HF_REPEAT_RUNS_DAY1.md) — `reports/HF_REPEAT_RUNS_DAY1.md`
+- [HF_TOMORROW_SWARM_STATUS.md](../reports/HF_TOMORROW_SWARM_STATUS.md) — `reports/HF_TOMORROW_SWARM_STATUS.md`
+- [HUGGINGFACE_CAPABILITY_PACKS.md](../reports/HUGGINGFACE_CAPABILITY_PACKS.md) — `reports/HUGGINGFACE_CAPABILITY_PACKS.md`
+- [ISSUES_KERNEL_TRIAGE_2026-09-28.md](../reports/ISSUES_KERNEL_TRIAGE_2026-09-28.md) — `reports/ISSUES_KERNEL_TRIAGE_2026-09-28.md`
+- [MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md](../reports/MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md) — `reports/MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md`
+- [MASSIVE_GOAL_LIST.md](../reports/MASSIVE_GOAL_LIST.md) — `reports/MASSIVE_GOAL_LIST.md`
+- [MASTER_ROADMAP_CROSSWALK.md](../reports/MASTER_ROADMAP_CROSSWALK.md) — `reports/MASTER_ROADMAP_CROSSWALK.md`
+- [OS_OBSERVABILITY.md](../reports/OS_OBSERVABILITY.md) — `reports/OS_OBSERVABILITY.md`
+- [P0_PLAN_GAP_QUEUE.md](../reports/P0_PLAN_GAP_QUEUE.md) — `reports/P0_PLAN_GAP_QUEUE.md`
+- [PAGES_FEATURE_AUDIT.md](../reports/PAGES_FEATURE_AUDIT.md) — `reports/PAGES_FEATURE_AUDIT.md`
+- [PLAN_SHELF.md](../reports/PLAN_SHELF.md) — `reports/PLAN_SHELF.md`
+- [PROD_CONNECTIVITY_SCAN.md](../reports/PROD_CONNECTIVITY_SCAN.md) — `reports/PROD_CONNECTIVITY_SCAN.md`
+- [PROD_RESOURCE_CONNECTION_QUEUE.md](../reports/PROD_RESOURCE_CONNECTION_QUEUE.md) — `reports/PROD_RESOURCE_CONNECTION_QUEUE.md`
+- [PRODUCTION_CERT_GATE.md](../reports/PRODUCTION_CERT_GATE.md) — `reports/PRODUCTION_CERT_GATE.md`
+- [PRODUCTION_EVIDENCE_LEDGER.md](../reports/PRODUCTION_EVIDENCE_LEDGER.md) — `reports/PRODUCTION_EVIDENCE_LEDGER.md`
+- [PRODUCTION_READINESS_OFFLOAD.md](../reports/PRODUCTION_READINESS_OFFLOAD.md) — `reports/PRODUCTION_READINESS_OFFLOAD.md`
+- [PRODUCTION_READINESS_REPORT.md](../reports/PRODUCTION_READINESS_REPORT.md) — `reports/PRODUCTION_READINESS_REPORT.md`
+- [PRODUCTION_SCAN.md](../reports/PRODUCTION_SCAN.md) — `reports/PRODUCTION_SCAN.md`
+- [PROFESSIONAL_BOOTCAMP.md](../reports/PROFESSIONAL_BOOTCAMP.md) — `reports/PROFESSIONAL_BOOTCAMP.md`
+- [bootcamp-foundry-runtime-gap-audit-2026-12-15.md](../reports/reconciliation/bootcamp-foundry-runtime-gap-audit-2026-12-15.md) — `reports/reconciliation/bootcamp-foundry-runtime-gap-audit-2026-12-15.md`
+- [REPO_AUTONOMOUS_SYSTEMS_PLAN.md](../reports/REPO_AUTONOMOUS_SYSTEMS_PLAN.md) — `reports/REPO_AUTONOMOUS_SYSTEMS_PLAN.md`
+- [STALE_PR_BRANCH_RECONCILIATION_PLAN_2026-12-15.md](../reports/STALE_PR_BRANCH_RECONCILIATION_PLAN_2026-12-15.md) — `reports/STALE_PR_BRANCH_RECONCILIATION_PLAN_2026-12-15.md`
+- [UNMERGED_PR_VAULT.md](../reports/UNMERGED_PR_VAULT.md) — `reports/UNMERGED_PR_VAULT.md`
+
+<a id="cat-schemas"></a>
+## schemas (1)
+
+- [capability.schema.md](../schemas/benchmarks/capability.schema.md) — `schemas/benchmarks/capability.schema.md`
+
+<a id="cat-scoring-criteria-md"></a>
+## scoring-criteria.md (1)
+
+- [scoring-criteria.md](../scoring-criteria.md) — `scoring-criteria.md`
+
+<a id="cat-security-md"></a>
+## SECURITY.md (1)
+
+- [SECURITY.md](../SECURITY.md) — `SECURITY.md`
+
+<a id="cat-settings"></a>
+## settings (1)
+
+- [README.md](../settings/README.md) — `settings/README.md`
+
+<a id="cat-stages"></a>
+## stages (6)
+
+- [README.md](../stages/08_media_studio/README.md) — `stages/08_media_studio/README.md`
+- [README.md](../stages/08_media_studio/worker/README.md) — `stages/08_media_studio/worker/README.md`
+- [HUSTLE_ENGINE.md](../stages/09_watchtower/HUSTLE_ENGINE.md) — `stages/09_watchtower/HUSTLE_ENGINE.md`
+- [OPPORTUNITY_ENGINE.md](../stages/09_watchtower/OPPORTUNITY_ENGINE.md) — `stages/09_watchtower/OPPORTUNITY_ENGINE.md`
+- [README.md](../stages/09_watchtower/README.md) — `stages/09_watchtower/README.md`
+- [SOURCE_INGESTION.md](../stages/09_watchtower/SOURCE_INGESTION.md) — `stages/09_watchtower/SOURCE_INGESTION.md`
+
+<a id="cat-start-here-md"></a>
+## START_HERE.md (1)
+
+- [START_HERE.md](../START_HERE.md) — `START_HERE.md`
+
+<a id="cat-study-packs"></a>
+## study_packs (78)
+
+- [CARD.md](../study_packs/accelerate/CARD.md) — `study_packs/accelerate/CARD.md`
+- [01_device_maps.md](../study_packs/accelerate/lessons/01_device_maps.md) — `study_packs/accelerate/lessons/01_device_maps.md`
+- [02_offload.md](../study_packs/accelerate/lessons/02_offload.md) — `study_packs/accelerate/lessons/02_offload.md`
+- [03_multi_gpu.md](../study_packs/accelerate/lessons/03_multi_gpu.md) — `study_packs/accelerate/lessons/03_multi_gpu.md`
+- [DATA_DICTIONARY.md](../study_packs/career_pathways/docs/DATA_DICTIONARY.md) — `study_packs/career_pathways/docs/DATA_DICTIONARY.md`
+- [items.md](../study_packs/career_pathways/evidence/holdout_kit/items.md) — `study_packs/career_pathways/evidence/holdout_kit/items.md`
+- [README.md](../study_packs/career_pathways/evidence/holdout_kit/README.md) — `study_packs/career_pathways/evidence/holdout_kit/README.md`
+- [SOURCES.md](../study_packs/career_pathways/raw/SOURCES.md) — `study_packs/career_pathways/raw/SOURCES.md`
+- [README.md](../study_packs/career_pathways/README.md) — `study_packs/career_pathways/README.md`
+- [03.0104_environmental_science.md](../study_packs/career_pathways/study_plans/03.0104_environmental_science.md) — `study_packs/career_pathways/study_plans/03.0104_environmental_science.md`
+- [09.0101_speech_communication_and_rhetoric.md](../study_packs/career_pathways/study_plans/09.0101_speech_communication_and_rhetoric.md) — `study_packs/career_pathways/study_plans/09.0101_speech_communication_and_rhetoric.md`
+- [11.0401_information_science_studies.md](../study_packs/career_pathways/study_plans/11.0401_information_science_studies.md) — `study_packs/career_pathways/study_plans/11.0401_information_science_studies.md`
+- [11.0701_computer_science.md](../study_packs/career_pathways/study_plans/11.0701_computer_science.md) — `study_packs/career_pathways/study_plans/11.0701_computer_science.md`
+- [13.1202_elementary_education_and_teaching.md](../study_packs/career_pathways/study_plans/13.1202_elementary_education_and_teaching.md) — `study_packs/career_pathways/study_plans/13.1202_elementary_education_and_teaching.md`
+- [14.0801_civil_engineering_general.md](../study_packs/career_pathways/study_plans/14.0801_civil_engineering_general.md) — `study_packs/career_pathways/study_plans/14.0801_civil_engineering_general.md`
+- [14.0901_computer_engineering_general.md](../study_packs/career_pathways/study_plans/14.0901_computer_engineering_general.md) — `study_packs/career_pathways/study_plans/14.0901_computer_engineering_general.md`
+- [14.1001_electrical_and_electronics_engineering.md](../study_packs/career_pathways/study_plans/14.1001_electrical_and_electronics_engineering.md) — `study_packs/career_pathways/study_plans/14.1001_electrical_and_electronics_engineering.md`
+- [14.1901_mechanical_engineering.md](../study_packs/career_pathways/study_plans/14.1901_mechanical_engineering.md) — `study_packs/career_pathways/study_plans/14.1901_mechanical_engineering.md`
+- [23.0101_english_language_and_literature_general.md](../study_packs/career_pathways/study_plans/23.0101_english_language_and_literature_general.md) — `study_packs/career_pathways/study_plans/23.0101_english_language_and_literature_general.md`
+- [26.0101_biology_biological_sciences_general.md](../study_packs/career_pathways/study_plans/26.0101_biology_biological_sciences_general.md) — `study_packs/career_pathways/study_plans/26.0101_biology_biological_sciences_general.md`
+- [27.0101_mathematics_general.md](../study_packs/career_pathways/study_plans/27.0101_mathematics_general.md) — `study_packs/career_pathways/study_plans/27.0101_mathematics_general.md`
+- [27.0501_statistics_general.md](../study_packs/career_pathways/study_plans/27.0501_statistics_general.md) — `study_packs/career_pathways/study_plans/27.0501_statistics_general.md`
+- [40.0501_chemistry_general.md](../study_packs/career_pathways/study_plans/40.0501_chemistry_general.md) — `study_packs/career_pathways/study_plans/40.0501_chemistry_general.md`
+- [40.0801_physics_general.md](../study_packs/career_pathways/study_plans/40.0801_physics_general.md) — `study_packs/career_pathways/study_plans/40.0801_physics_general.md`
+- [42.0101_psychology_general.md](../study_packs/career_pathways/study_plans/42.0101_psychology_general.md) — `study_packs/career_pathways/study_plans/42.0101_psychology_general.md`
+- [43.0104_criminal_justice_safety_studies.md](../study_packs/career_pathways/study_plans/43.0104_criminal_justice_safety_studies.md) — `study_packs/career_pathways/study_plans/43.0104_criminal_justice_safety_studies.md`
+- [44.0701_social_work.md](../study_packs/career_pathways/study_plans/44.0701_social_work.md) — `study_packs/career_pathways/study_plans/44.0701_social_work.md`
+- [45.0601_economics_general.md](../study_packs/career_pathways/study_plans/45.0601_economics_general.md) — `study_packs/career_pathways/study_plans/45.0601_economics_general.md`
+- [45.1001_political_science_and_government_general.md](../study_packs/career_pathways/study_plans/45.1001_political_science_and_government_general.md) — `study_packs/career_pathways/study_plans/45.1001_political_science_and_government_general.md`
+- [50.0409_graphic_design.md](../study_packs/career_pathways/study_plans/50.0409_graphic_design.md) — `study_packs/career_pathways/study_plans/50.0409_graphic_design.md`
+- [51.2001_pharmacy.md](../study_packs/career_pathways/study_plans/51.2001_pharmacy.md) — `study_packs/career_pathways/study_plans/51.2001_pharmacy.md`
+- [51.3801_registered_nursing_registered_nurse.md](../study_packs/career_pathways/study_plans/51.3801_registered_nursing_registered_nurse.md) — `study_packs/career_pathways/study_plans/51.3801_registered_nursing_registered_nurse.md`
+- [52.0201_business_administration_and_management_general.md](../study_packs/career_pathways/study_plans/52.0201_business_administration_and_management_general.md) — `study_packs/career_pathways/study_plans/52.0201_business_administration_and_management_general.md`
+- [52.0301_accounting.md](../study_packs/career_pathways/study_plans/52.0301_accounting.md) — `study_packs/career_pathways/study_plans/52.0301_accounting.md`
+- [52.0801_finance_general.md](../study_packs/career_pathways/study_plans/52.0801_finance_general.md) — `study_packs/career_pathways/study_plans/52.0801_finance_general.md`
+- [52.1401_marketing_marketing_management_general.md](../study_packs/career_pathways/study_plans/52.1401_marketing_marketing_management_general.md) — `study_packs/career_pathways/study_plans/52.1401_marketing_marketing_management_general.md`
+- [CARD.md](../study_packs/datasets/CARD.md) — `study_packs/datasets/CARD.md`
+- [README.md](../study_packs/datasets/evidence/README.md) — `study_packs/datasets/evidence/README.md`
+- [README.md](../study_packs/datasets/lessons/01_load_dataset/README.md) — `study_packs/datasets/lessons/01_load_dataset/README.md`
+- [README.md](../study_packs/datasets/lessons/02_map/README.md) — `study_packs/datasets/lessons/02_map/README.md`
+- [README.md](../study_packs/datasets/lessons/03_streaming/README.md) — `study_packs/datasets/lessons/03_streaming/README.md`
+- [DAY1_INVENTORY.md](../study_packs/DAY1_INVENTORY.md) — `study_packs/DAY1_INVENTORY.md`
+- [CARD.md](../study_packs/evaluate/CARD.md) — `study_packs/evaluate/CARD.md`
+- [2026-09-28_fallback_parity.md](../study_packs/evaluate/evidence/2026-09-28_fallback_parity.md) — `study_packs/evaluate/evidence/2026-09-28_fallback_parity.md`
+- [README.md](../study_packs/evaluate/evidence/README.md) — `study_packs/evaluate/evidence/README.md`
+- [README.md](../study_packs/evaluate/lessons/01_metric_basics/README.md) — `study_packs/evaluate/lessons/01_metric_basics/README.md`
+- [README.md](../study_packs/evaluate/lessons/02_buddy_bench_scoring/README.md) — `study_packs/evaluate/lessons/02_buddy_bench_scoring/README.md`
+- [DAY1_DRILL_NOTES.md](../study_packs/hub/DAY1_DRILL_NOTES.md) — `study_packs/hub/DAY1_DRILL_NOTES.md`
+- [DAY1_NOTES.md](../study_packs/hub/DAY1_NOTES.md) — `study_packs/hub/DAY1_NOTES.md`
+- [DRILLS.md](../study_packs/hub/drills/DRILLS.md) — `study_packs/hub/drills/DRILLS.md`
+- [README.md](../study_packs/hub/README.md) — `study_packs/hub/README.md`
+- [README.md](../study_packs/multimodal/README.md) — `study_packs/multimodal/README.md`
+- [CARD.md](../study_packs/nlp-tasks/classification/CARD.md) — `study_packs/nlp-tasks/classification/CARD.md`
+- [CARD.md](../study_packs/nlp-tasks/ner/CARD.md) — `study_packs/nlp-tasks/ner/CARD.md`
+- [CARD.md](../study_packs/nlp-tasks/qa/CARD.md) — `study_packs/nlp-tasks/qa/CARD.md`
+- [README.md](../study_packs/nlp-tasks/README.md) — `study_packs/nlp-tasks/README.md`
+- [CARD.md](../study_packs/nlp-tasks/summarization/CARD.md) — `study_packs/nlp-tasks/summarization/CARD.md`
+- [CARD.md](../study_packs/nlp-tasks/translation/CARD.md) — `study_packs/nlp-tasks/translation/CARD.md`
+- [CARD.md](../study_packs/pack.code/CARD.md) — `study_packs/pack.code/CARD.md`
+- [CARD.md](../study_packs/pack.embed/CARD.md) — `study_packs/pack.embed/CARD.md`
+- [CARD.md](../study_packs/pack.instruct/CARD.md) — `study_packs/pack.instruct/CARD.md`
+- [CARD.md](../study_packs/pack.reason/CARD.md) — `study_packs/pack.reason/CARD.md`
+- [CARD.md](../study_packs/pack.rerank/CARD.md) — `study_packs/pack.rerank/CARD.md`
+- [CARD.md](../study_packs/pack.research/CARD.md) — `study_packs/pack.research/CARD.md`
+- [CARD.md](../study_packs/pack.safety/CARD.md) — `study_packs/pack.safety/CARD.md`
+- [CARD.md](../study_packs/pack.speech/CARD.md) — `study_packs/pack.speech/CARD.md`
+- [CARD.md](../study_packs/pack.summarize/CARD.md) — `study_packs/pack.summarize/CARD.md`
+- [CARD.md](../study_packs/pack.tools/CARD.md) — `study_packs/pack.tools/CARD.md`
+- [CARD.md](../study_packs/pack.translate/CARD.md) — `study_packs/pack.translate/CARD.md`
+- [CARD.md](../study_packs/pack.vision/CARD.md) — `study_packs/pack.vision/CARD.md`
+- [README.md](../study_packs/README.md) — `study_packs/README.md`
+- [CARD.md](../study_packs/transformers/CARD.md) — `study_packs/transformers/CARD.md`
+- [README.md](../study_packs/transformers/drills/README.md) — `study_packs/transformers/drills/README.md`
+- [AGENTS.md](../study_packs/trl/_sources/AGENTS.md) — `study_packs/trl/_sources/AGENTS.md`
+- [bots_lib-huggingface.md](../study_packs/trl/_sources/bots_lib-huggingface.md) — `study_packs/trl/_sources/bots_lib-huggingface.md`
+- [docs_HUGGINGFACE_MASTERY_PLAN.md](../study_packs/trl/_sources/docs_HUGGINGFACE_MASTERY_PLAN.md) — `study_packs/trl/_sources/docs_HUGGINGFACE_MASTERY_PLAN.md`
+- [eval_plan.md](../study_packs/trl/eval_plan.md) — `study_packs/trl/eval_plan.md`
+- [README.md](../study_packs/trl/README.md) — `study_packs/trl/README.md`
+
+<a id="cat-study-plans"></a>
+## study_plans (1)
+
+- [GOOGLE_BOOTCAMP_GCAP.md](../study_plans/GOOGLE_BOOTCAMP_GCAP.md) — `study_plans/GOOGLE_BOOTCAMP_GCAP.md`
+
+<a id="cat-system-architecture-md"></a>
+## SYSTEM_ARCHITECTURE.md (1)
+
+- [SYSTEM_ARCHITECTURE.md](../SYSTEM_ARCHITECTURE.md) — `SYSTEM_ARCHITECTURE.md`
+
+<a id="cat-systems"></a>
+## systems (1)
+
+- [README.md](../systems/README.md) — `systems/README.md`
+
+<a id="cat-third-party-notices-md"></a>
+## THIRD_PARTY_NOTICES.md (1)
+
+- [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) — `THIRD_PARTY_NOTICES.md`
+
+<a id="cat-tools"></a>
+## tools (1)
+
+- [README.md](../tools/issue_cleaner/README.md) — `tools/issue_cleaner/README.md`
+
+---
+Generated from the complete, non-truncated tracked Git tree. Counts are snapshots; regenerate when tracked Markdown files change.
