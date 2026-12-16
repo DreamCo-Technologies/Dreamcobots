@@ -50,6 +50,17 @@ def test_rejects_secret_bearing_training_sample(tmp_path: Path) -> None:
         distill_verified_repair(**values)
 
 
+
+def test_rejects_multiline_private_key_and_fine_grained_github_token(tmp_path: Path) -> None:
+    for secret in (
+        "-----BEGIN PRIVATE KEY-----\\nFAKE-PRIVATE-KEY-MATERIAL\\n-----END PRIVATE KEY-----",
+        "github_pat_abcdefghijklmnopqrstuvwxyz0123456789",
+    ):
+        values = _kwargs(tmp_path / "lessons.jsonl")
+        values["failure_traceback"] = secret
+        with pytest.raises(ValueError, match="secret"):
+            distill_verified_repair(**values)
+
 def test_rejects_truncated_patch_evidence(tmp_path: Path) -> None:
     values = _kwargs(tmp_path / "lessons.jsonl")
     values["verified_patch"] = "x" * 16001
