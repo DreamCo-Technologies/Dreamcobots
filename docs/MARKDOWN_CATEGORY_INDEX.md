@@ -1,2276 +1,2223 @@
 # DreamCo / Buddy Markdown Category Index
 
-**2010 tracked Markdown files · 51 top-level categories**
+**2,011 tracked Markdown files · 38 top-level categories**
 
-Generated navigation only: every tracked `.md` and `.mdx` file is linked in its existing repository location. This index does not move, rename, delete, or merge source documents.
+Generated navigation for the exact repository tree inspected at `0fd272d6ee9d08bebc2bc3f05945186566f76a31`. Every link targets an existing tracked Markdown file in its current location. This index does not move, rename, delete, or overwrite source documents.
+
+## Start here
+
+- [Knowledge Library Guide](knowledge/README.md)
+- [Consolidated Core Operating Handbook](knowledge/CORE_OPERATING_HANDBOOK.md)
+- [Knowledge Discovery Standard](KNOWLEDGE_DISCOVERY_STANDARD.md)
+- [Machine-readable Markdown Catalog](KNOWLEDGE_CATALOG.json)
+- [Documentation status and preservation policy](MARKDOWN_PRESERVATION_AND_STATUS_RULES.md)
 
 ## Categories
 
-- [**.agents** (11)](#cat-agents) — Agent instructions and working context
-- [**.github** (21)](#cat-github) — Repository instructions, contribution templates and workflow guidance
-- [**AGENTS.md** (1)](#cat-agents-md) — Repository documents.
-- [**ARCHITECTURE.md** (1)](#cat-architecture-md) — Repository documents.
+- [**.agents** (11)](#cat-agents) — Agent memory and working context
+- [**.github** (21)](#cat-github) — Agent instructions, contribution templates and repository automation guidance
+- [**Root-level guides** (14)](#cat-root) — Repository documentation and reference material
 - [**benchmarks** (6)](#cat-benchmarks) — Benchmark definitions and evaluation resources
-- [**bots** (1120)](#cat-bots) — Specialist bot profiles and role definitions
-- [**buddy** (39)](#cat-buddy) — Buddy runtime, learning, bootcamp, autonomy and specialist systems
-- [**BUDDY_ENGINEERING_INDEX.md** (1)](#cat-buddy-engineering-index-md) — Repository documents.
-- [**BUDDY_NEXT_CHAT_HANDOFF.md** (1)](#cat-buddy-next-chat-handoff-md) — Repository documents.
-- [**buddy_os** (1)](#cat-buddy-os) — Repository documents.
-- [**BUDDY.md** (1)](#cat-buddy-md) — Repository documents.
-- [**capabilities** (3)](#cat-capabilities) — Repository documents.
-- [**client** (1)](#cat-client) — Repository documents.
-- [**config** (2)](#cat-config) — Repository documents.
-- [**CONSOLIDATION.md** (1)](#cat-consolidation-md) — Repository documents.
-- [**CONTRIBUTING.md** (1)](#cat-contributing-md) — Repository documents.
-- [**courses** (1)](#cat-courses) — Repository documents.
-- [**data** (18)](#cat-data) — Knowledge, training datasets and data documentation
-- [**database** (1)](#cat-database) — Repository documents.
-- [**docs** (541)](#cat-docs) — Architecture, engineering, governance, product and operating documentation
-- [**DreamPayments** (2)](#cat-dreampayments) — Repository documents.
-- [**EASY_UPDATE.md** (1)](#cat-easy-update-md) — Repository documents.
-- [**eval** (4)](#cat-eval) — Repository documents.
-- [**evals** (1)](#cat-evals) — Repository documents.
+- [**bots** (1120)](#cat-bots) — Specialist bot profiles and role contracts
+- [**buddy** (39)](#cat-buddy) — Buddy runtime, bootcamp, learning, autonomy and specialist systems
+- [**buddy_os** (1)](#cat-buddy-os) — Repository documentation and reference material
+- [**capabilities** (3)](#cat-capabilities) — Capability definitions and specialist capabilities
+- [**client** (1)](#cat-client) — Repository documentation and reference material
+- [**config** (2)](#cat-config) — Repository documentation and reference material
+- [**courses** (1)](#cat-courses) — Repository documentation and reference material
+- [**data** (18)](#cat-data) — Knowledge assets, datasets, training data and provenance
+- [**database** (1)](#cat-database) — Repository documentation and reference material
+- [**docs** (542)](#cat-docs) — Architecture, engineering, governance, product, operations and learning documentation
+- [**DreamPayments** (2)](#cat-dreampayments) — Repository documentation and reference material
+- [**eval** (4)](#cat-eval) — Repository documentation and reference material
+- [**evals** (1)](#cat-evals) — Repository documentation and reference material
 - [**evidence** (4)](#cat-evidence) — Evidence ledgers, certification and verification records
-- [**framework** (2)](#cat-framework) — Repository documents.
-- [**governance** (1)](#cat-governance) — Repository documents.
-- [**huggingface** (1)](#cat-huggingface) — Repository documents.
-- [**integration** (1)](#cat-integration) — Repository documents.
-- [**licenses** (1)](#cat-licenses) — Repository documents.
-- [**masterbots** (16)](#cat-masterbots) — MasterBot division and platform documentation
-- [**media_studio** (8)](#cat-media-studio) — Creator, media and rights workflows
-- [**models** (1)](#cat-models) — Repository documents.
-- [**money** (1)](#cat-money) — Repository documents.
-- [**money_os** (6)](#cat-money-os) — Money OS, financial workflow and revenue documentation
-- [**original-bots** (21)](#cat-original-bots) — Original and legacy bot records
-- [**plans** (2)](#cat-plans) — Repository documents.
-- [**README.md** (1)](#cat-readme-md) — Repository documents.
+- [**framework** (2)](#cat-framework) — Repository documentation and reference material
+- [**governance** (1)](#cat-governance) — Repository documentation and reference material
+- [**huggingface** (1)](#cat-huggingface) — Repository documentation and reference material
+- [**integration** (1)](#cat-integration) — Repository documentation and reference material
+- [**licenses** (1)](#cat-licenses) — Repository documentation and reference material
+- [**masterbots** (16)](#cat-masterbots) — MasterBot division and model documentation
+- [**media_studio** (8)](#cat-media-studio) — Creator, media, consent, rights and publishing workflows
+- [**models** (1)](#cat-models) — Repository documentation and reference material
+- [**money** (1)](#cat-money) — Repository documentation and reference material
+- [**money_os** (6)](#cat-money-os) — Money OS, finance workflows and revenue documentation
+- [**original-bots** (21)](#cat-original-bots) — Original and legacy bot definitions
+- [**plans** (2)](#cat-plans) — Repository documentation and reference material
 - [**reports** (70)](#cat-reports) — Audits, generated reports, status snapshots and evidence
-- [**schemas** (1)](#cat-schemas) — Repository documents.
-- [**scoring-criteria.md** (1)](#cat-scoring-criteria-md) — Repository documents.
-- [**SECURITY.md** (1)](#cat-security-md) — Repository documents.
-- [**settings** (1)](#cat-settings) — Repository documents.
-- [**stages** (6)](#cat-stages) — Repository documents.
-- [**START_HERE.md** (1)](#cat-start-here-md) — Repository documents.
+- [**schemas** (1)](#cat-schemas) — Repository documentation and reference material
+- [**settings** (1)](#cat-settings) — Repository documentation and reference material
+- [**stages** (6)](#cat-stages) — Stage-oriented system documentation
 - [**study_packs** (78)](#cat-study-packs) — Structured curricula, lessons, drills and evaluation material
-- [**study_plans** (1)](#cat-study-plans) — Repository documents.
-- [**SYSTEM_ARCHITECTURE.md** (1)](#cat-system-architecture-md) — Repository documents.
+- [**study_plans** (1)](#cat-study-plans) — Repository documentation and reference material
 - [**systems** (1)](#cat-systems) — System-level operating and integration documentation
-- [**THIRD_PARTY_NOTICES.md** (1)](#cat-third-party-notices-md) — Repository documents.
-- [**tools** (1)](#cat-tools) — Repository documents.
+- [**tools** (1)](#cat-tools) — Repository documentation and reference material
 
 <a id="cat-agents"></a>
 ## .agents (11)
 
-- [ai-cost-optimization.md](../.agents/memory/ai-cost-optimization.md) — `.agents/memory/ai-cost-optimization.md`
-- [browser-cache-fix.md](../.agents/memory/browser-cache-fix.md) — `.agents/memory/browser-cache-fix.md`
-- [buddy-auth.md](../.agents/memory/buddy-auth.md) — `.agents/memory/buddy-auth.md`
-- [buddy-feature-routes.md](../.agents/memory/buddy-feature-routes.md) — `.agents/memory/buddy-feature-routes.md`
-- [codelabs-bot-icon.md](../.agents/memory/codelabs-bot-icon.md) — `.agents/memory/codelabs-bot-icon.md`
-- [express-vite-route-order.md](../.agents/memory/express-vite-route-order.md) — `.agents/memory/express-vite-route-order.md`
-- [github-push.md](../.agents/memory/github-push.md) — `.agents/memory/github-push.md`
-- [MEMORY.md](../.agents/memory/MEMORY.md) — `.agents/memory/MEMORY.md`
-- [service-worker-blank-page.md](../.agents/memory/service-worker-blank-page.md) — `.agents/memory/service-worker-blank-page.md`
-- [stripe-status.md](../.agents/memory/stripe-status.md) — `.agents/memory/stripe-status.md`
-- [tool-belt-upgrade.md](../.agents/memory/tool-belt-upgrade.md) — `.agents/memory/tool-belt-upgrade.md`
+- [ai-cost-optimization.md](../.agents/memory/ai-cost-optimization.md) — `.agents/memory/ai-cost-optimization.md` · 1983 bytes
+- [browser-cache-fix.md](../.agents/memory/browser-cache-fix.md) — `.agents/memory/browser-cache-fix.md` · 866 bytes
+- [buddy-auth.md](../.agents/memory/buddy-auth.md) — `.agents/memory/buddy-auth.md` · 1374 bytes
+- [buddy-feature-routes.md](../.agents/memory/buddy-feature-routes.md) — `.agents/memory/buddy-feature-routes.md` · 2211 bytes
+- [codelabs-bot-icon.md](../.agents/memory/codelabs-bot-icon.md) — `.agents/memory/codelabs-bot-icon.md` · 768 bytes
+- [express-vite-route-order.md](../.agents/memory/express-vite-route-order.md) — `.agents/memory/express-vite-route-order.md` · 1457 bytes
+- [github-push.md](../.agents/memory/github-push.md) — `.agents/memory/github-push.md` · 616 bytes
+- [MEMORY.md](../.agents/memory/MEMORY.md) — `.agents/memory/MEMORY.md` · 1532 bytes
+- [service-worker-blank-page.md](../.agents/memory/service-worker-blank-page.md) — `.agents/memory/service-worker-blank-page.md` · 1501 bytes
+- [stripe-status.md](../.agents/memory/stripe-status.md) — `.agents/memory/stripe-status.md` · 676 bytes
+- [tool-belt-upgrade.md](../.agents/memory/tool-belt-upgrade.md) — `.agents/memory/tool-belt-upgrade.md` · 1183 bytes
 
 <a id="cat-github"></a>
 ## .github (21)
 
-- [buddy-debugger.agent.md](../.github/agents/buddy-debugger.agent.md) — `.github/agents/buddy-debugger.agent.md`
-- [china-us-tech-manufacturing-scout.agent.md](../.github/agents/china-us-tech-manufacturing-scout.agent.md) — `.github/agents/china-us-tech-manufacturing-scout.agent.md`
-- [easy-updater.agent.md](../.github/agents/easy-updater.agent.md) — `.github/agents/easy-updater.agent.md`
-- [grok-actions-operator.agent.md](../.github/agents/grok-actions-operator.agent.md) — `.github/agents/grok-actions-operator.agent.md`
-- [grok-buddy-bridge.agent.md](../.github/agents/grok-buddy-bridge.agent.md) — `.github/agents/grok-buddy-bridge.agent.md`
-- [grok-fleet-debugger.agent.md](../.github/agents/grok-fleet-debugger.agent.md) — `.github/agents/grok-fleet-debugger.agent.md`
-- [grok-legacy-placer.agent.md](../.github/agents/grok-legacy-placer.agent.md) — `.github/agents/grok-legacy-placer.agent.md`
-- [grok-md-compiler.agent.md](../.github/agents/grok-md-compiler.agent.md) — `.github/agents/grok-md-compiler.agent.md`
-- [grok-pr-pilot.agent.md](../.github/agents/grok-pr-pilot.agent.md) — `.github/agents/grok-pr-pilot.agent.md`
-- [grok-repo-scanner.agent.md](../.github/agents/grok-repo-scanner.agent.md) — `.github/agents/grok-repo-scanner.agent.md`
-- [grok-research.agent.md](../.github/agents/grok-research.agent.md) — `.github/agents/grok-research.agent.md`
-- [grok-safety-gate.agent.md](../.github/agents/grok-safety-gate.agent.md) — `.github/agents/grok-safety-gate.agent.md`
-- [grok-systems-builder.agent.md](../.github/agents/grok-systems-builder.agent.md) — `.github/agents/grok-systems-builder.agent.md`
-- [manufacturer-marketplace-bot.agent.md](../.github/agents/manufacturer-marketplace-bot.agent.md) — `.github/agents/manufacturer-marketplace-bot.agent.md`
-- [notes-to-code-builder.agent.md](../.github/agents/notes-to-code-builder.agent.md) — `.github/agents/notes-to-code-builder.agent.md`
-- [trusted-code-reviewer.agent.md](../.github/agents/trusted-code-reviewer.agent.md) — `.github/agents/trusted-code-reviewer.agent.md`
-- [copilot-instructions.md](../.github/copilot-instructions.md) — `.github/copilot-instructions.md`
-- [thing-to-fix.md](../.github/ISSUE_TEMPLATE/thing-to-fix.md) — `.github/ISSUE_TEMPLATE/thing-to-fix.md`
-- [pull_request_template.md](../.github/pull_request_template.md) — `.github/pull_request_template.md`
-- [PULL_REQUEST_TEMPLATE.md](../.github/PULL_REQUEST_TEMPLATE.md) — `.github/PULL_REQUEST_TEMPLATE.md`
-- [SKILL.md](../.github/skills/buddy-duplex-persona/SKILL.md) — `.github/skills/buddy-duplex-persona/SKILL.md`
+- [buddy-debugger.agent.md](../.github/agents/buddy-debugger.agent.md) — `.github/agents/buddy-debugger.agent.md` · 3321 bytes
+- [china-us-tech-manufacturing-scout.agent.md](../.github/agents/china-us-tech-manufacturing-scout.agent.md) — `.github/agents/china-us-tech-manufacturing-scout.agent.md` · 2978 bytes
+- [easy-updater.agent.md](../.github/agents/easy-updater.agent.md) — `.github/agents/easy-updater.agent.md` · 1994 bytes
+- [grok-actions-operator.agent.md](../.github/agents/grok-actions-operator.agent.md) — `.github/agents/grok-actions-operator.agent.md` · 329 bytes
+- [grok-buddy-bridge.agent.md](../.github/agents/grok-buddy-bridge.agent.md) — `.github/agents/grok-buddy-bridge.agent.md` · 337 bytes
+- [grok-fleet-debugger.agent.md](../.github/agents/grok-fleet-debugger.agent.md) — `.github/agents/grok-fleet-debugger.agent.md` · 312 bytes
+- [grok-legacy-placer.agent.md](../.github/agents/grok-legacy-placer.agent.md) — `.github/agents/grok-legacy-placer.agent.md` · 324 bytes
+- [grok-md-compiler.agent.md](../.github/agents/grok-md-compiler.agent.md) — `.github/agents/grok-md-compiler.agent.md` · 316 bytes
+- [grok-pr-pilot.agent.md](../.github/agents/grok-pr-pilot.agent.md) — `.github/agents/grok-pr-pilot.agent.md` · 2003 bytes
+- [grok-repo-scanner.agent.md](../.github/agents/grok-repo-scanner.agent.md) — `.github/agents/grok-repo-scanner.agent.md` · 342 bytes
+- [grok-research.agent.md](../.github/agents/grok-research.agent.md) — `.github/agents/grok-research.agent.md` · 271 bytes
+- [grok-safety-gate.agent.md](../.github/agents/grok-safety-gate.agent.md) — `.github/agents/grok-safety-gate.agent.md` · 318 bytes
+- [grok-systems-builder.agent.md](../.github/agents/grok-systems-builder.agent.md) — `.github/agents/grok-systems-builder.agent.md` · 327 bytes
+- [manufacturer-marketplace-bot.agent.md](../.github/agents/manufacturer-marketplace-bot.agent.md) — `.github/agents/manufacturer-marketplace-bot.agent.md` · 2690 bytes
+- [notes-to-code-builder.agent.md](../.github/agents/notes-to-code-builder.agent.md) — `.github/agents/notes-to-code-builder.agent.md` · 2143 bytes
+- [trusted-code-reviewer.agent.md](../.github/agents/trusted-code-reviewer.agent.md) — `.github/agents/trusted-code-reviewer.agent.md` · 2787 bytes
+- [copilot-instructions.md](../.github/copilot-instructions.md) — `.github/copilot-instructions.md` · 4097 bytes
+- [thing-to-fix.md](../.github/ISSUE_TEMPLATE/thing-to-fix.md) — `.github/ISSUE_TEMPLATE/thing-to-fix.md` · 436 bytes
+- [pull_request_template.md](../.github/pull_request_template.md) — `.github/pull_request_template.md` · 1470 bytes
+- [PULL_REQUEST_TEMPLATE.md](../.github/PULL_REQUEST_TEMPLATE.md) — `.github/PULL_REQUEST_TEMPLATE.md` · 1470 bytes
+- [SKILL.md](../.github/skills/buddy-duplex-persona/SKILL.md) — `.github/skills/buddy-duplex-persona/SKILL.md` · 2129 bytes
 
-<a id="cat-agents-md"></a>
-## AGENTS.md (1)
+<a id="cat-root"></a>
+## Root-level guides (14)
 
-- [AGENTS.md](../AGENTS.md) — `AGENTS.md`
-
-<a id="cat-architecture-md"></a>
-## ARCHITECTURE.md (1)
-
-- [ARCHITECTURE.md](../ARCHITECTURE.md) — `ARCHITECTURE.md`
+- [AGENTS.md](../AGENTS.md) — `AGENTS.md` · 5084 bytes
+- [ARCHITECTURE.md](../ARCHITECTURE.md) — `ARCHITECTURE.md` · 6969 bytes
+- [BUDDY_ENGINEERING_INDEX.md](../BUDDY_ENGINEERING_INDEX.md) — `BUDDY_ENGINEERING_INDEX.md` · 9329 bytes
+- [BUDDY_NEXT_CHAT_HANDOFF.md](../BUDDY_NEXT_CHAT_HANDOFF.md) — `BUDDY_NEXT_CHAT_HANDOFF.md` · 16806 bytes
+- [BUDDY.md](../BUDDY.md) — `BUDDY.md` · 3584 bytes
+- [CONSOLIDATION.md](../CONSOLIDATION.md) — `CONSOLIDATION.md` · 2890 bytes
+- [CONTRIBUTING.md](../CONTRIBUTING.md) — `CONTRIBUTING.md` · 2975 bytes
+- [EASY_UPDATE.md](../EASY_UPDATE.md) — `EASY_UPDATE.md` · 2234 bytes
+- [README.md](../README.md) — `README.md` · 12523 bytes
+- [scoring-criteria.md](../scoring-criteria.md) — `scoring-criteria.md` · 611 bytes
+- [SECURITY.md](../SECURITY.md) — `SECURITY.md` · 1423 bytes
+- [START_HERE.md](../START_HERE.md) — `START_HERE.md` · 1296 bytes
+- [SYSTEM_ARCHITECTURE.md](../SYSTEM_ARCHITECTURE.md) — `SYSTEM_ARCHITECTURE.md` · 7999 bytes
+- [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) — `THIRD_PARTY_NOTICES.md` · 672 bytes
 
 <a id="cat-benchmarks"></a>
 ## benchmarks (6)
 
-- [README.md](../benchmarks/america_gov/README.md) — `benchmarks/america_gov/README.md`
-- [README.md](../benchmarks/hf_model_ranker/README.md) — `benchmarks/hf_model_ranker/README.md`
-- [README.md](../benchmarks/README.md) — `benchmarks/README.md`
-- [README.md](../benchmarks/resource_mastery/README.md) — `benchmarks/resource_mastery/README.md`
-- [source_adapter_contract.md](../benchmarks/source_adapter_contract.md) — `benchmarks/source_adapter_contract.md`
-- [source_discovery_policy.md](../benchmarks/source_discovery_policy.md) — `benchmarks/source_discovery_policy.md`
+- [README.md](../benchmarks/america_gov/README.md) — `benchmarks/america_gov/README.md` · 688 bytes
+- [README.md](../benchmarks/hf_model_ranker/README.md) — `benchmarks/hf_model_ranker/README.md` · 379 bytes
+- [README.md](../benchmarks/README.md) — `benchmarks/README.md` · 1352 bytes
+- [README.md](../benchmarks/resource_mastery/README.md) — `benchmarks/resource_mastery/README.md` · 484 bytes
+- [source_adapter_contract.md](../benchmarks/source_adapter_contract.md) — `benchmarks/source_adapter_contract.md` · 2133 bytes
+- [source_discovery_policy.md](../benchmarks/source_discovery_policy.md) — `benchmarks/source_discovery_policy.md` · 2409 bytes
 
 <a id="cat-bots"></a>
 ## bots (1120)
 
-- [3d-asset-mgr.md](../bots/3d-asset-mgr.md) — `bots/3d-asset-mgr.md`
-- [5s-audit-tool.md](../bots/5s-audit-tool.md) — `bots/5s-audit-tool.md`
-- [ab-testing-bot.md](../bots/ab-testing-bot.md) — `bots/ab-testing-bot.md`
-- [accelerator-prep.md](../bots/accelerator-prep.md) — `bots/accelerator-prep.md`
-- [access-control-mgr.md](../bots/access-control-mgr.md) — `bots/access-control-mgr.md`
-- [accessibility-auditor.md](../bots/accessibility-auditor.md) — `bots/accessibility-auditor.md`
-- [ach-processor.md](../bots/ach-processor.md) — `bots/ach-processor.md`
-- [ad-copy.md](../bots/ad-copy.md) — `bots/ad-copy.md`
-- [adaptive-learning.md](../bots/adaptive-learning.md) — `bots/adaptive-learning.md`
-- [admin-analytics-elite.md](../bots/admin-analytics-elite.md) — `bots/admin-analytics-elite.md`
-- [adversarial-ai-defense.md](../bots/adversarial-ai-defense.md) — `bots/adversarial-ai-defense.md`
-- [advocacy-scorer.md](../bots/advocacy-scorer.md) — `bots/advocacy-scorer.md`
-- [advocacy-tracker.md](../bots/advocacy-tracker.md) — `bots/advocacy-tracker.md`
-- [affiliate-marketing.md](../bots/affiliate-marketing.md) — `bots/affiliate-marketing.md`
-- [after-action-review.md](../bots/after-action-review.md) — `bots/after-action-review.md`
-- [ag-analytics-elite.md](../bots/ag-analytics-elite.md) — `bots/ag-analytics-elite.md`
-- [agentgpt-browser.md](../bots/agentgpt-browser.md) — `bots/agentgpt-browser.md`
-- [ai-governance-hub.md](../bots/ai-governance-hub.md) — `bots/ai-governance-hub.md`
-- [ai-pair-prog.md](../bots/ai-pair-prog.md) — `bots/ai-pair-prog.md`
-- [ai-security-scanner.md](../bots/ai-security-scanner.md) — `bots/ai-security-scanner.md`
-- [ai-self-learner.md](../bots/ai-self-learner.md) — `bots/ai-self-learner.md`
-- [alarm-monitoring.md](../bots/alarm-monitoring.md) — `bots/alarm-monitoring.md`
-- [algo-trading.md](../bots/algo-trading.md) — `bots/algo-trading.md`
-- [analytics-hub.md](../bots/analytics-hub.md) — `bots/analytics-hub.md`
-- [animation-pipeline.md](../bots/animation-pipeline.md) — `bots/animation-pipeline.md`
-- [api-designer.md](../bots/api-designer.md) — `bots/api-designer.md`
-- [api-integration-hub.md](../bots/api-integration-hub.md) — `bots/api-integration-hub.md`
-- [api-map.md](../bots/api-map.md) — `bots/api-map.md`
-- [api-monetization.md](../bots/api-monetization.md) — `bots/api-monetization.md`
-- [app-perf-monitor.md](../bots/app-perf-monitor.md) — `bots/app-perf-monitor.md`
-- [app-store-optimizer.md](../bots/app-store-optimizer.md) — `bots/app-store-optimizer.md`
-- [apple-google-pay.md](../bots/apple-google-pay.md) — `bots/apple-google-pay.md`
-- [appliance-repair.md](../bots/appliance-repair.md) — `bots/appliance-repair.md`
-- [appointment-setter.md](../bots/appointment-setter.md) — `bots/appointment-setter.md`
-- [approval-workflow.md](../bots/approval-workflow.md) — `bots/approval-workflow.md`
-- [aquaculture-mgr.md](../bots/aquaculture-mgr.md) — `bots/aquaculture-mgr.md`
-- [arbitrage-finder.md](../bots/arbitrage-finder.md) — `bots/arbitrage-finder.md`
-- [art-portfolio.md](../bots/art-portfolio.md) — `bots/art-portfolio.md`
-- [assembly-line.md](../bots/assembly-line.md) — `bots/assembly-line.md`
-- [assessment-builder.md](../bots/assessment-builder.md) — `bots/assessment-builder.md`
-- [asset-perf-scorer.md](../bots/asset-perf-scorer.md) — `bots/asset-perf-scorer.md`
-- [attack-surface-reducer.md](../bots/attack-surface-reducer.md) — `bots/attack-surface-reducer.md`
-- [attendance-tracker.md](../bots/attendance-tracker.md) — `bots/attendance-tracker.md`
-- [audience-notes.md](../bots/audience-notes.md) — `bots/audience-notes.md`
-- [auth-matrix.md](../bots/auth-matrix.md) — `bots/auth-matrix.md`
-- [auto-defense-deploy.md](../bots/auto-defense-deploy.md) — `bots/auto-defense-deploy.md`
-- [auto-failover-ops.md](../bots/auto-failover-ops.md) — `bots/auto-failover-ops.md`
-- [auto-loan.md](../bots/auto-loan.md) — `bots/auto-loan.md`
-- [auto-patch-mgr.md](../bots/auto-patch-mgr.md) — `bots/auto-patch-mgr.md`
-- [auto-recommender.md](../bots/auto-recommender.md) — `bots/auto-recommender.md`
-- [auto-scaler.md](../bots/auto-scaler.md) — `bots/auto-scaler.md`
-- [auto-scaling-tasks.md](../bots/auto-scaling-tasks.md) — `bots/auto-scaling-tasks.md`
-- [autogen-agent.md](../bots/autogen-agent.md) — `bots/autogen-agent.md`
-- [autogpt-agent.md](../bots/autogpt-agent.md) — `bots/autogpt-agent.md`
-- [automation-gap-detector.md](../bots/automation-gap-detector.md) — `bots/automation-gap-detector.md`
-- [autonomous-fleet.md](../bots/autonomous-fleet.md) — `bots/autonomous-fleet.md`
-- [awards-decorations.md](../bots/awards-decorations.md) — `bots/awards-decorations.md`
-- [babyagi-agent.md](../bots/babyagi-agent.md) — `bots/babyagi-agent.md`
-- [barber-booking.md](../bots/barber-booking.md) — `bots/barber-booking.md`
-- [bartender-ai.md](../bots/bartender-ai.md) — `bots/bartender-ai.md`
-- [beam-agent.md](../bots/beam-agent.md) — `bots/beam-agent.md`
-- [beauty-school.md](../bots/beauty-school.md) — `bots/beauty-school.md`
-- [behavioral-anomaly-alert.md](../bots/behavioral-anomaly-alert.md) — `bots/behavioral-anomaly-alert.md`
-- [benchmark-runner.md](../bots/benchmark-runner.md) — `bots/benchmark-runner.md`
-- [beta-tester-bot.md](../bots/beta-tester-bot.md) — `bots/beta-tester-bot.md`
-- [bi-dashboard.md](../bots/bi-dashboard.md) — `bots/bi-dashboard.md`
-- [bill-reminder.md](../bots/bill-reminder.md) — `bots/bill-reminder.md`
-- [bim-coordinator.md](../bots/bim-coordinator.md) — `bots/bim-coordinator.md`
-- [blindspot-detector.md](../bots/blindspot-detector.md) — `bots/blindspot-detector.md`
-- [blockchain-analytics.md](../bots/blockchain-analytics.md) — `bots/blockchain-analytics.md`
-- [blog-writer.md](../bots/blog-writer.md) — `bots/blog-writer.md`
-- [blueprint-analyzer.md](../bots/blueprint-analyzer.md) — `bots/blueprint-analyzer.md`
-- [bond-income.md](../bots/bond-income.md) — `bots/bond-income.md`
-- [books-app-bot.md](../bots/books-app-bot.md) — `bots/books-app-bot.md`
-- [bottleneck-predictor.md](../bots/bottleneck-predictor.md) — `bots/bottleneck-predictor.md`
-- [brand-builder.md](../bots/brand-builder.md) — `bots/brand-builder.md`
-- [brand-guidelines.md](../bots/brand-guidelines.md) — `bots/brand-guidelines.md`
-- [brand-impersonation.md](../bots/brand-impersonation.md) — `bots/brand-impersonation.md`
-- [brand-perception-monitor.md](../bots/brand-perception-monitor.md) — `bots/brand-perception-monitor.md`
-- [brand-perception-steer.md](../bots/brand-perception-steer.md) — `bots/brand-perception-steer.md`
-- [brand-protector.md](../bots/brand-protector.md) — `bots/brand-protector.md`
-- [brand-trust-monitor.md](../bots/brand-trust-monitor.md) — `bots/brand-trust-monitor.md`
-- [brand-voice.md](../bots/brand-voice.md) — `bots/brand-voice.md`
-- [btc-wallet.md](../bots/btc-wallet.md) — `bots/btc-wallet.md`
-- [buddy-bot.md](../bots/buddy-bot.md) — `bots/buddy-bot.md`
-- [buddy-code-replicator.md](../bots/buddy-code-replicator.md) — `bots/buddy-code-replicator.md`
-- [buddy-library-indexer.md](../bots/buddy-library-indexer.md) — `bots/buddy-library-indexer.md`
-- [buddy-self-teacher.md](../bots/buddy-self-teacher.md) — `bots/buddy-self-teacher.md`
-- [buddy-tool-builder.md](../bots/buddy-tool-builder.md) — `bots/buddy-tool-builder.md`
-- [budget-allocation-ai.md](../bots/budget-allocation-ai.md) — `bots/budget-allocation-ai.md`
-- [budget-realloc-ai.md](../bots/budget-realloc-ai.md) — `bots/budget-realloc-ai.md`
-- [budget-trip.md](../bots/budget-trip.md) — `bots/budget-trip.md`
-- [building-automation.md](../bots/building-automation.md) — `bots/building-automation.md`
-- [business-card-scanner.md](../bots/business-card-scanner.md) — `bots/business-card-scanner.md`
-- [business-loan.md](../bots/business-loan.md) — `bots/business-loan.md`
-- [business-plan-gen.md](../bots/business-plan-gen.md) — `bots/business-plan-gen.md`
-- [cac-optimizer.md](../bots/cac-optimizer.md) — `bots/cac-optimizer.md`
-- [campaign-alignment-opt.md](../bots/campaign-alignment-opt.md) — `bots/campaign-alignment-opt.md`
-- [campaign-controller.md](../bots/campaign-controller.md) — `bots/campaign-controller.md`
-- [campaign-roi-analyzer.md](../bots/campaign-roi-analyzer.md) — `bots/campaign-roi-analyzer.md`
-- [campaign-roi.md](../bots/campaign-roi.md) — `bots/campaign-roi.md`
-- [capacity-planner.md](../bots/capacity-planner.md) — `bots/capacity-planner.md`
-- [capex-opex-engine.md](../bots/capex-opex-engine.md) — `bots/capex-opex-engine.md`
-- [capital-alloc-ai.md](../bots/capital-alloc-ai.md) — `bots/capital-alloc-ai.md`
-- [capital-alloc-optimizer.md](../bots/capital-alloc-optimizer.md) — `bots/capital-alloc-optimizer.md`
-- [capital-sustainability.md](../bots/capital-sustainability.md) — `bots/capital-sustainability.md`
-- [captcha-handler.md](../bots/captcha-handler.md) — `bots/captcha-handler.md`
-- [case-manager.md](../bots/case-manager.md) — `bots/case-manager.md`
-- [case-study.md](../bots/case-study.md) — `bots/case-study.md`
-- [cashback-tracker.md](../bots/cashback-tracker.md) — `bots/cashback-tracker.md`
-- [cashflow-stress-test.md](../bots/cashflow-stress-test.md) — `bots/cashflow-stress-test.md`
-- [catalog-manager.md](../bots/catalog-manager.md) — `bots/catalog-manager.md`
-- [catering-coordinator.md](../bots/catering-coordinator.md) — `bots/catering-coordinator.md`
-- [change-manager.md](../bots/change-manager.md) — `bots/change-manager.md`
-- [change-order-mgr.md](../bots/change-order-mgr.md) — `bots/change-order-mgr.md`
-- [channel-planner.md](../bots/channel-planner.md) — `bots/channel-planner.md`
-- [chargeback-mgr.md](../bots/chargeback-mgr.md) — `bots/chargeback-mgr.md`
-- [chatbot-builder.md](../bots/chatbot-builder.md) — `bots/chatbot-builder.md`
-- [chemical-inventory.md](../bots/chemical-inventory.md) — `bots/chemical-inventory.md`
-- [chronic-care-mgr.md](../bots/chronic-care-mgr.md) — `bots/chronic-care-mgr.md`
-- [churn-mitigation.md](../bots/churn-mitigation.md) — `bots/churn-mitigation.md`
-- [churn-predictor-bot.md](../bots/churn-predictor-bot.md) — `bots/churn-predictor-bot.md`
-- [citation-formatter.md](../bots/citation-formatter.md) — `bots/citation-formatter.md`
-- [class-scheduler.md](../bots/class-scheduler.md) — `bots/class-scheduler.md`
-- [classroom-behavior.md](../bots/classroom-behavior.md) — `bots/classroom-behavior.md`
-- [client-billing.md](../bots/client-billing.md) — `bots/client-billing.md`
-- [client-intake-care.md](../bots/client-intake-care.md) — `bots/client-intake-care.md`
-- [client-portal.md](../bots/client-portal.md) — `bots/client-portal.md`
-- [client-satisfaction.md](../bots/client-satisfaction.md) — `bots/client-satisfaction.md`
-- [client-success.md](../bots/client-success.md) — `bots/client-success.md`
-- [clinical-decision.md](../bots/clinical-decision.md) — `bots/clinical-decision.md`
-- [clinical-trial-mgr.md](../bots/clinical-trial-mgr.md) — `bots/clinical-trial-mgr.md`
-- [cloud-scaler.md](../bots/cloud-scaler.md) — `bots/cloud-scaler.md`
-- [clv-anomaly-detector.md](../bots/clv-anomaly-detector.md) — `bots/clv-anomaly-detector.md`
-- [clv-predictor.md](../bots/clv-predictor.md) — `bots/clv-predictor.md`
-- [cmms-analytics-elite.md](../bots/cmms-analytics-elite.md) — `bots/cmms-analytics-elite.md`
-- [cnc-optimizer.md](../bots/cnc-optimizer.md) — `bots/cnc-optimizer.md`
-- [code-architect.md](../bots/code-architect.md) — `bots/code-architect.md`
-- [code-reader.md](../bots/code-reader.md) — `bots/code-reader.md`
-- [code-review-ai.md](../bots/code-review-ai.md) — `bots/code-review-ai.md`
-- [cohort-segmentation.md](../bots/cohort-segmentation.md) — `bots/cohort-segmentation.md`
-- [cold-chain-monitor.md](../bots/cold-chain-monitor.md) — `bots/cold-chain-monitor.md`
-- [cold-email-engine.md](../bots/cold-email-engine.md) — `bots/cold-email-engine.md`
-- [college-readiness.md](../bots/college-readiness.md) — `bots/college-readiness.md`
-- [color-palette.md](../bots/color-palette.md) — `bots/color-palette.md`
-- [commercial-scanner.md](../bots/commercial-scanner.md) — `bots/commercial-scanner.md`
-- [commodity-trader.md](../bots/commodity-trader.md) — `bots/commodity-trader.md`
-- [comms-coordinator.md](../bots/comms-coordinator.md) — `bots/comms-coordinator.md`
-- [community-health-elite.md](../bots/community-health-elite.md) — `bots/community-health-elite.md`
-- [competitive-benchmark.md](../bots/competitive-benchmark.md) — `bots/competitive-benchmark.md`
-- [competitive-intel.md](../bots/competitive-intel.md) — `bots/competitive-intel.md`
-- [competitor-monitor.md](../bots/competitor-monitor.md) — `bots/competitor-monitor.md`
-- [competitor-narrative.md](../bots/competitor-narrative.md) — `bots/competitor-narrative.md`
-- [compliance-auditor.md](../bots/compliance-auditor.md) — `bots/compliance-auditor.md`
-- [compliance-automation.md](../bots/compliance-automation.md) — `bots/compliance-automation.md`
-- [compliance-kpi-monitor.md](../bots/compliance-kpi-monitor.md) — `bots/compliance-kpi-monitor.md`
-- [compliance-mfg.md](../bots/compliance-mfg.md) — `bots/compliance-mfg.md`
-- [compliance-scanner.md](../bots/compliance-scanner.md) — `bots/compliance-scanner.md`
-- [compliance-trend-forecast.md](../bots/compliance-trend-forecast.md) — `bots/compliance-trend-forecast.md`
-- [component-library.md](../bots/component-library.md) — `bots/component-library.md`
-- [concrete-mix-ai.md](../bots/concrete-mix-ai.md) — `bots/concrete-mix-ai.md`
-- [consequence-simulator.md](../bots/consequence-simulator.md) — `bots/consequence-simulator.md`
-- [construction-analytics-elite.md](../bots/construction-analytics-elite.md) — `bots/construction-analytics-elite.md`
-- [construction-budget.md](../bots/construction-budget.md) — `bots/construction-budget.md`
-- [construction-estimator.md](../bots/construction-estimator.md) — `bots/construction-estimator.md`
-- [consulting-proposal.md](../bots/consulting-proposal.md) — `bots/consulting-proposal.md`
-- [container-mgr.md](../bots/container-mgr.md) — `bots/container-mgr.md`
-- [content-analytics.md](../bots/content-analytics.md) — `bots/content-analytics.md`
-- [content-calendar.md](../bots/content-calendar.md) — `bots/content-calendar.md`
-- [contingency-planner.md](../bots/contingency-planner.md) — `bots/contingency-planner.md`
-- [continuous-task-opt.md](../bots/continuous-task-opt.md) — `bots/continuous-task-opt.md`
-- [contract-admin.md](../bots/contract-admin.md) — `bots/contract-admin.md`
-- [contract-lifecycle.md](../bots/contract-lifecycle.md) — `bots/contract-lifecycle.md`
-- [contract-loophole.md](../bots/contract-loophole.md) — `bots/contract-loophole.md`
-- [contract-manager.md](../bots/contract-manager.md) — `bots/contract-manager.md`
-- [contractual-risk-sim.md](../bots/contractual-risk-sim.md) — `bots/contractual-risk-sim.md`
-- [conversion-funnel.md](../bots/conversion-funnel.md) — `bots/conversion-funnel.md`
-- [coordinated-attack-sim.md](../bots/coordinated-attack-sim.md) — `bots/coordinated-attack-sim.md`
-- [copywriting-ai.md](../bots/copywriting-ai.md) — `bots/copywriting-ai.md`
-- [cosmetology-license.md](../bots/cosmetology-license.md) — `bots/cosmetology-license.md`
-- [cost-consolidation.md](../bots/cost-consolidation.md) — `bots/cost-consolidation.md`
-- [cost-reduction-engine.md](../bots/cost-reduction-engine.md) — `bots/cost-reduction-engine.md`
-- [coupon-aggregator.md](../bots/coupon-aggregator.md) — `bots/coupon-aggregator.md`
-- [coze-agent.md](../bots/coze-agent.md) — `bots/coze-agent.md`
-- [crane-operations.md](../bots/crane-operations.md) — `bots/crane-operations.md`
-- [crash-reporter-bot.md](../bots/crash-reporter-bot.md) — `bots/crash-reporter-bot.md`
-- [creative-analytics-elite.md](../bots/creative-analytics-elite.md) — `bots/creative-analytics-elite.md`
-- [creative-brief-gen.md](../bots/creative-brief-gen.md) — `bots/creative-brief-gen.md`
-- [creative-tester.md](../bots/creative-tester.md) — `bots/creative-tester.md`
-- [creative-writer.md](../bots/creative-writer.md) — `bots/creative-writer.md`
-- [credentialing-ai.md](../bots/credentialing-ai.md) — `bots/credentialing-ai.md`
-- [credit-optimizer.md](../bots/credit-optimizer.md) — `bots/credit-optimizer.md`
-- [credit-underwriter.md](../bots/credit-underwriter.md) — `bots/credit-underwriter.md`
-- [crewai-agent.md](../bots/crewai-agent.md) — `bots/crewai-agent.md`
-- [crisis-hotline.md](../bots/crisis-hotline.md) — `bots/crisis-hotline.md`
-- [crisis-management.md](../bots/crisis-management.md) — `bots/crisis-management.md`
-- [crm-exporter.md](../bots/crm-exporter.md) — `bots/crm-exporter.md`
-- [cro-engine.md](../bots/cro-engine.md) — `bots/cro-engine.md`
-- [crop-planner.md](../bots/crop-planner.md) — `bots/crop-planner.md`
-- [cross-border-ma.md](../bots/cross-border-ma.md) — `bots/cross-border-ma.md`
-- [cross-border-pay.md](../bots/cross-border-pay.md) — `bots/cross-border-pay.md`
-- [cross-border-payments.md](../bots/cross-border-payments.md) — `bots/cross-border-payments.md`
-- [cross-border-task-opt.md](../bots/cross-border-task-opt.md) — `bots/cross-border-task-opt.md`
-- [cross-chain-bridge.md](../bots/cross-chain-bridge.md) — `bots/cross-chain-bridge.md`
-- [cross-continent-redundancy.md](../bots/cross-continent-redundancy.md) — `bots/cross-continent-redundancy.md`
-- [cross-dept-harmonizer.md](../bots/cross-dept-harmonizer.md) — `bots/cross-dept-harmonizer.md`
-- [cross-entity-governance.md](../bots/cross-entity-governance.md) — `bots/cross-entity-governance.md`
-- [cross-industry-influence.md](../bots/cross-industry-influence.md) — `bots/cross-industry-influence.md`
-- [cross-jurisdiction-compliance.md](../bots/cross-jurisdiction-compliance.md) — `bots/cross-jurisdiction-compliance.md`
-- [cross-region-deploy.md](../bots/cross-region-deploy.md) — `bots/cross-region-deploy.md`
-- [cross-sell-engine.md](../bots/cross-sell-engine.md) — `bots/cross-sell-engine.md`
-- [cross-team-efficiency.md](../bots/cross-team-efficiency.md) — `bots/cross-team-efficiency.md`
-- [cross-tenant-correlation.md](../bots/cross-tenant-correlation.md) — `bots/cross-tenant-correlation.md`
-- [crowd-management.md](../bots/crowd-management.md) — `bots/crowd-management.md`
-- [crypto-compliance.md](../bots/crypto-compliance.md) — `bots/crypto-compliance.md`
-- [crypto-fund-mgr.md](../bots/crypto-fund-mgr.md) — `bots/crypto-fund-mgr.md`
-- [crypto-news.md](../bots/crypto-news.md) — `bots/crypto-news.md`
-- [crypto-security.md](../bots/crypto-security.md) — `bots/crypto-security.md`
-- [crypto-staking.md](../bots/crypto-staking.md) — `bots/crypto-staking.md`
-- [crypto-tax.md](../bots/crypto-tax.md) — `bots/crypto-tax.md`
-- [crypto-trading.md](../bots/crypto-trading.md) — `bots/crypto-trading.md`
-- [cultural-intel.md](../bots/cultural-intel.md) — `bots/cultural-intel.md`
-- [currency-hedging.md](../bots/currency-hedging.md) — `bots/currency-hedging.md`
-- [curriculum-mapper.md](../bots/curriculum-mapper.md) — `bots/curriculum-mapper.md`
-- [customer-data.md](../bots/customer-data.md) — `bots/customer-data.md`
-- [customer-discovery.md](../bots/customer-discovery.md) — `bots/customer-discovery.md`
-- [customer-segmentation.md](../bots/customer-segmentation.md) — `bots/customer-segmentation.md`
-- [customs-clearance.md](../bots/customs-clearance.md) — `bots/customs-clearance.md`
-- [customs-tariffs.md](../bots/customs-tariffs.md) — `bots/customs-tariffs.md`
-- [cyber-physical.md](../bots/cyber-physical.md) — `bots/cyber-physical.md`
-- [cyberattack-predictor.md](../bots/cyberattack-predictor.md) — `bots/cyberattack-predictor.md`
-- [cybersecurity-mil.md](../bots/cybersecurity-mil.md) — `bots/cybersecurity-mil.md`
-- [daily-report-gen.md](../bots/daily-report-gen.md) — `bots/daily-report-gen.md`
-- [dairy-manager.md](../bots/dairy-manager.md) — `bots/dairy-manager.md`
-- [dao-governance.md](../bots/dao-governance.md) — `bots/dao-governance.md`
-- [dark-web-monitor.md](../bots/dark-web-monitor.md) — `bots/dark-web-monitor.md`
-- [data-analysis-sci.md](../bots/data-analysis-sci.md) — `bots/data-analysis-sci.md`
-- [data-catalog.md](../bots/data-catalog.md) — `bots/data-catalog.md`
-- [data-cleaner.md](../bots/data-cleaner.md) — `bots/data-cleaner.md`
-- [data-governance.md](../bots/data-governance.md) — `bots/data-governance.md`
-- [data-lake.md](../bots/data-lake.md) — `bots/data-lake.md`
-- [data-monetization.md](../bots/data-monetization.md) — `bots/data-monetization.md`
-- [data-quality-engine.md](../bots/data-quality-engine.md) — `bots/data-quality-engine.md`
-- [data-quality.md](../bots/data-quality.md) — `bots/data-quality.md`
-- [data-scientist.md](../bots/data-scientist.md) — `bots/data-scientist.md`
-- [data-sync.md](../bots/data-sync.md) — `bots/data-sync.md`
-- [data-warehouse.md](../bots/data-warehouse.md) — `bots/data-warehouse.md`
-- [db-designer.md](../bots/db-designer.md) — `bots/db-designer.md`
-- [deal-intelligence.md](../bots/deal-intelligence.md) — `bots/deal-intelligence.md`
-- [debt-payoff.md](../bots/debt-payoff.md) — `bots/debt-payoff.md`
-- [debug-detective.md](../bots/debug-detective.md) — `bots/debug-detective.md`
-- [decision-confidence.md](../bots/decision-confidence.md) — `bots/decision-confidence.md`
-- [decision-validator.md](../bots/decision-validator.md) — `bots/decision-validator.md`
-- [deep-link-mgr.md](../bots/deep-link-mgr.md) — `bots/deep-link-mgr.md`
-- [deep-research-agent.md](../bots/deep-research-agent.md) — `bots/deep-research-agent.md`
-- [defense-analytics-elite.md](../bots/defense-analytics-elite.md) — `bots/defense-analytics-elite.md`
-- [defi-yield.md](../bots/defi-yield.md) — `bots/defi-yield.md`
-- [deliverability-mgr.md](../bots/deliverability-mgr.md) — `bots/deliverability-mgr.md`
-- [deliverable-tracker.md](../bots/deliverable-tracker.md) — `bots/deliverable-tracker.md`
-- [delivery-board.md](../bots/delivery-board.md) — `bots/delivery-board.md`
-- [delivery-integration.md](../bots/delivery-integration.md) — `bots/delivery-integration.md`
-- [delivery-rating.md](../bots/delivery-rating.md) — `bots/delivery-rating.md`
-- [demand-fluctuation.md](../bots/demand-fluctuation.md) — `bots/demand-fluctuation.md`
-- [demand-forecaster.md](../bots/demand-forecaster.md) — `bots/demand-forecaster.md`
-- [demand-planner.md](../bots/demand-planner.md) — `bots/demand-planner.md`
-- [deployment-checklist.md](../bots/deployment-checklist.md) — `bots/deployment-checklist.md`
-- [deployment-manager.md](../bots/deployment-manager.md) — `bots/deployment-manager.md`
-- [deployment-mgr.md](../bots/deployment-mgr.md) — `bots/deployment-mgr.md`
-- [derivatives-strategy.md](../bots/derivatives-strategy.md) — `bots/derivatives-strategy.md`
-- [devin-agent.md](../bots/devin-agent.md) — `bots/devin-agent.md`
-- [devops-analytics-elite.md](../bots/devops-analytics-elite.md) — `bots/devops-analytics-elite.md`
-- [digital-franchise.md](../bots/digital-franchise.md) — `bots/digital-franchise.md`
-- [disability-services.md](../bots/disability-services.md) — `bots/disability-services.md`
-- [disaster-recovery.md](../bots/disaster-recovery.md) — `bots/disaster-recovery.md`
-- [disaster-response-coord.md](../bots/disaster-response-coord.md) — `bots/disaster-response-coord.md`
-- [disaster-sim-multi-region.md](../bots/disaster-sim-multi-region.md) — `bots/disaster-sim-multi-region.md`
-- [disclosure-checker.md](../bots/disclosure-checker.md) — `bots/disclosure-checker.md`
-- [discount-dominator.md](../bots/discount-dominator.md) — `bots/discount-dominator.md`
-- [dispatch-center.md](../bots/dispatch-center.md) — `bots/dispatch-center.md`
-- [dispute-detector.md](../bots/dispute-detector.md) — `bots/dispute-detector.md`
-- [distressed-asset.md](../bots/distressed-asset.md) — `bots/distressed-asset.md`
-- [district-analytics-elite.md](../bots/district-analytics-elite.md) — `bots/district-analytics-elite.md`
-- [dividend-investor.md](../bots/dividend-investor.md) — `bots/dividend-investor.md`
-- [docs-generator.md](../bots/docs-generator.md) — `bots/docs-generator.md`
-- [document-manager.md](../bots/document-manager.md) — `bots/document-manager.md`
-- [document-processor.md](../bots/document-processor.md) — `bots/document-processor.md`
-- [donation-tracker.md](../bots/donation-tracker.md) — `bots/donation-tracker.md`
-- [dr-simulation.md](../bots/dr-simulation.md) — `bots/dr-simulation.md`
-- [dreambot.md](../bots/dreambot.md) — `bots/dreambot.md`
-- [drift-detector.md](../bots/drift-detector.md) — `bots/drift-detector.md`
-- [driver-compliance.md](../bots/driver-compliance.md) — `bots/driver-compliance.md`
-- [driver-training-ai.md](../bots/driver-training-ai.md) — `bots/driver-training-ai.md`
-- [drone-scouting.md](../bots/drone-scouting.md) — `bots/drone-scouting.md`
-- [drone-security.md](../bots/drone-security.md) — `bots/drone-security.md`
-- [dropshipping-engine.md](../bots/dropshipping-engine.md) — `bots/dropshipping-engine.md`
-- [drug-discovery-ai.md](../bots/drug-discovery-ai.md) — `bots/drug-discovery-ai.md`
-- [dynamic-pricing.md](../bots/dynamic-pricing.md) — `bots/dynamic-pricing.md`
-- [edtech-evaluator.md](../bots/edtech-evaluator.md) — `bots/edtech-evaluator.md`
-- [education-app-bot.md](../bots/education-app-bot.md) — `bots/education-app-bot.md`
-- [ehr-migration.md](../bots/ehr-migration.md) — `bots/ehr-migration.md`
-- [elder-care.md](../bots/elder-care.md) — `bots/elder-care.md`
-- [electrical-inspector.md](../bots/electrical-inspector.md) — `bots/electrical-inspector.md`
-- [elevator-maint.md](../bots/elevator-maint.md) — `bots/elevator-maint.md`
-- [email-automation.md](../bots/email-automation.md) — `bots/email-automation.md`
-- [email-newsletter.md](../bots/email-newsletter.md) — `bots/email-newsletter.md`
-- [embedded-finance.md](../bots/embedded-finance.md) — `bots/embedded-finance.md`
-- [emergency-dispatch.md](../bots/emergency-dispatch.md) — `bots/emergency-dispatch.md`
-- [emergency-triage.md](../bots/emergency-triage.md) — `bots/emergency-triage.md`
-- [emerging-pattern-detector.md](../bots/emerging-pattern-detector.md) — `bots/emerging-pattern-detector.md`
-- [emerging-trend-detector.md](../bots/emerging-trend-detector.md) — `bots/emerging-trend-detector.md`
-- [empire-monitor.md](../bots/empire-monitor.md) — `bots/empire-monitor.md`
-- [employee-directory.md](../bots/employee-directory.md) — `bots/employee-directory.md`
-- [energy-auditor.md](../bots/energy-auditor.md) — `bots/energy-auditor.md`
-- [energy-optimizer.md](../bots/energy-optimizer.md) — `bots/energy-optimizer.md`
-- [enrollment-forecast.md](../bots/enrollment-forecast.md) — `bots/enrollment-forecast.md`
-- [enterprise-ethics-score.md](../bots/enterprise-ethics-score.md) — `bots/enterprise-ethics-score.md`
-- [enterprise-policy-auto.md](../bots/enterprise-policy-auto.md) — `bots/enterprise-policy-auto.md`
-- [entertainment-app-bot.md](../bots/entertainment-app-bot.md) — `bots/entertainment-app-bot.md`
-- [equipment-account.md](../bots/equipment-account.md) — `bots/equipment-account.md`
-- [equipment-tracker.md](../bots/equipment-tracker.md) — `bots/equipment-tracker.md`
-- [esg-optimizer.md](../bots/esg-optimizer.md) — `bots/esg-optimizer.md`
-- [etf-rotator.md](../bots/etf-rotator.md) — `bots/etf-rotator.md`
-- [eth-defi.md](../bots/eth-defi.md) — `bots/eth-defi.md`
-- [ethics-violation-detector.md](../bots/ethics-violation-detector.md) — `bots/ethics-violation-detector.md`
-- [etl-pipeline.md](../bots/etl-pipeline.md) — `bots/etl-pipeline.md`
-- [eval-card.md](../bots/eval-card.md) — `bots/eval-card.md`
-- [event-production.md](../bots/event-production.md) — `bots/event-production.md`
-- [exchange-1031.md](../bots/exchange-1031.md) — `bots/exchange-1031.md`
-- [executive-protection.md](../bots/executive-protection.md) — `bots/executive-protection.md`
-- [expense-anomaly-ai.md](../bots/expense-anomaly-ai.md) — `bots/expense-anomaly-ai.md`
-- [expense-reporter.md](../bots/expense-reporter.md) — `bots/expense-reporter.md`
-- [experiment-tracker.md](../bots/experiment-tracker.md) — `bots/experiment-tracker.md`
-- [export-docs.md](../bots/export-docs.md) — `bots/export-docs.md`
-- [facilities-request.md](../bots/facilities-request.md) — `bots/facilities-request.md`
-- [fairness-auditor.md](../bots/fairness-auditor.md) — `bots/fairness-auditor.md`
-- [farm-accounting.md](../bots/farm-accounting.md) — `bots/farm-accounting.md`
-- [farm-safety-check.md](../bots/farm-safety-check.md) — `bots/farm-safety-check.md`
-- [feature-adoption.md](../bots/feature-adoption.md) — `bots/feature-adoption.md`
-- [feature-flag-mgr.md](../bots/feature-flag-mgr.md) — `bots/feature-flag-mgr.md`
-- [feature-flag.md](../bots/feature-flag.md) — `bots/feature-flag.md`
-- [feature-store.md](../bots/feature-store.md) — `bots/feature-store.md`
-- [feedback-sentiment.md](../bots/feedback-sentiment.md) — `bots/feedback-sentiment.md`
-- [fertilizer-calc.md](../bots/fertilizer-calc.md) — `bots/fertilizer-calc.md`
-- [field-log.md](../bots/field-log.md) — `bots/field-log.md`
-- [finance-app-bot.md](../bots/finance-app-bot.md) — `bots/finance-app-bot.md`
-- [financial-dashboard-gen.md](../bots/financial-dashboard-gen.md) — `bots/financial-dashboard-gen.md`
-- [financial-impact-sim.md](../bots/financial-impact-sim.md) — `bots/financial-impact-sim.md`
-- [financial-kpi-auto.md](../bots/financial-kpi-auto.md) — `bots/financial-kpi-auto.md`
-- [financial-literacy.md](../bots/financial-literacy.md) — `bots/financial-literacy.md`
-- [financial-resilience-index.md](../bots/financial-resilience-index.md) — `bots/financial-resilience-index.md`
-- [financial-scenario-modeler.md](../bots/financial-scenario-modeler.md) — `bots/financial-scenario-modeler.md`
-- [finetune-orchestrator.md](../bots/finetune-orchestrator.md) — `bots/finetune-orchestrator.md`
-- [fire-investigation.md](../bots/fire-investigation.md) — `bots/fire-investigation.md`
-- [fire-safety-ai.md](../bots/fire-safety-ai.md) — `bots/fire-safety-ai.md`
-- [fire-sprinkler.md](../bots/fire-sprinkler.md) — `bots/fire-sprinkler.md`
-- [fitness-military.md](../bots/fitness-military.md) — `bots/fitness-military.md`
-- [fitness-trainer.md](../bots/fitness-trainer.md) — `bots/fitness-trainer.md`
-- [fleet-admin.md](../bots/fleet-admin.md) — `bots/fleet-admin.md`
-- [fleet-tracker.md](../bots/fleet-tracker.md) — `bots/fleet-tracker.md`
-- [font-manager.md](../bots/font-manager.md) — `bots/font-manager.md`
-- [food-analytics-elite.md](../bots/food-analytics-elite.md) — `bots/food-analytics-elite.md`
-- [food-bank-ops.md](../bots/food-bank-ops.md) — `bots/food-bank-ops.md`
-- [food-cost-ctrl.md](../bots/food-cost-ctrl.md) — `bots/food-cost-ctrl.md`
-- [food-drink-app-bot.md](../bots/food-drink-app-bot.md) — `bots/food-drink-app-bot.md`
-- [food-inventory.md](../bots/food-inventory.md) — `bots/food-inventory.md`
-- [food-truck-ops.md](../bots/food-truck-ops.md) — `bots/food-truck-ops.md`
-- [foreclosure-finder.md](../bots/foreclosure-finder.md) — `bots/foreclosure-finder.md`
-- [forex-trader.md](../bots/forex-trader.md) — `bots/forex-trader.md`
-- [form-automation.md](../bots/form-automation.md) — `bots/form-automation.md`
-- [franchise-compliance.md](../bots/franchise-compliance.md) — `bots/franchise-compliance.md`
-- [franchise-launcher.md](../bots/franchise-launcher.md) — `bots/franchise-launcher.md`
-- [franchise-ops.md](../bots/franchise-ops.md) — `bots/franchise-ops.md`
-- [franchise-packager.md](../bots/franchise-packager.md) — `bots/franchise-packager.md`
-- [fraud-detection-pay.md](../bots/fraud-detection-pay.md) — `bots/fraud-detection-pay.md`
-- [fraud-ring-detector.md](../bots/fraud-ring-detector.md) — `bots/fraud-ring-detector.md`
-- [fraud-shield.md](../bots/fraud-shield.md) — `bots/fraud-shield.md`
-- [freebie-finder.md](../bots/freebie-finder.md) — `bots/freebie-finder.md`
-- [freight-broker.md](../bots/freight-broker.md) — `bots/freight-broker.md`
-- [fuel-optimizer.md](../bots/fuel-optimizer.md) — `bots/fuel-optimizer.md`
-- [funding-finder.md](../bots/funding-finder.md) — `bots/funding-finder.md`
-- [funnel-optimizer.md](../bots/funnel-optimizer.md) — `bots/funnel-optimizer.md`
-- [fx-arbitrage.md](../bots/fx-arbitrage.md) — `bots/fx-arbitrage.md`
-- [game-ai-player.md](../bots/game-ai-player.md) — `bots/game-ai-player.md`
-- [game-analytics.md](../bots/game-analytics.md) — `bots/game-analytics.md`
-- [game-coach.md](../bots/game-coach.md) — `bots/game-coach.md`
-- [games-app-bot.md](../bots/games-app-bot.md) — `bots/games-app-bot.md`
-- [gamification-engine.md](../bots/gamification-engine.md) — `bots/gamification-engine.md`
-- [gaming-titan.md](../bots/gaming-titan.md) — `bots/gaming-titan.md`
-- [gas-tracker.md](../bots/gas-tracker.md) — `bots/gas-tracker.md`
-- [generator-monitor.md](../bots/generator-monitor.md) — `bots/generator-monitor.md`
-- [genomics-pipeline.md](../bots/genomics-pipeline.md) — `bots/genomics-pipeline.md`
-- [geo-load-sim.md](../bots/geo-load-sim.md) — `bots/geo-load-sim.md`
-- [geo-perf-analytics.md](../bots/geo-perf-analytics.md) — `bots/geo-perf-analytics.md`
-- [geo-resiliency-index.md](../bots/geo-resiliency-index.md) — `bots/geo-resiliency-index.md`
-- [geospatial.md](../bots/geospatial.md) — `bots/geospatial.md`
-- [ghost-kitchen.md](../bots/ghost-kitchen.md) — `bots/ghost-kitchen.md`
-- [git-workflow.md](../bots/git-workflow.md) — `bots/git-workflow.md`
-- [global-availability.md](../bots/global-availability.md) — `bots/global-availability.md`
-- [global-bot-network.md](../bots/global-bot-network.md) — `bots/global-bot-network.md`
-- [global-compliance.md](../bots/global-compliance.md) — `bots/global-compliance.md`
-- [global-influence-index.md](../bots/global-influence-index.md) — `bots/global-influence-index.md`
-- [global-ip.md](../bots/global-ip.md) — `bots/global-ip.md`
-- [global-outage-estimator.md](../bots/global-outage-estimator.md) — `bots/global-outage-estimator.md`
-- [global-redundancy-alert.md](../bots/global-redundancy-alert.md) — `bots/global-redundancy-alert.md`
-- [global-supply-chain.md](../bots/global-supply-chain.md) — `bots/global-supply-chain.md`
-- [go-to-market.md](../bots/go-to-market.md) — `bots/go-to-market.md`
-- [god-mode-bot.md](../bots/god-mode-bot.md) — `bots/god-mode-bot.md`
-- [gov-contract-bot.md](../bots/gov-contract-bot.md) — `bots/gov-contract-bot.md`
-- [governance-anomaly.md](../bots/governance-anomaly.md) — `bots/governance-anomaly.md`
-- [governance-dashboard.md](../bots/governance-dashboard.md) — `bots/governance-dashboard.md`
-- [gpt-engineer-agent.md](../bots/gpt-engineer-agent.md) — `bots/gpt-engineer-agent.md`
-- [grain-marketing.md](../bots/grain-marketing.md) — `bots/grain-marketing.md`
-- [grant-finder.md](../bots/grant-finder.md) — `bots/grant-finder.md`
-- [grant-tracker-social.md](../bots/grant-tracker-social.md) — `bots/grant-tracker-social.md`
-- [grant-writer-edu.md](../bots/grant-writer-edu.md) — `bots/grant-writer-edu.md`
-- [grant-writer-sci.md](../bots/grant-writer-sci.md) — `bots/grant-writer-sci.md`
-- [graphic-design-mgr.md](../bots/graphic-design-mgr.md) — `bots/graphic-design-mgr.md`
-- [greenhouse-controller.md](../bots/greenhouse-controller.md) — `bots/greenhouse-controller.md`
-- [guard-scheduling.md](../bots/guard-scheduling.md) — `bots/guard-scheduling.md`
-- [hair-color-formula.md](../bots/hair-color-formula.md) — `bots/hair-color-formula.md`
-- [harvest-planner.md](../bots/harvest-planner.md) — `bots/harvest-planner.md`
-- [health-analytics-elite.md](../bots/health-analytics-elite.md) — `bots/health-analytics-elite.md`
-- [health-compliance.md](../bots/health-compliance.md) — `bots/health-compliance.md`
-- [health-fitness-app-bot.md](../bots/health-fitness-app-bot.md) — `bots/health-fitness-app-bot.md`
-- [health-inspection.md](../bots/health-inspection.md) — `bots/health-inspection.md`
-- [hedge-fund-strategy.md](../bots/hedge-fund-strategy.md) — `bots/hedge-fund-strategy.md`
-- [hft-market-maker.md](../bots/hft-market-maker.md) — `bots/hft-market-maker.md`
-- [home-buyer-bot.md](../bots/home-buyer-bot.md) — `bots/home-buyer-bot.md`
-- [home-maint-checklist.md](../bots/home-maint-checklist.md) — `bots/home-maint-checklist.md`
-- [hotel-room-service.md](../bots/hotel-room-service.md) — `bots/hotel-room-service.md`
-- [housing-services.md](../bots/housing-services.md) — `bots/housing-services.md`
-- [hr-onboarding.md](../bots/hr-onboarding.md) — `bots/hr-onboarding.md`
-- [hustle-finder-bot.md](../bots/hustle-finder-bot.md) — `bots/hustle-finder-bot.md`
-- [hvac-diagnostic.md](../bots/hvac-diagnostic.md) — `bots/hvac-diagnostic.md`
-- [hyper-resilient-defense.md](../bots/hyper-resilient-defense.md) — `bots/hyper-resilient-defense.md`
-- [hyper-resilient-mode.md](../bots/hyper-resilient-mode.md) — `bots/hyper-resilient-mode.md`
-- [icp-builder.md](../bots/icp-builder.md) — `bots/icp-builder.md`
-- [idea-validator.md](../bots/idea-validator.md) — `bots/idea-validator.md`
-- [idempotency-check.md](../bots/idempotency-check.md) — `bots/idempotency-check.md`
-- [idle-time-minimizer.md](../bots/idle-time-minimizer.md) — `bots/idle-time-minimizer.md`
-- [iep-manager.md](../bots/iep-manager.md) — `bots/iep-manager.md`
-- [illustration-mgr.md](../bots/illustration-mgr.md) — `bots/illustration-mgr.md`
-- [immersive-xr.md](../bots/immersive-xr.md) — `bots/immersive-xr.md`
-- [immigrant-services.md](../bots/immigrant-services.md) — `bots/immigrant-services.md`
-- [import-export.md](../bots/import-export.md) — `bots/import-export.md`
-- [improvement-engine.md](../bots/improvement-engine.md) — `bots/improvement-engine.md`
-- [in-app-purchase-opt.md](../bots/in-app-purchase-opt.md) — `bots/in-app-purchase-opt.md`
-- [incident-reporter.md](../bots/incident-reporter.md) — `bots/incident-reporter.md`
-- [incident-response-auto.md](../bots/incident-response-auto.md) — `bots/incident-response-auto.md`
-- [influence-gap-detector.md](../bots/influence-gap-detector.md) — `bots/influence-gap-detector.md`
-- [influence-mapping.md](../bots/influence-mapping.md) — `bots/influence-mapping.md`
-- [influence-network-opt.md](../bots/influence-network-opt.md) — `bots/influence-network-opt.md`
-- [influencer-bot.md](../bots/influencer-bot.md) — `bots/influencer-bot.md`
-- [influencer-engagement.md](../bots/influencer-engagement.md) — `bots/influencer-engagement.md`
-- [influencer-outreach.md](../bots/influencer-outreach.md) — `bots/influencer-outreach.md`
-- [infra-risk-map.md](../bots/infra-risk-map.md) — `bots/infra-risk-map.md`
-- [insider-threat-ai.md](../bots/insider-threat-ai.md) — `bots/insider-threat-ai.md`
-- [insurance-fraud.md](../bots/insurance-fraud.md) — `bots/insurance-fraud.md`
-- [insurance-shopper.md](../bots/insurance-shopper.md) — `bots/insurance-shopper.md`
-- [integration-runbook.md](../bots/integration-runbook.md) — `bots/integration-runbook.md`
-- [intelligence-analyst.md](../bots/intelligence-analyst.md) — `bots/intelligence-analyst.md`
-- [intermodal-coordinator.md](../bots/intermodal-coordinator.md) — `bots/intermodal-coordinator.md`
-- [international-sla.md](../bots/international-sla.md) — `bots/international-sla.md`
-- [intl-franchise.md](../bots/intl-franchise.md) — `bots/intl-franchise.md`
-- [intl-hr.md](../bots/intl-hr.md) — `bots/intl-hr.md`
-- [intl-tax.md](../bots/intl-tax.md) — `bots/intl-tax.md`
-- [intrusion-anomaly.md](../bots/intrusion-anomaly.md) — `bots/intrusion-anomaly.md`
-- [inventory-forecaster.md](../bots/inventory-forecaster.md) — `bots/inventory-forecaster.md`
-- [inventory-manager.md](../bots/inventory-manager.md) — `bots/inventory-manager.md`
-- [inventory-mfg.md](../bots/inventory-mfg.md) — `bots/inventory-mfg.md`
-- [investigation-mgr.md](../bots/investigation-mgr.md) — `bots/investigation-mgr.md`
-- [investment-opp-scorer.md](../bots/investment-opp-scorer.md) — `bots/investment-opp-scorer.md`
-- [investor-report-empire.md](../bots/investor-report-empire.md) — `bots/investor-report-empire.md`
-- [investor-reporting.md](../bots/investor-reporting.md) — `bots/investor-reporting.md`
-- [invoice-processor.md](../bots/invoice-processor.md) — `bots/invoice-processor.md`
-- [ip-monitor.md](../bots/ip-monitor.md) — `bots/ip-monitor.md`
-- [ip-valuator.md](../bots/ip-valuator.md) — `bots/ip-valuator.md`
-- [irrigation-ai.md](../bots/irrigation-ai.md) — `bots/irrigation-ai.md`
-- [it-service-desk.md](../bots/it-service-desk.md) — `bots/it-service-desk.md`
-- [itinerary-builder.md](../bots/itinerary-builder.md) — `bots/itinerary-builder.md`
-- [job-application-bot.md](../bots/job-application-bot.md) — `bots/job-application-bot.md`
-- [journey-bottleneck.md](../bots/journey-bottleneck.md) — `bots/journey-bottleneck.md`
-- [json-formatter.md](../bots/json-formatter.md) — `bots/json-formatter.md`
-- [k9-unit-tracker.md](../bots/k9-unit-tracker.md) — `bots/k9-unit-tracker.md`
-- [kids-family-app-bot.md](../bots/kids-family-app-bot.md) — `bots/kids-family-app-bot.md`
-- [kitchen-order.md](../bots/kitchen-order.md) — `bots/kitchen-order.md`
-- [knowledge-base.md](../bots/knowledge-base.md) — `bots/knowledge-base.md`
-- [lab-equipment-mgr.md](../bots/lab-equipment-mgr.md) — `bots/lab-equipment-mgr.md`
-- [lab-notebook.md](../bots/lab-notebook.md) — `bots/lab-notebook.md`
-- [lab-results-tracker.md](../bots/lab-results-tracker.md) — `bots/lab-results-tracker.md`
-- [lab-safety-training.md](../bots/lab-safety-training.md) — `bots/lab-safety-training.md`
-- [land-bank.md](../bots/land-bank.md) — `bots/land-bank.md`
-- [landing-page-ai.md](../bots/landing-page-ai.md) — `bots/landing-page-ai.md`
-- [landscaping-mgr.md](../bots/landscaping-mgr.md) — `bots/landscaping-mgr.md`
-- [langchain-agent.md](../bots/langchain-agent.md) — `bots/langchain-agent.md`
-- [last-mile-ai.md](../bots/last-mile-ai.md) — `bots/last-mile-ai.md`
-- [latency-anomaly.md](../bots/latency-anomaly.md) — `bots/latency-anomaly.md`
-- [latency-optimizer.md](../bots/latency-optimizer.md) — `bots/latency-optimizer.md`
-- [lead-scraper.md](../bots/lead-scraper.md) — `bots/lead-scraper.md`
-- [lead-validator.md](../bots/lead-validator.md) — `bots/lead-validator.md`
-- [lean-six-sigma.md](../bots/lean-six-sigma.md) — `bots/lean-six-sigma.md`
-- [lease-analyzer.md](../bots/lease-analyzer.md) — `bots/lease-analyzer.md`
-- [lease-optimizer.md](../bots/lease-optimizer.md) — `bots/lease-optimizer.md`
-- [legal-audit-reports.md](../bots/legal-audit-reports.md) — `bots/legal-audit-reports.md`
-- [legal-contract-lifecycle.md](../bots/legal-contract-lifecycle.md) — `bots/legal-contract-lifecycle.md`
-- [legal-money-bot.md](../bots/legal-money-bot.md) — `bots/legal-money-bot.md`
-- [legal-risk-scorer.md](../bots/legal-risk-scorer.md) — `bots/legal-risk-scorer.md`
-- [legal-scenario-sim.md](../bots/legal-scenario-sim.md) — `bots/legal-scenario-sim.md`
-- [lending-platform.md](../bots/lending-platform.md) — `bots/lending-platform.md`
-- [lesson-planner.md](../bots/lesson-planner.md) — `bots/lesson-planner.md`
-- [lib-angular.md](../bots/lib-angular.md) — `bots/lib-angular.md`
-- [lib-anthropic.md](../bots/lib-anthropic.md) — `bots/lib-anthropic.md`
-- [lib-astro.md](../bots/lib-astro.md) — `bots/lib-astro.md`
-- [lib-aws.md](../bots/lib-aws.md) — `bots/lib-aws.md`
-- [lib-axios.md](../bots/lib-axios.md) — `bots/lib-axios.md`
-- [lib-azure.md](../bots/lib-azure.md) — `bots/lib-azure.md`
-- [lib-bun.md](../bots/lib-bun.md) — `bots/lib-bun.md`
-- [lib-celery.md](../bots/lib-celery.md) — `bots/lib-celery.md`
-- [lib-cloudflare.md](../bots/lib-cloudflare.md) — `bots/lib-cloudflare.md`
-- [lib-cypress.md](../bots/lib-cypress.md) — `bots/lib-cypress.md`
-- [lib-date-fns.md](../bots/lib-date-fns.md) — `bots/lib-date-fns.md`
-- [lib-deno.md](../bots/lib-deno.md) — `bots/lib-deno.md`
-- [lib-docker.md](../bots/lib-docker.md) — `bots/lib-docker.md`
-- [lib-drizzle.md](../bots/lib-drizzle.md) — `bots/lib-drizzle.md`
-- [lib-elasticsearch.md](../bots/lib-elasticsearch.md) — `bots/lib-elasticsearch.md`
-- [lib-electron.md](../bots/lib-electron.md) — `bots/lib-electron.md`
-- [lib-elysiajs.md](../bots/lib-elysiajs.md) — `bots/lib-elysiajs.md`
-- [lib-esbuild.md](../bots/lib-esbuild.md) — `bots/lib-esbuild.md`
-- [lib-ethers.md](../bots/lib-ethers.md) — `bots/lib-ethers.md`
-- [lib-express.md](../bots/lib-express.md) — `bots/lib-express.md`
-- [lib-fastify.md](../bots/lib-fastify.md) — `bots/lib-fastify.md`
-- [lib-firebase.md](../bots/lib-firebase.md) — `bots/lib-firebase.md`
-- [lib-flutter.md](../bots/lib-flutter.md) — `bots/lib-flutter.md`
-- [lib-framer-motion.md](../bots/lib-framer-motion.md) — `bots/lib-framer-motion.md`
-- [lib-gcp.md](../bots/lib-gcp.md) — `bots/lib-gcp.md`
-- [lib-github-actions.md](../bots/lib-github-actions.md) — `bots/lib-github-actions.md`
-- [lib-godot.md](../bots/lib-godot.md) — `bots/lib-godot.md`
-- [lib-golang.md](../bots/lib-golang.md) — `bots/lib-golang.md`
-- [lib-hono.md](../bots/lib-hono.md) — `bots/lib-hono.md`
-- [lib-huggingface.md](../bots/lib-huggingface.md) — `bots/lib-huggingface.md`
-- [lib-java-spring.md](../bots/lib-java-spring.md) — `bots/lib-java-spring.md`
-- [lib-javascript-es.md](../bots/lib-javascript-es.md) — `bots/lib-javascript-es.md`
-- [lib-jest.md](../bots/lib-jest.md) — `bots/lib-jest.md`
-- [lib-jetpack-compose.md](../bots/lib-jetpack-compose.md) — `bots/lib-jetpack-compose.md`
-- [lib-kotlin-multiplatform.md](../bots/lib-kotlin-multiplatform.md) — `bots/lib-kotlin-multiplatform.md`
-- [lib-kotlin.md](../bots/lib-kotlin.md) — `bots/lib-kotlin.md`
-- [lib-kubernetes.md](../bots/lib-kubernetes.md) — `bots/lib-kubernetes.md`
-- [lib-langchain.md](../bots/lib-langchain.md) — `bots/lib-langchain.md`
-- [lib-llamaindex.md](../bots/lib-llamaindex.md) — `bots/lib-llamaindex.md`
-- [lib-lodash.md](../bots/lib-lodash.md) — `bots/lib-lodash.md`
-- [lib-matplotlib.md](../bots/lib-matplotlib.md) — `bots/lib-matplotlib.md`
-- [lib-mongoose.md](../bots/lib-mongoose.md) — `bots/lib-mongoose.md`
-- [lib-nestjs.md](../bots/lib-nestjs.md) — `bots/lib-nestjs.md`
-- [lib-nextjs.md](../bots/lib-nextjs.md) — `bots/lib-nextjs.md`
-- [lib-ngrx.md](../bots/lib-ngrx.md) — `bots/lib-ngrx.md`
-- [lib-numpy.md](../bots/lib-numpy.md) — `bots/lib-numpy.md`
-- [lib-nuxt.md](../bots/lib-nuxt.md) — `bots/lib-nuxt.md`
-- [lib-ollama.md](../bots/lib-ollama.md) — `bots/lib-ollama.md`
-- [lib-openai-sdk.md](../bots/lib-openai-sdk.md) — `bots/lib-openai-sdk.md`
-- [lib-opencv.md](../bots/lib-opencv.md) — `bots/lib-opencv.md`
-- [lib-pandas.md](../bots/lib-pandas.md) — `bots/lib-pandas.md`
-- [lib-parcel.md](../bots/lib-parcel.md) — `bots/lib-parcel.md`
-- [lib-phaserjs.md](../bots/lib-phaserjs.md) — `bots/lib-phaserjs.md`
-- [lib-php-laravel.md](../bots/lib-php-laravel.md) — `bots/lib-php-laravel.md`
-- [lib-planetscale.md](../bots/lib-planetscale.md) — `bots/lib-planetscale.md`
-- [lib-playwright.md](../bots/lib-playwright.md) — `bots/lib-playwright.md`
-- [lib-polars.md](../bots/lib-polars.md) — `bots/lib-polars.md`
-- [lib-postgresql.md](../bots/lib-postgresql.md) — `bots/lib-postgresql.md`
-- [lib-prisma.md](../bots/lib-prisma.md) — `bots/lib-prisma.md`
-- [lib-pydantic.md](../bots/lib-pydantic.md) — `bots/lib-pydantic.md`
-- [lib-python-django.md](../bots/lib-python-django.md) — `bots/lib-python-django.md`
-- [lib-python-fastapi.md](../bots/lib-python-fastapi.md) — `bots/lib-python-fastapi.md`
-- [lib-python-flask.md](../bots/lib-python-flask.md) — `bots/lib-python-flask.md`
-- [lib-pytorch.md](../bots/lib-pytorch.md) — `bots/lib-pytorch.md`
-- [lib-qwik.md](../bots/lib-qwik.md) — `bots/lib-qwik.md`
-- [lib-react-native.md](../bots/lib-react-native.md) — `bots/lib-react-native.md`
-- [lib-react-query.md](../bots/lib-react-query.md) — `bots/lib-react-query.md`
-- [lib-react.md](../bots/lib-react.md) — `bots/lib-react.md`
-- [lib-reanimated.md](../bots/lib-reanimated.md) — `bots/lib-reanimated.md`
-- [lib-redis.md](../bots/lib-redis.md) — `bots/lib-redis.md`
-- [lib-redux.md](../bots/lib-redux.md) — `bots/lib-redux.md`
-- [lib-ruby-rails.md](../bots/lib-ruby-rails.md) — `bots/lib-ruby-rails.md`
-- [lib-rust.md](../bots/lib-rust.md) — `bots/lib-rust.md`
-- [lib-rxjs.md](../bots/lib-rxjs.md) — `bots/lib-rxjs.md`
-- [lib-scikit-learn.md](../bots/lib-scikit-learn.md) — `bots/lib-scikit-learn.md`
-- [lib-shadcn.md](../bots/lib-shadcn.md) — `bots/lib-shadcn.md`
-- [lib-solidity.md](../bots/lib-solidity.md) — `bots/lib-solidity.md`
-- [lib-solidjs.md](../bots/lib-solidjs.md) — `bots/lib-solidjs.md`
-- [lib-sqlalchemy.md](../bots/lib-sqlalchemy.md) — `bots/lib-sqlalchemy.md`
-- [lib-sqlite.md](../bots/lib-sqlite.md) — `bots/lib-sqlite.md`
-- [lib-stable-diffusion.md](../bots/lib-stable-diffusion.md) — `bots/lib-stable-diffusion.md`
-- [lib-storybook.md](../bots/lib-storybook.md) — `bots/lib-storybook.md`
-- [lib-streamlit.md](../bots/lib-streamlit.md) — `bots/lib-streamlit.md`
-- [lib-supabase.md](../bots/lib-supabase.md) — `bots/lib-supabase.md`
-- [lib-svelte.md](../bots/lib-svelte.md) — `bots/lib-svelte.md`
-- [lib-swiftui.md](../bots/lib-swiftui.md) — `bots/lib-swiftui.md`
-- [lib-tailwind.md](../bots/lib-tailwind.md) — `bots/lib-tailwind.md`
-- [lib-tauri.md](../bots/lib-tauri.md) — `bots/lib-tauri.md`
-- [lib-tensorflow.md](../bots/lib-tensorflow.md) — `bots/lib-tensorflow.md`
-- [lib-terraform.md](../bots/lib-terraform.md) — `bots/lib-terraform.md`
-- [lib-threejs.md](../bots/lib-threejs.md) — `bots/lib-threejs.md`
-- [lib-trpc.md](../bots/lib-trpc.md) — `bots/lib-trpc.md`
-- [lib-typescript.md](../bots/lib-typescript.md) — `bots/lib-typescript.md`
-- [lib-unity.md](../bots/lib-unity.md) — `bots/lib-unity.md`
-- [lib-vercel-ai.md](../bots/lib-vercel-ai.md) — `bots/lib-vercel-ai.md`
-- [lib-vercel.md](../bots/lib-vercel.md) — `bots/lib-vercel.md`
-- [lib-vite.md](../bots/lib-vite.md) — `bots/lib-vite.md`
-- [lib-vitest.md](../bots/lib-vitest.md) — `bots/lib-vitest.md`
-- [lib-vue.md](../bots/lib-vue.md) — `bots/lib-vue.md`
-- [lib-web3-storage.md](../bots/lib-web3-storage.md) — `bots/lib-web3-storage.md`
-- [lib-webpack.md](../bots/lib-webpack.md) — `bots/lib-webpack.md`
-- [lib-websockets.md](../bots/lib-websockets.md) — `bots/lib-websockets.md`
-- [lib-zod.md](../bots/lib-zod.md) — `bots/lib-zod.md`
-- [lib-zustand.md](../bots/lib-zustand.md) — `bots/lib-zustand.md`
-- [license-chooser.md](../bots/license-chooser.md) — `bots/license-chooser.md`
-- [lifestyle-app-bot.md](../bots/lifestyle-app-bot.md) — `bots/lifestyle-app-bot.md`
-- [listing-optimizer.md](../bots/listing-optimizer.md) — `bots/listing-optimizer.md`
-- [literature-review.md](../bots/literature-review.md) — `bots/literature-review.md`
-- [litigation-exposure-ai.md](../bots/litigation-exposure-ai.md) — `bots/litigation-exposure-ai.md`
-- [livestock-tracker.md](../bots/livestock-tracker.md) — `bots/livestock-tracker.md`
-- [llc-formation.md](../bots/llc-formation.md) — `bots/llc-formation.md`
-- [llm-cost-optimizer.md](../bots/llm-cost-optimizer.md) — `bots/llm-cost-optimizer.md`
-- [lms-integrator.md](../bots/lms-integrator.md) — `bots/lms-integrator.md`
-- [load-calculator.md](../bots/load-calculator.md) — `bots/load-calculator.md`
-- [loan-finder.md](../bots/loan-finder.md) — `bots/loan-finder.md`
-- [loan-servicing.md](../bots/loan-servicing.md) — `bots/loan-servicing.md`
-- [lobbying-detector.md](../bots/lobbying-detector.md) — `bots/lobbying-detector.md`
-- [localization-i18n.md](../bots/localization-i18n.md) — `bots/localization-i18n.md`
-- [localization.md](../bots/localization.md) — `bots/localization.md`
-- [logistics-military.md](../bots/logistics-military.md) — `bots/logistics-military.md`
-- [logistics-router.md](../bots/logistics-router.md) — `bots/logistics-router.md`
-- [long-cycle-roi-sim.md](../bots/long-cycle-roi-sim.md) — `bots/long-cycle-roi-sim.md`
-- [long-horizon-predictor.md](../bots/long-horizon-predictor.md) — `bots/long-horizon-predictor.md`
-- [lora-plan.md](../bots/lora-plan.md) — `bots/lora-plan.md`
-- [loyalty-impact-sim.md](../bots/loyalty-impact-sim.md) — `bots/loyalty-impact-sim.md`
-- [loyalty-program.md](../bots/loyalty-program.md) — `bots/loyalty-program.md`
-- [loyalty-rewards.md](../bots/loyalty-rewards.md) — `bots/loyalty-rewards.md`
-- [ma-advisory.md](../bots/ma-advisory.md) — `bots/ma-advisory.md`
-- [mail-room.md](../bots/mail-room.md) — `bots/mail-room.md`
-- [maintenance-mfg.md](../bots/maintenance-mfg.md) — `bots/maintenance-mfg.md`
-- [manus-agent.md](../bots/manus-agent.md) — `bots/manus-agent.md`
-- [mariner-agent.md](../bots/mariner-agent.md) — `bots/mariner-agent.md`
-- [market-anomaly.md](../bots/market-anomaly.md) — `bots/market-anomaly.md`
-- [market-entry.md](../bots/market-entry.md) — `bots/market-entry.md`
-- [market-intel-dashboard.md](../bots/market-intel-dashboard.md) — `bots/market-intel-dashboard.md`
-- [market-intel.md](../bots/market-intel.md) — `bots/market-intel.md`
-- [market-maker.md](../bots/market-maker.md) — `bots/market-maker.md`
-- [market-opp-scorer.md](../bots/market-opp-scorer.md) — `bots/market-opp-scorer.md`
-- [market-price-alert.md](../bots/market-price-alert.md) — `bots/market-price-alert.md`
-- [market-research-biz.md](../bots/market-research-biz.md) — `bots/market-research-biz.md`
-- [market-sentiment.md](../bots/market-sentiment.md) — `bots/market-sentiment.md`
-- [marketplace-hub.md](../bots/marketplace-hub.md) — `bots/marketplace-hub.md`
-- [marketplace-manager.md](../bots/marketplace-manager.md) — `bots/marketplace-manager.md`
-- [marketplace-sync.md](../bots/marketplace-sync.md) — `bots/marketplace-sync.md`
-- [massage-therapist.md](../bots/massage-therapist.md) — `bots/massage-therapist.md`
-- [med-spa-mgr.md](../bots/med-spa-mgr.md) — `bots/med-spa-mgr.md`
-- [medical-app-bot.md](../bots/medical-app-bot.md) — `bots/medical-app-bot.md`
-- [medical-billing.md](../bots/medical-billing.md) — `bots/medical-billing.md`
-- [medical-device-tracker.md](../bots/medical-device-tracker.md) — `bots/medical-device-tracker.md`
-- [medical-readiness.md](../bots/medical-readiness.md) — `bots/medical-readiness.md`
-- [meeting-notes.md](../bots/meeting-notes.md) — `bots/meeting-notes.md`
-- [meeting-scheduler.md](../bots/meeting-scheduler.md) — `bots/meeting-scheduler.md`
-- [membership-mgr-care.md](../bots/membership-mgr-care.md) — `bots/membership-mgr-care.md`
-- [memory-vault.md](../bots/memory-vault.md) — `bots/memory-vault.md`
-- [mental-health-screen.md](../bots/mental-health-screen.md) — `bots/mental-health-screen.md`
-- [mentorship-platform.md](../bots/mentorship-platform.md) — `bots/mentorship-platform.md`
-- [menu-engineer.md](../bots/menu-engineer.md) — `bots/menu-engineer.md`
-- [merchant-onboarding.md](../bots/merchant-onboarding.md) — `bots/merchant-onboarding.md`
-- [messaging-impact-ai.md](../bots/messaging-impact-ai.md) — `bots/messaging-impact-ai.md`
-- [metagpt-agent.md](../bots/metagpt-agent.md) — `bots/metagpt-agent.md`
-- [mfg-analytics-elite.md](../bots/mfg-analytics-elite.md) — `bots/mfg-analytics-elite.md`
-- [micro-segment-cluster.md](../bots/micro-segment-cluster.md) — `bots/micro-segment-cluster.md`
-- [microscopy-ai.md](../bots/microscopy-ai.md) — `bots/microscopy-ai.md`
-- [milestone-tracker.md](../bots/milestone-tracker.md) — `bots/milestone-tracker.md`
-- [mining-monitor.md](../bots/mining-monitor.md) — `bots/mining-monitor.md`
-- [mitigation-recommender.md](../bots/mitigation-recommender.md) — `bots/mitigation-recommender.md`
-- [ml-cicd.md](../bots/ml-cicd.md) — `bots/ml-cicd.md`
-- [mobile-pay.md](../bots/mobile-pay.md) — `bots/mobile-pay.md`
-- [model-card.md](../bots/model-card.md) — `bots/model-card.md`
-- [model-lifecycle.md](../bots/model-lifecycle.md) — `bots/model-lifecycle.md`
-- [model-routing-engine.md](../bots/model-routing-engine.md) — `bots/model-routing-engine.md`
-- [monetization-optimizer.md](../bots/monetization-optimizer.md) — `bots/monetization-optimizer.md`
-- [monorepo-mgr.md](../bots/monorepo-mgr.md) — `bots/monorepo-mgr.md`
-- [mortgage-advisor.md](../bots/mortgage-advisor.md) — `bots/mortgage-advisor.md`
-- [mos-career-planner.md](../bots/mos-career-planner.md) — `bots/mos-career-planner.md`
-- [multi-channel-outreach.md](../bots/multi-channel-outreach.md) — `bots/multi-channel-outreach.md`
-- [multi-currency-optimizer.md](../bots/multi-currency-optimizer.md) — `bots/multi-currency-optimizer.md`
-- [multi-entity-cashflow.md](../bots/multi-entity-cashflow.md) — `bots/multi-entity-cashflow.md`
-- [multi-entity-policy.md](../bots/multi-entity-policy.md) — `bots/multi-entity-policy.md`
-- [multi-layer-defense.md](../bots/multi-layer-defense.md) — `bots/multi-layer-defense.md`
-- [multi-market-alignment.md](../bots/multi-market-alignment.md) — `bots/multi-market-alignment.md`
-- [multi-obj-optimizer.md](../bots/multi-obj-optimizer.md) — `bots/multi-obj-optimizer.md`
-- [multi-process-coord.md](../bots/multi-process-coord.md) — `bots/multi-process-coord.md`
-- [multi-region-cost-opt.md](../bots/multi-region-cost-opt.md) — `bots/multi-region-cost-opt.md`
-- [multi-region-recovery.md](../bots/multi-region-recovery.md) — `bots/multi-region-recovery.md`
-- [multi-scenario-forecast.md](../bots/multi-scenario-forecast.md) — `bots/multi-scenario-forecast.md`
-- [multi-tenant-scaler.md](../bots/multi-tenant-scaler.md) — `bots/multi-tenant-scaler.md`
-- [multi-tz-scheduler.md](../bots/multi-tz-scheduler.md) — `bots/multi-tz-scheduler.md`
-- [multi-var-decision.md](../bots/multi-var-decision.md) — `bots/multi-var-decision.md`
-- [multichannel-amplifier.md](../bots/multichannel-amplifier.md) — `bots/multichannel-amplifier.md`
-- [multichannel-customer.md](../bots/multichannel-customer.md) — `bots/multichannel-customer.md`
-- [multifamily-acquisition.md](../bots/multifamily-acquisition.md) — `bots/multifamily-acquisition.md`
-- [music-app-bot.md](../bots/music-app-bot.md) — `bots/music-app-bot.md`
-- [music-production.md](../bots/music-production.md) — `bots/music-production.md`
-- [mvp-planner.md](../bots/mvp-planner.md) — `bots/mvp-planner.md`
-- [narrative-disruption-sim.md](../bots/narrative-disruption-sim.md) — `bots/narrative-disruption-sim.md`
-- [narrative-prioritizer.md](../bots/narrative-prioritizer.md) — `bots/narrative-prioritizer.md`
-- [nav-app-bot.md](../bots/nav-app-bot.md) — `bots/nav-app-bot.md`
-- [network-attack-sim.md](../bots/network-attack-sim.md) — `bots/network-attack-sim.md`
-- [networking-mgr.md](../bots/networking-mgr.md) — `bots/networking-mgr.md`
-- [news-app-bot.md](../bots/news-app-bot.md) — `bots/news-app-bot.md`
-- [nft-portfolio.md](../bots/nft-portfolio.md) — `bots/nft-portfolio.md`
-- [nlp-analytics.md](../bots/nlp-analytics.md) — `bots/nlp-analytics.md`
-- [nonprofit-mgr.md](../bots/nonprofit-mgr.md) — `bots/nonprofit-mgr.md`
-- [notification-engine.md](../bots/notification-engine.md) — `bots/notification-engine.md`
-- [nurse-scheduler.md](../bots/nurse-scheduler.md) — `bots/nurse-scheduler.md`
-- [nutrition-planner.md](../bots/nutrition-planner.md) — `bots/nutrition-planner.md`
-- [objection-handler-ai.md](../bots/objection-handler-ai.md) — `bots/objection-handler-ai.md`
-- [oee-tracker.md](../bots/oee-tracker.md) — `bots/oee-tracker.md`
-- [offer-researcher.md](../bots/offer-researcher.md) — `bots/offer-researcher.md`
-- [office-supplies.md](../bots/office-supplies.md) — `bots/office-supplies.md`
-- [offline-pack.md](../bots/offline-pack.md) — `bots/offline-pack.md`
-- [onboarding-funnel-bot.md](../bots/onboarding-funnel-bot.md) — `bots/onboarding-funnel-bot.md`
-- [openagents-web3.md](../bots/openagents-web3.md) — `bots/openagents-web3.md`
-- [operations-setup.md](../bots/operations-setup.md) — `bots/operations-setup.md`
-- [operator-agent.md](../bots/operator-agent.md) — `bots/operator-agent.md`
-- [opinion-leadership-map.md](../bots/opinion-leadership-map.md) — `bots/opinion-leadership-map.md`
-- [opinion-shift-predictor.md](../bots/opinion-shift-predictor.md) — `bots/opinion-shift-predictor.md`
-- [opportunity-risk-scorer.md](../bots/opportunity-risk-scorer.md) — `bots/opportunity-risk-scorer.md`
-- [ops-commander.md](../bots/ops-commander.md) — `bots/ops-commander.md`
-- [options-trader.md](../bots/options-trader.md) — `bots/options-trader.md`
-- [orchestration-engine.md](../bots/orchestration-engine.md) — `bots/orchestration-engine.md`
-- [outcome-clustering.md](../bots/outcome-clustering.md) — `bots/outcome-clustering.md`
-- [outreach-coordinator.md](../bots/outreach-coordinator.md) — `bots/outreach-coordinator.md`
-- [painting-estimator.md](../bots/painting-estimator.md) — `bots/painting-estimator.md`
-- [parent-comm-hub.md](../bots/parent-comm-hub.md) — `bots/parent-comm-hub.md`
-- [partner-tracker.md](../bots/partner-tracker.md) — `bots/partner-tracker.md`
-- [partnership-dev.md](../bots/partnership-dev.md) — `bots/partnership-dev.md`
-- [partnership-leverage.md](../bots/partnership-leverage.md) — `bots/partnership-leverage.md`
-- [partnership-manager.md](../bots/partnership-manager.md) — `bots/partnership-manager.md`
-- [parts-list.md](../bots/parts-list.md) — `bots/parts-list.md`
-- [patent-research.md](../bots/patent-research.md) — `bots/patent-research.md`
-- [patient-engagement.md](../bots/patient-engagement.md) — `bots/patient-engagement.md`
-- [patient-intake-ai.md](../bots/patient-intake-ai.md) — `bots/patient-intake-ai.md`
-- [payment-analytics-elite.md](../bots/payment-analytics-elite.md) — `bots/payment-analytics-elite.md`
-- [payment-gateway-bot.md](../bots/payment-gateway-bot.md) — `bots/payment-gateway-bot.md`
-- [payment-gateway.md](../bots/payment-gateway.md) — `bots/payment-gateway.md`
-- [payment-reconciliation.md](../bots/payment-reconciliation.md) — `bots/payment-reconciliation.md`
-- [payout-reconciler.md](../bots/payout-reconciler.md) — `bots/payout-reconciler.md`
-- [payroll-processor.md](../bots/payroll-processor.md) — `bots/payroll-processor.md`
-- [pci-compliance.md](../bots/pci-compliance.md) — `bots/pci-compliance.md`
-- [peer-review-ai.md](../bots/peer-review-ai.md) — `bots/peer-review-ai.md`
-- [penny-stock.md](../bots/penny-stock.md) — `bots/penny-stock.md`
-- [perf-per-dollar.md](../bots/perf-per-dollar.md) — `bots/perf-per-dollar.md`
-- [perf-profiler.md](../bots/perf-profiler.md) — `bots/perf-profiler.md`
-- [permit-tracker.md](../bots/permit-tracker.md) — `bots/permit-tracker.md`
-- [perplexity-agent.md](../bots/perplexity-agent.md) — `bots/perplexity-agent.md`
-- [personal-care-analytics-elite.md](../bots/personal-care-analytics-elite.md) — `bots/personal-care-analytics-elite.md`
-- [personalization-engine.md](../bots/personalization-engine.md) — `bots/personalization-engine.md`
-- [pest-control-mgr.md](../bots/pest-control-mgr.md) — `bots/pest-control-mgr.md`
-- [pest-disease-scout.md](../bots/pest-disease-scout.md) — `bots/pest-disease-scout.md`
-- [pharmacy-inventory.md](../bots/pharmacy-inventory.md) — `bots/pharmacy-inventory.md`
-- [photo-video-app-bot.md](../bots/photo-video-app-bot.md) — `bots/photo-video-app-bot.md`
-- [photography-workflow.md](../bots/photography-workflow.md) — `bots/photography-workflow.md`
-- [pipeline-manager.md](../bots/pipeline-manager.md) — `bots/pipeline-manager.md`
-- [pitch-craft-ai.md](../bots/pitch-craft-ai.md) — `bots/pitch-craft-ai.md`
-- [pitch-deck.md](../bots/pitch-deck.md) — `bots/pitch-deck.md`
-- [pivot-detector.md](../bots/pivot-detector.md) — `bots/pivot-detector.md`
-- [planetary-risk-engine.md](../bots/planetary-risk-engine.md) — `bots/planetary-risk-engine.md`
-- [platform-eng.md](../bots/platform-eng.md) — `bots/platform-eng.md`
-- [playbook-writer.md](../bots/playbook-writer.md) — `bots/playbook-writer.md`
-- [plumbing-estimator.md](../bots/plumbing-estimator.md) — `bots/plumbing-estimator.md`
-- [podcast-producer.md](../bots/podcast-producer.md) — `bots/podcast-producer.md`
-- [policy-deviation-alerts.md](../bots/policy-deviation-alerts.md) — `bots/policy-deviation-alerts.md`
-- [policy-manager.md](../bots/policy-manager.md) — `bots/policy-manager.md`
-- [pool-maintenance.md](../bots/pool-maintenance.md) — `bots/pool-maintenance.md`
-- [portfolio-rebalancer.md](../bots/portfolio-rebalancer.md) — `bots/portfolio-rebalancer.md`
-- [pos-analytics.md](../bots/pos-analytics.md) — `bots/pos-analytics.md`
-- [pos-integrator.md](../bots/pos-integrator.md) — `bots/pos-integrator.md`
-- [pos-terminal.md](../bots/pos-terminal.md) — `bots/pos-terminal.md`
-- [ppe-tracker.md](../bots/ppe-tracker.md) — `bots/ppe-tracker.md`
-- [pr-impact-sim.md](../bots/pr-impact-sim.md) — `bots/pr-impact-sim.md`
-- [pr-press.md](../bots/pr-press.md) — `bots/pr-press.md`
-- [precision-ag.md](../bots/precision-ag.md) — `bots/precision-ag.md`
-- [predictive-analytics.md](../bots/predictive-analytics.md) — `bots/predictive-analytics.md`
-- [predictive-engagement.md](../bots/predictive-engagement.md) — `bots/predictive-engagement.md`
-- [predictive-maintenance.md](../bots/predictive-maintenance.md) — `bots/predictive-maintenance.md`
-- [predictive-modeler.md](../bots/predictive-modeler.md) — `bots/predictive-modeler.md`
-- [premiere-checklist.md](../bots/premiere-checklist.md) — `bots/premiere-checklist.md`
-- [preventive-maint.md](../bots/preventive-maint.md) — `bots/preventive-maint.md`
-- [price-tracker.md](../bots/price-tracker.md) — `bots/price-tracker.md`
-- [print-mgr.md](../bots/print-mgr.md) — `bots/print-mgr.md`
-- [privacy-compliance.md](../bots/privacy-compliance.md) — `bots/privacy-compliance.md`
-- [probability-ranker.md](../bots/probability-ranker.md) — `bots/probability-ranker.md`
-- [process-control.md](../bots/process-control.md) — `bots/process-control.md`
-- [process-lifecycle.md](../bots/process-lifecycle.md) — `bots/process-lifecycle.md`
-- [process-miner.md](../bots/process-miner.md) — `bots/process-miner.md`
-- [process-redundancy-eliminator.md](../bots/process-redundancy-eliminator.md) — `bots/process-redundancy-eliminator.md`
-- [procurement-auto.md](../bots/procurement-auto.md) — `bots/procurement-auto.md`
-- [product-description.md](../bots/product-description.md) — `bots/product-description.md`
-- [product-market-fit.md](../bots/product-market-fit.md) — `bots/product-market-fit.md`
-- [product-photo.md](../bots/product-photo.md) — `bots/product-photo.md`
-- [production-agency.md](../bots/production-agency.md) — `bots/production-agency.md`
-- [production-scheduler.md](../bots/production-scheduler.md) — `bots/production-scheduler.md`
-- [productivity-app-bot.md](../bots/productivity-app-bot.md) — `bots/productivity-app-bot.md`
-- [professional-dev.md](../bots/professional-dev.md) — `bots/professional-dev.md`
-- [profit-center-tracker.md](../bots/profit-center-tracker.md) — `bots/profit-center-tracker.md`
-- [profit-per-feature.md](../bots/profit-per-feature.md) — `bots/profit-per-feature.md`
-- [profitability-anomaly.md](../bots/profitability-anomaly.md) — `bots/profitability-anomaly.md`
-- [project-management.md](../bots/project-management.md) — `bots/project-management.md`
-- [project-scheduler.md](../bots/project-scheduler.md) — `bots/project-scheduler.md`
-- [prompt-engineer.md](../bots/prompt-engineer.md) — `bots/prompt-engineer.md`
-- [property-liquidity.md](../bots/property-liquidity.md) — `bots/property-liquidity.md`
-- [property-mgmt.md](../bots/property-mgmt.md) — `bots/property-mgmt.md`
-- [property-risk-sim.md](../bots/property-risk-sim.md) — `bots/property-risk-sim.md`
-- [property-value.md](../bots/property-value.md) — `bots/property-value.md`
-- [protocol-builder.md](../bots/protocol-builder.md) — `bots/protocol-builder.md`
-- [proxy-rotator.md](../bots/proxy-rotator.md) — `bots/proxy-rotator.md`
-- [pt-calculator.md](../bots/pt-calculator.md) — `bots/pt-calculator.md`
-- [punch-list-app.md](../bots/punch-list-app.md) — `bots/punch-list-app.md`
-- [push-notification-mgr.md](../bots/push-notification-mgr.md) — `bots/push-notification-mgr.md`
-- [qa-assurance.md](../bots/qa-assurance.md) — `bots/qa-assurance.md`
-- [quality-control.md](../bots/quality-control.md) — `bots/quality-control.md`
-- [quality-inspector.md](../bots/quality-inspector.md) — `bots/quality-inspector.md`
-- [quant-backtester.md](../bots/quant-backtester.md) — `bots/quant-backtester.md`
-- [quantum-ai-bot.md](../bots/quantum-ai-bot.md) — `bots/quantum-ai-bot.md`
-- [radiology-ai.md](../bots/radiology-ai.md) — `bots/radiology-ai.md`
-- [rag-index.md](../bots/rag-index.md) — `bots/rag-index.md`
-- [rank-insignia-guide.md](../bots/rank-insignia-guide.md) — `bots/rank-insignia-guide.md`
-- [re-crowdfunding.md](../bots/re-crowdfunding.md) — `bots/re-crowdfunding.md`
-- [re-investment.md](../bots/re-investment.md) — `bots/re-investment.md`
-- [re-rebalancer.md](../bots/re-rebalancer.md) — `bots/re-rebalancer.md`
-- [readiness-tracker.md](../bots/readiness-tracker.md) — `bots/readiness-tracker.md`
-- [reading-level-ai.md](../bots/reading-level-ai.md) — `bots/reading-level-ai.md`
-- [rebate-tracker.md](../bots/rebate-tracker.md) — `bots/rebate-tracker.md`
-- [receipt-scanner.md](../bots/receipt-scanner.md) — `bots/receipt-scanner.md`
-- [reception-bot.md](../bots/reception-bot.md) — `bots/reception-bot.md`
-- [recipe-scaler.md](../bots/recipe-scaler.md) — `bots/recipe-scaler.md`
-- [recruitment-military.md](../bots/recruitment-military.md) — `bots/recruitment-military.md`
-- [recurring-task-optimizer.md](../bots/recurring-task-optimizer.md) — `bots/recurring-task-optimizer.md`
-- [reentry-program.md](../bots/reentry-program.md) — `bots/reentry-program.md`
-- [reference-app-bot.md](../bots/reference-app-bot.md) — `bots/reference-app-bot.md`
-- [referral-program-mgr.md](../bots/referral-program-mgr.md) — `bots/referral-program-mgr.md`
-- [regex-builder.md](../bots/regex-builder.md) — `bots/regex-builder.md`
-- [regional-anomaly-cluster.md](../bots/regional-anomaly-cluster.md) — `bots/regional-anomaly-cluster.md`
-- [regional-downtime-alert.md](../bots/regional-downtime-alert.md) — `bots/regional-downtime-alert.md`
-- [regulatory-change-auto.md](../bots/regulatory-change-auto.md) — `bots/regulatory-change-auto.md`
-- [regulatory-reporter.md](../bots/regulatory-reporter.md) — `bots/regulatory-reporter.md`
-- [reit-predictor.md](../bots/reit-predictor.md) — `bots/reit-predictor.md`
-- [relevance-agent.md](../bots/relevance-agent.md) — `bots/relevance-agent.md`
-- [renewal-calendar.md](../bots/renewal-calendar.md) — `bots/renewal-calendar.md`
-- [rental-cashflow-bot.md](../bots/rental-cashflow-bot.md) — `bots/rental-cashflow-bot.md`
-- [report-automation.md](../bots/report-automation.md) — `bots/report-automation.md`
-- [reputation-attack-monitor.md](../bots/reputation-attack-monitor.md) — `bots/reputation-attack-monitor.md`
-- [research-analyst.md](../bots/research-analyst.md) — `bots/research-analyst.md`
-- [research-analytics-elite.md](../bots/research-analytics-elite.md) — `bots/research-analytics-elite.md`
-- [research-bot.md](../bots/research-bot.md) — `bots/research-bot.md`
-- [research-compliance.md](../bots/research-compliance.md) — `bots/research-compliance.md`
-- [research-data-mgr.md](../bots/research-data-mgr.md) — `bots/research-data-mgr.md`
-- [reservation-ai.md](../bots/reservation-ai.md) — `bots/reservation-ai.md`
-- [resilience-scorer.md](../bots/resilience-scorer.md) — `bots/resilience-scorer.md`
-- [resource-alloc-optimizer.md](../bots/resource-alloc-optimizer.md) — `bots/resource-alloc-optimizer.md`
-- [resource-directory.md](../bots/resource-directory.md) — `bots/resource-directory.md`
-- [resource-eligibility-bot.md](../bots/resource-eligibility-bot.md) — `bots/resource-eligibility-bot.md`
-- [resource-forecaster.md](../bots/resource-forecaster.md) — `bots/resource-forecaster.md`
-- [resource-scheduler.md](../bots/resource-scheduler.md) — `bots/resource-scheduler.md`
-- [resume-builder-bot.md](../bots/resume-builder-bot.md) — `bots/resume-builder-bot.md`
-- [retail-product-mgr.md](../bots/retail-product-mgr.md) — `bots/retail-product-mgr.md`
-- [retainer-model.md](../bots/retainer-model.md) — `bots/retainer-model.md`
-- [retention-risk-ai.md](../bots/retention-risk-ai.md) — `bots/retention-risk-ai.md`
-- [returns-optimizer.md](../bots/returns-optimizer.md) — `bots/returns-optimizer.md`
-- [revenue-continuity.md](../bots/revenue-continuity.md) — `bots/revenue-continuity.md`
-- [revenue-engine.md](../bots/revenue-engine.md) — `bots/revenue-engine.md`
-- [revenue-impact-prioritizer.md](../bots/revenue-impact-prioritizer.md) — `bots/revenue-impact-prioritizer.md`
-- [revenue-journey-optimizer.md](../bots/revenue-journey-optimizer.md) — `bots/revenue-journey-optimizer.md`
-- [revenue-leakage-alert.md](../bots/revenue-leakage-alert.md) — `bots/revenue-leakage-alert.md`
-- [revenue-max-engine.md](../bots/revenue-max-engine.md) — `bots/revenue-max-engine.md`
-- [revenue-model.md](../bots/revenue-model.md) — `bots/revenue-model.md`
-- [revenue-optimizer.md](../bots/revenue-optimizer.md) — `bots/revenue-optimizer.md`
-- [revenue-per-cohort.md](../bots/revenue-per-cohort.md) — `bots/revenue-per-cohort.md`
-- [revenue-per-task.md](../bots/revenue-per-task.md) — `bots/revenue-per-task.md`
-- [review-collector-bot.md](../bots/review-collector-bot.md) — `bots/review-collector-bot.md`
-- [review-manager.md](../bots/review-manager.md) — `bots/review-manager.md`
-- [rewards-maximizer.md](../bots/rewards-maximizer.md) — `bots/rewards-maximizer.md`
-- [rfi-tracker.md](../bots/rfi-tracker.md) — `bots/rfi-tracker.md`
-- [risk-escalation-predictor.md](../bots/risk-escalation-predictor.md) — `bots/risk-escalation-predictor.md`
-- [risk-legal-recommender.md](../bots/risk-legal-recommender.md) — `bots/risk-legal-recommender.md`
-- [risk-manager.md](../bots/risk-manager.md) — `bots/risk-manager.md`
-- [risk-monitor.md](../bots/risk-monitor.md) — `bots/risk-monitor.md`
-- [risk-scenario-modeler.md](../bots/risk-scenario-modeler.md) — `bots/risk-scenario-modeler.md`
-- [robo-advisor.md](../bots/robo-advisor.md) — `bots/robo-advisor.md`
-- [robot-task-spec.md](../bots/robot-task-spec.md) — `bots/robot-task-spec.md`
-- [rogue-bot-isolator.md](../bots/rogue-bot-isolator.md) — `bots/rogue-bot-isolator.md`
-- [roi-per-client.md](../bots/roi-per-client.md) — `bots/roi-per-client.md`
-- [roofing-estimator.md](../bots/roofing-estimator.md) — `bots/roofing-estimator.md`
-- [route-optimizer.md](../bots/route-optimizer.md) — `bots/route-optimizer.md`
-- [royalty-modeler.md](../bots/royalty-modeler.md) — `bots/royalty-modeler.md`
-- [royalty-split.md](../bots/royalty-split.md) — `bots/royalty-split.md`
-- [rpa-bot.md](../bots/rpa-bot.md) — `bots/rpa-bot.md`
-- [rumor-validation.md](../bots/rumor-validation.md) — `bots/rumor-validation.md`
-- [saas-builder.md](../bots/saas-builder.md) — `bots/saas-builder.md`
-- [saas-churn.md](../bots/saas-churn.md) — `bots/saas-churn.md`
-- [saas-onboarding.md](../bots/saas-onboarding.md) — `bots/saas-onboarding.md`
-- [saas-package-bot.md](../bots/saas-package-bot.md) — `bots/saas-package-bot.md`
-- [saas-pricing.md](../bots/saas-pricing.md) — `bots/saas-pricing.md`
-- [saas-status-page.md](../bots/saas-status-page.md) — `bots/saas-status-page.md`
-- [safety-checklist.md](../bots/safety-checklist.md) — `bots/safety-checklist.md`
-- [safety-compliance-const.md](../bots/safety-compliance-const.md) — `bots/safety-compliance-const.md`
-- [safety-envelope.md](../bots/safety-envelope.md) — `bots/safety-envelope.md`
-- [safety-mfg.md](../bots/safety-mfg.md) — `bots/safety-mfg.md`
-- [sales-performance.md](../bots/sales-performance.md) — `bots/sales-performance.md`
-- [salon-scheduler.md](../bots/salon-scheduler.md) — `bots/salon-scheduler.md`
-- [sample-tracker.md](../bots/sample-tracker.md) — `bots/sample-tracker.md`
-- [savings-analytics-elite.md](../bots/savings-analytics-elite.md) — `bots/savings-analytics-elite.md`
-- [scaling-playbook.md](../bots/scaling-playbook.md) — `bots/scaling-playbook.md`
-- [scenario-comparison.md](../bots/scenario-comparison.md) — `bots/scenario-comparison.md`
-- [scheduling-bot.md](../bots/scheduling-bot.md) — `bots/scheduling-bot.md`
-- [school-safety-ai.md](../bots/school-safety-ai.md) — `bots/school-safety-ai.md`
-- [scope-manager.md](../bots/scope-manager.md) — `bots/scope-manager.md`
-- [scope-writer.md](../bots/scope-writer.md) — `bots/scope-writer.md`
-- [scrap-tracker.md](../bots/scrap-tracker.md) — `bots/scrap-tracker.md`
-- [script-coach.md](../bots/script-coach.md) — `bots/script-coach.md`
-- [seasonal-planner.md](../bots/seasonal-planner.md) — `bots/seasonal-planner.md`
-- [security-compliance.md](../bots/security-compliance.md) — `bots/security-compliance.md`
-- [security-patrol.md](../bots/security-patrol.md) — `bots/security-patrol.md`
-- [security-posture.md](../bots/security-posture.md) — `bots/security-posture.md`
-- [security-scanner.md](../bots/security-scanner.md) — `bots/security-scanner.md`
-- [self-debug-engine.md](../bots/self-debug-engine.md) — `bots/self-debug-engine.md`
-- [sentiment-drift-detector.md](../bots/sentiment-drift-detector.md) — `bots/sentiment-drift-detector.md`
-- [sentiment-manipulation-alert.md](../bots/sentiment-manipulation-alert.md) — `bots/sentiment-manipulation-alert.md`
-- [seo-optimizer.md](../bots/seo-optimizer.md) — `bots/seo-optimizer.md`
-- [session-tracker-bot.md](../bots/session-tracker-bot.md) — `bots/session-tracker-bot.md`
-- [shift-handover.md](../bots/shift-handover.md) — `bots/shift-handover.md`
-- [shipment-visibility.md](../bots/shipment-visibility.md) — `bots/shipment-visibility.md`
-- [shipping-dock.md](../bots/shipping-dock.md) — `bots/shipping-dock.md`
-- [shipping-optimizer.md](../bots/shipping-optimizer.md) — `bots/shipping-optimizer.md`
-- [shopify-bot.md](../bots/shopify-bot.md) — `bots/shopify-bot.md`
-- [shopping-app-bot.md](../bots/shopping-app-bot.md) — `bots/shopping-app-bot.md`
-- [sim-scenario.md](../bots/sim-scenario.md) — `bots/sim-scenario.md`
-- [site-logistics.md](../bots/site-logistics.md) — `bots/site-logistics.md`
-- [skincare-routine.md](../bots/skincare-routine.md) — `bots/skincare-routine.md`
-- [sku-rights.md](../bots/sku-rights.md) — `bots/sku-rights.md`
-- [sla-compliance-tracker.md](../bots/sla-compliance-tracker.md) — `bots/sla-compliance-tracker.md`
-- [sla-monitor.md](../bots/sla-monitor.md) — `bots/sla-monitor.md`
-- [smart-building-ai.md](../bots/smart-building-ai.md) — `bots/smart-building-ai.md`
-- [smart-building-elite.md](../bots/smart-building-elite.md) — `bots/smart-building-elite.md`
-- [smart-building.md](../bots/smart-building.md) — `bots/smart-building.md`
-- [smart-factory.md](../bots/smart-factory.md) — `bots/smart-factory.md`
-- [social-commerce.md](../bots/social-commerce.md) — `bots/social-commerce.md`
-- [social-content.md](../bots/social-content.md) — `bots/social-content.md`
-- [social-impact-elite.md](../bots/social-impact-elite.md) — `bots/social-impact-elite.md`
-- [social-net-app-bot.md](../bots/social-net-app-bot.md) — `bots/social-net-app-bot.md`
-- [social-scheduler.md](../bots/social-scheduler.md) — `bots/social-scheduler.md`
-- [social-sharing-bot.md](../bots/social-sharing-bot.md) — `bots/social-sharing-bot.md`
-- [soil-analyzer.md](../bots/soil-analyzer.md) — `bots/soil-analyzer.md`
-- [sow-generator.md](../bots/sow-generator.md) — `bots/sow-generator.md`
-- [spa-manager.md](../bots/spa-manager.md) — `bots/spa-manager.md`
-- [space-ai-bot.md](../bots/space-ai-bot.md) — `bots/space-ai-bot.md`
-- [split-pay-calc.md](../bots/split-pay-calc.md) — `bots/split-pay-calc.md`
-- [sports-app-bot.md](../bots/sports-app-bot.md) — `bots/sports-app-bot.md`
-- [staff-scheduler-food.md](../bots/staff-scheduler-food.md) — `bots/staff-scheduler-food.md`
-- [staffing-plan.md](../bots/staffing-plan.md) — `bots/staffing-plan.md`
-- [stakeholder-impact.md](../bots/stakeholder-impact.md) — `bots/stakeholder-impact.md`
-- [stakeholder-risk-mitigator.md](../bots/stakeholder-risk-mitigator.md) — `bots/stakeholder-risk-mitigator.md`
-- [staking-mgr.md](../bots/staking-mgr.md) — `bots/staking-mgr.md`
-- [startup-analytics-elite.md](../bots/startup-analytics-elite.md) — `bots/startup-analytics-elite.md`
-- [startup-costs.md](../bots/startup-costs.md) — `bots/startup-costs.md`
-- [stock-asset-finder.md](../bots/stock-asset-finder.md) — `bots/stock-asset-finder.md`
-- [stock-trading-bot.md](../bots/stock-trading-bot.md) — `bots/stock-trading-bot.md`
-- [strategic-revenue-proj.md](../bots/strategic-revenue-proj.md) — `bots/strategic-revenue-proj.md`
-- [strategic-timing.md](../bots/strategic-timing.md) — `bots/strategic-timing.md`
-- [strategy-planner.md](../bots/strategy-planner.md) — `bots/strategy-planner.md`
-- [streaming-engine.md](../bots/streaming-engine.md) — `bots/streaming-engine.md`
-- [stripe-billing.md](../bots/stripe-billing.md) — `bots/stripe-billing.md`
-- [student-analytics.md](../bots/student-analytics.md) — `bots/student-analytics.md`
-- [student-loan.md](../bots/student-loan.md) — `bots/student-loan.md`
-- [subcontractor-mgr.md](../bots/subcontractor-mgr.md) — `bots/subcontractor-mgr.md`
-- [subscription-billing.md](../bots/subscription-billing.md) — `bots/subscription-billing.md`
-- [subscription-box.md](../bots/subscription-box.md) — `bots/subscription-box.md`
-- [subscription-lifecycle-mgr.md](../bots/subscription-lifecycle-mgr.md) — `bots/subscription-lifecycle-mgr.md`
-- [subscription-lifecycle.md](../bots/subscription-lifecycle.md) — `bots/subscription-lifecycle.md`
-- [substance-abuse.md](../bots/substance-abuse.md) — `bots/substance-abuse.md`
-- [substitute-mgr.md](../bots/substitute-mgr.md) — `bots/substitute-mgr.md`
-- [succession-planner.md](../bots/succession-planner.md) — `bots/succession-planner.md`
-- [superagi-agent.md](../bots/superagi-agent.md) — `bots/superagi-agent.md`
-- [supplier-manager.md](../bots/supplier-manager.md) — `bots/supplier-manager.md`
-- [supply-chain-ag.md](../bots/supply-chain-ag.md) — `bots/supply-chain-ag.md`
-- [supply-chain-mfg.md](../bots/supply-chain-mfg.md) — `bots/supply-chain-mfg.md`
-- [supply-chain-optimizer.md](../bots/supply-chain-optimizer.md) — `bots/supply-chain-optimizer.md`
-- [supreme-compliance.md](../bots/supreme-compliance.md) — `bots/supreme-compliance.md`
-- [surgical-scheduler.md](../bots/surgical-scheduler.md) — `bots/surgical-scheduler.md`
-- [surveillance-analytics.md](../bots/surveillance-analytics.md) — `bots/surveillance-analytics.md`
-- [sustainability-food.md](../bots/sustainability-food.md) — `bots/sustainability-food.md`
-- [swarm-agent.md](../bots/swarm-agent.md) — `bots/swarm-agent.md`
-- [syndication-mgr.md](../bots/syndication-mgr.md) — `bots/syndication-mgr.md`
-- [tactical-strategic-tradeoff.md](../bots/tactical-strategic-tradeoff.md) — `bots/tactical-strategic-tradeoff.md`
-- [takedown-draft.md](../bots/takedown-draft.md) — `bots/takedown-draft.md`
-- [talent-matcher.md](../bots/talent-matcher.md) — `bots/talent-matcher.md`
-- [task-acceleration.md](../bots/task-acceleration.md) — `bots/task-acceleration.md`
-- [task-delegation-ai.md](../bots/task-delegation-ai.md) — `bots/task-delegation-ai.md`
-- [task-dependency-mgr.md](../bots/task-dependency-mgr.md) — `bots/task-dependency-mgr.md`
-- [task-impact-scorer.md](../bots/task-impact-scorer.md) — `bots/task-impact-scorer.md`
-- [task-reliability-opt.md](../bots/task-reliability-opt.md) — `bots/task-reliability-opt.md`
-- [task-scheduler.md](../bots/task-scheduler.md) — `bots/task-scheduler.md`
-- [tax-incentive-finder.md](../bots/tax-incentive-finder.md) — `bots/tax-incentive-finder.md`
-- [tax-lien.md](../bots/tax-lien.md) — `bots/tax-lien.md`
-- [tax-optimizer.md](../bots/tax-optimizer.md) — `bots/tax-optimizer.md`
-- [telehealth-assistant.md](../bots/telehealth-assistant.md) — `bots/telehealth-assistant.md`
-- [terminal-deploy.md](../bots/terminal-deploy.md) — `bots/terminal-deploy.md`
-- [territory-planner.md](../bots/territory-planner.md) — `bots/territory-planner.md`
-- [test-generator.md](../bots/test-generator.md) — `bots/test-generator.md`
-- [therapy-notes-ai.md](../bots/therapy-notes-ai.md) — `bots/therapy-notes-ai.md`
-- [thesis-writing-ai.md](../bots/thesis-writing-ai.md) — `bots/thesis-writing-ai.md`
-- [threat-assessment.md](../bots/threat-assessment.md) — `bots/threat-assessment.md`
-- [threat-intel-integrator.md](../bots/threat-intel-integrator.md) — `bots/threat-intel-integrator.md`
-- [threat-prioritizer.md](../bots/threat-prioritizer.md) — `bots/threat-prioritizer.md`
-- [threejs-addons.md](../bots/threejs-addons.md) — `bots/threejs-addons.md`
-- [threejs-animation.md](../bots/threejs-animation.md) — `bots/threejs-animation.md`
-- [threejs-audio.md](../bots/threejs-audio.md) — `bots/threejs-audio.md`
-- [threejs-cameras.md](../bots/threejs-cameras.md) — `bots/threejs-cameras.md`
-- [threejs-core.md](../bots/threejs-core.md) — `bots/threejs-core.md`
-- [threejs-extras.md](../bots/threejs-extras.md) — `bots/threejs-extras.md`
-- [threejs-geometries.md](../bots/threejs-geometries.md) — `bots/threejs-geometries.md`
-- [threejs-global.md](../bots/threejs-global.md) — `bots/threejs-global.md`
-- [threejs-helpers.md](../bots/threejs-helpers.md) — `bots/threejs-helpers.md`
-- [threejs-lights.md](../bots/threejs-lights.md) — `bots/threejs-lights.md`
-- [threejs-loaders.md](../bots/threejs-loaders.md) — `bots/threejs-loaders.md`
-- [threejs-materials.md](../bots/threejs-materials.md) — `bots/threejs-materials.md`
-- [threejs-math.md](../bots/threejs-math.md) — `bots/threejs-math.md`
-- [threejs-nodes.md](../bots/threejs-nodes.md) — `bots/threejs-nodes.md`
-- [threejs-objects.md](../bots/threejs-objects.md) — `bots/threejs-objects.md`
-- [threejs-renderers.md](../bots/threejs-renderers.md) — `bots/threejs-renderers.md`
-- [threejs-scenes.md](../bots/threejs-scenes.md) — `bots/threejs-scenes.md`
-- [threejs-textures.md](../bots/threejs-textures.md) — `bots/threejs-textures.md`
-- [threejs-tsl.md](../bots/threejs-tsl.md) — `bots/threejs-tsl.md`
-- [throughput-maximizer.md](../bots/throughput-maximizer.md) — `bots/throughput-maximizer.md`
-- [thumbnail-brief.md](../bots/thumbnail-brief.md) — `bots/thumbnail-brief.md`
-- [time-attendance.md](../bots/time-attendance.md) — `bots/time-attendance.md`
-- [time-tracker.md](../bots/time-tracker.md) — `bots/time-tracker.md`
-- [tip-calculator.md](../bots/tip-calculator.md) — `bots/tip-calculator.md`
-- [tip-processing.md](../bots/tip-processing.md) — `bots/tip-processing.md`
-- [tms-integrator.md](../bots/tms-integrator.md) — `bots/tms-integrator.md`
-- [token-billing.md](../bots/token-billing.md) — `bots/token-billing.md`
-- [token-launch.md](../bots/token-launch.md) — `bots/token-launch.md`
-- [tool-inventory.md](../bots/tool-inventory.md) — `bots/tool-inventory.md`
-- [toolbox-talks.md](../bots/toolbox-talks.md) — `bots/toolbox-talks.md`
-- [track-chooser.md](../bots/track-chooser.md) — `bots/track-chooser.md`
-- [trade-compliance-engine.md](../bots/trade-compliance-engine.md) — `bots/trade-compliance-engine.md`
-- [trade-finance.md](../bots/trade-finance.md) — `bots/trade-finance.md`
-- [trade-master.md](../bots/trade-master.md) — `bots/trade-master.md`
-- [tradeoff-analyzer.md](../bots/tradeoff-analyzer.md) — `bots/tradeoff-analyzer.md`
-- [trading-bot-mgr.md](../bots/trading-bot-mgr.md) — `bots/trading-bot-mgr.md`
-- [traffic-spike-predictor.md](../bots/traffic-spike-predictor.md) — `bots/traffic-spike-predictor.md`
-- [trailer-tracker.md](../bots/trailer-tracker.md) — `bots/trailer-tracker.md`
-- [training-cert.md](../bots/training-cert.md) — `bots/training-cert.md`
-- [training-matrix.md](../bots/training-matrix.md) — `bots/training-matrix.md`
-- [training-simulator.md](../bots/training-simulator.md) — `bots/training-simulator.md`
-- [transition-assist.md](../bots/transition-assist.md) — `bots/transition-assist.md`
-- [transport-analytics-elite.md](../bots/transport-analytics-elite.md) — `bots/transport-analytics-elite.md`
-- [travel-agency.md](../bots/travel-agency.md) — `bots/travel-agency.md`
-- [travel-app-bot.md](../bots/travel-app-bot.md) — `bots/travel-app-bot.md`
-- [travel-coordinator.md](../bots/travel-coordinator.md) — `bots/travel-coordinator.md`
-- [treasury-analyzer.md](../bots/treasury-analyzer.md) — `bots/treasury-analyzer.md`
-- [tutoring-matcher.md](../bots/tutoring-matcher.md) — `bots/tutoring-matcher.md`
-- [uptime-probability.md](../bots/uptime-probability.md) — `bots/uptime-probability.md`
-- [urban-heatmap.md](../bots/urban-heatmap.md) — `bots/urban-heatmap.md`
-- [user-feedback-aggregator.md](../bots/user-feedback-aggregator.md) — `bots/user-feedback-aggregator.md`
-- [user-retention-engine.md](../bots/user-retention-engine.md) — `bots/user-retention-engine.md`
-- [user-segmentation-bot.md](../bots/user-segmentation-bot.md) — `bots/user-segmentation-bot.md`
-- [utilities-app-bot.md](../bots/utilities-app-bot.md) — `bots/utilities-app-bot.md`
-- [utilization-optimizer.md](../bots/utilization-optimizer.md) — `bots/utilization-optimizer.md`
-- [vaccine-tracker.md](../bots/vaccine-tracker.md) — `bots/vaccine-tracker.md`
-- [vector-db-optimizer.md](../bots/vector-db-optimizer.md) — `bots/vector-db-optimizer.md`
-- [vehicle-maintenance.md](../bots/vehicle-maintenance.md) — `bots/vehicle-maintenance.md`
-- [vendor-compare.md](../bots/vendor-compare.md) — `bots/vendor-compare.md`
-- [vendor-manager.md](../bots/vendor-manager.md) — `bots/vendor-manager.md`
-- [venture-dealflow.md](../bots/venture-dealflow.md) — `bots/venture-dealflow.md`
-- [venture-studio.md](../bots/venture-studio.md) — `bots/venture-studio.md`
-- [vertical-farm.md](../bots/vertical-farm.md) — `bots/vertical-farm.md`
-- [vfx-supervisor.md](../bots/vfx-supervisor.md) — `bots/vfx-supervisor.md`
-- [video-editor-ai.md](../bots/video-editor-ai.md) — `bots/video-editor-ai.md`
-- [video-script.md](../bots/video-script.md) — `bots/video-script.md`
-- [visa-checklist.md](../bots/visa-checklist.md) — `bots/visa-checklist.md`
-- [visual-merch.md](../bots/visual-merch.md) — `bots/visual-merch.md`
-- [visual-planner.md](../bots/visual-planner.md) — `bots/visual-planner.md`
-- [volunteer-mgr.md](../bots/volunteer-mgr.md) — `bots/volunteer-mgr.md`
-- [vuln-propagation.md](../bots/vuln-propagation.md) — `bots/vuln-propagation.md`
-- [warehouse-manager.md](../bots/warehouse-manager.md) — `bots/warehouse-manager.md`
-- [warehouse-ops.md](../bots/warehouse-ops.md) — `bots/warehouse-ops.md`
-- [warehouse-robot.md](../bots/warehouse-robot.md) — `bots/warehouse-robot.md`
-- [wargame-simulator.md](../bots/wargame-simulator.md) — `bots/wargame-simulator.md`
-- [weather-app-bot.md](../bots/weather-app-bot.md) — `bots/weather-app-bot.md`
-- [weather-farming.md](../bots/weather-farming.md) — `bots/weather-farming.md`
-- [weather-impact.md](../bots/weather-impact.md) — `bots/weather-impact.md`
-- [web-scraper.md](../bots/web-scraper.md) — `bots/web-scraper.md`
-- [webhook-tester.md](../bots/webhook-tester.md) — `bots/webhook-tester.md`
-- [website-builder.md](../bots/website-builder.md) — `bots/website-builder.md`
-- [wellness-coach.md](../bots/wellness-coach.md) — `bots/wellness-coach.md`
-- [wellness-retreat.md](../bots/wellness-retreat.md) — `bots/wellness-retreat.md`
-- [whale-tracker.md](../bots/whale-tracker.md) — `bots/whale-tracker.md`
-- [white-label-saas.md](../bots/white-label-saas.md) — `bots/white-label-saas.md`
-- [whitelabel-empire.md](../bots/whitelabel-empire.md) — `bots/whitelabel-empire.md`
-- [whitelabel-publisher.md](../bots/whitelabel-publisher.md) — `bots/whitelabel-publisher.md`
-- [whitepaper-ebook.md](../bots/whitepaper-ebook.md) — `bots/whitepaper-ebook.md`
-- [wholesale-manager.md](../bots/wholesale-manager.md) — `bots/wholesale-manager.md`
-- [wholesale-trade-bot.md](../bots/wholesale-trade-bot.md) — `bots/wholesale-trade-bot.md`
-- [wine-sommelier.md](../bots/wine-sommelier.md) — `bots/wine-sommelier.md`
-- [work-order-mgr.md](../bots/work-order-mgr.md) — `bots/work-order-mgr.md`
-- [workflow-anomaly-alerts.md](../bots/workflow-anomaly-alerts.md) — `bots/workflow-anomaly-alerts.md`
-- [workflow-bottleneck.md](../bots/workflow-bottleneck.md) — `bots/workflow-bottleneck.md`
-- [workflow-builder.md](../bots/workflow-builder.md) — `bots/workflow-builder.md`
-- [workflow-harmonizer.md](../bots/workflow-harmonizer.md) — `bots/workflow-harmonizer.md`
-- [workflow-team-builder.md](../bots/workflow-team-builder.md) — `bots/workflow-team-builder.md`
-- [workout-timer.md](../bots/workout-timer.md) — `bots/workout-timer.md`
-- [workplace-experience.md](../bots/workplace-experience.md) — `bots/workplace-experience.md`
-- [yield-farmer.md](../bots/yield-farmer.md) — `bots/yield-farmer.md`
-- [yoga-studio.md](../bots/yoga-studio.md) — `bots/yoga-studio.md`
-- [youth-program.md](../bots/youth-program.md) — `bots/youth-program.md`
-- [zero-day-alert.md](../bots/zero-day-alert.md) — `bots/zero-day-alert.md`
-- [zoning-compliance.md](../bots/zoning-compliance.md) — `bots/zoning-compliance.md`
+- [3d-asset-mgr.md](../bots/3d-asset-mgr.md) — `bots/3d-asset-mgr.md` · 2350 bytes
+- [5s-audit-tool.md](../bots/5s-audit-tool.md) — `bots/5s-audit-tool.md` · 2320 bytes
+- [ab-testing-bot.md](../bots/ab-testing-bot.md) — `bots/ab-testing-bot.md` · 2380 bytes
+- [accelerator-prep.md](../bots/accelerator-prep.md) — `bots/accelerator-prep.md` · 2429 bytes
+- [access-control-mgr.md](../bots/access-control-mgr.md) — `bots/access-control-mgr.md` · 2442 bytes
+- [accessibility-auditor.md](../bots/accessibility-auditor.md) — `bots/accessibility-auditor.md` · 2428 bytes
+- [ach-processor.md](../bots/ach-processor.md) — `bots/ach-processor.md` · 2357 bytes
+- [ad-copy.md](../bots/ad-copy.md) — `bots/ad-copy.md` · 2353 bytes
+- [adaptive-learning.md](../bots/adaptive-learning.md) — `bots/adaptive-learning.md` · 2448 bytes
+- [admin-analytics-elite.md](../bots/admin-analytics-elite.md) — `bots/admin-analytics-elite.md` · 2537 bytes
+- [adversarial-ai-defense.md](../bots/adversarial-ai-defense.md) — `bots/adversarial-ai-defense.md` · 2457 bytes
+- [advocacy-scorer.md](../bots/advocacy-scorer.md) — `bots/advocacy-scorer.md` · 2443 bytes
+- [advocacy-tracker.md](../bots/advocacy-tracker.md) — `bots/advocacy-tracker.md` · 2435 bytes
+- [affiliate-marketing.md](../bots/affiliate-marketing.md) — `bots/affiliate-marketing.md` · 2340 bytes
+- [after-action-review.md](../bots/after-action-review.md) — `bots/after-action-review.md` · 2473 bytes
+- [ag-analytics-elite.md](../bots/ag-analytics-elite.md) — `bots/ag-analytics-elite.md` · 2534 bytes
+- [agentgpt-browser.md](../bots/agentgpt-browser.md) — `bots/agentgpt-browser.md` · 2415 bytes
+- [ai-governance-hub.md](../bots/ai-governance-hub.md) — `bots/ai-governance-hub.md` · 2302 bytes
+- [ai-pair-prog.md](../bots/ai-pair-prog.md) — `bots/ai-pair-prog.md` · 2447 bytes
+- [ai-security-scanner.md](../bots/ai-security-scanner.md) — `bots/ai-security-scanner.md` · 2350 bytes
+- [ai-self-learner.md](../bots/ai-self-learner.md) — `bots/ai-self-learner.md` · 2591 bytes
+- [alarm-monitoring.md](../bots/alarm-monitoring.md) — `bots/alarm-monitoring.md` · 2503 bytes
+- [algo-trading.md](../bots/algo-trading.md) — `bots/algo-trading.md` · 2476 bytes
+- [analytics-hub.md](../bots/analytics-hub.md) — `bots/analytics-hub.md` · 2288 bytes
+- [animation-pipeline.md](../bots/animation-pipeline.md) — `bots/animation-pipeline.md` · 2450 bytes
+- [api-designer.md](../bots/api-designer.md) — `bots/api-designer.md` · 2371 bytes
+- [api-integration-hub.md](../bots/api-integration-hub.md) — `bots/api-integration-hub.md` · 2353 bytes
+- [api-map.md](../bots/api-map.md) — `bots/api-map.md` · 1671 bytes
+- [api-monetization.md](../bots/api-monetization.md) — `bots/api-monetization.md` · 2353 bytes
+- [app-perf-monitor.md](../bots/app-perf-monitor.md) — `bots/app-perf-monitor.md` · 2429 bytes
+- [app-store-optimizer.md](../bots/app-store-optimizer.md) — `bots/app-store-optimizer.md` · 2422 bytes
+- [apple-google-pay.md](../bots/apple-google-pay.md) — `bots/apple-google-pay.md` · 2505 bytes
+- [appliance-repair.md](../bots/appliance-repair.md) — `bots/appliance-repair.md` · 2442 bytes
+- [appointment-setter.md](../bots/appointment-setter.md) — `bots/appointment-setter.md` · 2386 bytes
+- [approval-workflow.md](../bots/approval-workflow.md) — `bots/approval-workflow.md` · 2304 bytes
+- [aquaculture-mgr.md](../bots/aquaculture-mgr.md) — `bots/aquaculture-mgr.md` · 2461 bytes
+- [arbitrage-finder.md](../bots/arbitrage-finder.md) — `bots/arbitrage-finder.md` · 2342 bytes
+- [art-portfolio.md](../bots/art-portfolio.md) — `bots/art-portfolio.md` · 2396 bytes
+- [assembly-line.md](../bots/assembly-line.md) — `bots/assembly-line.md` · 2426 bytes
+- [assessment-builder.md](../bots/assessment-builder.md) — `bots/assessment-builder.md` · 2396 bytes
+- [asset-perf-scorer.md](../bots/asset-perf-scorer.md) — `bots/asset-perf-scorer.md` · 2434 bytes
+- [attack-surface-reducer.md](../bots/attack-surface-reducer.md) — `bots/attack-surface-reducer.md` · 2486 bytes
+- [attendance-tracker.md](../bots/attendance-tracker.md) — `bots/attendance-tracker.md` · 2359 bytes
+- [audience-notes.md](../bots/audience-notes.md) — `bots/audience-notes.md` · 1679 bytes
+- [auth-matrix.md](../bots/auth-matrix.md) — `bots/auth-matrix.md` · 1626 bytes
+- [auto-defense-deploy.md](../bots/auto-defense-deploy.md) — `bots/auto-defense-deploy.md` · 2477 bytes
+- [auto-failover-ops.md](../bots/auto-failover-ops.md) — `bots/auto-failover-ops.md` · 2443 bytes
+- [auto-loan.md](../bots/auto-loan.md) — `bots/auto-loan.md` · 2358 bytes
+- [auto-patch-mgr.md](../bots/auto-patch-mgr.md) — `bots/auto-patch-mgr.md` · 2379 bytes
+- [auto-recommender.md](../bots/auto-recommender.md) — `bots/auto-recommender.md` · 2464 bytes
+- [auto-scaler.md](../bots/auto-scaler.md) — `bots/auto-scaler.md` · 2403 bytes
+- [auto-scaling-tasks.md](../bots/auto-scaling-tasks.md) — `bots/auto-scaling-tasks.md` · 2394 bytes
+- [autogen-agent.md](../bots/autogen-agent.md) — `bots/autogen-agent.md` · 2466 bytes
+- [autogpt-agent.md](../bots/autogpt-agent.md) — `bots/autogpt-agent.md` · 2484 bytes
+- [automation-gap-detector.md](../bots/automation-gap-detector.md) — `bots/automation-gap-detector.md` · 2395 bytes
+- [autonomous-fleet.md](../bots/autonomous-fleet.md) — `bots/autonomous-fleet.md` · 2467 bytes
+- [awards-decorations.md](../bots/awards-decorations.md) — `bots/awards-decorations.md` · 2454 bytes
+- [babyagi-agent.md](../bots/babyagi-agent.md) — `bots/babyagi-agent.md` · 2403 bytes
+- [barber-booking.md](../bots/barber-booking.md) — `bots/barber-booking.md` · 2442 bytes
+- [bartender-ai.md](../bots/bartender-ai.md) — `bots/bartender-ai.md` · 2367 bytes
+- [beam-agent.md](../bots/beam-agent.md) — `bots/beam-agent.md` · 2376 bytes
+- [beauty-school.md](../bots/beauty-school.md) — `bots/beauty-school.md` · 2478 bytes
+- [behavioral-anomaly-alert.md](../bots/behavioral-anomaly-alert.md) — `bots/behavioral-anomaly-alert.md` · 2434 bytes
+- [benchmark-runner.md](../bots/benchmark-runner.md) — `bots/benchmark-runner.md` · 2302 bytes
+- [beta-tester-bot.md](../bots/beta-tester-bot.md) — `bots/beta-tester-bot.md` · 2431 bytes
+- [bi-dashboard.md](../bots/bi-dashboard.md) — `bots/bi-dashboard.md` · 2334 bytes
+- [bill-reminder.md](../bots/bill-reminder.md) — `bots/bill-reminder.md` · 2277 bytes
+- [bim-coordinator.md](../bots/bim-coordinator.md) — `bots/bim-coordinator.md` · 2393 bytes
+- [blindspot-detector.md](../bots/blindspot-detector.md) — `bots/blindspot-detector.md` · 2402 bytes
+- [blockchain-analytics.md](../bots/blockchain-analytics.md) — `bots/blockchain-analytics.md` · 2438 bytes
+- [blog-writer.md](../bots/blog-writer.md) — `bots/blog-writer.md` · 2391 bytes
+- [blueprint-analyzer.md](../bots/blueprint-analyzer.md) — `bots/blueprint-analyzer.md` · 2437 bytes
+- [bond-income.md](../bots/bond-income.md) — `bots/bond-income.md` · 2264 bytes
+- [books-app-bot.md](../bots/books-app-bot.md) — `bots/books-app-bot.md` · 2460 bytes
+- [bottleneck-predictor.md](../bots/bottleneck-predictor.md) — `bots/bottleneck-predictor.md` · 2422 bytes
+- [brand-builder.md](../bots/brand-builder.md) — `bots/brand-builder.md` · 2396 bytes
+- [brand-guidelines.md](../bots/brand-guidelines.md) — `bots/brand-guidelines.md` · 2370 bytes
+- [brand-impersonation.md](../bots/brand-impersonation.md) — `bots/brand-impersonation.md` · 2456 bytes
+- [brand-perception-monitor.md](../bots/brand-perception-monitor.md) — `bots/brand-perception-monitor.md` · 2451 bytes
+- [brand-perception-steer.md](../bots/brand-perception-steer.md) — `bots/brand-perception-steer.md` · 2437 bytes
+- [brand-protector.md](../bots/brand-protector.md) — `bots/brand-protector.md` · 2383 bytes
+- [brand-trust-monitor.md](../bots/brand-trust-monitor.md) — `bots/brand-trust-monitor.md` · 2452 bytes
+- [brand-voice.md](../bots/brand-voice.md) — `bots/brand-voice.md` · 2397 bytes
+- [btc-wallet.md](../bots/btc-wallet.md) — `bots/btc-wallet.md` · 2374 bytes
+- [buddy-bot.md](../bots/buddy-bot.md) — `bots/buddy-bot.md` · 2737 bytes
+- [buddy-code-replicator.md](../bots/buddy-code-replicator.md) — `bots/buddy-code-replicator.md` · 2583 bytes
+- [buddy-library-indexer.md](../bots/buddy-library-indexer.md) — `bots/buddy-library-indexer.md` · 2539 bytes
+- [buddy-self-teacher.md](../bots/buddy-self-teacher.md) — `bots/buddy-self-teacher.md` · 2550 bytes
+- [buddy-tool-builder.md](../bots/buddy-tool-builder.md) — `bots/buddy-tool-builder.md` · 2569 bytes
+- [budget-allocation-ai.md](../bots/budget-allocation-ai.md) — `bots/budget-allocation-ai.md` · 2515 bytes
+- [budget-realloc-ai.md](../bots/budget-realloc-ai.md) — `bots/budget-realloc-ai.md` · 2456 bytes
+- [budget-trip.md](../bots/budget-trip.md) — `bots/budget-trip.md` · 1613 bytes
+- [building-automation.md](../bots/building-automation.md) — `bots/building-automation.md` · 2473 bytes
+- [business-card-scanner.md](../bots/business-card-scanner.md) — `bots/business-card-scanner.md` · 2225 bytes
+- [business-loan.md](../bots/business-loan.md) — `bots/business-loan.md` · 2440 bytes
+- [business-plan-gen.md](../bots/business-plan-gen.md) — `bots/business-plan-gen.md` · 2480 bytes
+- [cac-optimizer.md](../bots/cac-optimizer.md) — `bots/cac-optimizer.md` · 2477 bytes
+- [campaign-alignment-opt.md](../bots/campaign-alignment-opt.md) — `bots/campaign-alignment-opt.md` · 2470 bytes
+- [campaign-controller.md](../bots/campaign-controller.md) — `bots/campaign-controller.md` · 2294 bytes
+- [campaign-roi-analyzer.md](../bots/campaign-roi-analyzer.md) — `bots/campaign-roi-analyzer.md` · 2420 bytes
+- [campaign-roi.md](../bots/campaign-roi.md) — `bots/campaign-roi.md` · 2368 bytes
+- [capacity-planner.md](../bots/capacity-planner.md) — `bots/capacity-planner.md` · 2350 bytes
+- [capex-opex-engine.md](../bots/capex-opex-engine.md) — `bots/capex-opex-engine.md` · 2409 bytes
+- [capital-alloc-ai.md](../bots/capital-alloc-ai.md) — `bots/capital-alloc-ai.md` · 2504 bytes
+- [capital-alloc-optimizer.md](../bots/capital-alloc-optimizer.md) — `bots/capital-alloc-optimizer.md` · 2458 bytes
+- [capital-sustainability.md](../bots/capital-sustainability.md) — `bots/capital-sustainability.md` · 2516 bytes
+- [captcha-handler.md](../bots/captcha-handler.md) — `bots/captcha-handler.md` · 2289 bytes
+- [case-manager.md](../bots/case-manager.md) — `bots/case-manager.md` · 2420 bytes
+- [case-study.md](../bots/case-study.md) — `bots/case-study.md` · 1622 bytes
+- [cashback-tracker.md](../bots/cashback-tracker.md) — `bots/cashback-tracker.md` · 2386 bytes
+- [cashflow-stress-test.md](../bots/cashflow-stress-test.md) — `bots/cashflow-stress-test.md` · 2490 bytes
+- [catalog-manager.md](../bots/catalog-manager.md) — `bots/catalog-manager.md` · 2299 bytes
+- [catering-coordinator.md](../bots/catering-coordinator.md) — `bots/catering-coordinator.md` · 2436 bytes
+- [change-manager.md](../bots/change-manager.md) — `bots/change-manager.md` · 2398 bytes
+- [change-order-mgr.md](../bots/change-order-mgr.md) — `bots/change-order-mgr.md` · 2404 bytes
+- [channel-planner.md](../bots/channel-planner.md) — `bots/channel-planner.md` · 1703 bytes
+- [chargeback-mgr.md](../bots/chargeback-mgr.md) — `bots/chargeback-mgr.md` · 2492 bytes
+- [chatbot-builder.md](../bots/chatbot-builder.md) — `bots/chatbot-builder.md` · 2343 bytes
+- [chemical-inventory.md](../bots/chemical-inventory.md) — `bots/chemical-inventory.md` · 2454 bytes
+- [chronic-care-mgr.md](../bots/chronic-care-mgr.md) — `bots/chronic-care-mgr.md` · 2440 bytes
+- [churn-mitigation.md](../bots/churn-mitigation.md) — `bots/churn-mitigation.md` · 2510 bytes
+- [churn-predictor-bot.md](../bots/churn-predictor-bot.md) — `bots/churn-predictor-bot.md` · 2507 bytes
+- [citation-formatter.md](../bots/citation-formatter.md) — `bots/citation-formatter.md` · 2312 bytes
+- [class-scheduler.md](../bots/class-scheduler.md) — `bots/class-scheduler.md` · 2427 bytes
+- [classroom-behavior.md](../bots/classroom-behavior.md) — `bots/classroom-behavior.md` · 2478 bytes
+- [client-billing.md](../bots/client-billing.md) — `bots/client-billing.md` · 2377 bytes
+- [client-intake-care.md](../bots/client-intake-care.md) — `bots/client-intake-care.md` · 2497 bytes
+- [client-portal.md](../bots/client-portal.md) — `bots/client-portal.md` · 2308 bytes
+- [client-satisfaction.md](../bots/client-satisfaction.md) — `bots/client-satisfaction.md` · 2283 bytes
+- [client-success.md](../bots/client-success.md) — `bots/client-success.md` · 2440 bytes
+- [clinical-decision.md](../bots/clinical-decision.md) — `bots/clinical-decision.md` · 2478 bytes
+- [clinical-trial-mgr.md](../bots/clinical-trial-mgr.md) — `bots/clinical-trial-mgr.md` · 2476 bytes
+- [cloud-scaler.md](../bots/cloud-scaler.md) — `bots/cloud-scaler.md` · 2468 bytes
+- [clv-anomaly-detector.md](../bots/clv-anomaly-detector.md) — `bots/clv-anomaly-detector.md` · 2526 bytes
+- [clv-predictor.md](../bots/clv-predictor.md) — `bots/clv-predictor.md` · 2379 bytes
+- [cmms-analytics-elite.md](../bots/cmms-analytics-elite.md) — `bots/cmms-analytics-elite.md` · 2464 bytes
+- [cnc-optimizer.md](../bots/cnc-optimizer.md) — `bots/cnc-optimizer.md` · 2406 bytes
+- [code-architect.md](../bots/code-architect.md) — `bots/code-architect.md` · 2367 bytes
+- [code-reader.md](../bots/code-reader.md) — `bots/code-reader.md` · 2404 bytes
+- [code-review-ai.md](../bots/code-review-ai.md) — `bots/code-review-ai.md` · 2407 bytes
+- [cohort-segmentation.md](../bots/cohort-segmentation.md) — `bots/cohort-segmentation.md` · 2495 bytes
+- [cold-chain-monitor.md](../bots/cold-chain-monitor.md) — `bots/cold-chain-monitor.md` · 2477 bytes
+- [cold-email-engine.md](../bots/cold-email-engine.md) — `bots/cold-email-engine.md` · 2389 bytes
+- [college-readiness.md](../bots/college-readiness.md) — `bots/college-readiness.md` · 2471 bytes
+- [color-palette.md](../bots/color-palette.md) — `bots/color-palette.md` · 2317 bytes
+- [commercial-scanner.md](../bots/commercial-scanner.md) — `bots/commercial-scanner.md` · 2380 bytes
+- [commodity-trader.md](../bots/commodity-trader.md) — `bots/commodity-trader.md` · 2359 bytes
+- [comms-coordinator.md](../bots/comms-coordinator.md) — `bots/comms-coordinator.md` · 2488 bytes
+- [community-health-elite.md](../bots/community-health-elite.md) — `bots/community-health-elite.md` · 2541 bytes
+- [competitive-benchmark.md](../bots/competitive-benchmark.md) — `bots/competitive-benchmark.md` · 2456 bytes
+- [competitive-intel.md](../bots/competitive-intel.md) — `bots/competitive-intel.md` · 2321 bytes
+- [competitor-monitor.md](../bots/competitor-monitor.md) — `bots/competitor-monitor.md` · 2359 bytes
+- [competitor-narrative.md](../bots/competitor-narrative.md) — `bots/competitor-narrative.md` · 2428 bytes
+- [compliance-auditor.md](../bots/compliance-auditor.md) — `bots/compliance-auditor.md` · 2405 bytes
+- [compliance-automation.md](../bots/compliance-automation.md) — `bots/compliance-automation.md` · 2405 bytes
+- [compliance-kpi-monitor.md](../bots/compliance-kpi-monitor.md) — `bots/compliance-kpi-monitor.md` · 2431 bytes
+- [compliance-mfg.md](../bots/compliance-mfg.md) — `bots/compliance-mfg.md` · 2478 bytes
+- [compliance-scanner.md](../bots/compliance-scanner.md) — `bots/compliance-scanner.md` · 2317 bytes
+- [compliance-trend-forecast.md](../bots/compliance-trend-forecast.md) — `bots/compliance-trend-forecast.md` · 2412 bytes
+- [component-library.md](../bots/component-library.md) — `bots/component-library.md` · 2445 bytes
+- [concrete-mix-ai.md](../bots/concrete-mix-ai.md) — `bots/concrete-mix-ai.md` · 2422 bytes
+- [consequence-simulator.md](../bots/consequence-simulator.md) — `bots/consequence-simulator.md` · 2438 bytes
+- [construction-analytics-elite.md](../bots/construction-analytics-elite.md) — `bots/construction-analytics-elite.md` · 2498 bytes
+- [construction-budget.md](../bots/construction-budget.md) — `bots/construction-budget.md` · 2357 bytes
+- [construction-estimator.md](../bots/construction-estimator.md) — `bots/construction-estimator.md` · 2433 bytes
+- [consulting-proposal.md](../bots/consulting-proposal.md) — `bots/consulting-proposal.md` · 2423 bytes
+- [container-mgr.md](../bots/container-mgr.md) — `bots/container-mgr.md` · 2461 bytes
+- [content-analytics.md](../bots/content-analytics.md) — `bots/content-analytics.md` · 2364 bytes
+- [content-calendar.md](../bots/content-calendar.md) — `bots/content-calendar.md` · 2353 bytes
+- [contingency-planner.md](../bots/contingency-planner.md) — `bots/contingency-planner.md` · 2449 bytes
+- [continuous-task-opt.md](../bots/continuous-task-opt.md) — `bots/continuous-task-opt.md` · 2436 bytes
+- [contract-admin.md](../bots/contract-admin.md) — `bots/contract-admin.md` · 2432 bytes
+- [contract-lifecycle.md](../bots/contract-lifecycle.md) — `bots/contract-lifecycle.md` · 2402 bytes
+- [contract-loophole.md](../bots/contract-loophole.md) — `bots/contract-loophole.md` · 2460 bytes
+- [contract-manager.md](../bots/contract-manager.md) — `bots/contract-manager.md` · 2329 bytes
+- [contractual-risk-sim.md](../bots/contractual-risk-sim.md) — `bots/contractual-risk-sim.md` · 2455 bytes
+- [conversion-funnel.md](../bots/conversion-funnel.md) — `bots/conversion-funnel.md` · 2383 bytes
+- [coordinated-attack-sim.md](../bots/coordinated-attack-sim.md) — `bots/coordinated-attack-sim.md` · 2504 bytes
+- [copywriting-ai.md](../bots/copywriting-ai.md) — `bots/copywriting-ai.md` · 2385 bytes
+- [cosmetology-license.md](../bots/cosmetology-license.md) — `bots/cosmetology-license.md` · 2428 bytes
+- [cost-consolidation.md](../bots/cost-consolidation.md) — `bots/cost-consolidation.md` · 2520 bytes
+- [cost-reduction-engine.md](../bots/cost-reduction-engine.md) — `bots/cost-reduction-engine.md` · 2492 bytes
+- [coupon-aggregator.md](../bots/coupon-aggregator.md) — `bots/coupon-aggregator.md` · 2430 bytes
+- [coze-agent.md](../bots/coze-agent.md) — `bots/coze-agent.md` · 2439 bytes
+- [crane-operations.md](../bots/crane-operations.md) — `bots/crane-operations.md` · 2427 bytes
+- [crash-reporter-bot.md](../bots/crash-reporter-bot.md) — `bots/crash-reporter-bot.md` · 2444 bytes
+- [creative-analytics-elite.md](../bots/creative-analytics-elite.md) — `bots/creative-analytics-elite.md` · 2445 bytes
+- [creative-brief-gen.md](../bots/creative-brief-gen.md) — `bots/creative-brief-gen.md` · 2467 bytes
+- [creative-tester.md](../bots/creative-tester.md) — `bots/creative-tester.md` · 1664 bytes
+- [creative-writer.md](../bots/creative-writer.md) — `bots/creative-writer.md` · 2233 bytes
+- [credentialing-ai.md](../bots/credentialing-ai.md) — `bots/credentialing-ai.md` · 2463 bytes
+- [credit-optimizer.md](../bots/credit-optimizer.md) — `bots/credit-optimizer.md` · 2400 bytes
+- [credit-underwriter.md](../bots/credit-underwriter.md) — `bots/credit-underwriter.md` · 2379 bytes
+- [crewai-agent.md](../bots/crewai-agent.md) — `bots/crewai-agent.md` · 2433 bytes
+- [crisis-hotline.md](../bots/crisis-hotline.md) — `bots/crisis-hotline.md` · 2453 bytes
+- [crisis-management.md](../bots/crisis-management.md) — `bots/crisis-management.md` · 2513 bytes
+- [crm-exporter.md](../bots/crm-exporter.md) — `bots/crm-exporter.md` · 2247 bytes
+- [cro-engine.md](../bots/cro-engine.md) — `bots/cro-engine.md` · 2295 bytes
+- [crop-planner.md](../bots/crop-planner.md) — `bots/crop-planner.md` · 2402 bytes
+- [cross-border-ma.md](../bots/cross-border-ma.md) — `bots/cross-border-ma.md` · 2473 bytes
+- [cross-border-pay.md](../bots/cross-border-pay.md) — `bots/cross-border-pay.md` · 2508 bytes
+- [cross-border-payments.md](../bots/cross-border-payments.md) — `bots/cross-border-payments.md` · 2422 bytes
+- [cross-border-task-opt.md](../bots/cross-border-task-opt.md) — `bots/cross-border-task-opt.md` · 2461 bytes
+- [cross-chain-bridge.md](../bots/cross-chain-bridge.md) — `bots/cross-chain-bridge.md` · 2424 bytes
+- [cross-continent-redundancy.md](../bots/cross-continent-redundancy.md) — `bots/cross-continent-redundancy.md` · 2521 bytes
+- [cross-dept-harmonizer.md](../bots/cross-dept-harmonizer.md) — `bots/cross-dept-harmonizer.md` · 2460 bytes
+- [cross-entity-governance.md](../bots/cross-entity-governance.md) — `bots/cross-entity-governance.md` · 2477 bytes
+- [cross-industry-influence.md](../bots/cross-industry-influence.md) — `bots/cross-industry-influence.md` · 2502 bytes
+- [cross-jurisdiction-compliance.md](../bots/cross-jurisdiction-compliance.md) — `bots/cross-jurisdiction-compliance.md` · 2539 bytes
+- [cross-region-deploy.md](../bots/cross-region-deploy.md) — `bots/cross-region-deploy.md` · 2464 bytes
+- [cross-sell-engine.md](../bots/cross-sell-engine.md) — `bots/cross-sell-engine.md` · 2375 bytes
+- [cross-team-efficiency.md](../bots/cross-team-efficiency.md) — `bots/cross-team-efficiency.md` · 2491 bytes
+- [cross-tenant-correlation.md](../bots/cross-tenant-correlation.md) — `bots/cross-tenant-correlation.md` · 2486 bytes
+- [crowd-management.md](../bots/crowd-management.md) — `bots/crowd-management.md` · 2396 bytes
+- [crypto-compliance.md](../bots/crypto-compliance.md) — `bots/crypto-compliance.md` · 2400 bytes
+- [crypto-fund-mgr.md](../bots/crypto-fund-mgr.md) — `bots/crypto-fund-mgr.md` · 2434 bytes
+- [crypto-news.md](../bots/crypto-news.md) — `bots/crypto-news.md` · 2316 bytes
+- [crypto-security.md](../bots/crypto-security.md) — `bots/crypto-security.md` · 2444 bytes
+- [crypto-staking.md](../bots/crypto-staking.md) — `bots/crypto-staking.md` · 2300 bytes
+- [crypto-tax.md](../bots/crypto-tax.md) — `bots/crypto-tax.md` · 2430 bytes
+- [crypto-trading.md](../bots/crypto-trading.md) — `bots/crypto-trading.md` · 2229 bytes
+- [cultural-intel.md](../bots/cultural-intel.md) — `bots/cultural-intel.md` · 2370 bytes
+- [currency-hedging.md](../bots/currency-hedging.md) — `bots/currency-hedging.md` · 2360 bytes
+- [curriculum-mapper.md](../bots/curriculum-mapper.md) — `bots/curriculum-mapper.md` · 2430 bytes
+- [customer-data.md](../bots/customer-data.md) — `bots/customer-data.md` · 2296 bytes
+- [customer-discovery.md](../bots/customer-discovery.md) — `bots/customer-discovery.md` · 2438 bytes
+- [customer-segmentation.md](../bots/customer-segmentation.md) — `bots/customer-segmentation.md` · 2299 bytes
+- [customs-clearance.md](../bots/customs-clearance.md) — `bots/customs-clearance.md` · 2450 bytes
+- [customs-tariffs.md](../bots/customs-tariffs.md) — `bots/customs-tariffs.md` · 2333 bytes
+- [cyber-physical.md](../bots/cyber-physical.md) — `bots/cyber-physical.md` · 2471 bytes
+- [cyberattack-predictor.md](../bots/cyberattack-predictor.md) — `bots/cyberattack-predictor.md` · 2493 bytes
+- [cybersecurity-mil.md](../bots/cybersecurity-mil.md) — `bots/cybersecurity-mil.md` · 2522 bytes
+- [daily-report-gen.md](../bots/daily-report-gen.md) — `bots/daily-report-gen.md` · 2438 bytes
+- [dairy-manager.md](../bots/dairy-manager.md) — `bots/dairy-manager.md` · 2429 bytes
+- [dao-governance.md](../bots/dao-governance.md) — `bots/dao-governance.md` · 2397 bytes
+- [dark-web-monitor.md](../bots/dark-web-monitor.md) — `bots/dark-web-monitor.md` · 2448 bytes
+- [data-analysis-sci.md](../bots/data-analysis-sci.md) — `bots/data-analysis-sci.md` · 2479 bytes
+- [data-catalog.md](../bots/data-catalog.md) — `bots/data-catalog.md` · 2277 bytes
+- [data-cleaner.md](../bots/data-cleaner.md) — `bots/data-cleaner.md` · 2234 bytes
+- [data-governance.md](../bots/data-governance.md) — `bots/data-governance.md` · 2313 bytes
+- [data-lake.md](../bots/data-lake.md) — `bots/data-lake.md` · 2305 bytes
+- [data-monetization.md](../bots/data-monetization.md) — `bots/data-monetization.md` · 2256 bytes
+- [data-quality-engine.md](../bots/data-quality-engine.md) — `bots/data-quality-engine.md` · 2357 bytes
+- [data-quality.md](../bots/data-quality.md) — `bots/data-quality.md` · 2299 bytes
+- [data-scientist.md](../bots/data-scientist.md) — `bots/data-scientist.md` · 2294 bytes
+- [data-sync.md](../bots/data-sync.md) — `bots/data-sync.md` · 2323 bytes
+- [data-warehouse.md](../bots/data-warehouse.md) — `bots/data-warehouse.md` · 2348 bytes
+- [db-designer.md](../bots/db-designer.md) — `bots/db-designer.md` · 2424 bytes
+- [deal-intelligence.md](../bots/deal-intelligence.md) — `bots/deal-intelligence.md` · 2470 bytes
+- [debt-payoff.md](../bots/debt-payoff.md) — `bots/debt-payoff.md` · 2445 bytes
+- [debug-detective.md](../bots/debug-detective.md) — `bots/debug-detective.md` · 2366 bytes
+- [decision-confidence.md](../bots/decision-confidence.md) — `bots/decision-confidence.md` · 2419 bytes
+- [decision-validator.md](../bots/decision-validator.md) — `bots/decision-validator.md` · 2402 bytes
+- [deep-link-mgr.md](../bots/deep-link-mgr.md) — `bots/deep-link-mgr.md` · 2379 bytes
+- [deep-research-agent.md](../bots/deep-research-agent.md) — `bots/deep-research-agent.md` · 2423 bytes
+- [defense-analytics-elite.md](../bots/defense-analytics-elite.md) — `bots/defense-analytics-elite.md` · 2474 bytes
+- [defi-yield.md](../bots/defi-yield.md) — `bots/defi-yield.md` · 2394 bytes
+- [deliverability-mgr.md](../bots/deliverability-mgr.md) — `bots/deliverability-mgr.md` · 2333 bytes
+- [deliverable-tracker.md](../bots/deliverable-tracker.md) — `bots/deliverable-tracker.md` · 2344 bytes
+- [delivery-board.md](../bots/delivery-board.md) — `bots/delivery-board.md` · 1629 bytes
+- [delivery-integration.md](../bots/delivery-integration.md) — `bots/delivery-integration.md` · 2438 bytes
+- [delivery-rating.md](../bots/delivery-rating.md) — `bots/delivery-rating.md` · 2372 bytes
+- [demand-fluctuation.md](../bots/demand-fluctuation.md) — `bots/demand-fluctuation.md` · 2466 bytes
+- [demand-forecaster.md](../bots/demand-forecaster.md) — `bots/demand-forecaster.md` · 2352 bytes
+- [demand-planner.md](../bots/demand-planner.md) — `bots/demand-planner.md` · 2302 bytes
+- [deployment-checklist.md](../bots/deployment-checklist.md) — `bots/deployment-checklist.md` · 2496 bytes
+- [deployment-manager.md](../bots/deployment-manager.md) — `bots/deployment-manager.md` · 2319 bytes
+- [deployment-mgr.md](../bots/deployment-mgr.md) — `bots/deployment-mgr.md` · 2489 bytes
+- [derivatives-strategy.md](../bots/derivatives-strategy.md) — `bots/derivatives-strategy.md` · 2400 bytes
+- [devin-agent.md](../bots/devin-agent.md) — `bots/devin-agent.md` · 2368 bytes
+- [devops-analytics-elite.md](../bots/devops-analytics-elite.md) — `bots/devops-analytics-elite.md` · 2488 bytes
+- [digital-franchise.md](../bots/digital-franchise.md) — `bots/digital-franchise.md` · 2382 bytes
+- [disability-services.md](../bots/disability-services.md) — `bots/disability-services.md` · 2483 bytes
+- [disaster-recovery.md](../bots/disaster-recovery.md) — `bots/disaster-recovery.md` · 2460 bytes
+- [disaster-response-coord.md](../bots/disaster-response-coord.md) — `bots/disaster-response-coord.md` · 2522 bytes
+- [disaster-sim-multi-region.md](../bots/disaster-sim-multi-region.md) — `bots/disaster-sim-multi-region.md` · 2488 bytes
+- [disclosure-checker.md](../bots/disclosure-checker.md) — `bots/disclosure-checker.md` · 1684 bytes
+- [discount-dominator.md](../bots/discount-dominator.md) — `bots/discount-dominator.md` · 2560 bytes
+- [dispatch-center.md](../bots/dispatch-center.md) — `bots/dispatch-center.md` · 2463 bytes
+- [dispute-detector.md](../bots/dispute-detector.md) — `bots/dispute-detector.md` · 2464 bytes
+- [distressed-asset.md](../bots/distressed-asset.md) — `bots/distressed-asset.md` · 2350 bytes
+- [district-analytics-elite.md](../bots/district-analytics-elite.md) — `bots/district-analytics-elite.md` · 2436 bytes
+- [dividend-investor.md](../bots/dividend-investor.md) — `bots/dividend-investor.md` · 2326 bytes
+- [docs-generator.md](../bots/docs-generator.md) — `bots/docs-generator.md` · 2411 bytes
+- [document-manager.md](../bots/document-manager.md) — `bots/document-manager.md` · 2426 bytes
+- [document-processor.md](../bots/document-processor.md) — `bots/document-processor.md` · 2299 bytes
+- [donation-tracker.md](../bots/donation-tracker.md) — `bots/donation-tracker.md` · 2299 bytes
+- [dr-simulation.md](../bots/dr-simulation.md) — `bots/dr-simulation.md` · 2394 bytes
+- [dreambot.md](../bots/dreambot.md) — `bots/dreambot.md` · 2403 bytes
+- [drift-detector.md](../bots/drift-detector.md) — `bots/drift-detector.md` · 2396 bytes
+- [driver-compliance.md](../bots/driver-compliance.md) — `bots/driver-compliance.md` · 2344 bytes
+- [driver-training-ai.md](../bots/driver-training-ai.md) — `bots/driver-training-ai.md` · 2458 bytes
+- [drone-scouting.md](../bots/drone-scouting.md) — `bots/drone-scouting.md` · 2451 bytes
+- [drone-security.md](../bots/drone-security.md) — `bots/drone-security.md` · 2502 bytes
+- [dropshipping-engine.md](../bots/dropshipping-engine.md) — `bots/dropshipping-engine.md` · 2325 bytes
+- [drug-discovery-ai.md](../bots/drug-discovery-ai.md) — `bots/drug-discovery-ai.md` · 2457 bytes
+- [dynamic-pricing.md](../bots/dynamic-pricing.md) — `bots/dynamic-pricing.md` · 2385 bytes
+- [edtech-evaluator.md](../bots/edtech-evaluator.md) — `bots/edtech-evaluator.md` · 2458 bytes
+- [education-app-bot.md](../bots/education-app-bot.md) — `bots/education-app-bot.md` · 2436 bytes
+- [ehr-migration.md](../bots/ehr-migration.md) — `bots/ehr-migration.md` · 2399 bytes
+- [elder-care.md](../bots/elder-care.md) — `bots/elder-care.md` · 2454 bytes
+- [electrical-inspector.md](../bots/electrical-inspector.md) — `bots/electrical-inspector.md` · 2459 bytes
+- [elevator-maint.md](../bots/elevator-maint.md) — `bots/elevator-maint.md` · 2510 bytes
+- [email-automation.md](../bots/email-automation.md) — `bots/email-automation.md` · 2354 bytes
+- [email-newsletter.md](../bots/email-newsletter.md) — `bots/email-newsletter.md` · 2342 bytes
+- [embedded-finance.md](../bots/embedded-finance.md) — `bots/embedded-finance.md` · 2444 bytes
+- [emergency-dispatch.md](../bots/emergency-dispatch.md) — `bots/emergency-dispatch.md` · 2496 bytes
+- [emergency-triage.md](../bots/emergency-triage.md) — `bots/emergency-triage.md` · 2380 bytes
+- [emerging-pattern-detector.md](../bots/emerging-pattern-detector.md) — `bots/emerging-pattern-detector.md` · 2367 bytes
+- [emerging-trend-detector.md](../bots/emerging-trend-detector.md) — `bots/emerging-trend-detector.md` · 2539 bytes
+- [empire-monitor.md](../bots/empire-monitor.md) — `bots/empire-monitor.md` · 2446 bytes
+- [employee-directory.md](../bots/employee-directory.md) — `bots/employee-directory.md` · 2441 bytes
+- [energy-auditor.md](../bots/energy-auditor.md) — `bots/energy-auditor.md` · 2440 bytes
+- [energy-optimizer.md](../bots/energy-optimizer.md) — `bots/energy-optimizer.md` · 2308 bytes
+- [enrollment-forecast.md](../bots/enrollment-forecast.md) — `bots/enrollment-forecast.md` · 2453 bytes
+- [enterprise-ethics-score.md](../bots/enterprise-ethics-score.md) — `bots/enterprise-ethics-score.md` · 2369 bytes
+- [enterprise-policy-auto.md](../bots/enterprise-policy-auto.md) — `bots/enterprise-policy-auto.md` · 2473 bytes
+- [entertainment-app-bot.md](../bots/entertainment-app-bot.md) — `bots/entertainment-app-bot.md` · 2539 bytes
+- [equipment-account.md](../bots/equipment-account.md) — `bots/equipment-account.md` · 2468 bytes
+- [equipment-tracker.md](../bots/equipment-tracker.md) — `bots/equipment-tracker.md` · 2465 bytes
+- [esg-optimizer.md](../bots/esg-optimizer.md) — `bots/esg-optimizer.md` · 2364 bytes
+- [etf-rotator.md](../bots/etf-rotator.md) — `bots/etf-rotator.md` · 2315 bytes
+- [eth-defi.md](../bots/eth-defi.md) — `bots/eth-defi.md` · 2378 bytes
+- [ethics-violation-detector.md](../bots/ethics-violation-detector.md) — `bots/ethics-violation-detector.md` · 2494 bytes
+- [etl-pipeline.md](../bots/etl-pipeline.md) — `bots/etl-pipeline.md` · 2403 bytes
+- [eval-card.md](../bots/eval-card.md) — `bots/eval-card.md` · 1625 bytes
+- [event-production.md](../bots/event-production.md) — `bots/event-production.md` · 2404 bytes
+- [exchange-1031.md](../bots/exchange-1031.md) — `bots/exchange-1031.md` · 2356 bytes
+- [executive-protection.md](../bots/executive-protection.md) — `bots/executive-protection.md` · 2500 bytes
+- [expense-anomaly-ai.md](../bots/expense-anomaly-ai.md) — `bots/expense-anomaly-ai.md` · 2443 bytes
+- [expense-reporter.md](../bots/expense-reporter.md) — `bots/expense-reporter.md` · 2423 bytes
+- [experiment-tracker.md](../bots/experiment-tracker.md) — `bots/experiment-tracker.md` · 2350 bytes
+- [export-docs.md](../bots/export-docs.md) — `bots/export-docs.md` · 2358 bytes
+- [facilities-request.md](../bots/facilities-request.md) — `bots/facilities-request.md` · 2433 bytes
+- [fairness-auditor.md](../bots/fairness-auditor.md) — `bots/fairness-auditor.md` · 2381 bytes
+- [farm-accounting.md](../bots/farm-accounting.md) — `bots/farm-accounting.md` · 2427 bytes
+- [farm-safety-check.md](../bots/farm-safety-check.md) — `bots/farm-safety-check.md` · 2334 bytes
+- [feature-adoption.md](../bots/feature-adoption.md) — `bots/feature-adoption.md` · 2348 bytes
+- [feature-flag-mgr.md](../bots/feature-flag-mgr.md) — `bots/feature-flag-mgr.md` · 2451 bytes
+- [feature-flag.md](../bots/feature-flag.md) — `bots/feature-flag.md` · 2366 bytes
+- [feature-store.md](../bots/feature-store.md) — `bots/feature-store.md` · 2235 bytes
+- [feedback-sentiment.md](../bots/feedback-sentiment.md) — `bots/feedback-sentiment.md` · 2418 bytes
+- [fertilizer-calc.md](../bots/fertilizer-calc.md) — `bots/fertilizer-calc.md` · 2383 bytes
+- [field-log.md](../bots/field-log.md) — `bots/field-log.md` · 1600 bytes
+- [finance-app-bot.md](../bots/finance-app-bot.md) — `bots/finance-app-bot.md` · 2440 bytes
+- [financial-dashboard-gen.md](../bots/financial-dashboard-gen.md) — `bots/financial-dashboard-gen.md` · 2331 bytes
+- [financial-impact-sim.md](../bots/financial-impact-sim.md) — `bots/financial-impact-sim.md` · 2452 bytes
+- [financial-kpi-auto.md](../bots/financial-kpi-auto.md) — `bots/financial-kpi-auto.md` · 2341 bytes
+- [financial-literacy.md](../bots/financial-literacy.md) — `bots/financial-literacy.md` · 2447 bytes
+- [financial-resilience-index.md](../bots/financial-resilience-index.md) — `bots/financial-resilience-index.md` · 2340 bytes
+- [financial-scenario-modeler.md](../bots/financial-scenario-modeler.md) — `bots/financial-scenario-modeler.md` · 2543 bytes
+- [finetune-orchestrator.md](../bots/finetune-orchestrator.md) — `bots/finetune-orchestrator.md` · 2379 bytes
+- [fire-investigation.md](../bots/fire-investigation.md) — `bots/fire-investigation.md` · 2462 bytes
+- [fire-safety-ai.md](../bots/fire-safety-ai.md) — `bots/fire-safety-ai.md` · 2518 bytes
+- [fire-sprinkler.md](../bots/fire-sprinkler.md) — `bots/fire-sprinkler.md` · 2508 bytes
+- [fitness-military.md](../bots/fitness-military.md) — `bots/fitness-military.md` · 2514 bytes
+- [fitness-trainer.md](../bots/fitness-trainer.md) — `bots/fitness-trainer.md` · 2413 bytes
+- [fleet-admin.md](../bots/fleet-admin.md) — `bots/fleet-admin.md` · 2449 bytes
+- [fleet-tracker.md](../bots/fleet-tracker.md) — `bots/fleet-tracker.md` · 2380 bytes
+- [font-manager.md](../bots/font-manager.md) — `bots/font-manager.md` · 2401 bytes
+- [food-analytics-elite.md](../bots/food-analytics-elite.md) — `bots/food-analytics-elite.md` · 2411 bytes
+- [food-bank-ops.md](../bots/food-bank-ops.md) — `bots/food-bank-ops.md` · 2443 bytes
+- [food-cost-ctrl.md](../bots/food-cost-ctrl.md) — `bots/food-cost-ctrl.md` · 2397 bytes
+- [food-drink-app-bot.md](../bots/food-drink-app-bot.md) — `bots/food-drink-app-bot.md` · 2444 bytes
+- [food-inventory.md](../bots/food-inventory.md) — `bots/food-inventory.md` · 2378 bytes
+- [food-truck-ops.md](../bots/food-truck-ops.md) — `bots/food-truck-ops.md` · 2443 bytes
+- [foreclosure-finder.md](../bots/foreclosure-finder.md) — `bots/foreclosure-finder.md` · 4579 bytes
+- [forex-trader.md](../bots/forex-trader.md) — `bots/forex-trader.md` · 2309 bytes
+- [form-automation.md](../bots/form-automation.md) — `bots/form-automation.md` · 2214 bytes
+- [franchise-compliance.md](../bots/franchise-compliance.md) — `bots/franchise-compliance.md` · 1704 bytes
+- [franchise-launcher.md](../bots/franchise-launcher.md) — `bots/franchise-launcher.md` · 2446 bytes
+- [franchise-ops.md](../bots/franchise-ops.md) — `bots/franchise-ops.md` · 2487 bytes
+- [franchise-packager.md](../bots/franchise-packager.md) — `bots/franchise-packager.md` · 1725 bytes
+- [fraud-detection-pay.md](../bots/fraud-detection-pay.md) — `bots/fraud-detection-pay.md` · 2383 bytes
+- [fraud-ring-detector.md](../bots/fraud-ring-detector.md) — `bots/fraud-ring-detector.md` · 2495 bytes
+- [fraud-shield.md](../bots/fraud-shield.md) — `bots/fraud-shield.md` · 2350 bytes
+- [freebie-finder.md](../bots/freebie-finder.md) — `bots/freebie-finder.md` · 2282 bytes
+- [freight-broker.md](../bots/freight-broker.md) — `bots/freight-broker.md` · 2400 bytes
+- [fuel-optimizer.md](../bots/fuel-optimizer.md) — `bots/fuel-optimizer.md` · 2400 bytes
+- [funding-finder.md](../bots/funding-finder.md) — `bots/funding-finder.md` · 2405 bytes
+- [funnel-optimizer.md](../bots/funnel-optimizer.md) — `bots/funnel-optimizer.md` · 2307 bytes
+- [fx-arbitrage.md](../bots/fx-arbitrage.md) — `bots/fx-arbitrage.md` · 2360 bytes
+- [game-ai-player.md](../bots/game-ai-player.md) — `bots/game-ai-player.md` · 2386 bytes
+- [game-analytics.md](../bots/game-analytics.md) — `bots/game-analytics.md` · 2428 bytes
+- [game-coach.md](../bots/game-coach.md) — `bots/game-coach.md` · 2414 bytes
+- [games-app-bot.md](../bots/games-app-bot.md) — `bots/games-app-bot.md` · 2458 bytes
+- [gamification-engine.md](../bots/gamification-engine.md) — `bots/gamification-engine.md` · 2433 bytes
+- [gaming-titan.md](../bots/gaming-titan.md) — `bots/gaming-titan.md` · 2482 bytes
+- [gas-tracker.md](../bots/gas-tracker.md) — `bots/gas-tracker.md` · 2273 bytes
+- [generator-monitor.md](../bots/generator-monitor.md) — `bots/generator-monitor.md` · 2426 bytes
+- [genomics-pipeline.md](../bots/genomics-pipeline.md) — `bots/genomics-pipeline.md` · 2424 bytes
+- [geo-load-sim.md](../bots/geo-load-sim.md) — `bots/geo-load-sim.md` · 2473 bytes
+- [geo-perf-analytics.md](../bots/geo-perf-analytics.md) — `bots/geo-perf-analytics.md` · 2473 bytes
+- [geo-resiliency-index.md](../bots/geo-resiliency-index.md) — `bots/geo-resiliency-index.md` · 2391 bytes
+- [geospatial.md](../bots/geospatial.md) — `bots/geospatial.md` · 2284 bytes
+- [ghost-kitchen.md](../bots/ghost-kitchen.md) — `bots/ghost-kitchen.md` · 2453 bytes
+- [git-workflow.md](../bots/git-workflow.md) — `bots/git-workflow.md` · 2431 bytes
+- [global-availability.md](../bots/global-availability.md) — `bots/global-availability.md` · 2518 bytes
+- [global-bot-network.md](../bots/global-bot-network.md) — `bots/global-bot-network.md` · 2719 bytes
+- [global-compliance.md](../bots/global-compliance.md) — `bots/global-compliance.md` · 2365 bytes
+- [global-influence-index.md](../bots/global-influence-index.md) — `bots/global-influence-index.md` · 2316 bytes
+- [global-ip.md](../bots/global-ip.md) — `bots/global-ip.md` · 2347 bytes
+- [global-outage-estimator.md](../bots/global-outage-estimator.md) — `bots/global-outage-estimator.md` · 2443 bytes
+- [global-redundancy-alert.md](../bots/global-redundancy-alert.md) — `bots/global-redundancy-alert.md` · 2346 bytes
+- [global-supply-chain.md](../bots/global-supply-chain.md) — `bots/global-supply-chain.md` · 2319 bytes
+- [go-to-market.md](../bots/go-to-market.md) — `bots/go-to-market.md` · 2448 bytes
+- [god-mode-bot.md](../bots/god-mode-bot.md) — `bots/god-mode-bot.md` · 2756 bytes
+- [gov-contract-bot.md](../bots/gov-contract-bot.md) — `bots/gov-contract-bot.md` · 2528 bytes
+- [governance-anomaly.md](../bots/governance-anomaly.md) — `bots/governance-anomaly.md` · 2407 bytes
+- [governance-dashboard.md](../bots/governance-dashboard.md) — `bots/governance-dashboard.md` · 2435 bytes
+- [gpt-engineer-agent.md](../bots/gpt-engineer-agent.md) — `bots/gpt-engineer-agent.md` · 2490 bytes
+- [grain-marketing.md](../bots/grain-marketing.md) — `bots/grain-marketing.md` · 2407 bytes
+- [grant-finder.md](../bots/grant-finder.md) — `bots/grant-finder.md` · 2434 bytes
+- [grant-tracker-social.md](../bots/grant-tracker-social.md) — `bots/grant-tracker-social.md` · 2445 bytes
+- [grant-writer-edu.md](../bots/grant-writer-edu.md) — `bots/grant-writer-edu.md` · 2460 bytes
+- [grant-writer-sci.md](../bots/grant-writer-sci.md) — `bots/grant-writer-sci.md` · 2468 bytes
+- [graphic-design-mgr.md](../bots/graphic-design-mgr.md) — `bots/graphic-design-mgr.md` · 2360 bytes
+- [greenhouse-controller.md](../bots/greenhouse-controller.md) — `bots/greenhouse-controller.md` · 2479 bytes
+- [guard-scheduling.md](../bots/guard-scheduling.md) — `bots/guard-scheduling.md` · 2486 bytes
+- [hair-color-formula.md](../bots/hair-color-formula.md) — `bots/hair-color-formula.md` · 2400 bytes
+- [harvest-planner.md](../bots/harvest-planner.md) — `bots/harvest-planner.md` · 2438 bytes
+- [health-analytics-elite.md](../bots/health-analytics-elite.md) — `bots/health-analytics-elite.md` · 2445 bytes
+- [health-compliance.md](../bots/health-compliance.md) — `bots/health-compliance.md` · 2422 bytes
+- [health-fitness-app-bot.md](../bots/health-fitness-app-bot.md) — `bots/health-fitness-app-bot.md` · 2496 bytes
+- [health-inspection.md](../bots/health-inspection.md) — `bots/health-inspection.md` · 2436 bytes
+- [hedge-fund-strategy.md](../bots/hedge-fund-strategy.md) — `bots/hedge-fund-strategy.md` · 2390 bytes
+- [hft-market-maker.md](../bots/hft-market-maker.md) — `bots/hft-market-maker.md` · 2377 bytes
+- [home-buyer-bot.md](../bots/home-buyer-bot.md) — `bots/home-buyer-bot.md` · 2515 bytes
+- [home-maint-checklist.md](../bots/home-maint-checklist.md) — `bots/home-maint-checklist.md` · 2358 bytes
+- [hotel-room-service.md](../bots/hotel-room-service.md) — `bots/hotel-room-service.md` · 2440 bytes
+- [housing-services.md](../bots/housing-services.md) — `bots/housing-services.md` · 2475 bytes
+- [hr-onboarding.md](../bots/hr-onboarding.md) — `bots/hr-onboarding.md` · 2352 bytes
+- [hustle-finder-bot.md](../bots/hustle-finder-bot.md) — `bots/hustle-finder-bot.md` · 2495 bytes
+- [hvac-diagnostic.md](../bots/hvac-diagnostic.md) — `bots/hvac-diagnostic.md` · 2448 bytes
+- [hyper-resilient-defense.md](../bots/hyper-resilient-defense.md) — `bots/hyper-resilient-defense.md` · 2379 bytes
+- [hyper-resilient-mode.md](../bots/hyper-resilient-mode.md) — `bots/hyper-resilient-mode.md` · 2408 bytes
+- [icp-builder.md](../bots/icp-builder.md) — `bots/icp-builder.md` · 2344 bytes
+- [idea-validator.md](../bots/idea-validator.md) — `bots/idea-validator.md` · 2346 bytes
+- [idempotency-check.md](../bots/idempotency-check.md) — `bots/idempotency-check.md` · 1683 bytes
+- [idle-time-minimizer.md](../bots/idle-time-minimizer.md) — `bots/idle-time-minimizer.md` · 2355 bytes
+- [iep-manager.md](../bots/iep-manager.md) — `bots/iep-manager.md` · 2414 bytes
+- [illustration-mgr.md](../bots/illustration-mgr.md) — `bots/illustration-mgr.md` · 2422 bytes
+- [immersive-xr.md](../bots/immersive-xr.md) — `bots/immersive-xr.md` · 2438 bytes
+- [immigrant-services.md](../bots/immigrant-services.md) — `bots/immigrant-services.md` · 2457 bytes
+- [import-export.md](../bots/import-export.md) — `bots/import-export.md` · 2500 bytes
+- [improvement-engine.md](../bots/improvement-engine.md) — `bots/improvement-engine.md` · 2491 bytes
+- [in-app-purchase-opt.md](../bots/in-app-purchase-opt.md) — `bots/in-app-purchase-opt.md` · 2593 bytes
+- [incident-reporter.md](../bots/incident-reporter.md) — `bots/incident-reporter.md` · 2363 bytes
+- [incident-response-auto.md](../bots/incident-response-auto.md) — `bots/incident-response-auto.md` · 2462 bytes
+- [influence-gap-detector.md](../bots/influence-gap-detector.md) — `bots/influence-gap-detector.md` · 2445 bytes
+- [influence-mapping.md](../bots/influence-mapping.md) — `bots/influence-mapping.md` · 2505 bytes
+- [influence-network-opt.md](../bots/influence-network-opt.md) — `bots/influence-network-opt.md` · 2406 bytes
+- [influencer-bot.md](../bots/influencer-bot.md) — `bots/influencer-bot.md` · 2468 bytes
+- [influencer-engagement.md](../bots/influencer-engagement.md) — `bots/influencer-engagement.md` · 2479 bytes
+- [influencer-outreach.md](../bots/influencer-outreach.md) — `bots/influencer-outreach.md` · 2345 bytes
+- [infra-risk-map.md](../bots/infra-risk-map.md) — `bots/infra-risk-map.md` · 2346 bytes
+- [insider-threat-ai.md](../bots/insider-threat-ai.md) — `bots/insider-threat-ai.md` · 2503 bytes
+- [insurance-fraud.md](../bots/insurance-fraud.md) — `bots/insurance-fraud.md` · 2340 bytes
+- [insurance-shopper.md](../bots/insurance-shopper.md) — `bots/insurance-shopper.md` · 2446 bytes
+- [integration-runbook.md](../bots/integration-runbook.md) — `bots/integration-runbook.md` · 1674 bytes
+- [intelligence-analyst.md](../bots/intelligence-analyst.md) — `bots/intelligence-analyst.md` · 2458 bytes
+- [intermodal-coordinator.md](../bots/intermodal-coordinator.md) — `bots/intermodal-coordinator.md` · 2492 bytes
+- [international-sla.md](../bots/international-sla.md) — `bots/international-sla.md` · 2450 bytes
+- [intl-franchise.md](../bots/intl-franchise.md) — `bots/intl-franchise.md` · 2346 bytes
+- [intl-hr.md](../bots/intl-hr.md) — `bots/intl-hr.md` · 2327 bytes
+- [intl-tax.md](../bots/intl-tax.md) — `bots/intl-tax.md` · 2314 bytes
+- [intrusion-anomaly.md](../bots/intrusion-anomaly.md) — `bots/intrusion-anomaly.md` · 2464 bytes
+- [inventory-forecaster.md](../bots/inventory-forecaster.md) — `bots/inventory-forecaster.md` · 2315 bytes
+- [inventory-manager.md](../bots/inventory-manager.md) — `bots/inventory-manager.md` · 2376 bytes
+- [inventory-mfg.md](../bots/inventory-mfg.md) — `bots/inventory-mfg.md` · 2408 bytes
+- [investigation-mgr.md](../bots/investigation-mgr.md) — `bots/investigation-mgr.md` · 2437 bytes
+- [investment-opp-scorer.md](../bots/investment-opp-scorer.md) — `bots/investment-opp-scorer.md` · 2451 bytes
+- [investor-report-empire.md](../bots/investor-report-empire.md) — `bots/investor-report-empire.md` · 2407 bytes
+- [investor-reporting.md](../bots/investor-reporting.md) — `bots/investor-reporting.md` · 2407 bytes
+- [invoice-processor.md](../bots/invoice-processor.md) — `bots/invoice-processor.md` · 2238 bytes
+- [ip-monitor.md](../bots/ip-monitor.md) — `bots/ip-monitor.md` · 2398 bytes
+- [ip-valuator.md](../bots/ip-valuator.md) — `bots/ip-valuator.md` · 2383 bytes
+- [irrigation-ai.md](../bots/irrigation-ai.md) — `bots/irrigation-ai.md` · 2500 bytes
+- [it-service-desk.md](../bots/it-service-desk.md) — `bots/it-service-desk.md` · 2314 bytes
+- [itinerary-builder.md](../bots/itinerary-builder.md) — `bots/itinerary-builder.md` · 1693 bytes
+- [job-application-bot.md](../bots/job-application-bot.md) — `bots/job-application-bot.md` · 2529 bytes
+- [journey-bottleneck.md](../bots/journey-bottleneck.md) — `bots/journey-bottleneck.md` · 2457 bytes
+- [json-formatter.md](../bots/json-formatter.md) — `bots/json-formatter.md` · 2248 bytes
+- [k9-unit-tracker.md](../bots/k9-unit-tracker.md) — `bots/k9-unit-tracker.md` · 2493 bytes
+- [kids-family-app-bot.md](../bots/kids-family-app-bot.md) — `bots/kids-family-app-bot.md` · 2553 bytes
+- [kitchen-order.md](../bots/kitchen-order.md) — `bots/kitchen-order.md` · 2406 bytes
+- [knowledge-base.md](../bots/knowledge-base.md) — `bots/knowledge-base.md` · 2299 bytes
+- [lab-equipment-mgr.md](../bots/lab-equipment-mgr.md) — `bots/lab-equipment-mgr.md` · 2330 bytes
+- [lab-notebook.md](../bots/lab-notebook.md) — `bots/lab-notebook.md` · 2443 bytes
+- [lab-results-tracker.md](../bots/lab-results-tracker.md) — `bots/lab-results-tracker.md` · 2389 bytes
+- [lab-safety-training.md](../bots/lab-safety-training.md) — `bots/lab-safety-training.md` · 2319 bytes
+- [land-bank.md](../bots/land-bank.md) — `bots/land-bank.md` · 2361 bytes
+- [landing-page-ai.md](../bots/landing-page-ai.md) — `bots/landing-page-ai.md` · 2345 bytes
+- [landscaping-mgr.md](../bots/landscaping-mgr.md) — `bots/landscaping-mgr.md` · 2437 bytes
+- [langchain-agent.md](../bots/langchain-agent.md) — `bots/langchain-agent.md` · 2329 bytes
+- [last-mile-ai.md](../bots/last-mile-ai.md) — `bots/last-mile-ai.md` · 2476 bytes
+- [latency-anomaly.md](../bots/latency-anomaly.md) — `bots/latency-anomaly.md` · 2405 bytes
+- [latency-optimizer.md](../bots/latency-optimizer.md) — `bots/latency-optimizer.md` · 2364 bytes
+- [lead-scraper.md](../bots/lead-scraper.md) — `bots/lead-scraper.md` · 2353 bytes
+- [lead-validator.md](../bots/lead-validator.md) — `bots/lead-validator.md` · 2424 bytes
+- [lean-six-sigma.md](../bots/lean-six-sigma.md) — `bots/lean-six-sigma.md` · 2389 bytes
+- [lease-analyzer.md](../bots/lease-analyzer.md) — `bots/lease-analyzer.md` · 2359 bytes
+- [lease-optimizer.md](../bots/lease-optimizer.md) — `bots/lease-optimizer.md` · 2329 bytes
+- [legal-audit-reports.md](../bots/legal-audit-reports.md) — `bots/legal-audit-reports.md` · 2452 bytes
+- [legal-contract-lifecycle.md](../bots/legal-contract-lifecycle.md) — `bots/legal-contract-lifecycle.md` · 2459 bytes
+- [legal-money-bot.md](../bots/legal-money-bot.md) — `bots/legal-money-bot.md` · 2489 bytes
+- [legal-risk-scorer.md](../bots/legal-risk-scorer.md) — `bots/legal-risk-scorer.md` · 2408 bytes
+- [legal-scenario-sim.md](../bots/legal-scenario-sim.md) — `bots/legal-scenario-sim.md` · 2296 bytes
+- [lending-platform.md](../bots/lending-platform.md) — `bots/lending-platform.md` · 2456 bytes
+- [lesson-planner.md](../bots/lesson-planner.md) — `bots/lesson-planner.md` · 2453 bytes
+- [lib-angular.md](../bots/lib-angular.md) — `bots/lib-angular.md` · 2415 bytes
+- [lib-anthropic.md](../bots/lib-anthropic.md) — `bots/lib-anthropic.md` · 2349 bytes
+- [lib-astro.md](../bots/lib-astro.md) — `bots/lib-astro.md` · 2337 bytes
+- [lib-aws.md](../bots/lib-aws.md) — `bots/lib-aws.md` · 2375 bytes
+- [lib-axios.md](../bots/lib-axios.md) — `bots/lib-axios.md` · 2554 bytes
+- [lib-azure.md](../bots/lib-azure.md) — `bots/lib-azure.md` · 2210 bytes
+- [lib-bun.md](../bots/lib-bun.md) — `bots/lib-bun.md` · 2247 bytes
+- [lib-celery.md](../bots/lib-celery.md) — `bots/lib-celery.md` · 2409 bytes
+- [lib-cloudflare.md](../bots/lib-cloudflare.md) — `bots/lib-cloudflare.md` · 2311 bytes
+- [lib-cypress.md](../bots/lib-cypress.md) — `bots/lib-cypress.md` · 2340 bytes
+- [lib-date-fns.md](../bots/lib-date-fns.md) — `bots/lib-date-fns.md` · 2399 bytes
+- [lib-deno.md](../bots/lib-deno.md) — `bots/lib-deno.md` · 2285 bytes
+- [lib-docker.md](../bots/lib-docker.md) — `bots/lib-docker.md` · 2396 bytes
+- [lib-drizzle.md](../bots/lib-drizzle.md) — `bots/lib-drizzle.md` · 2302 bytes
+- [lib-elasticsearch.md](../bots/lib-elasticsearch.md) — `bots/lib-elasticsearch.md` · 2409 bytes
+- [lib-electron.md](../bots/lib-electron.md) — `bots/lib-electron.md` · 2346 bytes
+- [lib-elysiajs.md](../bots/lib-elysiajs.md) — `bots/lib-elysiajs.md` · 2227 bytes
+- [lib-esbuild.md](../bots/lib-esbuild.md) — `bots/lib-esbuild.md` · 2425 bytes
+- [lib-ethers.md](../bots/lib-ethers.md) — `bots/lib-ethers.md` · 2314 bytes
+- [lib-express.md](../bots/lib-express.md) — `bots/lib-express.md` · 2331 bytes
+- [lib-fastify.md](../bots/lib-fastify.md) — `bots/lib-fastify.md` · 2330 bytes
+- [lib-firebase.md](../bots/lib-firebase.md) — `bots/lib-firebase.md` · 2316 bytes
+- [lib-flutter.md](../bots/lib-flutter.md) — `bots/lib-flutter.md` · 2428 bytes
+- [lib-framer-motion.md](../bots/lib-framer-motion.md) — `bots/lib-framer-motion.md` · 2496 bytes
+- [lib-gcp.md](../bots/lib-gcp.md) — `bots/lib-gcp.md` · 2257 bytes
+- [lib-github-actions.md](../bots/lib-github-actions.md) — `bots/lib-github-actions.md` · 2369 bytes
+- [lib-godot.md](../bots/lib-godot.md) — `bots/lib-godot.md` · 2325 bytes
+- [lib-golang.md](../bots/lib-golang.md) — `bots/lib-golang.md` · 2355 bytes
+- [lib-hono.md](../bots/lib-hono.md) — `bots/lib-hono.md` · 2287 bytes
+- [lib-huggingface.md](../bots/lib-huggingface.md) — `bots/lib-huggingface.md` · 2314 bytes
+- [lib-java-spring.md](../bots/lib-java-spring.md) — `bots/lib-java-spring.md` · 2325 bytes
+- [lib-javascript-es.md](../bots/lib-javascript-es.md) — `bots/lib-javascript-es.md` · 2368 bytes
+- [lib-jest.md](../bots/lib-jest.md) — `bots/lib-jest.md` · 2240 bytes
+- [lib-jetpack-compose.md](../bots/lib-jetpack-compose.md) — `bots/lib-jetpack-compose.md` · 2310 bytes
+- [lib-kotlin-multiplatform.md](../bots/lib-kotlin-multiplatform.md) — `bots/lib-kotlin-multiplatform.md` · 2347 bytes
+- [lib-kotlin.md](../bots/lib-kotlin.md) — `bots/lib-kotlin.md` · 2316 bytes
+- [lib-kubernetes.md](../bots/lib-kubernetes.md) — `bots/lib-kubernetes.md` · 2393 bytes
+- [lib-langchain.md](../bots/lib-langchain.md) — `bots/lib-langchain.md` · 2386 bytes
+- [lib-llamaindex.md](../bots/lib-llamaindex.md) — `bots/lib-llamaindex.md` · 2347 bytes
+- [lib-lodash.md](../bots/lib-lodash.md) — `bots/lib-lodash.md` · 2430 bytes
+- [lib-matplotlib.md](../bots/lib-matplotlib.md) — `bots/lib-matplotlib.md` · 2440 bytes
+- [lib-mongoose.md](../bots/lib-mongoose.md) — `bots/lib-mongoose.md` · 2284 bytes
+- [lib-nestjs.md](../bots/lib-nestjs.md) — `bots/lib-nestjs.md` · 2337 bytes
+- [lib-nextjs.md](../bots/lib-nextjs.md) — `bots/lib-nextjs.md` · 2361 bytes
+- [lib-ngrx.md](../bots/lib-ngrx.md) — `bots/lib-ngrx.md` · 2436 bytes
+- [lib-numpy.md](../bots/lib-numpy.md) — `bots/lib-numpy.md` · 2393 bytes
+- [lib-nuxt.md](../bots/lib-nuxt.md) — `bots/lib-nuxt.md` · 2313 bytes
+- [lib-ollama.md](../bots/lib-ollama.md) — `bots/lib-ollama.md` · 2357 bytes
+- [lib-openai-sdk.md](../bots/lib-openai-sdk.md) — `bots/lib-openai-sdk.md` · 2346 bytes
+- [lib-opencv.md](../bots/lib-opencv.md) — `bots/lib-opencv.md` · 2427 bytes
+- [lib-pandas.md](../bots/lib-pandas.md) — `bots/lib-pandas.md` · 2274 bytes
+- [lib-parcel.md](../bots/lib-parcel.md) — `bots/lib-parcel.md` · 2281 bytes
+- [lib-phaserjs.md](../bots/lib-phaserjs.md) — `bots/lib-phaserjs.md` · 2356 bytes
+- [lib-php-laravel.md](../bots/lib-php-laravel.md) — `bots/lib-php-laravel.md` · 2279 bytes
+- [lib-planetscale.md](../bots/lib-planetscale.md) — `bots/lib-planetscale.md` · 2386 bytes
+- [lib-playwright.md](../bots/lib-playwright.md) — `bots/lib-playwright.md` · 2449 bytes
+- [lib-polars.md](../bots/lib-polars.md) — `bots/lib-polars.md` · 2363 bytes
+- [lib-postgresql.md](../bots/lib-postgresql.md) — `bots/lib-postgresql.md` · 2315 bytes
+- [lib-prisma.md](../bots/lib-prisma.md) — `bots/lib-prisma.md` · 2293 bytes
+- [lib-pydantic.md](../bots/lib-pydantic.md) — `bots/lib-pydantic.md` · 2440 bytes
+- [lib-python-django.md](../bots/lib-python-django.md) — `bots/lib-python-django.md` · 2355 bytes
+- [lib-python-fastapi.md](../bots/lib-python-fastapi.md) — `bots/lib-python-fastapi.md` · 2286 bytes
+- [lib-python-flask.md](../bots/lib-python-flask.md) — `bots/lib-python-flask.md` · 2331 bytes
+- [lib-pytorch.md](../bots/lib-pytorch.md) — `bots/lib-pytorch.md` · 2404 bytes
+- [lib-qwik.md](../bots/lib-qwik.md) — `bots/lib-qwik.md` · 2275 bytes
+- [lib-react-native.md](../bots/lib-react-native.md) — `bots/lib-react-native.md` · 2414 bytes
+- [lib-react-query.md](../bots/lib-react-query.md) — `bots/lib-react-query.md` · 2425 bytes
+- [lib-react.md](../bots/lib-react.md) — `bots/lib-react.md` · 2453 bytes
+- [lib-reanimated.md](../bots/lib-reanimated.md) — `bots/lib-reanimated.md` · 2393 bytes
+- [lib-redis.md](../bots/lib-redis.md) — `bots/lib-redis.md` · 2295 bytes
+- [lib-redux.md](../bots/lib-redux.md) — `bots/lib-redux.md` · 2385 bytes
+- [lib-ruby-rails.md](../bots/lib-ruby-rails.md) — `bots/lib-ruby-rails.md` · 2326 bytes
+- [lib-rust.md](../bots/lib-rust.md) — `bots/lib-rust.md` · 2319 bytes
+- [lib-rxjs.md](../bots/lib-rxjs.md) — `bots/lib-rxjs.md` · 2504 bytes
+- [lib-scikit-learn.md](../bots/lib-scikit-learn.md) — `bots/lib-scikit-learn.md` · 2430 bytes
+- [lib-shadcn.md](../bots/lib-shadcn.md) — `bots/lib-shadcn.md` · 2383 bytes
+- [lib-solidity.md](../bots/lib-solidity.md) — `bots/lib-solidity.md` · 2488 bytes
+- [lib-solidjs.md](../bots/lib-solidjs.md) — `bots/lib-solidjs.md` · 2451 bytes
+- [lib-sqlalchemy.md](../bots/lib-sqlalchemy.md) — `bots/lib-sqlalchemy.md` · 2335 bytes
+- [lib-sqlite.md](../bots/lib-sqlite.md) — `bots/lib-sqlite.md` · 2362 bytes
+- [lib-stable-diffusion.md](../bots/lib-stable-diffusion.md) — `bots/lib-stable-diffusion.md` · 2295 bytes
+- [lib-storybook.md](../bots/lib-storybook.md) — `bots/lib-storybook.md` · 2330 bytes
+- [lib-streamlit.md](../bots/lib-streamlit.md) — `bots/lib-streamlit.md` · 2424 bytes
+- [lib-supabase.md](../bots/lib-supabase.md) — `bots/lib-supabase.md` · 2389 bytes
+- [lib-svelte.md](../bots/lib-svelte.md) — `bots/lib-svelte.md` · 2322 bytes
+- [lib-swiftui.md](../bots/lib-swiftui.md) — `bots/lib-swiftui.md` · 2341 bytes
+- [lib-tailwind.md](../bots/lib-tailwind.md) — `bots/lib-tailwind.md` · 2413 bytes
+- [lib-tauri.md](../bots/lib-tauri.md) — `bots/lib-tauri.md` · 2341 bytes
+- [lib-tensorflow.md](../bots/lib-tensorflow.md) — `bots/lib-tensorflow.md` · 2467 bytes
+- [lib-terraform.md](../bots/lib-terraform.md) — `bots/lib-terraform.md` · 2416 bytes
+- [lib-threejs.md](../bots/lib-threejs.md) — `bots/lib-threejs.md` · 2348 bytes
+- [lib-trpc.md](../bots/lib-trpc.md) — `bots/lib-trpc.md` · 2316 bytes
+- [lib-typescript.md](../bots/lib-typescript.md) — `bots/lib-typescript.md` · 2412 bytes
+- [lib-unity.md](../bots/lib-unity.md) — `bots/lib-unity.md` · 2364 bytes
+- [lib-vercel-ai.md](../bots/lib-vercel-ai.md) — `bots/lib-vercel-ai.md` · 2453 bytes
+- [lib-vercel.md](../bots/lib-vercel.md) — `bots/lib-vercel.md` · 2294 bytes
+- [lib-vite.md](../bots/lib-vite.md) — `bots/lib-vite.md` · 2334 bytes
+- [lib-vitest.md](../bots/lib-vitest.md) — `bots/lib-vitest.md` · 2278 bytes
+- [lib-vue.md](../bots/lib-vue.md) — `bots/lib-vue.md` · 2306 bytes
+- [lib-web3-storage.md](../bots/lib-web3-storage.md) — `bots/lib-web3-storage.md` · 2281 bytes
+- [lib-webpack.md](../bots/lib-webpack.md) — `bots/lib-webpack.md` · 2344 bytes
+- [lib-websockets.md](../bots/lib-websockets.md) — `bots/lib-websockets.md` · 2498 bytes
+- [lib-zod.md](../bots/lib-zod.md) — `bots/lib-zod.md` · 2469 bytes
+- [lib-zustand.md](../bots/lib-zustand.md) — `bots/lib-zustand.md` · 2407 bytes
+- [license-chooser.md](../bots/license-chooser.md) — `bots/license-chooser.md` · 1678 bytes
+- [lifestyle-app-bot.md](../bots/lifestyle-app-bot.md) — `bots/lifestyle-app-bot.md` · 2519 bytes
+- [listing-optimizer.md](../bots/listing-optimizer.md) — `bots/listing-optimizer.md` · 2407 bytes
+- [literature-review.md](../bots/literature-review.md) — `bots/literature-review.md` · 2462 bytes
+- [litigation-exposure-ai.md](../bots/litigation-exposure-ai.md) — `bots/litigation-exposure-ai.md` · 2439 bytes
+- [livestock-tracker.md](../bots/livestock-tracker.md) — `bots/livestock-tracker.md` · 2457 bytes
+- [llc-formation.md](../bots/llc-formation.md) — `bots/llc-formation.md` · 2447 bytes
+- [llm-cost-optimizer.md](../bots/llm-cost-optimizer.md) — `bots/llm-cost-optimizer.md` · 2334 bytes
+- [lms-integrator.md](../bots/lms-integrator.md) — `bots/lms-integrator.md` · 2421 bytes
+- [load-calculator.md](../bots/load-calculator.md) — `bots/load-calculator.md` · 2367 bytes
+- [loan-finder.md](../bots/loan-finder.md) — `bots/loan-finder.md` · 2430 bytes
+- [loan-servicing.md](../bots/loan-servicing.md) — `bots/loan-servicing.md` · 2467 bytes
+- [lobbying-detector.md](../bots/lobbying-detector.md) — `bots/lobbying-detector.md` · 2467 bytes
+- [localization-i18n.md](../bots/localization-i18n.md) — `bots/localization-i18n.md` · 2438 bytes
+- [localization.md](../bots/localization.md) — `bots/localization.md` · 2346 bytes
+- [logistics-military.md](../bots/logistics-military.md) — `bots/logistics-military.md` · 2527 bytes
+- [logistics-router.md](../bots/logistics-router.md) — `bots/logistics-router.md` · 2323 bytes
+- [long-cycle-roi-sim.md](../bots/long-cycle-roi-sim.md) — `bots/long-cycle-roi-sim.md` · 2447 bytes
+- [long-horizon-predictor.md](../bots/long-horizon-predictor.md) — `bots/long-horizon-predictor.md` · 2459 bytes
+- [lora-plan.md](../bots/lora-plan.md) — `bots/lora-plan.md` · 1657 bytes
+- [loyalty-impact-sim.md](../bots/loyalty-impact-sim.md) — `bots/loyalty-impact-sim.md` · 2406 bytes
+- [loyalty-program.md](../bots/loyalty-program.md) — `bots/loyalty-program.md` · 2332 bytes
+- [loyalty-rewards.md](../bots/loyalty-rewards.md) — `bots/loyalty-rewards.md` · 2423 bytes
+- [ma-advisory.md](../bots/ma-advisory.md) — `bots/ma-advisory.md` · 2365 bytes
+- [mail-room.md](../bots/mail-room.md) — `bots/mail-room.md` · 2384 bytes
+- [maintenance-mfg.md](../bots/maintenance-mfg.md) — `bots/maintenance-mfg.md` · 2404 bytes
+- [manus-agent.md](../bots/manus-agent.md) — `bots/manus-agent.md` · 2389 bytes
+- [mariner-agent.md](../bots/mariner-agent.md) — `bots/mariner-agent.md` · 2395 bytes
+- [market-anomaly.md](../bots/market-anomaly.md) — `bots/market-anomaly.md` · 2407 bytes
+- [market-entry.md](../bots/market-entry.md) — `bots/market-entry.md` · 2413 bytes
+- [market-intel-dashboard.md](../bots/market-intel-dashboard.md) — `bots/market-intel-dashboard.md` · 2410 bytes
+- [market-intel.md](../bots/market-intel.md) — `bots/market-intel.md` · 2420 bytes
+- [market-maker.md](../bots/market-maker.md) — `bots/market-maker.md` · 2406 bytes
+- [market-opp-scorer.md](../bots/market-opp-scorer.md) — `bots/market-opp-scorer.md` · 2406 bytes
+- [market-price-alert.md](../bots/market-price-alert.md) — `bots/market-price-alert.md` · 2295 bytes
+- [market-research-biz.md](../bots/market-research-biz.md) — `bots/market-research-biz.md` · 2404 bytes
+- [market-sentiment.md](../bots/market-sentiment.md) — `bots/market-sentiment.md` · 2302 bytes
+- [marketplace-hub.md](../bots/marketplace-hub.md) — `bots/marketplace-hub.md` · 2423 bytes
+- [marketplace-manager.md](../bots/marketplace-manager.md) — `bots/marketplace-manager.md` · 2486 bytes
+- [marketplace-sync.md](../bots/marketplace-sync.md) — `bots/marketplace-sync.md` · 2288 bytes
+- [massage-therapist.md](../bots/massage-therapist.md) — `bots/massage-therapist.md` · 2448 bytes
+- [med-spa-mgr.md](../bots/med-spa-mgr.md) — `bots/med-spa-mgr.md` · 2470 bytes
+- [medical-app-bot.md](../bots/medical-app-bot.md) — `bots/medical-app-bot.md` · 2511 bytes
+- [medical-billing.md](../bots/medical-billing.md) — `bots/medical-billing.md` · 2394 bytes
+- [medical-device-tracker.md](../bots/medical-device-tracker.md) — `bots/medical-device-tracker.md` · 2411 bytes
+- [medical-readiness.md](../bots/medical-readiness.md) — `bots/medical-readiness.md` · 2468 bytes
+- [meeting-notes.md](../bots/meeting-notes.md) — `bots/meeting-notes.md` · 2328 bytes
+- [meeting-scheduler.md](../bots/meeting-scheduler.md) — `bots/meeting-scheduler.md` · 2460 bytes
+- [membership-mgr-care.md](../bots/membership-mgr-care.md) — `bots/membership-mgr-care.md` · 2464 bytes
+- [memory-vault.md](../bots/memory-vault.md) — `bots/memory-vault.md` · 2444 bytes
+- [mental-health-screen.md](../bots/mental-health-screen.md) — `bots/mental-health-screen.md` · 2351 bytes
+- [mentorship-platform.md](../bots/mentorship-platform.md) — `bots/mentorship-platform.md` · 2418 bytes
+- [menu-engineer.md](../bots/menu-engineer.md) — `bots/menu-engineer.md` · 2409 bytes
+- [merchant-onboarding.md](../bots/merchant-onboarding.md) — `bots/merchant-onboarding.md` · 2431 bytes
+- [messaging-impact-ai.md](../bots/messaging-impact-ai.md) — `bots/messaging-impact-ai.md` · 2364 bytes
+- [metagpt-agent.md](../bots/metagpt-agent.md) — `bots/metagpt-agent.md` · 2493 bytes
+- [mfg-analytics-elite.md](../bots/mfg-analytics-elite.md) — `bots/mfg-analytics-elite.md` · 2505 bytes
+- [micro-segment-cluster.md](../bots/micro-segment-cluster.md) — `bots/micro-segment-cluster.md` · 2558 bytes
+- [microscopy-ai.md](../bots/microscopy-ai.md) — `bots/microscopy-ai.md` · 2450 bytes
+- [milestone-tracker.md](../bots/milestone-tracker.md) — `bots/milestone-tracker.md` · 2373 bytes
+- [mining-monitor.md](../bots/mining-monitor.md) — `bots/mining-monitor.md` · 2460 bytes
+- [mitigation-recommender.md](../bots/mitigation-recommender.md) — `bots/mitigation-recommender.md` · 2381 bytes
+- [ml-cicd.md](../bots/ml-cicd.md) — `bots/ml-cicd.md` · 2335 bytes
+- [mobile-pay.md](../bots/mobile-pay.md) — `bots/mobile-pay.md` · 2477 bytes
+- [model-card.md](../bots/model-card.md) — `bots/model-card.md` · 1633 bytes
+- [model-lifecycle.md](../bots/model-lifecycle.md) — `bots/model-lifecycle.md` · 2269 bytes
+- [model-routing-engine.md](../bots/model-routing-engine.md) — `bots/model-routing-engine.md` · 2449 bytes
+- [monetization-optimizer.md](../bots/monetization-optimizer.md) — `bots/monetization-optimizer.md` · 2502 bytes
+- [monorepo-mgr.md](../bots/monorepo-mgr.md) — `bots/monorepo-mgr.md` · 2418 bytes
+- [mortgage-advisor.md](../bots/mortgage-advisor.md) — `bots/mortgage-advisor.md` · 2396 bytes
+- [mos-career-planner.md](../bots/mos-career-planner.md) — `bots/mos-career-planner.md` · 2442 bytes
+- [multi-channel-outreach.md](../bots/multi-channel-outreach.md) — `bots/multi-channel-outreach.md` · 2410 bytes
+- [multi-currency-optimizer.md](../bots/multi-currency-optimizer.md) — `bots/multi-currency-optimizer.md` · 2489 bytes
+- [multi-entity-cashflow.md](../bots/multi-entity-cashflow.md) — `bots/multi-entity-cashflow.md` · 2512 bytes
+- [multi-entity-policy.md](../bots/multi-entity-policy.md) — `bots/multi-entity-policy.md` · 2459 bytes
+- [multi-layer-defense.md](../bots/multi-layer-defense.md) — `bots/multi-layer-defense.md` · 2443 bytes
+- [multi-market-alignment.md](../bots/multi-market-alignment.md) — `bots/multi-market-alignment.md` · 2454 bytes
+- [multi-obj-optimizer.md](../bots/multi-obj-optimizer.md) — `bots/multi-obj-optimizer.md` · 2533 bytes
+- [multi-process-coord.md](../bots/multi-process-coord.md) — `bots/multi-process-coord.md` · 2490 bytes
+- [multi-region-cost-opt.md](../bots/multi-region-cost-opt.md) — `bots/multi-region-cost-opt.md` · 2463 bytes
+- [multi-region-recovery.md](../bots/multi-region-recovery.md) — `bots/multi-region-recovery.md` · 2406 bytes
+- [multi-scenario-forecast.md](../bots/multi-scenario-forecast.md) — `bots/multi-scenario-forecast.md` · 2478 bytes
+- [multi-tenant-scaler.md](../bots/multi-tenant-scaler.md) — `bots/multi-tenant-scaler.md` · 2367 bytes
+- [multi-tz-scheduler.md](../bots/multi-tz-scheduler.md) — `bots/multi-tz-scheduler.md` · 2447 bytes
+- [multi-var-decision.md](../bots/multi-var-decision.md) — `bots/multi-var-decision.md` · 2474 bytes
+- [multichannel-amplifier.md](../bots/multichannel-amplifier.md) — `bots/multichannel-amplifier.md` · 2344 bytes
+- [multichannel-customer.md](../bots/multichannel-customer.md) — `bots/multichannel-customer.md` · 2424 bytes
+- [multifamily-acquisition.md](../bots/multifamily-acquisition.md) — `bots/multifamily-acquisition.md` · 2336 bytes
+- [music-app-bot.md](../bots/music-app-bot.md) — `bots/music-app-bot.md` · 2414 bytes
+- [music-production.md](../bots/music-production.md) — `bots/music-production.md` · 2470 bytes
+- [mvp-planner.md](../bots/mvp-planner.md) — `bots/mvp-planner.md` · 2408 bytes
+- [narrative-disruption-sim.md](../bots/narrative-disruption-sim.md) — `bots/narrative-disruption-sim.md` · 2516 bytes
+- [narrative-prioritizer.md](../bots/narrative-prioritizer.md) — `bots/narrative-prioritizer.md` · 2415 bytes
+- [nav-app-bot.md](../bots/nav-app-bot.md) — `bots/nav-app-bot.md` · 2496 bytes
+- [network-attack-sim.md](../bots/network-attack-sim.md) — `bots/network-attack-sim.md` · 2445 bytes
+- [networking-mgr.md](../bots/networking-mgr.md) — `bots/networking-mgr.md` · 2504 bytes
+- [news-app-bot.md](../bots/news-app-bot.md) — `bots/news-app-bot.md` · 2434 bytes
+- [nft-portfolio.md](../bots/nft-portfolio.md) — `bots/nft-portfolio.md` · 2385 bytes
+- [nlp-analytics.md](../bots/nlp-analytics.md) — `bots/nlp-analytics.md` · 2258 bytes
+- [nonprofit-mgr.md](../bots/nonprofit-mgr.md) — `bots/nonprofit-mgr.md` · 2392 bytes
+- [notification-engine.md](../bots/notification-engine.md) — `bots/notification-engine.md` · 2261 bytes
+- [nurse-scheduler.md](../bots/nurse-scheduler.md) — `bots/nurse-scheduler.md` · 2387 bytes
+- [nutrition-planner.md](../bots/nutrition-planner.md) — `bots/nutrition-planner.md` · 2426 bytes
+- [objection-handler-ai.md](../bots/objection-handler-ai.md) — `bots/objection-handler-ai.md` · 2427 bytes
+- [oee-tracker.md](../bots/oee-tracker.md) — `bots/oee-tracker.md` · 2463 bytes
+- [offer-researcher.md](../bots/offer-researcher.md) — `bots/offer-researcher.md` · 1710 bytes
+- [office-supplies.md](../bots/office-supplies.md) — `bots/office-supplies.md` · 2397 bytes
+- [offline-pack.md](../bots/offline-pack.md) — `bots/offline-pack.md` · 1624 bytes
+- [onboarding-funnel-bot.md](../bots/onboarding-funnel-bot.md) — `bots/onboarding-funnel-bot.md` · 2505 bytes
+- [openagents-web3.md](../bots/openagents-web3.md) — `bots/openagents-web3.md` · 2437 bytes
+- [operations-setup.md](../bots/operations-setup.md) — `bots/operations-setup.md` · 2432 bytes
+- [operator-agent.md](../bots/operator-agent.md) — `bots/operator-agent.md` · 2380 bytes
+- [opinion-leadership-map.md](../bots/opinion-leadership-map.md) — `bots/opinion-leadership-map.md` · 2444 bytes
+- [opinion-shift-predictor.md](../bots/opinion-shift-predictor.md) — `bots/opinion-shift-predictor.md` · 2479 bytes
+- [opportunity-risk-scorer.md](../bots/opportunity-risk-scorer.md) — `bots/opportunity-risk-scorer.md` · 2414 bytes
+- [ops-commander.md](../bots/ops-commander.md) — `bots/ops-commander.md` · 2336 bytes
+- [options-trader.md](../bots/options-trader.md) — `bots/options-trader.md` · 2267 bytes
+- [orchestration-engine.md](../bots/orchestration-engine.md) — `bots/orchestration-engine.md` · 2326 bytes
+- [outcome-clustering.md](../bots/outcome-clustering.md) — `bots/outcome-clustering.md` · 2422 bytes
+- [outreach-coordinator.md](../bots/outreach-coordinator.md) — `bots/outreach-coordinator.md` · 2497 bytes
+- [painting-estimator.md](../bots/painting-estimator.md) — `bots/painting-estimator.md` · 2344 bytes
+- [parent-comm-hub.md](../bots/parent-comm-hub.md) — `bots/parent-comm-hub.md` · 2454 bytes
+- [partner-tracker.md](../bots/partner-tracker.md) — `bots/partner-tracker.md` · 1656 bytes
+- [partnership-dev.md](../bots/partnership-dev.md) — `bots/partnership-dev.md` · 2520 bytes
+- [partnership-leverage.md](../bots/partnership-leverage.md) — `bots/partnership-leverage.md` · 2475 bytes
+- [partnership-manager.md](../bots/partnership-manager.md) — `bots/partnership-manager.md` · 2360 bytes
+- [parts-list.md](../bots/parts-list.md) — `bots/parts-list.md` · 1604 bytes
+- [patent-research.md](../bots/patent-research.md) — `bots/patent-research.md` · 2413 bytes
+- [patient-engagement.md](../bots/patient-engagement.md) — `bots/patient-engagement.md` · 2435 bytes
+- [patient-intake-ai.md](../bots/patient-intake-ai.md) — `bots/patient-intake-ai.md` · 2424 bytes
+- [payment-analytics-elite.md](../bots/payment-analytics-elite.md) — `bots/payment-analytics-elite.md` · 2485 bytes
+- [payment-gateway-bot.md](../bots/payment-gateway-bot.md) — `bots/payment-gateway-bot.md` · 2457 bytes
+- [payment-gateway.md](../bots/payment-gateway.md) — `bots/payment-gateway.md` · 2454 bytes
+- [payment-reconciliation.md](../bots/payment-reconciliation.md) — `bots/payment-reconciliation.md` · 2482 bytes
+- [payout-reconciler.md](../bots/payout-reconciler.md) — `bots/payout-reconciler.md` · 1692 bytes
+- [payroll-processor.md](../bots/payroll-processor.md) — `bots/payroll-processor.md` · 2466 bytes
+- [pci-compliance.md](../bots/pci-compliance.md) — `bots/pci-compliance.md` · 2467 bytes
+- [peer-review-ai.md](../bots/peer-review-ai.md) — `bots/peer-review-ai.md` · 2460 bytes
+- [penny-stock.md](../bots/penny-stock.md) — `bots/penny-stock.md` · 2276 bytes
+- [perf-per-dollar.md](../bots/perf-per-dollar.md) — `bots/perf-per-dollar.md` · 2414 bytes
+- [perf-profiler.md](../bots/perf-profiler.md) — `bots/perf-profiler.md` · 2442 bytes
+- [permit-tracker.md](../bots/permit-tracker.md) — `bots/permit-tracker.md` · 2475 bytes
+- [perplexity-agent.md](../bots/perplexity-agent.md) — `bots/perplexity-agent.md` · 2392 bytes
+- [personal-care-analytics-elite.md](../bots/personal-care-analytics-elite.md) — `bots/personal-care-analytics-elite.md` · 2530 bytes
+- [personalization-engine.md](../bots/personalization-engine.md) — `bots/personalization-engine.md` · 2503 bytes
+- [pest-control-mgr.md](../bots/pest-control-mgr.md) — `bots/pest-control-mgr.md` · 2470 bytes
+- [pest-disease-scout.md](../bots/pest-disease-scout.md) — `bots/pest-disease-scout.md` · 2460 bytes
+- [pharmacy-inventory.md](../bots/pharmacy-inventory.md) — `bots/pharmacy-inventory.md` · 2422 bytes
+- [photo-video-app-bot.md](../bots/photo-video-app-bot.md) — `bots/photo-video-app-bot.md` · 2435 bytes
+- [photography-workflow.md](../bots/photography-workflow.md) — `bots/photography-workflow.md` · 2412 bytes
+- [pipeline-manager.md](../bots/pipeline-manager.md) — `bots/pipeline-manager.md` · 2436 bytes
+- [pitch-craft-ai.md](../bots/pitch-craft-ai.md) — `bots/pitch-craft-ai.md` · 2445 bytes
+- [pitch-deck.md](../bots/pitch-deck.md) — `bots/pitch-deck.md` · 2426 bytes
+- [pivot-detector.md](../bots/pivot-detector.md) — `bots/pivot-detector.md` · 2405 bytes
+- [planetary-risk-engine.md](../bots/planetary-risk-engine.md) — `bots/planetary-risk-engine.md` · 2455 bytes
+- [platform-eng.md](../bots/platform-eng.md) — `bots/platform-eng.md` · 2482 bytes
+- [playbook-writer.md](../bots/playbook-writer.md) — `bots/playbook-writer.md` · 1658 bytes
+- [plumbing-estimator.md](../bots/plumbing-estimator.md) — `bots/plumbing-estimator.md` · 2415 bytes
+- [podcast-producer.md](../bots/podcast-producer.md) — `bots/podcast-producer.md` · 2239 bytes
+- [policy-deviation-alerts.md](../bots/policy-deviation-alerts.md) — `bots/policy-deviation-alerts.md` · 2396 bytes
+- [policy-manager.md](../bots/policy-manager.md) — `bots/policy-manager.md` · 2429 bytes
+- [pool-maintenance.md](../bots/pool-maintenance.md) — `bots/pool-maintenance.md` · 2467 bytes
+- [portfolio-rebalancer.md](../bots/portfolio-rebalancer.md) — `bots/portfolio-rebalancer.md` · 2374 bytes
+- [pos-analytics.md](../bots/pos-analytics.md) — `bots/pos-analytics.md` · 2396 bytes
+- [pos-integrator.md](../bots/pos-integrator.md) — `bots/pos-integrator.md` · 2344 bytes
+- [pos-terminal.md](../bots/pos-terminal.md) — `bots/pos-terminal.md` · 2423 bytes
+- [ppe-tracker.md](../bots/ppe-tracker.md) — `bots/ppe-tracker.md` · 2457 bytes
+- [pr-impact-sim.md](../bots/pr-impact-sim.md) — `bots/pr-impact-sim.md` · 2404 bytes
+- [pr-press.md](../bots/pr-press.md) — `bots/pr-press.md` · 2281 bytes
+- [precision-ag.md](../bots/precision-ag.md) — `bots/precision-ag.md` · 2446 bytes
+- [predictive-analytics.md](../bots/predictive-analytics.md) — `bots/predictive-analytics.md` · 2472 bytes
+- [predictive-engagement.md](../bots/predictive-engagement.md) — `bots/predictive-engagement.md` · 2416 bytes
+- [predictive-maintenance.md](../bots/predictive-maintenance.md) — `bots/predictive-maintenance.md` · 2380 bytes
+- [predictive-modeler.md](../bots/predictive-modeler.md) — `bots/predictive-modeler.md` · 2363 bytes
+- [premiere-checklist.md](../bots/premiere-checklist.md) — `bots/premiere-checklist.md` · 1662 bytes
+- [preventive-maint.md](../bots/preventive-maint.md) — `bots/preventive-maint.md` · 2456 bytes
+- [price-tracker.md](../bots/price-tracker.md) — `bots/price-tracker.md` · 2432 bytes
+- [print-mgr.md](../bots/print-mgr.md) — `bots/print-mgr.md` · 2368 bytes
+- [privacy-compliance.md](../bots/privacy-compliance.md) — `bots/privacy-compliance.md` · 2410 bytes
+- [probability-ranker.md](../bots/probability-ranker.md) — `bots/probability-ranker.md` · 2419 bytes
+- [process-control.md](../bots/process-control.md) — `bots/process-control.md` · 2397 bytes
+- [process-lifecycle.md](../bots/process-lifecycle.md) — `bots/process-lifecycle.md` · 2442 bytes
+- [process-miner.md](../bots/process-miner.md) — `bots/process-miner.md` · 2280 bytes
+- [process-redundancy-eliminator.md](../bots/process-redundancy-eliminator.md) — `bots/process-redundancy-eliminator.md` · 2448 bytes
+- [procurement-auto.md](../bots/procurement-auto.md) — `bots/procurement-auto.md` · 2283 bytes
+- [product-description.md](../bots/product-description.md) — `bots/product-description.md` · 2328 bytes
+- [product-market-fit.md](../bots/product-market-fit.md) — `bots/product-market-fit.md` · 2416 bytes
+- [product-photo.md](../bots/product-photo.md) — `bots/product-photo.md` · 2248 bytes
+- [production-agency.md](../bots/production-agency.md) — `bots/production-agency.md` · 2612 bytes
+- [production-scheduler.md](../bots/production-scheduler.md) — `bots/production-scheduler.md` · 2440 bytes
+- [productivity-app-bot.md](../bots/productivity-app-bot.md) — `bots/productivity-app-bot.md` · 2469 bytes
+- [professional-dev.md](../bots/professional-dev.md) — `bots/professional-dev.md` · 2475 bytes
+- [profit-center-tracker.md](../bots/profit-center-tracker.md) — `bots/profit-center-tracker.md` · 2420 bytes
+- [profit-per-feature.md](../bots/profit-per-feature.md) — `bots/profit-per-feature.md` · 2419 bytes
+- [profitability-anomaly.md](../bots/profitability-anomaly.md) — `bots/profitability-anomaly.md` · 2410 bytes
+- [project-management.md](../bots/project-management.md) — `bots/project-management.md` · 2426 bytes
+- [project-scheduler.md](../bots/project-scheduler.md) — `bots/project-scheduler.md` · 2432 bytes
+- [prompt-engineer.md](../bots/prompt-engineer.md) — `bots/prompt-engineer.md` · 2323 bytes
+- [property-liquidity.md](../bots/property-liquidity.md) — `bots/property-liquidity.md` · 2316 bytes
+- [property-mgmt.md](../bots/property-mgmt.md) — `bots/property-mgmt.md` · 2356 bytes
+- [property-risk-sim.md](../bots/property-risk-sim.md) — `bots/property-risk-sim.md` · 2428 bytes
+- [property-value.md](../bots/property-value.md) — `bots/property-value.md` · 2378 bytes
+- [protocol-builder.md](../bots/protocol-builder.md) — `bots/protocol-builder.md` · 2456 bytes
+- [proxy-rotator.md](../bots/proxy-rotator.md) — `bots/proxy-rotator.md` · 2318 bytes
+- [pt-calculator.md](../bots/pt-calculator.md) — `bots/pt-calculator.md` · 2299 bytes
+- [punch-list-app.md](../bots/punch-list-app.md) — `bots/punch-list-app.md` · 2336 bytes
+- [push-notification-mgr.md](../bots/push-notification-mgr.md) — `bots/push-notification-mgr.md` · 2482 bytes
+- [qa-assurance.md](../bots/qa-assurance.md) — `bots/qa-assurance.md` · 2319 bytes
+- [quality-control.md](../bots/quality-control.md) — `bots/quality-control.md` · 2357 bytes
+- [quality-inspector.md](../bots/quality-inspector.md) — `bots/quality-inspector.md` · 2323 bytes
+- [quant-backtester.md](../bots/quant-backtester.md) — `bots/quant-backtester.md` · 2340 bytes
+- [quantum-ai-bot.md](../bots/quantum-ai-bot.md) — `bots/quantum-ai-bot.md` · 2482 bytes
+- [radiology-ai.md](../bots/radiology-ai.md) — `bots/radiology-ai.md` · 2413 bytes
+- [rag-index.md](../bots/rag-index.md) — `bots/rag-index.md` · 1610 bytes
+- [rank-insignia-guide.md](../bots/rank-insignia-guide.md) — `bots/rank-insignia-guide.md` · 2298 bytes
+- [re-crowdfunding.md](../bots/re-crowdfunding.md) — `bots/re-crowdfunding.md` · 2347 bytes
+- [re-investment.md](../bots/re-investment.md) — `bots/re-investment.md` · 2341 bytes
+- [re-rebalancer.md](../bots/re-rebalancer.md) — `bots/re-rebalancer.md` · 2447 bytes
+- [readiness-tracker.md](../bots/readiness-tracker.md) — `bots/readiness-tracker.md` · 2468 bytes
+- [reading-level-ai.md](../bots/reading-level-ai.md) — `bots/reading-level-ai.md` · 2329 bytes
+- [rebate-tracker.md](../bots/rebate-tracker.md) — `bots/rebate-tracker.md` · 2318 bytes
+- [receipt-scanner.md](../bots/receipt-scanner.md) — `bots/receipt-scanner.md` · 2231 bytes
+- [reception-bot.md](../bots/reception-bot.md) — `bots/reception-bot.md` · 2422 bytes
+- [recipe-scaler.md](../bots/recipe-scaler.md) — `bots/recipe-scaler.md` · 2351 bytes
+- [recruitment-military.md](../bots/recruitment-military.md) — `bots/recruitment-military.md` · 2500 bytes
+- [recurring-task-optimizer.md](../bots/recurring-task-optimizer.md) — `bots/recurring-task-optimizer.md` · 2424 bytes
+- [reentry-program.md](../bots/reentry-program.md) — `bots/reentry-program.md` · 2490 bytes
+- [reference-app-bot.md](../bots/reference-app-bot.md) — `bots/reference-app-bot.md` · 2481 bytes
+- [referral-program-mgr.md](../bots/referral-program-mgr.md) — `bots/referral-program-mgr.md` · 2542 bytes
+- [regex-builder.md](../bots/regex-builder.md) — `bots/regex-builder.md` · 2296 bytes
+- [regional-anomaly-cluster.md](../bots/regional-anomaly-cluster.md) — `bots/regional-anomaly-cluster.md` · 2420 bytes
+- [regional-downtime-alert.md](../bots/regional-downtime-alert.md) — `bots/regional-downtime-alert.md` · 2520 bytes
+- [regulatory-change-auto.md](../bots/regulatory-change-auto.md) — `bots/regulatory-change-auto.md` · 2481 bytes
+- [regulatory-reporter.md](../bots/regulatory-reporter.md) — `bots/regulatory-reporter.md` · 2397 bytes
+- [reit-predictor.md](../bots/reit-predictor.md) — `bots/reit-predictor.md` · 2304 bytes
+- [relevance-agent.md](../bots/relevance-agent.md) — `bots/relevance-agent.md` · 2368 bytes
+- [renewal-calendar.md](../bots/renewal-calendar.md) — `bots/renewal-calendar.md` · 1651 bytes
+- [rental-cashflow-bot.md](../bots/rental-cashflow-bot.md) — `bots/rental-cashflow-bot.md` · 2486 bytes
+- [report-automation.md](../bots/report-automation.md) — `bots/report-automation.md` · 2312 bytes
+- [reputation-attack-monitor.md](../bots/reputation-attack-monitor.md) — `bots/reputation-attack-monitor.md` · 2434 bytes
+- [research-analyst.md](../bots/research-analyst.md) — `bots/research-analyst.md` · 2449 bytes
+- [research-analytics-elite.md](../bots/research-analytics-elite.md) — `bots/research-analytics-elite.md` · 2528 bytes
+- [research-bot.md](../bots/research-bot.md) — `bots/research-bot.md` · 2393 bytes
+- [research-compliance.md](../bots/research-compliance.md) — `bots/research-compliance.md` · 2463 bytes
+- [research-data-mgr.md](../bots/research-data-mgr.md) — `bots/research-data-mgr.md` · 2392 bytes
+- [reservation-ai.md](../bots/reservation-ai.md) — `bots/reservation-ai.md` · 2388 bytes
+- [resilience-scorer.md](../bots/resilience-scorer.md) — `bots/resilience-scorer.md` · 2421 bytes
+- [resource-alloc-optimizer.md](../bots/resource-alloc-optimizer.md) — `bots/resource-alloc-optimizer.md` · 2462 bytes
+- [resource-directory.md](../bots/resource-directory.md) — `bots/resource-directory.md` · 2341 bytes
+- [resource-eligibility-bot.md](../bots/resource-eligibility-bot.md) — `bots/resource-eligibility-bot.md` · 2511 bytes
+- [resource-forecaster.md](../bots/resource-forecaster.md) — `bots/resource-forecaster.md` · 2312 bytes
+- [resource-scheduler.md](../bots/resource-scheduler.md) — `bots/resource-scheduler.md` · 2323 bytes
+- [resume-builder-bot.md](../bots/resume-builder-bot.md) — `bots/resume-builder-bot.md` · 2429 bytes
+- [retail-product-mgr.md](../bots/retail-product-mgr.md) — `bots/retail-product-mgr.md` · 2464 bytes
+- [retainer-model.md](../bots/retainer-model.md) — `bots/retainer-model.md` · 1626 bytes
+- [retention-risk-ai.md](../bots/retention-risk-ai.md) — `bots/retention-risk-ai.md` · 2472 bytes
+- [returns-optimizer.md](../bots/returns-optimizer.md) — `bots/returns-optimizer.md` · 2352 bytes
+- [revenue-continuity.md](../bots/revenue-continuity.md) — `bots/revenue-continuity.md` · 2492 bytes
+- [revenue-engine.md](../bots/revenue-engine.md) — `bots/revenue-engine.md` · 2413 bytes
+- [revenue-impact-prioritizer.md](../bots/revenue-impact-prioritizer.md) — `bots/revenue-impact-prioritizer.md` · 2448 bytes
+- [revenue-journey-optimizer.md](../bots/revenue-journey-optimizer.md) — `bots/revenue-journey-optimizer.md` · 2469 bytes
+- [revenue-leakage-alert.md](../bots/revenue-leakage-alert.md) — `bots/revenue-leakage-alert.md` · 2468 bytes
+- [revenue-max-engine.md](../bots/revenue-max-engine.md) — `bots/revenue-max-engine.md` · 2481 bytes
+- [revenue-model.md](../bots/revenue-model.md) — `bots/revenue-model.md` · 2439 bytes
+- [revenue-optimizer.md](../bots/revenue-optimizer.md) — `bots/revenue-optimizer.md` · 2472 bytes
+- [revenue-per-cohort.md](../bots/revenue-per-cohort.md) — `bots/revenue-per-cohort.md` · 2400 bytes
+- [revenue-per-task.md](../bots/revenue-per-task.md) — `bots/revenue-per-task.md` · 2386 bytes
+- [review-collector-bot.md](../bots/review-collector-bot.md) — `bots/review-collector-bot.md` · 2546 bytes
+- [review-manager.md](../bots/review-manager.md) — `bots/review-manager.md` · 2350 bytes
+- [rewards-maximizer.md](../bots/rewards-maximizer.md) — `bots/rewards-maximizer.md` · 2444 bytes
+- [rfi-tracker.md](../bots/rfi-tracker.md) — `bots/rfi-tracker.md` · 2450 bytes
+- [risk-escalation-predictor.md](../bots/risk-escalation-predictor.md) — `bots/risk-escalation-predictor.md` · 2364 bytes
+- [risk-legal-recommender.md](../bots/risk-legal-recommender.md) — `bots/risk-legal-recommender.md` · 2391 bytes
+- [risk-manager.md](../bots/risk-manager.md) — `bots/risk-manager.md` · 2322 bytes
+- [risk-monitor.md](../bots/risk-monitor.md) — `bots/risk-monitor.md` · 2329 bytes
+- [risk-scenario-modeler.md](../bots/risk-scenario-modeler.md) — `bots/risk-scenario-modeler.md` · 2442 bytes
+- [robo-advisor.md](../bots/robo-advisor.md) — `bots/robo-advisor.md` · 2420 bytes
+- [robot-task-spec.md](../bots/robot-task-spec.md) — `bots/robot-task-spec.md` · 1692 bytes
+- [rogue-bot-isolator.md](../bots/rogue-bot-isolator.md) — `bots/rogue-bot-isolator.md` · 2369 bytes
+- [roi-per-client.md](../bots/roi-per-client.md) — `bots/roi-per-client.md` · 2390 bytes
+- [roofing-estimator.md](../bots/roofing-estimator.md) — `bots/roofing-estimator.md` · 2426 bytes
+- [route-optimizer.md](../bots/route-optimizer.md) — `bots/route-optimizer.md` · 2453 bytes
+- [royalty-modeler.md](../bots/royalty-modeler.md) — `bots/royalty-modeler.md` · 1681 bytes
+- [royalty-split.md](../bots/royalty-split.md) — `bots/royalty-split.md` · 1650 bytes
+- [rpa-bot.md](../bots/rpa-bot.md) — `bots/rpa-bot.md` · 2395 bytes
+- [rumor-validation.md](../bots/rumor-validation.md) — `bots/rumor-validation.md` · 2431 bytes
+- [saas-builder.md](../bots/saas-builder.md) — `bots/saas-builder.md` · 1819 bytes
+- [saas-churn.md](../bots/saas-churn.md) — `bots/saas-churn.md` · 1679 bytes
+- [saas-onboarding.md](../bots/saas-onboarding.md) — `bots/saas-onboarding.md` · 1648 bytes
+- [saas-package-bot.md](../bots/saas-package-bot.md) — `bots/saas-package-bot.md` · 2460 bytes
+- [saas-pricing.md](../bots/saas-pricing.md) — `bots/saas-pricing.md` · 1644 bytes
+- [saas-status-page.md](../bots/saas-status-page.md) — `bots/saas-status-page.md` · 1657 bytes
+- [safety-checklist.md](../bots/safety-checklist.md) — `bots/safety-checklist.md` · 2389 bytes
+- [safety-compliance-const.md](../bots/safety-compliance-const.md) — `bots/safety-compliance-const.md` · 2456 bytes
+- [safety-envelope.md](../bots/safety-envelope.md) — `bots/safety-envelope.md` · 1645 bytes
+- [safety-mfg.md](../bots/safety-mfg.md) — `bots/safety-mfg.md` · 2470 bytes
+- [sales-performance.md](../bots/sales-performance.md) — `bots/sales-performance.md` · 2360 bytes
+- [salon-scheduler.md](../bots/salon-scheduler.md) — `bots/salon-scheduler.md` · 2426 bytes
+- [sample-tracker.md](../bots/sample-tracker.md) — `bots/sample-tracker.md` · 2424 bytes
+- [savings-analytics-elite.md](../bots/savings-analytics-elite.md) — `bots/savings-analytics-elite.md` · 2515 bytes
+- [scaling-playbook.md](../bots/scaling-playbook.md) — `bots/scaling-playbook.md` · 2443 bytes
+- [scenario-comparison.md](../bots/scenario-comparison.md) — `bots/scenario-comparison.md` · 2335 bytes
+- [scheduling-bot.md](../bots/scheduling-bot.md) — `bots/scheduling-bot.md` · 2315 bytes
+- [school-safety-ai.md](../bots/school-safety-ai.md) — `bots/school-safety-ai.md` · 2490 bytes
+- [scope-manager.md](../bots/scope-manager.md) — `bots/scope-manager.md` · 2344 bytes
+- [scope-writer.md](../bots/scope-writer.md) — `bots/scope-writer.md` · 1676 bytes
+- [scrap-tracker.md](../bots/scrap-tracker.md) — `bots/scrap-tracker.md` · 2432 bytes
+- [script-coach.md](../bots/script-coach.md) — `bots/script-coach.md` · 1630 bytes
+- [seasonal-planner.md](../bots/seasonal-planner.md) — `bots/seasonal-planner.md` · 2322 bytes
+- [security-compliance.md](../bots/security-compliance.md) — `bots/security-compliance.md` · 2597 bytes
+- [security-patrol.md](../bots/security-patrol.md) — `bots/security-patrol.md` · 2433 bytes
+- [security-posture.md](../bots/security-posture.md) — `bots/security-posture.md` · 2410 bytes
+- [security-scanner.md](../bots/security-scanner.md) — `bots/security-scanner.md` · 2470 bytes
+- [self-debug-engine.md](../bots/self-debug-engine.md) — `bots/self-debug-engine.md` · 2438 bytes
+- [sentiment-drift-detector.md](../bots/sentiment-drift-detector.md) — `bots/sentiment-drift-detector.md` · 2370 bytes
+- [sentiment-manipulation-alert.md](../bots/sentiment-manipulation-alert.md) — `bots/sentiment-manipulation-alert.md` · 2447 bytes
+- [seo-optimizer.md](../bots/seo-optimizer.md) — `bots/seo-optimizer.md` · 2343 bytes
+- [session-tracker-bot.md](../bots/session-tracker-bot.md) — `bots/session-tracker-bot.md` · 2402 bytes
+- [shift-handover.md](../bots/shift-handover.md) — `bots/shift-handover.md` · 2300 bytes
+- [shipment-visibility.md](../bots/shipment-visibility.md) — `bots/shipment-visibility.md` · 2394 bytes
+- [shipping-dock.md](../bots/shipping-dock.md) — `bots/shipping-dock.md` · 2400 bytes
+- [shipping-optimizer.md](../bots/shipping-optimizer.md) — `bots/shipping-optimizer.md` · 2377 bytes
+- [shopify-bot.md](../bots/shopify-bot.md) — `bots/shopify-bot.md` · 2385 bytes
+- [shopping-app-bot.md](../bots/shopping-app-bot.md) — `bots/shopping-app-bot.md` · 2489 bytes
+- [sim-scenario.md](../bots/sim-scenario.md) — `bots/sim-scenario.md` · 1628 bytes
+- [site-logistics.md](../bots/site-logistics.md) — `bots/site-logistics.md` · 2464 bytes
+- [skincare-routine.md](../bots/skincare-routine.md) — `bots/skincare-routine.md` · 2279 bytes
+- [sku-rights.md](../bots/sku-rights.md) — `bots/sku-rights.md` · 1628 bytes
+- [sla-compliance-tracker.md](../bots/sla-compliance-tracker.md) — `bots/sla-compliance-tracker.md` · 2366 bytes
+- [sla-monitor.md](../bots/sla-monitor.md) — `bots/sla-monitor.md` · 2278 bytes
+- [smart-building-ai.md](../bots/smart-building-ai.md) — `bots/smart-building-ai.md` · 2526 bytes
+- [smart-building-elite.md](../bots/smart-building-elite.md) — `bots/smart-building-elite.md` · 2503 bytes
+- [smart-building.md](../bots/smart-building.md) — `bots/smart-building.md` · 2377 bytes
+- [smart-factory.md](../bots/smart-factory.md) — `bots/smart-factory.md` · 2517 bytes
+- [social-commerce.md](../bots/social-commerce.md) — `bots/social-commerce.md` · 2338 bytes
+- [social-content.md](../bots/social-content.md) — `bots/social-content.md` · 2386 bytes
+- [social-impact-elite.md](../bots/social-impact-elite.md) — `bots/social-impact-elite.md` · 2525 bytes
+- [social-net-app-bot.md](../bots/social-net-app-bot.md) — `bots/social-net-app-bot.md` · 2450 bytes
+- [social-scheduler.md](../bots/social-scheduler.md) — `bots/social-scheduler.md` · 2325 bytes
+- [social-sharing-bot.md](../bots/social-sharing-bot.md) — `bots/social-sharing-bot.md` · 2489 bytes
+- [soil-analyzer.md](../bots/soil-analyzer.md) — `bots/soil-analyzer.md` · 2454 bytes
+- [sow-generator.md](../bots/sow-generator.md) — `bots/sow-generator.md` · 2348 bytes
+- [spa-manager.md](../bots/spa-manager.md) — `bots/spa-manager.md` · 2456 bytes
+- [space-ai-bot.md](../bots/space-ai-bot.md) — `bots/space-ai-bot.md` · 2446 bytes
+- [split-pay-calc.md](../bots/split-pay-calc.md) — `bots/split-pay-calc.md` · 2277 bytes
+- [sports-app-bot.md](../bots/sports-app-bot.md) — `bots/sports-app-bot.md` · 2431 bytes
+- [staff-scheduler-food.md](../bots/staff-scheduler-food.md) — `bots/staff-scheduler-food.md` · 2384 bytes
+- [staffing-plan.md](../bots/staffing-plan.md) — `bots/staffing-plan.md` · 1628 bytes
+- [stakeholder-impact.md](../bots/stakeholder-impact.md) — `bots/stakeholder-impact.md` · 2465 bytes
+- [stakeholder-risk-mitigator.md](../bots/stakeholder-risk-mitigator.md) — `bots/stakeholder-risk-mitigator.md` · 2447 bytes
+- [staking-mgr.md](../bots/staking-mgr.md) — `bots/staking-mgr.md` · 2427 bytes
+- [startup-analytics-elite.md](../bots/startup-analytics-elite.md) — `bots/startup-analytics-elite.md` · 2546 bytes
+- [startup-costs.md](../bots/startup-costs.md) — `bots/startup-costs.md` · 2330 bytes
+- [stock-asset-finder.md](../bots/stock-asset-finder.md) — `bots/stock-asset-finder.md` · 2269 bytes
+- [stock-trading-bot.md](../bots/stock-trading-bot.md) — `bots/stock-trading-bot.md` · 2492 bytes
+- [strategic-revenue-proj.md](../bots/strategic-revenue-proj.md) — `bots/strategic-revenue-proj.md` · 2454 bytes
+- [strategic-timing.md](../bots/strategic-timing.md) — `bots/strategic-timing.md` · 2469 bytes
+- [strategy-planner.md](../bots/strategy-planner.md) — `bots/strategy-planner.md` · 2431 bytes
+- [streaming-engine.md](../bots/streaming-engine.md) — `bots/streaming-engine.md` · 2340 bytes
+- [stripe-billing.md](../bots/stripe-billing.md) — `bots/stripe-billing.md` · 2353 bytes
+- [student-analytics.md](../bots/student-analytics.md) — `bots/student-analytics.md` · 2474 bytes
+- [student-loan.md](../bots/student-loan.md) — `bots/student-loan.md` · 2463 bytes
+- [subcontractor-mgr.md](../bots/subcontractor-mgr.md) — `bots/subcontractor-mgr.md` · 2449 bytes
+- [subscription-billing.md](../bots/subscription-billing.md) — `bots/subscription-billing.md` · 2457 bytes
+- [subscription-box.md](../bots/subscription-box.md) — `bots/subscription-box.md` · 2315 bytes
+- [subscription-lifecycle-mgr.md](../bots/subscription-lifecycle-mgr.md) — `bots/subscription-lifecycle-mgr.md` · 2553 bytes
+- [subscription-lifecycle.md](../bots/subscription-lifecycle.md) — `bots/subscription-lifecycle.md` · 2353 bytes
+- [substance-abuse.md](../bots/substance-abuse.md) — `bots/substance-abuse.md` · 2474 bytes
+- [substitute-mgr.md](../bots/substitute-mgr.md) — `bots/substitute-mgr.md` · 2496 bytes
+- [succession-planner.md](../bots/succession-planner.md) — `bots/succession-planner.md` · 2354 bytes
+- [superagi-agent.md](../bots/superagi-agent.md) — `bots/superagi-agent.md` · 2392 bytes
+- [supplier-manager.md](../bots/supplier-manager.md) — `bots/supplier-manager.md` · 2292 bytes
+- [supply-chain-ag.md](../bots/supply-chain-ag.md) — `bots/supply-chain-ag.md` · 2472 bytes
+- [supply-chain-mfg.md](../bots/supply-chain-mfg.md) — `bots/supply-chain-mfg.md` · 2459 bytes
+- [supply-chain-optimizer.md](../bots/supply-chain-optimizer.md) — `bots/supply-chain-optimizer.md` · 2360 bytes
+- [supreme-compliance.md](../bots/supreme-compliance.md) — `bots/supreme-compliance.md` · 2361 bytes
+- [surgical-scheduler.md](../bots/surgical-scheduler.md) — `bots/surgical-scheduler.md` · 2449 bytes
+- [surveillance-analytics.md](../bots/surveillance-analytics.md) — `bots/surveillance-analytics.md` · 2459 bytes
+- [sustainability-food.md](../bots/sustainability-food.md) — `bots/sustainability-food.md` · 2532 bytes
+- [swarm-agent.md](../bots/swarm-agent.md) — `bots/swarm-agent.md` · 2377 bytes
+- [syndication-mgr.md](../bots/syndication-mgr.md) — `bots/syndication-mgr.md` · 2332 bytes
+- [tactical-strategic-tradeoff.md](../bots/tactical-strategic-tradeoff.md) — `bots/tactical-strategic-tradeoff.md` · 2483 bytes
+- [takedown-draft.md](../bots/takedown-draft.md) — `bots/takedown-draft.md` · 1658 bytes
+- [talent-matcher.md](../bots/talent-matcher.md) — `bots/talent-matcher.md` · 2359 bytes
+- [task-acceleration.md](../bots/task-acceleration.md) — `bots/task-acceleration.md` · 2452 bytes
+- [task-delegation-ai.md](../bots/task-delegation-ai.md) — `bots/task-delegation-ai.md` · 2452 bytes
+- [task-dependency-mgr.md](../bots/task-dependency-mgr.md) — `bots/task-dependency-mgr.md` · 2399 bytes
+- [task-impact-scorer.md](../bots/task-impact-scorer.md) — `bots/task-impact-scorer.md` · 2338 bytes
+- [task-reliability-opt.md](../bots/task-reliability-opt.md) — `bots/task-reliability-opt.md` · 2475 bytes
+- [task-scheduler.md](../bots/task-scheduler.md) — `bots/task-scheduler.md` · 2433 bytes
+- [tax-incentive-finder.md](../bots/tax-incentive-finder.md) — `bots/tax-incentive-finder.md` · 2346 bytes
+- [tax-lien.md](../bots/tax-lien.md) — `bots/tax-lien.md` · 2346 bytes
+- [tax-optimizer.md](../bots/tax-optimizer.md) — `bots/tax-optimizer.md` · 2343 bytes
+- [telehealth-assistant.md](../bots/telehealth-assistant.md) — `bots/telehealth-assistant.md` · 2451 bytes
+- [terminal-deploy.md](../bots/terminal-deploy.md) — `bots/terminal-deploy.md` · 2466 bytes
+- [territory-planner.md](../bots/territory-planner.md) — `bots/territory-planner.md` · 1657 bytes
+- [test-generator.md](../bots/test-generator.md) — `bots/test-generator.md` · 2429 bytes
+- [therapy-notes-ai.md](../bots/therapy-notes-ai.md) — `bots/therapy-notes-ai.md` · 2406 bytes
+- [thesis-writing-ai.md](../bots/thesis-writing-ai.md) — `bots/thesis-writing-ai.md` · 2468 bytes
+- [threat-assessment.md](../bots/threat-assessment.md) — `bots/threat-assessment.md` · 2469 bytes
+- [threat-intel-integrator.md](../bots/threat-intel-integrator.md) — `bots/threat-intel-integrator.md` · 2437 bytes
+- [threat-prioritizer.md](../bots/threat-prioritizer.md) — `bots/threat-prioritizer.md` · 2427 bytes
+- [threejs-addons.md](../bots/threejs-addons.md) — `bots/threejs-addons.md` · 3525 bytes
+- [threejs-animation.md](../bots/threejs-animation.md) — `bots/threejs-animation.md` · 3434 bytes
+- [threejs-audio.md](../bots/threejs-audio.md) — `bots/threejs-audio.md` · 3491 bytes
+- [threejs-cameras.md](../bots/threejs-cameras.md) — `bots/threejs-cameras.md` · 3484 bytes
+- [threejs-core.md](../bots/threejs-core.md) — `bots/threejs-core.md` · 3498 bytes
+- [threejs-extras.md](../bots/threejs-extras.md) — `bots/threejs-extras.md` · 3457 bytes
+- [threejs-geometries.md](../bots/threejs-geometries.md) — `bots/threejs-geometries.md` · 3466 bytes
+- [threejs-global.md](../bots/threejs-global.md) — `bots/threejs-global.md` · 3536 bytes
+- [threejs-helpers.md](../bots/threejs-helpers.md) — `bots/threejs-helpers.md` · 3467 bytes
+- [threejs-lights.md](../bots/threejs-lights.md) — `bots/threejs-lights.md` · 3496 bytes
+- [threejs-loaders.md](../bots/threejs-loaders.md) — `bots/threejs-loaders.md` · 3501 bytes
+- [threejs-materials.md](../bots/threejs-materials.md) — `bots/threejs-materials.md` · 3504 bytes
+- [threejs-math.md](../bots/threejs-math.md) — `bots/threejs-math.md` · 3510 bytes
+- [threejs-nodes.md](../bots/threejs-nodes.md) — `bots/threejs-nodes.md` · 3429 bytes
+- [threejs-objects.md](../bots/threejs-objects.md) — `bots/threejs-objects.md` · 3462 bytes
+- [threejs-renderers.md](../bots/threejs-renderers.md) — `bots/threejs-renderers.md` · 3550 bytes
+- [threejs-scenes.md](../bots/threejs-scenes.md) — `bots/threejs-scenes.md` · 3497 bytes
+- [threejs-textures.md](../bots/threejs-textures.md) — `bots/threejs-textures.md` · 3473 bytes
+- [threejs-tsl.md](../bots/threejs-tsl.md) — `bots/threejs-tsl.md` · 3511 bytes
+- [throughput-maximizer.md](../bots/throughput-maximizer.md) — `bots/throughput-maximizer.md` · 2492 bytes
+- [thumbnail-brief.md](../bots/thumbnail-brief.md) — `bots/thumbnail-brief.md` · 1638 bytes
+- [time-attendance.md](../bots/time-attendance.md) — `bots/time-attendance.md` · 2387 bytes
+- [time-tracker.md](../bots/time-tracker.md) — `bots/time-tracker.md` · 2295 bytes
+- [tip-calculator.md](../bots/tip-calculator.md) — `bots/tip-calculator.md` · 2311 bytes
+- [tip-processing.md](../bots/tip-processing.md) — `bots/tip-processing.md` · 2399 bytes
+- [tms-integrator.md](../bots/tms-integrator.md) — `bots/tms-integrator.md` · 2457 bytes
+- [token-billing.md](../bots/token-billing.md) — `bots/token-billing.md` · 2281 bytes
+- [token-launch.md](../bots/token-launch.md) — `bots/token-launch.md` · 2429 bytes
+- [tool-inventory.md](../bots/tool-inventory.md) — `bots/tool-inventory.md` · 2362 bytes
+- [toolbox-talks.md](../bots/toolbox-talks.md) — `bots/toolbox-talks.md` · 2332 bytes
+- [track-chooser.md](../bots/track-chooser.md) — `bots/track-chooser.md` · 1700 bytes
+- [trade-compliance-engine.md](../bots/trade-compliance-engine.md) — `bots/trade-compliance-engine.md` · 2370 bytes
+- [trade-finance.md](../bots/trade-finance.md) — `bots/trade-finance.md` · 2314 bytes
+- [trade-master.md](../bots/trade-master.md) — `bots/trade-master.md` · 2489 bytes
+- [tradeoff-analyzer.md](../bots/tradeoff-analyzer.md) — `bots/tradeoff-analyzer.md` · 2417 bytes
+- [trading-bot-mgr.md](../bots/trading-bot-mgr.md) — `bots/trading-bot-mgr.md` · 2441 bytes
+- [traffic-spike-predictor.md](../bots/traffic-spike-predictor.md) — `bots/traffic-spike-predictor.md` · 2467 bytes
+- [trailer-tracker.md](../bots/trailer-tracker.md) — `bots/trailer-tracker.md` · 2406 bytes
+- [training-cert.md](../bots/training-cert.md) — `bots/training-cert.md` · 2362 bytes
+- [training-matrix.md](../bots/training-matrix.md) — `bots/training-matrix.md` · 2488 bytes
+- [training-simulator.md](../bots/training-simulator.md) — `bots/training-simulator.md` · 2488 bytes
+- [transition-assist.md](../bots/transition-assist.md) — `bots/transition-assist.md` · 2480 bytes
+- [transport-analytics-elite.md](../bots/transport-analytics-elite.md) — `bots/transport-analytics-elite.md` · 2450 bytes
+- [travel-agency.md](../bots/travel-agency.md) — `bots/travel-agency.md` · 2543 bytes
+- [travel-app-bot.md](../bots/travel-app-bot.md) — `bots/travel-app-bot.md` · 2480 bytes
+- [travel-coordinator.md](../bots/travel-coordinator.md) — `bots/travel-coordinator.md` · 2418 bytes
+- [treasury-analyzer.md](../bots/treasury-analyzer.md) — `bots/treasury-analyzer.md` · 2399 bytes
+- [tutoring-matcher.md](../bots/tutoring-matcher.md) — `bots/tutoring-matcher.md` · 2423 bytes
+- [uptime-probability.md](../bots/uptime-probability.md) — `bots/uptime-probability.md` · 2556 bytes
+- [urban-heatmap.md](../bots/urban-heatmap.md) — `bots/urban-heatmap.md` · 2349 bytes
+- [user-feedback-aggregator.md](../bots/user-feedback-aggregator.md) — `bots/user-feedback-aggregator.md` · 2417 bytes
+- [user-retention-engine.md](../bots/user-retention-engine.md) — `bots/user-retention-engine.md` · 2459 bytes
+- [user-segmentation-bot.md](../bots/user-segmentation-bot.md) — `bots/user-segmentation-bot.md` · 2443 bytes
+- [utilities-app-bot.md](../bots/utilities-app-bot.md) — `bots/utilities-app-bot.md` · 2486 bytes
+- [utilization-optimizer.md](../bots/utilization-optimizer.md) — `bots/utilization-optimizer.md` · 2346 bytes
+- [vaccine-tracker.md](../bots/vaccine-tracker.md) — `bots/vaccine-tracker.md` · 2364 bytes
+- [vector-db-optimizer.md](../bots/vector-db-optimizer.md) — `bots/vector-db-optimizer.md` · 2319 bytes
+- [vehicle-maintenance.md](../bots/vehicle-maintenance.md) — `bots/vehicle-maintenance.md` · 2450 bytes
+- [vendor-compare.md](../bots/vendor-compare.md) — `bots/vendor-compare.md` · 1628 bytes
+- [vendor-manager.md](../bots/vendor-manager.md) — `bots/vendor-manager.md` · 2327 bytes
+- [venture-dealflow.md](../bots/venture-dealflow.md) — `bots/venture-dealflow.md` · 2348 bytes
+- [venture-studio.md](../bots/venture-studio.md) — `bots/venture-studio.md` · 2457 bytes
+- [vertical-farm.md](../bots/vertical-farm.md) — `bots/vertical-farm.md` · 2475 bytes
+- [vfx-supervisor.md](../bots/vfx-supervisor.md) — `bots/vfx-supervisor.md` · 2405 bytes
+- [video-editor-ai.md](../bots/video-editor-ai.md) — `bots/video-editor-ai.md` · 2388 bytes
+- [video-script.md](../bots/video-script.md) — `bots/video-script.md` · 2313 bytes
+- [visa-checklist.md](../bots/visa-checklist.md) — `bots/visa-checklist.md` · 1672 bytes
+- [visual-merch.md](../bots/visual-merch.md) — `bots/visual-merch.md` · 2334 bytes
+- [visual-planner.md](../bots/visual-planner.md) — `bots/visual-planner.md` · 2223 bytes
+- [volunteer-mgr.md](../bots/volunteer-mgr.md) — `bots/volunteer-mgr.md` · 2450 bytes
+- [vuln-propagation.md](../bots/vuln-propagation.md) — `bots/vuln-propagation.md` · 2407 bytes
+- [warehouse-manager.md](../bots/warehouse-manager.md) — `bots/warehouse-manager.md` · 2386 bytes
+- [warehouse-ops.md](../bots/warehouse-ops.md) — `bots/warehouse-ops.md` · 2269 bytes
+- [warehouse-robot.md](../bots/warehouse-robot.md) — `bots/warehouse-robot.md` · 2493 bytes
+- [wargame-simulator.md](../bots/wargame-simulator.md) — `bots/wargame-simulator.md` · 2466 bytes
+- [weather-app-bot.md](../bots/weather-app-bot.md) — `bots/weather-app-bot.md` · 2550 bytes
+- [weather-farming.md](../bots/weather-farming.md) — `bots/weather-farming.md` · 2398 bytes
+- [weather-impact.md](../bots/weather-impact.md) — `bots/weather-impact.md` · 2564 bytes
+- [web-scraper.md](../bots/web-scraper.md) — `bots/web-scraper.md` · 2375 bytes
+- [webhook-tester.md](../bots/webhook-tester.md) — `bots/webhook-tester.md` · 1657 bytes
+- [website-builder.md](../bots/website-builder.md) — `bots/website-builder.md` · 2455 bytes
+- [wellness-coach.md](../bots/wellness-coach.md) — `bots/wellness-coach.md` · 2441 bytes
+- [wellness-retreat.md](../bots/wellness-retreat.md) — `bots/wellness-retreat.md` · 2479 bytes
+- [whale-tracker.md](../bots/whale-tracker.md) — `bots/whale-tracker.md` · 2462 bytes
+- [white-label-saas.md](../bots/white-label-saas.md) — `bots/white-label-saas.md` · 2252 bytes
+- [whitelabel-empire.md](../bots/whitelabel-empire.md) — `bots/whitelabel-empire.md` · 2408 bytes
+- [whitelabel-publisher.md](../bots/whitelabel-publisher.md) — `bots/whitelabel-publisher.md` · 2329 bytes
+- [whitepaper-ebook.md](../bots/whitepaper-ebook.md) — `bots/whitepaper-ebook.md` · 2328 bytes
+- [wholesale-manager.md](../bots/wholesale-manager.md) — `bots/wholesale-manager.md` · 2339 bytes
+- [wholesale-trade-bot.md](../bots/wholesale-trade-bot.md) — `bots/wholesale-trade-bot.md` · 2438 bytes
+- [wine-sommelier.md](../bots/wine-sommelier.md) — `bots/wine-sommelier.md` · 2390 bytes
+- [work-order-mgr.md](../bots/work-order-mgr.md) — `bots/work-order-mgr.md` · 2443 bytes
+- [workflow-anomaly-alerts.md](../bots/workflow-anomaly-alerts.md) — `bots/workflow-anomaly-alerts.md` · 2391 bytes
+- [workflow-bottleneck.md](../bots/workflow-bottleneck.md) — `bots/workflow-bottleneck.md` · 2396 bytes
+- [workflow-builder.md](../bots/workflow-builder.md) — `bots/workflow-builder.md` · 2397 bytes
+- [workflow-harmonizer.md](../bots/workflow-harmonizer.md) — `bots/workflow-harmonizer.md` · 2447 bytes
+- [workflow-team-builder.md](../bots/workflow-team-builder.md) — `bots/workflow-team-builder.md` · 2458 bytes
+- [workout-timer.md](../bots/workout-timer.md) — `bots/workout-timer.md` · 2290 bytes
+- [workplace-experience.md](../bots/workplace-experience.md) — `bots/workplace-experience.md` · 2511 bytes
+- [yield-farmer.md](../bots/yield-farmer.md) — `bots/yield-farmer.md` · 2332 bytes
+- [yoga-studio.md](../bots/yoga-studio.md) — `bots/yoga-studio.md` · 2432 bytes
+- [youth-program.md](../bots/youth-program.md) — `bots/youth-program.md` · 2460 bytes
+- [zero-day-alert.md](../bots/zero-day-alert.md) — `bots/zero-day-alert.md` · 2465 bytes
+- [zoning-compliance.md](../bots/zoning-compliance.md) — `bots/zoning-compliance.md` · 2343 bytes
 
 <a id="cat-buddy"></a>
 ## buddy (39)
 
-- [pr_backlog_recovery_plan.md](../buddy/autonomy/pr_backlog_recovery_plan.md) — `buddy/autonomy/pr_backlog_recovery_plan.md`
-- [README.md](../buddy/autonomy/README.md) — `buddy/autonomy/README.md`
-- [GOALS.md](../buddy/bench/GOALS.md) — `buddy/bench/GOALS.md`
-- [LIVE_LEARNING_BRIDGE.md](../buddy/bootcamp/LIVE_LEARNING_BRIDGE.md) — `buddy/bootcamp/LIVE_LEARNING_BRIDGE.md`
-- [buddy-university-teacher-authoring.md](../buddy/bootcamp/prompts/buddy-university-teacher-authoring.md) — `buddy/bootcamp/prompts/buddy-university-teacher-authoring.md`
-- [freecodecamp-video-study-guide-authoring.md](../buddy/bootcamp/prompts/freecodecamp-video-study-guide-authoring.md) — `buddy/bootcamp/prompts/freecodecamp-video-study-guide-authoring.md`
-- [open-source-study-guide-authoring.md](../buddy/bootcamp/prompts/open-source-study-guide-authoring.md) — `buddy/bootcamp/prompts/open-source-study-guide-authoring.md`
-- [README.md](../buddy/bootcamp/README.md) — `buddy/bootcamp/README.md`
-- [DREAMCO_MODEL_FOUNDRY_ROADMAP.md](../buddy/bootcamp/sources/DREAMCO_MODEL_FOUNDRY_ROADMAP.md) — `buddy/bootcamp/sources/DREAMCO_MODEL_FOUNDRY_ROADMAP.md`
-- [README.md](../buddy/bootcamp/sources/freecodecamp/README.md) — `buddy/bootcamp/sources/freecodecamp/README.md`
-- [MULTI_SOURCE_STUDY_AND_MODEL_BUILD.md](../buddy/bootcamp/sources/MULTI_SOURCE_STUDY_AND_MODEL_BUILD.md) — `buddy/bootcamp/sources/MULTI_SOURCE_STUDY_AND_MODEL_BUILD.md`
-- [TRANSCRIPT_EVALUATION.md](../buddy/bootcamp/sources/TRANSCRIPT_EVALUATION.md) — `buddy/bootcamp/sources/TRANSCRIPT_EVALUATION.md`
-- [original-lesson.md](../buddy/bootcamp/templates/original-lesson.md) — `buddy/bootcamp/templates/original-lesson.md`
-- [study-guide-template.md](../buddy/bootcamp/templates/study-guide-template.md) — `buddy/bootcamp/templates/study-guide-template.md`
-- [lesson-pack.md](../buddy/bootcamp/visual_learning/2026-12-04-hydraulic/lesson-pack.md) — `buddy/bootcamp/visual_learning/2026-12-04-hydraulic/lesson-pack.md`
-- [FOR_ANY_REPOSITORY.md](../buddy/easy_github/FOR_ANY_REPOSITORY.md) — `buddy/easy_github/FOR_ANY_REPOSITORY.md`
-- [MAP.md](../buddy/easy_github/MAP.md) — `buddy/easy_github/MAP.md`
-- [SAY_THIS.md](../buddy/easy_github/SAY_THIS.md) — `buddy/easy_github/SAY_THIS.md`
-- [START_HERE.md](../buddy/easy_github/START_HERE.md) — `buddy/easy_github/START_HERE.md`
-- [WORDS.md](../buddy/easy_github/WORDS.md) — `buddy/easy_github/WORDS.md`
-- [evaluation_matrix.md](../buddy/frontier/evaluation_matrix.md) — `buddy/frontier/evaluation_matrix.md`
-- [FRONTIER_BUILD_PLAN.md](../buddy/frontier/FRONTIER_BUILD_PLAN.md) — `buddy/frontier/FRONTIER_BUILD_PLAN.md`
-- [README.md](../buddy/frontier/README.md) — `buddy/frontier/README.md`
-- [ARCHITECTURE.md](../buddy/gaming/ecs/ARCHITECTURE.md) — `buddy/gaming/ecs/ARCHITECTURE.md`
-- [README.md](../buddy/gaming/README.md) — `buddy/gaming/README.md`
-- [continuous_learning_policy.md](../buddy/learning/continuous_learning_policy.md) — `buddy/learning/continuous_learning_policy.md`
-- [DEPENDENCY_REDUCTION_CHECKLIST.md](../buddy/learning/DEPENDENCY_REDUCTION_CHECKLIST.md) — `buddy/learning/DEPENDENCY_REDUCTION_CHECKLIST.md`
-- [DEPENDENCY_REDUCTION.md](../buddy/learning/DEPENDENCY_REDUCTION.md) — `buddy/learning/DEPENDENCY_REDUCTION.md`
-- [learning_cycle_contract.md](../buddy/learning/learning_cycle_contract.md) — `buddy/learning/learning_cycle_contract.md`
-- [LEARNING_FROM_FAILURES.md](../buddy/learning/LEARNING_FROM_FAILURES.md) — `buddy/learning/LEARNING_FROM_FAILURES.md`
-- [LEARNING_METRICS.md](../buddy/learning/LEARNING_METRICS.md) — `buddy/learning/LEARNING_METRICS.md`
-- [MODEL_CARD.md](../buddy/learning/MODEL_CARD.md) — `buddy/learning/MODEL_CARD.md`
-- [README.md](../buddy/learning/README.md) — `buddy/learning/README.md`
-- [REASONING_AND_LEARNING.md](../buddy/learning/REASONING_AND_LEARNING.md) — `buddy/learning/REASONING_AND_LEARNING.md`
-- [WIKIPEDIA_LEARNING_BRIDGE.md](../buddy/learning/WIKIPEDIA_LEARNING_BRIDGE.md) — `buddy/learning/WIKIPEDIA_LEARNING_BRIDGE.md`
-- [README.md](../buddy/memory/README.md) — `buddy/memory/README.md`
-- [OPENROUTER_INTEGRATION.md](../buddy/openrouter/OPENROUTER_INTEGRATION.md) — `buddy/openrouter/OPENROUTER_INTEGRATION.md`
-- [README.md](../buddy/openrouter/README.md) — `buddy/openrouter/README.md`
-- [README.md](../buddy/revenue_engine/README.md) — `buddy/revenue_engine/README.md`
-
-<a id="cat-buddy-engineering-index-md"></a>
-## BUDDY_ENGINEERING_INDEX.md (1)
-
-- [BUDDY_ENGINEERING_INDEX.md](../BUDDY_ENGINEERING_INDEX.md) — `BUDDY_ENGINEERING_INDEX.md`
-
-<a id="cat-buddy-next-chat-handoff-md"></a>
-## BUDDY_NEXT_CHAT_HANDOFF.md (1)
-
-- [BUDDY_NEXT_CHAT_HANDOFF.md](../BUDDY_NEXT_CHAT_HANDOFF.md) — `BUDDY_NEXT_CHAT_HANDOFF.md`
+- [pr_backlog_recovery_plan.md](../buddy/autonomy/pr_backlog_recovery_plan.md) — `buddy/autonomy/pr_backlog_recovery_plan.md` · 1602 bytes
+- [README.md](../buddy/autonomy/README.md) — `buddy/autonomy/README.md` · 2039 bytes
+- [GOALS.md](../buddy/bench/GOALS.md) — `buddy/bench/GOALS.md` · 521 bytes
+- [LIVE_LEARNING_BRIDGE.md](../buddy/bootcamp/LIVE_LEARNING_BRIDGE.md) — `buddy/bootcamp/LIVE_LEARNING_BRIDGE.md` · 5586 bytes
+- [buddy-university-teacher-authoring.md](../buddy/bootcamp/prompts/buddy-university-teacher-authoring.md) — `buddy/bootcamp/prompts/buddy-university-teacher-authoring.md` · 8431 bytes
+- [freecodecamp-video-study-guide-authoring.md](../buddy/bootcamp/prompts/freecodecamp-video-study-guide-authoring.md) — `buddy/bootcamp/prompts/freecodecamp-video-study-guide-authoring.md` · 3576 bytes
+- [open-source-study-guide-authoring.md](../buddy/bootcamp/prompts/open-source-study-guide-authoring.md) — `buddy/bootcamp/prompts/open-source-study-guide-authoring.md` · 5470 bytes
+- [README.md](../buddy/bootcamp/README.md) — `buddy/bootcamp/README.md` · 24062 bytes
+- [DREAMCO_MODEL_FOUNDRY_ROADMAP.md](../buddy/bootcamp/sources/DREAMCO_MODEL_FOUNDRY_ROADMAP.md) — `buddy/bootcamp/sources/DREAMCO_MODEL_FOUNDRY_ROADMAP.md` · 7484 bytes
+- [README.md](../buddy/bootcamp/sources/freecodecamp/README.md) — `buddy/bootcamp/sources/freecodecamp/README.md` · 4622 bytes
+- [MULTI_SOURCE_STUDY_AND_MODEL_BUILD.md](../buddy/bootcamp/sources/MULTI_SOURCE_STUDY_AND_MODEL_BUILD.md) — `buddy/bootcamp/sources/MULTI_SOURCE_STUDY_AND_MODEL_BUILD.md` · 17105 bytes
+- [TRANSCRIPT_EVALUATION.md](../buddy/bootcamp/sources/TRANSCRIPT_EVALUATION.md) — `buddy/bootcamp/sources/TRANSCRIPT_EVALUATION.md` · 2194 bytes
+- [original-lesson.md](../buddy/bootcamp/templates/original-lesson.md) — `buddy/bootcamp/templates/original-lesson.md` · 2059 bytes
+- [study-guide-template.md](../buddy/bootcamp/templates/study-guide-template.md) — `buddy/bootcamp/templates/study-guide-template.md` · 1287 bytes
+- [lesson-pack.md](../buddy/bootcamp/visual_learning/2026-12-04-hydraulic/lesson-pack.md) — `buddy/bootcamp/visual_learning/2026-12-04-hydraulic/lesson-pack.md` · 5113 bytes
+- [FOR_ANY_REPOSITORY.md](../buddy/easy_github/FOR_ANY_REPOSITORY.md) — `buddy/easy_github/FOR_ANY_REPOSITORY.md` · 1045 bytes
+- [MAP.md](../buddy/easy_github/MAP.md) — `buddy/easy_github/MAP.md` · 1057 bytes
+- [SAY_THIS.md](../buddy/easy_github/SAY_THIS.md) — `buddy/easy_github/SAY_THIS.md` · 824 bytes
+- [START_HERE.md](../buddy/easy_github/START_HERE.md) — `buddy/easy_github/START_HERE.md` · 1589 bytes
+- [WORDS.md](../buddy/easy_github/WORDS.md) — `buddy/easy_github/WORDS.md` · 1485 bytes
+- [evaluation_matrix.md](../buddy/frontier/evaluation_matrix.md) — `buddy/frontier/evaluation_matrix.md` · 5685 bytes
+- [FRONTIER_BUILD_PLAN.md](../buddy/frontier/FRONTIER_BUILD_PLAN.md) — `buddy/frontier/FRONTIER_BUILD_PLAN.md` · 274 bytes
+- [README.md](../buddy/frontier/README.md) — `buddy/frontier/README.md` · 1566 bytes
+- [ARCHITECTURE.md](../buddy/gaming/ecs/ARCHITECTURE.md) — `buddy/gaming/ecs/ARCHITECTURE.md` · 5102 bytes
+- [README.md](../buddy/gaming/README.md) — `buddy/gaming/README.md` · 2242 bytes
+- [continuous_learning_policy.md](../buddy/learning/continuous_learning_policy.md) — `buddy/learning/continuous_learning_policy.md` · 4453 bytes
+- [DEPENDENCY_REDUCTION_CHECKLIST.md](../buddy/learning/DEPENDENCY_REDUCTION_CHECKLIST.md) — `buddy/learning/DEPENDENCY_REDUCTION_CHECKLIST.md` · 766 bytes
+- [DEPENDENCY_REDUCTION.md](../buddy/learning/DEPENDENCY_REDUCTION.md) — `buddy/learning/DEPENDENCY_REDUCTION.md` · 973 bytes
+- [learning_cycle_contract.md](../buddy/learning/learning_cycle_contract.md) — `buddy/learning/learning_cycle_contract.md` · 2557 bytes
+- [LEARNING_FROM_FAILURES.md](../buddy/learning/LEARNING_FROM_FAILURES.md) — `buddy/learning/LEARNING_FROM_FAILURES.md` · 1168 bytes
+- [LEARNING_METRICS.md](../buddy/learning/LEARNING_METRICS.md) — `buddy/learning/LEARNING_METRICS.md` · 1054 bytes
+- [MODEL_CARD.md](../buddy/learning/MODEL_CARD.md) — `buddy/learning/MODEL_CARD.md` · 481 bytes
+- [README.md](../buddy/learning/README.md) — `buddy/learning/README.md` · 9626 bytes
+- [REASONING_AND_LEARNING.md](../buddy/learning/REASONING_AND_LEARNING.md) — `buddy/learning/REASONING_AND_LEARNING.md` · 2172 bytes
+- [WIKIPEDIA_LEARNING_BRIDGE.md](../buddy/learning/WIKIPEDIA_LEARNING_BRIDGE.md) — `buddy/learning/WIKIPEDIA_LEARNING_BRIDGE.md` · 1502 bytes
+- [README.md](../buddy/memory/README.md) — `buddy/memory/README.md` · 1114 bytes
+- [OPENROUTER_INTEGRATION.md](../buddy/openrouter/OPENROUTER_INTEGRATION.md) — `buddy/openrouter/OPENROUTER_INTEGRATION.md` · 2369 bytes
+- [README.md](../buddy/openrouter/README.md) — `buddy/openrouter/README.md` · 2838 bytes
+- [README.md](../buddy/revenue_engine/README.md) — `buddy/revenue_engine/README.md` · 1035 bytes
 
 <a id="cat-buddy-os"></a>
 ## buddy_os (1)
 
-- [README.md](../buddy_os/README.md) — `buddy_os/README.md`
-
-<a id="cat-buddy-md"></a>
-## BUDDY.md (1)
-
-- [BUDDY.md](../BUDDY.md) — `BUDDY.md`
+- [README.md](../buddy_os/README.md) — `buddy_os/README.md` · 3244 bytes
 
 <a id="cat-capabilities"></a>
 ## capabilities (3)
 
-- [BUDDY_CAPABILITIES_CATALOG.md](../capabilities/BUDDY_CAPABILITIES_CATALOG.md) — `capabilities/BUDDY_CAPABILITIES_CATALOG.md`
-- [BUDDY_CAPABILITY_CATALOG.md](../capabilities/BUDDY_CAPABILITY_CATALOG.md) — `capabilities/BUDDY_CAPABILITY_CATALOG.md`
-- [README.md](../capabilities/media_cloning/README.md) — `capabilities/media_cloning/README.md`
+- [BUDDY_CAPABILITIES_CATALOG.md](../capabilities/BUDDY_CAPABILITIES_CATALOG.md) — `capabilities/BUDDY_CAPABILITIES_CATALOG.md` · 3712 bytes
+- [BUDDY_CAPABILITY_CATALOG.md](../capabilities/BUDDY_CAPABILITY_CATALOG.md) — `capabilities/BUDDY_CAPABILITY_CATALOG.md` · 5613 bytes
+- [README.md](../capabilities/media_cloning/README.md) — `capabilities/media_cloning/README.md` · 1444 bytes
 
 <a id="cat-client"></a>
 ## client (1)
 
-- [requirements.md](../client/requirements.md) — `client/requirements.md`
+- [requirements.md](../client/requirements.md) — `client/requirements.md` · 391 bytes
 
 <a id="cat-config"></a>
 ## config (2)
 
-- [repository_scan_update_pr_scope_final.md](../config/repository_scan_update_pr_scope_final.md) — `config/repository_scan_update_pr_scope_final.md`
-- [repository_scan_update_pr_scope.md](../config/repository_scan_update_pr_scope.md) — `config/repository_scan_update_pr_scope.md`
-
-<a id="cat-consolidation-md"></a>
-## CONSOLIDATION.md (1)
-
-- [CONSOLIDATION.md](../CONSOLIDATION.md) — `CONSOLIDATION.md`
-
-<a id="cat-contributing-md"></a>
-## CONTRIBUTING.md (1)
-
-- [CONTRIBUTING.md](../CONTRIBUTING.md) — `CONTRIBUTING.md`
+- [repository_scan_update_pr_scope_final.md](../config/repository_scan_update_pr_scope_final.md) — `config/repository_scan_update_pr_scope_final.md` · 145 bytes
+- [repository_scan_update_pr_scope.md](../config/repository_scan_update_pr_scope.md) — `config/repository_scan_update_pr_scope.md` · 905 bytes
 
 <a id="cat-courses"></a>
 ## courses (1)
 
-- [README.md](../courses/dream_ai_401/README.md) — `courses/dream_ai_401/README.md`
+- [README.md](../courses/dream_ai_401/README.md) — `courses/dream_ai_401/README.md` · 3575 bytes
 
 <a id="cat-data"></a>
 ## data (18)
 
-- [README.md](../data/buddy-study-guides/README.md) — `data/buddy-study-guides/README.md`
-- [README.md](../data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/README.md) — `data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/README.md`
-- [README.md](../data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v2/README.md) — `data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v2/README.md`
-- [README.md](../data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v3/README.md) — `data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v3/README.md`
-- [README.md](../data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v4/README.md) — `data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v4/README.md`
-- [README.md](../data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v5/README.md) — `data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v5/README.md`
-- [ATTRIBUTION.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/ATTRIBUTION.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/ATTRIBUTION.md`
-- [data_dictionary.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/data_dictionary.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/data_dictionary.md`
-- [dataset_card.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/dataset_card.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/dataset_card.md`
-- [MODIFICATIONS.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/MODIFICATIONS.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/MODIFICATIONS.md`
-- [ATTRIBUTION.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/ATTRIBUTION.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/ATTRIBUTION.md`
-- [data_dictionary.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/data_dictionary.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/data_dictionary.md`
-- [dataset_card.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/dataset_card.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/dataset_card.md`
-- [MODIFICATIONS.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/MODIFICATIONS.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/MODIFICATIONS.md`
-- [occupation_cards.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/sample/occupation_cards.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/sample/occupation_cards.md`
-- [README.md](../data/dreamco_training/catalog/README.md) — `data/dreamco_training/catalog/README.md`
-- [README.md](../data/dreamco_training/README.md) — `data/dreamco_training/README.md`
-- [README.md](../data/onet/README.md) — `data/onet/README.md`
+- [README.md](../data/buddy-study-guides/README.md) — `data/buddy-study-guides/README.md` · 1485 bytes
+- [README.md](../data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/README.md) — `data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/README.md` · 1520 bytes
+- [README.md](../data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v2/README.md) — `data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v2/README.md` · 4070 bytes
+- [README.md](../data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v3/README.md) — `data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v3/README.md` · 14058 bytes
+- [README.md](../data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v4/README.md) — `data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v4/README.md` · 15461 bytes
+- [README.md](../data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v5/README.md) — `data/dreamco_knowledge/assets/_candidates/edu_cs_11.0701/v5/README.md` · 12309 bytes
+- [ATTRIBUTION.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/ATTRIBUTION.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/ATTRIBUTION.md` · 2587 bytes
+- [data_dictionary.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/data_dictionary.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/data_dictionary.md` · 422 bytes
+- [dataset_card.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/dataset_card.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/dataset_card.md` · 4298 bytes
+- [MODIFICATIONS.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/MODIFICATIONS.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.1/MODIFICATIONS.md` · 561 bytes
+- [ATTRIBUTION.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/ATTRIBUTION.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/ATTRIBUTION.md` · 2693 bytes
+- [data_dictionary.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/data_dictionary.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/data_dictionary.md` · 4206 bytes
+- [dataset_card.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/dataset_card.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/dataset_card.md` · 5081 bytes
+- [MODIFICATIONS.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/MODIFICATIONS.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/MODIFICATIONS.md` · 2899 bytes
+- [occupation_cards.md](../data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/sample/occupation_cards.md) — `data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/sample/occupation_cards.md` · 70794 bytes
+- [README.md](../data/dreamco_training/catalog/README.md) — `data/dreamco_training/catalog/README.md` · 3288 bytes
+- [README.md](../data/dreamco_training/README.md) — `data/dreamco_training/README.md` · 5691 bytes
+- [README.md](../data/onet/README.md) — `data/onet/README.md` · 938 bytes
 
 <a id="cat-database"></a>
 ## database (1)
 
-- [README_DIVISION_DATASET_CATALOG.md](../database/migrations/README_DIVISION_DATASET_CATALOG.md) — `database/migrations/README_DIVISION_DATASET_CATALOG.md`
+- [README_DIVISION_DATASET_CATALOG.md](../database/migrations/README_DIVISION_DATASET_CATALOG.md) — `database/migrations/README_DIVISION_DATASET_CATALOG.md` · 3550 bytes
 
 <a id="cat-docs"></a>
-## docs (541)
+## docs (542)
 
-- [500_MODEL_RESEARCH.md](500_MODEL_RESEARCH.md) — `docs/500_MODEL_RESEARCH.md`
-- [65_INDEPENDENT_45M_OFFLINE_TRAINING.md](65_INDEPENDENT_45M_OFFLINE_TRAINING.md) — `docs/65_INDEPENDENT_45M_OFFLINE_TRAINING.md`
-- [65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md](65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md) — `docs/65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md`
-- [ACTIONS_CONTROL_PLANE.md](ACTIONS_CONTROL_PLANE.md) — `docs/ACTIONS_CONTROL_PLANE.md`
-- [ACTIONS_MASTER_GOALS_TRACKER_SPEC.md](ACTIONS_MASTER_GOALS_TRACKER_SPEC.md) — `docs/ACTIONS_MASTER_GOALS_TRACKER_SPEC.md`
-- [ACTIONS_RECOVERY_AND_BENCHMARK_DASHBOARD.md](ACTIONS_RECOVERY_AND_BENCHMARK_DASHBOARD.md) — `docs/ACTIONS_RECOVERY_AND_BENCHMARK_DASHBOARD.md`
-- [ACTIONS_RECOVERY_BUTTONS.md](ACTIONS_RECOVERY_BUTTONS.md) — `docs/ACTIONS_RECOVERY_BUTTONS.md`
-- [0001-superbot-operating-model.md](adr/0001-superbot-operating-model.md) — `docs/adr/0001-superbot-operating-model.md`
-- [ADVANCED_BENCHMARKING.md](ADVANCED_BENCHMARKING.md) — `docs/ADVANCED_BENCHMARKING.md`
-- [AGI_CAPABILITY_ARCHITECTURE.md](AGI_CAPABILITY_ARCHITECTURE.md) — `docs/AGI_CAPABILITY_ARCHITECTURE.md`
-- [AI_ADVANCEMENT_MUSIC_VIDEO.md](AI_ADVANCEMENT_MUSIC_VIDEO.md) — `docs/AI_ADVANCEMENT_MUSIC_VIDEO.md`
-- [AI_COLLEGE_FOUR_TIER_EXECUTION.md](AI_COLLEGE_FOUR_TIER_EXECUTION.md) — `docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md`
-- [AI_RESEARCH_OBSERVATORY.md](AI_RESEARCH_OBSERVATORY.md) — `docs/AI_RESEARCH_OBSERVATORY.md`
-- [ARCHITECTURE_RECONCILIATION.md](ARCHITECTURE_RECONCILIATION.md) — `docs/ARCHITECTURE_RECONCILIATION.md`
-- [ARCHITECTURE.md](ARCHITECTURE.md) — `docs/ARCHITECTURE.md`
-- [BUDDY_ARENA_GATEWAY_ENDPOINTS.md](architecture/BUDDY_ARENA_GATEWAY_ENDPOINTS.md) — `docs/architecture/BUDDY_ARENA_GATEWAY_ENDPOINTS.md`
-- [BUDDY_BOOTCAMP_VIDEO_STUDY_AND_MASTERY_SYSTEM.md](architecture/BUDDY_BOOTCAMP_VIDEO_STUDY_AND_MASTERY_SYSTEM.md) — `docs/architecture/BUDDY_BOOTCAMP_VIDEO_STUDY_AND_MASTERY_SYSTEM.md`
-- [BUDDY_FAULT_TOLERANT_DIVISION_RUNTIME.md](architecture/BUDDY_FAULT_TOLERANT_DIVISION_RUNTIME.md) — `docs/architecture/BUDDY_FAULT_TOLERANT_DIVISION_RUNTIME.md`
-- [BUDDY_POSTGRES_HYBRID_RETRIEVAL_PROTOTYPE.md](architecture/BUDDY_POSTGRES_HYBRID_RETRIEVAL_PROTOTYPE.md) — `docs/architecture/BUDDY_POSTGRES_HYBRID_RETRIEVAL_PROTOTYPE.md`
-- [BUDDY_UNIFIED_MODEL_TRAINING_EVALUATION_INTEGRATION.md](architecture/BUDDY_UNIFIED_MODEL_TRAINING_EVALUATION_INTEGRATION.md) — `docs/architecture/BUDDY_UNIFIED_MODEL_TRAINING_EVALUATION_INTEGRATION.md`
-- [BUSINESS_KNOWLEDGE_AND_APP_FACTORY.md](architecture/BUSINESS_KNOWLEDGE_AND_APP_FACTORY.md) — `docs/architecture/BUSINESS_KNOWLEDGE_AND_APP_FACTORY.md`
-- [CANONICAL_120_FIRST_CLASS_DIVISIONS.md](architecture/CANONICAL_120_FIRST_CLASS_DIVISIONS.md) — `docs/architecture/CANONICAL_120_FIRST_CLASS_DIVISIONS.md`
-- [CANONICAL_120_MODEL_FLEET_45038208.md](architecture/CANONICAL_120_MODEL_FLEET_45038208.md) — `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`
-- [CANONICAL_65_INDEPENDENT_45M_MASTERBOT_ARCHITECTURE.md](architecture/CANONICAL_65_INDEPENDENT_45M_MASTERBOT_ARCHITECTURE.md) — `docs/architecture/CANONICAL_65_INDEPENDENT_45M_MASTERBOT_ARCHITECTURE.md`
-- [CUSTOMER_MODEL_TENANT_BOUNDARY.md](architecture/CUSTOMER_MODEL_TENANT_BOUNDARY.md) — `docs/architecture/CUSTOMER_MODEL_TENANT_BOUNDARY.md`
-- [DREAMCO_65_MODEL_LANE_CURRICULUM.md](architecture/DREAMCO_65_MODEL_LANE_CURRICULUM.md) — `docs/architecture/DREAMCO_65_MODEL_LANE_CURRICULUM.md`
-- [DREAMCO_DIVISION_RESOURCE_READINESS.md](architecture/DREAMCO_DIVISION_RESOURCE_READINESS.md) — `docs/architecture/DREAMCO_DIVISION_RESOURCE_READINESS.md`
-- [DREAMCO_FIRST_PARTY_MODEL_FACTORY_AND_BUDDY_BOOTCAMP.md](architecture/DREAMCO_FIRST_PARTY_MODEL_FACTORY_AND_BUDDY_BOOTCAMP.md) — `docs/architecture/DREAMCO_FIRST_PARTY_MODEL_FACTORY_AND_BUDDY_BOOTCAMP.md`
-- [DREAMCO_FREE_GITHUB_EXECUTION_PLAN.md](architecture/DREAMCO_FREE_GITHUB_EXECUTION_PLAN.md) — `docs/architecture/DREAMCO_FREE_GITHUB_EXECUTION_PLAN.md`
-- [DREAMCO_HUGGINGFACE_DIVISION_TAXONOMY.md](architecture/DREAMCO_HUGGINGFACE_DIVISION_TAXONOMY.md) — `docs/architecture/DREAMCO_HUGGINGFACE_DIVISION_TAXONOMY.md`
-- [DREAMCO_UNIVERSAL_DIVISION_MASTERY_STANDARD.md](architecture/DREAMCO_UNIVERSAL_DIVISION_MASTERY_STANDARD.md) — `docs/architecture/DREAMCO_UNIVERSAL_DIVISION_MASTERY_STANDARD.md`
-- [PROPRIETARY_DIVISION_MODEL_PROGRAM.md](architecture/PROPRIETARY_DIVISION_MODEL_PROGRAM.md) — `docs/architecture/PROPRIETARY_DIVISION_MODEL_PROGRAM.md`
-- [SHARED_45M_BACKBONE_65_ADAPTER_PLAN.md](architecture/SHARED_45M_BACKBONE_65_ADAPTER_PLAN.md) — `docs/architecture/SHARED_45M_BACKBONE_65_ADAPTER_PLAN.md`
-- [BATCH_01_TOP_20_ROOT_CAUSES_2026-12-12.md](audits/BATCH_01_TOP_20_ROOT_CAUSES_2026-12-12.md) — `docs/audits/BATCH_01_TOP_20_ROOT_CAUSES_2026-12-12.md`
-- [ISSUE_ROOT_CAUSE_AUDIT_2026-12-11.md](audits/ISSUE_ROOT_CAUSE_AUDIT_2026-12-11.md) — `docs/audits/ISSUE_ROOT_CAUSE_AUDIT_2026-12-11.md`
-- [BENCHMARK_DRIVEN_CAPABILITY_ENGINE.md](BENCHMARK_DRIVEN_CAPABILITY_ENGINE.md) — `docs/BENCHMARK_DRIVEN_CAPABILITY_ENGINE.md`
-- [BENCHMARK_EVIDENCE_LIFECYCLE.md](BENCHMARK_EVIDENCE_LIFECYCLE.md) — `docs/BENCHMARK_EVIDENCE_LIFECYCLE.md`
-- [benchmark-candidate-selection.md](benchmark-candidate-selection.md) — `docs/benchmark-candidate-selection.md`
-- [benchmark-command-center-contract.md](benchmark-command-center-contract.md) — `docs/benchmark-command-center-contract.md`
-- [benchmark-dataset-factory.md](benchmark-dataset-factory.md) — `docs/benchmark-dataset-factory.md`
-- [benchmark-evolution-loop.md](benchmark-evolution-loop.md) — `docs/benchmark-evolution-loop.md`
-- [benchmark-orchestrator.md](benchmark-orchestrator.md) — `docs/benchmark-orchestrator.md`
-- [BENCHMARK_RUNNER_TRUTH_BOUNDARY.md](benchmarks/BENCHMARK_RUNNER_TRUTH_BOUNDARY.md) — `docs/benchmarks/BENCHMARK_RUNNER_TRUTH_BOUNDARY.md`
-- [BENCHMARKS_801_1000.md](benchmarks/BENCHMARKS_801_1000.md) — `docs/benchmarks/BENCHMARKS_801_1000.md`
-- [BUDDY_UNIVERSAL_1000.md](benchmarks/BUDDY_UNIVERSAL_1000.md) — `docs/benchmarks/BUDDY_UNIVERSAL_1000.md`
-- [CORE_CAPABILITY_BENCHMARKS.md](benchmarks/CORE_CAPABILITY_BENCHMARKS.md) — `docs/benchmarks/CORE_CAPABILITY_BENCHMARKS.md`
-- [BIOMED_45M_DIVISION_ID_MIGRATION.md](BIOMED_45M_DIVISION_ID_MIGRATION.md) — `docs/BIOMED_45M_DIVISION_ID_MIGRATION.md`
-- [BIOMED_GENOMICS_ALIGNMENT_SCOPE.md](BIOMED_GENOMICS_ALIGNMENT_SCOPE.md) — `docs/BIOMED_GENOMICS_ALIGNMENT_SCOPE.md`
-- [README.md](books/README.md) — `docs/books/README.md`
-- [THE_BUDDY_BOOTCAMP_HANDBOOK_HOW_TO_LEARN_ANYTHING.md](books/THE_BUDDY_BOOTCAMP_HANDBOOK_HOW_TO_LEARN_ANYTHING.md) — `docs/books/THE_BUDDY_BOOTCAMP_HANDBOOK_HOW_TO_LEARN_ANYTHING.md`
-- [THE_BUDDY_USERS_GUIDE_HOW_TO_USE_BUDDY.md](books/THE_BUDDY_USERS_GUIDE_HOW_TO_USE_BUDDY.md) — `docs/books/THE_BUDDY_USERS_GUIDE_HOW_TO_USE_BUDDY.md`
-- [BOOTCAMP_120_TARGET_CANDIDATE_PIPELINE.md](BOOTCAMP_120_TARGET_CANDIDATE_PIPELINE.md) — `docs/BOOTCAMP_120_TARGET_CANDIDATE_PIPELINE.md`
-- [BOOTCAMP_COMMERCIAL_RIGHTS_AND_PROVENANCE_POLICY.md](BOOTCAMP_COMMERCIAL_RIGHTS_AND_PROVENANCE_POLICY.md) — `docs/BOOTCAMP_COMMERCIAL_RIGHTS_AND_PROVENANCE_POLICY.md`
-- [BOOTCAMP_GLOBAL_KNOWLEDGE_STUDY_ARCHITECTURE.md](BOOTCAMP_GLOBAL_KNOWLEDGE_STUDY_ARCHITECTURE.md) — `docs/BOOTCAMP_GLOBAL_KNOWLEDGE_STUDY_ARCHITECTURE.md`
-- [BOOTCAMP_GOOGLE_AND_FREECODECAMP_INTEGRATION.md](BOOTCAMP_GOOGLE_AND_FREECODECAMP_INTEGRATION.md) — `docs/BOOTCAMP_GOOGLE_AND_FREECODECAMP_INTEGRATION.md`
-- [BOOTCAMP_HUMAN_ROBOTICS_COVERAGE.md](BOOTCAMP_HUMAN_ROBOTICS_COVERAGE.md) — `docs/BOOTCAMP_HUMAN_ROBOTICS_COVERAGE.md`
-- [BOOTCAMP_KNOWLEDGE_LIBRARY.md](BOOTCAMP_KNOWLEDGE_LIBRARY.md) — `docs/BOOTCAMP_KNOWLEDGE_LIBRARY.md`
-- [BOOTCAMP_MULTI_PROVIDER_TRAINING_WORKSPACE.md](BOOTCAMP_MULTI_PROVIDER_TRAINING_WORKSPACE.md) — `docs/BOOTCAMP_MULTI_PROVIDER_TRAINING_WORKSPACE.md`
-- [BOOTCAMP_SEVEN_STAGE_IMPLEMENTATION.md](BOOTCAMP_SEVEN_STAGE_IMPLEMENTATION.md) — `docs/BOOTCAMP_SEVEN_STAGE_IMPLEMENTATION.md`
-- [BOOTCAMP_SOURCE_CATALOG_AND_POLICY_GATES.md](BOOTCAMP_SOURCE_CATALOG_AND_POLICY_GATES.md) — `docs/BOOTCAMP_SOURCE_CATALOG_AND_POLICY_GATES.md`
-- [BOOTCAMP_USER_SELECTABLE_SOURCES.md](BOOTCAMP_USER_SELECTABLE_SOURCES.md) — `docs/BOOTCAMP_USER_SELECTABLE_SOURCES.md`
-- [CI_CD_AND_MLOPS_COLLEGE_STANDARD.md](bootcamp/CI_CD_AND_MLOPS_COLLEGE_STANDARD.md) — `docs/bootcamp/CI_CD_AND_MLOPS_COLLEGE_STANDARD.md`
-- [COVERAGE_GATE.md](bootcamp/COVERAGE_GATE.md) — `docs/bootcamp/COVERAGE_GATE.md`
-- [DIVISION_MASTERBOT_COVERAGE_AUDIT.md](bootcamp/DIVISION_MASTERBOT_COVERAGE_AUDIT.md) — `docs/bootcamp/DIVISION_MASTERBOT_COVERAGE_AUDIT.md`
-- [DIVISION_SPECIALIST_COURSE_READINESS.md](bootcamp/DIVISION_SPECIALIST_COURSE_READINESS.md) — `docs/bootcamp/DIVISION_SPECIALIST_COURSE_READINESS.md`
-- [DREAMCO_INSTITUTE_100_RESOURCE_FOUNDATION.md](bootcamp/DREAMCO_INSTITUTE_100_RESOURCE_FOUNDATION.md) — `docs/bootcamp/DREAMCO_INSTITUTE_100_RESOURCE_FOUNDATION.md`
-- [FREECODECAMP_DREAMCO_ALIGNMENT_PLAN.md](bootcamp/FREECODECAMP_DREAMCO_ALIGNMENT_PLAN.md) — `docs/bootcamp/FREECODECAMP_DREAMCO_ALIGNMENT_PLAN.md`
-- [FREECODECAMP_GITHUB_INGESTION.md](bootcamp/FREECODECAMP_GITHUB_INGESTION.md) — `docs/bootcamp/FREECODECAMP_GITHUB_INGESTION.md`
-- [FREECODECAMP_STUDY_GUIDE_REVIEW_POLICY.md](bootcamp/FREECODECAMP_STUDY_GUIDE_REVIEW_POLICY.md) — `docs/bootcamp/FREECODECAMP_STUDY_GUIDE_REVIEW_POLICY.md`
-- [GITHUB_FOUNDATIONS_AND_REPOSITORY_QUALITY.md](bootcamp/GITHUB_FOUNDATIONS_AND_REPOSITORY_QUALITY.md) — `docs/bootcamp/GITHUB_FOUNDATIONS_AND_REPOSITORY_QUALITY.md`
-- [HUGGING_FACE_OLLAMA_TRAINING_ACADEMY.md](bootcamp/HUGGING_FACE_OLLAMA_TRAINING_ACADEMY.md) — `docs/bootcamp/HUGGING_FACE_OLLAMA_TRAINING_ACADEMY.md`
-- [HUGGINGFACE_BOOTCAMP_COVERAGE.md](bootcamp/HUGGINGFACE_BOOTCAMP_COVERAGE.md) — `docs/bootcamp/HUGGINGFACE_BOOTCAMP_COVERAGE.md`
-- [HUGGINGFACE_MODULE_REVIEW_READINESS.md](bootcamp/HUGGINGFACE_MODULE_REVIEW_READINESS.md) — `docs/bootcamp/HUGGINGFACE_MODULE_REVIEW_READINESS.md`
-- [LIBRARY_CANDIDATE_VERIFICATION_QUEUE.md](bootcamp/LIBRARY_CANDIDATE_VERIFICATION_QUEUE.md) — `docs/bootcamp/LIBRARY_CANDIDATE_VERIFICATION_QUEUE.md`
-- [ONET_TASK_GUIDE_READINESS.md](bootcamp/ONET_TASK_GUIDE_READINESS.md) — `docs/bootcamp/ONET_TASK_GUIDE_READINESS.md`
-- [REVENUE_LANE_LEARNING_PLAYBOOKS.md](bootcamp/REVENUE_LANE_LEARNING_PLAYBOOKS.md) — `docs/bootcamp/REVENUE_LANE_LEARNING_PLAYBOOKS.md`
-- [REVENUE_SCOUT_CURRICULUM_COVERAGE.md](bootcamp/REVENUE_SCOUT_CURRICULUM_COVERAGE.md) — `docs/bootcamp/REVENUE_SCOUT_CURRICULUM_COVERAGE.md`
-- [TOKENIZER_TOLKIEN_CURRICULUM_READINESS.md](bootcamp/TOKENIZER_TOLKIEN_CURRICULUM_READINESS.md) — `docs/bootcamp/TOKENIZER_TOLKIEN_CURRICULUM_READINESS.md`
-- [VISUAL_LEARNING_COLLECTION_GOVERNANCE.md](bootcamp/VISUAL_LEARNING_COLLECTION_GOVERNANCE.md) — `docs/bootcamp/VISUAL_LEARNING_COLLECTION_GOVERNANCE.md`
-- [BOT_PRODUCTION_READINESS.md](BOT_PRODUCTION_READINESS.md) — `docs/BOT_PRODUCTION_READINESS.md`
-- [BOT_TO_CAPABILITY_MIGRATION.md](BOT_TO_CAPABILITY_MIGRATION.md) — `docs/BOT_TO_CAPABILITY_MIGRATION.md`
-- [BUDDY_1000_SOURCE_BOOTCAMP.md](BUDDY_1000_SOURCE_BOOTCAMP.md) — `docs/BUDDY_1000_SOURCE_BOOTCAMP.md`
-- [BUDDY_1000_SOURCE_BOT_TRAINING_GROUND.md](BUDDY_1000_SOURCE_BOT_TRAINING_GROUND.md) — `docs/BUDDY_1000_SOURCE_BOT_TRAINING_GROUND.md`
-- [BUDDY_13_BENCHMARK_PROGRAM_GUIDES.md](BUDDY_13_BENCHMARK_PROGRAM_GUIDES.md) — `docs/BUDDY_13_BENCHMARK_PROGRAM_GUIDES.md`
-- [BUDDY_14_DAY_MODEL_GROWTH_PLAN.md](BUDDY_14_DAY_MODEL_GROWTH_PLAN.md) — `docs/BUDDY_14_DAY_MODEL_GROWTH_PLAN.md`
-- [BUDDY_24H_GAP_CLOSURE.md](BUDDY_24H_GAP_CLOSURE.md) — `docs/BUDDY_24H_GAP_CLOSURE.md`
-- [BUDDY_25M_CPU_ARCHITECTURE_PREFLIGHT.md](BUDDY_25M_CPU_ARCHITECTURE_PREFLIGHT.md) — `docs/BUDDY_25M_CPU_ARCHITECTURE_PREFLIGHT.md`
-- [BUDDY_25M_CPU_LLM_RESOURCE_CATALOG.md](BUDDY_25M_CPU_LLM_RESOURCE_CATALOG.md) — `docs/BUDDY_25M_CPU_LLM_RESOURCE_CATALOG.md`
-- [BUDDY_25M_CPU_LLM_STUDY_GUIDE.md](BUDDY_25M_CPU_LLM_STUDY_GUIDE.md) — `docs/BUDDY_25M_CPU_LLM_STUDY_GUIDE.md`
-- [BUDDY_55_DIVISION_SPECIALIST_COURSES.md](BUDDY_55_DIVISION_SPECIALIST_COURSES.md) — `docs/BUDDY_55_DIVISION_SPECIALIST_COURSES.md`
-- [BUDDY_65_MASTERBOT_OPERATING_SYSTEM.md](BUDDY_65_MASTERBOT_OPERATING_SYSTEM.md) — `docs/BUDDY_65_MASTERBOT_OPERATING_SYSTEM.md`
-- [BUDDY_ACTION_MEMORY_AND_CONTEXT.md](BUDDY_ACTION_MEMORY_AND_CONTEXT.md) — `docs/BUDDY_ACTION_MEMORY_AND_CONTEXT.md`
-- [BUDDY_ACTIONS_ACCEPTANCE_TESTS.md](BUDDY_ACTIONS_ACCEPTANCE_TESTS.md) — `docs/BUDDY_ACTIONS_ACCEPTANCE_TESTS.md`
-- [BUDDY_ACTIONS_AGI_EXPERIENCE.md](BUDDY_ACTIONS_AGI_EXPERIENCE.md) — `docs/BUDDY_ACTIONS_AGI_EXPERIENCE.md`
-- [BUDDY_ACTIONS_BUTTON_CONTRACT.md](BUDDY_ACTIONS_BUTTON_CONTRACT.md) — `docs/BUDDY_ACTIONS_BUTTON_CONTRACT.md`
-- [BUDDY_ACTIONS_ENGINE.md](BUDDY_ACTIONS_ENGINE.md) — `docs/BUDDY_ACTIONS_ENGINE.md`
-- [BUDDY_ACTIONS_EXECUTION_MATRIX.md](BUDDY_ACTIONS_EXECUTION_MATRIX.md) — `docs/BUDDY_ACTIONS_EXECUTION_MATRIX.md`
-- [BUDDY_ACTIONS_MASTER_ROADMAP.md](BUDDY_ACTIONS_MASTER_ROADMAP.md) — `docs/BUDDY_ACTIONS_MASTER_ROADMAP.md`
-- [BUDDY_ACTIONS_OS.md](BUDDY_ACTIONS_OS.md) — `docs/BUDDY_ACTIONS_OS.md`
-- [BUDDY_ACTIONS_UNIFIED_OPERATING_SYSTEM.md](BUDDY_ACTIONS_UNIFIED_OPERATING_SYSTEM.md) — `docs/BUDDY_ACTIONS_UNIFIED_OPERATING_SYSTEM.md`
-- [BUDDY_ADDITIONAL_TAXONOMY_SYSTEMS.md](BUDDY_ADDITIONAL_TAXONOMY_SYSTEMS.md) — `docs/BUDDY_ADDITIONAL_TAXONOMY_SYSTEMS.md`
-- [BUDDY_AGI_STYLE_REPAIR_ARCHITECTURE.md](BUDDY_AGI_STYLE_REPAIR_ARCHITECTURE.md) — `docs/BUDDY_AGI_STYLE_REPAIR_ARCHITECTURE.md`
-- [BUDDY_AI_COLLEGE_TRAINING_STANDARD.md](BUDDY_AI_COLLEGE_TRAINING_STANDARD.md) — `docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md`
-- [BUDDY_AUTOMATIC_BOT_ONBOARDING.md](BUDDY_AUTOMATIC_BOT_ONBOARDING.md) — `docs/BUDDY_AUTOMATIC_BOT_ONBOARDING.md`
-- [BUDDY_AUTONOMY_LEVELS_AND_GATES.md](BUDDY_AUTONOMY_LEVELS_AND_GATES.md) — `docs/BUDDY_AUTONOMY_LEVELS_AND_GATES.md`
-- [BUDDY_BENCHMARK_EVIDENCE_EVALUATOR.md](BUDDY_BENCHMARK_EVIDENCE_EVALUATOR.md) — `docs/BUDDY_BENCHMARK_EVIDENCE_EVALUATOR.md`
-- [BUDDY_BENCHMARK_GUIDE_BACKLOG.md](BUDDY_BENCHMARK_GUIDE_BACKLOG.md) — `docs/BUDDY_BENCHMARK_GUIDE_BACKLOG.md`
-- [BUDDY_BENCHMARK_OBSTACLE_PLAYBOOK.md](BUDDY_BENCHMARK_OBSTACLE_PLAYBOOK.md) — `docs/BUDDY_BENCHMARK_OBSTACLE_PLAYBOOK.md`
-- [BUDDY_BENCHMARKS_101_200.md](BUDDY_BENCHMARKS_101_200.md) — `docs/BUDDY_BENCHMARKS_101_200.md`
-- [BUDDY_BENCHMARKS_201_250.md](BUDDY_BENCHMARKS_201_250.md) — `docs/BUDDY_BENCHMARKS_201_250.md`
-- [BUDDY_BOOTCAMP_65_DIVISION_CURRICULUM.md](BUDDY_BOOTCAMP_65_DIVISION_CURRICULUM.md) — `docs/BUDDY_BOOTCAMP_65_DIVISION_CURRICULUM.md`
-- [BUDDY_BOOTCAMP_AND_TRUST_FRAMEWORK.md](BUDDY_BOOTCAMP_AND_TRUST_FRAMEWORK.md) — `docs/BUDDY_BOOTCAMP_AND_TRUST_FRAMEWORK.md`
-- [BUDDY_BOOTCAMP_COMPLETE_IMPLEMENTATION.md](BUDDY_BOOTCAMP_COMPLETE_IMPLEMENTATION.md) — `docs/BUDDY_BOOTCAMP_COMPLETE_IMPLEMENTATION.md`
-- [BUDDY_BOOTCAMP_FREE_RESOURCE_MAP.md](BUDDY_BOOTCAMP_FREE_RESOURCE_MAP.md) — `docs/BUDDY_BOOTCAMP_FREE_RESOURCE_MAP.md`
-- [BUDDY_BOOTCAMP_FREE_TRAINING_ECOSYSTEM.md](BUDDY_BOOTCAMP_FREE_TRAINING_ECOSYSTEM.md) — `docs/BUDDY_BOOTCAMP_FREE_TRAINING_ECOSYSTEM.md`
-- [BUDDY_BOOTCAMP_MASTERY_TIERS.md](BUDDY_BOOTCAMP_MASTERY_TIERS.md) — `docs/BUDDY_BOOTCAMP_MASTERY_TIERS.md`
-- [BUDDY_BOOTCAMP_SANDBOX_SPEC.md](BUDDY_BOOTCAMP_SANDBOX_SPEC.md) — `docs/BUDDY_BOOTCAMP_SANDBOX_SPEC.md`
-- [BUDDY_BOT_BOOTCAMP.md](BUDDY_BOT_BOOTCAMP.md) — `docs/BUDDY_BOT_BOOTCAMP.md`
-- [BUDDY_BUILD_RUNTIME.md](BUDDY_BUILD_RUNTIME.md) — `docs/BUDDY_BUILD_RUNTIME.md`
-- [BUDDY_BYTE_BPE_TRAINER.md](BUDDY_BYTE_BPE_TRAINER.md) — `docs/BUDDY_BYTE_BPE_TRAINER.md`
-- [BUDDY_CAPABILITY_BENCHMARK_REGISTRY.md](BUDDY_CAPABILITY_BENCHMARK_REGISTRY.md) — `docs/BUDDY_CAPABILITY_BENCHMARK_REGISTRY.md`
-- [BUDDY_CAPABILITY_GRAPH_V2.md](BUDDY_CAPABILITY_GRAPH_V2.md) — `docs/BUDDY_CAPABILITY_GRAPH_V2.md`
-- [BUDDY_CAPABILITY_MASTERY_AND_REVENUE_CURRICULUM.md](BUDDY_CAPABILITY_MASTERY_AND_REVENUE_CURRICULUM.md) — `docs/BUDDY_CAPABILITY_MASTERY_AND_REVENUE_CURRICULUM.md`
-- [BUDDY_CI_REPAIR_DATASETS_DATABASES_BENCHMARKS_AND_DISTILLATION.md](BUDDY_CI_REPAIR_DATASETS_DATABASES_BENCHMARKS_AND_DISTILLATION.md) — `docs/BUDDY_CI_REPAIR_DATASETS_DATABASES_BENCHMARKS_AND_DISTILLATION.md`
-- [BUDDY_CONNECTION_SETUP_GUIDES.md](BUDDY_CONNECTION_SETUP_GUIDES.md) — `docs/BUDDY_CONNECTION_SETUP_GUIDES.md`
-- [BUDDY_CONTINUOUS_LEARNING_ENGINE.md](BUDDY_CONTINUOUS_LEARNING_ENGINE.md) — `docs/BUDDY_CONTINUOUS_LEARNING_ENGINE.md`
-- [BUDDY_CONTINUOUS_LEARNING_OPERATING_MODEL.md](BUDDY_CONTINUOUS_LEARNING_OPERATING_MODEL.md) — `docs/BUDDY_CONTINUOUS_LEARNING_OPERATING_MODEL.md`
-- [BUDDY_CONTROL_PLANE.md](BUDDY_CONTROL_PLANE.md) — `docs/BUDDY_CONTROL_PLANE.md`
-- [BUDDY_CONVERSATION_POSTGRES_RLS.md](BUDDY_CONVERSATION_POSTGRES_RLS.md) — `docs/BUDDY_CONVERSATION_POSTGRES_RLS.md`
-- [BUDDY_DAILY_DISTILLATION_MEASUREMENT_RUNBOOK.md](BUDDY_DAILY_DISTILLATION_MEASUREMENT_RUNBOOK.md) — `docs/BUDDY_DAILY_DISTILLATION_MEASUREMENT_RUNBOOK.md`
-- [BUDDY_DAILY_RUN_OPERATING_MODEL.md](BUDDY_DAILY_RUN_OPERATING_MODEL.md) — `docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md`
-- [BUDDY_DATABASE_AND_DATASET_STUDY_TRACK.md](BUDDY_DATABASE_AND_DATASET_STUDY_TRACK.md) — `docs/BUDDY_DATABASE_AND_DATASET_STUDY_TRACK.md`
-- [BUDDY_DATABASE_ROUTING_CONTRACT.md](BUDDY_DATABASE_ROUTING_CONTRACT.md) — `docs/BUDDY_DATABASE_ROUTING_CONTRACT.md`
-- [BUDDY_DATASET_HUB_AND_UNKNOWN_PROBLEM_ROUTER.md](BUDDY_DATASET_HUB_AND_UNKNOWN_PROBLEM_ROUTER.md) — `docs/BUDDY_DATASET_HUB_AND_UNKNOWN_PROBLEM_ROUTER.md`
-- [BUDDY_DATASET_HUB_RUNTIME_IMPLEMENTATION.md](BUDDY_DATASET_HUB_RUNTIME_IMPLEMENTATION.md) — `docs/BUDDY_DATASET_HUB_RUNTIME_IMPLEMENTATION.md`
-- [BUDDY_DATASET_PROFILE_BUILDER.md](BUDDY_DATASET_PROFILE_BUILDER.md) — `docs/BUDDY_DATASET_PROFILE_BUILDER.md`
-- [BUDDY_DEVICE_FABRIC.md](BUDDY_DEVICE_FABRIC.md) — `docs/BUDDY_DEVICE_FABRIC.md`
-- [BUDDY_DEVICE_INTELLIGENCE.md](BUDDY_DEVICE_INTELLIGENCE.md) — `docs/BUDDY_DEVICE_INTELLIGENCE.md`
-- [BUDDY_DISTILL_CONTRACT.md](BUDDY_DISTILL_CONTRACT.md) — `docs/BUDDY_DISTILL_CONTRACT.md`
-- [BUDDY_DISTILLATION_EXCELLENCE_STANDARD.md](BUDDY_DISTILLATION_EXCELLENCE_STANDARD.md) — `docs/BUDDY_DISTILLATION_EXCELLENCE_STANDARD.md`
-- [BUDDY_DIVISION_MASTERBOT_LEARNING_PATHS.md](BUDDY_DIVISION_MASTERBOT_LEARNING_PATHS.md) — `docs/BUDDY_DIVISION_MASTERBOT_LEARNING_PATHS.md`
-- [BUDDY_DREAMCO_MASTER_COMPLETION_AND_PRODUCTION_PLAN.md](BUDDY_DREAMCO_MASTER_COMPLETION_AND_PRODUCTION_PLAN.md) — `docs/BUDDY_DREAMCO_MASTER_COMPLETION_AND_PRODUCTION_PLAN.md`
-- [BUDDY_DREAMCO_MASTER_VISION.md](BUDDY_DREAMCO_MASTER_VISION.md) — `docs/BUDDY_DREAMCO_MASTER_VISION.md`
-- [BUDDY_DREAMCO_REPOSITORY_LEARNING.md](BUDDY_DREAMCO_REPOSITORY_LEARNING.md) — `docs/BUDDY_DREAMCO_REPOSITORY_LEARNING.md`
-- [BUDDY_EIGHT_STAGE_PLATFORM_GUIDE.md](BUDDY_EIGHT_STAGE_PLATFORM_GUIDE.md) — `docs/BUDDY_EIGHT_STAGE_PLATFORM_GUIDE.md`
-- [BUDDY_END_TO_END_BUILD_WORKSPACE.md](BUDDY_END_TO_END_BUILD_WORKSPACE.md) — `docs/BUDDY_END_TO_END_BUILD_WORKSPACE.md`
-- [BUDDY_ENDGAME_ARCHITECTURE.md](BUDDY_ENDGAME_ARCHITECTURE.md) — `docs/BUDDY_ENDGAME_ARCHITECTURE.md`
-- [BUDDY_F0_EVIDENCE_PACKET.md](BUDDY_F0_EVIDENCE_PACKET.md) — `docs/BUDDY_F0_EVIDENCE_PACKET.md`
-- [BUDDY_F0_PATHS_TO_CREATE.md](BUDDY_F0_PATHS_TO_CREATE.md) — `docs/BUDDY_F0_PATHS_TO_CREATE.md`
-- [BUDDY_FAILURE_DETECTION_RECOVERY_LEARNING.md](BUDDY_FAILURE_DETECTION_RECOVERY_LEARNING.md) — `docs/BUDDY_FAILURE_DETECTION_RECOVERY_LEARNING.md`
-- [BUDDY_FIRST_REVENUE_AND_COLLABORATION.md](BUDDY_FIRST_REVENUE_AND_COLLABORATION.md) — `docs/BUDDY_FIRST_REVENUE_AND_COLLABORATION.md`
-- [BUDDY_FREECODECAMP_22_CATEGORY_STUDY_GUIDES.md](BUDDY_FREECODECAMP_22_CATEGORY_STUDY_GUIDES.md) — `docs/BUDDY_FREECODECAMP_22_CATEGORY_STUDY_GUIDES.md`
-- [BUDDY_FRONTIER_EVALUATION_HARNESS.md](BUDDY_FRONTIER_EVALUATION_HARNESS.md) — `docs/BUDDY_FRONTIER_EVALUATION_HARNESS.md`
-- [BUDDY_FRONTIER_PROMOTION_CHECKLIST.md](BUDDY_FRONTIER_PROMOTION_CHECKLIST.md) — `docs/BUDDY_FRONTIER_PROMOTION_CHECKLIST.md`
-- [BUDDY_FRONTIER_STUDY_PROGRAM.md](BUDDY_FRONTIER_STUDY_PROGRAM.md) — `docs/BUDDY_FRONTIER_STUDY_PROGRAM.md`
-- [BUDDY_FULL_DUPLEX_PERSONA_AND_MEDIA_CONSENT.md](BUDDY_FULL_DUPLEX_PERSONA_AND_MEDIA_CONSENT.md) — `docs/BUDDY_FULL_DUPLEX_PERSONA_AND_MEDIA_CONSENT.md`
-- [BUDDY_FULL_FLEET_EXECUTION_AND_REVENUE_PLANS.md](BUDDY_FULL_FLEET_EXECUTION_AND_REVENUE_PLANS.md) — `docs/BUDDY_FULL_FLEET_EXECUTION_AND_REVENUE_PLANS.md`
-- [BUDDY_GAIN_TO_PRODUCTION_PIPELINE.md](BUDDY_GAIN_TO_PRODUCTION_PIPELINE.md) — `docs/BUDDY_GAIN_TO_PRODUCTION_PIPELINE.md`
-- [BUDDY_GITHUB_COMPETITOR_MASTER_PLAN.md](BUDDY_GITHUB_COMPETITOR_MASTER_PLAN.md) — `docs/BUDDY_GITHUB_COMPETITOR_MASTER_PLAN.md`
-- [BUDDY_GITHUB_CPU_TRAINING_PROOF.md](BUDDY_GITHUB_CPU_TRAINING_PROOF.md) — `docs/BUDDY_GITHUB_CPU_TRAINING_PROOF.md`
-- [BUDDY_GITHUB_TRANSITION_CONTRACT.md](BUDDY_GITHUB_TRANSITION_CONTRACT.md) — `docs/BUDDY_GITHUB_TRANSITION_CONTRACT.md`
-- [BUDDY_GLM_FLASH_25M_WEEK_ONE.md](BUDDY_GLM_FLASH_25M_WEEK_ONE.md) — `docs/BUDDY_GLM_FLASH_25M_WEEK_ONE.md`
-- [BUDDY_GOVERNANCE_STATUS.md](BUDDY_GOVERNANCE_STATUS.md) — `docs/BUDDY_GOVERNANCE_STATUS.md`
-- [BUDDY_GOVERNED_AGENT_SPINE.md](BUDDY_GOVERNED_AGENT_SPINE.md) — `docs/BUDDY_GOVERNED_AGENT_SPINE.md`
-- [BUDDY_GOVERNED_EXPERIMENT_SANDBOX.md](BUDDY_GOVERNED_EXPERIMENT_SANDBOX.md) — `docs/BUDDY_GOVERNED_EXPERIMENT_SANDBOX.md`
-- [BUDDY_GPT_STYLE_MODEL_BOOTCAMP.md](BUDDY_GPT_STYLE_MODEL_BOOTCAMP.md) — `docs/BUDDY_GPT_STYLE_MODEL_BOOTCAMP.md`
-- [BUDDY_GREEN_BY_TONIGHT_RUNBOOK.md](BUDDY_GREEN_BY_TONIGHT_RUNBOOK.md) — `docs/BUDDY_GREEN_BY_TONIGHT_RUNBOOK.md`
-- [BUDDY_HF_PACKAGES.md](BUDDY_HF_PACKAGES.md) — `docs/BUDDY_HF_PACKAGES.md`
-- [BUDDY_HUGGINGFACE_18_ECOSYSTEM_MODULE_GUIDES.md](BUDDY_HUGGINGFACE_18_ECOSYSTEM_MODULE_GUIDES.md) — `docs/BUDDY_HUGGINGFACE_18_ECOSYSTEM_MODULE_GUIDES.md`
-- [BUDDY_HUGGINGFACE_TASK_FAMILY_PLAYBOOKS.md](BUDDY_HUGGINGFACE_TASK_FAMILY_PLAYBOOKS.md) — `docs/BUDDY_HUGGINGFACE_TASK_FAMILY_PLAYBOOKS.md`
-- [BUDDY_HUMAN_CENTRIC_MULTIMODAL_REQUIREMENTS.md](BUDDY_HUMAN_CENTRIC_MULTIMODAL_REQUIREMENTS.md) — `docs/BUDDY_HUMAN_CENTRIC_MULTIMODAL_REQUIREMENTS.md`
-- [BUDDY_HUSTLER_RND_DISCOVERY.md](BUDDY_HUSTLER_RND_DISCOVERY.md) — `docs/BUDDY_HUSTLER_RND_DISCOVERY.md`
-- [BUDDY_INHOUSE_CAPABILITY_CERTIFICATION.md](BUDDY_INHOUSE_CAPABILITY_CERTIFICATION.md) — `docs/BUDDY_INHOUSE_CAPABILITY_CERTIFICATION.md`
-- [BUDDY_IOS_ANDROID_MESSAGING_BRIDGE.md](BUDDY_IOS_ANDROID_MESSAGING_BRIDGE.md) — `docs/BUDDY_IOS_ANDROID_MESSAGING_BRIDGE.md`
-- [BUDDY_LAPTOP_APP_TESTING.md](BUDDY_LAPTOP_APP_TESTING.md) — `docs/BUDDY_LAPTOP_APP_TESTING.md`
-- [BUDDY_LAPTOP_CLI_20_OPTIONS.md](BUDDY_LAPTOP_CLI_20_OPTIONS.md) — `docs/BUDDY_LAPTOP_CLI_20_OPTIONS.md`
-- [BUDDY_LEARNING_ASSETS_AND_PROGRESS.md](BUDDY_LEARNING_ASSETS_AND_PROGRESS.md) — `docs/BUDDY_LEARNING_ASSETS_AND_PROGRESS.md`
-- [BUDDY_LIBRARY_MASTERY_WORK_QUEUE.md](BUDDY_LIBRARY_MASTERY_WORK_QUEUE.md) — `docs/BUDDY_LIBRARY_MASTERY_WORK_QUEUE.md`
-- [BUDDY_LONG_TERM_SUCCESS_PATH.md](BUDDY_LONG_TERM_SUCCESS_PATH.md) — `docs/BUDDY_LONG_TERM_SUCCESS_PATH.md`
-- [BUDDY_MARKDOWN_TO_IMPLEMENTATION_GAP_POLICY.md](BUDDY_MARKDOWN_TO_IMPLEMENTATION_GAP_POLICY.md) — `docs/BUDDY_MARKDOWN_TO_IMPLEMENTATION_GAP_POLICY.md`
-- [BUDDY_MODEL_FOUNDRY_25M_PROFILE_INTEGRATION.md](BUDDY_MODEL_FOUNDRY_25M_PROFILE_INTEGRATION.md) — `docs/BUDDY_MODEL_FOUNDRY_25M_PROFILE_INTEGRATION.md`
-- [BUDDY_MODEL_PURPOSE_AND_DEPLOYMENT_PROFILES.md](BUDDY_MODEL_PURPOSE_AND_DEPLOYMENT_PROFILES.md) — `docs/BUDDY_MODEL_PURPOSE_AND_DEPLOYMENT_PROFILES.md`
-- [BUDDY_MODEL_REGISTRY_AND_USER_DEFINED_SIZES.md](BUDDY_MODEL_REGISTRY_AND_USER_DEFINED_SIZES.md) — `docs/BUDDY_MODEL_REGISTRY_AND_USER_DEFINED_SIZES.md`
-- [BUDDY_OBSERVED_CAPABILITY_RUNTIME.md](BUDDY_OBSERVED_CAPABILITY_RUNTIME.md) — `docs/BUDDY_OBSERVED_CAPABILITY_RUNTIME.md`
-- [BUDDY_ONET_31_SUBJECT_STUDY_GUIDES.md](BUDDY_ONET_31_SUBJECT_STUDY_GUIDES.md) — `docs/BUDDY_ONET_31_SUBJECT_STUDY_GUIDES.md`
-- [BUDDY_ONET_FULL_CONTENT_MODEL_AND_TASK_PLAYBOOKS.md](BUDDY_ONET_FULL_CONTENT_MODEL_AND_TASK_PLAYBOOKS.md) — `docs/BUDDY_ONET_FULL_CONTENT_MODEL_AND_TASK_PLAYBOOKS.md`
-- [BUDDY_OPEN_SOURCE_MULTIMODAL_BOOTCAMP.md](BUDDY_OPEN_SOURCE_MULTIMODAL_BOOTCAMP.md) — `docs/BUDDY_OPEN_SOURCE_MULTIMODAL_BOOTCAMP.md`
-- [BUDDY_OPEN_WEIGHT_BASELINE_REVIEW_20261023.md](BUDDY_OPEN_WEIGHT_BASELINE_REVIEW_20261023.md) — `docs/BUDDY_OPEN_WEIGHT_BASELINE_REVIEW_20261023.md`
-- [BUDDY_OPT_IN_EVIDENCE_LEARNING.md](BUDDY_OPT_IN_EVIDENCE_LEARNING.md) — `docs/BUDDY_OPT_IN_EVIDENCE_LEARNING.md`
-- [BUDDY_PERSONAL_COMMUNICATION_TWIN.md](BUDDY_PERSONAL_COMMUNICATION_TWIN.md) — `docs/BUDDY_PERSONAL_COMMUNICATION_TWIN.md`
-- [BUDDY_PERSONAL_MEMORY_SHARED_LEARNING_AND_PERSONALITY.md](BUDDY_PERSONAL_MEMORY_SHARED_LEARNING_AND_PERSONALITY.md) — `docs/BUDDY_PERSONAL_MEMORY_SHARED_LEARNING_AND_PERSONALITY.md`
-- [BUDDY_PLATFORM_READINESS_SCORECARD.md](BUDDY_PLATFORM_READINESS_SCORECARD.md) — `docs/BUDDY_PLATFORM_READINESS_SCORECARD.md`
-- [BUDDY_PROPERTY_INTELLIGENCE_CONTRACT_MARKETPLACE_SPEC.md](BUDDY_PROPERTY_INTELLIGENCE_CONTRACT_MARKETPLACE_SPEC.md) — `docs/BUDDY_PROPERTY_INTELLIGENCE_CONTRACT_MARKETPLACE_SPEC.md`
-- [BUDDY_PROVIDER_AND_MODEL_ONBOARDING.md](BUDDY_PROVIDER_AND_MODEL_ONBOARDING.md) — `docs/BUDDY_PROVIDER_AND_MODEL_ONBOARDING.md`
-- [BUDDY_REA_REVERSE_ENGINEERING.md](BUDDY_REA_REVERSE_ENGINEERING.md) — `docs/BUDDY_REA_REVERSE_ENGINEERING.md`
-- [BUDDY_REAL_ESTATE_BUYER_WORKSPACE.md](BUDDY_REAL_ESTATE_BUYER_WORKSPACE.md) — `docs/BUDDY_REAL_ESTATE_BUYER_WORKSPACE.md`
-- [BUDDY_REAL_ESTATE_EARNINGS_MODEL.md](BUDDY_REAL_ESTATE_EARNINGS_MODEL.md) — `docs/BUDDY_REAL_ESTATE_EARNINGS_MODEL.md`
-- [BUDDY_REAL_ESTATE_PROPERTY_TO_BUYER_WORKFLOW.md](BUDDY_REAL_ESTATE_PROPERTY_TO_BUYER_WORKFLOW.md) — `docs/BUDDY_REAL_ESTATE_PROPERTY_TO_BUYER_WORKFLOW.md`
-- [BUDDY_REALTIME_CHAT_RUNTIME.md](BUDDY_REALTIME_CHAT_RUNTIME.md) — `docs/BUDDY_REALTIME_CHAT_RUNTIME.md`
-- [BUDDY_REPAIR_EVENT_SCHEMA.md](BUDDY_REPAIR_EVENT_SCHEMA.md) — `docs/BUDDY_REPAIR_EVENT_SCHEMA.md`
-- [BUDDY_REPAIR_INTELLIGENCE_SCORECARD.md](BUDDY_REPAIR_INTELLIGENCE_SCORECARD.md) — `docs/BUDDY_REPAIR_INTELLIGENCE_SCORECARD.md`
-- [BUDDY_REPAIR_ORCHESTRATOR_IMPLEMENTATION_PLAN.md](BUDDY_REPAIR_ORCHESTRATOR_IMPLEMENTATION_PLAN.md) — `docs/BUDDY_REPAIR_ORCHESTRATOR_IMPLEMENTATION_PLAN.md`
-- [BUDDY_REPAIR_ORCHESTRATOR_SPEC.md](BUDDY_REPAIR_ORCHESTRATOR_SPEC.md) — `docs/BUDDY_REPAIR_ORCHESTRATOR_SPEC.md`
-- [BUDDY_REPO_INGESTION.md](BUDDY_REPO_INGESTION.md) — `docs/BUDDY_REPO_INGESTION.md`
-- [BUDDY_REPOSITORY_REPAIR_DATASETS_BENCHMARKS_AND_DISTILLATION.md](BUDDY_REPOSITORY_REPAIR_DATASETS_BENCHMARKS_AND_DISTILLATION.md) — `docs/BUDDY_REPOSITORY_REPAIR_DATASETS_BENCHMARKS_AND_DISTILLATION.md`
-- [BUDDY_RESEARCH_BENCHMARK_TOKEN_INTEGRATION.md](BUDDY_RESEARCH_BENCHMARK_TOKEN_INTEGRATION.md) — `docs/BUDDY_RESEARCH_BENCHMARK_TOKEN_INTEGRATION.md`
-- [BUDDY_RESOURCE_COVERAGE_FRAMEWORK.md](BUDDY_RESOURCE_COVERAGE_FRAMEWORK.md) — `docs/BUDDY_RESOURCE_COVERAGE_FRAMEWORK.md`
-- [BUDDY_RESOURCE_MAP.md](BUDDY_RESOURCE_MAP.md) — `docs/BUDDY_RESOURCE_MAP.md`
-- [BUDDY_RESOURCE_PREFLIGHT.md](BUDDY_RESOURCE_PREFLIGHT.md) — `docs/BUDDY_RESOURCE_PREFLIGHT.md`
-- [BUDDY_RESUMABLE_256_TEST_MATRIX.md](BUDDY_RESUMABLE_256_TEST_MATRIX.md) — `docs/BUDDY_RESUMABLE_256_TEST_MATRIX.md`
-- [BUDDY_REVENUE_LANE_PLAYBOOK_FRAMEWORK.md](BUDDY_REVENUE_LANE_PLAYBOOK_FRAMEWORK.md) — `docs/BUDDY_REVENUE_LANE_PLAYBOOK_FRAMEWORK.md`
-- [BUDDY_REVENUE_PLAYBOOK_QUEUE.md](BUDDY_REVENUE_PLAYBOOK_QUEUE.md) — `docs/BUDDY_REVENUE_PLAYBOOK_QUEUE.md`
-- [BUDDY_SANDBOX_BOOTCAMP_DATA_PACKAGE.md](BUDDY_SANDBOX_BOOTCAMP_DATA_PACKAGE.md) — `docs/BUDDY_SANDBOX_BOOTCAMP_DATA_PACKAGE.md`
-- [BUDDY_SOCRATIC_TUTOR_CWKT.md](BUDDY_SOCRATIC_TUTOR_CWKT.md) — `docs/BUDDY_SOCRATIC_TUTOR_CWKT.md`
-- [BUDDY_SUCCESS_GENERATED_ARTIFACT_REFRESH.md](BUDDY_SUCCESS_GENERATED_ARTIFACT_REFRESH.md) — `docs/BUDDY_SUCCESS_GENERATED_ARTIFACT_REFRESH.md`
-- [BUDDY_TASK_AND_MARKDOWN_TAXONOMY_SYSTEMS.md](BUDDY_TASK_AND_MARKDOWN_TAXONOMY_SYSTEMS.md) — `docs/BUDDY_TASK_AND_MARKDOWN_TAXONOMY_SYSTEMS.md`
-- [BUDDY_TASK_TO_LEARNING_PLATFORM_ROADMAP.md](BUDDY_TASK_TO_LEARNING_PLATFORM_ROADMAP.md) — `docs/BUDDY_TASK_TO_LEARNING_PLATFORM_ROADMAP.md`
-- [BUDDY_TEACHER_COVERAGE_AUDIT.md](BUDDY_TEACHER_COVERAGE_AUDIT.md) — `docs/BUDDY_TEACHER_COVERAGE_AUDIT.md`
-- [BUDDY_TECHNOLOGY_RADAR_PUBLIC_PROJECTION.md](BUDDY_TECHNOLOGY_RADAR_PUBLIC_PROJECTION.md) — `docs/BUDDY_TECHNOLOGY_RADAR_PUBLIC_PROJECTION.md`
-- [BUDDY_THREE_QUEUE_OPERATING_MODEL.md](BUDDY_THREE_QUEUE_OPERATING_MODEL.md) — `docs/BUDDY_THREE_QUEUE_OPERATING_MODEL.md`
-- [BUDDY_TINY_GPT_BASELINE_MODEL_CARD.md](BUDDY_TINY_GPT_BASELINE_MODEL_CARD.md) — `docs/BUDDY_TINY_GPT_BASELINE_MODEL_CARD.md`
-- [BUDDY_TOKENIZER_TRAINING_STUDY_GUIDE.md](BUDDY_TOKENIZER_TRAINING_STUDY_GUIDE.md) — `docs/BUDDY_TOKENIZER_TRAINING_STUDY_GUIDE.md`
-- [BUDDY_TOLKIEN_STUDY_TRACK.md](BUDDY_TOLKIEN_STUDY_TRACK.md) — `docs/BUDDY_TOLKIEN_STUDY_TRACK.md`
-- [BUDDY_TOOL_SKILL_CATALOG.md](BUDDY_TOOL_SKILL_CATALOG.md) — `docs/BUDDY_TOOL_SKILL_CATALOG.md`
-- [BUDDY_TRAINING_METHODS_AND_COMPUTE_HUB.md](BUDDY_TRAINING_METHODS_AND_COMPUTE_HUB.md) — `docs/BUDDY_TRAINING_METHODS_AND_COMPUTE_HUB.md`
-- [BUDDY_UNIVERSAL_CREATION_ENGINE.md](BUDDY_UNIVERSAL_CREATION_ENGINE.md) — `docs/BUDDY_UNIVERSAL_CREATION_ENGINE.md`
-- [BUDDY_UNIVERSAL_LEARNING_AND_MASTERY_LOOP.md](BUDDY_UNIVERSAL_LEARNING_AND_MASTERY_LOOP.md) — `docs/BUDDY_UNIVERSAL_LEARNING_AND_MASTERY_LOOP.md`
-- [BUDDY_UNIVERSAL_LEARNING_ENGINE.md](BUDDY_UNIVERSAL_LEARNING_ENGINE.md) — `docs/BUDDY_UNIVERSAL_LEARNING_ENGINE.md`
-- [BUDDY_UNIVERSAL_LIBRARY_STUDY_GUIDE_STANDARD.md](BUDDY_UNIVERSAL_LIBRARY_STUDY_GUIDE_STANDARD.md) — `docs/BUDDY_UNIVERSAL_LIBRARY_STUDY_GUIDE_STANDARD.md`
-- [BUDDY_USER_DATA_OWNERSHIP_AND_SUBSCRIPTION_CONTROL.md](BUDDY_USER_DATA_OWNERSHIP_AND_SUBSCRIPTION_CONTROL.md) — `docs/BUDDY_USER_DATA_OWNERSHIP_AND_SUBSCRIPTION_CONTROL.md`
-- [BUDDY_USER_SCOPED_TASK_STORE.md](BUDDY_USER_SCOPED_TASK_STORE.md) — `docs/BUDDY_USER_SCOPED_TASK_STORE.md`
-- [BUDDY_USER_TESTING_CATALOG.md](BUDDY_USER_TESTING_CATALOG.md) — `docs/BUDDY_USER_TESTING_CATALOG.md`
-- [BUDDY_VERIFIED_BUYER_REGISTRY.md](BUDDY_VERIFIED_BUYER_REGISTRY.md) — `docs/BUDDY_VERIFIED_BUYER_REGISTRY.md`
-- [BUDDY_VIBE_CODING_CONTRACT.md](BUDDY_VIBE_CODING_CONTRACT.md) — `docs/BUDDY_VIBE_CODING_CONTRACT.md`
-- [BUDDY_VIBE_CODING_REVERSE_ENGINEERING_DISTILLATION_AND_TRAINING.md](BUDDY_VIBE_CODING_REVERSE_ENGINEERING_DISTILLATION_AND_TRAINING.md) — `docs/BUDDY_VIBE_CODING_REVERSE_ENGINEERING_DISTILLATION_AND_TRAINING.md`
-- [BUDDY_VS_PIVEX_COMPETITIVE_TRADING_PLATFORM_2026-12-09.md](BUDDY_VS_PIVEX_COMPETITIVE_TRADING_PLATFORM_2026-12-09.md) — `docs/BUDDY_VS_PIVEX_COMPETITIVE_TRADING_PLATFORM_2026-12-09.md`
-- [BUDDY_WEB_LEARNING_FABRIC.md](BUDDY_WEB_LEARNING_FABRIC.md) — `docs/BUDDY_WEB_LEARNING_FABRIC.md`
-- [BUDDY_WEB_SOURCE_CONNECTION.md](BUDDY_WEB_SOURCE_CONNECTION.md) — `docs/BUDDY_WEB_SOURCE_CONNECTION.md`
-- [BUDDY_WEIGHT_OWNERSHIP.md](BUDDY_WEIGHT_OWNERSHIP.md) — `docs/BUDDY_WEIGHT_OWNERSHIP.md`
-- [buddy-asset-composition.md](buddy-asset-composition.md) — `docs/buddy-asset-composition.md`
-- [buddy-bootcamp-resource-foundry.md](buddy-bootcamp-resource-foundry.md) — `docs/buddy-bootcamp-resource-foundry.md`
-- [buddy-decision-engine.md](buddy-decision-engine.md) — `docs/buddy-decision-engine.md`
-- [buddy-mathematical-intelligence.md](buddy-mathematical-intelligence.md) — `docs/buddy-mathematical-intelligence.md`
-- [GATES.md](buddy-multimodal-trainer/GATES.md) — `docs/buddy-multimodal-trainer/GATES.md`
-- [NEXT_STEPS.md](buddy-multimodal-trainer/NEXT_STEPS.md) — `docs/buddy-multimodal-trainer/NEXT_STEPS.md`
-- [SCOPE_MAP.md](buddy-multimodal-trainer/SCOPE_MAP.md) — `docs/buddy-multimodal-trainer/SCOPE_MAP.md`
-- [buddy-vibe-coding-game-engine.md](buddy-vibe-coding-game-engine.md) — `docs/buddy-vibe-coding-game-engine.md`
-- [buddy-vibe-game-engine.md](buddy-vibe-game-engine.md) — `docs/buddy-vibe-game-engine.md`
-- [BATCH_13_2401_2600.md](capabilities/BATCH_13_2401_2600.md) — `docs/capabilities/BATCH_13_2401_2600.md`
-- [BATCH_14_2601_2800.md](capabilities/BATCH_14_2601_2800.md) — `docs/capabilities/BATCH_14_2601_2800.md`
-- [BATCH_15_2801_3000.md](capabilities/BATCH_15_2801_3000.md) — `docs/capabilities/BATCH_15_2801_3000.md`
-- [CAPABILITY_BENCHMARK_LADDER.md](CAPABILITY_BENCHMARK_LADDER.md) — `docs/CAPABILITY_BENCHMARK_LADDER.md`
-- [CAPABILITY_FIRST_DEVELOPER_GUIDE.md](CAPABILITY_FIRST_DEVELOPER_GUIDE.md) — `docs/CAPABILITY_FIRST_DEVELOPER_GUIDE.md`
-- [CAPABILITY_GENOME_EXPERIMENT_ENGINE.md](CAPABILITY_GENOME_EXPERIMENT_ENGINE.md) — `docs/CAPABILITY_GENOME_EXPERIMENT_ENGINE.md`
-- [CAPABILITY_RELEASE_VALIDATION.md](CAPABILITY_RELEASE_VALIDATION.md) — `docs/CAPABILITY_RELEASE_VALIDATION.md`
-- [capability-package-marketplace.md](capability-package-marketplace.md) — `docs/capability-package-marketplace.md`
-- [CHAT_20_COMPLETION_EXECUTION_PLAN_2026-12-16.md](CHAT_20_COMPLETION_EXECUTION_PLAN_2026-12-16.md) — `docs/CHAT_20_COMPLETION_EXECUTION_PLAN_2026-12-16.md`
-- [CHAT_HISTORY_2026-08-28.md](CHAT_HISTORY_2026-08-28.md) — `docs/CHAT_HISTORY_2026-08-28.md`
-- [CHAT_PRODUCTION_WORKLOG.md](CHAT_PRODUCTION_WORKLOG.md) — `docs/CHAT_PRODUCTION_WORKLOG.md`
-- [CHATBOT_RUNTIME_ENGINEERING_HANDBOOK.md](CHATBOT_RUNTIME_ENGINEERING_HANDBOOK.md) — `docs/CHATBOT_RUNTIME_ENGINEERING_HANDBOOK.md`
-- [CI_CD_HANDBOOK_DREAMCO.md](CI_CD_HANDBOOK_DREAMCO.md) — `docs/CI_CD_HANDBOOK_DREAMCO.md`
-- [CLEAN_ROOM_IP_AND_COMMERCIAL_RIGHTS_STANDARD.md](CLEAN_ROOM_IP_AND_COMMERCIAL_RIGHTS_STANDARD.md) — `docs/CLEAN_ROOM_IP_AND_COMMERCIAL_RIGHTS_STANDARD.md`
-- [CLEAN_ROOM_IP_ENFORCEMENT_STANDARD.md](CLEAN_ROOM_IP_ENFORCEMENT_STANDARD.md) — `docs/CLEAN_ROOM_IP_ENFORCEMENT_STANDARD.md`
-- [CODERABBIT_PARITY_MATRIX.md](CODERABBIT_PARITY_MATRIX.md) — `docs/CODERABBIT_PARITY_MATRIX.md`
-- [CODING_CAPABILITY_BENCHMARK_LAB.md](CODING_CAPABILITY_BENCHMARK_LAB.md) — `docs/CODING_CAPABILITY_BENCHMARK_LAB.md`
-- [COMMUNITY_DATA_SHARING_AND_DEVICE_UPDATES.md](COMMUNITY_DATA_SHARING_AND_DEVICE_UPDATES.md) — `docs/COMMUNITY_DATA_SHARING_AND_DEVICE_UPDATES.md`
-- [CONSOLIDATED_PR_INTEGRATION_MANIFEST.md](CONSOLIDATED_PR_INTEGRATION_MANIFEST.md) — `docs/CONSOLIDATED_PR_INTEGRATION_MANIFEST.md`
-- [CONTINUOUS_INNOVATION_AND_LIBRARY_SPECIALISTS.md](CONTINUOUS_INNOVATION_AND_LIBRARY_SPECIALISTS.md) — `docs/CONTINUOUS_INNOVATION_AND_LIBRARY_SPECIALISTS.md`
-- [CONVERSATION_APPROVAL_REGISTER.md](CONVERSATION_APPROVAL_REGISTER.md) — `docs/CONVERSATION_APPROVAL_REGISTER.md`
-- [CONVERSATION_SYSTEM_INTEGRATION_SPEC.md](CONVERSATION_SYSTEM_INTEGRATION_SPEC.md) — `docs/CONVERSATION_SYSTEM_INTEGRATION_SPEC.md`
-- [CROSS_REPOSITORY_COMPLETION_AND_COMPETITION.md](CROSS_REPOSITORY_COMPLETION_AND_COMPETITION.md) — `docs/CROSS_REPOSITORY_COMPLETION_AND_COMPETITION.md`
-- [CURRICULUM_FACTORY.md](CURRICULUM_FACTORY.md) — `docs/CURRICULUM_FACTORY.md`
-- [CUSTOM_COURSE_TO_MODEL.md](CUSTOM_COURSE_TO_MODEL.md) — `docs/CUSTOM_COURSE_TO_MODEL.md`
-- [CUSTOMER_PRODUCTION_RUNBOOK.md](CUSTOMER_PRODUCTION_RUNBOOK.md) — `docs/CUSTOMER_PRODUCTION_RUNBOOK.md`
-- [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md) — `docs/DEFINITION_OF_DONE.md`
-- [DEFINITION_OF_READY.md](DEFINITION_OF_READY.md) — `docs/DEFINITION_OF_READY.md`
-- [DEPLOYMENT_COST_POLICY.md](DEPLOYMENT_COST_POLICY.md) — `docs/DEPLOYMENT_COST_POLICY.md`
-- [DEVELOPER_ONRAMP.md](DEVELOPER_ONRAMP.md) — `docs/DEVELOPER_ONRAMP.md`
-- [digital-asset-strategy.md](digital-asset-strategy.md) — `docs/digital-asset-strategy.md`
-- [DREAMCO_10_PILLAR_OPERATIONS.md](DREAMCO_10_PILLAR_OPERATIONS.md) — `docs/DREAMCO_10_PILLAR_OPERATIONS.md`
-- [DREAMCO_2027_VERIFIED_DELIVERY_PROGRAM.md](DREAMCO_2027_VERIFIED_DELIVERY_PROGRAM.md) — `docs/DREAMCO_2027_VERIFIED_DELIVERY_PROGRAM.md`
-- [DREAMCO_ALWAYS_ON_RECONCILIATION.md](DREAMCO_ALWAYS_ON_RECONCILIATION.md) — `docs/DREAMCO_ALWAYS_ON_RECONCILIATION.md`
-- [DREAMCO_APPROVED_TRAINING_EXECUTION.md](DREAMCO_APPROVED_TRAINING_EXECUTION.md) — `docs/DREAMCO_APPROVED_TRAINING_EXECUTION.md`
-- [DREAMCO_BEGINNER_FIRST_PRODUCT_EXPERIENCE.md](DREAMCO_BEGINNER_FIRST_PRODUCT_EXPERIENCE.md) — `docs/DREAMCO_BEGINNER_FIRST_PRODUCT_EXPERIENCE.md`
-- [DREAMCO_BUDDY_MASTER_CODEX_DIRECTIVE.md](DREAMCO_BUDDY_MASTER_CODEX_DIRECTIVE.md) — `docs/DREAMCO_BUDDY_MASTER_CODEX_DIRECTIVE.md`
-- [DREAMCO_BUILD_YOUR_OWN_AI_FLAGSHIP.md](DREAMCO_BUILD_YOUR_OWN_AI_FLAGSHIP.md) — `docs/DREAMCO_BUILD_YOUR_OWN_AI_FLAGSHIP.md`
-- [DREAMCO_CHAT_CONTEXT_2026-08-11.md](DREAMCO_CHAT_CONTEXT_2026-08-11.md) — `docs/DREAMCO_CHAT_CONTEXT_2026-08-11.md`
-- [DREAMCO_CONTINUOUS_LEARNING_EXECUTION_TRUTH.md](DREAMCO_CONTINUOUS_LEARNING_EXECUTION_TRUTH.md) — `docs/DREAMCO_CONTINUOUS_LEARNING_EXECUTION_TRUTH.md`
-- [DREAMCO_CREATIVE_AI_FRONTIER_GOALS.md](DREAMCO_CREATIVE_AI_FRONTIER_GOALS.md) — `docs/DREAMCO_CREATIVE_AI_FRONTIER_GOALS.md`
-- [DREAMCO_DELIVERY_PLAN.md](DREAMCO_DELIVERY_PLAN.md) — `docs/DREAMCO_DELIVERY_PLAN.md`
-- [DREAMCO_DIVISION_BENCHMARK_EVIDENCE_GATES.md](DREAMCO_DIVISION_BENCHMARK_EVIDENCE_GATES.md) — `docs/DREAMCO_DIVISION_BENCHMARK_EVIDENCE_GATES.md`
-- [DREAMCO_DIVISION_DOMAIN_OWNER_REVIEW.md](DREAMCO_DIVISION_DOMAIN_OWNER_REVIEW.md) — `docs/DREAMCO_DIVISION_DOMAIN_OWNER_REVIEW.md`
-- [DREAMCO_DIVISION_MODEL_COMPETITIVENESS.md](DREAMCO_DIVISION_MODEL_COMPETITIVENESS.md) — `docs/DREAMCO_DIVISION_MODEL_COMPETITIVENESS.md`
-- [DREAMCO_DIVISION_MODEL_EVIDENCE_GATE.md](DREAMCO_DIVISION_MODEL_EVIDENCE_GATE.md) — `docs/DREAMCO_DIVISION_MODEL_EVIDENCE_GATE.md`
-- [DREAMCO_DIVISION_MODEL_LIFECYCLE.md](DREAMCO_DIVISION_MODEL_LIFECYCLE.md) — `docs/DREAMCO_DIVISION_MODEL_LIFECYCLE.md`
-- [DREAMCO_DIVISION_SCHEMA_PROVISIONING.md](DREAMCO_DIVISION_SCHEMA_PROVISIONING.md) — `docs/DREAMCO_DIVISION_SCHEMA_PROVISIONING.md`
-- [DREAMCO_ENGINEERING_OPERATING_SYSTEM.md](DREAMCO_ENGINEERING_OPERATING_SYSTEM.md) — `docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md`
-- [DREAMCO_FIRST_PARTY_TRAINING_DATA_FACTORY.md](DREAMCO_FIRST_PARTY_TRAINING_DATA_FACTORY.md) — `docs/DREAMCO_FIRST_PARTY_TRAINING_DATA_FACTORY.md`
-- [DREAMCO_FIRST_PARTY_TRAINING_FACTORY_AND_BOOTCAMP.md](DREAMCO_FIRST_PARTY_TRAINING_FACTORY_AND_BOOTCAMP.md) — `docs/DREAMCO_FIRST_PARTY_TRAINING_FACTORY_AND_BOOTCAMP.md`
-- [DREAMCO_FIVE_STAGE_PIPELINE.md](DREAMCO_FIVE_STAGE_PIPELINE.md) — `docs/DREAMCO_FIVE_STAGE_PIPELINE.md`
-- [DREAMCO_FLAGSHIP_GO_TO_MARKET.md](DREAMCO_FLAGSHIP_GO_TO_MARKET.md) — `docs/DREAMCO_FLAGSHIP_GO_TO_MARKET.md`
-- [DREAMCO_GLOBAL_RECONCILIATION.md](DREAMCO_GLOBAL_RECONCILIATION.md) — `docs/DREAMCO_GLOBAL_RECONCILIATION.md`
-- [DREAMCO_GOVERNED_DATASET_INGESTION.md](DREAMCO_GOVERNED_DATASET_INGESTION.md) — `docs/DREAMCO_GOVERNED_DATASET_INGESTION.md`
-- [DREAMCO_INDEPENDENT_DIVISION_MODEL_LIFECYCLE.md](DREAMCO_INDEPENDENT_DIVISION_MODEL_LIFECYCLE.md) — `docs/DREAMCO_INDEPENDENT_DIVISION_MODEL_LIFECYCLE.md`
-- [DREAMCO_INSTITUTE_100_RESOURCE_PIPELINE.md](DREAMCO_INSTITUTE_100_RESOURCE_PIPELINE.md) — `docs/DREAMCO_INSTITUTE_100_RESOURCE_PIPELINE.md`
-- [DREAMCO_INSTITUTE_ACADEMIC_MODEL.md](DREAMCO_INSTITUTE_ACADEMIC_MODEL.md) — `docs/DREAMCO_INSTITUTE_ACADEMIC_MODEL.md`
-- [DREAMCO_INSTITUTE_MODEL_FOUNDRY.md](DREAMCO_INSTITUTE_MODEL_FOUNDRY.md) — `docs/DREAMCO_INSTITUTE_MODEL_FOUNDRY.md`
-- [DREAMCO_LEAD_ENGINE.md](DREAMCO_LEAD_ENGINE.md) — `docs/DREAMCO_LEAD_ENGINE.md`
-- [DREAMCO_LOCAL_MODEL_RUNTIME_AND_HUB_ARCHITECTURE.md](DREAMCO_LOCAL_MODEL_RUNTIME_AND_HUB_ARCHITECTURE.md) — `docs/DREAMCO_LOCAL_MODEL_RUNTIME_AND_HUB_ARCHITECTURE.md`
-- [DREAMCO_MASTER_CONSOLIDATION_2026-12-03.md](DREAMCO_MASTER_CONSOLIDATION_2026-12-03.md) — `docs/DREAMCO_MASTER_CONSOLIDATION_2026-12-03.md`
-- [DREAMCO_MASTER_PLAN.md](DREAMCO_MASTER_PLAN.md) — `docs/DREAMCO_MASTER_PLAN.md`
-- [DREAMCO_MASTER_ROADMAP_2026.md](DREAMCO_MASTER_ROADMAP_2026.md) — `docs/DREAMCO_MASTER_ROADMAP_2026.md`
-- [DREAMCO_MASTERY_CONTINUITY_SYSTEM.md](DREAMCO_MASTERY_CONTINUITY_SYSTEM.md) — `docs/DREAMCO_MASTERY_CONTINUITY_SYSTEM.md`
-- [DREAMCO_MEDIA_FOUNDRY.md](DREAMCO_MEDIA_FOUNDRY.md) — `docs/DREAMCO_MEDIA_FOUNDRY.md`
-- [DREAMCO_MEDIA_STUDIO_STAGE3.md](DREAMCO_MEDIA_STUDIO_STAGE3.md) — `docs/DREAMCO_MEDIA_STUDIO_STAGE3.md`
-- [DREAMCO_MODEL_PROVIDER_DATA_GOVERNANCE.md](DREAMCO_MODEL_PROVIDER_DATA_GOVERNANCE.md) — `docs/DREAMCO_MODEL_PROVIDER_DATA_GOVERNANCE.md`
-- [DREAMCO_NATIVE_TEACHER_MODEL_ADAPTERS.md](DREAMCO_NATIVE_TEACHER_MODEL_ADAPTERS.md) — `docs/DREAMCO_NATIVE_TEACHER_MODEL_ADAPTERS.md`
-- [DREAMCO_OBJECT_STORAGE_EVIDENCE.md](DREAMCO_OBJECT_STORAGE_EVIDENCE.md) — `docs/DREAMCO_OBJECT_STORAGE_EVIDENCE.md`
-- [DREAMCO_OWNED_LEARNING_FABRIC.md](DREAMCO_OWNED_LEARNING_FABRIC.md) — `docs/DREAMCO_OWNED_LEARNING_FABRIC.md`
-- [DREAMCO_POSTGRES_DIVISION_LIFECYCLE_MIGRATION.md](DREAMCO_POSTGRES_DIVISION_LIFECYCLE_MIGRATION.md) — `docs/DREAMCO_POSTGRES_DIVISION_LIFECYCLE_MIGRATION.md`
-- [DREAMCO_POSTGRES_DIVISION_PROBE.md](DREAMCO_POSTGRES_DIVISION_PROBE.md) — `docs/DREAMCO_POSTGRES_DIVISION_PROBE.md`
-- [DREAMCO_PRIVATE_HOLDOUT_BENCHMARKS.md](DREAMCO_PRIVATE_HOLDOUT_BENCHMARKS.md) — `docs/DREAMCO_PRIVATE_HOLDOUT_BENCHMARKS.md`
-- [DREAMCO_PRODUCTION_CONSOLIDATION_BUDDY_PIVEX_GENOMICS_2026-12-09.md](DREAMCO_PRODUCTION_CONSOLIDATION_BUDDY_PIVEX_GENOMICS_2026-12-09.md) — `docs/DREAMCO_PRODUCTION_CONSOLIDATION_BUDDY_PIVEX_GENOMICS_2026-12-09.md`
-- [DREAMCO_REBUILD_V2.md](DREAMCO_REBUILD_V2.md) — `docs/DREAMCO_REBUILD_V2.md`
-- [DREAMCO_REVENUE_OPERATING_GUIDE.md](DREAMCO_REVENUE_OPERATING_GUIDE.md) — `docs/DREAMCO_REVENUE_OPERATING_GUIDE.md`
-- [DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md](DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md) — `docs/DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md`
-- [DREAMCO_TECHNOLOGIES_BUDDY_BOOTCAMP_COMPLETE_PROPRIETARY_EDUCATION_DIRECTIVE.md](DREAMCO_TECHNOLOGIES_BUDDY_BOOTCAMP_COMPLETE_PROPRIETARY_EDUCATION_DIRECTIVE.md) — `docs/DREAMCO_TECHNOLOGIES_BUDDY_BOOTCAMP_COMPLETE_PROPRIETARY_EDUCATION_DIRECTIVE.md`
-- [DREAMCO_TRADING_RISK_GUARDIAN.md](DREAMCO_TRADING_RISK_GUARDIAN.md) — `docs/DREAMCO_TRADING_RISK_GUARDIAN.md`
-- [DREAMCO_UNIFIED_8_PR_PRODUCTION_EXECUTION_PLAN.md](DREAMCO_UNIFIED_8_PR_PRODUCTION_EXECUTION_PLAN.md) — `docs/DREAMCO_UNIFIED_8_PR_PRODUCTION_EXECUTION_PLAN.md`
-- [DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md](DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md) — `docs/DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md`
-- [DREAMCO_UNIVERSAL_BOT_LEARNING_FOUNDRY.md](DREAMCO_UNIVERSAL_BOT_LEARNING_FOUNDRY.md) — `docs/DREAMCO_UNIVERSAL_BOT_LEARNING_FOUNDRY.md`
-- [DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md](DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md) — `docs/DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md`
-- [DREAMCO_LITE_MVP.md](dreamco-lite/DREAMCO_LITE_MVP.md) — `docs/dreamco-lite/DREAMCO_LITE_MVP.md`
-- [PROOF_MODE.md](dreamco-lite/PROOF_MODE.md) — `docs/dreamco-lite/PROOF_MODE.md`
-- [UPGRADE_LADDER.md](dreamco-lite/UPGRADE_LADDER.md) — `docs/dreamco-lite/UPGRADE_LADDER.md`
-- [dreampayments_benchmark.md](dreampayments_benchmark.md) — `docs/dreampayments_benchmark.md`
-- [DREAMTRADE_PAPER_TRADING_SANDBOX.md](DREAMTRADE_PAPER_TRADING_SANDBOX.md) — `docs/DREAMTRADE_PAPER_TRADING_SANDBOX.md`
-- [DUAL_TEACHER_ARENA_PIPELINE.md](DUAL_TEACHER_ARENA_PIPELINE.md) — `docs/DUAL_TEACHER_ARENA_PIPELINE.md`
-- [ENGINEERING_CONVENTIONS.md](ENGINEERING_CONVENTIONS.md) — `docs/ENGINEERING_CONVENTIONS.md`
-- [BUDDY_AGENTIC_WORKBENCH_REVIEW_ENGINE_2026-12-14.md](engineering/BUDDY_AGENTIC_WORKBENCH_REVIEW_ENGINE_2026-12-14.md) — `docs/engineering/BUDDY_AGENTIC_WORKBENCH_REVIEW_ENGINE_2026-12-14.md`
-- [BUDDY_AUTONOMOUS_ENGINEERING_FLEET_RECOVERY_ADOPTION_2026-12-14.md](engineering/BUDDY_AUTONOMOUS_ENGINEERING_FLEET_RECOVERY_ADOPTION_2026-12-14.md) — `docs/engineering/BUDDY_AUTONOMOUS_ENGINEERING_FLEET_RECOVERY_ADOPTION_2026-12-14.md`
-- [BUDDY_CHAT_RUNTIME_P0_FINDINGS.md](engineering/BUDDY_CHAT_RUNTIME_P0_FINDINGS.md) — `docs/engineering/BUDDY_CHAT_RUNTIME_P0_FINDINGS.md`
-- [BUDDY_CREATOR_RELEASE_GATES.md](engineering/BUDDY_CREATOR_RELEASE_GATES.md) — `docs/engineering/BUDDY_CREATOR_RELEASE_GATES.md`
-- [BUDDY_DAILY_CAPABILITY_AUDIT.md](engineering/BUDDY_DAILY_CAPABILITY_AUDIT.md) — `docs/engineering/BUDDY_DAILY_CAPABILITY_AUDIT.md`
-- [BUDDY_DATA_SOVEREIGNTY_AND_CREATOR_ECONOMY.md](engineering/BUDDY_DATA_SOVEREIGNTY_AND_CREATOR_ECONOMY.md) — `docs/engineering/BUDDY_DATA_SOVEREIGNTY_AND_CREATOR_ECONOMY.md`
-- [BUILDER_BOT_FAILURE_TAXONOMY_2026-12-14.md](engineering/BUILDER_BOT_FAILURE_TAXONOMY_2026-12-14.md) — `docs/engineering/BUILDER_BOT_FAILURE_TAXONOMY_2026-12-14.md`
-- [COMMITTED_TREE_PRE_PUSH.md](engineering/COMMITTED_TREE_PRE_PUSH.md) — `docs/engineering/COMMITTED_TREE_PRE_PUSH.md`
-- [DREAMCO_BUDDY_MASTER_CLEANUP_AUDIT_2026-12-03.md](engineering/DREAMCO_BUDDY_MASTER_CLEANUP_AUDIT_2026-12-03.md) — `docs/engineering/DREAMCO_BUDDY_MASTER_CLEANUP_AUDIT_2026-12-03.md`
-- [DREAMCO_DAILY_PORTFOLIO_SCAN_AND_BOOTCAMP.md](engineering/DREAMCO_DAILY_PORTFOLIO_SCAN_AND_BOOTCAMP.md) — `docs/engineering/DREAMCO_DAILY_PORTFOLIO_SCAN_AND_BOOTCAMP.md`
-- [DREAMCO_END_TO_END_PRODUCTION_READINESS_PLAN_2026-12-03.md](engineering/DREAMCO_END_TO_END_PRODUCTION_READINESS_PLAN_2026-12-03.md) — `docs/engineering/DREAMCO_END_TO_END_PRODUCTION_READINESS_PLAN_2026-12-03.md`
-- [DREAMCO_ENTERPRISE_REPAIR_PLAN_2026-11-25.md](engineering/DREAMCO_ENTERPRISE_REPAIR_PLAN_2026-11-25.md) — `docs/engineering/DREAMCO_ENTERPRISE_REPAIR_PLAN_2026-11-25.md`
-- [DREAMCO_PROJECT_CHAT_CORPUS.md](engineering/DREAMCO_PROJECT_CHAT_CORPUS.md) — `docs/engineering/DREAMCO_PROJECT_CHAT_CORPUS.md`
-- [FAILURE_REGISTRY.md](engineering/FAILURE_REGISTRY.md) — `docs/engineering/FAILURE_REGISTRY.md`
-- [MARKDOWN_AND_AGENT_INSTRUCTION_STANDARDS.md](engineering/MARKDOWN_AND_AGENT_INSTRUCTION_STANDARDS.md) — `docs/engineering/MARKDOWN_AND_AGENT_INSTRUCTION_STANDARDS.md`
-- [PR_RECONCILIATION_LEDGER_2026-11-26.md](engineering/PR_RECONCILIATION_LEDGER_2026-11-26.md) — `docs/engineering/PR_RECONCILIATION_LEDGER_2026-11-26.md`
-- [PR_RECONCILIATION_LEDGER.md](engineering/PR_RECONCILIATION_LEDGER.md) — `docs/engineering/PR_RECONCILIATION_LEDGER.md`
-- [PYTEST_VSCODE_DISCOVERY.md](engineering/PYTEST_VSCODE_DISCOVERY.md) — `docs/engineering/PYTEST_VSCODE_DISCOVERY.md`
-- [FAST_TRACK_MASTERY.md](FAST_TRACK_MASTERY.md) — `docs/FAST_TRACK_MASTERY.md`
-- [FLEET_ONE_WEEK_BUILD_PLAN.md](FLEET_ONE_WEEK_BUILD_PLAN.md) — `docs/FLEET_ONE_WEEK_BUILD_PLAN.md`
-- [FOUNDRY_GPU_AND_DISTILLATION.md](FOUNDRY_GPU_AND_DISTILLATION.md) — `docs/FOUNDRY_GPU_AND_DISTILLATION.md`
-- [FOUNDRY_RUN_TICKETS.md](FOUNDRY_RUN_TICKETS.md) — `docs/FOUNDRY_RUN_TICKETS.md`
-- [FOUNDRY_SELF_PLAY_PIPELINE.md](FOUNDRY_SELF_PLAY_PIPELINE.md) — `docs/FOUNDRY_SELF_PLAY_PIPELINE.md`
-- [FOUNDRY_TOKENIZER_PRETRAIN_POSTTRAIN.md](FOUNDRY_TOKENIZER_PRETRAIN_POSTTRAIN.md) — `docs/FOUNDRY_TOKENIZER_PRETRAIN_POSTTRAIN.md`
-- [FOUR_LANGUAGE_ARENA.md](FOUR_LANGUAGE_ARENA.md) — `docs/FOUR_LANGUAGE_ARENA.md`
-- [FREE_FIRST_LEARNING_POLICY.md](FREE_FIRST_LEARNING_POLICY.md) — `docs/FREE_FIRST_LEARNING_POLICY.md`
-- [FREECODECAMP_COMPLETE_BUDDY_LEARNING_PATH.md](FREECODECAMP_COMPLETE_BUDDY_LEARNING_PATH.md) — `docs/FREECODECAMP_COMPLETE_BUDDY_LEARNING_PATH.md`
-- [FREECODECAMP_GITHUB_CURRICULUM_INGESTION.md](FREECODECAMP_GITHUB_CURRICULUM_INGESTION.md) — `docs/FREECODECAMP_GITHUB_CURRICULUM_INGESTION.md`
-- [FREECODECAMP_PROVISIONAL_DIVISION_QUEUES.md](FREECODECAMP_PROVISIONAL_DIVISION_QUEUES.md) — `docs/FREECODECAMP_PROVISIONAL_DIVISION_QUEUES.md`
-- [FREECODECAMP_TRANSCRIPT_RIGHTS_AND_WEEKLY_TESTS.md](FREECODECAMP_TRANSCRIPT_RIGHTS_AND_WEEKLY_TESTS.md) — `docs/FREECODECAMP_TRANSCRIPT_RIGHTS_AND_WEEKLY_TESTS.md`
-- [FREECODECAMP_YOUTUBE_LEARNING_LIBRARY.md](FREECODECAMP_YOUTUBE_LEARNING_LIBRARY.md) — `docs/FREECODECAMP_YOUTUBE_LEARNING_LIBRARY.md`
-- [FRONTIER_CLAIM_TRUST_GATES.md](FRONTIER_CLAIM_TRUST_GATES.md) — `docs/FRONTIER_CLAIM_TRUST_GATES.md`
-- [FRONTIER_EVIDENCE_PLAN_2026.md](FRONTIER_EVIDENCE_PLAN_2026.md) — `docs/FRONTIER_EVIDENCE_PLAN_2026.md`
-- [FRONTIER_SUPERBOT_LOOP.md](FRONTIER_SUPERBOT_LOOP.md) — `docs/FRONTIER_SUPERBOT_LOOP.md`
-- [FULL_SYSTEM_CERTIFICATION_AND_HOLDOUT_VALIDATION.md](FULL_SYSTEM_CERTIFICATION_AND_HOLDOUT_VALIDATION.md) — `docs/FULL_SYSTEM_CERTIFICATION_AND_HOLDOUT_VALIDATION.md`
-- [GAIN_PRODUCTION_PIPELINE_PLAN.md](GAIN_PRODUCTION_PIPELINE_PLAN.md) — `docs/GAIN_PRODUCTION_PIPELINE_PLAN.md`
-- [GEOMETRIC_REASONING.md](GEOMETRIC_REASONING.md) — `docs/GEOMETRIC_REASONING.md`
-- [GITHUB_ACTIONS_CONSOLIDATION.md](GITHUB_ACTIONS_CONSOLIDATION.md) — `docs/GITHUB_ACTIONS_CONSOLIDATION.md`
-- [GITHUB_FIRST_PERSONAL_AI_SETUP.md](GITHUB_FIRST_PERSONAL_AI_SETUP.md) — `docs/GITHUB_FIRST_PERSONAL_AI_SETUP.md`
-- [GITHUB_MODEL_REPOSITORY.md](GITHUB_MODEL_REPOSITORY.md) — `docs/GITHUB_MODEL_REPOSITORY.md`
-- [GITHUB_PAGES_UNIVERSE_LINK_PLAN.md](GITHUB_PAGES_UNIVERSE_LINK_PLAN.md) — `docs/GITHUB_PAGES_UNIVERSE_LINK_PLAN.md`
-- [GITHUB_SAFE_REPAIR_FOUNDATION.md](GITHUB_SAFE_REPAIR_FOUNDATION.md) — `docs/GITHUB_SAFE_REPAIR_FOUNDATION.md`
-- [GLOBAL_AI_SOURCES_FLOW_SPEC.md](GLOBAL_AI_SOURCES_FLOW_SPEC.md) — `docs/GLOBAL_AI_SOURCES_FLOW_SPEC.md`
-- [GLOBAL_GOVERNMENT_IMPROVEMENT_PROGRAM.md](GLOBAL_GOVERNMENT_IMPROVEMENT_PROGRAM.md) — `docs/GLOBAL_GOVERNMENT_IMPROVEMENT_PROGRAM.md`
-- [GOLDEN_DIVISION_BLUEPRINT.md](GOLDEN_DIVISION_BLUEPRINT.md) — `docs/GOLDEN_DIVISION_BLUEPRINT.md`
-- [CI_CD_ENGINEERING_ROADMAP.md](governance/CI_CD_ENGINEERING_ROADMAP.md) — `docs/governance/CI_CD_ENGINEERING_ROADMAP.md`
-- [PR_REVIEW_AND_MR_TRIAGE.md](governance/PR_REVIEW_AND_MR_TRIAGE.md) — `docs/governance/PR_REVIEW_AND_MR_TRIAGE.md`
-- [GPU_TRAINING_FACTORY.md](GPU_TRAINING_FACTORY.md) — `docs/GPU_TRAINING_FACTORY.md`
-- [GREENKEEPER_AUTOBUILDER.md](GREENKEEPER_AUTOBUILDER.md) — `docs/GREENKEEPER_AUTOBUILDER.md`
-- [GROK_CAPABILITIES_FOR_DREAMCO.md](GROK_CAPABILITIES_FOR_DREAMCO.md) — `docs/GROK_CAPABILITIES_FOR_DREAMCO.md`
-- [GROK_TEACHES_BUDDY_SYLLABUS_v0.md](GROK_TEACHES_BUDDY_SYLLABUS_v0.md) — `docs/GROK_TEACHES_BUDDY_SYLLABUS_v0.md`
-- [HF_PIN_MATRIX.md](hf/HF_PIN_MATRIX.md) — `docs/hf/HF_PIN_MATRIX.md`
-- [HUGGINGFACE_MASTERY_PLAN.md](HUGGINGFACE_MASTERY_PLAN.md) — `docs/HUGGINGFACE_MASTERY_PLAN.md`
-- [IMAGE_DISTILLATION.md](IMAGE_DISTILLATION.md) — `docs/IMAGE_DISTILLATION.md`
-- [IMPLEMENTATION_ENVIRONMENT_MATRIX.md](IMPLEMENTATION_ENVIRONMENT_MATRIX.md) — `docs/IMPLEMENTATION_ENVIRONMENT_MATRIX.md`
-- [index.md](index.md) — `docs/index.md`
-- [BUDDY_RESOURCE_INTAKE.md](institute/BUDDY_RESOURCE_INTAKE.md) — `docs/institute/BUDDY_RESOURCE_INTAKE.md`
-- [COMPETITIVE_MODEL_LAB.md](institute/COMPETITIVE_MODEL_LAB.md) — `docs/institute/COMPETITIVE_MODEL_LAB.md`
-- [VERIFIED_45M_ARTIFACT_CONTRACT.md](institute/VERIFIED_45M_ARTIFACT_CONTRACT.md) — `docs/institute/VERIFIED_45M_ARTIFACT_CONTRACT.md`
-- [IP_AUDIT_AND_GIT_HOOKS.md](IP_AUDIT_AND_GIT_HOOKS.md) — `docs/IP_AUDIT_AND_GIT_HOOKS.md`
-- [ISOLATED_CAPABILITY_EXECUTION.md](ISOLATED_CAPABILITY_EXECUTION.md) — `docs/ISOLATED_CAPABILITY_EXECUTION.md`
-- [ISSUE_CATALOG.md](ISSUE_CATALOG.md) — `docs/ISSUE_CATALOG.md`
-- [ISSUE_ROOT_CAUSE_AUDIT_2026-12.md](ISSUE_ROOT_CAUSE_AUDIT_2026-12.md) — `docs/ISSUE_ROOT_CAUSE_AUDIT_2026-12.md`
-- [K12_CURRICULUM_MAP_README.md](k12/K12_CURRICULUM_MAP_README.md) — `docs/k12/K12_CURRICULUM_MAP_README.md`
-- [LANGUAGE_ARENA_REFERENCE_KERNELS.md](LANGUAGE_ARENA_REFERENCE_KERNELS.md) — `docs/LANGUAGE_ARENA_REFERENCE_KERNELS.md`
-- [LAPTOP_VR_ARCHITECTURE.md](LAPTOP_VR_ARCHITECTURE.md) — `docs/LAPTOP_VR_ARCHITECTURE.md`
-- [BUDDY_ADAPTIVE_SPACED_REPETITION.md](learning/BUDDY_ADAPTIVE_SPACED_REPETITION.md) — `docs/learning/BUDDY_ADAPTIVE_SPACED_REPETITION.md`
-- [LEGACY_BOT_LINEAGE_AND_DIVISION_MAP.md](LEGACY_BOT_LINEAGE_AND_DIVISION_MAP.md) — `docs/LEGACY_BOT_LINEAGE_AND_DIVISION_MAP.md`
-- [LOCAL_BACKEND.md](LOCAL_BACKEND.md) — `docs/LOCAL_BACKEND.md`
-- [LOCAL_BUDDY_MODEL_BLUEPRINT.md](LOCAL_BUDDY_MODEL_BLUEPRINT.md) — `docs/LOCAL_BUDDY_MODEL_BLUEPRINT.md`
-- [LOCAL_MODEL_WEIGHT_DISTRIBUTION.md](LOCAL_MODEL_WEIGHT_DISTRIBUTION.md) — `docs/LOCAL_MODEL_WEIGHT_DISTRIBUTION.md`
-- [local-command-center.md](local-command-center.md) — `docs/local-command-center.md`
-- [MARKDOWN_DOCUMENTATION_CATALOG.md](MARKDOWN_DOCUMENTATION_CATALOG.md) — `docs/MARKDOWN_DOCUMENTATION_CATALOG.md`
-- [MARKDOWN_PRESERVATION_AND_STATUS_RULES.md](MARKDOWN_PRESERVATION_AND_STATUS_RULES.md) — `docs/MARKDOWN_PRESERVATION_AND_STATUS_RULES.md`
-- [MARKDOWN_REQUIREMENTS_AUDIT.md](MARKDOWN_REQUIREMENTS_AUDIT.md) — `docs/MARKDOWN_REQUIREMENTS_AUDIT.md`
-- [MARKDOWN_TO_CAPABILITY_COMPILER.md](MARKDOWN_TO_CAPABILITY_COMPILER.md) — `docs/MARKDOWN_TO_CAPABILITY_COMPILER.md`
-- [MARKDOWN_TO_CODE_TRACEABILITY_INVENTORY.md](MARKDOWN_TO_CODE_TRACEABILITY_INVENTORY.md) — `docs/MARKDOWN_TO_CODE_TRACEABILITY_INVENTORY.md`
-- [MASTER_COMPLETION_PLAN_2026-11-28.md](MASTER_COMPLETION_PLAN_2026-11-28.md) — `docs/MASTER_COMPLETION_PLAN_2026-11-28.md`
-- [MASTER_PLAN.md](MASTER_PLAN.md) — `docs/MASTER_PLAN.md`
-- [MASTER_TEACHER_EVIDENCE_GATE.md](MASTER_TEACHER_EVIDENCE_GATE.md) — `docs/MASTER_TEACHER_EVIDENCE_GATE.md`
-- [MASTERBOT_45_DOMAIN_CROSSWALK.md](MASTERBOT_45_DOMAIN_CROSSWALK.md) — `docs/MASTERBOT_45_DOMAIN_CROSSWALK.md`
-- [MASTERBOT_DIVISION_BRIDGE.md](MASTERBOT_DIVISION_BRIDGE.md) — `docs/MASTERBOT_DIVISION_BRIDGE.md`
-- [MEDIA_FOUNDRY.md](MEDIA_FOUNDRY.md) — `docs/MEDIA_FOUNDRY.md`
-- [MEDIA_GAME_CAPABILITY_ROADMAP.md](MEDIA_GAME_CAPABILITY_ROADMAP.md) — `docs/MEDIA_GAME_CAPABILITY_ROADMAP.md`
-- [media-to-game-mastery.md](media-to-game-mastery.md) — `docs/media-to-game-mastery.md`
-- [MODEL_FORGE_GRPO_AND_INFERENCE.md](MODEL_FORGE_GRPO_AND_INFERENCE.md) — `docs/MODEL_FORGE_GRPO_AND_INFERENCE.md`
-- [MODEL_LAB_BENCHMARK_SCHEMA.md](MODEL_LAB_BENCHMARK_SCHEMA.md) — `docs/MODEL_LAB_BENCHMARK_SCHEMA.md`
-- [MODEL_LAB_FOR_USERS.md](MODEL_LAB_FOR_USERS.md) — `docs/MODEL_LAB_FOR_USERS.md`
-- [MODEL_PROSPECTUS_AND_COMPARISON_PLAN.md](MODEL_PROSPECTUS_AND_COMPARISON_PLAN.md) — `docs/MODEL_PROSPECTUS_AND_COMPARISON_PLAN.md`
-- [MODEL_WEIGHTS_AND_PROVIDER_CONNECTIVITY.md](MODEL_WEIGHTS_AND_PROVIDER_CONNECTIVITY.md) — `docs/MODEL_WEIGHTS_AND_PROVIDER_CONNECTIVITY.md`
-- [MODERNIZATION_EXECUTION_PLAN.md](MODERNIZATION_EXECUTION_PLAN.md) — `docs/MODERNIZATION_EXECUTION_PLAN.md`
-- [multimodal-learning-fabric.md](multimodal-learning-fabric.md) — `docs/multimodal-learning-fabric.md`
-- [NEW_BOT_AUTO_ROUTING.md](NEW_BOT_AUTO_ROUTING.md) — `docs/NEW_BOT_AUTO_ROUTING.md`
-- [NEXT_100_DEEP_REPO_UPGRADES.md](NEXT_100_DEEP_REPO_UPGRADES.md) — `docs/NEXT_100_DEEP_REPO_UPGRADES.md`
-- [NEXT_100_OWNER_UPGRADES.md](NEXT_100_OWNER_UPGRADES.md) — `docs/NEXT_100_OWNER_UPGRADES.md`
-- [NOTES_ORGANIZATION.md](NOTES_ORGANIZATION.md) — `docs/NOTES_ORGANIZATION.md`
-- [nvidia-video-mastery-bot.md](nvidia-video-mastery-bot.md) — `docs/nvidia-video-mastery-bot.md`
-- [OFFLINE_FIRST_LOCAL_RUNTIME.md](OFFLINE_FIRST_LOCAL_RUNTIME.md) — `docs/OFFLINE_FIRST_LOCAL_RUNTIME.md`
-- [OPEN_SOURCE_ADVANCEMENT_PROGRAM.md](OPEN_SOURCE_ADVANCEMENT_PROGRAM.md) — `docs/OPEN_SOURCE_ADVANCEMENT_PROGRAM.md`
-- [ORIGINAL_COURSE_GENERATION_AND_MASTERY.md](ORIGINAL_COURSE_GENERATION_AND_MASTERY.md) — `docs/ORIGINAL_COURSE_GENERATION_AND_MASTERY.md`
-- [PAGES_COPY_PASTE.md](PAGES_COPY_PASTE.md) — `docs/PAGES_COPY_PASTE.md`
-- [PASS_ALL_500_BENCHMARKS.md](PASS_ALL_500_BENCHMARKS.md) — `docs/PASS_ALL_500_BENCHMARKS.md`
-- [PERSONA_STUDIO_CAP11_INTEGRATION.md](PERSONA_STUDIO_CAP11_INTEGRATION.md) — `docs/PERSONA_STUDIO_CAP11_INTEGRATION.md`
-- [PLAN_MODEL_ACCESS.md](PLAN_MODEL_ACCESS.md) — `docs/PLAN_MODEL_ACCESS.md`
-- [plan-study-skills-os.md](plans/plan-study-skills-os.md) — `docs/plans/plan-study-skills-os.md`
-- [PR_INTEGRATION_LEDGER_2026-08-12.md](PR_INTEGRATION_LEDGER_2026-08-12.md) — `docs/PR_INTEGRATION_LEDGER_2026-08-12.md`
-- [PR_REBUILD_PROCESS.md](PR_REBUILD_PROCESS.md) — `docs/PR_REBUILD_PROCESS.md`
-- [PR_REVIEW_CODERABBIT_PARITY.md](PR_REVIEW_CODERABBIT_PARITY.md) — `docs/PR_REVIEW_CODERABBIT_PARITY.md`
-- [PR_REVIEW_DECISION_PROTOCOL.md](PR_REVIEW_DECISION_PROTOCOL.md) — `docs/PR_REVIEW_DECISION_PROTOCOL.md`
-- [PRODUCT_ENGINEERING_STANDARD.md](PRODUCT_ENGINEERING_STANDARD.md) — `docs/PRODUCT_ENGINEERING_STANDARD.md`
-- [DREAMCO_DATASET_STUDIO_AND_MARKETPLACE.md](product/DREAMCO_DATASET_STUDIO_AND_MARKETPLACE.md) — `docs/product/DREAMCO_DATASET_STUDIO_AND_MARKETPLACE.md`
-- [DREAMCO_MODEL_STUDIO_AND_MARKETPLACE.md](product/DREAMCO_MODEL_STUDIO_AND_MARKETPLACE.md) — `docs/product/DREAMCO_MODEL_STUDIO_AND_MARKETPLACE.md`
-- [DREAMCO_SUBJECT_LIBRARY_EDITOR.md](product/DREAMCO_SUBJECT_LIBRARY_EDITOR.md) — `docs/product/DREAMCO_SUBJECT_LIBRARY_EDITOR.md`
-- [PRODUCTION_GREENKEEPER.md](PRODUCTION_GREENKEEPER.md) — `docs/PRODUCTION_GREENKEEPER.md`
-- [PRODUCTION_PUSH_GUIDE.md](PRODUCTION_PUSH_GUIDE.md) — `docs/PRODUCTION_PUSH_GUIDE.md`
-- [PRODUCTION_READINESS_AREA_EVIDENCE.md](PRODUCTION_READINESS_AREA_EVIDENCE.md) — `docs/PRODUCTION_READINESS_AREA_EVIDENCE.md`
-- [PRODUCTION_READINESS_EXECUTION_PLAN.md](PRODUCTION_READINESS_EXECUTION_PLAN.md) — `docs/PRODUCTION_READINESS_EXECUTION_PLAN.md`
-- [PRODUCTION_READINESS_MASTER_PLAN.md](PRODUCTION_READINESS_MASTER_PLAN.md) — `docs/PRODUCTION_READINESS_MASTER_PLAN.md`
-- [PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md](PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md) — `docs/PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md`
-- [2026-12-05-last-ten-chats-production-closure-plan.md](production/2026-12-05-last-ten-chats-production-closure-plan.md) — `docs/production/2026-12-05-last-ten-chats-production-closure-plan.md`
-- [PROPOSED_65_LANE_CURRICULUM_GENERATOR.md](PROPOSED_65_LANE_CURRICULUM_GENERATOR.md) — `docs/PROPOSED_65_LANE_CURRICULUM_GENERATOR.md`
-- [PROPRIETARY_OWNERSHIP_AND_RIGHTS_GOVERNANCE.md](PROPRIETARY_OWNERSHIP_AND_RIGHTS_GOVERNANCE.md) — `docs/PROPRIETARY_OWNERSHIP_AND_RIGHTS_GOVERNANCE.md`
-- [BUDDY_PUBLIC_DEVELOPMENT.md](public_development/BUDDY_PUBLIC_DEVELOPMENT.md) — `docs/public_development/BUDDY_PUBLIC_DEVELOPMENT.md`
-- [PUBLIC_DISCOVERY_AND_INDEXING.md](PUBLIC_DISCOVERY_AND_INDEXING.md) — `docs/PUBLIC_DISCOVERY_AND_INDEXING.md`
-- [PUBLIC_GITHUB_PAGES_MASTER_DASHBOARD.md](PUBLIC_GITHUB_PAGES_MASTER_DASHBOARD.md) — `docs/PUBLIC_GITHUB_PAGES_MASTER_DASHBOARD.md`
-- [DREAMCO_LEARNING_PR_CICD_STANDARD.md](QUALITY/DREAMCO_LEARNING_PR_CICD_STANDARD.md) — `docs/QUALITY/DREAMCO_LEARNING_PR_CICD_STANDARD.md`
-- [READINESS_GATE_PLAN.md](READINESS_GATE_PLAN.md) — `docs/READINESS_GATE_PLAN.md`
-- [README.md](README.md) — `docs/README.md`
-- [REAL_ESTATE_MOTIVATED_SELLER_SIGNAL_POLICY.md](REAL_ESTATE_MOTIVATED_SELLER_SIGNAL_POLICY.md) — `docs/REAL_ESTATE_MOTIVATED_SELLER_SIGNAL_POLICY.md`
-- [BUDDY_REAL_ESTATE_DEVELOPMENT.md](real_estate/BUDDY_REAL_ESTATE_DEVELOPMENT.md) — `docs/real_estate/BUDDY_REAL_ESTATE_DEVELOPMENT.md`
-- [reality-simulation-engine.md](reality-simulation-engine.md) — `docs/reality-simulation-engine.md`
-- [REASONING_EFFICIENCY_AND_AI_COURSE_SYSTEM.md](REASONING_EFFICIENCY_AND_AI_COURSE_SYSTEM.md) — `docs/REASONING_EFFICIENCY_AND_AI_COURSE_SYSTEM.md`
-- [REPO_SENTINEL.md](REPO_SENTINEL.md) — `docs/REPO_SENTINEL.md`
-- [REPOSITORY_BENCHMARK_ARTIFACT_DISCOVERY.md](REPOSITORY_BENCHMARK_ARTIFACT_DISCOVERY.md) — `docs/REPOSITORY_BENCHMARK_ARTIFACT_DISCOVERY.md`
-- [REPOSITORY_CAPABILITY_INTEGRATION_MATRIX.md](REPOSITORY_CAPABILITY_INTEGRATION_MATRIX.md) — `docs/REPOSITORY_CAPABILITY_INTEGRATION_MATRIX.md`
-- [REPOSITORY_DOCUMENTATION_STATUS_STANDARD.md](REPOSITORY_DOCUMENTATION_STATUS_STANDARD.md) — `docs/REPOSITORY_DOCUMENTATION_STATUS_STANDARD.md`
-- [REPOSITORY_GOVERNANCE.md](REPOSITORY_GOVERNANCE.md) — `docs/REPOSITORY_GOVERNANCE.md`
-- [REPOSITORY_HEALTH_REPAIR_RUNBOOK.md](REPOSITORY_HEALTH_REPAIR_RUNBOOK.md) — `docs/REPOSITORY_HEALTH_REPAIR_RUNBOOK.md`
-- [REPOSITORY_IMPLEMENTATION_QUALITY_GATE.md](REPOSITORY_IMPLEMENTATION_QUALITY_GATE.md) — `docs/REPOSITORY_IMPLEMENTATION_QUALITY_GATE.md`
-- [REPOSITORY_IMPROVEMENT_SUGGESTIONS.md](REPOSITORY_IMPROVEMENT_SUGGESTIONS.md) — `docs/REPOSITORY_IMPROVEMENT_SUGGESTIONS.md`
-- [REPOSITORY_OWNER_GUIDE.md](REPOSITORY_OWNER_GUIDE.md) — `docs/REPOSITORY_OWNER_GUIDE.md`
-- [REPOSITORY_PROBLEM_CATALOG_2026-12-09.md](REPOSITORY_PROBLEM_CATALOG_2026-12-09.md) — `docs/REPOSITORY_PROBLEM_CATALOG_2026-12-09.md`
-- [REPOSITORY_STATUS_AND_TESTING_GUIDE.md](REPOSITORY_STATUS_AND_TESTING_GUIDE.md) — `docs/REPOSITORY_STATUS_AND_TESTING_GUIDE.md`
-- [repository-scan-update-pr.md](repository-scan-update-pr.md) — `docs/repository-scan-update-pr.md`
-- [repository-scan-update-standard-v2.md](repository-scan-update-standard-v2.md) — `docs/repository-scan-update-standard-v2.md`
-- [repository-scan-update-standard.md](repository-scan-update-standard.md) — `docs/repository-scan-update-standard.md`
-- [REVENUE_ENGINE_GOVERNANCE.md](REVENUE_ENGINE_GOVERNANCE.md) — `docs/REVENUE_ENGINE_GOVERNANCE.md`
-- [REVERSE_ENGINEERING_CLEAN_ROOM.md](REVERSE_ENGINEERING_CLEAN_ROOM.md) — `docs/REVERSE_ENGINEERING_CLEAN_ROOM.md`
-- [RUNTIME_HEALTH_AND_READINESS.md](RUNTIME_HEALTH_AND_READINESS.md) — `docs/RUNTIME_HEALTH_AND_READINESS.md`
-- [SCIENCE_MEDICINE_COLLEGE_ROBOTICS_INGESTION.md](SCIENCE_MEDICINE_COLLEGE_ROBOTICS_INGESTION.md) — `docs/SCIENCE_MEDICINE_COLLEGE_ROBOTICS_INGESTION.md`
-- [FULL_SYSTEM_CERTIFICATION_EVIDENCE_GATES.md](security/FULL_SYSTEM_CERTIFICATION_EVIDENCE_GATES.md) — `docs/security/FULL_SYSTEM_CERTIFICATION_EVIDENCE_GATES.md`
-- [MODEL_TRAINING_AUTHORIZATION.md](security/MODEL_TRAINING_AUTHORIZATION.md) — `docs/security/MODEL_TRAINING_AUTHORIZATION.md`
-- [SECRET_STORE.md](security/SECRET_STORE.md) — `docs/security/SECRET_STORE.md`
-- [SELF_CONTAINED_LOCAL_BOOTCAMP.md](SELF_CONTAINED_LOCAL_BOOTCAMP.md) — `docs/SELF_CONTAINED_LOCAL_BOOTCAMP.md`
-- [SELF_CONTAINED_LOCAL_FOUNDRY.md](SELF_CONTAINED_LOCAL_FOUNDRY.md) — `docs/SELF_CONTAINED_LOCAL_FOUNDRY.md`
-- [SPECIALIST_REPOSITORY_ACCESS.md](SPECIALIST_REPOSITORY_ACCESS.md) — `docs/SPECIALIST_REPOSITORY_ACCESS.md`
-- [SPECIALIST_REPOSITORY_FEDERATION.md](SPECIALIST_REPOSITORY_FEDERATION.md) — `docs/SPECIALIST_REPOSITORY_FEDERATION.md`
-- [STARTUP_FACTORY.md](STARTUP_FACTORY.md) — `docs/STARTUP_FACTORY.md`
-- [subject-ai-productivity-mastery.md](subject-ai-productivity-mastery.md) — `docs/subject-ai-productivity-mastery.md`
-- [SUPERBOT_AGENT_ECONOMY.md](SUPERBOT_AGENT_ECONOMY.md) — `docs/SUPERBOT_AGENT_ECONOMY.md`
-- [SUPERBOT_COGNITIVE_MATURITY_MODEL.md](SUPERBOT_COGNITIVE_MATURITY_MODEL.md) — `docs/SUPERBOT_COGNITIVE_MATURITY_MODEL.md`
-- [SUPERBOT_META_ORCHESTRATOR.md](SUPERBOT_META_ORCHESTRATOR.md) — `docs/SUPERBOT_META_ORCHESTRATOR.md`
-- [SUPERBOT_MIGRATION_CHECKLIST.md](SUPERBOT_MIGRATION_CHECKLIST.md) — `docs/SUPERBOT_MIGRATION_CHECKLIST.md`
-- [SUPERBOT_MIGRATION_PLAN.md](SUPERBOT_MIGRATION_PLAN.md) — `docs/SUPERBOT_MIGRATION_PLAN.md`
-- [SUPERBOT_REBUILD_BLUEPRINT.md](SUPERBOT_REBUILD_BLUEPRINT.md) — `docs/SUPERBOT_REBUILD_BLUEPRINT.md`
-- [SUPERBOT_SELF_DISCOVERY_SYSTEM.md](SUPERBOT_SELF_DISCOVERY_SYSTEM.md) — `docs/SUPERBOT_SELF_DISCOVERY_SYSTEM.md`
-- [SUPERBOT_SIMULATION_LAB.md](SUPERBOT_SIMULATION_LAB.md) — `docs/SUPERBOT_SIMULATION_LAB.md`
-- [SUPERBOT_WORLD_MODEL.md](SUPERBOT_WORLD_MODEL.md) — `docs/SUPERBOT_WORLD_MODEL.md`
-- [PLUGIN_REGISTRY.md](system/PLUGIN_REGISTRY.md) — `docs/system/PLUGIN_REGISTRY.md`
-- [SHARED_SYSTEM_PROMPT.md](system/SHARED_SYSTEM_PROMPT.md) — `docs/system/SHARED_SYSTEM_PROMPT.md`
-- [THREE_RUNTIME_TRACEABILITY_LEDGER.md](THREE_RUNTIME_TRACEABILITY_LEDGER.md) — `docs/THREE_RUNTIME_TRACEABILITY_LEDGER.md`
-- [top-200-ideas-set-02.md](top-200-ideas-set-02.md) — `docs/top-200-ideas-set-02.md`
-- [TRAINING_READINESS_GATE.md](TRAINING_READINESS_GATE.md) — `docs/TRAINING_READINESS_GATE.md`
-- [TRAINING_STRATEGY_COLLEGE.md](TRAINING_STRATEGY_COLLEGE.md) — `docs/TRAINING_STRATEGY_COLLEGE.md`
-- [BUDDY_BOOTCAMP_1000_SITE_CURRICULUM.md](training-methodology/BUDDY_BOOTCAMP_1000_SITE_CURRICULUM.md) — `docs/training-methodology/BUDDY_BOOTCAMP_1000_SITE_CURRICULUM.md`
-- [DACL_CUSTOMER_OFFER.md](training-methodology/DACL_CUSTOMER_OFFER.md) — `docs/training-methodology/DACL_CUSTOMER_OFFER.md`
-- [DACL_EVALUATION_PROTOCOL.md](training-methodology/DACL_EVALUATION_PROTOCOL.md) — `docs/training-methodology/DACL_EVALUATION_PROTOCOL.md`
-- [DREAMCO_ADAPTIVE_LEARNING.md](training-methodology/DREAMCO_ADAPTIVE_LEARNING.md) — `docs/training-methodology/DREAMCO_ADAPTIVE_LEARNING.md`
-- [DREAMCO_KNOWLEDGE_REWRITE_STANDARD.md](training-methodology/DREAMCO_KNOWLEDGE_REWRITE_STANDARD.md) — `docs/training-methodology/DREAMCO_KNOWLEDGE_REWRITE_STANDARD.md`
-- [r2-checkpoint-storage.md](training/r2-checkpoint-storage.md) — `docs/training/r2-checkpoint-storage.md`
-- [UNIFIED_500_MODEL_BENCHMARK_OPERATING_PLAN.md](UNIFIED_500_MODEL_BENCHMARK_OPERATING_PLAN.md) — `docs/UNIFIED_500_MODEL_BENCHMARK_OPERATING_PLAN.md`
-- [UNIVERSAL_BOT_RUNTIME_CONTRACT.md](UNIVERSAL_BOT_RUNTIME_CONTRACT.md) — `docs/UNIVERSAL_BOT_RUNTIME_CONTRACT.md`
-- [UNIVERSAL_CAPABILITY_ARCHITECTURE.md](UNIVERSAL_CAPABILITY_ARCHITECTURE.md) — `docs/UNIVERSAL_CAPABILITY_ARCHITECTURE.md`
-- [UNIVERSAL_HUMAN_PRODUCTIVITY_AND_MONEY_ADVISOR.md](UNIVERSAL_HUMAN_PRODUCTIVITY_AND_MONEY_ADVISOR.md) — `docs/UNIVERSAL_HUMAN_PRODUCTIVITY_AND_MONEY_ADVISOR.md`
-- [UNIVERSAL_STUDY_RESOURCE_EXPANSION.md](UNIVERSAL_STUDY_RESOURCE_EXPANSION.md) — `docs/UNIVERSAL_STUDY_RESOURCE_EXPANSION.md`
-- [universal-benchmark-and-sandbox-blueprint.md](universal-benchmark-and-sandbox-blueprint.md) — `docs/universal-benchmark-and-sandbox-blueprint.md`
-- [universal-benchmark-scanner.md](universal-benchmark-scanner.md) — `docs/universal-benchmark-scanner.md`
-- [universal-education-engine.md](universal-education-engine.md) — `docs/universal-education-engine.md`
-- [UNMERGEABLE_PR_RECONCILIATION_2026-08-12.md](UNMERGEABLE_PR_RECONCILIATION_2026-08-12.md) — `docs/UNMERGEABLE_PR_RECONCILIATION_2026-08-12.md`
-- [US_OPEN_MODEL_FOUNDRY.md](US_OPEN_MODEL_FOUNDRY.md) — `docs/US_OPEN_MODEL_FOUNDRY.md`
-- [US_WEIGHT_SYSTEM.md](US_WEIGHT_SYSTEM.md) — `docs/US_WEIGHT_SYSTEM.md`
-- [VIBE_CODING_CATEGORY_MAP.md](VIBE_CODING_CATEGORY_MAP.md) — `docs/VIBE_CODING_CATEGORY_MAP.md`
-- [VIBE_CODING_ENGINE.md](VIBE_CODING_ENGINE.md) — `docs/VIBE_CODING_ENGINE.md`
-- [video-benchmark-mastery.md](video-benchmark-mastery.md) — `docs/video-benchmark-mastery.md`
-- [video-intelligence.md](video-intelligence.md) — `docs/video-intelligence.md`
-- [video-knowledge-quality-gates.md](video-knowledge-quality-gates.md) — `docs/video-knowledge-quality-gates.md`
-- [video-learning-worker-architecture.md](video-learning-worker-architecture.md) — `docs/video-learning-worker-architecture.md`
-- [VOICE_CLONING_PLAN.md](VOICE_CLONING_PLAN.md) — `docs/VOICE_CLONING_PLAN.md`
-- [WORKSTREAM_6_CAPABILITY_LIBRARY.md](WORKSTREAM_6_CAPABILITY_LIBRARY.md) — `docs/WORKSTREAM_6_CAPABILITY_LIBRARY.md`
-- [world-model-benchmark-teachers.md](world-model-benchmark-teachers.md) — `docs/world-model-benchmark-teachers.md`
-- [world-model-candidate-discovery.md](world-model-candidate-discovery.md) — `docs/world-model-candidate-discovery.md`
-- [YOUTUBE_DISCOVERY_AND_RIGHTS.md](YOUTUBE_DISCOVERY_AND_RIGHTS.md) — `docs/YOUTUBE_DISCOVERY_AND_RIGHTS.md`
+- [500_MODEL_RESEARCH.md](../docs/500_MODEL_RESEARCH.md) — `docs/500_MODEL_RESEARCH.md` · 3813 bytes
+- [65_INDEPENDENT_45M_OFFLINE_TRAINING.md](../docs/65_INDEPENDENT_45M_OFFLINE_TRAINING.md) — `docs/65_INDEPENDENT_45M_OFFLINE_TRAINING.md` · 4324 bytes
+- [65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md](../docs/65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md) — `docs/65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md` · 5094 bytes
+- [ACTIONS_CONTROL_PLANE.md](../docs/ACTIONS_CONTROL_PLANE.md) — `docs/ACTIONS_CONTROL_PLANE.md` · 2039 bytes
+- [ACTIONS_MASTER_GOALS_TRACKER_SPEC.md](../docs/ACTIONS_MASTER_GOALS_TRACKER_SPEC.md) — `docs/ACTIONS_MASTER_GOALS_TRACKER_SPEC.md` · 4447 bytes
+- [ACTIONS_RECOVERY_AND_BENCHMARK_DASHBOARD.md](../docs/ACTIONS_RECOVERY_AND_BENCHMARK_DASHBOARD.md) — `docs/ACTIONS_RECOVERY_AND_BENCHMARK_DASHBOARD.md` · 3824 bytes
+- [ACTIONS_RECOVERY_BUTTONS.md](../docs/ACTIONS_RECOVERY_BUTTONS.md) — `docs/ACTIONS_RECOVERY_BUTTONS.md` · 1572 bytes
+- [0001-superbot-operating-model.md](../docs/adr/0001-superbot-operating-model.md) — `docs/adr/0001-superbot-operating-model.md` · 2010 bytes
+- [ADVANCED_BENCHMARKING.md](../docs/ADVANCED_BENCHMARKING.md) — `docs/ADVANCED_BENCHMARKING.md` · 1194 bytes
+- [AGI_CAPABILITY_ARCHITECTURE.md](../docs/AGI_CAPABILITY_ARCHITECTURE.md) — `docs/AGI_CAPABILITY_ARCHITECTURE.md` · 3808 bytes
+- [AI_ADVANCEMENT_MUSIC_VIDEO.md](../docs/AI_ADVANCEMENT_MUSIC_VIDEO.md) — `docs/AI_ADVANCEMENT_MUSIC_VIDEO.md` · 3158 bytes
+- [AI_COLLEGE_FOUR_TIER_EXECUTION.md](../docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md) — `docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md` · 7504 bytes
+- [AI_RESEARCH_OBSERVATORY.md](../docs/AI_RESEARCH_OBSERVATORY.md) — `docs/AI_RESEARCH_OBSERVATORY.md` · 2625 bytes
+- [ARCHITECTURE_RECONCILIATION.md](../docs/ARCHITECTURE_RECONCILIATION.md) — `docs/ARCHITECTURE_RECONCILIATION.md` · 5529 bytes
+- [ARCHITECTURE.md](../docs/ARCHITECTURE.md) — `docs/ARCHITECTURE.md` · 5248 bytes
+- [BUDDY_ARENA_GATEWAY_ENDPOINTS.md](../docs/architecture/BUDDY_ARENA_GATEWAY_ENDPOINTS.md) — `docs/architecture/BUDDY_ARENA_GATEWAY_ENDPOINTS.md` · 1930 bytes
+- [BUDDY_BOOTCAMP_VIDEO_STUDY_AND_MASTERY_SYSTEM.md](../docs/architecture/BUDDY_BOOTCAMP_VIDEO_STUDY_AND_MASTERY_SYSTEM.md) — `docs/architecture/BUDDY_BOOTCAMP_VIDEO_STUDY_AND_MASTERY_SYSTEM.md` · 12929 bytes
+- [BUDDY_FAULT_TOLERANT_DIVISION_RUNTIME.md](../docs/architecture/BUDDY_FAULT_TOLERANT_DIVISION_RUNTIME.md) — `docs/architecture/BUDDY_FAULT_TOLERANT_DIVISION_RUNTIME.md` · 2672 bytes
+- [BUDDY_POSTGRES_HYBRID_RETRIEVAL_PROTOTYPE.md](../docs/architecture/BUDDY_POSTGRES_HYBRID_RETRIEVAL_PROTOTYPE.md) — `docs/architecture/BUDDY_POSTGRES_HYBRID_RETRIEVAL_PROTOTYPE.md` · 3077 bytes
+- [BUDDY_UNIFIED_MODEL_TRAINING_EVALUATION_INTEGRATION.md](../docs/architecture/BUDDY_UNIFIED_MODEL_TRAINING_EVALUATION_INTEGRATION.md) — `docs/architecture/BUDDY_UNIFIED_MODEL_TRAINING_EVALUATION_INTEGRATION.md` · 32247 bytes
+- [BUSINESS_KNOWLEDGE_AND_APP_FACTORY.md](../docs/architecture/BUSINESS_KNOWLEDGE_AND_APP_FACTORY.md) — `docs/architecture/BUSINESS_KNOWLEDGE_AND_APP_FACTORY.md` · 4909 bytes
+- [CANONICAL_120_FIRST_CLASS_DIVISIONS.md](../docs/architecture/CANONICAL_120_FIRST_CLASS_DIVISIONS.md) — `docs/architecture/CANONICAL_120_FIRST_CLASS_DIVISIONS.md` · 2877 bytes
+- [CANONICAL_120_MODEL_FLEET_45038208.md](../docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md) — `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md` · 6471 bytes
+- [CANONICAL_65_INDEPENDENT_45M_MASTERBOT_ARCHITECTURE.md](../docs/architecture/CANONICAL_65_INDEPENDENT_45M_MASTERBOT_ARCHITECTURE.md) — `docs/architecture/CANONICAL_65_INDEPENDENT_45M_MASTERBOT_ARCHITECTURE.md` · 6719 bytes
+- [CUSTOMER_MODEL_TENANT_BOUNDARY.md](../docs/architecture/CUSTOMER_MODEL_TENANT_BOUNDARY.md) — `docs/architecture/CUSTOMER_MODEL_TENANT_BOUNDARY.md` · 2546 bytes
+- [DREAMCO_65_MODEL_LANE_CURRICULUM.md](../docs/architecture/DREAMCO_65_MODEL_LANE_CURRICULUM.md) — `docs/architecture/DREAMCO_65_MODEL_LANE_CURRICULUM.md` · 2588 bytes
+- [DREAMCO_DIVISION_RESOURCE_READINESS.md](../docs/architecture/DREAMCO_DIVISION_RESOURCE_READINESS.md) — `docs/architecture/DREAMCO_DIVISION_RESOURCE_READINESS.md` · 5471 bytes
+- [DREAMCO_FIRST_PARTY_MODEL_FACTORY_AND_BUDDY_BOOTCAMP.md](../docs/architecture/DREAMCO_FIRST_PARTY_MODEL_FACTORY_AND_BUDDY_BOOTCAMP.md) — `docs/architecture/DREAMCO_FIRST_PARTY_MODEL_FACTORY_AND_BUDDY_BOOTCAMP.md` · 14742 bytes
+- [DREAMCO_FREE_GITHUB_EXECUTION_PLAN.md](../docs/architecture/DREAMCO_FREE_GITHUB_EXECUTION_PLAN.md) — `docs/architecture/DREAMCO_FREE_GITHUB_EXECUTION_PLAN.md` · 6514 bytes
+- [DREAMCO_HUGGINGFACE_DIVISION_TAXONOMY.md](../docs/architecture/DREAMCO_HUGGINGFACE_DIVISION_TAXONOMY.md) — `docs/architecture/DREAMCO_HUGGINGFACE_DIVISION_TAXONOMY.md` · 2661 bytes
+- [DREAMCO_UNIVERSAL_DIVISION_MASTERY_STANDARD.md](../docs/architecture/DREAMCO_UNIVERSAL_DIVISION_MASTERY_STANDARD.md) — `docs/architecture/DREAMCO_UNIVERSAL_DIVISION_MASTERY_STANDARD.md` · 5815 bytes
+- [PROPRIETARY_DIVISION_MODEL_PROGRAM.md](../docs/architecture/PROPRIETARY_DIVISION_MODEL_PROGRAM.md) — `docs/architecture/PROPRIETARY_DIVISION_MODEL_PROGRAM.md` · 20634 bytes
+- [SHARED_45M_BACKBONE_65_ADAPTER_PLAN.md](../docs/architecture/SHARED_45M_BACKBONE_65_ADAPTER_PLAN.md) — `docs/architecture/SHARED_45M_BACKBONE_65_ADAPTER_PLAN.md` · 7963 bytes
+- [BATCH_01_TOP_20_ROOT_CAUSES_2026-12-12.md](../docs/audits/BATCH_01_TOP_20_ROOT_CAUSES_2026-12-12.md) — `docs/audits/BATCH_01_TOP_20_ROOT_CAUSES_2026-12-12.md` · 7470 bytes
+- [ISSUE_ROOT_CAUSE_AUDIT_2026-12-11.md](../docs/audits/ISSUE_ROOT_CAUSE_AUDIT_2026-12-11.md) — `docs/audits/ISSUE_ROOT_CAUSE_AUDIT_2026-12-11.md` · 7376 bytes
+- [BENCHMARK_DRIVEN_CAPABILITY_ENGINE.md](../docs/BENCHMARK_DRIVEN_CAPABILITY_ENGINE.md) — `docs/BENCHMARK_DRIVEN_CAPABILITY_ENGINE.md` · 2201 bytes
+- [BENCHMARK_EVIDENCE_LIFECYCLE.md](../docs/BENCHMARK_EVIDENCE_LIFECYCLE.md) — `docs/BENCHMARK_EVIDENCE_LIFECYCLE.md` · 2284 bytes
+- [benchmark-candidate-selection.md](../docs/benchmark-candidate-selection.md) — `docs/benchmark-candidate-selection.md` · 926 bytes
+- [benchmark-command-center-contract.md](../docs/benchmark-command-center-contract.md) — `docs/benchmark-command-center-contract.md` · 1384 bytes
+- [benchmark-dataset-factory.md](../docs/benchmark-dataset-factory.md) — `docs/benchmark-dataset-factory.md` · 1208 bytes
+- [benchmark-evolution-loop.md](../docs/benchmark-evolution-loop.md) — `docs/benchmark-evolution-loop.md` · 1254 bytes
+- [benchmark-orchestrator.md](../docs/benchmark-orchestrator.md) — `docs/benchmark-orchestrator.md` · 1159 bytes
+- [BENCHMARK_RUNNER_TRUTH_BOUNDARY.md](../docs/benchmarks/BENCHMARK_RUNNER_TRUTH_BOUNDARY.md) — `docs/benchmarks/BENCHMARK_RUNNER_TRUTH_BOUNDARY.md` · 959 bytes
+- [BENCHMARKS_801_1000.md](../docs/benchmarks/BENCHMARKS_801_1000.md) — `docs/benchmarks/BENCHMARKS_801_1000.md` · 23875 bytes
+- [BUDDY_UNIVERSAL_1000.md](../docs/benchmarks/BUDDY_UNIVERSAL_1000.md) — `docs/benchmarks/BUDDY_UNIVERSAL_1000.md` · 4667 bytes
+- [CORE_CAPABILITY_BENCHMARKS.md](../docs/benchmarks/CORE_CAPABILITY_BENCHMARKS.md) — `docs/benchmarks/CORE_CAPABILITY_BENCHMARKS.md` · 1239 bytes
+- [BIOMED_45M_DIVISION_ID_MIGRATION.md](../docs/BIOMED_45M_DIVISION_ID_MIGRATION.md) — `docs/BIOMED_45M_DIVISION_ID_MIGRATION.md` · 1398 bytes
+- [BIOMED_GENOMICS_ALIGNMENT_SCOPE.md](../docs/BIOMED_GENOMICS_ALIGNMENT_SCOPE.md) — `docs/BIOMED_GENOMICS_ALIGNMENT_SCOPE.md` · 2458 bytes
+- [README.md](../docs/books/README.md) — `docs/books/README.md` · 911 bytes
+- [THE_BUDDY_BOOTCAMP_HANDBOOK_HOW_TO_LEARN_ANYTHING.md](../docs/books/THE_BUDDY_BOOTCAMP_HANDBOOK_HOW_TO_LEARN_ANYTHING.md) — `docs/books/THE_BUDDY_BOOTCAMP_HANDBOOK_HOW_TO_LEARN_ANYTHING.md` · 16211 bytes
+- [THE_BUDDY_USERS_GUIDE_HOW_TO_USE_BUDDY.md](../docs/books/THE_BUDDY_USERS_GUIDE_HOW_TO_USE_BUDDY.md) — `docs/books/THE_BUDDY_USERS_GUIDE_HOW_TO_USE_BUDDY.md` · 13192 bytes
+- [BOOTCAMP_120_TARGET_CANDIDATE_PIPELINE.md](../docs/BOOTCAMP_120_TARGET_CANDIDATE_PIPELINE.md) — `docs/BOOTCAMP_120_TARGET_CANDIDATE_PIPELINE.md` · 4887 bytes
+- [BOOTCAMP_COMMERCIAL_RIGHTS_AND_PROVENANCE_POLICY.md](../docs/BOOTCAMP_COMMERCIAL_RIGHTS_AND_PROVENANCE_POLICY.md) — `docs/BOOTCAMP_COMMERCIAL_RIGHTS_AND_PROVENANCE_POLICY.md` · 14259 bytes
+- [BOOTCAMP_GLOBAL_KNOWLEDGE_STUDY_ARCHITECTURE.md](../docs/BOOTCAMP_GLOBAL_KNOWLEDGE_STUDY_ARCHITECTURE.md) — `docs/BOOTCAMP_GLOBAL_KNOWLEDGE_STUDY_ARCHITECTURE.md` · 6401 bytes
+- [BOOTCAMP_GOOGLE_AND_FREECODECAMP_INTEGRATION.md](../docs/BOOTCAMP_GOOGLE_AND_FREECODECAMP_INTEGRATION.md) — `docs/BOOTCAMP_GOOGLE_AND_FREECODECAMP_INTEGRATION.md` · 5434 bytes
+- [BOOTCAMP_HUMAN_ROBOTICS_COVERAGE.md](../docs/BOOTCAMP_HUMAN_ROBOTICS_COVERAGE.md) — `docs/BOOTCAMP_HUMAN_ROBOTICS_COVERAGE.md` · 5184 bytes
+- [BOOTCAMP_KNOWLEDGE_LIBRARY.md](../docs/BOOTCAMP_KNOWLEDGE_LIBRARY.md) — `docs/BOOTCAMP_KNOWLEDGE_LIBRARY.md` · 4532 bytes
+- [BOOTCAMP_MULTI_PROVIDER_TRAINING_WORKSPACE.md](../docs/BOOTCAMP_MULTI_PROVIDER_TRAINING_WORKSPACE.md) — `docs/BOOTCAMP_MULTI_PROVIDER_TRAINING_WORKSPACE.md` · 15250 bytes
+- [BOOTCAMP_SEVEN_STAGE_IMPLEMENTATION.md](../docs/BOOTCAMP_SEVEN_STAGE_IMPLEMENTATION.md) — `docs/BOOTCAMP_SEVEN_STAGE_IMPLEMENTATION.md` · 2231 bytes
+- [BOOTCAMP_SOURCE_CATALOG_AND_POLICY_GATES.md](../docs/BOOTCAMP_SOURCE_CATALOG_AND_POLICY_GATES.md) — `docs/BOOTCAMP_SOURCE_CATALOG_AND_POLICY_GATES.md` · 1381 bytes
+- [BOOTCAMP_USER_SELECTABLE_SOURCES.md](../docs/BOOTCAMP_USER_SELECTABLE_SOURCES.md) — `docs/BOOTCAMP_USER_SELECTABLE_SOURCES.md` · 5152 bytes
+- [CI_CD_AND_MLOPS_COLLEGE_STANDARD.md](../docs/bootcamp/CI_CD_AND_MLOPS_COLLEGE_STANDARD.md) — `docs/bootcamp/CI_CD_AND_MLOPS_COLLEGE_STANDARD.md` · 17571 bytes
+- [COVERAGE_GATE.md](../docs/bootcamp/COVERAGE_GATE.md) — `docs/bootcamp/COVERAGE_GATE.md` · 1864 bytes
+- [DIVISION_MASTERBOT_COVERAGE_AUDIT.md](../docs/bootcamp/DIVISION_MASTERBOT_COVERAGE_AUDIT.md) — `docs/bootcamp/DIVISION_MASTERBOT_COVERAGE_AUDIT.md` · 1030 bytes
+- [DIVISION_SPECIALIST_COURSE_READINESS.md](../docs/bootcamp/DIVISION_SPECIALIST_COURSE_READINESS.md) — `docs/bootcamp/DIVISION_SPECIALIST_COURSE_READINESS.md` · 1289 bytes
+- [DREAMCO_INSTITUTE_100_RESOURCE_FOUNDATION.md](../docs/bootcamp/DREAMCO_INSTITUTE_100_RESOURCE_FOUNDATION.md) — `docs/bootcamp/DREAMCO_INSTITUTE_100_RESOURCE_FOUNDATION.md` · 4323 bytes
+- [FREECODECAMP_DREAMCO_ALIGNMENT_PLAN.md](../docs/bootcamp/FREECODECAMP_DREAMCO_ALIGNMENT_PLAN.md) — `docs/bootcamp/FREECODECAMP_DREAMCO_ALIGNMENT_PLAN.md` · 19190 bytes
+- [FREECODECAMP_GITHUB_INGESTION.md](../docs/bootcamp/FREECODECAMP_GITHUB_INGESTION.md) — `docs/bootcamp/FREECODECAMP_GITHUB_INGESTION.md` · 3091 bytes
+- [FREECODECAMP_STUDY_GUIDE_REVIEW_POLICY.md](../docs/bootcamp/FREECODECAMP_STUDY_GUIDE_REVIEW_POLICY.md) — `docs/bootcamp/FREECODECAMP_STUDY_GUIDE_REVIEW_POLICY.md` · 809 bytes
+- [GITHUB_FOUNDATIONS_AND_REPOSITORY_QUALITY.md](../docs/bootcamp/GITHUB_FOUNDATIONS_AND_REPOSITORY_QUALITY.md) — `docs/bootcamp/GITHUB_FOUNDATIONS_AND_REPOSITORY_QUALITY.md` · 17725 bytes
+- [HUGGING_FACE_OLLAMA_TRAINING_ACADEMY.md](../docs/bootcamp/HUGGING_FACE_OLLAMA_TRAINING_ACADEMY.md) — `docs/bootcamp/HUGGING_FACE_OLLAMA_TRAINING_ACADEMY.md` · 20613 bytes
+- [HUGGINGFACE_BOOTCAMP_COVERAGE.md](../docs/bootcamp/HUGGINGFACE_BOOTCAMP_COVERAGE.md) — `docs/bootcamp/HUGGINGFACE_BOOTCAMP_COVERAGE.md` · 803 bytes
+- [HUGGINGFACE_MODULE_REVIEW_READINESS.md](../docs/bootcamp/HUGGINGFACE_MODULE_REVIEW_READINESS.md) — `docs/bootcamp/HUGGINGFACE_MODULE_REVIEW_READINESS.md` · 1172 bytes
+- [LIBRARY_CANDIDATE_VERIFICATION_QUEUE.md](../docs/bootcamp/LIBRARY_CANDIDATE_VERIFICATION_QUEUE.md) — `docs/bootcamp/LIBRARY_CANDIDATE_VERIFICATION_QUEUE.md` · 1169 bytes
+- [ONET_TASK_GUIDE_READINESS.md](../docs/bootcamp/ONET_TASK_GUIDE_READINESS.md) — `docs/bootcamp/ONET_TASK_GUIDE_READINESS.md` · 953 bytes
+- [REVENUE_LANE_LEARNING_PLAYBOOKS.md](../docs/bootcamp/REVENUE_LANE_LEARNING_PLAYBOOKS.md) — `docs/bootcamp/REVENUE_LANE_LEARNING_PLAYBOOKS.md` · 1092 bytes
+- [REVENUE_SCOUT_CURRICULUM_COVERAGE.md](../docs/bootcamp/REVENUE_SCOUT_CURRICULUM_COVERAGE.md) — `docs/bootcamp/REVENUE_SCOUT_CURRICULUM_COVERAGE.md` · 1523 bytes
+- [TOKENIZER_TOLKIEN_CURRICULUM_READINESS.md](../docs/bootcamp/TOKENIZER_TOLKIEN_CURRICULUM_READINESS.md) — `docs/bootcamp/TOKENIZER_TOLKIEN_CURRICULUM_READINESS.md` · 1037 bytes
+- [VISUAL_LEARNING_COLLECTION_GOVERNANCE.md](../docs/bootcamp/VISUAL_LEARNING_COLLECTION_GOVERNANCE.md) — `docs/bootcamp/VISUAL_LEARNING_COLLECTION_GOVERNANCE.md` · 3146 bytes
+- [BOT_PRODUCTION_READINESS.md](../docs/BOT_PRODUCTION_READINESS.md) — `docs/BOT_PRODUCTION_READINESS.md` · 2643 bytes
+- [BOT_TO_CAPABILITY_MIGRATION.md](../docs/BOT_TO_CAPABILITY_MIGRATION.md) — `docs/BOT_TO_CAPABILITY_MIGRATION.md` · 2883 bytes
+- [BUDDY_1000_SOURCE_BOOTCAMP.md](../docs/BUDDY_1000_SOURCE_BOOTCAMP.md) — `docs/BUDDY_1000_SOURCE_BOOTCAMP.md` · 4349 bytes
+- [BUDDY_1000_SOURCE_BOT_TRAINING_GROUND.md](../docs/BUDDY_1000_SOURCE_BOT_TRAINING_GROUND.md) — `docs/BUDDY_1000_SOURCE_BOT_TRAINING_GROUND.md` · 7694 bytes
+- [BUDDY_13_BENCHMARK_PROGRAM_GUIDES.md](../docs/BUDDY_13_BENCHMARK_PROGRAM_GUIDES.md) — `docs/BUDDY_13_BENCHMARK_PROGRAM_GUIDES.md` · 1101 bytes
+- [BUDDY_14_DAY_MODEL_GROWTH_PLAN.md](../docs/BUDDY_14_DAY_MODEL_GROWTH_PLAN.md) — `docs/BUDDY_14_DAY_MODEL_GROWTH_PLAN.md` · 9040 bytes
+- [BUDDY_24H_GAP_CLOSURE.md](../docs/BUDDY_24H_GAP_CLOSURE.md) — `docs/BUDDY_24H_GAP_CLOSURE.md` · 1737 bytes
+- [BUDDY_25M_CPU_ARCHITECTURE_PREFLIGHT.md](../docs/BUDDY_25M_CPU_ARCHITECTURE_PREFLIGHT.md) — `docs/BUDDY_25M_CPU_ARCHITECTURE_PREFLIGHT.md` · 1279 bytes
+- [BUDDY_25M_CPU_LLM_RESOURCE_CATALOG.md](../docs/BUDDY_25M_CPU_LLM_RESOURCE_CATALOG.md) — `docs/BUDDY_25M_CPU_LLM_RESOURCE_CATALOG.md` · 854 bytes
+- [BUDDY_25M_CPU_LLM_STUDY_GUIDE.md](../docs/BUDDY_25M_CPU_LLM_STUDY_GUIDE.md) — `docs/BUDDY_25M_CPU_LLM_STUDY_GUIDE.md` · 5786 bytes
+- [BUDDY_55_DIVISION_SPECIALIST_COURSES.md](../docs/BUDDY_55_DIVISION_SPECIALIST_COURSES.md) — `docs/BUDDY_55_DIVISION_SPECIALIST_COURSES.md` · 1528 bytes
+- [BUDDY_65_MASTERBOT_OPERATING_SYSTEM.md](../docs/BUDDY_65_MASTERBOT_OPERATING_SYSTEM.md) — `docs/BUDDY_65_MASTERBOT_OPERATING_SYSTEM.md` · 6612 bytes
+- [BUDDY_ACTION_MEMORY_AND_CONTEXT.md](../docs/BUDDY_ACTION_MEMORY_AND_CONTEXT.md) — `docs/BUDDY_ACTION_MEMORY_AND_CONTEXT.md` · 1665 bytes
+- [BUDDY_ACTIONS_ACCEPTANCE_TESTS.md](../docs/BUDDY_ACTIONS_ACCEPTANCE_TESTS.md) — `docs/BUDDY_ACTIONS_ACCEPTANCE_TESTS.md` · 3158 bytes
+- [BUDDY_ACTIONS_AGI_EXPERIENCE.md](../docs/BUDDY_ACTIONS_AGI_EXPERIENCE.md) — `docs/BUDDY_ACTIONS_AGI_EXPERIENCE.md` · 2531 bytes
+- [BUDDY_ACTIONS_BUTTON_CONTRACT.md](../docs/BUDDY_ACTIONS_BUTTON_CONTRACT.md) — `docs/BUDDY_ACTIONS_BUTTON_CONTRACT.md` · 4722 bytes
+- [BUDDY_ACTIONS_ENGINE.md](../docs/BUDDY_ACTIONS_ENGINE.md) — `docs/BUDDY_ACTIONS_ENGINE.md` · 3878 bytes
+- [BUDDY_ACTIONS_EXECUTION_MATRIX.md](../docs/BUDDY_ACTIONS_EXECUTION_MATRIX.md) — `docs/BUDDY_ACTIONS_EXECUTION_MATRIX.md` · 4044 bytes
+- [BUDDY_ACTIONS_MASTER_ROADMAP.md](../docs/BUDDY_ACTIONS_MASTER_ROADMAP.md) — `docs/BUDDY_ACTIONS_MASTER_ROADMAP.md` · 5521 bytes
+- [BUDDY_ACTIONS_OS.md](../docs/BUDDY_ACTIONS_OS.md) — `docs/BUDDY_ACTIONS_OS.md` · 3806 bytes
+- [BUDDY_ACTIONS_UNIFIED_OPERATING_SYSTEM.md](../docs/BUDDY_ACTIONS_UNIFIED_OPERATING_SYSTEM.md) — `docs/BUDDY_ACTIONS_UNIFIED_OPERATING_SYSTEM.md` · 2172 bytes
+- [BUDDY_ADDITIONAL_TAXONOMY_SYSTEMS.md](../docs/BUDDY_ADDITIONAL_TAXONOMY_SYSTEMS.md) — `docs/BUDDY_ADDITIONAL_TAXONOMY_SYSTEMS.md` · 1042236 bytes
+- [BUDDY_AGI_STYLE_REPAIR_ARCHITECTURE.md](../docs/BUDDY_AGI_STYLE_REPAIR_ARCHITECTURE.md) — `docs/BUDDY_AGI_STYLE_REPAIR_ARCHITECTURE.md` · 5251 bytes
+- [BUDDY_AI_COLLEGE_TRAINING_STANDARD.md](../docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md) — `docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md` · 15644 bytes
+- [BUDDY_AUTOMATIC_BOT_ONBOARDING.md](../docs/BUDDY_AUTOMATIC_BOT_ONBOARDING.md) — `docs/BUDDY_AUTOMATIC_BOT_ONBOARDING.md` · 1916 bytes
+- [BUDDY_AUTONOMY_LEVELS_AND_GATES.md](../docs/BUDDY_AUTONOMY_LEVELS_AND_GATES.md) — `docs/BUDDY_AUTONOMY_LEVELS_AND_GATES.md` · 2419 bytes
+- [BUDDY_BENCHMARK_EVIDENCE_EVALUATOR.md](../docs/BUDDY_BENCHMARK_EVIDENCE_EVALUATOR.md) — `docs/BUDDY_BENCHMARK_EVIDENCE_EVALUATOR.md` · 965 bytes
+- [BUDDY_BENCHMARK_GUIDE_BACKLOG.md](../docs/BUDDY_BENCHMARK_GUIDE_BACKLOG.md) — `docs/BUDDY_BENCHMARK_GUIDE_BACKLOG.md` · 760 bytes
+- [BUDDY_BENCHMARK_OBSTACLE_PLAYBOOK.md](../docs/BUDDY_BENCHMARK_OBSTACLE_PLAYBOOK.md) — `docs/BUDDY_BENCHMARK_OBSTACLE_PLAYBOOK.md` · 4064 bytes
+- [BUDDY_BENCHMARKS_101_200.md](../docs/BUDDY_BENCHMARKS_101_200.md) — `docs/BUDDY_BENCHMARKS_101_200.md` · 1543 bytes
+- [BUDDY_BENCHMARKS_201_250.md](../docs/BUDDY_BENCHMARKS_201_250.md) — `docs/BUDDY_BENCHMARKS_201_250.md` · 1536 bytes
+- [BUDDY_BOOTCAMP_65_DIVISION_CURRICULUM.md](../docs/BUDDY_BOOTCAMP_65_DIVISION_CURRICULUM.md) — `docs/BUDDY_BOOTCAMP_65_DIVISION_CURRICULUM.md` · 2961 bytes
+- [BUDDY_BOOTCAMP_AND_TRUST_FRAMEWORK.md](../docs/BUDDY_BOOTCAMP_AND_TRUST_FRAMEWORK.md) — `docs/BUDDY_BOOTCAMP_AND_TRUST_FRAMEWORK.md` · 5056 bytes
+- [BUDDY_BOOTCAMP_COMPLETE_IMPLEMENTATION.md](../docs/BUDDY_BOOTCAMP_COMPLETE_IMPLEMENTATION.md) — `docs/BUDDY_BOOTCAMP_COMPLETE_IMPLEMENTATION.md` · 12981 bytes
+- [BUDDY_BOOTCAMP_FREE_RESOURCE_MAP.md](../docs/BUDDY_BOOTCAMP_FREE_RESOURCE_MAP.md) — `docs/BUDDY_BOOTCAMP_FREE_RESOURCE_MAP.md` · 12996 bytes
+- [BUDDY_BOOTCAMP_FREE_TRAINING_ECOSYSTEM.md](../docs/BUDDY_BOOTCAMP_FREE_TRAINING_ECOSYSTEM.md) — `docs/BUDDY_BOOTCAMP_FREE_TRAINING_ECOSYSTEM.md` · 12076 bytes
+- [BUDDY_BOOTCAMP_MASTERY_TIERS.md](../docs/BUDDY_BOOTCAMP_MASTERY_TIERS.md) — `docs/BUDDY_BOOTCAMP_MASTERY_TIERS.md` · 4788 bytes
+- [BUDDY_BOOTCAMP_SANDBOX_SPEC.md](../docs/BUDDY_BOOTCAMP_SANDBOX_SPEC.md) — `docs/BUDDY_BOOTCAMP_SANDBOX_SPEC.md` · 5460 bytes
+- [BUDDY_BOT_BOOTCAMP.md](../docs/BUDDY_BOT_BOOTCAMP.md) — `docs/BUDDY_BOT_BOOTCAMP.md` · 1681 bytes
+- [BUDDY_BUILD_RUNTIME.md](../docs/BUDDY_BUILD_RUNTIME.md) — `docs/BUDDY_BUILD_RUNTIME.md` · 1573 bytes
+- [BUDDY_BYTE_BPE_TRAINER.md](../docs/BUDDY_BYTE_BPE_TRAINER.md) — `docs/BUDDY_BYTE_BPE_TRAINER.md` · 1586 bytes
+- [BUDDY_CAPABILITY_BENCHMARK_REGISTRY.md](../docs/BUDDY_CAPABILITY_BENCHMARK_REGISTRY.md) — `docs/BUDDY_CAPABILITY_BENCHMARK_REGISTRY.md` · 2842 bytes
+- [BUDDY_CAPABILITY_GRAPH_V2.md](../docs/BUDDY_CAPABILITY_GRAPH_V2.md) — `docs/BUDDY_CAPABILITY_GRAPH_V2.md` · 1858 bytes
+- [BUDDY_CAPABILITY_MASTERY_AND_REVENUE_CURRICULUM.md](../docs/BUDDY_CAPABILITY_MASTERY_AND_REVENUE_CURRICULUM.md) — `docs/BUDDY_CAPABILITY_MASTERY_AND_REVENUE_CURRICULUM.md` · 27144 bytes
+- [BUDDY_CI_REPAIR_DATASETS_DATABASES_BENCHMARKS_AND_DISTILLATION.md](../docs/BUDDY_CI_REPAIR_DATASETS_DATABASES_BENCHMARKS_AND_DISTILLATION.md) — `docs/BUDDY_CI_REPAIR_DATASETS_DATABASES_BENCHMARKS_AND_DISTILLATION.md` · 7246 bytes
+- [BUDDY_CONNECTION_SETUP_GUIDES.md](../docs/BUDDY_CONNECTION_SETUP_GUIDES.md) — `docs/BUDDY_CONNECTION_SETUP_GUIDES.md` · 1717 bytes
+- [BUDDY_CONTINUOUS_LEARNING_ENGINE.md](../docs/BUDDY_CONTINUOUS_LEARNING_ENGINE.md) — `docs/BUDDY_CONTINUOUS_LEARNING_ENGINE.md` · 6198 bytes
+- [BUDDY_CONTINUOUS_LEARNING_OPERATING_MODEL.md](../docs/BUDDY_CONTINUOUS_LEARNING_OPERATING_MODEL.md) — `docs/BUDDY_CONTINUOUS_LEARNING_OPERATING_MODEL.md` · 5546 bytes
+- [BUDDY_CONTROL_PLANE.md](../docs/BUDDY_CONTROL_PLANE.md) — `docs/BUDDY_CONTROL_PLANE.md` · 11225 bytes
+- [BUDDY_CONVERSATION_POSTGRES_RLS.md](../docs/BUDDY_CONVERSATION_POSTGRES_RLS.md) — `docs/BUDDY_CONVERSATION_POSTGRES_RLS.md` · 3442 bytes
+- [BUDDY_DAILY_DISTILLATION_MEASUREMENT_RUNBOOK.md](../docs/BUDDY_DAILY_DISTILLATION_MEASUREMENT_RUNBOOK.md) — `docs/BUDDY_DAILY_DISTILLATION_MEASUREMENT_RUNBOOK.md` · 6306 bytes
+- [BUDDY_DAILY_RUN_OPERATING_MODEL.md](../docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md) — `docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md` · 15920 bytes
+- [BUDDY_DATABASE_AND_DATASET_STUDY_TRACK.md](../docs/BUDDY_DATABASE_AND_DATASET_STUDY_TRACK.md) — `docs/BUDDY_DATABASE_AND_DATASET_STUDY_TRACK.md` · 5395 bytes
+- [BUDDY_DATABASE_ROUTING_CONTRACT.md](../docs/BUDDY_DATABASE_ROUTING_CONTRACT.md) — `docs/BUDDY_DATABASE_ROUTING_CONTRACT.md` · 4789 bytes
+- [BUDDY_DATASET_HUB_AND_UNKNOWN_PROBLEM_ROUTER.md](../docs/BUDDY_DATASET_HUB_AND_UNKNOWN_PROBLEM_ROUTER.md) — `docs/BUDDY_DATASET_HUB_AND_UNKNOWN_PROBLEM_ROUTER.md` · 6671 bytes
+- [BUDDY_DATASET_HUB_RUNTIME_IMPLEMENTATION.md](../docs/BUDDY_DATASET_HUB_RUNTIME_IMPLEMENTATION.md) — `docs/BUDDY_DATASET_HUB_RUNTIME_IMPLEMENTATION.md` · 12568 bytes
+- [BUDDY_DATASET_PROFILE_BUILDER.md](../docs/BUDDY_DATASET_PROFILE_BUILDER.md) — `docs/BUDDY_DATASET_PROFILE_BUILDER.md` · 3755 bytes
+- [BUDDY_DEVICE_FABRIC.md](../docs/BUDDY_DEVICE_FABRIC.md) — `docs/BUDDY_DEVICE_FABRIC.md` · 3757 bytes
+- [BUDDY_DEVICE_INTELLIGENCE.md](../docs/BUDDY_DEVICE_INTELLIGENCE.md) — `docs/BUDDY_DEVICE_INTELLIGENCE.md` · 2209 bytes
+- [BUDDY_DISTILL_CONTRACT.md](../docs/BUDDY_DISTILL_CONTRACT.md) — `docs/BUDDY_DISTILL_CONTRACT.md` · 1185 bytes
+- [BUDDY_DISTILLATION_EXCELLENCE_STANDARD.md](../docs/BUDDY_DISTILLATION_EXCELLENCE_STANDARD.md) — `docs/BUDDY_DISTILLATION_EXCELLENCE_STANDARD.md` · 8303 bytes
+- [BUDDY_DIVISION_MASTERBOT_LEARNING_PATHS.md](../docs/BUDDY_DIVISION_MASTERBOT_LEARNING_PATHS.md) — `docs/BUDDY_DIVISION_MASTERBOT_LEARNING_PATHS.md` · 2343 bytes
+- [BUDDY_DREAMCO_MASTER_COMPLETION_AND_PRODUCTION_PLAN.md](../docs/BUDDY_DREAMCO_MASTER_COMPLETION_AND_PRODUCTION_PLAN.md) — `docs/BUDDY_DREAMCO_MASTER_COMPLETION_AND_PRODUCTION_PLAN.md` · 11138 bytes
+- [BUDDY_DREAMCO_MASTER_VISION.md](../docs/BUDDY_DREAMCO_MASTER_VISION.md) — `docs/BUDDY_DREAMCO_MASTER_VISION.md` · 10091 bytes
+- [BUDDY_DREAMCO_REPOSITORY_LEARNING.md](../docs/BUDDY_DREAMCO_REPOSITORY_LEARNING.md) — `docs/BUDDY_DREAMCO_REPOSITORY_LEARNING.md` · 2216 bytes
+- [BUDDY_EIGHT_STAGE_PLATFORM_GUIDE.md](../docs/BUDDY_EIGHT_STAGE_PLATFORM_GUIDE.md) — `docs/BUDDY_EIGHT_STAGE_PLATFORM_GUIDE.md` · 10189 bytes
+- [BUDDY_END_TO_END_BUILD_WORKSPACE.md](../docs/BUDDY_END_TO_END_BUILD_WORKSPACE.md) — `docs/BUDDY_END_TO_END_BUILD_WORKSPACE.md` · 3548 bytes
+- [BUDDY_ENDGAME_ARCHITECTURE.md](../docs/BUDDY_ENDGAME_ARCHITECTURE.md) — `docs/BUDDY_ENDGAME_ARCHITECTURE.md` · 2985 bytes
+- [BUDDY_F0_EVIDENCE_PACKET.md](../docs/BUDDY_F0_EVIDENCE_PACKET.md) — `docs/BUDDY_F0_EVIDENCE_PACKET.md` · 1304 bytes
+- [BUDDY_F0_PATHS_TO_CREATE.md](../docs/BUDDY_F0_PATHS_TO_CREATE.md) — `docs/BUDDY_F0_PATHS_TO_CREATE.md` · 1654 bytes
+- [BUDDY_FAILURE_DETECTION_RECOVERY_LEARNING.md](../docs/BUDDY_FAILURE_DETECTION_RECOVERY_LEARNING.md) — `docs/BUDDY_FAILURE_DETECTION_RECOVERY_LEARNING.md` · 5139 bytes
+- [BUDDY_FIRST_REVENUE_AND_COLLABORATION.md](../docs/BUDDY_FIRST_REVENUE_AND_COLLABORATION.md) — `docs/BUDDY_FIRST_REVENUE_AND_COLLABORATION.md` · 4131 bytes
+- [BUDDY_FREECODECAMP_22_CATEGORY_STUDY_GUIDES.md](../docs/BUDDY_FREECODECAMP_22_CATEGORY_STUDY_GUIDES.md) — `docs/BUDDY_FREECODECAMP_22_CATEGORY_STUDY_GUIDES.md` · 1458 bytes
+- [BUDDY_FRONTIER_EVALUATION_HARNESS.md](../docs/BUDDY_FRONTIER_EVALUATION_HARNESS.md) — `docs/BUDDY_FRONTIER_EVALUATION_HARNESS.md` · 1883 bytes
+- [BUDDY_FRONTIER_PROMOTION_CHECKLIST.md](../docs/BUDDY_FRONTIER_PROMOTION_CHECKLIST.md) — `docs/BUDDY_FRONTIER_PROMOTION_CHECKLIST.md` · 3575 bytes
+- [BUDDY_FRONTIER_STUDY_PROGRAM.md](../docs/BUDDY_FRONTIER_STUDY_PROGRAM.md) — `docs/BUDDY_FRONTIER_STUDY_PROGRAM.md` · 3477 bytes
+- [BUDDY_FULL_DUPLEX_PERSONA_AND_MEDIA_CONSENT.md](../docs/BUDDY_FULL_DUPLEX_PERSONA_AND_MEDIA_CONSENT.md) — `docs/BUDDY_FULL_DUPLEX_PERSONA_AND_MEDIA_CONSENT.md` · 5452 bytes
+- [BUDDY_FULL_FLEET_EXECUTION_AND_REVENUE_PLANS.md](../docs/BUDDY_FULL_FLEET_EXECUTION_AND_REVENUE_PLANS.md) — `docs/BUDDY_FULL_FLEET_EXECUTION_AND_REVENUE_PLANS.md` · 6320 bytes
+- [BUDDY_GAIN_TO_PRODUCTION_PIPELINE.md](../docs/BUDDY_GAIN_TO_PRODUCTION_PIPELINE.md) — `docs/BUDDY_GAIN_TO_PRODUCTION_PIPELINE.md` · 1469 bytes
+- [BUDDY_GITHUB_COMPETITOR_MASTER_PLAN.md](../docs/BUDDY_GITHUB_COMPETITOR_MASTER_PLAN.md) — `docs/BUDDY_GITHUB_COMPETITOR_MASTER_PLAN.md` · 7956 bytes
+- [BUDDY_GITHUB_CPU_TRAINING_PROOF.md](../docs/BUDDY_GITHUB_CPU_TRAINING_PROOF.md) — `docs/BUDDY_GITHUB_CPU_TRAINING_PROOF.md` · 6444 bytes
+- [BUDDY_GITHUB_TRANSITION_CONTRACT.md](../docs/BUDDY_GITHUB_TRANSITION_CONTRACT.md) — `docs/BUDDY_GITHUB_TRANSITION_CONTRACT.md` · 1316 bytes
+- [BUDDY_GLM_FLASH_25M_WEEK_ONE.md](../docs/BUDDY_GLM_FLASH_25M_WEEK_ONE.md) — `docs/BUDDY_GLM_FLASH_25M_WEEK_ONE.md` · 3049 bytes
+- [BUDDY_GOVERNANCE_STATUS.md](../docs/BUDDY_GOVERNANCE_STATUS.md) — `docs/BUDDY_GOVERNANCE_STATUS.md` · 3636 bytes
+- [BUDDY_GOVERNED_AGENT_SPINE.md](../docs/BUDDY_GOVERNED_AGENT_SPINE.md) — `docs/BUDDY_GOVERNED_AGENT_SPINE.md` · 6638 bytes
+- [BUDDY_GOVERNED_EXPERIMENT_SANDBOX.md](../docs/BUDDY_GOVERNED_EXPERIMENT_SANDBOX.md) — `docs/BUDDY_GOVERNED_EXPERIMENT_SANDBOX.md` · 2019 bytes
+- [BUDDY_GPT_STYLE_MODEL_BOOTCAMP.md](../docs/BUDDY_GPT_STYLE_MODEL_BOOTCAMP.md) — `docs/BUDDY_GPT_STYLE_MODEL_BOOTCAMP.md` · 12865 bytes
+- [BUDDY_GREEN_BY_TONIGHT_RUNBOOK.md](../docs/BUDDY_GREEN_BY_TONIGHT_RUNBOOK.md) — `docs/BUDDY_GREEN_BY_TONIGHT_RUNBOOK.md` · 2768 bytes
+- [BUDDY_HF_PACKAGES.md](../docs/BUDDY_HF_PACKAGES.md) — `docs/BUDDY_HF_PACKAGES.md` · 315 bytes
+- [BUDDY_HUGGINGFACE_18_ECOSYSTEM_MODULE_GUIDES.md](../docs/BUDDY_HUGGINGFACE_18_ECOSYSTEM_MODULE_GUIDES.md) — `docs/BUDDY_HUGGINGFACE_18_ECOSYSTEM_MODULE_GUIDES.md` · 1145 bytes
+- [BUDDY_HUGGINGFACE_TASK_FAMILY_PLAYBOOKS.md](../docs/BUDDY_HUGGINGFACE_TASK_FAMILY_PLAYBOOKS.md) — `docs/BUDDY_HUGGINGFACE_TASK_FAMILY_PLAYBOOKS.md` · 1175 bytes
+- [BUDDY_HUMAN_CENTRIC_MULTIMODAL_REQUIREMENTS.md](../docs/BUDDY_HUMAN_CENTRIC_MULTIMODAL_REQUIREMENTS.md) — `docs/BUDDY_HUMAN_CENTRIC_MULTIMODAL_REQUIREMENTS.md` · 4807 bytes
+- [BUDDY_HUSTLER_RND_DISCOVERY.md](../docs/BUDDY_HUSTLER_RND_DISCOVERY.md) — `docs/BUDDY_HUSTLER_RND_DISCOVERY.md` · 5827 bytes
+- [BUDDY_INHOUSE_CAPABILITY_CERTIFICATION.md](../docs/BUDDY_INHOUSE_CAPABILITY_CERTIFICATION.md) — `docs/BUDDY_INHOUSE_CAPABILITY_CERTIFICATION.md` · 3088 bytes
+- [BUDDY_IOS_ANDROID_MESSAGING_BRIDGE.md](../docs/BUDDY_IOS_ANDROID_MESSAGING_BRIDGE.md) — `docs/BUDDY_IOS_ANDROID_MESSAGING_BRIDGE.md` · 5222 bytes
+- [BUDDY_LAPTOP_APP_TESTING.md](../docs/BUDDY_LAPTOP_APP_TESTING.md) — `docs/BUDDY_LAPTOP_APP_TESTING.md` · 2064 bytes
+- [BUDDY_LAPTOP_CLI_20_OPTIONS.md](../docs/BUDDY_LAPTOP_CLI_20_OPTIONS.md) — `docs/BUDDY_LAPTOP_CLI_20_OPTIONS.md` · 2514 bytes
+- [BUDDY_LEARNING_ASSETS_AND_PROGRESS.md](../docs/BUDDY_LEARNING_ASSETS_AND_PROGRESS.md) — `docs/BUDDY_LEARNING_ASSETS_AND_PROGRESS.md` · 2922 bytes
+- [BUDDY_LIBRARY_MASTERY_WORK_QUEUE.md](../docs/BUDDY_LIBRARY_MASTERY_WORK_QUEUE.md) — `docs/BUDDY_LIBRARY_MASTERY_WORK_QUEUE.md` · 1615 bytes
+- [BUDDY_LONG_TERM_SUCCESS_PATH.md](../docs/BUDDY_LONG_TERM_SUCCESS_PATH.md) — `docs/BUDDY_LONG_TERM_SUCCESS_PATH.md` · 2207 bytes
+- [BUDDY_MARKDOWN_TO_IMPLEMENTATION_GAP_POLICY.md](../docs/BUDDY_MARKDOWN_TO_IMPLEMENTATION_GAP_POLICY.md) — `docs/BUDDY_MARKDOWN_TO_IMPLEMENTATION_GAP_POLICY.md` · 2613 bytes
+- [BUDDY_MODEL_FOUNDRY_25M_PROFILE_INTEGRATION.md](../docs/BUDDY_MODEL_FOUNDRY_25M_PROFILE_INTEGRATION.md) — `docs/BUDDY_MODEL_FOUNDRY_25M_PROFILE_INTEGRATION.md` · 1197 bytes
+- [BUDDY_MODEL_PURPOSE_AND_DEPLOYMENT_PROFILES.md](../docs/BUDDY_MODEL_PURPOSE_AND_DEPLOYMENT_PROFILES.md) — `docs/BUDDY_MODEL_PURPOSE_AND_DEPLOYMENT_PROFILES.md` · 8682 bytes
+- [BUDDY_MODEL_REGISTRY_AND_USER_DEFINED_SIZES.md](../docs/BUDDY_MODEL_REGISTRY_AND_USER_DEFINED_SIZES.md) — `docs/BUDDY_MODEL_REGISTRY_AND_USER_DEFINED_SIZES.md` · 3043 bytes
+- [BUDDY_OBSERVED_CAPABILITY_RUNTIME.md](../docs/BUDDY_OBSERVED_CAPABILITY_RUNTIME.md) — `docs/BUDDY_OBSERVED_CAPABILITY_RUNTIME.md` · 3606 bytes
+- [BUDDY_ONET_31_SUBJECT_STUDY_GUIDES.md](../docs/BUDDY_ONET_31_SUBJECT_STUDY_GUIDES.md) — `docs/BUDDY_ONET_31_SUBJECT_STUDY_GUIDES.md` · 1407 bytes
+- [BUDDY_ONET_FULL_CONTENT_MODEL_AND_TASK_PLAYBOOKS.md](../docs/BUDDY_ONET_FULL_CONTENT_MODEL_AND_TASK_PLAYBOOKS.md) — `docs/BUDDY_ONET_FULL_CONTENT_MODEL_AND_TASK_PLAYBOOKS.md` · 5488 bytes
+- [BUDDY_OPEN_SOURCE_MULTIMODAL_BOOTCAMP.md](../docs/BUDDY_OPEN_SOURCE_MULTIMODAL_BOOTCAMP.md) — `docs/BUDDY_OPEN_SOURCE_MULTIMODAL_BOOTCAMP.md` · 29943 bytes
+- [BUDDY_OPEN_WEIGHT_BASELINE_REVIEW_20261023.md](../docs/BUDDY_OPEN_WEIGHT_BASELINE_REVIEW_20261023.md) — `docs/BUDDY_OPEN_WEIGHT_BASELINE_REVIEW_20261023.md` · 14087 bytes
+- [BUDDY_OPT_IN_EVIDENCE_LEARNING.md](../docs/BUDDY_OPT_IN_EVIDENCE_LEARNING.md) — `docs/BUDDY_OPT_IN_EVIDENCE_LEARNING.md` · 1773 bytes
+- [BUDDY_PERSONAL_COMMUNICATION_TWIN.md](../docs/BUDDY_PERSONAL_COMMUNICATION_TWIN.md) — `docs/BUDDY_PERSONAL_COMMUNICATION_TWIN.md` · 7784 bytes
+- [BUDDY_PERSONAL_MEMORY_SHARED_LEARNING_AND_PERSONALITY.md](../docs/BUDDY_PERSONAL_MEMORY_SHARED_LEARNING_AND_PERSONALITY.md) — `docs/BUDDY_PERSONAL_MEMORY_SHARED_LEARNING_AND_PERSONALITY.md` · 3918 bytes
+- [BUDDY_PLATFORM_READINESS_SCORECARD.md](../docs/BUDDY_PLATFORM_READINESS_SCORECARD.md) — `docs/BUDDY_PLATFORM_READINESS_SCORECARD.md` · 5225 bytes
+- [BUDDY_PROPERTY_INTELLIGENCE_CONTRACT_MARKETPLACE_SPEC.md](../docs/BUDDY_PROPERTY_INTELLIGENCE_CONTRACT_MARKETPLACE_SPEC.md) — `docs/BUDDY_PROPERTY_INTELLIGENCE_CONTRACT_MARKETPLACE_SPEC.md` · 14148 bytes
+- [BUDDY_PROVIDER_AND_MODEL_ONBOARDING.md](../docs/BUDDY_PROVIDER_AND_MODEL_ONBOARDING.md) — `docs/BUDDY_PROVIDER_AND_MODEL_ONBOARDING.md` · 3133 bytes
+- [BUDDY_REA_REVERSE_ENGINEERING.md](../docs/BUDDY_REA_REVERSE_ENGINEERING.md) — `docs/BUDDY_REA_REVERSE_ENGINEERING.md` · 3013 bytes
+- [BUDDY_REAL_ESTATE_BUYER_WORKSPACE.md](../docs/BUDDY_REAL_ESTATE_BUYER_WORKSPACE.md) — `docs/BUDDY_REAL_ESTATE_BUYER_WORKSPACE.md` · 2215 bytes
+- [BUDDY_REAL_ESTATE_EARNINGS_MODEL.md](../docs/BUDDY_REAL_ESTATE_EARNINGS_MODEL.md) — `docs/BUDDY_REAL_ESTATE_EARNINGS_MODEL.md` · 2257 bytes
+- [BUDDY_REAL_ESTATE_PROPERTY_TO_BUYER_WORKFLOW.md](../docs/BUDDY_REAL_ESTATE_PROPERTY_TO_BUYER_WORKFLOW.md) — `docs/BUDDY_REAL_ESTATE_PROPERTY_TO_BUYER_WORKFLOW.md` · 2954 bytes
+- [BUDDY_REALTIME_CHAT_RUNTIME.md](../docs/BUDDY_REALTIME_CHAT_RUNTIME.md) — `docs/BUDDY_REALTIME_CHAT_RUNTIME.md` · 10968 bytes
+- [BUDDY_REPAIR_EVENT_SCHEMA.md](../docs/BUDDY_REPAIR_EVENT_SCHEMA.md) — `docs/BUDDY_REPAIR_EVENT_SCHEMA.md` · 1464 bytes
+- [BUDDY_REPAIR_INTELLIGENCE_SCORECARD.md](../docs/BUDDY_REPAIR_INTELLIGENCE_SCORECARD.md) — `docs/BUDDY_REPAIR_INTELLIGENCE_SCORECARD.md` · 3143 bytes
+- [BUDDY_REPAIR_ORCHESTRATOR_IMPLEMENTATION_PLAN.md](../docs/BUDDY_REPAIR_ORCHESTRATOR_IMPLEMENTATION_PLAN.md) — `docs/BUDDY_REPAIR_ORCHESTRATOR_IMPLEMENTATION_PLAN.md` · 4491 bytes
+- [BUDDY_REPAIR_ORCHESTRATOR_SPEC.md](../docs/BUDDY_REPAIR_ORCHESTRATOR_SPEC.md) — `docs/BUDDY_REPAIR_ORCHESTRATOR_SPEC.md` · 4109 bytes
+- [BUDDY_REPO_INGESTION.md](../docs/BUDDY_REPO_INGESTION.md) — `docs/BUDDY_REPO_INGESTION.md` · 1964 bytes
+- [BUDDY_REPOSITORY_REPAIR_DATASETS_BENCHMARKS_AND_DISTILLATION.md](../docs/BUDDY_REPOSITORY_REPAIR_DATASETS_BENCHMARKS_AND_DISTILLATION.md) — `docs/BUDDY_REPOSITORY_REPAIR_DATASETS_BENCHMARKS_AND_DISTILLATION.md` · 8184 bytes
+- [BUDDY_RESEARCH_BENCHMARK_TOKEN_INTEGRATION.md](../docs/BUDDY_RESEARCH_BENCHMARK_TOKEN_INTEGRATION.md) — `docs/BUDDY_RESEARCH_BENCHMARK_TOKEN_INTEGRATION.md` · 3639 bytes
+- [BUDDY_RESOURCE_COVERAGE_FRAMEWORK.md](../docs/BUDDY_RESOURCE_COVERAGE_FRAMEWORK.md) — `docs/BUDDY_RESOURCE_COVERAGE_FRAMEWORK.md` · 462712 bytes
+- [BUDDY_RESOURCE_MAP.md](../docs/BUDDY_RESOURCE_MAP.md) — `docs/BUDDY_RESOURCE_MAP.md` · 15498 bytes
+- [BUDDY_RESOURCE_PREFLIGHT.md](../docs/BUDDY_RESOURCE_PREFLIGHT.md) — `docs/BUDDY_RESOURCE_PREFLIGHT.md` · 4816 bytes
+- [BUDDY_RESUMABLE_256_TEST_MATRIX.md](../docs/BUDDY_RESUMABLE_256_TEST_MATRIX.md) — `docs/BUDDY_RESUMABLE_256_TEST_MATRIX.md` · 4788 bytes
+- [BUDDY_REVENUE_LANE_PLAYBOOK_FRAMEWORK.md](../docs/BUDDY_REVENUE_LANE_PLAYBOOK_FRAMEWORK.md) — `docs/BUDDY_REVENUE_LANE_PLAYBOOK_FRAMEWORK.md` · 1691 bytes
+- [BUDDY_REVENUE_PLAYBOOK_QUEUE.md](../docs/BUDDY_REVENUE_PLAYBOOK_QUEUE.md) — `docs/BUDDY_REVENUE_PLAYBOOK_QUEUE.md` · 863 bytes
+- [BUDDY_SANDBOX_BOOTCAMP_DATA_PACKAGE.md](../docs/BUDDY_SANDBOX_BOOTCAMP_DATA_PACKAGE.md) — `docs/BUDDY_SANDBOX_BOOTCAMP_DATA_PACKAGE.md` · 3057 bytes
+- [BUDDY_SOCRATIC_TUTOR_CWKT.md](../docs/BUDDY_SOCRATIC_TUTOR_CWKT.md) — `docs/BUDDY_SOCRATIC_TUTOR_CWKT.md` · 3510 bytes
+- [BUDDY_SUCCESS_GENERATED_ARTIFACT_REFRESH.md](../docs/BUDDY_SUCCESS_GENERATED_ARTIFACT_REFRESH.md) — `docs/BUDDY_SUCCESS_GENERATED_ARTIFACT_REFRESH.md` · 965 bytes
+- [BUDDY_TASK_AND_MARKDOWN_TAXONOMY_SYSTEMS.md](../docs/BUDDY_TASK_AND_MARKDOWN_TAXONOMY_SYSTEMS.md) — `docs/BUDDY_TASK_AND_MARKDOWN_TAXONOMY_SYSTEMS.md` · 438615 bytes
+- [BUDDY_TASK_TO_LEARNING_PLATFORM_ROADMAP.md](../docs/BUDDY_TASK_TO_LEARNING_PLATFORM_ROADMAP.md) — `docs/BUDDY_TASK_TO_LEARNING_PLATFORM_ROADMAP.md` · 6602 bytes
+- [BUDDY_TEACHER_COVERAGE_AUDIT.md](../docs/BUDDY_TEACHER_COVERAGE_AUDIT.md) — `docs/BUDDY_TEACHER_COVERAGE_AUDIT.md` · 23094 bytes
+- [BUDDY_TECHNOLOGY_RADAR_PUBLIC_PROJECTION.md](../docs/BUDDY_TECHNOLOGY_RADAR_PUBLIC_PROJECTION.md) — `docs/BUDDY_TECHNOLOGY_RADAR_PUBLIC_PROJECTION.md` · 2533 bytes
+- [BUDDY_THREE_QUEUE_OPERATING_MODEL.md](../docs/BUDDY_THREE_QUEUE_OPERATING_MODEL.md) — `docs/BUDDY_THREE_QUEUE_OPERATING_MODEL.md` · 6003 bytes
+- [BUDDY_TINY_GPT_BASELINE_MODEL_CARD.md](../docs/BUDDY_TINY_GPT_BASELINE_MODEL_CARD.md) — `docs/BUDDY_TINY_GPT_BASELINE_MODEL_CARD.md` · 2223 bytes
+- [BUDDY_TOKENIZER_TRAINING_STUDY_GUIDE.md](../docs/BUDDY_TOKENIZER_TRAINING_STUDY_GUIDE.md) — `docs/BUDDY_TOKENIZER_TRAINING_STUDY_GUIDE.md` · 6977 bytes
+- [BUDDY_TOLKIEN_STUDY_TRACK.md](../docs/BUDDY_TOLKIEN_STUDY_TRACK.md) — `docs/BUDDY_TOLKIEN_STUDY_TRACK.md` · 9218 bytes
+- [BUDDY_TOOL_SKILL_CATALOG.md](../docs/BUDDY_TOOL_SKILL_CATALOG.md) — `docs/BUDDY_TOOL_SKILL_CATALOG.md` · 1687 bytes
+- [BUDDY_TRAINING_METHODS_AND_COMPUTE_HUB.md](../docs/BUDDY_TRAINING_METHODS_AND_COMPUTE_HUB.md) — `docs/BUDDY_TRAINING_METHODS_AND_COMPUTE_HUB.md` · 2550 bytes
+- [BUDDY_UNIVERSAL_CREATION_ENGINE.md](../docs/BUDDY_UNIVERSAL_CREATION_ENGINE.md) — `docs/BUDDY_UNIVERSAL_CREATION_ENGINE.md` · 3708 bytes
+- [BUDDY_UNIVERSAL_LEARNING_AND_MASTERY_LOOP.md](../docs/BUDDY_UNIVERSAL_LEARNING_AND_MASTERY_LOOP.md) — `docs/BUDDY_UNIVERSAL_LEARNING_AND_MASTERY_LOOP.md` · 4321 bytes
+- [BUDDY_UNIVERSAL_LEARNING_ENGINE.md](../docs/BUDDY_UNIVERSAL_LEARNING_ENGINE.md) — `docs/BUDDY_UNIVERSAL_LEARNING_ENGINE.md` · 6672 bytes
+- [BUDDY_UNIVERSAL_LIBRARY_STUDY_GUIDE_STANDARD.md](../docs/BUDDY_UNIVERSAL_LIBRARY_STUDY_GUIDE_STANDARD.md) — `docs/BUDDY_UNIVERSAL_LIBRARY_STUDY_GUIDE_STANDARD.md` · 18231 bytes
+- [BUDDY_USER_DATA_OWNERSHIP_AND_SUBSCRIPTION_CONTROL.md](../docs/BUDDY_USER_DATA_OWNERSHIP_AND_SUBSCRIPTION_CONTROL.md) — `docs/BUDDY_USER_DATA_OWNERSHIP_AND_SUBSCRIPTION_CONTROL.md` · 5122 bytes
+- [BUDDY_USER_SCOPED_TASK_STORE.md](../docs/BUDDY_USER_SCOPED_TASK_STORE.md) — `docs/BUDDY_USER_SCOPED_TASK_STORE.md` · 1852 bytes
+- [BUDDY_USER_TESTING_CATALOG.md](../docs/BUDDY_USER_TESTING_CATALOG.md) — `docs/BUDDY_USER_TESTING_CATALOG.md` · 5512 bytes
+- [BUDDY_VERIFIED_BUYER_REGISTRY.md](../docs/BUDDY_VERIFIED_BUYER_REGISTRY.md) — `docs/BUDDY_VERIFIED_BUYER_REGISTRY.md` · 4731 bytes
+- [BUDDY_VIBE_CODING_CONTRACT.md](../docs/BUDDY_VIBE_CODING_CONTRACT.md) — `docs/BUDDY_VIBE_CODING_CONTRACT.md` · 2171 bytes
+- [BUDDY_VIBE_CODING_REVERSE_ENGINEERING_DISTILLATION_AND_TRAINING.md](../docs/BUDDY_VIBE_CODING_REVERSE_ENGINEERING_DISTILLATION_AND_TRAINING.md) — `docs/BUDDY_VIBE_CODING_REVERSE_ENGINEERING_DISTILLATION_AND_TRAINING.md` · 9489 bytes
+- [BUDDY_VS_PIVEX_COMPETITIVE_TRADING_PLATFORM_2026-12-09.md](../docs/BUDDY_VS_PIVEX_COMPETITIVE_TRADING_PLATFORM_2026-12-09.md) — `docs/BUDDY_VS_PIVEX_COMPETITIVE_TRADING_PLATFORM_2026-12-09.md` · 13565 bytes
+- [BUDDY_WEB_LEARNING_FABRIC.md](../docs/BUDDY_WEB_LEARNING_FABRIC.md) — `docs/BUDDY_WEB_LEARNING_FABRIC.md` · 3664 bytes
+- [BUDDY_WEB_SOURCE_CONNECTION.md](../docs/BUDDY_WEB_SOURCE_CONNECTION.md) — `docs/BUDDY_WEB_SOURCE_CONNECTION.md` · 1354 bytes
+- [BUDDY_WEIGHT_OWNERSHIP.md](../docs/BUDDY_WEIGHT_OWNERSHIP.md) — `docs/BUDDY_WEIGHT_OWNERSHIP.md` · 1170 bytes
+- [buddy-asset-composition.md](../docs/buddy-asset-composition.md) — `docs/buddy-asset-composition.md` · 650 bytes
+- [buddy-bootcamp-resource-foundry.md](../docs/buddy-bootcamp-resource-foundry.md) — `docs/buddy-bootcamp-resource-foundry.md` · 5139 bytes
+- [buddy-decision-engine.md](../docs/buddy-decision-engine.md) — `docs/buddy-decision-engine.md` · 1288 bytes
+- [buddy-mathematical-intelligence.md](../docs/buddy-mathematical-intelligence.md) — `docs/buddy-mathematical-intelligence.md` · 975 bytes
+- [GATES.md](../docs/buddy-multimodal-trainer/GATES.md) — `docs/buddy-multimodal-trainer/GATES.md` · 1980 bytes
+- [NEXT_STEPS.md](../docs/buddy-multimodal-trainer/NEXT_STEPS.md) — `docs/buddy-multimodal-trainer/NEXT_STEPS.md` · 855 bytes
+- [SCOPE_MAP.md](../docs/buddy-multimodal-trainer/SCOPE_MAP.md) — `docs/buddy-multimodal-trainer/SCOPE_MAP.md` · 2459 bytes
+- [buddy-vibe-coding-game-engine.md](../docs/buddy-vibe-coding-game-engine.md) — `docs/buddy-vibe-coding-game-engine.md` · 1809 bytes
+- [buddy-vibe-game-engine.md](../docs/buddy-vibe-game-engine.md) — `docs/buddy-vibe-game-engine.md` · 1565 bytes
+- [BATCH_13_2401_2600.md](../docs/capabilities/BATCH_13_2401_2600.md) — `docs/capabilities/BATCH_13_2401_2600.md` · 7124 bytes
+- [BATCH_14_2601_2800.md](../docs/capabilities/BATCH_14_2601_2800.md) — `docs/capabilities/BATCH_14_2601_2800.md` · 7482 bytes
+- [BATCH_15_2801_3000.md](../docs/capabilities/BATCH_15_2801_3000.md) — `docs/capabilities/BATCH_15_2801_3000.md` · 7285 bytes
+- [CAPABILITY_BENCHMARK_LADDER.md](../docs/CAPABILITY_BENCHMARK_LADDER.md) — `docs/CAPABILITY_BENCHMARK_LADDER.md` · 2070 bytes
+- [CAPABILITY_FIRST_DEVELOPER_GUIDE.md](../docs/CAPABILITY_FIRST_DEVELOPER_GUIDE.md) — `docs/CAPABILITY_FIRST_DEVELOPER_GUIDE.md` · 2269 bytes
+- [CAPABILITY_GENOME_EXPERIMENT_ENGINE.md](../docs/CAPABILITY_GENOME_EXPERIMENT_ENGINE.md) — `docs/CAPABILITY_GENOME_EXPERIMENT_ENGINE.md` · 2264 bytes
+- [CAPABILITY_RELEASE_VALIDATION.md](../docs/CAPABILITY_RELEASE_VALIDATION.md) — `docs/CAPABILITY_RELEASE_VALIDATION.md` · 5341 bytes
+- [capability-package-marketplace.md](../docs/capability-package-marketplace.md) — `docs/capability-package-marketplace.md` · 1763 bytes
+- [CHAT_20_COMPLETION_EXECUTION_PLAN_2026-12-16.md](../docs/CHAT_20_COMPLETION_EXECUTION_PLAN_2026-12-16.md) — `docs/CHAT_20_COMPLETION_EXECUTION_PLAN_2026-12-16.md` · 16789 bytes
+- [CHAT_HISTORY_2026-08-28.md](../docs/CHAT_HISTORY_2026-08-28.md) — `docs/CHAT_HISTORY_2026-08-28.md` · 8264 bytes
+- [CHAT_PRODUCTION_WORKLOG.md](../docs/CHAT_PRODUCTION_WORKLOG.md) — `docs/CHAT_PRODUCTION_WORKLOG.md` · 2143 bytes
+- [CHATBOT_RUNTIME_ENGINEERING_HANDBOOK.md](../docs/CHATBOT_RUNTIME_ENGINEERING_HANDBOOK.md) — `docs/CHATBOT_RUNTIME_ENGINEERING_HANDBOOK.md` · 12595 bytes
+- [CI_CD_HANDBOOK_DREAMCO.md](../docs/CI_CD_HANDBOOK_DREAMCO.md) — `docs/CI_CD_HANDBOOK_DREAMCO.md` · 12456 bytes
+- [CLEAN_ROOM_IP_AND_COMMERCIAL_RIGHTS_STANDARD.md](../docs/CLEAN_ROOM_IP_AND_COMMERCIAL_RIGHTS_STANDARD.md) — `docs/CLEAN_ROOM_IP_AND_COMMERCIAL_RIGHTS_STANDARD.md` · 6589 bytes
+- [CLEAN_ROOM_IP_ENFORCEMENT_STANDARD.md](../docs/CLEAN_ROOM_IP_ENFORCEMENT_STANDARD.md) — `docs/CLEAN_ROOM_IP_ENFORCEMENT_STANDARD.md` · 7351 bytes
+- [CODERABBIT_PARITY_MATRIX.md](../docs/CODERABBIT_PARITY_MATRIX.md) — `docs/CODERABBIT_PARITY_MATRIX.md` · 4398 bytes
+- [CODING_CAPABILITY_BENCHMARK_LAB.md](../docs/CODING_CAPABILITY_BENCHMARK_LAB.md) — `docs/CODING_CAPABILITY_BENCHMARK_LAB.md` · 2828 bytes
+- [COMMUNITY_DATA_SHARING_AND_DEVICE_UPDATES.md](../docs/COMMUNITY_DATA_SHARING_AND_DEVICE_UPDATES.md) — `docs/COMMUNITY_DATA_SHARING_AND_DEVICE_UPDATES.md` · 5924 bytes
+- [CONSOLIDATED_PR_INTEGRATION_MANIFEST.md](../docs/CONSOLIDATED_PR_INTEGRATION_MANIFEST.md) — `docs/CONSOLIDATED_PR_INTEGRATION_MANIFEST.md` · 4362 bytes
+- [CONTINUOUS_INNOVATION_AND_LIBRARY_SPECIALISTS.md](../docs/CONTINUOUS_INNOVATION_AND_LIBRARY_SPECIALISTS.md) — `docs/CONTINUOUS_INNOVATION_AND_LIBRARY_SPECIALISTS.md` · 3683 bytes
+- [CONVERSATION_APPROVAL_REGISTER.md](../docs/CONVERSATION_APPROVAL_REGISTER.md) — `docs/CONVERSATION_APPROVAL_REGISTER.md` · 10789 bytes
+- [CONVERSATION_SYSTEM_INTEGRATION_SPEC.md](../docs/CONVERSATION_SYSTEM_INTEGRATION_SPEC.md) — `docs/CONVERSATION_SYSTEM_INTEGRATION_SPEC.md` · 4183 bytes
+- [CROSS_REPOSITORY_COMPLETION_AND_COMPETITION.md](../docs/CROSS_REPOSITORY_COMPLETION_AND_COMPETITION.md) — `docs/CROSS_REPOSITORY_COMPLETION_AND_COMPETITION.md` · 15177 bytes
+- [CURRICULUM_FACTORY.md](../docs/CURRICULUM_FACTORY.md) — `docs/CURRICULUM_FACTORY.md` · 2442 bytes
+- [CUSTOM_COURSE_TO_MODEL.md](../docs/CUSTOM_COURSE_TO_MODEL.md) — `docs/CUSTOM_COURSE_TO_MODEL.md` · 4532 bytes
+- [CUSTOMER_PRODUCTION_RUNBOOK.md](../docs/CUSTOMER_PRODUCTION_RUNBOOK.md) — `docs/CUSTOMER_PRODUCTION_RUNBOOK.md` · 3005 bytes
+- [DEFINITION_OF_DONE.md](../docs/DEFINITION_OF_DONE.md) — `docs/DEFINITION_OF_DONE.md` · 907 bytes
+- [DEFINITION_OF_READY.md](../docs/DEFINITION_OF_READY.md) — `docs/DEFINITION_OF_READY.md` · 640 bytes
+- [DEPLOYMENT_COST_POLICY.md](../docs/DEPLOYMENT_COST_POLICY.md) — `docs/DEPLOYMENT_COST_POLICY.md` · 1413 bytes
+- [DEVELOPER_ONRAMP.md](../docs/DEVELOPER_ONRAMP.md) — `docs/DEVELOPER_ONRAMP.md` · 2674 bytes
+- [digital-asset-strategy.md](../docs/digital-asset-strategy.md) — `docs/digital-asset-strategy.md` · 1304 bytes
+- [DREAMCO_10_PILLAR_OPERATIONS.md](../docs/DREAMCO_10_PILLAR_OPERATIONS.md) — `docs/DREAMCO_10_PILLAR_OPERATIONS.md` · 5647 bytes
+- [DREAMCO_2027_VERIFIED_DELIVERY_PROGRAM.md](../docs/DREAMCO_2027_VERIFIED_DELIVERY_PROGRAM.md) — `docs/DREAMCO_2027_VERIFIED_DELIVERY_PROGRAM.md` · 7242 bytes
+- [DREAMCO_ALWAYS_ON_RECONCILIATION.md](../docs/DREAMCO_ALWAYS_ON_RECONCILIATION.md) — `docs/DREAMCO_ALWAYS_ON_RECONCILIATION.md` · 5486 bytes
+- [DREAMCO_APPROVED_TRAINING_EXECUTION.md](../docs/DREAMCO_APPROVED_TRAINING_EXECUTION.md) — `docs/DREAMCO_APPROVED_TRAINING_EXECUTION.md` · 2796 bytes
+- [DREAMCO_BEGINNER_FIRST_PRODUCT_EXPERIENCE.md](../docs/DREAMCO_BEGINNER_FIRST_PRODUCT_EXPERIENCE.md) — `docs/DREAMCO_BEGINNER_FIRST_PRODUCT_EXPERIENCE.md` · 4952 bytes
+- [DREAMCO_BUDDY_MASTER_CODEX_DIRECTIVE.md](../docs/DREAMCO_BUDDY_MASTER_CODEX_DIRECTIVE.md) — `docs/DREAMCO_BUDDY_MASTER_CODEX_DIRECTIVE.md` · 108601 bytes
+- [DREAMCO_BUILD_YOUR_OWN_AI_FLAGSHIP.md](../docs/DREAMCO_BUILD_YOUR_OWN_AI_FLAGSHIP.md) — `docs/DREAMCO_BUILD_YOUR_OWN_AI_FLAGSHIP.md` · 6149 bytes
+- [DREAMCO_CHAT_CONTEXT_2026-08-11.md](../docs/DREAMCO_CHAT_CONTEXT_2026-08-11.md) — `docs/DREAMCO_CHAT_CONTEXT_2026-08-11.md` · 13151 bytes
+- [DREAMCO_CONTINUOUS_LEARNING_EXECUTION_TRUTH.md](../docs/DREAMCO_CONTINUOUS_LEARNING_EXECUTION_TRUTH.md) — `docs/DREAMCO_CONTINUOUS_LEARNING_EXECUTION_TRUTH.md` · 2718 bytes
+- [DREAMCO_CREATIVE_AI_FRONTIER_GOALS.md](../docs/DREAMCO_CREATIVE_AI_FRONTIER_GOALS.md) — `docs/DREAMCO_CREATIVE_AI_FRONTIER_GOALS.md` · 2846 bytes
+- [DREAMCO_DELIVERY_PLAN.md](../docs/DREAMCO_DELIVERY_PLAN.md) — `docs/DREAMCO_DELIVERY_PLAN.md` · 9746 bytes
+- [DREAMCO_DIVISION_BENCHMARK_EVIDENCE_GATES.md](../docs/DREAMCO_DIVISION_BENCHMARK_EVIDENCE_GATES.md) — `docs/DREAMCO_DIVISION_BENCHMARK_EVIDENCE_GATES.md` · 3400 bytes
+- [DREAMCO_DIVISION_DOMAIN_OWNER_REVIEW.md](../docs/DREAMCO_DIVISION_DOMAIN_OWNER_REVIEW.md) — `docs/DREAMCO_DIVISION_DOMAIN_OWNER_REVIEW.md` · 3112 bytes
+- [DREAMCO_DIVISION_MODEL_COMPETITIVENESS.md](../docs/DREAMCO_DIVISION_MODEL_COMPETITIVENESS.md) — `docs/DREAMCO_DIVISION_MODEL_COMPETITIVENESS.md` · 5319 bytes
+- [DREAMCO_DIVISION_MODEL_EVIDENCE_GATE.md](../docs/DREAMCO_DIVISION_MODEL_EVIDENCE_GATE.md) — `docs/DREAMCO_DIVISION_MODEL_EVIDENCE_GATE.md` · 2450 bytes
+- [DREAMCO_DIVISION_MODEL_LIFECYCLE.md](../docs/DREAMCO_DIVISION_MODEL_LIFECYCLE.md) — `docs/DREAMCO_DIVISION_MODEL_LIFECYCLE.md` · 4763 bytes
+- [DREAMCO_DIVISION_SCHEMA_PROVISIONING.md](../docs/DREAMCO_DIVISION_SCHEMA_PROVISIONING.md) — `docs/DREAMCO_DIVISION_SCHEMA_PROVISIONING.md` · 2330 bytes
+- [DREAMCO_ENGINEERING_OPERATING_SYSTEM.md](../docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md) — `docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md` · 6126 bytes
+- [DREAMCO_FIRST_PARTY_TRAINING_DATA_FACTORY.md](../docs/DREAMCO_FIRST_PARTY_TRAINING_DATA_FACTORY.md) — `docs/DREAMCO_FIRST_PARTY_TRAINING_DATA_FACTORY.md` · 5330 bytes
+- [DREAMCO_FIRST_PARTY_TRAINING_FACTORY_AND_BOOTCAMP.md](../docs/DREAMCO_FIRST_PARTY_TRAINING_FACTORY_AND_BOOTCAMP.md) — `docs/DREAMCO_FIRST_PARTY_TRAINING_FACTORY_AND_BOOTCAMP.md` · 8837 bytes
+- [DREAMCO_FIVE_STAGE_PIPELINE.md](../docs/DREAMCO_FIVE_STAGE_PIPELINE.md) — `docs/DREAMCO_FIVE_STAGE_PIPELINE.md` · 4104 bytes
+- [DREAMCO_FLAGSHIP_GO_TO_MARKET.md](../docs/DREAMCO_FLAGSHIP_GO_TO_MARKET.md) — `docs/DREAMCO_FLAGSHIP_GO_TO_MARKET.md` · 6604 bytes
+- [DREAMCO_GLOBAL_RECONCILIATION.md](../docs/DREAMCO_GLOBAL_RECONCILIATION.md) — `docs/DREAMCO_GLOBAL_RECONCILIATION.md` · 3507 bytes
+- [DREAMCO_GOVERNED_DATASET_INGESTION.md](../docs/DREAMCO_GOVERNED_DATASET_INGESTION.md) — `docs/DREAMCO_GOVERNED_DATASET_INGESTION.md` · 2397 bytes
+- [DREAMCO_INDEPENDENT_DIVISION_MODEL_LIFECYCLE.md](../docs/DREAMCO_INDEPENDENT_DIVISION_MODEL_LIFECYCLE.md) — `docs/DREAMCO_INDEPENDENT_DIVISION_MODEL_LIFECYCLE.md` · 5868 bytes
+- [DREAMCO_INSTITUTE_100_RESOURCE_PIPELINE.md](../docs/DREAMCO_INSTITUTE_100_RESOURCE_PIPELINE.md) — `docs/DREAMCO_INSTITUTE_100_RESOURCE_PIPELINE.md` · 4180 bytes
+- [DREAMCO_INSTITUTE_ACADEMIC_MODEL.md](../docs/DREAMCO_INSTITUTE_ACADEMIC_MODEL.md) — `docs/DREAMCO_INSTITUTE_ACADEMIC_MODEL.md` · 2244 bytes
+- [DREAMCO_INSTITUTE_MODEL_FOUNDRY.md](../docs/DREAMCO_INSTITUTE_MODEL_FOUNDRY.md) — `docs/DREAMCO_INSTITUTE_MODEL_FOUNDRY.md` · 4492 bytes
+- [DREAMCO_LEAD_ENGINE.md](../docs/DREAMCO_LEAD_ENGINE.md) — `docs/DREAMCO_LEAD_ENGINE.md` · 8385 bytes
+- [DREAMCO_LOCAL_MODEL_RUNTIME_AND_HUB_ARCHITECTURE.md](../docs/DREAMCO_LOCAL_MODEL_RUNTIME_AND_HUB_ARCHITECTURE.md) — `docs/DREAMCO_LOCAL_MODEL_RUNTIME_AND_HUB_ARCHITECTURE.md` · 6559 bytes
+- [DREAMCO_MASTER_CONSOLIDATION_2026-12-03.md](../docs/DREAMCO_MASTER_CONSOLIDATION_2026-12-03.md) — `docs/DREAMCO_MASTER_CONSOLIDATION_2026-12-03.md` · 17411 bytes
+- [DREAMCO_MASTER_PLAN.md](../docs/DREAMCO_MASTER_PLAN.md) — `docs/DREAMCO_MASTER_PLAN.md` · 3578 bytes
+- [DREAMCO_MASTER_ROADMAP_2026.md](../docs/DREAMCO_MASTER_ROADMAP_2026.md) — `docs/DREAMCO_MASTER_ROADMAP_2026.md` · 8036 bytes
+- [DREAMCO_MASTERY_CONTINUITY_SYSTEM.md](../docs/DREAMCO_MASTERY_CONTINUITY_SYSTEM.md) — `docs/DREAMCO_MASTERY_CONTINUITY_SYSTEM.md` · 7408 bytes
+- [DREAMCO_MEDIA_FOUNDRY.md](../docs/DREAMCO_MEDIA_FOUNDRY.md) — `docs/DREAMCO_MEDIA_FOUNDRY.md` · 5631 bytes
+- [DREAMCO_MEDIA_STUDIO_STAGE3.md](../docs/DREAMCO_MEDIA_STUDIO_STAGE3.md) — `docs/DREAMCO_MEDIA_STUDIO_STAGE3.md` · 2758 bytes
+- [DREAMCO_MODEL_PROVIDER_DATA_GOVERNANCE.md](../docs/DREAMCO_MODEL_PROVIDER_DATA_GOVERNANCE.md) — `docs/DREAMCO_MODEL_PROVIDER_DATA_GOVERNANCE.md` · 1392 bytes
+- [DREAMCO_NATIVE_TEACHER_MODEL_ADAPTERS.md](../docs/DREAMCO_NATIVE_TEACHER_MODEL_ADAPTERS.md) — `docs/DREAMCO_NATIVE_TEACHER_MODEL_ADAPTERS.md` · 1680 bytes
+- [DREAMCO_OBJECT_STORAGE_EVIDENCE.md](../docs/DREAMCO_OBJECT_STORAGE_EVIDENCE.md) — `docs/DREAMCO_OBJECT_STORAGE_EVIDENCE.md` · 4436 bytes
+- [DREAMCO_OWNED_LEARNING_FABRIC.md](../docs/DREAMCO_OWNED_LEARNING_FABRIC.md) — `docs/DREAMCO_OWNED_LEARNING_FABRIC.md` · 12351 bytes
+- [DREAMCO_POSTGRES_DIVISION_LIFECYCLE_MIGRATION.md](../docs/DREAMCO_POSTGRES_DIVISION_LIFECYCLE_MIGRATION.md) — `docs/DREAMCO_POSTGRES_DIVISION_LIFECYCLE_MIGRATION.md` · 5426 bytes
+- [DREAMCO_POSTGRES_DIVISION_PROBE.md](../docs/DREAMCO_POSTGRES_DIVISION_PROBE.md) — `docs/DREAMCO_POSTGRES_DIVISION_PROBE.md` · 1687 bytes
+- [DREAMCO_PRIVATE_HOLDOUT_BENCHMARKS.md](../docs/DREAMCO_PRIVATE_HOLDOUT_BENCHMARKS.md) — `docs/DREAMCO_PRIVATE_HOLDOUT_BENCHMARKS.md` · 2304 bytes
+- [DREAMCO_PRODUCTION_CONSOLIDATION_BUDDY_PIVEX_GENOMICS_2026-12-09.md](../docs/DREAMCO_PRODUCTION_CONSOLIDATION_BUDDY_PIVEX_GENOMICS_2026-12-09.md) — `docs/DREAMCO_PRODUCTION_CONSOLIDATION_BUDDY_PIVEX_GENOMICS_2026-12-09.md` · 20302 bytes
+- [DREAMCO_REBUILD_V2.md](../docs/DREAMCO_REBUILD_V2.md) — `docs/DREAMCO_REBUILD_V2.md` · 10754 bytes
+- [DREAMCO_REVENUE_OPERATING_GUIDE.md](../docs/DREAMCO_REVENUE_OPERATING_GUIDE.md) — `docs/DREAMCO_REVENUE_OPERATING_GUIDE.md` · 4232 bytes
+- [DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md](../docs/DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md) — `docs/DREAMCO_REVERSE_ENGINEERING_PLAYBOOK.md` · 8570 bytes
+- [DREAMCO_TECHNOLOGIES_BUDDY_BOOTCAMP_COMPLETE_PROPRIETARY_EDUCATION_DIRECTIVE.md](../docs/DREAMCO_TECHNOLOGIES_BUDDY_BOOTCAMP_COMPLETE_PROPRIETARY_EDUCATION_DIRECTIVE.md) — `docs/DREAMCO_TECHNOLOGIES_BUDDY_BOOTCAMP_COMPLETE_PROPRIETARY_EDUCATION_DIRECTIVE.md` · 14012 bytes
+- [DREAMCO_TRADING_RISK_GUARDIAN.md](../docs/DREAMCO_TRADING_RISK_GUARDIAN.md) — `docs/DREAMCO_TRADING_RISK_GUARDIAN.md` · 3111 bytes
+- [DREAMCO_UNIFIED_8_PR_PRODUCTION_EXECUTION_PLAN.md](../docs/DREAMCO_UNIFIED_8_PR_PRODUCTION_EXECUTION_PLAN.md) — `docs/DREAMCO_UNIFIED_8_PR_PRODUCTION_EXECUTION_PLAN.md` · 23721 bytes
+- [DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md](../docs/DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md) — `docs/DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md` · 30158 bytes
+- [DREAMCO_UNIVERSAL_BOT_LEARNING_FOUNDRY.md](../docs/DREAMCO_UNIVERSAL_BOT_LEARNING_FOUNDRY.md) — `docs/DREAMCO_UNIVERSAL_BOT_LEARNING_FOUNDRY.md` · 4989 bytes
+- [DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md](../docs/DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md) — `docs/DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md` · 4924 bytes
+- [DREAMCO_LITE_MVP.md](../docs/dreamco-lite/DREAMCO_LITE_MVP.md) — `docs/dreamco-lite/DREAMCO_LITE_MVP.md` · 3814 bytes
+- [PROOF_MODE.md](../docs/dreamco-lite/PROOF_MODE.md) — `docs/dreamco-lite/PROOF_MODE.md` · 2939 bytes
+- [UPGRADE_LADDER.md](../docs/dreamco-lite/UPGRADE_LADDER.md) — `docs/dreamco-lite/UPGRADE_LADDER.md` · 5015 bytes
+- [dreampayments_benchmark.md](../docs/dreampayments_benchmark.md) — `docs/dreampayments_benchmark.md` · 2456 bytes
+- [DREAMTRADE_PAPER_TRADING_SANDBOX.md](../docs/DREAMTRADE_PAPER_TRADING_SANDBOX.md) — `docs/DREAMTRADE_PAPER_TRADING_SANDBOX.md` · 4669 bytes
+- [DUAL_TEACHER_ARENA_PIPELINE.md](../docs/DUAL_TEACHER_ARENA_PIPELINE.md) — `docs/DUAL_TEACHER_ARENA_PIPELINE.md` · 4059 bytes
+- [ENGINEERING_CONVENTIONS.md](../docs/ENGINEERING_CONVENTIONS.md) — `docs/ENGINEERING_CONVENTIONS.md` · 2120 bytes
+- [BUDDY_AGENTIC_WORKBENCH_REVIEW_ENGINE_2026-12-14.md](../docs/engineering/BUDDY_AGENTIC_WORKBENCH_REVIEW_ENGINE_2026-12-14.md) — `docs/engineering/BUDDY_AGENTIC_WORKBENCH_REVIEW_ENGINE_2026-12-14.md` · 3709 bytes
+- [BUDDY_AUTONOMOUS_ENGINEERING_FLEET_RECOVERY_ADOPTION_2026-12-14.md](../docs/engineering/BUDDY_AUTONOMOUS_ENGINEERING_FLEET_RECOVERY_ADOPTION_2026-12-14.md) — `docs/engineering/BUDDY_AUTONOMOUS_ENGINEERING_FLEET_RECOVERY_ADOPTION_2026-12-14.md` · 15344 bytes
+- [BUDDY_CHAT_RUNTIME_P0_FINDINGS.md](../docs/engineering/BUDDY_CHAT_RUNTIME_P0_FINDINGS.md) — `docs/engineering/BUDDY_CHAT_RUNTIME_P0_FINDINGS.md` · 8296 bytes
+- [BUDDY_CREATOR_RELEASE_GATES.md](../docs/engineering/BUDDY_CREATOR_RELEASE_GATES.md) — `docs/engineering/BUDDY_CREATOR_RELEASE_GATES.md` · 3143 bytes
+- [BUDDY_DAILY_CAPABILITY_AUDIT.md](../docs/engineering/BUDDY_DAILY_CAPABILITY_AUDIT.md) — `docs/engineering/BUDDY_DAILY_CAPABILITY_AUDIT.md` · 1649 bytes
+- [BUDDY_DATA_SOVEREIGNTY_AND_CREATOR_ECONOMY.md](../docs/engineering/BUDDY_DATA_SOVEREIGNTY_AND_CREATOR_ECONOMY.md) — `docs/engineering/BUDDY_DATA_SOVEREIGNTY_AND_CREATOR_ECONOMY.md` · 3671 bytes
+- [BUILDER_BOT_FAILURE_TAXONOMY_2026-12-14.md](../docs/engineering/BUILDER_BOT_FAILURE_TAXONOMY_2026-12-14.md) — `docs/engineering/BUILDER_BOT_FAILURE_TAXONOMY_2026-12-14.md` · 4912 bytes
+- [COMMITTED_TREE_PRE_PUSH.md](../docs/engineering/COMMITTED_TREE_PRE_PUSH.md) — `docs/engineering/COMMITTED_TREE_PRE_PUSH.md` · 2750 bytes
+- [DREAMCO_BUDDY_MASTER_CLEANUP_AUDIT_2026-12-03.md](../docs/engineering/DREAMCO_BUDDY_MASTER_CLEANUP_AUDIT_2026-12-03.md) — `docs/engineering/DREAMCO_BUDDY_MASTER_CLEANUP_AUDIT_2026-12-03.md` · 36279 bytes
+- [DREAMCO_DAILY_PORTFOLIO_SCAN_AND_BOOTCAMP.md](../docs/engineering/DREAMCO_DAILY_PORTFOLIO_SCAN_AND_BOOTCAMP.md) — `docs/engineering/DREAMCO_DAILY_PORTFOLIO_SCAN_AND_BOOTCAMP.md` · 13857 bytes
+- [DREAMCO_END_TO_END_PRODUCTION_READINESS_PLAN_2026-12-03.md](../docs/engineering/DREAMCO_END_TO_END_PRODUCTION_READINESS_PLAN_2026-12-03.md) — `docs/engineering/DREAMCO_END_TO_END_PRODUCTION_READINESS_PLAN_2026-12-03.md` · 18068 bytes
+- [DREAMCO_ENTERPRISE_REPAIR_PLAN_2026-11-25.md](../docs/engineering/DREAMCO_ENTERPRISE_REPAIR_PLAN_2026-11-25.md) — `docs/engineering/DREAMCO_ENTERPRISE_REPAIR_PLAN_2026-11-25.md` · 11436 bytes
+- [DREAMCO_PROJECT_CHAT_CORPUS.md](../docs/engineering/DREAMCO_PROJECT_CHAT_CORPUS.md) — `docs/engineering/DREAMCO_PROJECT_CHAT_CORPUS.md` · 46452 bytes
+- [FAILURE_REGISTRY.md](../docs/engineering/FAILURE_REGISTRY.md) — `docs/engineering/FAILURE_REGISTRY.md` · 11504 bytes
+- [MARKDOWN_AND_AGENT_INSTRUCTION_STANDARDS.md](../docs/engineering/MARKDOWN_AND_AGENT_INSTRUCTION_STANDARDS.md) — `docs/engineering/MARKDOWN_AND_AGENT_INSTRUCTION_STANDARDS.md` · 5676 bytes
+- [PR_RECONCILIATION_LEDGER_2026-11-26.md](../docs/engineering/PR_RECONCILIATION_LEDGER_2026-11-26.md) — `docs/engineering/PR_RECONCILIATION_LEDGER_2026-11-26.md` · 14609 bytes
+- [PR_RECONCILIATION_LEDGER.md](../docs/engineering/PR_RECONCILIATION_LEDGER.md) — `docs/engineering/PR_RECONCILIATION_LEDGER.md` · 26616 bytes
+- [PYTEST_VSCODE_DISCOVERY.md](../docs/engineering/PYTEST_VSCODE_DISCOVERY.md) — `docs/engineering/PYTEST_VSCODE_DISCOVERY.md` · 5284 bytes
+- [FAST_TRACK_MASTERY.md](../docs/FAST_TRACK_MASTERY.md) — `docs/FAST_TRACK_MASTERY.md` · 3301 bytes
+- [FLEET_ONE_WEEK_BUILD_PLAN.md](../docs/FLEET_ONE_WEEK_BUILD_PLAN.md) — `docs/FLEET_ONE_WEEK_BUILD_PLAN.md` · 4601 bytes
+- [FOUNDRY_GPU_AND_DISTILLATION.md](../docs/FOUNDRY_GPU_AND_DISTILLATION.md) — `docs/FOUNDRY_GPU_AND_DISTILLATION.md` · 3882 bytes
+- [FOUNDRY_RUN_TICKETS.md](../docs/FOUNDRY_RUN_TICKETS.md) — `docs/FOUNDRY_RUN_TICKETS.md` · 3439 bytes
+- [FOUNDRY_SELF_PLAY_PIPELINE.md](../docs/FOUNDRY_SELF_PLAY_PIPELINE.md) — `docs/FOUNDRY_SELF_PLAY_PIPELINE.md` · 6193 bytes
+- [FOUNDRY_TOKENIZER_PRETRAIN_POSTTRAIN.md](../docs/FOUNDRY_TOKENIZER_PRETRAIN_POSTTRAIN.md) — `docs/FOUNDRY_TOKENIZER_PRETRAIN_POSTTRAIN.md` · 12035 bytes
+- [FOUR_LANGUAGE_ARENA.md](../docs/FOUR_LANGUAGE_ARENA.md) — `docs/FOUR_LANGUAGE_ARENA.md` · 9969 bytes
+- [FREE_FIRST_LEARNING_POLICY.md](../docs/FREE_FIRST_LEARNING_POLICY.md) — `docs/FREE_FIRST_LEARNING_POLICY.md` · 2173 bytes
+- [FREECODECAMP_COMPLETE_BUDDY_LEARNING_PATH.md](../docs/FREECODECAMP_COMPLETE_BUDDY_LEARNING_PATH.md) — `docs/FREECODECAMP_COMPLETE_BUDDY_LEARNING_PATH.md` · 23552 bytes
+- [FREECODECAMP_GITHUB_CURRICULUM_INGESTION.md](../docs/FREECODECAMP_GITHUB_CURRICULUM_INGESTION.md) — `docs/FREECODECAMP_GITHUB_CURRICULUM_INGESTION.md` · 4173 bytes
+- [FREECODECAMP_PROVISIONAL_DIVISION_QUEUES.md](../docs/FREECODECAMP_PROVISIONAL_DIVISION_QUEUES.md) — `docs/FREECODECAMP_PROVISIONAL_DIVISION_QUEUES.md` · 1346 bytes
+- [FREECODECAMP_TRANSCRIPT_RIGHTS_AND_WEEKLY_TESTS.md](../docs/FREECODECAMP_TRANSCRIPT_RIGHTS_AND_WEEKLY_TESTS.md) — `docs/FREECODECAMP_TRANSCRIPT_RIGHTS_AND_WEEKLY_TESTS.md` · 2577 bytes
+- [FREECODECAMP_YOUTUBE_LEARNING_LIBRARY.md](../docs/FREECODECAMP_YOUTUBE_LEARNING_LIBRARY.md) — `docs/FREECODECAMP_YOUTUBE_LEARNING_LIBRARY.md` · 2887 bytes
+- [FRONTIER_CLAIM_TRUST_GATES.md](../docs/FRONTIER_CLAIM_TRUST_GATES.md) — `docs/FRONTIER_CLAIM_TRUST_GATES.md` · 1418 bytes
+- [FRONTIER_EVIDENCE_PLAN_2026.md](../docs/FRONTIER_EVIDENCE_PLAN_2026.md) — `docs/FRONTIER_EVIDENCE_PLAN_2026.md` · 3768 bytes
+- [FRONTIER_SUPERBOT_LOOP.md](../docs/FRONTIER_SUPERBOT_LOOP.md) — `docs/FRONTIER_SUPERBOT_LOOP.md` · 2938 bytes
+- [FULL_SYSTEM_CERTIFICATION_AND_HOLDOUT_VALIDATION.md](../docs/FULL_SYSTEM_CERTIFICATION_AND_HOLDOUT_VALIDATION.md) — `docs/FULL_SYSTEM_CERTIFICATION_AND_HOLDOUT_VALIDATION.md` · 5738 bytes
+- [GAIN_PRODUCTION_PIPELINE_PLAN.md](../docs/GAIN_PRODUCTION_PIPELINE_PLAN.md) — `docs/GAIN_PRODUCTION_PIPELINE_PLAN.md` · 2483 bytes
+- [GEOMETRIC_REASONING.md](../docs/GEOMETRIC_REASONING.md) — `docs/GEOMETRIC_REASONING.md` · 2459 bytes
+- [GITHUB_ACTIONS_CONSOLIDATION.md](../docs/GITHUB_ACTIONS_CONSOLIDATION.md) — `docs/GITHUB_ACTIONS_CONSOLIDATION.md` · 3484 bytes
+- [GITHUB_FIRST_PERSONAL_AI_SETUP.md](../docs/GITHUB_FIRST_PERSONAL_AI_SETUP.md) — `docs/GITHUB_FIRST_PERSONAL_AI_SETUP.md` · 3730 bytes
+- [GITHUB_MODEL_REPOSITORY.md](../docs/GITHUB_MODEL_REPOSITORY.md) — `docs/GITHUB_MODEL_REPOSITORY.md` · 6434 bytes
+- [GITHUB_PAGES_UNIVERSE_LINK_PLAN.md](../docs/GITHUB_PAGES_UNIVERSE_LINK_PLAN.md) — `docs/GITHUB_PAGES_UNIVERSE_LINK_PLAN.md` · 3672 bytes
+- [GITHUB_SAFE_REPAIR_FOUNDATION.md](../docs/GITHUB_SAFE_REPAIR_FOUNDATION.md) — `docs/GITHUB_SAFE_REPAIR_FOUNDATION.md` · 7105 bytes
+- [GLOBAL_AI_SOURCES_FLOW_SPEC.md](../docs/GLOBAL_AI_SOURCES_FLOW_SPEC.md) — `docs/GLOBAL_AI_SOURCES_FLOW_SPEC.md` · 2686 bytes
+- [GLOBAL_GOVERNMENT_IMPROVEMENT_PROGRAM.md](../docs/GLOBAL_GOVERNMENT_IMPROVEMENT_PROGRAM.md) — `docs/GLOBAL_GOVERNMENT_IMPROVEMENT_PROGRAM.md` · 4038 bytes
+- [GOLDEN_DIVISION_BLUEPRINT.md](../docs/GOLDEN_DIVISION_BLUEPRINT.md) — `docs/GOLDEN_DIVISION_BLUEPRINT.md` · 7763 bytes
+- [CI_CD_ENGINEERING_ROADMAP.md](../docs/governance/CI_CD_ENGINEERING_ROADMAP.md) — `docs/governance/CI_CD_ENGINEERING_ROADMAP.md` · 9252 bytes
+- [PR_REVIEW_AND_MR_TRIAGE.md](../docs/governance/PR_REVIEW_AND_MR_TRIAGE.md) — `docs/governance/PR_REVIEW_AND_MR_TRIAGE.md` · 1925 bytes
+- [GPU_TRAINING_FACTORY.md](../docs/GPU_TRAINING_FACTORY.md) — `docs/GPU_TRAINING_FACTORY.md` · 5450 bytes
+- [GREENKEEPER_AUTOBUILDER.md](../docs/GREENKEEPER_AUTOBUILDER.md) — `docs/GREENKEEPER_AUTOBUILDER.md` · 2250 bytes
+- [GROK_CAPABILITIES_FOR_DREAMCO.md](../docs/GROK_CAPABILITIES_FOR_DREAMCO.md) — `docs/GROK_CAPABILITIES_FOR_DREAMCO.md` · 6185 bytes
+- [GROK_TEACHES_BUDDY_SYLLABUS_v0.md](../docs/GROK_TEACHES_BUDDY_SYLLABUS_v0.md) — `docs/GROK_TEACHES_BUDDY_SYLLABUS_v0.md` · 6182 bytes
+- [HF_PIN_MATRIX.md](../docs/hf/HF_PIN_MATRIX.md) — `docs/hf/HF_PIN_MATRIX.md` · 2433 bytes
+- [HUGGINGFACE_MASTERY_PLAN.md](../docs/HUGGINGFACE_MASTERY_PLAN.md) — `docs/HUGGINGFACE_MASTERY_PLAN.md` · 5603 bytes
+- [IMAGE_DISTILLATION.md](../docs/IMAGE_DISTILLATION.md) — `docs/IMAGE_DISTILLATION.md` · 3775 bytes
+- [IMPLEMENTATION_ENVIRONMENT_MATRIX.md](../docs/IMPLEMENTATION_ENVIRONMENT_MATRIX.md) — `docs/IMPLEMENTATION_ENVIRONMENT_MATRIX.md` · 8527 bytes
+- [index.md](../docs/index.md) — `docs/index.md` · 3766 bytes
+- [BUDDY_RESOURCE_INTAKE.md](../docs/institute/BUDDY_RESOURCE_INTAKE.md) — `docs/institute/BUDDY_RESOURCE_INTAKE.md` · 3681 bytes
+- [COMPETITIVE_MODEL_LAB.md](../docs/institute/COMPETITIVE_MODEL_LAB.md) — `docs/institute/COMPETITIVE_MODEL_LAB.md` · 8144 bytes
+- [VERIFIED_45M_ARTIFACT_CONTRACT.md](../docs/institute/VERIFIED_45M_ARTIFACT_CONTRACT.md) — `docs/institute/VERIFIED_45M_ARTIFACT_CONTRACT.md` · 1363 bytes
+- [IP_AUDIT_AND_GIT_HOOKS.md](../docs/IP_AUDIT_AND_GIT_HOOKS.md) — `docs/IP_AUDIT_AND_GIT_HOOKS.md` · 3538 bytes
+- [ISOLATED_CAPABILITY_EXECUTION.md](../docs/ISOLATED_CAPABILITY_EXECUTION.md) — `docs/ISOLATED_CAPABILITY_EXECUTION.md` · 1710 bytes
+- [ISSUE_CATALOG.md](../docs/ISSUE_CATALOG.md) — `docs/ISSUE_CATALOG.md` · 2914 bytes
+- [ISSUE_ROOT_CAUSE_AUDIT_2026-12.md](../docs/ISSUE_ROOT_CAUSE_AUDIT_2026-12.md) — `docs/ISSUE_ROOT_CAUSE_AUDIT_2026-12.md` · 11126 bytes
+- [K12_CURRICULUM_MAP_README.md](../docs/k12/K12_CURRICULUM_MAP_README.md) — `docs/k12/K12_CURRICULUM_MAP_README.md` · 917 bytes
+- [LANGUAGE_ARENA_REFERENCE_KERNELS.md](../docs/LANGUAGE_ARENA_REFERENCE_KERNELS.md) — `docs/LANGUAGE_ARENA_REFERENCE_KERNELS.md` · 2503 bytes
+- [LAPTOP_VR_ARCHITECTURE.md](../docs/LAPTOP_VR_ARCHITECTURE.md) — `docs/LAPTOP_VR_ARCHITECTURE.md` · 2181 bytes
+- [BUDDY_ADAPTIVE_SPACED_REPETITION.md](../docs/learning/BUDDY_ADAPTIVE_SPACED_REPETITION.md) — `docs/learning/BUDDY_ADAPTIVE_SPACED_REPETITION.md` · 4256 bytes
+- [LEGACY_BOT_LINEAGE_AND_DIVISION_MAP.md](../docs/LEGACY_BOT_LINEAGE_AND_DIVISION_MAP.md) — `docs/LEGACY_BOT_LINEAGE_AND_DIVISION_MAP.md` · 2341 bytes
+- [LOCAL_BACKEND.md](../docs/LOCAL_BACKEND.md) — `docs/LOCAL_BACKEND.md` · 593 bytes
+- [LOCAL_BUDDY_MODEL_BLUEPRINT.md](../docs/LOCAL_BUDDY_MODEL_BLUEPRINT.md) — `docs/LOCAL_BUDDY_MODEL_BLUEPRINT.md` · 3158 bytes
+- [LOCAL_MODEL_WEIGHT_DISTRIBUTION.md](../docs/LOCAL_MODEL_WEIGHT_DISTRIBUTION.md) — `docs/LOCAL_MODEL_WEIGHT_DISTRIBUTION.md` · 3547 bytes
+- [local-command-center.md](../docs/local-command-center.md) — `docs/local-command-center.md` · 1014 bytes
+- [MARKDOWN_CATEGORY_INDEX.md](../docs/MARKDOWN_CATEGORY_INDEX.md) — `docs/MARKDOWN_CATEGORY_INDEX.md` · 210275 bytes
+- [MARKDOWN_DOCUMENTATION_CATALOG.md](../docs/MARKDOWN_DOCUMENTATION_CATALOG.md) — `docs/MARKDOWN_DOCUMENTATION_CATALOG.md` · 245065 bytes
+- [MARKDOWN_PRESERVATION_AND_STATUS_RULES.md](../docs/MARKDOWN_PRESERVATION_AND_STATUS_RULES.md) — `docs/MARKDOWN_PRESERVATION_AND_STATUS_RULES.md` · 3371 bytes
+- [MARKDOWN_REQUIREMENTS_AUDIT.md](../docs/MARKDOWN_REQUIREMENTS_AUDIT.md) — `docs/MARKDOWN_REQUIREMENTS_AUDIT.md` · 3013 bytes
+- [MARKDOWN_TO_CAPABILITY_COMPILER.md](../docs/MARKDOWN_TO_CAPABILITY_COMPILER.md) — `docs/MARKDOWN_TO_CAPABILITY_COMPILER.md` · 3255 bytes
+- [MARKDOWN_TO_CODE_TRACEABILITY_INVENTORY.md](../docs/MARKDOWN_TO_CODE_TRACEABILITY_INVENTORY.md) — `docs/MARKDOWN_TO_CODE_TRACEABILITY_INVENTORY.md` · 20263 bytes
+- [MASTER_COMPLETION_PLAN_2026-11-28.md](../docs/MASTER_COMPLETION_PLAN_2026-11-28.md) — `docs/MASTER_COMPLETION_PLAN_2026-11-28.md` · 12610 bytes
+- [MASTER_PLAN.md](../docs/MASTER_PLAN.md) — `docs/MASTER_PLAN.md` · 8744 bytes
+- [MASTER_TEACHER_EVIDENCE_GATE.md](../docs/MASTER_TEACHER_EVIDENCE_GATE.md) — `docs/MASTER_TEACHER_EVIDENCE_GATE.md` · 2146 bytes
+- [MASTERBOT_45_DOMAIN_CROSSWALK.md](../docs/MASTERBOT_45_DOMAIN_CROSSWALK.md) — `docs/MASTERBOT_45_DOMAIN_CROSSWALK.md` · 2637 bytes
+- [MASTERBOT_DIVISION_BRIDGE.md](../docs/MASTERBOT_DIVISION_BRIDGE.md) — `docs/MASTERBOT_DIVISION_BRIDGE.md` · 3087 bytes
+- [MEDIA_FOUNDRY.md](../docs/MEDIA_FOUNDRY.md) — `docs/MEDIA_FOUNDRY.md` · 2778 bytes
+- [MEDIA_GAME_CAPABILITY_ROADMAP.md](../docs/MEDIA_GAME_CAPABILITY_ROADMAP.md) — `docs/MEDIA_GAME_CAPABILITY_ROADMAP.md` · 2566 bytes
+- [media-to-game-mastery.md](../docs/media-to-game-mastery.md) — `docs/media-to-game-mastery.md` · 2128 bytes
+- [MODEL_FORGE_GRPO_AND_INFERENCE.md](../docs/MODEL_FORGE_GRPO_AND_INFERENCE.md) — `docs/MODEL_FORGE_GRPO_AND_INFERENCE.md` · 7574 bytes
+- [MODEL_LAB_BENCHMARK_SCHEMA.md](../docs/MODEL_LAB_BENCHMARK_SCHEMA.md) — `docs/MODEL_LAB_BENCHMARK_SCHEMA.md` · 1202 bytes
+- [MODEL_LAB_FOR_USERS.md](../docs/MODEL_LAB_FOR_USERS.md) — `docs/MODEL_LAB_FOR_USERS.md` · 2008 bytes
+- [MODEL_PROSPECTUS_AND_COMPARISON_PLAN.md](../docs/MODEL_PROSPECTUS_AND_COMPARISON_PLAN.md) — `docs/MODEL_PROSPECTUS_AND_COMPARISON_PLAN.md` · 3866 bytes
+- [MODEL_WEIGHTS_AND_PROVIDER_CONNECTIVITY.md](../docs/MODEL_WEIGHTS_AND_PROVIDER_CONNECTIVITY.md) — `docs/MODEL_WEIGHTS_AND_PROVIDER_CONNECTIVITY.md` · 6325 bytes
+- [MODERNIZATION_EXECUTION_PLAN.md](../docs/MODERNIZATION_EXECUTION_PLAN.md) — `docs/MODERNIZATION_EXECUTION_PLAN.md` · 3899 bytes
+- [multimodal-learning-fabric.md](../docs/multimodal-learning-fabric.md) — `docs/multimodal-learning-fabric.md` · 1050 bytes
+- [NEW_BOT_AUTO_ROUTING.md](../docs/NEW_BOT_AUTO_ROUTING.md) — `docs/NEW_BOT_AUTO_ROUTING.md` · 2181 bytes
+- [NEXT_100_DEEP_REPO_UPGRADES.md](../docs/NEXT_100_DEEP_REPO_UPGRADES.md) — `docs/NEXT_100_DEEP_REPO_UPGRADES.md` · 9851 bytes
+- [NEXT_100_OWNER_UPGRADES.md](../docs/NEXT_100_OWNER_UPGRADES.md) — `docs/NEXT_100_OWNER_UPGRADES.md` · 10230 bytes
+- [NOTES_ORGANIZATION.md](../docs/NOTES_ORGANIZATION.md) — `docs/NOTES_ORGANIZATION.md` · 4093 bytes
+- [nvidia-video-mastery-bot.md](../docs/nvidia-video-mastery-bot.md) — `docs/nvidia-video-mastery-bot.md` · 2880 bytes
+- [OFFLINE_FIRST_LOCAL_RUNTIME.md](../docs/OFFLINE_FIRST_LOCAL_RUNTIME.md) — `docs/OFFLINE_FIRST_LOCAL_RUNTIME.md` · 2004 bytes
+- [OPEN_SOURCE_ADVANCEMENT_PROGRAM.md](../docs/OPEN_SOURCE_ADVANCEMENT_PROGRAM.md) — `docs/OPEN_SOURCE_ADVANCEMENT_PROGRAM.md` · 2108 bytes
+- [ORIGINAL_COURSE_GENERATION_AND_MASTERY.md](../docs/ORIGINAL_COURSE_GENERATION_AND_MASTERY.md) — `docs/ORIGINAL_COURSE_GENERATION_AND_MASTERY.md` · 5696 bytes
+- [PAGES_COPY_PASTE.md](../docs/PAGES_COPY_PASTE.md) — `docs/PAGES_COPY_PASTE.md` · 883 bytes
+- [PASS_ALL_500_BENCHMARKS.md](../docs/PASS_ALL_500_BENCHMARKS.md) — `docs/PASS_ALL_500_BENCHMARKS.md` · 2723 bytes
+- [PERSONA_STUDIO_CAP11_INTEGRATION.md](../docs/PERSONA_STUDIO_CAP11_INTEGRATION.md) — `docs/PERSONA_STUDIO_CAP11_INTEGRATION.md` · 7057 bytes
+- [PLAN_MODEL_ACCESS.md](../docs/PLAN_MODEL_ACCESS.md) — `docs/PLAN_MODEL_ACCESS.md` · 11887 bytes
+- [plan-study-skills-os.md](../docs/plans/plan-study-skills-os.md) — `docs/plans/plan-study-skills-os.md` · 2553 bytes
+- [PR_INTEGRATION_LEDGER_2026-08-12.md](../docs/PR_INTEGRATION_LEDGER_2026-08-12.md) — `docs/PR_INTEGRATION_LEDGER_2026-08-12.md` · 6594 bytes
+- [PR_REBUILD_PROCESS.md](../docs/PR_REBUILD_PROCESS.md) — `docs/PR_REBUILD_PROCESS.md` · 621 bytes
+- [PR_REVIEW_CODERABBIT_PARITY.md](../docs/PR_REVIEW_CODERABBIT_PARITY.md) — `docs/PR_REVIEW_CODERABBIT_PARITY.md` · 6045 bytes
+- [PR_REVIEW_DECISION_PROTOCOL.md](../docs/PR_REVIEW_DECISION_PROTOCOL.md) — `docs/PR_REVIEW_DECISION_PROTOCOL.md` · 2042 bytes
+- [PRODUCT_ENGINEERING_STANDARD.md](../docs/PRODUCT_ENGINEERING_STANDARD.md) — `docs/PRODUCT_ENGINEERING_STANDARD.md` · 2241 bytes
+- [DREAMCO_DATASET_STUDIO_AND_MARKETPLACE.md](../docs/product/DREAMCO_DATASET_STUDIO_AND_MARKETPLACE.md) — `docs/product/DREAMCO_DATASET_STUDIO_AND_MARKETPLACE.md` · 8294 bytes
+- [DREAMCO_MODEL_STUDIO_AND_MARKETPLACE.md](../docs/product/DREAMCO_MODEL_STUDIO_AND_MARKETPLACE.md) — `docs/product/DREAMCO_MODEL_STUDIO_AND_MARKETPLACE.md` · 21768 bytes
+- [DREAMCO_SUBJECT_LIBRARY_EDITOR.md](../docs/product/DREAMCO_SUBJECT_LIBRARY_EDITOR.md) — `docs/product/DREAMCO_SUBJECT_LIBRARY_EDITOR.md` · 2278 bytes
+- [PRODUCTION_GREENKEEPER.md](../docs/PRODUCTION_GREENKEEPER.md) — `docs/PRODUCTION_GREENKEEPER.md` · 1342 bytes
+- [PRODUCTION_PUSH_GUIDE.md](../docs/PRODUCTION_PUSH_GUIDE.md) — `docs/PRODUCTION_PUSH_GUIDE.md` · 2117 bytes
+- [PRODUCTION_READINESS_AREA_EVIDENCE.md](../docs/PRODUCTION_READINESS_AREA_EVIDENCE.md) — `docs/PRODUCTION_READINESS_AREA_EVIDENCE.md` · 1103 bytes
+- [PRODUCTION_READINESS_EXECUTION_PLAN.md](../docs/PRODUCTION_READINESS_EXECUTION_PLAN.md) — `docs/PRODUCTION_READINESS_EXECUTION_PLAN.md` · 38343 bytes
+- [PRODUCTION_READINESS_MASTER_PLAN.md](../docs/PRODUCTION_READINESS_MASTER_PLAN.md) — `docs/PRODUCTION_READINESS_MASTER_PLAN.md` · 4157 bytes
+- [PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md](../docs/PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md) — `docs/PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md` · 11471 bytes
+- [2026-12-05-last-ten-chats-production-closure-plan.md](../docs/production/2026-12-05-last-ten-chats-production-closure-plan.md) — `docs/production/2026-12-05-last-ten-chats-production-closure-plan.md` · 46100 bytes
+- [PROPOSED_65_LANE_CURRICULUM_GENERATOR.md](../docs/PROPOSED_65_LANE_CURRICULUM_GENERATOR.md) — `docs/PROPOSED_65_LANE_CURRICULUM_GENERATOR.md` · 1987 bytes
+- [PROPRIETARY_OWNERSHIP_AND_RIGHTS_GOVERNANCE.md](../docs/PROPRIETARY_OWNERSHIP_AND_RIGHTS_GOVERNANCE.md) — `docs/PROPRIETARY_OWNERSHIP_AND_RIGHTS_GOVERNANCE.md` · 3563 bytes
+- [BUDDY_PUBLIC_DEVELOPMENT.md](../docs/public_development/BUDDY_PUBLIC_DEVELOPMENT.md) — `docs/public_development/BUDDY_PUBLIC_DEVELOPMENT.md` · 7128 bytes
+- [PUBLIC_DISCOVERY_AND_INDEXING.md](../docs/PUBLIC_DISCOVERY_AND_INDEXING.md) — `docs/PUBLIC_DISCOVERY_AND_INDEXING.md` · 5463 bytes
+- [PUBLIC_GITHUB_PAGES_MASTER_DASHBOARD.md](../docs/PUBLIC_GITHUB_PAGES_MASTER_DASHBOARD.md) — `docs/PUBLIC_GITHUB_PAGES_MASTER_DASHBOARD.md` · 4485 bytes
+- [DREAMCO_LEARNING_PR_CICD_STANDARD.md](../docs/QUALITY/DREAMCO_LEARNING_PR_CICD_STANDARD.md) — `docs/QUALITY/DREAMCO_LEARNING_PR_CICD_STANDARD.md` · 6377 bytes
+- [READINESS_GATE_PLAN.md](../docs/READINESS_GATE_PLAN.md) — `docs/READINESS_GATE_PLAN.md` · 2321 bytes
+- [README.md](../docs/README.md) — `docs/README.md` · 10122 bytes
+- [REAL_ESTATE_MOTIVATED_SELLER_SIGNAL_POLICY.md](../docs/REAL_ESTATE_MOTIVATED_SELLER_SIGNAL_POLICY.md) — `docs/REAL_ESTATE_MOTIVATED_SELLER_SIGNAL_POLICY.md` · 3139 bytes
+- [BUDDY_REAL_ESTATE_DEVELOPMENT.md](../docs/real_estate/BUDDY_REAL_ESTATE_DEVELOPMENT.md) — `docs/real_estate/BUDDY_REAL_ESTATE_DEVELOPMENT.md` · 6947 bytes
+- [reality-simulation-engine.md](../docs/reality-simulation-engine.md) — `docs/reality-simulation-engine.md` · 1234 bytes
+- [REASONING_EFFICIENCY_AND_AI_COURSE_SYSTEM.md](../docs/REASONING_EFFICIENCY_AND_AI_COURSE_SYSTEM.md) — `docs/REASONING_EFFICIENCY_AND_AI_COURSE_SYSTEM.md` · 2158 bytes
+- [REPO_SENTINEL.md](../docs/REPO_SENTINEL.md) — `docs/REPO_SENTINEL.md` · 2338 bytes
+- [REPOSITORY_BENCHMARK_ARTIFACT_DISCOVERY.md](../docs/REPOSITORY_BENCHMARK_ARTIFACT_DISCOVERY.md) — `docs/REPOSITORY_BENCHMARK_ARTIFACT_DISCOVERY.md` · 955 bytes
+- [REPOSITORY_CAPABILITY_INTEGRATION_MATRIX.md](../docs/REPOSITORY_CAPABILITY_INTEGRATION_MATRIX.md) — `docs/REPOSITORY_CAPABILITY_INTEGRATION_MATRIX.md` · 4625 bytes
+- [REPOSITORY_DOCUMENTATION_STATUS_STANDARD.md](../docs/REPOSITORY_DOCUMENTATION_STATUS_STANDARD.md) — `docs/REPOSITORY_DOCUMENTATION_STATUS_STANDARD.md` · 1882 bytes
+- [REPOSITORY_GOVERNANCE.md](../docs/REPOSITORY_GOVERNANCE.md) — `docs/REPOSITORY_GOVERNANCE.md` · 2569 bytes
+- [REPOSITORY_HEALTH_REPAIR_RUNBOOK.md](../docs/REPOSITORY_HEALTH_REPAIR_RUNBOOK.md) — `docs/REPOSITORY_HEALTH_REPAIR_RUNBOOK.md` · 1861 bytes
+- [REPOSITORY_IMPLEMENTATION_QUALITY_GATE.md](../docs/REPOSITORY_IMPLEMENTATION_QUALITY_GATE.md) — `docs/REPOSITORY_IMPLEMENTATION_QUALITY_GATE.md` · 1404 bytes
+- [REPOSITORY_IMPROVEMENT_SUGGESTIONS.md](../docs/REPOSITORY_IMPROVEMENT_SUGGESTIONS.md) — `docs/REPOSITORY_IMPROVEMENT_SUGGESTIONS.md` · 9037 bytes
+- [REPOSITORY_OWNER_GUIDE.md](../docs/REPOSITORY_OWNER_GUIDE.md) — `docs/REPOSITORY_OWNER_GUIDE.md` · 11700 bytes
+- [REPOSITORY_PROBLEM_CATALOG_2026-12-09.md](../docs/REPOSITORY_PROBLEM_CATALOG_2026-12-09.md) — `docs/REPOSITORY_PROBLEM_CATALOG_2026-12-09.md` · 37868 bytes
+- [REPOSITORY_STATUS_AND_TESTING_GUIDE.md](../docs/REPOSITORY_STATUS_AND_TESTING_GUIDE.md) — `docs/REPOSITORY_STATUS_AND_TESTING_GUIDE.md` · 19196 bytes
+- [repository-scan-update-pr.md](../docs/repository-scan-update-pr.md) — `docs/repository-scan-update-pr.md` · 485 bytes
+- [repository-scan-update-standard-v2.md](../docs/repository-scan-update-standard-v2.md) — `docs/repository-scan-update-standard-v2.md` · 454 bytes
+- [repository-scan-update-standard.md](../docs/repository-scan-update-standard.md) — `docs/repository-scan-update-standard.md` · 843 bytes
+- [REVENUE_ENGINE_GOVERNANCE.md](../docs/REVENUE_ENGINE_GOVERNANCE.md) — `docs/REVENUE_ENGINE_GOVERNANCE.md` · 4014 bytes
+- [REVERSE_ENGINEERING_CLEAN_ROOM.md](../docs/REVERSE_ENGINEERING_CLEAN_ROOM.md) — `docs/REVERSE_ENGINEERING_CLEAN_ROOM.md` · 2322 bytes
+- [RUNTIME_HEALTH_AND_READINESS.md](../docs/RUNTIME_HEALTH_AND_READINESS.md) — `docs/RUNTIME_HEALTH_AND_READINESS.md` · 868 bytes
+- [SCIENCE_MEDICINE_COLLEGE_ROBOTICS_INGESTION.md](../docs/SCIENCE_MEDICINE_COLLEGE_ROBOTICS_INGESTION.md) — `docs/SCIENCE_MEDICINE_COLLEGE_ROBOTICS_INGESTION.md` · 2878 bytes
+- [FULL_SYSTEM_CERTIFICATION_EVIDENCE_GATES.md](../docs/security/FULL_SYSTEM_CERTIFICATION_EVIDENCE_GATES.md) — `docs/security/FULL_SYSTEM_CERTIFICATION_EVIDENCE_GATES.md` · 1215 bytes
+- [MODEL_TRAINING_AUTHORIZATION.md](../docs/security/MODEL_TRAINING_AUTHORIZATION.md) — `docs/security/MODEL_TRAINING_AUTHORIZATION.md` · 2034 bytes
+- [SECRET_STORE.md](../docs/security/SECRET_STORE.md) — `docs/security/SECRET_STORE.md` · 1666 bytes
+- [SELF_CONTAINED_LOCAL_BOOTCAMP.md](../docs/SELF_CONTAINED_LOCAL_BOOTCAMP.md) — `docs/SELF_CONTAINED_LOCAL_BOOTCAMP.md` · 4254 bytes
+- [SELF_CONTAINED_LOCAL_FOUNDRY.md](../docs/SELF_CONTAINED_LOCAL_FOUNDRY.md) — `docs/SELF_CONTAINED_LOCAL_FOUNDRY.md` · 3845 bytes
+- [SPECIALIST_REPOSITORY_ACCESS.md](../docs/SPECIALIST_REPOSITORY_ACCESS.md) — `docs/SPECIALIST_REPOSITORY_ACCESS.md` · 1589 bytes
+- [SPECIALIST_REPOSITORY_FEDERATION.md](../docs/SPECIALIST_REPOSITORY_FEDERATION.md) — `docs/SPECIALIST_REPOSITORY_FEDERATION.md` · 5650 bytes
+- [STARTUP_FACTORY.md](../docs/STARTUP_FACTORY.md) — `docs/STARTUP_FACTORY.md` · 3064 bytes
+- [subject-ai-productivity-mastery.md](../docs/subject-ai-productivity-mastery.md) — `docs/subject-ai-productivity-mastery.md` · 1816 bytes
+- [SUPERBOT_AGENT_ECONOMY.md](../docs/SUPERBOT_AGENT_ECONOMY.md) — `docs/SUPERBOT_AGENT_ECONOMY.md` · 1633 bytes
+- [SUPERBOT_COGNITIVE_MATURITY_MODEL.md](../docs/SUPERBOT_COGNITIVE_MATURITY_MODEL.md) — `docs/SUPERBOT_COGNITIVE_MATURITY_MODEL.md` · 1659 bytes
+- [SUPERBOT_META_ORCHESTRATOR.md](../docs/SUPERBOT_META_ORCHESTRATOR.md) — `docs/SUPERBOT_META_ORCHESTRATOR.md` · 1963 bytes
+- [SUPERBOT_MIGRATION_CHECKLIST.md](../docs/SUPERBOT_MIGRATION_CHECKLIST.md) — `docs/SUPERBOT_MIGRATION_CHECKLIST.md` · 2047 bytes
+- [SUPERBOT_MIGRATION_PLAN.md](../docs/SUPERBOT_MIGRATION_PLAN.md) — `docs/SUPERBOT_MIGRATION_PLAN.md` · 5167 bytes
+- [SUPERBOT_REBUILD_BLUEPRINT.md](../docs/SUPERBOT_REBUILD_BLUEPRINT.md) — `docs/SUPERBOT_REBUILD_BLUEPRINT.md` · 2976 bytes
+- [SUPERBOT_SELF_DISCOVERY_SYSTEM.md](../docs/SUPERBOT_SELF_DISCOVERY_SYSTEM.md) — `docs/SUPERBOT_SELF_DISCOVERY_SYSTEM.md` · 2089 bytes
+- [SUPERBOT_SIMULATION_LAB.md](../docs/SUPERBOT_SIMULATION_LAB.md) — `docs/SUPERBOT_SIMULATION_LAB.md` · 1434 bytes
+- [SUPERBOT_WORLD_MODEL.md](../docs/SUPERBOT_WORLD_MODEL.md) — `docs/SUPERBOT_WORLD_MODEL.md` · 1879 bytes
+- [PLUGIN_REGISTRY.md](../docs/system/PLUGIN_REGISTRY.md) — `docs/system/PLUGIN_REGISTRY.md` · 460 bytes
+- [SHARED_SYSTEM_PROMPT.md](../docs/system/SHARED_SYSTEM_PROMPT.md) — `docs/system/SHARED_SYSTEM_PROMPT.md` · 335 bytes
+- [THREE_RUNTIME_TRACEABILITY_LEDGER.md](../docs/THREE_RUNTIME_TRACEABILITY_LEDGER.md) — `docs/THREE_RUNTIME_TRACEABILITY_LEDGER.md` · 18809 bytes
+- [top-200-ideas-set-02.md](../docs/top-200-ideas-set-02.md) — `docs/top-200-ideas-set-02.md` · 6116 bytes
+- [TRAINING_READINESS_GATE.md](../docs/TRAINING_READINESS_GATE.md) — `docs/TRAINING_READINESS_GATE.md` · 6077 bytes
+- [TRAINING_STRATEGY_COLLEGE.md](../docs/TRAINING_STRATEGY_COLLEGE.md) — `docs/TRAINING_STRATEGY_COLLEGE.md` · 24792 bytes
+- [BUDDY_BOOTCAMP_1000_SITE_CURRICULUM.md](../docs/training-methodology/BUDDY_BOOTCAMP_1000_SITE_CURRICULUM.md) — `docs/training-methodology/BUDDY_BOOTCAMP_1000_SITE_CURRICULUM.md` · 2180 bytes
+- [DACL_CUSTOMER_OFFER.md](../docs/training-methodology/DACL_CUSTOMER_OFFER.md) — `docs/training-methodology/DACL_CUSTOMER_OFFER.md` · 1280 bytes
+- [DACL_EVALUATION_PROTOCOL.md](../docs/training-methodology/DACL_EVALUATION_PROTOCOL.md) — `docs/training-methodology/DACL_EVALUATION_PROTOCOL.md` · 1488 bytes
+- [DREAMCO_ADAPTIVE_LEARNING.md](../docs/training-methodology/DREAMCO_ADAPTIVE_LEARNING.md) — `docs/training-methodology/DREAMCO_ADAPTIVE_LEARNING.md` · 2741 bytes
+- [DREAMCO_KNOWLEDGE_REWRITE_STANDARD.md](../docs/training-methodology/DREAMCO_KNOWLEDGE_REWRITE_STANDARD.md) — `docs/training-methodology/DREAMCO_KNOWLEDGE_REWRITE_STANDARD.md` · 2569 bytes
+- [r2-checkpoint-storage.md](../docs/training/r2-checkpoint-storage.md) — `docs/training/r2-checkpoint-storage.md` · 3693 bytes
+- [UNIFIED_500_MODEL_BENCHMARK_OPERATING_PLAN.md](../docs/UNIFIED_500_MODEL_BENCHMARK_OPERATING_PLAN.md) — `docs/UNIFIED_500_MODEL_BENCHMARK_OPERATING_PLAN.md` · 3072 bytes
+- [UNIVERSAL_BOT_RUNTIME_CONTRACT.md](../docs/UNIVERSAL_BOT_RUNTIME_CONTRACT.md) — `docs/UNIVERSAL_BOT_RUNTIME_CONTRACT.md` · 12511 bytes
+- [UNIVERSAL_CAPABILITY_ARCHITECTURE.md](../docs/UNIVERSAL_CAPABILITY_ARCHITECTURE.md) — `docs/UNIVERSAL_CAPABILITY_ARCHITECTURE.md` · 1894 bytes
+- [UNIVERSAL_HUMAN_PRODUCTIVITY_AND_MONEY_ADVISOR.md](../docs/UNIVERSAL_HUMAN_PRODUCTIVITY_AND_MONEY_ADVISOR.md) — `docs/UNIVERSAL_HUMAN_PRODUCTIVITY_AND_MONEY_ADVISOR.md` · 10405 bytes
+- [UNIVERSAL_STUDY_RESOURCE_EXPANSION.md](../docs/UNIVERSAL_STUDY_RESOURCE_EXPANSION.md) — `docs/UNIVERSAL_STUDY_RESOURCE_EXPANSION.md` · 9358 bytes
+- [universal-benchmark-and-sandbox-blueprint.md](../docs/universal-benchmark-and-sandbox-blueprint.md) — `docs/universal-benchmark-and-sandbox-blueprint.md` · 4450 bytes
+- [universal-benchmark-scanner.md](../docs/universal-benchmark-scanner.md) — `docs/universal-benchmark-scanner.md` · 1372 bytes
+- [universal-education-engine.md](../docs/universal-education-engine.md) — `docs/universal-education-engine.md` · 1328 bytes
+- [UNMERGEABLE_PR_RECONCILIATION_2026-08-12.md](../docs/UNMERGEABLE_PR_RECONCILIATION_2026-08-12.md) — `docs/UNMERGEABLE_PR_RECONCILIATION_2026-08-12.md` · 4628 bytes
+- [US_OPEN_MODEL_FOUNDRY.md](../docs/US_OPEN_MODEL_FOUNDRY.md) — `docs/US_OPEN_MODEL_FOUNDRY.md` · 3154 bytes
+- [US_WEIGHT_SYSTEM.md](../docs/US_WEIGHT_SYSTEM.md) — `docs/US_WEIGHT_SYSTEM.md` · 2775 bytes
+- [VIBE_CODING_CATEGORY_MAP.md](../docs/VIBE_CODING_CATEGORY_MAP.md) — `docs/VIBE_CODING_CATEGORY_MAP.md` · 17396 bytes
+- [VIBE_CODING_ENGINE.md](../docs/VIBE_CODING_ENGINE.md) — `docs/VIBE_CODING_ENGINE.md` · 4757 bytes
+- [video-benchmark-mastery.md](../docs/video-benchmark-mastery.md) — `docs/video-benchmark-mastery.md` · 962 bytes
+- [video-intelligence.md](../docs/video-intelligence.md) — `docs/video-intelligence.md` · 1385 bytes
+- [video-knowledge-quality-gates.md](../docs/video-knowledge-quality-gates.md) — `docs/video-knowledge-quality-gates.md` · 981 bytes
+- [video-learning-worker-architecture.md](../docs/video-learning-worker-architecture.md) — `docs/video-learning-worker-architecture.md` · 1223 bytes
+- [VOICE_CLONING_PLAN.md](../docs/VOICE_CLONING_PLAN.md) — `docs/VOICE_CLONING_PLAN.md` · 1644 bytes
+- [WORKSTREAM_6_CAPABILITY_LIBRARY.md](../docs/WORKSTREAM_6_CAPABILITY_LIBRARY.md) — `docs/WORKSTREAM_6_CAPABILITY_LIBRARY.md` · 3543 bytes
+- [world-model-benchmark-teachers.md](../docs/world-model-benchmark-teachers.md) — `docs/world-model-benchmark-teachers.md` · 1125 bytes
+- [world-model-candidate-discovery.md](../docs/world-model-candidate-discovery.md) — `docs/world-model-candidate-discovery.md` · 1028 bytes
+- [YOUTUBE_DISCOVERY_AND_RIGHTS.md](../docs/YOUTUBE_DISCOVERY_AND_RIGHTS.md) — `docs/YOUTUBE_DISCOVERY_AND_RIGHTS.md` · 2135 bytes
 
 <a id="cat-dreampayments"></a>
 ## DreamPayments (2)
 
-- [README.md](../DreamPayments/README.md) — `DreamPayments/README.md`
-- [SECURITY.md](../DreamPayments/SECURITY.md) — `DreamPayments/SECURITY.md`
-
-<a id="cat-easy-update-md"></a>
-## EASY_UPDATE.md (1)
-
-- [EASY_UPDATE.md](../EASY_UPDATE.md) — `EASY_UPDATE.md`
+- [README.md](../DreamPayments/README.md) — `DreamPayments/README.md` · 3695 bytes
+- [SECURITY.md](../DreamPayments/SECURITY.md) — `DreamPayments/SECURITY.md` · 890 bytes
 
 <a id="cat-eval"></a>
 ## eval (4)
 
-- [ALIGNMENT_NOTES.md](../eval/edu_benchmark/ALIGNMENT_NOTES.md) — `eval/edu_benchmark/ALIGNMENT_NOTES.md`
-- [README.md](../eval/edu_benchmark/README.md) — `eval/edu_benchmark/README.md`
-- [SET7_COURSE_MASTERY_FLOORS_AND_HOLDOUT_POLICY.md](../eval/edu_benchmark/SET7_COURSE_MASTERY_FLOORS_AND_HOLDOUT_POLICY.md) — `eval/edu_benchmark/SET7_COURSE_MASTERY_FLOORS_AND_HOLDOUT_POLICY.md`
-- [EVIDENCE_CARD_SPEC.md](../eval/edu_mastery_scorecards/docs/EVIDENCE_CARD_SPEC.md) — `eval/edu_mastery_scorecards/docs/EVIDENCE_CARD_SPEC.md`
+- [ALIGNMENT_NOTES.md](../eval/edu_benchmark/ALIGNMENT_NOTES.md) — `eval/edu_benchmark/ALIGNMENT_NOTES.md` · 8325 bytes
+- [README.md](../eval/edu_benchmark/README.md) — `eval/edu_benchmark/README.md` · 8008 bytes
+- [SET7_COURSE_MASTERY_FLOORS_AND_HOLDOUT_POLICY.md](../eval/edu_benchmark/SET7_COURSE_MASTERY_FLOORS_AND_HOLDOUT_POLICY.md) — `eval/edu_benchmark/SET7_COURSE_MASTERY_FLOORS_AND_HOLDOUT_POLICY.md` · 8377 bytes
+- [EVIDENCE_CARD_SPEC.md](../eval/edu_mastery_scorecards/docs/EVIDENCE_CARD_SPEC.md) — `eval/edu_mastery_scorecards/docs/EVIDENCE_CARD_SPEC.md` · 2133 bytes
 
 <a id="cat-evals"></a>
 ## evals (1)
 
-- [README.md](../evals/README.md) — `evals/README.md`
+- [README.md](../evals/README.md) — `evals/README.md` · 3295 bytes
 
 <a id="cat-evidence"></a>
 ## evidence (4)
 
-- [README.md](../evidence/frontier/f0/README.md) — `evidence/frontier/f0/README.md`
-- [FOUR_DOMAIN_GATE.md](../evidence/ledger/FOUR_DOMAIN_GATE.md) — `evidence/ledger/FOUR_DOMAIN_GATE.md`
-- [README.md](../evidence/ledger/README.md) — `evidence/ledger/README.md`
-- [EVIDENCE.md](../evidence/plan-business-productivity-programs/manufacturing-productivity/EVIDENCE.md) — `evidence/plan-business-productivity-programs/manufacturing-productivity/EVIDENCE.md`
+- [README.md](../evidence/frontier/f0/README.md) — `evidence/frontier/f0/README.md` · 335 bytes
+- [FOUR_DOMAIN_GATE.md](../evidence/ledger/FOUR_DOMAIN_GATE.md) — `evidence/ledger/FOUR_DOMAIN_GATE.md` · 3776 bytes
+- [README.md](../evidence/ledger/README.md) — `evidence/ledger/README.md` · 4392 bytes
+- [EVIDENCE.md](../evidence/plan-business-productivity-programs/manufacturing-productivity/EVIDENCE.md) — `evidence/plan-business-productivity-programs/manufacturing-productivity/EVIDENCE.md` · 3211 bytes
 
 <a id="cat-framework"></a>
 ## framework (2)
 
-- [README.md](../framework/buddy-platform/README.md) — `framework/buddy-platform/README.md`
-- [README.md](../framework/game-engine/README.md) — `framework/game-engine/README.md`
+- [README.md](../framework/buddy-platform/README.md) — `framework/buddy-platform/README.md` · 1109 bytes
+- [README.md](../framework/game-engine/README.md) — `framework/game-engine/README.md` · 2423 bytes
 
 <a id="cat-governance"></a>
 ## governance (1)
 
-- [README.md](../governance/dreamco-chat-sources/README.md) — `governance/dreamco-chat-sources/README.md`
+- [README.md](../governance/dreamco-chat-sources/README.md) — `governance/dreamco-chat-sources/README.md` · 957 bytes
 
 <a id="cat-huggingface"></a>
 ## huggingface (1)
 
-- [README.md](../huggingface/dreamco-router/README.md) — `huggingface/dreamco-router/README.md`
+- [README.md](../huggingface/dreamco-router/README.md) — `huggingface/dreamco-router/README.md` · 532 bytes
 
 <a id="cat-integration"></a>
 ## integration (1)
 
-- [three-month-merge-audit-20261106.md](../integration/three-month-merge-audit-20261106.md) — `integration/three-month-merge-audit-20261106.md`
+- [three-month-merge-audit-20261106.md](../integration/three-month-merge-audit-20261106.md) — `integration/three-month-merge-audit-20261106.md` · 2001 bytes
 
 <a id="cat-licenses"></a>
 ## licenses (1)
 
-- [DREAMCO-FIRST-PARTY-TRAINING-DATA-LICENSE-TEMPLATE.md](../licenses/DREAMCO-FIRST-PARTY-TRAINING-DATA-LICENSE-TEMPLATE.md) — `licenses/DREAMCO-FIRST-PARTY-TRAINING-DATA-LICENSE-TEMPLATE.md`
+- [DREAMCO-FIRST-PARTY-TRAINING-DATA-LICENSE-TEMPLATE.md](../licenses/DREAMCO-FIRST-PARTY-TRAINING-DATA-LICENSE-TEMPLATE.md) — `licenses/DREAMCO-FIRST-PARTY-TRAINING-DATA-LICENSE-TEMPLATE.md` · 3485 bytes
 
 <a id="cat-masterbots"></a>
 ## masterbots (16)
 
-- [README.md](../masterbots/command-core/README.md) — `masterbots/command-core/README.md`
-- [README.md](../masterbots/dream-agents/README.md) — `masterbots/dream-agents/README.md`
-- [README.md](../masterbots/dream-aiinfra/README.md) — `masterbots/dream-aiinfra/README.md`
-- [README.md](../masterbots/dream-automation/README.md) — `masterbots/dream-automation/README.md`
-- [README.md](../masterbots/dream-benchmark/README.md) — `masterbots/dream-benchmark/README.md`
-- [README.md](../masterbots/dream-code-lab/README.md) — `masterbots/dream-code-lab/README.md`
-- [README.md](../masterbots/dream-data/README.md) — `masterbots/dream-data/README.md`
-- [README.md](../masterbots/dream-evolution/README.md) — `masterbots/dream-evolution/README.md`
-- [README.md](../masterbots/dream-finance/README.md) — `masterbots/dream-finance/README.md`
-- [README.md](../masterbots/dream-integration/README.md) — `masterbots/dream-integration/README.md`
-- [README.md](../masterbots/dream-knowledge/README.md) — `masterbots/dream-knowledge/README.md`
-- [README.md](../masterbots/dream-operations/README.md) — `masterbots/dream-operations/README.md`
-- [README.md](../masterbots/dream-product/README.md) — `masterbots/dream-product/README.md`
-- [README.md](../masterbots/dream-research/README.md) — `masterbots/dream-research/README.md`
-- [README.md](../masterbots/dream-security/README.md) — `masterbots/dream-security/README.md`
-- [README.md](../masterbots/README.md) — `masterbots/README.md`
+- [README.md](../masterbots/command-core/README.md) — `masterbots/command-core/README.md` · 2465 bytes
+- [README.md](../masterbots/dream-agents/README.md) — `masterbots/dream-agents/README.md` · 2476 bytes
+- [README.md](../masterbots/dream-aiinfra/README.md) — `masterbots/dream-aiinfra/README.md` · 2513 bytes
+- [README.md](../masterbots/dream-automation/README.md) — `masterbots/dream-automation/README.md` · 2488 bytes
+- [README.md](../masterbots/dream-benchmark/README.md) — `masterbots/dream-benchmark/README.md` · 2517 bytes
+- [README.md](../masterbots/dream-code-lab/README.md) — `masterbots/dream-code-lab/README.md` · 2471 bytes
+- [README.md](../masterbots/dream-data/README.md) — `masterbots/dream-data/README.md` · 2453 bytes
+- [README.md](../masterbots/dream-evolution/README.md) — `masterbots/dream-evolution/README.md` · 2494 bytes
+- [README.md](../masterbots/dream-finance/README.md) — `masterbots/dream-finance/README.md` · 2427 bytes
+- [README.md](../masterbots/dream-integration/README.md) — `masterbots/dream-integration/README.md` · 2510 bytes
+- [README.md](../masterbots/dream-knowledge/README.md) — `masterbots/dream-knowledge/README.md` · 2452 bytes
+- [README.md](../masterbots/dream-operations/README.md) — `masterbots/dream-operations/README.md` · 2515 bytes
+- [README.md](../masterbots/dream-product/README.md) — `masterbots/dream-product/README.md` · 2479 bytes
+- [README.md](../masterbots/dream-research/README.md) — `masterbots/dream-research/README.md` · 2480 bytes
+- [README.md](../masterbots/dream-security/README.md) — `masterbots/dream-security/README.md` · 2501 bytes
+- [README.md](../masterbots/README.md) — `masterbots/README.md` · 1131 bytes
 
 <a id="cat-media-studio"></a>
 ## media_studio (8)
 
-- [CAP11_MODEL_LICENSE_MATRIX.md](../media_studio/docs/CAP11_MODEL_LICENSE_MATRIX.md) — `media_studio/docs/CAP11_MODEL_LICENSE_MATRIX.md`
-- [CAP11_PHASE1_CONSENT_POLICY.md](../media_studio/docs/CAP11_PHASE1_CONSENT_POLICY.md) — `media_studio/docs/CAP11_PHASE1_CONSENT_POLICY.md`
-- [CREATOR_PIPELINE.md](../media_studio/docs/CREATOR_PIPELINE.md) — `media_studio/docs/CREATOR_PIPELINE.md`
-- [CROSS_REPO_DISPATCH_READINESS.md](../media_studio/docs/CROSS_REPO_DISPATCH_READINESS.md) — `media_studio/docs/CROSS_REPO_DISPATCH_READINESS.md`
-- [DATASETS_CHECKPOINTS_AND_EXPORT.md](../media_studio/docs/DATASETS_CHECKPOINTS_AND_EXPORT.md) — `media_studio/docs/DATASETS_CHECKPOINTS_AND_EXPORT.md`
-- [STORYBOARD_PLANNER.md](../media_studio/docs/STORYBOARD_PLANNER.md) — `media_studio/docs/STORYBOARD_PLANNER.md`
-- [VOICE_STUDIO.md](../media_studio/docs/VOICE_STUDIO.md) — `media_studio/docs/VOICE_STUDIO.md`
-- [README.md](../media_studio/README.md) — `media_studio/README.md`
+- [CAP11_MODEL_LICENSE_MATRIX.md](../media_studio/docs/CAP11_MODEL_LICENSE_MATRIX.md) — `media_studio/docs/CAP11_MODEL_LICENSE_MATRIX.md` · 5787 bytes
+- [CAP11_PHASE1_CONSENT_POLICY.md](../media_studio/docs/CAP11_PHASE1_CONSENT_POLICY.md) — `media_studio/docs/CAP11_PHASE1_CONSENT_POLICY.md` · 3105 bytes
+- [CREATOR_PIPELINE.md](../media_studio/docs/CREATOR_PIPELINE.md) — `media_studio/docs/CREATOR_PIPELINE.md` · 4829 bytes
+- [CROSS_REPO_DISPATCH_READINESS.md](../media_studio/docs/CROSS_REPO_DISPATCH_READINESS.md) — `media_studio/docs/CROSS_REPO_DISPATCH_READINESS.md` · 3818 bytes
+- [DATASETS_CHECKPOINTS_AND_EXPORT.md](../media_studio/docs/DATASETS_CHECKPOINTS_AND_EXPORT.md) — `media_studio/docs/DATASETS_CHECKPOINTS_AND_EXPORT.md` · 5200 bytes
+- [STORYBOARD_PLANNER.md](../media_studio/docs/STORYBOARD_PLANNER.md) — `media_studio/docs/STORYBOARD_PLANNER.md` · 3168 bytes
+- [VOICE_STUDIO.md](../media_studio/docs/VOICE_STUDIO.md) — `media_studio/docs/VOICE_STUDIO.md` · 7527 bytes
+- [README.md](../media_studio/README.md) — `media_studio/README.md` · 8090 bytes
 
 <a id="cat-models"></a>
 ## models (1)
 
-- [README.md](../models/buddy-tiny-gpt/README.md) — `models/buddy-tiny-gpt/README.md`
+- [README.md](../models/buddy-tiny-gpt/README.md) — `models/buddy-tiny-gpt/README.md` · 1724 bytes
 
 <a id="cat-money"></a>
 ## money (1)
 
-- [BUDDY_HUSTLE_ENGINE.md](../money/BUDDY_HUSTLE_ENGINE.md) — `money/BUDDY_HUSTLE_ENGINE.md`
+- [BUDDY_HUSTLE_ENGINE.md](../money/BUDDY_HUSTLE_ENGINE.md) — `money/BUDDY_HUSTLE_ENGINE.md` · 3406 bytes
 
 <a id="cat-money-os"></a>
 ## money_os (6)
 
-- [bot-definition-of-done.md](../money_os/docs/bot-definition-of-done.md) — `money_os/docs/bot-definition-of-done.md`
-- [conversation-requirements.md](../money_os/docs/conversation-requirements.md) — `money_os/docs/conversation-requirements.md`
-- [launch.md](../money_os/docs/launch.md) — `money_os/docs/launch.md`
-- [repository-audit-and-revenue-expansion.md](../money_os/docs/repository-audit-and-revenue-expansion.md) — `money_os/docs/repository-audit-and-revenue-expansion.md`
-- [README.md](../money_os/frontend/README.md) — `money_os/frontend/README.md`
-- [README.md](../money_os/README.md) — `money_os/README.md`
+- [bot-definition-of-done.md](../money_os/docs/bot-definition-of-done.md) — `money_os/docs/bot-definition-of-done.md` · 1097 bytes
+- [conversation-requirements.md](../money_os/docs/conversation-requirements.md) — `money_os/docs/conversation-requirements.md` · 1562 bytes
+- [launch.md](../money_os/docs/launch.md) — `money_os/docs/launch.md` · 1889 bytes
+- [repository-audit-and-revenue-expansion.md](../money_os/docs/repository-audit-and-revenue-expansion.md) — `money_os/docs/repository-audit-and-revenue-expansion.md` · 5797 bytes
+- [README.md](../money_os/frontend/README.md) — `money_os/frontend/README.md` · 1253 bytes
+- [README.md](../money_os/README.md) — `money_os/README.md` · 1644 bytes
 
 <a id="cat-original-bots"></a>
 ## original-bots (21)
 
-- [category-1-digital-saas.md](../original-bots/autonomous-income-network/category-1-digital-saas.md) — `original-bots/autonomous-income-network/category-1-digital-saas.md`
-- [category-2-finance-trading.md](../original-bots/autonomous-income-network/category-2-finance-trading.md) — `original-bots/autonomous-income-network/category-2-finance-trading.md`
-- [category-3-ecommerce-retail.md](../original-bots/autonomous-income-network/category-3-ecommerce-retail.md) — `original-bots/autonomous-income-network/category-3-ecommerce-retail.md`
-- [category-4-media-content.md](../original-bots/autonomous-income-network/category-4-media-content.md) — `original-bots/autonomous-income-network/category-4-media-content.md`
-- [category-5-ai-robotics.md](../original-bots/autonomous-income-network/category-5-ai-robotics.md) — `original-bots/autonomous-income-network/category-5-ai-robotics.md`
-- [category-6-franchising-licensing.md](../original-bots/autonomous-income-network/category-6-franchising-licensing.md) — `original-bots/autonomous-income-network/category-6-franchising-licensing.md`
-- [category-7-ecommerce-automation.md](../original-bots/autonomous-income-network/category-7-ecommerce-automation.md) — `original-bots/autonomous-income-network/category-7-ecommerce-automation.md`
-- [category-8-services-global.md](../original-bots/autonomous-income-network/category-8-services-global.md) — `original-bots/autonomous-income-network/category-8-services-global.md`
-- [README.md](../original-bots/README.md) — `original-bots/README.md`
-- [ai-leaps-robot-bot.md](../original-bots/systems/ai-leaps-robot-bot.md) — `original-bots/systems/ai-leaps-robot-bot.md`
-- [api-automation-bot.md](../original-bots/systems/api-automation-bot.md) — `original-bots/systems/api-automation-bot.md`
-- [consulting-agency-bot.md](../original-bots/systems/consulting-agency-bot.md) — `original-bots/systems/consulting-agency-bot.md`
-- [contracts-legal-bot.md](../original-bots/systems/contracts-legal-bot.md) — `original-bots/systems/contracts-legal-bot.md`
-- [crypto-mining-bot.md](../original-bots/systems/crypto-mining-bot.md) — `original-bots/systems/crypto-mining-bot.md`
-- [drop-shipping-bot.md](../original-bots/systems/drop-shipping-bot.md) — `original-bots/systems/drop-shipping-bot.md`
-- [import-export-bot.md](../original-bots/systems/import-export-bot.md) — `original-bots/systems/import-export-bot.md`
-- [master-bot-system.md](../original-bots/systems/master-bot-system.md) — `original-bots/systems/master-bot-system.md`
-- [penny-stock-trading-bot.md](../original-bots/systems/penny-stock-trading-bot.md) — `original-bots/systems/penny-stock-trading-bot.md`
-- [saas-automation-bot.md](../original-bots/systems/saas-automation-bot.md) — `original-bots/systems/saas-automation-bot.md`
-- [schools-coaching-bot.md](../original-bots/systems/schools-coaching-bot.md) — `original-bots/systems/schools-coaching-bot.md`
-- [youtube-streaming-bot.md](../original-bots/systems/youtube-streaming-bot.md) — `original-bots/systems/youtube-streaming-bot.md`
+- [category-1-digital-saas.md](../original-bots/autonomous-income-network/category-1-digital-saas.md) — `original-bots/autonomous-income-network/category-1-digital-saas.md` · 2399 bytes
+- [category-2-finance-trading.md](../original-bots/autonomous-income-network/category-2-finance-trading.md) — `original-bots/autonomous-income-network/category-2-finance-trading.md` · 2213 bytes
+- [category-3-ecommerce-retail.md](../original-bots/autonomous-income-network/category-3-ecommerce-retail.md) — `original-bots/autonomous-income-network/category-3-ecommerce-retail.md` · 2048 bytes
+- [category-4-media-content.md](../original-bots/autonomous-income-network/category-4-media-content.md) — `original-bots/autonomous-income-network/category-4-media-content.md` · 2169 bytes
+- [category-5-ai-robotics.md](../original-bots/autonomous-income-network/category-5-ai-robotics.md) — `original-bots/autonomous-income-network/category-5-ai-robotics.md` · 2156 bytes
+- [category-6-franchising-licensing.md](../original-bots/autonomous-income-network/category-6-franchising-licensing.md) — `original-bots/autonomous-income-network/category-6-franchising-licensing.md` · 2189 bytes
+- [category-7-ecommerce-automation.md](../original-bots/autonomous-income-network/category-7-ecommerce-automation.md) — `original-bots/autonomous-income-network/category-7-ecommerce-automation.md` · 2118 bytes
+- [category-8-services-global.md](../original-bots/autonomous-income-network/category-8-services-global.md) — `original-bots/autonomous-income-network/category-8-services-global.md` · 2679 bytes
+- [README.md](../original-bots/README.md) — `original-bots/README.md` · 2613 bytes
+- [ai-leaps-robot-bot.md](../original-bots/systems/ai-leaps-robot-bot.md) — `original-bots/systems/ai-leaps-robot-bot.md` · 1756 bytes
+- [api-automation-bot.md](../original-bots/systems/api-automation-bot.md) — `original-bots/systems/api-automation-bot.md` · 1900 bytes
+- [consulting-agency-bot.md](../original-bots/systems/consulting-agency-bot.md) — `original-bots/systems/consulting-agency-bot.md` · 1811 bytes
+- [contracts-legal-bot.md](../original-bots/systems/contracts-legal-bot.md) — `original-bots/systems/contracts-legal-bot.md` · 1663 bytes
+- [crypto-mining-bot.md](../original-bots/systems/crypto-mining-bot.md) — `original-bots/systems/crypto-mining-bot.md` · 1688 bytes
+- [drop-shipping-bot.md](../original-bots/systems/drop-shipping-bot.md) — `original-bots/systems/drop-shipping-bot.md` · 1596 bytes
+- [import-export-bot.md](../original-bots/systems/import-export-bot.md) — `original-bots/systems/import-export-bot.md` · 1894 bytes
+- [master-bot-system.md](../original-bots/systems/master-bot-system.md) — `original-bots/systems/master-bot-system.md` · 2110 bytes
+- [penny-stock-trading-bot.md](../original-bots/systems/penny-stock-trading-bot.md) — `original-bots/systems/penny-stock-trading-bot.md` · 1828 bytes
+- [saas-automation-bot.md](../original-bots/systems/saas-automation-bot.md) — `original-bots/systems/saas-automation-bot.md` · 1717 bytes
+- [schools-coaching-bot.md](../original-bots/systems/schools-coaching-bot.md) — `original-bots/systems/schools-coaching-bot.md` · 1741 bytes
+- [youtube-streaming-bot.md](../original-bots/systems/youtube-streaming-bot.md) — `original-bots/systems/youtube-streaming-bot.md` · 1737 bytes
 
 <a id="cat-plans"></a>
 ## plans (2)
 
-- [OER_LICENSE_GATE_v1.md](../plans/OER_LICENSE_GATE_v1.md) — `plans/OER_LICENSE_GATE_v1.md`
-- [plan-media-game-mastery.md](../plans/plan-media-game-mastery.md) — `plans/plan-media-game-mastery.md`
-
-<a id="cat-readme-md"></a>
-## README.md (1)
-
-- [README.md](../README.md) — `README.md`
+- [OER_LICENSE_GATE_v1.md](../plans/OER_LICENSE_GATE_v1.md) — `plans/OER_LICENSE_GATE_v1.md` · 7687 bytes
+- [plan-media-game-mastery.md](../plans/plan-media-game-mastery.md) — `plans/plan-media-game-mastery.md` · 7350 bytes
 
 <a id="cat-reports"></a>
 ## reports (70)
 
-- [ACTIONS_LIVE_HEALTH.md](../reports/ACTIONS_LIVE_HEALTH.md) — `reports/ACTIONS_LIVE_HEALTH.md`
-- [AI_ORGANIZATION_INTELLIGENCE.md](../reports/AI_ORGANIZATION_INTELLIGENCE.md) — `reports/AI_ORGANIZATION_INTELLIGENCE.md`
-- [AUTONOMOUS_WORKLIST.md](../reports/AUTONOMOUS_WORKLIST.md) — `reports/AUTONOMOUS_WORKLIST.md`
-- [BOT_ACCOUNTING_PLACEMENT_AUDIT.md](../reports/BOT_ACCOUNTING_PLACEMENT_AUDIT.md) — `reports/BOT_ACCOUNTING_PLACEMENT_AUDIT.md`
-- [BOT_CALCULATORS.md](../reports/BOT_CALCULATORS.md) — `reports/BOT_CALCULATORS.md`
-- [BOT_DIVISION_PLACEMENT_AUDIT.md](../reports/BOT_DIVISION_PLACEMENT_AUDIT.md) — `reports/BOT_DIVISION_PLACEMENT_AUDIT.md`
-- [BOT_FLEET_E2E.md](../reports/BOT_FLEET_E2E.md) — `reports/BOT_FLEET_E2E.md`
-- [BOT_FLEET_PROSPECTUS.md](../reports/BOT_FLEET_PROSPECTUS.md) — `reports/BOT_FLEET_PROSPECTUS.md`
-- [BOT_PRODUCTION_READINESS.md](../reports/BOT_PRODUCTION_READINESS.md) — `reports/BOT_PRODUCTION_READINESS.md`
-- [BRANCH_AND_PR_READINESS_AUDIT.md](../reports/BRANCH_AND_PR_READINESS_AUDIT.md) — `reports/BRANCH_AND_PR_READINESS_AUDIT.md`
-- [BRANCH_PLAN_READINESS.md](../reports/BRANCH_PLAN_READINESS.md) — `reports/BRANCH_PLAN_READINESS.md`
-- [branch-health-daily.md](../reports/branch-health-daily.md) — `reports/branch-health-daily.md`
-- [BUDDY_BENCHMARK_INDEX.md](../reports/BUDDY_BENCHMARK_INDEX.md) — `reports/BUDDY_BENCHMARK_INDEX.md`
-- [BUDDY_DISTRIBUTION_CATALOG.md](../reports/BUDDY_DISTRIBUTION_CATALOG.md) — `reports/BUDDY_DISTRIBUTION_CATALOG.md`
-- [BUDDY_FLEET_QUALITY_PROGRAM.md](../reports/BUDDY_FLEET_QUALITY_PROGRAM.md) — `reports/BUDDY_FLEET_QUALITY_PROGRAM.md`
-- [BUDDY_LOCAL_OWNER_AND_MODEL_LAB.md](../reports/BUDDY_LOCAL_OWNER_AND_MODEL_LAB.md) — `reports/BUDDY_LOCAL_OWNER_AND_MODEL_LAB.md`
-- [BUDDY_MULTIMODAL_STUDIO.md](../reports/BUDDY_MULTIMODAL_STUDIO.md) — `reports/BUDDY_MULTIMODAL_STUDIO.md`
-- [BUDDY_OS_SHELL.md](../reports/BUDDY_OS_SHELL.md) — `reports/BUDDY_OS_SHELL.md`
-- [BUDDY_PLATFORM_EXPANSION.md](../reports/BUDDY_PLATFORM_EXPANSION.md) — `reports/BUDDY_PLATFORM_EXPANSION.md`
-- [BUDDY_RESOURCE_LIST.md](../reports/BUDDY_RESOURCE_LIST.md) — `reports/BUDDY_RESOURCE_LIST.md`
-- [BUDDY_SUCCESS_PROGRAM.md](../reports/BUDDY_SUCCESS_PROGRAM.md) — `reports/BUDDY_SUCCESS_PROGRAM.md`
-- [BUDDY_USER_TESTING_CATALOG.md](../reports/BUDDY_USER_TESTING_CATALOG.md) — `reports/BUDDY_USER_TESTING_CATALOG.md`
-- [BUDDY_WEBSITE_BUILD_SYNC.md](../reports/BUDDY_WEBSITE_BUILD_SYNC.md) — `reports/BUDDY_WEBSITE_BUILD_SYNC.md`
-- [session-report.md](../reports/buddy-study-evidence/2026-11-26/session-45842272031/session-report.md) — `reports/buddy-study-evidence/2026-11-26/session-45842272031/session-report.md`
-- [session-report.md](../reports/buddy-study-evidence/2026-11-26/session-45846724922/session-report.md) — `reports/buddy-study-evidence/2026-11-26/session-45846724922/session-report.md`
-- [BUILD_LIST.md](../reports/BUILD_LIST.md) — `reports/BUILD_LIST.md`
-- [BUILD_PLAN.md](../reports/BUILD_PLAN.md) — `reports/BUILD_PLAN.md`
-- [CAPABILITY_WORKBENCH_VALIDATION.md](../reports/CAPABILITY_WORKBENCH_VALIDATION.md) — `reports/CAPABILITY_WORKBENCH_VALIDATION.md`
-- [CERTIFY_FIRST_ORDER.md](../reports/CERTIFY_FIRST_ORDER.md) — `reports/CERTIFY_FIRST_ORDER.md`
-- [CHAT_VS_REPO_TRUTH.md](../reports/CHAT_VS_REPO_TRUTH.md) — `reports/CHAT_VS_REPO_TRUTH.md`
-- [CI_FAILURE_CATALOG_2026-12-15.md](../reports/CI_FAILURE_CATALOG_2026-12-15.md) — `reports/CI_FAILURE_CATALOG_2026-12-15.md`
-- [DAILY_APPROVAL_LIST.md](../reports/DAILY_APPROVAL_LIST.md) — `reports/DAILY_APPROVAL_LIST.md`
-- [DAILY_BOT_STUDY_SCAN.md](../reports/DAILY_BOT_STUDY_SCAN.md) — `reports/DAILY_BOT_STUDY_SCAN.md`
-- [DAILY_LEARNING.md](../reports/DAILY_LEARNING.md) — `reports/DAILY_LEARNING.md`
-- [DAILY_PRODUCTION_SCAN.md](../reports/DAILY_PRODUCTION_SCAN.md) — `reports/DAILY_PRODUCTION_SCAN.md`
-- [DATA_PACKAGE_LICENSE_QA_REVIEW.md](../reports/DATA_PACKAGE_LICENSE_QA_REVIEW.md) — `reports/DATA_PACKAGE_LICENSE_QA_REVIEW.md`
-- [DATA_PACKAGE_PRODUCT_PLAN.md](../reports/DATA_PACKAGE_PRODUCT_PLAN.md) — `reports/DATA_PACKAGE_PRODUCT_PLAN.md`
-- [DATA_PACKAGE_WEEK1_EVIDENCE.md](../reports/DATA_PACKAGE_WEEK1_EVIDENCE.md) — `reports/DATA_PACKAGE_WEEK1_EVIDENCE.md`
-- [DREAMCO_SEARCH_INDEX.md](../reports/DREAMCO_SEARCH_INDEX.md) — `reports/DREAMCO_SEARCH_INDEX.md`
-- [FLEET_MASSIVE_UPDATE_2026-10-03.md](../reports/FLEET_MASSIVE_UPDATE_2026-10-03.md) — `reports/FLEET_MASSIVE_UPDATE_2026-10-03.md`
-- [FLEET_RUNTIME_AUDIT.md](../reports/FLEET_RUNTIME_AUDIT.md) — `reports/FLEET_RUNTIME_AUDIT.md`
-- [FREE_ACTIONS.md](../reports/FREE_ACTIONS.md) — `reports/FREE_ACTIONS.md`
-- [GENERATED_ARTIFACT_REFRESH_REVIEW_2026-12-14.md](../reports/GENERATED_ARTIFACT_REFRESH_REVIEW_2026-12-14.md) — `reports/GENERATED_ARTIFACT_REFRESH_REVIEW_2026-12-14.md`
-- [GOALS_TO_PRODUCTION_GATES.md](../reports/GOALS_TO_PRODUCTION_GATES.md) — `reports/GOALS_TO_PRODUCTION_GATES.md`
-- [GROK_CHAT_SESSION_SNAPSHOT.md](../reports/GROK_CHAT_SESSION_SNAPSHOT.md) — `reports/GROK_CHAT_SESSION_SNAPSHOT.md`
-- [GROK_HELP_AND_SUGGESTIONS_INDEX.md](../reports/GROK_HELP_AND_SUGGESTIONS_INDEX.md) — `reports/GROK_HELP_AND_SUGGESTIONS_INDEX.md`
-- [HF_DAY1_EVIDENCE_PACKET.md](../reports/HF_DAY1_EVIDENCE_PACKET.md) — `reports/HF_DAY1_EVIDENCE_PACKET.md`
-- [HF_REPEAT_RUNS_DAY1.md](../reports/HF_REPEAT_RUNS_DAY1.md) — `reports/HF_REPEAT_RUNS_DAY1.md`
-- [HF_TOMORROW_SWARM_STATUS.md](../reports/HF_TOMORROW_SWARM_STATUS.md) — `reports/HF_TOMORROW_SWARM_STATUS.md`
-- [HUGGINGFACE_CAPABILITY_PACKS.md](../reports/HUGGINGFACE_CAPABILITY_PACKS.md) — `reports/HUGGINGFACE_CAPABILITY_PACKS.md`
-- [ISSUES_KERNEL_TRIAGE_2026-09-28.md](../reports/ISSUES_KERNEL_TRIAGE_2026-09-28.md) — `reports/ISSUES_KERNEL_TRIAGE_2026-09-28.md`
-- [MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md](../reports/MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md) — `reports/MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md`
-- [MASSIVE_GOAL_LIST.md](../reports/MASSIVE_GOAL_LIST.md) — `reports/MASSIVE_GOAL_LIST.md`
-- [MASTER_ROADMAP_CROSSWALK.md](../reports/MASTER_ROADMAP_CROSSWALK.md) — `reports/MASTER_ROADMAP_CROSSWALK.md`
-- [OS_OBSERVABILITY.md](../reports/OS_OBSERVABILITY.md) — `reports/OS_OBSERVABILITY.md`
-- [P0_PLAN_GAP_QUEUE.md](../reports/P0_PLAN_GAP_QUEUE.md) — `reports/P0_PLAN_GAP_QUEUE.md`
-- [PAGES_FEATURE_AUDIT.md](../reports/PAGES_FEATURE_AUDIT.md) — `reports/PAGES_FEATURE_AUDIT.md`
-- [PLAN_SHELF.md](../reports/PLAN_SHELF.md) — `reports/PLAN_SHELF.md`
-- [PROD_CONNECTIVITY_SCAN.md](../reports/PROD_CONNECTIVITY_SCAN.md) — `reports/PROD_CONNECTIVITY_SCAN.md`
-- [PROD_RESOURCE_CONNECTION_QUEUE.md](../reports/PROD_RESOURCE_CONNECTION_QUEUE.md) — `reports/PROD_RESOURCE_CONNECTION_QUEUE.md`
-- [PRODUCTION_CERT_GATE.md](../reports/PRODUCTION_CERT_GATE.md) — `reports/PRODUCTION_CERT_GATE.md`
-- [PRODUCTION_EVIDENCE_LEDGER.md](../reports/PRODUCTION_EVIDENCE_LEDGER.md) — `reports/PRODUCTION_EVIDENCE_LEDGER.md`
-- [PRODUCTION_READINESS_OFFLOAD.md](../reports/PRODUCTION_READINESS_OFFLOAD.md) — `reports/PRODUCTION_READINESS_OFFLOAD.md`
-- [PRODUCTION_READINESS_REPORT.md](../reports/PRODUCTION_READINESS_REPORT.md) — `reports/PRODUCTION_READINESS_REPORT.md`
-- [PRODUCTION_SCAN.md](../reports/PRODUCTION_SCAN.md) — `reports/PRODUCTION_SCAN.md`
-- [PROFESSIONAL_BOOTCAMP.md](../reports/PROFESSIONAL_BOOTCAMP.md) — `reports/PROFESSIONAL_BOOTCAMP.md`
-- [bootcamp-foundry-runtime-gap-audit-2026-12-15.md](../reports/reconciliation/bootcamp-foundry-runtime-gap-audit-2026-12-15.md) — `reports/reconciliation/bootcamp-foundry-runtime-gap-audit-2026-12-15.md`
-- [REPO_AUTONOMOUS_SYSTEMS_PLAN.md](../reports/REPO_AUTONOMOUS_SYSTEMS_PLAN.md) — `reports/REPO_AUTONOMOUS_SYSTEMS_PLAN.md`
-- [STALE_PR_BRANCH_RECONCILIATION_PLAN_2026-12-15.md](../reports/STALE_PR_BRANCH_RECONCILIATION_PLAN_2026-12-15.md) — `reports/STALE_PR_BRANCH_RECONCILIATION_PLAN_2026-12-15.md`
-- [UNMERGED_PR_VAULT.md](../reports/UNMERGED_PR_VAULT.md) — `reports/UNMERGED_PR_VAULT.md`
+- [ACTIONS_LIVE_HEALTH.md](../reports/ACTIONS_LIVE_HEALTH.md) — `reports/ACTIONS_LIVE_HEALTH.md` · 3314 bytes
+- [AI_ORGANIZATION_INTELLIGENCE.md](../reports/AI_ORGANIZATION_INTELLIGENCE.md) — `reports/AI_ORGANIZATION_INTELLIGENCE.md` · 543 bytes
+- [AUTONOMOUS_WORKLIST.md](../reports/AUTONOMOUS_WORKLIST.md) — `reports/AUTONOMOUS_WORKLIST.md` · 621 bytes
+- [BOT_ACCOUNTING_PLACEMENT_AUDIT.md](../reports/BOT_ACCOUNTING_PLACEMENT_AUDIT.md) — `reports/BOT_ACCOUNTING_PLACEMENT_AUDIT.md` · 19722 bytes
+- [BOT_CALCULATORS.md](../reports/BOT_CALCULATORS.md) — `reports/BOT_CALCULATORS.md` · 1013 bytes
+- [BOT_DIVISION_PLACEMENT_AUDIT.md](../reports/BOT_DIVISION_PLACEMENT_AUDIT.md) — `reports/BOT_DIVISION_PLACEMENT_AUDIT.md` · 10124 bytes
+- [BOT_FLEET_E2E.md](../reports/BOT_FLEET_E2E.md) — `reports/BOT_FLEET_E2E.md` · 3765 bytes
+- [BOT_FLEET_PROSPECTUS.md](../reports/BOT_FLEET_PROSPECTUS.md) — `reports/BOT_FLEET_PROSPECTUS.md` · 2306 bytes
+- [BOT_PRODUCTION_READINESS.md](../reports/BOT_PRODUCTION_READINESS.md) — `reports/BOT_PRODUCTION_READINESS.md` · 4090 bytes
+- [BRANCH_AND_PR_READINESS_AUDIT.md](../reports/BRANCH_AND_PR_READINESS_AUDIT.md) — `reports/BRANCH_AND_PR_READINESS_AUDIT.md` · 9946 bytes
+- [BRANCH_PLAN_READINESS.md](../reports/BRANCH_PLAN_READINESS.md) — `reports/BRANCH_PLAN_READINESS.md` · 6236 bytes
+- [branch-health-daily.md](../reports/branch-health-daily.md) — `reports/branch-health-daily.md` · 15238 bytes
+- [BUDDY_BENCHMARK_INDEX.md](../reports/BUDDY_BENCHMARK_INDEX.md) — `reports/BUDDY_BENCHMARK_INDEX.md` · 1582 bytes
+- [BUDDY_DISTRIBUTION_CATALOG.md](../reports/BUDDY_DISTRIBUTION_CATALOG.md) — `reports/BUDDY_DISTRIBUTION_CATALOG.md` · 2640 bytes
+- [BUDDY_FLEET_QUALITY_PROGRAM.md](../reports/BUDDY_FLEET_QUALITY_PROGRAM.md) — `reports/BUDDY_FLEET_QUALITY_PROGRAM.md` · 2270 bytes
+- [BUDDY_LOCAL_OWNER_AND_MODEL_LAB.md](../reports/BUDDY_LOCAL_OWNER_AND_MODEL_LAB.md) — `reports/BUDDY_LOCAL_OWNER_AND_MODEL_LAB.md` · 2379 bytes
+- [BUDDY_MULTIMODAL_STUDIO.md](../reports/BUDDY_MULTIMODAL_STUDIO.md) — `reports/BUDDY_MULTIMODAL_STUDIO.md` · 3824 bytes
+- [BUDDY_OS_SHELL.md](../reports/BUDDY_OS_SHELL.md) — `reports/BUDDY_OS_SHELL.md` · 814 bytes
+- [BUDDY_PLATFORM_EXPANSION.md](../reports/BUDDY_PLATFORM_EXPANSION.md) — `reports/BUDDY_PLATFORM_EXPANSION.md` · 2666 bytes
+- [BUDDY_RESOURCE_LIST.md](../reports/BUDDY_RESOURCE_LIST.md) — `reports/BUDDY_RESOURCE_LIST.md` · 1556 bytes
+- [BUDDY_SUCCESS_PROGRAM.md](../reports/BUDDY_SUCCESS_PROGRAM.md) — `reports/BUDDY_SUCCESS_PROGRAM.md` · 936 bytes
+- [BUDDY_USER_TESTING_CATALOG.md](../reports/BUDDY_USER_TESTING_CATALOG.md) — `reports/BUDDY_USER_TESTING_CATALOG.md` · 4655 bytes
+- [BUDDY_WEBSITE_BUILD_SYNC.md](../reports/BUDDY_WEBSITE_BUILD_SYNC.md) — `reports/BUDDY_WEBSITE_BUILD_SYNC.md` · 537 bytes
+- [session-report.md](../reports/buddy-study-evidence/2026-11-26/session-45842272031/session-report.md) — `reports/buddy-study-evidence/2026-11-26/session-45842272031/session-report.md` · 4172 bytes
+- [session-report.md](../reports/buddy-study-evidence/2026-11-26/session-45846724922/session-report.md) — `reports/buddy-study-evidence/2026-11-26/session-45846724922/session-report.md` · 2834 bytes
+- [BUILD_LIST.md](../reports/BUILD_LIST.md) — `reports/BUILD_LIST.md` · 1263 bytes
+- [BUILD_PLAN.md](../reports/BUILD_PLAN.md) — `reports/BUILD_PLAN.md` · 203 bytes
+- [CAPABILITY_WORKBENCH_VALIDATION.md](../reports/CAPABILITY_WORKBENCH_VALIDATION.md) — `reports/CAPABILITY_WORKBENCH_VALIDATION.md` · 2858 bytes
+- [CERTIFY_FIRST_ORDER.md](../reports/CERTIFY_FIRST_ORDER.md) — `reports/CERTIFY_FIRST_ORDER.md` · 12028 bytes
+- [CHAT_VS_REPO_TRUTH.md](../reports/CHAT_VS_REPO_TRUTH.md) — `reports/CHAT_VS_REPO_TRUTH.md` · 1283 bytes
+- [CI_FAILURE_CATALOG_2026-12-15.md](../reports/CI_FAILURE_CATALOG_2026-12-15.md) — `reports/CI_FAILURE_CATALOG_2026-12-15.md` · 22614 bytes
+- [DAILY_APPROVAL_LIST.md](../reports/DAILY_APPROVAL_LIST.md) — `reports/DAILY_APPROVAL_LIST.md` · 3951 bytes
+- [DAILY_BOT_STUDY_SCAN.md](../reports/DAILY_BOT_STUDY_SCAN.md) — `reports/DAILY_BOT_STUDY_SCAN.md` · 523 bytes
+- [DAILY_LEARNING.md](../reports/DAILY_LEARNING.md) — `reports/DAILY_LEARNING.md` · 74 bytes
+- [DAILY_PRODUCTION_SCAN.md](../reports/DAILY_PRODUCTION_SCAN.md) — `reports/DAILY_PRODUCTION_SCAN.md` · 323 bytes
+- [DATA_PACKAGE_LICENSE_QA_REVIEW.md](../reports/DATA_PACKAGE_LICENSE_QA_REVIEW.md) — `reports/DATA_PACKAGE_LICENSE_QA_REVIEW.md` · 39963 bytes
+- [DATA_PACKAGE_PRODUCT_PLAN.md](../reports/DATA_PACKAGE_PRODUCT_PLAN.md) — `reports/DATA_PACKAGE_PRODUCT_PLAN.md` · 25822 bytes
+- [DATA_PACKAGE_WEEK1_EVIDENCE.md](../reports/DATA_PACKAGE_WEEK1_EVIDENCE.md) — `reports/DATA_PACKAGE_WEEK1_EVIDENCE.md` · 12951 bytes
+- [DREAMCO_SEARCH_INDEX.md](../reports/DREAMCO_SEARCH_INDEX.md) — `reports/DREAMCO_SEARCH_INDEX.md` · 991 bytes
+- [FLEET_MASSIVE_UPDATE_2026-10-03.md](../reports/FLEET_MASSIVE_UPDATE_2026-10-03.md) — `reports/FLEET_MASSIVE_UPDATE_2026-10-03.md` · 109146 bytes
+- [FLEET_RUNTIME_AUDIT.md](../reports/FLEET_RUNTIME_AUDIT.md) — `reports/FLEET_RUNTIME_AUDIT.md` · 24556 bytes
+- [FREE_ACTIONS.md](../reports/FREE_ACTIONS.md) — `reports/FREE_ACTIONS.md` · 465 bytes
+- [GENERATED_ARTIFACT_REFRESH_REVIEW_2026-12-14.md](../reports/GENERATED_ARTIFACT_REFRESH_REVIEW_2026-12-14.md) — `reports/GENERATED_ARTIFACT_REFRESH_REVIEW_2026-12-14.md` · 1424 bytes
+- [GOALS_TO_PRODUCTION_GATES.md](../reports/GOALS_TO_PRODUCTION_GATES.md) — `reports/GOALS_TO_PRODUCTION_GATES.md` · 4790 bytes
+- [GROK_CHAT_SESSION_SNAPSHOT.md](../reports/GROK_CHAT_SESSION_SNAPSHOT.md) — `reports/GROK_CHAT_SESSION_SNAPSHOT.md` · 1673 bytes
+- [GROK_HELP_AND_SUGGESTIONS_INDEX.md](../reports/GROK_HELP_AND_SUGGESTIONS_INDEX.md) — `reports/GROK_HELP_AND_SUGGESTIONS_INDEX.md` · 878 bytes
+- [HF_DAY1_EVIDENCE_PACKET.md](../reports/HF_DAY1_EVIDENCE_PACKET.md) — `reports/HF_DAY1_EVIDENCE_PACKET.md` · 7514 bytes
+- [HF_REPEAT_RUNS_DAY1.md](../reports/HF_REPEAT_RUNS_DAY1.md) — `reports/HF_REPEAT_RUNS_DAY1.md` · 4668 bytes
+- [HF_TOMORROW_SWARM_STATUS.md](../reports/HF_TOMORROW_SWARM_STATUS.md) — `reports/HF_TOMORROW_SWARM_STATUS.md` · 22072 bytes
+- [HUGGINGFACE_CAPABILITY_PACKS.md](../reports/HUGGINGFACE_CAPABILITY_PACKS.md) — `reports/HUGGINGFACE_CAPABILITY_PACKS.md` · 835 bytes
+- [ISSUES_KERNEL_TRIAGE_2026-09-28.md](../reports/ISSUES_KERNEL_TRIAGE_2026-09-28.md) — `reports/ISSUES_KERNEL_TRIAGE_2026-09-28.md` · 1053 bytes
+- [MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md](../reports/MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md) — `reports/MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md` · 1013651 bytes
+- [MASSIVE_GOAL_LIST.md](../reports/MASSIVE_GOAL_LIST.md) — `reports/MASSIVE_GOAL_LIST.md` · 1861 bytes
+- [MASTER_ROADMAP_CROSSWALK.md](../reports/MASTER_ROADMAP_CROSSWALK.md) — `reports/MASTER_ROADMAP_CROSSWALK.md` · 15430 bytes
+- [OS_OBSERVABILITY.md](../reports/OS_OBSERVABILITY.md) — `reports/OS_OBSERVABILITY.md` · 1212 bytes
+- [P0_PLAN_GAP_QUEUE.md](../reports/P0_PLAN_GAP_QUEUE.md) — `reports/P0_PLAN_GAP_QUEUE.md` · 19763 bytes
+- [PAGES_FEATURE_AUDIT.md](../reports/PAGES_FEATURE_AUDIT.md) — `reports/PAGES_FEATURE_AUDIT.md` · 2477 bytes
+- [PLAN_SHELF.md](../reports/PLAN_SHELF.md) — `reports/PLAN_SHELF.md` · 1072 bytes
+- [PROD_CONNECTIVITY_SCAN.md](../reports/PROD_CONNECTIVITY_SCAN.md) — `reports/PROD_CONNECTIVITY_SCAN.md` · 1237 bytes
+- [PROD_RESOURCE_CONNECTION_QUEUE.md](../reports/PROD_RESOURCE_CONNECTION_QUEUE.md) — `reports/PROD_RESOURCE_CONNECTION_QUEUE.md` · 2851 bytes
+- [PRODUCTION_CERT_GATE.md](../reports/PRODUCTION_CERT_GATE.md) — `reports/PRODUCTION_CERT_GATE.md` · 4438 bytes
+- [PRODUCTION_EVIDENCE_LEDGER.md](../reports/PRODUCTION_EVIDENCE_LEDGER.md) — `reports/PRODUCTION_EVIDENCE_LEDGER.md` · 4505 bytes
+- [PRODUCTION_READINESS_OFFLOAD.md](../reports/PRODUCTION_READINESS_OFFLOAD.md) — `reports/PRODUCTION_READINESS_OFFLOAD.md` · 3029 bytes
+- [PRODUCTION_READINESS_REPORT.md](../reports/PRODUCTION_READINESS_REPORT.md) — `reports/PRODUCTION_READINESS_REPORT.md` · 1866 bytes
+- [PRODUCTION_SCAN.md](../reports/PRODUCTION_SCAN.md) — `reports/PRODUCTION_SCAN.md` · 634 bytes
+- [PROFESSIONAL_BOOTCAMP.md](../reports/PROFESSIONAL_BOOTCAMP.md) — `reports/PROFESSIONAL_BOOTCAMP.md` · 425 bytes
+- [bootcamp-foundry-runtime-gap-audit-2026-12-15.md](../reports/reconciliation/bootcamp-foundry-runtime-gap-audit-2026-12-15.md) — `reports/reconciliation/bootcamp-foundry-runtime-gap-audit-2026-12-15.md` · 8314 bytes
+- [REPO_AUTONOMOUS_SYSTEMS_PLAN.md](../reports/REPO_AUTONOMOUS_SYSTEMS_PLAN.md) — `reports/REPO_AUTONOMOUS_SYSTEMS_PLAN.md` · 2518 bytes
+- [STALE_PR_BRANCH_RECONCILIATION_PLAN_2026-12-15.md](../reports/STALE_PR_BRANCH_RECONCILIATION_PLAN_2026-12-15.md) — `reports/STALE_PR_BRANCH_RECONCILIATION_PLAN_2026-12-15.md` · 25802 bytes
+- [UNMERGED_PR_VAULT.md](../reports/UNMERGED_PR_VAULT.md) — `reports/UNMERGED_PR_VAULT.md` · 8432 bytes
 
 <a id="cat-schemas"></a>
 ## schemas (1)
 
-- [capability.schema.md](../schemas/benchmarks/capability.schema.md) — `schemas/benchmarks/capability.schema.md`
-
-<a id="cat-scoring-criteria-md"></a>
-## scoring-criteria.md (1)
-
-- [scoring-criteria.md](../scoring-criteria.md) — `scoring-criteria.md`
-
-<a id="cat-security-md"></a>
-## SECURITY.md (1)
-
-- [SECURITY.md](../SECURITY.md) — `SECURITY.md`
+- [capability.schema.md](../schemas/benchmarks/capability.schema.md) — `schemas/benchmarks/capability.schema.md` · 2382 bytes
 
 <a id="cat-settings"></a>
 ## settings (1)
 
-- [README.md](../settings/README.md) — `settings/README.md`
+- [README.md](../settings/README.md) — `settings/README.md` · 1206 bytes
 
 <a id="cat-stages"></a>
 ## stages (6)
 
-- [README.md](../stages/08_media_studio/README.md) — `stages/08_media_studio/README.md`
-- [README.md](../stages/08_media_studio/worker/README.md) — `stages/08_media_studio/worker/README.md`
-- [HUSTLE_ENGINE.md](../stages/09_watchtower/HUSTLE_ENGINE.md) — `stages/09_watchtower/HUSTLE_ENGINE.md`
-- [OPPORTUNITY_ENGINE.md](../stages/09_watchtower/OPPORTUNITY_ENGINE.md) — `stages/09_watchtower/OPPORTUNITY_ENGINE.md`
-- [README.md](../stages/09_watchtower/README.md) — `stages/09_watchtower/README.md`
-- [SOURCE_INGESTION.md](../stages/09_watchtower/SOURCE_INGESTION.md) — `stages/09_watchtower/SOURCE_INGESTION.md`
-
-<a id="cat-start-here-md"></a>
-## START_HERE.md (1)
-
-- [START_HERE.md](../START_HERE.md) — `START_HERE.md`
+- [README.md](../stages/08_media_studio/README.md) — `stages/08_media_studio/README.md` · 583 bytes
+- [README.md](../stages/08_media_studio/worker/README.md) — `stages/08_media_studio/worker/README.md` · 2353 bytes
+- [HUSTLE_ENGINE.md](../stages/09_watchtower/HUSTLE_ENGINE.md) — `stages/09_watchtower/HUSTLE_ENGINE.md` · 5843 bytes
+- [OPPORTUNITY_ENGINE.md](../stages/09_watchtower/OPPORTUNITY_ENGINE.md) — `stages/09_watchtower/OPPORTUNITY_ENGINE.md` · 13317 bytes
+- [README.md](../stages/09_watchtower/README.md) — `stages/09_watchtower/README.md` · 9351 bytes
+- [SOURCE_INGESTION.md](../stages/09_watchtower/SOURCE_INGESTION.md) — `stages/09_watchtower/SOURCE_INGESTION.md` · 2181 bytes
 
 <a id="cat-study-packs"></a>
 ## study_packs (78)
 
-- [CARD.md](../study_packs/accelerate/CARD.md) — `study_packs/accelerate/CARD.md`
-- [01_device_maps.md](../study_packs/accelerate/lessons/01_device_maps.md) — `study_packs/accelerate/lessons/01_device_maps.md`
-- [02_offload.md](../study_packs/accelerate/lessons/02_offload.md) — `study_packs/accelerate/lessons/02_offload.md`
-- [03_multi_gpu.md](../study_packs/accelerate/lessons/03_multi_gpu.md) — `study_packs/accelerate/lessons/03_multi_gpu.md`
-- [DATA_DICTIONARY.md](../study_packs/career_pathways/docs/DATA_DICTIONARY.md) — `study_packs/career_pathways/docs/DATA_DICTIONARY.md`
-- [items.md](../study_packs/career_pathways/evidence/holdout_kit/items.md) — `study_packs/career_pathways/evidence/holdout_kit/items.md`
-- [README.md](../study_packs/career_pathways/evidence/holdout_kit/README.md) — `study_packs/career_pathways/evidence/holdout_kit/README.md`
-- [SOURCES.md](../study_packs/career_pathways/raw/SOURCES.md) — `study_packs/career_pathways/raw/SOURCES.md`
-- [README.md](../study_packs/career_pathways/README.md) — `study_packs/career_pathways/README.md`
-- [03.0104_environmental_science.md](../study_packs/career_pathways/study_plans/03.0104_environmental_science.md) — `study_packs/career_pathways/study_plans/03.0104_environmental_science.md`
-- [09.0101_speech_communication_and_rhetoric.md](../study_packs/career_pathways/study_plans/09.0101_speech_communication_and_rhetoric.md) — `study_packs/career_pathways/study_plans/09.0101_speech_communication_and_rhetoric.md`
-- [11.0401_information_science_studies.md](../study_packs/career_pathways/study_plans/11.0401_information_science_studies.md) — `study_packs/career_pathways/study_plans/11.0401_information_science_studies.md`
-- [11.0701_computer_science.md](../study_packs/career_pathways/study_plans/11.0701_computer_science.md) — `study_packs/career_pathways/study_plans/11.0701_computer_science.md`
-- [13.1202_elementary_education_and_teaching.md](../study_packs/career_pathways/study_plans/13.1202_elementary_education_and_teaching.md) — `study_packs/career_pathways/study_plans/13.1202_elementary_education_and_teaching.md`
-- [14.0801_civil_engineering_general.md](../study_packs/career_pathways/study_plans/14.0801_civil_engineering_general.md) — `study_packs/career_pathways/study_plans/14.0801_civil_engineering_general.md`
-- [14.0901_computer_engineering_general.md](../study_packs/career_pathways/study_plans/14.0901_computer_engineering_general.md) — `study_packs/career_pathways/study_plans/14.0901_computer_engineering_general.md`
-- [14.1001_electrical_and_electronics_engineering.md](../study_packs/career_pathways/study_plans/14.1001_electrical_and_electronics_engineering.md) — `study_packs/career_pathways/study_plans/14.1001_electrical_and_electronics_engineering.md`
-- [14.1901_mechanical_engineering.md](../study_packs/career_pathways/study_plans/14.1901_mechanical_engineering.md) — `study_packs/career_pathways/study_plans/14.1901_mechanical_engineering.md`
-- [23.0101_english_language_and_literature_general.md](../study_packs/career_pathways/study_plans/23.0101_english_language_and_literature_general.md) — `study_packs/career_pathways/study_plans/23.0101_english_language_and_literature_general.md`
-- [26.0101_biology_biological_sciences_general.md](../study_packs/career_pathways/study_plans/26.0101_biology_biological_sciences_general.md) — `study_packs/career_pathways/study_plans/26.0101_biology_biological_sciences_general.md`
-- [27.0101_mathematics_general.md](../study_packs/career_pathways/study_plans/27.0101_mathematics_general.md) — `study_packs/career_pathways/study_plans/27.0101_mathematics_general.md`
-- [27.0501_statistics_general.md](../study_packs/career_pathways/study_plans/27.0501_statistics_general.md) — `study_packs/career_pathways/study_plans/27.0501_statistics_general.md`
-- [40.0501_chemistry_general.md](../study_packs/career_pathways/study_plans/40.0501_chemistry_general.md) — `study_packs/career_pathways/study_plans/40.0501_chemistry_general.md`
-- [40.0801_physics_general.md](../study_packs/career_pathways/study_plans/40.0801_physics_general.md) — `study_packs/career_pathways/study_plans/40.0801_physics_general.md`
-- [42.0101_psychology_general.md](../study_packs/career_pathways/study_plans/42.0101_psychology_general.md) — `study_packs/career_pathways/study_plans/42.0101_psychology_general.md`
-- [43.0104_criminal_justice_safety_studies.md](../study_packs/career_pathways/study_plans/43.0104_criminal_justice_safety_studies.md) — `study_packs/career_pathways/study_plans/43.0104_criminal_justice_safety_studies.md`
-- [44.0701_social_work.md](../study_packs/career_pathways/study_plans/44.0701_social_work.md) — `study_packs/career_pathways/study_plans/44.0701_social_work.md`
-- [45.0601_economics_general.md](../study_packs/career_pathways/study_plans/45.0601_economics_general.md) — `study_packs/career_pathways/study_plans/45.0601_economics_general.md`
-- [45.1001_political_science_and_government_general.md](../study_packs/career_pathways/study_plans/45.1001_political_science_and_government_general.md) — `study_packs/career_pathways/study_plans/45.1001_political_science_and_government_general.md`
-- [50.0409_graphic_design.md](../study_packs/career_pathways/study_plans/50.0409_graphic_design.md) — `study_packs/career_pathways/study_plans/50.0409_graphic_design.md`
-- [51.2001_pharmacy.md](../study_packs/career_pathways/study_plans/51.2001_pharmacy.md) — `study_packs/career_pathways/study_plans/51.2001_pharmacy.md`
-- [51.3801_registered_nursing_registered_nurse.md](../study_packs/career_pathways/study_plans/51.3801_registered_nursing_registered_nurse.md) — `study_packs/career_pathways/study_plans/51.3801_registered_nursing_registered_nurse.md`
-- [52.0201_business_administration_and_management_general.md](../study_packs/career_pathways/study_plans/52.0201_business_administration_and_management_general.md) — `study_packs/career_pathways/study_plans/52.0201_business_administration_and_management_general.md`
-- [52.0301_accounting.md](../study_packs/career_pathways/study_plans/52.0301_accounting.md) — `study_packs/career_pathways/study_plans/52.0301_accounting.md`
-- [52.0801_finance_general.md](../study_packs/career_pathways/study_plans/52.0801_finance_general.md) — `study_packs/career_pathways/study_plans/52.0801_finance_general.md`
-- [52.1401_marketing_marketing_management_general.md](../study_packs/career_pathways/study_plans/52.1401_marketing_marketing_management_general.md) — `study_packs/career_pathways/study_plans/52.1401_marketing_marketing_management_general.md`
-- [CARD.md](../study_packs/datasets/CARD.md) — `study_packs/datasets/CARD.md`
-- [README.md](../study_packs/datasets/evidence/README.md) — `study_packs/datasets/evidence/README.md`
-- [README.md](../study_packs/datasets/lessons/01_load_dataset/README.md) — `study_packs/datasets/lessons/01_load_dataset/README.md`
-- [README.md](../study_packs/datasets/lessons/02_map/README.md) — `study_packs/datasets/lessons/02_map/README.md`
-- [README.md](../study_packs/datasets/lessons/03_streaming/README.md) — `study_packs/datasets/lessons/03_streaming/README.md`
-- [DAY1_INVENTORY.md](../study_packs/DAY1_INVENTORY.md) — `study_packs/DAY1_INVENTORY.md`
-- [CARD.md](../study_packs/evaluate/CARD.md) — `study_packs/evaluate/CARD.md`
-- [2026-09-28_fallback_parity.md](../study_packs/evaluate/evidence/2026-09-28_fallback_parity.md) — `study_packs/evaluate/evidence/2026-09-28_fallback_parity.md`
-- [README.md](../study_packs/evaluate/evidence/README.md) — `study_packs/evaluate/evidence/README.md`
-- [README.md](../study_packs/evaluate/lessons/01_metric_basics/README.md) — `study_packs/evaluate/lessons/01_metric_basics/README.md`
-- [README.md](../study_packs/evaluate/lessons/02_buddy_bench_scoring/README.md) — `study_packs/evaluate/lessons/02_buddy_bench_scoring/README.md`
-- [DAY1_DRILL_NOTES.md](../study_packs/hub/DAY1_DRILL_NOTES.md) — `study_packs/hub/DAY1_DRILL_NOTES.md`
-- [DAY1_NOTES.md](../study_packs/hub/DAY1_NOTES.md) — `study_packs/hub/DAY1_NOTES.md`
-- [DRILLS.md](../study_packs/hub/drills/DRILLS.md) — `study_packs/hub/drills/DRILLS.md`
-- [README.md](../study_packs/hub/README.md) — `study_packs/hub/README.md`
-- [README.md](../study_packs/multimodal/README.md) — `study_packs/multimodal/README.md`
-- [CARD.md](../study_packs/nlp-tasks/classification/CARD.md) — `study_packs/nlp-tasks/classification/CARD.md`
-- [CARD.md](../study_packs/nlp-tasks/ner/CARD.md) — `study_packs/nlp-tasks/ner/CARD.md`
-- [CARD.md](../study_packs/nlp-tasks/qa/CARD.md) — `study_packs/nlp-tasks/qa/CARD.md`
-- [README.md](../study_packs/nlp-tasks/README.md) — `study_packs/nlp-tasks/README.md`
-- [CARD.md](../study_packs/nlp-tasks/summarization/CARD.md) — `study_packs/nlp-tasks/summarization/CARD.md`
-- [CARD.md](../study_packs/nlp-tasks/translation/CARD.md) — `study_packs/nlp-tasks/translation/CARD.md`
-- [CARD.md](../study_packs/pack.code/CARD.md) — `study_packs/pack.code/CARD.md`
-- [CARD.md](../study_packs/pack.embed/CARD.md) — `study_packs/pack.embed/CARD.md`
-- [CARD.md](../study_packs/pack.instruct/CARD.md) — `study_packs/pack.instruct/CARD.md`
-- [CARD.md](../study_packs/pack.reason/CARD.md) — `study_packs/pack.reason/CARD.md`
-- [CARD.md](../study_packs/pack.rerank/CARD.md) — `study_packs/pack.rerank/CARD.md`
-- [CARD.md](../study_packs/pack.research/CARD.md) — `study_packs/pack.research/CARD.md`
-- [CARD.md](../study_packs/pack.safety/CARD.md) — `study_packs/pack.safety/CARD.md`
-- [CARD.md](../study_packs/pack.speech/CARD.md) — `study_packs/pack.speech/CARD.md`
-- [CARD.md](../study_packs/pack.summarize/CARD.md) — `study_packs/pack.summarize/CARD.md`
-- [CARD.md](../study_packs/pack.tools/CARD.md) — `study_packs/pack.tools/CARD.md`
-- [CARD.md](../study_packs/pack.translate/CARD.md) — `study_packs/pack.translate/CARD.md`
-- [CARD.md](../study_packs/pack.vision/CARD.md) — `study_packs/pack.vision/CARD.md`
-- [README.md](../study_packs/README.md) — `study_packs/README.md`
-- [CARD.md](../study_packs/transformers/CARD.md) — `study_packs/transformers/CARD.md`
-- [README.md](../study_packs/transformers/drills/README.md) — `study_packs/transformers/drills/README.md`
-- [AGENTS.md](../study_packs/trl/_sources/AGENTS.md) — `study_packs/trl/_sources/AGENTS.md`
-- [bots_lib-huggingface.md](../study_packs/trl/_sources/bots_lib-huggingface.md) — `study_packs/trl/_sources/bots_lib-huggingface.md`
-- [docs_HUGGINGFACE_MASTERY_PLAN.md](../study_packs/trl/_sources/docs_HUGGINGFACE_MASTERY_PLAN.md) — `study_packs/trl/_sources/docs_HUGGINGFACE_MASTERY_PLAN.md`
-- [eval_plan.md](../study_packs/trl/eval_plan.md) — `study_packs/trl/eval_plan.md`
-- [README.md](../study_packs/trl/README.md) — `study_packs/trl/README.md`
+- [CARD.md](../study_packs/accelerate/CARD.md) — `study_packs/accelerate/CARD.md` · 1197 bytes
+- [01_device_maps.md](../study_packs/accelerate/lessons/01_device_maps.md) — `study_packs/accelerate/lessons/01_device_maps.md` · 720 bytes
+- [02_offload.md](../study_packs/accelerate/lessons/02_offload.md) — `study_packs/accelerate/lessons/02_offload.md` · 786 bytes
+- [03_multi_gpu.md](../study_packs/accelerate/lessons/03_multi_gpu.md) — `study_packs/accelerate/lessons/03_multi_gpu.md` · 710 bytes
+- [DATA_DICTIONARY.md](../study_packs/career_pathways/docs/DATA_DICTIONARY.md) — `study_packs/career_pathways/docs/DATA_DICTIONARY.md` · 62347 bytes
+- [items.md](../study_packs/career_pathways/evidence/holdout_kit/items.md) — `study_packs/career_pathways/evidence/holdout_kit/items.md` · 31905 bytes
+- [README.md](../study_packs/career_pathways/evidence/holdout_kit/README.md) — `study_packs/career_pathways/evidence/holdout_kit/README.md` · 26832 bytes
+- [SOURCES.md](../study_packs/career_pathways/raw/SOURCES.md) — `study_packs/career_pathways/raw/SOURCES.md` · 1366 bytes
+- [README.md](../study_packs/career_pathways/README.md) — `study_packs/career_pathways/README.md` · 27631 bytes
+- [03.0104_environmental_science.md](../study_packs/career_pathways/study_plans/03.0104_environmental_science.md) — `study_packs/career_pathways/study_plans/03.0104_environmental_science.md` · 17480 bytes
+- [09.0101_speech_communication_and_rhetoric.md](../study_packs/career_pathways/study_plans/09.0101_speech_communication_and_rhetoric.md) — `study_packs/career_pathways/study_plans/09.0101_speech_communication_and_rhetoric.md` · 16830 bytes
+- [11.0401_information_science_studies.md](../study_packs/career_pathways/study_plans/11.0401_information_science_studies.md) — `study_packs/career_pathways/study_plans/11.0401_information_science_studies.md` · 19995 bytes
+- [11.0701_computer_science.md](../study_packs/career_pathways/study_plans/11.0701_computer_science.md) — `study_packs/career_pathways/study_plans/11.0701_computer_science.md` · 21372 bytes
+- [13.1202_elementary_education_and_teaching.md](../study_packs/career_pathways/study_plans/13.1202_elementary_education_and_teaching.md) — `study_packs/career_pathways/study_plans/13.1202_elementary_education_and_teaching.md` · 16690 bytes
+- [14.0801_civil_engineering_general.md](../study_packs/career_pathways/study_plans/14.0801_civil_engineering_general.md) — `study_packs/career_pathways/study_plans/14.0801_civil_engineering_general.md` · 17804 bytes
+- [14.0901_computer_engineering_general.md](../study_packs/career_pathways/study_plans/14.0901_computer_engineering_general.md) — `study_packs/career_pathways/study_plans/14.0901_computer_engineering_general.md` · 19370 bytes
+- [14.1001_electrical_and_electronics_engineering.md](../study_packs/career_pathways/study_plans/14.1001_electrical_and_electronics_engineering.md) — `study_packs/career_pathways/study_plans/14.1001_electrical_and_electronics_engineering.md` · 18700 bytes
+- [14.1901_mechanical_engineering.md](../study_packs/career_pathways/study_plans/14.1901_mechanical_engineering.md) — `study_packs/career_pathways/study_plans/14.1901_mechanical_engineering.md` · 18916 bytes
+- [23.0101_english_language_and_literature_general.md](../study_packs/career_pathways/study_plans/23.0101_english_language_and_literature_general.md) — `study_packs/career_pathways/study_plans/23.0101_english_language_and_literature_general.md` · 17236 bytes
+- [26.0101_biology_biological_sciences_general.md](../study_packs/career_pathways/study_plans/26.0101_biology_biological_sciences_general.md) — `study_packs/career_pathways/study_plans/26.0101_biology_biological_sciences_general.md` · 19237 bytes
+- [27.0101_mathematics_general.md](../study_packs/career_pathways/study_plans/27.0101_mathematics_general.md) — `study_packs/career_pathways/study_plans/27.0101_mathematics_general.md` · 17877 bytes
+- [27.0501_statistics_general.md](../study_packs/career_pathways/study_plans/27.0501_statistics_general.md) — `study_packs/career_pathways/study_plans/27.0501_statistics_general.md` · 17451 bytes
+- [40.0501_chemistry_general.md](../study_packs/career_pathways/study_plans/40.0501_chemistry_general.md) — `study_packs/career_pathways/study_plans/40.0501_chemistry_general.md` · 18510 bytes
+- [40.0801_physics_general.md](../study_packs/career_pathways/study_plans/40.0801_physics_general.md) — `study_packs/career_pathways/study_plans/40.0801_physics_general.md` · 17750 bytes
+- [42.0101_psychology_general.md](../study_packs/career_pathways/study_plans/42.0101_psychology_general.md) — `study_packs/career_pathways/study_plans/42.0101_psychology_general.md` · 19117 bytes
+- [43.0104_criminal_justice_safety_studies.md](../study_packs/career_pathways/study_plans/43.0104_criminal_justice_safety_studies.md) — `study_packs/career_pathways/study_plans/43.0104_criminal_justice_safety_studies.md` · 16657 bytes
+- [44.0701_social_work.md](../study_packs/career_pathways/study_plans/44.0701_social_work.md) — `study_packs/career_pathways/study_plans/44.0701_social_work.md` · 16868 bytes
+- [45.0601_economics_general.md](../study_packs/career_pathways/study_plans/45.0601_economics_general.md) — `study_packs/career_pathways/study_plans/45.0601_economics_general.md` · 18162 bytes
+- [45.1001_political_science_and_government_general.md](../study_packs/career_pathways/study_plans/45.1001_political_science_and_government_general.md) — `study_packs/career_pathways/study_plans/45.1001_political_science_and_government_general.md` · 18284 bytes
+- [50.0409_graphic_design.md](../study_packs/career_pathways/study_plans/50.0409_graphic_design.md) — `study_packs/career_pathways/study_plans/50.0409_graphic_design.md` · 17097 bytes
+- [51.2001_pharmacy.md](../study_packs/career_pathways/study_plans/51.2001_pharmacy.md) — `study_packs/career_pathways/study_plans/51.2001_pharmacy.md` · 17380 bytes
+- [51.3801_registered_nursing_registered_nurse.md](../study_packs/career_pathways/study_plans/51.3801_registered_nursing_registered_nurse.md) — `study_packs/career_pathways/study_plans/51.3801_registered_nursing_registered_nurse.md` · 19283 bytes
+- [52.0201_business_administration_and_management_general.md](../study_packs/career_pathways/study_plans/52.0201_business_administration_and_management_general.md) — `study_packs/career_pathways/study_plans/52.0201_business_administration_and_management_general.md` · 20440 bytes
+- [52.0301_accounting.md](../study_packs/career_pathways/study_plans/52.0301_accounting.md) — `study_packs/career_pathways/study_plans/52.0301_accounting.md` · 18755 bytes
+- [52.0801_finance_general.md](../study_packs/career_pathways/study_plans/52.0801_finance_general.md) — `study_packs/career_pathways/study_plans/52.0801_finance_general.md` · 18355 bytes
+- [52.1401_marketing_marketing_management_general.md](../study_packs/career_pathways/study_plans/52.1401_marketing_marketing_management_general.md) — `study_packs/career_pathways/study_plans/52.1401_marketing_marketing_management_general.md` · 17941 bytes
+- [CARD.md](../study_packs/datasets/CARD.md) — `study_packs/datasets/CARD.md` · 3236 bytes
+- [README.md](../study_packs/datasets/evidence/README.md) — `study_packs/datasets/evidence/README.md` · 134 bytes
+- [README.md](../study_packs/datasets/lessons/01_load_dataset/README.md) — `study_packs/datasets/lessons/01_load_dataset/README.md` · 2436 bytes
+- [README.md](../study_packs/datasets/lessons/02_map/README.md) — `study_packs/datasets/lessons/02_map/README.md` · 2193 bytes
+- [README.md](../study_packs/datasets/lessons/03_streaming/README.md) — `study_packs/datasets/lessons/03_streaming/README.md` · 2281 bytes
+- [DAY1_INVENTORY.md](../study_packs/DAY1_INVENTORY.md) — `study_packs/DAY1_INVENTORY.md` · 1918 bytes
+- [CARD.md](../study_packs/evaluate/CARD.md) — `study_packs/evaluate/CARD.md` · 1511 bytes
+- [2026-09-28_fallback_parity.md](../study_packs/evaluate/evidence/2026-09-28_fallback_parity.md) — `study_packs/evaluate/evidence/2026-09-28_fallback_parity.md` · 659 bytes
+- [README.md](../study_packs/evaluate/evidence/README.md) — `study_packs/evaluate/evidence/README.md` · 257 bytes
+- [README.md](../study_packs/evaluate/lessons/01_metric_basics/README.md) — `study_packs/evaluate/lessons/01_metric_basics/README.md` · 548 bytes
+- [README.md](../study_packs/evaluate/lessons/02_buddy_bench_scoring/README.md) — `study_packs/evaluate/lessons/02_buddy_bench_scoring/README.md` · 411 bytes
+- [DAY1_DRILL_NOTES.md](../study_packs/hub/DAY1_DRILL_NOTES.md) — `study_packs/hub/DAY1_DRILL_NOTES.md` · 13335 bytes
+- [DAY1_NOTES.md](../study_packs/hub/DAY1_NOTES.md) — `study_packs/hub/DAY1_NOTES.md` · 1157 bytes
+- [DRILLS.md](../study_packs/hub/drills/DRILLS.md) — `study_packs/hub/drills/DRILLS.md` · 3373 bytes
+- [README.md](../study_packs/hub/README.md) — `study_packs/hub/README.md` · 2991 bytes
+- [README.md](../study_packs/multimodal/README.md) — `study_packs/multimodal/README.md` · 3312 bytes
+- [CARD.md](../study_packs/nlp-tasks/classification/CARD.md) — `study_packs/nlp-tasks/classification/CARD.md` · 933 bytes
+- [CARD.md](../study_packs/nlp-tasks/ner/CARD.md) — `study_packs/nlp-tasks/ner/CARD.md` · 792 bytes
+- [CARD.md](../study_packs/nlp-tasks/qa/CARD.md) — `study_packs/nlp-tasks/qa/CARD.md` · 868 bytes
+- [README.md](../study_packs/nlp-tasks/README.md) — `study_packs/nlp-tasks/README.md` · 1035 bytes
+- [CARD.md](../study_packs/nlp-tasks/summarization/CARD.md) — `study_packs/nlp-tasks/summarization/CARD.md` · 862 bytes
+- [CARD.md](../study_packs/nlp-tasks/translation/CARD.md) — `study_packs/nlp-tasks/translation/CARD.md` · 882 bytes
+- [CARD.md](../study_packs/pack.code/CARD.md) — `study_packs/pack.code/CARD.md` · 985 bytes
+- [CARD.md](../study_packs/pack.embed/CARD.md) — `study_packs/pack.embed/CARD.md` · 939 bytes
+- [CARD.md](../study_packs/pack.instruct/CARD.md) — `study_packs/pack.instruct/CARD.md` · 986 bytes
+- [CARD.md](../study_packs/pack.reason/CARD.md) — `study_packs/pack.reason/CARD.md` · 970 bytes
+- [CARD.md](../study_packs/pack.rerank/CARD.md) — `study_packs/pack.rerank/CARD.md` · 939 bytes
+- [CARD.md](../study_packs/pack.research/CARD.md) — `study_packs/pack.research/CARD.md` · 921 bytes
+- [CARD.md](../study_packs/pack.safety/CARD.md) — `study_packs/pack.safety/CARD.md` · 994 bytes
+- [CARD.md](../study_packs/pack.speech/CARD.md) — `study_packs/pack.speech/CARD.md` · 949 bytes
+- [CARD.md](../study_packs/pack.summarize/CARD.md) — `study_packs/pack.summarize/CARD.md` · 929 bytes
+- [CARD.md](../study_packs/pack.tools/CARD.md) — `study_packs/pack.tools/CARD.md` · 921 bytes
+- [CARD.md](../study_packs/pack.translate/CARD.md) — `study_packs/pack.translate/CARD.md` · 924 bytes
+- [CARD.md](../study_packs/pack.vision/CARD.md) — `study_packs/pack.vision/CARD.md` · 931 bytes
+- [README.md](../study_packs/README.md) — `study_packs/README.md` · 1786 bytes
+- [CARD.md](../study_packs/transformers/CARD.md) — `study_packs/transformers/CARD.md` · 2643 bytes
+- [README.md](../study_packs/transformers/drills/README.md) — `study_packs/transformers/drills/README.md` · 1954 bytes
+- [AGENTS.md](../study_packs/trl/_sources/AGENTS.md) — `study_packs/trl/_sources/AGENTS.md` · 2812 bytes
+- [bots_lib-huggingface.md](../study_packs/trl/_sources/bots_lib-huggingface.md) — `study_packs/trl/_sources/bots_lib-huggingface.md` · 2314 bytes
+- [docs_HUGGINGFACE_MASTERY_PLAN.md](../study_packs/trl/_sources/docs_HUGGINGFACE_MASTERY_PLAN.md) — `study_packs/trl/_sources/docs_HUGGINGFACE_MASTERY_PLAN.md` · 5603 bytes
+- [eval_plan.md](../study_packs/trl/eval_plan.md) — `study_packs/trl/eval_plan.md` · 730 bytes
+- [README.md](../study_packs/trl/README.md) — `study_packs/trl/README.md` · 1239 bytes
 
 <a id="cat-study-plans"></a>
 ## study_plans (1)
 
-- [GOOGLE_BOOTCAMP_GCAP.md](../study_plans/GOOGLE_BOOTCAMP_GCAP.md) — `study_plans/GOOGLE_BOOTCAMP_GCAP.md`
-
-<a id="cat-system-architecture-md"></a>
-## SYSTEM_ARCHITECTURE.md (1)
-
-- [SYSTEM_ARCHITECTURE.md](../SYSTEM_ARCHITECTURE.md) — `SYSTEM_ARCHITECTURE.md`
+- [GOOGLE_BOOTCAMP_GCAP.md](../study_plans/GOOGLE_BOOTCAMP_GCAP.md) — `study_plans/GOOGLE_BOOTCAMP_GCAP.md` · 11359 bytes
 
 <a id="cat-systems"></a>
 ## systems (1)
 
-- [README.md](../systems/README.md) — `systems/README.md`
-
-<a id="cat-third-party-notices-md"></a>
-## THIRD_PARTY_NOTICES.md (1)
-
-- [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) — `THIRD_PARTY_NOTICES.md`
+- [README.md](../systems/README.md) — `systems/README.md` · 302 bytes
 
 <a id="cat-tools"></a>
 ## tools (1)
 
-- [README.md](../tools/issue_cleaner/README.md) — `tools/issue_cleaner/README.md`
+- [README.md](../tools/issue_cleaner/README.md) — `tools/issue_cleaner/README.md` · 1285 bytes
 
 ---
-Generated from the complete, non-truncated tracked Git tree. Counts are snapshots; regenerate when tracked Markdown files change.
+
+## Preservation guarantee
+
+All source files remain at their original paths. Consolidated reading bundles are additional convenience copies; they never replace canonical source files. When a bundle and a source disagree, the source file at the cited commit is authoritative. Historical and conflicting material remains discoverable and is not silently reconciled.
