@@ -65,6 +65,9 @@ No grant/benefit application, loan or credit application, hard inquiry, contract
 - tests/test_human_resource_navigator.py
 - tests/test_multi_domain_advisory_engine.py
 - tests/test_buddy_advisory_api_factories.py
+- tests/test_funding_proposal_generator.py
+- tests/test_advisory_document_builder.py
+- tests/test_funding_advisory_exporter.py
 - Existing adjacent regressions: tests/test_civic_opportunity_navigator.py and tests/test_global_civic_coverage_contract.py
 
 A test pass on an earlier commit does not verify a later commit. Record the exact PR head SHA and completed CI/security results before changing the draft status or claiming test readiness.
