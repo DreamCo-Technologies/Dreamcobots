@@ -143,10 +143,50 @@ def validate_record(row:dict[str,Any], today:date|None=None)->list[str]:
             errors.append("legal source requires ISO verified_as_of and review_due_at dates")
     return errors
 
+
+def inspect_canonical_targets()->dict[str,Any]:
+    master_path=ROOT/"config/masterbot-65-registry.json"
+    domain_path=ROOT/"config/domain-55-training-registry.json"
+    master=json.loads(master_path.read_text(encoding="utf-8"))
+    domains=json.loads(domain_path.read_text(encoding="utf-8"))
+    master_rows=master.get("divisions",[])
+    domain_rows=domains.get("domains",[])
+    master_ids=[int(row["id"]) for row in master_rows]
+    model_ids=[str(row["model_id"]) for row in domain_rows]
+    if len(master_rows)!=65 or len(set(master_ids))!=65:
+        raise ValueError("canonical MasterBot registry must contain 65 unique IDs")
+    if len(domain_rows)!=55 or len(set(model_ids))!=55:
+        raise ValueError("canonical Domain Model registry must contain 55 unique model IDs")
+    if domains.get("canonical_count")!=55 or domains.get("independent_models") is not True:
+        raise ValueError("Domain Model registry contract is inconsistent")
+    if any(row.get("parameter_count_target")!=45038208 for row in domain_rows):
+        raise ValueError("Domain Model parameter target mismatch")
+    return {
+      "masterbot_count":len(master_rows),"masterbot_ids":sorted(master_ids),
+      "domain_model_count":len(domain_rows),"domain_model_ids":sorted(model_ids),
+      "total_independent_targets":len(master_rows)+len(domain_rows),
+      "domain_parameter_target":45038208,
+      "domain_model_status_counts":dict(sorted(Counter(str(row.get("model_status","UNKNOWN")) for row in domain_rows).items())),
+      "training_claim":False,
+      "source_hashes":{"masterbot_registry_sha256":file_hash(master_path),"domain_registry_sha256":file_hash(domain_path)}
+    }
+
+def static_source_manifest()->list[dict[str,str]]:
+    paths=[
+      "config/masterbot-65-registry.json","config/domain-55-training-registry.json",
+      "config/authorized-training-datasets/manifest.json","config/buddy-bootcamp-curriculum-v1.json",
+      "buddy/bootcamp/buddy_bootcamp.yaml","buddy/bootcamp/resource_registry.yaml",
+      "buddy/bootcamp/learning_source_catalog.yaml",
+    ]
+    return [{"source_id":f"repo:{name}","status":"PRESENT" if (ROOT/name).is_file() else "MISSING",
+      "sha256":file_hash(ROOT/name)} for name in paths]
+
 def compile_master_dataset(output_path:Path=DEFAULT_OUTPUT,receipt_path:Path=DEFAULT_RECEIPT,
     review_path:Path=DEFAULT_REVIEW,registry_path:Path=DEFAULT_REGISTRY,strict:bool=False)->dict[str,Any]:
     registry=load_registry(registry_path)
-    rows,manifest=collect_engine_records(registry); repairs,rejected=collect_repair_lessons(registry); rows.extend(repairs)
+    target_catalog=inspect_canonical_targets()
+    manifest=static_source_manifest()
+    rows,engine_manifest=collect_engine_records(registry); manifest.extend(engine_manifest); repairs,rejected=collect_repair_lessons(registry); rows.extend(repairs)
     unique={}; duplicates=0
     for row in rows:
         if row["content_sha256"] in unique: duplicates+=1
@@ -169,7 +209,7 @@ def compile_master_dataset(output_path:Path=DEFAULT_OUTPUT,receipt_path:Path=DEF
       "review_sha256":sha(review_bytes),"total_training_pairs":len(eligible),"quarantined_pairs":len(review),
       "rejected_repair_rows":rejected,"duplicate_count":duplicates,"validation_error_count":invalid,
       "domain_breakdown":dict(sorted(Counter(r["domain"] for r in eligible).items())),
-      "source_manifest":manifest,"rights_policy":"Only explicitly approved sources enter training JSONL.",
+      "source_manifest":manifest,"canonical_target_catalog":target_catalog,"rights_policy":"Only explicitly approved sources enter training JSONL.",
       "training_status":"DATASET_COMPILED_NOT_TRAINED","model_training_claim":False,
       "dataset_release_status":"BLOCKED_NO_APPROVED_ROWS" if not eligible else "REQUIRES_HOLDOUT_AND_DATASET_REVIEW",
       "holdout_status":"NOT_CREATED",
