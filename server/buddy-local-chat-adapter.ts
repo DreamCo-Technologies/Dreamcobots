@@ -26,6 +26,7 @@ export type BuddyLocalModelConfig = {
   baseUrl: string;
   modelId: string;
   revision: string;
+  tagsUrl: string;
   maxTokens: number;
   timeoutMs: number;
 };
@@ -63,8 +64,8 @@ export function resolveBuddyLocalModel(
   const modelId = environment.LOCAL_MODEL_ID?.trim();
   const allowedModels = (environment.LOCAL_MODEL_ALLOWED_MODELS || "").split(",").map((value) => value.trim()).filter(Boolean);
   const revision = environment.LOCAL_MODEL_REVISION?.trim();
-  if (!rawBaseUrl || !modelId || !revision || !allowedModels.includes(modelId)) {
-    throw new BuddyLocalModelError("local_model_not_configured", "Configure LOCAL_MODEL_BASE_URL, LOCAL_MODEL_ID, LOCAL_MODEL_ALLOWED_MODELS (exact match), and LOCAL_MODEL_REVISION on the Buddy backend.");
+  if (!rawBaseUrl || !modelId || !revision || !/^sha256:[a-f0-9]{64}$/i.test(revision) || !allowedModels.includes(modelId)) {
+    throw new BuddyLocalModelError("local_model_not_configured", "Configure LOCAL_MODEL_BASE_URL, LOCAL_MODEL_ID, LOCAL_MODEL_ALLOWED_MODELS (exact match), and LOCAL_MODEL_REVISION as the exact Ollama model digest on the Buddy backend.");
   }
   if (preferences.exactModelId && preferences.exactModelId !== modelId) {
     throw new BuddyLocalModelError("exact_model_id_mismatch", "The saved exact model ID does not match the backend's configured local model.");
@@ -97,15 +98,61 @@ function validateMessages(messages: BuddyLocalChatMessage[]): void {
   }
 }
 
+async function readBoundedText(response: Response, maximumBytes = 2_000_000): Promise<string> {
+  const declaredLength = Number(response.headers.get("content-length"));
+  if (Number.isFinite(declaredLength) && declaredLength > maximumBytes) {
+    throw new BuddyLocalModelError("provider_response_too_large", "Local model response exceeded the configured response limit.");
+  }
+  if (!response.body) return "";
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maximumBytes) {
+        await reader.cancel().catch(() => undefined);
+        throw new BuddyLocalModelError("provider_response_too_large", "Local model response exceeded the configured response limit.");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
 async function readJson(response: Response): Promise<Record<string, any>> {
-  const body = await response.text();
-  if (body.length > 2_000_000) throw new BuddyLocalModelError("provider_response_too_large", "Local model response exceeded the 2 MB response limit.");
+  const body = await readBoundedText(response);
   let parsed: unknown;
   try { parsed = JSON.parse(body); } catch { throw new BuddyLocalModelError("provider_response_invalid_json", "Local model returned invalid JSON."); }
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
     throw new BuddyLocalModelError("provider_response_invalid_shape", "Local model response must be a JSON object.");
   }
   return parsed as Record<string, any>;
+}
+
+async function verifyOllamaModel(config: BuddyLocalModelConfig, fetcher: typeof fetch, signal: AbortSignal): Promise<void> {
+  const response = await fetcher(config.tagsUrl, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+    signal,
+  });
+  if (!response.ok) throw new BuddyLocalModelError("local_model_inventory_unavailable", "Could not verify the configured Ollama model inventory.");
+  const inventory = await readJson(response);
+  const models = Array.isArray(inventory.models) ? inventory.models : [];
+  const match = models.find((item: any) => item && (item.name === config.modelId || item.model === config.modelId));
+  if (!match || typeof match.digest !== "string" || match.digest.toLowerCase() !== config.revision.toLowerCase()) {
+    throw new BuddyLocalModelError("local_model_revision_mismatch", "The loaded Ollama model name and SHA-256 digest do not match the backend allowlist.");
+  }
 }
 
 export async function completeBuddyLocalChat(
@@ -122,10 +169,13 @@ export async function completeBuddyLocalChat(
   const controller = new AbortController();
   const abort = () => controller.abort();
   options.signal?.addEventListener("abort", abort, { once: true });
+  if (options.signal?.aborted) controller.abort();
   const timeout = setTimeout(() => controller.abort(), config.timeoutMs);
   const started = performance.now();
   try {
-    const response = await (options.fetchImpl || fetch)(config.baseUrl + "/chat/completions", {
+    const fetcher = options.fetchImpl || fetch;
+    await verifyOllamaModel(config, fetcher, controller.signal);
+    const response = await fetcher(config.baseUrl + "/chat/completions", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ model: config.modelId, messages, max_tokens: config.maxTokens, stream: false, temperature: 0.2 }),
@@ -180,18 +230,23 @@ export async function streamBuddyLocalChat(
   const controller = new AbortController();
   const abort = () => controller.abort();
   options.signal?.addEventListener("abort", abort, { once: true });
+  if (options.signal?.aborted) controller.abort();
   const timeout = setTimeout(() => controller.abort(), config.timeoutMs);
   const started = performance.now();
   let assistantText = "";
+  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
+  let streamFinished = false;
   try {
-    const response = await (options.fetchImpl || fetch)(config.baseUrl + "/chat/completions", {
+    const fetcher = options.fetchImpl || fetch;
+    await verifyOllamaModel(config, fetcher, controller.signal);
+    const response = await fetcher(config.baseUrl + "/chat/completions", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
       body: JSON.stringify({ model: config.modelId, messages, max_tokens: config.maxTokens, stream: true, temperature: 0.2 }),
       signal: controller.signal,
     });
     if (!response.ok || !response.body) throw new BuddyLocalModelError("local_model_stream_unavailable", "Local model endpoint did not provide a streaming response.");
-    const reader = response.body.getReader();
+    reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
     let finished = false;
@@ -205,7 +260,7 @@ export async function streamBuddyLocalChat(
         const line = event.split("\n").find((part) => part.startsWith("data:"));
         if (!line) continue;
         const data = line.slice(5).trim();
-        if (data === "[DONE]") { finished = true; break; }
+        if (data === "[DONE]") { finished = true; streamFinished = true; break; }
         let payload: any;
         try { payload = JSON.parse(data); } catch { continue; }
         const delta = payload.choices?.[0]?.delta?.content;
@@ -233,6 +288,8 @@ export async function streamBuddyLocalChat(
     }
     throw new BuddyLocalModelError("local_model_stream_failed", "Local model stream failed.");
   } finally {
+    if (reader && !streamFinished) await reader.cancel().catch(() => undefined);
+    reader?.releaseLock();
     clearTimeout(timeout);
     options.signal?.removeEventListener("abort", abort);
   }
