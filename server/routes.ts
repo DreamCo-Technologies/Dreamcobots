@@ -10,6 +10,7 @@ import { sql } from "drizzle-orm";
 import multer from "multer";
 import { rateLimit } from "express-rate-limit";
 import { storage, withBuddyConversationOwner } from "./storage";
+import { buddyComplaintSubmissionSchema, buildBuddyComplaintRecord } from "./buddy-complaints";
 import { upsertBuddyBot } from "./buddy-bot-seeding";
 import { api } from "@shared/routes";
 import { ALL_BOTS } from "./bot-seed-registry";
@@ -899,6 +900,69 @@ export async function registerRoutes(
       return res.status(200).json({ record: toPublicCommandCenterRecord(record), persisted: true });
     } catch {
       return res.status(503).json({ error: "Command Center storage is temporarily unavailable; the record was not confirmed saved." });
+    }
+  });
+
+  // Owner-scoped Buddy complaint intake. Complaint content is bounded, redacted,
+  // deduplicated per owner, and never sent to an LLM or executed as code.
+  app.post("/api/buddy/complaints", rateLimit({ windowMs: 60_000, limit: 5, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    res.setHeader("Cache-Control", "no-store, private");
+    if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required." });
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Sign in is required to submit a private Buddy complaint." });
+    const parsed = buddyComplaintSubmissionSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "Invalid complaint submission.", details: zodValidationError(parsed.error) });
+    try {
+      const candidate = buildBuddyComplaintRecord(identity.ownerId, parsed.data);
+      const saved = await withBuddyConversationOwner(identity.ownerId, async (tx) => {
+        const [record] = await tx.insert(commandCenterRecords).values({
+          ownerId: identity.ownerId,
+          recordType: "buddy_complaint",
+          recordKey: candidate.recordKey,
+          source: "authenticated-buddy-client",
+          status: "catalogued",
+          payload: candidate.payload,
+        }).onConflictDoUpdate({
+          target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
+          set: {
+            payload: sql`${commandCenterRecords.payload} || jsonb_build_object(
+              'occurrenceCount',
+              COALESCE(NULLIF(${commandCenterRecords.payload}->>'occurrenceCount', '')::integer, 0) + 1,
+              'lastSubmittedAt', CURRENT_TIMESTAMP
+            )`,
+            updatedAt: sql`CURRENT_TIMESTAMP`,
+          },
+        }).returning();
+        return record;
+      });
+      return res.status(201).json({
+        complaint: saved.payload,
+        deduplicated: Number((saved.payload as Record<string, unknown>).occurrenceCount ?? 1) > 1,
+        persistence: "private_owner_scoped_postgres",
+      });
+    } catch {
+      return res.status(503).json({ error: "Complaint storage is unavailable; the complaint was not confirmed saved." });
+    }
+  });
+
+  app.get("/api/buddy/complaints", rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    res.setHeader("Cache-Control", "no-store, private");
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Sign in is required to view private Buddy complaints." });
+    try {
+      const records = await withBuddyConversationOwner(identity.ownerId, (tx) =>
+        tx.select().from(commandCenterRecords)
+          .where(sql`owner_id = ${identity.ownerId} AND record_type = 'buddy_complaint'`)
+          .orderBy(sql`updated_at DESC`)
+          .limit(100)
+      );
+      return res.json({
+        complaints: records.map((record) => record.payload),
+        count: records.length,
+        scope: "owner",
+      });
+    } catch {
+      return res.status(503).json({ error: "Complaint history is temporarily unavailable." });
     }
   });
 

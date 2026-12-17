@@ -19,7 +19,7 @@ test("conversation storage enforces owner isolation for list, get, messages and 
   assert.ok(AdminPool, "pg.Pool must be available for the admin fixture connection");
   const admin = new AdminPool({ connectionString: process.env.DATABASE_ADMIN_URL, max: 1 });
   process.env.DATABASE_URL = process.env.BUDDY_APP_DATABASE_URL!;
-  const [{ pool }, { storage, withBuddyConversationOwner }, { conversations, commandCenterRecords }, { eq }] = await Promise.all([
+  const [{ pool }, { storage, withBuddyConversationOwner }, { conversations, commandCenterRecords }, { eq, sql }] = await Promise.all([
     import("../server/db"),
     import("../server/storage"),
     import("@shared/schema"),
@@ -90,6 +90,56 @@ test("conversation storage enforces owner isolation for list, get, messages and 
     const refreshedPayloadB = refreshedRowsB.find((row) => row.recordKey === sharedRecordKey)?.payload as Record<string, unknown> | undefined;
     assert.equal(refreshedPayloadB?.privateValue, "owner-b");
     assert.equal(refreshedPayloadB?.revision, 1);
+
+    // Complaint records share the owner RLS boundary. Atomic JSONB increments
+    // must not lose concurrent duplicate submissions or cross tenant boundaries.
+    const complaintRecordKey = `complaint-${randomUUID()}`;
+    const firstSubmittedAt = new Date().toISOString();
+    const makeComplaint = (ownerId: string, privateValue: string) => ({
+      ownerId,
+      recordType: "buddy_complaint",
+      recordKey: complaintRecordKey,
+      source: "integration",
+      status: "catalogued",
+      payload: {
+        details: privateValue,
+        occurrenceCount: 1,
+        submittedAt: firstSubmittedAt,
+        firstSubmittedAt,
+        lastSubmittedAt: firstSubmittedAt,
+        trainingEligible: false,
+      },
+    });
+    await withBuddyConversationOwner(ownerA, (tx) => tx.insert(commandCenterRecords).values(makeComplaint(ownerA, "complaint-owner-a")));
+    await withBuddyConversationOwner(ownerB, (tx) => tx.insert(commandCenterRecords).values(makeComplaint(ownerB, "complaint-owner-b")));
+    const incrementComplaint = (ownerId: string) => withBuddyConversationOwner(ownerId, (tx) =>
+      tx.insert(commandCenterRecords).values(makeComplaint(ownerId, "ignored-on-conflict")).onConflictDoUpdate({
+        target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
+        set: {
+          payload: sql`${commandCenterRecords.payload} || jsonb_build_object(
+            'occurrenceCount',
+            COALESCE(NULLIF(${commandCenterRecords.payload}->>'occurrenceCount', '')::integer, 0) + 1,
+            'lastSubmittedAt', CURRENT_TIMESTAMP
+          )`,
+          updatedAt: sql`CURRENT_TIMESTAMP`,
+        },
+      }),
+    );
+    await Promise.all([incrementComplaint(ownerA), incrementComplaint(ownerA)]);
+    const complaintsA = await withBuddyConversationOwner(ownerA, (tx) => tx.select().from(commandCenterRecords)
+      .where(eq(commandCenterRecords.recordType, "buddy_complaint")));
+    const complaintsB = await withBuddyConversationOwner(ownerB, (tx) => tx.select().from(commandCenterRecords)
+      .where(eq(commandCenterRecords.recordType, "buddy_complaint")));
+    const complaintA = complaintsA.find((row) => row.recordKey === complaintRecordKey)?.payload as Record<string, unknown>;
+    const complaintB = complaintsB.find((row) => row.recordKey === complaintRecordKey)?.payload as Record<string, unknown>;
+    assert.equal(complaintA.details, "complaint-owner-a");
+    assert.equal(complaintA.submittedAt, firstSubmittedAt);
+    assert.equal(complaintA.firstSubmittedAt, firstSubmittedAt);
+    assert.ok(Date.parse(String(complaintA.lastSubmittedAt)));
+    assert.equal(complaintA.occurrenceCount, 3);
+    assert.equal(complaintA.trainingEligible, false);
+    assert.equal(complaintB.details, "complaint-owner-b");
+    assert.equal(complaintB.occurrenceCount, 1);
 
     // Legacy rows remain ownerless and invisible; no automatic ownership guess.
     const legacy = await admin.query(
