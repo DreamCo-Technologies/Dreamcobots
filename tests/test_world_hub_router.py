@@ -28,8 +28,8 @@ def _test_open(envelope: str) -> dict:
 def test_world_hub_router_enforces_authenticated_member_consent_and_owner_scope(tmp_path):
     hub = BuddyGlobalIntelligenceHub(
         tmp_path / "router.sqlite3",
-        location_sealer=_test_seal,
-        location_opener=_test_open,
+        private_data_sealer=_test_seal,
+        private_data_opener=_test_open,
     )
     principal = {"value": AuthenticatedPrincipal(tenant_id="tenant-a", user_id="owner-a")}
     app = FastAPI()
