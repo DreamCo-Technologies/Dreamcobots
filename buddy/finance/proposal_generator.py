@@ -62,6 +62,18 @@ def _money(value: Any, field: str) -> Decimal:
     return amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
+def _signed_money(value: Any, field: str) -> Decimal:
+    if isinstance(value, bool):
+        raise ValueError(f"{field} must be a finite monetary amount")
+    try:
+        amount = Decimal(str(value))
+    except (InvalidOperation, TypeError, ValueError) as exc:
+        raise ValueError(f"{field} must be a valid amount") from exc
+    if not amount.is_finite():
+        raise ValueError(f"{field} must be finite")
+    return amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
 def _currency(value: Decimal) -> str:
     return f"USD {value:,.2f}"
 
@@ -203,7 +215,10 @@ class BuddyProposalGenerator:
         elif kind == "sba_loan":
             amount = _money(facts["requested_amount_usd"], "requested_amount_usd")
             revenue = _money(facts["monthly_revenue_usd"], "monthly_revenue_usd")
-            cash_flow = _money(facts["monthly_net_cash_flow_usd"], "monthly_net_cash_flow_usd")
+            cash_flow = _signed_money(
+                facts["monthly_net_cash_flow_usd"],
+                "monthly_net_cash_flow_usd",
+            )
             debt_service = _money(facts["monthly_debt_service_usd"], "monthly_debt_service_usd")
             injection = _money(facts["owner_injection_usd"], "owner_injection_usd")
             if amount <= 0:
