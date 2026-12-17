@@ -2,8 +2,20 @@ name: Run Everything Now
 on:
   workflow_dispatch:
     inputs:
-      mode: {description: "quick, standard, or maximum", required: false, default: "standard"}
-permissions: {contents: read, actions: read}
+      mode:
+        type: choice
+        description: "quick diagnostics, daily scans, standard verification, or maximum verification"
+        required: false
+        default: "maximum"
+        options: ["quick", "daily", "standard", "maximum"]
+  schedule:
+    - cron: "15 13 * * *"
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+  issues: read
+  checks: read
 concurrency:
   group: "run-everything-now-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && 'manual' || 'automatic' }}"
   cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
@@ -41,9 +53,16 @@ jobs:
         run: node --import tsx tools/run_bot_fleet_e2e.ts
       - name: Run everything
         continue-on-error: true
-        env: {REQUESTED_MODE: "${{ github.event.inputs.mode }}"}
+        env:
+          REQUESTED_MODE: "${{ github.event.inputs.mode }}"
+          GH_TOKEN: "${{ github.token }}"
         run: |
-          mode="${REQUESTED_MODE:-standard}"
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            mode="daily"
+          else
+            mode="${REQUESTED_MODE:-maximum}"
+          fi
+          export RUN_EVERYTHING_MODE="$mode"
           python3 tools/run_everything_now.py --mode "$mode"
       - name: Refresh final fleet E2E evidence
         if: always()
@@ -62,6 +81,13 @@ jobs:
           print('# Run Everything Now\n')
           d=load('config/generated/run-everything-now-latest.json')
           if d: print(f"- Mode: **{d['mode']}**\n- Passed: **{d['passed']}/{d['step_count']}**\n- Failed: **{d['failed']}**")
+          catalog=load('config/generated/engineering-scan-catalog-latest.json')
+          if catalog: print(f"- Engineering scan catalog: **{catalog['wired_count']}/{catalog['scan_count']} wired · {catalog['daily_count']} daily · {catalog['external_dependency_count']} external dependencies**")
+          scan=load('config/generated/daily-engineering-scan-latest.json')
+          if scan:
+              counts=scan.get('counts', {})
+              print(f"- GitHub inventory: **{counts.get('branches',0)} branches · {counts.get('open_pull_requests',0)} open PRs · {counts.get('open_issues',0)} open issues · {counts.get('failed_main_workflow_runs',0)} failed main runs · {counts.get('pull_requests_with_failing_checks',0)} PRs with failing checks**")
+              print(f"- Daily scan source status: **{', '.join(f'{k}={v}' for k,v in scan.get('source_status', {}).items())}**")
           u=load('config/generated/universal-capability-benchmark.json')
           if u: print(f"- Universal capability cases/domains: **{u['case_count']}/{u['domain_count']}**")
           g=load('config/generated/universal-capability-gap-workers.json')
@@ -90,7 +116,7 @@ jobs:
           name: run-everything-now-summary-${{ github.run_id }}
           path: config/generated/run-everything-now-latest.json
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 90
 
       - name: Upload all evidence
         if: always()
@@ -100,6 +126,8 @@ jobs:
           path: |
             config/generated/*.json
             reports/RUN_EVERYTHING_NOW.md
+            reports/ENGINEERING_SCAN_CATALOG.md
+            reports/DAILY_ENGINEERING_SCAN.md
             reports/LEGACY_BOT_RECOVERY.md
             reports/LEGACY_BOT_PROMOTION_BACKLOG.md
             reports/LEGACY_CAPABILITY_MERGE_PROPOSALS.md
@@ -109,7 +137,7 @@ jobs:
             website/data/bot-capability-tests/**
             tmp/dreamco-verification/**
           if-no-files-found: warn
-          retention-days: 21
+          retention-days: 90
       - name: Fail workflow when Run Everything found blockers
         if: always()
         run: |
