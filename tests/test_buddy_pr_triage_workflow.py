@@ -8,6 +8,10 @@ def test_triage_workflow_uses_read_only_permissions_and_no_check_suite_loop():
     source = WORKFLOW.read_text(encoding="utf-8")
     assert "pull_request_target:" in source
     assert "pull_request:" not in source
+    assert r"\${{" not in source
+    assert "${{ github.token }}" in source
+    assert "${{ github.repository }}" in source
+    assert "${{ github.run_id }}" in source
     assert "cancel-in-progress: true" in source
     assert "github.event.pull_request.number" in source
     assert "workflow_run:" in source
