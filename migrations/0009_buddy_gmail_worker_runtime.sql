@@ -67,5 +67,7 @@ DROP POLICY IF EXISTS buddy_gmail_triage_results_owner_isolation ON buddy_gmail_
 CREATE POLICY buddy_gmail_triage_results_owner_isolation ON buddy_gmail_triage_results
   USING (owner_id = NULLIF(current_setting('app.owner_id', true), ''))
   WITH CHECK (owner_id = NULLIF(current_setting('app.owner_id', true), ''));
+CREATE POLICY buddy_gmail_triage_results_worker_retention ON buddy_gmail_triage_results
+  FOR DELETE USING (current_setting('app.gmail_service_role', true) = 'gmail_worker');
 
 COMMENT ON TABLE buddy_gmail_triage_results IS 'Owner-scoped AES-256-GCM encrypted Gmail summaries/action items; raw messages and attachments are never stored.';
