@@ -94,8 +94,10 @@ jobs:
         run: python3 tools/verify_documentation_evidence.py
       - name: Regenerate both Markdown status snapshots
         run: python3 tools/build_documentation_catalog.py
-      - name: Verify all tracked Markdown files are catalogued
-        run: python3 tools/build_documentation_catalog.py --check
+      - name: Require committed Markdown status snapshots
+        run: |
+          git diff --exit-code -- command-center/data/documentation-status.json website/data/command-center/documentation-status.json
+          python3 tools/build_documentation_catalog.py --check
       - name: Validate generated catalog JSON
         run: |
           python3 -m json.tool command-center/data/documentation-status.json >/dev/null
