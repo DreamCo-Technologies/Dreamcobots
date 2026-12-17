@@ -456,14 +456,14 @@ export function registerGmailOAuthRoutes(app: Express) {
             WHERE owner_id = ${identity.ownerId} AND mailbox_key = ${previous.mailbox_key}`);
         }
         await tx.execute(sql`INSERT INTO buddy_gmail_connections
-          (owner_id, mailbox_key, refresh_token_ciphertext, refresh_token_iv, refresh_token_tag, scopes, connected_at, updated_at, revoked_at)
-          VALUES (${identity.ownerId}, ${mailbox}, ${encrypted.ciphertext}, ${encrypted.iv}, ${encrypted.tag}, ${scopes}, NOW(), NOW(), NULL)
+          (owner_id, mailbox_key, refresh_token_ciphertext, refresh_token_iv, refresh_token_tag, scopes, content_consent_at, connected_at, updated_at, revoked_at)
+          VALUES (${identity.ownerId}, ${mailbox}, ${encrypted.ciphertext}, ${encrypted.iv}, ${encrypted.tag}, ${scopes}, NOW(), NOW(), NOW(), NULL)
           ON CONFLICT (owner_id) DO UPDATE SET
             mailbox_key = EXCLUDED.mailbox_key,
             refresh_token_ciphertext = EXCLUDED.refresh_token_ciphertext,
             refresh_token_iv = EXCLUDED.refresh_token_iv,
             refresh_token_tag = EXCLUDED.refresh_token_tag,
-            scopes = EXCLUDED.scopes, connected_at = NOW(), updated_at = NOW(), revoked_at = NULL, reauth_required_at = NULL`);
+            scopes = EXCLUDED.scopes, content_consent_at = NOW(), connected_at = NOW(), updated_at = NOW(), revoked_at = NULL, reauth_required_at = NULL`);
       });
       return response.redirect("/buddy.html?gmail=connected");
     } catch (error) {

@@ -1,5 +1,6 @@
 -- Extend the canonical Gmail sync ledger for a supervised worker.
 ALTER TABLE buddy_gmail_connections ADD COLUMN IF NOT EXISTS reauth_required_at TIMESTAMPTZ;
+ALTER TABLE buddy_gmail_connections ADD COLUMN IF NOT EXISTS content_consent_at TIMESTAMPTZ;
 -- Existing OAuth, mailbox identity, sync cursors, and processing idempotency remain canonical.
 ALTER TABLE buddy_gmail_sync_notifications
   ADD COLUMN IF NOT EXISTS attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
