@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { test } from "node:test";
-import vm from "node:vm";
 
 import {
   buildDreamSearchWebUrl,
@@ -100,9 +100,13 @@ test("every indexed public page points at a real website file and the page count
 });
 
 test("published browser search data exactly matches the canonical search index", () => {
-  const context = { window: {} as Record<string, unknown> };
-  vm.runInNewContext(readFileSync("website/data/dreamco-search-index.js", "utf8"), context);
-  assert.deepEqual(JSON.parse(JSON.stringify(context.window.DREAMCO_SEARCH_DATA)), index);
+  const publishedPath = "website/data/dreamco-search-index.js";
+  const publishedSource = readFileSync(publishedPath, "utf8").trim();
+  execFileSync(process.execPath, ["--check", publishedPath], { stdio: "pipe" });
+  const prefix = "window.DREAMCO_SEARCH_DATA=";
+  assert.ok(publishedSource.startsWith(prefix), "published search data must use the expected global assignment");
+  const publishedJson = publishedSource.slice(prefix.length).replace(/;\s*$/, "");
+  assert.deepEqual(JSON.parse(publishedJson), index);
 });
 
 test("DreamSearch expands DreamCo task language and ranks implemented evidence above roadmap ideas", () => {
@@ -166,8 +170,12 @@ test("web search URLs encode one visible query", () => {
 });
 
 test("published DreamSearch data is exactly the canonical generated index (no drift between copies)", () => {
-  const context: { window: Record<string, unknown> } = { window: {} };
-  vm.runInNewContext(readFileSync("website/data/dreamco-search-index.js", "utf8"), context);
-  assert.deepEqual(JSON.parse(JSON.stringify(context.window.DREAMCO_SEARCH_DATA)), index);
+  const publishedPath = "website/data/dreamco-search-index.js";
+  const publishedSource = readFileSync(publishedPath, "utf8").trim();
+  execFileSync(process.execPath, ["--check", publishedPath], { stdio: "pipe" });
+  const prefix = "window.DREAMCO_SEARCH_DATA=";
+  assert.ok(publishedSource.startsWith(prefix), "published search data must use the expected global assignment");
+  const publishedJson = publishedSource.slice(prefix.length).replace(/;\s*$/, "");
+  assert.deepEqual(JSON.parse(publishedJson), index);
   assert.ok(index.documents.some((item) => JSON.stringify(item).includes("system-progress.html")));
 });
