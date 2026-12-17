@@ -179,7 +179,7 @@ def validate_120_target_recipe(recipe: dict[str, Any]) -> None:
         raise PermissionError("recipe v3 model, dataset, artifact, or target identity differs from the canonical 120-target registry")
 
 
-def load_recipe(path: Path, training_target_kind: str | None = None, training_target_id: str | None = None) -> dict[str, Any]:
+def load_recipe(path: Path, training_target_kind: str | None = None, training_target_id: str | None = None, *, allow_test_fixture: bool = False) -> dict[str, Any]:
     text = path.read_text(encoding="utf-8")
     if path.suffix.lower() == ".json":
         recipe = json.loads(text)
@@ -206,6 +206,25 @@ def load_recipe(path: Path, training_target_kind: str | None = None, training_ta
         raise ValueError("unsupported or missing DreamCo Foundry recipe schema")
     if not recipe.get("artifact_dir"):
         raise ValueError("recipe must declare artifact_dir")
+    is_test_fixture = recipe.get("test_fixture_only") is True
+    if recipe.get("schema") == "dreamco.foundry.recipe.v2":
+        if not is_test_fixture:
+            raise PermissionError(
+                "recipe v2 is a noncanonical 45M fixture format; production training is blocked pending the MasterBot architecture decision"
+            )
+        if not allow_test_fixture:
+            raise PermissionError(
+                "noncanonical 45M test fixture cannot be loaded by production training; pass allow_test_fixture=True only in tests"
+            )
+        if (
+            recipe.get("canonical_masterbot") is not False
+            or recipe.get("production_eligible") is not False
+            or recipe.get("status") != "TEST_FIXTURE_ONLY_NOT_PRODUCTION"
+            or recipe.get("division_number") != 0
+        ):
+            raise PermissionError("45M test fixture must be explicitly noncanonical and non-production")
+    elif is_test_fixture:
+        raise PermissionError("test-fixture metadata is not valid on a production recipe schema")
     if recipe.get("mode") == "scratch" and recipe.get("schema") not in {"dreamco.foundry.recipe.v2", "dreamco.foundry.recipe.v3"}:
         raise PermissionError("legacy v1 scratch recipes are blocked; independent division training requires the exact native v2 contract")
     if recipe.get("schema") in {"dreamco.foundry.recipe.v2", "dreamco.foundry.recipe.v3"}:
@@ -219,12 +238,17 @@ def load_recipe(path: Path, training_target_kind: str | None = None, training_ta
             raise PermissionError("recipe v2 architecture and native tokenizer must use the exact 512-token vocabulary")
         if recipe.get("mode") != "scratch":
             raise ValueError("recipe v2 is reserved for independent native scratch models")
-        if recipe.get("status") != "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED":
-            raise PermissionError("recipe v2 must identify the implemented native runtime; stale pending-runtime recipes are blocked")
+        expected_status = "TEST_FIXTURE_ONLY_NOT_PRODUCTION" if is_test_fixture else "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED"
+        if recipe.get("status") != expected_status:
+            raise PermissionError("recipe runtime status does not match its production or test-fixture classification")
         if runtime.get("backend") != "native_pytorch" or runtime.get("native_runtime_implementation_required") is not False:
             raise PermissionError("recipe v2 requires the implemented native PyTorch offline backend")
-        if runtime.get("training_status") != "BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET":
-            raise ValueError("recipe v2 must remain blocked until lane data and signed run-ticket authorization exist")
+        expected_training_status = (
+            "TEST_FIXTURE_ONLY_NOT_PRODUCTION" if is_test_fixture
+            else "BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET"
+        )
+        if runtime.get("training_status") != expected_training_status:
+            raise ValueError("recipe training status does not match its production or test-fixture classification")
         if runtime.get("huggingface_dependencies_allowed") is not False or runtime.get("network_access_during_optimizer_steps") is not False:
             raise PermissionError("recipe v2 prohibits Hugging Face runtime dependencies and network access during optimizer steps")
         if architecture.get("parameters_target") != 45038208 or architecture.get("parameter_tolerance_fraction") != 0:
@@ -259,7 +283,7 @@ def load_recipe(path: Path, training_target_kind: str | None = None, training_ta
             "norms_per_layer": 2,
         }
         if any(architecture.get(key) != value for key, value in expected_architecture.items()):
-            raise ValueError("recipe v2 dimensions must match the canonical 384/19/8/1536/512 45M architecture")
+            raise ValueError("recipe v2 dimensions must match the explicitly noncanonical 45M test-fixture architecture")
         if architecture.get("parameter_count_formula") != "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)":
             raise ValueError("recipe v2 parameter-count formula must match the canonical decoder formula")
         if (recipe.get("packing") or {}).get("sequence_length") != 1024:
@@ -301,7 +325,7 @@ def load_recipe(path: Path, training_target_kind: str | None = None, training_ta
         if (packing.get("train_split") != "train" or packing.get("validation_split") != "validation"
                 or packing.get("holdout_split") != "holdout" or packing.get("cross_division_mixing") is not False):
             raise ValueError("recipe v2 must keep division data splits isolated")
-        if recipe.get("schema") == "dreamco.foundry.recipe.v2":
+        if recipe.get("schema") == "dreamco.foundry.recipe.v2" and not is_test_fixture:
             division_number = recipe.get("division_number")
             if isinstance(division_number, bool) or not isinstance(division_number, int) or not 1 <= division_number <= 65:
                 raise ValueError("recipe v2 must identify one canonical division number from 1 to 65")
