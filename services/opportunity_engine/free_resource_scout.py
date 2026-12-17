@@ -159,8 +159,12 @@ def evaluate_free_resource(resource: dict[str, Any], *, user_eligibility_tags: I
         status = "unverified"
     else:
         status = deadline_status
-    visible = not errors and fresh and status in {"open", "rolling"} and eligible
+    sample_category = result.get("category") in {"product_sample", "hardware_kit"} or result.get("value_type") == "verified_free_sample"
+    sample_cost_gate = not sample_category or truly_free
+    visible = not errors and fresh and status in {"open", "rolling"} and eligible and sample_cost_gate
     reasons = list(errors)
+    if sample_category and not truly_free:
+        reasons.append("sample is hidden unless card, auto-renewal, and shipping costs are all explicitly zero")
     if not fresh:
         reasons.append("source check is stale, missing, or future-dated")
     if status == "closed":
@@ -175,6 +179,12 @@ def evaluate_free_resource(resource: dict[str, Any], *, user_eligibility_tags: I
         reasons.append("shipping or handling cost is non-zero")
     result["status"] = status
     result["is_truly_free"] = bool(truly_free)
+    result["cost_classification"] = (
+        "free_trial_card_required" if result.get("value_type") == "free_trial" and result.get("requires_credit_card") is True
+        else "free_trial_no_card" if result.get("value_type") == "free_trial"
+        else "100_percent_free_no_card" if truly_free
+        else "costs_or_terms_apply"
+    )
     result["last_checked_at"] = checked.isoformat().replace("+00:00", "Z") if checked else result.get("last_checked_at")
     result["eligibility_match"] = eligible
     result["visible"] = visible
