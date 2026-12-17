@@ -26,7 +26,7 @@ def _parse_time(value: Any) -> datetime | None:
 def _valid_http_url(value: Any) -> bool:
     try:
         parsed = urlparse(str(value))
-        return parsed.scheme in ("http", "https") and bool(parsed.netloc)
+        return parsed.scheme == "https" and bool(parsed.hostname) and not parsed.username and not parsed.password and parsed.port in (None, 443)
     except (TypeError, ValueError):
         return False
 
@@ -94,7 +94,8 @@ def evaluate_opportunity(card: dict[str, Any], *, now: datetime | None = None, f
     errors = validate_opportunity(result)
     evidence = result.get("validation_evidence") if isinstance(result.get("validation_evidence"), dict) else {}
     reasons: list[str] = list(errors)
-    current = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    current = now or datetime.now(timezone.utc)
+    current = current.replace(tzinfo=timezone.utc) if current.tzinfo is None else current.astimezone(timezone.utc)
     detected = _parse_time(result.get("detected_at"))
     rule = evidence.get("commitment_rule") if isinstance(evidence.get("commitment_rule"), dict) else {}
     target = rule.get("target_paid_customers")
