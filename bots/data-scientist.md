@@ -29,11 +29,11 @@ The Data Science Agent provides governed dataset analysis, reproducible descript
 - Six allowlisted signed task operations: dataset profile, numeric summary, Pearson correlation, split-integrity validation, Welch two-sample group comparison, and IQR anomaly detection.
 - HMAC-signed result envelope, exact-commit pin, expiry, approval and replay-protection callbacks.
 
-**Exact-head evidence:** Data Science CI and Buddy Specialist Repository Intake both passed on PR #9 head `13e9d52fd7ab50e4100ff1c89eee8e6945aaae50`. Data Science CI passed on that code/test head. Buddy Specialist Repository Intake is still pending on current PR head; its earlier successful run was only on a `pull_request` event path and did not receive a `repository_dispatch` task or execute the adapter. Neither result is runtime or production verification.
+**Exact-head evidence:** Data Science CI and the Buddy Specialist Repository Intake PR-path both passed on current PR #9 head `25127b14444ac76fb54c832ee7011d7e8f87428b`. The intake event was `pull_request`; it validated repository intake only and did not receive a `repository_dispatch` task, verify a live host approval, consume a persistent nonce, or execute the adapter. Neither result is runtime or production verification.
 
 ## Invocation and safety boundary
 The adapter requires:
-- host-managed HMAC key of at least 32 bytes and key ID;
+- separate host-managed task-verification and result-signing HMAC keys of at least 32 bytes each, with key IDs;
 - exact expected source commit SHA;
 - authenticated per-invocation approval verifier;
 - atomic persistent nonce consumer for replay prevention;
@@ -45,7 +45,7 @@ The adapter is offline and read-only. It does not connect to data warehouses, ex
 - Authenticated central Buddy adapter integration and sandbox execution receipt.
 - Persistent replay storage and managed key rotation.
 - Tenant-scoped data connectors with privacy, rights and retention enforcement.
-- Model building, predictive analytics, feature engineering and anomaly detection with independent evaluation.
+- Model building, predictive analytics, feature engineering and advanced anomaly detection (seasonality/drift) with independent evaluation.
 - A/B test design/analysis with assignment, power, exposure and guardrail checks.
 - Visualization and report generation with reproducibility and accessibility checks.
 - Audit receipts, deployment telemetry and owner release review.
