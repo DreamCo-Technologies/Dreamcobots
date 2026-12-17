@@ -2,6 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "./db";
 import { buddyModelPreferences as preferencesTable } from "@shared/schema";
+import { MODEL_BENCHMARK_TARGETS } from "@shared/model-benchmark-targets";
 
 const ownerIdSchema = z.string().regex(/^oauth_[a-f0-9]{48}$/);
 export const buddyModelPreferencesSchema = z.object({
@@ -20,11 +21,33 @@ export const buddyModelPreferencesSchema = z.object({
   maxCandidates: z.number().int().min(1).max(20).default(5),
   allowDiscovery: z.boolean().default(false),
 }).strict().superRefine((value, context) => {
+  const curatedTargets = MODEL_BENCHMARK_TARGETS.filter((target) => !target.discoveryTarget);
+  const knownProviders = new Set(curatedTargets.map((target) => target.provider.toLowerCase()));
   if (value.strategy === "custom" && !value.exactModelId && value.preferredProviders.length === 0) {
     context.addIssue({
       code: z.ZodIssueCode.custom,
       path: ["exactModelId"],
       message: "custom_route_requires_exact_model_or_provider",
+    });
+  }
+  if (value.strategy === "custom" && value.exactModelId
+    && !curatedTargets.some((target) => target.name.toLowerCase() === value.exactModelId.toLowerCase()
+      || target.exactModelId?.toLowerCase() === value.exactModelId.toLowerCase())) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["exactModelId"],
+      message: "custom_model_must_match_a_catalogued_exact_model",
+    });
+  }
+  if (value.strategy === "custom") {
+    value.preferredProviders.forEach((provider, index) => {
+      if (!knownProviders.has(provider.toLowerCase())) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["preferredProviders", index],
+          message: "custom_provider_must_match_a_catalogued_provider",
+        });
+      }
     });
   }
 });
