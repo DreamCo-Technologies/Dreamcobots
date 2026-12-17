@@ -30,7 +30,7 @@ The hub combines six related capabilities behind one service:
 
 ## Family Safety Circle privacy contract
 
-- Precise member coordinates, city, battery/SOS state, and geofence center coordinates are persisted only in a versioned AES-256-GCM `enc:v1:` envelope using the host-managed keyring.
+- Precise member coordinates, city, battery/SOS state, and geofence center coordinates are persisted only in a versioned AES-256-GCM `enc:v2:` envelope using the host-managed keyring.
 - User-specific travel itineraries (origin, destination, dates, budget and coordinates) are persisted only as the same authenticated private-data envelope; travel-plan persistence fails closed if the provider is absent.
 - The previous plaintext `trip_itineraries` table is dropped during migration rather than copied without an encryption key. Existing saved trips must be recreated after the host encryption provider is configured.
 - The built-in `AeadPrivateDataCodec` uses AES-256-GCM with authenticated metadata, versioned envelopes and key IDs. `BuddyGlobalIntelligenceHub.from_environment()` loads the host-managed keyring and binds the codec for both location and itinerary payloads. The service rejects missing/malformed envelopes and fails closed when the provider is unavailable.
