@@ -46,6 +46,24 @@ function encryptRefreshToken(ownerId: string, refreshToken: string) {
   return { ciphertext: ciphertext.toString("base64url"), iv: iv.toString("base64url"), tag: cipher.getAuthTag().toString("base64url") };
 }
 
+function encryptOwnerPayload(ownerId: string, purpose: string, plaintext: string) {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", encryptionKey(), iv);
+  cipher.setAAD(Buffer.from(ownerId + ":" + purpose, "utf8"));
+  const ciphertext = Buffer.concat([cipher.update(plaintext, "utf8"), cipher.final()]);
+  return { ciphertext: ciphertext.toString("base64url"), iv: iv.toString("base64url"), tag: cipher.getAuthTag().toString("base64url") };
+}
+
+function decryptOwnerPayload(ownerId: string, purpose: string, row: { triage_ciphertext: string; triage_iv: string; triage_tag: string }): string {
+  const decipher = createDecipheriv("aes-256-gcm", encryptionKey(), Buffer.from(row.triage_iv, "base64url"));
+  decipher.setAAD(Buffer.from(ownerId + ":" + purpose, "utf8"));
+  decipher.setAuthTag(Buffer.from(row.triage_tag, "base64url"));
+  return Buffer.concat([
+    decipher.update(Buffer.from(row.triage_ciphertext, "base64url")),
+    decipher.final(),
+  ]).toString("utf8");
+}
+
 function decryptRefreshToken(ownerId: string, row: { refresh_token_ciphertext: string; refresh_token_iv: string; refresh_token_tag: string }): string {
   const decipher = createDecipheriv("aes-256-gcm", encryptionKey(), Buffer.from(row.refresh_token_iv, "base64url"));
   decipher.setAAD(Buffer.from(ownerId, "utf8"));
@@ -302,10 +320,22 @@ export function registerGmailOAuthRoutes(app: Express): void {
     if (!identity) return res.status(401).json({ error: "Authentication required" });
     try {
       const result = await withOwner(identity.ownerId, (client) => client.query(
-        "SELECT thread_id, latest_message_id, intent, executive_summary, action_items, confidence, created_at FROM gmail_triage_results WHERE owner_id=$1 ORDER BY created_at DESC LIMIT 100",
+        "SELECT thread_id, latest_message_id, intent, triage_ciphertext, triage_iv, triage_tag, confidence, created_at FROM gmail_triage_results WHERE owner_id=$1 ORDER BY created_at DESC LIMIT 100",
         [identity.ownerId],
       ));
-      return res.json({ results: result.rows });
+      const rows = result.rows.map((row) => {
+        const payload = JSON.parse(decryptOwnerPayload(identity.ownerId, "gmail-triage-v1", row));
+        return {
+          thread_id: row.thread_id,
+          latest_message_id: row.latest_message_id,
+          intent: row.intent,
+          executive_summary: typeof payload.executiveSummary === "string" ? payload.executiveSummary : "Summary unavailable.",
+          action_items: Array.isArray(payload.actionItems) ? payload.actionItems : [],
+          confidence: row.confidence,
+          created_at: row.created_at,
+        };
+      });
+      return res.json({ results: rows });
     } catch {
       return res.status(503).json({ error: "Gmail triage results are unavailable" });
     }
@@ -414,13 +444,17 @@ export function registerGmailOAuthRoutes(app: Express): void {
         amount: typeof item.amount === "string" ? item.amount.slice(0, 40) : null,
         currency: typeof item.currency === "string" ? item.currency.slice(0, 8) : null,
       }));
+      const encryptedTriage = encryptOwnerPayload(ownerId, "gmail-triage-v1", JSON.stringify({
+        executiveSummary: summary,
+        actionItems: safeItems,
+      }));
       const saved = await withService("gmail_worker", async (client) => client.query(
         `INSERT INTO gmail_triage_results
-          (owner_id, thread_id, latest_message_id, intent, executive_summary, action_items, confidence, audit_sha256)
-         VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8)
+          (owner_id, thread_id, latest_message_id, intent, triage_ciphertext, triage_iv, triage_tag, confidence, audit_sha256)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
          ON CONFLICT (owner_id, thread_id, latest_message_id) DO NOTHING
          RETURNING id`,
-        [ownerId, threadId, latestMessageId, intent, summary, JSON.stringify(safeItems), confidence, auditHash],
+        [ownerId, threadId, latestMessageId, intent, encryptedTriage.ciphertext, encryptedTriage.iv, encryptedTriage.tag, confidence, auditHash],
       ));
       return res.json({ stored: true, inserted: (saved.rowCount ?? 0) === 1 });
     } catch {
