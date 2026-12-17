@@ -107,3 +107,16 @@ def test_rejects_duplicate_record_ids_and_boolean_division_ids(tmp_path):
     assert receipt["rejected_records"] == 2
     assert receipt["rejection_reasons"]["duplicate_record_id"] == 1
     assert receipt["rejection_reasons"]["invalid_division_id_type"] == 1
+
+
+
+def test_rejects_unsafe_family_output_path(tmp_path):
+    config = tmp_path / "factory.json"
+    config.write_text(json.dumps({
+        "schema": "dreamco.dataset_factory.v1",
+        "families": [{"id": "../outside", "domains": ["programming"]}],
+    }), encoding="utf-8")
+    source = tmp_path / "input.jsonl"
+    source.write_text(json.dumps(_row()) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="path-safe"):
+        compile_families([source], tmp_path / "out", config_path=config)
