@@ -54,6 +54,7 @@ Start with [the seven-volume knowledge hub](docs/volumes/README.md). Use the ded
 | Daily cycle contract tests | tests/test_buddy_daily_learning_cycle.py |
 | 120-target training readiness plan | tools/dreamco_division_mastery_orchestrator.py, tools/render_buddy_training_readiness.py |
 | Mastery progress schema/state | buddy/bootcamp/mastery_progress.json |
+| Complaint intake, private owner-scoped API, and deduplicated operations queue | server/buddy-complaints.ts, server/routes.ts, tools/buddy_complaint_intake.py, .github/workflows/buddy-complaint-intake.yml, .github/workflows/buddy-ci-safe-repair.yml, docs/BUDDY_COMPLAINT_SELF_HEALING.md |
 | Portfolio scanner | tools/dreamco_portfolio_scan.py |
 | Source-link scanner | tools/dreamco_portfolio_source_scan.py |
 | Failure taxonomy | buddy_os/debugging/failure_taxonomy.yaml |
@@ -94,6 +95,13 @@ Start with [the seven-volume knowledge hub](docs/volumes/README.md). Use the ded
 - A model registry row or an artifact path does not prove actual weights, training, checkpoint reload, or evaluation.
 - A complete GitHub inventory depends on a read-only token with access to all intended private repositories. Missing access is a blocker.
 - The new scanner grants no additional write authority. Existing allowlisted safe generated-artifact repairs remain governed by their existing workflow; arbitrary source fixes still require sandbox, review, and evidence. No automatic merge, deployment, paid compute, credential change, or training is authorized by this scanner.
+
+## Complaint-to-repair operations
+
+- Every open issue in Dreamcobots is inventoried on issue changes and every four hours by the Buddy Complaint Intake workflow.
+- The intake register is privacy-minimized, deduplicated, and retained as a 90-day Actions artifact. It is triage evidence, not proof of diagnosis or repair.
+- Existing safe generated-artifact repair and human approval gates remain authoritative. No arbitrary source-code rewrite, automatic merge, issue closure, or training eligibility is granted by intake.
+- Customer-app and external support channels are not connected by this GitHub issue adapter.
 
 ## How to help efficiently
 

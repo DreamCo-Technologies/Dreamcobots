@@ -1,0 +1,154 @@
+name: Buddy Complaint Intake and Triage
+
+on:
+  issues:
+    types: [opened, edited, reopened, labeled]
+  issue_comment:
+    types: [created, edited]
+  schedule:
+    - cron: "23 */4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+
+concurrency:
+  group: buddy-complaint-intake
+  cancel-in-progress: false
+
+jobs:
+  intake:
+    if: github.repository == 'DreamCo-Technologies/Dreamcobots'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out trusted main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch all open issues as untrusted data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/issues?state=open&per_page=100" --jq '.[]' > /tmp/open-issues.ndjson
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          issues = []
+          for line in Path("/tmp/open-issues.ndjson").read_text(encoding="utf-8").splitlines():
+              if line.strip():
+                  item = json.loads(line)
+                  if not item.get("pull_request"):
+                      issues.append(item)
+          event_path = os.environ.get("GITHUB_EVENT_PATH")
+          if os.environ.get("GITHUB_EVENT_NAME") == "issue_comment" and event_path:
+              event = json.loads(Path(event_path).read_text(encoding="utf-8"))
+              issue_number = (event.get("issue") or {}).get("number")
+              comment_body = (event.get("comment") or {}).get("body", "")
+              for issue in issues:
+                  if issue.get("number") == issue_number:
+                      issue["triggering_comment"] = comment_body
+                      break
+          Path("artifacts/open-issues.json").write_text(json.dumps(issues), encoding="utf-8")
+          print(f"Collected {len(issues)} open issues.")
+          PY
+      - name: Build privacy-minimized complaint register
+        run: |
+          python -m tools.buddy_complaint_intake \
+            --input artifacts/open-issues.json \
+            --repository "${GITHUB_REPOSITORY}" \
+            --out artifacts/buddy-complaint-operations.json \
+            --bootcamp-out artifacts/buddy-complaint-learning-queue.json
+      - name: Prepare owner-reviewed Bootcamp learning requests
+        run: |
+          python -m buddy.bootcamp.portfolio_repair_intake \
+            --queue artifacts/buddy-complaint-learning-queue.json \
+            --out artifacts/buddy-complaint-learning-requests.json
+      - name: Route complaint cases through existing Greenkeeper diagnosis
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("artifacts/buddy-complaint-operations.json").read_text(encoding="utf-8"))
+          observations = {"failures": report.get("cases", [])}
+          Path("artifacts/buddy-complaint-greenkeeper-observations.json").write_text(
+              json.dumps(observations, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+          python -m tools.greenkeeper_orchestrator \
+            --input artifacts/buddy-complaint-greenkeeper-observations.json \
+            --output artifacts/buddy-complaint-greenkeeper-plan.json
+          python -m tools.greenkeeper_root_cause \
+            --input artifacts/buddy-complaint-greenkeeper-observations.json \
+            --output artifacts/buddy-complaint-root-causes.json
+      - name: Route complaints through existing Buddy failure-learning policy
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from tools.buddy_failure_learning import recommend
+          report = json.loads(Path("artifacts/buddy-complaint-operations.json").read_text(encoding="utf-8"))
+          memory = {"incidents": []}
+          recommendations = []
+          for case in report.get("cases", []):
+              source = case["source_issues"][0]
+              observation = {
+                  "repository": report["repository"],
+                  "workflow": "Buddy Complaint Intake",
+                  "job": "GitHub issue triage",
+                  "failed_step": case["failure_family"],
+                  "failure_class": {
+                      "runtime": "deployment",
+                      "quality": "test",
+                      "security": "security",
+                      "data": "data",
+                  }.get(case["failure_family"], "unknown"),
+                  "error_signature": source["title"],
+                  "source_url": source["url"],
+                  "production_impact": case["priority"] == "P0",
+              }
+              decision = recommend(observation, memory)
+              decision["primary_masterbot_id"] = case["primary_masterbot_id"]
+              decision["collaborating_masterbot_ids"] = case["collaborating_masterbot_ids"]
+              recommendations.append({
+                  "case_id": case["case_id"],
+                  "source_url": source["url"],
+                  "recommendation": decision,
+                  "training_eligible": False,
+              })
+          Path("artifacts/buddy-complaint-failure-learning.json").write_text(
+              json.dumps({"schema": "dreamco.buddy.complaint_failure_learning.v1", "cases": recommendations}, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          PY
+      - name: Validate complaint register and focused tests
+        run: |
+          python -m py_compile tools/buddy_complaint_intake.py buddy/bootcamp/portfolio_repair_intake.py
+          python -m json.tool artifacts/buddy-complaint-operations.json > /dev/null
+          python -m json.tool artifacts/buddy-complaint-learning-queue.json > /dev/null
+          python -m json.tool artifacts/buddy-complaint-learning-requests.json > /dev/null
+          python -m json.tool artifacts/buddy-complaint-greenkeeper-plan.json > /dev/null
+          python -m json.tool artifacts/buddy-complaint-root-causes.json > /dev/null
+          python -m json.tool artifacts/buddy-complaint-failure-learning.json > /dev/null
+          python -m unittest tests.test_buddy_complaint_intake tests.test_buddy_complaint_repair_workflow tests.test_buddy_portfolio_repair_intake
+      - name: Publish complaint operations evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: buddy-complaint-operations-${{ github.run_id }}
+          path: |
+            artifacts/buddy-complaint-operations.json
+            artifacts/buddy-complaint-learning-queue.json
+            artifacts/buddy-complaint-learning-requests.json
+            artifacts/buddy-complaint-greenkeeper-plan.json
+            artifacts/buddy-complaint-root-causes.json
+            artifacts/buddy-complaint-failure-learning.json
+          if-no-files-found: error
+          retention-days: 90
