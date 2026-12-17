@@ -107,10 +107,10 @@ export function registerMoneyOsProxyRoutes(app: Express): void {
       await forwardMoneyOs(request, response, upstream(request), "GET");
     });
   };
-  const post = (route: string, upstream: string) => {
+  const post = (route: string, upstream: string | ((request: Request) => string)) => {
     app.post(route, moneyOsRateLimit, async (request, response) => {
       if (!requireMoneyOsOwner(request, response)) return;
-      await forwardMoneyOs(request, response, upstream, "POST");
+      await forwardMoneyOs(request, response, typeof upstream === "function" ? upstream(request) : upstream, "POST");
     });
   };
 
@@ -128,7 +128,7 @@ export function registerMoneyOsProxyRoutes(app: Express): void {
 
   post("/api/money-os/run", "/api/run");
   post("/api/money-os/opportunities/evaluate", "/api/opportunities/evaluate");
-  post("/api/money-os/opportunities/:ideaId/sales-preview", "/api/opportunities/" + ":ideaId" + "/sales-preview");
+  post("/api/money-os/opportunities/:ideaId/sales-preview", request => "/api/opportunities/" + encodeURIComponent(request.params.ideaId) + "/sales-preview");
   post("/api/money-os/roles/match", "/api/roles/match");
   post("/api/money-os/travel/flights/search", "/api/travel/flights/search");
   post("/api/money-os/travel/compare", "/api/travel/compare");
