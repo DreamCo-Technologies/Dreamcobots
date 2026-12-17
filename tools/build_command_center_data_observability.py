@@ -59,14 +59,9 @@ def build()->dict[str,Any]:
 
 def main()->int:
     parser=argparse.ArgumentParser(); parser.add_argument("--check",action="store_true"); args=parser.parse_args()
-    payload=build()
-    expected_by_path={
-      OUTPUTS[0]: json.dumps(payload,indent=2,sort_keys=True,ensure_ascii=False)+"\n",
-      OUTPUTS[1]: json.dumps(payload,separators=(",",":"),sort_keys=True,ensure_ascii=False)+"\n",
-    }
+    expected=json.dumps(build(),indent=2,sort_keys=True,ensure_ascii=False)+"\n"
     stale=[]
     for path in OUTPUTS:
-      expected=expected_by_path[path]
       if args.check:
         if not path.exists() or path.read_text(encoding="utf-8")!=expected: stale.append(path.relative_to(ROOT).as_posix())
       else:
