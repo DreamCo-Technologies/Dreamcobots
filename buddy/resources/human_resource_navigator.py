@@ -13,9 +13,9 @@ DEFAULT_211_ADAPTER_FILE = ROOT / "config/buddy-211-source-adapters.json"
 
 DOMAIN_LANES = {
     "housing": ("public_benefits", "community_support", "grants_and_funding"),
-    "food": ("public_benefits", "community_support", "public_services_211"),
-    "utilities": ("public_benefits", "community_support", "public_services_211"),
-    "healthcare": ("public_benefits", "community_support", "public_services_211"),
+    "food": ("public_benefits", "community_support"),
+    "utilities": ("public_benefits", "community_support"),
+    "healthcare": ("public_benefits", "community_support"),
     "disability": (
         "public_benefits",
         "community_support",
@@ -33,11 +33,11 @@ DOMAIN_LANES = {
         "public_benefits",
         "community_support",
     ),
-    "employment": ("workforce", "public_benefits", "public_services_211"),
-    "childcare": ("public_benefits", "community_support", "public_services_211"),
-    "seniors": ("public_benefits", "community_support", "public_services_211"),
-    "legal_aid": ("community_support", "public_benefits", "public_services_211"),
-    "emergency": ("community_support", "public_benefits", "public_services_211"),
+    "employment": ("workforce", "public_benefits"),
+    "childcare": ("public_benefits", "community_support"),
+    "seniors": ("public_benefits", "community_support"),
+    "legal_aid": ("community_support", "public_benefits"),
+    "emergency": ("community_support", "public_benefits"),
     "small_business": (
         "grants_and_funding",
         "government_contracts",
