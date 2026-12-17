@@ -40,7 +40,7 @@ test("registry data is rendered as text nodes and status never upgrades catalog 
   assert.match(script, /textContent/);
   assert.match(script, /Lifecycle: " \+ item\.lifecycle_status/);
   assert.match(script, /objectiveLabel\.htmlFor = "bis-objective"/);
-  assert.match(script, /item\\.evidence_status\\.replaceAll/);
+  assert.match(script, /item\.evidence_status\.replaceAll/);
   assert.match(script, /credentials: "same-origin"/);
   assert.match(script, /cache: "no-store"/);
 });
