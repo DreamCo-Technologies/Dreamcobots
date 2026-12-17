@@ -141,7 +141,7 @@ def test_grouped_profile_has_no_raw_rows_or_examples(tmp_path):
 def test_quoted_multiline_csv_fields_are_parsed_as_one_record(tmp_path):
     path = tmp_path / "multiline.csv"
     path.write_text(
-        'order_id,amount,email,note\\nA-1,12,a@example.test,"first line\\nsecond line"\\n',
+        'order_id,amount,email,note\nA-1,12,a@example.test,"first line\nsecond line"\n',
         encoding="utf-8",
     )
     c = contract(required_columns=["order_id", "amount"], primary_key=["order_id"],
