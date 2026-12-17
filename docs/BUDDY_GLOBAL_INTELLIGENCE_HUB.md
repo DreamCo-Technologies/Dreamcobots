@@ -1,6 +1,6 @@
 # Buddy Global Intelligence Hub
 
-**Status:** implementation branch; authenticated host integration and exact-head CI are pending.  
+**Status:** code implementation under review; production readiness is false until authenticated host wiring, AEAD key-provider integration, and exact-head CI are verified.  
 **Source files:** `buddy/world/global_intelligence_hub.py`, `buddy/api/world_hub_router.py`, `tests/test_global_intelligence_hub.py`, `tests/test_world_hub_router.py`.
 
 ## Scope
@@ -53,30 +53,14 @@ The hub combines six related capabilities behind one service:
 - No background GPS collection is implemented. A trusted mobile client must obtain operating-system permissions and submit member-authorized pings.
 - SOS and low-battery events are transition-triggered to avoid repeating the same alert on every location ping. Delivery is still not configured; an alert response is not a delivered notification.
 
-## API integration
+## API integration boundary
 
-`create_world_hub_router` deliberately requires two host dependencies:
+`create_world_hub_router` requires two injected dependencies:
 
-- `principal_dependency`: the application's real authenticated-principal provider, returning `AuthenticatedPrincipal(tenant_id, user_id)`.
-- `hub_dependency`: a configured `BuddyGlobalIntelligenceHub` instance.
+- An authenticated-principal provider returning the application's `AuthenticatedPrincipal(tenant_id, user_id)`.
+- A configured `BuddyGlobalIntelligenceHub` instance with the approved private-data AEAD provider.
 
-The router has no anonymous singleton and accepts no owner or tenant identity in request bodies. The host must mount the returned router only after supplying its real authentication dependency. Do not substitute a shared admin token or a caller-supplied user ID for member identity.
-
-Example host wiring (adapt the dependency imports to the actual authenticated application):
-
-```python
-from buddy.api.world_hub_router import create_world_hub_router
-from buddy.world.global_intelligence_hub import BuddyGlobalIntelligenceHub
-
-world_hub = BuddyGlobalIntelligenceHub()
-
-app.include_router(
-    create_world_hub_router(
-        principal_dependency=real_authenticated_principal_dependency,
-        hub_dependency=lambda: world_hub,
-    )
-)
-```
+The router has no anonymous singleton and accepts no owner or tenant identity in request bodies. The test suite mounts it with test-only principals and a reversible test codec. The production application does not mount this router because no verified application-level principal dependency and AEAD key-provider binding have been established. The test codec is never a production option. Do not replace the missing integrations with a shared admin token, caller-supplied identity, or a reversible encoder.
 
 ## API surface
 
@@ -92,14 +76,24 @@ app.include_router(
 | POST | `/api/buddy/world/circle/{circle_id}/members/{member_id}/location` | Invited, consented member only |
 | GET | `/api/buddy/world/circle/{circle_id}` | Circle owner |
 
-## Required next verification
+## Production gate status
 
-1. Run `pytest -q tests/test_global_intelligence_hub.py` on the exact PR head.
-2. Run the repository's pinned Python formatter, lint, type and security checks on changed files.
-3. Add the router to the actual authenticated host after identifying its principal dependency; add host integration tests for tenant isolation and 401/403 behavior.
-4. Add mobile permission UX and an authenticated notification-delivery adapter before advertising real-time Life360-style alerts.
-5. Add source-specific freshness/attribution UI and verify external API usage policies before enabling scheduled harvests.
-6. Run the full repository matrix, Code Trust, CodeQL, documentation catalog and production-closure gates on the exact final SHA.
+| Control | Implementation/evidence state |
+|---|---|
+| Public provider response validation and caching | Implemented; focused offline tests added |
+| Data lineage, freshness and missingness | Implemented; focused offline tests added |
+| SQLite transaction lifecycle and bounded cache | Implemented; exact-head CI not yet verified |
+| Family location and geofence encryption | Host AEAD callback contract implemented; no production key provider bound |
+| Family location retention | Configurable expiry and purge implemented; backup retention is not verified |
+| Travel itinerary encryption | Private envelope persistence implemented; no production key provider bound |
+| API authentication and tenant tests | Test router and tests implemented; production router remains unmounted |
+| Push/SMS notification delivery | Not implemented; alerts are returned to the authenticated caller |
+| Background GPS and mobile permission UX | Not implemented |
+| Multi-worker provider rate limiting | Current limiter is process-local; shared deployment policy is not verified |
+| Provider terms, attribution and operational approval | Not verified for production traffic |
+| Full repository CI, CodeQL and production-closure evidence | Not verified on the latest branch head |
+
+Migration drops the prior plaintext trip table and legacy geofence state and clears old plaintext coordinates. This protects the active database schema but does not automatically purge external database snapshots, filesystem copies, or backups; those must be handled under the host's approved retention and backup controls before deployment.
 
 ## Explicit non-claims
 
