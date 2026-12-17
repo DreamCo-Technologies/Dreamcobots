@@ -13,6 +13,8 @@ FILES = {
     "catalog": ROOT / "config/generated/bots.catalog.json",
     "models": ROOT / "config/model-fleet-120-registry.json",
     "assignments": ROOT / "config/ai-college-task-assignments.json",
+    "mission_contracts": ROOT / "config/masterbot-65-mission-contracts.json",
+    "resource_map": ROOT / "config/generated/division-resource-readiness-map.json",
 }
 JSON_OUTPUT = ROOT / "config/generated/masterbot-fleet-reconciliation.json"
 REPORT_OUTPUT = ROOT / "reports/MASTERBOT_FLEET_RECONCILIATION.md"
@@ -26,6 +28,7 @@ def slug(name: str) -> str:
 def build_reconciliation(masterbots: dict[str, Any], crosswalk: dict[str, Any],
                          domains: dict[str, Any], catalog: dict[str, Any],
                          models: dict[str, Any], assignments: dict[str, Any],
+                         mission_contracts: dict[str, Any], resource_map: dict[str, Any],
                          shared_manifests: dict[int, dict[str, Any] | None]) -> dict[str, Any]:
     master_rows = masterbots.get("divisions", [])
     domain_rows = domains.get("domains", [])
@@ -57,6 +60,18 @@ def build_reconciliation(masterbots: dict[str, Any], crosswalk: dict[str, Any],
         raise ValueError("crosswalk does not satisfy approved 65/55/45/10/20 zero-unresolved contract")
     if {x.get("domain_id") for x in domain_rows} != {x.get("domain_id") for x in x_domains}:
         raise ValueError("domain registry and crosswalk must cover the same 55 domains")
+    mission_rows = mission_contracts.get("divisions", [])
+    if mission_contracts.get("canonical_count") != 65 or len(mission_rows) != 65:
+        raise ValueError("mission contract registry must contain 65 canonical MasterBot lanes")
+    mission_by_id = {x.get("masterbot_id"): x for x in mission_rows}
+    if set(mission_by_id) != set(ids) or any(mission_by_id[i].get("masterbot_name") != registry_names[i] for i in ids):
+        raise ValueError("mission contracts must map all 65 canonical MasterBot identities exactly")
+    resource_rows = resource_map.get("routes", [])
+    if len(resource_rows) != 65 or {x.get("masterbot_id") for x in resource_rows} != set(ids):
+        raise ValueError("resource readiness map must contain 65 unique MasterBot routes")
+    resource_counts = resource_map.get("counts", {})
+    if resource_counts.get("masterbots") != 65 or resource_counts.get("domain_divisions") != 55 or resource_counts.get("unresolved_masterbot_mappings") != 0:
+        raise ValueError("resource readiness map must agree with the 65/55 zero-unresolved crosswalk")
     cross_domain_names = {x.get("domain_id"): x.get("domain_name") for x in x_domains}
     if any(x.get("domain_name") != cross_domain_names[x["domain_id"]] for x in domain_rows):
         raise ValueError("domain registry names must match the approved crosswalk")
@@ -72,6 +87,11 @@ def build_reconciliation(masterbots: dict[str, Any], crosswalk: dict[str, Any],
     if len(master_models) != 65 or len(domain_models) != 55 or len(set(model_ids)) != 120:
         raise ValueError("120 independent model identities must remain distinct")
     trained = sum(x.get("model_status") == "TRAINED" for x in all_models)
+    provisioned_routes = sum(x.get("readiness_status") == "provisioned" for x in resource_rows)
+    training_approved_routes = sum(x.get("dataset_training_approved") is True for x in resource_rows)
+    unresolved_resource_routes = sum((x.get("domain_mapping") or {}).get("unresolved") is True for x in resource_rows)
+    if unresolved_resource_routes:
+        raise ValueError("resource readiness map contains unresolved domain routes")
     manifest_rows = []
     for row in sorted(shared, key=lambda x: x["masterbot_id"]):
         manifest = shared_manifests.get(row["masterbot_id"])
@@ -99,6 +119,9 @@ def build_reconciliation(masterbots: dict[str, Any], crosswalk: dict[str, Any],
         "combined_profiles": cs["combined_routable_profiles"],
         "shared_platform_manifests_present": sum(x["manifest_verified"] for x in manifest_rows),
         "independent_model_identities": len(all_models), "trained_model_identities": trained,
+        "mission_contracts": len(mission_rows), "resource_routes": len(resource_rows),
+        "provisioned_resource_routes": provisioned_routes, "dataset_training_approved_routes": training_approved_routes,
+        "unresolved_resource_routes": unresolved_resource_routes,
         "task_assignment_lanes": len(lanes), "task_tier_buckets": bucket_count,
         "populated_task_tier_buckets": populated,
     }
@@ -106,14 +129,16 @@ def build_reconciliation(masterbots: dict[str, Any], crosswalk: dict[str, Any],
     return {
         "schema": "dreamco.masterbot_fleet_reconciliation.v2",
         "status": "IDENTITY_AND_CROSSWALK_RECONCILED" if ok else "RECONCILIATION_REQUIRED",
-        "operational_status": "BLOCKED_TRAINING_AND_CURRICULUM_TASKS_PENDING" if trained == 0 or populated == 0 else "EVIDENCE_REVIEW_REQUIRED",
+        "operational_status": "BLOCKED_TRAINING_AND_CURRICULUM_TASKS_PENDING" if trained == 0 or populated == 0 or provisioned_routes == 0 else "EVIDENCE_REVIEW_REQUIRED",
         "source_of_truth": {k: p.relative_to(ROOT).as_posix() for k, p in FILES.items()},
         "truth_policy": {"masterbot_and_domain_models_are_distinct": True,
             "shared_platform_masterbots_are_not_missing_domain_divisions": True,
             "app_bots_catalog_covers_primary_and_supplemental_domains_not_shared_platform_services": True,
             "task_tier_buckets_are_not_bot_role_assignments": True,
-            "registry_or_manifest_presence_does_not_prove_training_or_production": True},
+            "registry_or_manifest_presence_does_not_prove_training_or_production": True,
+            "resource_route_requirements_do_not_prove_resources_are_provisioned_or_training_approved": True},
         "summary": summary, "shared_platform_manifests": manifest_rows,
+        "mission_and_resource_readiness": {"mission_contract_status": mission_contracts.get("status"), "mission_contracts": len(mission_rows), "resource_map_status": resource_map.get("status"), "resource_routes": len(resource_rows), "provisioned_routes": provisioned_routes, "dataset_training_approved_routes": training_approved_routes},
         "model_lifecycle": {"masterbot_models": len(master_models), "domain_models": len(domain_models),
             "total": len(all_models), "trained": trained,
             "status": "SPECIFIED_NOT_TRAINED" if trained == 0 else "MIXED_EVIDENCE_REQUIRES_REVIEW"},
@@ -155,7 +180,7 @@ def main() -> int:
         if row.get("shared_platform_service"):
             path = ROOT / "masterbots" / slug(row["masterbot_name"]) / "manifest.json"
             manifests[row["masterbot_id"]] = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
-    payload = build_reconciliation(loaded["masterbots"], loaded["crosswalk"], loaded["domains"], loaded["catalog"], loaded["models"], loaded["assignments"], manifests)
+    payload = build_reconciliation(loaded["masterbots"], loaded["crosswalk"], loaded["domains"], loaded["catalog"], loaded["models"], loaded["assignments"], loaded["mission_contracts"], loaded["resource_map"], manifests)
     outputs = {JSON_OUTPUT: json.dumps(payload, sort_keys=True, indent=2, ensure_ascii=False) + "\n", REPORT_OUTPUT: render_report(payload)}
     stale = []
     for path, content in outputs.items():
