@@ -8,9 +8,9 @@ def fixtures():
     masterbots = {"canonical_count": 65, "divisions": [{"id": i, "name": "MB" + str(i)} for i in range(1, 66)]}
     x_master = [{"masterbot_id": i, "masterbot_name": "MB" + str(i), "shared_platform_service": i > 45} for i in range(1, 66)]
     x_domains = [{"domain_id": "d" + str(i), "domain_name": "D" + str(i)} for i in range(1, 56)]
-    crosswalk = {"counts": {"masterbots": 65, "domain_divisions": 55, "approved_primary_domain_mappings": 45, "approved_collaborator_mappings": 10, "approved_shared_platform_services": 20, "unresolved_masterbots": 0, "unresolved_domain_divisions": 0}, "masterbots": x_master, "domains": x_domains}
-    domains = {"canonical_count": 55, "independent_models": True, "domains": [{"domain_id": "d" + str(i)} for i in range(1, 56)]}
-    catalog = {"summary": {"divisions": 45, "supplemental_divisions": 10, "profiles": 1051, "supplemental_profiles": 69, "combined_routable_profiles": 1120}}
+    crosswalk = {"counts": {"masterbots": 65, "domain_divisions": 55, "approved_primary_domain_mappings": 45, "approved_collaborator_mappings": 10, "approved_shared_platform_services": 20, "unresolved_masterbots": 0, "unresolved_domain_divisions": 0, "domains_without_primary_owner": 10}, "masterbots": x_master, "domains": x_domains}
+    domains = {"canonical_count": 55, "independent_models": True, "domains": [{"domain_id": "d" + str(i), "domain_name": "D" + str(i)} for i in range(1, 56)]}
+    catalog = {"summary": {"divisions": 45, "supplemental_divisions": 10, "profiles": 1051, "supplemental_profiles": 69, "combined_routable_profiles": 1120}, "divisions": [{} for _ in range(45)], "supplemental_divisions": [{} for _ in range(10)]}
     models = {"masterbot_models": [{"model_id": "mb" + str(i), "model_status": "SPECIFIED_NOT_TRAINED"} for i in range(65)], "domain_models": [{"model_id": "dm" + str(i), "model_status": "SPECIFIED_NOT_TRAINED"} for i in range(55)]}
     assignments = {"status": "TASK_MAPPING_PENDING", "lanes": {str(i): {tier: [] for tier in TIERS} for i in range(1, 66)}}
     manifests = {i: {"masterbot_id": i, "masterbot_name": "MB" + str(i), "role_type": "shared_platform", "status": "SPEC_ONLY", "runtime": {"dispatch_enabled": False}} for i in range(46, 66)}
