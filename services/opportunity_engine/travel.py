@@ -6,6 +6,7 @@ are made here. Provider adapters must supply timestamped, sourced quotes.
 from __future__ import annotations
 
 from copy import deepcopy
+import json
 from datetime import datetime, timedelta, timezone
 from typing import Any, Iterable
 from urllib.parse import urlparse
@@ -90,7 +91,7 @@ def compare_travel_quotes(quotes: Iterable[dict[str, Any]], *, now: datetime | N
     normalized = [normalize_travel_quote(q, now=now, max_age_hours=max_age_hours) for q in quotes]
     comparable = [q for q in normalized if q["comparable"]]
     keys = {q.get("comparison_key") for q in comparable}
-    constraints = {__import__("json").dumps(q.get("trip_constraints"), sort_keys=True, separators=(",", ":")) for q in comparable}
+    constraints = {json.dumps(q.get("trip_constraints"), sort_keys=True, separators=(",", ":")) for q in comparable}
     if len(keys) != 1 or len(constraints) != 1:
         return {"status": "incomparable_trip_constraints", "quotes": normalized, "savings_usd": None, "recommendation": None}
     comparable = sorted(comparable, key=lambda q: q["all_in_total_usd"])
