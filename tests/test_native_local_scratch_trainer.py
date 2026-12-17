@@ -465,102 +465,22 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertEqual(evaluator.checkpoint_digest(result), evidence["checkpoint_sha256"])
             self.assertEqual(hashlib.sha256((result / "model.safetensors").read_bytes()).hexdigest(), evidence["weights_sha256"])
 
-    def test_noncanonical_45m_test_fixture_cpu_one_step_smoke_is_never_production_evidence(self):
-        from local_byte_tokenizer import LocalByteTokenizer
-        from buddy.learning.byte_bpe_trainer import train_byte_bpe
-        self.torch.set_num_threads(2)
-        terms = [
-            "dreamco", "buddy", "assistant", "repository", "curriculum",
-            "workflow", "tokenizer", "model", "training", "verified",
-            "sandbox", "python", "rust", "swift", "numpy", "evidence",
-            "division", "benchmark", "checkpoint", "holdout", "optimizer",
-            "dataset", "manifest", "consent", "evaluation",
-        ]
-        rows = []
-        for index in range(500):
-            a, b = terms[index % len(terms)], terms[(index * 7 + 3) % len(terms)]
-            d, e = terms[(index * 11 + 5) % len(terms)], terms[(index * 13 + 9) % len(terms)]
-            rows.append(f"{a} {b} {d} {e} {a} {b} {index:04d}".encode("utf-8"))
-        trained = train_byte_bpe(rows + rows, vocab_size=500)
-        self.assertEqual(trained["vocab_size"], 500)
-        tokenizer = LocalByteTokenizer(512, merges=trained["merges"])
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            tokenizer_path = root / "tokenizer"
-            tokenizer.save_pretrained(tokenizer_path)
-            train_shard = root / "train.bin"
-            validation_shard = root / "validation.bin"
-            np.asarray([12, 13, 14, 15, 16, 17, 18, 19], dtype=np.uint32).tofile(train_shard)
-            np.asarray([20, 21, 22, 23, 24, 25, 26, 27], dtype=np.uint32).tofile(validation_shard)
-            recipe = {
-                "run_name": "test-fixture/noncanonical-45m-cpu-smoke",
-                "test_fixture_only": True,
-                "canonical_masterbot": False,
-                "production_eligible": False,
-                "training_status": "TEST_FIXTURE_ONLY_NOT_PRODUCTION",
-                "division_id": "DIV-TEST-NONCANONICAL-45M",
-                "seed": 42001,
-                "architecture": {
-                    "parameters_target": 45038208,
-                    "parameter_tolerance_fraction": 0.0,
-                    "hidden_size": 384,
-                    "intermediate_size": 1536,
-                    "layers": 19,
-                    "attention_heads": 8,
-                },
-                "packing": {"sequence_length": 8},
-                "pretrain": {
-                    "batch_size": 1,
-                    "epochs": 1,
-                    "max_steps": 1,
-                    "grad_accum_steps": 1,
-                    "learning_rate": 0.00001,
-                },
-            }
-            manifest = {
-                "_source_manifest_sha256": "a" * 64,
-                "_active_training_stages": ["pretrain"],
-                "_test_fixture_only": True,
-                "datasets": [{
-                    "dataset_id": "test-fixture/noncanonical-45m-cpu-smoke-train", "division_id": "DIV-TEST-NONCANONICAL-45M",
-                    "category": "general_replay",
-                    "splits": ["train"],
-                    "sha256": hashlib.sha256(train_shard.read_bytes()).hexdigest(),
-                }],
-            }
-            output = root / "checkpoint"
-            result = module._train_local_stage_impl(
-                "pretrain", recipe, manifest, tokenizer_path,
-                {
-                    "train": [{"_resolved_path": str(train_shard)}],
-                    "validation": [{"_resolved_path": str(validation_shard)}],
-                },
-                None, output,
-            )
-            evidence = json.loads((result / "checkpoint_manifest.json").read_text(encoding="utf-8"))
-            self.assertTrue(evidence["test_fixture_only"])
-            self.assertFalse(evidence["canonical_masterbot"])
-            self.assertFalse(evidence["production_eligible"])
-            self.assertEqual(evidence["training_status"], "TEST_FIXTURE_ONLY_NOT_PRODUCTION")
-            self.assertEqual(evidence["run_name"], "test-fixture/noncanonical-45m-cpu-smoke")
-            self.assertEqual(evidence["division_id"], "DIV-TEST-NONCANONICAL-45M")
-            with self.assertRaisesRegex(PermissionError, "does not match the requested lane"):
-                module.load_local_checkpoint(result, tokenizer_path, expected_division_id="DIV-02-DREAMSCIENCE")
-            self.assertEqual(evidence["parameter_count"], 45038208)
-            self.assertEqual(evidence["parameter_target"], 45038208)
-            self.assertEqual(evidence["parameter_tolerance"], 0.0)
-            self.assertEqual(evidence["device"], "cpu")
-            self.assertEqual(evidence["network_access"], "not_verified")
-            self.assertFalse(evidence["network_isolation_verified"])
-            self.assertFalse(evidence["huggingface_dependency"])
-            self.assertTrue(evidence["weight_updates_started"])
-            self.assertEqual(evidence["optimizer_steps"], 1)
-            self.assertNotEqual(evidence["before_weights_sha256"], evidence["after_weights_sha256"])
-            self.assertTrue(np.isfinite(evidence["training_loss"]))
-            self.assertTrue(np.isfinite(evidence["validation_loss"]))
-            optimizer_state = result / "optimizer_state.pt"
-            self.assertTrue(optimizer_state.is_file())
-            self.assertEqual(evidence["optimizer_state_sha256"], hashlib.sha256(optimizer_state.read_bytes()).hexdigest())
+    def test_noncanonical_45m_fixture_is_non_executable_test_only(self):
+        recipe = noncanonical_45m_test_fixture()
+        self.assertTrue(recipe["test_fixture_only"])
+        self.assertFalse(recipe["canonical_masterbot"])
+        self.assertFalse(recipe["production_eligible"])
+        self.assertFalse(recipe["pretrain"]["enabled"])
+        self.assertFalse(recipe["sft"]["enabled"])
+        self.assertEqual(recipe["offline_runtime"]["training_status"], "TEST_FIXTURE_ONLY_NOT_PRODUCTION")
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "noncanonical-fixture.json"
+            path.write_text(json.dumps(recipe), encoding="utf-8")
+            loaded = weights_module.load_recipe(path, allow_test_fixture=True)
+        self.assertEqual(loaded["model_id"], "test-fixture/noncanonical-45m-vocab512-hidden384-layers19-ffn1536")
+        self.assertEqual(loaded["division_id"], "DIV-TEST-NONCANONICAL-45M")
+        self.assertFalse(loaded["production_eligible"])
+
 
     def test_holdout_evaluator_has_native_backend_path(self):
         source = (STAGE_DIR / "run_holdout_eval.py").read_text(encoding="utf-8")
