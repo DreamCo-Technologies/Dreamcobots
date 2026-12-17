@@ -7,6 +7,14 @@
     "status": "TASK_MAPPING_PENDING",
     "task_tier_buckets": 260
   },
+  "mission_and_resource_readiness": {
+    "dataset_training_approved_routes": 0,
+    "mission_contract_status": "MISSION_CONTRACTS_DEFINED_IMPLEMENTATION_AND_CERTIFICATION_PENDING",
+    "mission_contracts": 65,
+    "provisioned_routes": 0,
+    "resource_map_status": "requirements_defined_not_provisioned",
+    "resource_routes": 65
+  },
   "model_lifecycle": {
     "domain_models": 55,
     "masterbot_models": 65,
@@ -184,20 +192,26 @@
     "crosswalk": "config/generated/masterbot-55-domain-crosswalk.json",
     "domains": "config/domain-55-training-registry.json",
     "masterbots": "config/masterbot-65-registry.json",
-    "models": "config/model-fleet-120-registry.json"
+    "mission_contracts": "config/masterbot-65-mission-contracts.json",
+    "models": "config/model-fleet-120-registry.json",
+    "resource_map": "config/generated/division-resource-readiness-map.json"
   },
   "status": "IDENTITY_AND_CROSSWALK_RECONCILED",
   "summary": {
     "collaborator_domain_mappings": 10,
     "combined_profiles": 1120,
+    "dataset_training_approved_routes": 0,
     "domain_divisions": 55,
     "independent_model_identities": 120,
     "masterbot_identities": 65,
+    "mission_contracts": 65,
     "populated_task_tier_buckets": 0,
     "primary_catalog_divisions": 45,
     "primary_domain_mappings": 45,
     "primary_masterbots": 45,
     "primary_profiles": 1051,
+    "provisioned_resource_routes": 0,
+    "resource_routes": 65,
     "shared_platform_manifests_present": 20,
     "shared_platform_masterbots": 20,
     "supplemental_catalog_divisions": 10,
@@ -206,12 +220,14 @@
     "task_tier_buckets": 260,
     "trained_model_identities": 0,
     "unresolved_domain_mappings": 0,
-    "unresolved_masterbot_mappings": 0
+    "unresolved_masterbot_mappings": 0,
+    "unresolved_resource_routes": 0
   },
   "truth_policy": {
     "app_bots_catalog_covers_primary_and_supplemental_domains_not_shared_platform_services": true,
     "masterbot_and_domain_models_are_distinct": true,
     "registry_or_manifest_presence_does_not_prove_training_or_production": true,
+    "resource_route_requirements_do_not_prove_resources_are_provisioned_or_training_approved": true,
     "shared_platform_masterbots_are_not_missing_domain_divisions": true,
     "task_tier_buckets_are_not_bot_role_assignments": true
   }
