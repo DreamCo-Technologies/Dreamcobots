@@ -14,6 +14,9 @@ on:
       - "tests/test_foundry_liveness_truth_gate.py"
       - "tests/test_gmail_productivity_engine.py"
       - "tests/test_gmail_productivity_workflows.py"
+      - "tests/test_gmail_sync_worker.py"
+      - "package.json"
+      - "deploy/buddy-gmail-worker.service"
       - ".github/workflows/buddy-gmail-productivity.yml"
       - "docs/BUDDY_GMAIL_PRODUCTIVITY_AND_OMNICHANNEL.md"
   push:
