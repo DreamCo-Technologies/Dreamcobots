@@ -43,19 +43,26 @@ def build_reconciliation(masterbots: dict[str, Any], crosswalk: dict[str, Any],
     x_by_id = {x.get("masterbot_id"): x for x in x_master}
     if len(x_by_id) != 65 or set(x_by_id) != set(ids):
         raise ValueError("crosswalk must map each MasterBot exactly once")
+    registry_names = {row["id"]: row["name"] for row in master_rows}
+    if any(x.get("masterbot_name") != registry_names[x["masterbot_id"]] for x in x_master):
+        raise ValueError("MasterBot crosswalk names must match canonical registry names")
     primary = [x for x in x_master if x.get("shared_platform_service") is False]
     shared = [x for x in x_master if x.get("shared_platform_service") is True]
     if len(primary) != 45 or len(shared) != 20:
         raise ValueError("crosswalk must distinguish 45 primary and 20 shared-platform MasterBots")
     expected = {"masterbots": 65, "domain_divisions": 55, "approved_primary_domain_mappings": 45,
                 "approved_collaborator_mappings": 10, "approved_shared_platform_services": 20,
-                "unresolved_masterbots": 0, "unresolved_domain_divisions": 0}
+                "unresolved_masterbots": 0, "unresolved_domain_divisions": 0, "domains_without_primary_owner": 10}
     if any(counts.get(k) != v for k, v in expected.items()):
         raise ValueError("crosswalk does not satisfy approved 65/55/45/10/20 zero-unresolved contract")
     if {x.get("domain_id") for x in domain_rows} != {x.get("domain_id") for x in x_domains}:
         raise ValueError("domain registry and crosswalk must cover the same 55 domains")
+    cross_domain_names = {x.get("domain_id"): x.get("domain_name") for x in x_domains}
+    if any(x.get("domain_name") != cross_domain_names[x["domain_id"]] for x in domain_rows):
+        raise ValueError("domain registry names must match the approved crosswalk")
     cs = catalog.get("summary", {})
-    if cs.get("divisions") != 45 or cs.get("supplemental_divisions") != 10:
+    if (cs.get("divisions") != 45 or cs.get("supplemental_divisions") != 10
+            or len(catalog.get("divisions", [])) != 45 or len(catalog.get("supplemental_divisions", [])) != 10):
         raise ValueError("App_bots catalog must remain 45 primary plus 10 supplemental domain portfolios")
     if (cs.get("profiles"), cs.get("supplemental_profiles"), cs.get("combined_routable_profiles")) != (1051, 69, 1120):
         raise ValueError("bot profile counts must reconcile to 1,051 + 69 = 1,120")
