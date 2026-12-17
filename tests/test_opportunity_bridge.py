@@ -96,6 +96,9 @@ class OpportunityBridgeTests(unittest.TestCase):
             self.assertEqual(result["result"]["status"], "signal")
             self.assertEqual([item["resource_id"] for item in result["result"]["free_resource_alternatives"]], ["noaa_weather_api"])
             self.assertTrue(result["result"]["free_resource_check_performed"])
+            self.assertTrue(result["result"]["paid_stack_selection_deferred"])
+            self.assertEqual(result["result"]["fulfillment_stack_decision"]["strategy"], "verified_free_first")
+            self.assertFalse(result["result"]["fulfillment_stack_decision"]["paid_spend_authorized"])
         bridge.DATA_DIR = prior_dir
         if prior_tags is None: os.environ.pop("MONEY_OS_VERIFIED_ELIGIBILITY_TAGS", None)
         else: os.environ["MONEY_OS_VERIFIED_ELIGIBILITY_TAGS"] = prior_tags
