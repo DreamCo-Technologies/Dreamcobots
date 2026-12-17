@@ -190,6 +190,8 @@ class BuddyGlobalIntelligenceHub:
             db.execute("DELETE FROM circle_geofence_state")
 
     def _seal_location(self, payload: dict[str, Any]) -> str:
+        if not isinstance(payload, dict):
+            raise GlobalHubError("Location payload must be an object.")
         if not callable(self._location_sealer) or not callable(self._location_opener):
             raise GlobalHubError("Family location encryption is not configured; location-sharing operations are disabled.")
         try:
@@ -203,15 +205,30 @@ class BuddyGlobalIntelligenceHub:
     def _open_location(self, envelope: str | None) -> dict[str, Any] | None:
         if envelope is None:
             return None
-        if not callable(self._location_opener) or not envelope.startswith("enc:v1:"):
+        if not isinstance(envelope, str) or not envelope.startswith("enc:v1:"):
+            raise GlobalHubError("Stored family location envelope is missing or malformed.")
+        if not callable(self._location_opener):
             raise GlobalHubError("Stored family location cannot be decrypted by the configured key provider.")
         try:
             payload = self._location_opener(envelope)
         except Exception as exc:
             raise GlobalHubError("Stored family location authentication/decryption failed.") from exc
-        if not isinstance(payload, dict):
+        if not isinstance(payload, dict) or "lat" not in payload or "lon" not in payload:
             raise GlobalHubError("Decrypted family location has an invalid payload.")
-        return payload
+        lat, lon = _coordinates(payload["lat"], payload["lon"])
+        normalized = dict(payload)
+        normalized["lat"], normalized["lon"] = lat, lon
+        if "city" in normalized and not isinstance(normalized["city"], str):
+            raise GlobalHubError("Decrypted family location city is invalid.")
+        if "battery_pct" in normalized:
+            battery = normalized["battery_pct"]
+            if battery is not None and (
+                isinstance(battery, bool) or not isinstance(battery, int) or not 0 <= battery <= 100
+            ):
+                raise GlobalHubError("Decrypted family location battery value is invalid.")
+        if "sos_active" in normalized and type(normalized["sos_active"]) is not bool:
+            raise GlobalHubError("Decrypted family location SOS value is invalid.")
+        return normalized
 
     def _cache_get(self, key: str) -> Any | None:
         with self._connect() as db:
@@ -608,6 +625,8 @@ class BuddyGlobalIntelligenceHub:
         fence_results = []
         for row in fences:
             center = self._open_location(row["center_envelope"])
+            if center is None:
+                raise GlobalHubError("Stored geofence coordinates are unavailable; recreate this geofence.")
             fence_results.append({
                 "fence_id": row["fence_id"], "label": row["label"],
                 "center_lat": center.get("lat") if center else None,
