@@ -25,7 +25,8 @@ Status: implemented on an isolated PR branch; CI verification pending. Legal bas
 - Wisconsin Act 34 is scoped to synthetic intimate representations and statutory elements.
 - Wisconsin Act 69 is not effective until 2027-01-01 and does not require disclosure for every AI use.
 - TAKE IT DOWN's 48-hour requirement is for covered platforms and valid notices, not every app.
-- FCC consent types are distinguished; prior express call consent is not collapsed into written telemarketing consent.
+- FCC consent types are distinguished. Both call-consent and covered telemarketing written-consent evidence must be independently verified by the host verifier; caller-supplied booleans or evidence IDs alone do not prove consent.
+- Texas-targeted systems are routed to a specific TRAIGA applicability review rather than receiving automatic approval.
 - EU obligations are phased and role/system dependent; C2PA is not asserted as universally required.
 - California SB 942, AB 2013, NYC LL 144, Illinois AI Video Interview Act, and other state/local rules are excluded until each has a primary-source applicability review, effective date, scope, and tests.
 - Penalty amounts are omitted when indexed or fact-specific.
