@@ -56,8 +56,10 @@ quarantined; these heuristics are not a substitute for enterprise DLP or human
 review.
 
 Eligible records receive a deterministic 80/10/10 train/validation/test split
-with per-file SHA-256 hashes. This is not a private holdout: per-target private
-holdouts must be independently curated and access-controlled. The receipt
+with per-file SHA-256 hashes. The current split is content-hash based, not
+source-group or incident-group based; this remains a pretraining review gate.
+This is not a private holdout: per-target private holdouts must be independently
+curated and access-controlled. The receipt
 continues to report advanced semantic leakage analysis, comprehensive PII
 detection, and target-specific coverage as open gates. A successful compile is
 not a training release. Legal records additionally require ISO verified_as_of
