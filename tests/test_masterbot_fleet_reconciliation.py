@@ -50,8 +50,14 @@ class MasterbotFleetReconciliationTests(unittest.TestCase):
     def test_unresolved_crosswalk_mapping_is_not_accepted(self):
         values = list(fixtures())
         values[1]["counts"]["unresolved_masterbots"] = 1
-        result = build_reconciliation(*values)
-        self.assertEqual(result["status"], "RECONCILIATION_REQUIRED")
+        with self.assertRaisesRegex(ValueError, "crosswalk does not satisfy"):
+            build_reconciliation(*values)
+
+    def test_crosswalk_name_mismatch_is_rejected(self):
+        values = list(fixtures())
+        values[1]["masterbots"][0]["masterbot_name"] = "WrongName"
+        with self.assertRaisesRegex(ValueError, "names must match"):
+            build_reconciliation(*values)
 
 if __name__ == "__main__":
     unittest.main()
