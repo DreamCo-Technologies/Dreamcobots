@@ -20,7 +20,7 @@ def resource(**overrides):
         "auto_renews_paid": False,
         "eligibility": ["individual"],
         "deadline": "rolling",
-        "status": "closed",
+        "status": "rolling",
         "last_checked_at": "2026-12-17T11:00:00Z",
         "use_case_tags": ["weather", "logistics", "ai_agents", "no_key"],
     }
