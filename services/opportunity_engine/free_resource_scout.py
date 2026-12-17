@@ -106,6 +106,8 @@ def validate_free_resource(resource: dict[str, Any]) -> list[str]:
         errors.append("verified_aggregator_url must use an explicitly trusted aggregator domain")
     if resource.get("value_type") not in VALID_VALUE_TYPES:
         errors.append("value_type is not supported")
+    if resource.get("status") not in VALID_STATUS:
+        errors.append("status must be open, rolling, closed, or unverified")
     if not isinstance(resource.get("requires_credit_card"), bool):
         errors.append("requires_credit_card must be explicit")
     shipping = resource.get("shipping_cost_usd")
