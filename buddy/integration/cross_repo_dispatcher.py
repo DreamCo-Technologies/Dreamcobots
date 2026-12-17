@@ -60,6 +60,10 @@ class CrossRepoMCPDispatcher:
     def dispatch_workflow(self, capability_id: str, task_id: str, objective: str,
                           context: dict[str, Any] | None = None) -> dict[str, Any]:
         payload = self.build_mission_payload(capability_id, task_id, objective, context)
+        if capability_id == "dreamco.data_science":
+            return {"dispatched": False, "mode": "adapter_host_integration_pending",
+                    "target_repo": payload["target_repository"],
+                    "error": "Data Science requires the signed specialist task adapter and authenticated host controls; generic missions are not dispatched."}
         if not self.allow_remote:
             return {"dispatched": False, "mode": "dry_run_not_authorized", "target_repo": payload["target_repository"], "payload": payload}
         if not self.github_token:
