@@ -370,6 +370,7 @@ export function registerGmailOAuthRoutes(app: Express): void {
       return res.status(401).json({ error: "Google Pub/Sub identity could not be verified" });
     }
     const body = req.body as { subscription?: unknown; message?: { messageId?: unknown; data?: unknown; publishTime?: unknown } };
+    if (!body || typeof body !== "object" || Array.isArray(body)) return res.status(400).json({ error: "Invalid Pub/Sub envelope" });
     try {
       const expectedSubscription = requiredEnv("BUDDY_GMAIL_PUBSUB_SUBSCRIPTION");
       if (body.subscription !== expectedSubscription) return res.status(403).json({ error: "Unexpected Pub/Sub subscription" });
