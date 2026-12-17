@@ -2,7 +2,7 @@
 
 ## Ownership
 
-The engine adds deterministic cost calculations and heuristic fit screening across 45 funding/support instruments with six high-risk financing/scam guardrails. Live funding and public-resource discovery continues to use the canonical Watchtower registry at config/watchtower/civic-opportunity-sources.json and its policy contracts. The current branch registry contains 80 curated sources, including Wisconsin funding/human-assistance, civil legal-aid and investor-verification directories. It does not create a competing source catalog or claim exhaustive coverage.
+The engine adds deterministic cost calculations and heuristic fit screening across 45 funding/support instruments with six high-risk financing/scam guardrails. Live funding and public-resource discovery continues to use the canonical Watchtower registry at config/watchtower/civic-opportunity-sources.json and its policy contracts. The current branch registry contains 83 curated sources, including Wisconsin funding/human-assistance, civil legal-aid and investor-verification directories. It does not create a competing source catalog or claim exhaustive coverage.
 
 ## Coverage
 
