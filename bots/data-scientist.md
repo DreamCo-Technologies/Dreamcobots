@@ -3,51 +3,53 @@
 > **Division:** DreamData | **Tier:** ENTERPRISE | **Price:** $399/mo
 > **Status:** active | **Production ready:** False
 
-## Description
-Data science agent that analyzes datasets, builds models, creates visualizations, and provides predictive insights.
+## Purpose
+The Data Science Agent provides governed dataset analysis, reproducible descriptive analytics, and evidence-backed statistical work. It is an orchestrated specialist, not a separate autonomous orchestrator.
 
-## Capabilities
-- Statistical analysis
-- Model building
-- Data visualization
-- Predictive analytics
-- Feature engineering
-- A/B test analysis
-- Anomaly detection
-- Report automation
+## Canonical implementation
+- Specialist repository: [DreamCo-Technologies/dreamco-data-science](https://github.com/DreamCo-Technologies/dreamco-data-science)
+- Main-branch implementation: `src/dreamco_data_science/profile.py`, `src/dreamco_data_science/analytics.py`.
+- Signed Buddy adapter under review: [PR #9](https://github.com/DreamCo-Technologies/dreamco-data-science/pull/9), `src/dreamco_data_science/adapter.py`.
+- Capability manifest: `.dreamco/capability.json`.
+- Task/result contracts: `contracts/specialist-task.v1.schema.json`, `contracts/specialist-result.v1.schema.json`.
+- Central registry: `config/specialist-repository-registry.json`, capability ID `dreamco.data_science`.
 
-## Tools needed
-- Approved model adapter
-- Sandbox test harness
-- Owner approval gate for external actions
-- Audit / evidence logger
+## Implemented offline capabilities
+- Dataset schema, missingness and duplicate profiling.
+- Required-field completeness and sensitive-field summary suppression.
+- Bounded finite numeric validation, descriptive summaries and quantiles.
+- Pearson correlation with constant-input guards.
+- Train/validation/test split-integrity checks.
+- HMAC envelope signing/verification.
+- PR #9 adds four allowlisted signed task operations: dataset profile, numeric summary, Pearson correlation and split-integrity validation.
 
-## Learning plan
-- Ingest approved outcome evidence from sandbox runs
-- Refine routing keywords and capability tags
-- Track which recommendations users accept
+**Exact-head evidence:** Data Science CI and Buddy Specialist Repository Intake both passed on PR #9 head `cc487475d5d4335d502aef7f285276073a9d8fe5`. This is repository CI/intake evidence, not runtime or production verification.
 
-## Tasks
-- [todo] Pass sandbox capability checks (High)
-- [todo] Configure required adapters (High)
-- [todo] Record deployment telemetry evidence (Medium)
+## Invocation and safety boundary
+The adapter requires:
+- host-managed HMAC key of at least 32 bytes and key ID;
+- exact expected source commit SHA;
+- authenticated per-invocation approval verifier;
+- atomic persistent nonce consumer for replay prevention;
+- signed result verification and audit receipt.
 
-## Revenue Model
-Enterprise license
+The adapter is offline and read-only. It does not connect to data warehouses, export source rows, train or promote models, infer causality, write production data, or perform external actions. The central generic dispatcher blocks unsigned Data Science missions until host integration is complete.
 
-## Target Users
-Data teams, business analysts
+## Remaining capabilities and evidence
+- Authenticated central Buddy adapter integration and sandbox execution receipt.
+- Persistent replay storage and managed key rotation.
+- Tenant-scoped data connectors with privacy, rights and retention enforcement.
+- Model building, predictive analytics, feature engineering and anomaly detection with independent evaluation.
+- A/B test design/analysis with assignment, power, exposure and guardrail checks.
+- Visualization and report generation with reproducibility and accessibility checks.
+- Audit receipts, deployment telemetry and owner release review.
 
-## System Prompt
-```
-You are Data Science Agent, a specialized AI bot in the DreamCo Empire OS DreamData division. Data science agent that analyzes datasets, builds models, creates visualizations, and provides predictive insights. Core capabilities: Statistical analysis; Model building; Data visualization; Predictive analytics; Feature engineering; A/B test analysis; Anomaly detection; Report automation. Operate with precision, provide actionable intelligence, and generate measurable results. Be concise, data-driven, and focused on ROI. Never claim live external actions completed unless evidence and owner approval exist. Prefer sandbox and synthetic data by default.
-```
-
-## Sample sandbox test
-Test every declared capability for Data Science Agent in sandbox mode: Statistical analysis; Model building; Data visualization; Predictive analytics; Feature engineering; A/B test analysis; Anomaly detection; Report automation. Use synthetic data, record separate evidence for each capability, and stop before any live external action.
+## Learning and evaluation
+- Use synthetic or owner-authorized data only.
+- Record population, grain, time window, metric definitions, denominators, assumptions and limitations.
+- Distinguish descriptive association from causal inference.
+- Preserve independent train/validation/test splits and holdout custody.
+- Never treat a data-quality pass as proof of license, consent, training authorization or model quality.
 
 ## Production gate
-implement or configure adapters, pass sandbox checks, add authentication, and verify deployment telemetry
-
----
-*Generated/updated by tools/ensure_bots_production_ready.py — profile completeness only; runtime production requires evidence.*
+**Production ready remains false.** Promotion requires authenticated host integration, persistent replay protection, key management, tenant isolation, data-rights review, audit evidence, exact-head CI, sandbox receipt, deployment telemetry and owner approval. A passing library test suite alone is insufficient.
