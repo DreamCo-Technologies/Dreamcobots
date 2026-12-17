@@ -1,0 +1,35 @@
+# Buddy model routing preferences: production integration
+
+**Status:** Account-scoped preference persistence and authenticated API are implemented in this change. This does not claim universal provider dispatch integration or production model execution.
+
+## User controls
+
+The Model Lab supports six strategies: automatic quality/efficiency, open-weight/self-host discovery, frontier, Buddy-native, custom model/provider, and model council. Preferences include provider allowlist hints, exact catalogued model ID, tier, quality/cost/latency/privacy weights, minimum quality, maximum cost, candidate count, and owner-only discovery.
+
+An exact custom model/provider selection never causes an arbitrary URL to be contacted. It must match the catalog and separately pass connector, model allowlist, capability, privacy, quality, and paid-approval checks. Open-weight is not equivalent to open-source; license, commercial, redistribution, hosting, and data terms require exact-model verification.
+
+## Persistence and security
+
+- buddy_model_preferences stores only validated preference metadata, never API keys, credentials, arbitrary endpoints, or paid approval tokens.
+- PostgreSQL row-level security is enabled and forced. Every storage operation sets transaction-local app.owner_id, validates the OAuth owner identifier, and rejects superuser/BYPASSRLS database roles.
+- GET and PUT /api/buddy/models/preferences require a verified Buddy OAuth session. Writes additionally require same-origin requests and are rate-limited.
+- Preferences are isolated per authenticated owner. Paid-use approval is intentionally not persisted; it must be granted for each paid request.
+- Discovery remains owner-only, and the route gate rejects discovery requests from ordinary users.
+- If the backend is unavailable or the user is signed out, the Model Lab remains usable as a local shortlist; it clearly reports that preferences were not saved.
+
+## Cost and safety policy
+
+The preference record is not an execution authorization. Runtime execution must independently enforce exact model identity, adapter readiness, task capability, benchmark quality floor, context fit, privacy/data classification, rights, per-request paid approval, cost ceiling, timeout, and fallback eligibility. Unknown prices or unknown quality are not treated as zero-cost or passing evidence. Automatic paid upgrades remain disabled.
+
+## Remaining runtime integration gate
+
+The repository has multiple provider execution surfaces, including OpenAI-compatible and native Anthropic/Gemini adapters plus Ollama in a specialized facade. This PR does not claim those separate callers all consume the saved preferences. Before describing routing as end-to-end production enabled:
+
+1. Route every model invocation through one shared server-side policy/dispatch contract; direct adapter calls must be denied unless supplied a validated policy decision.
+2. Bind the authenticated owner preference to the task envelope and propagate it to every provider adapter and all 120 independent model targets.
+3. Verify exact-model source/license, endpoint, pinned revision, context, privacy/data residency, quality, reliability, and current pricing metadata.
+4. Record per-task token usage, attributable cost or explicit unknown, latency, retries, selected route, fallback reason, and acceptance score without logging raw private prompts by default.
+5. Add adapter contract tests, user/tenant isolation tests, route-policy tests, fallback tests, no-auto-paid-upgrade tests, and a representative 120-target routing conformance suite.
+6. Measure baseline versus optimized cost and tokens per accepted task on the same locked holdouts before publishing savings claims.
+
+No provider call, paid request, model training, checkpoint change, or production deployment is performed by preference editing.
