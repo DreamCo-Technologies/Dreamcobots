@@ -177,7 +177,7 @@ async function performDiscovery({ sourcesPath = DEFAULT_SOURCES, storePath = DEF
       const records = await fetchSource(source, env, fetchImpl);
       for (const item of records) { item.score = scoreOpportunity(item, now.getTime()); found.set(item.id, { ...found.get(item.id), ...item }); }
       sourceResults.push({ source_id: source.id, status: 'ok', found: records.length });
-    } catch (error) { sourceResults.push({ source_id: source.id, status: 'error', found: 0, error: error.message }); }
+    } catch (error) { sourceResults.push({ source_id: source.id, status: 'error', found: 0, error_class: error?.name || 'SourceError' }); }
   }
   const opportunities = [...found.values()].sort((a, b) => b.score - a.score || String(b.published_at || '').localeCompare(String(a.published_at || '')));
   const report = { schema: 'dreamco.money_os.opportunities.v1', opportunities, last_run: { at: now.toISOString(), sources_configured: sources.length, source_results: sourceResults, total_opportunities: opportunities.length } };
