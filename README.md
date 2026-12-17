@@ -165,3 +165,11 @@ All bots are accessible via the Empire OS REST API:
 ---
 
 *Built by DreamCo Technologies.*
+
+
+## Knowledge Base
+
+- [Knowledge Base Home](docs/KNOWLEDGE_BASE_HOME.md)
+- [Consolidated Knowledge Handbook](docs/CONSOLIDATED_KNOWLEDGE_HANDBOOK.md)
+- [Complete Markdown/MDX Index](docs/KNOWLEDGE_BASE_INDEX.md)
+- [Machine-readable manifest](docs/knowledge-base/manifest.json)

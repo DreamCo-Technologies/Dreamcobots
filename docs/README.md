@@ -130,3 +130,11 @@ The automated status catalog's `plan`, `needs_work`, `tested`, and `needs_testin
 ## Completion definition
 
 Documentation organization is ready for owner review when the inventory reconciles to the target branch; all original paths and unique requirements are preserved; navigation resolves; duplicate/conflict decisions are recorded; generated catalogs pass their owning validators; and each implementation assertion has source/test/evidence provenance. Until then, report the remaining audit scope rather than a blanket “documentation complete” claim.
+
+
+## Knowledge Base entry points
+
+- [Knowledge Base Home](KNOWLEDGE_BASE_HOME.md)
+- [Consolidated Knowledge Handbook](CONSOLIDATED_KNOWLEDGE_HANDBOOK.md)
+- [Complete Markdown/MDX Index](KNOWLEDGE_BASE_INDEX.md)
+- [Machine-readable manifest](knowledge-base/manifest.json)
