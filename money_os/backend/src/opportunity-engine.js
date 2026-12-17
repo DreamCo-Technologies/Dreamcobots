@@ -99,6 +99,7 @@ async function fetchSource(source, env, fetchImpl) {
   if (!response.ok) throw new Error('HTTP ' + response.status);
   if (source.type === 'rss') return parseRss(await response.text(), source);
   const payload = await response.json();
+  if (source.type === 'grants_gov' && payload?.errorcode != null && Number(payload.errorcode) !== 0) throw new Error('Grants.gov search API reported an error');
   if (source.type === 'sam_gov') return itemsFrom(payload, source.items_path || 'opportunitiesData').map(x => normalize({ id: x.noticeId || x.solicitationNumber, title: x.title, description: x.description, url: x.uiLink || x.additionalInfoLink, published_at: x.postedDate, category: 'federal_contract', location: x.placeOfPerformance?.city?.name || x.placeOfPerformance?.state?.name }, source)).filter(Boolean);
   if (source.type === 'grants_gov') {
     const hits = itemsFrom(payload, source.items_path || 'data.oppHits').slice(0, Math.min(50, source.detail_limit || 20));
@@ -110,7 +111,7 @@ async function fetchSource(source, env, fetchImpl) {
       '20': 'private_higher_education', '21': 'individual', '22': 'for_profit_organization',
       '23': 'small_business', '25': 'other_eligibility', '99': 'unrestricted'
     };
-    return Promise.all(hits.map(async hit => {
+    const enrichHit = async hit => {
       let detail = {};
       try {
         const detailResponse = await fetchImpl('https://api.grants.gov/v1/api/fetchOpportunity', {
@@ -156,7 +157,12 @@ async function fetchSource(source, env, fetchImpl) {
         agency: synopsis.agencyName || hit.agencyName || null,
         external_id: hit.id
       }, source);
-    })).then(items => items.filter(Boolean));
+    };
+    const enriched = [];
+    for (let index = 0; index < hits.length; index += 5) {
+      enriched.push(...await Promise.all(hits.slice(index, index + 5).map(enrichHit)));
+    }
+    return enriched.filter(Boolean);
   }
   if (source.type === 'usajobs') return itemsFrom(payload, source.items_path || 'SearchResult.SearchResultItems').map(x => { const j = x.MatchedObjectDescriptor || x; return normalize({ id: j.PositionID, title: j.PositionTitle, description: j.UserArea?.Details?.JobSummary, url: j.PositionURI, published_at: j.PublicationStartDate, category: 'federal_job', location: j.PositionLocationDisplay }, source); }).filter(Boolean);
   if (source.type === 'youtube_channel') return itemsFrom(payload, 'items').map(x => normalize({ id: x.id?.videoId, title: x.snippet?.title, description: x.snippet?.description, url: x.id?.videoId ? 'https://www.youtube.com/watch?v=' + x.id.videoId : null, published_at: x.snippet?.publishedAt, category: 'creator_video' }, source)).filter(Boolean);
