@@ -20,6 +20,10 @@ def resource(**overrides):
         "requires_credit_card": False,
         "shipping_cost_usd": 0,
         "auto_renews_paid": False,
+        "commercial_use_allowed": True,
+        "terms_source_url": "https://open-meteo.com/en/terms",
+        "terms_summary": "Reviewed provider cost and license terms.",
+        "required_disclosures": ["Attribution required."],
         "eligibility": ["individual"],
         "deadline": "rolling",
         "status": "rolling",
@@ -43,6 +47,13 @@ class FreeResourceScoutTests(unittest.TestCase):
         self.assertTrue(result["is_truly_free"])
         self.assertEqual(result["status"], "rolling")
         self.assertEqual(result["verified_source_type"], "official")
+
+    def test_free_noncommercial_api_is_hidden_from_commercial_fulfillment(self):
+        result = evaluate_free_resource(resource(commercial_use_allowed=False), user_eligibility_tags=["individual"], now=NOW, commercial_use_required=True)
+        self.assertTrue(result["is_truly_free"])
+        self.assertFalse(result["commercial_eligible"])
+        self.assertFalse(result["visible"])
+        self.assertIn("do not permit commercial use", " ".join(result["hide_reasons"]))
 
     def test_card_required_trial_is_never_100_percent_free(self):
         result = evaluate_free_resource(resource(value_type="free_trial", requires_credit_card=True, auto_renews_paid=True), user_eligibility_tags=["individual"], now=NOW)
