@@ -98,6 +98,7 @@ class GmailTriageResult:
     archive_proposed: bool
     requires_owner_approval: bool
     audit_sha256: str
+    confidence: float = 0.0
 
 
 class GmailAPIError(RuntimeError):
@@ -105,6 +106,10 @@ class GmailAPIError(RuntimeError):
 
 
 class GmailTransport(Protocol):
+    def get_profile(self) -> Mapping[str, Any]:
+        self._require(GMAIL_READONLY, GMAIL_MODIFY)
+        return self._request("GET", "profile")
+
     def list_threads(self, *, query: str, page_token: str | None = None, page_size: int = 100) -> Mapping[str, Any]: ...
     def get_thread(self, thread_id: str, *, metadata_only: bool = False) -> Mapping[str, Any]: ...
     def ensure_label(self, name: str) -> str: ...
@@ -460,6 +465,7 @@ class GmailProductivityEngine:
             audit_sha256=hashlib.sha256(
                 f"{thread_id}:{latest_id}:{analysis.intent.value}:{draft_id or ''}".encode()
             ).hexdigest(),
+            confidence=analysis.confidence,
         )
         self.state.complete_processing(thread_id, latest_id, {
             "intent": result.intent.value, "draft_created": bool(draft_id),
