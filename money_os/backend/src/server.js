@@ -1,7 +1,7 @@
 import express from 'express';
 import { mkdir, access, readFile, writeFile, rename, unlink } from 'node:fs/promises';
 import crypto, { randomUUID } from 'node:crypto';
-import { checkPaymentLedgerReadiness, checkStripeWebhookReadiness, listVerifiedSettledReceipts, acquireMoneyOsWorkerLease, closePaymentLedgerPool } from './payment-reconciliation.js';
+import { checkPaymentLedgerReadiness, checkStripeWebhookReadiness, listVerifiedSettledReceipts, acquireMoneyOsWorkerLease, verifyMoneyOsWorkerLease, closePaymentLedgerPool } from './payment-reconciliation.js';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listOpportunities, runDiscovery } from './opportunity-engine.js';
@@ -94,7 +94,7 @@ async function listEvaluations(limit = 100) {
   } catch (error) { if (error.code === 'ENOENT') return { items: [] }; throw error; }
 }
 async function executeScan() {
-  if (process.env.NODE_ENV === 'production' && !state.workerLeaseAcquired) throw new Error('This instance does not own the Money OS worker lease');
+  if (process.env.NODE_ENV === 'production' && (!state.workerLeaseAcquired || !await verifyMoneyOsWorkerLease())) throw new Error('This instance does not own a live Money OS worker lease');
   if (state.scanInFlight) return { accepted: false, status: 'already_running' };
   state.scanInFlight = true;
   try {
@@ -118,9 +118,12 @@ app.get('/ready', async (_req, res) => {
   if (process.env.NODE_ENV === 'production' && (!process.env.MONEY_OS_API_TOKEN || Buffer.byteLength(process.env.MONEY_OS_API_TOKEN, 'utf8') < 32)) blockers.push('MONEY_OS_API_TOKEN must be configured with at least 32 bytes');
   if (process.env.NODE_ENV === 'production' && !process.env.MONEY_OS_PERSISTENT_DATA_DIR) blockers.push('MONEY_OS_PERSISTENT_DATA_DIR must point to a persistent writable volume');
   if (process.env.NODE_ENV === 'production' && !process.env.MONEY_OS_WORKER_ENABLED) blockers.push('MONEY_OS_WORKER_ENABLED must be true for continuous discovery');
-  if (process.env.NODE_ENV === 'production' && state.workerEnabled && !state.workerLeaseAcquired) {
-    try { state.workerLeaseAcquired = await acquireMoneyOsWorkerLease(); }
-    catch { state.workerLeaseAcquired = false; }
+  if (process.env.NODE_ENV === 'production' && state.workerEnabled) {
+    try {
+      state.workerLeaseAcquired = state.workerLeaseAcquired
+        ? await verifyMoneyOsWorkerLease()
+        : await acquireMoneyOsWorkerLease();
+    } catch { state.workerLeaseAcquired = false; }
     if (!state.workerLeaseAcquired) blockers.push('Another instance owns the Money OS worker lease or the lease database is unavailable');
   }
   if (process.env.NODE_ENV === 'production') {
