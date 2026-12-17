@@ -98,7 +98,8 @@ async function forwardMoneyOs(request: Request, response: Response, path: string
     if (path === "/ready") {
       const rootBlockers: string[] = [];
       if (!process.env.STRIPE_WEBHOOK_SECRET) rootBlockers.push("DreamPayments root Stripe webhook signing secret is not configured");
-      if (!process.env.STRIPE_SECRET_KEY && !process.env.STRIPE_LIVE_SECRET_KEY) rootBlockers.push("DreamPayments root Stripe secret key is not configured");
+      const rootStripeSecret = process.env.STRIPE_SECRET_KEY || process.env.STRIPE_LIVE_SECRET_KEY;
+      if (!rootStripeSecret || !rootStripeSecret.startsWith("sk_live_")) rootBlockers.push("DreamPayments root Stripe secret key must be a live-mode secret key");
       if (rootBlockers.length) {
         payload.blockers = [...new Set([...(Array.isArray(payload.blockers) ? payload.blockers : []), ...rootBlockers])];
         payload.ready = false;
