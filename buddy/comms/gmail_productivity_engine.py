@@ -95,6 +95,7 @@ class GmailTriageResult:
     archive_proposed: bool
     requires_owner_approval: bool
     audit_sha256: str
+    confidence: float = 0.0
 
 
 class GmailAPIError(RuntimeError):
@@ -391,6 +392,7 @@ class GmailProductivityEngine:
             audit_sha256=hashlib.sha256(
                 f"{thread_id}:{latest_id}:{analysis.intent.value}:{draft_id or ''}".encode()
             ).hexdigest(),
+            confidence=analysis.confidence,
         )
         self.state.record_processed(thread_id, latest_id, {
             "intent": result.intent.value, "draft_created": bool(draft_id),

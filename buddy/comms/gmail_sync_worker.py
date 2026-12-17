@@ -175,7 +175,7 @@ class GmailSyncWorker:
             "intent": result.intent.value,
             "executiveSummary": result.executive_summary,
             "actionItems": [asdict(item) for item in result.action_items],
-            "confidence": 0.0,
+            "confidence": result.confidence,
             "auditSha256": result.audit_sha256,
         })
 
