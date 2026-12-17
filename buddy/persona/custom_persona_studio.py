@@ -54,8 +54,6 @@ class IdentityAssetBinding:
     provenance_verified: bool = False
     commercial_use: bool = False
     attribution_notice: str | None = None
-    synthetic_disclosure_provided: bool = False
-    attribution_included: bool = False
 
     def validate(
         self, *, principal: AuthenticatedPrincipal,
@@ -81,8 +79,6 @@ class IdentityAssetBinding:
                     modality=self.modality,
                     purpose="persona",
                     operation="generate",
-                    synthetic_disclosure_provided=self.synthetic_disclosure_provided,
-                    attribution_included=self.attribution_included,
                 )
             except Exception as exc:
                 raise PersonaGovernanceError("USER_SELF enrollment authorization failed; asset binding denied.") from exc
