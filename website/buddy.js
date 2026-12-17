@@ -801,6 +801,7 @@
     return {
       append(delta) { content.textContent += delta; },
       getText() { return content.textContent; },
+      remove() { row.remove(); },
     };
   }
 
@@ -888,12 +889,14 @@
           receipt = payload.modelReceipt || null;
         }
         if (payload.type === 'error') {
+          if (!message.getText()) message.remove();
           throw new Error(payload.error || payload.code || 'Buddy model stream failed.');
         }
       }
       if (done) break;
     }
     if (!doneEvent || !message.getText().trim()) {
+      message.remove();
       throw new Error('Buddy stream ended without a completed assistant message.');
     }
     return receipt;
