@@ -187,13 +187,21 @@ export function registerGmailOAuthRoutes(app: Express): void {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ error: "Authentication required" });
     try {
+      if (!req.body || typeof req.body !== "object" || Array.isArray(req.body) ||
+          req.body.contentConsent !== true ||
+          (req.body.draftConsent !== undefined && typeof req.body.draftConsent !== "boolean") ||
+          (req.body.labelsConsent !== undefined && typeof req.body.labelsConsent !== "boolean")) {
+        return res.status(400).json({ error: "Explicit content-access consent is required; draft and label permissions are optional." });
+      }
+      const draftConsent = req.body.draftConsent === true;
+      const labelsConsent = req.body.labelsConsent === true;
       const state = randomBytes(32).toString("base64url");
       const stateHash = createHash("sha256").update(state).digest("hex");
       const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
       await pool.query("DELETE FROM gmail_oauth_states WHERE expires_at <= NOW()");
       await pool.query(
-        "INSERT INTO gmail_oauth_states (state_sha256, owner_id, expires_at) VALUES ($1, $2, $3)",
-        [stateHash, safeOwnerId(identity.ownerId), expiresAt],
+        "INSERT INTO gmail_oauth_states (state_sha256, owner_id, content_consent, draft_consent, labels_consent, expires_at) VALUES ($1, $2, true, $3, $4, $5)",
+        [stateHash, safeOwnerId(identity.ownerId), draftConsent, labelsConsent, expiresAt],
       );
       const params = new URLSearchParams({
         client_id: requiredEnv("BUDDY_GMAIL_CLIENT_ID"),
@@ -218,12 +226,13 @@ export function registerGmailOAuthRoutes(app: Express): void {
     if (!state || state.length > 256 || !code || code.length > 4096 || req.query.error) return res.status(400).send("Gmail connection was not completed. Return to Buddy and try again.");
     try {
       const stateHash = createHash("sha256").update(state).digest("hex");
-      const consumed = await pool.query<{ owner_id: string; expires_at: Date }>(
-        "DELETE FROM gmail_oauth_states WHERE state_sha256 = $1 AND expires_at > NOW() RETURNING owner_id, expires_at",
+      const consumed = await pool.query<{ owner_id: string; content_consent: boolean; draft_consent: boolean; labels_consent: boolean; expires_at: Date }>(
+        "DELETE FROM gmail_oauth_states WHERE state_sha256 = $1 AND expires_at > NOW() RETURNING owner_id, content_consent, draft_consent, labels_consent, expires_at",
         [stateHash],
       );
-      const ownerId = consumed.rows[0]?.owner_id;
-      if (!ownerId) return res.status(400).send("Gmail connection state expired or was already used.");
+      const stateRow = consumed.rows[0];
+      const ownerId = stateRow?.owner_id;
+      if (!ownerId || stateRow?.content_consent !== true) return res.status(400).send("Gmail connection state expired or was already used.");
       safeOwnerId(ownerId);
       const tokens = await exchangeCode(code);
       if (!tokens.refresh_token) throw new Error("Google did not issue an offline refresh token");
@@ -234,8 +243,8 @@ export function registerGmailOAuthRoutes(app: Express): void {
       await withOwner(ownerId, async (client) => {
         await client.query(
           `INSERT INTO gmail_connections
-            (owner_id, gmail_email, refresh_token_ciphertext, refresh_token_iv, refresh_token_tag, granted_scopes, history_id, status, connected_at, updated_at)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,'connected',NOW(),NOW())
+            (owner_id, gmail_email, refresh_token_ciphertext, refresh_token_iv, refresh_token_tag, granted_scopes, history_id, content_consent, draft_consent, labels_consent, status, connected_at, updated_at)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,true,$8,$9,'connected',NOW(),NOW())
            ON CONFLICT (owner_id) DO UPDATE SET
              gmail_email=EXCLUDED.gmail_email,
              refresh_token_ciphertext=EXCLUDED.refresh_token_ciphertext,
@@ -243,8 +252,11 @@ export function registerGmailOAuthRoutes(app: Express): void {
              refresh_token_tag=EXCLUDED.refresh_token_tag,
              granted_scopes=EXCLUDED.granted_scopes,
              history_id=EXCLUDED.history_id,
+             content_consent=EXCLUDED.content_consent,
+             draft_consent=EXCLUDED.draft_consent,
+             labels_consent=EXCLUDED.labels_consent,
              status='connected', connected_at=NOW(), updated_at=NOW()`,
-          [ownerId, profile.emailAddress.toLowerCase(), encrypted.ciphertext, encrypted.iv, encrypted.tag, [...granted], profile.historyId ?? null],
+          [ownerId, profile.emailAddress.toLowerCase(), encrypted.ciphertext, encrypted.iv, encrypted.tag, [...granted], profile.historyId ?? null, stateRow.draft_consent, stateRow.labels_consent],
         );
       });
       return res.redirect("/buddy-command-center.html?gmail=connected");
@@ -259,11 +271,11 @@ export function registerGmailOAuthRoutes(app: Express): void {
     if (!identity) return res.status(401).json({ error: "Authentication required" });
     try {
       const result = await withOwner(identity.ownerId, (client) => client.query(
-        "SELECT gmail_email, granted_scopes, status, connected_at, history_id, watch_expiration FROM gmail_connections WHERE owner_id=$1",
+        "SELECT gmail_email, granted_scopes, content_consent, draft_consent, labels_consent, status, connected_at, history_id, watch_expiration FROM gmail_connections WHERE owner_id=$1",
         [identity.ownerId],
       ));
       const row = result.rows[0];
-      return res.json({ connected: Boolean(row && row.status === "connected"), connection: row ? { email: row.gmail_email, scopes: row.granted_scopes, status: row.status, connectedAt: row.connected_at, historyCursorPresent: Boolean(row.history_id), watchExpiration: row.watch_expiration } : null, sendPermissionRequested: false });
+      return res.json({ connected: Boolean(row && row.status === "connected"), connection: row ? { email: row.gmail_email, scopes: row.granted_scopes, contentConsent: row.content_consent, draftConsent: row.draft_consent, labelsConsent: row.labels_consent, status: row.status, connectedAt: row.connected_at, historyCursorPresent: Boolean(row.history_id), watchExpiration: row.watch_expiration } : null, sendPermissionRequested: false });
     } catch {
       return res.status(503).json({ error: "Gmail connection status is unavailable." });
     }
@@ -330,11 +342,11 @@ export function registerGmailOAuthRoutes(app: Express): void {
 export async function getGmailAccessTokenForWorker(ownerId: string): Promise<string> {
   const row = await withOwner(ownerId, async (client) => {
     const result = await client.query(
-      "SELECT refresh_token_ciphertext, refresh_token_iv, refresh_token_tag, granted_scopes FROM gmail_connections WHERE owner_id=$1 AND status='connected' FOR UPDATE",
+      "SELECT refresh_token_ciphertext, refresh_token_iv, refresh_token_tag, granted_scopes, content_consent FROM gmail_connections WHERE owner_id=$1 AND status='connected' FOR UPDATE",
       [safeOwnerId(ownerId)],
     );
     const connection = result.rows[0];
-    if (!connection) throw new Error("Gmail connection is not active");
+    if (!connection || connection.content_consent !== true) throw new Error("Gmail connection is not active or content consent is not granted");
     return connection;
   });
   const granted = new Set(row.granted_scopes as string[]);
