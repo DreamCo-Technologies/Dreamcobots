@@ -123,7 +123,7 @@ Production must run the worker as a supervised, separate service (systemd/contai
 - The worker has no draft, label, archive, delete, mark-read, or send capability.
 - It processes message-added history, stores minimized summaries/action items/confidence/audit hash encrypted with AES-256-GCM, applies 90-day triage-result retention and 30-day processed-event retention, and advances the history cursor only after encrypted result persistence succeeds.
 - The worker serializes sync per mailbox with database leases and heartbeats; expired history cursors fail closed and require a separately verified resynchronization path.
-- The analyzer treats message text as untrusted input and receives no authority to execute actions. Message bodies and attachments are not logged or persisted.
+- The analyzer treats message text as untrusted input and receives no authority to execute actions. Message bodies and attachments are not logged or persisted by Buddy. The configured analyzer receives message text; the default is local Ollama, but a cloud endpoint receives the content if configured. Review that provider's data-use and retention terms. Message content is excluded from Buddy's own training datasets.
 - Draft creation and other writes remain disabled until a separate one-time owner approval workflow is implemented and verified. Google documents that the broader Gmail compose/modify scopes can send email; they are intentionally not requested in this launch path.
 
 ### External release gates
