@@ -23,7 +23,7 @@ The existing civic registry contains 70 curated source records at the time of th
 
 The resource facade maps common needs including housing, rent, food, utilities, healthcare, disability, veterans, education, employment, childcare, seniors, legal aid, emergencies, small business, nonprofit support, agriculture, invention, credit, housing finance, transportation and disaster recovery to existing source lanes. Natural-language keyword routing is a convenience layer, not a guarantee that every possible phrasing or local provider is indexed.
 
-Janesville/Rock County/Wisconsin lookups must use exact jurisdiction evidence from the canonical civic registry and 211 coverage map. Do not infer local provider availability from a national source or neighboring county.
+Janesville/Rock County/Wisconsin lookups must use exact jurisdiction evidence from the canonical civic registry and 211 coverage map. Do not infer local provider availability from a national source or neighboring county. The present registry and adapter contracts are US-first; international country-specific program coverage is not established by this implementation and must be added with jurisdiction-specific official sources and verification before it can be claimed.
 
 ## Advisory workflow and licensing boundaries
 
