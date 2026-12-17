@@ -16,7 +16,7 @@ The control plane has five parts:
 
 ## Run Everything Now and daily scan integration
 
-The curated job ID `onet_catalog` is retained for compatibility and is displayed as **Run Everything Now — full scan catalog, daily scans and certification**. Its modes are `quick`, `daily`, `standard`, and `maximum`; the control-panel default is `maximum`. The daily scheduled workflow explicitly selects `daily` at 13:15 UTC. The daily mode validates the machine-readable scan catalog, inventories GitHub branches/PRs/issues/Actions/check-runs, and runs the configured fleet, connectivity, documentation, trusted-code, sandbox and production-verification lanes. See [Daily Engineering Scan Catalog](engineering/DAILY_ENGINEERING_SCAN_CATALOG.md).
+The curated job ID `onet_catalog` is retained for compatibility and is displayed as **Run Everything Now — full scan catalog, daily scans and certification**. Its modes are `quick`, `daily`, `standard`, and `maximum`; the control-panel default is `maximum`. The existing hourly/daily workflows remain the scheduled execution authority. The Run Everything `daily` mode is an on-demand bundle: it validates the machine-readable catalog, runs the existing hourly PR/failure reconciliation, all-branch health and PR-preservation scanners, and calls the existing daily portfolio/Bootcamp and continuous-learning workflows. The default `maximum` mode runs every declared Run Everything step and invokes those same reusable scan workflows. See [Daily Engineering Scan Catalog](engineering/DAILY_ENGINEERING_SCAN_CATALOG.md).
 
 Gmail notification reconciliation and Unblocked context retrieval are cataloged as external dependencies. They are not reported as scanned by GitHub Actions until separately authenticated connectors are available.
 
