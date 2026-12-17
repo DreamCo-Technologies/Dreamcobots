@@ -1,9 +1,11 @@
 # Autonomous Revenue Bootcamp integration
 
-The MON-101 through MON-601 course is registered as shared study material through
-`buddy.bootcamp.autonomous_money_course_adapter.AutonomousMoneyCourseAdapter`.
-The adapter uses the existing `buddy.learning.study_resource_scheduler`; it does
-not introduce a second scheduler or training executor.
+The MON-101 through MON-601 course is registered in the canonical
+`config/buddy-course-track-registry.json` and loaded by
+`buddy.learning.course_track_registry`. Its parser creates 24 stable course
+resources (one lesson, one lab, and two teach-back prompts for each tier).
+The canonical registry uses the existing shared study scheduler; this course
+does not introduce a second scheduler or training executor.
 
 ## Local validation
 
@@ -12,12 +14,12 @@ python scripts/export_autonomous_money_course.py
 python -m unittest discover -s tests -p 'test_autonomous_money_course*.py' -v
 ```
 
-The exporter writes the JSONL candidate dataset and course catalog. The adapter
-exposes 24 scheduler resources: one core lesson, one practical lab, and two
-teach-back prompts for each of the six course tiers. Resource selection creates
-a `QUEUED_NOT_EXECUTED` study plan. A learner or authorized worker must complete
-sandbox practice, targeted assessment, independent holdout, regression/safety
-checks, and evidence recording through the existing Bootcamp lifecycle.
+The exporter writes the JSONL candidate dataset and course catalog. The course
+track registry loads the six tiers as 24 owner-review resources. They remain
+hidden from learner routing (`learner_visible: false`) until review is approved.
+After approval, the existing Bootcamp scheduler and evidence lifecycle own
+selection, sandbox practice, targeted assessment, independent holdout,
+regression/safety checks, and progress recording.
 
 ## Rights and training boundaries
 
