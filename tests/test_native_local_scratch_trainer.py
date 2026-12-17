@@ -190,6 +190,24 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
         self.assertEqual(recipe["division_number"], 0)
         self.assertEqual(recipe["offline_runtime"]["training_status"], "TEST_FIXTURE_ONLY_NOT_PRODUCTION")
 
+    def test_checked_in_yaml_is_noncanonical_fixture_and_never_production_loadable(self):
+        path = (
+            Path(__file__).resolve().parents[1]
+            / "stages/05_model_foundry/recipes/scratch_45m_division.yaml"
+        )
+        recipe = yaml.safe_load(path.read_text(encoding="utf-8"))
+        self.assertTrue(recipe["test_fixture_only"])
+        self.assertFalse(recipe["canonical_masterbot"])
+        self.assertFalse(recipe["production_eligible"])
+        self.assertTrue(recipe["run_name"].startswith("test-fixture/"))
+        self.assertEqual(recipe["division_number"], 0)
+        self.assertFalse(recipe["pretrain"]["enabled"])
+        self.assertFalse(recipe["sft"]["enabled"])
+        with self.assertRaisesRegex(PermissionError, "cannot be loaded by production training"):
+            weights_module.load_recipe(path)
+        loaded = weights_module.load_recipe(path, allow_test_fixture=True)
+        self.assertEqual(loaded["status"], "TEST_FIXTURE_ONLY_NOT_PRODUCTION")
+
     def test_production_loader_rejects_noncanonical_45m_fixture(self):
         recipe = noncanonical_45m_test_fixture()
         with tempfile.TemporaryDirectory() as temp:
