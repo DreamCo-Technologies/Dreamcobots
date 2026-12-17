@@ -84,7 +84,10 @@ def git(args: list[str], cwd: Path, check: bool = False) -> subprocess.Completed
     return result
 
 def pytest_gate(worktree: Path) -> tuple[bool, str, int, int, int]:
-    """Run untrusted PR tests in a source snapshot with an independent local Git repo."""
+    """Run PR-controlled tests in a network-disabled, read-only Docker sandbox."""
+    image = os.environ.get("BUDDY_TEST_SANDBOX_IMAGE", "").strip()
+    if not image:
+        return False, "SANDBOX_IMAGE_REQUIRED: no trusted test image configured", 0, 0, 0
     with tempfile.TemporaryDirectory(prefix="buddy-pytest-sandbox-") as tmp:
         sandbox = Path(tmp) / "repository"
         ignored = shutil.ignore_patterns(
@@ -93,7 +96,7 @@ def pytest_gate(worktree: Path) -> tuple[bool, str, int, int, int]:
         )
         shutil.copytree(worktree, sandbox, ignore=ignored, symlinks=True)
         root = sandbox.resolve()
-        for directory, directories, files in os.walk(sandbox):
+        for directory, directories, files in os.walk(sandbox, followlinks=False):
             for name in [*directories, *files]:
                 candidate = Path(directory) / name
                 if candidate.is_symlink():
@@ -101,59 +104,61 @@ def pytest_gate(worktree: Path) -> tuple[bool, str, int, int, int]:
                         candidate.resolve(strict=True).relative_to(root)
                     except (OSError, ValueError):
                         return False, "SANDBOX_REJECTED_EXTERNAL_SYMLINK: " + str(candidate), 0, 0, 0
-        init = subprocess.run(["git", "init", "-b", "main"], cwd=sandbox,
-                              text=True, capture_output=True, timeout=60)
-        if init.returncode:
-            return False, "SANDBOX_GIT_INIT_FAILED: " + init.stderr[-3000:], 0, 0, 0
-        subprocess.run(["git", "config", "user.name", "Buddy Test Sandbox"], cwd=sandbox, check=True)
-        subprocess.run(["git", "config", "user.email", "sandbox@invalid.local"], cwd=sandbox, check=True)
-        subprocess.run(["git", "add", "-A"], cwd=sandbox, check=True)
-        snapshot = subprocess.run(["git", "commit", "-m", "isolated candidate snapshot"],
-                                  cwd=sandbox, text=True, capture_output=True, timeout=120)
-        if snapshot.returncode:
-            return False, "SANDBOX_SNAPSHOT_FAILED: " + snapshot.stderr[-3000:], 0, 0, 0
-        # Use an allowlist rather than trying to enumerate every possible secret prefix.
-        # The test process gets no GitHub/cloud credentials or runner control-plane variables.
-        home = Path(tmp) / "home"
-        temp_dir = Path(tmp) / "tmp"
-        home.mkdir()
-        temp_dir.mkdir()
+
         safe_env = {
             "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
-            "HOME": str(home),
-            "TMPDIR": str(temp_dir),
-            "TEMP": str(temp_dir),
-            "TMP": str(temp_dir),
             "LANG": os.environ.get("LANG", "C.UTF-8"),
             "LC_ALL": os.environ.get("LC_ALL", "C.UTF-8"),
-            "PYTHONDONTWRITEBYTECODE": "1",
         }
-        collect = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q"],
-            cwd=sandbox, env=safe_env, text=True, capture_output=True, timeout=900)
-        output = collect.stdout + "\n" + collect.stderr
-        match = re.search(r"(\d+)\s+tests?\s+collected", output)
+        def run_in_sandbox(*pytest_args: str) -> subprocess.CompletedProcess[str]:
+            command = [
+                "docker", "run", "--rm",
+                "--network=none",
+                "--read-only",
+                "--cap-drop=ALL",
+                "--security-opt=no-new-privileges",
+                "--pids-limit=256",
+                "--memory=6g",
+                "--cpus=2",
+                "--user=65534:65534",
+                "--tmpfs", "/tmp:rw,nosuid,nodev,noexec,size=1024m,uid=65534,gid=65534",
+                "--tmpfs", "/home/buddy:rw,nosuid,nodev,noexec,size=64m,uid=65534,gid=65534",
+                "--mount", f"type=bind,src={sandbox},dst=/workspace,readonly",
+                "--workdir", "/workspace",
+                "--env", "HOME=/home/buddy",
+                "--env", "TMPDIR=/tmp",
+                "--env", "TEMP=/tmp",
+                "--env", "TMP=/tmp",
+                "--env", "PYTHONDONTWRITEBYTECODE=1",
+                "--env", "PYTEST_ADDOPTS=-p no:cacheprovider --basetemp=/tmp/pytest",
+                image, "python", "-m", "pytest", *pytest_args,
+            ]
+            return subprocess.run(
+                command, cwd=ROOT, env=safe_env, text=True, capture_output=True,
+                timeout=900 if "--collect-only" in pytest_args else 2400,
+            )
+
+        try:
+            collect = run_in_sandbox("--collect-only", "-q")
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            return False, f"DOCKER_SANDBOX_COLLECTION_FAILED: {type(exc).__name__}: {exc}", 0, 0, 0
+        output = collect.stdout + "\\n" + collect.stderr
+        match = re.search(r"(\\d+)\\s+tests?\\s+collected", output)
         count = int(match.group(1)) if match else 0
         if collect.returncode != 0 or count < 1:
-            return False, "TEST_COLLECTION_FAILED\n" + output[-8000:], count, 0, 0
-        if subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"],
-                          cwd=sandbox, capture_output=True, text=True).stdout:
-            return False, "TEST_COLLECTION_MODIFIED_SANDBOX\n" + output[-4000:], count, 0, 0
-        run = subprocess.run([sys.executable, "-m", "pytest", "-q", "--tb=short"],
-            cwd=sandbox, env=safe_env, text=True, capture_output=True, timeout=2400)
-        final_status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"],
-            cwd=sandbox, capture_output=True, text=True).stdout
-        if final_status:
-            return False, "TEST_EXECUTION_MODIFIED_SANDBOX\n" + final_status[-4000:] + "\n" + run.stdout[-4000:], count, 0, 0
-        run_output = run.stdout + "\n" + run.stderr
-        passed_match = re.search(r"(\d+)\s+passed", run_output)
-        skipped_match = re.search(r"(\d+)\s+skipped", run_output)
+            return False, "TEST_COLLECTION_FAILED\\n" + output[-8000:], count, 0, 0
+        try:
+            run = run_in_sandbox("-q", "--tb=short")
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            return False, f"DOCKER_SANDBOX_EXECUTION_FAILED: {type(exc).__name__}: {exc}", count, 0, 0
+        run_output = run.stdout + "\\n" + run.stderr
+        passed_match = re.search(r"(\\d+)\\s+passed", run_output)
+        skipped_match = re.search(r"(\\d+)\\s+skipped", run_output)
         passed_count = int(passed_match.group(1)) if passed_match else 0
         skipped_count = int(skipped_match.group(1)) if skipped_match else 0
-        # Pytest exits 0 when every test is skipped. Such a run is not proof
-        # that the candidate behavior was exercised.
         verified = run.returncode == 0 and passed_count > 0
         if run.returncode == 0 and passed_count == 0:
-            run_output += "\nVERIFICATION_REJECTED: no test actually passed"
+            run_output += "\\nVERIFICATION_REJECTED: no test actually passed"
         return verified, redact(run_output), count, passed_count, skipped_count
 
 def is_healer_owned_pr(branch: str, title: str) -> bool:
