@@ -139,7 +139,10 @@ def build_snapshot(root: Path = ROOT, generated_at: str | None = None) -> dict[s
                 runner_text = runner_workflow.read_text(encoding="utf-8")
                 uses_target = f"uses: ./{target}" in runner_text
                 job_declared = isinstance(job_id, str) and re.search(rf"(?m)^  {re.escape(job_id)}:", runner_text) is not None
-                wired_to_run_everything = uses_target and job_declared and isinstance(modes, list) and bool(modes)
+                modes_wired = isinstance(modes, list) and bool(modes) and all(
+                    f"github.event.inputs.mode == '{mode}'" in runner_text for mode in modes
+                )
+                wired_to_run_everything = uses_target and job_declared and modes_wired
                 if not wired_to_run_everything:
                     status = "not_wired"
                     errors.append(f"{scan_id}: reusable workflow/job is not connected to Run Everything")
@@ -278,6 +281,7 @@ def main() -> int:
         "scan_count": result["scan_count"],
         "wired_count": result["wired_count"],
         "daily_count": result["daily_count"],
+        "scheduled_count": result["scheduled_count"],
         "external_dependency_count": result["external_dependency_count"],
         "invalid_count": result["invalid_count"],
         "output": str(OUTPUT_PATH),
