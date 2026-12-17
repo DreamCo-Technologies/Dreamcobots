@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from scripts.compile_master_bootcamp_jsonl import compile_master_dataset, make_record, validate_record
+from scripts.compile_master_bootcamp_jsonl import compile_master_dataset, inspect_canonical_targets, make_record, validate_record
 
 
 def test_compilation_is_reproducible_and_receipted(tmp_path: Path):
@@ -56,3 +56,12 @@ def test_legal_training_records_require_freshness_review_dates():
     row=make_record("ai_law_compliance","sample-law","Explain this legal requirement accurately.",
       "The applicable rule depends on jurisdiction and effective date.","legal","law-source","b"*64,registry)
     assert any("legal source requires ISO" in error for error in validate_record(row))
+
+
+def test_canonical_target_inventory_preserves_65_plus_55_contract():
+    catalog=inspect_canonical_targets()
+    assert catalog["masterbot_count"]==65
+    assert catalog["domain_model_count"]==55
+    assert catalog["total_independent_targets"]==120
+    assert catalog["domain_parameter_target"]==45038208
+    assert catalog["training_claim"] is False
