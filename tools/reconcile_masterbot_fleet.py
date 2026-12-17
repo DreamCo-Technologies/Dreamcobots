@@ -161,7 +161,11 @@ def render_report(payload: dict[str, Any]) -> str:
         "## Shared-platform MasterBots", "", "| ID | MasterBot | Manifest | Status | Dispatch enabled |", "|---:|---|---|---|---|"]
     for row in payload["shared_platform_manifests"]:
         lines.append("| " + str(row["masterbot_id"]) + " | " + row["masterbot_name"] + " | " + row["path"] + " | " + str(row["status"]) + " | " + str(row["dispatch_enabled"]) + " |")
-    lines.extend(["", "## Model lifecycle", "",
+    readiness = payload["mission_and_resource_readiness"]
+    lines.extend(["", "## Mission and resource readiness", "",
+        "Mission contracts: " + str(readiness["mission_contracts"]) + " (" + str(readiness["mission_contract_status"]) + ").",
+        "Resource routes: " + str(readiness["resource_routes"]) + " (" + str(readiness["resource_map_status"]) + "); provisioned: " + str(readiness["provisioned_routes"]) + "; dataset-training-approved: " + str(readiness["dataset_training_approved_routes"]) + ". Rights remain unverified until explicit source review.", ""])
+    lines.extend(["## Model lifecycle", "",
         "The 65 MasterBot and 55 Domain Model identities remain 120 separate models. All remain SPECIFIED_NOT_TRAINED; registry presence, a manifest, or a recipe is not training evidence.", "",
         "## Curriculum task-mapping gap", "",
         "The AI-college assignment registry has " + str(s["task_assignment_lanes"]) + " lanes and " + str(s["task_tier_buckets"]) + " task-tier buckets. Current status: " + str(payload["curriculum_task_assignment_status"]["status"]) + "; populated: " + str(s["populated_task_tier_buckets"]) + "; empty: " + str(s["task_tier_buckets"] - s["populated_task_tier_buckets"]) + ". These four task tiers are not the separate four bot-role assignments and must not be counted as such.", "",
