@@ -80,9 +80,11 @@ def test_pytest_gate_keeps_runner_temp_dirs_outside_source_snapshot(tmp_path: Pa
 
     monkeypatch.setattr(subprocess, "run", fake_run)
     (tmp_path / "sample.py").write_text("VALUE = 1", encoding="utf-8")
-    passed, output, count = pytest_gate(tmp_path)
+    passed, output, count, passed_count, skipped_count = pytest_gate(tmp_path)
     assert passed
     assert count == 1
+    assert passed_count == 1
+    assert skipped_count == 0
     assert "1 passed" in output
 
 
@@ -103,6 +105,8 @@ def test_pytest_gate_rejects_empty_collection(tmp_path: Path, monkeypatch) -> No
     passed, output, count = pytest_gate(tmp_path)
     assert not passed
     assert count == 0
+    assert passed_count == 0
+    assert skipped_count == 0
     assert "TEST_COLLECTION_FAILED" in output
 
 
@@ -274,3 +278,24 @@ def test_format_python_files_skips_non_python_changes(monkeypatch, tmp_path) -> 
     assert passed
     assert calls == []
 
+
+
+
+def test_pytest_gate_rejects_all_skipped_test_runs(tmp_path: Path, monkeypatch) -> None:
+    real_run = subprocess.run
+
+    def fake_run(args, *positional, **kwargs):
+        if args[:3] == [sys.executable, "-m", "pytest"]:
+            if "--collect-only" in args:
+                return subprocess.CompletedProcess(args, 0, "4 tests collected", "")
+            return subprocess.CompletedProcess(args, 0, "4 skipped in 0.01s", "")
+        return real_run(args, *positional, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    (tmp_path / "sample.py").write_text("VALUE = 1\\n", encoding="utf-8")
+    passed, output, collected, passed_count, skipped_count = pytest_gate(tmp_path)
+    assert not passed
+    assert collected == 4
+    assert passed_count == 0
+    assert skipped_count == 4
+    assert "no test actually passed" in output
