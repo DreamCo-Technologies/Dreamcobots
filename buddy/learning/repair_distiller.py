@@ -38,8 +38,6 @@ def distill_verified_repair(
         raise ValueError("A zero-test collection cannot be distilled.")
     if not failure_traceback.strip() or not verified_patch.strip():
         raise ValueError("Both an observed failure trace and a verified patch are required.")
-    if len(verified_patch) > 16000:
-        raise ValueError("Patch exceeds the 16 KB lesson limit; split it before distillation.")
     trace_sha = _sha256(failure_traceback)
     patch_sha = _sha256(verified_patch)
     identity = (
