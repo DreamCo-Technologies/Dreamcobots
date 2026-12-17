@@ -52,6 +52,19 @@ class ONetImportValidationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unexpectedly enabled"):
                 validate_import(index, candidates, expected_release="31.0", expected_count=1)
 
+    def test_tampered_candidate_text_cannot_diverge_from_index(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, candidates, index = root / "source.csv", root / "candidates.jsonl", root / "index.json"
+            self.write_source(source)
+            import_tasks(source, candidates, "31.0", index, expected_count=1)
+            row = json.loads(candidates.read_text(encoding="utf-8").splitlines()[0])
+            row["task_statement"] = "Tampered task text."
+            row["title"] = "Tampered task text."
+            candidates.write_text(json.dumps(row) + "\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "candidate task content does not match index"):
+                validate_import(index, candidates, expected_release="31.0", expected_count=1)
+
     def test_tampered_index_cannot_assign_lane_or_tier(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
