@@ -55,7 +55,7 @@ def test_natural_language_rent_request_routes_to_housing_sources():
         row["lane"] in {
             "public_benefits",
             "community_support",
-            "housing_finance",
+            "grants_and_funding",
         }
         for row in result["matched_sources"]
     )
