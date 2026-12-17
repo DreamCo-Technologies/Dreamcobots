@@ -118,6 +118,7 @@ class OpportunityEngineTests(unittest.TestCase):
             "http_status": 200, "value_type": "ongoing_free_tier", "requires_credit_card": False,
             "shipping_cost_usd": 0, "auto_renews_paid": False, "eligibility": ["individual"],
             "deadline": "rolling", "status": "rolling", "last_checked_at": "2026-12-10T00:00:00Z",
+            "terms_reviewed_at": "2026-12-10T00:00:00Z",
             "use_case_tags": ["weather", "logistics"],
         }
         candidate = card()
