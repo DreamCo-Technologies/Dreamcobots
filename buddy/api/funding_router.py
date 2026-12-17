@@ -5,7 +5,7 @@ accepted from request payloads and no anonymous singleton router is exported.
 """
 from __future__ import annotations
 
-from typing import Callable
+from typing import Any, Callable
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
