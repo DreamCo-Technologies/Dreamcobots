@@ -38,7 +38,8 @@ test("every selected mode can produce a local-only typed task brief without exec
 test("registry data is rendered as text nodes and status never upgrades catalog entries to production", () => {
   assert.doesNotMatch(script, /\.innerHTML\s*=/);
   assert.match(script, /textContent/);
-  assert.match(script, /Catalogued · integration and runtime evidence not verified/);
+  assert.match(script, /Lifecycle: " \+ item\.lifecycle_status/);
+  assert.match(script, /objectiveLabel\.htmlFor = "bis-objective"/);
   assert.match(script, /Not verified/);
   assert.match(script, /credentials: "same-origin"/);
   assert.match(script, /cache: "no-store"/);
