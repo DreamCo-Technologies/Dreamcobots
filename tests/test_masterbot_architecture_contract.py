@@ -6,7 +6,7 @@ from pathlib import Path
 
 from buddy.models.architecture_contract import count_parameters, inspect_decision, require_resolved_architecture
 
-COMMON = {"tie_word_embeddings": True, "attention_bias": False, "mlp_bias": False, "normalization": "rmsnorm", "final_norm": True, "positional_embedding": "rotary_parameter_free"}
+COMMON = {"tie_word_embeddings": True, "attention_bias": False, "mlp_bias": False, "normalization": "rmsnorm", "final_norm": True, "positional_embedding": "rotary_parameter_free", "key_value_heads": 8}
 APR020 = {**COMMON, "vocab_size": 512, "hidden_size": 384, "layers": 19, "attention_heads": 8, "intermediate_size": 1536, "norms_per_layer": 2}
 LATER = {**COMMON, "vocab_size": 32000, "hidden_size": 512, "layers": 12, "attention_heads": 8, "intermediate_size": 1376, "norms_per_layer": 2}
 
@@ -47,8 +47,13 @@ class MasterbotArchitectureContractTests(unittest.TestCase):
                 require_resolved_architecture(path)
 
     def test_invalid_attention_geometry_is_rejected(self):
-        bad = dict(APR020, hidden_size=512, attention_heads=7)
+        bad = dict(APR020, hidden_size=512, attention_heads=7, key_value_heads=7)
         with self.assertRaisesRegex(ValueError, "even RoPE"):
+            count_parameters(bad)
+
+    def test_grouped_query_attention_cannot_reuse_full_mha_parameter_formula(self):
+        bad = dict(APR020, key_value_heads=4)
+        with self.assertRaisesRegex(ValueError, "full multi-head attention"):
             count_parameters(bad)
 
 if __name__ == "__main__":
