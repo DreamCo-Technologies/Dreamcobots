@@ -18,6 +18,8 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
+from buddy.world.data_quality import assess_observation, summarize_observation_quality
+
 DEFAULT_DB = Path(os.getenv("BUDDY_WORLD_DB", "data/world/buddy_global_hub.sqlite3"))
 USER_AGENT = "DreamCo-Buddy-GlobalHub/1.0 (+https://dreamco.ai)"
 WB_INDICATORS = {
@@ -232,13 +234,32 @@ class BuddyGlobalIntelligenceHub:
                 payload = self._fetch(url)
                 rows = payload[1] if isinstance(payload, list) and len(payload) > 1 else []
                 entry = rows[0] if rows else {}
-                values[label] = {"value": entry.get("value"), "year": entry.get("date"),
-                                 "source": "World Bank Open Data"}
+                value, year = entry.get("value"), entry.get("date")
+                quality = assess_observation(
+                    value, year, source="World Bank Open Data", source_url=url
+                )
+                values[label] = {
+                    "value": float(value) if quality["value_status"] == "valid" else None,
+                    "year": str(year) if quality["year_status"] == "valid" else None,
+                    "source": "World Bank Open Data",
+                    "quality": quality,
+                }
             except (OSError, ValueError, KeyError, TypeError):
-                values[label] = {"value": None, "year": None, "source": "World Bank Open Data",
-                                 "status": "temporarily_unavailable"}
-        return {"country_code": code, "indicators": values,
-                "note": "Latest available observations; indicator years may differ."}
+                quality = assess_observation(
+                    None, None, source="World Bank Open Data", source_url=url
+                )
+                quality["status"] = "incomplete"
+                quality["availability"] = "temporarily_unavailable"
+                values[label] = {
+                    "value": None, "year": None, "source": "World Bank Open Data",
+                    "quality": quality, "status": "temporarily_unavailable",
+                }
+        return {
+            "country_code": code,
+            "indicators": values,
+            "data_quality": summarize_observation_quality(values),
+            "note": "Latest available observations; indicator years may differ. Missing values are not imputed.",
+        }
 
     def find_local_facilities(self, lat: float, lon: float, radius_meters: int = 8000) -> dict[str, Any]:
         lat, lon = _coordinates(lat, lon)
