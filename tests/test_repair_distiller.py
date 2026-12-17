@@ -83,3 +83,34 @@ def test_rejects_distillation_when_no_test_actually_passed(tmp_path: Path) -> No
     values["skipped_tests"] = 17
     with pytest.raises(ValueError, match="At least one test"):
         distill_verified_repair(**values)
+
+
+
+def test_distillation_is_idempotent_for_identical_evidence(tmp_path: Path) -> None:
+    values = _kwargs(tmp_path / "lessons.jsonl")
+    first = distill_verified_repair(**values)
+    second = distill_verified_repair(**values)
+    persisted = values["output_path"].read_text(encoding="utf-8")
+    assert first["lesson_id"] == second["lesson_id"]
+    assert len(persisted.splitlines()) == 1
+
+
+def test_rejects_invalid_git_sha_before_writing_lesson(tmp_path: Path) -> None:
+    values = _kwargs(tmp_path / "lessons.jsonl")
+    values["verified_commit_sha"] = "not-a-git-sha"
+    with pytest.raises(ValueError, match="40-character lowercase Git SHA"):
+        distill_verified_repair(**values)
+    assert not values["output_path"].exists()
+
+
+def test_refuses_symlinked_lesson_output(tmp_path: Path) -> None:
+    values = _kwargs(tmp_path / "lessons.jsonl")
+    target = tmp_path / "outside.jsonl"
+    target.write_text("", encoding="utf-8")
+    try:
+        values["output_path"].symlink_to(target)
+    except (OSError, NotImplementedError):
+        pytest.skip("file symlinks are unavailable on this platform")
+    with pytest.raises(ValueError, match="symlinked lesson file"):
+        distill_verified_repair(**values)
+    assert target.read_text(encoding="utf-8") == ""
