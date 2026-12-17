@@ -75,6 +75,25 @@ For experiments, preserve hypothesis, treatment/control definition, randomizatio
 
 The canonical general-purpose data-science implementation lives in `DreamCo-Technologies/dreamco-data-science`, not a duplicate module in Dreamcobots. Its main branch provides bounded dataset profiling, descriptive statistics/quantiles, Pearson correlation, split-integrity checks and HMAC envelope support. PR #9 adds six strict signed Buddy operations: dataset profile, numeric summary, Pearson correlation, split-integrity validation, Welch group comparison and IQR anomaly detection. It adds exact-commit pinning, expiry, separate task/result HMAC keys, host approval callback, persistent replay callback and signed aggregate results. Data Science CI passed on code/test head `13e9d52fd7ab50e4100ff1c89eee8e6945aaae50`. Buddy Specialist Repository Intake passed only on its `pull_request` path; it did not receive a `repository_dispatch` task or execute the adapter. The two later PR commits are documentation/contract-only. PR #9 remains under review. The specialist manifest remains `implemented_unverified` and the central lifecycle remains `discovered` until a real authenticated Buddy host invokes the adapter in a sandbox and records a verifiable receipt.
 
+## Data Scientist capability status
+
+| Capability | Evidence state | Boundary |
+|---|---|---|
+| Dataset profiling and schema/missingness/duplicate checks | Main-branch offline library | Aggregate summaries only; rights/privacy approval remains separate |
+| Descriptive statistics and quantiles | Main-branch offline library | Deterministic calculations; no causal claim |
+| Pearson correlation | Main-branch offline library | Association only; not causality |
+| Train/validation/test split integrity | Main-branch offline library | ID-overlap check; not proof of holdout custody |
+| Sensitive-field redaction and bounded profile ingestion | PR #9 review branch; code/test CI passed | Header heuristics are not a substitute for owner-declared sensitivity classification |
+| Welch two-sample group comparison | PR #9 review branch; code/test CI passed | Reports a two-sided p-value; does not verify randomization or justify causal claims |
+| IQR anomaly detection | PR #9 review branch; code/test CI passed | Returns fences and bounded row positions, not source values; does not model seasonality or drift |
+| Predictive model building and model promotion | Not implemented/verified | Requires train/evaluation pipelines, model registry, protected holdouts and independent evidence |
+| Feature engineering and point-in-time leakage controls | Not implemented/verified | Requires feature contracts and temporal leakage tests |
+| Full A/B experiment design and power analysis | Not implemented/verified | Welch comparison alone is not a complete experiment workflow |
+| Visualization and automated reporting | Not implemented/verified | Requires rendering, accessibility, reproducibility and export controls |
+| Authenticated data connectors and production runtime | Blocked pending host integration | Requires authenticated principal, persistent replay protection, separate HMAC keys, tenant isolation, audit receipts and sandbox/deployment evidence |
+
+The specialist PR's intake workflow passing on a pull-request event is repository intake evidence only; it is not a repository-dispatch receipt or capability execution. The Data Scientist profile therefore remains `Production ready: False`.
+
 ## Data-science acceptance gate
 
 An analytical output is reviewable only when the source population, data contract, transformations, metric definitions, validation results, reproducibility metadata, uncertainty and limitations are inspectable. A dashboard or model score without source lineage is not sufficient.
