@@ -45,10 +45,12 @@ class FreeResourceScoutTests(unittest.TestCase):
         result = evaluate_free_resource(resource(value_type="free_trial", requires_credit_card=True, auto_renews_paid=True), user_eligibility_tags=["individual"], now=NOW)
         self.assertFalse(result["is_truly_free"])
         self.assertIn("credit card required", " ".join(result["hide_reasons"]))
+        self.assertEqual(result["cost_classification"], "free_trial_card_required")
 
     def test_shipping_fee_prevents_truly_free_sample(self):
         result = evaluate_free_resource(resource(value_type="verified_free_sample", shipping_cost_usd=4.99), user_eligibility_tags=["individual"], now=NOW)
         self.assertFalse(result["is_truly_free"])
+        self.assertFalse(result["visible"])
 
     def test_shortener_and_affiliate_redirect_chain_are_rejected(self):
         for url in ("https://bit.ly/abc", "https://open-meteo.com/redirect?url=https://evil.example"):
