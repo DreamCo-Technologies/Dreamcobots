@@ -1,0 +1,140 @@
+name: Run Everything Now Repair Issue
+
+on:
+  workflow_run:
+    workflows: ["Run Everything Now"]
+    types: [completed]
+
+permissions:
+  actions: read
+
+concurrency:
+  group: run-everything-now-repair-issue-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  repair-issue:
+    if: github.repository == 'DreamCo-Technologies/Dreamcobots' && github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == 'DreamCo-Technologies/Dreamcobots'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      issues: write
+    steps:
+      - name: Download sanitized run summary as data only
+        uses: actions/download-artifact@v7
+        with:
+          name: run-everything-now-summary-${{ github.event.workflow_run.id }}
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: run-evidence
+        continue-on-error: true
+
+      - name: Open or update repair issue from sanitized failure metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          candidates = list(Path("run-evidence").rglob("run-everything-now-latest.json"))
+          if len(candidates) != 1:
+              print("No unique Run Everything Now result artifact; no issue update.")
+              raise SystemExit(0)
+          result_path = candidates[0]
+          if result_path.stat().st_size > 2_000_000:
+              print("Run result artifact exceeds the size limit; no issue update.")
+              raise SystemExit(0)
+          try:
+              result = json.loads(result_path.read_text(encoding="utf-8"))
+          except (OSError, json.JSONDecodeError):
+              print("Run result artifact is unreadable; no issue update.")
+              raise SystemExit(0)
+
+          def safe_int(value, default=0):
+              try:
+                  return int(value)
+              except (TypeError, ValueError):
+                  return default
+
+          failed = safe_int(result.get("failed", 0))
+          if failed <= 0:
+              print("No reported failed steps; no issue update.")
+              raise SystemExit(0)
+          failures = []
+          for item in result.get("results", [])[:200]:
+              if not isinstance(item, dict):
+                  continue
+              exit_code = safe_int(item.get("exit_code", 0))
+              if exit_code == 0:
+                  continue
+              name = item.get("name", "untrusted-step")
+              if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", name):
+                  name = "untrusted-step"
+              try:
+                  duration = float(item.get("duration_seconds", 0))
+              except (TypeError, ValueError):
+                  duration = 0.0
+              failures.append((name, exit_code, max(0.0, min(duration, 86400.0))))
+
+          repository = os.environ["GITHUB_REPOSITORY"]
+          run_id = os.environ["RUN_ID"]
+          run_url = f"{os.environ['GITHUB_SERVER_URL']}/{repository}/actions/runs/{run_id}"
+          head_sha = os.environ.get("HEAD_SHA", "unavailable")
+          mode = result.get("mode", "unknown")
+          if mode not in {"quick", "standard", "maximum"}:
+              mode = "unknown"
+          planned = safe_int(result.get("total_planned_steps", result.get("step_count", 0)))
+          completed = safe_int(result.get("completed_steps", len(result.get("results", []))))
+          passed = safe_int(result.get("passed", 0))
+          BT = chr(96)
+          lines = [
+              "# Run Everything Now detected mainline blockers",
+              "",
+              f"- Workflow run: {run_url}",
+              f"- Mainline commit: {BT}{head_sha}{BT}",
+              f"- Mode: {BT}{mode}{BT}",
+              f"- Failed steps reported: {failed}",
+              f"- Completed: {completed}/{planned}",
+              f"- Passed: {passed}",
+              "",
+              "## Failed step metadata",
+              "",
+          ]
+          if failures:
+              for name, exit_code, duration in failures[:50]:
+                  lines.append(f"- {BT}{name}{BT} — exit code {BT}{exit_code}{BT}, duration {duration:.1f}s")
+          else:
+              lines.append("The result reported failures, but no safe step metadata was available.")
+          lines.extend([
+              "",
+              "Detailed stdout/stderr is intentionally not copied into this issue. Inspect the workflow run and its redacted artifact for diagnostics.",
+              "",
+          ])
+          body_path = Path("run-evidence-repair-issue.md")
+          body_path.write_text("\n".join(lines), encoding="utf-8")
+          title = "Run Everything Now: mainline repair backlog"
+          lookup = subprocess.run(
+              ["gh", "issue", "list", "--repo", repository, "--state", "open",
+               "--search", title + " in:title", "--json", "number", "--jq", ".[0].number // empty"],
+              capture_output=True, text=True, check=False,
+          )
+          if lookup.returncode != 0:
+              raise SystemExit("Unable to search the existing repair issue.")
+          issue_number = lookup.stdout.strip()
+          if issue_number.isdigit():
+              command = ["gh", "issue", "comment", issue_number, "--repo", repository,
+                         "--body-file", str(body_path)]
+          else:
+              command = ["gh", "issue", "create", "--repo", repository, "--title", title,
+                         "--body-file", str(body_path)]
+          subprocess.run(command, check=True)
+          PY
