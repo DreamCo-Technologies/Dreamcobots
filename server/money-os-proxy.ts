@@ -10,6 +10,20 @@ const moneyOsRateLimit = rateLimit({
   legacyHeaders: false,
   message: { error: "Money OS request limit reached. Try again shortly." },
 });
+const moneyOsScanRateLimit = rateLimit({
+  windowMs: 5 * 60_000,
+  limit: 1,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "A discovery scan was already requested recently. Wait five minutes." },
+});
+const moneyOsTravelRateLimit = rateLimit({
+  windowMs: 60_000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Travel search limit reached. Try again shortly." },
+});
 
 function allowedOwner(request: Request): boolean {
   const identity = getAuthenticatedOAuthIdentity(request);
@@ -101,14 +115,14 @@ export function registerMoneyOsProxyRoutes(app: Express): void {
     response.sendFile(resolve(process.cwd(), "money_os/dashboard.html"));
   });
 
-  const get = (route: string, upstream: (request: Request) => string) => {
-    app.get(route, moneyOsRateLimit, async (request, response) => {
+  const get = (route: string, upstream: (request: Request) => string, limiter = moneyOsRateLimit) => {
+    app.get(route, limiter, async (request, response) => {
       if (!requireMoneyOsOwner(request, response)) return;
       await forwardMoneyOs(request, response, upstream(request), "GET");
     });
   };
-  const post = (route: string, upstream: string | ((request: Request) => string)) => {
-    app.post(route, moneyOsRateLimit, async (request, response) => {
+  const post = (route: string, upstream: string | ((request: Request) => string), limiter = moneyOsRateLimit) => {
+    app.post(route, limiter, async (request, response) => {
       if (!requireMoneyOsOwner(request, response)) return;
       await forwardMoneyOs(request, response, typeof upstream === "function" ? upstream(request) : upstream, "POST");
     });
@@ -124,13 +138,13 @@ export function registerMoneyOsProxyRoutes(app: Express): void {
   get("/api/money-os/opportunities/:ideaId/revenue", request => "/api/opportunities/" + encodeURIComponent(request.params.ideaId) + "/revenue");
   get("/api/money-os/resources", () => "/api/resources");
   get("/api/money-os/roles", () => "/api/roles");
-  get("/api/money-os/travel/flights/offers/:offerId/refresh", request => "/api/travel/flights/offers/" + encodeURIComponent(request.params.offerId) + "/refresh");
+  get("/api/money-os/travel/flights/offers/:offerId/refresh", request => "/api/travel/flights/offers/" + encodeURIComponent(request.params.offerId) + "/refresh", moneyOsTravelRateLimit);
 
-  post("/api/money-os/run", "/api/run");
+  post("/api/money-os/run", "/api/run", moneyOsScanRateLimit);
   post("/api/money-os/opportunities/evaluate", "/api/opportunities/evaluate");
   post("/api/money-os/opportunities/:ideaId/sales-preview", request => "/api/opportunities/" + encodeURIComponent(request.params.ideaId) + "/sales-preview");
   post("/api/money-os/roles/match", "/api/roles/match");
-  post("/api/money-os/travel/flights/search", "/api/travel/flights/search");
+  post("/api/money-os/travel/flights/search", "/api/travel/flights/search", moneyOsTravelRateLimit);
   post("/api/money-os/travel/compare", "/api/travel/compare");
   post("/api/money-os/travel/proposals", "/api/travel/proposals");
 }
