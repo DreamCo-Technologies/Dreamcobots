@@ -130,3 +130,19 @@ def test_reports_are_written_as_json_and_markdown(tmp_path):
     json_path, markdown_path = write_report(report, tmp_path)
     assert json.loads(json_path.read_text(encoding="utf-8"))["pull_requests_inspected"] == 1
     assert "Buddy Read-Only Pull Request Triage" in markdown_path.read_text(encoding="utf-8")
+
+
+def test_successful_legacy_commit_status_counts_as_a_check():
+    summary = summarize_check_runs([], 0, {"state": "success", "total_count": 1,
+        "statuses": [{"context": "legacy-integration", "state": "success"}]})
+    comparison = {"behind_by": 0, "ahead_by": 1, "status": "ahead"}
+    assert summary["total"] == 1
+    assert summary["successful_count"] == 1
+    assert classify_pull_request(_pr(), summary, comparison) == "CHECKS_COMPLETE_REVIEW_REQUIRED"
+
+
+def test_missing_or_unconfirmed_mergeability_is_blocked():
+    summary = summarize_check_runs([{"name": "unit", "status": "completed", "conclusion": "success"}])
+    comparison = {"behind_by": 0, "ahead_by": 1, "status": "ahead"}
+    assert classify_pull_request(_pr(mergeable=None), summary, comparison) == "MERGEABILITY_NOT_CONFIRMED"
+    assert classify_pull_request(_pr(mergeable=True, mergeable_state=None), summary, comparison) == "MERGEABILITY_NOT_CONFIRMED"
