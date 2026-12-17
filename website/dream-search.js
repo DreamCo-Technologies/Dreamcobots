@@ -4,7 +4,9 @@
   function expandPublishedIndex(index) {
     if (!index || index.schema_version !== 1) return index;
     if (!Array.isArray(index.documents)) throw new Error('Compact DreamSearch index has no documents array.');
-    const { schema_version, documents, ...metadata } = index;
+    const metadata = { ...index };
+    delete metadata.schema_version;
+    const documents = index.documents;
     return {
       ...metadata,
       documents: documents.map((item) => {
