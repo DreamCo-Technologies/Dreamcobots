@@ -297,7 +297,7 @@ class BuddyGlobalIntelligenceHub:
         except Exception as exc:
             raise GlobalHubError("Private-data encryption failed; no private data was stored.") from exc
         if not isinstance(envelope, str) or not envelope.startswith("enc:v2:") or len(envelope) > 16_384:
-            raise GlobalHubError("Private-data sealer must return a bounded enc:v1 authenticated envelope.")
+            raise GlobalHubError("Private-data sealer must return a bounded enc:v2 authenticated envelope.")
         return envelope
 
     def _open_private_data(self, envelope: str | None, context: Mapping[str, str]) -> dict[str, Any] | None:

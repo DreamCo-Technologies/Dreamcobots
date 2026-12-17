@@ -142,7 +142,7 @@ def test_travel_plan_validates_dates_and_persists_by_authenticated_owner(hub):
         legacy_table = db.execute(
             "SELECT name FROM sqlite_master WHERE type='table' AND name='trip_itineraries'"
         ).fetchone()
-    assert saved[0].startswith("enc:v1:")
+    assert saved[0].startswith("enc:v2:")
     assert "Madison" not in saved[0]
     assert legacy_table is None
     with pytest.raises(GlobalHubError):
@@ -234,10 +234,10 @@ def test_family_location_and_geofence_coordinates_are_not_stored_in_plaintext(hu
         ).fetchone()
 
     assert member[:6] == (None, None, None, None, 0, None)
-    assert member[6].startswith("enc:v1:")
+    assert member[6].startswith("enc:v2:")
     assert "Janesville" not in member[6]
     assert fence[:2] == (0.0, 0.0)
-    assert fence[2].startswith("enc:v1:")
+    assert fence[2].startswith("enc:v2:")
 
     snapshot = hub.get_circle_status("tenant-a", "owner-a", cid)
     assert snapshot["members"][0]["last_city"] == "Janesville"
@@ -339,9 +339,9 @@ def test_private_data_key_rotation_reencrypts_locations_fences_and_trips(hub):
             "SELECT plan_envelope FROM trip_itineraries_secure WHERE tenant_id=? AND user_id=? AND trip_id=?",
             ("tenant-a", "owner-a", trip["trip_id"]),
         ).fetchone()[0]
-    assert location_envelope.startswith("enc:v1:test-v2:")
-    assert fence_envelope.startswith("enc:v1:test-v2:")
-    assert trip_envelope.startswith("enc:v1:test-v2:")
+    assert location_envelope.startswith("enc:v2:test-v2:")
+    assert fence_envelope.startswith("enc:v2:test-v2:")
+    assert trip_envelope.startswith("enc:v2:test-v2:")
     assert rotated_hub.get_circle_status("tenant-a", "owner-a", cid)["members"][0]["last_city"] == "Janesville"
     assert rotated_hub.get_travel_plan("tenant-a", "owner-a", trip["trip_id"]) == trip
     assert rotated_hub.private_data_key_usage() == {
@@ -403,7 +403,7 @@ def test_private_data_rotation_rolls_back_if_old_key_is_missing(hub):
             "SELECT location_envelope FROM circle_members WHERE tenant_id=? AND circle_id=? AND member_id=?",
             ("tenant-a", cid, mid),
         ).fetchone()[0]
-    assert envelope.startswith("enc:v1:test-v1:")
+    assert envelope.startswith("enc:v2:test-v1:")
 
 
 def test_location_sharing_fails_closed_without_host_encryption(tmp_path):
