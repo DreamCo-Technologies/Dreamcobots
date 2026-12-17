@@ -84,6 +84,11 @@ class FreeResourceScoutTests(unittest.TestCase):
         evaluated = evaluate_free_resource(resource(), user_eligibility_tags=["individual"], now=NOW)
         sections = resource_feed_sections([evaluated])
         self.assertEqual(len(sections["free_software_api_credits"]), 1)
+        trial = evaluate_free_resource(resource(resource_id="trial", category="software_trial", value_type="free_trial", requires_credit_card=True, auto_renews_paid=True), user_eligibility_tags=["individual"], now=NOW)
+        trial["visible"] = True
+        sections = resource_feed_sections([trial])
+        self.assertEqual(len(sections["free_trials_card_required"]), 1)
+        self.assertEqual(len(sections["free_software_api_credits"]), 0)
         enriched = enrich_opportunity_with_free_resources({"resource_use_case_tags": ["weather"]}, [resource()], user_eligibility_tags=["individual"], now=NOW)
         self.assertTrue(enriched["free_resource_check_performed"])
         self.assertTrue(enriched["paid_stack_selection_deferred"])
