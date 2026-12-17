@@ -1,6 +1,6 @@
 # DreamCo / Buddy Markdown Category Index
 
-**2,014 tracked Markdown files · 38 top-level categories**
+**2,013 tracked Markdown files · 38 top-level categories**
 
 Generated navigation for the exact repository tree inspected at `0fd272d6ee9d08bebc2bc3f05945186566f76a31`. Every link targets an existing tracked Markdown file in its current location. This index does not move, rename, delete, or overwrite source documents.
 
