@@ -1003,6 +1003,10 @@ class BuddyCapitalFundingEngine:
                     "score_type": (
                         "heuristic_fit_not_probability_or_eligibility"
                     ),
+                    "requested_amount_usd": amount,
+                    "amount_fit_status": (
+                        "not_assessed_no_verified_instrument_amount_range"
+                    ),
                     "instrument": asdict(instrument),
                     "match_rationale": reasons,
                     "unknowns": unknowns,
