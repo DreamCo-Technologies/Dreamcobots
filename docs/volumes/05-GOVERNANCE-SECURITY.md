@@ -70,6 +70,8 @@ Do not enable them based on merged code alone. The handoff requires exact-head C
 | CI green vs production-ready | Unit/CI results vs runtime/integration/deployment evidence | Report each lifecycle stage separately. |
 | Failure record vs remediation status | Issue closure, fix PR, later verification | Preserve occurrence history; close only after post-merge verification. |
 | Historical policy vs current policy | Pasted plans and older security checklists | Keep history; current policy/code and signed owner decision control. |
+| AI disclosure vs licensed service | Advisory engine disclosures vs attorney, broker, CPA, therapist and accredited educator roles | A disclosure does not authorize regulated acts; prohibited actions remain blocked and qualified professionals retain authority. |
+| Applicant consent vs profile availability | Funding match request fields vs profile data | Only explicitly consented fields may affect fit scoring; no hidden profile access or approval inference. |
 
 ## Audit rules
 
