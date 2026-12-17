@@ -32,7 +32,7 @@ LOCAL_MODEL_REVISION=sha256:<64-hex-digest>
 
 The model ID must be exactly allowlisted and present in the live Ollama inventory. The SHA-256 digest must match the loaded model's actual `/api/tags` digest. The endpoint is restricted to loopback; the browser never contacts Ollama directly. Do not place credentials or these backend settings in GitHub Pages assets.
 
-In Model Lab, select the local/open-weight route and provider Ollama. Set the minimum quality floor to zero only if you accept an unbenchmarked model. The adapter does not claim the local model is open-source; exact license evidence is required for that strategy.
+On the authenticated backend origin, open `models.html?backend=1` to load and save private preferences. Select the local/open-weight route and provider Ollama. Set the minimum quality floor to zero only if you accept an unbenchmarked model. GitHub Pages uses local-only shortlist controls and cannot save the private preference or reach the backend runtime. The adapter does not claim the local model is open-source; exact license evidence is required for that strategy.
 
 ## Model and spending policy
 
