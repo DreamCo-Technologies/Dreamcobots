@@ -514,11 +514,11 @@
       const workStatus = document.createElement('div');
       workStatus.className = 'buddy-direct-task-status';
       const workTitle = document.createElement('strong');
-      workTitle.textContent = 'Direct task started';
+      workTitle.textContent = 'Task packet prepared';
       const workDetail = document.createElement('p');
       const profileCount = Number(result.coverage?.profilesSearched || result.coverage?.profiles || index.summary.profiles || 0);
       const capabilityCount = Number(result.coverage?.declaredCapabilitiesSearched || result.coverage?.capabilities || index.summary.capabilities || 0);
-      workDetail.textContent = `Buddy checked ${profileCount.toLocaleString()} specialists and ${capabilityCount.toLocaleString()} declared capabilities. Planning buttons are optional; keep chatting to add details, change direction, or start another task.`;
+      workDetail.textContent = `Buddy checked ${profileCount.toLocaleString()} specialist profiles and ${capabilityCount.toLocaleString()} declared capabilities and prepared a task packet. No repository code or external action has executed. Planning buttons are optional; keep chatting to add details or change direction.`;
       workStatus.append(workTitle, workDetail);
       bubble.append(workStatus);
     } else {
@@ -770,7 +770,7 @@
       ? loadCurrentTasks().find((task) => task.id === options.taskId)
       : createCurrentTask(objective, mode, 'chat', { intentSource: 'prompt_inference', successProfileAttached: Boolean(profileContext) });
     const currentTaskId = currentTask?.id;
-    if (currentTaskId) updateCurrentTask(currentTaskId, { status: 'working', mode, objective });
+    if (currentTaskId) updateCurrentTask(currentTaskId, { status: 'planned', mode, objective });
     welcome.hidden = true;
     addUserMessage(objective);
     input.value = '';
@@ -782,7 +782,7 @@
     const result = await routePrompt(objective);
     addBuddyMessage(result);
     const selectedName = result.selected?.name || result.selected?.display_name || 'the best available specialist';
-    if (currentTaskId) updateCurrentTask(currentTaskId, { status: 'ready_for_review', specialist: selectedName });
+    if (currentTaskId) updateCurrentTask(currentTaskId, { status: result.previewOnly ? 'preview_only' : 'planned', specialist: selectedName });
     activeSlug = result.selected?.slug || activeSlug;
     routeStatus.textContent = result.previewOnly
       ? 'Pages preview only · no model/provider call · no backend execution.'
@@ -1555,6 +1555,8 @@
   if (index.summary.profiles) {
     routeStatus.textContent = `Ready to route across ${Number(index.summary.profiles).toLocaleString()} verified specialists in free mode.`;
   }
+  const pagesPreviewNotice = document.getElementById('buddy-pages-preview-notice');
+  if (pagesPreviewNotice && location.hostname.endsWith('github.io')) pagesPreviewNotice.hidden = false;
   renderBehaviorControls();
   renderCurrentTasks();
   renderSchedules();
