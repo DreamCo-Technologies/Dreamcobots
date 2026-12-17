@@ -156,12 +156,37 @@ def is_healer_owned_pr(branch: str, title: str) -> bool:
     )
 
 
-def triage_marker(head_sha: str, main_sha: str) -> str:
-    return f"<!-- buddy-pr-healer-triage:v1 head={head_sha} main={main_sha} -->"
+def triage_signal_sha(
+    check_runs: list[dict[str, Any]], merge_conflict: bool, behind_main_by: int
+) -> str:
+    signal = {
+        "checks": sorted(
+            (
+                str(item.get("id", "")),
+                str(item.get("name", "")),
+                str(item.get("status", "")),
+                str(item.get("conclusion", "")),
+            )
+            for item in check_runs
+        ),
+        "merge_conflict": bool(merge_conflict),
+        "behind_main_by": int(behind_main_by),
+    }
+    encoded = json.dumps(signal, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()[:16]
 
 
-def has_triage_marker(pr_number: int, head_sha: str, main_sha: str) -> bool:
-    marker = triage_marker(head_sha, main_sha)
+def triage_marker(head_sha: str, main_sha: str, signal_sha: str) -> str:
+    return (
+        f"<!-- buddy-pr-healer-triage:v1 head={head_sha} "
+        f"main={main_sha} signal={signal_sha} -->"
+    )
+
+
+def has_triage_marker(
+    pr_number: int, head_sha: str, main_sha: str, signal_sha: str
+) -> bool:
+    marker = triage_marker(head_sha, main_sha, signal_sha)
     comments = api(
         f"/issues/{pr_number}/comments?per_page=100&sort=updated&direction=desc"
     )
@@ -180,7 +205,7 @@ def record_triage_marker(pr: dict[str, Any], result: dict[str, Any]) -> None:
     }
     if result.get("status") == "deferred" or reason in retryable:
         return
-    marker = triage_marker(pr["sha"], pr["main_sha"])
+    marker = triage_marker(pr["sha"], pr["main_sha"], pr["triage_signal_sha"])
     status = str(result.get("status", "unknown"))
     summary = str(result.get("reason", "No additional reason supplied."))
     repair_pr = result.get("repair_pr")
@@ -221,8 +246,6 @@ def list_broken(limit: int) -> list[dict[str, Any]]:
             if detail.get("base", {}).get("ref") != "main":
                 continue
             head_sha = head["sha"]
-            if has_triage_marker(number, head_sha, main_sha):
-                continue
             checks = api(f"/commits/{head_sha}/check-runs?per_page=100")
             runs = checks.get("check_runs", [])
             failed = [c for c in runs if c.get("conclusion") in FAILURES]
@@ -230,6 +253,9 @@ def list_broken(limit: int) -> list[dict[str, Any]]:
             conflict = detail.get("mergeable") is False
             comparison = api(f"/compare/main...{head_sha}")
             behind_main_by = int(comparison.get("behind_by") or 0)
+            signal_sha = triage_signal_sha(runs, conflict, behind_main_by)
+            if has_triage_marker(number, head_sha, main_sha, signal_sha):
+                continue
             if failed or conflict or blocked or behind_main_by > 0:
                 broken.append({
                     "number": number,
@@ -238,6 +264,7 @@ def list_broken(limit: int) -> list[dict[str, Any]]:
                     "base": detail["base"]["ref"],
                     "reconcile_base": "main",
                     "main_sha": main_sha,
+                    "triage_signal_sha": signal_sha,
                     "behind_main_by": behind_main_by,
                     "sha": head_sha,
                     "failed_checks": [c["name"] for c in failed],
