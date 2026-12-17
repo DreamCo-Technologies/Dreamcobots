@@ -328,7 +328,8 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
                 reviewer_policy_path=self.reviewer_policy,
                 database=self.database,
             )
-            status = record_mastery_attempt(mastery_id, result, candidate_id="buddy-test", database=self.database)
+            status = record_mastery_attempt(mastery_id, result, database=self.database)
+            self.assertEqual(status["candidate_id"], result["candidate_id"])
             self.assertEqual(status["mastery_forms_passed"], index + 1)
             self.assertEqual(status["mastered"], index == 2)
         self.assertEqual(status["next_action"], "mastery_verified")
@@ -345,7 +346,7 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
             database=self.database,
         )
         self.assertTrue(result["qualified"])
-        status = record_mastery_attempt("DreamCo-Technologies/Dreamcobots:engineering", result, candidate_id="buddy-test", database=self.database)
+        status = record_mastery_attempt("DreamCo-Technologies/Dreamcobots:engineering", result, database=self.database)
         self.assertTrue(status["supervised_qualified"])
         self.assertEqual(status["mastery_forms_passed"], 0)
         self.assertFalse(status["mastered"])
@@ -362,7 +363,7 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
             reviewer_policy_path=self.reviewer_policy,
             database=self.database,
         )
-        status = record_mastery_attempt("DreamCo-Technologies/Dreamcobots:engineering", result, candidate_id="buddy-test", database=self.database)
+        status = record_mastery_attempt("DreamCo-Technologies/Dreamcobots:engineering", result, database=self.database)
         self.assertTrue(status["remediation_required"])
         self.assertEqual(status["next_action"], "targeted_remediation_then_new_exam")
 
@@ -382,7 +383,7 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
         modified["practical_passed"] = True
         modified["qualified"] = True
         with self.assertRaisesRegex(ValueError, "does not match the persisted"):
-            record_mastery_attempt("DreamCo-Technologies/Dreamcobots:engineering", modified, candidate_id="buddy-test", database=self.database)
+            record_mastery_attempt("DreamCo-Technologies/Dreamcobots:engineering", modified, database=self.database)
 
     def test_mastery_rejects_reused_question_form(self):
         exam = create_exam("mastery-form-duplicate", self.database)
@@ -396,9 +397,9 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
             database=self.database,
         )
         mastery_id = "DreamCo-Technologies/Dreamcobots:engineering"
-        record_mastery_attempt(mastery_id, result, candidate_id="buddy-test", database=self.database)
+        record_mastery_attempt(mastery_id, result, database=self.database)
         with self.assertRaisesRegex(ValueError, "already been recorded"):
-            record_mastery_attempt(mastery_id, result, candidate_id="buddy-test", database=self.database)
+            record_mastery_attempt(mastery_id, result, database=self.database)
 
 if __name__ == "__main__":
     unittest.main()
