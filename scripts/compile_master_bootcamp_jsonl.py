@@ -48,11 +48,12 @@ def make_record(domain:str,subdomain:str,prompt:str,answer:str,source_id:str,sou
                 source_hash:str,registry:dict[str,dict[str,Any]])->dict[str,Any]:
     prompt=norm(prompt); answer=answer.strip()
     if len(prompt)<8 or len(answer)<8: raise ValueError("prompt and answer must each be at least 8 characters")
-    identity={"schema":SCHEMA,"domain":domain,"subdomain":subdomain,"prompt":prompt,"answer":norm(answer)}
+    identity={"schema":SCHEMA,"prompt":prompt,"answer":norm(answer)}
     digest=sha(canonical(identity)); status,meta=rights_for(source_id,registry)
     return {"schema_version":SCHEMA,"sample_id":f"buddy-{digest[:20]}","content_sha256":digest,
-      "domain":domain,"subdomain":subdomain,
+      "domain":domain,"subdomain":subdomain,"domain_tags":[domain],"subdomain_tags":[subdomain],
       "source":{"source_id":source_id,"source_ref":source_ref,"source_sha256":source_hash},
+      "source_lineage":[{"source_id":source_id,"source_ref":source_ref,"source_sha256":source_hash}],
       "rights":{"rights_status":status,"ownership_claim":meta.get("ownership_claim","Not established"),
         "evidence_ref":meta.get("evidence_ref"),"reviewed_by":meta.get("reviewed_by"),
         "reviewed_at":meta.get("reviewed_at"),"verified_as_of":meta.get("verified_as_of"),"review_due_at":meta.get("review_due_at"),"license":meta.get("license")},
@@ -156,8 +157,7 @@ def validate_record(row:dict[str,Any], today:date|None=None)->list[str]:
     if not isinstance(messages,list) or len(messages)!=3: return ["messages must contain exactly system, user, assistant"]
     if [m.get("role") for m in messages]!=["system","user","assistant"]: errors.append("invalid ChatML roles")
     if any(not isinstance(m.get("content"),str) or not m["content"].strip() for m in messages): errors.append("empty message")
-    identity={"schema":row["schema_version"],"domain":row["domain"],"subdomain":row["subdomain"],
-      "prompt":messages[1]["content"],"answer":norm(messages[2]["content"])}
+    identity={"schema":row["schema_version"],"prompt":messages[1]["content"],"answer":norm(messages[2]["content"])}
     if row.get("content_sha256")!=sha(canonical(identity)): errors.append("content hash mismatch")
     if not row.get("source",{}).get("source_sha256"): errors.append("source hash missing")
     if row.get("rights",{}).get("rights_status") not in APPROVED: errors.append("source rights not approved")
@@ -223,8 +223,20 @@ def compile_master_dataset(output_path:Path=DEFAULT_OUTPUT,receipt_path:Path=DEF
     rows,engine_manifest=collect_engine_records(registry); manifest.extend(engine_manifest); repairs,rejected=collect_repair_lessons(registry); rows.extend(repairs)
     unique={}; duplicates=0
     for row in rows:
-        if row["content_sha256"] in unique: duplicates+=1
-        else: unique[row["content_sha256"]]=row
+        key=row["content_sha256"]
+        if key in unique:
+            duplicates+=1
+            existing=unique[key]
+            existing["domain_tags"]=sorted(set(existing.get("domain_tags",[])+row.get("domain_tags",[])))
+            existing["subdomain_tags"]=sorted(set(existing.get("subdomain_tags",[])+row.get("subdomain_tags",[])))
+            known={canonical(x) for x in existing.get("source_lineage",[])}
+            for lineage in row.get("source_lineage",[]):
+                if canonical(lineage) not in known:
+                    existing.setdefault("source_lineage",[]).append(lineage)
+                    known.add(canonical(lineage))
+            existing["source_lineage"].sort(key=lambda x:(x["source_id"],x["source_ref"]))
+        else:
+            unique[key]=row
     eligible=[]; review=[]; invalid=0
     for row in unique.values():
         errors=validate_record(row)
