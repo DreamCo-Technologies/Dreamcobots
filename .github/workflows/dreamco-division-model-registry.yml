@@ -10,6 +10,12 @@ on:
       - "config/division-model-lifecycle-policy.json"
       - "tests/test_division_model_registry.py"
       - "docs/DREAMCO_INDEPENDENT_DIVISION_MODEL_LIFECYCLE.md"
+      - "config/masterbot-role-contracts.json"
+      - "config/generated/masterbot-role-assignments.json"
+      - "reports/MASTERBOT_ROLE_ASSIGNMENT_STATUS.md"
+      - "tools/build_masterbot_role_assignments.py"
+      - "buddy/learning/masterbot_role_assignments.py"
+      - "tests/test_masterbot_role_assignments.py"
       - ".github/workflows/dreamco-division-model-registry.yml"
   push:
     branches: [main]
@@ -21,6 +27,12 @@ on:
       - "config/generated/masterbot-55-domain-crosswalk.json"
       - "config/division-model-lifecycle-policy.json"
       - "tests/test_division_model_registry.py"
+      - "config/masterbot-role-contracts.json"
+      - "config/generated/masterbot-role-assignments.json"
+      - "reports/MASTERBOT_ROLE_ASSIGNMENT_STATUS.md"
+      - "tools/build_masterbot_role_assignments.py"
+      - "buddy/learning/masterbot_role_assignments.py"
+      - "tests/test_masterbot_role_assignments.py"
 permissions:
   contents: read
 jobs:
@@ -36,3 +48,7 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_division_model_registry.py' -v
       - name: Validate unified 120-model identity fleet
         run: python -m unittest tests.test_unified_model_fleet -v
+      - name: Verify 260 MasterBot role assignments
+        run: |
+          python -m unittest tests.test_masterbot_role_assignments -v
+          python tools/build_masterbot_role_assignments.py --check
