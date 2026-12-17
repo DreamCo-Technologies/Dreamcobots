@@ -10,7 +10,9 @@ DreamCo is operated as one governed system rather than a collection of unrelated
 - `config/dreamco-operational-ontology.json` — object/link/action/function model for the operating system.
 - `config/buddy-runtime-supervisor.json` — durable runtime coordination contract.
 - `config/trusted-code-delivery-program.json` — code trust and release-quality policy.
-- `config/run-everything-now.json` — broad owner-triggered verification and repair program.
+- `config/run-everything-now.json` — broad owner-triggered verification and repair program, including the daily scan mode.
+- `config/engineering-scan-catalog.json` — machine-readable scan definitions, source paths, execution targets and external integration boundaries.
+- `tools/build_engineering_scan_catalog.py` and `tools/run_daily_engineering_scans.py` — catalog validation and read-only daily GitHub inventory.
 
 ## Canonical + legacy merge model
 
