@@ -1,5 +1,5 @@
 """CPU tests proving that all four signed Foundry signals are mandatory."""
-import hashlib, os, tempfile, unittest
+import base64, hashlib, os, tempfile, unittest
 from datetime import datetime, timezone
 from pathlib import Path
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -23,7 +23,7 @@ class LivenessGateTests(unittest.TestCase):
         self.tmp.cleanup(); os.environ.pop("BUDDY_FOUNDRY_WORKER_PUBLIC_KEY_SHA256", None)
     def sign(self, rel, value, sigrel):
         p=self.root/rel; p.parent.mkdir(parents=True,exist_ok=True); raw=canonical_json(value); p.write_bytes(raw)
-        (self.root/sigrel).write_bytes(self.key.sign(raw))
+        (self.root/sigrel).write_text(base64.b64encode(self.key.sign(raw)).decode("ascii"), encoding="ascii")
     def heartbeat(self):
         self.sign("artifacts/foundry_truth/worker_heartbeat.json",
             {"schema":"dreamco.foundry.runtime-proof.v1","host_id":"remote-worker","worker_pid":1234,
