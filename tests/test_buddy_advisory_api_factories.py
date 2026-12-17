@@ -240,3 +240,32 @@ def test_global_funding_discovery_route_is_not_registered_without_hub_dependency
         json={"city": "Janesville", "state": "Wisconsin", "country_code": "US"},
     )
     assert response.status_code == 404
+
+
+
+def test_authenticated_resource_search_accepts_country_scope_without_us_leakage():
+    principal = AuthenticatedPrincipal(
+        tenant_id="tenant-test",
+        user_id="user-test",
+    )
+    client = _client_for(principal)
+
+    response = client.post(
+        "/api/buddy/funding/resources/search",
+        json={"need": "small business funding", "country_code": "CA"},
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["country_code"] == "CA"
+    assert payload["local_211_handoff_required"] is False
+    assert payload["discovery_adapters"] == []
+    assert all(
+        row.get("country_code") == "CA"
+        or row.get("jurisdiction_id") == "MULTI"
+        or "MULTI" in row.get("jurisdiction_ids", [])
+        for row in payload["matched_sources"]
+    )
+    assert "sba-funding" not in {
+        row["source_id"] for row in payload["matched_sources"]
+    }
