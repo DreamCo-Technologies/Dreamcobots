@@ -127,3 +127,34 @@ def test_sow_payment_milestones_must_equal_total_price():
     }
     with pytest.raises(ValueError, match="milestone total"):
         BuddyProposalGenerator().generate("b2b_sow", facts)
+
+
+def test_govcon_sow_includes_solicitation_and_contract_vehicle():
+    facts = {
+        "buyer_name": "Federal Agency",
+        "provider_name": "DreamCo Technologies",
+        "jurisdiction": "United States",
+        "project_title": "Workflow Automation",
+        "solicitation_or_award_id": "SOL-123",
+        "contract_vehicle": "Contract vehicle supplied by buyer",
+        "scope": "Applicant-supplied scope",
+        "deliverables": ["Workflow deployment"],
+        "acceptance_criteria": ["Agency acceptance test passed"],
+        "timeline": "120 days",
+        "price_usd": 20000,
+        "payment_milestones": [
+            {
+                "name": "Final acceptance",
+                "due_condition": "Agency acceptance",
+                "amount_usd": 20000,
+            }
+        ],
+        "assumptions": ["Access provided by agency"],
+        "exclusions": ["Hardware"],
+        "change_control": "Written change order",
+        "evidence_refs": ["file:solicitation-package"],
+    }
+    result = BuddyProposalGenerator().generate("govcon_sow", facts)
+    assert result["status"] == "draft_ready_for_human_review"
+    assert "SOL-123" in result["markdown"]
+    assert "Contract vehicle supplied by buyer" in result["markdown"]
