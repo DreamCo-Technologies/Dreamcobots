@@ -376,7 +376,7 @@ For CI/debugging tasks, use the repository custom agent `.github/agents/buddy-de
 | Signed event verifier and 120-target rollup | buddy/learning/daily_distillation_measurements.py |
 | Event inbox | buddy/learning/daily_distillation_events.json |
 | 65 + 55 model registries | config/model-fleet-120-registry.json, config/domain-55-training-registry.json |
-| 45,038,208-parameter architecture | docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md |
+| Legacy 45M proposal (noncanonical fixture; training blocked) | docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md, config/model-architecture-decision.json |
 | Bootcamp task router | buddy/bootcamp/task_learning_router.py |
 | Canonical MasterBot missions | config/masterbot-65-mission-contracts.json |
 | Domain learning paths and crosswalk | config/buddy-division-masterbot-learning-paths.json, config/generated/masterbot-55-domain-crosswalk.json |
