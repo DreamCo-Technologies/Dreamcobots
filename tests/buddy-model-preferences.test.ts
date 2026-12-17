@@ -81,5 +81,6 @@ test("one-shot and streaming chat share the loopback-only local model dispatcher
   assert.doesNotMatch(oneShotBlock, /openai\.chat\.completions\.create/);
   assert.doesNotMatch(streamingBlock, /openai\.chat\.completions\.create/);
   assert.match(oneShotBlock, /modelReceipt/);
+  assert.match(oneShotBlock, /if \(!res\.writableEnded\) abortController\.abort\(\)/);
   assert.match(streamingBlock, /modelReceipt/);
 });
