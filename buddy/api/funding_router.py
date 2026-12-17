@@ -43,6 +43,15 @@ class LoanCostRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class FactorCostRequest(BaseModel):
+    advance_usd: float = Field(gt=0, le=1_000_000_000)
+    factor_rate: float = Field(ge=1, le=10)
+    expected_term_days: int = Field(ge=1, le=1825)
+    upfront_fee_pct: float = Field(default=0, ge=0, le=25)
+
+    model_config = ConfigDict(extra="forbid")
+
+
 class EquityCostRequest(BaseModel):
     pre_money_valuation_usd: float = Field(gt=0, le=1_000_000_000_000)
     investment_usd: float = Field(gt=0, le=1_000_000_000_000)
@@ -125,6 +134,22 @@ def create_funding_router(*, principal_dependency: Callable) -> APIRouter:
                 request.annual_apr_pct,
                 request.term_months,
                 request.origination_fee_pct,
+            )
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @router.post("/calculate-factor-cost")
+    def factor_cost(
+        request: FactorCostRequest,
+        principal: AuthenticatedPrincipal = Depends(principal_dependency),
+    ):
+        _check(principal)
+        try:
+            return engine.calculate_factor_cost(
+                request.advance_usd,
+                request.factor_rate,
+                request.expected_term_days,
+                request.upfront_fee_pct,
             )
         except (TypeError, ValueError) as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
