@@ -131,6 +131,9 @@ def test_travel_plan_validates_dates_and_persists_by_authenticated_owner(hub):
     assert result["itinerary"]["budget_allocation_estimate"]["lodging_usd"] == 200.0
     assert result["itinerary"]["booking_status"] == "not_booked"
     assert result["itinerary"]["live_prices_checked"] is False
+    assert hub.get_travel_plan("tenant-a", "user-a", result["trip_id"]) == result
+    with pytest.raises(KeyError):
+        hub.get_travel_plan("tenant-a", "another-user", result["trip_id"])
     with sqlite3.connect(hub.db_path) as db:
         saved = db.execute(
             "SELECT plan_envelope FROM trip_itineraries_secure WHERE tenant_id=? AND user_id=? AND trip_id=?",
