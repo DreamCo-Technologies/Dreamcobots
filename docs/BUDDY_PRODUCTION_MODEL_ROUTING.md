@@ -34,3 +34,9 @@ The repository has multiple provider execution surfaces, including OpenAI-compat
 6. Measure baseline versus optimized cost and tokens per accepted task on the same locked holdouts before publishing savings claims.
 
 No provider call, paid request, model training, checkpoint change, or production deployment is performed by preference editing.
+
+
+## Quality-floor enforcement update
+- The server selection planner now marks every candidate blocked when the caller's configured minimum quality is above zero and no signed, task-specific benchmark evidence is present.
+- Catalog metadata fit is not a quality score and cannot satisfy the floor. The default 0.85 floor therefore fails closed until benchmark evidence is attached to the exact model/version and task category.
+- Custom model selection matches either an exact catalog display name or an exact provider model ID; it does not accept unregistered arbitrary identifiers.
