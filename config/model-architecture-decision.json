@@ -2,7 +2,7 @@
   "schema": "dreamco.model_architecture_decision.v1",
   "status": "OWNER_DECISION_REQUIRED",
   "training_execution_allowed": false,
-  "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + hidden_size",
+  "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + 2*hidden_size) + final_norm*hidden_size",
   "parameter_count_target_currently_registered": 45038208,
   "alternatives": [
     {
@@ -22,7 +22,8 @@
         "normalization": "rmsnorm",
         "final_norm": true,
         "positional_embedding": "rotary_parameter_free",
-        "key_value_heads": 8
+        "key_value_heads": 8,
+        "hidden_activation": "silu"
       },
       "derived_parameter_count": 45038208
     },
@@ -43,7 +44,8 @@
         "normalization": "rmsnorm",
         "final_norm": true,
         "positional_embedding": "rotary_parameter_free",
-        "key_value_heads": 8
+        "key_value_heads": 8,
+        "hidden_activation": "silu"
       },
       "derived_parameter_count": 54342144
     }
@@ -60,5 +62,14 @@
     "never_claim_formula_count_as_measured_runtime_count": true,
     "never_start_optimizer_steps_before_resolution": true,
     "all_120_model_identities_remain_independent": true
-  }
+  },
+  "formula_assumptions": [
+    "tied_input_output_embeddings",
+    "full_multi_head_attention_with_key_value_heads_equal_to_attention_heads",
+    "bias_free_attention_and_mlp_projections",
+    "three_projection_silu_swiglu_feed_forward",
+    "two_rmsnorm_vectors_per_layer",
+    "one_final_rmsnorm_vector",
+    "parameter_free_rotary_positional_encoding"
+  ]
 }
