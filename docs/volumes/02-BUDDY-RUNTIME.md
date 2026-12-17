@@ -73,6 +73,15 @@ The documented local CLI entry point is `python3 tools/buddy_cli.py local-start`
 - CI: `.github/workflows/buddy-trusted-daily-distillation.yml`, `.github/workflows/continuous-learning-runner.yml`.
 - Security and data sovereignty: `buddy_os/data_sovereignty/`, `media_studio/rights/`.
 
+## Capital, resource and advisory runtime supplement
+
+- Funding API factory: `buddy/api/funding_router.py`.
+- Advisory API factory: `buddy/api/advisory_router.py`.
+- Resource discovery: `buddy/resources/human_resource_navigator.py`, reusing the Watchtower civic registry and 211 adapter registry.
+- Proposal drafting: `buddy/finance/proposal_generator.py`.
+- Advisory Markdown/DOCX documents: `buddy/advisory/document_builder.py`.
+- These routers are factories requiring the host's trusted per-user AuthenticatedPrincipal dependency. They are not considered live API routes until mounted through that identity provider and tested end to end.
+
 ## Duplicate/conflict register
 
 | Cluster | Overlap | Canonical treatment |
