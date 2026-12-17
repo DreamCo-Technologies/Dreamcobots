@@ -185,8 +185,25 @@ app.get('/ready', async (_req, res) => {
 app.get('/api/opportunities', requireApiAuth, rateLimit, async (req, res, next) => {
   try {
     const data = await listOpportunities({ limit: Math.min(200, Number(req.query.limit) || 100) });
-    const matched = await runOpportunityBridge({ operation: 'match_roles_batch', items: data.opportunities.map(item => ({ title: item.title || '', description: item.description || '' })) });
-    res.json({ ...data, opportunities: data.opportunities.map((item, index) => ({ ...item, role_matches: matched.matches[index] || [], role_match_status: 'archetype_match_only_not_a_job_qualification' })) });
+    const verifiedTags = (process.env.MONEY_OS_VERIFIED_ELIGIBILITY_TAGS || '').split(',').map(x => x.trim()).filter(Boolean);
+    const eligible = data.opportunities.filter(item => {
+      if (item.source_type !== 'grants_gov') return true;
+      if (!['open', 'rolling'].includes(item.status) || item.eligibility_status !== 'source_listed') return false;
+      return item.eligibility_tags?.includes('unrestricted') || item.eligibility_tags?.some(tag => verifiedTags.includes(tag));
+    }).map(item => item.source_type === 'grants_gov' ? { ...item, eligibility_match: true } : item);
+    const matched = await runOpportunityBridge({ operation: 'match_roles_batch', items: eligible.map(item => ({ title: item.title || '', description: item.description || '' })) });
+    const attributions = [...new Set(eligible.map(item => item.attribution).filter(Boolean))];
+    res.json({
+      ...data,
+      count: eligible.length,
+      hidden_ineligible_or_expired_count: data.opportunities.length - eligible.length,
+      required_attributions: attributions,
+      opportunities: eligible.map((item, index) => ({
+        ...item,
+        role_matches: matched.matches[index] || [],
+        role_match_status: 'archetype_match_only_not_a_job_qualification'
+      }))
+    });
   } catch (error) { next(error); }
 });
 
