@@ -5,13 +5,17 @@
 | Capability | Implementation | Canonical evidence/source |
 |---|---|---|
 | Capital taxonomy and fit screening | buddy/finance/capital_funding_engine.py | Funding instrument definitions; no approval claims |
+| Proposal drafting | buddy/finance/proposal_generator.py | Caller-supplied facts and evidence refs; grant, loan and SOW drafts only |
+| Advisory documents | buddy/advisory/document_builder.py | NDA/MSA/SOW/SOP/deal teaser/lesson-plan facts; Markdown and DOCX draft output |
+| Candidate lesson export | scripts/export_funding_advisory_lessons.py | Repository taxonomy only; candidate records are not approved or training-eligible |
 | Loan and equity cost calculations | buddy/finance/capital_funding_engine.py | Explicit calculation assumptions and tests |
 | Human-resource discovery | buddy/resources/human_resource_navigator.py | config/watchtower/civic-opportunity-sources.json |
 | Funding/resource policy | Existing Watchtower contracts | config/watchtower/civic-opportunity-policy.json |
 | 211 and government service source adapters | Existing civic navigator | config/buddy-211-source-adapters.json and config/buddy-211-government-service-navigator.json |
 | Legal/consulting/deal/mentor/teacher workflows | buddy/advisory/multi_domain_advisory_engine.py | Domain disclosures, prohibited acts and curated source URLs |
 | Funding API | buddy/api/funding_router.py | Injected AuthenticatedPrincipal dependency |
-| Advisory API | buddy/api/advisory_router.py | Injected AuthenticatedPrincipal dependency |
+| Advisory API | buddy/api/advisory_router.py | Injected AuthenticatedPrincipal dependency; includes Markdown/DOCX document routes |
+| Proposal API | buddy/api/funding_router.py | Injected AuthenticatedPrincipal dependency; includes proposal draft route |
 
 ## Avoiding duplicate systems
 
@@ -57,6 +61,15 @@ No grant/benefit application, loan or credit application, hard inquiry, contract
 - tests/test_human_resource_navigator.py
 - tests/test_multi_domain_advisory_engine.py
 - tests/test_buddy_advisory_api_factories.py
+- tests/test_funding_proposal_generator.py
+- tests/test_advisory_document_builder.py
+- tests/test_funding_advisory_exporter.py
 - Existing adjacent regressions: tests/test_civic_opportunity_navigator.py and tests/test_global_civic_coverage_contract.py
 
 A test pass on an earlier commit does not verify a later commit. Record the exact PR head SHA and completed CI/security results before changing the draft status or claiming test readiness.
+
+## Proposal, document and training-candidate boundaries
+
+The proposal generator reconciles grant budgets and contract payment milestones and labels applicant evidence as unverified until independently checked. The document builder produces Markdown and minimal DOCX files; Markdown is canonical and tables are represented as text in the DOCX conversion. Neither builder signs, files, submits, negotiates or accepts any document.
+
+The lesson exporter writes only to data/training/candidates and marks all records pending review, privacy not reviewed, rights unverified, training permission false, and training eligible false. It does not add records to the authorized training manifest or update any model weights. Promotion must use the existing dataset family compiler and training authorization gates.
