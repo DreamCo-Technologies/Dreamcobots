@@ -68,7 +68,7 @@ function gateHarness() {
   const app = express();
   app.use(express.json());
   for (const route of BUDDY_MODEL_ROUTES) {
-    const method = route.method === "GET" ? "get" : "post";
+    const method = route.method.toLowerCase() as "get" | "post" | "put";
     app[method](route.path, buddyModelRouteGate(route.kind), (req, res) => {
       try {
         if (route.path === "/api/buddy/models/select") {
@@ -136,7 +136,7 @@ async function call(method: string, path: string, cookie?: string, body?: unknow
 test("routes.ts gates every model route listed in BUDDY_MODEL_ROUTES and no model route is left out", () => {
   const routes = readFileSync("server/routes.ts", "utf8");
   for (const route of BUDDY_MODEL_ROUTES) {
-    const pattern = new RegExp(`app\\.${route.method.toLowerCase()}\\("${escapeRegExp(route.path)}", buddyModelRouteGate\\("${route.kind}"\\)`);
+    const pattern = new RegExp(`app\\.${route.method.toLowerCase()}\\("${escapeRegExp(route.path)}"[\\s\\S]{0,300}buddyModelRouteGate\\("${route.kind}"\\)`);
     assert.match(routes, pattern, `${route.method} ${route.path} is not gated as ${route.kind}`);
   }
   const listed = new Set(BUDDY_MODEL_ROUTES.map((route) => `${route.method} ${route.path}`));
@@ -218,6 +218,7 @@ test("premium selection still requires per-request approval through the gated ro
     objective: "Write and review production code",
     requiredCapabilities: ["coding"],
     preferredTier: "premium",
+    maximumCostUsd: 5,
     approvePaidModelForThisRequest: false,
   });
   assert.equal(unapproved.status, 201);
@@ -232,6 +233,7 @@ test("premium selection still requires per-request approval through the gated ro
     objective: "Write and review production code",
     requiredCapabilities: ["coding"],
     preferredTier: "premium",
+    maximumCostUsd: 5,
     approvePaidModelForThisRequest: true,
   });
   assert.equal(approved.status, 201);

@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Buddy UI Interface Manifest",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "description",
+    "slots",
+    "filters",
+    "interfaces"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dreamco.buddy_ui_interface_manifest.v1"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "slots": {
+      "type": "object",
+      "required": [
+        "gridShell",
+        "themeTokens",
+        "personaMedia",
+        "inputOutput"
+      ],
+      "properties": {
+        "gridShell": {
+          "type": "object",
+          "required": [
+            "description",
+            "values"
+          ],
+          "properties": {
+            "description": {
+              "type": "string"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "themeTokens": {
+          "type": "object",
+          "required": [
+            "description",
+            "values"
+          ],
+          "properties": {
+            "description": {
+              "type": "string"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/theme"
+              },
+              "minItems": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "personaMedia": {
+          "type": "object",
+          "required": [
+            "description",
+            "values"
+          ],
+          "properties": {
+            "description": {
+              "type": "string"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "inputOutput": {
+          "type": "object",
+          "required": [
+            "description",
+            "values"
+          ],
+          "properties": {
+            "description": {
+              "type": "string"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "filters": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "interfaces": {
+      "type": "array",
+      "minItems": 100,
+      "maxItems": 100,
+      "items": {
+        "$ref": "#/$defs/interface"
+      }
+    }
+  },
+  "$defs": {
+    "theme": {
+      "type": "object",
+      "required": [
+        "background",
+        "surface",
+        "text",
+        "muted",
+        "accent",
+        "border",
+        "font"
+      ],
+      "properties": {
+        "background": {
+          "type": "string",
+          "minLength": 1
+        },
+        "surface": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "muted": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accent": {
+          "type": "string",
+          "minLength": 1
+        },
+        "border": {
+          "type": "string",
+          "minLength": 1
+        },
+        "font": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "interface": {
+      "type": "object",
+      "required": [
+        "id",
+        "number",
+        "name",
+        "collection",
+        "category",
+        "categoryId",
+        "shell",
+        "theme",
+        "persona",
+        "inputOutput",
+        "sensoryMode",
+        "personaSupport",
+        "workContext",
+        "tags",
+        "consentRequired",
+        "previewOnly",
+        "requiredAdapters",
+        "description",
+        "availability"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^buddy-ui-[0-9]{3}$"
+        },
+        "number": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "collection": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "categoryId": {
+          "type": "string"
+        },
+        "shell": {
+          "type": "string"
+        },
+        "theme": {
+          "$ref": "#/$defs/theme"
+        },
+        "persona": {
+          "type": "string"
+        },
+        "inputOutput": {
+          "type": "string"
+        },
+        "sensoryMode": {
+          "type": "string"
+        },
+        "personaSupport": {
+          "type": "string"
+        },
+        "workContext": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "consentRequired": {
+          "type": "boolean"
+        },
+        "previewOnly": {
+          "type": "boolean"
+        },
+        "requiredAdapters": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "description": {
+          "type": "string"
+        },
+        "availability": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
