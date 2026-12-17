@@ -139,6 +139,7 @@ import {
   selectBuddyModelsForTask,
 } from "./buddy-model-policy";
 import { buddyModelAccessFrom, buddyModelRouteGate } from "./buddy-model-route-gate";
+import { getBuddyModelPreferences, saveBuddyModelPreferences } from "./buddy-model-preferences";
 import {
   createResourceOnboardingPlan,
   getModelSourceConnectionAudit,
@@ -4798,6 +4799,40 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
   app.get("/api/buddy/models/progress", (_req, res) => {
     res.json(getModelProgressCenter());
   });
+
+  // Durable per-account model routing preferences. Paid approval remains per request, never stored here.
+  app.get("/api/buddy/models/preferences", buddyModelRouteGate("preferences"),
+    rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: true, legacyHeaders: false }),
+    async (req, res) => {
+      const identity = getAuthenticatedOAuthIdentity(req);
+      if (!identity) return res.status(401).json({ message: "Authentication required" });
+      try {
+        const preferences = await getBuddyModelPreferences(identity.ownerId);
+        res.setHeader("Cache-Control", "no-store, private");
+        return res.json({ preferences, persistence: "postgres_owner_scoped", providerCallExecuted: false });
+      } catch {
+        return res.status(503).json({ message: "Model preferences are temporarily unavailable." });
+      }
+    });
+
+  app.put("/api/buddy/models/preferences", buddyModelRouteGate("preferences"),
+    rateLimit({ windowMs: 60_000, limit: 20, standardHeaders: true, legacyHeaders: false }),
+    async (req, res) => {
+      if (!isSameOriginRequest(req)) return res.status(403).json({ message: "Same-origin request required" });
+      const identity = getAuthenticatedOAuthIdentity(req);
+      if (!identity) return res.status(401).json({ message: "Authentication required" });
+      try {
+        const preferences = await saveBuddyModelPreferences(identity.ownerId, req.body);
+        res.setHeader("Cache-Control", "no-store, private");
+        return res.json({ preferences, persistence: "postgres_owner_scoped", providerCallExecuted: false });
+      } catch (error) {
+        if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
+        if (error instanceof Error && error.message === "custom_route_requires_exact_model_or_provider") {
+          return res.status(400).json({ message: error.message });
+        }
+        return res.status(503).json({ message: "Model preferences could not be saved." });
+      }
+    });
 
   app.get("/api/buddy/models/council", buddyModelRouteGate("selection"), (req, res) => {
     const parsed = modelCouncilRequestSchema.safeParse({
