@@ -67,9 +67,9 @@ test("server model selection merges the signed-in owner's saved preferences", ()
 });
 
 
-test("chat does not silently ignore any saved non-default routing choice", () => {
+test("legacy direct-provider chat is disabled until policy-aware dispatch is implemented", () => {
   const defaults = buddyModelPreferencesSchema.parse({});
-  assert.equal(isLegacyBuddyChatDefault(defaults), true);
+  assert.equal(isLegacyBuddyChatDefault(defaults), false);
   assert.equal(isLegacyBuddyChatDefault(buddyModelPreferencesSchema.parse({ strategy: "frontier" })), false);
   assert.equal(isLegacyBuddyChatDefault(buddyModelPreferencesSchema.parse({ preferredProviders: ["OpenAI"] })), false);
   assert.equal(isLegacyBuddyChatDefault(buddyModelPreferencesSchema.parse({ maximumCostUsd: 0.05 })), false);
