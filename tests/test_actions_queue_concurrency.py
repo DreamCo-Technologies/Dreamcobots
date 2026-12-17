@@ -18,13 +18,13 @@ class ActionsQueueConcurrencyTests(unittest.TestCase):
             with self.subTest(workflow=name):
                 text = path.read_text(encoding="utf-8")
                 self.assertIn("concurrency:", text)
-                block = text.split("concurrency:", 1)[1].split("\\njobs:", 1)[0]
+                block = text.split("concurrency:", 1)[1].split("\njobs:", 1)[0]
                 self.assertIn("cancel-in-progress: true", block)
                 self.assertNotIn("github.run_id", block)
                 self.assertRegex(
                     block,
                     re.compile(
-                        r"github\\.event\\.pull_request\\.number.*github\\.ref_name.*github\\.event_name",
+                        r"github\.event\.pull_request\.number.*github\.ref_name.*github\.event_name",
                         re.DOTALL,
                     ),
                 )
@@ -33,7 +33,7 @@ class ActionsQueueConcurrencyTests(unittest.TestCase):
         for name, path in WORKFLOWS.items():
             with self.subTest(workflow=name):
                 text = path.read_text(encoding="utf-8")
-                block = text.split("concurrency:", 1)[1].split("\\njobs:", 1)[0]
+                block = text.split("concurrency:", 1)[1].split("\njobs:", 1)[0]
                 self.assertIn("github.event_name", block)
 
 
