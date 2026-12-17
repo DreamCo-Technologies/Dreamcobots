@@ -135,7 +135,13 @@ async function fetchSource(source, env, fetchImpl) {
       const closeDateIso = closeMatch ? closeMatch[3] + '-' + closeMatch[1].padStart(2, '0') + '-' + closeMatch[2].padStart(2, '0') : closeDate && Number.isFinite(Date.parse(closeDate)) ? new Date(closeDate).toISOString().slice(0, 10) : null;
       const todayEastern = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
       const sourceStatus = String(hit.oppStatus || '').toLowerCase();
-      const status = ['closed', 'archived'].includes(sourceStatus) || (closeDateIso && closeDateIso < todayEastern) ? 'closed' : sourceStatus === 'posted' ? (closeDateIso ? 'open' : 'rolling') : 'unverified';
+      const status = ['closed', 'archived'].includes(sourceStatus) || (closeDateIso && closeDateIso < todayEastern)
+        ? 'closed'
+        : sourceStatus === 'posted' && !closeDate
+          ? 'rolling'
+          : sourceStatus === 'posted' && closeDateIso
+            ? 'open'
+            : 'unverified';
       return normalize({
         id: hit.id, title: detail.opportunityTitle || hit.title,
         description: synopsis.synopsisDesc || '',
