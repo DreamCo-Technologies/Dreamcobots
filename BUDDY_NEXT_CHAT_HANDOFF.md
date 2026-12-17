@@ -196,3 +196,15 @@ The existing enabled automation "Daily DreamCo Distillation & Repair" was update
 - Proposal monetary inputs are bounded to +/- 1 trillion USD and Decimal quantization overflow is converted to a controlled ValueError.
 - These changes have been committed to the follow-up branch; exact-head CI has not yet run to completion. The repository host still does not expose an importable trusted principal dependency. Do not mount the router using a fake identity or platform token.
 - Candidate exporter remains intentionally training-ineligible. Before weight updates, require privacy and rights review, explicit training permission, approval, dataset-family compiler acceptance, exact base/checkpoint hashes, authorized training job, and separate evaluation evidence.
+
+
+### Global funding-resource enrichment — follow-up PR #19667
+
+- Added an optional `BuddyGlobalIntelligenceHub` dependency to `create_funding_router`.
+- When the host supplies that real service dependency, the router exposes `POST /api/buddy/funding/resources/funding-discovery`, combining the canonical Watchtower/211 local source navigator with Global Hub official US funding directories.
+- The US directory set includes Grants.gov, USA.gov benefits, SBA funding programs/Lender Match, SCORE, SEC adviser disclosure and SBA SBDC resources. It is not a live offer or eligibility feed.
+- Non-US discovery is still explicitly unverified; no international program coverage claim is made.
+- If no Global Hub dependency is supplied, the endpoint is not registered. No placeholder endpoint or fabricated service response is returned.
+- The funding/advisory router HTTP tests now exercise real authenticated requests, 401 behavior, DOCX download, Janesville/Rock County local discovery and Global Hub directory enrichment.
+- Latest code changes also separate mutual/unilateral NDA, enforce XML 1.0 character validity and bound monetary input precision.
+- PR #19667: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19667. Exact head must be fetched from GitHub before future edits. Required checks are pending; do not merge or claim testing complete until the exact head passes.
