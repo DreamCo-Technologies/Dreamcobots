@@ -283,3 +283,54 @@ def test_rejects_duplicate_domains_inside_one_family(tmp_path):
     source.write_text("{}\n", encoding="utf-8")
     with pytest.raises(ValueError, match="duplicate domains"):
         compile_families([source], tmp_path / "out", config_path=config)
+
+
+
+def test_identical_content_with_different_rights_provenance_is_not_deduplicated(tmp_path):
+    config = tmp_path / "factory.json"
+    _config(config)
+    source = tmp_path / "input.jsonl"
+    first = _row(record_id="owner-a")
+    second = {
+        **_row(record_id="owner-b"),
+        "source_ref": "dreamco://authored/second-owner",
+        "rights_evidence_ref": "second-owner-approval",
+        "approved_by": "second-owner",
+        "source_sha256": "c" * 64,
+        "source_rights_refs": ["second-owner-approval"],
+    }
+    source.write_text("\\n".join(json.dumps(row) for row in [first, second]) + "\\n", encoding="utf-8")
+    receipt = compile_families([source], tmp_path / "out", config_path=config)
+    assert receipt["accepted_unique_records"] == 2
+    assert receipt["duplicate_records_skipped"] == 0
+
+
+def test_unmapped_record_does_not_reserve_record_id(tmp_path):
+    config = tmp_path / "factory.json"
+    _config(config)
+    source = tmp_path / "input.jsonl"
+    unmapped = _row(record_id="reused-id", domain="not-mapped")
+    valid = _row(record_id="reused-id")
+    source.write_text("\\n".join(json.dumps(row) for row in [unmapped, valid]) + "\\n", encoding="utf-8")
+    receipt = compile_families([source], tmp_path / "out", config_path=config)
+    assert receipt["accepted_unique_records"] == 1
+    assert receipt["rejected_records"] == 1
+    assert receipt["rejection_reasons"]["domain_not_mapped_to_dataset_family"] == 1
+
+
+def test_refuses_symlinked_family_output_directory(tmp_path):
+    config = tmp_path / "factory.json"
+    _config(config)
+    source = tmp_path / "input.jsonl"
+    source.write_text(json.dumps(_row()) + "\\n", encoding="utf-8")
+    output_dir = tmp_path / "out"
+    output_dir.mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    try:
+        (output_dir / "engineering_programming").symlink_to(outside, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("directory symlinks are unavailable on this platform")
+    with pytest.raises(ValueError, match="symlinked directory"):
+        compile_families([source], output_dir, config_path=config)
+    assert list(outside.iterdir()) == []
