@@ -17,7 +17,7 @@
 
 The repository already has a canonical 211, government-service and funding-discovery system in Watchtower and its civic source registry. This addition deliberately reuses that registry instead of creating another scheduler, opportunity store, or source catalog. The existing global intelligence work is a separate reviewable layer; this PR does not claim that its international discovery adapters are live or exhaustive.
 
-The existing civic registry contains 70 curated source records at the time of this implementation. That number is a catalog count, not a coverage percentage, proof of current availability, or evidence that every jurisdiction has been connected.
+The existing civic registry contains 70 curated source records at the time of this implementation. That number is a catalog count, not a coverage percentage, proof of current availability, or evidence that every jurisdiction has been connected. The resource facade also reads config/buddy-211-source-adapters.json for handoff pathways; a listed adapter may be planned or require jurisdiction-specific integration and is never represented as a live local service directory.
 
 ## Human-resource coverage map
 
