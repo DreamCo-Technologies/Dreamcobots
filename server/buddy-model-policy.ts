@@ -43,6 +43,11 @@ export const buddyModelSelectionRequestSchema = z.object({
   objective: z.string().trim().min(3).max(2_000),
   requiredCapabilities: z.array(z.string().trim().min(2).max(80)).max(20).default([]),
   preferredTier: z.enum(["free", "premium", "any"]).default("free"),
+  routingStrategy: z.enum(["auto", "open_source", "open_weight", "frontier", "buddy", "custom", "council"]).default("auto"),
+  preferredProviders: z.array(z.string().trim().min(1).max(80)).max(12).default([]),
+  exactModelId: z.string().trim().max(180).optional(),
+  minimumQuality: z.number().min(0).max(1).default(0.85),
+  maximumCostUsd: z.number().min(0).max(100).default(0),
   priorities: routingPrioritySchema.default({
     quality: 0.7,
     cost: 0.8,
@@ -343,8 +348,29 @@ export function selectBuddyModelsForTask(
     .filter((target) => {
       if (!allowlistedIds.has(target.id) && !discoveryEnabled) return false;
       if (target.discoveryTarget) return discoveryEnabled;
-      if (request.preferredTier === "free") return ["free", "freemium"].includes(target.tier);
-      if (request.preferredTier === "premium") return ["paid", "freemium"].includes(target.tier);
+      const provider = target.provider.toLowerCase();
+      const providerMatches = !request.preferredProviders.length
+        || request.preferredProviders.some((choice) => provider === choice.toLowerCase());
+      if (!providerMatches) return false;
+      if (request.routingStrategy === "buddy" && normalized(target.provider) !== "dreamco") return false;
+      if (request.routingStrategy === "frontier" && !["paid", "freemium"].includes(target.tier)) return false;
+      if (request.routingStrategy === "open_weight"
+        && !["ollama", "huggingface", "deepseek", "mistralai", "alibabacloud", "meta", "nvidia"]
+          .some((hint) => normalized(target.provider).includes(hint))) return false;
+      if (request.routingStrategy === "open_source") {
+        const licenseEvidence = target as typeof target & { openSource?: boolean; licenseVerified?: boolean };
+        if (licenseEvidence.openSource !== true || licenseEvidence.licenseVerified !== true) return false;
+      }
+      if (request.routingStrategy === "custom") {
+        if (request.exactModelId) {
+          if (target.name.toLowerCase() !== request.exactModelId.toLowerCase()
+            && target.exactModelId?.toLowerCase() !== request.exactModelId.toLowerCase()) return false;
+        } else if (!request.preferredProviders.length) return false;
+      }
+      if (request.routingStrategy !== "frontier") {
+        if (request.preferredTier === "free" && !["free", "freemium"].includes(target.tier)) return false;
+        if (request.preferredTier === "premium" && !["paid", "freemium"].includes(target.tier)) return false;
+      }
       return true;
     })
     .map((target) => targetRoutingScore(target, request, taskSignals))
@@ -356,15 +382,21 @@ export function selectBuddyModelsForTask(
     const connectorId = PROVIDER_CONNECTOR_IDS[normalized(candidate.target.provider)] || null;
     const connector = connectorId ? config.connectors.find((item) => item.id === connectorId) : undefined;
     const connectorConfigured = connector ? isConfigured(connector, environment) : false;
-    const paidApprovalRequired = ["paid", "freemium"].includes(candidate.target.tier)
-      && !request.approvePaidModelForThisRequest;
+    const isPaid = ["paid", "freemium"].includes(candidate.target.tier);
+    const paidApprovalRequired = isPaid && !request.approvePaidModelForThisRequest;
+    const paidBudgetBlocked = isPaid && request.maximumCostUsd <= 0;
+    const costEvidenceRequired = isPaid && request.maximumCostUsd > 0;
     const allowlisted = allowlistedIds.has(candidate.target.id);
     const readiness = candidate.target.discoveryTarget
       ? "official_catalog_discovery_required"
       : !allowlisted
         ? "allowlist_evidence_required"
+      : paidBudgetBlocked
+        ? "paid_budget_not_configured"
       : paidApprovalRequired
         ? "paid_approval_required"
+      : costEvidenceRequired
+        ? "exact_price_evidence_required"
         : !connector
           ? "adapter_required"
           : !connectorConfigured
