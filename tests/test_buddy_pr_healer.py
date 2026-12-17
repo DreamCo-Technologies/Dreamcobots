@@ -299,3 +299,19 @@ def test_pytest_gate_rejects_all_skipped_test_runs(tmp_path: Path, monkeypatch) 
     assert passed_count == 0
     assert skipped_count == 4
     assert "no test actually passed" in output
+
+
+
+def test_format_python_files_refuses_symlinked_python_targets(tmp_path: Path) -> None:
+    outside = tmp_path.parent / "outside-buddy-healer.py"
+    outside.write_text("value = 1\\n", encoding="utf-8")
+    link = tmp_path / "candidate.py"
+    try:
+        link.symlink_to(outside)
+    except (OSError, NotImplementedError):
+        import pytest
+        pytest.skip("file symlinks are unavailable on this platform")
+    passed, output = buddy_pr_healer.format_python_files(tmp_path, ["candidate.py"])
+    assert not passed
+    assert "symlinked Python path" in output
+    assert outside.read_text(encoding="utf-8") == "value = 1\\n"
