@@ -6,7 +6,7 @@
   "parameter_count_target": 45038208,
   "parameter_count_tolerance": 0,
   "architecture_spec": "docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md",
-  "architecture_runtime_status": "MIGRATION_REQUIRED_TRAINING_BLOCKED",
+  "architecture_runtime_status": "SPECIFICATION_CONFLICT_OWNER_DECISION_REQUIRED_TRAINING_BLOCKED",
   "masterbot_registry": "config/masterbot-65-registry.json",
   "domain_registry": "config/domain-55-training-registry.json",
   "crosswalk": "config/generated/masterbot-55-domain-crosswalk.json",
@@ -45,7 +45,9 @@
     "sequence_length": 1024,
     "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + hidden_size",
     "formula_parameter_count": 45038208,
-    "measured_runtime_parameter_count": null
+    "measured_runtime_parameter_count": null,
+    "canonical": false,
+    "status": "LEGACY_NONCANONICAL_45M_TEST_FIXTURE_ONLY"
   },
   "masterbot_models": [
     {
@@ -5263,5 +5265,29 @@
     "masterbot_seed_base": 42000,
     "domain_seed_base": 52000,
     "unique_across_all_120_targets": true
+  },
+  "architecture_decision_file": "config/model-architecture-decision.json",
+  "canonical_requested_architecture": {
+    "vocab_size": 32000,
+    "hidden_size": 512,
+    "layers": 12,
+    "attention_heads": 8,
+    "key_value_heads": 8,
+    "intermediate_size": 1376,
+    "norms_per_layer": 2,
+    "tie_word_embeddings": true,
+    "attention_bias": false,
+    "mlp_bias": false,
+    "normalization": "rmsnorm",
+    "final_norm": true,
+    "positional_embedding": "rotary_parameter_free",
+    "hidden_activation": "silu"
+  },
+  "canonical_requested_formula_parameter_count": 54342144,
+  "parameter_count_conflict": {
+    "registered_target": 45038208,
+    "canonical_topology_formula_count": 54342144,
+    "absolute_difference": 9303936,
+    "status": "OWNER_DECISION_REQUIRED_TRAINING_BLOCKED"
   }
 }
