@@ -1,7 +1,7 @@
 {
   "schema": "dreamco.civic_opportunity_sources.v1",
-  "version": "1.3.0",
-  "last_curated": "2026-12-09",
+  "version": "1.4.0",
+  "last_curated": "2026-12-16",
   "sources": [
     {
       "source_id": "usa-benefit-finder",
@@ -606,6 +606,34 @@
       "title": "SAM.gov Contract Opportunities",
       "url": "https://sam.gov/content/opportunities",
       "purpose": "Federal solicitations and notices; current status and deadlines must be checked in SAM.gov",
+      "authoritative": true
+    },
+    {
+      "source_id": "wedc-programs-directory",
+      "lane": "grants_and_funding",
+      "title": "Wisconsin Economic Development Corporation Programs Directory",
+      "url": "https://wedc.org/programs/",
+      "purpose": "Official statewide catalog of WEDC grants, loans, tax credits, technical assistance and economic-development programs; each program has its own applicant class, funding round and conditions.",
+      "state_code": "WI",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-dehcr-assistance",
+      "lane": "public_benefits",
+      "title": "Wisconsin DEHCR Housing and Energy Assistance Directory",
+      "url": "https://energyandhousing.wi.gov/Pages/CustomerResources/assistance.aspx",
+      "purpose": "Wisconsin county-oriented housing, rental, shelter, energy, utility, weatherization and homebuyer assistance directory; provider status and local eligibility must be reconfirmed.",
+      "state_code": "WI",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-rock-2026-community-resource-directory",
+      "lane": "community_support",
+      "title": "Rock County Community and Senior Resource Directory (2026)",
+      "url": "https://www.co.rock.wi.us/home/showpublisheddocument/64823/639129648770500000",
+      "purpose": "Official 2026 Rock County community and senior resource directory with local food, crisis, aging, disability and support contacts; call providers to confirm current intake and availability.",
+      "state_code": "WI",
+      "jurisdiction_id": "US-WI-ROCK",
       "authoritative": true
     }
   ]
