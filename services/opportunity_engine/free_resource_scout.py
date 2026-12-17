@@ -168,6 +168,10 @@ def validate_free_resource(resource: dict[str, Any]) -> list[str]:
         errors.append("http_status must be a successful 2xx response from the resolved official URL")
     if resource.get("verified_aggregator_url") and not aggregator_ok:
         errors.append("verified_aggregator_url must use an explicitly trusted aggregator domain")
+    if resource.get("api_base_url") is not None:
+        api_host = _host(resource.get("api_base_url"))
+        if api_host is None or not expected_domain or not _same_domain(api_host, expected_domain):
+            errors.append("api_base_url must remain on the reviewed provider domain")
     if resource.get("value_type") not in VALID_VALUE_TYPES:
         errors.append("value_type is not supported")
     if resource.get("status") not in VALID_STATUS:
