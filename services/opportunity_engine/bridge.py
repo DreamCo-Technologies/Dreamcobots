@@ -49,7 +49,8 @@ def handle(payload: dict[str, Any]) -> dict[str, Any]:
         # Single-tenant eligibility is operator-configured; API clients cannot
         # self-assert student/nonprofit/startup/US-only qualifications.
         tags = [tag.strip() for tag in os.environ.get("MONEY_OS_VERIFIED_ELIGIBILITY_TAGS", "").split(",") if tag.strip()]
-        return {"ok": True, "result": evaluate_opportunity(card, free_resources=resources, user_eligibility_tags=tags)}
+        commercial_required = os.environ.get("MONEY_OS_COMMERCIAL_USE_REQUIRED", "true").lower() == "true"
+        return {"ok": True, "result": evaluate_opportunity(card, free_resources=resources, user_eligibility_tags=tags, commercial_use_required=commercial_required)}
     if operation == "evaluate_resources":
         records = payload.get("resources")
         tags = payload.get("user_eligibility_tags")
