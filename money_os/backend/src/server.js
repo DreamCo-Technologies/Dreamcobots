@@ -58,10 +58,11 @@ async function executeScan() {
   state.scanInFlight = true;
   try {
     const report = await runDiscovery();
+    const resourceRefresh = await runOpportunityBridge({ operation: 'refresh_free_resources' });
     state.lastWorkerRun = new Date().toISOString();
     state.lastWorkerError = report.source_results.some(x => x.status === 'error')
       ? 'One or more configured sources failed; inspect source_results.' : null;
-    return { accepted: true, mode: state.mode, ...report };
+    return { accepted: true, mode: state.mode, ...report, resource_refresh: resourceRefresh.result };
   } catch (error) {
     state.lastWorkerError = error.message;
     throw error;
@@ -93,6 +94,15 @@ app.post('/api/run', requireApiAuth, rateLimit, async (_req, res, next) => {
     const result = await executeScan();
     if (!result.accepted && result.status === 'already_running') return res.status(409).json(result);
     res.json(result);
+  } catch (error) { next(error); }
+});
+
+app.get('/api/resources', requireApiAuth, rateLimit, async (req, res, next) => {
+  try {
+    const raw = typeof req.query.eligibility === 'string' ? req.query.eligibility : '';
+    const tags = raw.split(',').map(x => x.trim()).filter(Boolean).slice(0, 30);
+    const result = await runOpportunityBridge({ operation: 'evaluate_resources', user_eligibility_tags: tags });
+    res.json({ ...result, source_data_class: 'reviewed_registry_only', last_refresh: state.lastWorkerRun });
   } catch (error) { next(error); }
 });
 
