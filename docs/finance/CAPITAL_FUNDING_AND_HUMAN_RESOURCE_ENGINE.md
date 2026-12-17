@@ -25,3 +25,9 @@ Catalog presence is not a live offer. Recheck source authority, service area, av
 ## Verification
 
 Run pytest -q tests/test_capital_funding_engine.py tests/test_human_resource_navigator.py. Also run tests/test_civic_opportunity_navigator.py and tests/test_global_civic_coverage_contract.py as adjacent regressions. Exact-head CI and security checks are release evidence; unit tests alone do not establish production readiness.
+
+## Proposal drafting and candidate training
+
+The evidence-bound proposal generator is documented in docs/finance/FUNDING_PROPOSAL_GENERATOR.md. It supports grant, SBA/business-loan summary, B2B SOW and GovCon SOW drafts. It blocks missing facts, reconciles budget/milestone totals, labels source evidence as caller-supplied and unverified, and never submits an application or bid.
+
+The funding/advisory Q&A exporter is scripts/export_funding_advisory_lessons.py. It writes only pending candidate records under data/training/candidates. No rights, privacy, human approval, division assignment, training permission or model mastery is inferred.
