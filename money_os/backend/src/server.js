@@ -1,7 +1,8 @@
 import crypto from 'node:crypto';
 import express from 'express';
-import { mkdir, access } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { mkdir, access, readFile, writeFile, rename } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { dirname, join, resolve } from 'node:path';
 import { listOpportunities, runDiscovery } from './opportunity-engine.js';
 import { runOpportunityBridge } from './opportunity-bridge.js';
 
@@ -16,6 +17,9 @@ const state = {
   lastWorkerError: null,
   scanInFlight: false
 };
+const DATA_DIR = resolve(process.env.MONEY_OS_PERSISTENT_DATA_DIR || 'money_os/data');
+const EVALUATED_STORE = resolve(process.env.MONEY_OS_EVALUATED_STORE_PATH || join(DATA_DIR, 'evaluated_opportunities.json'));
+let evaluationWrite = Promise.resolve();
 const rateWindows = new Map();
 const RATE_LIMIT = Math.max(10, Math.min(300, Number(process.env.MONEY_OS_RATE_LIMIT_PER_MINUTE || 60)));
 
@@ -53,6 +57,29 @@ function rateLimit(req, res, next) {
   return next();
 }
 
+async function saveEvaluation(item) {
+  if (!item || typeof item.idea_id !== 'string' || !item.idea_id.trim()) throw new Error('Evaluated opportunity requires idea_id');
+  evaluationWrite = evaluationWrite.then(async () => {
+    let items = [];
+    try { const parsed = JSON.parse(await readFile(EVALUATED_STORE, 'utf8')); items = Array.isArray(parsed.items) ? parsed.items : []; }
+    catch (error) { if (error.code !== 'ENOENT') throw error; }
+    const byId = new Map(items.map(value => [value.idea_id, value]));
+    byId.set(item.idea_id, { ...item, evaluated_at: new Date().toISOString() });
+    await mkdir(dirname(EVALUATED_STORE), { recursive: true });
+    const temp = EVALUATED_STORE + '.' + randomUUID() + '.tmp';
+    await writeFile(temp, JSON.stringify({ schema: 'dreamco.money_os.evaluated_opportunities.v1', items: [...byId.values()] }, null, 2) + '\\n', { mode: 0o600 });
+    await rename(temp, EVALUATED_STORE);
+  });
+  return evaluationWrite;
+}
+
+async function listEvaluations(limit = 100) {
+  try {
+    const parsed = JSON.parse(await readFile(EVALUATED_STORE, 'utf8'));
+    const items = Array.isArray(parsed.items) ? parsed.items : [];
+    return { items: items.sort((a, b) => String(b.evaluated_at || '').localeCompare(String(a.evaluated_at || ''))).slice(0, Math.max(1, Math.min(500, Number(limit) || 100))) };
+  } catch (error) { if (error.code === 'ENOENT') return { items: [] }; throw error; }
+}
 async function executeScan() {
   if (state.scanInFlight) return { accepted: false, status: 'already_running' };
   state.scanInFlight = true;
@@ -104,6 +131,10 @@ app.get('/api/resources', requireApiAuth, rateLimit, async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+app.get('/api/opportunities/evaluated', requireApiAuth, rateLimit, async (req, res, next) => {
+  try { res.json(await listEvaluations(req.query.limit)); } catch (error) { next(error); }
+});
+
 app.get('/api/roles', requireApiAuth, rateLimit, async (_req, res, next) => {
   try { res.json(await runOpportunityBridge({ operation: 'list_roles' })); } catch (error) { next(error); }
 });
@@ -115,6 +146,7 @@ app.post('/api/opportunities/evaluate', requireApiAuth, rateLimit, async (req, r
       return res.status(400).json({ error: 'card object is required' });
     }
     const result = await runOpportunityBridge({ operation: 'evaluate_opportunity', card });
+    await saveEvaluation(result.result);
     res.json(result);
   } catch (error) { next(error); }
 });
