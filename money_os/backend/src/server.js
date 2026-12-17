@@ -99,10 +99,8 @@ app.post('/api/run', requireApiAuth, rateLimit, async (_req, res, next) => {
 
 app.get('/api/resources', requireApiAuth, rateLimit, async (req, res, next) => {
   try {
-    const raw = typeof req.query.eligibility === 'string' ? req.query.eligibility : '';
-    const tags = raw.split(',').map(x => x.trim()).filter(Boolean).slice(0, 30);
-    const result = await runOpportunityBridge({ operation: 'evaluate_resources', user_eligibility_tags: tags });
-    res.json({ ...result, source_data_class: 'reviewed_registry_only', last_refresh: state.lastWorkerRun });
+    const result = await runOpportunityBridge({ operation: 'evaluate_resources' });
+    res.json({ ...result, source_data_class: 'reviewed_registry_only', eligibility_context: 'server_configured_single_tenant', eligibility_configured: Boolean(process.env.MONEY_OS_VERIFIED_ELIGIBILITY_TAGS), last_refresh: state.lastWorkerRun });
   } catch (error) { next(error); }
 });
 
@@ -112,11 +110,11 @@ app.get('/api/roles', requireApiAuth, rateLimit, async (_req, res, next) => {
 
 app.post('/api/opportunities/evaluate', requireApiAuth, rateLimit, async (req, res, next) => {
   try {
-    const { card, user_eligibility_tags = [] } = req.body || {};
-    if (!card || typeof card !== 'object' || Array.isArray(card) || !Array.isArray(user_eligibility_tags)) {
-      return res.status(400).json({ error: 'card object and user_eligibility_tags array are required' });
+    const { card } = req.body || {};
+    if (!card || typeof card !== 'object' || Array.isArray(card)) {
+      return res.status(400).json({ error: 'card object is required' });
     }
-    const result = await runOpportunityBridge({ operation: 'evaluate_opportunity', card, user_eligibility_tags });
+    const result = await runOpportunityBridge({ operation: 'evaluate_opportunity', card });
     res.json(result);
   } catch (error) { next(error); }
 });
