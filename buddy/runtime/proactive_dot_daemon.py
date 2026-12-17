@@ -53,6 +53,8 @@ class DurableTaskQueue:
         if lease_seconds < 5:
             raise ValueError("lease_seconds must be at least 5")
         self.db_path = str(db_path)
+        if self.db_path == ":memory:":
+            raise ValueError("DurableTaskQueue requires a file-backed SQLite database")
         self.lease_seconds = lease_seconds
         Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
         with closing(self._connect()) as db:
