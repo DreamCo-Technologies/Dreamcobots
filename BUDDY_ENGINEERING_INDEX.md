@@ -89,6 +89,7 @@ Start with [the seven-volume knowledge hub](docs/volumes/README.md). Use the ded
 | Grant, loan and B2B/GovCon proposal drafts | `buddy/finance/proposal_generator.py` |
 | NDA/MSA/SOW/SOP/deal/lesson Markdown and DOCX drafts | `buddy/advisory/document_builder.py` |
 | Funding and advisory API factories | `buddy/api/funding_router.py`, `buddy/api/advisory_router.py` |
+| Combined local and global funding discovery | `POST /api/buddy/funding/resources/funding-discovery` (requires injected Global Intelligence Hub) |
 | Candidate Q&A exporter | `scripts/export_funding_advisory_lessons.py` |
 | Candidate dataset status and rights boundary | `docs/training/FUNDING_ADVISORY_CANDIDATE_DATASET.md` |
 | Architecture, source maps and duplicate/conflict register | `docs/architecture/BUDDY_CAPITAL_HUMAN_RESOURCE_ADVISORY_INTEGRATION.md`, `docs/volumes/01-ARCHITECTURE.md`, `02-BUDDY-RUNTIME.md`, `03-TRAINING-MODEL-FOUNDRY.md`, `05-GOVERNANCE-SECURITY.md`, `06-PRODUCT-REVENUE.md` |
