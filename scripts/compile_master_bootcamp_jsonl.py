@@ -7,7 +7,7 @@ training JSONL. All other records are quarantined for human review.
 from __future__ import annotations
 import argparse, hashlib, importlib, json, re
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -55,7 +55,7 @@ def make_record(domain:str,subdomain:str,prompt:str,answer:str,source_id:str,sou
       "source":{"source_id":source_id,"source_ref":source_ref,"source_sha256":source_hash},
       "rights":{"rights_status":status,"ownership_claim":meta.get("ownership_claim","Not established"),
         "evidence_ref":meta.get("evidence_ref"),"reviewed_by":meta.get("reviewed_by"),
-        "reviewed_at":meta.get("reviewed_at"),"license":meta.get("license")},
+        "reviewed_at":meta.get("reviewed_at"),"verified_as_of":meta.get("verified_as_of"),"review_due_at":meta.get("review_due_at"),"license":meta.get("license")},
       "target_model_ids":[],
       "messages":[{"role":"system","content":SYSTEM},{"role":"user","content":prompt},{"role":"assistant","content":answer}]}
 
@@ -120,7 +120,7 @@ def collect_repair_lessons(registry:dict[str,dict[str,Any]])->tuple[list[dict[st
             rows.append(row)
     return rows,rejected
 
-def validate_record(row:dict[str,Any])->list[str]:
+def validate_record(row:dict[str,Any], today:date|None=None)->list[str]:
     errors=[]; messages=row.get("messages")
     if not isinstance(messages,list) or len(messages)!=3: return ["messages must contain exactly system, user, assistant"]
     if [m.get("role") for m in messages]!=["system","user","assistant"]: errors.append("invalid ChatML roles")
@@ -130,6 +130,17 @@ def validate_record(row:dict[str,Any])->list[str]:
     if row.get("content_sha256")!=sha(canonical(identity)): errors.append("content hash mismatch")
     if not row.get("source",{}).get("source_sha256"): errors.append("source hash missing")
     if row.get("rights",{}).get("rights_status") not in APPROVED: errors.append("source rights not approved")
+    if row.get("domain")=="ai_law_compliance":
+        rights=row.get("rights",{})
+        try:
+            verified=date.fromisoformat(str(rights.get("verified_as_of","")))
+            due=date.fromisoformat(str(rights.get("review_due_at","")))
+            current=today or datetime.now(timezone.utc).date()
+            if verified>current: errors.append("legal source verification date is in the future")
+            if due<current: errors.append("legal source review is overdue")
+            if due<verified: errors.append("legal review due date precedes verification date")
+        except (TypeError,ValueError):
+            errors.append("legal source requires ISO verified_as_of and review_due_at dates")
     return errors
 
 def compile_master_dataset(output_path:Path=DEFAULT_OUTPUT,receipt_path:Path=DEFAULT_RECEIPT,
