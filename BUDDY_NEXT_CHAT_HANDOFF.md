@@ -217,3 +217,14 @@ The existing enabled automation "Daily DreamCo Distillation & Repair" was update
 - Added source-routing tests for Federal Student Aid/WIOA and HUD housing counseling/USDA rural housing, plus Janesville/Rock County funding checks for WEDC and Rock County Community Initiatives.
 - Funding matching now explicitly labels amount suitability `not_assessed_no_verified_instrument_amount_range`; requested amount is not falsely represented as an amount-band match.
 - Added a dataset-family compiler integration test proving funding/advisory candidate JSONL is rejected from approved training datasets until rights, privacy, review and required record fields are satisfied.
+
+
+### Wisconsin official-source expansion — PR #19667
+
+- Added three authoritative source records to `config/watchtower/civic-opportunity-sources.json`, increasing the curated catalog from 70 to 73:
+  - `wedc-programs-directory` — WEDC's full programs directory, covering grants, loans, tax credits and technical assistance.
+  - `wi-dehcr-assistance` — Wisconsin DEHCR county-oriented housing and energy assistance directory.
+  - `wi-rock-2026-community-resource-directory` — official Rock County 2026 community and senior resource directory.
+- The registry version is now 1.4.0 and `last_curated` is 2026-12-16.
+- Tests require all three records and verify that Janesville/Rock County housing and small-business discovery surfaces the new sources.
+- These additions improve source discovery; they do not prove a provider's current intake status or an individual's eligibility.
