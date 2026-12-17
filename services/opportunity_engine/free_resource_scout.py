@@ -91,7 +91,10 @@ def resolve_official_endpoint(resource: dict[str, Any], *, timeout_seconds: int 
     try:
         response = fetch(request, timeout=max(1, min(int(timeout_seconds), 20)))
         try:
-            status = int(getattr(response, "status", response.getcode()))
+            status_value = getattr(response, "status", None)
+            if status_value is None:
+                status_value = response.getcode()
+            status = int(status_value)
             final_url = str(response.geturl())
         finally:
             response.close()
@@ -100,7 +103,9 @@ def resolve_official_endpoint(resource: dict[str, Any], *, timeout_seconds: int 
             raise ValueError("final redirect destination left the reviewed provider domain")
         result["http_status"] = status
         result["resolved_url"] = final_url
-        result["last_checked_at"] = (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+        checked_at = now or datetime.now(timezone.utc)
+        checked_at = checked_at.replace(tzinfo=timezone.utc) if checked_at.tzinfo is None else checked_at.astimezone(timezone.utc)
+        result["last_checked_at"] = checked_at.isoformat().replace("+00:00", "Z")
         result.pop("resolution_error", None)
         if not 200 <= status < 300:
             result["resolution_error"] = f"official source returned HTTP {status}"
