@@ -109,3 +109,7 @@ Still not complete: a production Google Pub/Sub OIDC webhook verifier/receiver, 
 
 ## Channel-isolated communication personas
 The canonical communication twin settings now accept independent profiles keyed by channel (`email`, `sms`, `messaging`, `voice`, `social`, `dating`). The resolver selects the exact channel profile or the owner's base profile; it does not merge another channel's profile or memory. Social/dating ingestion sources are recognized only behind owner authorization, source consent, and an explicit per-contact read allowlist. Raw message retention remains disabled and ingestion is never training-authorized. This is a policy and profile boundary—not a claim that social or dating provider adapters are installed.
+
+
+## Release evidence rule
+A successful unit or contract workflow proves only the contracts it executes. Promotion requires every required check to complete on the exact PR head, successful migration and database/RLS tests, owner-authorized staging Gmail and Pub/Sub receipts, and a verified supervised worker deployment. Results from an earlier SHA do not certify a later branch head.
