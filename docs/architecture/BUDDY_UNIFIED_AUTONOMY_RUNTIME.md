@@ -10,6 +10,7 @@ inference around the existing DreamCo governed runtime.
 |---|---|---|
 | Durable task queue | `buddy/runtime/proactive_dot_daemon.py` | SQLite idempotency, leases, retries, cancellation, owner approval and worker ownership tests |
 | Background worker loop | `ProactiveDotDaemon` | Bounded supervised worker loop; service manager owns restart policy |
+| Persistent scheduler | `buddy/runtime/proactive_scheduler.py` | SQLite-backed one-shot/interval schedules and idempotent event-trigger enqueue tests |
 | Bot swarm | `buddy/orchestrator/bot_swarm_room.py` | Canonical bot allowlist, capability matching, owner-scoped rooms, handoff limits and evidence-verified JSON artifacts |
 | Meeting copilot | `buddy/orchestrator/meeting_copilot.py` | Explicit participant consent, bounded transcript input, no raw transcript persistence, draft-only action items |
 | Desktop action core | `buddy/desktop/skydive_engine.py` | Active-window scope, stale-focus invalidation, coordinate bounds, policy gate, dry-run default, emergency interrupt and post-action verification |
@@ -42,12 +43,14 @@ inference around the existing DreamCo governed runtime.
 ## Native desktop and provider boundaries
 
 The Python desktop core intentionally requires a host-supplied native backend implementing
-`active_window`, `capture_active_window`, `perform` and `verify`. This repository
-change does not claim that macOS ScreenCaptureKit/Accessibility or Windows UI Automation
-drivers are installed, signed, permission-granted or live-verified on a user's device.
-The backend must enforce OS permission prompts, single-window capture, notification
-masking, secure input exclusions, focus identity and immediate stop behavior. A missing
-or incomplete backend fails closed.
+`active_window` and `capture_active_window`. The separately configured
+`MasterFrontierEngine` sandbox executor must provide the native `perform` and
+`verify` path. This repository change does not claim that macOS
+ScreenCaptureKit/Accessibility or Windows UI Automation drivers are installed, signed,
+permission-granted or live-verified on a user's device. The native backend must enforce
+OS permission prompts, single-window capture, notification masking, secure input
+exclusions, focus identity and immediate stop behavior. A missing or incomplete
+backend fails closed.
 
 The same separation applies to voice capture and meeting providers: the host must supply
 consented audio/transcript streams. The existing `buddy_os/server/duplex_gateway.py`
@@ -64,8 +67,8 @@ benchmarked on the target machine.
 ## Test
 
 ```bash
-python -m compileall -q buddy/desktop buddy/local buddy/orchestrator/bot_swarm_room.py buddy/orchestrator/meeting_copilot.py buddy/runtime/proactive_dot_daemon.py buddy/runtime/notification_gateway.py
-python -m unittest -v tests.test_buddy_unified_autonomy_runtime tests.test_buddy_meeting_notification
+python -m compileall -q buddy/desktop buddy/local buddy/orchestrator/bot_swarm_room.py buddy/orchestrator/meeting_copilot.py buddy/runtime/proactive_dot_daemon.py buddy/runtime/proactive_scheduler.py buddy/runtime/notification_gateway.py
+python -m unittest -v tests.test_buddy_unified_autonomy_runtime tests.test_buddy_meeting_notification tests.test_buddy_proactive_scheduler
 ```
 
 The focused GitHub Actions workflow runs these checks on pull requests and manual
