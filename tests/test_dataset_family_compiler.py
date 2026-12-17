@@ -95,11 +95,11 @@ def test_rejects_duplicate_record_ids_and_boolean_division_ids(tmp_path):
     _config(config)
     source = tmp_path / "input.jsonl"
     source.write_text(
-        "\\n".join([
+        "\n".join([
             json.dumps(_row(record_id="same", prompt="Explain queues", response="A queue is a first-in, first-out structure for ordered work processing.")),
             json.dumps(_row(record_id="same", prompt="Explain trees", response="A tree is a hierarchical data structure with parent and child nodes.")),
             json.dumps({**_row(record_id="bool-division"), "division_id": True}),
-        ]) + "\\n",
+        ]) + "\n",
         encoding="utf-8",
     )
     receipt = compile_families([source], tmp_path / "out", config_path=config)
