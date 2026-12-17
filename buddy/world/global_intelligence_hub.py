@@ -316,9 +316,16 @@ class BuddyGlobalIntelligenceHub:
 
     def _cache_get(self, key: str) -> Any | None:
         with self._db() as db:
-            row = db.execute("SELECT payload_json,expires_at FROM intel_cache WHERE cache_key=?", (key,)).fetchone()
+            row = db.execute(
+                "SELECT payload_json,expires_at FROM intel_cache WHERE cache_key=?",
+                (key,),
+            ).fetchone()
         if row and row["expires_at"] > _utc_now():
-            return json.loads(row["payload_json"])
+            try:
+                return json.loads(row["payload_json"])
+            except (TypeError, ValueError):
+                with self._db() as db:
+                    db.execute("DELETE FROM intel_cache WHERE cache_key=?", (key,))
         return None
 
     def _cache_put(self, key: str, value: Any, ttl_hours: int) -> None:
