@@ -64,52 +64,59 @@ def test_root_cause_does_not_treat_approval_gate_as_code_failure() -> None:
     assert root_cause(pr, "") == ["blocked_workflow_approval"]
 
 
-def test_pytest_gate_keeps_runner_temp_dirs_outside_source_snapshot(tmp_path: Path, monkeypatch) -> None:
-    real_run = subprocess.run
+def test_pytest_gate_uses_network_disabled_read_only_container(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("BUDDY_TEST_SANDBOX_IMAGE", "buddy-test:unit")
+    calls = []
 
-    def fake_run(args, *positional, **kwargs):
-        if args[:3] == [sys.executable, "-m", "pytest"]:
-            env = kwargs["env"]
-            cwd = Path(kwargs["cwd"]).resolve()
-            assert not Path(env["HOME"]).resolve().is_relative_to(cwd)
-            assert not Path(env["TMPDIR"]).resolve().is_relative_to(cwd)
-            if "--collect-only" in args:
-                return subprocess.CompletedProcess(args, 0, "1 test collected", "")
-            return subprocess.CompletedProcess(args, 0, "1 passed", "")
-        return real_run(args, *positional, **kwargs)
+    def fake_run(args, **kwargs):
+        calls.append((args, kwargs))
+        if "--collect-only" in args:
+            return subprocess.CompletedProcess(args, 0, "1 test collected", "")
+        return subprocess.CompletedProcess(args, 0, "1 passed", "")
 
     monkeypatch.setattr(subprocess, "run", fake_run)
     (tmp_path / "sample.py").write_text("VALUE = 1", encoding="utf-8")
     passed, output, count, passed_count, skipped_count = pytest_gate(tmp_path)
     assert passed
-    assert count == 1
-    assert passed_count == 1
-    assert skipped_count == 0
-    assert "1 passed" in output
+    assert (count, passed_count, skipped_count) == (1, 1, 0)
+    assert len(calls) == 2
+    command, kwargs = calls[0]
+    assert command[:3] == ["docker", "run", "--rm"]
+    assert "--network=none" in command
+    assert "--read-only" in command
+    assert "--cap-drop=ALL" in command
+    assert "--security-opt=no-new-privileges" in command
+    assert "--pids-limit=256" in command
+    assert "--memory=6g" in command
+    assert "--mount" in command
+    mount = command[command.index("--mount") + 1]
+    assert mount.endswith(",readonly")
+    assert command[-4:] == ["python", "-m", "pytest", "--collect-only"] or "--collect-only" in command
+    assert set(kwargs["env"]).issubset({"PATH", "LANG", "LC_ALL"})
+    assert "BUDDY_HEALER_TOKEN" not in kwargs["env"]
+    assert "GITHUB_TOKEN" not in kwargs["env"]
+
+
+def test_pytest_gate_fails_closed_without_sandbox_image(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.delenv("BUDDY_TEST_SANDBOX_IMAGE", raising=False)
+    passed, output, count, passed_count, skipped_count = pytest_gate(tmp_path)
+    assert not passed
+    assert "SANDBOX_IMAGE_REQUIRED" in output
+    assert (count, passed_count, skipped_count) == (0, 0, 0)
 
 
 def test_pytest_gate_rejects_empty_collection(tmp_path: Path, monkeypatch) -> None:
-    real_run = subprocess.run
+    monkeypatch.setenv("BUDDY_TEST_SANDBOX_IMAGE", "buddy-test:unit")
 
-    def fake_run(args, *positional, **kwargs):
-        if args[:3] == [sys.executable, "-m", "pytest"]:
-            assert set(kwargs["env"]).issubset({
-                "PATH", "HOME", "TMPDIR", "TEMP", "TMP", "LANG", "LC_ALL",
-                "PYTHONDONTWRITEBYTECODE",
-            })
-            return subprocess.CompletedProcess(args, 5, "no tests ran", "")
-        return real_run(args, *positional, **kwargs)
+    def fake_run(args, **kwargs):
+        return subprocess.CompletedProcess(args, 5, "no tests ran", "")
 
     monkeypatch.setattr(subprocess, "run", fake_run)
-    (tmp_path / "sample.py").write_text("VALUE = 1\n", encoding="utf-8")
+    (tmp_path / "sample.py").write_text("VALUE = 1\\n", encoding="utf-8")
     passed, output, count, passed_count, skipped_count = pytest_gate(tmp_path)
     assert not passed
-    assert count == 0
-    assert passed_count == 0
-    assert skipped_count == 0
+    assert (count, passed_count, skipped_count) == (0, 0, 0)
     assert "TEST_COLLECTION_FAILED" in output
-
-
 
 def test_root_cause_classifies_mainline_drift() -> None:
     pr = {"merge_conflict": False, "blocked_checks": [], "behind_main_by": 7}
@@ -283,14 +290,12 @@ def test_format_python_files_skips_non_python_changes(monkeypatch, tmp_path) -> 
 
 
 def test_pytest_gate_rejects_all_skipped_test_runs(tmp_path: Path, monkeypatch) -> None:
-    real_run = subprocess.run
+    monkeypatch.setenv("BUDDY_TEST_SANDBOX_IMAGE", "buddy-test:unit")
 
-    def fake_run(args, *positional, **kwargs):
-        if args[:3] == [sys.executable, "-m", "pytest"]:
-            if "--collect-only" in args:
-                return subprocess.CompletedProcess(args, 0, "4 tests collected", "")
-            return subprocess.CompletedProcess(args, 0, "4 skipped in 0.01s", "")
-        return real_run(args, *positional, **kwargs)
+    def fake_run(args, **kwargs):
+        if "--collect-only" in args:
+            return subprocess.CompletedProcess(args, 0, "4 tests collected", "")
+        return subprocess.CompletedProcess(args, 0, "4 skipped in 0.01s", "")
 
     monkeypatch.setattr(subprocess, "run", fake_run)
     (tmp_path / "sample.py").write_text("VALUE = 1\\n", encoding="utf-8")
