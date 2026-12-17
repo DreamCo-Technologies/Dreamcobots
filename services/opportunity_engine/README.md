@@ -76,7 +76,9 @@ PYTHONPATH=. python -m unittest discover -s tests -p 'test_travel_savings.py' -v
 - `POST /api/run`: run authorized discovery and resource refresh.
 - `POST /api/opportunities/evaluate`: evidence evaluation and persistence. The public bridge strips all caller-supplied demand/commitment/payment proof, so it cannot promote beyond `signal` until independent proof adapters are connected.
 - `POST /api/opportunities/:ideaId/sales-preview`: create a pending, owner-reviewable DreamPayments sales packet.
-- `POST /api/travel/compare`: compare caller-supplied estimates; does not fetch live fares.
+- `POST /api/travel/flights/search`: live Duffel flight offers with expiry, operating-carrier names, baggage allowance and separately priced available services. Search only; no booking.
+- `GET /api/travel/flights/offers/:offerId/refresh`: re-fetch current offer and optional services before a traveler decides; no booking.
+- `POST /api/travel/compare`: compare caller-supplied estimates; Duffel fare-only offers are not eligible for all-in comparison until baggage, seat, payment, transfer, hotel, and other trip costs are priced.
 - `POST /api/travel/proposals`: calculate a draft package; never books or charges.
 
 ### Production environment
