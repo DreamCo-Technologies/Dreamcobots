@@ -30,9 +30,20 @@ jobs:
         run: |
           python3 -m unittest tests.test_markdown_knowledge_base tests.test_markdown_knowledge_base_validator -v
           python3 scripts/validate_markdown_knowledge_base.py
-      - name: Verify lossless Markdown requirements audit coverage
+      - name: Regenerate Markdown requirements audit snapshot
+        run: python3 tools/refresh_markdown_requirements_audit.py
+      - name: Upload regenerated Markdown requirements audit
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: markdown-requirements-audit-${{ github.run_id }}
+          path: |
+            config/markdown-requirements-audit.json
+            website/data/markdown-requirements-audit.json
+          if-no-files-found: error
+      - name: Require committed Markdown requirements audit snapshot
         run: |
-          python3 tools/refresh_markdown_requirements_audit.py --check
+          git diff --exit-code -- config/markdown-requirements-audit.json website/data/markdown-requirements-audit.json
           python3 tools/validate_markdown_requirements_audit.py
           python3 -m unittest tests.test_markdown_requirements_audit tests.test_markdown_requirements_audit_refresh
       - name: Test classification and evidence rules
