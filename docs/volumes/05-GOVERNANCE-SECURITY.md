@@ -50,6 +50,15 @@ The current creator release flags are documented as false:
 
 Do not enable them based on merged code alone. The handoff requires exact-head CI, KMS/identity and vault-rotation drills, payment dispute/refund webhook verification, legal review, biometric consent/publicity-rights review, and security approval.
 
+## Funding and advisory compliance supplement
+
+- Capital matching uses only explicitly consented profile fields and labels scores as heuristic fit, never eligibility or approval probability.
+- Loan and factor-cost calculators disclose assumptions; factor-rate estimates are not mislabeled APR.
+- Legal, consulting, broker, mentor and teacher modes carry domain-specific disclosures and prohibited-act boundaries.
+- NDA/MSA/SOW/deal documents require supplied facts and human/professional review; no filing, signature, brokerage, funds handling or transaction is performed.
+- Funding/advisory API factories require an injected authenticated principal. Do not mount them with a global admin token or caller-supplied identity.
+- Training Q&A remains candidate-only until source rights, privacy, human approval, target mapping and explicit training permissions are verified.
+
 ## Duplicate/conflict register
 
 | Cluster | Similar/overlapping controls | Resolution |
