@@ -51,7 +51,7 @@ In Model Lab, select the local/open-weight route and provider Ollama. Set the mi
 | GitHub Pages UI preview | Testable; no model/provider call |
 | Local specialist matching and task packet | Planning preview only |
 | Authenticated conversation list/create/get | Wired to existing backend APIs |
-| Authenticated streaming chat client | Wired to existing SSE API |
+| Authenticated streaming chat client | Wired to existing SSE API; safe Markdown and lightweight code-token highlighting |
 | Local Ollama inference adapter | Implemented in server routes; loopback-only, digest-verified, configuration required |
 | Model-specific quality gate | Fails closed unless benchmark evidence exists or owner sets floor to zero |
 | Open-source license verification | Not yet complete |
