@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 from buddy.finance.capital_funding_engine import BuddyCapitalFundingEngine
+from buddy.finance.proposal_generator import BuddyProposalGenerator
 from buddy.persona.custom_persona_studio import AuthenticatedPrincipal
 from buddy.resources.human_resource_navigator import discover_resources
 
@@ -60,6 +61,13 @@ class EquityCostRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class ProposalDraftRequest(BaseModel):
+    proposal_type: str = Field(min_length=1, max_length=32)
+    facts: dict[str, Any]
+
+    model_config = ConfigDict(extra="forbid")
+
+
 class ResourceSearchRequest(BaseModel):
     need: str = Field(min_length=2, max_length=500)
     state_code: str | None = Field(default=None, min_length=2, max_length=2)
@@ -80,6 +88,7 @@ def create_funding_router(*, principal_dependency: Callable) -> APIRouter:
         tags=["Buddy Capital and Human Resources"],
     )
     engine = BuddyCapitalFundingEngine()
+    proposal_generator = BuddyProposalGenerator()
 
     def _check(principal: AuthenticatedPrincipal) -> None:
         if not isinstance(principal, AuthenticatedPrincipal):
@@ -165,6 +174,20 @@ def create_funding_router(*, principal_dependency: Callable) -> APIRouter:
                 request.pre_money_valuation_usd,
                 request.investment_usd,
                 request.founder_ownership_pct,
+            )
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @router.post("/proposals/draft")
+    def draft_proposal(
+        request: ProposalDraftRequest,
+        principal: AuthenticatedPrincipal = Depends(principal_dependency),
+    ):
+        _check(principal)
+        try:
+            return proposal_generator.generate(
+                request.proposal_type,
+                request.facts,
             )
         except (TypeError, ValueError) as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
