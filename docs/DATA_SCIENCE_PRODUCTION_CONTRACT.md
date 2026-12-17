@@ -33,3 +33,19 @@ Freshness bands are disclosure conventions, not claims about provider publicatio
 ## Verification boundary
 
 Offline quality tests are deterministic and do not prove upstream availability, legal reuse rights, completeness of provider data, or production deployment safety. All such claims require separate evidence.
+
+
+## General dataset quality (separate from observation quality)
+
+The Global Intelligence observation validator is intentionally record-oriented. General tabular datasets use the complementary offline profiler at `buddy/data_science/quality.py` with contract schema `dreamco.data_quality_contract.v1`.
+
+- Example: `config/data-science-quality-contract.example.json`.
+- Regression tests: `tests/test_data_science_quality.py`.
+- Operator guide: `docs/DATA_SCIENCE_RUNTIME.md`.
+- Required CI target: `make test-data-science`, included by `make test-all`.
+
+The CSV profiler checks declared required-field completeness, composite primary-key uniqueness, row shape, numeric parseability/ranges and optional timezone-aware freshness. It emits source/contract hashes and value-redacted summaries. It is offline, bounded and read-only. It is not a substitute for provider observation validation, rights/consent review, training-split isolation, model evaluation, authenticated connectors or production release approval.
+
+## Data Scientist agent status
+
+`bots/data-scientist.md` remains `Production ready: False`. The two quality components are narrow offline capabilities, not an end-to-end data science service. Model building, prediction, feature engineering, experiment analysis, anomaly detection, visualization/report automation, authenticated data adapters, tenant isolation, audit receipts and deployment telemetry require separate implementations and evidence.
