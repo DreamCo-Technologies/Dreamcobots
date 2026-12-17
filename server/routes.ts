@@ -5546,7 +5546,9 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
           res.json({ connected: true, tokenValid: false, repo: { name: repo.full_name, stars: repo.stargazers_count, forks: repo.forks_count, description: repo.description, url: repo.html_url, defaultBranch: repo.default_branch }, pullRequests: [] });
           return;
         }
-      } catch {}
+      } catch {
+        console.warn("[github/status] unauthenticated public fallback failed");
+      }
       // Return graceful 200 so frontend shows "offline" state rather than crashing
       res.json({ connected: false, error: e.message?.replace(/ghp_[a-zA-Z0-9]+|ghs_[a-zA-Z0-9]+/, "***") ?? "GitHub token not configured" });
     }
@@ -5575,11 +5577,15 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
       const { pushAllBotsToGitHub, pushFile, buildMasterReadme } = await import("./github-sync");
       const bots = await storage.listBotProfiles();
       const result = await pushAllBotsToGitHub(bots);
-      // push master README after all bots
+      const errors = [...result.errors];
+      // Push the master README after all bot files; preserve any partial failure.
       try {
         await pushFile("README.md", buildMasterReadme(bots, result.byLang), "docs: update master README from Empire OS");
-      } catch {}
-      res.json({ success: true, pushed: result.pushed, errors: result.errors.slice(0, 20), byLang: result.byLang, total: bots.length });
+      } catch {
+        errors.push("README update failed after bot files were processed");
+        console.warn("[github/push-all] master README update failed");
+      }
+      res.json({ success: true, pushed: result.pushed, errors: errors.slice(0, 20), byLang: result.byLang, total: bots.length });
     } catch (e: any) {
       res.status(500).json({ success: false, error: e.message });
     }
@@ -5878,7 +5884,9 @@ Return ONLY valid JSON with this exact shape:
           res.json({ connected: true, tokenValid: false, pullRequests: prs.map((pr: any) => ({ id: pr.number, title: pr.title, state: pr.state, url: pr.html_url, createdAt: pr.created_at, author: pr.user?.login })) });
           return;
         }
-      } catch {}
+      } catch {
+        console.warn("[github/pull-requests] unauthenticated public fallback failed");
+      }
       res.json({ connected: false, pullRequests: [], error: e.message });
     }
   });
@@ -5910,7 +5918,9 @@ Return ONLY valid JSON with this exact shape:
           res.json({ tree: contents.map((f: any) => ({ path: f.name, type: f.type === "dir" ? "tree" : "blob", size: f.size, html_url: f.html_url })), truncated: false, total: contents.length });
           return;
         }
-      } catch {}
+      } catch {
+        console.warn("[github/repo-tree] unauthenticated public fallback failed");
+      }
       res.json({ tree: [], error: e.message });
     }
   });
