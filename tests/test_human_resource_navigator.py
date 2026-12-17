@@ -17,13 +17,16 @@ def test_canonical_registry_loads_unique_https_sources():
     rows = load_source_catalog(
         ROOT / "config/watchtower/civic-opportunity-sources.json"
     )
-    assert len(rows) >= 73
+    assert len(rows) >= 76
     source_ids = {row["source_id"] for row in rows}
     assert len(source_ids) == len(rows)
     assert {
         "wedc-programs-directory",
         "wi-dehcr-assistance",
         "wi-rock-2026-community-resource-directory",
+        "lsc-legal-aid-directory",
+        "wi-courts-self-help-center",
+        "wi-law-library-legal-assistance",
     } <= source_ids
     assert all(row["url"].startswith("https://") for row in rows)
 
@@ -165,3 +168,17 @@ def test_current_wisconsin_funding_and_human_assistance_directories_are_indexed(
     assert "wedc-small-business" in business_ids
     assert "wi-dehcr-assistance" in housing_ids
     assert "wi-rock-2026-community-resource-directory" in housing_ids
+
+
+
+def test_legal_aid_routes_to_national_and_wisconsin_official_directories():
+    result = discover_resources(
+        need="legal aid",
+        state_code="WI",
+        jurisdiction_id="US-WI-ROCK-JANESVILLE",
+    )
+    source_ids = {row["source_id"] for row in result["matched_sources"]}
+
+    assert "lsc-legal-aid-directory" in source_ids
+    assert "wi-courts-self-help-center" in source_ids
+    assert "wi-law-library-legal-assistance" in source_ids
