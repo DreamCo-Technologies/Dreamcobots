@@ -29,7 +29,7 @@ function readPublishedGlobal(path: string, globalName: string): unknown {
   execFileSync(process.execPath, ["--check", path], { stdio: "pipe" });
   const prefix = `window.${globalName}=`;
   assert.ok(source.startsWith(prefix), `published data must assign window.${globalName}`);
-  return JSON.parse(source.slice(prefix.length).replace(/;\\s*$/, ""));
+  return JSON.parse(source.slice(prefix.length).replace(/;\s*$/, ""));
 }
 
 test("DreamSearch indexes the complete routed fleet and reference catalogs", () => {
