@@ -27,7 +27,7 @@ npm run scan
 npm start
 \`\`\`
 
-Configure authorized sources in \`money_os/config/opportunity_sources.runtime.json\`. Supported source types are RSS/Atom, mapped JSON, SAM.gov, Grants.gov, USAJOBS and YouTube public channel metadata. Set the documented environment credentials; never commit them. Example sources ship disabled and must be deliberately enabled. The YouTube adapter reads public metadata, not transcripts or private account data.
+Configure authorized sources in \`money_os/config/opportunity_sources.runtime.json\`. Supported source types are RSS/Atom, mapped JSON, SAM.gov, Grants.gov, USAJOBS and YouTube public channel metadata. Set the documented environment credentials; never commit them. The public Grants.gov source is enabled by default; SAM.gov, USAJOBS, and YouTube remain disabled until credentials, terms, and eligibility rules are configured and reviewed. The YouTube adapter reads public metadata, not transcripts or private account data.
 
 \`POST /api/run\` runs one read-only scan; \`GET /api/opportunities\` returns persisted discoveries. Set \`MONEY_OS_API_TOKEN\` for bearer authentication; production refuses discovery runs without it. A persistent scheduler/worker is still required for recurring scans; this API does not claim to run continuously.
 
