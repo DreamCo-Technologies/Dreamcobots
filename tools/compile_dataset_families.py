@@ -326,6 +326,26 @@ def compile_families(
                 pass
 
     rejection_counts = Counter(reason for item in rejected for reason in item["reasons"])
+    compiled_rows = [row for rows in buckets.values() for row in rows]
+    configured_domains = sorted({domain for domains in families.values() for domain in domains})
+    populated_domains = sorted({row["domain"] for row in compiled_rows})
+    populated_divisions = sorted({row["division_id"] for row in compiled_rows})
+    quality_summary = {
+        "domain_record_counts": dict(sorted(Counter(row["domain"] for row in compiled_rows).items())),
+        "division_record_counts": dict(sorted(Counter(str(row["division_id"]) for row in compiled_rows).items(), key=lambda item: int(item[0]))),
+        "difficulty_record_counts": dict(sorted(Counter(row["difficulty"] for row in compiled_rows).items())),
+        "source_kind_record_counts": dict(sorted(Counter(str(row.get("source_kind", "UNKNOWN")) for row in compiled_rows).items())),
+        "commercial_use_permission_counts": {
+            "allowed": sum(row.get("commercial_use_permission") is True for row in compiled_rows),
+            "not_allowed": sum(row.get("commercial_use_permission") is False for row in compiled_rows),
+        },
+        "configured_domain_count": len(configured_domains),
+        "domains_with_records": populated_domains,
+        "domains_without_records": sorted(set(configured_domains) - set(populated_domains)),
+        "divisions_with_records": populated_divisions,
+        "divisions_without_records": sorted(set(range(1, 66)) - set(populated_divisions)),
+        "split_policy": "NOT_ASSIGNED_BY_FAMILY_COMPILER; downstream training must create and verify separate train/validation/holdout splits.",
+    }
     receipt = {
         "schema": "dreamco.dataset_family_compile_receipt.v1",
         "compiler": "tools/compile_dataset_families.py",
@@ -336,6 +356,7 @@ def compile_families(
         "families_defined": len(families),
         "families_with_output": len({item["family_id"] for item in outputs}),
         "output_datasets": outputs,
+        "quality_summary": quality_summary,
         "accepted_unique_records": sum(item["records"] for item in outputs),
         "duplicate_records_skipped": duplicate_count,
         "rejected_records": len(rejected),
