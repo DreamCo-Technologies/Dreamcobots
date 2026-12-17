@@ -35,6 +35,12 @@ class OpportunityBridgeTests(unittest.TestCase):
         self.assertTrue(result["ok"])
         self.assertEqual(result["resources"], [])
 
+    def test_role_matching_returns_archetypes_not_vacancies(self):
+        result = handle({"operation": "match_roles", "title": "travel itinerary designer", "description": "create family vacation guides"})
+        self.assertTrue(result["ok"])
+        self.assertTrue(any(item["role_id"] == "travel_itinerary_designer" for item in result["matches"]))
+        self.assertTrue(all(item["availability_status"] == "catalogued_not_a_live_opening" for item in result["matches"]))
+
     def test_role_catalog_is_exposed_as_archetypes(self):
         result = handle({"operation": "list_roles"})
         self.assertTrue(result["ok"])
