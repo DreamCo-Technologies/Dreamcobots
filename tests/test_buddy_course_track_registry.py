@@ -99,10 +99,13 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
             if lesson.track_id == "autonomous-money"
         ]
         self.assertEqual(len(lessons), 24)
-        self.assertEqual(
-            {lesson.lesson_id.split("-")[0] for lesson in lessons},
-            {"mon"},
-        )
+        expected_module_ids = {
+            "mon-101", "mon-201", "mon-301", "mon-401", "mon-501", "mon-601"
+        }
+        module_ids = ["-".join(lesson.lesson_id.split("-")[:2]) for lesson in lessons]
+        self.assertEqual(set(module_ids), expected_module_ids)
+        self.assertEqual({module_id: module_ids.count(module_id) for module_id in expected_module_ids},
+                         {module_id: 4 for module_id in expected_module_ids})
         self.assertTrue(all(not lesson.learner_visible for lesson in lessons))
         self.assertTrue(all(lesson.review_status == "review_required" for lesson in lessons))
         self.assertTrue(all(
