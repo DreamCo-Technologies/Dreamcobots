@@ -100,6 +100,8 @@ class BuddyGlobalIntelligenceHub:
         db_path: str | Path = DEFAULT_DB,
         *,
         json_fetcher: Callable[..., Any] = _http_json,
+        location_sealer: Callable[[dict[str, Any]], str] | None = None,
+        location_opener: Callable[[str], dict[str, Any]] | None = None,
     ) -> None:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -108,6 +110,8 @@ class BuddyGlobalIntelligenceHub:
         except OSError:
             pass
         self._fetch = json_fetcher
+        self._location_sealer = location_sealer
+        self._location_opener = location_opener
         self._init_db()
         if self.db_path.exists():
             try:
@@ -120,6 +124,7 @@ class BuddyGlobalIntelligenceHub:
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys=ON")
         db.execute("PRAGMA busy_timeout=15000")
+        db.execute("PRAGMA secure_delete=ON")
         return db
 
     def _init_db(self) -> None:
@@ -145,6 +150,7 @@ class BuddyGlobalIntelligenceHub:
                     relation_label TEXT NOT NULL, consent_granted INTEGER NOT NULL DEFAULT 0,
                     consent_updated_at TEXT, last_lat REAL, last_lon REAL, last_city TEXT,
                     battery_pct INTEGER, sos_active INTEGER NOT NULL DEFAULT 0, updated_at TEXT,
+                    location_envelope TEXT,
                     PRIMARY KEY(tenant_id, circle_id, member_id),
                     FOREIGN KEY(tenant_id, circle_id) REFERENCES family_circles(tenant_id, circle_id)
                     ON DELETE CASCADE
@@ -152,7 +158,7 @@ class BuddyGlobalIntelligenceHub:
                 CREATE TABLE IF NOT EXISTS circle_geofences(
                     tenant_id TEXT NOT NULL, circle_id TEXT NOT NULL, fence_id TEXT NOT NULL,
                     label TEXT NOT NULL, center_lat REAL NOT NULL, center_lon REAL NOT NULL,
-                    radius_miles REAL NOT NULL,
+                    radius_miles REAL NOT NULL, center_envelope TEXT,
                     PRIMARY KEY(tenant_id, circle_id, fence_id),
                     FOREIGN KEY(tenant_id, circle_id) REFERENCES family_circles(tenant_id, circle_id)
                     ON DELETE CASCADE
@@ -168,6 +174,44 @@ class BuddyGlobalIntelligenceHub:
                     event_type TEXT NOT NULL, created_at TEXT NOT NULL
                 );
             """)
+            member_columns = {row["name"] for row in db.execute("PRAGMA table_info(circle_members)")}
+            if "location_envelope" not in member_columns:
+                db.execute("ALTER TABLE circle_members ADD COLUMN location_envelope TEXT")
+            fence_columns = {row["name"] for row in db.execute("PRAGMA table_info(circle_geofences)")}
+            if "center_envelope" not in fence_columns:
+                db.execute("ALTER TABLE circle_geofences ADD COLUMN center_envelope TEXT")
+
+            # Legacy plaintext location records are deliberately purged on migration.
+            # New records are written only as host-sealed authenticated envelopes.
+            db.execute("""UPDATE circle_members SET last_lat=NULL,last_lon=NULL,last_city=NULL,
+                battery_pct=NULL,sos_active=0,updated_at=NULL WHERE location_envelope IS NULL""")
+            db.execute("""UPDATE circle_geofences SET center_lat=0.0,center_lon=0.0
+                WHERE center_envelope IS NULL""")
+            db.execute("DELETE FROM circle_geofence_state")
+
+    def _seal_location(self, payload: dict[str, Any]) -> str:
+        if not callable(self._location_sealer) or not callable(self._location_opener):
+            raise GlobalHubError("Family location encryption is not configured; location-sharing operations are disabled.")
+        try:
+            envelope = self._location_sealer(payload)
+        except Exception as exc:
+            raise GlobalHubError("Family location encryption failed; no location was stored.") from exc
+        if not isinstance(envelope, str) or not envelope.startswith("enc:v1:") or len(envelope) > 16_384:
+            raise GlobalHubError("Location sealer must return a bounded enc:v1 authenticated envelope.")
+        return envelope
+
+    def _open_location(self, envelope: str | None) -> dict[str, Any] | None:
+        if envelope is None:
+            return None
+        if not callable(self._location_opener) or not envelope.startswith("enc:v1:"):
+            raise GlobalHubError("Stored family location cannot be decrypted by the configured key provider.")
+        try:
+            payload = self._location_opener(envelope)
+        except Exception as exc:
+            raise GlobalHubError("Stored family location authentication/decryption failed.") from exc
+        if not isinstance(payload, dict):
+            raise GlobalHubError("Decrypted family location has an invalid payload.")
+        return payload
 
     def _cache_get(self, key: str) -> Any | None:
         with self._connect() as db:
@@ -442,7 +486,8 @@ class BuddyGlobalIntelligenceHub:
         now = _utc_now()
         with self._connect() as db:
             cur = db.execute("""UPDATE circle_members SET consent_granted=0,consent_updated_at=?,
-                last_lat=NULL,last_lon=NULL,last_city=NULL,battery_pct=NULL,sos_active=0,updated_at=NULL
+                last_lat=NULL,last_lon=NULL,last_city=NULL,battery_pct=NULL,sos_active=0,
+                updated_at=NULL,location_envelope=NULL
                 WHERE tenant_id=? AND circle_id=? AND member_id=? AND member_user_id=?""",
                 (now, tenant_id, circle_id, member_id, member_user_id))
             if cur.rowcount != 1:
@@ -465,8 +510,11 @@ class BuddyGlobalIntelligenceHub:
                              (tenant_id, circle_id)).fetchone()
             if not row or row["owner_user_id"] != owner_user_id:
                 raise PermissionError("Only the authenticated circle owner may create geofences.")
-            db.execute("INSERT OR REPLACE INTO circle_geofences VALUES(?,?,?,?,?,?,?)",
-                       (tenant_id, circle_id, fence_id, label, lat, lon, float(radius_miles)))
+            center_envelope = self._seal_location({"lat": lat, "lon": lon})
+            db.execute("""INSERT OR REPLACE INTO circle_geofences
+                (tenant_id,circle_id,fence_id,label,center_lat,center_lon,radius_miles,center_envelope)
+                VALUES(?,?,?,?,0.0,0.0,?,?)""",
+                (tenant_id, circle_id, fence_id, label, float(radius_miles), center_envelope))
         return {"fence_id": fence_id, "label": label, "radius_miles": float(radius_miles)}
 
     def update_member_location(self, tenant_id: str, member_user_id: str, circle_id: str,
@@ -480,38 +528,55 @@ class BuddyGlobalIntelligenceHub:
         city = city.strip()[:120]
         now = _utc_now()
         with self._connect() as db:
-            member = db.execute("""SELECT display_name FROM circle_members
+            member = db.execute("""SELECT display_name,location_envelope FROM circle_members
                 WHERE tenant_id=? AND circle_id=? AND member_id=? AND member_user_id=? AND consent_granted=1""",
                 (tenant_id, circle_id, member_id, member_user_id)).fetchone()
             if not member:
                 raise PermissionError("An active member-side consent grant is required to share location.")
-            db.execute("""UPDATE circle_members SET last_lat=?,last_lon=?,last_city=?,battery_pct=?,
-                sos_active=?,updated_at=? WHERE tenant_id=? AND circle_id=? AND member_id=?""",
-                (lat, lon, city, battery_pct, int(sos_active), now, tenant_id, circle_id, member_id))
+            previous_location = self._open_location(member["location_envelope"])
+            current_location = {
+                "lat": lat, "lon": lon, "city": city, "battery_pct": battery_pct,
+                "sos_active": sos_active, "updated_at": now,
+            }
+            location_envelope = self._seal_location(current_location)
+            db.execute("""UPDATE circle_members SET last_lat=NULL,last_lon=NULL,last_city=NULL,
+                battery_pct=NULL,sos_active=0,updated_at=NULL,location_envelope=?
+                WHERE tenant_id=? AND circle_id=? AND member_id=?""",
+                (location_envelope, tenant_id, circle_id, member_id))
             alerts = []
             if sos_active:
                 alerts.append({"type": "SOS_EMERGENCY", "member": member["display_name"],
                                "message": "A circle member has activated SOS. Contact local emergency services if needed."})
             if battery_pct is not None and battery_pct <= 15:
                 alerts.append({"type": "LOW_BATTERY", "member": member["display_name"], "battery_pct": battery_pct})
-            fences = db.execute("SELECT * FROM circle_geofences WHERE tenant_id=? AND circle_id=?",
-                                (tenant_id, circle_id)).fetchall()
+            fences = db.execute("""SELECT fence_id,label,radius_miles,center_envelope
+                FROM circle_geofences WHERE tenant_id=? AND circle_id=?""",
+                (tenant_id, circle_id)).fetchall()
+            inside_labels = []
             for fence in fences:
-                distance = haversine_miles(lat, lon, fence["center_lat"], fence["center_lon"])
+                center = self._open_location(fence["center_envelope"])
+                if center is None:
+                    raise GlobalHubError("Geofence coordinates are unavailable; configure encrypted storage again.")
+                distance = haversine_miles(lat, lon, center["lat"], center["lon"])
                 inside = distance <= fence["radius_miles"]
-                previous = db.execute("""SELECT is_inside FROM circle_geofence_state
-                    WHERE tenant_id=? AND circle_id=? AND member_id=? AND fence_id=?""",
-                    (tenant_id, circle_id, member_id, fence["fence_id"])).fetchone()
-                if previous is None or bool(previous["is_inside"]) != inside:
-                    event = "GEOFENCE_ARRIVAL" if inside else "GEOFENCE_DEPARTURE"
-                    alerts.append({"type": event, "zone": fence["label"], "distance_miles": round(distance, 2)})
-                db.execute("""INSERT OR REPLACE INTO circle_geofence_state
-                    VALUES(?,?,?,?,?,?)""",
-                    (tenant_id, circle_id, member_id, fence["fence_id"], int(inside), now))
+                if inside:
+                    inside_labels.append(fence["label"])
+                previous_inside = None
+                if previous_location is not None:
+                    previous_inside = haversine_miles(
+                        previous_location["lat"], previous_location["lon"],
+                        center["lat"], center["lon"],
+                    ) <= fence["radius_miles"]
+                if inside and previous_inside is not True:
+                    alerts.append({"type": "GEOFENCE_ARRIVAL", "zone": fence["label"],
+                                   "distance_miles": round(distance, 2)})
+                elif previous_inside is True and not inside:
+                    alerts.append({"type": "GEOFENCE_DEPARTURE", "zone": fence["label"],
+                                   "distance_miles": round(distance, 2)})
             db.execute("INSERT INTO circle_audit(tenant_id,circle_id,actor_user_id,member_id,event_type,created_at) VALUES(?,?,?,?,?,?)",
                        (tenant_id, circle_id, member_user_id, member_id, "location_updated", now))
         return {"status": "updated", "member": member["display_name"], "city": city,
-                "inside_geofences": [f["label"] for f in fences if haversine_miles(lat, lon, f["center_lat"], f["center_lon"]) <= f["radius_miles"]],
+                "inside_geofences": inside_labels,
                 "alerts": alerts, "updated_at": now,
                 "notification_delivery": "not_configured; alerts are returned to the authenticated caller"}
 
@@ -521,12 +586,33 @@ class BuddyGlobalIntelligenceHub:
                                 (tenant_id, circle_id, owner_user_id)).fetchone()
             if not circle:
                 raise PermissionError("Circle not found or not owned by the authenticated user.")
-            members = db.execute("""SELECT member_id,display_name,relation_label,last_lat,last_lon,
-                last_city,battery_pct,sos_active,updated_at FROM circle_members
-                WHERE tenant_id=? AND circle_id=? AND consent_granted=1""",
+            members = db.execute("""SELECT member_id,display_name,relation_label,location_envelope
+                FROM circle_members WHERE tenant_id=? AND circle_id=? AND consent_granted=1""",
                 (tenant_id, circle_id)).fetchall()
-            fences = db.execute("""SELECT fence_id,label,center_lat,center_lon,radius_miles
+            fences = db.execute("""SELECT fence_id,label,radius_miles,center_envelope
                 FROM circle_geofences WHERE tenant_id=? AND circle_id=?""",
                 (tenant_id, circle_id)).fetchall()
+        member_results = []
+        for row in members:
+            location = self._open_location(row["location_envelope"])
+            member_results.append({
+                "member_id": row["member_id"], "display_name": row["display_name"],
+                "relation_label": row["relation_label"],
+                "last_lat": location.get("lat") if location else None,
+                "last_lon": location.get("lon") if location else None,
+                "last_city": location.get("city") if location else None,
+                "battery_pct": location.get("battery_pct") if location else None,
+                "sos_active": location.get("sos_active", False) if location else False,
+                "updated_at": location.get("updated_at") if location else None,
+            })
+        fence_results = []
+        for row in fences:
+            center = self._open_location(row["center_envelope"])
+            fence_results.append({
+                "fence_id": row["fence_id"], "label": row["label"],
+                "center_lat": center.get("lat") if center else None,
+                "center_lon": center.get("lon") if center else None,
+                "radius_miles": row["radius_miles"],
+            })
         return {"circle_id": circle_id, "label": circle["label"], "member_count": len(members),
-                "members": [dict(row) for row in members], "geofences": [dict(row) for row in fences]}
+                "members": member_results, "geofences": fence_results}
