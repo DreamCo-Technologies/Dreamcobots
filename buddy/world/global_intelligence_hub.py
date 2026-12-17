@@ -22,6 +22,15 @@ from buddy.world.data_quality import assess_observation, summarize_observation_q
 
 DEFAULT_DB = Path(os.getenv("BUDDY_WORLD_DB", "data/world/buddy_global_hub.sqlite3"))
 USER_AGENT = "DreamCo-Buddy-GlobalHub/1.0 (+https://dreamco.ai)"
+WB_INDICATOR_UNITS = {
+    "gdp_per_capita_usd": "current US dollars per person",
+    "gni_per_capita_ppp_usd": "current international dollars per person (PPP)",
+    "inflation_annual_pct": "annual percent",
+    "unemployment_pct": "percent of labor force",
+    "life_expectancy_years": "years",
+    "poverty_headcount_pct": "percent of population",
+    "internet_users_pct": "percent of population",
+}
 WB_INDICATORS = {
     "gdp_per_capita_usd": "NY.GDP.PCAP.CD",
     "gni_per_capita_ppp_usd": "NY.GNP.PCAP.PP.CD",
@@ -226,6 +235,11 @@ class BuddyGlobalIntelligenceHub:
         code = _valid_text(country_code, "country_code", 2).upper()
         if not re.fullmatch(r"[A-Z]{2}", code):
             raise GlobalHubError("country_code must be a two-letter ISO code.")
+        cache_key = f"worldbank:{code}"
+        cached = self._cache_get(cache_key)
+        if cached is not None:
+            return cached
+
         values: dict[str, Any] = {}
         for label, indicator in WB_INDICATORS.items():
             url = (f"https://api.worldbank.org/v2/country/{code}/indicator/{indicator}"
@@ -239,7 +253,9 @@ class BuddyGlobalIntelligenceHub:
                     value, year, source="World Bank Open Data", source_url=url
                 )
                 values[label] = {
+                    "indicator_code": indicator,
                     "value": float(value) if quality["value_status"] == "valid" else None,
+                    "unit": WB_INDICATOR_UNITS[label],
                     "year": str(year) if quality["year_status"] == "valid" else None,
                     "source": "World Bank Open Data",
                     "quality": quality,
@@ -248,18 +264,25 @@ class BuddyGlobalIntelligenceHub:
                 quality = assess_observation(
                     None, None, source="World Bank Open Data", source_url=url
                 )
-                quality["status"] = "incomplete"
                 quality["availability"] = "temporarily_unavailable"
                 values[label] = {
-                    "value": None, "year": None, "source": "World Bank Open Data",
-                    "quality": quality, "status": "temporarily_unavailable",
+                    "indicator_code": indicator,
+                    "value": None,
+                    "unit": WB_INDICATOR_UNITS[label],
+                    "year": None,
+                    "source": "World Bank Open Data",
+                    "quality": quality,
+                    "status": "temporarily_unavailable",
                 }
-        return {
+
+        result = {
             "country_code": code,
             "indicators": values,
             "data_quality": summarize_observation_quality(values),
             "note": "Latest available observations; indicator years may differ. Missing values are not imputed.",
         }
+        self._cache_put(cache_key, result, 24)
+        return result
 
     def find_local_facilities(self, lat: float, lon: float, radius_meters: int = 8000) -> dict[str, Any]:
         lat, lon = _coordinates(lat, lon)
