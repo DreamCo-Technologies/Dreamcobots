@@ -21,7 +21,6 @@ CI/CD, workflows, deployment, build systems, runtime, hosting, and developer ope
 - [`.github/copilot-instructions.md`](../../../.github/copilot-instructions.md) — `agent-instructions`; lifecycle intent: `operate`; 4097 bytes
 - [`.github/ISSUE_TEMPLATE/thing-to-fix.md`](../../../.github/ISSUE_TEMPLATE/thing-to-fix.md) — `reference-document`; lifecycle intent: `operate`; 436 bytes
 - [`.github/pull_request_template.md`](../../../.github/pull_request_template.md) — `reference-document`; lifecycle intent: `operate`; 1470 bytes
-- [`.github/PULL_REQUEST_TEMPLATE.md`](../../../.github/PULL_REQUEST_TEMPLATE.md) — `reference-document`; lifecycle intent: `operate`; 1470 bytes
 - [`.github/skills/buddy-duplex-persona/SKILL.md`](../../../.github/skills/buddy-duplex-persona/SKILL.md) — `agent-instructions`; lifecycle intent: `operate`; 2129 bytes
 - [`docs/architecture/BUDDY_FAULT_TOLERANT_DIVISION_RUNTIME.md`](../../../docs/architecture/BUDDY_FAULT_TOLERANT_DIVISION_RUNTIME.md) — `reference-document`; lifecycle intent: `operate`; 2672 bytes
 - [`docs/BUDDY_BUILD_RUNTIME.md`](../../../docs/BUDDY_BUILD_RUNTIME.md) — `reference-document`; lifecycle intent: `operate`; 1573 bytes
