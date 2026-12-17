@@ -40,6 +40,22 @@ def test_truncated_check_run_page_is_incomplete():
     assert classify_pull_request(_pr(), summary, comparison) == "INSPECTION_INCOMPLETE"
 
 
+def test_legacy_commit_status_failures_and_pending_are_included():
+    failed = summarize_check_runs([], 0, {"state": "failure", "total_count": 1,
+        "statuses": [{"context": "legacy-integration", "state": "failure"}]})
+    pending = summarize_check_runs([], 0, {"state": "pending", "total_count": 1,
+        "statuses": [{"context": "legacy-deploy", "state": "pending"}]})
+    comparison = {"behind_by": 0, "ahead_by": 1, "status": "ahead"}
+    assert classify_pull_request(_pr(), failed, comparison) == "FAILED_CHECKS"
+    assert classify_pull_request(_pr(), pending, comparison) == "PENDING_CHECKS"
+
+
+def test_unknown_mergeability_is_not_treated_as_review_complete():
+    summary = summarize_check_runs([{"name": "unit", "status": "completed", "conclusion": "success"}])
+    comparison = {"behind_by": 0, "ahead_by": 1, "status": "ahead"}
+    assert classify_pull_request(_pr(mergeable_state="blocked"), summary, comparison) == "MERGEABILITY_NOT_CONFIRMED"
+
+
 def test_pending_checks_are_never_classified_as_ready():
     summary = summarize_check_runs([
         {"name": "unit", "status": "completed", "conclusion": "success"},
