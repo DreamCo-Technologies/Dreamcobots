@@ -20,7 +20,7 @@ def main() -> int:
 
     hub = BuddyGlobalIntelligenceHub.from_environment(args.database)
     counts = hub.rotate_private_data_envelopes()
-    print(json.dumps({"status": "rotated", "counts": counts}, sort_keys=True))
+    print(json.dumps({"status": "rotated", "counts": counts, "key_usage": hub.private_data_key_usage()}, sort_keys=True))
     return 0
 
 
