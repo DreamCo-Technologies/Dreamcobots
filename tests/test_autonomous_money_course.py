@@ -8,13 +8,16 @@ import tempfile
 import unittest
 
 from buddy.bootcamp.autonomous_money_course import AutonomousMoneyBootcampCourse
-from scripts.export_autonomous_money_course import export_course
+from scripts.export_autonomous_money_course import DEFAULT_JSONL, export_course
 
 
 EXPECTED_CODES = ["MON-101", "MON-201", "MON-301", "MON-401", "MON-501", "MON-601"]
 
 
 class AutonomousMoneyBootcampCourseTests(unittest.TestCase):
+    def test_default_export_is_quarantined_outside_training_ingestion_path(self):
+        self.assertEqual(DEFAULT_JSONL.parts[-3:], ("data", "bootcamp", "candidates")[-3:])
+        self.assertNotIn("training", DEFAULT_JSONL.parts)
     def test_course_has_six_ordered_tiers_and_complete_delegation_contract(self):
         course = AutonomousMoneyBootcampCourse()
         catalog = course.get_course_catalog()
