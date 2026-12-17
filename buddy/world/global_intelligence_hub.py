@@ -846,6 +846,8 @@ class BuddyGlobalIntelligenceHub:
                 (tenant_id, circle_id, member_id, member_user_id)).fetchone()
             if not member:
                 raise PermissionError("An active member-side consent grant is required to share location.")
+            location_context = {"record_type": "location", "tenant_id": tenant_id,
+                                "circle_id": circle_id, "member_id": member_id}
             previous_expiry = member["location_expires_at"]
             if previous_expiry is not None and previous_expiry <= now:
                 previous_location = None
@@ -855,8 +857,6 @@ class BuddyGlobalIntelligenceHub:
                     (tenant_id, circle_id, member_id),
                 )
             else:
-                location_context = {"record_type": "location", "tenant_id": tenant_id,
-                                    "circle_id": circle_id, "member_id": member_id}
                 previous_location = self._open_location(member["location_envelope"], location_context)
             current_location = {
                 "lat": lat, "lon": lon, "city": city, "battery_pct": battery_pct,
