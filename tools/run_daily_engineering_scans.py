@@ -89,8 +89,13 @@ def check_runs(reader: GitHubReader, sha: str) -> list[dict]:
     payload, _headers = reader.get(f"{path}?per_page=100")
     if not isinstance(payload, dict) or not isinstance(payload.get("check_runs"), list):
         raise ScanError("unexpected check-runs response")
-    reader.sources.append({"url": f"{API_ROOT}{path}", "records": len(payload["check_runs"]), "pages": 1, "status": "complete"})
-    return [item for item in payload["check_runs"] if isinstance(item, dict)]
+    check_items = [item for item in payload["check_runs"] if isinstance(item, dict)]
+    total_count = payload.get("total_count", len(check_items))
+    status = "complete" if total_count <= len(check_items) else "truncated"
+    reader.sources.append({"url": f"{API_ROOT}{path}", "records": len(check_items), "pages": 1, "status": status})
+    if status != "complete":
+        reader.errors.append({"source": f"check_runs:{sha}", "error": f"Only {len(check_items)} of {total_count} check-runs were returned."})
+    return check_items
 
 
 def utc_now() -> datetime:
@@ -146,6 +151,9 @@ def run_scan() -> dict:
                 reader.sources.append({"url": f"{API_ROOT}{path}", "records": len(data[name]), "pages": 1, "status": "complete"})
             else:
                 data[name] = reader.collection(path, key)
+                latest_source = reader.sources[-1]
+                source_status[name] = "complete" if latest_source.get("status") == "complete" else "partial"
+                continue
             source_status[name] = "complete"
         except ScanError as exc:
             data[name] = []
