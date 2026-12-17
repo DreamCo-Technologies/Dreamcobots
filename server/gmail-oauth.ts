@@ -664,6 +664,7 @@ export async function claimGmailPubSubEvents(limit = 20, leaseSeconds = 90): Pro
   return withService("gmail_worker", async (client) => {
     await client.query("UPDATE gmail_pubsub_events SET status='failed', lease_expires_at=NULL, last_error_code='lease_attempts_exhausted' WHERE status='leased' AND lease_expires_at < NOW() AND attempts >= 12");
     await client.query("DELETE FROM gmail_pubsub_events WHERE status='processed' AND processed_at < NOW() - INTERVAL '30 days'");
+    await client.query("DELETE FROM gmail_triage_results WHERE created_at < NOW() - INTERVAL '90 days'");
     const result = await client.query<GmailPubSubLease>(
       "WITH eligible_owners AS (\n" +
       " SELECT connection.owner_id FROM gmail_connections AS connection\n" +
