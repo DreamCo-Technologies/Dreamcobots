@@ -49,15 +49,16 @@ export function resolveBuddyLocalModel(
   if (preferences.minimumQuality > 0) {
     throw new BuddyLocalModelError("quality_evidence_required", "The selected quality floor requires a verified model-specific benchmark receipt. Set the floor to zero only if you explicitly accept an unbenchmarked local model.");
   }
-  if (preferences.strategy === "custom") {
-    const localProvider = preferences.preferredProviders.some((provider) => ["ollama", "local open model"].includes(provider.trim().toLowerCase()));
-    if (!localProvider) {
-      throw new BuddyLocalModelError("custom_provider_adapter_required", "The custom provider does not match the implemented local Ollama-compatible adapter.");
-    }
+  const localProviderPreferred = preferences.preferredProviders.some((provider) =>
+    ["ollama", "local open model"].includes(provider.trim().toLowerCase()));
+  if (preferences.strategy === "custom" && !localProviderPreferred) {
+    throw new BuddyLocalModelError("custom_provider_adapter_required", "The custom provider does not match the implemented local Ollama-compatible adapter.");
   }
-  if (preferences.strategy === "open_weight" && preferences.preferredProviders.length
-    && !preferences.preferredProviders.some((provider) => ["ollama", "local open model"].includes(provider.trim().toLowerCase()))) {
+  if (preferences.strategy === "open_weight" && preferences.preferredProviders.length && !localProviderPreferred) {
     throw new BuddyLocalModelError("open_weight_provider_mismatch", "Choose Ollama / Local Open Model for this local adapter.");
+  }
+  if (preferences.strategy === "auto" && preferences.preferredProviders.length && !localProviderPreferred) {
+    throw new BuddyLocalModelError("provider_preference_mismatch", "The saved provider preference does not include the configured local Ollama adapter. No provider fallback was attempted.");
   }
 
   const rawBaseUrl = environment.LOCAL_MODEL_BASE_URL?.trim();
@@ -236,7 +237,6 @@ export async function streamBuddyLocalChat(
   const started = performance.now();
   let assistantText = "";
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
-  let streamFinished = false;
   try {
     const fetcher = options.fetchImpl || fetch;
     await verifyOllamaModel(config, fetcher, controller.signal);
@@ -264,7 +264,7 @@ export async function streamBuddyLocalChat(
         const line = event.split(/\r?\n/).find((part) => part.startsWith("data:"));
         if (!line) continue;
         const data = line.slice(5).trim();
-        if (data === "[DONE]") { finished = true; streamFinished = true; break; }
+        if (data === "[DONE]") { finished = true; break; }
         let payload: any;
         try { payload = JSON.parse(data); } catch { continue; }
         const delta = payload.choices?.[0]?.delta?.content;
