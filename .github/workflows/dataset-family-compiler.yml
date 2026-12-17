@@ -7,6 +7,7 @@ on:
       - "tools/build_training_dataset.py"
       - "config/dreamco-dataset-factory.json"
       - "tests/test_dataset_family_compiler.py"
+      - "docs/BUDDY_DATASET_FACTORY_FAMILY_COMPILER.md"
       - ".github/workflows/dataset-family-compiler.yml"
   push:
     branches: [main]
