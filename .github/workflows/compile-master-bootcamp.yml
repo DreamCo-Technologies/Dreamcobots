@@ -64,6 +64,11 @@ jobs:
               assert [m["role"] for m in row["messages"]]==["system","user","assistant"]
               assert row["rights"]["rights_status"].startswith("APPROVED_")
           assert receipt["training_status"]=="DATASET_COMPILED_NOT_TRAINED"
+          splits=receipt["split_manifest"]
+          assert splits["private_holdout_included"] is False
+          for name, expected in splits["sha256"].items():
+              raw=Path(f"artifacts/bootcamp_splits/{name}.jsonl").read_bytes()
+              assert hashlib.sha256(raw).hexdigest()==expected
           PY
       - uses: actions/upload-artifact@v4
         with:
@@ -72,4 +77,5 @@ jobs:
             data/training/buddy_master_curriculum.jsonl
             artifacts/bootcamp_compile_receipt.json
             artifacts/bootcamp_review_queue.jsonl
+            artifacts/bootcamp_splits/*.jsonl
           if-no-files-found: error

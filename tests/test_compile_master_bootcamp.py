@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from scripts.compile_master_bootcamp_jsonl import compile_master_dataset, deduplicate_records, inspect_canonical_targets, make_record, validate_record
+from scripts.compile_master_bootcamp_jsonl import compile_master_dataset, deduplicate_records, deterministic_splits, find_near_duplicate_pairs, inspect_canonical_targets, make_record, scan_sensitive_text, validate_record
 
 
 def test_compilation_is_reproducible_and_receipted(tmp_path: Path):
@@ -11,6 +11,8 @@ def test_compilation_is_reproducible_and_receipted(tmp_path: Path):
     assert out.read_bytes()==raw
     assert first["output_sha256"]==second["output_sha256"]
     assert len(first["output_sha256"])==64
+    assert len(first["compiler_sha256"])==64
+    assert first["output_file"]==str(out)
     assert first["training_status"]=="DATASET_COMPILED_NOT_TRAINED"
     assert first["model_training_claim"] is False
     assert json.loads(receipt.read_text())["output_sha256"]==first["output_sha256"]
@@ -84,3 +86,41 @@ def test_content_deduplication_is_domain_independent_and_preserves_lineage():
     merged=next(iter(unique.values()))
     assert merged["domain_tags"]==["advisory","finance"]
     assert len(merged["source_lineage"])==2
+
+
+def test_sensitive_data_scan_detects_email_phone_and_common_secrets():
+    findings=scan_sensitive_text("Contact learner@example.com or 608-555-0100; token sk-abcdefghijklmnopqrstuvwxyz123456")
+    assert "possible_email_address" in findings
+    assert "possible_phone_number" in findings
+    assert "possible_secret_or_private_key" in findings
+
+
+def test_near_duplicate_prompts_are_detected_for_review():
+    registry={"src":{"rights_status":"APPROVED_PROPRIETARY","evidence_ref":"rights:near",
+      "reviewed_by":"reviewer","reviewed_at":"2026-12-16"}}
+    first=make_record("engineering","review","Explain the complete production readiness process for validating a software release with reproducible tests and documented evidence.",
+      "Review the build, tests, security controls, and release evidence.","src","engineering.py","c"*64,registry)
+    second=make_record("engineering","review","Explain the complete production readiness process for validating a software release with reproducible tests and documented results.",
+      "Review the build, tests, security controls, and release evidence.","src","engineering.py","c"*64,registry)
+    pairs=find_near_duplicate_pairs([first,second])
+    assert len(pairs)==1
+    assert pairs[0][2]>=0.92
+
+
+def test_deterministic_train_validation_test_split_is_reproducible(tmp_path: Path):
+    registry={"src":{"rights_status":"APPROVED_PROPRIETARY","evidence_ref":"rights:split",
+      "reviewed_by":"reviewer","reviewed_at":"2026-12-16"}}
+    rows=[]
+    for i in range(100):
+        rows.append(make_record("testing",f"split-{i//10}",f"Explain dataset split strategy number {i} in detail.",
+          f"Split strategy {i} assigns examples deterministically by content hash.","src",f"record-{i}.py",f"{i:064x}",registry))
+    first=deterministic_splits(rows,tmp_path/"splits-a")
+    second=deterministic_splits(rows,tmp_path/"splits-b")
+    assert first==second
+    assert sum(first["counts"].values())==100
+    assert first["counts"]["train"]>first["counts"]["validation"]>0
+    assert first["private_holdout_included"] is False
+    assert first["strategy"]=="deterministic_grouped_greedy_80_10_10_v1"
+    assert first["counts"]=={"train":80,"validation":10,"test":10}
+    assert first["group_counts"]=={"total":10,"train":8,"validation":1,"test":1}
+    assert len(list((tmp_path/"splits-a").glob("*.jsonl")))==3

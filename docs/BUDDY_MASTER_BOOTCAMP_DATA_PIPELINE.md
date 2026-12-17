@@ -46,13 +46,26 @@ and provenance before committing curated datasets or starting training.
 
 
 ## Release decision fields
-The compile receipt includes a `dataset_release_status`, `holdout_status`,
-`quality_checks`, and `known_gaps`. A successful compile is not a training
-release. The current pipeline explicitly reports semantic near-duplicate
-analysis, PII/secret scanning, target coverage, and train/validation/test
-partitioning as incomplete until those checks are implemented and evidenced.
-Legal records additionally require ISO `verified_as_of` and `review_due_at`
-dates in the source registry; overdue or undated legal records are quarantined.
+The compile receipt includes a dataset release status, holdout status, quality
+checks, split manifest, and known gaps. The compiler now performs exact
+content-level deduplication, high-similarity prompt screening (token-trigram
+candidate blocking plus normalized sequence similarity), and heuristic
+screening for email addresses, phone numbers, common API-token formats, and
+private-key headers. Suspected sensitive records and near-duplicate prompts are
+quarantined; these heuristics are not a substitute for enterprise DLP or human
+review.
+
+Eligible records receive a deterministic greedy 80/10/10 train/validation/test
+split grouped by domain/subdomain, or by exact repair commit for repair lessons,
+with per-file SHA-256 hashes. This prevents those declared curriculum/incident
+groups from crossing splits, but broader source-family and semantic leakage
+review remains a pretraining gate. This is not a private holdout: per-target
+private holdouts must be independently curated and access-controlled. The receipt
+continues to report advanced semantic leakage analysis, comprehensive PII
+detection, and target-specific coverage as open gates. A successful compile is
+not a training release. Legal records additionally require ISO verified_as_of
+and review_due_at dates in the source registry; overdue or undated legal
+records are quarantined.
 
 
 ## Global intelligence source handling
@@ -62,3 +75,26 @@ geocoding, Overpass, World Bank, travel, or other live endpoints during an
 offline build. Live observations require separate timestamped source records
 and freshness checks; a directory URL is not proof of eligibility or current
 funding availability.
+
+
+## Source registry entry contract
+A reviewer may add an entry only after examining the actual source and the
+applicable rights. Example shape (illustrative only; these values are not
+approval evidence):
+
+```json
+{
+  "rights_status": "APPROVED_PROPRIETARY",
+  "ownership_claim": "DreamCo-authored internal source",
+  "evidence_ref": "internal-review-record:REPLACE_WITH_REAL_ID",
+  "reviewed_by": "REPLACE_WITH_AUTHORIZED_REVIEWER",
+  "reviewed_at": "2026-12-16",
+  "license": "REPLACE_WITH_VERIFIED_LICENSE",
+  "verified_as_of": "2026-12-16",
+  "review_due_at": "2027-01-15"
+}
+```
+
+The compiler checks the presence of the evidence fields and date formats; it
+cannot independently authenticate a reviewer or determine legal ownership.
+That approval remains an accountable human governance decision.
