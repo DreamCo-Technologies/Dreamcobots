@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-import re
 
 from tools.buddy_pr_triage import (
     build_report, classify_pull_request, redact_label, render_markdown,
@@ -152,12 +151,11 @@ def test_missing_or_unconfirmed_mergeability_is_blocked():
 
 def test_workflow_run_successes_do_not_leave_the_workflow_with_zero_jobs():
     workflow = Path(".github/workflows/buddy-pr-read-only-triage.yml").read_text(encoding="utf-8")
-    triage_job = re.search(r"(?ms)^  triage:\\n(.*?)(?=^  [a-zA-Z0-9_-]+:|\\Z)", workflow)
-    assert triage_job is not None
-    assert "if: github.repository == 'DreamCo-Technologies/Dreamcobots'" in triage_job.group(1)
-    assert "workflow_run.conclusion" not in re.search(
-        r"(?ms)^    if:.*$", triage_job.group(1)
-    ).group(0)
+    triage_start = workflow.index("\\n  triage:\\n")
+    steps_start = workflow.index("\\n    steps:\\n", triage_start)
+    job_header = workflow[triage_start:steps_start]
+    assert "if: github.repository == 'DreamCo-Technologies/Dreamcobots'" in job_header
+    assert "workflow_run.conclusion" not in job_header
     assert "Skip successful or self-triggered workflow completion" in workflow
     assert "github.event.workflow_run.conclusion != 'failure'" in workflow
     assert "Buddy Read-Only Pull Request Triage" in workflow
