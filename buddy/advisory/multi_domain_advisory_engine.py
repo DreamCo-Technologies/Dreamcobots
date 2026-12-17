@@ -337,7 +337,8 @@ class BuddyMultiDomainAdvisoryEngine:
             "mandatory_disclosure": spec.disclosure,
             "system_prompt_enforcement": (
                 "PREPEND the mandatory disclosure verbatim before domain-specific "
-                f"output. Enforce prohibited acts and require human review: {spec.disclosure}"
+                "output. Enforce prohibited acts and require human review: "
+                f"{spec.disclosure}"
             ),
             "prohibited_acts": list(spec.prohibited),
             "structured_workflow": plans[key],
