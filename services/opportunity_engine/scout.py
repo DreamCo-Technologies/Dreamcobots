@@ -13,7 +13,7 @@ from urllib.parse import urlparse
 def _http_url(value: Any) -> bool:
     try:
         parsed = urlparse(str(value))
-        return parsed.scheme in ("http", "https") and bool(parsed.netloc)
+        return parsed.scheme == "https" and bool(parsed.hostname) and not parsed.username and not parsed.password and parsed.port in (None, 443)
     except (TypeError, ValueError):
         return False
 
