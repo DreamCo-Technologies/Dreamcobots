@@ -121,7 +121,7 @@ test("conversation storage enforces owner isolation for list, get, messages and 
             COALESCE(NULLIF(${commandCenterRecords.payload}->>'occurrenceCount', '')::integer, 0) + 1,
             'lastSubmittedAt', CURRENT_TIMESTAMP
           )`,
-          updatedAt: new Date(),
+          updatedAt: sql`CURRENT_TIMESTAMP`,
         },
       }),
     );
