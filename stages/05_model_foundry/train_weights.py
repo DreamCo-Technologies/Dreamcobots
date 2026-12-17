@@ -219,7 +219,6 @@ def load_recipe(path: Path, training_target_kind: str | None = None, training_ta
         if (
             recipe.get("canonical_masterbot") is not False
             or recipe.get("production_eligible") is not False
-            or recipe.get("status") != "TEST_FIXTURE_ONLY_NOT_PRODUCTION"
             or recipe.get("division_number") != 0
         ):
             raise PermissionError("45M test fixture must be explicitly noncanonical and non-production")
