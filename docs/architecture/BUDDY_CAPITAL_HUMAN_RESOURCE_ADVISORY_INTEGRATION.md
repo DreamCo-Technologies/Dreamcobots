@@ -90,3 +90,6 @@ A test pass on an earlier commit does not verify a later commit. Record the exac
 The funding router optionally registers `POST /api/buddy/funding/resources/funding-discovery` only when the host injects a real `BuddyGlobalIntelligenceHub` dependency. The endpoint combines the local Watchtower/211 source registry with the Global Hub's government and small-business directory entry points. If no hub dependency is supplied, the endpoint is not registered; it does not return a fake or placeholder success response.
 
 The US directory stack includes Grants.gov, USA.gov benefits, SBA funding programs and Lender Match, SCORE mentoring, SEC adviser disclosure and SBA SBDC resources. The Global Hub currently provides discovery directories, not live offers. Non-US results are explicitly unverified discovery leads; international country-specific official-source coverage remains unestablished.
+
+
+The navigator's need-to-lane routing is constrained to the seven lanes that actually exist in the authoritative 70-source registry. Tests reject phantom/unregistered lanes and verify that education searches surface Federal Student Aid/WIOA while housing-finance searches surface HUD counseling and USDA Rural Housing. The source catalog remains a curated lead set, not an exhaustive provider inventory.
