@@ -50,13 +50,15 @@ test("Gmail routes reuse Buddy's signed OAuth identity and same-origin mutation 
   assert.ok(routesSource.includes("registerGmailOAuthRoutes(app)"));
   assert.ok(moduleSource.includes("sendScopeRequested: false"));
   assert.ok(!moduleSource.includes("gmail.send("));
+  assert.ok(moduleSource.includes("/api/internal/gmail/worker/heartbeat"));
+  assert.ok(moduleSource.includes("gmail_triage_results"));
 });
 
 test("Durable Gmail queue has bounded leases, retry exhaustion, watch renewal, and history cursors", () => {
   for (const value of [
     "FOR UPDATE SKIP LOCKED", "lease_attempts_exhausted", "claimGmailPubSubEvents",
     "renewGmailWatchForWorker", "fetchGmailHistoryPageForWorker",
-    "advanceGmailHistoryCursorForWorker", "GMAIL_HISTORY_CURSOR_EXPIRED",
+    "advanceGmailHistoryCursorForWorker", "GMAIL_HISTORY_CURSOR_EXPIRED", "renewGmailPubSubLease", "watch_lease_expires_at", "sync_lease_expires_at",
   ]) assert.ok(moduleSource.includes(value), value);
 });
 
@@ -67,4 +69,11 @@ test("Command Center requires content consent and discloses provider send-capabl
   for (const value of ["contentConsent: true", "draftConsent:", "labelsConsent:", 'method: "DELETE"', "refreshGmailConnection"]) {
     assert.ok(dashboardJs.includes(value), value);
   }
+});
+
+test("Gmail Command Center displays only owner-scoped minimized summaries", () => {
+  assert.ok(dashboardHtml.includes("gmail-triage-results"));
+  assert.ok(dashboardJs.includes("/api/integrations/gmail/triage"));
+  assert.ok(dashboardJs.includes("row.executive_summary"));
+  assert.ok(dashboardJs.includes("credentials: \"same-origin\""));
 });

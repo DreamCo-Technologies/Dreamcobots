@@ -117,6 +117,14 @@
   <h3>Your saved buy boxes</h3>
   <pre id="re-buyer-list" class="cc-log" aria-live="polite">No buyer records loaded.</pre>
 </section>
+<section class="cc-panel" style="margin-top:16px" aria-labelledby="cc-gmail-triage-heading">
+  <p class="actions-kicker">Minimized inbox intelligence</p>
+  <h2 id="cc-gmail-triage-heading">Buddy Gmail triage results</h2>
+  <p>Summaries and extracted action items only. This view does not display or retain full message bodies or attachments. No drafts are sent and no messages are archived, deleted, or marked read by the background worker.</p>
+  <div class="cc-controls"><button class="btn btn-outline" id="gmail-triage-refresh">Refresh inbox summaries</button></div>
+  <p id="gmail-triage-status" class="cc-status" aria-live="polite">Sign in and connect Gmail to load minimized triage results.</p>
+  <pre id="gmail-triage-results" class="cc-log" aria-live="polite">No triage results loaded.</pre>
+</section>
 <section class="cc-panel" style="margin-top:16px"><p class="actions-kicker">Evidence Journal</p><h2>What Buddy actually did</h2><div id="cc-log" class="cc-log">Command Center initialized.\nNo execution has been claimed.\n</div></section>
 <section class="cc-grid" style="margin-top:16px"><div class="cc-panel"><p class="actions-kicker">Sandbox Contract</p><h2>Test harness</h2><p>Use this area to prepare reproducible inputs and expected outcomes. A local runner can consume the contract later without changing the dashboard.</p><textarea id="cc-contract" class="cc-code">{
   "task": "",

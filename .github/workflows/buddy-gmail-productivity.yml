@@ -49,7 +49,7 @@ jobs:
       - name: Compile Gmail productivity worker
         run: python -m compileall -q buddy/comms buddy/foundry buddy/training
       - name: Run Gmail productivity safety tests
-        run: python -m unittest -v tests.test_gmail_productivity_engine tests.test_gmail_productivity_workflows tests.test_foundry_liveness_truth_gate
+        run: python -m unittest -v tests.test_gmail_productivity_engine tests.test_gmail_productivity_workflows tests.test_foundry_liveness_truth_gate tests.test_gmail_sync_worker
       - name: Run Gmail OAuth and Pub/Sub contract tests
         run: node --test tests/gmail-oauth-pubsub.test.mjs
       - name: Check Command Center JavaScript syntax

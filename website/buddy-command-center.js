@@ -750,6 +750,36 @@
     }
   });
 
+
+  async function loadGmailTriageResults() {
+    const status = $("gmail-triage-status");
+    const target = $("gmail-triage-results");
+    status.textContent = "Loading minimized Gmail summaries…";
+    status.className = "cc-status";
+    target.textContent = "Loading…";
+    try {
+      const response = await fetch("/api/integrations/gmail/triage", { credentials: "same-origin", cache: "no-store" });
+      const result = await response.json().catch(() => ({}));
+      if (response.status === 401) throw new Error("Sign in to view private Gmail triage results.");
+      if (!response.ok) throw new Error(result.error || "Gmail triage results are unavailable.");
+      const rows = Array.isArray(result.results) ? result.results : [];
+      target.textContent = rows.length ? rows.map((row) => [
+        "[" + new Date(row.created_at).toLocaleString() + "] " + row.intent,
+        "Thread: " + row.thread_id,
+        row.executive_summary,
+        "Action items: " + JSON.stringify(row.action_items || [])
+      ].join("\n")).join("\n\n--------------------\n\n") : "No triage results yet. The background Gmail worker may not be configured or may be waiting for a new message.";
+      status.textContent = "Loaded " + rows.length + " minimized triage result(s).";
+      status.className = "cc-status good";
+    } catch (error) {
+      target.textContent = "Private Gmail triage results are unavailable.";
+      status.textContent = error.message;
+      status.className = "cc-status warn";
+    }
+  }
+
+  $("gmail-triage-refresh").addEventListener("click", loadGmailTriageResults);
+
   $("gmail-refresh").addEventListener("click", refreshGmailConnection);
   if (new URLSearchParams(window.location.search).has("gmail")) {
     const outcome = new URLSearchParams(window.location.search).get("gmail");
@@ -757,6 +787,7 @@
     if (outcome === "connected") $("gmail-connection-status").className = "cc-status good";
   }
   refreshGmailConnection();
+  loadGmailTriageResults();
 
   renderCaps();
   loadCommandCenterData();
