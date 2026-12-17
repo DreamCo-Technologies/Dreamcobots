@@ -33,14 +33,18 @@ class TaskEnvelope:
     timeout_seconds: int = 300
 
     def validate(self) -> None:
-        if not self.owner_id.strip() or not self.capability.strip():
+        if not isinstance(self.owner_id, str) or not self.owner_id.strip() or not isinstance(self.capability, str) or not self.capability.strip():
             raise ValueError("owner_id and capability are required")
-        if not self.idempotency_key.strip():
-            raise ValueError("idempotency_key is required")
-        if not 1 <= self.max_attempts <= 10:
-            raise ValueError("max_attempts must be between 1 and 10")
-        if not 1 <= self.timeout_seconds <= 86400:
-            raise ValueError("timeout_seconds must be between 1 and 86400")
+        if not isinstance(self.idempotency_key, str) or not self.idempotency_key.strip() or len(self.idempotency_key) > 240:
+            raise ValueError("idempotency_key must contain 1-240 characters")
+        if type(self.max_attempts) is not int or not 1 <= self.max_attempts <= 10:
+            raise ValueError("max_attempts must be an integer between 1 and 10")
+        if type(self.timeout_seconds) is not int or not 1 <= self.timeout_seconds <= 86400:
+            raise ValueError("timeout_seconds must be an integer between 1 and 86400")
+        if type(self.priority) is not int or not -100 <= self.priority <= 100:
+            raise ValueError("priority must be an integer between -100 and 100")
+        if type(self.requires_approval) is not bool:
+            raise ValueError("requires_approval must be a boolean")
         if "_buddy_execution" in self.payload:
             raise ValueError("_buddy_execution is reserved for runtime metadata")
         json.dumps(dict(self.payload), sort_keys=True, allow_nan=False)
@@ -233,7 +237,7 @@ class DurableTaskQueue:
             if cur.rowcount != 1:
                 db.rollback()
                 raise TaskBlocked("worker_does_not_own_active_lease")
-            self._event(db, task_id, "succeeded", {"result_keys": sorted(result)}, now)
+            self._event(db, task_id, "succeeded", {"result_keys": sorted(str(key) for key in result)}, now)
             db.commit()
 
     def fail(self, task_id: str, worker_id: str, error_code: str) -> None:
@@ -323,7 +327,27 @@ class DurableTaskQueue:
                 "idempotency_key": task["idempotency_key"],
                 "attempt": task["attempts"],
             }
-            result = handler(execution_payload)
+            heartbeat_stop = threading.Event()
+            heartbeat_errors: list[str] = []
+
+            def maintain_lease() -> None:
+                interval = max(1.0, self.lease_seconds / 3)
+                while not heartbeat_stop.wait(interval):
+                    try:
+                        self.heartbeat(task["task_id"], worker_id)
+                    except Exception as heartbeat_error:
+                        heartbeat_errors.append(type(heartbeat_error).__name__)
+                        return
+
+            heartbeat_thread = threading.Thread(target=maintain_lease, daemon=True)
+            heartbeat_thread.start()
+            try:
+                result = handler(execution_payload)
+            finally:
+                heartbeat_stop.set()
+                heartbeat_thread.join(timeout=max(1.0, self.lease_seconds / 3 + 0.5))
+            if heartbeat_errors:
+                raise TaskBlocked("worker_lease_heartbeat_lost")
             if not isinstance(result, Mapping):
                 raise TypeError("handler_result_must_be_mapping")
             self.finish(task["task_id"], worker_id, result)
