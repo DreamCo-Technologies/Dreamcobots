@@ -209,10 +209,12 @@ app.get('/ready', async (_req, res) => {
     flight_search_adapter: duffelConfigurationReady(),
     hotel_transfer_adapters: false,
     all_in_pricing: false,
+    hosted_booking_compliance: false,
     quote_inputs: 'Duffel flight fares plus caller-supplied hotel/ground estimates'
   };
   if (process.env.NODE_ENV === 'production' && !travelReadiness.flight_search_adapter) blockers.push('Duffel flight-search token is not configured');
   if (process.env.NODE_ENV === 'production') blockers.push('Live hotel, transfer, insurance, loyalty, and complete all-in repricing adapters are not implemented');
+  if (process.env.NODE_ENV === 'production') blockers.push('Hosted travel booking licensing, host-agency, seller-of-travel, and jurisdiction checks are not integrated');
   res.status(blockers.length ? 503 : 200).json({ ready: blockers.length === 0, blockers, payment_ledger: paymentLedger, stripe_webhook: stripeWebhook, source_readiness: sourceReadiness, resource_readiness: resourceReadiness, bridge_readiness: bridgeReadiness, proof_readiness: proofReadiness, buddy_integration: buddyIntegration, travel_readiness: travelReadiness, ...state });
 });
 
