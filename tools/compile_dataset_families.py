@@ -66,16 +66,16 @@ def load_families(config_path: Path) -> dict[str, set[str]]:
     return families
 
 
-def _read_inputs(paths: Iterable[Path]) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, str]]:
+def _read_inputs(paths: Iterable[Path]) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, str]]]:
     accepted: list[dict[str, Any]] = []
     rejected: list[dict[str, Any]] = []
-    input_hashes: dict[str, str] = {}
+    input_hashes: list[dict[str, str]] = []
     for path in sorted({p.resolve() for p in paths}, key=lambda p: str(p)):
         if not path.is_file():
             rejected.append({"source": path.name, "line": 0, "reasons": ["input_file_missing"]})
             continue
         raw = path.read_bytes()
-        input_hashes[path.name] = _sha256_bytes(raw)
+        input_hashes.append({"name": path.name, "sha256": _sha256_bytes(raw)})
         for line_number, line in enumerate(raw.decode("utf-8").splitlines(), 1):
             if not line.strip():
                 continue
@@ -103,7 +103,7 @@ def _read_inputs(paths: Iterable[Path]) -> tuple[list[dict[str, Any]], list[dict
                 })
                 continue
             accepted.append(dict(row))
-    return accepted, rejected, input_hashes
+    return accepted, rejected, sorted(input_hashes, key=lambda item: (item["name"], item["sha256"]))
 
 
 def compile_families(
@@ -170,7 +170,7 @@ def compile_families(
         "schema": "dreamco.dataset_family_compile_receipt.v1",
         "compiler": "tools/compile_dataset_families.py",
         "config_sha256": _sha256_bytes(config_path.read_bytes()),
-        "input_files": [{"name": name, "sha256": digest} for name, digest in sorted(input_hashes.items())],
+        "input_files": input_hashes,
         "families_defined": len(families),
         "families_with_output": len({item["family_id"] for item in outputs}),
         "output_datasets": outputs,
