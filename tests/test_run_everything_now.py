@@ -1,5 +1,6 @@
 import importlib
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -56,7 +57,8 @@ class RunEverythingNowTests(unittest.TestCase):
                 "assert status['in_progress'] is True\n"
                 "assert status['failed'] == 0\n"
                 "assert status['completed_steps'] == 1\n"
-                "assert status['pending_steps'] == 1\n"
+                "assert status['step_count'] == 2\n"
+                "assert status['total_planned_steps'] == 2\n"                "assert status['pending_steps'] == 1\n"
                 "assert status['results'][0]['name'] == 'first'\n"
                 "print('snapshot ok')\n",
                 encoding="utf-8",
@@ -82,6 +84,8 @@ class RunEverythingNowTests(unittest.TestCase):
                     self.assertEqual(module.main(), 0)
                 final = json.loads(module.OUT.read_text(encoding="utf-8"))
                 self.assertFalse(final["in_progress"])
+                self.assertEqual(final["step_count"], 2)
+                self.assertEqual(final["total_planned_steps"], 2)
                 self.assertEqual(final["completed_steps"], 2)
                 self.assertEqual(final["pending_steps"], 0)
                 self.assertEqual(final["failed"], 0)
@@ -96,3 +100,44 @@ class RunEverythingNowTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_run_records_timeout_without_aborting_the_pipeline(self):
+        module = importlib.import_module("tools.run_everything_now")
+        with patch.object(
+            module.subprocess,
+            "run",
+            side_effect=subprocess.TimeoutExpired(["slow"], 1, output=b"partial"),
+        ):
+            result = module.run("slow", ["slow"], timeout_seconds=1)
+        self.assertEqual(result["exit_code"], 124)
+        self.assertEqual(result["status"], "timed_out")
+        self.assertTrue(result["timed_out"])
+        self.assertEqual(result["timeout_seconds"], 1)
+        self.assertIn("Timed out", result["stderr_tail"])
+
+    def test_run_output_redacts_common_credentials_before_reporting(self):
+        module = importlib.import_module("tools.run_everything_now")
+        secrets = [
+            "ghp_" + "A" * 36,
+            "github_pat_" + "B" * 30,
+            "AKIA" + "C" * 16,
+            "sk_live_" + "D" * 24,
+            "sk-" + "E" * 32,
+            "Bearer " + "F" * 32,
+            "PRIVATE_SENTINEL_MATERIAL",
+        ]
+        source = (
+            "GITHUB_TOKEN=" + secrets[0] + "\n"
+            "GH_TOKEN=" + secrets[1] + "\n"
+            "AWS_ACCESS_KEY_ID=" + secrets[2] + "\n"
+            "STRIPE_SECRET=" + secrets[3] + "\n"
+            "OPENAI_API_KEY=" + secrets[4] + "\n"
+            "Authorization: " + secrets[5] + "\n"
+            "-----BEGIN RSA PRIVATE KEY-----\n" + secrets[6] +
+            "\n-----END RSA PRIVATE KEY-----\n"
+        )
+        redacted = module.redact_output(source)
+        for secret in secrets:
+            self.assertNotIn(secret, redacted)
+        self.assertIn("[REDACTED]", redacted)
