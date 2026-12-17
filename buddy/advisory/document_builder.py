@@ -115,8 +115,10 @@ class BuddyDocumentBuilder:
             for field in self.DOCUMENT_FIELDS[kind]
             if not _present(facts.get(field))
         ]
-        if jurisdiction is not None and not jurisdiction.strip():
-            raise ValueError("jurisdiction must not be blank")
+        if jurisdiction is not None and (
+            not isinstance(jurisdiction, str) or not jurisdiction.strip()
+        ):
+            raise ValueError("jurisdiction must be non-empty text")
         if missing:
             return {
                 "status": "blocked_missing_required_facts",
