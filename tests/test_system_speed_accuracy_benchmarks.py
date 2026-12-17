@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from tools.run_system_speed_accuracy_benchmarks import summarize_failures
+from tools.run_system_speed_accuracy_benchmarks import artifact_diagnostics, summarize_failures
 
 
 class SystemSpeedAccuracyFailureSummaryTests(unittest.TestCase):
@@ -35,6 +35,35 @@ ERROR: test_revocation (tests.test_persona.PersonaTests)
             summarize_failures(output, ""),
             ["fixture [REDACTED_CREDENTIAL] must not leak"],
         )
+
+    def test_redacts_common_credential_families(self) -> None:
+        output = "\\n".join([
+            "not ok 1 - aws AKIA1234567890ABCDEF",
+            "not ok 2 - gcp AIza1234567890abcdefghijkl",
+            "not ok 3 - slack xoxb-1234567890-abcdef",
+            "not ok 4 - api_key=private-value",
+            "not ok 5 - -----BEGIN RSA PRIVATE KEY-----",
+        ])
+        self.assertEqual(
+            summarize_failures(output, ""),
+            [
+                "aws [REDACTED_CREDENTIAL]",
+                "gcp [REDACTED_CREDENTIAL]",
+                "slack [REDACTED_CREDENTIAL]",
+                "[REDACTED_CREDENTIAL]",
+                "[REDACTED_CREDENTIAL]",
+            ],
+        )
+
+    def test_artifact_diagnostics_never_persist_raw_command_output(self) -> None:
+        diagnostics = artifact_diagnostics({
+            "stdout_tail": "private response body",
+            "stderr_tail": "traceback with sensitive context",
+            "failure_summary": ["test_expected_failure"],
+        })
+        self.assertEqual(diagnostics, {"failure_summary": ["test_expected_failure"]})
+        self.assertNotIn("stdout_tail", diagnostics)
+        self.assertNotIn("stderr_tail", diagnostics)
 
     def test_deduplicates_and_bounds_failure_identifiers(self) -> None:
         output = "\n".join(f"not ok {i} - same failure" for i in range(1, 45))
