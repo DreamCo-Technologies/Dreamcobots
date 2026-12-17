@@ -56,20 +56,11 @@ export type BuddyModelPreferences = z.infer<typeof buddyModelPreferencesSchema>;
 /** The legacy chat route only supports its untouched default OpenAI configuration.
  * Any saved customization must fail closed until a matching dispatch adapter is registered.
  */
-export function isLegacyBuddyChatDefault(preferences: BuddyModelPreferences): boolean {
-  return preferences.strategy === "auto"
-    && preferences.preferredProviders.length === 0
-    && preferences.exactModelId === ""
-    && preferences.preferredTier === "free"
-    && preferences.priorities.quality === 0.7
-    && preferences.priorities.cost === 0.9
-    && preferences.priorities.latency === 0.5
-    && preferences.priorities.privacy === 0.8
-    && preferences.minimumQuality === 0.85
-    && preferences.maximumCostUsd === 0
-    && preferences.maxCandidates === 5
-    && preferences.allowDiscovery === false;
+/** No direct legacy provider route is safe: it bypasses exact pricing, quality, and per-request routing evidence. */
+export function isLegacyBuddyChatDefault(_preferences: BuddyModelPreferences): boolean {
+  return false;
 }
+
 type OwnerTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 async function withOwner<T>(ownerId: string, operation: (tx: OwnerTx) => Promise<T>): Promise<T> {
