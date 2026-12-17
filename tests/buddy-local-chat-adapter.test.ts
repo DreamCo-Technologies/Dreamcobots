@@ -19,6 +19,8 @@ const environment = {
   LOCAL_MODEL_ID: "qwen2.5:7b",
   LOCAL_MODEL_ALLOWED_MODELS: "qwen2.5:7b,deepseek-coder:6.7b",
   LOCAL_MODEL_REVISION: "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  LOCAL_MODEL_CONTEXT_TOKENS: "32768",
+  LOCAL_MODEL_MAX_OUTPUT_TOKENS: "2048",
 };
 
 test("local adapter requires exact backend model allowlist and pinned revision", () => {
@@ -26,6 +28,9 @@ test("local adapter requires exact backend model allowlist and pinned revision",
   assert.equal(resolved.modelId, "qwen2.5:7b");
   assert.equal(resolved.revision, environment.LOCAL_MODEL_REVISION);
   assert.equal(resolved.baseUrl, "http://127.0.0.1:11434/v1");
+  assert.equal(resolved.contextTokens, 32768);
+  assert.equal(resolved.maxTokens, 2048);
+  assert.equal(resolved.maxInputTokens, 30464);
 });
 
 test("local adapter refuses missing configuration, unverified quality floors, and open-source overclaims", () => {
@@ -56,6 +61,34 @@ test("local adapter rejects non-loopback endpoints and unlisted exact model IDs"
     ...environment,
     LOCAL_MODEL_ALLOWED_MODELS: "other-model",
   }), (error: unknown) => error instanceof BuddyLocalModelError && error.code === "local_model_not_configured");
+});
+
+test("history compaction preserves the system prompt and newest user turn without silent truncation", async () => {
+  const { trimBuddyLocalChatHistory, estimateBuddyLocalInputTokens } = await import("../server/buddy-local-chat-adapter.ts");
+  const messages = [
+    { role: "system" as const, content: "system" },
+    { role: "user" as const, content: "old context ".repeat(200) },
+    { role: "assistant" as const, content: "old answer ".repeat(200) },
+    { role: "user" as const, content: "newest question" },
+  ];
+  const trimmed = trimBuddyLocalChatHistory(messages, 10, 80);
+  assert.equal(trimmed[0].role, "system");
+  assert.equal(trimmed[trimmed.length - 1].content, "newest question");
+  assert.ok(trimmed.length < messages.length);
+  assert.ok(estimateBuddyLocalInputTokens(trimmed) <= 80);
+});
+
+test("local adapter rejects a prompt above the configured context budget before any network call", async () => {
+  let calls = 0;
+  await assert.rejects(
+    () => completeBuddyLocalChat(
+      [{ role: "user", content: "too long ".repeat(200_000) }],
+      preferences,
+      { environment, fetchImpl: async () => { calls += 1; return new Response("{}", { status: 200 }); } },
+    ),
+    (error: unknown) => error instanceof BuddyLocalModelError && error.code === "input_budget_exceeded",
+  );
+  assert.equal(calls, 0);
 });
 
 test("local adapter returns bounded assistant text and token usage without provider API billing", async () => {
