@@ -41,6 +41,17 @@ test("conversation storage enforces owner isolation for list, get, messages and 
       tx.execute(sql`SELECT current_setting('app.owner_id', true) AS owner_id`),
     );
     assert.equal(ownerContext.rows[0]?.owner_id, ownerA, "RLS context must be transaction-local and match the authenticated owner");
+    const contextAfterCommit = await pool.query("SELECT current_setting('app.owner_id', true) AS owner_id");
+    assert.ok(!contextAfterCommit.rows[0]?.owner_id, "owner context must reset when the transaction commits");
+    await assert.rejects(
+      withBuddyConversationOwner(ownerA, async (tx) => {
+        await tx.execute(sql`SELECT 1`);
+        throw new Error("intentional RLS rollback probe");
+      }),
+      /intentional RLS rollback probe/,
+    );
+    const contextAfterRollback = await pool.query("SELECT current_setting('app.owner_id', true) AS owner_id");
+    assert.ok(!contextAfterRollback.rows[0]?.owner_id, "owner context must reset when the transaction rolls back");
     await storage.createMessage(conversationA.id, ownerA, "user", "private message for owner A");
     await storage.createMessage(conversationB.id, ownerB, "user", "private message for owner B");
 
