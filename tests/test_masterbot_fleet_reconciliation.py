@@ -2,48 +2,56 @@ from __future__ import annotations
 import unittest
 from tools.reconcile_masterbot_fleet import build_reconciliation, render_report
 
+TIERS = ("tier_1_ai", "tier_2_robot", "tier_3_swarm_collaboration", "tier_4_human_mandatory")
+
 def fixtures():
-    divisions = [{"id": i, "name": f"Division{i:02d}"} for i in range(1, 66)]
-    catalog = [{"name": f"Division{i:02d}", "profile_count": 3, "domain_contract": {"purpose": f"Purpose {i}"}} for i in range(1, 46)]
-    bots = [{"identity": {"division": f"Division{i:02d}"}, "readiness": {"buddy_chat_route": "verified"}} for i in range(1, 46)]
-    models = [{"masterbot_id": i, "model_id": f"masterbot/{i:03d}", "model_status": "SPECIFIED_NOT_TRAINED"} for i in range(1, 66)]
-    return {"canonical_count": 65, "divisions": divisions}, {"divisions": catalog, "bots": bots, "supplemental_divisions": [{"name": f"Portfolio{i}", "profile_count": 2} for i in range(10)]}, {"masterbot_models": models}
+    masterbots = {"canonical_count": 65, "divisions": [{"id": i, "name": "MB" + str(i)} for i in range(1, 66)]}
+    x_master = [{"masterbot_id": i, "masterbot_name": "MB" + str(i), "shared_platform_service": i > 45} for i in range(1, 66)]
+    x_domains = [{"domain_id": "d" + str(i), "domain_name": "D" + str(i)} for i in range(1, 56)]
+    crosswalk = {"counts": {"masterbots": 65, "domain_divisions": 55, "approved_primary_domain_mappings": 45, "approved_collaborator_mappings": 10, "approved_shared_platform_services": 20, "unresolved_masterbots": 0, "unresolved_domain_divisions": 0}, "masterbots": x_master, "domains": x_domains}
+    domains = {"canonical_count": 55, "independent_models": True, "domains": [{"domain_id": "d" + str(i)} for i in range(1, 56)]}
+    catalog = {"summary": {"divisions": 45, "supplemental_divisions": 10, "profiles": 1051, "supplemental_profiles": 69, "combined_routable_profiles": 1120}}
+    models = {"masterbot_models": [{"model_id": "mb" + str(i), "model_status": "SPECIFIED_NOT_TRAINED"} for i in range(65)], "domain_models": [{"model_id": "dm" + str(i), "model_status": "SPECIFIED_NOT_TRAINED"} for i in range(55)]}
+    assignments = {"status": "TASK_MAPPING_PENDING", "lanes": {str(i): {tier: [] for tier in TIERS} for i in range(1, 66)}}
+    manifests = {i: {"masterbot_id": i, "masterbot_name": "MB" + str(i), "role_type": "shared_platform", "status": "SPEC_ONLY", "runtime": {"dispatch_enabled": False}} for i in range(46, 66)}
+    return masterbots, crosswalk, domains, catalog, models, assignments, manifests
 
 class MasterbotFleetReconciliationTests(unittest.TestCase):
-    def test_keeps_all_65_identities_and_reports_missing_profile_coverage(self):
-        registry, catalog, fleet = fixtures()
-        result = build_reconciliation(registry, catalog, fleet)
+    def test_distinguishes_65_masterbots_55_domains_and_20_shared_platform_services(self):
+        result = build_reconciliation(*fixtures())
+        self.assertEqual(result["status"], "IDENTITY_AND_CROSSWALK_RECONCILED")
+        s = result["summary"]
+        self.assertEqual((s["masterbot_identities"], s["primary_masterbots"], s["shared_platform_masterbots"]), (65, 45, 20))
+        self.assertEqual((s["domain_divisions"], s["primary_domain_mappings"], s["collaborator_domain_mappings"]), (55, 45, 10))
+        self.assertEqual((s["unresolved_masterbot_mappings"], s["unresolved_domain_mappings"]), (0, 0))
+        self.assertEqual(s["shared_platform_manifests_present"], 20)
+        self.assertEqual(s["independent_model_identities"], 120)
+        self.assertEqual(s["trained_model_identities"], 0)
+
+    def test_app_bots_catalog_has_45_primary_and_10_supplemental_divisions(self):
+        s = build_reconciliation(*fixtures())["summary"]
+        self.assertEqual((s["primary_catalog_divisions"], s["supplemental_catalog_divisions"]), (45, 10))
+        self.assertEqual(s["combined_profiles"], 1120)
+
+    def test_task_tiers_are_not_four_bot_role_assignments(self):
+        result = build_reconciliation(*fixtures())
+        self.assertEqual(result["summary"]["task_assignment_lanes"], 65)
+        self.assertEqual(result["summary"]["task_tier_buckets"], 260)
+        self.assertEqual(result["summary"]["populated_task_tier_buckets"], 0)
+        self.assertIn("not the separate four bot-role assignments", render_report(result))
+
+    def test_missing_shared_platform_manifest_blocks_structural_reconciliation(self):
+        values = list(fixtures())
+        values[-1].pop(46)
+        result = build_reconciliation(*values)
         self.assertEqual(result["status"], "RECONCILIATION_REQUIRED")
-        self.assertEqual(result["summary"]["canonical_masterbot_divisions"], 65)
-        self.assertEqual(result["summary"]["profile_covered_divisions"], 45)
-        self.assertEqual(result["summary"]["registry_only_divisions"], 20)
-        self.assertEqual(result["summary"]["missing_domain_contracts"], 20)
-        self.assertEqual(result["summary"]["masterbot_model_identities_registered"], 65)
-        self.assertEqual(result["summary"]["masterbot_models_trained"], 0)
-        self.assertEqual(result["summary"]["supplemental_divisions"], 10)
-        self.assertTrue(all(x["profile_inventory_status"] == "MISSING" for x in result["divisions"][45:]))
-        self.assertTrue(all(x["model_status"] == "SPECIFIED_NOT_TRAINED" for x in result["divisions"]))
+        self.assertEqual(result["summary"]["shared_platform_manifests_present"], 19)
 
-    def test_report_does_not_claim_missing_divisions_are_implemented(self):
-        registry, catalog, fleet = fixtures()
-        report = render_report(build_reconciliation(registry, catalog, fleet))
-        self.assertIn("Registry-only divisions with missing profile inventory: 20", report)
-        self.assertIn("Missing domain contracts: 20", report)
-        self.assertIn("does not fabricate them", report)
-        self.assertIn("SPECIFIED_NOT_TRAINED", report)
-
-    def test_duplicate_registry_ids_fail_closed(self):
-        registry, catalog, fleet = fixtures()
-        registry["divisions"][1]["id"] = registry["divisions"][0]["id"]
-        with self.assertRaisesRegex(ValueError, "IDs must be 1..65"):
-            build_reconciliation(registry, catalog, fleet)
-
-    def test_unregistered_catalog_division_is_not_silently_accepted(self):
-        registry, catalog, fleet = fixtures()
-        catalog["divisions"].append({"name": "UnregisteredDivision", "profile_count": 1, "domain_contract": {"purpose": "unregistered"}})
-        result = build_reconciliation(registry, catalog, fleet)
+    def test_unresolved_crosswalk_mapping_is_not_accepted(self):
+        values = list(fixtures())
+        values[1]["counts"]["unresolved_masterbots"] = 1
+        result = build_reconciliation(*values)
         self.assertEqual(result["status"], "RECONCILIATION_REQUIRED")
-        self.assertEqual(result["summary"]["unregistered_catalog_divisions"], 1)
 
 if __name__ == "__main__":
     unittest.main()
