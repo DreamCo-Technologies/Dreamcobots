@@ -135,7 +135,8 @@ class RuntimeQueueTests(unittest.TestCase):
         )
         totals = daemon.run_forever(max_cycles=1)
         self.assertEqual(totals, {
-            "cycles": 1, "succeeded": 1, "failed_attempts": 0, "idle": 0
+            "cycles": 1, "succeeded": 1, "failed_attempts": 0,
+            "awaiting_approval": 0, "blocked": 0, "idle": 0
         })
         self.assertIsNone(self.queue.claim("another-worker"))
 
