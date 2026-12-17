@@ -87,6 +87,7 @@ def create_funding_router(*, principal_dependency: Callable) -> APIRouter:
         return {
             "category": category,
             "instruments": engine.list_all_instruments(category),
+            "risk_guardrails": engine.list_risk_guardrails(),
         }
 
     @router.post("/match")
