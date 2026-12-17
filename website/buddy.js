@@ -998,7 +998,7 @@
     if (free) premiumApproval.checked = false;
     routeStatus.textContent = free
       ? 'Free mode is on. Buddy will not call a paid model.'
-      : 'Premium mode is ready. Approve each message separately.';
+      : 'Frontier chat is not connected. No paid provider will be called from this chat.';
     input.focus();
   }
 
