@@ -1,0 +1,15 @@
+{
+  "schema": "dreamco.data_quality_contract.v1",
+  "dataset_id": "example-orders-v1",
+  "required_columns": ["order_id", "amount", "created_at"],
+  "primary_key": ["order_id"],
+  "numeric_columns": ["amount"],
+  "numeric_ranges": {
+    "amount": [0, 1000000]
+  },
+  "sensitive_columns": ["customer_email"],
+  "freshness_column": "created_at",
+  "max_age_days": 7,
+  "max_null_rate": 0.0,
+  "max_duplicate_rate": 0.0
+}
