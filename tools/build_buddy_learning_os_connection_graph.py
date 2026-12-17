@@ -187,7 +187,9 @@ def public_view(graph: dict[str, Any]) -> dict[str, Any]:
 def render(graph: dict[str, Any], *, public: bool = False) -> str:
     if public:
         graph = public_view(graph)
-        return json.dumps(graph, separators=(",", ":"), sort_keys=True) + "\n"
+        return (
+            json.dumps(graph, separators=(",", ":"), sort_keys=True) + "\n"
+        )
     return json.dumps(graph, indent=2, sort_keys=True) + "\n"
 
 
