@@ -48,7 +48,7 @@
     <div class="buddy-header-actions">
       <div class="buddy-model-switch" role="group" aria-label="Model cost mode">
         <button id="model-free" class="active" type="button" aria-pressed="true" title="Use the configured local model; local compute cost is not measured">Local</button>
-        <button id="model-premium" type="button" aria-pressed="false" title="Frontier chat is not enabled; no paid provider will be called">Frontier (not enabled)</button>
+        <button id="model-premium" type="button" aria-pressed="false" aria-disabled="true" disabled title="Frontier chat is not enabled; no paid provider will be called">Frontier (not enabled)</button>
       </div>
       <button id="buddy-interface-open" class="buddy-header-link" type="button" aria-haspopup="dialog">View mode</button>
       <span id="buddy-interface-active" aria-live="polite">Clean Thread (Classic)</span>
@@ -247,7 +247,7 @@
           <input id="premium-model-id" placeholder="Auto-pick for this task" autocomplete="off" />
         </label>
         <label class="buddy-premium-approval">
-          <input id="premium-approval" type="checkbox" />
+          <input id="premium-approval" type="checkbox" disabled />
           <span>Paid provider execution is disabled until its adapter, exact price, and budget gates are verified.</span>
         </label>
         <button id="premium-back" type="button">Back to free</button>
