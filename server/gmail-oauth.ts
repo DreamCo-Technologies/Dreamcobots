@@ -215,7 +215,7 @@ export function registerGmailOAuthRoutes(app: Express): void {
         include_granted_scopes: "false",
         state,
       });
-      return res.json({ authorizationUrl: `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`, expiresInSeconds: 600, scopes: GMAIL_SCOPES, sendPermissionRequested: false });
+      return res.json({ authorizationUrl: `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`, expiresInSeconds: 600, scopes: scopesForConsent({ draftConsent, labelsConsent }), sendScopeRequested: false, providerScopeCanSend: draftConsent || labelsConsent, buddySendActionImplemented: false });
     } catch {
       return res.status(503).json({ error: "Gmail OAuth is not configured or temporarily unavailable." });
     }
@@ -278,7 +278,7 @@ export function registerGmailOAuthRoutes(app: Express): void {
         [identity.ownerId],
       ));
       const row = result.rows[0];
-      return res.json({ connected: Boolean(row && row.status === "connected"), connection: row ? { email: row.gmail_email, scopes: row.granted_scopes, contentConsent: row.content_consent, draftConsent: row.draft_consent, labelsConsent: row.labels_consent, status: row.status, connectedAt: row.connected_at, historyCursorPresent: Boolean(row.history_id), watchExpiration: row.watch_expiration } : null, sendPermissionRequested: false });
+      return res.json({ connected: Boolean(row && row.status === "connected"), connection: row ? { email: row.gmail_email, scopes: row.granted_scopes, contentConsent: row.content_consent, draftConsent: row.draft_consent, labelsConsent: row.labels_consent, status: row.status, connectedAt: row.connected_at, historyCursorPresent: Boolean(row.history_id), watchExpiration: row.watch_expiration } : null, sendScopeRequested: false, providerScopeCanSend: Boolean(row?.draft_consent || row?.labels_consent), buddySendActionImplemented: false });
     } catch {
       return res.status(503).json({ error: "Gmail connection status is unavailable." });
     }
