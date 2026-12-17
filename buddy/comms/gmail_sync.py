@@ -235,6 +235,8 @@ class PostgresGmailSyncStore:
             raise ValueError("invalid Gmail notification claim bounds")
 
         def run(cursor: Any) -> list[GmailNotificationLease]:
+            cursor.execute("DELETE FROM buddy_gmail_sync_notifications WHERE processed_at < NOW() - INTERVAL '30 days' OR failed_at < NOW() - INTERVAL '90 days'")
+            cursor.execute("DELETE FROM buddy_gmail_triage_results WHERE created_at < NOW() - INTERVAL '90 days'")
             cursor.execute(
                 """SELECT state.owner_id, state.mailbox_key,
                           (SELECT notification.notification_id
@@ -257,6 +259,12 @@ class PostgresGmailSyncStore:
                        AND pending.attempts < 12
                        AND (pending.lease_expires_at IS NULL OR pending.lease_expires_at <= NOW())
                    )
+                     AND NOT EXISTS (
+                       SELECT 1 FROM buddy_gmail_sync_notifications AS active
+                       WHERE active.owner_id=state.owner_id AND active.mailbox_key=state.mailbox_key
+                         AND active.processed_at IS NULL AND active.failed_at IS NULL
+                         AND active.lease_expires_at > NOW()
+                     )
                    ORDER BY state.updated_at
                    LIMIT %s
                    FOR UPDATE OF state SKIP LOCKED""",
