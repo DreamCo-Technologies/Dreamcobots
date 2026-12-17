@@ -84,13 +84,13 @@ class BuddyDesktopEngine:
     def plan(self, instruction: str) -> tuple[DesktopAction, str]:
         if not instruction.strip():
             raise ValueError("instruction is required")
+        observation = self.observe()
         normalized = instruction.casefold().strip()
         reflex = self.REFLEX.get(normalized)
         if reflex is not None:
             return reflex, "local_reflex"
         if self.deep_planner is None:
             raise DesktopBlocked("deep_vision_planner_unavailable")
-        observation = self.observe()
         action = self.deep_planner(observation["frame"], instruction)
         if not isinstance(action, DesktopAction):
             raise DesktopBlocked("planner_must_return_desktop_action")
