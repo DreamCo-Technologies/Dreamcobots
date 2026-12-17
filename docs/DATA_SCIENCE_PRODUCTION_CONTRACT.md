@@ -1,6 +1,6 @@
 # Data Science Production Contract for Buddy Global Intelligence
 
-**Status:** quality-contract implementation; service integration and exact-head verification are tracked on PR #19622.
+**Status:** observation-quality code is merged; Global Intelligence privacy/provider hardening is in PR #19671; the separate Data Science specialist HTTP runtime is in `DreamCo-Technologies/dreamco-data-science` PR #9. Neither production host integration nor model training is verified.
 
 ## Required data properties
 
@@ -37,6 +37,18 @@ Offline quality tests are deterministic and do not prove upstream availability, 
 
 ## Dedicated Data Science specialist
 
-General-purpose dataset profiling and descriptive analytics are owned by [DreamCo-Technologies/dreamco-data-science](https://github.com/DreamCo-Technologies/dreamco-data-science), not duplicated in the Global Intelligence observation-quality module. The specialist's main branch contains the profiler, bounded numeric analytics, Pearson correlation, and split-integrity checks. PR #9 adds six signed allowlisted operations: dataset profile, numeric summary, Pearson correlation, split-integrity validation, Welch group comparison and IQR anomaly detection. Data Science CI and the Buddy Specialist Repository Intake PR-path both passed on current specialist PR #9 head `25127b14444ac76fb54c832ee7011d7e8f87428b`. The intake event was `pull_request`; it did not receive a `repository_dispatch` task or execute the adapter.
+General-purpose dataset profiling and descriptive analytics are owned by [DreamCo-Technologies/dreamco-data-science](https://github.com/DreamCo-Technologies/dreamco-data-science), not duplicated in the Global Intelligence observation-quality module.
 
-The adapter still requires central Buddy host integration with an authenticated approval verifier, persistent atomic nonce store, separate managed task/result HMAC key rotation, exact-commit pinning, and a sandbox receipt. It is not yet runtime-verified or production-ready. The observation-level validator in `buddy/world/data_quality.py` remains a separate component.
+The specialist PR #9 implementation includes:
+- Bounded dataset profiling with sensitive-column suppression.
+- Six signed, allowlisted read-only operations: dataset profile, numeric summary, Pearson correlation, train/validation/test split-integrity validation, Welch group comparison and IQR anomaly detection.
+- Strict task/result schemas, exact source SHA binding, HMAC task verification and result signing, per-invocation host approval, nonce replay protection, and signed result lineage.
+- An authenticated FastAPI execution router at `/internal/v1/data-science/execute`.
+- A streaming 32 KiB request limit, strict JSON parsing, and an atomic SQLite nonce store for single-host execution; multi-instance deployments require a shared database-backed nonce consumer.
+- Approval-policy context contains task metadata and the input hash, not raw dataset rows.
+
+**Exact-head evidence:** Data Science CI [run #49984823391](https://github.com/DreamCo-Technologies/dreamco-data-science/actions/runs/49984823391) and Buddy Specialist Repository Intake [run #49984823402](https://github.com/DreamCo-Technologies/dreamco-data-science/actions/runs/49984823402) passed on PR #9 head `2f2d43b209982c6736797f8e3deac9be63842e6e`. Subsequent changes to the manifest/evidence metadata are not runtime receipts.
+
+**Production boundary:** Dreamcobots has not mounted or invoked the specialist router. The capability remains `implemented_unverified`; `runtime_verified=false`. Host authentication, managed HMAC key configuration, approval policy, exact deployed source SHA and a sandbox execution receipt are still absent. The adapter does not train models, update weights/checkpoints, access external datasets, export private rows, or write production records. Dataset rights approval and model training/evaluation remain separate workflows.
+
+The observation-level validator in `buddy/world/data_quality.py` remains a separate component. It validates source observations; it does not replace the specialist's dataset-level profiling and statistical methods.
