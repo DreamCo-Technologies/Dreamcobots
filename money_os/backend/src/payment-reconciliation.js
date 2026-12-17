@@ -37,10 +37,10 @@ export async function checkPaymentLedgerReadiness() {
 
 
 export async function checkStripeWebhookReadiness() {
-  const secret = process.env.STRIPE_SECRET_KEY;
+  const secret = process.env.STRIPE_READONLY_KEY;
   const endpointUrl = process.env.DREAMPAYMENTS_STRIPE_WEBHOOK_URL;
-  if (!secret || !secret.startsWith('sk_live_')) {
-    return { configured: false, ready: false, reason: 'A live Stripe read-only secret key is required to verify webhook subscriptions' };
+  if (!secret || !secret.startsWith('rk_live_')) {
+    return { configured: false, ready: false, reason: 'A Stripe restricted read-only live key (rk_live_) is required to verify webhook subscriptions' };
   }
   if (!endpointUrl || !endpointUrl.startsWith('https://')) {
     return { configured: false, ready: false, reason: 'DREAMPAYMENTS_STRIPE_WEBHOOK_URL must be the exact HTTPS webhook endpoint URL' };
