@@ -27,7 +27,10 @@
     "terms_summary",
     "required_disclosures",
     "requires_api_key",
-    "requires_account"
+    "requires_account",
+    "terms_resolved_url",
+    "terms_http_status",
+    "terms_checked_at"
   ],
   "properties": {
     "resource_id": {
@@ -215,6 +218,20 @@
       "type": "string",
       "format": "uri",
       "pattern": "^https://"
+    },
+    "terms_resolved_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "terms_http_status": {
+      "type": "integer",
+      "minimum": 200,
+      "maximum": 299
+    },
+    "terms_checked_at": {
+      "type": "string",
+      "format": "date-time"
     }
   }
 }
