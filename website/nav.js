@@ -20,7 +20,7 @@
     { href: 'mastery-30.html', label: '30-day mastery' },
     { href: 'study-notes.html', label: 'Study notes' },
     { href: 'distill-benchmarks.html', label: 'Distill benchmarks' },
-    { href: 'models.html', label: '🤖 Model Picker' },
+    { href: 'models.html', label: '🤖 Model Council & Picker' },
     { href: 'pretrained-model-store.html', label: '🛒 Pretrained Model Store' },
     { href: 'demand-routing-tests.html', label: 'Demand routing tests' },
     { href: 'hf-bootcamp.html', label: '📦 Packages' },

@@ -24,9 +24,9 @@
       "label": "Local Open Model",
       "mode": "free",
       "protocol": "openai_compatible_local",
-      "implementation_status": "contract_only",
+      "implementation_status": "adapter_implemented",
       "availability": "configuration_required",
-      "secret_references": ["LOCAL_MODEL_BASE_URL"],
+      "secret_references": ["LOCAL_MODEL_BASE_URL", "LOCAL_MODEL_ID", "LOCAL_MODEL_ALLOWED_MODELS", "LOCAL_MODEL_REVISION"],
       "task_types": ["private chat", "coding", "summarization", "offline workflows"]
     },
     {
