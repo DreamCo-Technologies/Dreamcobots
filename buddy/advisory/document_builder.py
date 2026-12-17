@@ -209,7 +209,10 @@ def _xml_escape(value: str) -> str:
             or 0x10000 <= codepoint <= 0x10FFFF
         )
 
-    return escape("".join(character for character in value if is_xml_10_character(character)))
+    safe = "".join(
+        character for character in value if is_xml_10_character(character)
+    )
+    return escape(safe)
 
 
 def render_docx_bytes(markdown: str) -> bytes:
