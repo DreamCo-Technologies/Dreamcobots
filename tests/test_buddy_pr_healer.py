@@ -133,7 +133,8 @@ def test_healer_does_not_select_its_own_pr_or_generated_repair_pr() -> None:
 def test_list_broken_includes_green_prs_that_are_behind_main(monkeypatch) -> None:
     sha = "a" * 40
     responses = {
-        "/pulls?state=open&per_page=50&sort=updated&direction=asc": [{"number": 123}],
+        "/pulls?state=open&per_page=100&page=1&sort=updated&direction=asc": [{"number": 123}],
+        "/issues/123/comments?per_page=100&sort=updated&direction=desc": [],
         "/branches/main": {"commit": {"sha": "b" * 40}},
         "/pulls/123": {
             "title": "Feature PR",
@@ -151,3 +152,66 @@ def test_list_broken_includes_green_prs_that_are_behind_main(monkeypatch) -> Non
     assert result[0]["behind_main_by"] == 7
     assert result[0]["reconcile_base"] == "main"
     assert result[0]["failed_checks"] == []
+
+
+def test_list_broken_skips_pr_already_triaged_for_exact_head_and_main(monkeypatch) -> None:
+    head_sha = "a" * 40
+    main_sha = "b" * 40
+    marker = buddy_pr_healer.triage_marker(head_sha, main_sha)
+    responses = {
+        "/branches/main": {"commit": {"sha": main_sha}},
+        "/pulls?state=open&per_page=100&page=1&sort=updated&direction=asc": [{"number": 123}],
+        "/pulls/123": {
+            "title": "Already triaged PR",
+            "head": {
+                "sha": head_sha,
+                "ref": "feature/test",
+                "repo": {"full_name": "DreamCo-Technologies/Dreamcobots"},
+            },
+            "base": {"ref": "main"},
+            "mergeable": False,
+            "draft": False,
+        },
+        "/issues/123/comments?per_page=100&sort=updated&direction=desc": [
+            {"body": marker}
+        ],
+    }
+    monkeypatch.setattr(buddy_pr_healer, "api", lambda path, *args, **kwargs: responses[path])
+    assert buddy_pr_healer.list_broken(50) == []
+
+
+def test_record_triage_marker_persists_only_exact_sha_and_result(monkeypatch) -> None:
+    calls = []
+    monkeypatch.setattr(
+        buddy_pr_healer,
+        "api",
+        lambda path, method="GET", payload=None: calls.append((path, method, payload)) or {},
+    )
+    pr = {"number": 123, "sha": "a" * 40, "main_sha": "b" * 40}
+    buddy_pr_healer.record_triage_marker(
+        pr, {"status": "escalated", "reason": "manual_conflict_review_required"}
+    )
+    assert len(calls) == 1
+    path, method, payload = calls[0]
+    assert path == "/issues/123/comments"
+    assert method == "POST"
+    assert buddy_pr_healer.triage_marker(pr["sha"], pr["main_sha"]) in payload["body"]
+    assert "manual_conflict_review_required" in payload["body"]
+
+
+def test_record_triage_marker_does_not_mark_retryable_main_advance(monkeypatch) -> None:
+    calls = []
+    monkeypatch.setattr(
+        buddy_pr_healer,
+        "api",
+        lambda *args, **kwargs: calls.append((args, kwargs)) or {},
+    )
+    buddy_pr_healer.record_triage_marker(
+        {"number": 123, "sha": "a" * 40, "main_sha": "b" * 40},
+        {
+            "status": "escalated",
+            "reason": "main_advanced_during_repair_retry_against_latest_main",
+        },
+    )
+    assert calls == []
+
