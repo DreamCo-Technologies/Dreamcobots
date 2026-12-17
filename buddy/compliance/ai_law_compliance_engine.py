@@ -1,6 +1,7 @@
 """Evidence-gated AI law and monetization policy checks for Buddy."""
 from __future__ import annotations
-import hashlib, json
+import hashlib
+import json
 from dataclasses import asdict, dataclass
 from datetime import date, datetime, timezone
 from enum import Enum
@@ -110,7 +111,9 @@ class BuddyAILawComplianceEngine:
           uses_high_impact_or_sensitive_decisioning=uses_high_impact_or_sensitive_decisioning,
           is_covered_user_content_platform=is_covered_user_content_platform,
           today=today or datetime.now(timezone.utc).date())
-        blockers=[]; conditions=[]; reviews=[]
+        blockers = []
+        conditions = []
+        reviews = []
         if req.uses_voice_or_face_cloning:
             verified=self._verify_consent(req.consent_evidence_id,"identity_clone")
             if not verified:
