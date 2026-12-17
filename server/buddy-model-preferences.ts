@@ -53,30 +53,6 @@ export const buddyModelPreferencesSchema = z.object({
 
 export type BuddyModelPreferences = z.infer<typeof buddyModelPreferencesSchema>;
 
-/** The legacy chat route only supports its untouched default OpenAI configuration.
- * Any saved customization must fail closed until a matching dispatch adapter is registered.
- */
-/** No direct legacy provider route is safe: it bypasses exact pricing, quality, and per-request routing evidence. */
-export function isLegacyBuddyChatDefault(_preferences: BuddyModelPreferences): boolean {
-  return false;
-}
-
-type OwnerTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
-
-async function withOwner<T>(ownerId: string, operation: (tx: OwnerTx) => Promise<T>): Promise<T> {
-  const safeOwnerId = ownerIdSchema.parse(ownerId);
-  return db.transaction(async (tx) => {
-    await tx.execute(sql`DO $$
-      BEGIN
-        IF COALESCE((SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = current_user), true) THEN
-          RAISE EXCEPTION 'buddy_model_preferences_rls_requires_non_bypass_database_role';
-        END IF;
-      END
-    $$`);
-    await tx.execute(sql`select set_config('app.owner_id', ${safeOwnerId}, true)`);
-    return operation(tx);
-  });
-}
 
 export async function getBuddyModelPreferences(ownerId: string): Promise<BuddyModelPreferences> {
   return withOwner(ownerId, async (tx) => {
