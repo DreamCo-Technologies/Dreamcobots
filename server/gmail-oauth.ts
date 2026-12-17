@@ -294,6 +294,21 @@ export function registerGmailOAuthRoutes(app: Express): void {
     }
   });
 
+  app.get("/api/integrations/gmail/triage", async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store, private");
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Authentication required" });
+    try {
+      const result = await withOwner(identity.ownerId, (client) => client.query(
+        "SELECT thread_id, latest_message_id, intent, executive_summary, action_items, confidence, created_at FROM gmail_triage_results WHERE owner_id=$1 ORDER BY created_at DESC LIMIT 100",
+        [identity.ownerId],
+      ));
+      return res.json({ results: result.rows });
+    } catch {
+      return res.status(503).json({ error: "Gmail triage results are unavailable" });
+    }
+  });
+
   app.delete("/api/integrations/gmail/connection", async (req: Request, res: Response) => {
     res.setHeader("Cache-Control", "no-store, private");
     if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required" });
@@ -347,6 +362,67 @@ export function registerGmailOAuthRoutes(app: Express): void {
       return res.status(204).end();
     } catch {
       return res.status(401).json({ error: "Pub/Sub request could not be authenticated or validated." });
+    }
+  });
+
+  app.post("/api/internal/gmail/worker/connection", workerLimit, async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store");
+    if (!workerAuthorized(req)) return res.status(401).json({ error: "Worker authentication failed" });
+    try {
+      const connection = await getGmailWorkerConnection(safeOwnerId(String(req.body?.ownerId ?? "")));
+      return connection ? res.json({ connection }) : res.status(404).json({ error: "Gmail connection not found" });
+    } catch {
+      return res.status(403).json({ error: "Gmail worker access is not authorized for this owner" });
+    }
+  });
+
+  app.post("/api/internal/gmail/worker/profile", workerLimit, async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store");
+    if (!workerAuthorized(req)) return res.status(401).json({ error: "Worker authentication failed" });
+    try {
+      return res.json(await getGmailProfileForWorker(safeOwnerId(String(req.body?.ownerId ?? ""))));
+    } catch {
+      return res.status(502).json({ error: "Gmail profile refresh failed" });
+    }
+  });
+
+  app.post("/api/internal/gmail/worker/triage-result", workerLimit, async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store");
+    if (!workerAuthorized(req)) return res.status(401).json({ error: "Worker authentication failed" });
+    try {
+      const ownerId = safeOwnerId(String(req.body?.ownerId ?? ""));
+      const threadId = String(req.body?.threadId ?? "");
+      const latestMessageId = String(req.body?.latestMessageId ?? "");
+      const intent = String(req.body?.intent ?? "");
+      const summary = String(req.body?.executiveSummary ?? "").trim();
+      const auditHash = String(req.body?.auditSha256 ?? "");
+      const confidence = Number(req.body?.confidence ?? 0);
+      const items = req.body?.actionItems;
+      const allowedIntents = new Set(["Action-Required","Scheduling","Invoices-Receipts","Leads","Waiting-On","Newsletter","Personal","Spam-Risk","Needs-Review"]);
+      if (!/^[A-Za-z0-9_-]{1,200}$/.test(threadId) || !/^[A-Za-z0-9_-]{1,200}$/.test(latestMessageId) ||
+          !allowedIntents.has(intent) || !summary || summary.length > 2000 ||
+          !/^[a-f0-9]{64}$/.test(auditHash) || !Number.isFinite(confidence) || confidence < 0 || confidence > 1 ||
+          !Array.isArray(items) || items.length > 50 ||
+          items.some((item: any) => !item || typeof item.summary !== "string" || !item.summary.trim() || item.summary.length > 500)) {
+        return res.status(400).json({ error: "Invalid minimized Gmail triage result" });
+      }
+      const safeItems = items.map((item: any) => ({
+        summary: item.summary.trim(),
+        due_date: typeof item.due_date === "string" ? item.due_date.slice(0, 40) : null,
+        amount: typeof item.amount === "string" ? item.amount.slice(0, 40) : null,
+        currency: typeof item.currency === "string" ? item.currency.slice(0, 8) : null,
+      }));
+      const saved = await withService("gmail_worker", async (client) => client.query(
+        `INSERT INTO gmail_triage_results
+          (owner_id, thread_id, latest_message_id, intent, executive_summary, action_items, confidence, audit_sha256)
+         VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8)
+         ON CONFLICT (owner_id, thread_id, latest_message_id) DO NOTHING
+         RETURNING id`,
+        [ownerId, threadId, latestMessageId, intent, summary, JSON.stringify(safeItems), confidence, auditHash],
+      ));
+      return res.json({ stored: true, inserted: (saved.rowCount ?? 0) === 1 });
+    } catch {
+      return res.status(503).json({ error: "Gmail triage result could not be stored" });
     }
   });
 
@@ -446,6 +522,23 @@ export function registerGmailOAuthRoutes(app: Express): void {
       return res.status(502).json({ error: "Gmail watch renewal failed" });
     }
   });
+}
+
+export async function getGmailWorkerConnection(ownerId: string) {
+  return withOwner(ownerId, async (client) => {
+    const result = await client.query(
+      "SELECT owner_id, gmail_email, granted_scopes, content_consent, draft_consent, labels_consent, history_id, watch_expiration, status FROM gmail_connections WHERE owner_id=$1 AND status='connected'",
+      [safeOwnerId(ownerId)],
+    );
+    return result.rows[0] ?? null;
+  });
+}
+
+export async function getGmailProfileForWorker(ownerId: string): Promise<{ emailAddress: string; historyId: string }> {
+  const accessToken = await getGmailAccessTokenForWorker(ownerId);
+  const profile = await fetchGmailProfile(accessToken);
+  if (!profile.historyId) throw new Error("Gmail profile did not include a history cursor");
+  return { emailAddress: profile.emailAddress, historyId: profile.historyId };
 }
 
 /** Worker-only credential access. Never expose refresh tokens to browser routes or logs. */

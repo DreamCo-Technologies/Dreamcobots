@@ -139,3 +139,32 @@ CREATE POLICY gmail_pubsub_events_owner_isolation ON gmail_pubsub_events
 
 COMMENT ON TABLE gmail_connections IS 'Owner-scoped Gmail OAuth refresh credentials; token bytes are AES-256-GCM encrypted and never returned to clients.';
 COMMENT ON TABLE gmail_pubsub_events IS 'Idempotent, durable Gmail Pub/Sub notifications; message bodies are never stored.';
+
+CREATE TABLE IF NOT EXISTS gmail_triage_results (
+  id BIGSERIAL PRIMARY KEY,
+  owner_id TEXT NOT NULL REFERENCES gmail_connections(owner_id) ON DELETE CASCADE,
+  thread_id TEXT NOT NULL,
+  latest_message_id TEXT NOT NULL,
+  intent TEXT NOT NULL CHECK (intent IN ('Action-Required','Scheduling','Invoices-Receipts','Leads','Waiting-On','Newsletter','Personal','Spam-Risk','Needs-Review')),
+  executive_summary TEXT NOT NULL CHECK (char_length(executive_summary) BETWEEN 1 AND 2000),
+  action_items JSONB NOT NULL DEFAULT '[]'::jsonb,
+  confidence DOUBLE PRECISION NOT NULL CHECK (confidence >= 0 AND confidence <= 1),
+  audit_sha256 TEXT NOT NULL CHECK (audit_sha256 ~ '^[a-f0-9]{64}$'),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (owner_id, thread_id, latest_message_id)
+);
+CREATE INDEX IF NOT EXISTS gmail_triage_results_owner_created_idx
+  ON gmail_triage_results (owner_id, created_at DESC);
+ALTER TABLE gmail_triage_results ENABLE ROW LEVEL SECURITY;
+ALTER TABLE gmail_triage_results FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS gmail_triage_results_owner_isolation ON gmail_triage_results;
+CREATE POLICY gmail_triage_results_owner_isolation ON gmail_triage_results
+  USING (
+    owner_id = NULLIF(current_setting('app.owner_id', true), '')
+    OR current_setting('app.gmail_service_role', true) = 'gmail_worker'
+  )
+  WITH CHECK (
+    owner_id = NULLIF(current_setting('app.owner_id', true), '')
+    OR current_setting('app.gmail_service_role', true) = 'gmail_worker'
+  );
+COMMENT ON TABLE gmail_triage_results IS 'Minimized owner-visible Gmail summaries and action items only; raw message bodies and attachments are never stored.';
