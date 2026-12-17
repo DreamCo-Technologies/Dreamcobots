@@ -60,3 +60,27 @@ This is not a declaration that all 65 divisions have training-ready data.
 The 120-target model fleet remains governed by its existing independent
 target registry and evidence gates; this compiler does not collapse targets
 or create training eligibility for any target.
+
+
+## Mainline integration audit (2026-12-16)
+
+The canonical `config/authorized-training-datasets/manifest.json` currently
+contains an empty `datasets` array. Therefore this PR does not produce a
+production training dataset from mainline records; its tests use isolated
+fixtures only.
+
+The Google-proposed direct imports
+`buddy.finance.capital_funding_engine`,
+`buddy.advisory.multi_domain_advisory_engine`,
+`buddy.compliance.ai_law_compliance_engine`, and
+`buddy.world.global_intelligence_hub`, plus the proposed
+`data/training/self_healing_lessons.jsonl` and
+`data/training/user_bug_lessons.jsonl`, were not found at the audited
+mainline paths. They must not be imported or treated as available sources
+until their implementation is merged and independently verified.
+
+When those source modules land, each should provide an explicit adapter that
+maps its verified output into the existing approved-record contract. Adapters
+must preserve jurisdiction/source freshness, citations, source rights,
+safety-review state, and repair-verification evidence; they must not
+manufacture approvals or turn illustrative examples into observed facts.
