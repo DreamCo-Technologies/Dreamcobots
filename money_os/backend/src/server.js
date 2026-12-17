@@ -77,11 +77,17 @@ async function saveEvaluation(item) {
     let items = [];
     try { const parsed = JSON.parse(await readFile(EVALUATED_STORE, 'utf8')); items = Array.isArray(parsed.items) ? parsed.items : []; }
     catch (error) { if (error.code !== 'ENOENT') throw error; }
-    const byId = new Map(items.map(value => [value.idea_id, value]));
+    const cutoff = Date.now() - 180 * 24 * 60 * 60 * 1000;
+    const retained = items.filter(value => {
+      const timestamp = Date.parse(value.evaluated_at || '');
+      return Number.isFinite(timestamp) && timestamp >= cutoff;
+    });
+    const byId = new Map(retained.map(value => [value.idea_id, value]));
     byId.set(item.idea_id, { ...item, evaluated_at: new Date().toISOString() });
+    const bounded = [...byId.values()].sort((a, b) => String(a.evaluated_at || '').localeCompare(String(b.evaluated_at || ''))).slice(-5000);
     await mkdir(dirname(EVALUATED_STORE), { recursive: true });
     const temp = EVALUATED_STORE + '.' + randomUUID() + '.tmp';
-    await writeFile(temp, JSON.stringify({ schema: 'dreamco.money_os.evaluated_opportunities.v1', items: [...byId.values()] }, null, 2) + '\n', { mode: 0o600 });
+    await writeFile(temp, JSON.stringify({ schema: 'dreamco.money_os.evaluated_opportunities.v1', items: bounded }, null, 2) + '\n', { mode: 0o600 });
     await rename(temp, EVALUATED_STORE);
   });
   return evaluationWrite;
