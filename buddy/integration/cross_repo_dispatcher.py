@@ -20,7 +20,7 @@ CAPABILITY_TO_SPECIALIST_REPO = {
     "apple.swift.device_safety": "DreamCo-Technologies/dreamco-swift-platform",
     "android.kotlin.device_policy": "DreamCo-Technologies/dreamco-kotlin-android",
     "cloud.go.health_api": "DreamCo-Technologies/dreamco-go-cloud",
-    "data_science.python.dataset_quality": "DreamCo-Technologies/dreamco-data-science",
+    "dreamco.data_science": "DreamCo-Technologies/dreamco-data-science",
     "robotics.python.kinematics_simulation": "DreamCo-Technologies/dreamco-robotics",
     "gpu.python.backend_selection": "DreamCo-Technologies/dreamco-gpu-compute",
     "devops.python.release_guardrails": "DreamCo-Technologies/dreamco-devops-infrastructure",
