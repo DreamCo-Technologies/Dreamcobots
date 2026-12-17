@@ -198,6 +198,8 @@ def compile_families(
     records, rejected, input_hashes = _read_inputs(input_paths, required)
     previous_paths: set[Path] = set()
     previous_receipt_path = output_dir / "compile_receipt.json"
+    if previous_receipt_path.is_symlink():
+        raise ValueError("existing compile receipt is a symlink; refusing unsafe cleanup")
     if previous_receipt_path.is_file():
         try:
             previous_receipt = json.loads(previous_receipt_path.read_text(encoding="utf-8"))
