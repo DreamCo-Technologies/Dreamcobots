@@ -5,7 +5,7 @@ import { buddyModelPreferences as preferencesTable } from "@shared/schema";
 
 const ownerIdSchema = z.string().regex(/^oauth_[a-f0-9]{48}$/);
 export const buddyModelPreferencesSchema = z.object({
-  strategy: z.enum(["auto", "open_weight", "frontier", "buddy", "custom", "council"]).default("auto"),
+  strategy: z.enum(["auto", "open_source", "open_weight", "frontier", "buddy", "custom", "council"]).default("auto"),
   preferredProviders: z.array(z.string().trim().min(1).max(80)).max(12).default([]),
   exactModelId: z.string().trim().max(180).default(""),
   preferredTier: z.enum(["free", "premium", "any"]).default("free"),
