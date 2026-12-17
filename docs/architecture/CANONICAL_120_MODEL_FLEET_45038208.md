@@ -1,12 +1,12 @@
-# Canonical Model Fleet Architecture — 120 Independent 45,038,208-Parameter Models
+# Legacy APR-020 Proposal — 120-Target Fleet Architecture Conflict
 
 **Decision ID:** APR-020  
 **Approved:** 2026-12-07 by the DreamCo project owner in this conversation  
-**Status:** OWNER-APPROVED CANONICAL TARGET; RUNTIME MIGRATION REQUIRED
+**Status:** LEGACY NONCANONICAL 45M PROPOSAL; SUPERSEDED BY LATER USER-SPECIFIED TOPOLOGY; TRAINING BLOCKED
 
 ## 1. Binding fleet target
 
-DreamCo's canonical training target is **120 independent, fully trainable models**, each with exactly **45,038,208 trainable parameters**:
+DreamCo's fleet still contains **120 independent model identities** (65 MasterBots + 55 domain models), and the registered parameter target remains **45,038,208**. The architecture that once accompanied APR-020 is now retained only as a historical test fixture; it is not the canonical MasterBot topology and is not production-training eligible.
 
 - **65 MasterBot models** — one independently trainable model for every stable ID in `config/masterbot-65-registry.json`.
 - **55 domain-specialist models** — one independently trainable model for every domain profile in `shared/division-production-contract.ts` (excluding non-domain utility objects).
@@ -17,7 +17,7 @@ Where a domain profile maps to a same-named or collaborator MasterBot, the two m
 
 ## 2. Parameter target and architecture blueprint
 
-The per-model target is **45,038,208**, not 45,000,000. The proposed decoder-only configuration is:
+The per-model target is **45,038,208**, not 45,000,000. The legacy APR-020 decoder-only test-fixture configuration is:
 
 | Parameter | Value |
 |---|---:|
@@ -39,7 +39,7 @@ Under the declared tied-embedding, bias-free decoder formula:
 
 the configuration evaluates to exactly **45,038,208 parameters**. The instantiated model and serialized checkpoint must independently confirm this exact count; a formula or metadata label alone is insufficient.
 
-**Migration gate:** the existing 576/12/8/1394/268 implementation evaluates to 45,000,000 and is not compliant with APR-020. Runtime factories, tokenizer contracts, recipe generators, training-job guards, checkpoint validators, benchmarks and generated artifacts must be migrated and tested against the 384/19/8/1536/512 blueprint before any canonical run can start. Until that migration passes, training remains blocked. The 512-token vocabulary requires a tokenizer artifact that can encode and decode the complete declared vocabulary; silently emitting unknown tokens for unused IDs is not compliant.
+**Historical fixture boundary:** this 512/384/19/1536/512 configuration is retained solely to test formula arithmetic and native model tensor construction. It is marked noncanonical, test-fixture-only and not production eligible. The production loader rejects it unless an explicit test-only flag is passed.
 
 ## 3. Independent identity and artifact contract
 
@@ -78,9 +78,9 @@ DreamHealth (domain division 48) and DreamScience (domain division 47) remain in
 
 ## 7. Conflicting architecture request — training blocked pending owner resolution
 
-The repository's approved APR-020 blueprint is vocabulary 512, hidden size 384, 19 layers, 8 heads, and intermediate size 1,536. Its declared formula evaluates to exactly 45,038,208 parameters.
+The historical APR-020 proposal used vocabulary 512, hidden size 384, 19 layers, 8 heads, and intermediate size 1,536. Its declared formula evaluates to exactly 45,038,208, but this shape is now classified as a legacy noncanonical test fixture.
 
-A later project requirement specifies vocabulary 32,000, hidden size 512, 12 layers, 8 heads, and intermediate size 1,376 while retaining the 45,038,208 target. Under the same tied-embedding, bias-free formula, that topology evaluates to 54,342,144 parameters, a difference of 9,303,936. The requirements cannot both be true.
+The user-specified canonical MasterBot topology is vocabulary 32,000, hidden size 512, 12 layers, 8 heads, and intermediate size 1,376, while the registered parameter target remains 45,038,208. Under the same tied-embedding, bias-free formula, that topology evaluates to 54,342,144 parameters, a difference of 9,303,936. The requirements cannot both be true.
 
 The machine-readable decision file `config/model-architecture-decision.json` records both alternatives. Until the owner explicitly resolves the target topology and parameter count, canonical 120-target optimizer execution is blocked. Recipe inspection and non-mutating preflight remain available. No topology is silently changed and no training claim is made.
 
