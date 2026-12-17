@@ -210,8 +210,15 @@ class _TextOnlyHTML(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
         self.parts: list[str] = []
+        self._hidden_depth = 0
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag.lower() in {"script", "style", "noscript"}:
+            self._hidden_depth += 1
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() in {"script", "style", "noscript"} and self._hidden_depth:
+            self._hidden_depth -= 1
     def handle_data(self, data: str) -> None:
-        if data.strip():
+        if not self._hidden_depth and data.strip():
             self.parts.append(data.strip())
 
 
@@ -291,8 +298,8 @@ def build_rfc2822_raw(to_addr: str, subject: str, body: str, in_reply_to: str | 
 class SQLiteGmailStateStore:
     """Durable idempotency ledger; stores only IDs and content-free outcomes."""
     def __init__(self, path: str | Path) -> None:
-        self.path = str(path)
-        Path(self.path).expanduser().parent.mkdir(parents=True, exist_ok=True)
+        self.path = str(Path(path).expanduser())
+        Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         with sqlite3.connect(self.path) as db:
             db.execute("""CREATE TABLE IF NOT EXISTS gmail_processed (
                 thread_id TEXT NOT NULL, latest_message_id TEXT NOT NULL,
