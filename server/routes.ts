@@ -3250,7 +3250,7 @@ export async function registerRoutes(
         });
       } catch (error) {
         if (abortController.signal.aborted || res.destroyed) return;
-        console.error("Buddy chat provider request failed:", error);
+        console.error("Buddy local chat request failed:", error);
         return res.status(502).json({ message: "Chat provider unavailable" });
       } finally {
         res.off("close", abortOnDisconnect);
