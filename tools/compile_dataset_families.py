@@ -88,6 +88,8 @@ def _read_inputs(paths: Iterable[Path]) -> tuple[list[dict[str, Any]], list[dict
                 rejected.append({"source": path.name, "line": line_number, "reasons": ["record_must_be_object"]})
                 continue
             errors = validate_record(row)
+            if isinstance(row.get("division_id"), bool) or not isinstance(row.get("division_id"), int):
+                errors.append("invalid_division_id_type")
             if not isinstance(row.get("domain"), str) or not row["domain"].strip():
                 errors.append("missing_domain")
             if not isinstance(row.get("prompt"), str) or not row["prompt"].strip():
@@ -124,8 +126,19 @@ def compile_families(
 
     buckets: dict[tuple[str, int], list[dict[str, Any]]] = {}
     seen_content: set[str] = set()
+    seen_record_ids: set[str] = set()
     duplicate_count = 0
     for row in records:
+        record_id = row["record_id"]
+        if record_id in seen_record_ids:
+            rejected.append({
+                "source": "validated_input",
+                "line": 0,
+                "record_id": record_id,
+                "reasons": ["duplicate_record_id"],
+            })
+            continue
+        seen_record_ids.add(record_id)
         family_id = family_for_domain.get(row["domain"])
         if family_id is None:
             rejected.append({
