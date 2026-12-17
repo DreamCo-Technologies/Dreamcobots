@@ -17,7 +17,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: buddy-gmail-productivity-\${{ github.event.pull_request.number || github.ref }}
+  group: buddy-gmail-productivity-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
   gmail-productivity-contracts:
