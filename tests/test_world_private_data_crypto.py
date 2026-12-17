@@ -3,6 +3,7 @@ import json
 
 import pytest
 
+from buddy.world.global_intelligence_hub import BuddyGlobalIntelligenceHub
 from buddy.world.private_data_crypto import AeadPrivateDataCodec, PrivateDataCryptoError
 
 
@@ -86,3 +87,16 @@ def test_aes_gcm_rejects_non_json_and_wrong_key_lengths():
     codec = AeadPrivateDataCodec({"key-2026": OLD_KEY}, "key-2026")
     with pytest.raises(PrivateDataCryptoError, match="finite JSON-compatible"):
         codec.seal({"value": float("nan")})
+
+
+
+def test_hub_from_environment_uses_aes_gcm_private_data_codec(tmp_path, monkeypatch):
+    monkeypatch.setenv(
+        "BUDDY_WORLD_PRIVATE_DATA_KEYS",
+        json.dumps({"key-2026": base64.b64encode(OLD_KEY).decode("ascii")}),
+    )
+    monkeypatch.setenv("BUDDY_WORLD_PRIVATE_DATA_ACTIVE_KEY_ID", "key-2026")
+    hub = BuddyGlobalIntelligenceHub.from_environment(tmp_path / "hub.sqlite3")
+    envelope = hub._seal_private_data({"secret": "not-plaintext"})
+    assert envelope.startswith("enc:v1:key-2026:")
+    assert hub._open_private_data(envelope) == {"secret": "not-plaintext"}
