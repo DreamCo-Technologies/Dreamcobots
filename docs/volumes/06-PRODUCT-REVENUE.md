@@ -84,6 +84,8 @@ Creator onboarding and commercial licensing remain disabled until release gates 
 
 A product is ready for testing only when its core user flow can be executed in an isolated test environment with reproducible fixtures and clear failure handling. Integration-tested, live-verified, and production-ready are separate milestones. No product should be labeled revenue-generating without transaction and accounting evidence.
 
+For capital and advisory products, additionally require exact-head unit/integration tests, trusted authenticated route mounting, current official source verification, reviewed legal/commercial drafts, and an explicit human authorization step. A proposal, draft, funding lead or calculator output is not a financing award or realized revenue.
+
 ## Provenance and status
 
 - Repository: `DreamCo-Technologies/Dreamcobots`
