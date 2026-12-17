@@ -121,3 +121,36 @@ class MasterbotRoleAssignmentTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_builder_rejects_unapproved_mapping_status_and_duplicate_domain_ids(self):
+        registry, models, crosswalk, contracts = fixtures()
+        crosswalk["masterbots"][0]["mapping_status"] = "pending_review"
+        with self.assertRaisesRegex(ValueError, "approved primary-owner status"):
+            build_assignments(registry, models, crosswalk, contracts)
+        registry, models, crosswalk, contracts = fixtures()
+        crosswalk["masterbots"][1]["primary_domain_id"] = crosswalk["masterbots"][0]["primary_domain_id"]
+        with self.assertRaisesRegex(ValueError, "45 primary domain mappings"):
+            build_assignments(registry, models, crosswalk, contracts)
+
+    def test_builder_rejects_model_name_or_status_mismatch(self):
+        registry, models, crosswalk, contracts = fixtures()
+        models["masterbot_models"][0]["masterbot_name"] = "WrongName"
+        with self.assertRaisesRegex(ValueError, "model name does not match"):
+            build_assignments(registry, models, crosswalk, contracts)
+        registry, models, crosswalk, contracts = fixtures()
+        models["masterbot_models"][0].pop("model_status")
+        with self.assertRaisesRegex(ValueError, "explicit lifecycle status"):
+            build_assignments(registry, models, crosswalk, contracts)
+
+    def test_resolver_rejects_shared_model_ids_and_summary_drift(self):
+        payload = build_assignments(*fixtures())
+        for row in payload["assignments"]:
+            if row["masterbot_id"] == 2:
+                row["masterbot_model_id"] = payload["assignments"][0]["masterbot_model_id"]
+        with self.assertRaisesRegex(RoleAssignmentError, "independent model identity"):
+            validate_assignment_registry(payload)
+        payload = build_assignments(*fixtures())
+        payload["summary"]["role_assignments"] = 259
+        with self.assertRaisesRegex(RoleAssignmentError, "summary does not match"):
+            validate_assignment_registry(payload)
