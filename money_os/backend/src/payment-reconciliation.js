@@ -6,6 +6,7 @@ const WORKER_LOCK_ID = '7402112293329114';
 let pool;
 let workerLeaseClient;
 let workerLeasePromise;
+let stripeReadinessCache = { checked_at: 0, value: null };
 
 function databasePool() {
   if (!process.env.DATABASE_URL) return null;
@@ -37,13 +38,18 @@ export async function checkPaymentLedgerReadiness() {
 
 
 export async function checkStripeWebhookReadiness() {
+  if (stripeReadinessCache.value && Date.now() - stripeReadinessCache.checked_at < 300000) return stripeReadinessCache.value;
   const secret = process.env.STRIPE_READONLY_KEY;
   const endpointUrl = process.env.DREAMPAYMENTS_STRIPE_WEBHOOK_URL;
   if (!secret || !secret.startsWith('rk_live_')) {
-    return { configured: false, ready: false, reason: 'A Stripe restricted read-only live key (rk_live_) is required to verify webhook subscriptions' };
+    const value = { configured: false, ready: false, reason: 'A Stripe restricted read-only live key (rk_live_) is required to verify webhook subscriptions' };
+    stripeReadinessCache = { checked_at: Date.now(), value };
+    return value;
   }
   if (!endpointUrl || !endpointUrl.startsWith('https://')) {
-    return { configured: false, ready: false, reason: 'DREAMPAYMENTS_STRIPE_WEBHOOK_URL must be the exact HTTPS webhook endpoint URL' };
+    const value = { configured: false, ready: false, reason: 'DREAMPAYMENTS_STRIPE_WEBHOOK_URL must be the exact HTTPS webhook endpoint URL' };
+    stripeReadinessCache = { checked_at: Date.now(), value };
+    return value;
   }
   try {
     const stripe = new Stripe(secret);
@@ -53,7 +59,7 @@ export async function checkStripeWebhookReadiness() {
     const wildcard = events.has('*');
     const required = ['payment_intent.succeeded', 'charge.refunded'];
     const missing = wildcard ? [] : required.filter(event => !events.has(event));
-    return {
+    const value = {
       configured: true,
       ready: Boolean(endpoint) && missing.length === 0,
       endpoint_verified: Boolean(endpoint),
@@ -61,8 +67,12 @@ export async function checkStripeWebhookReadiness() {
       missing_events: missing,
       reason: !endpoint ? 'The configured live Stripe webhook endpoint is not enabled' : missing.length ? 'Required payment/refund events are not subscribed' : null
     };
+    stripeReadinessCache = { checked_at: Date.now(), value };
+    return value;
   } catch {
-    return { configured: true, ready: false, reason: 'Unable to verify live Stripe webhook configuration using the read-only key' };
+    const value = { configured: true, ready: false, reason: 'Unable to verify live Stripe webhook configuration using the read-only key' };
+    stripeReadinessCache = { checked_at: Date.now(), value };
+    return value;
   }
 }
 
