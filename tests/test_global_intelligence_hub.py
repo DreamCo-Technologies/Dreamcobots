@@ -55,7 +55,7 @@ def hub(tmp_path: Path) -> BuddyGlobalIntelligenceHub:
 
     return BuddyGlobalIntelligenceHub(
         tmp_path / "world.sqlite3", json_fetcher=fetcher,
-        location_sealer=test_seal, location_opener=test_open,
+        private_data_sealer=test_seal, private_data_opener=test_open,
     )
 
 
