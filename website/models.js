@@ -447,9 +447,14 @@
     const serverStatus = serverSelection
       ? `Server policy: ${serverSelection.status}. ${serverSelection.nextStep || ''}`
       : backendSelectionNote;
+    const wantsLocalRuntime = preferredProviders.some((provider) => /ollama|local open model/i.test(provider));
+    const localRuntimeNote = routingStrategy === 'open_weight'
+      || (routingStrategy === 'auto' && (!preferredProviders.length || wantsLocalRuntime))
+      ? ' Live chat uses the exact loopback model configured on the Buddy backend; this catalog shortlist does not enumerate installed Ollama models or certify their quality/license.'
+      : '';
     byId('model-route-status').textContent = candidates.length
-      ? `${candidates.length} provider-diverse candidates prepared using ${strategyLabels[routingStrategy] || routingStrategy} for ${signals.join(', ')}. Metadata fit is not measured quality. ${serverStatus} No provider has been called.`
-      : `No eligible catalogued candidates match ${strategyLabels[routingStrategy] || routingStrategy}. ${serverSelection?.nextStep || (routingStrategy === 'open_source' ? 'No model currently carries the required exact-model open-source license verification in the catalog.' : 'Add an exact catalogued model or provider, or register and verify the model before routing.')} ${serverStatus} No provider has been called.`;
+      ? `${candidates.length} provider-diverse candidates prepared using ${strategyLabels[routingStrategy] || routingStrategy} for ${signals.join(', ')}. Metadata fit is not measured quality. ${serverStatus}${localRuntimeNote} No provider has been called.`
+      : `No eligible catalogued candidates match ${strategyLabels[routingStrategy] || routingStrategy}. ${serverSelection?.nextStep || (routingStrategy === 'open_source' ? 'No model currently carries the required exact-model open-source license verification in the catalog.' : 'Add an exact catalogued model or provider, or register and verify the model before routing.')} ${serverStatus}${localRuntimeNote} No provider has been called.`;
   }
 
   function filteredTargets() {
