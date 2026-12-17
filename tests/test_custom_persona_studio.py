@@ -179,13 +179,21 @@ def test_cap11_adapter_pins_grant_and_modality():
 
     class FakePolicyStore:
         def authorize(self, **kwargs):
+            self.last_kwargs = kwargs
             return {"consent_id": "grant-1", "modality": "voice", "owner_id": "friend-a"}
 
-    authorize = consent_policy_authorizer(FakePolicyStore())
+    store = FakePolicyStore()
+    authorize = consent_policy_authorizer(store)
     common = dict(tenant_id="tenant-a", authenticated_requester_id="user-a",
                   asset_id="voice-a", asset_owner_id="friend-a", consent_id="grant-1",
                   purpose="persona", operation="generate")
     assert authorize(**common, modality="voice") is True
+    assert store.last_kwargs["synthetic_disclosure_provided"] is False
+    assert store.last_kwargs["attribution_included"] is False
+    assert authorize(**common, modality="voice", synthetic_disclosure_provided=True,
+                     attribution_included=True) is True
+    assert store.last_kwargs["synthetic_disclosure_provided"] is True
+    assert store.last_kwargs["attribution_included"] is True
     assert authorize(**common, modality="avatar") is False
     assert authorize(**{**common, "asset_owner_id": "attacker"}, modality="voice") is False
 
@@ -265,7 +273,8 @@ def test_persona_family_binding_uses_real_cap11_owner_scope_and_revocation(tmp_p
         voice_binding=IdentityAssetBinding(
             asset_id="friend-voice", modality="voice",
             source_type="FAMILY_FRIEND_CONSENTED", owner_user_id="friend-a",
-            consent_grant_id=consent_id),
+            consent_grant_id=consent_id, synthetic_disclosure_provided=True,
+            attribution_included=True),
     )
     studio.save_persona(approved, principal)
     assert studio.get_persona("approved-friend", principal).voice_binding.asset_id == "friend-voice"
