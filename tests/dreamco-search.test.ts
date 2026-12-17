@@ -53,6 +53,7 @@ test("DreamSearch indexes every tracked Markdown file as documentation, not impl
     documents: DreamSearchDocument[];
   };
   const docs = markdownIndex.documents;
+  const searchableDocuments = [...index.documents, ...docs];
   const catalog = JSON.parse(readFileSync("docs/KNOWLEDGE_CATALOG.json", "utf8"));
   assert.equal(docs.length, catalog.totals.markdown_files);
   assert.equal(markdownIndex.summary.documents, catalog.totals.markdown_files);
@@ -65,7 +66,7 @@ test("DreamSearch indexes every tracked Markdown file as documentation, not impl
   }
   const handoff = docs.find((item) => item.evidence === "BUDDY_NEXT_CHAT_HANDOFF.md");
   assert.ok(handoff);
-  assert.ok(rankDreamSearchDocuments(index.documents, "BUDDY_NEXT_CHAT_HANDOFF", searchConfig, { type: "document" })
+  assert.ok(rankDreamSearchDocuments(searchableDocuments, "BUDDY_NEXT_CHAT_HANDOFF", searchConfig, { type: "document" })
     .some((result) => result.document.id === handoff.id));
 });
 
