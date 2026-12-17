@@ -139,6 +139,7 @@ class BotSwarmRoom:
             raise SwarmBlocked("handoff_not_claimed_by_completing_bot")
         if not evidence_ref.strip() or not self.artifact_verifier(evidence_ref, artifact):
             handoff["status"] = "rejected"
+            self._active[bot_id] = max(0, self._active.get(bot_id, 1) - 1)
             raise SwarmBlocked("artifact_evidence_not_verified")
         digest = artifact_digest(artifact)
         handoff["artifact"] = {
@@ -147,6 +148,19 @@ class BotSwarmRoom:
             "content": dict(artifact),
         }
         handoff["status"] = "verified"
+        handoff["completed_at"] = time.time()
+        self._active[bot_id] = max(0, self._active.get(bot_id, 1) - 1)
+        return dict(handoff)
+
+
+    def fail_handoff(self, room_id: str, handoff_id: str, *, owner_id: str,
+                     bot_id: str, error_code: str) -> dict[str, Any]:
+        room = self._room(room_id, owner_id)
+        handoff = self._handoff(room, handoff_id)
+        if handoff["status"] != "claimed" or handoff["to_bot"] != bot_id:
+            raise SwarmBlocked("handoff_not_claimed_by_failing_bot")
+        handoff["status"] = "failed"
+        handoff["error_code"] = str(error_code)[:128]
         handoff["completed_at"] = time.time()
         self._active[bot_id] = max(0, self._active.get(bot_id, 1) - 1)
         return dict(handoff)
