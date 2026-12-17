@@ -75,7 +75,7 @@ PYTHONPATH=. python -m unittest discover -s tests -p 'test_travel_savings.py' -v
 - `GET /api/resources`: currently reviewed resource feed filtered by server-configured eligibility.
 - `POST /api/run`: run authorized discovery and resource refresh.
 - `POST /api/opportunities/evaluate`: evidence evaluation and persistence. The public bridge strips all caller-supplied demand/commitment/payment proof, so it cannot promote beyond `signal` until independent proof adapters are connected.
-- `POST /api/opportunities/:ideaId/sales-preview`: create a pending, owner-reviewable DreamPayments sales packet.
+- `POST /api/opportunities/:ideaId/sales-preview`: create a pending, owner-reviewable DreamPayments sales packet. A `signal` requires explicit `operator_confirmation: "preview_only"`; this is not a demand or revenue claim.
 - `POST /api/travel/flights/search`: live Duffel flight offers with expiry, operating-carrier names, baggage allowance and separately priced available services. Search only; no booking.
 - `GET /api/travel/flights/offers/:offerId/refresh`: re-fetch current offer and optional services before a traveler decides; no booking.
 - `POST /api/travel/compare`: compare caller-supplied estimates; Duffel fare-only offers are not eligible for all-in comparison until baggage, seat, payment, transfer, hotel, and other trip costs are priced.
@@ -83,4 +83,4 @@ PYTHONPATH=. python -m unittest discover -s tests -p 'test_travel_savings.py' -v
 
 ### Production environment
 
-See `money_os/backend/.env.example`. Never commit secrets. Production requires `MONEY_OS_API_TOKEN`, a persistent volume, `MONEY_OS_WORKER_ENABLED=true`, `DATABASE_URL`, approved source credentials, and the DreamPayments owner billing token/base URL for sale previews. Do not mark the service production-ready while `/ready` reports blockers.
+See `money_os/backend/.env.example` and `money_os/deployment.env.example`. The Buddy dashboard is served at `/money-os` through the OAuth owner-email allowlist and same-origin server proxy. Never commit secrets or expose the internal bearer token in browser code. Production requires `MONEY_OS_API_TOKEN`, a persistent volume, `MONEY_OS_WORKER_ENABLED=true`, `DATABASE_URL`, approved source credentials, and the DreamPayments owner billing token/base URL for sale previews. Do not mark the service production-ready while `/ready` reports blockers.
