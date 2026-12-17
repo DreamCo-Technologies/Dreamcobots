@@ -28,6 +28,11 @@ def test_catalog_covers_legal_funding_and_support_types():
     } <= categories
     assert len(rows) >= 45
     assert len({row["id"] for row in rows}) == len(rows)
+    sba = next(row for row in rows if row["id"] == "sba_loan_programs")
+    assert "7(a)" in sba["name"]
+    assert "504" in sba["name"]
+    assert "Microloan" in sba["name"]
+    assert any("working capital" in item for item in sba["risks"]) is False
     for row in rows:
         assert row["name"].strip()
         assert row["repayment_type"].strip()
