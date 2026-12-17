@@ -351,12 +351,12 @@ def compile_master_dataset(output_path:Path=DEFAULT_OUTPUT,receipt_path:Path=DEF
         "exact_content_deduplication":"APPLIED","source_sha256":"RECORDED",
         "rights_evidence":"REQUIRED","legal_freshness":"REQUIRED_FOR_AI_LAW",
         "repair_evidence":"MERGED_CHECKED_SHA_AND_REGRESSION_REQUIRED",
-        "near_duplicate_scan":"PASS" if not near_pairs else "REVIEW_REQUIRED",
+        "near_duplicate_scan":"NO_APPROVED_ROWS" if not eligible and not near_pairs else "PASS" if not near_pairs else "REVIEW_REQUIRED",
         "pii_secret_scan":"APPLIED_DURING_SCHEMA_VALIDATION",
-        "train_validation_test_split":"CREATED" if eligible else "NOT_CREATED"},
+        "train_validation_test_split":"CREATED" if eligible else "CREATED_EMPTY_NO_APPROVED_ROWS"},
       "known_gaps":["near-duplicate semantic similarity beyond token-trigram Jaccard",
         "advanced PII detection beyond email/phone patterns and common secret formats",
-        "private per-target holdout creation",
+        "source-group and incident-group leakage controls","private per-target holdout creation",
         "target-specific curriculum assignment and coverage audit",
         "human review of source facts and legal freshness"]}
     receipt_path.write_text(json.dumps(receipt,ensure_ascii=False,sort_keys=True,indent=2)+"\n",encoding="utf-8")
