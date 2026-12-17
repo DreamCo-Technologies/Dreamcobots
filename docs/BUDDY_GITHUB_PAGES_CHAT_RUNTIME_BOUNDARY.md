@@ -52,6 +52,7 @@ On the authenticated backend origin, open `models.html?backend=1` to load and sa
 | Local specialist matching and task packet | Planning preview only |
 | Authenticated conversation list/create/get | Wired to existing backend APIs |
 | Authenticated streaming chat client | Wired to existing SSE API; safe Markdown and lightweight code-token highlighting |
+| Tool execution, web browsing, repository writes, outbound actions | Not connected to this chat route; explicitly blocked from being claimed as executed |
 | Local Ollama inference adapter | Implemented in server routes; loopback-only, digest-verified, configuration required |
 | Model-specific quality gate | Fails closed unless benchmark evidence exists or owner sets floor to zero |
 | Open-source license verification | Not yet complete |
