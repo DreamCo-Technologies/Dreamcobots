@@ -25,11 +25,11 @@ inference around the existing DreamCo governed runtime.
 - `BLOCK` is terminal; `REQUIRE_APPROVAL` does not become executable until the owner approves it.
 - A queue entry is not authority to perform external effects. External actions still pass through the canonical `MasterFrontierEngine` and its signed, scoped, one-use approval records.
 - Bot IDs and capabilities must be supplied from the canonical registry by the host. This module does not invent division or bot identities.
-- Meeting transcript processing requires explicit participant consent. Extracted follow-ups are drafts and are never sent automatically.
+- Meeting transcript processing requires a host-supplied verifier for signed, one-use consent evidence bound to the owner, meeting, participant set and transcript digest. A caller-supplied boolean is not consent evidence. Extracted follow-ups are drafts and are never sent automatically.
 - Notification channels must be explicitly registered and policy-approved. The gateway reports channel acceptance, not proof that a human read a message.
 - Local model URLs must be HTTP loopback addresses. This router never routes to paid providers and never falls back to the internet.
 - Desktop actions default to dry-run. Coordinates are valid only for the last observed active window. Focus changes invalidate the plan. Every non-dry-run action is delegated to the canonical `MasterFrontierEngine`; a boolean supplied by a caller is never treated as approval.
-- Screen frames are passed to a deep planner only when the host explicitly attests that planner is local. Remote vision planning is blocked by default.
+- Screen frames are passed to a deep planner only when a trusted host-supplied attestation verifier validates the actual local planner process/endpoint. A caller-supplied boolean is not accepted as local-runtime proof. Remote vision planning is blocked by default.
 - Verified desktop trajectories reuse `buddy.learning.engineering_action_trace`; they are recorded only after explicit learning opt-in, a signed execution receipt, permission/rights/privacy review, an independent holdout ID and a correct independent reviewer label. Screenshots and typed text are not stored. Recording is separate from dataset export and weight training.
 - Emergency interruption is cooperative inside the Python process. The native host must additionally bind an OS-level stop hotkey and ensure the capture/action loop honors it.
 
