@@ -12,10 +12,10 @@ def test_reverse_engineering_inspects_without_executing_source(tmp_path: Path) -
     root.mkdir()
     sentinel = tmp_path / "must-not-exist"
     fixture = (
-        "from pathlib import Path\\n"
-        f"Path({str(sentinel)!r}).write_text('executed')\\n"
-        "def calculate(value):\\n"
-        "    return value + 1\\n"
+        "from pathlib import Path\n"
+        f"Path({str(sentinel)!r}).write_text('executed')\n"
+        "def calculate(value):\n"
+        "    return value + 1\n"
     )
     (root / "sample.py").write_text(fixture, encoding="utf-8")
 
