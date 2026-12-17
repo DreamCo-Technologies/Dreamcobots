@@ -9,7 +9,7 @@ from copy import deepcopy
 import json
 from datetime import datetime, timedelta, timezone
 from typing import Any, Iterable
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 COST_COMPONENTS = (
     "base_fare", "taxes", "baggage", "seat_selection", "resort_destination_fees",
@@ -31,7 +31,16 @@ def _time(value: Any) -> datetime | None:
 def _https(value: Any) -> bool:
     try:
         parsed = urlparse(str(value))
-        return parsed.scheme == "https" and bool(parsed.hostname) and not parsed.username and not parsed.password
+        host = (parsed.hostname or "").lower().rstrip(".")
+        shorteners = {"bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "buff.ly", "rebrand.ly", "cutt.ly", "shorturl.at"}
+        redirect_keys = {"url", "u", "redirect", "redirect_url", "target", "dest", "destination", "aff", "affiliate", "ref", "referrer"}
+        return (
+            parsed.scheme == "https" and bool(host) and not parsed.username and not parsed.password
+            and parsed.port in (None, 443) and host not in shorteners
+            and not any(host.endswith("." + domain) for domain in shorteners)
+            and not any(key.lower() in redirect_keys for key in parse_qs(parsed.query))
+            and not parsed.path.lower().startswith(("/redirect", "/out", "/click", "/go/"))
+        )
     except (TypeError, ValueError):
         return False
 
