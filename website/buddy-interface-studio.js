@@ -128,6 +128,9 @@
     objective.placeholder = "Describe the outcome, relevant context, and constraints…";
     const button = append(form, "button", "Prepare task brief");
     button.type = "submit";
+    const chatLink = append(detail, "a", "Open Buddy chat to review this brief");
+    chatLink.href = "buddy.html";
+    chatLink.className = "btn btn-outline";
     const output = append(detail, "pre", undefined, "bis-status");
     output.id = "bis-brief-output";
     output.setAttribute("aria-live", "polite");
