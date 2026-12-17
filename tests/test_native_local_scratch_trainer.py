@@ -7,11 +7,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
+
 
 from safetensors.torch import save_file
 
 
-def exact_45m_recipe():
+def noncanonical_45m_test_fixture():
+    """Explicitly noncanonical model shape used only for local tensor-count tests."""
     special_tokens = [
         "<|pad|>", "<|bos|>", "<|eos|>", "<|unk|>", "<|system|>", "<|user|>",
         "<|assistant|>", "<|tool_call|>", "<|division_id|>", "<|sandbox_stdout|>",
@@ -19,16 +22,19 @@ def exact_45m_recipe():
     ]
     return {
         "schema": "dreamco.foundry.recipe.v2",
-        "status": "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED",
-        "run_name": "dreamco/masterbot/dreamfinance-45038208",
-        "model_id": "dreamco/masterbot/dreamfinance-45038208",
-        "model_version": "0.1.0",
-        "division_number": 1,
-        "division_name": "DreamFinance",
-        "division_id": "DIV-01-DREAMFINANCE",
+        "status": "TEST_FIXTURE_ONLY_NOT_PRODUCTION",
+        "test_fixture_only": True,
+        "canonical_masterbot": False,
+        "production_eligible": False,
+        "run_name": "test-fixture/noncanonical-45m-vocab512-hidden384-layers19-ffn1536",
+        "model_id": "test-fixture/noncanonical-45m-vocab512-hidden384-layers19-ffn1536",
+        "model_version": "test-fixture-only",
+        "division_number": 0,
+        "division_name": "NONCANONICAL_45M_TEST_FIXTURE",
+        "division_id": "DIV-TEST-NONCANONICAL-45M",
         "seed": 42001,
         "mode": "scratch",
-        "artifact_dir": "artifacts/foundry/65_divisions/DIV-01-DREAMFINANCE/45m-v1",
+        "artifact_dir": "artifacts/test-fixtures/noncanonical-45m-vocab512-hidden384-layers19-ffn1536",
         "architecture": {
             "family": "decoder_only_transformer",
             "parameters_target": 45038208,
@@ -70,8 +76,8 @@ def exact_45m_recipe():
             "cross_division_mixing": False,
         },
         "dataset": {
-            "manifest_path": "data/clean_room/authorization_manifest.json",
-            "division_scope": "DIV-01-DREAMFINANCE",
+            "manifest_path": "data/test_fixtures/noncanonical_45m/authorization_manifest.json",
+            "division_scope": "DIV-TEST-NONCANONICAL-45M",
             "required_splits": ["train", "validation", "holdout"],
             "holdout_used_for_training": False,
             "rights_review_required": True,
@@ -81,7 +87,7 @@ def exact_45m_recipe():
             "huggingface_dependencies_allowed": False,
             "network_access_during_optimizer_steps": False,
             "native_runtime_implementation_required": False,
-            "training_status": "BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET",
+            "training_status": "TEST_FIXTURE_ONLY_NOT_PRODUCTION",
         },
         "independent_model_contract": {
             "full_parameter_target": 45038208,
@@ -90,6 +96,7 @@ def exact_45m_recipe():
             "independent_full_weights": True,
             "shared_trainable_weights": False,
             "adapter_only_is_not_compliant": True,
+            "test_fixture_only": True,
         },
     }
 
@@ -175,37 +182,73 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
         self.assertFalse(weights_module.network_namespace_isolated("net:[1]", "net:[1]", {"lo"}))
         self.assertFalse(weights_module.network_namespace_isolated("net:[100]", "net:[1]", {"lo", "eth0"}))
 
+    def test_noncanonical_fixture_metadata_is_explicit(self):
+        recipe = noncanonical_45m_test_fixture()
+        self.assertTrue(recipe["test_fixture_only"])
+        self.assertFalse(recipe["canonical_masterbot"])
+        self.assertFalse(recipe["production_eligible"])
+        self.assertEqual(recipe["model_id"], recipe["run_name"])
+        self.assertTrue(recipe["model_id"].startswith("test-fixture/"))
+        self.assertEqual(recipe["division_number"], 0)
+        self.assertEqual(recipe["offline_runtime"]["training_status"], "TEST_FIXTURE_ONLY_NOT_PRODUCTION")
+
+    def test_checked_in_yaml_is_noncanonical_fixture_and_never_production_loadable(self):
+        path = (
+            Path(__file__).resolve().parents[1]
+            / "stages/05_model_foundry/recipes/scratch_45m_division.yaml"
+        )
+        recipe = yaml.safe_load(path.read_text(encoding="utf-8"))
+        self.assertTrue(recipe["test_fixture_only"])
+        self.assertFalse(recipe["canonical_masterbot"])
+        self.assertFalse(recipe["production_eligible"])
+        self.assertTrue(recipe["run_name"].startswith("test-fixture/"))
+        self.assertEqual(recipe["division_number"], 0)
+        self.assertFalse(recipe["pretrain"]["enabled"])
+        self.assertFalse(recipe["sft"]["enabled"])
+        with self.assertRaisesRegex(PermissionError, "cannot be loaded by production training"):
+            weights_module.load_recipe(path)
+        loaded = weights_module.load_recipe(path, allow_test_fixture=True)
+        self.assertEqual(loaded["status"], "TEST_FIXTURE_ONLY_NOT_PRODUCTION")
+
+    def test_production_loader_rejects_noncanonical_45m_fixture(self):
+        recipe = noncanonical_45m_test_fixture()
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "fixture.json"
+            path.write_text(json.dumps(recipe), encoding="utf-8")
+            with self.assertRaisesRegex(PermissionError, "cannot be loaded by production training"):
+                weights_module.load_recipe(path)
+
     def test_recipe_v2_contract_loads_in_native_trainer(self):
-        recipe = exact_45m_recipe()
+        recipe = noncanonical_45m_test_fixture()
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "division-recipe.json"
             path.write_text(json.dumps(recipe), encoding="utf-8")
-            loaded = weights_module.load_recipe(path)
+            loaded = weights_module.load_recipe(path, allow_test_fixture=True)
             self.assertEqual(loaded["model_id"], loaded["run_name"])
             self.assertEqual(loaded["architecture"]["parameters_target"], 45038208)
             self.assertEqual(loaded["tokenizer"]["vocab_size"], 512)
 
     def test_recipe_v2_rejects_legacy_268_token_vocabulary(self):
-        recipe = exact_45m_recipe()
+        recipe = noncanonical_45m_test_fixture()
         recipe["architecture"]["vocab_size"] = 268
         recipe["tokenizer"]["vocab_size"] = 268
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "wrong-vocab.json"
             path.write_text(json.dumps(recipe), encoding="utf-8")
             with self.assertRaisesRegex(PermissionError, "exact 512-token vocabulary"):
-                weights_module.load_recipe(path)
+                weights_module.load_recipe(path, allow_test_fixture=True)
 
-    def test_native_loader_accepts_only_offline_full_weight_recipe_v2(self):
-        recipe = exact_45m_recipe()
+    def test_native_loader_accepts_only_explicit_noncanonical_test_fixture(self):
+        recipe = noncanonical_45m_test_fixture()
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "recipe.json"
             path.write_text(json.dumps(recipe), encoding="utf-8")
-            loaded = weights_module.load_recipe(path)
+            loaded = weights_module.load_recipe(path, allow_test_fixture=True)
             self.assertEqual(loaded["schema"], "dreamco.foundry.recipe.v2")
             recipe["offline_runtime"]["huggingface_dependencies_allowed"] = True
             path.write_text(json.dumps(recipe), encoding="utf-8")
             with self.assertRaisesRegex(PermissionError, "prohibits Hugging Face"):
-                weights_module.load_recipe(path)
+                weights_module.load_recipe(path, allow_test_fixture=True)
 
     def test_legacy_v1_scratch_recipe_is_rejected(self):
         recipe = {
@@ -220,13 +263,13 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
                 weights_module.load_recipe(path)
 
     def test_stale_native_runtime_pending_recipe_is_rejected(self):
-        recipe = exact_45m_recipe()
+        recipe = noncanonical_45m_test_fixture()
         recipe["status"] = "RECIPE_ONLY_NATIVE_RUNTIME_PENDING"
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "pending.json"
             path.write_text(json.dumps(recipe), encoding="utf-8")
-            with self.assertRaisesRegex(PermissionError, "stale pending-runtime"):
-                weights_module.load_recipe(path)
+            with self.assertRaisesRegex(PermissionError, "runtime status does not match its production or test-fixture classification"):
+                weights_module.load_recipe(path, allow_test_fixture=True)
 
     @classmethod
     def setUpClass(cls):
@@ -240,9 +283,9 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             "max_position_embeddings": 16, "rope_theta": 10000.0,
         }
 
-    def test_exact_45m_recipe_instantiates_with_even_rope_head_dimension(self):
+    def test_noncanonical_45m_test_fixture_instantiates_with_even_rope_head_dimension(self):
         from local_byte_tokenizer import LocalByteTokenizer
-        recipe = exact_45m_recipe()
+        recipe = noncanonical_45m_test_fixture()
         tokenizer = LocalByteTokenizer(recipe["tokenizer"]["vocab_size"])
         config = module.local_model_config(recipe, tokenizer)
         self.assertEqual(config["hidden_size"] // config["num_attention_heads"] % 2, 0)
@@ -321,18 +364,18 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
 
     def test_production_trainer_rejects_non_v2_recipe_before_optimizer_steps(self):
         with tempfile.TemporaryDirectory() as temp:
-            with self.assertRaisesRegex(PermissionError, "native optimizer steps require the validated exact 45M v2 recipe contract"):
+            with self.assertRaisesRegex(PermissionError, "optimizer execution is blocked"):
                 module.train_local_stage(
                     "pretrain", {"mode": "scratch"}, {}, Path(temp) / "tokenizer",
                     None, None, Path(temp) / "checkpoint",
                 )
 
-    def test_native_trainer_accepts_v3_domain_recipe_but_blocks_without_target_scoped_data(self):
+    def test_native_trainer_blocks_v3_until_architecture_decision_is_resolved(self):
         bundle = ROOT / "config" / "generated" / "training-recipes-120.json"
         recipe = weights_module.load_recipe(bundle, "domain_model", "commandcore")
         self.assertEqual(recipe["schema"], "dreamco.foundry.recipe.v3")
         with tempfile.TemporaryDirectory() as temp:
-            with self.assertRaisesRegex(ValueError, "requires signed training dataset provenance"):
+            with self.assertRaisesRegex(PermissionError, "optimizer execution is blocked"):
                 module.train_local_stage(
                     "pretrain", recipe, {"datasets": []}, Path(temp) / "tokenizer",
                     None, None, Path(temp) / "checkpoint",
@@ -352,12 +395,14 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             np.asarray([12, 13, 14, 15, 16, 17, 18, 19], dtype=np.uint32).tofile(shard)
             np.asarray([20, 21, 22, 23, 24, 25, 26, 27], dtype=np.uint32).tofile(validation_shard)
             recipe = {
-                "run_name": "local-smoke", "division_id": "DreamData",
+                "run_name": "test-fixture/local-smoke", "division_id": "TEST-FIXTURE-DREAMDATA",
+                "test_fixture_only": True, "canonical_masterbot": False,
+                "production_eligible": False, "training_status": "TEST_FIXTURE_ONLY_NOT_PRODUCTION",
                 "architecture": {"hidden_size": 16, "intermediate_size": 32, "layers": 1, "attention_heads": 4, "parameters_target": 7408},
                 "packing": {"sequence_length": 8},
                 "pretrain": {"batch_size": 1, "epochs": 1, "max_steps": 1, "learning_rate": 0.001},
             }
-            manifest = {"_source_manifest_sha256": "a" * 64, "datasets": [{
+            manifest = {"_source_manifest_sha256": "a" * 64, "_test_fixture_only": True, "datasets": [{
                 "dataset_id": "toy-train", "division_id": "DreamData", "category": "general_replay", "splits": ["train"],
                 "license_tier": "DREAMCO_ORIGINAL", "policy_decision_id": "POL-TOY",
                 "sha256": hashlib.sha256(shard.read_bytes()).hexdigest(),
@@ -388,6 +433,12 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertEqual(evidence["validation_split"], "validation")
             self.assertTrue(self.torch.isfinite(self.torch.tensor(evidence["validation_loss"])).item())
             self.assertTrue(evidence["weight_updates_started"])
+            self.assertTrue(evidence["test_fixture_only"])
+            self.assertFalse(evidence["canonical_masterbot"])
+            self.assertFalse(evidence["production_eligible"])
+            self.assertEqual(evidence["training_status"], "TEST_FIXTURE_ONLY_NOT_PRODUCTION")
+            self.assertEqual(evidence["run_name"], "test-fixture/local-smoke")
+            self.assertEqual(evidence["division_id"], "TEST-FIXTURE-DREAMDATA")
             self.assertGreater(evidence["optimizer_steps"], 0)
             self.assertNotEqual(evidence["before_weights_sha256"], evidence["after_weights_sha256"])
             self.assertGreater(evidence["changed_parameter_count"], 0)
@@ -416,91 +467,22 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertEqual(evaluator.checkpoint_digest(result), evidence["checkpoint_sha256"])
             self.assertEqual(hashlib.sha256((result / "model.safetensors").read_bytes()).hexdigest(), evidence["weights_sha256"])
 
-    def test_exact_45m_cpu_one_step_training_uses_learned_bpe_and_updates_weights(self):
-        from local_byte_tokenizer import LocalByteTokenizer
-        from buddy.learning.byte_bpe_trainer import train_byte_bpe
-        self.torch.set_num_threads(2)
-        terms = [
-            "dreamco", "buddy", "assistant", "repository", "curriculum",
-            "workflow", "tokenizer", "model", "training", "verified",
-            "sandbox", "python", "rust", "swift", "numpy", "evidence",
-            "division", "benchmark", "checkpoint", "holdout", "optimizer",
-            "dataset", "manifest", "consent", "evaluation",
-        ]
-        rows = []
-        for index in range(500):
-            a, b = terms[index % len(terms)], terms[(index * 7 + 3) % len(terms)]
-            d, e = terms[(index * 11 + 5) % len(terms)], terms[(index * 13 + 9) % len(terms)]
-            rows.append(f"{a} {b} {d} {e} {a} {b} {index:04d}".encode("utf-8"))
-        trained = train_byte_bpe(rows + rows, vocab_size=500)
-        self.assertEqual(trained["vocab_size"], 500)
-        tokenizer = LocalByteTokenizer(512, merges=trained["merges"])
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            tokenizer_path = root / "tokenizer"
-            tokenizer.save_pretrained(tokenizer_path)
-            train_shard = root / "train.bin"
-            validation_shard = root / "validation.bin"
-            np.asarray([12, 13, 14, 15, 16, 17, 18, 19], dtype=np.uint32).tofile(train_shard)
-            np.asarray([20, 21, 22, 23, 24, 25, 26, 27], dtype=np.uint32).tofile(validation_shard)
-            recipe = {
-                "run_name": "dreamco-45m-cpu-proof",
-                "division_id": "DIV-01-DREAMFINANCE",
-                "seed": 42001,
-                "architecture": {
-                    "parameters_target": 45038208,
-                    "parameter_tolerance_fraction": 0.0,
-                    "hidden_size": 384,
-                    "intermediate_size": 1536,
-                    "layers": 19,
-                    "attention_heads": 8,
-                },
-                "packing": {"sequence_length": 8},
-                "pretrain": {
-                    "batch_size": 1,
-                    "epochs": 1,
-                    "max_steps": 1,
-                    "grad_accum_steps": 1,
-                    "learning_rate": 0.00001,
-                },
-            }
-            manifest = {
-                "_source_manifest_sha256": "a" * 64,
-                "_active_training_stages": ["pretrain"],
-                "datasets": [{
-                    "dataset_id": "dreamco-45m-cpu-proof-train", "division_id": "DIV-01-DREAMFINANCE",
-                    "category": "general_replay",
-                    "splits": ["train"],
-                    "sha256": hashlib.sha256(train_shard.read_bytes()).hexdigest(),
-                }],
-            }
-            output = root / "checkpoint"
-            result = module._train_local_stage_impl(
-                "pretrain", recipe, manifest, tokenizer_path,
-                {
-                    "train": [{"_resolved_path": str(train_shard)}],
-                    "validation": [{"_resolved_path": str(validation_shard)}],
-                },
-                None, output,
-            )
-            evidence = json.loads((result / "checkpoint_manifest.json").read_text(encoding="utf-8"))
-            with self.assertRaisesRegex(PermissionError, "does not match the requested lane"):
-                module.load_local_checkpoint(result, tokenizer_path, expected_division_id="DIV-02-DREAMSCIENCE")
-            self.assertEqual(evidence["parameter_count"], 45038208)
-            self.assertEqual(evidence["parameter_target"], 45038208)
-            self.assertEqual(evidence["parameter_tolerance"], 0.0)
-            self.assertEqual(evidence["device"], "cpu")
-            self.assertEqual(evidence["network_access"], "not_verified")
-            self.assertFalse(evidence["network_isolation_verified"])
-            self.assertFalse(evidence["huggingface_dependency"])
-            self.assertTrue(evidence["weight_updates_started"])
-            self.assertEqual(evidence["optimizer_steps"], 1)
-            self.assertNotEqual(evidence["before_weights_sha256"], evidence["after_weights_sha256"])
-            self.assertTrue(np.isfinite(evidence["training_loss"]))
-            self.assertTrue(np.isfinite(evidence["validation_loss"]))
-            optimizer_state = result / "optimizer_state.pt"
-            self.assertTrue(optimizer_state.is_file())
-            self.assertEqual(evidence["optimizer_state_sha256"], hashlib.sha256(optimizer_state.read_bytes()).hexdigest())
+    def test_noncanonical_45m_fixture_is_non_executable_test_only(self):
+        recipe = noncanonical_45m_test_fixture()
+        self.assertTrue(recipe["test_fixture_only"])
+        self.assertFalse(recipe["canonical_masterbot"])
+        self.assertFalse(recipe["production_eligible"])
+        self.assertFalse(recipe["pretrain"]["enabled"])
+        self.assertFalse(recipe["sft"]["enabled"])
+        self.assertEqual(recipe["offline_runtime"]["training_status"], "TEST_FIXTURE_ONLY_NOT_PRODUCTION")
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "noncanonical-fixture.json"
+            path.write_text(json.dumps(recipe), encoding="utf-8")
+            loaded = weights_module.load_recipe(path, allow_test_fixture=True)
+        self.assertEqual(loaded["model_id"], "test-fixture/noncanonical-45m-vocab512-hidden384-layers19-ffn1536")
+        self.assertEqual(loaded["division_id"], "DIV-TEST-NONCANONICAL-45M")
+        self.assertFalse(loaded["production_eligible"])
+
 
     def test_holdout_evaluator_has_native_backend_path(self):
         source = (STAGE_DIR / "run_holdout_eval.py").read_text(encoding="utf-8")

@@ -1,12 +1,15 @@
 schema: dreamco.foundry.recipe.v2
-status: RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED
-run_name: dreamco/masterbot/dreamfinance-45038208
-model_id: dreamco/masterbot/dreamfinance-45038208
-model_version: "0.1.0"
-division_number: 1
-division_name: DreamFinance
-division_id: DIV-01-DREAMFINANCE
-artifact_dir: artifacts/foundry/masterbots/DIV-01-DREAMFINANCE/45m-v1
+status: TEST_FIXTURE_ONLY_NOT_PRODUCTION
+test_fixture_only: true
+canonical_masterbot: false
+production_eligible: false
+run_name: test-fixture/noncanonical-45m-vocab512-hidden384-layers19-ffn1536
+model_id: test-fixture/noncanonical-45m-vocab512-hidden384-layers19-ffn1536
+model_version: "test-fixture-only"
+division_number: 0
+division_name: NONCANONICAL_45M_TEST_FIXTURE
+division_id: DIV-TEST-NONCANONICAL-45M
+artifact_dir: artifacts/test-fixtures/noncanonical-45m-vocab512-hidden384-layers19-ffn1536
 mode: scratch
 independent_model_contract:
   full_parameter_target: 45038208
@@ -14,6 +17,8 @@ independent_model_contract:
   independent_initialization: true
   independent_full_weights: true
   shared_trainable_weights: false
+  test_fixture_only: true
+  canonical_masterbot: false
   adapter_only_is_not_compliant: true
 tokenizer:
   algorithm: DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback
@@ -66,19 +71,19 @@ architecture:
   final_norm: true
   positional_embedding: rotary_parameter_free
 pretrain:
-  enabled: true
-  epochs: 2
-  learning_rate: 0.0006
+  enabled: false
+  epochs: 0
+  learning_rate: 0.0
 sft:
-  enabled: true
-  epochs: 2
-  learning_rate: 0.0001
+  enabled: false
+  epochs: 0
+  learning_rate: 0.0
 dpo:
   enabled: false
   requires_separate_preference_data_authorization: true
 dataset:
-  manifest_path: data/clean_room/authorization_manifest.json
-  division_scope: DIV-01-DREAMFINANCE
+  manifest_path: data/test_fixtures/noncanonical_45m/authorization_manifest.json
+  division_scope: DIV-TEST-NONCANONICAL-45M
   required_splits: [train, validation, holdout]
   holdout_used_for_training: false
   rights_review_required: true
@@ -87,7 +92,7 @@ offline_runtime:
   huggingface_dependencies_allowed: false
   network_access_during_optimizer_steps: false
   native_runtime_implementation_required: false
-  training_status: BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET
+  training_status: TEST_FIXTURE_ONLY_NOT_PRODUCTION
 seed: 42001
 release:
   checkpoint_format: safetensors

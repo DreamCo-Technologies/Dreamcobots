@@ -1,5 +1,8 @@
 # DreamCo Model Foundry: owner-controlled training roadmap
 
+> **SUPERSEDED ARCHITECTURE PROPOSAL — NOT CANONICAL OR PRODUCTION-TRAINABLE.** The registered parameter target remains 45,038,208, but the user-specified canonical MasterBot topology (vocabulary 32,000; hidden size 512; 12 layers; 8 heads; FFN 1,376) evaluates to 54,342,144 under the same formula. The 9,303,936 mismatch is unresolved. `config/model-architecture-decision.json` is authoritative and optimizer execution remains blocked. The legacy 512/384/19/1536/512 APR-020 shape is a test fixture only. Do not use the old topology in this document as a production training recipe.
+
+
 ## What we are building
 
 DreamCo trains model weights from random initialization. No pretrained base model is silently imported. The owner controls the training code, model configuration, tokenizer strategy, local data, checkpoints, evaluation records and release decision. The first implementation is a small byte-level decoder-only research model; the existing 45,038,208-parameter MasterBot and domain model recipes remain architecture blueprints until a real run produces checkpoint hashes and evaluation evidence.

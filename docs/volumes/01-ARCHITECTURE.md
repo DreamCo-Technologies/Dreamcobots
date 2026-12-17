@@ -8,7 +8,7 @@ This volume describes the system's intended composition, repository ownership, c
 
 - [Root architecture overview](../../ARCHITECTURE.md) — concise current architecture narrative.
 - [Architecture reconciliation register](../ARCHITECTURE_RECONCILIATION.md) — explicitly tracks claims that conflict with historical architecture.
-- [Canonical 120-model fleet contract](../architecture/CANONICAL_120_MODEL_FLEET_45038208.md) — 65 MasterBots plus 55 separate Domain Models; 45,038,208-parameter target per model.
+- [120-model fleet architecture conflict](../architecture/CANONICAL_120_MODEL_FLEET_45038208.md) — 65 MasterBots plus 55 separate Domain Models; registered 45,038,208 target conflicts with the user-specified canonical topology formula (54,342,144); training is blocked.
 - [Repository owner guide](../REPOSITORY_OWNER_GUIDE.md) — repository boundaries and operational caveats.
 - [Repository status/testing guide](../REPOSITORY_STATUS_AND_TESTING_GUIDE.md) — lifecycle and evidence definitions.
 - [Buddy engineering index](../../BUDDY_ENGINEERING_INDEX.md) — canonical system map and code entry points.

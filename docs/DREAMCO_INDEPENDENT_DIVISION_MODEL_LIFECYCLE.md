@@ -1,5 +1,8 @@
 # DreamCo independent division model lifecycle
 
+> **SUPERSEDED ARCHITECTURE PROPOSAL — NOT CANONICAL OR PRODUCTION-TRAINABLE.** The registered parameter target remains 45,038,208, but the user-specified canonical MasterBot topology (vocabulary 32,000; hidden size 512; 12 layers; 8 heads; FFN 1,376) evaluates to 54,342,144 under the same formula. The 9,303,936 mismatch is unresolved. `config/model-architecture-decision.json` is authoritative and optimizer execution remains blocked. The legacy 512/384/19/1536/512 APR-020 shape is a test fixture only. Do not use the old topology in this document as a production training recipe.
+
+
 ## Product requirement
 
 The canonical \`config/masterbot-65-registry.json\` defines 65 independently owned specialist-model lanes: 45 domain divisions and 20 shared platform MasterBots. Every model must produce its own complete, independently trainable **45,038,208-parameter full-weight model**. A prompt, retrieval index, routing rule, hosted API alias, shared frozen backbone, or adapter-only artifact does not satisfy this requirement.
