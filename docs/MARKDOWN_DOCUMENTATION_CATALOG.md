@@ -5,7 +5,7 @@
 ## Preservation contract
 
 - Inventory scope: every tracked Git blob ending in `.md` in the non-truncated recursive tree at the recorded source commit.
-- Files inventoried: **2004**.
+- Files inventoried: **2003**.
 - No existing Markdown file is deleted, renamed, moved, overwritten, or merged by this catalog change.
 - Original paths and blob SHAs are recorded below so the inventory can be reconciled against the source tree.
 - A document's presence, title, checklist, profile, plan, or workflow reference is not proof of implementation.
@@ -104,7 +104,6 @@
 - `.github/copilot-instructions.md` — blob `2f0327f5d6982e55d5549c57ee4d1362cc95f391` — 4097 bytes — `UNVERIFIED`
 - `.github/ISSUE_TEMPLATE/thing-to-fix.md` — blob `40186a6dd6665d6bb8a90617ae2fe6044e1a5a0c` — 436 bytes — `UNVERIFIED`
 - `.github/pull_request_template.md` — blob `ed9f9285541af761671f870ac6975adc9b1cfd15` — 1470 bytes — `UNVERIFIED`
-- `.github/PULL_REQUEST_TEMPLATE.md` — blob `ed9f9285541af761671f870ac6975adc9b1cfd15` — 1470 bytes — `UNVERIFIED`
 - `.github/skills/buddy-duplex-persona/SKILL.md` — blob `e75d4efa476153c44d5352dcfdaf3973f4dd868b` — 2129 bytes — `UNVERIFIED`
 
 ### benchmarks (6)
