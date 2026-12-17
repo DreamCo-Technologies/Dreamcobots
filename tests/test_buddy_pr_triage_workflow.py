@@ -6,7 +6,10 @@ WORKFLOW = ROOT / ".github/workflows/buddy-pr-read-only-triage.yml"
 
 def test_triage_workflow_uses_read_only_permissions_and_no_check_suite_loop():
     source = WORKFLOW.read_text(encoding="utf-8")
-    assert "pull_request:" in source
+    assert "pull_request_target:" in source
+    assert "pull_request:" not in source
+    assert "cancel-in-progress: true" in source
+    assert "github.event.pull_request.number" in source
     assert "workflow_run:" in source
     assert "types: [completed]" in source
     assert "check_suite:" not in source
