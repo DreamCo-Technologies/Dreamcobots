@@ -3,12 +3,12 @@ from __future__ import annotations
 
 import json
 import os
-from dataclasses import replace
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from dataclasses import replace
+from pathlib import Path
 
 from buddy.bootcamp.autonomous_money_course import AutonomousMoneyBootcampCourse
 from scripts.export_autonomous_money_course import DEFAULT_JSONL, export_course
