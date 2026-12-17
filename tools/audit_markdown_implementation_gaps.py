@@ -262,7 +262,9 @@ def main() -> int:
             pass
     outputs = {
         JSON_OUTPUT: json.dumps(data, indent=2, ensure_ascii=False) + "\n",
-        WEB_OUTPUT: json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n",
+        WEB_OUTPUT: (
+            json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n"
+        ),
         REPORT_OUTPUT: render_report(data),
     }
     drift = [path for path, value in outputs.items() if not path.exists() or path.read_text(encoding="utf-8") != value]
