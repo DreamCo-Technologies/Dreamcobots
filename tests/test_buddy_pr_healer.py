@@ -148,7 +148,7 @@ def test_list_broken_includes_green_prs_that_are_behind_main(monkeypatch) -> Non
             "draft": False,
         },
         f"/commits/{sha}/check-runs?per_page=100": {"check_runs": []},
-        f"/compare/main...{sha}": {"behind_by": 7},
+        f"/compare/{"b" * 40}...{sha}": {"behind_by": 7},
     }
     monkeypatch.setattr(buddy_pr_healer, "api", lambda path, *args, **kwargs: responses[path])
     result = buddy_pr_healer.list_broken(50)
@@ -181,7 +181,7 @@ def test_list_broken_skips_pr_already_triaged_for_exact_head_and_main(monkeypatc
             {"body": marker}
         ],
         f"/commits/{head_sha}/check-runs?per_page=100": {"check_runs": []},
-        f"/compare/main...{head_sha}": {"behind_by": 0},
+        f"/compare/{main_sha}...{head_sha}": {"behind_by": 0},
     }
     monkeypatch.setattr(buddy_pr_healer, "api", lambda path, *args, **kwargs: responses[path])
     assert buddy_pr_healer.list_broken(50) == []
