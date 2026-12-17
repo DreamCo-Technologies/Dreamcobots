@@ -144,5 +144,20 @@ class RunEverythingNowTests(unittest.TestCase):
             self.assertNotIn(secret, redacted)
         self.assertIn("[REDACTED]", redacted)
 
+    def test_run_redacts_captured_stdout_and_stderr(self):
+        module = importlib.import_module("tools.run_everything_now")
+        secret = "ghp_" + "Z" * 36
+        completed = subprocess.CompletedProcess(
+            ["synthetic-command"], 0,
+            stdout="GITHUB_TOKEN=" + secret,
+            stderr="Authorization: Bearer " + "Y" * 32,
+        )
+        with patch.object(module.subprocess, "run", return_value=completed):
+            result = module.run("synthetic", ["synthetic"])
+        self.assertEqual(result["status"], "passed")
+        self.assertNotIn(secret, result["stdout_tail"])
+        self.assertNotIn("Y" * 32, result["stderr_tail"])
+
+
 if __name__ == "__main__":
     unittest.main()
