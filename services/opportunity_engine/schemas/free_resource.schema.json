@@ -232,6 +232,20 @@
     "terms_checked_at": {
       "type": "string",
       "format": "date-time"
+    },
+    "api_resolved_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "api_http_status": {
+      "type": "integer",
+      "minimum": 200,
+      "maximum": 299
+    },
+    "api_checked_at": {
+      "type": "string",
+      "format": "date-time"
     }
   }
 }
