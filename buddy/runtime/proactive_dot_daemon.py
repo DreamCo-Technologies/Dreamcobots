@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
 from contextlib import closing
 import time
 import uuid
@@ -260,3 +261,57 @@ class DurableTaskQueue:
         except Exception as exc:
             self.fail(task["task_id"], worker_id, type(exc).__name__)
             return {"task_id": task["task_id"], "status": "failed_attempt", "error_code": type(exc).__name__}
+
+
+class ProactiveDotDaemon:
+    """Supervised polling worker for the durable queue.
+
+    Run this inside a service manager (launchd, systemd, or Windows Service
+    wrapper) so process restarts and host-level health checks remain external
+    to the application. The loop itself is stoppable and bounded between jobs.
+    """
+
+    def __init__(
+        self,
+        queue: DurableTaskQueue,
+        handlers: Mapping[str, Callable[[Mapping[str, Any]], Mapping[str, Any]]],
+        *,
+        policy: Callable[[str, Mapping[str, Any]], str],
+        worker_id: str,
+        poll_interval_seconds: float = 1.0,
+    ) -> None:
+        if not worker_id.strip():
+            raise ValueError("worker_id is required")
+        if not 0.05 <= poll_interval_seconds <= 60:
+            raise ValueError("poll_interval_seconds must be between 0.05 and 60")
+        self.queue = queue
+        self.handlers = dict(handlers)
+        self.policy = policy
+        self.worker_id = worker_id
+        self.poll_interval_seconds = poll_interval_seconds
+        self._stop = threading.Event()
+
+    def stop(self) -> None:
+        """Request a graceful stop; an active handler must return before exit."""
+        self._stop.set()
+
+    def run_forever(self, *, max_cycles: int | None = None) -> dict[str, int]:
+        """Poll until stopped; max_cycles is provided for deterministic tests."""
+        if max_cycles is not None and max_cycles < 1:
+            raise ValueError("max_cycles must be positive when provided")
+        totals = {"cycles": 0, "succeeded": 0, "failed_attempts": 0, "idle": 0}
+        while not self._stop.is_set():
+            if max_cycles is not None and totals["cycles"] >= max_cycles:
+                break
+            result = self.queue.run_once(
+                self.worker_id, self.handlers, policy=self.policy
+            )
+            totals["cycles"] += 1
+            if result is None:
+                totals["idle"] += 1
+                self._stop.wait(self.poll_interval_seconds)
+            elif result["status"] == "succeeded":
+                totals["succeeded"] += 1
+            else:
+                totals["failed_attempts"] += 1
+        return totals
