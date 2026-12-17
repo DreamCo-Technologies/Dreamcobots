@@ -134,6 +134,7 @@
         "tier",
         "pain_sources",
         "existing_price_anchor_usd",
+        "existing_price_anchor_url",
         "workaround_today",
         "smoke_test_metrics",
         "commitment_rule",
@@ -304,6 +305,14 @@
               }
             }
           }
+        },
+        "existing_price_anchor_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri",
+          "pattern": "^https?://"
         }
       }
     },
@@ -326,7 +335,7 @@
       }
     },
     "validation_score": {
-      "type": "number",
+      "type": "integer",
       "minimum": 0,
       "maximum": 100
     },
