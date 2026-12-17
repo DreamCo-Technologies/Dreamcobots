@@ -25,6 +25,9 @@ def resource(**overrides):
         "auto_renews_paid": False,
         "commercial_use_allowed": True,
         "terms_source_url": "https://open-meteo.com/en/terms",
+        "terms_resolved_url": "https://open-meteo.com/en/terms",
+        "terms_http_status": 200,
+        "terms_checked_at": "2026-12-17T11:00:00Z",
         "terms_summary": "Reviewed provider cost and license terms.",
         "required_disclosures": ["Attribution required."],
         "eligibility": ["individual"],
@@ -93,6 +96,22 @@ class FreeResourceScoutTests(unittest.TestCase):
         result = resolve_official_endpoint(resource(), opener=lambda request, timeout: Response(), now=NOW)
         self.assertIsNone(result["http_status"])
         self.assertIn("left the reviewed provider domain", result["resolution_error"])
+
+    def test_terms_page_must_resolve_on_the_same_official_domain(self):
+        class Response:
+            status = 200
+            def __init__(self, url): self.url = url
+            def geturl(self): return self.url
+            def close(self): pass
+        calls = []
+        def opener(request, timeout):
+            calls.append(request.full_url)
+            destination = "https://open-meteo.com/en/pricing" if len(calls) == 1 else "https://evil.example/terms"
+            return Response(destination)
+        resolved = resolve_official_endpoint(resource(), opener=opener, now=NOW)
+        self.assertIsNone(resolved["terms_http_status"])
+        evaluated = evaluate_free_resource(resolved, user_eligibility_tags=["individual"], now=NOW)
+        self.assertFalse(evaluated["visible"])
 
     def test_missing_http_resolution_evidence_is_hidden(self):
         candidate = resource()
