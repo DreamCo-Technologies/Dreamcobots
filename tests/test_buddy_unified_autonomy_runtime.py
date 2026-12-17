@@ -339,6 +339,20 @@ class DesktopEngineTests(unittest.TestCase):
             self.assertFalse(traces[0]["input_summary"]["typed_text_persisted"])
             self.assertIn("sha256:" + "a" * 64, traces[0]["evidence_refs"])
 
+
+    def test_screen_frames_are_blocked_from_unverified_remote_planner(self):
+        planner = lambda _frame, _instruction: DesktopAction("click", x=5, y=5)
+        remote = BuddyDesktopEngine(self.backend, policy=lambda *_: "AUTO_ALLOW",
+                                    governed_engine=self.governed, deep_planner=planner)
+        with self.assertRaises(DesktopBlocked):
+            remote.plan("click the continue button")
+        local = BuddyDesktopEngine(self.backend, policy=lambda *_: "AUTO_ALLOW",
+                                   governed_engine=self.governed, deep_planner=planner,
+                                   deep_planner_is_local=True)
+        action, brain = local.plan("click the continue button")
+        self.assertEqual(action.kind, "click")
+        self.assertEqual(brain, "deep_vision")
+
     def test_live_action_requires_canonical_governed_engine(self):
         engine = BuddyDesktopEngine(self.backend, policy=lambda *_: "AUTO_ALLOW")
         engine.observe()
