@@ -112,13 +112,14 @@ export class WebhookHandlers {
           id: string; total_amount_minor: number | string; currency: string; packet?: Record<string, unknown>;
         } | undefined;
         if (refundPacket && refundPacket.currency.toUpperCase() === refundCurrency) {
+          const refundMatchesSale = refundedMinor <= Number(refundPacket.total_amount_minor);
           await db.execute(sql`
             INSERT INTO sales_action_events (
               packet_id, provider, provider_event_id, event_type, event_status,
               amount_minor, currency, livemode, evidence
             ) VALUES (
               ${refundPacket.id}::uuid, 'stripe', ${event.id}, ${event.type},
-              'refund_verified', ${refundedMinor}, ${refundCurrency}, ${event.livemode},
+              ${refundMatchesSale ? 'refund_verified' : 'reconciliation_exception'}, ${refundedMinor}, ${refundCurrency}, ${event.livemode},
               ${JSON.stringify({
                 stripeObjectId: object.id,
                 paymentIntentId,
@@ -129,14 +130,16 @@ export class WebhookHandlers {
             )
             ON CONFLICT (provider_event_id) DO NOTHING
           `);
-          const fullRefund = refundedMinor >= Number(refundPacket.total_amount_minor);
-          await db.execute(sql`
-            UPDATE sales_action_packets
-            SET payment_status = ${fullRefund ? 'refunded' : 'partially_refunded'},
-                updated_at = NOW()
-            WHERE id = ${refundPacket.id}::uuid
-              AND payment_status IN ('settled', 'partially_refunded', 'refunded')
-          `);
+          if (refundMatchesSale) {
+            const fullRefund = refundedMinor >= Number(refundPacket.total_amount_minor);
+            await db.execute(sql`
+              UPDATE sales_action_packets
+              SET payment_status = ${fullRefund ? 'refunded' : 'partially_refunded'},
+                  updated_at = NOW()
+              WHERE id = ${refundPacket.id}::uuid
+                AND payment_status IN ('settled', 'partially_refunded', 'refunded')
+            `);
+          }
         }
       }
     }
