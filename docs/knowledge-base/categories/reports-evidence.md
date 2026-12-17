@@ -2,12 +2,12 @@
 
 Generated reports, audit findings, evidence records, status summaries, and decision support.
 
-**Documents:** 72  
+**Documents:** 74  
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
 
-- [`docs/volumes/07-HISTORICAL-EVIDENCE.md`](../../../docs/volumes/07-HISTORICAL-EVIDENCE.md) — `report-or-audit`; lifecycle intent: `report`; 8319 bytes
+- [`docs/volumes/07-HISTORICAL-EVIDENCE.md`](../../volumes/07-HISTORICAL-EVIDENCE.md) — `report-or-audit`; lifecycle intent: `report`; 8319 bytes
 - [`evidence/frontier/f0/README.md`](../../../evidence/frontier/f0/README.md) — `readme`; lifecycle intent: `report`; 335 bytes
 - [`evidence/ledger/FOUR_DOMAIN_GATE.md`](../../../evidence/ledger/FOUR_DOMAIN_GATE.md) — `reference-document`; lifecycle intent: `report`; 3776 bytes
 - [`evidence/ledger/README.md`](../../../evidence/ledger/README.md) — `readme`; lifecycle intent: `report`; 4392 bytes
@@ -23,7 +23,6 @@ Generated reports, audit findings, evidence records, status summaries, and decis
 - [`reports/BOT_PRODUCTION_READINESS.md`](../../../reports/BOT_PRODUCTION_READINESS.md) — `reference-document`; lifecycle intent: `report`; 4090 bytes
 - [`reports/BRANCH_AND_PR_READINESS_AUDIT.md`](../../../reports/BRANCH_AND_PR_READINESS_AUDIT.md) — `report-or-audit`; lifecycle intent: `report`; 9946 bytes
 - [`reports/BRANCH_PLAN_READINESS.md`](../../../reports/BRANCH_PLAN_READINESS.md) — `plan-or-roadmap`; lifecycle intent: `report`; 6236 bytes
-- [`reports/branch-health-daily.md`](../../../reports/branch-health-daily.md) — `reference-document`; lifecycle intent: `report`; 15238 bytes
 - [`reports/BUDDY_DISTRIBUTION_CATALOG.md`](../../../reports/BUDDY_DISTRIBUTION_CATALOG.md) — `reference-document`; lifecycle intent: `report`; 2640 bytes
 - [`reports/BUDDY_FLEET_QUALITY_PROGRAM.md`](../../../reports/BUDDY_FLEET_QUALITY_PROGRAM.md) — `reference-document`; lifecycle intent: `report`; 2270 bytes
 - [`reports/BUDDY_LOCAL_OWNER_AND_MODEL_LAB.md`](../../../reports/BUDDY_LOCAL_OWNER_AND_MODEL_LAB.md) — `reference-document`; lifecycle intent: `report`; 2379 bytes
@@ -34,8 +33,6 @@ Generated reports, audit findings, evidence records, status summaries, and decis
 - [`reports/BUDDY_SUCCESS_PROGRAM.md`](../../../reports/BUDDY_SUCCESS_PROGRAM.md) — `reference-document`; lifecycle intent: `report`; 936 bytes
 - [`reports/BUDDY_USER_TESTING_CATALOG.md`](../../../reports/BUDDY_USER_TESTING_CATALOG.md) — `reference-document`; lifecycle intent: `report`; 4655 bytes
 - [`reports/BUDDY_WEBSITE_BUILD_SYNC.md`](../../../reports/BUDDY_WEBSITE_BUILD_SYNC.md) — `reference-document`; lifecycle intent: `report`; 537 bytes
-- [`reports/buddy-study-evidence/2026-11-26/session-45842272031/session-report.md`](../../../reports/buddy-study-evidence/2026-11-26/session-45842272031/session-report.md) — `report-or-audit`; lifecycle intent: `report`; 4172 bytes
-- [`reports/buddy-study-evidence/2026-11-26/session-45846724922/session-report.md`](../../../reports/buddy-study-evidence/2026-11-26/session-45846724922/session-report.md) — `report-or-audit`; lifecycle intent: `report`; 2834 bytes
 - [`reports/BUILD_LIST.md`](../../../reports/BUILD_LIST.md) — `reference-document`; lifecycle intent: `report`; 1263 bytes
 - [`reports/BUILD_PLAN.md`](../../../reports/BUILD_PLAN.md) — `plan-or-roadmap`; lifecycle intent: `report`; 203 bytes
 - [`reports/CAPABILITY_WORKBENCH_VALIDATION.md`](../../../reports/CAPABILITY_WORKBENCH_VALIDATION.md) — `reference-document`; lifecycle intent: `report`; 2858 bytes
@@ -64,18 +61,23 @@ Generated reports, audit findings, evidence records, status summaries, and decis
 - [`reports/ISSUES_KERNEL_TRIAGE_2026-09-28.md`](../../../reports/ISSUES_KERNEL_TRIAGE_2026-09-28.md) — `reference-document`; lifecycle intent: `report`; 1053 bytes
 - [`reports/MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md`](../../../reports/MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md) — `report-or-audit`; lifecycle intent: `report`; 1013651 bytes
 - [`reports/MASSIVE_GOAL_LIST.md`](../../../reports/MASSIVE_GOAL_LIST.md) — `reference-document`; lifecycle intent: `report`; 1861 bytes
+- [`reports/MASTERBOT_FLEET_RECONCILIATION.md`](../../../reports/MASTERBOT_FLEET_RECONCILIATION.md) — `report`; lifecycle intent: `report`; 3585 bytes
+- [`reports/MASTERBOT_ROLE_ASSIGNMENT_STATUS.md`](../../../reports/MASTERBOT_ROLE_ASSIGNMENT_STATUS.md) — `report`; lifecycle intent: `report`; 929 bytes
 - [`reports/MASTER_ROADMAP_CROSSWALK.md`](../../../reports/MASTER_ROADMAP_CROSSWALK.md) — `plan-or-roadmap`; lifecycle intent: `report`; 15430 bytes
 - [`reports/OS_OBSERVABILITY.md`](../../../reports/OS_OBSERVABILITY.md) — `reference-document`; lifecycle intent: `report`; 1212 bytes
 - [`reports/P0_PLAN_GAP_QUEUE.md`](../../../reports/P0_PLAN_GAP_QUEUE.md) — `plan-or-roadmap`; lifecycle intent: `report`; 19763 bytes
 - [`reports/PAGES_FEATURE_AUDIT.md`](../../../reports/PAGES_FEATURE_AUDIT.md) — `report-or-audit`; lifecycle intent: `report`; 2477 bytes
 - [`reports/PLAN_SHELF.md`](../../../reports/PLAN_SHELF.md) — `plan-or-roadmap`; lifecycle intent: `report`; 1072 bytes
-- [`reports/PROD_CONNECTIVITY_SCAN.md`](../../../reports/PROD_CONNECTIVITY_SCAN.md) — `reference-document`; lifecycle intent: `report`; 1237 bytes
-- [`reports/PROD_RESOURCE_CONNECTION_QUEUE.md`](../../../reports/PROD_RESOURCE_CONNECTION_QUEUE.md) — `research-note`; lifecycle intent: `report`; 2851 bytes
 - [`reports/PRODUCTION_CERT_GATE.md`](../../../reports/PRODUCTION_CERT_GATE.md) — `reference-document`; lifecycle intent: `report`; 4438 bytes
 - [`reports/PRODUCTION_EVIDENCE_LEDGER.md`](../../../reports/PRODUCTION_EVIDENCE_LEDGER.md) — `report-or-audit`; lifecycle intent: `report`; 4505 bytes
 - [`reports/PRODUCTION_READINESS_OFFLOAD.md`](../../../reports/PRODUCTION_READINESS_OFFLOAD.md) — `reference-document`; lifecycle intent: `report`; 3029 bytes
 - [`reports/PRODUCTION_READINESS_REPORT.md`](../../../reports/PRODUCTION_READINESS_REPORT.md) — `report-or-audit`; lifecycle intent: `report`; 1866 bytes
 - [`reports/PRODUCTION_SCAN.md`](../../../reports/PRODUCTION_SCAN.md) — `reference-document`; lifecycle intent: `report`; 634 bytes
+- [`reports/PROD_CONNECTIVITY_SCAN.md`](../../../reports/PROD_CONNECTIVITY_SCAN.md) — `reference-document`; lifecycle intent: `report`; 1237 bytes
+- [`reports/PROD_RESOURCE_CONNECTION_QUEUE.md`](../../../reports/PROD_RESOURCE_CONNECTION_QUEUE.md) — `research-note`; lifecycle intent: `report`; 2851 bytes
 - [`reports/REPO_AUTONOMOUS_SYSTEMS_PLAN.md`](../../../reports/REPO_AUTONOMOUS_SYSTEMS_PLAN.md) — `plan-or-roadmap`; lifecycle intent: `report`; 2518 bytes
 - [`reports/STALE_PR_BRANCH_RECONCILIATION_PLAN_2026-12-15.md`](../../../reports/STALE_PR_BRANCH_RECONCILIATION_PLAN_2026-12-15.md) — `plan-or-roadmap`; lifecycle intent: `report`; 25802 bytes
 - [`reports/UNMERGED_PR_VAULT.md`](../../../reports/UNMERGED_PR_VAULT.md) — `reference-document`; lifecycle intent: `report`; 8432 bytes
+- [`reports/branch-health-daily.md`](../../../reports/branch-health-daily.md) — `reference-document`; lifecycle intent: `report`; 15238 bytes
+- [`reports/buddy-study-evidence/2026-11-26/session-45842272031/session-report.md`](../../../reports/buddy-study-evidence/2026-11-26/session-45842272031/session-report.md) — `report-or-audit`; lifecycle intent: `report`; 4172 bytes
+- [`reports/buddy-study-evidence/2026-11-26/session-45846724922/session-report.md`](../../../reports/buddy-study-evidence/2026-11-26/session-45846724922/session-report.md) — `report-or-audit`; lifecycle intent: `report`; 2834 bytes
