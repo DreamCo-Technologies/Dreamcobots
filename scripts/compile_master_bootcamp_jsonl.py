@@ -47,7 +47,8 @@ def rights_for(source_id: str, registry: dict[str,dict[str,Any]])->tuple[str,dic
     if not isinstance(item,dict): return "UNVERIFIED",{}
     status=str(item.get("rights_status","UNVERIFIED")).upper()
     complete=bool(item.get("evidence_ref") and item.get("reviewed_by") and item.get("reviewed_at"))
-    return (status,item) if status in APPROVED and complete else ("UNVERIFIED",item)
+    training_permission=item.get("training_permission") is True
+    return (status,item) if status in APPROVED and complete and training_permission else ("UNVERIFIED",item)
 
 def make_record(domain:str,subdomain:str,prompt:str,answer:str,source_id:str,source_ref:str,
                 source_hash:str,registry:dict[str,dict[str,Any]])->dict[str,Any]:
@@ -61,7 +62,8 @@ def make_record(domain:str,subdomain:str,prompt:str,answer:str,source_id:str,sou
       "source_lineage":[{"source_id":source_id,"source_ref":source_ref,"source_sha256":source_hash}],
       "rights":{"rights_status":status,"ownership_claim":meta.get("ownership_claim","Not established"),
         "evidence_ref":meta.get("evidence_ref"),"reviewed_by":meta.get("reviewed_by"),
-        "reviewed_at":meta.get("reviewed_at"),"verified_as_of":meta.get("verified_as_of"),"review_due_at":meta.get("review_due_at"),"license":meta.get("license")},
+        "reviewed_at":meta.get("reviewed_at"),"verified_as_of":meta.get("verified_as_of"),"review_due_at":meta.get("review_due_at"),"license":meta.get("license"),
+        "training_permission":meta.get("training_permission") is True},
       "target_model_ids":[],
       "messages":[{"role":"system","content":SYSTEM},{"role":"user","content":prompt},{"role":"assistant","content":answer}]}
 
@@ -166,6 +168,7 @@ def validate_record(row:dict[str,Any], today:date|None=None)->list[str]:
     if row.get("content_sha256")!=sha(canonical(identity)): errors.append("content hash mismatch")
     if not row.get("source",{}).get("source_sha256"): errors.append("source hash missing")
     if row.get("rights",{}).get("rights_status") not in APPROVED: errors.append("source rights not approved")
+    if row.get("rights",{}).get("training_permission") is not True: errors.append("explicit training permission missing")
     sensitive=scan_sensitive_text(messages[1]["content"]+"\n"+messages[2]["content"])
     if sensitive: errors.extend(sensitive)
     if row.get("domain")=="ai_law_compliance":
