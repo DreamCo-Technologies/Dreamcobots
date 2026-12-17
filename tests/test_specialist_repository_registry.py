@@ -95,10 +95,6 @@ class SpecialistRepositoryRegistryTests(unittest.TestCase):
         self.assertFalse(manifest["verification"]["runtime_verified"])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class DataScienceSpecialistDispatchMappingTests(unittest.TestCase):
     def test_canonical_data_science_capability_maps_to_dedicated_repository(self):
         from buddy.integration.cross_repo_dispatcher import CrossRepoMCPDispatcher
@@ -109,3 +105,7 @@ class DataScienceSpecialistDispatchMappingTests(unittest.TestCase):
             "DreamCo-Technologies/dreamco-data-science",
         )
         self.assertIsNone(dispatcher.resolve_target_repo("data_science.python.dataset_quality"))
+
+
+if __name__ == "__main__":
+    unittest.main()
