@@ -50,6 +50,14 @@ The current creator release flags are documented as false:
 
 Do not enable them based on merged code alone. The handoff requires exact-head CI, KMS/identity and vault-rotation drills, payment dispute/refund webhook verification, legal review, biometric consent/publicity-rights review, and security approval.
 
+## Funding and advisory compliance supplement
+
+- Capital fit uses only explicitly consented profile fields; fit scores are not eligibility or approval probability.
+- Proposal/document builders block missing facts and require human/professional review.
+- Legal, deal, consulting, mentor and teaching modes preserve non-licensed disclosures and prohibited-act boundaries.
+- Funding/advisory APIs require a trusted per-user principal; do not use a global admin token or caller-supplied identity.
+- Candidate Q&A remains unapproved and training-ineligible until rights, privacy, source provenance, target mapping and human approval are evidenced.
+
 ## Duplicate/conflict register
 
 | Cluster | Similar/overlapping controls | Resolution |
