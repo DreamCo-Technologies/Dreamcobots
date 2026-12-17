@@ -1,7 +1,7 @@
 {
   "schema": "dreamco.civic_opportunity_sources.v1",
-  "version": "1.3.0",
-  "last_curated": "2026-12-09",
+  "version": "1.7.0",
+  "last_curated": "2026-12-16",
   "sources": [
     {
       "source_id": "usa-benefit-finder",
@@ -606,6 +606,117 @@
       "title": "SAM.gov Contract Opportunities",
       "url": "https://sam.gov/content/opportunities",
       "purpose": "Federal solicitations and notices; current status and deadlines must be checked in SAM.gov",
+      "authoritative": true
+    },
+    {
+      "source_id": "wedc-programs-directory",
+      "lane": "grants_and_funding",
+      "title": "Wisconsin Economic Development Corporation Programs Directory",
+      "url": "https://wedc.org/programs/",
+      "purpose": "Official statewide catalog of WEDC grants, loans, tax credits, technical assistance and economic-development programs; each program has its own applicant class, funding round and conditions.",
+      "state_code": "WI",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-dehcr-assistance",
+      "lane": "public_benefits",
+      "title": "Wisconsin DEHCR Housing and Energy Assistance Directory",
+      "url": "https://energyandhousing.wi.gov/Pages/CustomerResources/assistance.aspx",
+      "purpose": "Wisconsin county-oriented housing, rental, shelter, energy, utility, weatherization and homebuyer assistance directory; provider status and local eligibility must be reconfirmed.",
+      "state_code": "WI",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-rock-2026-community-resource-directory",
+      "lane": "community_support",
+      "title": "Rock County Community and Senior Resource Directory (2026)",
+      "url": "https://www.co.rock.wi.us/home/showpublisheddocument/64823/639129648770500000",
+      "purpose": "Official 2026 Rock County community and senior resource directory with local food, crisis, aging, disability and support contacts; call providers to confirm current intake and availability.",
+      "state_code": "WI",
+      "jurisdiction_id": "US-WI-ROCK",
+      "authoritative": true
+    },
+    {
+      "source_id": "lsc-legal-aid-directory",
+      "lane": "community_support",
+      "title": "Legal Services Corporation Find Legal Aid",
+      "url": "https://www.lsc.gov/about-lsc/what-legal-aid/i-need-legal-help",
+      "purpose": "National directory for locating LSC-funded civil legal aid organizations by address or city; each provider sets case, income, geographic and capacity eligibility.",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-courts-self-help-center",
+      "lane": "community_support",
+      "title": "Wisconsin Court System Self-Help Law Center",
+      "url": "https://www.wicourts.gov/services/public/selfhelp/index.htm",
+      "purpose": "Official Wisconsin court forms, procedures and self-representation information; explicitly not a substitute for legal advice.",
+      "state_code": "WI",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-law-library-legal-assistance",
+      "lane": "community_support",
+      "title": "Wisconsin State Law Library Legal Assistance Directory",
+      "url": "https://wilawlibrary.gov/topics/assist.php",
+      "purpose": "Wisconsin legal-assistance and legal-research resource directory, including civil legal aid and public legal-information resources; provider eligibility and availability must be checked.",
+      "state_code": "WI",
+      "authoritative": true
+    },
+    {
+      "source_id": "sec-regulation-crowdfunding",
+      "lane": "grants_and_funding",
+      "title": "SEC Regulation Crowdfunding Issuer Guidance",
+      "url": "https://www.sec.gov/resources-small-businesses/exempt-offerings/regulation-crowdfunding",
+      "purpose": "Official issuer guidance for securities crowdfunding, including registered-intermediary, disclosure, investor-limit and resale requirements; this is securities law information, not an offering or approval.",
+      "authoritative": true
+    },
+    {
+      "source_id": "investor-gov-professional-check",
+      "lane": "credit",
+      "title": "Investor.gov Check an Investment Professional",
+      "url": "https://www.investor.gov/introduction-investing/getting-started/working-investment-professional/check-out-your-investment-professional",
+      "purpose": "SEC investor tool for checking adviser/broker registration and disciplinary background; verify professionals before sharing money or sensitive information.",
+      "authoritative": true
+    },
+    {
+      "source_id": "finra-brokercheck",
+      "lane": "credit",
+      "title": "FINRA BrokerCheck",
+      "url": "https://brokercheck.finra.org/",
+      "purpose": "Free FINRA broker and brokerage-firm registration, employment and disciplinary-history lookup; not a guarantee of investment quality or safety.",
+      "authoritative": true
+    },
+    {
+      "source_id": "sec-adviser-iapd",
+      "lane": "credit",
+      "title": "SEC Investment Adviser Public Disclosure",
+      "url": "https://adviserinfo.sec.gov/",
+      "purpose": "Official SEC/state investment-adviser firm and professional registration and disclosure lookup; registration is not an endorsement.",
+      "authoritative": true
+    },
+    {
+      "source_id": "samhsa-mental-health-helplines",
+      "lane": "community_support",
+      "title": "SAMHSA Mental Health and Substance Use Helplines",
+      "url": "https://www.samhsa.gov/find-help/helplines",
+      "purpose": "Official 24/7 crisis and treatment-referral directory including 988, Veterans Crisis Line, SAMHSA National Helpline and Disaster Distress Helpline; emergency danger requires local emergency services.",
+      "authoritative": true
+    },
+    {
+      "source_id": "healthcare-gov-marketplace",
+      "lane": "public_benefits",
+      "title": "HealthCare.gov Health Insurance Marketplace",
+      "url": "https://www.healthcare.gov/",
+      "purpose": "Official federal health coverage marketplace, cost-savings information and local enrollment assistance; enrollment windows and state marketplace arrangements vary.",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-badgercare-plus",
+      "lane": "public_benefits",
+      "title": "Wisconsin BadgerCare Plus Medicaid",
+      "url": "https://www.dhs.wisconsin.gov/badgercareplus/index.htm",
+      "purpose": "Wisconsin Medicaid coverage and application information for eligible low-income residents; current income, household and program rules control.",
+      "state_code": "WI",
       "authoritative": true
     }
   ]

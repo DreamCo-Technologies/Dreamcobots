@@ -165,11 +165,11 @@ The existing enabled automation "Daily DreamCo Distillation & Repair" was update
 - The funding taxonomy includes 45 mechanisms and six high-risk financing/scam guardrails. Resource discovery reuses the Watchtower civic source registry and 211 adapter registry, including Janesville/Rock County jurisdiction IDs. The source catalog is US-first; international country-specific coverage is not established.
 - The API routers are dependency-injected factories, not mounted routes. The host must provide a trusted per-user/per-tenant `AuthenticatedPrincipal`; never substitute a global admin token or caller-supplied identity.
 
-### Draft follow-up PR #19632
+### Merged follow-up PR #19632
 
 - Branch: `feat/buddy-proposal-documents-training-export-20261216-v2`
 - PR: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19632
-- Exact head at this handoff update: `1a9df9b3a3193def535436b2276218e786b93243`
+- PR head at merge: `69afaaefcc8d2cb01ae7afa6b203bfa002b0accb`; merge commit: `618a3d00e93d29abd98b96a7f21cd955500ba9a1`.
 - Base at branch creation: `84a97b5d1925f23c4c798b89d8c203c595b95c75`; fetch the live base before any future edits.
 - Added `buddy/finance/proposal_generator.py` for evidence-bound grant, SBA/business-loan summary, B2B SOW and GovCon SOW drafts. Missing facts block output; grant budgets and payment milestones must reconcile.
 - Added `buddy/advisory/document_builder.py` for NDA, MSA, SOW, SOP, deal teaser and lesson-plan Markdown/DOCX drafts. Markdown is canonical; DOCX tables render as text.
@@ -180,8 +180,90 @@ The existing enabled automation "Daily DreamCo Distillation & Repair" was update
 ### Required next verification
 
 - Fetch the live PR #19632 head and base SHAs before changing code.
-- At the latest recorded head `873b0bd6b679845afc6a3d7c8daa9fb0b7536bca`, exact-head CI, Ruff/Black, pytest and CodeQL results must be rechecked; no passing result is claimed unless the current check-runs show success.
+- The merge commit's workflow check-runs were mostly cancelled or skipped; the PR head's required tests, CodeQL, format and dataset checks were queued at the time of inspection. The successful Workers build is a build receipt only, not test/security certification. No complete exact-head CI pass is claimed.
 - Confirm the proposal/document/exporter tests, DOCX XML test, adjacent civic navigator regressions and dataset-family compiler rejection of unapproved candidate records.
-- Do not merge until exact-head checks pass and any findings are resolved.
+- PR #19632 is already merged; do not infer that queued or cancelled checks passed. Follow-up regression verification is tracked in the next PR.
 - Do not mount the routers until the host's trusted principal dependency exists and authenticated route/tenant-isolation tests pass.
 - Do not claim international source coverage, live local provider availability, proposal eligibility, legal advice, brokerage, approved training data, weight updates or mastery from these modules.
+
+
+## Follow-up verification and hardening — 2026-12-16
+
+- New branch from live main: `test/funding-advisory-authenticated-routes-20261216`.
+- This branch adds HTTP-level tests that instantiate both router factories with a real `AuthenticatedPrincipal`, verify unauthenticated requests receive 401, exercise the funding catalog/matcher/cost/proposal endpoints, exercise advisory domain/session/document endpoints, and verify DOCX download response bytes and MIME type.
+- It adds distinct `mutual_nda` support. The original `nda` schema is one-way and is now correctly titled a unilateral NDA rather than incorrectly advertising mutual terms.
+- DOCX XML filtering now follows XML 1.0 legal-character ranges, including U+FFFE/U+FFFF exclusion.
+- Proposal monetary inputs are bounded to +/- 1 trillion USD and Decimal quantization overflow is converted to a controlled ValueError.
+- These changes have been committed to the follow-up branch; exact-head CI has not yet run to completion. The repository host still does not expose an importable trusted principal dependency. Do not mount the router using a fake identity or platform token.
+- Candidate exporter remains intentionally training-ineligible. Before weight updates, require privacy and rights review, explicit training permission, approval, dataset-family compiler acceptance, exact base/checkpoint hashes, authorized training job, and separate evaluation evidence.
+
+
+### Global funding-resource enrichment — follow-up PR #19667
+
+- Added an optional `BuddyGlobalIntelligenceHub` dependency to `create_funding_router`.
+- When the host supplies that real service dependency, the router exposes `POST /api/buddy/funding/resources/funding-discovery`, combining the canonical Watchtower/211 local source navigator with Global Hub official US funding directories.
+- The US directory set includes Grants.gov, USA.gov benefits, SBA funding programs/Lender Match, SCORE, SEC adviser disclosure and SBA SBDC resources. It is not a live offer or eligibility feed.
+- Non-US discovery is still explicitly unverified; no international program coverage claim is made.
+- If no Global Hub dependency is supplied, the endpoint is not registered. No placeholder endpoint or fabricated service response is returned.
+- The funding/advisory router HTTP tests now exercise real authenticated requests, 401 behavior, DOCX download, Janesville/Rock County local discovery and Global Hub directory enrichment.
+- Latest code changes also separate mutual/unilateral NDA, enforce XML 1.0 character validity and bound monetary input precision.
+- PR #19667: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19667. Exact head must be fetched from GitHub before future edits. Required checks are pending; do not merge or claim testing complete until the exact head passes.
+
+
+### Resource-routing and training-boundary hardening — PR #19667
+
+- The local resource navigator's original need taxonomy referenced lane names absent from the actual civic source registry (for example, `housing_finance`, `education_funding`, `public_services_211`, and `loans`). These phantom lanes could silently return no sources for some needs.
+- The navigator now maps every need to one or more of the seven real source-registry lanes and removes duplicate lane entries. Tests require every configured lane to exist in the registry.
+- Added source-routing tests for Federal Student Aid/WIOA and HUD housing counseling/USDA rural housing, plus Janesville/Rock County funding checks for WEDC and Rock County Community Initiatives.
+- Funding matching now explicitly labels amount suitability `not_assessed_no_verified_instrument_amount_range`; requested amount is not falsely represented as an amount-band match.
+- Added a dataset-family compiler integration test proving funding/advisory candidate JSONL is rejected from approved training datasets until rights, privacy, review and required record fields are satisfied.
+
+
+### Wisconsin official-source expansion — PR #19667
+
+- Added three authoritative source records to `config/watchtower/civic-opportunity-sources.json`, increasing the curated catalog from 70 to 73:
+  - `wedc-programs-directory` — WEDC's full programs directory, covering grants, loans, tax credits and technical assistance.
+  - `wi-dehcr-assistance` — Wisconsin DEHCR county-oriented housing and energy assistance directory.
+  - `wi-rock-2026-community-resource-directory` — official Rock County 2026 community and senior resource directory.
+- The registry version is now 1.4.0 and `last_curated` is 2026-12-16.
+- Tests require all three records and verify that Janesville/Rock County housing and small-business discovery surfaces the new sources.
+- These additions improve source discovery; they do not prove a provider's current intake status or an individual's eligibility.
+
+
+### Civil legal-aid discovery expansion — PR #19667
+
+- The official civic registry now contains 76 source records (up from 73 in the preceding branch snapshot).
+- Added national Legal Services Corporation civil legal-aid locator, Wisconsin Court System Self-Help Law Center, and Wisconsin State Law Library legal-assistance directory.
+- Added tests proving the legal-aid need route returns all three national/state resources for Wisconsin/Janesville scope.
+- These are legal-information and referral resources; they do not guarantee representation, case acceptance or legal eligibility.
+
+
+### Country-scoped source safety — PR #19667
+
+- Resource discovery now accepts a country code. US queries retain US federal/state/local source and 211 adapter behavior.
+- Non-US queries are filtered to sources explicitly marked multi-country or to exact country-tagged sources. US-only SBA, WEDC, benefit and local 211 sources are not returned to non-US users.
+- Non-US results do not claim local 211 coverage. The Global Hub's non-US web search is labeled `discovery_search_not_verified`; country-specific official directory coverage remains unestablished.
+- Added service and authenticated API tests for Canada to ensure no US-source leakage and to keep the non-US discovery result explicitly unverified.
+
+
+### Investor and securities-crowdfunding resource expansion — PR #19667
+
+- The curated civic registry now contains 80 records (version 1.6.0).
+- Added official SEC Regulation Crowdfunding issuer guidance, Investor.gov professional verification, FINRA BrokerCheck and SEC Investment Adviser Public Disclosure.
+- Added tests that business-funding searches surface the SEC crowdfunding guidance and credit/investor-safety searches surface all three professional-verification sources.
+- Buddy may explain official verification and compliance information but must not recommend securities, assess investment suitability, solicit investors or imply registration is an endorsement.
+
+
+### Healthcare and crisis-support directory expansion — PR #19667
+
+- The curated registry now contains 83 records (version 1.7.0).
+- Added SAMHSA's official mental-health/substance-use helplines directory (including 988, Veterans Crisis Line and Disaster Distress), HealthCare.gov and Wisconsin BadgerCare Plus.
+- Added source-routing tests for healthcare and emergency needs. The sources provide information and referral/application paths, not clinical advice, eligibility determinations, enrollment or provider availability.
+
+
+### SBA program-specific funding knowledge — PR #19667
+
+- The capital taxonomy now explicitly names SBA 7(a), 504 and Microloan programs rather than collapsing them into an undifferentiated SBA loan.
+- It distinguishes 7(a) working-capital/ownership-change/mixed-use pathways, 504 fixed-asset and qualifying real-estate/equipment use, and Microloan smaller startup/growth uses.
+- It records key use restrictions: 504 generally excludes working capital/inventory; SBA Microloan proceeds cannot purchase real estate or refinance existing debt. The user is directed to current SBA program rules and participating lenders; no eligibility, amount or approval is inferred.
+- Added catalog regression assertions for those program distinctions.

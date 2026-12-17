@@ -26,7 +26,30 @@ def test_catalog_covers_legal_funding_and_support_types():
         "strategic_capital",
         "credit_enhancement",
     } <= categories
+    assert len(rows) >= 45
     assert len({row["id"] for row in rows}) == len(rows)
+    sba = next(row for row in rows if row["id"] == "sba_loan_programs")
+    assert "7(a)" in sba["name"]
+    assert "504" in sba["name"]
+    assert "Microloan" in sba["name"]
+    assert any("504 generally excludes working capital" in item for item in sba["requirements"])
+    assert any("Microloan proceeds cannot purchase real estate" in item for item in sba["requirements"])
+    for row in rows:
+        assert row["name"].strip()
+        assert row["repayment_type"].strip()
+        assert row["best_for"].strip()
+        assert row["requirements"]
+        assert row["risks"]
+        searchable = " ".join(
+            [
+                row["name"],
+                row["best_for"],
+                *row["requirements"],
+                *row["risks"],
+            ]
+        ).casefold()
+        assert "todo" not in searchable
+        assert "placeholder" not in searchable
 
 
 def test_fit_is_not_eligibility_and_uses_only_consented_fields():
@@ -50,6 +73,12 @@ def test_fit_is_not_eligibility_and_uses_only_consented_fields():
         "repayment_capacity",
         "willing_to_give_equity",
     ]
+    assert all(
+        row["amount_fit_status"]
+        == "not_assessed_no_verified_instrument_amount_range"
+        and row["requested_amount_usd"] == 25000
+        for row in result["recommended_stack"]
+    )
     assert all(
         row["score_type"] == "heuristic_fit_not_probability_or_eligibility"
         and row["eligibility_determined"] is False

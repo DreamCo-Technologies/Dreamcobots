@@ -18,6 +18,11 @@ DOCUMENT_FIELDS = {
         "confidential_information", "term", "exclusions",
         "permitted_disclosures", "return_or_destroy", "governing_law",
     ),
+    "mutual_nda": (
+        "party_a", "party_b", "effective_date", "purpose",
+        "confidential_information", "term", "exclusions",
+        "permitted_disclosures", "return_or_destroy", "governing_law",
+    ),
     "msa": (
         "parties", "effective_date", "services", "fees_and_payment",
         "confidentiality", "ip_ownership", "data_protection",
@@ -44,6 +49,11 @@ DOCUMENT_FIELDS = {
 }
 
 DISCLOSURES = {
+    "mutual_nda": (
+        "Buddy is an AI drafting assistant, not a lawyer or law firm. "
+        "Have licensed counsel in the relevant jurisdiction review this draft "
+        "before signature or reliance."
+    ),
     "nda": (
         "Buddy is an AI drafting assistant, not a lawyer or law firm. "
         "Have licensed counsel in the relevant jurisdiction review this draft "
@@ -130,7 +140,8 @@ class BuddyDocumentBuilder:
             }
 
         title = {
-            "nda": "Mutual/Unilateral Non-Disclosure Agreement — First Draft",
+            "nda": "Unilateral Non-Disclosure Agreement — First Draft",
+            "mutual_nda": "Mutual Non-Disclosure Agreement — First Draft",
             "msa": "Master Services Agreement — First Draft",
             "sow": "Statement of Work — First Draft",
             "sop": "Standard Operating Procedure",
@@ -160,7 +171,7 @@ class BuddyDocumentBuilder:
             "- Obtain required professional and authorized-party review.",
             "- No document has been signed, filed, sent or accepted.",
         ])
-        if kind in {"nda", "msa", "sow"}:
+        if kind in {"nda", "mutual_nda", "msa", "sow"}:
             markdown.append(
                 (
                     "- This draft does not create an attorney-client "
@@ -189,14 +200,17 @@ class BuddyDocumentBuilder:
 
 
 def _xml_escape(value: str) -> str:
-    safe = "".join(
-        character
-        for character in value
-        if character in "\t\n\r"
-        or (
-            ord(character) >= 0x20
-            and not 0xD800 <= ord(character) <= 0xDFFF
+    def is_xml_10_character(character: str) -> bool:
+        codepoint = ord(character)
+        return (
+            codepoint in {0x09, 0x0A, 0x0D}
+            or 0x20 <= codepoint <= 0xD7FF
+            or 0xE000 <= codepoint <= 0xFFFD
+            or 0x10000 <= codepoint <= 0x10FFFF
         )
+
+    safe = "".join(
+        character for character in value if is_xml_10_character(character)
     )
     return escape(safe)
 
