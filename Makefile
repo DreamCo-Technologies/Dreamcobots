@@ -1,6 +1,6 @@
 PYTHON ?= python3
 .PHONY: test-all test-contracts test-stages test-ci-tools test-repair-stage test-watchtower test-media-foundry compile build-sandbox test-sandbox-integration test-report audit-ip audit-ip-offline test-ip install-hooks test-bootcamp-tracks
-test-all: test-contracts test-stages test-ci-tools test-repair-stage test-watchtower test-media-foundry test-bootcamp-tracks compile
+test-all: test-contracts test-stages test-ci-tools test-repair-stage test-watchtower test-media-foundry test-bootcamp-tracks test-data-science compile
 test-contracts:
 	$(PYTHON) -m pytest -q tests/test_pipeline_contracts.py
 test-stages:
@@ -49,3 +49,7 @@ test-bootcamp-tracks:
 ## Install the committed hook into the active Git hooks directory.
 install-hooks:
 	@hooks_dir="$$(git rev-parse --git-path hooks)" && mkdir -p "$$hooks_dir" && target="$$hooks_dir/pre-commit" && { if [ -e "$$target" ] && ! cmp -s scripts/git_hooks/pre-commit "$$target"; then echo "Existing pre-commit hook preserved at $$target; review and chain it manually before installing DreamCo's hook." >&2; exit 1; fi; install -m 0755 scripts/git_hooks/pre-commit "$$target"; echo "Installed $$target"; }
+
+## Run the offline Data Science CSV quality profiler regression suite.
+test-data-science:
+	$(PYTHON) -m pytest -q tests/test_data_science_quality.py
