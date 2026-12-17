@@ -123,8 +123,8 @@
       <label for="model-route-max-cost">Maximum paid cost per request (USD; 0 = no paid spend)
         <input id="model-route-max-cost" type="number" min="0" max="100" step="0.01" value="0" />
       </label>
-      <label for="model-route-custom-model">Exact custom model name / ID (optional)
-        <input id="model-route-custom-model" type="text" maxlength="180" placeholder="Must match a catalogued model exactly" />
+      <label for="model-route-custom-model">Exact provider model ID (only if catalogued)
+        <input id="model-route-custom-model" type="text" maxlength="180" placeholder="Must match a verified provider API model ID exactly" />
       </label>
       <p class="model-route-policy-note">Open-weight is not the same as open-source: every exact model's license, weights, hosting terms, and data policy still need review. Custom endpoints and unlisted models are not called from this page.</p>
       <label for="model-route-count">Shortlist size
