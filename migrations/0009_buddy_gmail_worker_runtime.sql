@@ -1,4 +1,5 @@
 -- Extend the canonical Gmail sync ledger for a supervised worker.
+ALTER TABLE buddy_gmail_connections ADD COLUMN IF NOT EXISTS reauth_required_at TIMESTAMPTZ;
 -- Existing OAuth, mailbox identity, sync cursors, and processing idempotency remain canonical.
 ALTER TABLE buddy_gmail_sync_notifications
   ADD COLUMN IF NOT EXISTS attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
@@ -21,7 +22,7 @@ DROP POLICY IF EXISTS buddy_gmail_sync_state_owner_isolation ON buddy_gmail_sync
 CREATE POLICY buddy_gmail_sync_state_owner_isolation ON buddy_gmail_sync_state
   USING (
     owner_id = NULLIF(current_setting('app.owner_id', true), '')
-    OR current_setting('app.gmail_service_role', true) = 'gmail_worker'
+    OR current_setting('app.gmail_service_role', true) IN ('gmail_worker','gmail_pubsub_ingress')
   )
   WITH CHECK (
     owner_id = NULLIF(current_setting('app.owner_id', true), '')
