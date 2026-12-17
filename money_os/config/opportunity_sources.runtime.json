@@ -13,15 +13,18 @@
       "enabled": false
     },
     {
-      "id": "grants-gov-opportunities",
-      "name": "Grants.gov opportunities",
+      "id": "grants_gov_public",
+      "name": "Grants.gov Public Applicant API",
       "type": "grants_gov",
       "category": "grant",
       "url": "https://api.grants.gov/v1/api/search2",
-      "api_key_env": "GRANTS_GOV_API_KEY",
-      "keyword": "small business",
-      "limit": 50,
-      "enabled": false
+      "keyword": "",
+      "limit": 20,
+      "enabled": true,
+      "statuses": "posted",
+      "detail_limit": 20,
+      "timeout_ms": 15000,
+      "attribution_text": "This product uses the Grants.gov API but is not endorsed or certified by the U.S. Department of Health and Human Services."
     },
     {
       "id": "usajobs-it",
