@@ -34,6 +34,7 @@ on:
       - "config/domain-55-training-registry.json"
       - ".github/workflows/continuous-learning-runner.yml"
       - ".github/workflows/buddy-trusted-daily-distillation.yml"
+  workflow_call:
   workflow_dispatch:
   schedule:
     - cron: "17 * * * *"
