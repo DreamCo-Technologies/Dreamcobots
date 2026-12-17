@@ -254,12 +254,18 @@ def evaluate_free_resource(resource: dict[str, Any], *, user_eligibility_tags: I
         reasons.append("shipping or handling cost is non-zero")
     result["status"] = status
     result["is_truly_free"] = bool(truly_free)
-    result["cost_classification"] = (
-        "free_trial_card_required" if result.get("value_type") == "free_trial" and result.get("requires_credit_card") is True
-        else "free_trial_no_card" if result.get("value_type") == "free_trial"
-        else "100_percent_free_no_card" if truly_free
-        else "costs_or_terms_apply"
-    )
+    if result.get("value_type") == "free_trial":
+        if result.get("requires_credit_card") is True and result.get("auto_renews_paid") is True:
+            cost_classification = "free_trial_card_required_auto_renews"
+        elif result.get("requires_credit_card") is True:
+            cost_classification = "free_trial_card_required"
+        elif result.get("auto_renews_paid") is True:
+            cost_classification = "free_trial_auto_renews_paid"
+        else:
+            cost_classification = "free_trial_no_card"
+    else:
+        cost_classification = "100_percent_free_no_card" if truly_free else "costs_or_terms_apply"
+    result["cost_classification"] = cost_classification
     result["last_checked_at"] = checked.isoformat().replace("+00:00", "Z") if checked else result.get("last_checked_at")
     result["eligibility_match"] = eligible
     result["visible"] = visible
@@ -290,13 +296,13 @@ def aggregator_source_verified(resource: dict[str, Any]) -> bool:
 
 def resource_feed_sections(resources: Iterable[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
     """Split already evaluated resources into the three user-facing feeds."""
-    sections = {"free_software_api_credits": [], "free_trials_card_required": [], "active_non_dilutive_grants": [], "verified_zero_dollar_samples": []}
+    sections = {"free_software_api_credits": [], "free_trials_terms_apply": [], "active_non_dilutive_grants": [], "verified_zero_dollar_samples": []}
     for item in resources:
         if not isinstance(item, dict) or not item.get("visible"):
             continue
         category = item.get("category")
         if category == "software_trial" or item.get("value_type") == "free_trial":
-            sections["free_trials_card_required"].append(item)
+            sections["free_trials_terms_apply"].append(item)
         elif category in {"free_api", "cloud_credit", "ai_credit", "dataset", "educational_asset", "open_source_grant"}:
             sections["free_software_api_credits"].append(item)
         elif category in {"cash_grant", "startup_program"}:
