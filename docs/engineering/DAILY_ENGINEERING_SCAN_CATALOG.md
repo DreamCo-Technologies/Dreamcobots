@@ -35,25 +35,22 @@ The existing control-plane job ID onet_catalog is retained for compatibility. It
 | standard | Broad verification with the existing standard dependency plan |
 | maximum | Every declared Run Everything step in dependency order |
 
-The daily schedule runs at 13:15 UTC (07:15 Central Standard Time / 08:15 Central Daylight Time). Scheduled events explicitly select daily; manual control-plane dispatch defaults to maximum.
+Daily scans are already scheduled through their existing workflows: hourly PR/failure reconciliation, hourly continuous-learning evidence, daily branch health, and daily portfolio/Bootcamp/distillation. The repository scan-update issue workflow remains weekly because it can write issues. The Run Everything button is on-demand: daily mode reruns the scan bundle, while the default maximum mode runs every declared step and invokes the daily portfolio and continuous-learning reusable workflows.
 
 ## GitHub scan scope
 
-tools/run_daily_engineering_scans.py performs read-only metadata retrieval for:
+The catalog deliberately reuses existing scanners:
 
-- Repository/default-branch metadata.
-- Branch inventory.
-- Open pull requests.
-- Open issues.
-- Recent workflow runs on the default branch.
-- Completed check-runs on open PR head SHAs.
-- Check-runs for the exact workflow commit SHA.
+- tools/buddy_hourly_reconciliation.py inventories open PRs and issues, recent failed/cancelled workflow runs, exact-head check-runs and overlap candidates.
+- tools/branch_health_daily.py inspects all fetched branches, branch freshness, required files, PR mergeability, exact-base checks and review state.
+- tools/pr_continuity_audit.py checks historical PR preservation and exact commit reachability without closing or deleting work.
+- tools/dreamco_portfolio_scan.py inventories accessible DreamCo repositories and reports issues, PRs, Actions, model-fleet and production evidence.
+- tools/dreamco_portfolio_source_scan.py scans tracked source files and attaches exact source links.
+- Existing connector capability, 120-target readiness and continuous-learning workflows provide their own focused evidence.
 
-Each finding records a stable finding ID, severity, category, source URL, relevant SHA or PR number, and an explicit status indicating that root-cause diagnosis is still required.
+Run Everything invokes the hourly reconciliation, branch-health and PR-preservation tools directly. In daily and maximum modes it also calls the existing trusted daily portfolio/Bootcamp workflow and continuous-learning workflow as reusable workflows. The original scheduled workflows remain active; no parallel scanner or duplicate schedule is created.
 
-The scanner does not read PR bodies or comments, download arbitrary artifacts, execute repository code from branches, modify issues, rerun workflows, merge PRs, or deploy services.
-
-The workflow uses a short-lived GitHub Actions token with read-only contents, actions, pull-requests, issues, and checks permissions. Checkout does not persist credentials. No token is written to generated files.
+These scans are read-only. They do not read Gmail, mutate PRs or issues, delete branches, merge, rerun arbitrary workflows, or deploy services. GitHub API calls use short-lived read-only workflow permissions. Checkout does not persist credentials. No token is written to generated files.
 
 ## Source and readiness rules
 
