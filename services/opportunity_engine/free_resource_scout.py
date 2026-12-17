@@ -188,6 +188,9 @@ def validate_free_resource(resource: dict[str, Any]) -> list[str]:
     checked = _parse_datetime(resource.get("last_checked_at"))
     if checked is None:
         errors.append("last_checked_at must be an ISO-8601 timestamp")
+    terms_reviewed = _parse_datetime(resource.get("terms_reviewed_at"))
+    if terms_reviewed is None:
+        errors.append("terms_reviewed_at must identify when cost and eligibility terms were reviewed")
     if resource.get("deadline") != "rolling":
         try:
             date.fromisoformat(resource.get("deadline", ""))
@@ -207,7 +210,10 @@ def evaluate_free_resource(resource: dict[str, Any], *, user_eligibility_tags: I
     current = current.replace(tzinfo=timezone.utc) if current.tzinfo is None else current.astimezone(timezone.utc)
     errors = validate_free_resource(result)
     checked = _parse_datetime(result.get("last_checked_at"))
-    fresh = checked is not None and checked <= current + timedelta(minutes=5) and current - checked <= timedelta(days=max_age_days)
+    terms_reviewed = _parse_datetime(result.get("terms_reviewed_at"))
+    endpoint_fresh = checked is not None and checked <= current + timedelta(minutes=5) and current - checked <= timedelta(days=max_age_days)
+    terms_fresh = terms_reviewed is not None and terms_reviewed <= current + timedelta(minutes=5) and current - terms_reviewed <= timedelta(days=max_age_days)
+    fresh = endpoint_fresh and terms_fresh
     deadline_status, expiry = _deadline_state(result.get("deadline"), current)
     eligible_tags = set(user_eligibility_tags)
     required_tags = set(result.get("eligibility", [])) if isinstance(result.get("eligibility"), list) else set()
@@ -235,7 +241,7 @@ def evaluate_free_resource(resource: dict[str, Any], *, user_eligibility_tags: I
     if sample_category and not truly_free:
         reasons.append("sample is hidden unless card, auto-renewal, and shipping costs are all explicitly zero")
     if not fresh:
-        reasons.append("source check is stale, missing, or future-dated")
+        reasons.append("endpoint or cost-terms review is stale, missing, or future-dated")
     if status == "closed":
         reasons.append("deadline has expired")
     if not eligible:
