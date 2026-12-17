@@ -16,7 +16,7 @@ EXPECTED_CODES = ["MON-101", "MON-201", "MON-301", "MON-401", "MON-501", "MON-60
 
 class AutonomousMoneyBootcampCourseTests(unittest.TestCase):
     def test_default_export_is_quarantined_outside_training_ingestion_path(self):
-        self.assertEqual(DEFAULT_JSONL.parts[-3:], ("data", "bootcamp", "candidates")[-3:])
+        self.assertEqual(DEFAULT_JSONL.parts[-4:-1], ("data", "bootcamp", "candidates"))
         self.assertNotIn("training", DEFAULT_JSONL.parts)
     def test_course_has_six_ordered_tiers_and_complete_delegation_contract(self):
         course = AutonomousMoneyBootcampCourse()
