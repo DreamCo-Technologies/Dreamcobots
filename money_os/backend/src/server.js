@@ -25,6 +25,9 @@ const EVALUATED_STORE = resolve(process.env.MONEY_OS_EVALUATED_STORE_PATH || joi
 let evaluationWrite = Promise.resolve();
 const rateWindows = new Map();
 const RATE_LIMIT = Math.max(10, Math.min(300, Number(process.env.MONEY_OS_RATE_LIMIT_PER_MINUTE || 60)));
+let workerTimer = null;
+let workerTask = null;
+let shuttingDown = false;
 
 function safeEqual(left, right) {
   const a = Buffer.from(String(left || ''), 'utf8');
@@ -289,13 +292,26 @@ const server = app.listen(port, () => console.log('DreamCo Money OS listening on
 if (state.workerEnabled) {
   const intervalMs = Math.max(900000, Math.min(86400000, Number(process.env.MONEY_OS_WORKER_INTERVAL_MS || 86400000)));
   const runWorker = async () => {
-    try {
-      const result = await executeScan();
-      if (result.accepted) console.log(JSON.stringify({ worker: 'money-os', ...result }));
-    } catch (error) {
-      state.lastWorkerError = error.message;
-      console.error('Money OS scheduled scan failed:', error.message);
-    }
+    if (workerTask || shuttingDown) return;
+    workerTask = (async () => {
+      try {
+        const result = await executeScan();
+        if (result.accepted) console.log(JSON.stringify({ worker: 'money-os', ...result }));
+      } catch (error) {
+        state.lastWorkerError = error.message;
+        console.error('Money OS scheduled scan failed:', error.message);
+      }
+    })();
+    try { await workerTask; } finally { workerTask = null; }
+  };
+  const scheduleNext = delay => {
+    if (shuttingDown) return;
+    workerTimer = setTimeout(async () => {
+      await runWorker();
+      const retryMs = Math.max(60000, Math.min(3600000, Number(process.env.MONEY_OS_WORKER_RETRY_MS || 900000)));
+      await scheduleNext(state.lastWorkerError ? retryMs : intervalMs);
+    }, delay);
+    workerTimer.unref();
   };
   const startWorker = async () => {
     try {
@@ -304,9 +320,8 @@ if (state.workerEnabled) {
         state.lastWorkerError = 'Another instance owns the Money OS worker lease';
         return;
       }
-      void runWorker();
-      const timer = setInterval(runWorker, intervalMs);
-      timer.unref();
+      await runWorker();
+      scheduleNext(state.lastWorkerError ? Math.max(60000, Math.min(3600000, Number(process.env.MONEY_OS_WORKER_RETRY_MS || 900000))) : intervalMs);
     } catch (error) {
       state.lastWorkerError = error.message;
       console.error('Money OS worker lease acquisition failed:', error.message);
@@ -317,7 +332,13 @@ if (state.workerEnabled) {
 
 function shutdown(signal) {
   console.log('Money OS received ' + signal);
-  server.close(async () => { await closePaymentLedgerPool().catch(() => {}); process.exit(0); });
+  shuttingDown = true;
+  if (workerTimer) clearTimeout(workerTimer);
+  server.close(async () => {
+    if (workerTask) await workerTask.catch(() => {});
+    await closePaymentLedgerPool().catch(() => {});
+    process.exit(0);
+  });
   setTimeout(() => process.exit(1), 10000).unref();
 }
 process.on('SIGTERM', () => shutdown('SIGTERM'));
