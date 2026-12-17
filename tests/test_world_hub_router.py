@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import base64
-import json
 
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
@@ -9,27 +7,22 @@ from fastapi.testclient import TestClient
 from buddy.api.world_hub_router import create_world_hub_router
 from buddy.persona.custom_persona_studio import AuthenticatedPrincipal
 from buddy.world.global_intelligence_hub import BuddyGlobalIntelligenceHub
+from buddy.world.private_data_crypto import AeadPrivateDataCodec
 
 
-def _test_seal(payload: dict) -> str:
-    encoded = base64.urlsafe_b64encode(
-        json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    ).decode("ascii")
-    return "enc:v1:" + encoded
-
-
-def _test_open(envelope: str) -> dict:
-    if not envelope.startswith("enc:v1:"):
-        raise ValueError("invalid test envelope")
-    raw = base64.urlsafe_b64decode(envelope.removeprefix("enc:v1:").encode("ascii"))
-    return json.loads(raw.decode("utf-8"))
+def _test_codec():
+    return AeadPrivateDataCodec(
+        {"test-v1": b"0123456789abcdef0123456789abcdef"},
+        "test-v1",
+    )
 
 
 def test_world_hub_router_enforces_authenticated_member_consent_and_owner_scope(tmp_path):
+    codec = _test_codec()
     hub = BuddyGlobalIntelligenceHub(
         tmp_path / "router.sqlite3",
-        private_data_sealer=_test_seal,
-        private_data_opener=_test_open,
+        private_data_sealer=codec.seal,
+        private_data_opener=codec.open,
     )
     principal = {"value": AuthenticatedPrincipal(tenant_id="tenant-a", user_id="owner-a")}
     app = FastAPI()
@@ -97,11 +90,12 @@ def test_world_hub_router_reads_travel_plan_only_for_authenticated_owner(tmp_pat
             }]
         raise AssertionError(f"Unexpected external URL: {url}")
 
+    codec = _test_codec()
     hub = BuddyGlobalIntelligenceHub(
         tmp_path / "travel-router.sqlite3",
         json_fetcher=fetcher,
-        private_data_sealer=_test_seal,
-        private_data_opener=_test_open,
+        private_data_sealer=codec.seal,
+        private_data_opener=codec.open,
     )
     created = hub.build_travel_plan(
         "tenant-a", "owner-a", "Janesville, WI", "Madison, WI",
