@@ -82,6 +82,8 @@ test("one-shot and streaming chat share the loopback-only local model dispatcher
   assert.doesNotMatch(streamingBlock, /openai\.chat\.completions\.create/);
   assert.match(oneShotBlock, /Runtime boundary: this chat route is text-only/);
   assert.match(oneShotBlock, /modelReceipt/);
+  assert.match(oneShotBlock, /estimatedInputTokens/);
+  assert.match(oneShotBlock, /maxInputTokens/);
   assert.match(oneShotBlock, /if \(!res\.writableEnded\) abortController\.abort\(\)/);
   assert.match(streamingBlock, /Runtime boundary: this chat route is text-only/);
   assert.match(streamingBlock, /modelReceipt/);
