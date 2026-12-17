@@ -272,6 +272,14 @@ class BuddyGlobalIntelligenceHub:
                 "WHERE location_expires_at IS NOT NULL AND location_expires_at <= ?",
                 (_utc_now(),),
             )
+            migrated_expiry = (
+                datetime.now(timezone.utc) + timedelta(days=self.location_retention_days)
+            ).isoformat()
+            db.execute(
+                "UPDATE circle_members SET location_expires_at=? "
+                "WHERE location_envelope IS NOT NULL AND location_expires_at IS NULL",
+                (migrated_expiry,),
+            )
             db.execute("""UPDATE circle_geofences SET center_lat=0.0,center_lon=0.0
                 WHERE center_envelope IS NULL""")
             db.execute("DROP TABLE IF EXISTS circle_geofence_state")
