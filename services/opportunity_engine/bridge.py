@@ -42,7 +42,10 @@ def handle(payload: dict[str, Any]) -> dict[str, Any]:
         card = {**card, "validation_evidence": {}}
         # Only the locally persisted resource registry is trusted; API callers
         # cannot inject a self-asserted official/free resource into a result.
-        resources = _load_json(DATA_DIR / "free_resources.json", [])
+        resource_store = _load_json(DATA_DIR / "free_resources.json", {"resources": []})
+        resources = resource_store.get("resources", []) if isinstance(resource_store, dict) else resource_store
+        if not isinstance(resources, list):
+            resources = []
         # Single-tenant eligibility is operator-configured; API clients cannot
         # self-assert student/nonprofit/startup/US-only qualifications.
         tags = [tag.strip() for tag in os.environ.get("MONEY_OS_VERIFIED_ELIGIBILITY_TAGS", "").split(",") if tag.strip()]
