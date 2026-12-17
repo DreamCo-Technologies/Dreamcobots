@@ -8,9 +8,11 @@ on:
       - "buddy/orchestrator/bot_swarm_room.py"
       - "buddy/orchestrator/meeting_copilot.py"
       - "buddy/runtime/proactive_dot_daemon.py"
+      - "buddy/runtime/proactive_scheduler.py"
       - "buddy/runtime/notification_gateway.py"
       - "tests/test_buddy_unified_autonomy_runtime.py"
       - "tests/test_buddy_meeting_notification.py"
+      - "tests/test_buddy_proactive_scheduler.py"
       - ".github/workflows/buddy-unified-autonomy-runtime.yml"
   push:
     branches:
@@ -46,7 +48,7 @@ jobs:
           cache: false
       - name: Compile autonomy modules
         run: |
-          python -m compileall -q buddy/desktop buddy/local buddy/orchestrator/bot_swarm_room.py buddy/orchestrator/meeting_copilot.py buddy/runtime/proactive_dot_daemon.py buddy/runtime/notification_gateway.py
+          python -m compileall -q buddy/desktop buddy/local buddy/orchestrator/bot_swarm_room.py buddy/orchestrator/meeting_copilot.py buddy/runtime/proactive_dot_daemon.py buddy/runtime/proactive_scheduler.py buddy/runtime/notification_gateway.py
       - name: Run autonomy, desktop, swarm and local inference tests
         run: |
-          python -m unittest -v tests.test_buddy_unified_autonomy_runtime tests.test_buddy_meeting_notification
+          python -m unittest -v tests.test_buddy_unified_autonomy_runtime tests.test_buddy_meeting_notification tests.test_buddy_proactive_scheduler
