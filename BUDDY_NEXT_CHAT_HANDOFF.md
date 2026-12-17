@@ -228,3 +228,11 @@ The existing enabled automation "Daily DreamCo Distillation & Repair" was update
 - The registry version is now 1.4.0 and `last_curated` is 2026-12-16.
 - Tests require all three records and verify that Janesville/Rock County housing and small-business discovery surfaces the new sources.
 - These additions improve source discovery; they do not prove a provider's current intake status or an individual's eligibility.
+
+
+### Civil legal-aid discovery expansion — PR #19667
+
+- The official civic registry now contains 76 source records (up from 73 in the preceding branch snapshot).
+- Added national Legal Services Corporation civil legal-aid locator, Wisconsin Court System Self-Help Law Center, and Wisconsin State Law Library legal-assistance directory.
+- Added tests proving the legal-aid need route returns all three national/state resources for Wisconsin/Janesville scope.
+- These are legal-information and referral resources; they do not guarantee representation, case acceptance or legal eligibility.
