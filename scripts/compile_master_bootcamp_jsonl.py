@@ -10,6 +10,7 @@ import hashlib
 import importlib
 import json
 import re
+from difflib import SequenceMatcher
 from collections import Counter
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -265,7 +266,7 @@ def _prompt_shingles(value:str)->set[str]:
     return {" ".join(tokens[i:i+3]) for i in range(len(tokens)-2)}
 
 def find_near_duplicate_pairs(rows:list[dict[str,Any]],threshold:float=0.92)->list[tuple[str,str,float]]:
-    """Find highly similar prompts using deterministic token-trigram Jaccard."""
+    """Find highly similar prompts using trigram blocking and normalized sequence ratio."""
     if len(rows)>5000:
         raise ValueError("near-duplicate scan is capped at 5000 rows; use a scalable reviewed deduplication job")
     shingles=[_prompt_shingles(row["messages"][1]["content"]) for row in rows]
@@ -282,7 +283,9 @@ def find_near_duplicate_pairs(rows:list[dict[str,Any]],threshold:float=0.92)->li
     for left,right in sorted(candidates):
         a,b=shingles[left],shingles[right]
         if not a or not b: continue
-        score=len(a&b)/len(a|b)
+        left_text=norm(rows[left]["messages"][1]["content"]).casefold()
+        right_text=norm(rows[right]["messages"][1]["content"]).casefold()
+        score=SequenceMatcher(None,left_text,right_text,autojunk=False).ratio()
         if score>=threshold:
             pairs.append((rows[left]["sample_id"],rows[right]["sample_id"],round(score,4)))
     return pairs
