@@ -20,7 +20,6 @@ DOMAIN_LANES = {
         "public_benefits",
         "community_support",
         "workforce",
-        "public_services_211",
     ),
     "veterans": (
         "public_benefits",
@@ -80,7 +79,6 @@ DOMAIN_LANES = {
         "public_benefits",
         "community_support",
         "workforce",
-        "public_services_211",
     ),
     "disaster": (
         "public_benefits",
@@ -96,9 +94,6 @@ DOMAIN_LANES = {
         "grants_and_funding",
         "credit",
         "inventor_support",
-        "public_benefits",
-        "community_support",
-        "workforce",
     ),
 }
 
