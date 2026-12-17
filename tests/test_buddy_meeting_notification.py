@@ -38,50 +38,68 @@ class MeetingCopilotTests(unittest.TestCase):
                                           participant_consent=True, owner_id="owner")
 
 
-class FakeGovernedEngine:
-    def __init__(self, status="VERIFIED", accepted=True):
-        self.status = status
-        self.accepted = accepted
+class FakeApprovalGate:
+    def __init__(self):
         self.calls = []
 
-    def run(self, objective, inputs, *, approval_record=None):
-        self.calls.append((objective, dict(inputs), approval_record))
-        return {
-            "status": self.status,
-            "receipt_sha256": "a" * 64,
-            "outputs": {"accepted": self.accepted, "provider_receipt": "test"},
-        }
+    def verify_and_consume(self, record, **bindings):
+        if record != {"signed": "approval"}:
+            raise PermissionError("invalid test approval")
+        self.calls.append(bindings)
+
+
+class FakeChannel:
+    def __init__(self, accepted=True):
+        self.accepted = accepted
+        self.sent = []
+
+    def send(self, recipient, message, metadata):
+        self.sent.append((recipient, message, dict(metadata)))
+        return {"accepted": self.accepted, "provider_id": "test-1"}
 
 
 class NotificationGatewayTests(unittest.TestCase):
-    def test_signed_governed_approval_is_required_before_send(self):
-        engine = FakeGovernedEngine()
-        gateway = NotificationGateway({"sms"}, policy=lambda *_: "AUTO_ALLOW",
-                                      governed_engine=engine)
-        pending = gateway.deliver("sms", "+15555550123", "Hello")
-        self.assertEqual(pending["status"], "awaiting_approval")
-        self.assertEqual(engine.calls, [])
-        delivered = gateway.deliver("sms", "+15555550123", "Hello",
-                                    approval_record={"signed": "approval"})
-        self.assertTrue(delivered["sent"])
-        self.assertEqual(engine.calls[0][0], "notification:sms")
+    def setUp(self):
+        self.gate = FakeApprovalGate()
+        self.channel = FakeChannel()
+        self.gateway = NotificationGateway(
+            {"sms": self.channel},
+            policy=lambda *_: "AUTO_ALLOW",
+            approval_gate=self.gate,
+            principal_id="owner-1",
+            commit_sha="a" * 40,
+        )
 
-    def test_blocked_unconnected_and_unverified_channel_never_report_sent(self):
-        engine = FakeGovernedEngine()
-        blocked = NotificationGateway({"sms"}, policy=lambda *_: "BLOCK",
-                                      governed_engine=engine)
+    def test_signed_one_use_approval_is_required_before_send(self):
+        pending = self.gateway.deliver("sms", "+15555550123", "Hello")
+        self.assertEqual(pending["status"], "awaiting_approval")
+        self.assertEqual(self.channel.sent, [])
+        delivered = self.gateway.deliver("sms", "+15555550123", "Hello",
+                                         approval_record={"signed": "approval"})
+        self.assertTrue(delivered["sent"])
+        self.assertEqual(self.gate.calls[0]["capability_id"], "dreamco.notification_send")
+        self.assertEqual(self.gate.calls[0]["required_scope"], "external:notification_send")
+        self.assertEqual(len(self.channel.sent), 1)
+
+    def test_blocked_unconnected_and_unconfirmed_channel_never_report_sent(self):
+        blocked = NotificationGateway(
+            {"sms": self.channel}, policy=lambda *_: "BLOCK",
+            approval_gate=self.gate, principal_id="owner-1", commit_sha="a" * 40,
+        )
         with self.assertRaises(NotificationBlocked):
             blocked.deliver("sms", "+15555550123", "Hello",
                             approval_record={"signed": "approval"})
         with self.assertRaises(NotificationBlocked):
-            blocked.deliver("slack", "channel", "Hello",
-                            approval_record={"signed": "approval"})
-        unverified = NotificationGateway({"sms"}, policy=lambda *_: "AUTO_ALLOW",
-                                         governed_engine=FakeGovernedEngine(status="FAILED"))
+            self.gateway.deliver("slack", "channel", "Hello",
+                                 approval_record={"signed": "approval"})
+        failing_channel = FakeChannel(accepted=False)
+        failing = NotificationGateway(
+            {"sms": failing_channel}, policy=lambda *_: "AUTO_ALLOW",
+            approval_gate=self.gate, principal_id="owner-1", commit_sha="a" * 40,
+        )
         with self.assertRaises(NotificationBlocked):
-            unverified.deliver("sms", "+15555550123", "Hello",
-                               approval_record={"signed": "approval"})
-        self.assertEqual(engine.calls, [])
+            failing.deliver("sms", "+15555550123", "Hello",
+                            approval_record={"signed": "approval"})
 
 
 if __name__ == "__main__":
