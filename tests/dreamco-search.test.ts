@@ -41,10 +41,12 @@ function expandPublishedIndex(value: unknown): unknown {
   };
   if (compact.schema_version !== 1) return value;
   assert.ok(Array.isArray(compact.documents));
-  const { schema_version: _schemaVersion, documents, ...metadata } = compact;
+  const metadata = { ...compact };
+  delete metadata.schema_version;
+  const documents = compact.documents!;
   return {
     ...metadata,
-    documents: documents!.map((item) => ({
+    documents: documents.map((item) => ({
       id: item.i,
       title: item.t,
       summary: item.s,
