@@ -29,7 +29,7 @@ def test_unverified_records_are_quarantined(tmp_path: Path):
 
 def test_explicitly_approved_record_passes_schema_and_rights_gate():
     registry={"src":{"rights_status":"APPROVED_PROPRIETARY","evidence_ref":"review:123",
-      "reviewed_by":"authorized-reviewer","reviewed_at":"2026-12-16","ownership_claim":"DreamCo proprietary","license":"internal"}}
+      "reviewed_by":"authorized-reviewer","reviewed_at":"2026-12-16","ownership_claim":"DreamCo proprietary","license":"internal","training_permission":True}}
     row=make_record("test","unit","Explain a deterministic content hash.","A content hash is reproducible.",
       "src","tests/fixture.py","a"*64,registry)
     assert validate_record(row)==[]
@@ -140,3 +140,17 @@ def test_grouped_split_fails_closed_when_three_independent_groups_do_not_exist(t
     assert result["private_holdout_included"] is False
     assert all((tmp_path/"blocked-splits"/f"{name}.jsonl").read_bytes()==b""
       for name in ("train","validation","test"))
+ 
+
+def test_approved_ownership_without_explicit_training_permission_is_quarantined():
+    registry={"src":{"rights_status":"APPROVED_PROPRIETARY","evidence_ref":"review:123",
+      "reviewed_by":"authorized-reviewer","reviewed_at":"2026-12-16",
+      "ownership_claim":"DreamCo proprietary","license":"internal",
+      "training_permission":False}}
+    row=make_record("test","unit","Explain an explicit training permission gate.",
+      "Training permission must be independently recorded.","src","tests/fixture.py","d"*64,registry)
+    assert row["rights"]["rights_status"]=="UNVERIFIED"
+    assert row["rights"]["training_permission"] is False
+    errors=validate_record(row)
+    assert "source rights not approved" in errors
+    assert "explicit training permission missing" in errors
