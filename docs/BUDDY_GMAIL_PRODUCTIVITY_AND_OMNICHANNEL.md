@@ -42,8 +42,8 @@ Use the narrowest scope for each feature. The live OAuth flow requests only gmai
 users.watch requires a pre-created Pub/Sub topic and Gmail publisher grant. Its response
 includes a history cursor and expiration timestamp; renew before expiry. Push events are
 wake-up signals, not source of truth: deduplicate, fetch changes from Gmail history,
-paginate, persist the cursor only after successful processing, and recover from expired
-history IDs with bounded full resync. Validate Pub/Sub push identity, audience, issuer,
+paginate, and persist the cursor only after successful processing. Expired history cursors fail closed;
+a bounded full-resynchronization workflow is not yet implemented. Validate Pub/Sub push identity, audience, issuer,
 signature, and subscription at the existing webhook boundary before scheduling work.
 
 Official references:
@@ -77,7 +77,7 @@ social/dating providers, and voice/SMS providers require their own authorized ad
 - Refresh tokens are encrypted with AES-256-GCM and owner-bound authenticated data; browser APIs never return credentials.
 - Pub/Sub push JWTs are checked against Google's rotating JWKS, expected audience, service-account email, verified-email claim, issuer, subject, and time bounds.
 - Push messages are deduplicated into a durable owner-scoped queue. Bounded leases, retries, watch renewal, and history pagination/cursor primitives are present.
-- The persistent worker that consumes the queue, invokes the Python analyzer/triage engine, and writes durable user-visible triage results is still an integration/release gate. A queue is not evidence that messages have been synchronized.
+- A separately supervised Python worker now consumes the queue, invokes the read-only analyzer/triage engine, and writes durable user-visible triage results. It is implemented but has not yet been deployed against a live mailbox; a worker file or queued event is not evidence that messages have been synchronized.
 
 ## Persistent Gmail worker deployment
 
@@ -121,7 +121,7 @@ Production must run the worker as a supervised, separate service (systemd/contai
 ### Current worker safety boundary
 - Only `gmail.readonly` is requested by the live Command Center flow.
 - The worker has no draft, label, archive, delete, mark-read, or send capability.
-- It processes message-added history, stores minimized summaries/action items/confidence/audit hash, and advances the history cursor only after result persistence succeeds.
+- It processes message-added history, stores minimized summaries/action items/confidence/audit hash encrypted with AES-256-GCM, applies 90-day triage-result retention and 30-day processed-event retention, and advances the history cursor only after encrypted result persistence succeeds.
 - The worker serializes sync per mailbox with database leases and heartbeats; expired history cursors fail closed and require a separately verified resynchronization path.
 - The analyzer treats message text as untrusted input and receives no authority to execute actions. Message bodies and attachments are not logged or persisted.
 - Draft creation and other writes remain disabled until a separate one-time owner approval workflow is implemented and verified. Google documents that the broader Gmail compose/modify scopes can send email; they are intentionally not requested in this launch path.
