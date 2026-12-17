@@ -45,19 +45,10 @@ jobs:
           import sys
           from pathlib import Path
 
-          candidates = list(Path("run-evidence").rglob("run-everything-now-latest.json"))
-          if len(candidates) != 1:
-              print("No unique Run Everything Now result artifact; no issue update.")
-              raise SystemExit(0)
-          result_path = candidates[0]
-          if result_path.stat().st_size > 2_000_000:
-              print("Run result artifact exceeds the size limit; no issue update.")
-              raise SystemExit(0)
-          try:
-              result = json.loads(result_path.read_text(encoding="utf-8"))
-          except (OSError, json.JSONDecodeError):
-              print("Run result artifact is unreadable; no issue update.")
-              raise SystemExit(0)
+          repository = os.environ["GITHUB_REPOSITORY"]
+          run_id = os.environ["RUN_ID"]
+          head_sha = os.environ.get("HEAD_SHA", "unavailable")
+          run_url = f"{os.environ['GITHUB_SERVER_URL']}/{repository}/actions/runs/{run_id}"
 
           def safe_int(value, default=0):
               try:
@@ -65,36 +56,74 @@ jobs:
               except (TypeError, ValueError):
                   return default
 
-          failed = safe_int(result.get("failed", 0))
-          if failed <= 0:
-              print("No reported failed steps; no issue update.")
-              raise SystemExit(0)
-          failures = []
-          for item in result.get("results", [])[:200]:
-              if not isinstance(item, dict):
-                  continue
-              exit_code = safe_int(item.get("exit_code", 0))
-              if exit_code == 0:
-                  continue
-              name = item.get("name", "untrusted-step")
-              if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", name):
-                  name = "untrusted-step"
-              try:
-                  duration = float(item.get("duration_seconds", 0))
-              except (TypeError, ValueError):
-                  duration = 0.0
-              failures.append((name, exit_code, max(0.0, min(duration, 86400.0))))
+          def safe_name(value):
+              if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_. /:-]{1,120}", value):
+                  return value
+              return "untrusted-step"
 
-          repository = os.environ["GITHUB_REPOSITORY"]
-          run_id = os.environ["RUN_ID"]
-          run_url = f"{os.environ['GITHUB_SERVER_URL']}/{repository}/actions/runs/{run_id}"
-          head_sha = os.environ.get("HEAD_SHA", "unavailable")
-          mode = result.get("mode", "unknown")
+          summary = {}
+          summary_valid = False
+          candidates = list(Path("run-evidence").rglob("run-everything-now-latest.json"))
+          if len(candidates) == 1 and candidates[0].stat().st_size <= 2_000_000:
+              try:
+                  candidate = json.loads(candidates[0].read_text(encoding="utf-8"))
+                  if (
+                      isinstance(candidate, dict)
+                      and candidate.get("commit_sha") == head_sha
+                      and str(candidate.get("workflow_run_id")) == run_id
+                      and candidate.get("repository") == repository
+                  ):
+                      summary = candidate
+                      summary_valid = True
+              except (OSError, json.JSONDecodeError):
+                  pass
+
+          # Read GitHub's workflow/job metadata as a fallback for failures that
+          # occur before the Run All script can write its per-step JSON receipt.
+          workflow_failures = []
+          jobs_response = subprocess.run(
+              ["gh", "api", f"repos/{repository}/actions/runs/{run_id}/jobs?per_page=100"],
+              capture_output=True, text=True, check=False, timeout=30,
+          )
+          if jobs_response.returncode == 0:
+              try:
+                  jobs_payload = json.loads(jobs_response.stdout)
+                  for job in jobs_payload.get("jobs", [])[:100]:
+                      if not isinstance(job, dict):
+                          continue
+                      job_name = safe_name(job.get("name"))
+                      failed_steps = [
+                          safe_name(step.get("name"))
+                          for step in job.get("steps", [])
+                          if isinstance(step, dict) and step.get("conclusion") == "failure"
+                      ]
+                      if failed_steps:
+                          workflow_failures.extend(f"{job_name} / {step_name}" for step_name in failed_steps)
+                      elif job.get("conclusion") == "failure":
+                          workflow_failures.append(job_name)
+              except (TypeError, json.JSONDecodeError):
+                  workflow_failures = []
+
+          pipeline_failures = []
+          if summary_valid:
+              for item in summary.get("results", [])[:200]:
+                  if not isinstance(item, dict) or safe_int(item.get("exit_code", 0)) == 0:
+                      continue
+                  name = safe_name(item.get("name"))
+                  duration = item.get("duration_seconds", 0)
+                  try:
+                      duration = max(0.0, min(float(duration), 86400.0))
+                  except (TypeError, ValueError):
+                      duration = 0.0
+                  pipeline_failures.append((name, safe_int(item.get("exit_code", 1)), duration))
+
+          mode = summary.get("mode", "unknown") if summary_valid else "unknown"
           if mode not in {"quick", "standard", "maximum"}:
               mode = "unknown"
-          planned = safe_int(result.get("total_planned_steps", result.get("step_count", 0)))
-          completed = safe_int(result.get("completed_steps", len(result.get("results", []))))
-          passed = safe_int(result.get("passed", 0))
+          planned = safe_int(summary.get("total_planned_steps", summary.get("step_count", 0))) if summary_valid else 0
+          completed = safe_int(summary.get("completed_steps", 0)) if summary_valid else 0
+          passed = safe_int(summary.get("passed", 0)) if summary_valid else 0
+          reported_failed = safe_int(summary.get("failed", 0)) if summary_valid else 0
           BT = chr(96)
           lines = [
               "# Run Everything Now detected mainline blockers",
@@ -102,18 +131,25 @@ jobs:
               f"- Workflow run: {run_url}",
               f"- Mainline commit: {BT}{head_sha}{BT}",
               f"- Mode: {BT}{mode}{BT}",
-              f"- Failed steps reported: {failed}",
+              f"- Summary artifact: {'current-run verified' if summary_valid else 'missing or stale; ignored'}",
+              f"- Reported pipeline failures: {reported_failed}",
               f"- Completed: {completed}/{planned}",
               f"- Passed: {passed}",
               "",
-              "## Failed step metadata",
+              "## Failed workflow steps",
               "",
           ]
-          if failures:
-              for name, exit_code, duration in failures[:50]:
+          if workflow_failures:
+              for name in workflow_failures[:50]:
+                  lines.append(f"- {BT}{name}{BT}")
+          else:
+              lines.append("No failed workflow-step metadata was available.")
+          lines.extend(["", "## Failed pipeline steps", ""])
+          if pipeline_failures:
+              for name, exit_code, duration in pipeline_failures[:50]:
                   lines.append(f"- {BT}{name}{BT} — exit code {BT}{exit_code}{BT}, duration {duration:.1f}s")
           else:
-              lines.append("The result reported failures, but no safe step metadata was available.")
+              lines.append("No current-run pipeline step details were available.")
           lines.extend([
               "",
               "Detailed stdout/stderr is intentionally not copied into this issue. Inspect the workflow run and its redacted artifact for diagnostics.",
@@ -125,7 +161,7 @@ jobs:
           lookup = subprocess.run(
               ["gh", "issue", "list", "--repo", repository, "--state", "open",
                "--search", title + " in:title", "--json", "number", "--jq", ".[0].number // empty"],
-              capture_output=True, text=True, check=False,
+              capture_output=True, text=True, check=False, timeout=30,
           )
           if lookup.returncode != 0:
               raise SystemExit("Unable to search the existing repair issue.")
@@ -136,5 +172,5 @@ jobs:
           else:
               command = ["gh", "issue", "create", "--repo", repository, "--title", title,
                          "--body-file", str(body_path)]
-          subprocess.run(command, check=True)
+          subprocess.run(command, check=True, timeout=30)
           PY
