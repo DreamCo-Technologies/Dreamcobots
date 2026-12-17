@@ -1,5 +1,39 @@
 {
   "schema": "dreamco.money_os.free_resources.reviewed.v1",
-  "policy": "only human-reviewed provider terms; empty until review evidence and eligibility are entered",
-  "resources": []
+  "policy": "Human-reviewed provider terms only. Endpoint liveness is refreshed by the worker; terms_reviewed_at is independently reviewed and must be renewed within seven days.",
+  "resources": [
+    {
+      "resource_id": "free_api_open_meteo_2026",
+      "title": "Open-Meteo Weather API — non-commercial free tier",
+      "category": "free_api",
+      "official_url": "https://open-meteo.com/en/pricing",
+      "provider_id": "open-meteo",
+      "official_domain": "open-meteo.com",
+      "value_type": "ongoing_free_tier",
+      "requires_credit_card": false,
+      "shipping_cost_usd": 0,
+      "auto_renews_paid": false,
+      "commercial_use_allowed": false,
+      "terms_source_url": "https://open-meteo.com/en/terms",
+      "terms_summary": "No API key, sign-up, or credit card for the free tier. Limited to non-commercial use and less than 10,000 calls per day; commercial products, subscription apps, advertising, and commercial promotional activities require a paid commercial plan. Data attribution under CC BY 4.0 is required.",
+      "required_disclosures": [
+        "Non-commercial use only; do not use for paid client fulfillment, subscription products, advertising, or commercial promotions.",
+        "Attribution to Open-Meteo and CC BY 4.0 data licensing is required.",
+        "Free tier has no uptime guarantee and is subject to rate limits."
+      ],
+      "eligibility": [
+        "individual",
+        "non_commercial_use"
+      ],
+      "deadline": "rolling",
+      "status": "rolling",
+      "terms_reviewed_at": "2026-12-17T00:00:00Z",
+      "use_case_tags": [
+        "weather",
+        "logistics",
+        "ai_agents",
+        "no_key"
+      ]
+    }
+  ]
 }
