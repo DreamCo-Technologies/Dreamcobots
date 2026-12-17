@@ -270,6 +270,7 @@ export async function streamBuddyLocalChat(
         const delta = payload.choices?.[0]?.delta?.content;
         if (typeof delta === "string" && delta) {
           assistantText += delta;
+          if (assistantText.length > 1_000_000) throw new BuddyLocalModelError("local_model_stream_too_large", "Local model stream exceeded the configured response limit.");
           onDelta(delta);
         }
       }
@@ -292,7 +293,7 @@ export async function streamBuddyLocalChat(
     }
     throw new BuddyLocalModelError("local_model_stream_failed", "Local model stream failed.");
   } finally {
-    if (reader && !streamFinished) await reader.cancel().catch(() => undefined);
+    if (reader) await reader.cancel().catch(() => undefined);
     reader?.releaseLock();
     clearTimeout(timeout);
     options.signal?.removeEventListener("abort", abort);
