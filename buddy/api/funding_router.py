@@ -14,6 +14,7 @@ from buddy.finance.capital_funding_engine import BuddyCapitalFundingEngine
 from buddy.finance.proposal_generator import BuddyProposalGenerator
 from buddy.persona.custom_persona_studio import AuthenticatedPrincipal
 from buddy.resources.human_resource_navigator import discover_resources
+from buddy.world.global_intelligence_hub import BuddyGlobalIntelligenceHub
 
 
 class FundingMatchRequest(BaseModel):
@@ -78,10 +79,27 @@ class ResourceSearchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-def create_funding_router(*, principal_dependency: Callable) -> APIRouter:
+class FundingDiscoveryRequest(BaseModel):
+    city: str = Field(min_length=2, max_length=120)
+    state: str = Field(default="", max_length=120)
+    country_code: str = Field(default="US", min_length=2, max_length=2)
+    state_code: str | None = Field(default=None, min_length=2, max_length=2)
+    jurisdiction_id: str | None = Field(default=None, min_length=3, max_length=128)
+    jurisdiction_label: str | None = Field(default=None, min_length=2, max_length=200)
+
+    model_config = ConfigDict(extra="forbid")
+
+
+def create_funding_router(
+    *,
+    principal_dependency: Callable,
+    global_hub_dependency: Callable | None = None,
+) -> APIRouter:
     """Create funding routes protected by the host's trusted principal dependency."""
     if not callable(principal_dependency):
         raise ValueError("trusted principal dependency is required")
+    if global_hub_dependency is not None and not callable(global_hub_dependency):
+        raise ValueError("global hub dependency must be callable when supplied")
 
     router = APIRouter(
         prefix="/api/buddy/funding",
@@ -208,5 +226,50 @@ def create_funding_router(*, principal_dependency: Callable) -> APIRouter:
             )
         except (TypeError, ValueError, OSError) as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    if global_hub_dependency is not None:
+        @router.post("/resources/funding-discovery")
+        def funding_discovery(
+            request: FundingDiscoveryRequest,
+            principal: AuthenticatedPrincipal = Depends(principal_dependency),
+            hub: BuddyGlobalIntelligenceHub = Depends(global_hub_dependency),
+        ):
+            _check(principal)
+            if not isinstance(hub, BuddyGlobalIntelligenceHub):
+                raise HTTPException(
+                    status_code=503,
+                    detail="Configured global funding discovery service unavailable",
+                )
+            try:
+                local_resources = discover_resources(
+                    need="small business funding",
+                    state_code=request.state_code,
+                    jurisdiction_id=request.jurisdiction_id,
+                    jurisdiction_label=request.jurisdiction_label,
+                )
+                global_directories = hub.find_funding_resources(
+                    city=request.city,
+                    state=request.state,
+                    country_code=request.country_code,
+                )
+                return {
+                    "location": {
+                        "city": request.city,
+                        "state": request.state,
+                        "country_code": request.country_code.upper(),
+                        "jurisdiction_id": request.jurisdiction_id,
+                    },
+                    "local_official_resource_discovery": local_resources,
+                    "global_funding_directories": global_directories,
+                    "eligibility_determined": False,
+                    "funding_verified": False,
+                    "application_submitted": False,
+                    "note": (
+                        "These are official directory entry points or curated "
+                        "discovery leads, not current offers or eligibility decisions."
+                    ),
+                }
+            except (TypeError, ValueError, OSError) as exc:
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     return router
