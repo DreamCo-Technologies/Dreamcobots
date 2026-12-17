@@ -175,7 +175,7 @@ label{display:grid;gap:5px;color:var(--muted);font-size:13px}input,select{backgr
     $("ready-pill").className="pill "+(result.ok?"good":"warn");
     const blockers=Array.isArray(data.blockers)?data.blockers:[];
     $("readiness").textContent=blockers.length?blockers.map(x=>"• "+x).join("\n"):result.ok?"All reported readiness gates passed.":"Readiness could not be verified.";
-    $("stat-travel").textContent=data.travel_readiness?.flight_search_adapter?"Duffel configured":"Not configured";
+    $("stat-travel").textContent=data.travel_readiness?.flight_search_adapter?"Search token set":"Not configured";
   }
   async function loadOpportunities(){
     const r=await api("/opportunities?limit=60");if(!r.ok)throw new Error(r.data.error||"Opportunity feed unavailable");
