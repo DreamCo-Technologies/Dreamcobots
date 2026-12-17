@@ -93,9 +93,21 @@ async function forwardMoneyOs(request: Request, response: Response, path: string
       body: method === "POST" ? JSON.stringify(request.body || {}) : undefined,
       signal: AbortSignal.timeout(timeoutMs),
     });
-    const payload = await upstream.json().catch(() => ({ error: "Money OS returned an invalid response." }));
+    const payload = await upstream.json().catch(() => ({ error: "Money OS returned an invalid response." })) as Record<string, any>;
+    let status = upstream.status;
+    if (path === "/ready") {
+      const rootBlockers: string[] = [];
+      if (!process.env.STRIPE_WEBHOOK_SECRET) rootBlockers.push("DreamPayments root Stripe webhook signing secret is not configured");
+      if (!process.env.STRIPE_SECRET_KEY && !process.env.STRIPE_LIVE_SECRET_KEY) rootBlockers.push("DreamPayments root Stripe secret key is not configured");
+      if (rootBlockers.length) {
+        payload.blockers = [...new Set([...(Array.isArray(payload.blockers) ? payload.blockers : []), ...rootBlockers])];
+        payload.ready = false;
+        payload.status = "blocked";
+        status = 503;
+      }
+    }
     response.set("Cache-Control", "no-store");
-    response.status(upstream.status).json(payload);
+    response.status(status).json(payload);
   } catch {
     response.status(502).json({ error: "Money OS internal service could not be reached." });
   }
