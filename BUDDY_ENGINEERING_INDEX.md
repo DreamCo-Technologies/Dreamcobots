@@ -115,3 +115,8 @@ Start with [the seven-volume knowledge hub](docs/volumes/README.md). Use the ded
 - Draft implementation PR #19473: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19473
 - Copy-ready next-chat handoff: BUDDY_NEXT_CHAT_HANDOFF.md
 - Creator release flags remain false until exact-head CI, authenticated host mounting, provider/KMS/payment integrations, and legal/security evidence are verified.
+
+
+## Global Intelligence Hub
+
+- [Buddy Global Intelligence Hub](docs/BUDDY_GLOBAL_INTELLIGENCE_HUB.md) — worldwide place and country data, living-standard indicators, local public facilities, funding discovery, cultural/historical research safeguards, travel planning, and consent-based family/friend circles. This document distinguishes implemented code from pending authenticated-host integration and unverified external capabilities.
