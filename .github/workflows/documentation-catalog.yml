@@ -2,8 +2,28 @@ name: Repository Documentation Catalog
 
 on:
   pull_request:
+    paths: &documentation_catalog_paths
+      - "**/*.md"
+      - "**/*.mdx"
+      - "docs/knowledge-base/**"
+      - ".github/workflows/documentation-catalog.yml"
+      - "config/markdown-requirements-audit.json"
+      - "website/data/markdown-requirements-audit.json"
+      - "config/documentation-status-overrides.json"
+      - "command-center/data/documentation-status.json"
+      - "website/data/command-center/documentation-status.json"
+      - "tools/refresh_markdown_requirements_audit.py"
+      - "tools/validate_markdown_requirements_audit.py"
+      - "tools/build_documentation_catalog.py"
+      - "tools/verify_documentation_evidence.py"
+      - "scripts/validate_markdown_knowledge_base.py"
+      - "tests/test_markdown_requirements_audit*.py"
+      - "tests/test_documentation_catalog.py"
+      - "tests/test_documentation_evidence.py"
+      - "tests/test_markdown_knowledge_base*.py"
   push:
     branches: [main]
+    paths: *documentation_catalog_paths
   workflow_dispatch:
 
 permissions:
@@ -28,7 +48,7 @@ jobs:
           python-version: "3.13"
       - name: Validate governed Markdown knowledge base
         run: |
-          python3 -m unittest tests.test_markdown_knowledge_base tests.test_markdown_knowledge_base_validator -v
+          python3 -m unittest tests.test_markdown_knowledge_base tests.test_markdown_knowledge_base_validator tests.test_documentation_catalog_workflow -v
           python3 scripts/validate_markdown_knowledge_base.py
       - name: Regenerate Markdown requirements audit snapshot
         run: python3 tools/refresh_markdown_requirements_audit.py
