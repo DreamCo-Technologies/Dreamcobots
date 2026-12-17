@@ -28,7 +28,7 @@ This volume defines how DreamCo treats source data, datasets, feature/metric pip
 | Evaluation and benchmark catalog | `eval/`, `evals/`, `benchmarks/`, `docs/benchmarks/` |
 | Evidence ledgers | `evidence/`, `reports/`, `config/generated/production-evidence-ledger.json` |
 | Data quality work | [Data quality workflow](../../tools/) and the Data Foundry quality contracts |
-| Public global intelligence and economic indicators | `buddy/world/global_intelligence_hub.py`, `buddy/world/data_quality.py`, `tests/test_global_intelligence_hub.py`, `tests/test_buddy_world_data_quality.py` |
+| Public global intelligence and economic indicators | `buddy/world/global_intelligence_hub.py`, `buddy/world/data_quality.py`, `buddy/world/private_data_crypto.py`, `buddy/api/world_hub_router.py`, `scripts/rotate_buddy_private_data_keys.py`, `tests/test_global_intelligence_hub.py`, `tests/test_buddy_world_data_quality.py`, `tests/test_world_hub_router.py`, `tests/test_world_private_data_crypto.py` |
 | Data-science quality contract | `docs/DATA_SCIENCE_PRODUCTION_CONTRACT.md`; provider URLs, observation years, units, freshness, missingness and no-imputation policy |
 
 ## Recommended analytical lifecycle
