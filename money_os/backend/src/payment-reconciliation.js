@@ -1,7 +1,10 @@
 import pg from 'pg';
 
 const { Pool } = pg;
+const WORKER_LOCK_ID = '7402112293329114';
 let pool;
+let workerLeaseClient;
+let workerLeasePromise;
 
 function databasePool() {
   if (!process.env.DATABASE_URL) return null;
@@ -79,7 +82,40 @@ export async function listVerifiedSettledReceipts(opportunityId) {
   })).filter(row => Number.isFinite(row.amount_usd) && row.amount_usd > 0);
 }
 
+export async function acquireMoneyOsWorkerLease() {
+  if (workerLeaseClient) return true;
+  if (workerLeasePromise) return workerLeasePromise;
+  workerLeasePromise = (async () => {
+    const db = databasePool();
+    if (!db) return false;
+    const client = await db.connect();
+    try {
+      const result = await client.query('SELECT pg_try_advisory_lock($1::bigint) AS acquired', [WORKER_LOCK_ID]);
+      if (result.rows[0]?.acquired === true) {
+        workerLeaseClient = client;
+        return true;
+      }
+      client.release();
+      return false;
+    } catch (error) {
+      client.release();
+      throw error;
+    }
+  })();
+  try { return await workerLeasePromise; }
+  finally { workerLeasePromise = undefined; }
+}
+
+export async function releaseMoneyOsWorkerLease() {
+  if (!workerLeaseClient) return;
+  const client = workerLeaseClient;
+  workerLeaseClient = undefined;
+  try { await client.query('SELECT pg_advisory_unlock($1::bigint)', [WORKER_LOCK_ID]); }
+  finally { client.release(); }
+}
+
 export async function closePaymentLedgerPool() {
+  await releaseMoneyOsWorkerLease();
   if (pool) {
     const current = pool;
     pool = undefined;
