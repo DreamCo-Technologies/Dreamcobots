@@ -48,7 +48,7 @@ The current frontend's static route path does not call `/api/conversations/:id/m
 | GitHub Pages UI preview | Testable; no provider calls |
 | Local specialist matching/task packet | Implemented as local planning only |
 | Authenticated server conversation API | Exists; owner-scoped backend path |
-| Buddy frontend wired to server conversations | Not implemented |
+| Buddy frontend wired to server conversations | Implemented for authenticated same-origin backend; Pages remains preview-only |
 | Universal policy-aware provider dispatcher | Not implemented; local-only route is wired |
 | Loopback local inference adapter | Wired into one-shot and streaming routes; requires backend env configuration and explicit quality-floor opt-out |
 | Frontier/custom provider execution | Not production-ready |
@@ -56,3 +56,18 @@ The current frontend's static route path does not call `/api/conversations/:id/m
 | 120-target runtime dispatch conformance | Not verified |
 
 This document records the gap so a future build cannot confuse a static UI preview, a route plan, a connected credential, and an actual model response.
+
+## Local chat backend configuration
+
+For a local Buddy backend with an Ollama-compatible server listening on loopback, configure these values in the backend process environment (never in GitHub Pages JavaScript):
+
+```bash
+LOCAL_MODEL_BASE_URL=http://127.0.0.1:11434/v1
+LOCAL_MODEL_ID=qwen2.5-coder:7b
+LOCAL_MODEL_ALLOWED_MODELS=qwen2.5-coder:7b
+LOCAL_MODEL_REVISION=sha256:<64-hex-digest>
+```
+
+The revision must be the actual immutable SHA-256 digest for the model artifact; do not copy the placeholder text. The server rejects non-loopback endpoints, unlisted model IDs, missing revisions, and nonzero minimum-quality floors without benchmark evidence. In the Model Lab, select a local/open-weight route and set the minimum quality floor to zero only if you accept that the local model has not yet met a verified benchmark threshold. No automatic paid fallback exists.
+
+The API reports provider API cost as unknown/null rather than claiming local compute is free. Electricity, hardware depreciation, and host costs are not measured.
