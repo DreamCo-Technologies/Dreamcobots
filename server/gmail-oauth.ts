@@ -578,6 +578,13 @@ export function registerGmailOAuthRoutes(app: Express) {
         executive_summary: summary.trim(),
         action_items: actionItems,
       });
+      const activeConnection = await withOwner(ownerId, async (tx) => {
+        const result = await tx.execute(sql`SELECT 1 FROM buddy_gmail_connections
+          WHERE owner_id=${ownerId} AND mailbox_key=${mailboxKeyValue}
+            AND revoked_at IS NULL AND reauth_required_at IS NULL LIMIT 1`);
+        return resultRows(result as QueryResult<{ "?column?": number }>).length === 1;
+      });
+      if (!activeConnection) return response.status(409).json({ error: "Gmail mailbox is not active for this owner." });
       const saved = await withOwner(ownerId, async (tx) => {
         const result = await tx.execute(sql`INSERT INTO buddy_gmail_triage_results
           (owner_id, mailbox_key, thread_id, latest_message_id, intent, payload_ciphertext, payload_iv, payload_tag, confidence, audit_sha256)
@@ -589,8 +596,8 @@ export function registerGmailOAuthRoutes(app: Express) {
           RETURNING id`);
         return resultRows(result as QueryResult<{ id: number }>).length === 1;
       });
-      if (!saved) return response.status(409).json({ error: "Gmail triage receipt was not saved for the active mailbox." });
-      return response.status(201).json({ stored: true });
+      if (!saved) return response.status(200).json({ stored: true, duplicate: true });
+      return response.status(201).json({ stored: true, duplicate: false });
     } catch {
       return response.status(400).json({ error: "Gmail triage receipt could not be validated or stored." });
     }
