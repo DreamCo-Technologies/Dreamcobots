@@ -309,10 +309,14 @@ class BuddyGlobalIntelligenceHub:
             return cached
         params = urllib.parse.urlencode({"q": query, "format": "jsonv2", "addressdetails": 1, "limit": 1})
         rows = self._fetch(f"https://nominatim.openstreetmap.org/search?{params}")
-        if not isinstance(rows, list) or not rows:
-            return {"found": False, "query": query}
+        if not isinstance(rows, list) or not rows or not isinstance(rows[0], dict):
+            result = {"found": False, "query": query, "source": "OpenStreetMap Nominatim"}
+            self._cache_put(key, result, 1)
+            return result
         item = rows[0]
         address = item.get("address") or {}
+        if not isinstance(address, dict):
+            address = {}
         result = {
             "found": True, "query": query, "display_name": item.get("display_name", query),
             "city": address.get("city") or address.get("town") or address.get("village") or address.get("county", ""),
@@ -333,16 +337,24 @@ class BuddyGlobalIntelligenceHub:
         if cached is not None:
             return cached
         rows = self._fetch(f"https://restcountries.com/v3.1/alpha/{urllib.parse.quote(code)}")
-        if not isinstance(rows, list) or not rows:
-            raise GlobalHubError("Country profile was not found.")
+        if not isinstance(rows, list) or not rows or not isinstance(rows[0], dict):
+            raise GlobalHubError("Country profile was not found or provider returned an invalid response.")
         item = rows[0]
         currencies = item.get("currencies") or {}
+        if not isinstance(currencies, dict):
+            currencies = {}
+        languages = item.get("languages") or {}
+        if not isinstance(languages, dict):
+            languages = {}
+        capitals = item.get("capital") or []
+        if not isinstance(capitals, list):
+            capitals = []
         result = {
             "country_code": code, "name": (item.get("name") or {}).get("common", code),
             "official_name": (item.get("name") or {}).get("official", code),
             "region": item.get("region", ""), "subregion": item.get("subregion", ""),
-            "capital": (item.get("capital") or [""])[0], "population": item.get("population"),
-            "languages": list((item.get("languages") or {}).values()),
+            "capital": str(capitals[0]) if capitals else "", "population": item.get("population"),
+            "languages": [str(value) for value in languages.values()],
             "currencies": currencies, "timezones": item.get("timezones") or [],
             "source": "REST Countries",
         }
@@ -451,8 +463,10 @@ class BuddyGlobalIntelligenceHub:
                 continue
             facilities.append({
                 "name": str(name)[:200], "category": str(tags.get("amenity", "facility"))[:80],
-                "address": " ".join(filter(None, [tags.get("addr:housenumber"), tags.get("addr:street"),
-                                                     tags.get("addr:city")])),
+                "address": " ".join(
+                    str(tags.get(key, "")) for key in ("addr:housenumber", "addr:street", "addr:city")
+                    if tags.get(key)
+                ),
                 "phone": str(tags.get("phone", ""))[:80], "website": str(tags.get("website", ""))[:500],
                 "lat": facility_lat, "lon": facility_lon,
                 "source": "OpenStreetMap",
