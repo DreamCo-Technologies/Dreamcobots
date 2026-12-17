@@ -72,3 +72,44 @@ Pub/Sub topic/subscription, production database migration, worker installation, 
 provider acceptance test is claimed. Test against an owner-authorized staging mailbox
 before marking live. Calendar negotiation, Sheets export, accounting forwarding,
 social/dating providers, and voice/SMS providers require their own authorized adapters.
+
+
+## Omnichannel policy hardening
+The canonical communication policy recognizes email, SMS, messaging, voice, social, and dating contexts. Social actions still require the contact allowlist and the existing owner approval policy. Dating contexts are stricter: draft generation may be offered when contact permissions allow it, but send and auto-reply actions are always blocked—even if a caller supplies an owner-approval boolean or marks a message as low-stakes. No dating provider adapter or automated dating-app dispatch is enabled by this policy change.
+
+
+## Gmail push synchronization contract
+`buddy/comms/gmail_sync.py` implements the Pub/Sub-to-Gmail-history reconciliation boundary:
+* The webhook caller must provide a cryptographically verified Google OIDC identity; the coordinator independently checks the expected audience, verified push-service email, exact subscription, and authorized mailbox identity.
+* Push messages are wake-up signals only. The worker uses paginated `users.history.list` and invokes a bounded record processor before committing the new cursor.
+* A missing cursor triggers an injected bounded full-sync callback. An expired Gmail history cursor triggers the same recovery path.
+* Notification claims use expiring PostgreSQL leases and idempotent notification IDs. Cursor advancement happens only after all pages and processing callbacks succeed.
+* Watch renewal is performed before expiration and does not overwrite an existing history cursor.
+* `migrations/0006_buddy_gmail_sync.sql` stores only an opaque mailbox hash, history cursor, watch expiry, and content-free notification lease receipts under forced owner RLS.
+
+The sync coordinator and Postgres store are implemented and contract-tested, but the production Express webhook, cryptographic Google OIDC verifier wiring, owner-authorized Gmail OAuth connection/refresh-token vault, background worker registration, and live Pub/Sub delivery still require integration and staging evidence. The coordinator must not be exposed as a webhook until those pieces are wired together.
+
+
+## Durable thread-revision idempotency
+The triage engine now claims each `(thread_id, latest_message_id)` before any analyzer-driven provider mutation. Successful runs persist only a content-free outcome digest. If a run fails after a provider side effect may have occurred, it is marked `unknown` and cannot be silently retried; an operator must reconcile the provider state first. `SQLiteGmailStateStore` is for local contract tests only. Multi-instance production workers must use `PostgresGmailProcessingStore` with the forced-RLS table from `migrations/0007_buddy_gmail_processed_threads.sql`.
+
+
+## Gmail owner connection
+The Express backend now exposes a separate owner-authorized Google OAuth connection flow:
+* `POST /api/gmail/connect/start` — same-origin, signed-state and PKCE initiation.
+* `GET /api/gmail/connect/callback` — exchanges the authorization code, verifies the mailbox through Google userinfo, and stores only an AES-256-GCM encrypted refresh token plus a SHA-256 mailbox key.
+* `GET /api/gmail/connection` — returns connection metadata, never credentials.
+* `POST /api/gmail/watch` — registers an INBOX-only Gmail watch and persists the history cursor and expiration without resetting an existing cursor.
+* `POST /api/gmail/disconnect` — revokes the provider refresh token before deleting the local encrypted record.
+
+Required server-only settings are `BUDDY_GMAIL_OAUTH_CLIENT_ID`, `BUDDY_GMAIL_OAUTH_CLIENT_SECRET`, `BUDDY_GMAIL_OAUTH_REDIRECT_URI`, `BUDDY_GMAIL_TOKEN_ENCRYPTION_KEY`, and `BUDDY_GMAIL_PUBSUB_TOPIC`. Never paste these secrets into chat or commit them. The separate Gmail OAuth app must be configured and verified by the owner; restricted-scope verification/security review may apply.
+
+Still not complete: a production Google Pub/Sub OIDC webhook verifier/receiver, a supervised worker that consumes notifications and calls the Python triage engine with the owner-scoped Postgres stores, and an authorized staging mailbox end-to-end run. The watch route is intentionally unavailable until the Pub/Sub topic is pre-created and Gmail's publisher identity has been granted access. OAuth routes alone do not mean Gmail triage is live.
+
+
+## Channel-isolated communication personas
+The canonical communication twin settings now accept independent profiles keyed by channel (`email`, `sms`, `messaging`, `voice`, `social`, `dating`). The resolver selects the exact channel profile or the owner's base profile; it does not merge another channel's profile or memory. Social/dating ingestion sources are recognized only behind owner authorization, source consent, and an explicit per-contact read allowlist. Raw message retention remains disabled and ingestion is never training-authorized. This is a policy and profile boundary—not a claim that social or dating provider adapters are installed.
+
+
+## Release evidence rule
+A successful unit or contract workflow proves only the contracts it executes. Promotion requires every required check to complete on the exact PR head, successful migration and database/RLS tests, owner-authorized staging Gmail and Pub/Sub receipts, and a verified supervised worker deployment. Results from an earlier SHA do not certify a later branch head.

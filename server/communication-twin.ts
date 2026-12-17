@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { communicationProfileSchema } from "./communication-behavior";
 
-export const communicationChannelSchema = z.enum(["email", "sms", "messaging", "voice"]);
+export const communicationChannelSchema = z.enum(["email", "sms", "messaging", "voice", "social", "dating"]);
 export const relationshipTierSchema = z.enum(["family", "close_friend", "professional", "vip", "unknown"]);
 export const autonomyModeSchema = z.enum(["draft_only", "approval_required", "allowlisted_routine"]);
 
@@ -32,6 +32,7 @@ export const communicationTwinSettingsSchema = z.object({
     voiceCueConsent: false,
     retainBehaviorHistory: false,
   }),
+  channelProfiles: z.record(communicationChannelSchema, communicationProfileSchema).default({}),
 }).strict().superRefine((settings, ctx) => {
   const ids = settings.contacts.map((contact) => contact.contactId);
   if (new Set(ids).size !== ids.length) {
@@ -55,7 +56,22 @@ export const communicationActionRequestSchema = z.object({
 }).strict();
 
 export type CommunicationTwinSettings = z.infer<typeof communicationTwinSettingsSchema>;
+export type CommunicationChannel = z.infer<typeof communicationChannelSchema>;
 export type CommunicationActionRequest = z.input<typeof communicationActionRequestSchema>;
+
+export function resolveCommunicationProfile(
+  rawSettings: CommunicationTwinSettings,
+  channel: CommunicationChannel,
+) {
+  const settings = communicationTwinSettingsSchema.parse(rawSettings);
+  const channelProfile = settings.channelProfiles[channel];
+  return {
+    profile: communicationProfileSchema.parse(channelProfile ?? settings.communicationProfile),
+    profileSource: channelProfile ? "channel_specific" as const : "owner_default" as const,
+    memoryScope: `communication:${channel}`,
+    crossChannelMemorySharing: false as const,
+  };
+}
 
 const HIGH_IMPACT_PATTERNS = [
   /\b(send|transfer|wire|pay)\b.{0,50}\b(money|payment|funds|cash)\b/is,
@@ -84,6 +100,10 @@ export function assessCommunicationAction(
     return deny("Owner-granted source consent is required for communication access.");
   }
   if (!contact) return deny("Contact is not on the owner's explicit permission list.");
+
+  if (request.channel === "dating" && (request.action === "send" || request.action === "auto_reply")) {
+    return deny("Dating-app messages are owner-sent only; automated send and auto-reply are permanently disabled.");
+  }
 
   switch (request.action) {
     case "read":
@@ -123,25 +143,32 @@ export function assessCommunicationAction(
 }
 
 export function assessCommunicationIngestion(input: {
-  source: "gmail" | "outlook" | "sms_export" | "imessage_export" | "call_transcript";
+  source: "gmail" | "outlook" | "sms_export" | "imessage_export" | "call_transcript" | "social_export" | "dating_export";
   ownerAuthorized: boolean;
   sourceConsentGranted: boolean;
+  permittedContactIds: string[];
   contactIds: string[];
 }) {
   const source = z.object({
-    source: z.enum(["gmail", "outlook", "sms_export", "imessage_export", "call_transcript"]),
+    source: z.enum(["gmail", "outlook", "sms_export", "imessage_export", "call_transcript", "social_export", "dating_export"]),
     ownerAuthorized: z.boolean(),
     sourceConsentGranted: z.boolean(),
+    permittedContactIds: z.array(z.string().trim().min(1).max(160)).max(500),
     contactIds: z.array(z.string().trim().min(1).max(160)).max(500),
   }).strict().parse(input);
   if (!source.ownerAuthorized || !source.sourceConsentGranted) {
     return { allowed: false as const, status: "blocked" as const, reason: "Authorized account access and explicit source consent are both required." };
   }
+  const permitted = new Set(source.permittedContactIds);
+  const requested = new Set(source.contactIds);
+  if ([...requested].some((contactId) => !permitted.has(contactId))) {
+    return { allowed: false as const, status: "blocked" as const, reason: "Every ingested contact must be on the owner's explicit read allowlist." };
+  }
   return {
     allowed: true as const,
     status: "metadata_and_minimized_content_only" as const,
     source: source.source,
-    contactCount: new Set(source.contactIds).size,
+    contactCount: requested.size,
     rawMessageRetention: false as const,
     trainingEligibility: "not_authorized" as const,
   };
