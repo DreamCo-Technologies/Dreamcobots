@@ -308,6 +308,7 @@ def discover_resources(
     if (
         not isinstance(country_code, str)
         or len(country_code) != 2
+        or not country_code.isascii()
         or not country_code.isalpha()
     ):
         raise ValueError("country_code must be a two-letter ISO code")
@@ -317,6 +318,7 @@ def discover_resources(
     if state_code is not None and (
         not isinstance(state_code, str)
         or len(state_code) != 2
+        or not state_code.isascii()
         or not state_code.isalpha()
     ):
         raise ValueError("state_code must be a two-letter code")
