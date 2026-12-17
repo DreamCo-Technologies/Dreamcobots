@@ -1,7 +1,16 @@
 name: Buddy Read-Only Pull Request Triage
 
 on:
-  check_suite:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_run:
+    workflows:
+      - Repository Test Matrix
+      - CodeQL Security Scan
+      - DreamCo Division Model Registry
+      - Native Local Foundry Contract
+      - Buddy Engineering Action Learning Contract
+      - Full System Certification
     types: [completed]
   schedule:
     - cron: "17 */4 * * *"
@@ -21,11 +30,12 @@ permissions:
   contents: read
   pull-requests: read
   checks: read
+  statuses: read
   actions: read
 
 jobs:
   triage:
-    if: github.repository == 'DreamCo-Technologies/Dreamcobots' && (github.event_name != 'check_suite' || github.event.check_suite.conclusion == 'failure')
+    if: github.repository == 'DreamCo-Technologies/Dreamcobots' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'failure')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
