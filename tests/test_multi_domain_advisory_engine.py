@@ -32,6 +32,9 @@ def test_legal_session_is_disclosed_and_performs_no_external_action():
         jurisdiction="Janesville, Wisconsin",
     )
     assert "not a lawyer" in result["mandatory_disclosure"]
+    assert "PREPEND the mandatory disclosure verbatim" in result[
+        "system_prompt_enforcement"
+    ]
     assert result["approval_required_before_external_action"] is True
     assert result["external_action_performed"] is False
     assert result["structured_workflow"]
