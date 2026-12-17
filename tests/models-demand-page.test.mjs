@@ -46,3 +46,19 @@ test('Models page shows a sign-in notice on gated 401 and keeps the local fallba
   assert.match(script, /model-live-auth-notice/);
   assert.doesNotMatch(script, /console\.(error|warn|log).*401/);
 });
+
+
+test('users can choose open-weight, frontier, Buddy, custom, council, and automatic routing', () => {
+  for (const id of ['model-route-strategy', 'model-route-providers', 'model-route-custom-model']) {
+    assert.match(html, new RegExp('id=["\\']' + id + '["\\']'));
+    assert.match(script, new RegExp('byId\\(["\\']' + id + '["\\']\\)'));
+  }
+  for (const strategy of ['open_weight', 'frontier', 'buddy', 'custom', 'council', 'auto']) {
+    assert.match(html, new RegExp('value=["\\']' + strategy + '["\\']'));
+    assert.match(script, new RegExp(strategy));
+  }
+  assert.match(script, /license review required/);
+  assert.match(script, /no provider has been called/);
+  assert.match(html, /Open-weight is not the same as open-source/);
+  assert.match(html, /Must match a catalogued model exactly/);
+});
