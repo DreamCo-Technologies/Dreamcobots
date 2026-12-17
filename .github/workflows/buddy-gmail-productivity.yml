@@ -31,6 +31,10 @@ on:
       - "tests/gmail-oauth-pubsub.test.mjs"
       - "tests/test_gmail_productivity_engine.py"
       - "tests/test_gmail_productivity_workflows.py"
+      - "tests/test_gmail_sync_worker.py"
+      - "package.json"
+      - "package-lock.json"
+      - "deploy/buddy-gmail-worker.service"
       - ".github/workflows/buddy-gmail-productivity.yml"
       - "docs/BUDDY_GMAIL_PRODUCTIVITY_AND_OMNICHANNEL.md"
   workflow_dispatch:
@@ -38,7 +42,7 @@ permissions:
   contents: read
 concurrency:
   group: buddy-gmail-productivity-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   gmail-productivity-contracts:
     runs-on: ubuntu-latest
@@ -49,6 +53,14 @@ jobs:
         with:
           python-version: "3.12"
           cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - name: Install Node dependencies
+        run: npm ci
+      - name: Type-check server and client
+        run: npm run check
       - name: Compile Gmail productivity worker
         run: python -m compileall -q buddy/comms buddy/foundry buddy/training
       - name: Run Gmail productivity safety tests
