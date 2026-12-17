@@ -107,17 +107,36 @@ class BotSwarmRoom:
             "parent_handoff_id": parent_handoff_id,
             "status": "dispatched",
             "created_at": time.time(),
+            "claimed_at": None,
             "artifact": None,
         }
         room["handoffs"].append(handoff)
         return dict(handoff)
 
-    def complete_handoff(self, room_id: str, handoff_id: str, *, owner_id: str,
-                         artifact: Mapping[str, Any], evidence_ref: str) -> dict[str, Any]:
+
+    def claim_handoff(self, room_id: str, handoff_id: str, *, owner_id: str,
+                      bot_id: str) -> dict[str, Any]:
         room = self._room(room_id, owner_id)
         handoff = self._handoff(room, handoff_id)
-        if handoff["status"] != "dispatched":
-            raise SwarmBlocked("handoff_not_dispatched")
+        if handoff["status"] != "dispatched" or handoff["to_bot"] != bot_id:
+            raise SwarmBlocked("handoff_not_available_to_this_bot")
+        spec = self.bots.get(bot_id)
+        if spec is None or not spec.enabled:
+            raise SwarmBlocked("bot_not_enabled")
+        active = self._active.get(bot_id, 0)
+        if active >= spec.max_concurrent_tasks:
+            raise SwarmBlocked("bot_concurrency_limit_reached")
+        self._active[bot_id] = active + 1
+        handoff["status"] = "claimed"
+        handoff["claimed_at"] = time.time()
+        return dict(handoff)
+
+    def complete_handoff(self, room_id: str, handoff_id: str, *, owner_id: str,
+                         bot_id: str, artifact: Mapping[str, Any], evidence_ref: str) -> dict[str, Any]:
+        room = self._room(room_id, owner_id)
+        handoff = self._handoff(room, handoff_id)
+        if handoff["status"] != "claimed" or handoff["to_bot"] != bot_id:
+            raise SwarmBlocked("handoff_not_claimed_by_completing_bot")
         if not evidence_ref.strip() or not self.artifact_verifier(evidence_ref, artifact):
             handoff["status"] = "rejected"
             raise SwarmBlocked("artifact_evidence_not_verified")
@@ -128,6 +147,8 @@ class BotSwarmRoom:
             "content": dict(artifact),
         }
         handoff["status"] = "verified"
+        handoff["completed_at"] = time.time()
+        self._active[bot_id] = max(0, self._active.get(bot_id, 1) - 1)
         return dict(handoff)
 
     def require_owner_decision(self, room_id: str, *, owner_id: str, reason: str) -> dict[str, Any]:
