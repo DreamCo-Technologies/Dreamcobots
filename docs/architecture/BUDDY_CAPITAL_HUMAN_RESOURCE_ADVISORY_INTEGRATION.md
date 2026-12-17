@@ -96,3 +96,8 @@ The navigator's need-to-lane routing is constrained to the seven lanes that actu
 
 
 The legal-aid lane includes the Legal Services Corporation's national locator, Wisconsin Court System Self-Help Law Center, and Wisconsin State Law Library legal-assistance directory. These are referral and self-help resources; they do not establish representation, case acceptance, legal eligibility, or an attorney-client relationship.
+
+
+## Country-scoped discovery boundary
+
+Resource search accepts a two-letter `country_code`. For the United States it returns the US federal/state/territorial/tribal/local registry and the relevant US 211 adapters. For non-US country codes it returns only sources explicitly tagged as multi-country or with an exact matching country code; it does not leak US-only grants, SBA programs, state benefits or US 211 adapters into international results. Country-specific non-US coverage remains unestablished unless an exact country source is present in the registry. The Global Hub's non-US web search is labeled as an unverified discovery lead.
