@@ -133,13 +133,16 @@ class PostgresGmailSyncStore:
         def run(cursor: Any) -> bool:
             cursor.execute(
                 """INSERT INTO buddy_gmail_sync_notifications
-                   (owner_id, mailbox_key, notification_id, lease_token, lease_expires_at)
-                   VALUES (%s, %s, %s, %s, NOW() + (%s * INTERVAL '1 second'))
+                   (owner_id, mailbox_key, notification_id, lease_token, lease_expires_at, attempts)
+                   VALUES (%s, %s, %s, %s, NOW() + (%s * INTERVAL '1 second'), 1)
                    ON CONFLICT (owner_id, mailbox_key, notification_id) DO UPDATE
                    SET lease_token=EXCLUDED.lease_token,
-                       lease_expires_at=EXCLUDED.lease_expires_at
+                       lease_expires_at=EXCLUDED.lease_expires_at,
+                       attempts=buddy_gmail_sync_notifications.attempts+1
                    WHERE buddy_gmail_sync_notifications.processed_at IS NULL
-                     AND buddy_gmail_sync_notifications.lease_expires_at <= NOW()
+                     AND buddy_gmail_sync_notifications.failed_at IS NULL
+                     AND buddy_gmail_sync_notifications.attempts < 12
+                     AND (buddy_gmail_sync_notifications.lease_expires_at IS NULL OR buddy_gmail_sync_notifications.lease_expires_at <= NOW())
                    RETURNING notification_id""",
                 (owner_id, mailbox_key, notification_id, lease_token, lease_seconds),
             )
@@ -178,6 +181,7 @@ class PostgresGmailSyncStore:
                    ON CONFLICT (owner_id, mailbox_key) DO UPDATE
                    SET history_id=COALESCE(buddy_gmail_sync_state.history_id, EXCLUDED.history_id),
                        watch_expiration_ms=EXCLUDED.watch_expiration_ms,
+                       watch_lease_token=NULL, watch_lease_expires_at=NULL,
                        updated_at=NOW()""",
                 (owner_id, mailbox_key, str(history_id), int(expiration_ms)),
             )
@@ -189,7 +193,7 @@ class PostgresGmailSyncStore:
         def run(cursor: Any) -> bool:
             cursor.execute(
                 """UPDATE buddy_gmail_sync_notifications
-                   SET processed_at=NOW(), lease_token=NULL, lease_expires_at=NULL
+                   SET processed_at=NOW(), lease_token=NULL, lease_expires_at=NULL, last_error_code=NULL
                    WHERE owner_id=%s AND mailbox_key=%s AND notification_id=%s
                      AND lease_token=%s AND processed_at IS NULL""",
                 (owner_id, mailbox_key, notification_id, lease_token),
@@ -198,15 +202,17 @@ class PostgresGmailSyncStore:
         return self._execute(owner_id, run)
 
     def release_notification(self, owner_id: str, mailbox_key: str, notification_id: str,
-                             lease_token: str) -> None:
+                             lease_token: str, *, error_code: str = "worker_error",
+                             retryable: bool = True) -> None:
         self._validate(owner_id, mailbox_key)
         def run(cursor: Any) -> None:
             cursor.execute(
                 """UPDATE buddy_gmail_sync_notifications
-                   SET lease_token=NULL, lease_expires_at=NOW()
+                   SET lease_token=NULL, lease_expires_at=NOW(), last_error_code=%s,
+                       failed_at=CASE WHEN NOT %s OR attempts >= 12 THEN NOW() ELSE NULL END
                    WHERE owner_id=%s AND mailbox_key=%s AND notification_id=%s
-                     AND lease_token=%s AND processed_at IS NULL""",
-                (owner_id, mailbox_key, notification_id, lease_token),
+                     AND lease_token=%s AND processed_at IS NULL AND failed_at IS NULL""",
+                (str(error_code)[:64], bool(retryable), owner_id, mailbox_key, notification_id, lease_token),
             )
         self._execute(owner_id, run)
 
