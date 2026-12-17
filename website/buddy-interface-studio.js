@@ -53,11 +53,11 @@
   }
 
   function addOptions(select, values, firstLabel) {
-    if (!select || select.options.length) return;
+    if (!select) return;
     const first = document.createElement('option');
     first.value = '';
     first.textContent = firstLabel;
-    select.append(first);
+    select.replaceChildren(first);
     values.forEach((value) => {
       const option = document.createElement('option');
       option.value = value;
