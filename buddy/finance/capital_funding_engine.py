@@ -80,6 +80,30 @@ class BuddyCapitalFundingEngine:
                 if profile.get("repayment_capacity") is True: score+=8; reasons.append("User reports repayment capacity; verify cash-flow stress and total cost")
                 elif profile.get("repayment_capacity") is False: score-=20; reasons.append("User reports no repayment capacity; debt-like path is a poor fit")
                 else: unknowns.append("repayment_capacity_unknown")
+            if "monthly_revenue_usd" in profile and profile["monthly_revenue_usd"] > 0 and item.id in {"bank_credit","business_cards","invoice_factoring","revenue_based_finance","sba_loan_programs"}:
+                score += 5
+                reasons.append("Consented revenue information may support provider underwriting; verify bank and accounting records")
+            if "applicant_type" in profile:
+                applicant = str(profile["applicant_type"]).strip().lower()
+                if applicant in {"individual", "person", "household", "student", "worker"} and item.id in {"public_benefits", "workforce_support"}:
+                    score += 6
+                    reasons.append("Instrument is designed for individual or household applicants; program rules still control")
+                elif applicant in {"small_business", "business", "startup", "nonprofit", "government", "research_institution"} and item.id not in {"public_benefits"}:
+                    score += 3
+                    reasons.append("Instrument may serve organizational applicants; specific applicant classes must be verified")
+            if "uses_of_funds" in profile:
+                uses = " ".join(str(value).lower() for value in profile["uses_of_funds"])
+                use_groups = {
+                    "government_grants": ("research", "r&d", "innovation", "workforce", "community"),
+                    "sba_loan_programs": ("equipment", "real estate", "acquisition", "working capital", "expansion"),
+                    "customer_prefunding": ("inventory", "production", "delivery", "project"),
+                    "procurement": ("contract", "supplier", "government", "purchase order"),
+                    "workforce_support": ("training", "credential", "apprenticeship", "tuition"),
+                    "tax_incentives": ("energy", "research", "hiring", "investment"),
+                }
+                if any(term in uses for term in use_groups.get(item.id, ())):
+                    score += 4
+                    reasons.append("Stated use of funds may align with this instrument; confirm program allowability")
             if urgency_days<=14 and item.id in {"business_cards","vendor_terms","customer_prefunding"}: score+=4; reasons.append("Potentially shorter path, subject to provider approval and terms")
             rows.append({"fit_score":max(0,min(100,score)),"score_type":"heuristic_fit_not_probability_or_eligibility","instrument":asdict(item),"match_rationale":reasons,"unknowns":unknowns,"eligibility_determined":False,"offer_terms_verified":False})
         rows.sort(key=lambda r:(-r["fit_score"],r["instrument"]["id"]))
