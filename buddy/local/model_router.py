@@ -51,7 +51,7 @@ class LocalModelEndpoint:
             raise ValueError("endpoint URL must not contain credentials, query, or fragment")
         if not self.model.strip():
             raise ValueError("model is required")
-        if not 1 <= self.timeout_seconds <= 300:
+        if isinstance(self.timeout_seconds, bool) or not isinstance(self.timeout_seconds, (int, float)) or not 1 <= self.timeout_seconds <= 300:
             raise ValueError("timeout_seconds must be between 1 and 300")
 
 
@@ -59,7 +59,7 @@ class LocalModelRouter:
     def __init__(self, endpoints: Sequence[LocalModelEndpoint], *, max_response_bytes: int = 8_000_000):
         self.endpoints = tuple(endpoints)
         self.max_response_bytes = max_response_bytes
-        if not 1024 <= max_response_bytes <= 32_000_000:
+        if type(max_response_bytes) is not int or not 1024 <= max_response_bytes <= 32_000_000:
             raise ValueError("max_response_bytes outside safe bounds")
         for endpoint in self.endpoints:
             endpoint.validate()
@@ -98,7 +98,7 @@ class LocalModelRouter:
             if not isinstance(message["content"], str):
                 raise ValueError("message content must be text")
             normalized.append({"role": message["role"], "content": message["content"]})
-        if not 0 <= temperature <= 2 or not 1 <= max_tokens <= 32768:
+        if isinstance(temperature, bool) or not isinstance(temperature, (int, float)) or type(max_tokens) is not int or not 0 <= temperature <= 2 or not 1 <= max_tokens <= 32768:
             raise ValueError("generation parameters outside supported bounds")
 
         failures = []
