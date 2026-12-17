@@ -127,8 +127,11 @@ class FullSystemOperationalCertificationTests(unittest.TestCase):
         }
         self.assertTrue(production_runtime_smoke_ready(core_ready_with_external_gap))
 
-        ready = dict(core_ready_with_external_gap, readiness_status=200, application_ready=True)
+        ready = dict(core_ready_with_external_gap, readiness_status=200, application_ready=True,
+                     external_configuration={"stripe": True, "stripe_webhook": True, "openai": False})
         self.assertTrue(production_runtime_smoke_ready(ready))
+        inconsistent_ready = dict(core_ready_with_external_gap, readiness_status=200, application_ready=True)
+        self.assertFalse(production_runtime_smoke_ready(inconsistent_ready))
 
         failed_liveness = dict(ready, health_status=503)
         self.assertFalse(production_runtime_smoke_ready(failed_liveness))
