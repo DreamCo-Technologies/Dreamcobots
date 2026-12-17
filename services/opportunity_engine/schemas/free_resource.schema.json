@@ -21,7 +21,11 @@
     "use_case_tags",
     "resolved_url",
     "http_status",
-    "terms_reviewed_at"
+    "terms_reviewed_at",
+    "commercial_use_allowed",
+    "terms_source_url",
+    "terms_summary",
+    "required_disclosures"
   ],
   "properties": {
     "resource_id": {
@@ -176,6 +180,28 @@
     "terms_reviewed_at": {
       "type": "string",
       "format": "date-time"
+    },
+    "commercial_use_allowed": {
+      "type": "boolean"
+    },
+    "commercial_eligible": {
+      "type": "boolean"
+    },
+    "terms_source_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "terms_summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "required_disclosures": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     }
   }
 }
