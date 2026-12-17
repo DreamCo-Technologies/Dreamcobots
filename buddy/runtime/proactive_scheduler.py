@@ -15,7 +15,7 @@ from contextlib import closing
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
-from buddy.runtime.proactive_dot_daemon import DurableTaskQueue, TaskEnvelope
+from buddy.runtime.proactive_dot_daemon import DurableTaskQueue, TaskEnvelope, TaskBlocked
 
 
 class SchedulerError(ValueError):
@@ -85,6 +85,8 @@ class PersistentProactiveScheduler:
             raise SchedulerError("priority must be an integer between -100 and 100")
         if type(requires_approval) is not bool:
             raise SchedulerError("requires_approval must be a boolean")
+        if type(priority) is not int or not -100 <= priority <= 100:
+            raise SchedulerError("priority must be an integer between -100 and 100")
         schedule_id, now = str(uuid.uuid4()), time.time()
         with closing(self._connect()) as db:
             db.execute("""
@@ -139,7 +141,15 @@ class PersistentProactiveScheduler:
                 priority=row["priority"],
                 requires_approval=bool(row["requires_approval"]),
             )
-            task = self.queue.enqueue(envelope, policy=policy)
+            try:
+                task = self.queue.enqueue(envelope, policy=policy)
+            except TaskBlocked:
+                with closing(self._connect()) as db:
+                    db.execute("UPDATE buddy_schedules SET enabled=0 WHERE schedule_id=? AND next_run_at=?",
+                               (row["schedule_id"], scheduled_at))
+                dispatched.append({"schedule_id": row["schedule_id"], "status": "blocked",
+                                   "scheduled_at": scheduled_at})
+                continue
             runs = int(row["runs"]) + 1
             interval = row["interval_seconds"]
             max_runs = row["max_runs"]
