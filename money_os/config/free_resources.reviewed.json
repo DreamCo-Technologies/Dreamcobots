@@ -55,8 +55,9 @@
       "terms_source_url": "https://www.weather.gov/documentation/services-web-api",
       "terms_summary": "National Weather Service API information is intended as open data and is free to use for any purpose. No usage fees are charged; reasonable rate limits apply and may return HTTP 429 during high traffic.",
       "required_disclosures": [
-        "Respect published caching guidance and reasonable rate limits; back off on HTTP 429 responses.",
-        "Weather alerts and forecasts are time-sensitive; display source timestamps and verify current conditions before safety-critical use."
+        "A descriptive User-Agent identifying the application is required; adding a contact website or email is recommended.",
+        "Rate limits are not published. Back off and retry after HTTP 429; proxies may hit limits sooner.",
+        "Forecasts and observations can be delayed or revised; display source and issue timestamps."
       ],
       "eligibility": [
         "individual"
