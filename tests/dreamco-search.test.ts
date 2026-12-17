@@ -48,10 +48,14 @@ test("DreamSearch indexes the complete routed fleet and reference catalogs", () 
 });
 
 test("DreamSearch indexes every tracked Markdown file as documentation, not implementation evidence", () => {
-  const docs = index.documents.filter((item) => item.type === "document");
+  const markdownIndex = JSON.parse(readFileSync("config/generated/markdown_documentation_search.json", "utf8")) as {
+    summary: { documents: number };
+    documents: DreamSearchDocument[];
+  };
+  const docs = markdownIndex.documents;
   const catalog = JSON.parse(readFileSync("docs/KNOWLEDGE_CATALOG.json", "utf8"));
   assert.equal(docs.length, catalog.totals.markdown_files);
-  assert.equal(index.summary.indexed_markdown_documents, catalog.totals.markdown_files);
+  assert.equal(markdownIndex.summary.documents, catalog.totals.markdown_files);
   assert.equal(new Set(docs.map((item) => item.evidence)).size, docs.length);
   for (const item of docs) {
     assert.equal(item.status, "documentation_source_not_implementation_evidence");
