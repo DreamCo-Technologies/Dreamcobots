@@ -44,13 +44,14 @@ class AuditRequest:
     uses_synthetic_reviews: bool = False
     outbound_ai_voice_calls: bool = False
     outbound_ai_telemarketing: bool = False
-    has_prior_express_call_consent: bool = False
-    has_prior_express_written_telemarketing_consent: bool = False
+    call_consent_evidence_id: str | None = None
+    telemarketing_consent_evidence_id: str | None = None
     targets_wisconsin_real_estate_ads: bool = False
     alters_property_representation: bool = False
     creates_misleading_property_impression: bool = False
     targets_hiring_or_credit: bool = False
     targets_eu_users: bool = False
+    targets_texas_users: bool = False
     uses_high_impact_or_sensitive_decisioning: bool = False
     is_covered_user_content_platform: bool = False
     today: date | None = None
@@ -80,10 +81,10 @@ class BuddyAILawComplianceEngine:
         uses_voice_or_face_cloning: bool=False, consent_evidence_id: str|None=None,
         creates_or_distributes_synthetic_intimate_content: bool=False, uses_synthetic_reviews: bool=False,
         outbound_ai_voice_calls: bool=False, outbound_ai_telemarketing: bool=False,
-        has_prior_express_call_consent: bool=False, has_prior_express_written_telemarketing_consent: bool=False,
+        call_consent_evidence_id: str|None=None, telemarketing_consent_evidence_id: str|None=None,
         targets_wisconsin_real_estate_ads: bool=False, alters_property_representation: bool=False,
         creates_misleading_property_impression: bool=False, targets_hiring_or_credit: bool=False,
-        targets_eu_users: bool=False, uses_high_impact_or_sensitive_decisioning: bool=False,
+        targets_eu_users: bool=False, targets_texas_users: bool=False, uses_high_impact_or_sensitive_decisioning: bool=False,
         is_covered_user_content_platform: bool=False, today: date|None=None) -> dict[str, Any]:
         if not isinstance(business_model,str) or len(business_model.strip())<3:
             raise ValueError("business_model must contain at least 3 non-whitespace characters")
@@ -91,12 +92,12 @@ class BuddyAILawComplianceEngine:
           uses_voice_or_face_cloning=uses_voice_or_face_cloning,consent_evidence_id=consent_evidence_id,
           creates_or_distributes_synthetic_intimate_content=creates_or_distributes_synthetic_intimate_content,
           uses_synthetic_reviews=uses_synthetic_reviews,outbound_ai_voice_calls=outbound_ai_voice_calls,
-          outbound_ai_telemarketing=outbound_ai_telemarketing,has_prior_express_call_consent=has_prior_express_call_consent,
-          has_prior_express_written_telemarketing_consent=has_prior_express_written_telemarketing_consent,
+          outbound_ai_telemarketing=outbound_ai_telemarketing,call_consent_evidence_id=call_consent_evidence_id,
+          telemarketing_consent_evidence_id=telemarketing_consent_evidence_id,
           targets_wisconsin_real_estate_ads=targets_wisconsin_real_estate_ads,
           alters_property_representation=alters_property_representation,
           creates_misleading_property_impression=creates_misleading_property_impression,
-          targets_hiring_or_credit=targets_hiring_or_credit,targets_eu_users=targets_eu_users,
+          targets_hiring_or_credit=targets_hiring_or_credit,targets_eu_users=targets_eu_users,targets_texas_users=targets_texas_users,
           uses_high_impact_or_sensitive_decisioning=uses_high_impact_or_sensitive_decisioning,
           is_covered_user_content_platform=is_covered_user_content_platform,
           today=today or datetime.now(timezone.utc).date())
@@ -115,11 +116,13 @@ class BuddyAILawComplianceEngine:
             blockers.append({"law_or_policy":"FTC Act § 5; 16 C.F.R. Part 465",
               "reason":"Fake or false consumer reviews/testimonials presented as genuine are prohibited.",
               "required_action":"Remove fabricated reviews; use authentic feedback with required disclosures."})
-        if req.outbound_ai_voice_calls and not req.has_prior_express_call_consent:
+        call_consent_verified=bool(req.call_consent_evidence_id and self._consent_verifier and self._consent_verifier(req.call_consent_evidence_id,"tcpa_prior_express"))
+        if req.outbound_ai_voice_calls and not call_consent_verified:
             blockers.append({"law_or_policy":"TCPA, 47 U.S.C. § 227; FCC 24-17",
               "reason":"No prior express consent or documented applicable exemption was established for the AI-voice call.",
               "required_action":"Verify recipient-specific prior express consent and applicable calling-rule requirements before dialing."})
-        if req.outbound_ai_telemarketing and not req.has_prior_express_written_telemarketing_consent:
+        telemarketing_consent_verified=bool(req.telemarketing_consent_evidence_id and self._consent_verifier and self._consent_verifier(req.telemarketing_consent_evidence_id,"tcpa_prior_express_written_telemarketing"))
+        if req.outbound_ai_telemarketing and not telemarketing_consent_verified:
             blockers.append({"law_or_policy":"TCPA/FCC telemarketing rules",
               "reason":"Required prior express written consent for covered telemarketing has not been established.",
               "required_action":"Collect and retain compliant written consent before covered telemarketing calls."})
@@ -129,6 +132,10 @@ class BuddyAILawComplianceEngine:
             else:
                 requirement="Prepare the required disclosure workflow before its 2027-01-01 effective date; existing false/deceptive/misleading advertising restrictions apply now."
             conditions.append({"law":"2025 Wis. Act 69; Wis. Stat. § 452.136(1m)","requirement":requirement})
+        if req.targets_texas_users:
+            reviews.append({"topic":"Texas Responsible Artificial Intelligence Governance Act",
+              "reason":"Texas H.B. 149 is effective 2026-01-01, but the applicable provisions, actors, exceptions, and covered uses require a use-specific determination.",
+              "required_action":"Complete a Texas TRAIGA applicability review against the deployed system and use case before launch."})
         if req.targets_hiring_or_credit or req.uses_high_impact_or_sensitive_decisioning:
             reviews.append({"topic":"Employment, credit, housing, insurance, and other consequential decisions",
               "reason":"Applicable federal, state, local, sectoral, and anti-discrimination requirements vary by decision type and jurisdiction.",
@@ -139,7 +146,7 @@ class BuddyAILawComplianceEngine:
         if req.is_covered_user_content_platform:
             conditions.append({"law":"TAKE IT DOWN Act",
               "requirement":"Confirm covered-platform status and implement accessible valid-notice intake, identity/authority verification, 48-hour removal SLA, known-identical-copy handling, audit trail, and appeal/error controls."})
-        verdict=Verdict.REVIEW_REQUIRED if reviews else Verdict.BLOCKED if blockers else Verdict.CONDITIONAL_APPROVAL if conditions else Verdict.APPROVED
+        verdict=Verdict.BLOCKED if blockers else Verdict.REVIEW_REQUIRED if reviews else Verdict.CONDITIONAL_APPROVAL if conditions else Verdict.APPROVED
         canonical={"request":asdict(req),"verdict":verdict.value,"blockers":blockers,"mandatory_conditions":conditions,"review_items":reviews}
         canonical["request"]["today"]=req.today.isoformat() if req.today else None
         digest=hashlib.sha256(json.dumps(canonical,sort_keys=True,separators=(",",":")).encode()).hexdigest()
