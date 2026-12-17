@@ -3,6 +3,7 @@
 This builder never invents missing contract, deal, process or learning facts.
 Legal and deal documents are preparation drafts, not licensed services.
 """
+
 from __future__ import annotations
 
 from io import BytesIO
@@ -14,32 +15,74 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 DOCUMENT_FIELDS = {
     "nda": (
-        "disclosing_party", "receiving_party", "effective_date", "purpose",
-        "confidential_information", "term", "exclusions",
-        "permitted_disclosures", "return_or_destroy", "governing_law",
+        "disclosing_party",
+        "receiving_party",
+        "effective_date",
+        "purpose",
+        "confidential_information",
+        "term",
+        "exclusions",
+        "permitted_disclosures",
+        "return_or_destroy",
+        "governing_law",
     ),
     "msa": (
-        "parties", "effective_date", "services", "fees_and_payment",
-        "confidentiality", "ip_ownership", "data_protection",
-        "term_and_termination", "liability_terms", "governing_law",
+        "parties",
+        "effective_date",
+        "services",
+        "fees_and_payment",
+        "confidentiality",
+        "ip_ownership",
+        "data_protection",
+        "term_and_termination",
+        "liability_terms",
+        "governing_law",
     ),
     "sow": (
-        "client", "provider", "project", "scope", "deliverables",
-        "acceptance_criteria", "timeline", "fees", "payment_schedule",
-        "assumptions", "exclusions", "change_control",
+        "client",
+        "provider",
+        "project",
+        "scope",
+        "deliverables",
+        "acceptance_criteria",
+        "timeline",
+        "fees",
+        "payment_schedule",
+        "assumptions",
+        "exclusions",
+        "change_control",
     ),
     "sop": (
-        "title", "owner", "purpose", "scope", "prerequisites", "steps",
-        "quality_checks", "exceptions", "records",
+        "title",
+        "owner",
+        "purpose",
+        "scope",
+        "prerequisites",
+        "steps",
+        "quality_checks",
+        "exceptions",
+        "records",
     ),
     "deal_teaser": (
-        "asset_or_business", "location", "asking_price",
-        "supplied_financial_summary", "known_risks",
-        "diligence_documents", "contact_route", "confidentiality_statement",
+        "asset_or_business",
+        "location",
+        "asking_price",
+        "supplied_financial_summary",
+        "known_risks",
+        "diligence_documents",
+        "contact_route",
+        "confidentiality_statement",
     ),
     "lesson_plan": (
-        "title", "learner_level", "objectives", "prerequisites",
-        "lesson_materials", "activities", "assessment", "rubric", "resources",
+        "title",
+        "learner_level",
+        "objectives",
+        "prerequisites",
+        "lesson_materials",
+        "activities",
+        "assessment",
+        "rubric",
+        "resources",
     ),
 }
 
@@ -152,14 +195,16 @@ class BuddyDocumentBuilder:
             label = field.replace("_", " ").title()
             markdown.extend([f"## {label}", "", _format(facts[field]), ""])
 
-        markdown.extend([
-            "## Review and authorization",
-            "",
-            "- Verify every factual statement and attachment.",
-            "- Confirm all commercial, legal, privacy and regulatory terms.",
-            "- Obtain required professional and authorized-party review.",
-            "- No document has been signed, filed, sent or accepted.",
-        ])
+        markdown.extend(
+            [
+                "## Review and authorization",
+                "",
+                "- Verify every factual statement and attachment.",
+                "- Confirm all commercial, legal, privacy and regulatory terms.",
+                "- Obtain required professional and authorized-party review.",
+                "- No document has been signed, filed, sent or accepted.",
+            ]
+        )
         if kind in {"nda", "msa", "sow"}:
             markdown.append(
                 (
@@ -193,10 +238,7 @@ def _xml_escape(value: str) -> str:
         character
         for character in value
         if character in "\t\n\r"
-        or (
-            ord(character) >= 0x20
-            and not 0xD800 <= ord(character) <= 0xDFFF
-        )
+        or (ord(character) >= 0x20 and not 0xD800 <= ord(character) <= 0xDFFF)
     )
     return escape(safe)
 
@@ -231,9 +273,7 @@ def render_docx_bytes(markdown: str) -> bytes:
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/'
         '2006/main">'
-        "<w:body>"
-        + "".join(paragraphs)
-        + '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/>'
+        "<w:body>" + "".join(paragraphs) + '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/>'
         '<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" '
         'w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>'
         "</w:body></w:document>"

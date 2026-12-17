@@ -1,4 +1,5 @@
 """Authenticated FastAPI routes for Buddy multi-domain advisory preparation."""
+
 from __future__ import annotations
 
 from io import BytesIO
@@ -114,8 +115,7 @@ def create_advisory_router(*, principal_dependency: Callable) -> APIRouter:
                 )
             document_bytes = render_docx_bytes(result["markdown"])
             filename = (
-                f"buddy-{request.document_type.lower()}-"
-                f"{result['document_id']}.docx"
+                f"buddy-{request.document_type.lower()}-{result['document_id']}.docx"
             )
             return StreamingResponse(
                 BytesIO(document_bytes),
@@ -123,9 +123,7 @@ def create_advisory_router(*, principal_dependency: Callable) -> APIRouter:
                     "application/vnd.openxmlformats-officedocument."
                     "wordprocessingml.document"
                 ),
-                headers={
-                    "Content-Disposition": f'attachment; filename="{filename}"'
-                },
+                headers={"Content-Disposition": f'attachment; filename="{filename}"'},
             )
         except (TypeError, ValueError) as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc

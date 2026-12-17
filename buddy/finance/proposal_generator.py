@@ -3,6 +3,7 @@
 Only caller-supplied facts are used. Missing facts block the draft; this module
 does not infer eligibility, fabricate evidence or submit applications or bids.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -13,29 +14,71 @@ from typing import Any
 
 REQUIRED_FIELDS = {
     "grant": (
-        "organization_name", "applicant_type", "jurisdiction", "program_name",
-        "project_title", "problem_statement", "target_population", "activities",
-        "outcomes", "evaluation_method", "timeline", "requested_amount_usd",
-        "budget_items", "sustainability", "evidence_refs",
+        "organization_name",
+        "applicant_type",
+        "jurisdiction",
+        "program_name",
+        "project_title",
+        "problem_statement",
+        "target_population",
+        "activities",
+        "outcomes",
+        "evaluation_method",
+        "timeline",
+        "requested_amount_usd",
+        "budget_items",
+        "sustainability",
+        "evidence_refs",
     ),
     "sba_loan": (
-        "organization_name", "applicant_type", "jurisdiction", "project_title",
-        "requested_amount_usd", "use_of_funds", "repayment_source",
-        "monthly_revenue_usd", "monthly_net_cash_flow_usd",
-        "monthly_debt_service_usd", "collateral_description",
-        "owner_injection_usd", "business_history", "evidence_refs",
+        "organization_name",
+        "applicant_type",
+        "jurisdiction",
+        "project_title",
+        "requested_amount_usd",
+        "use_of_funds",
+        "repayment_source",
+        "monthly_revenue_usd",
+        "monthly_net_cash_flow_usd",
+        "monthly_debt_service_usd",
+        "collateral_description",
+        "owner_injection_usd",
+        "business_history",
+        "evidence_refs",
     ),
     "b2b_sow": (
-        "buyer_name", "provider_name", "jurisdiction", "project_title", "scope",
-        "deliverables", "acceptance_criteria", "timeline", "price_usd",
-        "payment_milestones", "assumptions", "exclusions", "change_control",
+        "buyer_name",
+        "provider_name",
+        "jurisdiction",
+        "project_title",
+        "scope",
+        "deliverables",
+        "acceptance_criteria",
+        "timeline",
+        "price_usd",
+        "payment_milestones",
+        "assumptions",
+        "exclusions",
+        "change_control",
         "evidence_refs",
     ),
     "govcon_sow": (
-        "buyer_name", "provider_name", "jurisdiction", "project_title",
-        "solicitation_or_award_id", "contract_vehicle", "scope", "deliverables",
-        "acceptance_criteria", "timeline", "price_usd", "payment_milestones",
-        "assumptions", "exclusions", "change_control", "evidence_refs",
+        "buyer_name",
+        "provider_name",
+        "jurisdiction",
+        "project_title",
+        "solicitation_or_award_id",
+        "contract_vehicle",
+        "scope",
+        "deliverables",
+        "acceptance_criteria",
+        "timeline",
+        "price_usd",
+        "payment_milestones",
+        "assumptions",
+        "exclusions",
+        "change_control",
+        "evidence_refs",
     ),
 }
 
@@ -110,11 +153,13 @@ def _budget_items(items: Any, requested: Decimal) -> list[dict[str, Any]]:
                 raise ValueError(f"budget_items[{index}].{key} is required")
         amount = _money(item["amount_usd"], f"budget_items[{index}].amount_usd")
         total += amount
-        result.append({
-            "line_item": str(item["line_item"]).strip(),
-            "amount_usd": amount,
-            "justification": str(item["justification"]).strip(),
-        })
+        result.append(
+            {
+                "line_item": str(item["line_item"]).strip(),
+                "amount_usd": amount,
+                "justification": str(item["justification"]).strip(),
+            }
+        )
     if total != requested:
         raise ValueError("budget item total must equal requested_amount_usd")
     return result
@@ -133,11 +178,13 @@ def _milestones(items: Any, price: Decimal) -> list[dict[str, Any]]:
                 raise ValueError(f"payment_milestones[{index}].{key} is required")
         amount = _money(item["amount_usd"], f"payment_milestones[{index}].amount_usd")
         total += amount
-        result.append({
-            "name": str(item["name"]).strip(),
-            "due_condition": str(item["due_condition"]).strip(),
-            "amount_usd": amount,
-        })
+        result.append(
+            {
+                "name": str(item["name"]).strip(),
+                "due_condition": str(item["due_condition"]).strip(),
+                "amount_usd": amount,
+            }
+        )
     if total != price:
         raise ValueError("payment milestone total must equal price_usd")
     return result
@@ -156,8 +203,7 @@ class BuddyProposalGenerator:
         if not isinstance(facts, dict):
             raise ValueError("facts must be an object")
         missing = [
-            field for field in REQUIRED_FIELDS[kind]
-            if not _present(facts.get(field))
+            field for field in REQUIRED_FIELDS[kind] if not _present(facts.get(field))
         ]
         if missing:
             return {
@@ -185,36 +231,47 @@ class BuddyProposalGenerator:
                 raise ValueError("requested_amount_usd must be greater than zero")
             budget = _budget_items(facts["budget_items"], amount)
             normalized["requested_amount_usd"] = float(amount)
-            budget_table = "\n".join([
-                "| Line item | Amount | Justification |",
-                "|---|---:|---|",
-                *[
-                    (
-                    f"| {row['line_item']} | {_currency(row['amount_usd'])} | "
-                    f"{row['justification']} |"
-                )
-                    for row in budget
-                ],
-            ])
+            budget_table = "\n".join(
+                [
+                    "| Line item | Amount | Justification |",
+                    "|---|---:|---|",
+                    *[
+                        (
+                            f"| {row['line_item']} | {_currency(row['amount_usd'])} | "
+                            f"{row['justification']} |"
+                        )
+                        for row in budget
+                    ],
+                ]
+            )
             sections = [
-                ("Applicant and program", {
-                    "Organization": facts["organization_name"],
-                    "Applicant type": facts["applicant_type"],
-                    "Jurisdiction": facts["jurisdiction"],
-                    "Program": facts["program_name"],
-                }),
-                ("Project overview", {
-                    "Project": facts["project_title"],
-                    "Problem or community need": facts["problem_statement"],
-                    "Target population": facts["target_population"],
-                    "Activities": facts["activities"],
-                }),
-                ("Outcomes and delivery", {
-                    "Outcomes": facts["outcomes"],
-                    "Evaluation method": facts["evaluation_method"],
-                    "Timeline": facts["timeline"],
-                    "Sustainability": facts["sustainability"],
-                }),
+                (
+                    "Applicant and program",
+                    {
+                        "Organization": facts["organization_name"],
+                        "Applicant type": facts["applicant_type"],
+                        "Jurisdiction": facts["jurisdiction"],
+                        "Program": facts["program_name"],
+                    },
+                ),
+                (
+                    "Project overview",
+                    {
+                        "Project": facts["project_title"],
+                        "Problem or community need": facts["problem_statement"],
+                        "Target population": facts["target_population"],
+                        "Activities": facts["activities"],
+                    },
+                ),
+                (
+                    "Outcomes and delivery",
+                    {
+                        "Outcomes": facts["outcomes"],
+                        "Evaluation method": facts["evaluation_method"],
+                        "Timeline": facts["timeline"],
+                        "Sustainability": facts["sustainability"],
+                    },
+                ),
             ]
             title = "Grant Proposal Narrative — Draft for Review"
             flags.append(
@@ -257,28 +314,39 @@ class BuddyProposalGenerator:
                     "ratio can be calculated."
                 )
             sections = [
-                ("Applicant profile", {
-                    "Organization": facts["organization_name"],
-                    "Applicant type": facts["applicant_type"],
-                    "Jurisdiction": facts["jurisdiction"],
-                    "Business history": facts["business_history"],
-                }),
-                ("Financing request", {
-                    "Project": facts["project_title"],
-                    "Requested amount": _currency(amount),
-                    "Use of funds": facts["use_of_funds"],
-                    "Repayment source": facts["repayment_source"],
-                    "Owner injection": _currency(injection),
-                    "Collateral": facts["collateral_description"],
-                }),
-                ("Applicant-supplied cash flow", {
-                    "Monthly revenue": _currency(revenue),
-                    "Monthly net cash flow": _currency(cash_flow),
-                    "Monthly debt service": _currency(debt_service),
-                    "Illustrative cash-flow/debt-service ratio": (
-                        f"{float(ratio):.3f}" if ratio is not None else "Not calculated"
-                    ),
-                }),
+                (
+                    "Applicant profile",
+                    {
+                        "Organization": facts["organization_name"],
+                        "Applicant type": facts["applicant_type"],
+                        "Jurisdiction": facts["jurisdiction"],
+                        "Business history": facts["business_history"],
+                    },
+                ),
+                (
+                    "Financing request",
+                    {
+                        "Project": facts["project_title"],
+                        "Requested amount": _currency(amount),
+                        "Use of funds": facts["use_of_funds"],
+                        "Repayment source": facts["repayment_source"],
+                        "Owner injection": _currency(injection),
+                        "Collateral": facts["collateral_description"],
+                    },
+                ),
+                (
+                    "Applicant-supplied cash flow",
+                    {
+                        "Monthly revenue": _currency(revenue),
+                        "Monthly net cash flow": _currency(cash_flow),
+                        "Monthly debt service": _currency(debt_service),
+                        "Illustrative cash-flow/debt-service ratio": (
+                            f"{float(ratio):.3f}"
+                            if ratio is not None
+                            else "Not calculated"
+                        ),
+                    },
+                ),
             ]
             title = "Business Loan Request Summary — Draft for Lender Review"
             flags.append(
@@ -291,17 +359,19 @@ class BuddyProposalGenerator:
                 raise ValueError("price_usd must be greater than zero")
             milestones = _milestones(facts["payment_milestones"], price)
             normalized["price_usd"] = float(price)
-            milestone_table = "\n".join([
-                "| Milestone | Due condition | Amount |",
-                "|---|---|---:|",
-                *[
-                    (
-                        f"| {row['name']} | {row['due_condition']} | "
-                        f"{_currency(row['amount_usd'])} |"
-                    )
-                    for row in milestones
-                ],
-            ])
+            milestone_table = "\n".join(
+                [
+                    "| Milestone | Due condition | Amount |",
+                    "|---|---|---:|",
+                    *[
+                        (
+                            f"| {row['name']} | {row['due_condition']} | "
+                            f"{_currency(row['amount_usd'])} |"
+                        )
+                        for row in milestones
+                    ],
+                ]
+            )
             party_details = {
                 "Buyer": facts["buyer_name"],
                 "Provider": facts["provider_name"],
@@ -315,19 +385,25 @@ class BuddyProposalGenerator:
                 party_details["Contract vehicle"] = facts["contract_vehicle"]
             sections = [
                 ("Parties and procurement context", party_details),
-                ("Scope and performance", {
-                    "Scope": facts["scope"],
-                    "Deliverables": facts["deliverables"],
-                    "Acceptance criteria": facts["acceptance_criteria"],
-                    "Timeline": facts["timeline"],
-                }),
-                ("Commercial terms supplied by the parties", {
-                    "Price": _currency(price),
-                    "Payment milestones": milestone_table,
-                    "Assumptions": facts["assumptions"],
-                    "Exclusions": facts["exclusions"],
-                    "Change control": facts["change_control"],
-                }),
+                (
+                    "Scope and performance",
+                    {
+                        "Scope": facts["scope"],
+                        "Deliverables": facts["deliverables"],
+                        "Acceptance criteria": facts["acceptance_criteria"],
+                        "Timeline": facts["timeline"],
+                    },
+                ),
+                (
+                    "Commercial terms supplied by the parties",
+                    {
+                        "Price": _currency(price),
+                        "Payment milestones": milestone_table,
+                        "Assumptions": facts["assumptions"],
+                        "Exclusions": facts["exclusions"],
+                        "Change control": facts["change_control"],
+                    },
+                ),
             ]
             title = (
                 "Government Contract Statement of Work — Draft"
@@ -340,11 +416,13 @@ class BuddyProposalGenerator:
             )
 
         markdown = [f"# {title}", ""]
-        markdown.extend([
-            "> Draft generated only from caller-supplied facts. Verify every claim,",
-            "> source, program rule and commercial term before use.",
-            "",
-        ])
+        markdown.extend(
+            [
+                "> Draft generated only from caller-supplied facts. Verify every claim,",
+                "> source, program rule and commercial term before use.",
+                "",
+            ]
+        )
         for heading, fields in sections:
             markdown.extend([f"## {heading}", ""])
             for label, value in fields.items():
@@ -357,13 +435,15 @@ class BuddyProposalGenerator:
         markdown.extend(f"- {item}" for item in evidence)
         markdown.extend(["", "## Review flags", ""])
         markdown.extend(f"- {item}" for item in flags)
-        markdown.extend([
-            "",
-            (
-                "No application, bid, offer, contract, signature or external "
-                "submission has been sent."
-            ),
-        ])
+        markdown.extend(
+            [
+                "",
+                (
+                    "No application, bid, offer, contract, signature or external "
+                    "submission has been sent."
+                ),
+            ]
+        )
         canonical = json.dumps(
             {"proposal_type": kind, "facts": facts},
             sort_keys=True,
