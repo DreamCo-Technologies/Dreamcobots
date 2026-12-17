@@ -103,3 +103,19 @@ def test_pytest_gate_rejects_empty_collection(tmp_path: Path, monkeypatch) -> No
     assert not passed
     assert count == 0
     assert "TEST_COLLECTION_FAILED" in output
+
+
+
+def test_root_cause_classifies_mainline_drift() -> None:
+    pr = {"merge_conflict": False, "blocked_checks": [], "behind_main_by": 7}
+    assert root_cause(pr, "") == ["mainline_drift"]
+
+
+def test_workflow_triggers_on_failed_check_suite_and_retains_manual_schedule() -> None:
+    workflow = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "buddy-autonomous-pr-healer.yml"
+    source = workflow.read_text(encoding="utf-8")
+    assert "check_suite:" in source
+    assert "types: [completed]" in source
+    assert "github.event.check_suite.conclusion == 'failure'" in source
+    assert "schedule:" in source
+    assert "workflow_dispatch:" in source
