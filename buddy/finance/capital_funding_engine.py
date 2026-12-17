@@ -107,7 +107,7 @@ class BuddyCapitalFundingEngine:
             if urgency_days<=14 and item.id in {"business_cards","vendor_terms","customer_prefunding"}: score+=4; reasons.append("Potentially shorter path, subject to provider approval and terms")
             rows.append({"fit_score":max(0,min(100,score)),"score_type":"heuristic_fit_not_probability_or_eligibility","instrument":asdict(item),"match_rationale":reasons,"unknowns":unknowns,"eligibility_determined":False,"offer_terms_verified":False})
         rows.sort(key=lambda r:(-r["fit_score"],r["instrument"]["id"]))
-        return {"profile_evaluated":{"target_amount_usd":amount,"consented_fields_used":sorted(profile),"urgency_days":urgency_days},"recommended_stack":rows[:8],"all_candidate_count":len(rows),"decision_authority":"lenders_and_responsible_agencies_only","disclaimer":"Educational fit screening only; not eligibility, underwriting, award, legal or investment advice. Verify current official terms."}
+        return {"profile_evaluated":{"target_amount_usd":amount,"consented_fields_used":sorted(profile),"urgency_days":urgency_days},"recommended_stack":rows[:8],"all_candidate_scores":rows,"all_candidate_count":len(rows),"decision_authority":"lenders_and_responsible_agencies_only","disclaimer":"Educational fit screening only; not eligibility, underwriting, award, legal or investment advice. Verify current official terms."}
     @staticmethod
     def calculate_loan_and_credit_cost(principal_usd:float,annual_apr_pct:float,term_months:int,origination_fee_pct:float=0.0)->dict[str,Any]:
         p=_number("principal_usd",principal_usd,0.01,1e9); apr=_number("annual_apr_pct",annual_apr_pct,0,200); fee_pct=_number("origination_fee_pct",origination_fee_pct,0,25)
