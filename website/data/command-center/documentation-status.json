@@ -10,7 +10,7 @@
     ],
     "tested_requires": [
       "verified commit SHA with unchanged document/test paths",
-      "GitHub Actions run URL",
+      "completed successful GitHub Actions run whose head SHA matches verified_commit",
       "existing tracked tests/ paths"
     ],
     "unknown_or_unverified_documents_default_to": "needs_testing"
@@ -234,6 +234,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "BUDDY_NEXT_CHAT_HANDOFF.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "CONSOLIDATION.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -283,6 +289,12 @@
     {
       "basis": "conservative_path_rule",
       "path": "SYSTEM_ARCHITECTURE.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "THIRD_PARTY_NOTICES.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -931,8 +943,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "bots/capacity-planner.md",
-      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
-      "status": "plan"
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
     },
     {
       "basis": "conservative_path_rule",
@@ -1015,8 +1027,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "bots/channel-planner.md",
-      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
-      "status": "plan"
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
     },
     {
       "basis": "conservative_path_rule",
@@ -1339,8 +1351,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "bots/contingency-planner.md",
-      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
-      "status": "plan"
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
     },
     {
       "basis": "conservative_path_rule",
@@ -1513,8 +1525,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "bots/crop-planner.md",
-      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
-      "status": "plan"
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
     },
     {
       "basis": "conservative_path_rule",
@@ -1909,8 +1921,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "bots/demand-planner.md",
-      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
-      "status": "plan"
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
     },
     {
       "basis": "conservative_path_rule",
@@ -2845,8 +2857,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "bots/harvest-planner.md",
-      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
-      "status": "plan"
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
     },
     {
       "basis": "conservative_path_rule",
@@ -3379,8 +3391,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "bots/lesson-planner.md",
-      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
-      "status": "plan"
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
     },
     {
       "basis": "conservative_path_rule",
@@ -3709,8 +3721,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "bots/lib-planetscale.md",
-      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
-      "status": "plan"
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
     },
     {
       "basis": "conservative_path_rule",
@@ -4429,8 +4441,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "bots/mos-career-planner.md",
-      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
-      "status": "plan"
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
     },
     {
       "basis": "conservative_path_rule",
@@ -4549,8 +4561,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "bots/mvp-planner.md",
-      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
-      "status": "plan"
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
     },
     {
       "basis": "conservative_path_rule",
@@ -4621,8 +4633,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "bots/nutrition-planner.md",
-      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
-      "status": "plan"
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
     },
     {
       "basis": "conservative_path_rule",
@@ -4933,8 +4945,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "bots/planetary-risk-engine.md",
-      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
-      "status": "plan"
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
     },
     {
       "basis": "conservative_path_rule",
@@ -5857,8 +5869,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "bots/seasonal-planner.md",
-      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
-      "status": "plan"
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
     },
     {
       "basis": "conservative_path_rule",
@@ -6223,8 +6235,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "bots/succession-planner.md",
-      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
-      "status": "plan"
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
     },
     {
       "basis": "conservative_path_rule",
@@ -6379,8 +6391,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "bots/territory-planner.md",
-      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
-      "status": "plan"
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
     },
     {
       "basis": "conservative_path_rule",
@@ -6829,8 +6841,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "bots/visual-planner.md",
-      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
-      "status": "plan"
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
     },
     {
       "basis": "conservative_path_rule",
@@ -7051,12 +7063,18 @@
     {
       "basis": "conservative_path_rule",
       "path": "buddy/autonomy/pr_backlog_recovery_plan.md",
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "buddy/bench/GOALS.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
     {
       "basis": "conservative_path_rule",
-      "path": "buddy/bench/GOALS.md",
+      "path": "buddy/bootcamp/AUTONOMOUS_MONEY_COURSE.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -7093,8 +7111,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "buddy/bootcamp/sources/DREAMCO_MODEL_FOUNDRY_ROADMAP.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -7165,8 +7183,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "buddy/frontier/FRONTIER_BUILD_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -7177,6 +7195,18 @@
     {
       "basis": "conservative_path_rule",
       "path": "buddy/frontier/evaluation_matrix.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "buddy/gaming/README.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "buddy/gaming/ecs/ARCHITECTURE.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -7255,6 +7285,12 @@
     {
       "basis": "conservative_path_rule",
       "path": "buddy/openrouter/README.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "buddy/revenue_engine/README.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -7416,6 +7452,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "data/training/candidates/README.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "database/migrations/README_DIVISION_DATASET_CATALOG.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -7435,8 +7477,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -7495,6 +7537,12 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/ARCHITECTURE.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/ARCHITECTURE_RECONCILIATION.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -7615,8 +7663,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/BUDDY_14_DAY_MODEL_GROWTH_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -7687,8 +7735,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/BUDDY_ACTIONS_MASTER_ROADMAP.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -7723,6 +7771,12 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/BUDDY_AI_LAW_COMPLIANCE_GATE.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -7777,6 +7831,12 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/BUDDY_BOOTCAMP_AND_TRUST_FRAMEWORK.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/BUDDY_BOOTCAMP_COMPLETE_IMPLEMENTATION.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -7848,7 +7908,19 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/BUDDY_COMPLAINT_SELF_HEALING.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/BUDDY_CONNECTION_SETUP_GUIDES.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/BUDDY_CONTINUOUS_LEARNING_ENGINE.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -7891,6 +7963,12 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/BUDDY_DATABASE_ROUTING_CONTRACT.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/BUDDY_DATASET_FACTORY_FAMILY_COMPILER.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -7945,8 +8023,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/BUDDY_DREAMCO_MASTER_COMPLETION_AND_PRODUCTION_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -7957,6 +8035,12 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/BUDDY_DREAMCO_REPOSITORY_LEARNING.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/BUDDY_EIGHT_STAGE_PLATFORM_GUIDE.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -8041,8 +8125,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/BUDDY_GITHUB_COMPETITOR_MASTER_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -8064,7 +8148,19 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/BUDDY_GLOBAL_INTELLIGENCE_HUB.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/BUDDY_GOVERNANCE_STATUS.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/BUDDY_GOVERNED_AGENT_SPINE.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -8161,6 +8257,12 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/BUDDY_MARKDOWN_TO_IMPLEMENTATION_GAP_POLICY.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/BUDDY_MASTER_BOOTCAMP_DATA_PIPELINE.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -8293,8 +8395,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/BUDDY_REPAIR_ORCHESTRATOR_IMPLEMENTATION_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -8364,6 +8466,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/BUDDY_SOCRATIC_TUTOR_CWKT.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/BUDDY_SUCCESS_GENERATED_ARTIFACT_REFRESH.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -8377,8 +8485,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/BUDDY_TASK_TO_LEARNING_PLATFORM_ROADMAP.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -8544,6 +8652,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/CHAT_20_COMPLETION_EXECUTION_PLAN_2026-12-16.md",
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/CHAT_HISTORY_2026-08-28.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -8557,6 +8671,18 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/CI_CD_HANDBOOK_DREAMCO.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/CLEAN_ROOM_IP_AND_COMMERCIAL_RIGHTS_STANDARD.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/CLEAN_ROOM_IP_ENFORCEMENT_STANDARD.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -8623,6 +8749,12 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/CUSTOM_COURSE_TO_MODEL.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/DATA_SCIENCE_PRODUCTION_CONTRACT.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -8713,8 +8845,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/DREAMCO_DELIVERY_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -8826,6 +8958,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/DREAMCO_LOCAL_MODEL_RUNTIME_AND_HUB_ARCHITECTURE.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/DREAMCO_MASTERY_CONTINUITY_SYSTEM.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -8839,14 +8977,14 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/DREAMCO_MASTER_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
       "path": "docs/DREAMCO_MASTER_ROADMAP_2026.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -8928,6 +9066,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/DREAMCO_TECHNOLOGIES_BUDDY_BOOTCAMP_COMPLETE_PROPRIETARY_EDUCATION_DIRECTIVE.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/DREAMCO_TRADING_RISK_GUARDIAN.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -8935,14 +9079,14 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/DREAMCO_UNIFIED_8_PR_PRODUCTION_EXECUTION_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
       "path": "docs/DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -8983,8 +9127,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/FLEET_ONE_WEEK_BUILD_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -9061,8 +9205,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/FRONTIER_EVIDENCE_PLAN_2026.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -9079,12 +9223,18 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/GAIN_PRODUCTION_PIPELINE_PLAN.md",
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/GEOMETRIC_REASONING.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
     {
       "basis": "conservative_path_rule",
-      "path": "docs/GEOMETRIC_REASONING.md",
+      "path": "docs/GITHUB_ACTIONS_CONSOLIDATION.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -9103,8 +9253,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/GITHUB_PAGES_UNIVERSE_LINK_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -9127,8 +9277,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/GOLDEN_DIVISION_BLUEPRINT.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -9157,12 +9307,18 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/HUGGINGFACE_MASTERY_PLAN.md",
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/IMAGE_DISTILLATION.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
     {
       "basis": "conservative_path_rule",
-      "path": "docs/IMAGE_DISTILLATION.md",
+      "path": "docs/IMPLEMENTATION_ENVIRONMENT_MATRIX.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -9187,6 +9343,12 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/ISSUE_ROOT_CAUSE_AUDIT_2026-12.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/KNOWLEDGE_DISCOVERY_STANDARD.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -9217,6 +9379,30 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/LOCAL_BUDDY_MODEL_BLUEPRINT.md",
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/LOCAL_MODEL_WEIGHT_DISTRIBUTION.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/MARKDOWN_CATEGORY_INDEX.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/MARKDOWN_DOCUMENTATION_CATALOG.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/MARKDOWN_PRESERVATION_AND_STATUS_RULES.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -9253,14 +9439,14 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/MASTER_COMPLETION_PLAN_2026-11-28.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
       "path": "docs/MASTER_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -9277,8 +9463,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/MEDIA_GAME_CAPABILITY_ROADMAP.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -9301,8 +9487,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/MODEL_PROSPECTUS_AND_COMPARISON_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -9313,8 +9499,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/MODERNIZATION_EXECUTION_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -9403,14 +9589,14 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/PRODUCTION_READINESS_EXECUTION_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
       "path": "docs/PRODUCTION_READINESS_MASTER_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -9481,6 +9667,12 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/READINESS_GATE_PLAN.md",
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/README.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -9552,7 +9744,19 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/REPOSITORY_STATUS_AND_TESTING_GUIDE.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/REPO_SENTINEL.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/REVENUE_ENGINE_GOVERNANCE.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -9631,14 +9835,14 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/SUPERBOT_MIGRATION_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
       "path": "docs/SUPERBOT_REBUILD_BLUEPRINT.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -9666,9 +9870,21 @@
     },
     {
       "basis": "conservative_path_rule",
-      "path": "docs/UNIFIED_500_MODEL_BENCHMARK_OPERATING_PLAN.md",
+      "path": "docs/TRAINING_READINESS_GATE.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/TRAINING_STRATEGY_COLLEGE.md",
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/UNIFIED_500_MODEL_BENCHMARK_OPERATING_PLAN.md",
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -9727,8 +9943,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/VOICE_CLONING_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -9750,6 +9966,18 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/advisory/ADVISORY_DOCUMENT_BUILDER.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/advisory/MULTI_DOMAIN_ADVISORY_COMPLIANCE_ENGINE.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/architecture/BUDDY_ARENA_GATEWAY_ENDPOINTS.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -9757,6 +9985,12 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/architecture/BUDDY_BOOTCAMP_VIDEO_STUDY_AND_MASTERY_SYSTEM.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/architecture/BUDDY_CAPITAL_HUMAN_RESOURCE_ADVISORY_INTEGRATION.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -9829,8 +10063,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/architecture/DREAMCO_FREE_GITHUB_EXECUTION_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -9853,8 +10087,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/architecture/SHARED_45M_BACKBONE_65_ADAPTER_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -9973,8 +10207,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/bootcamp/FREECODECAMP_DREAMCO_ALIGNMENT_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -10176,7 +10410,19 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/engineering/BUDDY_CREATOR_RELEASE_GATES.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/engineering/BUDDY_DAILY_CAPABILITY_AUDIT.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/engineering/BUDDY_DATA_SOVEREIGNTY_AND_CREATOR_ECONOMY.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -10207,18 +10453,24 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/engineering/DREAMCO_END_TO_END_PRODUCTION_READINESS_PLAN_2026-12-03.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
       "path": "docs/engineering/DREAMCO_ENTERPRISE_REPAIR_PLAN_2026-11-25.md",
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/engineering/DREAMCO_PROJECT_CHAT_CORPUS.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
     {
       "basis": "conservative_path_rule",
-      "path": "docs/engineering/DREAMCO_PROJECT_CHAT_CORPUS.md",
+      "path": "docs/engineering/FAILURE_REGISTRY.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -10248,9 +10500,21 @@
     },
     {
       "basis": "conservative_path_rule",
-      "path": "docs/governance/CI_CD_ENGINEERING_ROADMAP.md",
+      "path": "docs/finance/CAPITAL_FUNDING_AND_HUMAN_RESOURCE_ENGINE.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/finance/FUNDING_PROPOSAL_GENERATOR.md",
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/governance/CI_CD_ENGINEERING_ROADMAP.md",
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -10291,6 +10555,18 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/k12/K12_CURRICULUM_MAP_README.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/knowledge/CORE_OPERATING_HANDBOOK.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/knowledge/README.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -10464,6 +10740,12 @@
     },
     {
       "basis": "conservative_path_rule",
+      "path": "docs/training/FUNDING_ADVISORY_CANDIDATE_DATASET.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
       "path": "docs/training/r2-checkpoint-storage.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
@@ -10507,6 +10789,54 @@
     {
       "basis": "conservative_path_rule",
       "path": "docs/video-learning-worker-architecture.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/volumes/01-ARCHITECTURE.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/volumes/02-BUDDY-RUNTIME.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/volumes/03-TRAINING-MODEL-FOUNDRY.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/volumes/04-DATA-SCIENCE.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/volumes/05-GOVERNANCE-SECURITY.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/volumes/06-PRODUCT-REVENUE.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/volumes/07-HISTORICAL-EVIDENCE.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "docs/volumes/README.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -11005,8 +11335,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "reports/BRANCH_PLAN_READINESS.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -11083,8 +11413,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "reports/BUILD_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -11101,6 +11431,12 @@
     {
       "basis": "conservative_path_rule",
       "path": "reports/CHAT_VS_REPO_TRUTH.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "reports/CI_FAILURE_CATALOG_2026-12-15.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -11137,8 +11473,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "reports/DATA_PACKAGE_PRODUCT_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -11239,8 +11575,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "reports/MASTER_ROADMAP_CROSSWALK.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -11251,8 +11587,8 @@
     {
       "basis": "conservative_path_rule",
       "path": "reports/P0_PLAN_GAP_QUEUE.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -11317,8 +11653,14 @@
     {
       "basis": "conservative_path_rule",
       "path": "reports/REPO_AUTONOMOUS_SYSTEMS_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "reports/STALE_PR_BRANCH_RECONCILIATION_PLAN_2026-12-15.md",
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -11341,6 +11683,12 @@
     {
       "basis": "conservative_path_rule",
       "path": "reports/buddy-study-evidence/2026-11-26/session-45846724922/session-report.md",
+      "reason": "no verified test evidence is registered for this document",
+      "status": "needs_testing"
+    },
+    {
+      "basis": "conservative_path_rule",
+      "path": "reports/reconciliation/bootcamp-foundry-runtime-gap-audit-2026-12-15.md",
       "reason": "no verified test evidence is registered for this document",
       "status": "needs_testing"
     },
@@ -11857,14 +12205,14 @@
     {
       "basis": "conservative_path_rule",
       "path": "study_packs/trl/_sources/docs_HUGGINGFACE_MASTERY_PLAN.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
       "path": "study_packs/trl/eval_plan.md",
-      "reason": "no verified test evidence is registered for this document",
-      "status": "needs_testing"
+      "reason": "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification",
+      "status": "plan"
     },
     {
       "basis": "conservative_path_rule",
@@ -11891,10 +12239,6 @@
   },
   "repository_areas": [
     {
-      "file_count": 108,
-      "path": "(root)"
-    },
-    {
       "file_count": 11,
       "path": ".agents"
     },
@@ -11907,7 +12251,7 @@
       "path": ".githooks"
     },
     {
-      "file_count": 322,
+      "file_count": 340,
       "path": ".github"
     },
     {
@@ -11915,12 +12259,12 @@
       "path": ".vscode"
     },
     {
-      "file_count": 57,
-      "path": "App_bots"
+      "file_count": 111,
+      "path": "(root)"
     },
     {
-      "file_count": 8,
-      "path": "DreamPayments"
+      "file_count": 57,
+      "path": "App_bots"
     },
     {
       "file_count": 2,
@@ -11947,11 +12291,11 @@
       "path": "bots"
     },
     {
-      "file_count": 443,
+      "file_count": 495,
       "path": "buddy"
     },
     {
-      "file_count": 146,
+      "file_count": 151,
       "path": "buddy_os"
     },
     {
@@ -11975,11 +12319,11 @@
       "path": "command-center"
     },
     {
-      "file_count": 741,
+      "file_count": 752,
       "path": "config"
     },
     {
-      "file_count": 8,
+      "file_count": 12,
       "path": "contracts"
     },
     {
@@ -11991,7 +12335,7 @@
       "path": "courses"
     },
     {
-      "file_count": 123,
+      "file_count": 125,
       "path": "data"
     },
     {
@@ -12007,12 +12351,16 @@
       "path": "docker"
     },
     {
-      "file_count": 522,
+      "file_count": 572,
       "path": "docs"
     },
     {
       "file_count": 32,
       "path": "dreamco_platform"
+    },
+    {
+      "file_count": 8,
+      "path": "DreamPayments"
     },
     {
       "file_count": 28,
@@ -12063,7 +12411,7 @@
       "path": "masterbots"
     },
     {
-      "file_count": 61,
+      "file_count": 71,
       "path": "media_studio"
     },
     {
@@ -12095,7 +12443,7 @@
       "path": "registry"
     },
     {
-      "file_count": 122,
+      "file_count": 126,
       "path": "reports"
     },
     {
@@ -12111,7 +12459,7 @@
       "path": "runtime"
     },
     {
-      "file_count": 31,
+      "file_count": 38,
       "path": "schemas"
     },
     {
@@ -12119,11 +12467,11 @@
       "path": "script"
     },
     {
-      "file_count": 40,
+      "file_count": 69,
       "path": "scripts"
     },
     {
-      "file_count": 81,
+      "file_count": 82,
       "path": "server"
     },
     {
@@ -12155,19 +12503,23 @@
       "path": "team"
     },
     {
-      "file_count": 850,
+      "file_count": 922,
       "path": "tests"
     },
     {
-      "file_count": 473,
+      "file_count": 482,
       "path": "tools"
+    },
+    {
+      "file_count": 10,
+      "path": "training_college"
     },
     {
       "file_count": 2,
       "path": "videos"
     },
     {
-      "file_count": 686,
+      "file_count": 690,
       "path": "website"
     }
   ],
@@ -12175,29 +12527,29 @@
   "scope": "All Git-tracked Markdown files; full repository path inventory remains in repository-browser.json.",
   "summary": {
     "classification_coverage_percent_tenths": 1000,
-    "classified_markdown_count": 1978,
-    "markdown_file_count": 1978,
-    "repository_file_count": 7410,
+    "classified_markdown_count": 2036,
+    "markdown_file_count": 2036,
+    "repository_file_count": 7701,
     "status_counts": {
       "needs_testing": {
-        "count": 1945,
-        "percent_tenths": 983
+        "count": 1967,
+        "percent_tenths": 966
       },
       "needs_work": {
         "count": 1,
-        "percent_tenths": 1
+        "percent_tenths": 0
       },
       "plan": {
-        "count": 32,
-        "percent_tenths": 16
+        "count": 68,
+        "percent_tenths": 33
       },
       "tested": {
         "count": 0,
         "percent_tenths": 0
       }
     },
-    "top_level_areas": 70,
+    "top_level_areas": 71,
     "verified_tested_documents": 0
   },
-  "tree_paths_sha256": "a421f046fd4632c349499576b91cc7a7f1fa2295631c8691ef8f2bcaae69b3c4"
+  "tree_paths_sha256": "f48caeee7bb06bceaf5c4e80df4835ad7338a50092ff3e73b2e29acfaa5c33ac"
 }
