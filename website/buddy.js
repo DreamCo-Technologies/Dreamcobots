@@ -499,7 +499,7 @@
     const route = document.createElement('p');
     const directTask = result.interactionMode !== 'plan' && mode !== 'Plan';
     route.textContent = directTask
-      ? `I matched this to ${selected.name} in ${selected.division} and started a repository-controlled task from your exact message. Outside accounts, purchases, signups, messages, publications, and data changes still pause for the required connection and your exact approval.`
+      ? `I matched this to ${selected.name} in ${selected.division} and prepared a repository-controlled task packet from your exact message. No code or external action has executed. Outside accounts, purchases, signups, messages, publications, and data changes still pause for the required connection and your exact approval.`
       : `I matched this to ${selected.name} in ${selected.division}. I will organize the work and pause before any outside account, purchase, signup, message, publication, or data change.`;
     bubble.append(heading, lead, route);
 
