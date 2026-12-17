@@ -760,6 +760,14 @@ def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[s
         "tokenizer_sha256": tokenizer_sha256,
         "authorization_reference_sha256": manifest.get("_authorization_reference_sha256"),
         "run_name": recipe.get("run_name"), "division_id": recipe.get("division_id"),
+        "test_fixture_only": recipe.get("test_fixture_only") is True or manifest.get("_test_fixture_only") is True,
+        "canonical_masterbot": recipe.get("canonical_masterbot") is True,
+        "production_eligible": recipe.get("production_eligible") is True and recipe.get("test_fixture_only") is not True,
+        "training_status": (
+            "TEST_FIXTURE_ONLY_NOT_PRODUCTION"
+            if recipe.get("test_fixture_only") is True or manifest.get("_test_fixture_only") is True
+            else "UNVERIFIED_NOT_PRODUCTION_READY"
+        ),
         "training_split": "train", "holdout_used_for_training": False,
         "weight_updates_started": True,
         "network_access": "denied" if manifest.get("_network_isolation_verified") is True else "not_verified",
