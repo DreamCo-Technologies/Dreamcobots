@@ -33,18 +33,18 @@ def assess_observation(value: Any, year: Any, *, source: str, source_url: str,
             normalized_year = None
 
     if value is None:
-        value_status, normalized_value = "missing", None
+        value_status = "missing"
     elif isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)):
-        value_status, normalized_value = "invalid", None
+        value_status = "invalid"
     else:
-        value_status, normalized_value = "valid", float(value)
+        value_status = "valid"
 
     year_status, age_years, freshness = "valid", None, "unknown"
     if normalized_year is None or not 1900 <= normalized_year <= reference_year:
         year_status = "missing" if year is None else "invalid"
     else:
         age_years = reference_year - normalized_year
-        freshness = "fresh" if age_years <= 2 else "aging" if age_years <= 5 else "stale"
+        freshness = ("fresh" if age_years <= FRESHNESS_THRESHOLDS_YEARS["fresh"] else\n                     "aging" if age_years <= FRESHNESS_THRESHOLDS_YEARS["aging"] else "stale")"
 
     if value_status == "invalid" or year_status == "invalid":
         status = "invalid"
