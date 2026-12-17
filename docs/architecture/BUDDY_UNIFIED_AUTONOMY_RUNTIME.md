@@ -9,7 +9,7 @@ inference around the existing DreamCo governed runtime.
 | Capability | Implementation | Verification |
 |---|---|---|
 | Durable task queue | `buddy/runtime/proactive_dot_daemon.py` | SQLite idempotency, leases, retries, cancellation, owner approval and worker ownership tests |
-| Background worker loop | `ProactiveDotDaemon` | Bounded supervised worker loop; service manager owns restart policy |
+| Background worker loop | `ProactiveDotDaemon` | Bounded supervised worker loop dispatching due schedules before queue claims; service manager owns restart policy |
 | Persistent scheduler | `buddy/runtime/proactive_scheduler.py` | SQLite-backed one-shot/interval schedules and idempotent event-trigger enqueue tests |
 | Bot swarm | `buddy/orchestrator/bot_swarm_room.py` | Canonical bot allowlist, capability matching, owner-scoped rooms, handoff limits and evidence-verified JSON artifacts |
 | Meeting copilot | `buddy/orchestrator/meeting_copilot.py` | Explicit participant consent, bounded transcript input, no raw transcript persistence, draft-only action items |
