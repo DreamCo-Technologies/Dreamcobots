@@ -6,14 +6,15 @@ import { db } from "./db";
 import { getAuthenticatedOAuthIdentity, isSameOriginRequest } from "./oauth-login";
 
 const STATE_COOKIE = "buddy_gmail_connect_state";
-const GMAIL_MODIFY_SCOPE = "https://www.googleapis.com/auth/gmail.modify";
+const GMAIL_READONLY_SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
+const GMAIL_WRITE_SCOPES = new Set(["https://www.googleapis.com/auth/gmail.modify", "https://www.googleapis.com/auth/gmail.compose", "https://www.googleapis.com/auth/gmail.send"]);
 const OWNER_ID = /^oauth_[a-f0-9]{48}$/;
 const connectLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: "draft-8", legacyHeaders: false });
 const callbackLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: "draft-8", legacyHeaders: false });
 const apiLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 60, standardHeaders: "draft-8", legacyHeaders: false });
 
 type ConnectState = { ownerId: string; state: string; verifier: string; expiresAt: number };
-type GoogleTokenResponse = { access_token?: string; refresh_token?: string; expires_in?: number; scope?: string; token_type?: string };
+type GoogleTokenResponse = { access_token?: string; refresh_token?: string; expires_in?: number; scope?: string; token_type?: string; error?: string };
 type QueryResult<T> = { rows?: T[] } | T[];
 type OwnerTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -126,11 +127,15 @@ function requireGoogleConfig() {
 
 export async function getGmailAccessToken(ownerId: string): Promise<string> {
   const row = await withOwner(ownerId, async (tx) => {
-    const result = await tx.execute(sql`SELECT refresh_token_ciphertext, refresh_token_iv, refresh_token_tag
+    const result = await tx.execute(sql`SELECT refresh_token_ciphertext, refresh_token_iv, refresh_token_tag, scopes, reauth_required_at
       FROM buddy_gmail_connections WHERE owner_id = ${ownerId} AND revoked_at IS NULL LIMIT 1`);
-    return resultRows(result as QueryResult<{ refresh_token_ciphertext: string; refresh_token_iv: string; refresh_token_tag: string }>)[0];
+    return resultRows(result as QueryResult<{ refresh_token_ciphertext: string; refresh_token_iv: string; refresh_token_tag: string; scopes: string[]; reauth_required_at: Date | null }>)[0];
   });
   if (!row) throw new Error("gmail_connection_missing");
+  const granted = new Set(row.scopes || []);
+  if (row.reauth_required_at || !granted.has(GMAIL_READONLY_SCOPE) || [...granted].some((scope) => GMAIL_WRITE_SCOPES.has(scope))) {
+    throw new Error("gmail_readonly_reauthorization_required");
+  }
   const refreshToken = decryptRefreshToken(row.refresh_token_ciphertext, row.refresh_token_iv, row.refresh_token_tag);
   const { clientId, clientSecret } = requireGoogleConfig();
   const response = await fetch("https://oauth2.googleapis.com/token", {
@@ -138,8 +143,15 @@ export async function getGmailAccessToken(ownerId: string): Promise<string> {
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ client_id: clientId, client_secret: clientSecret, refresh_token: refreshToken, grant_type: "refresh_token" }),
   });
-  if (!response.ok) throw new Error("gmail_access_token_refresh_failed");
-  const token = await response.json() as GoogleTokenResponse;
+  const token = await response.json().catch(() => ({})) as GoogleTokenResponse;
+  if (!response.ok) {
+    if (token.error === "invalid_grant" || token.error === "unauthorized_client") {
+      await withOwner(ownerId, async (tx) => {
+        await tx.execute(sql`UPDATE buddy_gmail_connections SET reauth_required_at=NOW(), updated_at=NOW() WHERE owner_id=${ownerId} AND revoked_at IS NULL`);
+      });
+    }
+    throw new Error("gmail_access_token_refresh_failed");
+  }
   if (!token.access_token || token.token_type?.toLowerCase() !== "bearer") throw new Error("gmail_access_token_response_invalid");
   if (token.refresh_token) {
     const encrypted = encryptRefreshToken(token.refresh_token);
@@ -197,13 +209,13 @@ export function registerGmailOAuthRoutes(app: Express) {
     response.setHeader("Cache-Control", "no-store, private");
     try {
       const row = await withOwner(identity.ownerId, async (tx) => {
-        const result = await tx.execute(sql`SELECT mailbox_key, scopes, connected_at, updated_at
+        const result = await tx.execute(sql`SELECT mailbox_key, scopes, connected_at, updated_at, reauth_required_at
           FROM buddy_gmail_connections WHERE owner_id = ${identity.ownerId} AND revoked_at IS NULL LIMIT 1`);
-        return resultRows(result as QueryResult<{ mailbox_key: string; scopes: string[]; connected_at: Date; updated_at: Date }>)[0];
+        return resultRows(result as QueryResult<{ mailbox_key: string; scopes: string[]; connected_at: Date; updated_at: Date; reauth_required_at: Date | null }>)[0];
       });
       return response.json({ connected: Boolean(row),
         scopes: row?.scopes ?? [], connectedAt: row?.connected_at ?? null, updatedAt: row?.updated_at ?? null,
-        sendEnabled: false, rawMessageRetention: false });
+        reauthRequired: Boolean(row?.reauth_required_at), sendEnabled: false, rawMessageRetention: false });
     } catch {
       return response.status(503).json({ error: "Gmail connection status is unavailable." });
     }
@@ -221,8 +233,8 @@ export function registerGmailOAuthRoutes(app: Express) {
       setStateCookie(response, sealState({ ownerId: identity.ownerId, state, verifier, expiresAt: Date.now() + 10 * 60 * 1000 }), 600);
       const query = new URLSearchParams({
         client_id: clientId, redirect_uri: redirectUri, response_type: "code",
-        scope: `openid email ${GMAIL_MODIFY_SCOPE}`, access_type: "offline", prompt: "consent",
-        include_granted_scopes: "true", state, code_challenge: challenge, code_challenge_method: "S256",
+        scope: `openid email ${GMAIL_READONLY_SCOPE}`, access_type: "offline", prompt: "consent",
+        include_granted_scopes: "false", state, code_challenge: challenge, code_challenge_method: "S256",
       });
       return response.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${query.toString()}`);
     } catch {
@@ -251,8 +263,9 @@ export function registerGmailOAuthRoutes(app: Express) {
       if (!tokenResponse.ok) return response.status(502).json({ error: "Google Gmail authorization exchange failed." });
       const token = await tokenResponse.json() as GoogleTokenResponse;
       const scopes = (token.scope || "").split(/\s+/).filter(Boolean);
-      if (!token.access_token || !token.refresh_token || !scopes.includes(GMAIL_MODIFY_SCOPE)) {
-        return response.status(400).json({ error: "Google did not grant the required Gmail scope and offline refresh access." });
+      if (!token.access_token || !token.refresh_token || !scopes.includes(GMAIL_READONLY_SCOPE) ||
+          scopes.some((scope) => GMAIL_WRITE_SCOPES.has(scope))) {
+        return response.status(400).json({ error: "Google did not grant read-only Gmail access, or the returned grant includes a write-capable Gmail scope. Revoke the old grant and reconnect." });
       }
       const profileResponse = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
         headers: { Authorization: `Bearer ${token.access_token}` },
@@ -284,7 +297,7 @@ export function registerGmailOAuthRoutes(app: Express) {
             refresh_token_ciphertext = EXCLUDED.refresh_token_ciphertext,
             refresh_token_iv = EXCLUDED.refresh_token_iv,
             refresh_token_tag = EXCLUDED.refresh_token_tag,
-            scopes = EXCLUDED.scopes, connected_at = NOW(), updated_at = NOW(), revoked_at = NULL`);
+            scopes = EXCLUDED.scopes, connected_at = NOW(), updated_at = NOW(), revoked_at = NULL, reauth_required_at = NULL`);
       });
       return response.redirect("/buddy.html?gmail=connected");
     } catch (error) {
