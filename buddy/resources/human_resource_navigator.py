@@ -341,7 +341,10 @@ def discover_resources(
         if source.get("lane") not in lanes:
             continue
         source_state = source.get("state_code")
-        jurisdictions = source.get("jurisdiction_ids", [])
+        jurisdictions = set(source.get("jurisdiction_ids", []))
+        single_jurisdiction = source.get("jurisdiction_id")
+        if isinstance(single_jurisdiction, str) and single_jurisdiction:
+            jurisdictions.add(single_jurisdiction)
 
         if state and source_state and source_state.upper() != state:
             continue
@@ -349,7 +352,13 @@ def discover_resources(
             if not source_state:
                 continue
         if jurisdiction_id and jurisdictions:
-            if jurisdiction_id not in jurisdictions:
+            is_in_scope = any(
+                jurisdiction_id == source_id
+                or jurisdiction_id.startswith(f"{source_id}-")
+                or source_id.startswith(f"{jurisdiction_id}-")
+                for source_id in jurisdictions
+            )
+            if not is_in_scope:
                 continue
         if jurisdiction_id and not jurisdictions:
             if source.get("scope") in {"city", "county", "local"}:
