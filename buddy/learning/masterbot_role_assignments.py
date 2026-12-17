@@ -1,0 +1,74 @@
+"""Read-only MasterBot role-assignment resolver with fail-closed execution checks."""
+from __future__ import annotations
+import json
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_PATH = ROOT / "config/generated/masterbot-role-assignments.json"
+REQUIRED_ROLES = {"AI_LEAD", "ROBOT_LEAD", "HUMAN_LEAD", "COLLABORATIVE"}
+
+
+class RoleAssignmentError(ValueError):
+    pass
+
+
+def validate_assignment_registry(payload: dict[str, Any]) -> None:
+    if payload.get("schema") != "dreamco.masterbot_role_assignments.v1":
+        raise RoleAssignmentError("unsupported MasterBot role assignment schema")
+    rows = payload.get("assignments")
+    if not isinstance(rows, list) or len(rows) != 260:
+        raise RoleAssignmentError("role assignment registry must contain exactly 260 assignments")
+    if any(not isinstance(row, dict) for row in rows):
+        raise RoleAssignmentError("every role assignment must be an object")
+    ids = [row.get("assignment_id") for row in rows]
+    if any(not isinstance(value, str) or not value.strip() for value in ids) or len(set(ids)) != 260:
+        raise RoleAssignmentError("role assignment IDs must be 260 unique non-empty strings")
+    by_masterbot: dict[int, set[str]] = {}
+    for row in rows:
+        mid, role = row.get("masterbot_id"), row.get("role_id")
+        if not isinstance(row.get("mapping"), dict):
+            raise RoleAssignmentError("assignment mapping must be an object")
+        if isinstance(mid, bool) or not isinstance(mid, int) or not 1 <= mid <= 65:
+            raise RoleAssignmentError("assignment contains invalid MasterBot identity")
+        if role not in REQUIRED_ROLES:
+            raise RoleAssignmentError("assignment contains unsupported role")
+        by_masterbot.setdefault(mid, set()).add(role)
+        if row.get("runtime_dispatch_enabled") is not False or row.get("sandbox_execution_enabled") is not False:
+            raise RoleAssignmentError("registry-only role assignments cannot enable runtime or sandbox execution")
+        if row.get("model_status") != "TRAINED" and row.get("execution_status") != "BLOCKED_MODEL_NOT_TRAINED":
+            raise RoleAssignmentError("untrained MasterBot role assignment must remain blocked")
+        if row.get("model_status") == "TRAINED" and row.get("execution_status") != "BLOCKED_RUNTIME_AND_SANDBOX_EVIDENCE_MISSING":
+            raise RoleAssignmentError("trained model assignments must remain blocked until runtime and sandbox evidence pass")
+    if set(by_masterbot) != set(range(1, 66)) or any(roles != REQUIRED_ROLES for roles in by_masterbot.values()):
+        raise RoleAssignmentError("every MasterBot must have exactly one assignment for each of the four roles")
+
+
+def load_role_assignment_registry(path: Path = DEFAULT_PATH) -> dict[str, Any]:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    validate_assignment_registry(payload)
+    return payload
+
+
+def list_masterbot_roles(masterbot_id: int, path: Path = DEFAULT_PATH) -> list[dict[str, Any]]:
+    if isinstance(masterbot_id, bool) or not isinstance(masterbot_id, int) or not 1 <= masterbot_id <= 65:
+        raise ValueError("masterbot_id must be between 1 and 65")
+    payload = load_role_assignment_registry(path)
+    return [row for row in payload["assignments"] if row["masterbot_id"] == masterbot_id]
+
+
+def resolve_role_assignment(assignment_id: str, *, require_execution: bool = False,
+                            path: Path = DEFAULT_PATH) -> dict[str, Any]:
+    if not isinstance(assignment_id, str) or not assignment_id.strip():
+        raise ValueError("assignment_id must be a non-empty string")
+    payload = load_role_assignment_registry(path)
+    row = next((x for x in payload["assignments"] if x["assignment_id"] == assignment_id), None)
+    if row is None:
+        raise KeyError(assignment_id)
+    if require_execution and (
+        row.get("execution_status") != "READY"
+        or row.get("runtime_dispatch_enabled") is not True
+        or row.get("sandbox_execution_enabled") is not True
+    ):
+        raise PermissionError("MasterBot role assignment is configured but execution is blocked pending training, runtime, sandbox, and human-approval evidence")
+    return row
