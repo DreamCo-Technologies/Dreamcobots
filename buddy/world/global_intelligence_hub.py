@@ -12,6 +12,9 @@ import math
 import os
 import re
 import sqlite3
+import threading
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
@@ -85,13 +88,53 @@ def haversine_miles(lat1: float, lon1: float, lat2: float, lon2: float) -> float
     a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2) ** 2
     return 2 * radius * math.atan2(math.sqrt(a), math.sqrt(max(0.0, 1 - a)))
 
+_RATE_LIMIT_LOCK = threading.Lock()
+_LAST_PROVIDER_REQUEST: dict[str, float] = {}
+_PROVIDER_MIN_INTERVAL_SECONDS = {
+    "nominatim.openstreetmap.org": 1.0,
+    "overpass-api.de": 1.0,
+    "api.worldbank.org": 0.1,
+    "restcountries.com": 0.1,
+}
+MAX_PROVIDER_RESPONSE_BYTES = 5 * 1024 * 1024
+
+
+def _respect_provider_rate_limit(url: str) -> None:
+    host = urllib.parse.urlsplit(url).hostname or ""
+    interval = _PROVIDER_MIN_INTERVAL_SECONDS.get(host, 0.0)
+    if interval <= 0:
+        return
+    with _RATE_LIMIT_LOCK:
+        now = time.monotonic()
+        wait = interval - (now - _LAST_PROVIDER_REQUEST.get(host, 0.0))
+        if wait > 0:
+            time.sleep(wait)
+        _LAST_PROVIDER_REQUEST[host] = time.monotonic()
+
+
 def _http_json(url: str, timeout: float = 12.0, data: bytes | None = None) -> Any:
     headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
     if data is not None:
         headers["Content-Type"] = "application/x-www-form-urlencoded"
     request = urllib.request.Request(url, data=data, headers=headers)
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        return json.loads(response.read().decode("utf-8"))
+    for attempt in range(3):
+        _respect_provider_rate_limit(url)
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                raw = response.read(MAX_PROVIDER_RESPONSE_BYTES + 1)
+                if len(raw) > MAX_PROVIDER_RESPONSE_BYTES:
+                    raise GlobalHubError("Public data provider response exceeded the 5 MiB limit.")
+                return json.loads(raw.decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            if exc.code not in {429, 500, 502, 503, 504} or attempt == 2:
+                raise
+            retry_after = exc.headers.get("Retry-After") if exc.headers else None
+            try:
+                delay = float(retry_after) if retry_after is not None else 0.5 * (2 ** attempt)
+            except ValueError:
+                delay = 0.5 * (2 ** attempt)
+            time.sleep(min(5.0, max(0.0, delay)))
+    raise OSError("Public data provider request failed after bounded retries.")
 
 class BuddyGlobalIntelligenceHub:
     """Public-data intelligence plus tenant-scoped, consent-gated family circles."""
@@ -326,8 +369,12 @@ class BuddyGlobalIntelligenceHub:
                    "?format=json&mrv=1&per_page=1")
             try:
                 payload = self._fetch(url)
-                rows = payload[1] if isinstance(payload, list) and len(payload) > 1 else []
-                entry = rows[0] if rows else {}
+                rows = (
+                    payload[1]
+                    if isinstance(payload, list) and len(payload) > 1 and isinstance(payload[1], list)
+                    else []
+                )
+                entry = rows[0] if rows and isinstance(rows[0], dict) else {}
                 value, year = entry.get("value"), entry.get("date")
                 quality = assess_observation(
                     value, year, source="World Bank Open Data", source_url=url
@@ -361,7 +408,10 @@ class BuddyGlobalIntelligenceHub:
             "data_quality": summarize_observation_quality(values),
             "note": "Latest available observations; indicator years may differ. Missing values are not imputed.",
         }
-        self._cache_put(cache_key, result, 24)
+        if result["data_quality"]["valid"] == len(WB_INDICATORS):
+            self._cache_put(cache_key, result, 24)
+        elif result["data_quality"]["valid"] > 0:
+            self._cache_put(cache_key, result, 1)
         return result
 
     def find_local_facilities(self, lat: float, lon: float, radius_meters: int = 8000) -> dict[str, Any]:
@@ -377,24 +427,39 @@ class BuddyGlobalIntelligenceHub:
           way["amenity"~"library|hospital|clinic|social_facility|community_centre|bank|police"](around:{radius_meters},{lat},{lon});
         );out center tags 60;'''
         try:
-            payload = self._fetch("https://overpass-api.de/api/interpreter",
-                                  data=urllib.parse.urlencode({"data": query}).encode("utf-8"))
-            elements = payload.get("elements", [])
-        except (OSError, ValueError, TypeError):
+            payload = self._fetch(
+                "https://overpass-api.de/api/interpreter",
+                timeout=25.0,
+                data=urllib.parse.urlencode({"data": query}).encode("utf-8"),
+            )
+            if not isinstance(payload, dict) or not isinstance(payload.get("elements"), list):
+                return {"status": "temporarily_unavailable", "facilities": [], "source": "OpenStreetMap Overpass"}
+            elements = payload["elements"]
+        except (OSError, ValueError, TypeError, GlobalHubError):
             return {"status": "temporarily_unavailable", "facilities": [], "source": "OpenStreetMap Overpass"}
         facilities = []
         for element in elements:
+            if not isinstance(element, dict):
+                continue
             tags = element.get("tags") or {}
+            if not isinstance(tags, dict):
+                continue
             name = tags.get("name")
             if not name:
                 continue
             center = element.get("center") or element
+            if not isinstance(center, dict):
+                continue
+            try:
+                facility_lat, facility_lon = _coordinates(center.get("lat"), center.get("lon"))
+            except (TypeError, ValueError, GlobalHubError):
+                continue
             facilities.append({
-                "name": str(name)[:200], "category": tags.get("amenity", "facility"),
+                "name": str(name)[:200], "category": str(tags.get("amenity", "facility"))[:80],
                 "address": " ".join(filter(None, [tags.get("addr:housenumber"), tags.get("addr:street"),
                                                      tags.get("addr:city")])),
-                "phone": tags.get("phone", ""), "website": tags.get("website", ""),
-                "lat": center.get("lat"), "lon": center.get("lon"),
+                "phone": str(tags.get("phone", ""))[:80], "website": str(tags.get("website", ""))[:500],
+                "lat": facility_lat, "lon": facility_lon,
                 "source": "OpenStreetMap",
             })
         result = {"status": "ok", "count": len(facilities), "facilities": facilities[:50],
