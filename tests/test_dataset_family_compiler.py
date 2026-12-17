@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.compile_dataset_families import compile_families
+from tools.compile_dataset_families import compile_families, main
 
 
 def _row(record_id="r1", domain="programming", prompt="Explain a stack data structure", response="A stack is a last-in, first-out data structure used to manage ordered operations."):
@@ -76,7 +76,15 @@ def test_compiles_only_rights_approved_records_and_is_deterministic(tmp_path):
     assert first["accepted_unique_records"] == 2
     assert first["duplicate_records_skipped"] == 1
     assert first["rejected_records"] == 2
+    assert any(item["record_id"] == "unmapped" and item["source"] == "input.jsonl" and item["line"] == 5 for item in first["rejected_sample"])
     assert first["training_status"] == "NOT_AUTHORIZED_BY_COMPILATION"
+    assert first["quality_summary"]["domain_record_counts"] == {"machine_learning": 1, "programming": 1}
+    assert first["quality_summary"]["divisions_with_records"] == [1]
+    assert 65 in first["quality_summary"]["divisions_without_records"]
+    assert "NOT_ASSIGNED_BY_FAMILY_COMPILER" in first["quality_summary"]["split_policy"]
+    assert len(first["compiler_sha256"]) == 64
+    assert len(first["rights_validator_sha256"]) == 64
+    assert len(first["receipt_sha256"]) == 64
     assert first["output_datasets"] == second["output_datasets"]
     for output in first["output_datasets"]:
         left = (tmp_path / "out1" / output["path"]).read_bytes()
@@ -189,3 +197,156 @@ def test_rejects_unhashable_enum_values_without_crashing(tmp_path):
     assert receipt["rejected_records"] == 2
     assert receipt["rejection_reasons"]["factory_invalid_difficulty"] == 1
     assert receipt["rejection_reasons"]["factory_invalid_authoring_method"] == 1
+
+
+
+def test_content_dedup_preserves_distinct_learning_checks(tmp_path):
+    config = tmp_path / "factory.json"
+    _config(config)
+    source = tmp_path / "input.jsonl"
+    first = _row(record_id="check-a")
+    second = {**_row(record_id="check-b"), "verification_test": "Use a second independent test to validate stack order."}
+    source.write_text("\n".join(json.dumps(row) for row in [first, second]) + "\n", encoding="utf-8")
+    receipt = compile_families([source], tmp_path / "out", config_path=config)
+    assert receipt["accepted_unique_records"] == 2
+    assert receipt["duplicate_records_skipped"] == 0
+
+
+def test_removes_stale_outputs_from_previous_receipt(tmp_path):
+    config = tmp_path / "factory.json"
+    _config(config)
+    source = tmp_path / "input.jsonl"
+    source.write_text(
+        "\n".join([
+            json.dumps(_row()),
+            json.dumps(_row(record_id="ml", domain="machine_learning", prompt="Explain gradient descent")),
+        ]) + "\n",
+        encoding="utf-8",
+    )
+    output_dir = tmp_path / "out"
+    first = compile_families([source], output_dir, config_path=config)
+    stale = output_dir / "ai_machine_learning" / "division-01.jsonl"
+    assert stale.is_file()
+    source.write_text(json.dumps(_row()) + "\n", encoding="utf-8")
+    second = compile_families([source], output_dir, config_path=config)
+    assert second["accepted_unique_records"] == 1
+    assert not stale.exists()
+    assert all(item["path"] != "ai_machine_learning/division-01.jsonl" for item in second["output_datasets"])
+    assert first["accepted_unique_records"] == 2
+
+
+def test_refuses_to_clean_using_unsafe_prior_receipt(tmp_path):
+    config = tmp_path / "factory.json"
+    _config(config)
+    output_dir = tmp_path / "out"
+    output_dir.mkdir()
+    (output_dir / "compile_receipt.json").write_text(json.dumps({
+        "schema": "dreamco.dataset_family_compile_receipt.v1",
+        "output_datasets": [{"path": "../outside.jsonl"}],
+    }), encoding="utf-8")
+    source = tmp_path / "input.jsonl"
+    source.write_text(json.dumps(_row()) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="unsafe cleanup"):
+        compile_families([source], output_dir, config_path=config)
+
+
+
+def test_cli_fails_when_no_eligible_records_exist(tmp_path, monkeypatch):
+    config = tmp_path / "factory.json"
+    _config(config)
+    source = tmp_path / "input.jsonl"
+    source.write_text("{}\n", encoding="utf-8")
+    monkeypatch.setattr("sys.argv", [
+        "compile_dataset_families", "--input", str(source),
+        "--config", str(config), "--output-dir", str(tmp_path / "out"),
+    ])
+    assert main() == 2
+
+
+
+def test_rejects_malformed_factory_configuration(tmp_path):
+    config = tmp_path / "factory.json"
+    config.write_text(json.dumps({
+        "schema": "dreamco.dataset_factory.v1",
+        "families": ["not-an-object"],
+        "record_requirements": ["record_id"],
+    }), encoding="utf-8")
+    source = tmp_path / "input.jsonl"
+    source.write_text("{}\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="each dataset family must be an object"):
+        compile_families([source], tmp_path / "out", config_path=config)
+
+
+def test_rejects_duplicate_domains_inside_one_family(tmp_path):
+    config = tmp_path / "factory.json"
+    _config(config)
+    config_data = json.loads(config.read_text(encoding="utf-8"))
+    config_data["families"][0]["domains"] = ["programming", "programming"]
+    config.write_text(json.dumps(config_data), encoding="utf-8")
+    source = tmp_path / "input.jsonl"
+    source.write_text("{}\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate domains"):
+        compile_families([source], tmp_path / "out", config_path=config)
+
+
+
+def test_identical_content_with_different_rights_provenance_is_not_deduplicated(tmp_path):
+    config = tmp_path / "factory.json"
+    _config(config)
+    source = tmp_path / "input.jsonl"
+    first = _row(record_id="owner-a")
+    second = {
+        **_row(record_id="owner-b"),
+        "source_ref": "dreamco://authored/second-owner",
+        "rights_evidence_ref": "second-owner-approval",
+        "approved_by": "second-owner",
+        "source_sha256": "c" * 64,
+        "source_rights_refs": ["second-owner-approval"],
+    }
+    source.write_text("\\n".join(json.dumps(row) for row in [first, second]) + "\\n", encoding="utf-8")
+    receipt = compile_families([source], tmp_path / "out", config_path=config)
+    assert receipt["accepted_unique_records"] == 2
+    assert receipt["duplicate_records_skipped"] == 0
+
+
+def test_unmapped_record_does_not_reserve_record_id(tmp_path):
+    config = tmp_path / "factory.json"
+    _config(config)
+    source = tmp_path / "input.jsonl"
+    unmapped = _row(record_id="reused-id", domain="not-mapped")
+    valid = _row(record_id="reused-id")
+    source.write_text("\\n".join(json.dumps(row) for row in [unmapped, valid]) + "\\n", encoding="utf-8")
+    receipt = compile_families([source], tmp_path / "out", config_path=config)
+    assert receipt["accepted_unique_records"] == 1
+    assert receipt["rejected_records"] == 1
+    assert receipt["rejection_reasons"]["domain_not_mapped_to_dataset_family"] == 1
+
+
+def test_refuses_symlinked_family_output_directory(tmp_path):
+    config = tmp_path / "factory.json"
+    _config(config)
+    source = tmp_path / "input.jsonl"
+    source.write_text(json.dumps(_row()) + "\\n", encoding="utf-8")
+    output_dir = tmp_path / "out"
+    output_dir.mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    try:
+        (output_dir / "engineering_programming").symlink_to(outside, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("directory symlinks are unavailable on this platform")
+    with pytest.raises(ValueError, match="symlinked directory"):
+        compile_families([source], output_dir, config_path=config)
+    assert list(outside.iterdir()) == []
+
+
+
+def test_malformed_source_kind_is_rejected_without_crashing(tmp_path):
+    config = tmp_path / "factory.json"
+    _config(config)
+    source = tmp_path / "input.jsonl"
+    malformed = {**_row(), "source_kind": ["synthetic"]}
+    source.write_text(json.dumps(malformed) + "\\n", encoding="utf-8")
+    receipt = compile_families([source], tmp_path / "out", config_path=config)
+    assert receipt["accepted_unique_records"] == 0
+    assert receipt["rejection_reasons"]["invalid_source_kind"] == 1

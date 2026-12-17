@@ -48,7 +48,22 @@ def _sha256_bytes(value: bytes) -> str:
 
 
 def _atomic_write(path: Path, content: bytes) -> None:
+    # Refuse symlinked roots, parents, and destinations before creating or
+    # replacing anything. A symlinked family directory could otherwise make
+    # a supposedly contained dataset write escape the configured output root.
+    path = path.absolute()
+    for parent in (path.parent, *path.parent.parents):
+        if parent.is_symlink():
+            raise ValueError(f"refusing to write through symlinked directory: {parent}")
+    if path.is_symlink():
+        raise ValueError(f"refusing to replace symlinked output: {path}")
+    if path.exists() and not path.is_file():
+        raise ValueError(f"refusing to replace non-file output: {path}")
     path.parent.mkdir(parents=True, exist_ok=True)
+    # Recheck after mkdir to catch a pre-existing symlinked component.
+    for parent in (path.parent, *path.parent.parents):
+        if parent.is_symlink():
+            raise ValueError(f"refusing to write through symlinked directory: {parent}")
     fd, temporary = tempfile.mkstemp(prefix=f".{path.name}.", dir=str(path.parent))
     try:
         with os.fdopen(fd, "wb") as stream:
@@ -66,16 +81,23 @@ def _atomic_write(path: Path, content: bytes) -> None:
 
 def load_factory(config_path: Path) -> tuple[dict[str, set[str]], tuple[str, ...]]:
     config = json.loads(config_path.read_text(encoding="utf-8"))
-    if config.get("schema") != "dreamco.dataset_factory.v1":
+    if not isinstance(config, dict) or config.get("schema") != "dreamco.dataset_factory.v1":
         raise ValueError("unsupported dataset factory schema")
+    family_entries = config.get("families")
+    if not isinstance(family_entries, list) or not family_entries:
+        raise ValueError("dataset factory families must be a non-empty list")
     families: dict[str, set[str]] = {}
-    for family in config.get("families", []):
+    for family in family_entries:
+        if not isinstance(family, dict):
+            raise ValueError("each dataset family must be an object")
         family_id = family.get("id")
         domains = family.get("domains")
         if not isinstance(family_id, str) or not _SAFE_FAMILY_ID.fullmatch(family_id) or family_id in families:
             raise ValueError("family IDs must be unique, lowercase path-safe identifiers")
         if not isinstance(domains, list) or not domains or any(not isinstance(x, str) or not x.strip() for x in domains):
             raise ValueError(f"{family_id}: domains must be a non-empty list of strings")
+        if len(domains) != len(set(domains)):
+            raise ValueError(f"{family_id}: duplicate domains are not allowed")
         families[family_id] = set(domains)
     if not families:
         raise ValueError("dataset factory must define at least one family")
@@ -137,8 +159,8 @@ def _validate_factory_record(row: dict[str, Any], required: tuple[str, ...]) -> 
 
 def _read_inputs(
     paths: Iterable[Path], required: tuple[str, ...]
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, str]]]:
-    accepted: list[dict[str, Any]] = []
+) -> tuple[list[tuple[dict[str, Any], str, int]], list[dict[str, Any]], list[dict[str, str]]]:
+    accepted: list[tuple[dict[str, Any], str, int]] = []
     rejected: list[dict[str, Any]] = []
     input_hashes: list[dict[str, str]] = []
     for path in sorted({p.resolve() for p in paths}, key=lambda p: str(p)):
@@ -183,7 +205,7 @@ def _read_inputs(
                     "reasons": sorted(set(errors)),
                 })
                 continue
-            accepted.append(dict(row))
+            accepted.append((dict(row), path.name, line_number))
     return accepted, rejected, sorted(input_hashes, key=lambda item: (item["name"], item["sha256"]))
 
 
@@ -196,6 +218,23 @@ def compile_families(
     """Compile fully approved records into family/division JSONL without granting rights."""
     families, required = load_factory(config_path)
     records, rejected, input_hashes = _read_inputs(input_paths, required)
+    previous_paths: set[Path] = set()
+    previous_receipt_path = output_dir / "compile_receipt.json"
+    if previous_receipt_path.is_symlink():
+        raise ValueError("existing compile receipt is a symlink; refusing unsafe cleanup")
+    if previous_receipt_path.is_file():
+        try:
+            previous_receipt = json.loads(previous_receipt_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise ValueError("existing compile receipt is unreadable; refusing unsafe cleanup") from exc
+        if not isinstance(previous_receipt, dict) or previous_receipt.get("schema") != "dreamco.dataset_family_compile_receipt.v1" or not isinstance(previous_receipt.get("output_datasets"), list):
+            raise ValueError("existing compile receipt has an unsupported shape; refusing unsafe cleanup")
+        for item in previous_receipt["output_datasets"]:
+            raw_path = item.get("path") if isinstance(item, dict) else None
+            relative = Path(raw_path) if isinstance(raw_path, str) else Path("/")
+            if relative.is_absolute() or len(relative.parts) != 2 or ".." in relative.parts or relative.parts[0] not in families or not re.fullmatch(r"division-[0-9]{2,}.jsonl", relative.name):
+                raise ValueError("existing compile receipt contains an unsafe output path; refusing cleanup")
+            previous_paths.add(relative)
     family_for_domain: dict[str, str] = {}
     for family_id, domains in families.items():
         for domain in domains:
@@ -207,26 +246,50 @@ def compile_families(
     seen_content: set[str] = set()
     seen_record_ids: set[str] = set()
     duplicate_count = 0
-    for row in records:
+    for row, source_name, source_line in records:
         record_id = row["record_id"]
         if record_id in seen_record_ids:
             rejected.append({
-                "source": "validated_input", "line": 0, "record_id": record_id,
+                "source": source_name, "line": source_line, "record_id": record_id,
                 "reasons": ["duplicate_record_id"],
             })
             continue
-        seen_record_ids.add(record_id)
         family_id = family_for_domain.get(row["domain"])
         if family_id is None:
             rejected.append({
-                "source": "validated_input", "line": 0, "record_id": record_id,
+                "source": source_name, "line": source_line, "record_id": record_id,
                 "reasons": ["domain_not_mapped_to_dataset_family"],
             })
             continue
+        # A rejected/unmapped record must not reserve an ID and suppress a
+        # later valid record with the same identifier.
+        seen_record_ids.add(record_id)
         identity = {
-            "family_id": family_id, "domain": row["domain"],
+            # Keep rights and provenance in the deduplication key. Identical
+            # educational text from different owners or licenses is not the
+            # same governed training record.
+            "family_id": family_id,
+            "domain": row["domain"],
             "division_id": row["division_id"],
-            "prompt": row["prompt"].strip(), "response": row["response"].strip(),
+            "learning_objective": row["learning_objective"].strip(),
+            "difficulty": row["difficulty"],
+            "prompt": row["prompt"].strip(),
+            "response": row["response"].strip(),
+            "original_prompt": row["original_prompt"].strip(),
+            "original_completion": row["original_completion"].strip(),
+            "verification_test": row["verification_test"].strip(),
+            "source_kind": row.get("source_kind"),
+            "source_ref": row.get("source_ref"),
+            "rights_status": row.get("rights_status"),
+            "training_permission": row.get("training_permission"),
+            "ai_training_allowed": row.get("ai_training_allowed"),
+            "rights_evidence_ref": row.get("rights_evidence_ref"),
+            "approved_by": row.get("approved_by"),
+            "source_sha256": row.get("source_sha256"),
+            "source_rights_refs": sorted(row.get("source_rights_refs", [])),
+            "commercial_use_permission": row.get("commercial_use_permission"),
+            "authoring_method": row.get("authoring_method"),
+            "reviewer_identity": row.get("reviewer_identity"),
         }
         digest = _sha256_bytes(_canonical_bytes(identity))
         if digest in seen_content:
@@ -248,15 +311,52 @@ def compile_families(
             "sha256": _sha256_bytes(payload),
         })
 
+    current_paths = {Path(item["path"]) for item in outputs}
+    for stale_path in previous_paths - current_paths:
+        stale_file = output_dir / stale_path
+        if stale_file.is_symlink() or stale_file.parent.is_symlink():
+            raise ValueError(f"refusing to remove symlinked prior output path: {stale_path.as_posix()}")
+        if stale_file.exists():
+            if not stale_file.is_file():
+                raise ValueError(f"refusing to remove non-file prior output: {stale_path.as_posix()}")
+            stale_file.unlink()
+            try:
+                stale_file.parent.rmdir()
+            except OSError:
+                pass
+
     rejection_counts = Counter(reason for item in rejected for reason in item["reasons"])
+    compiled_rows = [row for rows in buckets.values() for row in rows]
+    configured_domains = sorted({domain for domains in families.values() for domain in domains})
+    populated_domains = sorted({row["domain"] for row in compiled_rows})
+    populated_divisions = sorted({row["division_id"] for row in compiled_rows})
+    quality_summary = {
+        "domain_record_counts": dict(sorted(Counter(row["domain"] for row in compiled_rows).items())),
+        "division_record_counts": dict(sorted(Counter(str(row["division_id"]) for row in compiled_rows).items(), key=lambda item: int(item[0]))),
+        "difficulty_record_counts": dict(sorted(Counter(row["difficulty"] for row in compiled_rows).items())),
+        "source_kind_record_counts": dict(sorted(Counter(str(row.get("source_kind", "UNKNOWN")) for row in compiled_rows).items())),
+        "commercial_use_permission_counts": {
+            "allowed": sum(row.get("commercial_use_permission") is True for row in compiled_rows),
+            "not_allowed": sum(row.get("commercial_use_permission") is False for row in compiled_rows),
+        },
+        "configured_domain_count": len(configured_domains),
+        "domains_with_records": populated_domains,
+        "domains_without_records": sorted(set(configured_domains) - set(populated_domains)),
+        "divisions_with_records": populated_divisions,
+        "divisions_without_records": sorted(set(range(1, 66)) - set(populated_divisions)),
+        "split_policy": "NOT_ASSIGNED_BY_FAMILY_COMPILER; downstream training must create and verify separate train/validation/holdout splits.",
+    }
     receipt = {
         "schema": "dreamco.dataset_family_compile_receipt.v1",
         "compiler": "tools/compile_dataset_families.py",
+        "compiler_sha256": _sha256_bytes(Path(__file__).read_bytes()),
+        "rights_validator_sha256": _sha256_bytes((ROOT / "tools" / "build_training_dataset.py").read_bytes()),
         "config_sha256": _sha256_bytes(config_path.read_bytes()),
         "input_files": input_hashes,
         "families_defined": len(families),
         "families_with_output": len({item["family_id"] for item in outputs}),
         "output_datasets": outputs,
+        "quality_summary": quality_summary,
         "accepted_unique_records": sum(item["records"] for item in outputs),
         "duplicate_records_skipped": duplicate_count,
         "rejected_records": len(rejected),
@@ -265,6 +365,7 @@ def compile_families(
         "rights_boundary": "Only records passing both the factory record contract and existing training-record rights validator are emitted. Compilation does not grant rights, sign approvals, authorize weight updates, or establish mastery.",
         "training_status": "NOT_AUTHORIZED_BY_COMPILATION",
     }
+    receipt["receipt_hash_scope"] = "SHA-256 of canonical receipt JSON before receipt_sha256 is added."
     receipt_bytes = _canonical_bytes(receipt)
     receipt["receipt_sha256"] = _sha256_bytes(receipt_bytes)
     _atomic_write(output_dir / "compile_receipt.json", _canonical_bytes(receipt))
@@ -284,7 +385,7 @@ def main() -> int:
         "rejected_records": receipt["rejected_records"],
         "training_status": receipt["training_status"],
     }, sort_keys=True))
-    return 0
+    return 2 if receipt["accepted_unique_records"] == 0 else 0
 
 
 if __name__ == "__main__":

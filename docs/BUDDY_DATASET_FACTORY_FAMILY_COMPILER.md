@@ -29,14 +29,29 @@ rejected rather than silently weakening validation.
 ## Outputs
 
 - One JSONL file per populated family and division.
-- `compile_receipt.json` with input/config/output hashes, counts, duplicate
-  suppression, rejection reasons, and a truthful training-status boundary.
+- `compile_receipt.json` with input/config/output hashes, exact compiler and
+  rights-validator hashes, counts, duplicate suppression, rejection reasons,
+  and a truthful training-status boundary.
 - No empty placeholder datasets are emitted.
 
 The compiler is deterministic for identical input bytes and configuration.
-It does not put wall-clock timestamps into outputs or receipts. Content
-identity is based on family, domain, division, prompt, and response, so
-identical examples are deduplicated even if their record IDs differ.
+It does not put wall-clock timestamps into outputs or receipts. Content identity includes family, domain, division, learning objective,
+difficulty, prompt/completion, verification test, and rights/provenance
+attributes (source kind/reference, owner evidence, source hash, permissions,
+rights references, authoring method, and reviewer). Identical educational
+text with different ownership or licensing evidence is therefore retained as
+separate governed records. An unmapped/rejected record does not reserve its
+record ID and suppress a later valid record. Recompilation removes stale files only when they are explicitly listed
+in a prior compiler receipt with validated in-family paths; untracked files
+are never swept. Rejection entries retain the source filename and input line.
+The CLI exits nonzero when no eligible records remain, while still writing the
+receipt for diagnosis. The receipt hash scope is explicitly recorded and covers the canonical receipt
+before its own hash field is added. The receipt also reports per-domain,
+per-division, difficulty, source-kind, and commercial-permission counts;
+configured domains and divisions without records are explicit. It does not
+silently imply full fleet coverage. The compiler does not assign train,
+validation, or holdout splits; downstream training must create and verify
+separate leakage-resistant splits.
 
 ## Data-quality and governance checks
 
@@ -51,9 +66,12 @@ false value does not block non-commercial training, and this compiler never
 asserts commercial rights.
 
 The compiler preserves the original record fields and adds a deterministic
-content identity. It does not claim that the declared content hash is a
-cryptographic signature or independently prove the accuracy of source
-attestations. Human review and signature verification remain separate gates.
+content identity. Output writes reject symlinked destination paths and
+symlinked parent directories to prevent family output from escaping the
+configured output directory. Malformed JSON enum values are rejected rather
+than allowed to crash validation. It does not claim that the declared content
+hash is a cryptographic signature or independently prove the accuracy of
+source attestations. Human review and signature verification remain separate gates.
 
 ## Rights and training boundary
 
