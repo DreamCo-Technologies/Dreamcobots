@@ -607,10 +607,13 @@ class BuddyGlobalIntelligenceHub:
                           "Share itinerary only with people who have explicitly opted into the safety circle."],
             "booking_status": "not_booked", "live_prices_checked": False,
         }
-        trip_id = "trip-" + hashlib.sha256(f"{tenant_id}:{user_id}:{destination}:{start_date}".encode()).hexdigest()[:16]
+        # Every itinerary gets a distinct opaque identifier. A deterministic
+        # destination/date key silently overwrote a prior plan when the same
+        # owner planned the same destination with different dates or budgets.
+        trip_id = "trip-" + uuid.uuid4().hex[:24]
         plan_envelope = self._seal_private_data(plan)
         with self._db() as db:
-            db.execute("""INSERT OR REPLACE INTO trip_itineraries_secure
+            db.execute("""INSERT INTO trip_itineraries_secure
                 (tenant_id,user_id,trip_id,plan_envelope,created_at) VALUES(?,?,?,?,?)""",
                 (tenant_id, user_id, trip_id, plan_envelope, _utc_now()))
         return {"trip_id": trip_id, "itinerary": plan}
