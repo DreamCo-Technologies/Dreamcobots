@@ -220,11 +220,6 @@ class BuddyGlobalIntelligenceHub:
                     FOREIGN KEY(tenant_id, circle_id) REFERENCES family_circles(tenant_id, circle_id)
                     ON DELETE CASCADE
                 );
-                CREATE TABLE IF NOT EXISTS circle_geofence_state(
-                    tenant_id TEXT NOT NULL, circle_id TEXT NOT NULL, member_id TEXT NOT NULL,
-                    fence_id TEXT NOT NULL, is_inside INTEGER NOT NULL, updated_at TEXT NOT NULL,
-                    PRIMARY KEY(tenant_id, circle_id, member_id, fence_id)
-                );
                 CREATE TABLE IF NOT EXISTS circle_audit(
                     audit_id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_id TEXT NOT NULL,
                     circle_id TEXT NOT NULL, actor_user_id TEXT NOT NULL, member_id TEXT,
@@ -244,7 +239,7 @@ class BuddyGlobalIntelligenceHub:
                 battery_pct=NULL,sos_active=0,updated_at=NULL WHERE location_envelope IS NULL""")
             db.execute("""UPDATE circle_geofences SET center_lat=0.0,center_lon=0.0
                 WHERE center_envelope IS NULL""")
-            db.execute("DELETE FROM circle_geofence_state")
+            db.execute("DROP TABLE IF EXISTS circle_geofence_state")
 
     def _seal_location(self, payload: dict[str, Any]) -> str:
         if not isinstance(payload, dict):
@@ -593,8 +588,6 @@ class BuddyGlobalIntelligenceHub:
                 (now, tenant_id, circle_id, member_id, member_user_id))
             if cur.rowcount != 1:
                 raise PermissionError("Only the invited member can revoke their own location-sharing consent.")
-            db.execute("DELETE FROM circle_geofence_state WHERE tenant_id=? AND circle_id=? AND member_id=?",
-                       (tenant_id, circle_id, member_id))
             db.execute("INSERT INTO circle_audit(tenant_id,circle_id,actor_user_id,member_id,event_type,created_at) VALUES(?,?,?,?,?,?)",
                        (tenant_id, circle_id, member_user_id, member_id, "consent_revoked_and_location_cleared", now))
         return {"status": "consent_revoked", "member_id": member_id, "location_cleared": True}
@@ -626,6 +619,8 @@ class BuddyGlobalIntelligenceHub:
             raise GlobalHubError("battery_pct must be an integer from 0 to 100.")
         if type(sos_active) is not bool:
             raise GlobalHubError("sos_active must be boolean.")
+        if not isinstance(city, str):
+            raise GlobalHubError("city must be text.")
         city = city.strip()[:120]
         now = _utc_now()
         with self._db() as db:
@@ -645,10 +640,14 @@ class BuddyGlobalIntelligenceHub:
                 WHERE tenant_id=? AND circle_id=? AND member_id=?""",
                 (location_envelope, tenant_id, circle_id, member_id))
             alerts = []
-            if sos_active:
+            previous_sos = bool(previous_location.get("sos_active", False)) if previous_location else False
+            previous_battery = previous_location.get("battery_pct") if previous_location else None
+            if sos_active and not previous_sos:
                 alerts.append({"type": "SOS_EMERGENCY", "member": member["display_name"],
                                "message": "A circle member has activated SOS. Contact local emergency services if needed."})
-            if battery_pct is not None and battery_pct <= 15:
+            if battery_pct is not None and battery_pct <= 15 and (
+                previous_battery is None or previous_battery > 15
+            ):
                 alerts.append({"type": "LOW_BATTERY", "member": member["display_name"], "battery_pct": battery_pct})
             fences = db.execute("""SELECT fence_id,label,radius_miles,center_envelope
                 FROM circle_geofences WHERE tenant_id=? AND circle_id=?""",
