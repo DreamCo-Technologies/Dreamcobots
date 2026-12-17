@@ -218,3 +218,59 @@ def test_record_triage_marker_does_not_mark_retryable_main_advance(monkeypatch) 
     )
     assert calls == []
 
+
+def test_format_python_files_runs_ruff_and_black_only_for_changed_python_files(
+    monkeypatch, tmp_path
+) -> None:
+    (tmp_path / "src").mkdir()
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "src" / "app.py").write_text("value=1\\n", encoding="utf-8")
+    (tmp_path / "tests" / "test_app.py").write_text("def test_value():\\n    assert True\\n", encoding="utf-8")
+    calls = []
+
+    def fake_run(command, **kwargs):
+        calls.append((command, kwargs))
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr(buddy_pr_healer.subprocess, "run", fake_run)
+    passed, output = buddy_pr_healer.format_python_files(
+        tmp_path, ["src/app.py", "README.md", "tests/test_app.py", "missing.py"]
+    )
+
+    expected_files = ["src/app.py", "tests/test_app.py"]
+    assert passed
+    assert [call[0] for call in calls] == [
+        ["ruff", "format", *expected_files],
+        ["ruff", "check", "--fix", *expected_files],
+        ["ruff", "check", *expected_files],
+        ["black", "--check", *expected_files],
+    ]
+
+
+def test_format_python_files_fails_closed_on_formatter_error(monkeypatch, tmp_path) -> None:
+    (tmp_path / "broken.py").write_text("value=1\\n", encoding="utf-8")
+    calls = []
+
+    def fake_run(command, **kwargs):
+        calls.append(command)
+        return subprocess.CompletedProcess(command, 1, "", "formatter failed")
+
+    monkeypatch.setattr(buddy_pr_healer.subprocess, "run", fake_run)
+    passed, output = buddy_pr_healer.format_python_files(tmp_path, ["broken.py"])
+
+    assert not passed
+    assert len(calls) == 1
+    assert "ruff failed" in output
+
+
+def test_format_python_files_skips_non_python_changes(monkeypatch, tmp_path) -> None:
+    calls = []
+    monkeypatch.setattr(
+        buddy_pr_healer.subprocess,
+        "run",
+        lambda *args, **kwargs: calls.append((args, kwargs)),
+    )
+    passed, output = buddy_pr_healer.format_python_files(tmp_path, ["README.md", "src/app.ts"])
+    assert passed
+    assert calls == []
+
