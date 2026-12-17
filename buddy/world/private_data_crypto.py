@@ -56,8 +56,8 @@ class AeadPrivateDataCodec:
             encoded_keys = json.loads(raw_keyring)
         except json.JSONDecodeError as exc:
             raise PrivateDataCryptoError("Private-data keyring environment value is invalid JSON.") from exc
-        if not isinstance(encoded_keys, dict):
-            raise PrivateDataCryptoError("Private-data keyring must be a JSON object.")
+        if not isinstance(encoded_keys, dict) or not 1 <= len(encoded_keys) <= 8:
+            raise PrivateDataCryptoError("Private-data keyring must contain between one and eight keys.")
         keys: dict[str, bytes] = {}
         for key_id, encoded in encoded_keys.items():
             if not isinstance(encoded, str):
@@ -82,6 +82,8 @@ class AeadPrivateDataCodec:
             ).encode("utf-8")
         except (TypeError, ValueError, RecursionError) as exc:
             raise PrivateDataCryptoError("Private payload must contain finite JSON-compatible values.") from exc
+        if len(plaintext) > 12_000:
+            raise PrivateDataCryptoError("Private payload exceeds the 12 KiB plaintext limit.")
         key_id = self.active_key_id
         nonce = os.urandom(NONCE_BYTES)
         ciphertext = AESGCM(self._keys[key_id]).encrypt(nonce, plaintext, self._aad(key_id))
