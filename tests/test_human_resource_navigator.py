@@ -19,7 +19,7 @@ def test_canonical_registry_loads_unique_https_sources():
     rows = load_source_catalog(
         ROOT / "config/watchtower/civic-opportunity-sources.json"
     )
-    assert len(rows) >= 80
+    assert len(rows) >= 83
     source_ids = {row["source_id"] for row in rows}
     assert len(source_ids) == len(rows)
     assert {
@@ -33,6 +33,9 @@ def test_canonical_registry_loads_unique_https_sources():
         "investor-gov-professional-check",
         "finra-brokercheck",
         "sec-adviser-iapd",
+        "samhsa-mental-health-helplines",
+        "healthcare-gov-marketplace",
+        "wi-badgercare-plus",
     } <= source_ids
     assert all(row["url"].startswith("https://") for row in rows)
 
@@ -252,3 +255,23 @@ def test_investor_and_crowdfunding_paths_include_official_safety_sources():
     assert "investor-gov-professional-check" in credit_ids
     assert "finra-brokercheck" in credit_ids
     assert "sec-adviser-iapd" in credit_ids
+
+
+
+def test_healthcare_and_crisis_needs_surface_official_support():
+    healthcare = discover_resources(
+        need="healthcare",
+        state_code="WI",
+    )
+    emergency = discover_resources(need="emergency")
+
+    healthcare_ids = {
+        row["source_id"] for row in healthcare["matched_sources"]
+    }
+    emergency_ids = {
+        row["source_id"] for row in emergency["matched_sources"]
+    }
+
+    assert "healthcare-gov-marketplace" in healthcare_ids
+    assert "wi-badgercare-plus" in healthcare_ids
+    assert "samhsa-mental-health-helplines" in emergency_ids
