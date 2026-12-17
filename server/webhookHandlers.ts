@@ -68,6 +68,20 @@ export class WebhookHandlers {
           )
           ON CONFLICT (provider_event_id) DO NOTHING
         `);
+        if (eventStatus === 'reconciliation_exception') {
+          await db.execute(sql`
+            INSERT INTO sales_action_reconciliation_exceptions (
+              provider, provider_event_id, event_type, packet_id, opportunity_id,
+              livemode, reason, evidence
+            ) VALUES (
+              'stripe', ${event.id}, ${event.type}, ${packetId}::uuid,
+              ${typeof sale.packet?.opportunityId === 'string' ? sale.packet.opportunityId : null},
+              ${event.livemode}, 'Signed payment event did not reconcile to the approved packet amount/currency or paid state',
+              ${JSON.stringify({ stripeObjectId: object.id, amount, currency, paid })}::jsonb
+            )
+            ON CONFLICT (provider_event_id) DO NOTHING
+          `);
+        }
         if (matches) {
           await db.execute(sql`
             UPDATE sales_action_packets
@@ -104,6 +118,7 @@ export class WebhookHandlers {
           JOIN sales_action_events e ON e.packet_id = p.id
           WHERE e.provider = 'stripe'
             AND e.event_status = 'verified_payment'
+            AND e.event_type = 'payment_intent.succeeded'
             AND e.evidence->>'stripeObjectId' = ${paymentIntentId}
           ORDER BY e.created_at DESC
           LIMIT 1
