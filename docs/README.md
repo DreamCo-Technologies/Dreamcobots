@@ -89,7 +89,7 @@ The current tracked tree contains **2,062 Markdown/MDX files**. The current path
 | `stages/` | 6 | Stage-oriented system documentation |
 | `money_os/` | 6 | Money OS documentation |
 | `benchmarks/` | 6 | Benchmark descriptions and evaluation material |
-| Other existing locations | 41 | Root guides, policies, evidence, integrations, schemas and smaller subsystems |
+| Other existing locations | 49 | Root guides, policies, evidence, integrations, schemas and smaller subsystems |
 
 The table above reflects the current requirements-audit group counts. The category index and knowledge catalog remain historical until their owning generator is refreshed; the 2,062-path audit is an inventory, not evidence that every document has been read or implemented. The consolidated core handbook is an additional verbatim compilation of ten owner/engineering source documents; the originals remain unchanged.
 
