@@ -46,7 +46,7 @@
 body[data-buddy-shell="fullscreen_focus"] .buddy-simple-shell { width:min(980px,calc(100% - 28px)); padding-top:30px; }
 body[data-buddy-shell="large_print"] { font-size:1.15rem; }
 body[data-buddy-shell="large_print"] #buddy-input { min-height:150px; font-size:1.15rem; }
-body[data-buddy-shell="terminal"] .buddy-simple-home,body[data-buddy-shell="ticker"] .buddy-simple-home { font-family:ui-monospace,monospace; }
+body[data-buddy-shell="terminal"],body[data-buddy-shell="ticker"] { font-family:ui-monospace,monospace; }
 body[data-buddy-shell="split_50_50"] .buddy-simple-shell,body[data-buddy-shell="reader_split"] .buddy-simple-shell,body[data-buddy-shell="mirror_split"] .buddy-simple-shell { width:min(1180px,calc(100% - 28px)); }
 body[data-buddy-shell="hud_radial"] .buddy-welcome-icon,body[data-buddy-shell="orbital"] .buddy-welcome-icon,body[data-buddy-shell="crystal"] .buddy-welcome-icon { border-radius:50%; box-shadow:0 0 42px var(--buddy-ui-accent); }
 body[data-buddy-shell="push_to_talk"] #buddy-input,body[data-buddy-shell="car_dashboard"] #buddy-input { min-height:120px; font-size:1.15rem; }
