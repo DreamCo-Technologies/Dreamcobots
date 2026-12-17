@@ -76,6 +76,7 @@ def test_compiles_only_rights_approved_records_and_is_deterministic(tmp_path):
     assert first["accepted_unique_records"] == 2
     assert first["duplicate_records_skipped"] == 1
     assert first["rejected_records"] == 2
+    assert any(item["record_id"] == "unmapped" and item["source"] == "input.jsonl" and item["line"] == 5 for item in first["rejected_sample"])
     assert first["training_status"] == "NOT_AUTHORIZED_BY_COMPILATION"
     assert first["output_datasets"] == second["output_datasets"]
     for output in first["output_datasets"]:
@@ -189,3 +190,54 @@ def test_rejects_unhashable_enum_values_without_crashing(tmp_path):
     assert receipt["rejected_records"] == 2
     assert receipt["rejection_reasons"]["factory_invalid_difficulty"] == 1
     assert receipt["rejection_reasons"]["factory_invalid_authoring_method"] == 1
+
+
+
+def test_content_dedup_preserves_distinct_learning_checks(tmp_path):
+    config = tmp_path / "factory.json"
+    _config(config)
+    source = tmp_path / "input.jsonl"
+    first = _row(record_id="check-a")
+    second = {**_row(record_id="check-b"), "verification_test": "Use a second independent test to validate stack order."}
+    source.write_text("\n".join(json.dumps(row) for row in [first, second]) + "\n", encoding="utf-8")
+    receipt = compile_families([source], tmp_path / "out", config_path=config)
+    assert receipt["accepted_unique_records"] == 2
+    assert receipt["duplicate_records_skipped"] == 0
+
+
+def test_removes_stale_outputs_from_previous_receipt(tmp_path):
+    config = tmp_path / "factory.json"
+    _config(config)
+    source = tmp_path / "input.jsonl"
+    source.write_text(
+        "\n".join([
+            json.dumps(_row()),
+            json.dumps(_row(record_id="ml", domain="machine_learning", prompt="Explain gradient descent")),
+        ]) + "\n",
+        encoding="utf-8",
+    )
+    output_dir = tmp_path / "out"
+    first = compile_families([source], output_dir, config_path=config)
+    stale = output_dir / "ai_machine_learning" / "division-01.jsonl"
+    assert stale.is_file()
+    source.write_text(json.dumps(_row()) + "\n", encoding="utf-8")
+    second = compile_families([source], output_dir, config_path=config)
+    assert second["accepted_unique_records"] == 1
+    assert not stale.exists()
+    assert all(item["path"] != "ai_machine_learning/division-01.jsonl" for item in second["output_datasets"])
+    assert first["accepted_unique_records"] == 2
+
+
+def test_refuses_to_clean_using_unsafe_prior_receipt(tmp_path):
+    config = tmp_path / "factory.json"
+    _config(config)
+    output_dir = tmp_path / "out"
+    output_dir.mkdir()
+    (output_dir / "compile_receipt.json").write_text(json.dumps({
+        "schema": "dreamco.dataset_family_compile_receipt.v1",
+        "output_datasets": [{"path": "../outside.jsonl"}],
+    }), encoding="utf-8")
+    source = tmp_path / "input.jsonl"
+    source.write_text(json.dumps(_row()) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="unsafe cleanup"):
+        compile_families([source], output_dir, config_path=config)
