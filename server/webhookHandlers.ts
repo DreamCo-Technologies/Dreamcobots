@@ -85,6 +85,61 @@ export class WebhookHandlers {
         }
       }
     }
+
+    // Signed Stripe refund events update the same immutable settlement ledger.
+    // amount_refunded is cumulative for a Charge, so consumers must use MAX per
+    // packet rather than summing successive charge.refunded snapshots.
+    if (event.type === 'charge.refunded') {
+      const paymentIntentId = typeof object.payment_intent === 'string'
+        ? object.payment_intent
+        : typeof object.payment_intent?.id === 'string'
+          ? object.payment_intent.id
+          : null;
+      const refundedMinor = Number(object.amount_refunded);
+      const refundCurrency = typeof object.currency === 'string' ? object.currency.toUpperCase() : '';
+      if (paymentIntentId && Number.isSafeInteger(refundedMinor) && refundedMinor > 0 && refundCurrency) {
+        const refundPacketResult = await db.execute(sql`
+          SELECT p.id, p.total_amount_minor, p.currency, p.packet
+          FROM sales_action_packets p
+          JOIN sales_action_events e ON e.packet_id = p.id
+          WHERE e.provider = 'stripe'
+            AND e.event_status = 'verified_payment'
+            AND e.evidence->>'stripeObjectId' = ${paymentIntentId}
+          ORDER BY e.created_at DESC
+          LIMIT 1
+        `);
+        const refundPacket = refundPacketResult.rows[0] as {
+          id: string; total_amount_minor: number | string; currency: string; packet?: Record<string, unknown>;
+        } | undefined;
+        if (refundPacket && refundPacket.currency.toUpperCase() === refundCurrency) {
+          await db.execute(sql`
+            INSERT INTO sales_action_events (
+              packet_id, provider, provider_event_id, event_type, event_status,
+              amount_minor, currency, livemode, evidence
+            ) VALUES (
+              ${refundPacket.id}::uuid, 'stripe', ${event.id}, ${event.type},
+              'refund_verified', ${refundedMinor}, ${refundCurrency}, ${event.livemode},
+              ${JSON.stringify({
+                stripeObjectId: object.id,
+                paymentIntentId,
+                amountRefundedCumulative: refundedMinor,
+                opportunityId: typeof refundPacket.packet?.opportunityId === 'string' ? refundPacket.packet.opportunityId : null,
+                eventCreated: event.created,
+              })}::jsonb
+            )
+            ON CONFLICT (provider_event_id) DO NOTHING
+          `);
+          const fullRefund = refundedMinor >= Number(refundPacket.total_amount_minor);
+          await db.execute(sql`
+            UPDATE sales_action_packets
+            SET payment_status = ${fullRefund ? 'refunded' : 'partially_refunded'},
+                updated_at = NOW()
+            WHERE id = ${refundPacket.id}::uuid
+              AND payment_status IN ('settled', 'partially_refunded', 'refunded')
+          `);
+        }
+      }
+    }
     return event;
   }
 }
