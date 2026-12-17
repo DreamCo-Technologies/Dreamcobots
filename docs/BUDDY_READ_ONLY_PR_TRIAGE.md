@@ -11,7 +11,7 @@ This is the first, read-only stage of the Buddy PR catch-up workflow. It invento
 - Captures exact PR head/base SHAs, main SHA, base branch, mergeability state, check-run outcomes, legacy commit-status contexts, and ahead/behind counts.
 - Separates failed, pending, skipped/neutral, no-check, behind-main, non-main-base, conflict, and incomplete-inspection states.
 - Redacts common credential and contact-identifier patterns from PR titles and API error summaries.
-- Uses only the standard library and the read-only GitHub Actions token.
+- Uses only the standard library and the read-only GitHub Actions token. Regression tests reject literal backslashes before GitHub expression markers so the token, repository, concurrency key, input limit, and artifact name resolve correctly.
 
 ## Explicitly not done
 
