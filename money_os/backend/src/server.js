@@ -239,7 +239,12 @@ app.get('/api/opportunities', requireApiAuth, rateLimit, async (req, res, next) 
       if (item.source_type !== 'grants_gov') return true;
       if (!['open', 'rolling'].includes(item.status) || item.eligibility_status !== 'source_listed') return false;
       return item.eligibility_tags?.includes('unrestricted') || item.eligibility_tags?.some(tag => verifiedTags.includes(tag));
-    }).map(item => item.source_type === 'grants_gov' ? { ...item, eligibility_match: true } : item);
+    }).map(item => item.source_type === 'grants_gov' ? {
+      ...item,
+      eligibility_match: true,
+      eligibility_match_status: 'applicant_type_match_detailed_review_required',
+      eligibility_match_basis: 'Grants.gov applicant-type code matches the server-verified profile; review the full official notice for additional requirements before applying.'
+    } : item);
     const matched = await runOpportunityBridge({ operation: 'match_roles_batch', items: eligible.map(item => ({ title: item.title || '', description: item.description || '' })) });
     const attributions = [...new Set(eligible.map(item => item.attribution).filter(Boolean))];
     res.json({
