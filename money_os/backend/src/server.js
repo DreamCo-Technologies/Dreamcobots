@@ -1,7 +1,6 @@
-import crypto from 'node:crypto';
 import express from 'express';
 import { mkdir, access, readFile, writeFile, rename, unlink } from 'node:fs/promises';
-import { randomUUID } from 'node:crypto';
+import crypto, { randomUUID } from 'node:crypto';
 import { checkPaymentLedgerReadiness, listVerifiedSettledReceipts, closePaymentLedgerPool } from './payment-reconciliation.js';
 import { dirname, join, resolve } from 'node:path';
 import { listOpportunities, runDiscovery } from './opportunity-engine.js';
