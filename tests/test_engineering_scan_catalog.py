@@ -45,7 +45,7 @@ class EngineeringScanCatalogTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "inside.txt").write_text("ok", encoding="utf-8")
-            outside = root.parent / "outside-engineering-scan-test.txt"
+            outside = root.parent / f"{root.name}-outside-engineering-scan-test.txt"
             outside.write_text("outside", encoding="utf-8")
             try:
                 with self.assertRaises(ValueError):
