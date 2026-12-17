@@ -333,6 +333,11 @@ def test_private_data_key_rotation_reencrypts_locations_fences_and_trips(hub):
     assert trip_envelope.startswith("enc:v1:test-v2:")
     assert rotated_hub.get_circle_status("tenant-a", "owner-a", cid)["members"][0]["last_city"] == "Janesville"
     assert rotated_hub.get_travel_plan("tenant-a", "owner-a", trip["trip_id"]) == trip
+    assert rotated_hub.private_data_key_usage() == {
+        "locations": {"test-v2": 1},
+        "geofences": {"test-v2": 1},
+        "itineraries": {"test-v2": 1},
+    }
 
 
 def test_private_data_rotation_rolls_back_if_old_key_is_missing(hub):
