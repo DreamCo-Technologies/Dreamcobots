@@ -16,7 +16,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 # Only aggregators whose records can be cross-checked against official source
 # references are accepted. Additions require code review and source verification.
 OFFICIAL_PROVIDER_DOMAINS = {
-    "open-meteo": "open-meteo.com", "aws": "aws.amazon.com", "google-cloud": "cloud.google.com",
+    "open-meteo": "open-meteo.com", "noaa-weather": "weather.gov", "aws": "aws.amazon.com", "google-cloud": "cloud.google.com",
     "microsoft-azure": "azure.microsoft.com", "cloudflare": "cloudflare.com", "confluent": "confluent.io",
     "pinecone": "pinecone.io", "algolia": "algolia.com", "elevenlabs": "elevenlabs.io",
     "jetbrains": "jetbrains.com", "twilio": "twilio.com", "sovereign-tech-fund": "sovereign.tech",
@@ -174,6 +174,10 @@ def validate_free_resource(resource: dict[str, Any]) -> list[str]:
         errors.append("status must be open, rolling, closed, or unverified")
     if not isinstance(resource.get("requires_credit_card"), bool):
         errors.append("requires_credit_card must be explicit")
+    if not isinstance(resource.get("requires_api_key"), bool):
+        errors.append("requires_api_key must be explicit")
+    if not isinstance(resource.get("requires_account"), bool):
+        errors.append("requires_account must be explicit")
     shipping = resource.get("shipping_cost_usd")
     if not isinstance(shipping, (int, float)) or isinstance(shipping, bool) or shipping < 0:
         errors.append("shipping_cost_usd must be a non-negative number")
