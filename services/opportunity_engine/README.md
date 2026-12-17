@@ -47,3 +47,8 @@ PYTHONPATH=. python -m unittest discover -s tests -p 'test_opportunity_engine.py
 PYTHONPATH=. python -m unittest discover -s tests -p 'test_free_resource_scout.py' -v
 PYTHONPATH=. python -m unittest discover -s tests -p 'test_travel_savings.py' -v
 ```
+
+
+## Earning-role taxonomy
+
+`money_os/config/earning_roles.catalog.json` contains 70 role archetypes spanning employment, contract/gig work, paid AI evaluation, service delivery, creator monetization, digital commerce, grants, and asset businesses. It is a role ontology, not a job board. Each role requires a current source-backed opening before Buddy can call it available; all roles start as `catalogued_not_a_live_opening` and `not_realized`. Research-only roles cannot be converted into execution permissions by a score or recommendation.
