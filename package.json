@@ -105,7 +105,8 @@
     "test:persona-studio": "node --import tsx --test tests/persona-studio.test.ts tests/persona-studio-runtime.test.ts",
     "buddy:masterbot-packages": "python3 tools/validate_masterbot_packages.py",
     "test:masterbot-runtime": "npm run buddy:masterbot-missions && npm run buddy:masterbot-packages && python3 -m unittest tests.test_masterbot_mission_contracts tests.test_buddy_masterbot_mission_routing tests.test_masterbot_runtime tests.test_commandcore_masterbot_orchestration",
-    "test:buddy-interface-studio": "node --test tests/buddy-interface-studio.test.mjs tests/buddy-interface-ecosystem.test.mjs && node --check website/buddy-interface-studio.js"
+    "test:buddy-interface-studio": "node --test tests/buddy-interface-studio.test.mjs tests/buddy-interface-ecosystem.test.mjs && node --check website/buddy-interface-studio.js",
+    "buddy:gmail-worker": "python3 -m buddy.comms.gmail_sync_worker"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.2",

@@ -1,0 +1,38 @@
+[Unit]
+Description=Buddy Gmail Sync Worker
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=buddy
+Group=buddy
+WorkingDirectory=/opt/dreamcobots
+EnvironmentFile=/etc/buddy/gmail-worker.env
+ExecStart=/usr/bin/python3 -m buddy.comms.gmail_sync_worker
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+KillSignal=SIGTERM
+UMask=0077
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=buddy-gmail-worker
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target
