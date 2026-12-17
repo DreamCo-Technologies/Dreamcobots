@@ -37,7 +37,7 @@ ERROR: test_revocation (tests.test_persona.PersonaTests)
         )
 
     def test_redacts_common_credential_families(self) -> None:
-        output = "\\n".join([
+        output = "\n".join([
             "not ok 1 - aws AKIA1234567890ABCDEF",
             "not ok 2 - gcp AIza1234567890abcdefghijkl",
             "not ok 3 - slack xoxb-1234567890-abcdef",
