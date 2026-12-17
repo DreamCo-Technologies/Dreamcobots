@@ -138,3 +138,39 @@ A Cloudflare bot posted a production-labeled deployment notice for commit af8002
 ## Daily ChatGPT teaching automation
 
 The existing enabled automation "Daily DreamCo Distillation & Repair" was updated in place (no duplicate automation created). It remains daily in America/Chicago, with next scheduled run reported as 2026-12-15 09:00 local. It now explicitly directs ChatGPT to read this handoff/index first, teach and author daily lessons for all 120 targets, prepare per-repository learning/test/teach-back/grade tasks, prepare full-weight training requests only behind authorization, grade supplied artifacts with rubric-based feedback, create remediation work, maintain four independent measurement streams, and update the handoff/index. This is a daily teacher/engineering session, not a claim of an always-running model-training worker. The repository's separate hourly workflow remains the hourly CI/evidence checkpoint.
+
+
+## Capital, human-resource, advisory and proposal-generation follow-up — 2026-12-16
+
+### Merged funding and advisory foundation
+
+- PR #19623 was merged by the repository account at merge commit `89140946d6d6bc3a34469dd665b2d84fbb07051b`. This merge was performed from GitHub by the repository account, not by this assistant.
+- Canonical modules now on main include:
+  - `buddy/finance/capital_funding_engine.py`
+  - `buddy/resources/human_resource_navigator.py`
+  - `buddy/advisory/multi_domain_advisory_engine.py`
+  - `buddy/api/funding_router.py`
+  - `buddy/api/advisory_router.py`
+- The funding taxonomy includes 45 mechanisms and six high-risk financing/scam guardrails. Resource discovery reuses the Watchtower civic source registry and 211 adapter registry, including Janesville/Rock County jurisdiction IDs. The source catalog is US-first; international country-specific coverage is not established.
+- The API routers are dependency-injected factories, not mounted routes. The host must provide a trusted per-user/per-tenant `AuthenticatedPrincipal`; never substitute a global admin token or caller-supplied identity.
+
+### Draft follow-up PR #19632
+
+- Branch: `feat/buddy-proposal-documents-training-export-20261216-v2`
+- PR: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19632
+- Exact head at this handoff update: `75651f0b684adae3d4e2b1f5cf89d802481a322b`
+- Base at branch creation: `84a97b5d1925f23c4c798b89d8c203c595b95c75`; fetch the live base before any future edits.
+- Added `buddy/finance/proposal_generator.py` for evidence-bound grant, SBA/business-loan summary, B2B SOW and GovCon SOW drafts. Missing facts block output; grant budgets and payment milestones must reconcile.
+- Added `buddy/advisory/document_builder.py` for NDA, MSA, SOW, SOP, deal teaser and lesson-plan Markdown/DOCX drafts. Markdown is canonical; DOCX tables render as text.
+- Added authenticated proposal and document endpoints to the funding/advisory router factories.
+- Added `scripts/export_funding_advisory_lessons.py`. Its output is candidate-only under `data/training/candidates/`: pending human review, privacy not reviewed, rights unverified, training permission false, training eligible false, SPECIFIED_NOT_TRAINED. It does not modify the approved dataset manifest or model weights.
+- Added focused tests and updated the engineering index, documentation index, architecture map and five knowledge volumes.
+
+### Required next verification
+
+- Fetch the live PR #19632 head and base SHAs before changing code.
+- All PR checks observed at the initial head were queued; no exact-head CI, Ruff/Black, pytest or CodeQL pass is claimed yet.
+- Confirm the proposal/document/exporter tests, DOCX XML test, adjacent civic navigator regressions and dataset-family compiler rejection of unapproved candidate records.
+- Do not merge until exact-head checks pass and any findings are resolved.
+- Do not mount the routers until the host's trusted principal dependency exists and authenticated route/tenant-isolation tests pass.
+- Do not claim international source coverage, live local provider availability, proposal eligibility, legal advice, brokerage, approved training data, weight updates or mastery from these modules.
