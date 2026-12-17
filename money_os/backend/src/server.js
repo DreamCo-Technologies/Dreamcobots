@@ -67,7 +67,7 @@ async function saveEvaluation(item) {
     byId.set(item.idea_id, { ...item, evaluated_at: new Date().toISOString() });
     await mkdir(dirname(EVALUATED_STORE), { recursive: true });
     const temp = EVALUATED_STORE + '.' + randomUUID() + '.tmp';
-    await writeFile(temp, JSON.stringify({ schema: 'dreamco.money_os.evaluated_opportunities.v1', items: [...byId.values()] }, null, 2) + '\\n', { mode: 0o600 });
+    await writeFile(temp, JSON.stringify({ schema: 'dreamco.money_os.evaluated_opportunities.v1', items: [...byId.values()] }, null, 2) + '\n', { mode: 0o600 });
     await rename(temp, EVALUATED_STORE);
   });
   return evaluationWrite;
