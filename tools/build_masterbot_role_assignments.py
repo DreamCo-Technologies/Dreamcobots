@@ -50,6 +50,14 @@ def build_assignments(registry: dict[str, Any], models: dict[str, Any],
     model_ids = [row.get("model_id") for row in model_rows]
     if any(not isinstance(value, str) or not value.strip() for value in model_ids) or len(set(model_ids)) != 65:
         raise ValueError("65 unique non-empty MasterBot model IDs are required")
+    division_by_id = {row["id"]: row for row in divisions}
+    for model in model_rows:
+        mid = model["masterbot_id"]
+        if model.get("masterbot_name") != division_by_id[mid]["name"]:
+            raise ValueError("MasterBot model name does not match the canonical division registry")
+        status = model.get("model_status")
+        if not isinstance(status, str) or not status.strip():
+            raise ValueError("every MasterBot model must have an explicit lifecycle status")
     cross_counts = crosswalk.get("counts", {})
     expected_cross_counts = {"masterbots": 65, "domain_divisions": 55,
         "approved_primary_domain_mappings": 45, "approved_collaborator_mappings": 10,
@@ -65,6 +73,30 @@ def build_assignments(registry: dict[str, Any], models: dict[str, Any],
         raise ValueError("crosswalk rows must prove 45 primary, 10 collaborator, and 20 shared-platform mappings")
     if any(row.get("review_required") is not False for row in cross_rows):
         raise ValueError("all 65 crosswalk rows must be approved and not review-required")
+    primary_domain_ids = []
+    collaborator_domain_ids = []
+    for row in cross_rows:
+        primary = row.get("primary_domain_id")
+        shared = row.get("shared_platform_service") is True
+        available = row.get("available_to_all_domain_divisions")
+        if available is not shared:
+            raise ValueError("shared-platform availability must match the shared-service classification")
+        if primary:
+            if row.get("mapping_status") != "approved_primary_domain_owner" or shared:
+                raise ValueError("primary domain mappings must carry the approved primary-owner status")
+            if not isinstance(primary, str) or not primary.strip():
+                raise ValueError("primary domain IDs must be non-empty strings")
+            primary_domain_ids.append(primary)
+        elif shared:
+            if row.get("mapping_status") != "approved_shared_platform_service":
+                raise ValueError("shared services must carry the approved shared-platform status")
+        else:
+            raise ValueError("every MasterBot must have an approved primary-domain or shared-platform mapping")
+        collaborator_domain_ids.extend(row.get("collaborator_domain_ids", []))
+    if len(set(primary_domain_ids)) != 45:
+        raise ValueError("45 primary domain mappings must point to 45 unique domains")
+    if len(set(collaborator_domain_ids)) != 10:
+        raise ValueError("10 collaborator mappings must point to 10 unique domains")
     if any(not isinstance(row.get("collaborator_domain_ids", []), list)
            or any(not isinstance(item, str) or not item for item in row.get("collaborator_domain_ids", []))
            for row in cross_rows):
