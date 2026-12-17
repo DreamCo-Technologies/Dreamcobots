@@ -142,6 +142,18 @@ export async function acquireMoneyOsWorkerLease() {
   finally { workerLeasePromise = undefined; }
 }
 
+export async function verifyMoneyOsWorkerLease() {
+  if (!workerLeaseClient) return false;
+  try {
+    await workerLeaseClient.query('SELECT 1');
+    return true;
+  } catch {
+    workerLeaseClient = undefined;
+    workerLeaseClient.release?.();
+    return false;
+  }
+}
+
 export async function releaseMoneyOsWorkerLease() {
   if (!workerLeaseClient) return;
   const client = workerLeaseClient;
