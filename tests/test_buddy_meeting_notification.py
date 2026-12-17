@@ -89,7 +89,7 @@ class FakeApprovalGate:
         self.consumed = set()
 
     def verify_and_consume(self, record, **bindings):
-        signature = record.get("signed") if isinstance(record, Mapping) else None
+        signature = record.get("signed") if isinstance(record, dict) else None
         if signature != "approval" or signature in self.consumed:
             raise PermissionError("invalid or replayed test approval")
         self.consumed.add(signature)
