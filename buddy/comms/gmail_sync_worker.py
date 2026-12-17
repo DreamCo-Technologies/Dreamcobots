@@ -200,7 +200,11 @@ class GmailSyncWorker:
             page_token = None
             next_cursor = str(cursor)
             thread_ids: set[str] = set()
+            history_pages = 0
             while True:
+                history_pages += 1
+                if history_pages > 1000:
+                    raise RuntimeError("gmail_history_batch_exceeds_safety_bound")
                 self.api.post("/api/internal/gmail/worker/heartbeat", {"eventId": event_id, "leaseSeconds": 900})
                 page = self.api.post("/api/internal/gmail/worker/history-page", {
                     "ownerId": owner_id,
@@ -221,14 +225,17 @@ class GmailSyncWorker:
                         thread_id = message.get("threadId") if isinstance(message, dict) else None
                         if isinstance(thread_id, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,200}", thread_id):
                             thread_ids.add(thread_id)
+                            if len(thread_ids) > 5000:
+                                raise RuntimeError("gmail_history_batch_exceeds_safety_bound")
                 candidate = page.get("historyId")
                 if isinstance(candidate, str) and candidate.isdigit():
                     next_cursor = candidate
                 page_token = page.get("nextPageToken")
                 if not page_token:
                     break
-            for thread_id in sorted(thread_ids):
-                self.api.post("/api/internal/gmail/worker/heartbeat", {"eventId": event_id, "leaseSeconds": 900})
+            for index, thread_id in enumerate(sorted(thread_ids)):
+                if index % 20 == 0:
+                    self.api.post("/api/internal/gmail/worker/heartbeat", {"eventId": event_id, "leaseSeconds": 900})
                 result = engine.process_thread(thread_id, context="personal")
                 self._persist_result(owner_id, result)
             self.api.post("/api/internal/gmail/worker/advance-cursor", {
@@ -249,13 +256,13 @@ class GmailSyncWorker:
             code = str(exc) if str(exc) in {
                 "owner_content_consent_missing", "gmail_read_scope_missing",
                 "gmail_analyzer_failed", "GMAIL_HISTORY_CURSOR_EXPIRED",
-                "gmail_history_shape_invalid",
+                "gmail_history_shape_invalid", "gmail_history_batch_exceeds_safety_bound",
             } else "gmail_sync_worker_error"
             try:
                 self.api.post("/api/internal/gmail/worker/fail", {
                     "eventId": event_id, "errorCode": code, "retryable": code not in {
                         "owner_content_consent_missing", "gmail_read_scope_missing",
-                        "GMAIL_HISTORY_CURSOR_EXPIRED",
+                        "GMAIL_HISTORY_CURSOR_EXPIRED", "gmail_history_batch_exceeds_safety_bound",
                     },
                 })
             except Exception:
