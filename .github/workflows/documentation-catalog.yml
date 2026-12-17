@@ -69,7 +69,7 @@ jobs:
           python-version: "3.13"
       - name: Validate governed Markdown knowledge base
         run: |
-          python3 -m unittest tests.test_markdown_knowledge_base tests.test_markdown_knowledge_base_validator tests.test_documentation_catalog_workflow -v
+          python3 -m unittest tests.test_markdown_knowledge_base tests.test_markdown_knowledge_base_validator tests.test_markdown_knowledge_base_generator tests.test_documentation_catalog_workflow -v
           python3 scripts/build_markdown_knowledge_base.py --check
           python3 scripts/validate_markdown_knowledge_base.py
       - name: Regenerate Markdown requirements audit snapshot
