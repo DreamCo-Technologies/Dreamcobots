@@ -244,7 +244,9 @@ def load_211_adapters(
         if not source.get("authority") or not source.get("purpose"):
             raise ValueError(f"{adapter_id}: authority and purpose are required")
         if not source.get("runtime_state") or not source.get("freshness_rule"):
-            raise ValueError(f"{adapter_id}: runtime state and freshness rule are required")
+            raise ValueError(
+                f"{adapter_id}: runtime state and freshness rule are required"
+            )
         seen.add(adapter_id)
         adapters.append(dict(source))
     return adapters
