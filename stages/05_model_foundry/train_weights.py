@@ -278,7 +278,10 @@ def load_recipe(path: Path, training_target_kind: str | None = None, training_ta
             raise ValueError("recipe v2 must use the canonical native byte-level BPE tokenizer")
         if (tokenizer.get("learned_merges") != 244
                 or tokenizer.get("requires_corpus_learned_tokenizer") is not True
-                or tokenizer.get("tokenizer_fit_method") != "deterministic_byte_level_bpe_train_split_only"):
+                or tokenizer.get("tokenizer_fit_method") not in {
+                    "train_split_only",
+                    "deterministic_byte_level_bpe_train_split_only",
+                }):
             raise PermissionError("recipe v3 requires 244 corpus-learned BPE merges fitted only on the train split")
         if not recipe.get("model_id") or recipe.get("run_name") != recipe.get("model_id") or not recipe.get("model_version"):
             raise ValueError("recipe v2 requires a canonical model ID, matching run_name, and version")
