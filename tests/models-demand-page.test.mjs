@@ -50,12 +50,12 @@ test('Models page shows a sign-in notice on gated 401 and keeps the local fallba
 
 test('users can choose open-weight, frontier, Buddy, custom, council, and automatic routing', () => {
   for (const id of ['model-route-strategy', 'model-route-providers', 'model-route-custom-model']) {
-    assert.match(html, new RegExp('id=["\\']' + id + '["\\']'));
-    assert.match(script, new RegExp('byId\\(["\\']' + id + '["\\']\\)'));
+    assert.ok(html.includes('id="' + id + '"') || html.includes("id='" + id + "'"), 'missing ' + id);
+    assert.ok(script.includes("byId('" + id + "')") || script.includes('byId("' + id + '")'), 'unbound ' + id);
   }
   for (const strategy of ['open_weight', 'frontier', 'buddy', 'custom', 'council', 'auto']) {
-    assert.match(html, new RegExp('value=["\\']' + strategy + '["\\']'));
-    assert.match(script, new RegExp(strategy));
+    assert.ok(html.includes('value="' + strategy + '"') || html.includes("value='" + strategy + "'"), 'missing strategy ' + strategy);
+    assert.ok(script.includes(strategy), 'strategy is not handled: ' + strategy);
   }
   assert.match(script, /license review required/);
   assert.match(script, /no provider has been called/);
