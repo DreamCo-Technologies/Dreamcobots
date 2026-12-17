@@ -615,26 +615,25 @@ export async function claimGmailPubSubEvents(limit = 20, leaseSeconds = 90): Pro
     throw new Error("invalid Gmail event lease bounds");
   }
   return withService("gmail_worker", async (client) => {
-    await client.query(
-      "UPDATE gmail_pubsub_events SET status='failed', lease_expires_at=NULL, last_error_code='lease_attempts_exhausted' WHERE status='leased' AND lease_expires_at < NOW() AND attempts >= 12",
-    );
+    await client.query("UPDATE gmail_pubsub_events SET status='failed', lease_expires_at=NULL, last_error_code='lease_attempts_exhausted' WHERE status='leased' AND lease_expires_at < NOW() AND attempts >= 12");
     await client.query("DELETE FROM gmail_pubsub_events WHERE status='processed' AND processed_at < NOW() - INTERVAL '30 days'");
     const result = await client.query<GmailPubSubLease>(
-      `WITH candidates AS (
-         SELECT id FROM gmail_pubsub_events
-         WHERE attempts < 12 AND (
-           status = 'pending' OR (status = 'leased' AND lease_expires_at < NOW())
-         )
-         ORDER BY created_at
-         LIMIT $1
-         FOR UPDATE SKIP LOCKED
-       )
-       UPDATE gmail_pubsub_events AS event
-       SET status='leased', attempts=event.attempts+1,
-           lease_expires_at=NOW() + ($2::text || ' seconds')::interval
-       FROM candidates
-       WHERE event.id=candidates.id
-       RETURNING event.id::text, event.owner_id, event.gmail_email, event.history_id, event.attempts`,
+      "WITH eligible_owners AS (\n" +
+      " SELECT connection.owner_id FROM gmail_connections AS connection\n" +
+      " WHERE connection.status='connected'\n" +
+      " AND (connection.sync_lease_expires_at IS NULL OR connection.sync_lease_expires_at < NOW())\n" +
+      " AND EXISTS (SELECT 1 FROM gmail_pubsub_events AS pending WHERE pending.owner_id=connection.owner_id AND pending.attempts < 12 AND (pending.status='pending' OR (pending.status='leased' AND pending.lease_expires_at < NOW())))\n" +
+      " ORDER BY connection.updated_at LIMIT $1 FOR UPDATE SKIP LOCKED\n" +
+      "), leased_owners AS (\n" +
+      " UPDATE gmail_connections AS connection SET sync_lease_expires_at=NOW() + ($2::text || ' seconds')::interval\n" +
+      " FROM eligible_owners WHERE connection.owner_id=eligible_owners.owner_id RETURNING connection.owner_id\n" +
+      "), candidates AS (\n" +
+      " SELECT (SELECT event.id FROM gmail_pubsub_events AS event WHERE event.owner_id=leased_owners.owner_id AND event.attempts < 12 AND (event.status='pending' OR (event.status='leased' AND event.lease_expires_at < NOW())) ORDER BY event.created_at LIMIT 1) AS id\n" +
+      " FROM leased_owners\n" +
+      "), event_leases AS (\n" +
+      " UPDATE gmail_pubsub_events AS event SET status='leased', attempts=event.attempts+1, lease_expires_at=NOW() + ($2::text || ' seconds')::interval\n" +
+      " FROM candidates WHERE event.id=candidates.id RETURNING event.id::text, event.owner_id, event.gmail_email, event.history_id, event.attempts\n" +
+      ") SELECT * FROM event_leases",
       [limit, leaseSeconds],
     );
     return result.rows;
@@ -645,9 +644,10 @@ export async function completeGmailPubSubEvent(eventId: string): Promise<boolean
   if (!/^\\d{1,20}$/.test(eventId)) throw new Error("invalid Gmail event id");
   return withService("gmail_worker", async (client) => {
     const result = await client.query(
-      "UPDATE gmail_pubsub_events SET status='processed', processed_at=NOW(), lease_expires_at=NULL, last_error_code=NULL WHERE id=$1::bigint AND status='leased'",
+      "UPDATE gmail_pubsub_events SET status='processed', processed_at=NOW(), lease_expires_at=NULL, last_error_code=NULL WHERE id=$1::bigint AND status='leased' RETURNING owner_id",
       [eventId],
     );
+    if (result.rows[0]?.owner_id) await client.query("UPDATE gmail_connections SET sync_lease_expires_at=NULL WHERE owner_id=$1", [result.rows[0].owner_id]);
     return (result.rowCount ?? 0) === 1;
   });
 }
@@ -657,12 +657,10 @@ export async function failGmailPubSubEvent(eventId: string, errorCode: string, r
   const safeCode = /^[a-z0-9_.-]{1,64}$/i.test(errorCode) ? errorCode : "worker_error";
   return withService("gmail_worker", async (client) => {
     const result = await client.query(
-      `UPDATE gmail_pubsub_events
-       SET status=CASE WHEN $2::boolean AND attempts < 12 THEN 'pending' ELSE 'failed' END,
-           lease_expires_at=NULL, last_error_code=$3
-       WHERE id=$1::bigint AND status='leased'`,
+      "UPDATE gmail_pubsub_events SET status=CASE WHEN $2::boolean AND attempts < 12 THEN 'pending' ELSE 'failed' END, lease_expires_at=NULL, last_error_code=$3 WHERE id=$1::bigint AND status='leased' RETURNING owner_id",
       [eventId, retryable, safeCode],
     );
+    if (result.rows[0]?.owner_id) await client.query("UPDATE gmail_connections SET sync_lease_expires_at=NULL WHERE owner_id=$1", [result.rows[0].owner_id]);
     return (result.rowCount ?? 0) === 1;
   });
 }
