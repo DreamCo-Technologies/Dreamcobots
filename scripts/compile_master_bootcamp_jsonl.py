@@ -318,7 +318,7 @@ def deterministic_splits(rows:list[dict[str,Any]],split_dir:Path)->dict[str,Any]
     hashes={}; counts={}
     for name,items in buckets.items():
         items.sort(key=lambda row:row["content_sha256"])
-        payload="".join(canonical(row)+"\\n" for row in items).encode("utf-8")
+        payload="".join(canonical(row)+"\n" for row in items).encode("utf-8")
         (split_dir/f"{name}.jsonl").write_bytes(payload)
         hashes[name]=sha(payload); counts[name]=len(items)
     return {"strategy":"deterministic_grouped_greedy_80_10_10_v1","counts":counts,
