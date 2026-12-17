@@ -6,7 +6,7 @@ This is the first, read-only stage of the Buddy PR catch-up workflow. It invento
 
 ## What it does
 
-- Runs on failed check-suite events, a four-hour schedule, or manual dispatch.
+- Runs when a PR opens/updates, when one of six core validation workflows fails, on a four-hour schedule, or on manual dispatch. The explicit workflow list avoids self-triggering loops.
 - Inspects up to 100 open PRs per batch (default 50).
 - Captures exact PR head/base SHAs, main SHA, base branch, mergeability state, check-run outcomes, legacy commit-status contexts, and ahead/behind counts.
 - Separates failed, pending, skipped/neutral, no-check, behind-main, non-main-base, conflict, and incomplete-inspection states.
