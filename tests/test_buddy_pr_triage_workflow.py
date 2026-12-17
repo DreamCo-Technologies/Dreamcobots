@@ -16,6 +16,7 @@ EXPECTED_WORKFLOWS = (
 def test_triage_workflow_has_bounded_non_recursive_failure_triggers():
     source = WORKFLOW.read_text(encoding="utf-8")
     assert "pull_request:" in source
+    assert "pull_request_target:" not in source
     assert "types: [opened, synchronize, reopened]" in source
     assert "workflow_run:" in source
     assert "workflows:" in source
@@ -26,12 +27,12 @@ def test_triage_workflow_has_bounded_non_recursive_failure_triggers():
         assert f"- {name}" in source
 
 
-def test_triage_workflow_uses_unique_non_cancelling_concurrency():
+def test_triage_workflow_uses_unique_latest_head_concurrency():
     source = WORKFLOW.read_text(encoding="utf-8")
     assert "github.event.pull_request.number" in source
     assert "github.event.workflow_run.id" in source
     assert "github.run_id" in source
-    assert "cancel-in-progress: false" in source
+    assert "cancel-in-progress: true" in source
 
 
 def test_triage_workflow_is_read_only_and_checks_out_trusted_main():
@@ -46,6 +47,8 @@ def test_triage_workflow_is_read_only_and_checks_out_trusted_main():
     assert "statuses: write" not in source
     assert "ref: main" in source
     assert "persist-credentials: false" in source
+    assert r"\${{" not in source
+    assert "secrets." not in source
     assert "github.event.pull_request.head.ref" not in source
     assert "github.event.pull_request.head.sha" not in source
     assert "pytest" not in source
