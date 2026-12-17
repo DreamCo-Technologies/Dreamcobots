@@ -207,3 +207,10 @@ def test_non_us_discovery_only_returns_multicountry_sources():
     source_ids = {row["source_id"] for row in result["matched_sources"]}
     assert "sba-funding" not in source_ids
     assert "wedc-small-business" not in source_ids
+
+
+
+def test_every_supported_need_returns_at_least_one_curated_source():
+    for need in DOMAIN_LANES:
+        result = discover_resources(need=need)
+        assert result["matched_sources"], need
