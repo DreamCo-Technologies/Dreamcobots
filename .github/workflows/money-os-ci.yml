@@ -29,6 +29,7 @@ on:
       - 'server/webhookHandlers.ts'
       - 'tests/sales-processing-policy.test.ts'
       - 'migrations/20261130_sales_processing.sql'
+      - 'migrations/20261217_sales_action_reconciliation_exceptions.sql'
       - '.github/workflows/money-os-ci.yml'
 
 jobs:
