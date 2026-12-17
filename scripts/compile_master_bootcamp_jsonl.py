@@ -177,6 +177,9 @@ def static_source_manifest()->list[dict[str,str]]:
       "config/authorized-training-datasets/manifest.json","config/buddy-bootcamp-curriculum-v1.json",
       "buddy/bootcamp/buddy_bootcamp.yaml","buddy/bootcamp/resource_registry.yaml",
       "buddy/bootcamp/learning_source_catalog.yaml",
+      "buddy/world/global_intelligence_hub.py","tools/buddy_complaint_intake.py",
+      "data/training/self_healing_lessons.jsonl","data/training/user_bug_lessons.jsonl",
+      "buddy/learning/division_curriculum_builder.py",
     ]
     return [{"source_id":f"repo:{name}","status":"PRESENT" if (ROOT/name).is_file() else "MISSING",
       "sha256":file_hash(ROOT/name)} for name in paths]
