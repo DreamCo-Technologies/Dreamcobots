@@ -197,6 +197,9 @@ jobs:
       - name: Check browser JavaScript syntax
         run: |
           node --check website/buddy.js
+          node --check website/buddy-interface-studio.js
+          node --test tests/buddy-interface-studio.test.mjs tests/buddy-chat-ui.test.mjs
+          node --import tsx --test tests/buddy-local-chat-adapter.test.ts tests/buddy-model-preferences.test.ts
           node --check website/install.js
           node --check website/studio.js
           node --check website/models.js
@@ -323,6 +326,9 @@ jobs:
           test -s public_site/repositories.html
           test -s public_site/project-conversations.html
           test -s public_site/buddy-model-lab.html
+          test -s public_site/buddy-interface-studio.js
+          test -s public_site/buddy-interface-studio.css
+          test -s public_site/data/buddy-ui-interface-manifest.json
           test -s public_site/professional-bootcamp.html
           test -s public_site/production-evidence.html
           test -s public_site/control-tower.html
