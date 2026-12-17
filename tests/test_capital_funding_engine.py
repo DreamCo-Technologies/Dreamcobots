@@ -28,3 +28,13 @@ def test_invalid_loan_inputs_rejected(args):
 def test_equity_dilution():
     result=BuddyCapitalFundingEngine.calculate_equity_dilution(4_000_000,1_000_000)
     assert result["new_investor_ownership_pct"]==20 and result["founder_ownership_after_pct"]==80
+
+
+def test_revenue_and_use_of_funds_improve_relevant_fit_only_with_consent():
+    engine=BuddyCapitalFundingEngine()
+    baseline=engine.match_funding_options(target_amount_usd=50000)
+    enriched=engine.match_funding_options(target_amount_usd=50000,monthly_revenue_usd=8000,uses_of_funds=["equipment"],applicant_type="small_business",consented_fields={"monthly_revenue_usd","uses_of_funds","applicant_type"})
+    def score(result, instrument_id):
+        return next(x["fit_score"] for x in result["recommended_stack"] if x["instrument"]["id"]==instrument_id)
+    assert score(enriched,"sba_loan_programs") > score(baseline,"sba_loan_programs")
+    assert score(enriched,"bank_credit") > score(baseline,"bank_credit")
