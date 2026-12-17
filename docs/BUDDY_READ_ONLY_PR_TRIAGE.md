@@ -8,7 +8,7 @@ This is the first, read-only stage of the Buddy PR catch-up workflow. It invento
 
 - Runs on failed check-suite events, a four-hour schedule, or manual dispatch.
 - Inspects up to 100 open PRs per batch (default 50).
-- Captures exact PR head/base SHAs, main SHA, base branch, mergeability state, check-run outcomes, and ahead/behind counts.
+- Captures exact PR head/base SHAs, main SHA, base branch, mergeability state, check-run outcomes, legacy commit-status contexts, and ahead/behind counts.
 - Separates failed, pending, skipped/neutral, no-check, behind-main, non-main-base, conflict, and incomplete-inspection states.
 - Redacts common credential and contact-identifier patterns from PR titles and API error summaries.
 - Uses only the standard library and the read-only GitHub Actions token.
