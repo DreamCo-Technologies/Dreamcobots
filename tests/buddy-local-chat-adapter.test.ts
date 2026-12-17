@@ -93,9 +93,9 @@ test("local adapter rejects an Ollama model whose loaded digest differs from the
 
 test("local adapter streams text deltas and supports cancellation", async () => {
   const payload = [
-    'data: {"choices":[{"delta":{"content":"Hello "}}]}\n\n',
-    'data: {"choices":[{"delta":{"content":"there."}}]}\n\n',
-    "data: [DONE]\n\n",
+    'data: {"choices":[{"delta":{"content":"Hello "}}]}\r\n\r\n',
+    'data: {"choices":[{"delta":{"content":"there."}}]}\r\n\r\n',
+    "data: [DONE]\r\n\r\n",
   ].join("");
   const chunks = [new TextEncoder().encode(payload)];
   const body = new ReadableStream<Uint8Array>({
