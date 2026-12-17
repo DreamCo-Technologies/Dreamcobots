@@ -487,6 +487,36 @@ export type GmailPubSubLease = {
 };
 
 /** Atomically lease notifications; expired leases are reclaimable after worker crashes. */
+export type GmailWatchLease = {
+  owner_id: string;
+  gmail_email: string;
+  history_id: string | null;
+  watch_expiration: Date | null;
+};
+
+/** A database lease prevents multiple worker replicas renewing the same Gmail watch simultaneously. */
+export async function claimGmailWatchRenewals(limit = 20, leaseSeconds = 120): Promise<GmailWatchLease[]> {
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100 || !Number.isInteger(leaseSeconds) || leaseSeconds < 30 || leaseSeconds > 900) {
+    throw new Error("invalid Gmail watch lease bounds");
+  }
+  return withService("gmail_worker", async (client) => {
+    const result = await client.query<GmailWatchLease>(
+      "WITH candidates AS (\n" +
+      " SELECT owner_id FROM gmail_connections\n" +
+      " WHERE status='connected' AND content_consent=true\n" +
+      " AND (watch_expiration IS NULL OR watch_expiration < NOW() + INTERVAL '24 hours')\n" +
+      " AND (watch_lease_expires_at IS NULL OR watch_lease_expires_at < NOW())\n" +
+      " ORDER BY watch_expiration NULLS FIRST LIMIT $1 FOR UPDATE SKIP LOCKED\n" +
+      ") UPDATE gmail_connections AS connection\n" +
+      "SET watch_lease_expires_at=NOW() + ($2::text || ' seconds')::interval\n" +
+      "FROM candidates WHERE connection.owner_id=candidates.owner_id\n" +
+      "RETURNING connection.owner_id, connection.gmail_email, connection.history_id, connection.watch_expiration",
+      [limit, leaseSeconds],
+    );
+    return result.rows;
+  });
+}
+
 export async function claimGmailPubSubEvents(limit = 20, leaseSeconds = 90): Promise<GmailPubSubLease[]> {
   if (!Number.isInteger(limit) || limit < 1 || limit > 100 || !Number.isInteger(leaseSeconds) || leaseSeconds < 15 || leaseSeconds > 900) {
     throw new Error("invalid Gmail event lease bounds");
@@ -563,7 +593,7 @@ export async function renewGmailWatchForWorker(ownerId: string): Promise<{ histo
   if (!Number.isFinite(expiration.getTime()) || expiration.getTime() <= Date.now()) throw new Error("Gmail returned an invalid watch expiration");
   await withOwner(ownerId, async (client) => {
     await client.query(
-      "UPDATE gmail_connections SET history_id=$2, watch_expiration=$3, updated_at=NOW() WHERE owner_id=$1 AND status='connected'",
+      "UPDATE gmail_connections SET history_id=$2, watch_expiration=$3, watch_lease_expires_at=NULL, updated_at=NOW() WHERE owner_id=$1 AND status='connected'",
       [safeOwnerId(ownerId), value.historyId, expiration],
     );
   });
