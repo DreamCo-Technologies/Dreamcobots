@@ -5,11 +5,10 @@ import { getAuthenticatedOAuthIdentity, isSameOriginRequest } from "./oauth-logi
 import { rateLimit } from "express-rate-limit";
 
 const GMAIL_READ_SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
-const GMAIL_DRAFT_SCOPE = "https://www.googleapis.com/auth/gmail.compose";
-const GMAIL_LABEL_SCOPE = "https://www.googleapis.com/auth/gmail.modify";
 
 function scopesForConsent(consent: { draftConsent: boolean; labelsConsent: boolean }): string[] {
-  return [GMAIL_READ_SCOPE, ...(consent.draftConsent ? [GMAIL_DRAFT_SCOPE] : []), ...(consent.labelsConsent ? [GMAIL_LABEL_SCOPE] : [])];
+  if (consent.draftConsent || consent.labelsConsent) throw new Error("Gmail write scopes are disabled until the owner-approval workflow is verified");
+  return [GMAIL_READ_SCOPE];
 }
 const GOOGLE_ISSUERS = new Set(["accounts.google.com", "https://accounts.google.com"]);
 const MAX_PUSH_BYTES = 64 * 1024;
@@ -247,7 +246,7 @@ export function registerGmailOAuthRoutes(app: Express): void {
       );
       const stateRow = consumed.rows[0];
       const ownerId = stateRow?.owner_id;
-      if (!ownerId || stateRow?.content_consent !== true) return res.status(400).send("Gmail connection state expired or was already used.");
+      if (!ownerId || stateRow?.content_consent !== true || stateRow.draft_consent || stateRow.labels_consent) return res.status(400).send("Gmail connection state expired or was already used.");
       safeOwnerId(ownerId);
       const tokens = await exchangeCode(code);
       if (!tokens.refresh_token) throw new Error("Google did not issue an offline refresh token");
