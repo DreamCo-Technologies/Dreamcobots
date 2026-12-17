@@ -95,3 +95,13 @@ test("one-shot and streaming chat share the loopback-only local model dispatcher
   assert.match(streamingBlock, /modelReceipt/);
   assert.doesNotMatch(routes, /ChatCompletionMessageParam/);
 });
+
+
+test("model preference reads and writes reuse the database non-bypass owner RLS transaction", () => {
+  const preferences = readFileSync("server/buddy-model-preferences.ts", "utf8");
+  const storage = readFileSync("server/storage.ts", "utf8");
+  assert.match(preferences, /ownerIdSchema\.parse\(ownerId\)/);
+  assert.match(preferences, /withBuddyConversationOwner\(safeOwnerId, operation\)/);
+  assert.match(storage, /buddy_conversation_rls_requires_non_bypass_database_role/);
+  assert.match(storage, /set_config\('app\.owner_id'/);
+});
