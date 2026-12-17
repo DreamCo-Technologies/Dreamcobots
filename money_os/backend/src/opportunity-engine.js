@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, open, readFile, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -118,11 +118,52 @@ async function readStore(path) {
   try { const v = JSON.parse(await readFile(path, 'utf8')); return { opportunities: Array.isArray(v.opportunities) ? v.opportunities : [], last_run: v.last_run || null }; }
   catch (e) { if (e.code !== 'ENOENT') throw e; return { opportunities: [], last_run: null }; }
 }
+async function withFileLock(path, operation) {
+  const lockPath = path + '.lock';
+  const expiresAt = Date.now() + 30000;
+  let handle;
+  while (!handle) {
+    try {
+      handle = await open(lockPath, 'wx', 0o600);
+      await handle.writeFile(JSON.stringify({ pid: process.pid, created_at: new Date().toISOString() }));
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+      try {
+        const lockStat = await stat(lockPath);
+        if (Date.now() - lockStat.mtimeMs > 300000) {
+          await unlink(lockPath).catch(() => {});
+          continue;
+        }
+      } catch (statError) {
+        if (statError.code === 'ENOENT') continue;
+        throw statError;
+      }
+      if (Date.now() >= expiresAt) throw new Error('Timed out waiting for opportunity store lock');
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+  }
+  try { return await operation(); }
+  finally {
+    await handle.close().catch(() => {});
+    await unlink(lockPath).catch(() => {});
+  }
+}
+
 async function writeStore(path, value) {
   await mkdir(dirname(path), { recursive: true });
-  const temp = path + '.' + randomUUID() + '.tmp';
-  await writeFile(temp, JSON.stringify(value, null, 2) + '\n', { encoding: 'utf8', mode: 0o600 });
-  await rename(temp, path);
+  return withFileLock(path, async () => {
+    const existing = await readStore(path);
+    const merged = new Map(existing.opportunities.map(item => [item.id, item]));
+    for (const item of value.opportunities || []) merged.set(item.id, { ...merged.get(item.id), ...item });
+    const report = { ...value, opportunities: [...merged.values()] };
+    const temp = path + '.' + randomUUID() + '.tmp';
+    try {
+      await writeFile(temp, JSON.stringify(report, null, 2) + '\n', { encoding: 'utf8', mode: 0o600 });
+      await rename(temp, path);
+    } finally {
+      await unlink(temp).catch(() => {});
+    }
+  });
 }
 
 async function performDiscovery({ sourcesPath = DEFAULT_SOURCES, storePath = DEFAULT_STORE, env = process.env, fetchImpl = fetch, now = new Date() } = {}) {
