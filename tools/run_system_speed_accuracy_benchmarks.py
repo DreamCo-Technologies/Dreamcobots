@@ -28,15 +28,28 @@ def summarize_failures(stdout: str, stderr: str, *, limit: int = 40) -> list[str
             match = pattern.match(line)
             if match:
                 identifier = match.group(1).strip()
-                identifier = re.sub(r"(?:sk|rk)_(?:live|test)_[A-Za-z0-9_-]+", "[REDACTED_CREDENTIAL]", identifier)
-                identifier = re.sub(r"gh[pousr]_[A-Za-z0-9]+", "[REDACTED_CREDENTIAL]", identifier)
-                identifier = re.sub(r"AIza[0-9A-Za-z_-]+", "[REDACTED_CREDENTIAL]", identifier)
+                credential_patterns = (
+                    r"\\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9_-]{8,}\\b",
+                    r"\\bgh[pousr]_[A-Za-z0-9]{8,}\\b",
+                    r"\\bAIza[0-9A-Za-z_-]{20,}\\b",
+                    r"\\b(?:AKIA|ASIA)[A-Z0-9]{16}\\b",
+                    r"\\bxox[baprs]-[A-Za-z0-9-]{10,}\\b",
+                    r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----",
+                    r"(?i)\\b(?:api[_-]?key|password|token|secret)\\s*[:=]\\s*[^,\\s]+",
+                )
+                for credential_pattern in credential_patterns:
+                    identifier = re.sub(credential_pattern, "[REDACTED_CREDENTIAL]", identifier)
                 if identifier and identifier not in found:
                     found.append(identifier[:240])
                 break
         if len(found) >= limit:
             break
     return found
+
+
+def artifact_diagnostics(result: dict) -> dict:
+    """Persist only allowlisted, redacted failure identifiers—not command output."""
+    return {"failure_summary": list(result.get("failure_summary") or [])[:40]}
 
 
 def run(command: list[str], timeout: int) -> dict:
@@ -86,7 +99,7 @@ def main() -> int:
             "exit_code": result["exit_code"],
             "timed_out": result["timed_out"],
             "passed": passed,
-            "output_tail": (result["stderr_tail"] or result["stdout_tail"])[-1500:],
+            **artifact_diagnostics(result),
         }
         speed_rows.append(row)
         if not passed:
@@ -105,8 +118,7 @@ def main() -> int:
             "duration_seconds": result["duration_seconds"],
             "exit_code": result["exit_code"],
             "passed": passed,
-            "output_tail": (result["stderr_tail"] or result["stdout_tail"])[-1500:],
-            "failure_summary": result.get("failure_summary", []),
+            **artifact_diagnostics(result),
         }
         accuracy_rows.append(row)
         if not passed:
