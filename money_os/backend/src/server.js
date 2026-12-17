@@ -1,7 +1,7 @@
 import express from 'express';
 import { mkdir, access, readFile, writeFile, rename, unlink } from 'node:fs/promises';
 import crypto, { randomUUID } from 'node:crypto';
-import { checkPaymentLedgerReadiness, listVerifiedSettledReceipts, closePaymentLedgerPool } from './payment-reconciliation.js';
+import { checkPaymentLedgerReadiness, listVerifiedSettledReceipts, acquireMoneyOsWorkerLease, closePaymentLedgerPool } from './payment-reconciliation.js';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listOpportunities, runDiscovery } from './opportunity-engine.js';
@@ -16,7 +16,8 @@ const state = {
   workerEnabled: process.env.MONEY_OS_WORKER_ENABLED === 'true',
   lastWorkerRun: null,
   lastWorkerError: null,
-  scanInFlight: false
+  scanInFlight: false,
+  workerLeaseAcquired: false
 };
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const DATA_DIR = resolve(process.env.MONEY_OS_PERSISTENT_DATA_DIR || join(REPO_ROOT, 'money_os/data'));
@@ -83,6 +84,7 @@ async function listEvaluations(limit = 100) {
   } catch (error) { if (error.code === 'ENOENT') return { items: [] }; throw error; }
 }
 async function executeScan() {
+  if (process.env.NODE_ENV === 'production' && !state.workerLeaseAcquired) throw new Error('This instance does not own the Money OS worker lease');
   if (state.scanInFlight) return { accepted: false, status: 'already_running' };
   state.scanInFlight = true;
   try {
@@ -106,6 +108,11 @@ app.get('/ready', async (_req, res) => {
   if (process.env.NODE_ENV === 'production' && !process.env.MONEY_OS_API_TOKEN) blockers.push('MONEY_OS_API_TOKEN is not configured');
   if (process.env.NODE_ENV === 'production' && !process.env.MONEY_OS_PERSISTENT_DATA_DIR) blockers.push('MONEY_OS_PERSISTENT_DATA_DIR must point to a persistent writable volume');
   if (process.env.NODE_ENV === 'production' && !process.env.MONEY_OS_WORKER_ENABLED) blockers.push('MONEY_OS_WORKER_ENABLED must be true for continuous discovery');
+  if (process.env.NODE_ENV === 'production' && state.workerEnabled && !state.workerLeaseAcquired) {
+    try { state.workerLeaseAcquired = await acquireMoneyOsWorkerLease(); }
+    catch { state.workerLeaseAcquired = false; }
+    if (!state.workerLeaseAcquired) blockers.push('Another instance owns the Money OS worker lease or the lease database is unavailable');
+  }
   if (process.env.NODE_ENV === 'production' && (!process.env.DREAMPAYMENTS_BASE_URL || !process.env.OWNER_BILLING_TOKEN)) blockers.push('DreamPayments owner-authenticated sales preview forwarding is not configured');
   if (process.env.NODE_ENV === 'production' && !process.env.MONEY_OS_VERIFIED_ELIGIBILITY_TAGS) blockers.push('No server-verified eligibility profile is configured');
   if (process.env.NODE_ENV === 'production' && process.env.MONEY_OS_COMMERCIAL_USE_REQUIRED !== 'true') blockers.push('Commercial-use rights must be required for client fulfillment');
@@ -286,12 +293,26 @@ if (state.workerEnabled) {
       const result = await executeScan();
       if (result.accepted) console.log(JSON.stringify({ worker: 'money-os', ...result }));
     } catch (error) {
+      state.lastWorkerError = error.message;
       console.error('Money OS scheduled scan failed:', error.message);
     }
   };
-  void runWorker();
-  const timer = setInterval(runWorker, intervalMs);
-  timer.unref();
+  const startWorker = async () => {
+    try {
+      state.workerLeaseAcquired = await acquireMoneyOsWorkerLease();
+      if (!state.workerLeaseAcquired) {
+        state.lastWorkerError = 'Another instance owns the Money OS worker lease';
+        return;
+      }
+      void runWorker();
+      const timer = setInterval(runWorker, intervalMs);
+      timer.unref();
+    } catch (error) {
+      state.lastWorkerError = error.message;
+      console.error('Money OS worker lease acquisition failed:', error.message);
+    }
+  };
+  void startWorker();
 }
 
 function shutdown(signal) {
