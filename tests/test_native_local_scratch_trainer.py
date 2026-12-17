@@ -227,7 +227,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             recipe["offline_runtime"]["huggingface_dependencies_allowed"] = True
             path.write_text(json.dumps(recipe), encoding="utf-8")
             with self.assertRaisesRegex(PermissionError, "prohibits Hugging Face"):
-                weights_module.load_recipe(path)
+                weights_module.load_recipe(path, allow_test_fixture=True)
 
     def test_legacy_v1_scratch_recipe_is_rejected(self):
         recipe = {
