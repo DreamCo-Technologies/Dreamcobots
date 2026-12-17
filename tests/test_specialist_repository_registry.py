@@ -76,11 +76,15 @@ class SpecialistRepositoryRegistryTests(unittest.TestCase):
         self.assertEqual(summary["manifest_pull_requests_closed_unmerged"], closed_unmerged_count)
         self.assertEqual(summary["runtime_verified"], runtime_verified_count)
         self.assertEqual(open_count, 0)
-        self.assertEqual(merged_count, 6)
-        self.assertEqual(closed_unmerged_count, 8)
+        self.assertEqual(merged_count, 7)
+        self.assertEqual(closed_unmerged_count, 7)
         self.assertIsInstance(summary["implementation_pull_requests_merged"], int)
         self.assertGreaterEqual(summary["implementation_pull_requests_merged"], 0)
         self.assertEqual(runtime_verified_count, 0)
+        data_science = next(row for row in rows if row["repository"] == "dreamco-data-science")
+        self.assertEqual(data_science["status"], "manifest_merged_unverified")
+        self.assertEqual(data_science["manifest_pr_url"], "https://github.com/DreamCo-Technologies/dreamco-data-science/pull/8")
+        self.assertFalse(data_science["runtime_verified"])
 
     def test_commandcore_manifest_does_not_duplicate_orchestration(self):
         manifest = self.load(".dreamco/capability.json")
@@ -93,3 +97,15 @@ class SpecialistRepositoryRegistryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DataScienceSpecialistDispatchMappingTests(unittest.TestCase):
+    def test_canonical_data_science_capability_maps_to_dedicated_repository(self):
+        from buddy.integration.cross_repo_dispatcher import CrossRepoMCPDispatcher
+
+        dispatcher = CrossRepoMCPDispatcher(allow_remote=False)
+        self.assertEqual(
+            dispatcher.resolve_target_repo("dreamco.data_science"),
+            "DreamCo-Technologies/dreamco-data-science",
+        )
+        self.assertIsNone(dispatcher.resolve_target_repo("data_science.python.dataset_quality"))
