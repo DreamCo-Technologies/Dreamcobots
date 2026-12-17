@@ -61,6 +61,28 @@ def validate_opportunity(card: dict[str, Any]) -> list[str]:
     return errors
 
 
+def score_opportunity(card: dict[str, Any]) -> int:
+    """Return a deterministic 0-100 evidence/fit score; never a revenue score."""
+    if not isinstance(card, dict):
+        return 0
+    evidence = card.get("validation_evidence") if isinstance(card.get("validation_evidence"), dict) else {}
+    buyer = card.get("target_buyer") if isinstance(card.get("target_buyer"), dict) else {}
+    workflow = card.get("workflow") if isinstance(card.get("workflow"), dict) else {}
+    smoke = evidence.get("smoke_test_metrics") if isinstance(evidence.get("smoke_test_metrics"), dict) else {}
+    score = 0
+    if all(isinstance(buyer.get(k), str) and buyer[k].strip() for k in ("role", "company_size", "niche")): score += 15
+    if all(isinstance(workflow.get(k), str) and workflow[k].strip() for k in ("recurring_task", "deadline")): score += 15
+    pain = evidence.get("pain_sources") if isinstance(evidence.get("pain_sources"), list) else []
+    if any(_valid_http_url(u) for u in pain): score += 15
+    price = evidence.get("existing_price_anchor_usd")
+    if isinstance(price, (int, float)) and not isinstance(price, bool) and price > 0 and _valid_http_url(evidence.get("existing_price_anchor_url")): score += 15
+    if isinstance(evidence.get("workaround_today"), str) and evidence["workaround_today"].strip(): score += 10
+    if _valid_http_url(smoke.get("evidence_url")) and any(isinstance(smoke.get(k), int) and not isinstance(smoke.get(k), bool) and smoke.get(k, 0) > 0 for k in ("clicks", "reply_count", "deposit_count")): score += 15
+    coverage = card.get("adapter_coverage_pct")
+    if isinstance(coverage, (int, float)) and not isinstance(coverage, bool): score += round(15 * max(0, min(100, coverage)) / 100)
+    return min(100, score)
+
+
 def evaluate_opportunity(card: dict[str, Any], *, now: datetime | None = None) -> dict[str, Any]:
     """Return a copy with a status derived solely from attached evidence.
 
@@ -91,12 +113,13 @@ def evaluate_opportunity(card: dict[str, Any], *, now: datetime | None = None) -
     pain = evidence.get("pain_sources") if isinstance(evidence.get("pain_sources"), list) else []
     valid_pain = [u for u in pain if _valid_http_url(u)]
     price = evidence.get("existing_price_anchor_usd")
+    price_url = evidence.get("existing_price_anchor_url")
     workaround = evidence.get("workaround_today")
     smoke = evidence.get("smoke_test_metrics") if isinstance(evidence.get("smoke_test_metrics"), dict) else {}
     commitment_valid = isinstance(target, int) and not isinstance(target, bool) and target > 0 and isinstance(days, int) and not isinstance(days, bool) and days > 0 and rule.get("auto_archive_if_missed") is True and deadline is not None
     smoke_has_signal = any(isinstance(smoke.get(k), int) and not isinstance(smoke.get(k), bool) and smoke.get(k, 0) > 0 for k in ("clicks", "reply_count", "deposit_count"))
     smoke_proven = _valid_http_url(smoke.get("evidence_url")) and smoke_has_signal
-    demand_ready = (not errors and bool(valid_pain) and isinstance(price, (int, float)) and not isinstance(price, bool) and price > 0 and isinstance(workaround, str) and bool(workaround.strip()) and commitment_valid and smoke_proven)
+    demand_ready = (not errors and bool(valid_pain) and isinstance(price, (int, float)) and not isinstance(price, bool) and price > 0 and _valid_http_url(price_url) and isinstance(workaround, str) and bool(workaround.strip()) and commitment_valid and smoke_proven)
 
     if commitment_valid and rule.get("auto_archive_if_missed") is True and deadline <= current and paid_customers < target:
         status = "archived_no_wtp"
@@ -111,11 +134,13 @@ def evaluate_opportunity(card: dict[str, Any], *, now: datetime | None = None) -
         status = "signal"
         if not valid_pain: reasons.append("demand requires at least one valid documented pain source")
         if not isinstance(price, (int, float)) or isinstance(price, bool) or price <= 0: reasons.append("demand requires a positive existing_price_anchor_usd")
+        if not _valid_http_url(price_url): reasons.append("demand requires an evidence URL for the existing paid-market price anchor")
         if not isinstance(workaround, str) or not workaround.strip(): reasons.append("demand requires workaround_today")
         if not commitment_valid: reasons.append("demand requires a valid commitment_rule with deadline and auto-archive")
         if not smoke_proven: reasons.append("demand requires a zero-build smoke test with measurable clicks, replies, or deposits and an evidence URL")
 
     result["status"] = status
+    result["validation_score"] = score_opportunity(result)
     result["validation_evidence"] = {**evidence, "tier": status, "verified_paid_customer_count": paid_customers}
     result["gate_reasons"] = reasons
     result["autonomy_level"] = "supervised"
