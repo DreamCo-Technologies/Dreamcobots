@@ -308,6 +308,26 @@ def deterministic_splits(rows:list[dict[str,Any]],split_dir:Path)->dict[str,Any]
     buckets={"train":[],"validation":[],"test":[]}
     group_assignments={"train":0,"validation":0,"test":0}
     ordered=sorted(grouped.items(),key=lambda item:(-len(item[1]),sha(item[0])))
+    # Keep each incident/curriculum group intact. With fewer than three
+    # independent groups, a leakage-safe three-way split is impossible.
+    # Fail closed instead of silently emitting empty validation/test sets.
+    if len(ordered)<3:
+        split_dir.mkdir(parents=True,exist_ok=True)
+        hashes={}
+        counts={}
+        for name in ("train","validation","test"):
+            payload=b""
+            (split_dir/f"{name}.jsonl").write_bytes(payload)
+            hashes[name]=sha(payload)
+            counts[name]=0
+        return {
+            "status":"BLOCKED_INSUFFICIENT_INDEPENDENT_GROUPS",
+            "strategy":"deterministic_grouped_greedy_80_10_10_v1",
+            "counts":counts,
+            "group_counts":{"total":len(grouped),"train":0,"validation":0,"test":0},
+            "sha256":hashes,
+            "private_holdout_included":False,
+        }
     for _group_id,items in ordered:
         deficits={name:targets[name]-len(buckets[name]) for name in buckets}
         destination=max(("train","validation","test"),
@@ -321,7 +341,7 @@ def deterministic_splits(rows:list[dict[str,Any]],split_dir:Path)->dict[str,Any]
         payload="".join(canonical(row)+"\n" for row in items).encode("utf-8")
         (split_dir/f"{name}.jsonl").write_bytes(payload)
         hashes[name]=sha(payload); counts[name]=len(items)
-    return {"strategy":"deterministic_grouped_greedy_80_10_10_v1","counts":counts,
+    return {"status":"GROUPED_SPLIT_CREATED","strategy":"deterministic_grouped_greedy_80_10_10_v1","counts":counts,
       "group_counts":{"total":len(grouped),**group_assignments},
       "sha256":hashes,"private_holdout_included":False}
 
@@ -374,7 +394,7 @@ def compile_master_dataset(output_path:Path=DEFAULT_OUTPUT,receipt_path:Path=DEF
         "repair_evidence":"MERGED_CHECKED_SHA_AND_REGRESSION_REQUIRED",
         "near_duplicate_scan":"NO_APPROVED_ROWS" if not eligible and not near_pairs else "PASS" if not near_pairs else "REVIEW_REQUIRED",
         "pii_secret_scan":"APPLIED_DURING_SCHEMA_VALIDATION",
-        "train_validation_test_split":"CREATED" if eligible else "CREATED_EMPTY_NO_APPROVED_ROWS"},
+        "train_validation_test_split":split_manifest["status"]},
       "known_gaps":["semantic near-duplicate detection beyond normalized sequence similarity",
         "advanced PII detection beyond email/phone patterns and common secret formats",
         "source-group and incident-group leakage controls","private per-target holdout creation",
