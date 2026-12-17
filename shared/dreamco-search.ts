@@ -23,7 +23,6 @@ export interface DreamSearchDocument {
   status: string;
   evidence_level: string;
   evidence: string;
-  search_text?: string;
 }
 
 export interface DreamSearchConfig {
