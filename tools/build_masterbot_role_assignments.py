@@ -22,6 +22,8 @@ def build_assignments(registry: dict[str, Any], models: dict[str, Any],
         raise ValueError("MasterBot division registry rows must be objects")
     division_ids = [row.get("id") for row in divisions]
     division_names = [row.get("name") for row in divisions]
+    if any(isinstance(value, bool) or not isinstance(value, int) for value in division_ids):
+        raise ValueError("MasterBot IDs must be integers")
     if registry.get("canonical_count") != 65 or len(division_ids) != 65 or set(division_ids) != set(range(1, 66)):
         raise ValueError("exactly the 65 unique canonical MasterBot IDs are required")
     if any(not isinstance(name, str) or not name.strip() for name in division_names) or len(set(division_names)) != 65:
@@ -29,12 +31,16 @@ def build_assignments(registry: dict[str, Any], models: dict[str, Any],
     required_roles = {"AI_LEAD", "ROBOT_LEAD", "HUMAN_LEAD", "COLLABORATIVE"}
     if not isinstance(roles, list) or len(roles) != 4 or any(not isinstance(row, dict) for row in roles):
         raise ValueError("exactly four role contract objects are required")
+    if any(not isinstance(x.get("role_id"), str) for x in roles):
+        raise ValueError("role IDs must be strings")
     if {x.get("role_id") for x in roles} != required_roles or not isinstance(contracts.get("version"), str) or not contracts["version"].strip():
         raise ValueError("exactly four unique role contracts and a version are required")
     if not isinstance(model_rows, list) or len(model_rows) != 65 or any(not isinstance(row, dict) for row in model_rows):
         raise ValueError("model registry must contain exactly 65 object rows")
     if not isinstance(cross_rows, list) or len(cross_rows) != 65 or any(not isinstance(row, dict) for row in cross_rows):
         raise ValueError("crosswalk must contain exactly 65 object rows")
+    if any(isinstance(row.get("masterbot_id"), bool) or not isinstance(row.get("masterbot_id"), int) for row in model_rows + cross_rows):
+        raise ValueError("model and crosswalk MasterBot IDs must be integers")
     model_by_id = {x.get("masterbot_id"): x for x in model_rows}
     cross_by_id = {x.get("masterbot_id"): x for x in cross_rows}
     if len(model_by_id) != 65 or set(model_by_id) != set(range(1, 66)):
