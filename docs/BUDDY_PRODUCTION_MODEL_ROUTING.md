@@ -17,6 +17,7 @@ A custom provider choice must match a registered provider source. A custom exact
 - Preferences are isolated per authenticated owner. Paid-use approval is intentionally not persisted; it must be granted for each paid request.
 - Discovery remains owner-only, and the route gate rejects discovery requests from ordinary users.
 - If the backend is unavailable or the user is signed out, the Model Lab remains usable as a local shortlist; it clearly reports that preferences were not saved.
+- The current one-shot and streaming Buddy chat routes fail closed with HTTP 409 when a user has saved any non-default routing preference, rather than silently calling the fixed OpenAI model. The untouched legacy default remains available pending the shared dispatcher; it is not claimed to satisfy the new cost/quality policy.
 
 ## Cost and safety policy
 
@@ -32,6 +33,8 @@ The repository has multiple provider execution surfaces, including OpenAI-compat
 4. Record per-task token usage, attributable cost or explicit unknown, latency, retries, selected route, fallback reason, and acceptance score without logging raw private prompts by default.
 5. Add adapter contract tests, user/tenant isolation tests, route-policy tests, fallback tests, no-auto-paid-upgrade tests, and a representative 120-target routing conformance suite.
 6. Measure baseline versus optimized cost and tokens per accepted task on the same locked holdouts before publishing savings claims.
+
+Apply migrations/20261217_buddy_model_preferences.sql before deploying this code. Until the migration is applied, preference reads/writes and the chat routing guard return unavailable rather than silently falling back.
 
 No provider call, paid request, model training, checkpoint change, or production deployment is performed by preference editing.
 
