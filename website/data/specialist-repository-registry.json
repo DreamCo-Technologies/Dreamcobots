@@ -1,7 +1,7 @@
 {
   "schema": "dreamco.specialist_repository_registry.v1",
-  "version": "1.3.0",
-  "updated_at": "2026-12-12",
+  "version": "1.4.0",
+  "updated_at": "2026-12-17",
   "orchestration": {
     "owner": "DreamCo-Technologies/Dreamcobots",
     "component": "Buddy OS / CommandCore",
@@ -14,10 +14,10 @@
     "specialist_repositories": 15,
     "manifest_pull_requests_open": 0,
     "runtime_verified": 0,
-    "note": "Six of fourteen standalone specialist repositories have merged their capability manifests; eight manifest PRs are closed without merge and require a fresh current-main replacement or documented supersession; none remain open. A merged manifest is not a verified implementation. Industrial Automation has also merged bounded simulation-only interlock implementation. All fourteen standalone repositories remain runtime-unverified; passing repository CI is not Buddy dispatch, sandbox execution, or production evidence. dreamco-media-studio remains catalogued inside Dreamcobots but has no standalone repository and is not dispatchable or verified.",
-    "manifest_pull_requests_merged": 6,
+    "note": "Seven of fourteen standalone specialist repositories have merged their capability manifests; seven manifest PRs are closed without merge and require a fresh current-main replacement or documented supersession; none remain open. A merged manifest is not a verified implementation. Data Science has merged its specialist manifest and offline profiling/statistics foundation; its signed bounded Buddy adapter is under exact-head review. Industrial Automation has also merged bounded simulation-only interlock implementation. All fourteen standalone repositories remain runtime-unverified; passing repository CI is not Buddy dispatch, sandbox execution, or production evidence. dreamco-media-studio remains catalogued inside Dreamcobots but has no standalone repository and is not dispatchable or verified.",
+    "manifest_pull_requests_merged": 7,
     "implementation_pull_requests_merged": 1,
-    "manifest_pull_requests_closed_unmerged": 8
+    "manifest_pull_requests_closed_unmerged": 7
   },
   "specialist_repositories": [
     {
@@ -249,8 +249,8 @@
       "capability_id": "dreamco.data_science",
       "domain": "data_analytics",
       "manifest_path": ".dreamco/capability.json",
-      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-data-science/pull/6",
-      "status": "manifest_pr_closed_unmerged",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-data-science/pull/8",
+      "status": "manifest_merged_unverified",
       "runtime_verified": false,
       "local_orchestration": false,
       "promotion_requirements": {
