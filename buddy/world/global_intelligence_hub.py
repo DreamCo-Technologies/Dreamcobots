@@ -18,7 +18,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable
 
@@ -146,6 +146,7 @@ class BuddyGlobalIntelligenceHub:
         json_fetcher: Callable[..., Any] = _http_json,
         location_sealer: Callable[[dict[str, Any]], str] | None = None,
         location_opener: Callable[[str], dict[str, Any]] | None = None,
+        location_retention_days: int = 30,
     ) -> None:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -154,8 +155,15 @@ class BuddyGlobalIntelligenceHub:
         except OSError:
             pass
         self._fetch = json_fetcher
+        if (
+            isinstance(location_retention_days, bool)
+            or not isinstance(location_retention_days, int)
+            or not 1 <= location_retention_days <= 365
+        ):
+            raise GlobalHubError("location_retention_days must be an integer from 1 to 365.")
         self._location_sealer = location_sealer
         self._location_opener = location_opener
+        self.location_retention_days = location_retention_days
         self._init_db()
         if self.db_path.exists():
             try:
@@ -207,7 +215,7 @@ class BuddyGlobalIntelligenceHub:
                     relation_label TEXT NOT NULL, consent_granted INTEGER NOT NULL DEFAULT 0,
                     consent_updated_at TEXT, last_lat REAL, last_lon REAL, last_city TEXT,
                     battery_pct INTEGER, sos_active INTEGER NOT NULL DEFAULT 0, updated_at TEXT,
-                    location_envelope TEXT,
+                    location_envelope TEXT, location_expires_at TEXT,
                     PRIMARY KEY(tenant_id, circle_id, member_id),
                     FOREIGN KEY(tenant_id, circle_id) REFERENCES family_circles(tenant_id, circle_id)
                     ON DELETE CASCADE
@@ -229,6 +237,8 @@ class BuddyGlobalIntelligenceHub:
             member_columns = {row["name"] for row in db.execute("PRAGMA table_info(circle_members)")}
             if "location_envelope" not in member_columns:
                 db.execute("ALTER TABLE circle_members ADD COLUMN location_envelope TEXT")
+            if "location_expires_at" not in member_columns:
+                db.execute("ALTER TABLE circle_members ADD COLUMN location_expires_at TEXT")
             fence_columns = {row["name"] for row in db.execute("PRAGMA table_info(circle_geofences)")}
             if "center_envelope" not in fence_columns:
                 db.execute("ALTER TABLE circle_geofences ADD COLUMN center_envelope TEXT")
@@ -236,7 +246,13 @@ class BuddyGlobalIntelligenceHub:
             # Legacy plaintext location records are deliberately purged on migration.
             # New records are written only as host-sealed authenticated envelopes.
             db.execute("""UPDATE circle_members SET last_lat=NULL,last_lon=NULL,last_city=NULL,
-                battery_pct=NULL,sos_active=0,updated_at=NULL WHERE location_envelope IS NULL""")
+                battery_pct=NULL,sos_active=0,updated_at=NULL,location_expires_at=NULL
+                WHERE location_envelope IS NULL""")
+            db.execute(
+                "UPDATE circle_members SET location_envelope=NULL,location_expires_at=NULL "
+                "WHERE location_expires_at IS NOT NULL AND location_expires_at <= ?",
+                (_utc_now(),),
+            )
             db.execute("""UPDATE circle_geofences SET center_lat=0.0,center_lon=0.0
                 WHERE center_envelope IS NULL""")
             db.execute("DROP TABLE IF EXISTS circle_geofence_state")
@@ -603,7 +619,7 @@ class BuddyGlobalIntelligenceHub:
         with self._db() as db:
             cur = db.execute("""UPDATE circle_members SET consent_granted=0,consent_updated_at=?,
                 last_lat=NULL,last_lon=NULL,last_city=NULL,battery_pct=NULL,sos_active=0,
-                updated_at=NULL,location_envelope=NULL
+                updated_at=NULL,location_envelope=NULL,location_expires_at=NULL
                 WHERE tenant_id=? AND circle_id=? AND member_id=? AND member_user_id=?""",
                 (now, tenant_id, circle_id, member_id, member_user_id))
             if cur.rowcount != 1:
@@ -655,10 +671,13 @@ class BuddyGlobalIntelligenceHub:
                 "sos_active": sos_active, "updated_at": now,
             }
             location_envelope = self._seal_location(current_location)
+            location_expires_at = (
+                datetime.now(timezone.utc) + timedelta(days=self.location_retention_days)
+            ).isoformat()
             db.execute("""UPDATE circle_members SET last_lat=NULL,last_lon=NULL,last_city=NULL,
-                battery_pct=NULL,sos_active=0,updated_at=NULL,location_envelope=?
+                battery_pct=NULL,sos_active=0,updated_at=NULL,location_envelope=?,location_expires_at=?
                 WHERE tenant_id=? AND circle_id=? AND member_id=?""",
-                (location_envelope, tenant_id, circle_id, member_id))
+                (location_envelope, location_expires_at, tenant_id, circle_id, member_id))
             alerts = []
             previous_sos = bool(previous_location.get("sos_active", False)) if previous_location else False
             previous_battery = previous_location.get("battery_pct") if previous_location else None
@@ -702,6 +721,11 @@ class BuddyGlobalIntelligenceHub:
 
     def get_circle_status(self, tenant_id: str, owner_user_id: str, circle_id: str) -> dict[str, Any]:
         with self._db() as db:
+            db.execute(
+                "UPDATE circle_members SET location_envelope=NULL,location_expires_at=NULL "
+                "WHERE tenant_id=? AND circle_id=? AND location_expires_at IS NOT NULL AND location_expires_at <= ?",
+                (tenant_id, circle_id, _utc_now()),
+            )
             circle = db.execute("SELECT * FROM family_circles WHERE tenant_id=? AND circle_id=? AND owner_user_id=?",
                                 (tenant_id, circle_id, owner_user_id)).fetchone()
             if not circle:
