@@ -148,8 +148,9 @@ export async function verifyMoneyOsWorkerLease() {
     await workerLeaseClient.query('SELECT 1');
     return true;
   } catch {
+    const client = workerLeaseClient;
     workerLeaseClient = undefined;
-    workerLeaseClient.release?.();
+    client?.release();
     return false;
   }
 }
