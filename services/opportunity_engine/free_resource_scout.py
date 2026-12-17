@@ -196,12 +196,14 @@ def aggregator_source_verified(resource: dict[str, Any]) -> bool:
 
 def resource_feed_sections(resources: Iterable[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
     """Split already evaluated resources into the three user-facing feeds."""
-    sections = {"free_software_api_credits": [], "active_non_dilutive_grants": [], "verified_zero_dollar_samples": []}
+    sections = {"free_software_api_credits": [], "free_trials_card_required": [], "active_non_dilutive_grants": [], "verified_zero_dollar_samples": []}
     for item in resources:
         if not isinstance(item, dict) or not item.get("visible"):
             continue
         category = item.get("category")
-        if category in {"free_api", "cloud_credit", "ai_credit", "dataset", "educational_asset", "open_source_grant"}:
+        if category == "software_trial" or item.get("value_type") == "free_trial":
+            sections["free_trials_card_required"].append(item)
+        elif category in {"free_api", "cloud_credit", "ai_credit", "dataset", "educational_asset", "open_source_grant"}:
             sections["free_software_api_credits"].append(item)
         elif category in {"cash_grant", "startup_program"}:
             sections["active_non_dilutive_grants"].append(item)
