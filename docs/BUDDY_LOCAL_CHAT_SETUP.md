@@ -19,6 +19,8 @@ Configure these variables in the backend process environment, never in website H
 | `LOCAL_MODEL_ID` | `qwen2.5:7b` | Exact installed model name |
 | `LOCAL_MODEL_ALLOWED_MODELS` | `qwen2.5:7b` | Exact comma-separated backend allowlist |
 | `LOCAL_MODEL_REVISION` | `sha256:<64-hex-digest>` | Exact Ollama digest required at runtime |
+| `LOCAL_MODEL_CONTEXT_TOKENS` | `32768` | Context window copied from the exact model metadata; example only |
+| `LOCAL_MODEL_MAX_OUTPUT_TOKENS` | `2048` | Optional output cap (128–4096; must leave the required input/safety margin) |
 
 Retrieve the installed model's digest from the local Ollama tags endpoint:
 
@@ -26,11 +28,11 @@ Retrieve the installed model's digest from the local Ollama tags endpoint:
 curl --fail --silent http://127.0.0.1:11434/api/tags
 ```
 
-Copy the digest for the exact model into `LOCAL_MODEL_REVISION`. Buddy checks the live `/api/tags` inventory on each inference request and rejects a missing model or digest mismatch. The adapter sends chat requests to the configured model only; it does not download or install models automatically.
+Copy the digest for the exact model into `LOCAL_MODEL_REVISION`. Buddy checks the live `/api/tags` inventory on each inference request and rejects a missing model or digest mismatch. The adapter sends chat requests to the configured model only; it does not download or install models automatically. Input tokens are estimated conservatively from message size, oldest history is removed first, and the system prompt plus newest turn are preserved. If the prompt still exceeds the configured input budget, Buddy rejects it rather than silently truncating.
 
 ## User routing preferences
 
-In the authenticated Model Lab, choose:
+On the authenticated backend origin, open `models.html?backend=1` to load and save private preferences. Then choose:
 - Strategy: **Open-weight / self-host first**
 - Preferred provider: **Ollama** (or leave provider empty to use the one configured local endpoint)
 - Exact model ID: leave blank unless it exactly matches the backend-configured model
@@ -41,10 +43,10 @@ A nonzero quality floor correctly blocks this local route until the exact model 
 ## Run and test
 
 1. Start Ollama on the backend host and confirm the model appears in `/api/tags`.
-2. Start Buddy's authenticated backend with the four environment variables above.
+2. Start Buddy's authenticated backend with the six environment variables above.
 3. Sign in through the same-origin Buddy web app.
 4. Set the routing preference as described above.
-5. Send a short test message. The one-shot and streaming APIs should return a local model receipt containing model ID, revision, latency, and token usage when the local server reports it.
+5. Send a short test message. The one-shot and streaming APIs should return a local model receipt containing model ID, revision, estimated input tokens, context budget, latency, and token usage when the local server reports it.
 6. Confirm the receipt reports no provider API billing. Local hardware, electricity, and hosting costs are not estimated.
 7. Run `node --import tsx --test tests/buddy-local-chat-adapter.test.ts` and the repository's `npm run test:governed` in CI.
 
