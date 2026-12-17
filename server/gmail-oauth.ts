@@ -362,20 +362,29 @@ export function registerGmailOAuthRoutes(app: Express): void {
     const rawLength = Number(req.header("content-length") ?? 0);
     const parsedLength = Buffer.isBuffer(req.rawBody) ? req.rawBody.length : 0;
     if (rawLength > MAX_PUSH_BYTES || parsedLength > MAX_PUSH_BYTES) return res.status(413).json({ error: "Payload too large" });
+    const token = bearerToken(req);
+    if (!token) return res.status(401).json({ error: "Google Pub/Sub bearer token required" });
     try {
-      const token = bearerToken(req);
-      if (!token) return res.status(401).json({ error: "Google Pub/Sub bearer token required" });
       await verifyGooglePushJwt(token);
-      const body = req.body as { subscription?: unknown; message?: { messageId?: unknown; data?: unknown; publishTime?: unknown } };
+    } catch {
+      return res.status(401).json({ error: "Google Pub/Sub identity could not be verified" });
+    }
+    const body = req.body as { subscription?: unknown; message?: { messageId?: unknown; data?: unknown; publishTime?: unknown } };
+    try {
       const expectedSubscription = requiredEnv("BUDDY_GMAIL_PUBSUB_SUBSCRIPTION");
       if (body.subscription !== expectedSubscription) return res.status(403).json({ error: "Unexpected Pub/Sub subscription" });
       const message = body.message;
       if (!message || typeof message.messageId !== "string" || !/^[A-Za-z0-9_-]{1,256}$/.test(message.messageId) ||
           typeof message.data !== "string" || message.data.length > 12_000) return res.status(400).json({ error: "Invalid Pub/Sub message" });
-      const decoded = JSON.parse(Buffer.from(message.data, "base64").toString("utf8")) as { emailAddress?: unknown; historyId?: unknown };
+      let decoded: { emailAddress?: unknown; historyId?: unknown };
+      try {
+        decoded = JSON.parse(Buffer.from(message.data, "base64").toString("utf8")) as { emailAddress?: unknown; historyId?: unknown };
+      } catch {
+        return res.status(400).json({ error: "Invalid Gmail notification payload" });
+      }
       if (typeof decoded.emailAddress !== "string" || decoded.emailAddress.length > 320 ||
-          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(decoded.emailAddress) ||
-          typeof decoded.historyId !== "string" || !/^\d{1,30}$/.test(decoded.historyId)) return res.status(400).json({ error: "Invalid Gmail notification" });
+          !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(decoded.emailAddress) ||
+          typeof decoded.historyId !== "string" || !/^\\d{1,30}$/.test(decoded.historyId)) return res.status(400).json({ error: "Invalid Gmail notification" });
       const publishTime = typeof message.publishTime === "string" && Number.isFinite(Date.parse(message.publishTime))
         ? new Date(message.publishTime).toISOString() : null;
       const accepted = await withService("gmail_pubsub_ingress", async (client) => {
@@ -393,7 +402,7 @@ export function registerGmailOAuthRoutes(app: Express): void {
       if (!accepted) return res.status(202).json({ accepted: false, reason: "No active owner connection for mailbox" });
       return res.status(204).end();
     } catch {
-      return res.status(401).json({ error: "Pub/Sub request could not be authenticated or validated." });
+      return res.status(503).json({ error: "Pub/Sub notification could not be durably queued" });
     }
   });
 
