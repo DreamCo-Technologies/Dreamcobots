@@ -268,7 +268,10 @@ INSTRUMENTS = (
         False,
         False,
         "Eligible students, researchers and trainees",
-        ("Award-specific applicant and program rules", "Academic or project requirements"),
+        (
+            "Award-specific applicant and program rules",
+            "Academic or project requirements",
+        ),
         ("Competitive awards and restricted purposes",),
     ),
     FundingInstrument(
@@ -280,8 +283,13 @@ INSTRUMENTS = (
         False,
         False,
         "Eligible education costs after grants and scholarships are considered",
-        ("Federal or private lender eligibility", "Enrollment and cost-of-attendance rules"),
-        ("Repayment, interest capitalization and borrower protections differ by loan type",),
+        (
+            "Federal or private lender eligibility",
+            "Enrollment and cost-of-attendance rules",
+        ),
+        (
+            "Repayment, interest capitalization and borrower protections differ by loan type",
+        ),
     ),
     FundingInstrument(
         "housing_assistance",
@@ -292,7 +300,10 @@ INSTRUMENTS = (
         False,
         False,
         "Eligible households facing housing costs or unsafe housing",
-        ("Local program and household eligibility", "Current funding and waitlist status"),
+        (
+            "Local program and household eligibility",
+            "Current funding and waitlist status",
+        ),
         ("Availability is local and may be waitlisted",),
     ),
     FundingInstrument(
@@ -304,7 +315,10 @@ INSTRUMENTS = (
         True,
         False,
         "Eligible homebuyers, homeowners and rehabilitation projects",
-        ("Program-specific property, borrower and occupancy rules", "Lender underwriting"),
+        (
+            "Program-specific property, borrower and occupancy rules",
+            "Lender underwriting",
+        ),
         ("Mortgage insurance, fees, liens and repayment obligations vary",),
     ),
     FundingInstrument(
@@ -328,7 +342,10 @@ INSTRUMENTS = (
         False,
         False,
         "Eligible disaster-affected businesses, nonprofits and households",
-        ("Declared event and applicant eligibility", "Loss and repayment documentation"),
+        (
+            "Declared event and applicant eligibility",
+            "Loss and repayment documentation",
+        ),
         ("Loans must be repaid; do not confuse them with disaster grants",),
     ),
     FundingInstrument(
@@ -340,7 +357,10 @@ INSTRUMENTS = (
         True,
         False,
         "Eligible farms, ranches, rural businesses and community facilities",
-        ("Farm or rural eligibility", "Program-specific operating and collateral rules"),
+        (
+            "Farm or rural eligibility",
+            "Program-specific operating and collateral rules",
+        ),
         ("Use restrictions, liens and repayment terms vary",),
     ),
     FundingInstrument(
@@ -400,7 +420,10 @@ INSTRUMENTS = (
         False,
         False,
         "Small, transparent funding needs with informed participants",
-        ("Written amount, rate, maturity and repayment terms", "Applicable tax and securities review"),
+        (
+            "Written amount, rate, maturity and repayment terms",
+            "Applicable tax and securities review",
+        ),
         ("Relationship, tax and legal risks; document terms clearly",),
     ),
     FundingInstrument(
@@ -412,7 +435,10 @@ INSTRUMENTS = (
         False,
         False,
         "Personal or early-stage support without commercial repayment",
-        ("Donor intent and applicable tax rules", "Clear gift-versus-loan documentation"),
+        (
+            "Donor intent and applicable tax rules",
+            "Clear gift-versus-loan documentation",
+        ),
         ("Gift tax and ownership expectations may apply",),
     ),
     FundingInstrument(
@@ -424,7 +450,10 @@ INSTRUMENTS = (
         False,
         False,
         "Founder-funded projects and businesses with available reserves",
-        ("Personal liquidity and reserve assessment", "Clear separation of personal and business funds"),
+        (
+            "Personal liquidity and reserve assessment",
+            "Clear separation of personal and business funds",
+        ),
         ("Concentration of personal financial risk",),
     ),
     FundingInstrument(
@@ -448,7 +477,10 @@ INSTRUMENTS = (
         False,
         False,
         "Creators, inventors and businesses with licensable rights",
-        ("Ownership and chain-of-title verification", "Written scope, territory and royalty terms"),
+        (
+            "Ownership and chain-of-title verification",
+            "Written scope, territory and royalty terms",
+        ),
         ("Rights disputes, exclusivity, audit and royalty accounting risks",),
     ),
     FundingInstrument(
@@ -472,7 +504,10 @@ INSTRUMENTS = (
         False,
         False,
         "Eligible innovators, founders, researchers and creators",
-        ("Competition rules and eligible applicant class", "Milestones and award terms"),
+        (
+            "Competition rules and eligible applicant class",
+            "Milestones and award terms",
+        ),
         ("Highly competitive; awards may be taxable or restricted",),
     ),
     FundingInstrument(
@@ -484,7 +519,10 @@ INSTRUMENTS = (
         False,
         False,
         "Eligible public-purpose, research and community organizations",
-        ("Notice and applicant eligibility", "Shared programmatic responsibilities and reporting"),
+        (
+            "Notice and applicant eligibility",
+            "Shared programmatic responsibilities and reporting",
+        ),
         ("Restricted use and substantial compliance obligations",),
     ),
     FundingInstrument(
@@ -496,7 +534,10 @@ INSTRUMENTS = (
         False,
         False,
         "Projects not yet operating as independent eligible nonprofits",
-        ("Sponsor due diligence and written agreement", "Charitable-purpose and expenditure controls"),
+        (
+            "Sponsor due diligence and written agreement",
+            "Charitable-purpose and expenditure controls",
+        ),
         ("Sponsor retains legal control of charitable funds and charges fees",),
     ),
     FundingInstrument(
@@ -520,7 +561,10 @@ INSTRUMENTS = (
         False,
         True,
         "Projects with complementary partners, assets or distribution",
-        ("Written governance and contribution terms", "Ownership, IP and exit provisions"),
+        (
+            "Written governance and contribution terms",
+            "Ownership, IP and exit provisions",
+        ),
         ("Shared control, profit allocation and partner dependency",),
     ),
 
