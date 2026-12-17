@@ -4801,8 +4801,9 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
   });
 
   // Durable per-account model routing preferences. Paid approval remains per request, never stored here.
-  app.get("/api/buddy/models/preferences", buddyModelRouteGate("preferences"),
+  app.get("/api/buddy/models/preferences",
     rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: true, legacyHeaders: false }),
+    buddyModelRouteGate("preferences"),
     async (req, res) => {
       const identity = getAuthenticatedOAuthIdentity(req);
       if (!identity) return res.status(401).json({ message: "Authentication required" });
@@ -4815,8 +4816,9 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
       }
     });
 
-  app.put("/api/buddy/models/preferences", buddyModelRouteGate("preferences"),
+  app.put("/api/buddy/models/preferences",
     rateLimit({ windowMs: 60_000, limit: 20, standardHeaders: true, legacyHeaders: false }),
+    buddyModelRouteGate("preferences"),
     async (req, res) => {
       if (!isSameOriginRequest(req)) return res.status(403).json({ message: "Same-origin request required" });
       const identity = getAuthenticatedOAuthIdentity(req);
