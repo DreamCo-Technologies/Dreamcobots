@@ -1,0 +1,183 @@
+"""Fail-closed discovery and eligibility gate for free resources and samples.
+
+No network calls are made here. Injected adapters must supply source records;
+this module validates canonical provider URLs, cost terms, freshness, expiry,
+and exact eligibility tags before an item can be surfaced.
+"""
+from __future__ import annotations
+
+from copy import deepcopy
+from datetime import date, datetime, timedelta, timezone
+from typing import Any, Iterable
+from urllib.parse import parse_qs, urlparse
+
+# Only aggregators whose records can be cross-checked against official source
+# references are accepted. Additions require code review and source verification.
+TRUSTED_AGGREGATOR_DOMAINS = frozenset({
+    "grants.gov", "sam.gov", "usajobs.gov", "europa.eu",
+})
+SHORTENER_DOMAINS = frozenset({
+    "bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "buff.ly",
+    "rebrand.ly", "cutt.ly", "shorturl.at",
+})
+REDIRECT_KEYS = frozenset({"url", "u", "redirect", "redirect_url", "target", "dest", "destination", "aff", "affiliate", "ref", "referrer"})
+VALID_VALUE_TYPES = frozenset({"ongoing_free_tier", "free_trial", "verified_free_sample", "open_source", "grant", "credit_program", "educational_asset", "dataset", "evaluation_kit"})
+VALID_STATUS = frozenset({"open", "rolling", "closed", "unverified"})
+
+
+def _parse_datetime(value: Any) -> datetime | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return parsed.replace(tzinfo=timezone.utc) if parsed.tzinfo is None else parsed.astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
+def _host(value: Any) -> str | None:
+    try:
+        parsed = urlparse(str(value))
+        if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+            return None
+        host = parsed.hostname.lower().rstrip(".")
+        if host in SHORTENER_DOMAINS or any(host.endswith("." + item) for item in SHORTENER_DOMAINS):
+            return None
+        if parsed.port not in (None, 443):
+            return None
+        if any(key.lower() in REDIRECT_KEYS for key in parse_qs(parsed.query)):
+            return None
+        if parsed.path.lower().startswith(("/redirect", "/out", "/click", "/go/")):
+            return None
+        return host
+    except (TypeError, ValueError):
+        return None
+
+
+def _same_domain(host: str, domain: str) -> bool:
+    normalized = domain.lower().strip().rstrip(".")
+    return bool(normalized) and (host == normalized or host.endswith("." + normalized))
+
+
+def _deadline_state(deadline: Any, now: datetime) -> tuple[str, date | None]:
+    if deadline == "rolling":
+        return "rolling", None
+    if not isinstance(deadline, str):
+        return "unverified", None
+    try:
+        expiry = date.fromisoformat(deadline)
+    except ValueError:
+        return "unverified", None
+    return ("closed" if expiry < now.date() else "open"), expiry
+
+
+def validate_free_resource(resource: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(resource, dict):
+        return ["resource must be an object"]
+    for key in ("resource_id", "title", "category"):
+        if not isinstance(resource.get(key), str) or not resource[key].strip():
+            errors.append(f"{key} is required")
+    host = _host(resource.get("official_url"))
+    if host is None:
+        errors.append("official_url must be a canonical HTTPS URL, not a shortener or redirect")
+    official_domain = resource.get("official_domain")
+    aggregator_domain = resource.get("verified_aggregator_domain")
+    direct_ok = isinstance(official_domain, str) and host is not None and _same_domain(host, official_domain)
+    aggregator_ok = isinstance(aggregator_domain, str) and host is not None and aggregator_domain.lower() in TRUSTED_AGGREGATOR_DOMAINS and _same_domain(host, aggregator_domain)
+    if not (direct_ok or aggregator_ok):
+        errors.append("URL host must match the provider official_domain or an explicitly trusted aggregator domain")
+    if resource.get("value_type") not in VALID_VALUE_TYPES:
+        errors.append("value_type is not supported")
+    if not isinstance(resource.get("requires_credit_card"), bool):
+        errors.append("requires_credit_card must be explicit")
+    shipping = resource.get("shipping_cost_usd")
+    if not isinstance(shipping, (int, float)) or isinstance(shipping, bool) or shipping < 0:
+        errors.append("shipping_cost_usd must be a non-negative number")
+    if not isinstance(resource.get("auto_renews_paid"), bool):
+        errors.append("auto_renews_paid must be explicit")
+    eligibility = resource.get("eligibility")
+    if not isinstance(eligibility, list) or not eligibility or any(not isinstance(x, str) or not x.strip() for x in eligibility):
+        errors.append("eligibility must contain explicit eligibility tags")
+    uses = resource.get("use_case_tags")
+    if not isinstance(uses, list) or any(not isinstance(x, str) or not x.strip() for x in uses):
+        errors.append("use_case_tags must be a list of strings")
+    checked = _parse_datetime(resource.get("last_checked_at"))
+    if checked is None:
+        errors.append("last_checked_at must be an ISO-8601 timestamp")
+    if resource.get("deadline") != "rolling":
+        try:
+            date.fromisoformat(resource.get("deadline", ""))
+        except (TypeError, ValueError):
+            errors.append("deadline must be rolling or an ISO date")
+    return errors
+
+
+def evaluate_free_resource(resource: dict[str, Any], *, user_eligibility_tags: Iterable[str], now: datetime | None = None, max_age_days: int = 7) -> dict[str, Any]:
+    """Return a normalized resource with computed cost, freshness, and visibility.
+
+    Caller-supplied status/is_truly_free/verified flags are never trusted.
+    A card-required trial is never described as 100% free.
+    """
+    result = deepcopy(resource) if isinstance(resource, dict) else {"_invalid_input": True}
+    current = now or datetime.now(timezone.utc)
+    current = current.replace(tzinfo=timezone.utc) if current.tzinfo is None else current.astimezone(timezone.utc)
+    errors = validate_free_resource(result)
+    checked = _parse_datetime(result.get("last_checked_at"))
+    fresh = checked is not None and checked <= current + timedelta(minutes=5) and current - checked <= timedelta(days=max_age_days)
+    deadline_status, expiry = _deadline_state(result.get("deadline"), current)
+    eligible_tags = set(user_eligibility_tags)
+    required_tags = set(result.get("eligibility", [])) if isinstance(result.get("eligibility"), list) else set()
+    eligible = bool(required_tags) and required_tags.issubset(eligible_tags)
+    cost_valid = isinstance(result.get("requires_credit_card"), bool) and isinstance(result.get("auto_renews_paid"), bool) and isinstance(result.get("shipping_cost_usd"), (int, float)) and not isinstance(result.get("shipping_cost_usd"), bool) and result.get("shipping_cost_usd") == 0
+    truly_free = (not errors and cost_valid and result["requires_credit_card"] is False and result["auto_renews_paid"] is False and result["value_type"] in {"ongoing_free_tier", "verified_free_sample", "open_source", "educational_asset", "dataset"})
+    if errors or not fresh:
+        status = "unverified"
+    elif deadline_status == "closed":
+        status = "closed"
+    else:
+        status = deadline_status
+    visible = not errors and fresh and status in {"open", "rolling"} and eligible
+    reasons = list(errors)
+    if not fresh:
+        reasons.append("source check is stale, missing, or future-dated")
+    if status == "closed":
+        reasons.append("deadline has expired")
+    if not eligible:
+        reasons.append("user eligibility tags do not satisfy all required eligibility tags")
+    if result.get("requires_credit_card") is True:
+        reasons.append("credit card required; this is not a $0 no-card resource")
+    if result.get("auto_renews_paid") is True:
+        reasons.append("paid auto-renewal after trial is disclosed")
+    if isinstance(result.get("shipping_cost_usd"), (int, float)) and result.get("shipping_cost_usd", 0) > 0:
+        reasons.append("shipping or handling cost is non-zero")
+    result["status"] = status
+    result["is_truly_free"] = bool(truly_free)
+    result["last_checked_at"] = checked.isoformat().replace("+00:00", "Z") if checked else result.get("last_checked_at")
+    result["eligibility_match"] = eligible
+    result["visible"] = visible
+    result["hide_reasons"] = reasons
+    result["verified_source_type"] = "official" if isinstance(result.get("official_domain"), str) and _host(result.get("official_url")) and _same_domain(_host(result.get("official_url")) or "", result["official_domain"]) else ("trusted_aggregator" if result.get("verified_aggregator_domain") in TRUSTED_AGGREGATOR_DOMAINS else "unverified")
+    return result
+
+
+def scout_free_resources(adapters: Iterable[Any], *, user_eligibility_tags: Iterable[str], now: datetime | None = None) -> list[dict[str, Any]]:
+    """Collect, validate, and return only eligible, fresh, open/rolling resources."""
+    output: dict[str, dict[str, Any]] = {}
+    for adapter in adapters:
+        discover = getattr(adapter, "discover", None)
+        if not callable(discover):
+            continue
+        try:
+            records = discover()
+            if not isinstance(records, (list, tuple)):
+                continue
+            for record in records:
+                if not isinstance(record, dict):
+                    continue
+                evaluated = evaluate_free_resource(record, user_eligibility_tags=user_eligibility_tags, now=now)
+                if evaluated["visible"]:
+                    output[evaluated["resource_id"]] = evaluated
+        except Exception:
+            continue
+    return list(output.values())
