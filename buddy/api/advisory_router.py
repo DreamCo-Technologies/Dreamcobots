@@ -1,11 +1,14 @@
 """Authenticated FastAPI routes for Buddy multi-domain advisory preparation."""
 from __future__ import annotations
 
-from typing import Callable
+from io import BytesIO
+from typing import Any, Callable
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from buddy.advisory.document_builder import BuddyDocumentBuilder, render_docx_bytes
 from buddy.advisory.multi_domain_advisory_engine import (
     BuddyMultiDomainAdvisoryEngine,
 )
@@ -29,6 +32,14 @@ class AdvisorySessionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class DocumentBuildRequest(BaseModel):
+    document_type: str = Field(min_length=1, max_length=32)
+    facts: dict[str, Any]
+    jurisdiction: str | None = Field(default=None, min_length=2, max_length=200)
+
+    model_config = ConfigDict(extra="forbid")
+
+
 def create_advisory_router(*, principal_dependency: Callable) -> APIRouter:
     """Create advisory routes protected by the host's trusted identity."""
     if not callable(principal_dependency):
@@ -39,6 +50,7 @@ def create_advisory_router(*, principal_dependency: Callable) -> APIRouter:
         tags=["Buddy Multi-Domain Advisory"],
     )
     engine = BuddyMultiDomainAdvisoryEngine()
+    document_builder = BuddyDocumentBuilder()
 
     def _check(principal: AuthenticatedPrincipal) -> None:
         if not isinstance(principal, AuthenticatedPrincipal):
@@ -64,6 +76,59 @@ def create_advisory_router(*, principal_dependency: Callable) -> APIRouter:
             return engine.get_domain_spec(domain)
         except ValueError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    @router.post("/documents/build")
+    def build_document(
+        request: DocumentBuildRequest,
+        principal: AuthenticatedPrincipal = Depends(principal_dependency),
+    ):
+        _check(principal)
+        try:
+            return document_builder.build(
+                request.document_type,
+                request.facts,
+                request.jurisdiction,
+            )
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @router.post("/documents/docx")
+    def build_docx(
+        request: DocumentBuildRequest,
+        principal: AuthenticatedPrincipal = Depends(principal_dependency),
+    ):
+        _check(principal)
+        try:
+            result = document_builder.build(
+                request.document_type,
+                request.facts,
+                request.jurisdiction,
+            )
+            if result["status"] != "draft_ready_for_human_review":
+                raise HTTPException(
+                    status_code=422,
+                    detail={
+                        "status": result["status"],
+                        "missing_fields": result["missing_fields"],
+                    },
+                )
+            document_bytes = render_docx_bytes(result["markdown"])
+            filename = (
+                f"buddy-{request.document_type.lower()}-"
+                f"{result['document_id']}.docx"
+            )
+            return StreamingResponse(
+                BytesIO(document_bytes),
+                media_type=(
+                    "application/vnd.openxmlformats-officedocument."
+                    "wordprocessingml.document"
+                ),
+                headers={
+                    "Content-Disposition": f'attachment; filename="{filename}"'
+                },
+            )
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     @router.post("/execute")
     def execute(
