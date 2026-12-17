@@ -39,6 +39,30 @@ class RunEverythingNowTests(unittest.TestCase):
         self.assertEqual([name for name, _command in steps], [name for name, _command in module.MAX_STEPS])
         module.validate_plan(steps)
 
+    def test_daily_mode_runs_catalog_github_scan_and_readiness_dependencies(self) -> None:
+        module = importlib.import_module("tools.run_everything_now")
+        steps = module.select_steps("daily")
+        names = [name for name, _command in steps]
+        self.assertEqual(names, module.CFG["daily_steps"])
+        for required in (
+            "engineering_scan_catalog",
+            "daily_engineering_scan",
+            "bot_accounting",
+            "connection_truth",
+            "repository_connections",
+            "trusted_code",
+            "maximum_sandbox",
+            "maximum_sandbox_runtime",
+            "speed_accuracy",
+            "production_verification",
+            "production_smoke",
+            "full_certification",
+            "live_user_readiness",
+            "system_progress",
+        ):
+            self.assertIn(required, names)
+        module.validate_plan(steps)
+
     def test_writes_inflight_status_before_dependent_step(self) -> None:
         module = importlib.import_module("tools.run_everything_now")
         with tempfile.TemporaryDirectory() as tmpdir:
