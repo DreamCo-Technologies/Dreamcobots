@@ -31,6 +31,7 @@ def test_factories_create_only_authenticated_routes():
         "/api/buddy/funding/catalog",
         "/api/buddy/funding/match",
         "/api/buddy/funding/calculate-cost",
+        "/api/buddy/funding/calculate-factor-cost",
         "/api/buddy/funding/calculate-equity-dilution",
         "/api/buddy/funding/resources/search",
     }
