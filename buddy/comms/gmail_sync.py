@@ -211,6 +211,138 @@ class PostgresGmailSyncStore:
         self._execute(owner_id, run)
 
 
+    def _execute_service(self, operation: Callable[[Any], Any]) -> Any:
+        connection = self._connection_factory()
+        try:
+            with connection:
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT set_config('app.gmail_service_role', %s, true)", ("gmail_worker",))
+                    return operation(cursor)
+        finally:
+            close = getattr(connection, "close", None)
+            if callable(close):
+                close()
+
+    def claim_next_notifications(self, *, limit: int = 20, lease_seconds: int = 900) -> list[GmailNotificationLease]:
+        if not 1 <= limit <= 100 or not 30 <= lease_seconds <= 900:
+            raise ValueError("invalid Gmail notification claim bounds")
+
+        def run(cursor: Any) -> list[GmailNotificationLease]:
+            cursor.execute(
+                """SELECT state.owner_id, state.mailbox_key,
+                          (SELECT notification.notification_id
+                           FROM buddy_gmail_sync_notifications AS notification
+                           WHERE notification.owner_id=state.owner_id
+                             AND notification.mailbox_key=state.mailbox_key
+                             AND notification.processed_at IS NULL
+                             AND notification.failed_at IS NULL
+                             AND notification.attempts < 12
+                             AND (notification.lease_expires_at IS NULL OR notification.lease_expires_at <= NOW())
+                           ORDER BY notification.created_at
+                           LIMIT 1) AS notification_id
+                   FROM buddy_gmail_sync_state AS state
+                   WHERE EXISTS (
+                     SELECT 1 FROM buddy_gmail_sync_notifications AS pending
+                     WHERE pending.owner_id=state.owner_id
+                       AND pending.mailbox_key=state.mailbox_key
+                       AND pending.processed_at IS NULL
+                       AND pending.failed_at IS NULL
+                       AND pending.attempts < 12
+                       AND (pending.lease_expires_at IS NULL OR pending.lease_expires_at <= NOW())
+                   )
+                   ORDER BY state.updated_at
+                   LIMIT %s
+                   FOR UPDATE OF state SKIP LOCKED""",
+                (limit,),
+            )
+            candidates = cursor.fetchall()
+            leases: list[GmailNotificationLease] = []
+            for owner_id, mailbox_key, notification_id in candidates:
+                if not notification_id:
+                    continue
+                lease_token = str(uuid.uuid4())
+                cursor.execute(
+                    """UPDATE buddy_gmail_sync_notifications
+                       SET lease_token=%s, lease_expires_at=NOW() + (%s * INTERVAL '1 second'),
+                           attempts=attempts+1
+                       WHERE owner_id=%s AND mailbox_key=%s AND notification_id=%s
+                         AND processed_at IS NULL AND failed_at IS NULL AND attempts < 12
+                         AND (lease_expires_at IS NULL OR lease_expires_at <= NOW())
+                       RETURNING attempts""",
+                    (lease_token, lease_seconds, owner_id, mailbox_key, notification_id),
+                )
+                claimed = cursor.fetchone()
+                if claimed:
+                    leases.append(GmailNotificationLease(
+                        owner_id=str(owner_id), mailbox_key=str(mailbox_key),
+                        notification_id=str(notification_id), lease_token=lease_token,
+                        attempts=int(claimed[0]),
+                    ))
+            return leases
+
+        return self._execute_service(run)
+
+    def renew_notification(self, owner_id: str, mailbox_key: str, notification_id: str,
+                            lease_token: str, lease_seconds: int = 900) -> bool:
+        self._validate(owner_id, mailbox_key)
+        if not 30 <= lease_seconds <= 900:
+            raise ValueError("invalid Gmail notification heartbeat")
+        def run(cursor: Any) -> bool:
+            cursor.execute(
+                """UPDATE buddy_gmail_sync_notifications
+                   SET lease_expires_at=NOW() + (%s * INTERVAL '1 second')
+                   WHERE owner_id=%s AND mailbox_key=%s AND notification_id=%s
+                     AND lease_token=%s AND processed_at IS NULL AND failed_at IS NULL""",
+                (lease_seconds, owner_id, mailbox_key, notification_id, lease_token),
+            )
+            return cursor.rowcount == 1
+        return self._execute(owner_id, run)
+
+    def claim_watch_renewals(self, *, limit: int = 20, now_ms: int,
+                             lease_seconds: int = 120) -> list[GmailWatchLease]:
+        if not 1 <= limit <= 100 or not 30 <= lease_seconds <= 900:
+            raise ValueError("invalid Gmail watch lease bounds")
+        def run(cursor: Any) -> list[GmailWatchLease]:
+            cursor.execute(
+                """SELECT owner_id, mailbox_key
+                   FROM buddy_gmail_sync_state
+                   WHERE (watch_expiration_ms IS NULL OR watch_expiration_ms <= %s)
+                     AND (watch_lease_expires_at IS NULL OR watch_lease_expires_at <= NOW())
+                   ORDER BY COALESCE(watch_expiration_ms, 0), updated_at
+                   LIMIT %s
+                   FOR UPDATE SKIP LOCKED""",
+                (now_ms + 24 * 60 * 60 * 1000, limit),
+            )
+            candidates = cursor.fetchall()
+            leases: list[GmailWatchLease] = []
+            for owner_id, mailbox_key in candidates:
+                lease_token = str(uuid.uuid4())
+                cursor.execute(
+                    """UPDATE buddy_gmail_sync_state
+                       SET watch_lease_token=%s, watch_lease_expires_at=NOW() + (%s * INTERVAL '1 second'),
+                           updated_at=NOW()
+                       WHERE owner_id=%s AND mailbox_key=%s
+                         AND (watch_lease_expires_at IS NULL OR watch_lease_expires_at <= NOW())""",
+                    (lease_token, lease_seconds, owner_id, mailbox_key),
+                )
+                if cursor.rowcount == 1:
+                    leases.append(GmailWatchLease(str(owner_id), str(mailbox_key), lease_token))
+            return leases
+        return self._execute_service(run)
+
+    def release_watch_renewal(self, owner_id: str, mailbox_key: str, lease_token: str) -> bool:
+        self._validate(owner_id, mailbox_key)
+        def run(cursor: Any) -> bool:
+            cursor.execute(
+                """UPDATE buddy_gmail_sync_state
+                   SET watch_lease_token=NULL, watch_lease_expires_at=NULL, updated_at=NOW()
+                   WHERE owner_id=%s AND mailbox_key=%s AND watch_lease_token=%s""",
+                (owner_id, mailbox_key, lease_token),
+            )
+            return cursor.rowcount == 1
+        return self._execute(owner_id, run)
+
+
 class PostgresGmailProcessingStore:
     """Owner/mailbox-scoped atomic revision claims for the Gmail triage engine.
 
