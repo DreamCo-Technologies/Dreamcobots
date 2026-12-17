@@ -18,7 +18,7 @@ from buddy.bootcamp.autonomous_money_course import AutonomousMoneyBootcampCourse
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_JSONL = ROOT / "data/training/autonomous_money_course.jsonl"
+DEFAULT_JSONL = ROOT / "data/bootcamp/candidates/autonomous_money_course.jsonl"
 DEFAULT_CATALOG = ROOT / "data/bootcamp/autonomous_money_course_catalog.json"
 
 
