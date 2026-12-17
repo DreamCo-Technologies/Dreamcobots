@@ -37,6 +37,10 @@ test("conversation storage enforces owner isolation for list, get, messages and 
   try {
     conversationA = await storage.createConversation("Owner A private chat", ownerA);
     conversationB = await storage.createConversation("Owner B private chat", ownerB);
+    const ownerContext = await withBuddyConversationOwner(ownerA, (tx) =>
+      tx.execute(sql`SELECT current_setting('app.owner_id', true) AS owner_id`),
+    );
+    assert.equal(ownerContext.rows[0]?.owner_id, ownerA, "RLS context must be transaction-local and match the authenticated owner");
     await storage.createMessage(conversationA.id, ownerA, "user", "private message for owner A");
     await storage.createMessage(conversationB.id, ownerB, "user", "private message for owner B");
 
@@ -69,6 +73,20 @@ test("conversation storage enforces owner isolation for list, get, messages and 
     }));
     const commandCenterRowsA = await withBuddyConversationOwner(ownerA, (tx) => tx.select().from(commandCenterRecords));
     const commandCenterRowsB = await withBuddyConversationOwner(ownerB, (tx) => tx.select().from(commandCenterRecords));
+    assert.ok(commandCenterRowsA.every((row) => row.ownerId === ownerA), "owner A must never receive owner B rows");
+    assert.ok(commandCenterRowsB.every((row) => row.ownerId === ownerB), "owner B must never receive owner A rows");
+    const crossTenantRead = await withBuddyConversationOwner(ownerA, (tx) =>
+      tx.select().from(commandCenterRecords).where(eq(commandCenterRecords.ownerId, ownerB)),
+    );
+    assert.deepEqual(crossTenantRead, [], "RLS must hide another tenant even when a caller filters for its owner ID");
+    await assert.rejects(
+      withBuddyConversationOwner(ownerA, (tx) => tx.insert(commandCenterRecords).values({
+        ownerId: ownerB, recordType: "integration_test", recordKey: `spoof-${randomUUID()}`,
+        source: "test", status: "catalogued", payload: { attemptedOwnerSpoof: true },
+      })),
+      /row-level security/i,
+      "RLS WITH CHECK must reject writes that spoof another owner",
+    );
     const commandCenterRowA = commandCenterRowsA.find((row) => row.recordKey === sharedRecordKey);
     const commandCenterRowB = commandCenterRowsB.find((row) => row.recordKey === sharedRecordKey);
     const commandCenterPayloadA = commandCenterRowA?.payload as Record<string, unknown> | undefined;
@@ -140,6 +158,8 @@ test("conversation storage enforces owner isolation for list, get, messages and 
     assert.equal(complaintA.trainingEligible, false);
     assert.equal(complaintB.details, "complaint-owner-b");
     assert.equal(complaintB.occurrenceCount, 1);
+    assert.ok(complaintsA.every((row) => row.ownerId === ownerA));
+    assert.ok(complaintsB.every((row) => row.ownerId === ownerB));
 
     // Legacy rows remain ownerless and invisible; no automatic ownership guess.
     const legacy = await admin.query(
