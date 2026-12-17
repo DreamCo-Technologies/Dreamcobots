@@ -94,6 +94,37 @@ def collect_engine_records(registry:dict[str,dict[str,Any]])->tuple[list[dict[st
                 key=str(item.get("law_id","law"))
                 rows.append(make_record(domain,key,f"Summarize the applicability and requirements of {item.get('title',key)}.",
                   canonical(item),source_id,module_name,digest,registry))
+    # Optional global intelligence module: compile only static, source-backed
+    # resource catalogs. Never call live geocoding, Overpass, World Bank, or travel APIs.
+    try:
+        world=importlib.import_module("buddy.world.global_intelligence_hub")
+        world_path=Path(world.__file__).resolve()
+        try: world_ref=world_path.relative_to(ROOT).as_posix()
+        except ValueError: world_ref="buddy.world.global_intelligence_hub"
+        world_hash=file_hash(world_path); world_id=f"repo:{world_ref}"
+        manifest.append({"source_id":world_id,"status":"LOADED","sha256":world_hash})
+        for category,items in sorted(getattr(world,"US_RESOURCES",{}).items()):
+            prompt=f"Which official United States public-resource directories are listed for {category.replace('_',' ')}?"
+            answer=canonical({"category":category,"resources":items,
+              "eligibility_determined":False,"availability_verified":False,
+              "caution":"Directory entries are discovery starting points; independently verify current eligibility and availability."})
+            rows.append(make_record("global_intelligence",category,prompt,answer,world_id,
+              "US_RESOURCES",world_hash,registry))
+        indicators=getattr(world,"WB_INDICATORS",{})
+        units=getattr(world,"WB_INDICATOR_UNITS",{})
+        for key,indicator in sorted(indicators.items()):
+            answer=canonical({"indicator":key,"world_bank_indicator_code":indicator,
+              "unit":units.get(key),"source":"World Bank Open Data",
+              "interpretation_guardrail":"A code and unit identify a measure; they are not a current observation or forecast."})
+            rows.append(make_record("global_intelligence","economic_indicators",
+              f"What does the World Bank indicator {key} measure, and how should Buddy describe it?",answer,
+              world_id,f"WB_INDICATORS.{key}",world_hash,registry))
+    except ModuleNotFoundError:
+        manifest.append({"source_id":"buddy.world.global_intelligence_hub","status":"UNAVAILABLE",
+          "detail":"module_not_present_on_compiler_branch"})
+    except (AttributeError,TypeError) as exc:
+        manifest.append({"source_id":"buddy.world.global_intelligence_hub","status":"UNAVAILABLE",
+          "detail":type(exc).__name__})
     return rows,manifest
 
 def collect_repair_lessons(registry:dict[str,dict[str,Any]])->tuple[list[dict[str,Any]],int]:
