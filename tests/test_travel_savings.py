@@ -11,7 +11,7 @@ NOW = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
 
 def quote(quote_id, base, **overrides):
     value = {
-        "quote_id": quote_id, "supplier": "Example Travel", "supplier_url": "https://travel.example/quote",
+        "quote_id": quote_id, "comparison_key": "route-abc-2027-03-10-family4", "supplier": "Example Travel", "supplier_url": "https://travel.example/quote",
         "retrieved_at": "2026-12-17T11:00:00Z", "currency": "USD",
         "costs": {
             "base_fare": base, "taxes": 50, "baggage": 0, "seat_selection": 0,
@@ -68,6 +68,12 @@ class TravelSavingsTests(unittest.TestCase):
         self.assertIn("not guaranteed", result["savings_basis"])
         insufficient = compare_travel_quotes([quote("q1", 500)], now=NOW)
         self.assertEqual(insufficient["status"], "insufficient_comparable_quotes")
+
+    def test_different_trip_constraints_are_never_compared_as_savings(self):
+        second = quote("q2", 600, comparison_key="different-route-or-date")
+        result = compare_travel_quotes([quote("q1", 500), second], now=NOW)
+        self.assertEqual(result["status"], "incomparable_trip_constraints")
+        self.assertIsNone(result["savings_usd"])
 
     def test_package_margin_is_estimated_and_fee_adjusted(self):
         result = calculate_package_economics(package())
