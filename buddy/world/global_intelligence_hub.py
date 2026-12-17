@@ -1,0 +1,488 @@
+"""Governed global place, public-resource, travel and family-circle services.
+
+External data is public and source-attributed. Family location data is tenant-scoped,
+requires member-side consent, and is never exposed through unauthenticated routes.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import os
+import re
+import sqlite3
+import urllib.parse
+import urllib.request
+import uuid
+from datetime import date, datetime, timezone
+from pathlib import Path
+from typing import Any, Callable
+
+DEFAULT_DB = Path(os.getenv("BUDDY_WORLD_DB", "data/world/buddy_global_hub.sqlite3"))
+USER_AGENT = "DreamCo-Buddy-GlobalHub/1.0 (+https://dreamco.ai)"
+WB_INDICATORS = {
+    "gdp_per_capita_usd": "NY.GDP.PCAP.CD",
+    "gni_per_capita_ppp_usd": "NY.GNP.PCAP.PP.CD",
+    "inflation_annual_pct": "FP.CPI.TOTL.ZG",
+    "unemployment_pct": "SL.UEM.TOTL.ZS",
+    "life_expectancy_years": "SP.DYN.LE00.IN",
+    "poverty_headcount_pct": "SI.POV.NAHC",
+    "internet_users_pct": "IT.NET.USER.ZS",
+}
+US_RESOURCES = {
+    "government_grants": [
+        {"name": "Grants.gov", "url": "https://www.grants.gov/", "kind": "official_directory"},
+        {"name": "USA.gov benefits", "url": "https://www.usa.gov/benefits", "kind": "official_directory"},
+    ],
+    "small_business_finance": [
+        {"name": "SBA funding programs", "url": "https://www.sba.gov/funding-programs", "kind": "official_directory"},
+        {"name": "SBA Lender Match", "url": "https://www.sba.gov/funding-programs/loans/lender-match", "kind": "official_directory"},
+        {"name": "SCORE mentoring", "url": "https://www.score.org/", "kind": "official_directory"},
+    ],
+    "investors_and_equity": [
+        {"name": "SEC investment adviser public disclosure", "url": "https://adviserinfo.sec.gov/", "kind": "official_registry"},
+        {"name": "SBA Small Business Development Centers", "url": "https://www.sba.gov/local-assistance/resource-partners/small-business-development-centers-sbdc", "kind": "official_directory"},
+    ],
+}
+
+class GlobalHubError(ValueError):
+    """Invalid or unavailable global-hub operation."""
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+def _valid_text(value: str, name: str, maximum: int = 200) -> str:
+    if not isinstance(value, str) or not value.strip() or len(value.strip()) > maximum:
+        raise GlobalHubError(f"{name} must contain 1 to {maximum} characters.")
+    return value.strip()
+
+def _coordinates(lat: float, lon: float) -> tuple[float, float]:
+    if isinstance(lat, bool) or isinstance(lon, bool):
+        raise GlobalHubError("Coordinates must be numeric.")
+    lat, lon = float(lat), float(lon)
+    if not math.isfinite(lat) or not math.isfinite(lon) or not -90 <= lat <= 90 or not -180 <= lon <= 180:
+        raise GlobalHubError("Coordinates are outside valid latitude/longitude ranges.")
+    return lat, lon
+
+def haversine_miles(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    lat1, lon1 = _coordinates(lat1, lon1)
+    lat2, lon2 = _coordinates(lat2, lon2)
+    radius = 3958.7613
+    phi1, phi2 = math.radians(lat1), math.radians(lat2)
+    dphi, dlambda = math.radians(lat2 - lat1), math.radians(lon2 - lon1)
+    a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2) ** 2
+    return 2 * radius * math.atan2(math.sqrt(a), math.sqrt(max(0.0, 1 - a)))
+
+def _http_json(url: str, timeout: float = 12.0, data: bytes | None = None) -> Any:
+    headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
+    if data is not None:
+        headers["Content-Type"] = "application/x-www-form-urlencoded"
+    request = urllib.request.Request(url, data=data, headers=headers)
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+class BuddyGlobalIntelligenceHub:
+    """Public-data intelligence plus tenant-scoped, consent-gated family circles."""
+
+    def __init__(
+        self,
+        db_path: str | Path = DEFAULT_DB,
+        *,
+        json_fetcher: Callable[..., Any] = _http_json,
+    ) -> None:
+        self.db_path = Path(db_path)
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            os.chmod(self.db_path.parent, 0o700)
+        except OSError:
+            pass
+        self._fetch = json_fetcher
+        self._init_db()
+        if self.db_path.exists():
+            try:
+                os.chmod(self.db_path, 0o600)
+            except OSError:
+                pass
+
+    def _connect(self) -> sqlite3.Connection:
+        db = sqlite3.connect(str(self.db_path), timeout=15)
+        db.row_factory = sqlite3.Row
+        db.execute("PRAGMA foreign_keys=ON")
+        db.execute("PRAGMA busy_timeout=15000")
+        return db
+
+    def _init_db(self) -> None:
+        with self._connect() as db:
+            db.executescript("""
+                CREATE TABLE IF NOT EXISTS intel_cache(
+                    cache_key TEXT PRIMARY KEY, payload_json TEXT NOT NULL, expires_at TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS trip_itineraries(
+                    tenant_id TEXT NOT NULL, user_id TEXT NOT NULL, trip_id TEXT NOT NULL,
+                    destination TEXT NOT NULL, start_date TEXT NOT NULL, end_date TEXT NOT NULL,
+                    budget_usd REAL NOT NULL, plan_json TEXT NOT NULL, created_at TEXT NOT NULL,
+                    PRIMARY KEY(tenant_id, user_id, trip_id)
+                );
+                CREATE TABLE IF NOT EXISTS family_circles(
+                    tenant_id TEXT NOT NULL, circle_id TEXT NOT NULL, owner_user_id TEXT NOT NULL,
+                    label TEXT NOT NULL, created_at TEXT NOT NULL,
+                    PRIMARY KEY(tenant_id, circle_id)
+                );
+                CREATE TABLE IF NOT EXISTS circle_members(
+                    tenant_id TEXT NOT NULL, circle_id TEXT NOT NULL, member_id TEXT NOT NULL,
+                    member_user_id TEXT NOT NULL, display_name TEXT NOT NULL,
+                    relation_label TEXT NOT NULL, consent_granted INTEGER NOT NULL DEFAULT 0,
+                    consent_updated_at TEXT, last_lat REAL, last_lon REAL, last_city TEXT,
+                    battery_pct INTEGER, sos_active INTEGER NOT NULL DEFAULT 0, updated_at TEXT,
+                    PRIMARY KEY(tenant_id, circle_id, member_id),
+                    FOREIGN KEY(tenant_id, circle_id) REFERENCES family_circles(tenant_id, circle_id)
+                    ON DELETE CASCADE
+                );
+                CREATE TABLE IF NOT EXISTS circle_geofences(
+                    tenant_id TEXT NOT NULL, circle_id TEXT NOT NULL, fence_id TEXT NOT NULL,
+                    label TEXT NOT NULL, center_lat REAL NOT NULL, center_lon REAL NOT NULL,
+                    radius_miles REAL NOT NULL,
+                    PRIMARY KEY(tenant_id, circle_id, fence_id),
+                    FOREIGN KEY(tenant_id, circle_id) REFERENCES family_circles(tenant_id, circle_id)
+                    ON DELETE CASCADE
+                );
+                CREATE TABLE IF NOT EXISTS circle_geofence_state(
+                    tenant_id TEXT NOT NULL, circle_id TEXT NOT NULL, member_id TEXT NOT NULL,
+                    fence_id TEXT NOT NULL, is_inside INTEGER NOT NULL, updated_at TEXT NOT NULL,
+                    PRIMARY KEY(tenant_id, circle_id, member_id, fence_id)
+                );
+                CREATE TABLE IF NOT EXISTS circle_audit(
+                    audit_id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_id TEXT NOT NULL,
+                    circle_id TEXT NOT NULL, actor_user_id TEXT NOT NULL, member_id TEXT,
+                    event_type TEXT NOT NULL, created_at TEXT NOT NULL
+                );
+            """)
+
+    def _cache_get(self, key: str) -> Any | None:
+        with self._connect() as db:
+            row = db.execute("SELECT payload_json,expires_at FROM intel_cache WHERE cache_key=?", (key,)).fetchone()
+        if row and row["expires_at"] > _utc_now():
+            return json.loads(row["payload_json"])
+        return None
+
+    def _cache_put(self, key: str, value: Any, ttl_hours: int) -> None:
+        from datetime import timedelta
+        expiry = (datetime.now(timezone.utc) + timedelta(hours=ttl_hours)).isoformat()
+        with self._connect() as db:
+            db.execute("INSERT OR REPLACE INTO intel_cache VALUES(?,?,?)",
+                       (key, json.dumps(value, ensure_ascii=False), expiry))
+
+    def resolve_location(self, query: str) -> dict[str, Any]:
+        query = _valid_text(query, "location", 300)
+        key = "geo:" + hashlib.sha256(query.casefold().encode()).hexdigest()
+        cached = self._cache_get(key)
+        if cached is not None:
+            return cached
+        params = urllib.parse.urlencode({"q": query, "format": "jsonv2", "addressdetails": 1, "limit": 1})
+        rows = self._fetch(f"https://nominatim.openstreetmap.org/search?{params}")
+        if not isinstance(rows, list) or not rows:
+            return {"found": False, "query": query}
+        item = rows[0]
+        address = item.get("address") or {}
+        result = {
+            "found": True, "query": query, "display_name": item.get("display_name", query),
+            "city": address.get("city") or address.get("town") or address.get("village") or address.get("county", ""),
+            "state": address.get("state", ""), "country": address.get("country", ""),
+            "country_code": str(address.get("country_code", "")).upper(),
+            "lat": float(item["lat"]), "lon": float(item["lon"]),
+            "source": "OpenStreetMap Nominatim",
+        }
+        self._cache_put(key, result, 168)
+        return result
+
+    def get_country_profile(self, country_code: str) -> dict[str, Any]:
+        code = _valid_text(country_code, "country_code", 2).upper()
+        if not re.fullmatch(r"[A-Z]{2}", code):
+            raise GlobalHubError("country_code must be a two-letter ISO code.")
+        key = f"country:{code}"
+        cached = self._cache_get(key)
+        if cached is not None:
+            return cached
+        rows = self._fetch(f"https://restcountries.com/v3.1/alpha/{urllib.parse.quote(code)}")
+        if not isinstance(rows, list) or not rows:
+            raise GlobalHubError("Country profile was not found.")
+        item = rows[0]
+        currencies = item.get("currencies") or {}
+        result = {
+            "country_code": code, "name": (item.get("name") or {}).get("common", code),
+            "official_name": (item.get("name") or {}).get("official", code),
+            "region": item.get("region", ""), "subregion": item.get("subregion", ""),
+            "capital": (item.get("capital") or [""])[0], "population": item.get("population"),
+            "languages": list((item.get("languages") or {}).values()),
+            "currencies": currencies, "timezones": item.get("timezones") or [],
+            "source": "REST Countries",
+        }
+        self._cache_put(key, result, 72)
+        return result
+
+    def get_living_standards(self, country_code: str) -> dict[str, Any]:
+        code = _valid_text(country_code, "country_code", 2).upper()
+        if not re.fullmatch(r"[A-Z]{2}", code):
+            raise GlobalHubError("country_code must be a two-letter ISO code.")
+        values: dict[str, Any] = {}
+        for label, indicator in WB_INDICATORS.items():
+            url = (f"https://api.worldbank.org/v2/country/{code}/indicator/{indicator}"
+                   "?format=json&mrv=1&per_page=1")
+            try:
+                payload = self._fetch(url)
+                rows = payload[1] if isinstance(payload, list) and len(payload) > 1 else []
+                entry = rows[0] if rows else {}
+                values[label] = {"value": entry.get("value"), "year": entry.get("date"),
+                                 "source": "World Bank Open Data"}
+            except (OSError, ValueError, KeyError, TypeError):
+                values[label] = {"value": None, "year": None, "source": "World Bank Open Data",
+                                 "status": "temporarily_unavailable"}
+        return {"country_code": code, "indicators": values,
+                "note": "Latest available observations; indicator years may differ."}
+
+    def find_local_facilities(self, lat: float, lon: float, radius_meters: int = 8000) -> dict[str, Any]:
+        lat, lon = _coordinates(lat, lon)
+        if isinstance(radius_meters, bool) or not isinstance(radius_meters, int) or not 100 <= radius_meters <= 50000:
+            raise GlobalHubError("radius_meters must be an integer from 100 to 50000.")
+        key = f"osm:{lat:.4f}:{lon:.4f}:{radius_meters}"
+        cached = self._cache_get(key)
+        if cached is not None:
+            return cached
+        query = f'''[out:json][timeout:20];(
+          node["amenity"~"library|hospital|clinic|social_facility|community_centre|bank|police"](around:{radius_meters},{lat},{lon});
+          way["amenity"~"library|hospital|clinic|social_facility|community_centre|bank|police"](around:{radius_meters},{lat},{lon});
+        );out center tags 60;'''
+        try:
+            payload = self._fetch("https://overpass-api.de/api/interpreter",
+                                  data=urllib.parse.urlencode({"data": query}).encode("utf-8"))
+            elements = payload.get("elements", [])
+        except (OSError, ValueError, TypeError):
+            return {"status": "temporarily_unavailable", "facilities": [], "source": "OpenStreetMap Overpass"}
+        facilities = []
+        for element in elements:
+            tags = element.get("tags") or {}
+            name = tags.get("name")
+            if not name:
+                continue
+            center = element.get("center") or element
+            facilities.append({
+                "name": str(name)[:200], "category": tags.get("amenity", "facility"),
+                "address": " ".join(filter(None, [tags.get("addr:housenumber"), tags.get("addr:street"),
+                                                     tags.get("addr:city")])),
+                "phone": tags.get("phone", ""), "website": tags.get("website", ""),
+                "lat": center.get("lat"), "lon": center.get("lon"),
+                "source": "OpenStreetMap",
+            })
+        result = {"status": "ok", "count": len(facilities), "facilities": facilities[:50],
+                  "source": "OpenStreetMap Overpass"}
+        self._cache_put(key, result, 72)
+        return result
+
+    def find_funding_resources(self, city: str, state: str, country_code: str) -> dict[str, Any]:
+        code = _valid_text(country_code, "country_code", 2).upper()
+        location = ", ".join(part.strip() for part in (city, state, code) if part and part.strip())
+        if code == "US":
+            return {"location": location, "categories": US_RESOURCES,
+                    "eligibility_determined": False, "funding_verified": False,
+                    "note": "Directories are starting points; confirm current availability and eligibility with each provider."}
+        query = urllib.parse.quote_plus(f"{location} official government grants business loans investor directory")
+        return {"location": location, "categories": {
+            "official_discovery": [{"name": "Search official national and municipal funding portals",
+                                    "url": f"https://www.google.com/search?q={query}",
+                                    "kind": "discovery_search_not_verified"}]},
+            "eligibility_determined": False, "funding_verified": False,
+            "note": "Search results are discovery leads, not verified government programs or funding offers."}
+
+    def get_cultural_brief(self, city: str, state: str, country_code: str,
+                           languages: list[str] | None = None) -> dict[str, Any]:
+        place = ", ".join(x for x in (city.strip(), state.strip(), country_code.upper()) if x)
+        q = urllib.parse.quote_plus(place)
+        return {
+            "location": place, "languages": list(languages or []),
+            "research_topics": {
+                "culture_and_etiquette": f"https://www.google.com/search?q={q}+local+culture+etiquette",
+                "religion_and_faith_communities": f"https://www.google.com/search?q={q}+religion+faith+communities+census",
+                "race_ethnicity_and_demographics": f"https://www.google.com/search?q={q}+official+census+race+ethnicity+demographics",
+                "neighborhood_history_and_urban_sociology": f"https://www.google.com/search?q={q}+neighborhood+history+urban+sociology",
+                "gang_history_and_violence_prevention": f"https://www.google.com/search?q={q}+historical+gang+research+violence+prevention",
+            },
+            "guardrails": [
+                "Do not infer an individual's race, religion, language, gang affiliation, or risk from a name, appearance, address, or neighborhood.",
+                "Treat race and religion as self-described or aggregate census/research topics, never as individual predictions.",
+                "Gang-related material is historical, sociological, and prevention-oriented; do not provide operational criminal guidance.",
+                "Search links are discovery leads, not verified source findings.",
+            ],
+        }
+
+    def build_travel_plan(self, tenant_id: str, user_id: str, origin: str, destination: str,
+                          start_date: str, end_date: str, budget_usd: float) -> dict[str, Any]:
+        tenant_id, user_id = _valid_text(tenant_id, "tenant_id", 128), _valid_text(user_id, "user_id", 128)
+        origin, destination = _valid_text(origin, "origin", 300), _valid_text(destination, "destination", 300)
+        try:
+            start, end = date.fromisoformat(start_date), date.fromisoformat(end_date)
+        except (TypeError, ValueError) as exc:
+            raise GlobalHubError("Travel dates must use YYYY-MM-DD.") from exc
+        if end < start:
+            raise GlobalHubError("Travel end date cannot precede start date.")
+        if isinstance(budget_usd, bool) or not math.isfinite(float(budget_usd)) or float(budget_usd) <= 0:
+            raise GlobalHubError("budget_usd must be a positive finite number.")
+        budget = round(float(budget_usd), 2)
+        geo = self.resolve_location(destination)
+        country = geo.get("country_code") or ""
+        plan = {
+            "origin": origin, "destination": geo.get("display_name", destination),
+            "coordinates": {"lat": geo.get("lat"), "lon": geo.get("lon")},
+            "dates": {"start": start.isoformat(), "end": end.isoformat()},
+            "nights": max(0, (end - start).days), "budget_usd": budget,
+            "budget_allocation_estimate": {
+                "lodging_usd": round(budget * .40, 2), "transport_usd": round(budget * .30, 2),
+                "food_and_activities_usd": round(budget * .20, 2), "contingency_usd": round(budget * .10, 2)},
+            "destination_country_code": country,
+            "checklist": ["Verify entry/visa requirements with official government sources.",
+                          "Compare current transport and accommodation prices; estimates are not bookings.",
+                          "Check local emergency numbers, health guidance, and travel advisories.",
+                          "Share itinerary only with people who have explicitly opted into the safety circle."],
+            "booking_status": "not_booked", "live_prices_checked": False,
+        }
+        trip_id = "trip-" + hashlib.sha256(f"{tenant_id}:{user_id}:{destination}:{start_date}".encode()).hexdigest()[:16]
+        with self._connect() as db:
+            db.execute("""INSERT OR REPLACE INTO trip_itineraries
+                VALUES(?,?,?,?,?,?,?,?,?)""",
+                (tenant_id, user_id, trip_id, destination, start.isoformat(), end.isoformat(),
+                 budget, json.dumps(plan), _utc_now()))
+        return {"trip_id": trip_id, "itinerary": plan}
+
+    def create_circle(self, tenant_id: str, owner_user_id: str, label: str) -> dict[str, Any]:
+        tenant_id, owner_user_id = _valid_text(tenant_id, "tenant_id", 128), _valid_text(owner_user_id, "owner_user_id", 128)
+        label = _valid_text(label, "label", 100)
+        circle_id = "circle-" + uuid.uuid4().hex
+        with self._connect() as db:
+            db.execute("INSERT INTO family_circles VALUES(?,?,?,?,?)",
+                       (tenant_id, circle_id, owner_user_id, label, _utc_now()))
+        return {"circle_id": circle_id, "label": label, "status": "created"}
+
+    def invite_member(self, tenant_id: str, owner_user_id: str, circle_id: str,
+                      member_user_id: str, display_name: str, relation_label: str = "Family/Friend") -> dict[str, Any]:
+        member_user_id = _valid_text(member_user_id, "member_user_id", 128)
+        display_name = _valid_text(display_name, "display_name", 100)
+        relation_label = _valid_text(relation_label, "relation_label", 64)
+        member_id = "member-" + hashlib.sha256(f"{tenant_id}:{circle_id}:{member_user_id}".encode()).hexdigest()[:20]
+        with self._connect() as db:
+            circle = db.execute("SELECT owner_user_id FROM family_circles WHERE tenant_id=? AND circle_id=?",
+                                (tenant_id, circle_id)).fetchone()
+            if not circle or circle["owner_user_id"] != owner_user_id:
+                raise PermissionError("Only the authenticated circle owner may invite members.")
+            db.execute("""INSERT OR REPLACE INTO circle_members
+                (tenant_id,circle_id,member_id,member_user_id,display_name,relation_label,consent_granted)
+                VALUES(?,?,?,?,?,?,0)""",
+                (tenant_id, circle_id, member_id, member_user_id, display_name, relation_label))
+            db.execute("INSERT INTO circle_audit(tenant_id,circle_id,actor_user_id,member_id,event_type,created_at) VALUES(?,?,?,?,?,?)",
+                       (tenant_id, circle_id, owner_user_id, member_id, "member_invited", _utc_now()))
+        return {"member_id": member_id, "status": "invited", "consent_granted": False}
+
+    def grant_member_consent(self, tenant_id: str, member_user_id: str,
+                             circle_id: str, member_id: str) -> dict[str, Any]:
+        now = _utc_now()
+        with self._connect() as db:
+            cur = db.execute("""UPDATE circle_members SET consent_granted=1,consent_updated_at=?
+                WHERE tenant_id=? AND circle_id=? AND member_id=? AND member_user_id=?""",
+                (now, tenant_id, circle_id, member_id, member_user_id))
+            if cur.rowcount != 1:
+                raise PermissionError("Only the invited member can grant their own location-sharing consent.")
+            db.execute("INSERT INTO circle_audit(tenant_id,circle_id,actor_user_id,member_id,event_type,created_at) VALUES(?,?,?,?,?,?)",
+                       (tenant_id, circle_id, member_user_id, member_id, "consent_granted", now))
+        return {"status": "consent_granted", "member_id": member_id, "consent_granted": True}
+
+    def revoke_member_consent(self, tenant_id: str, member_user_id: str,
+                              circle_id: str, member_id: str) -> dict[str, Any]:
+        now = _utc_now()
+        with self._connect() as db:
+            cur = db.execute("""UPDATE circle_members SET consent_granted=0,consent_updated_at=?,
+                last_lat=NULL,last_lon=NULL,last_city=NULL,battery_pct=NULL,sos_active=0,updated_at=NULL
+                WHERE tenant_id=? AND circle_id=? AND member_id=? AND member_user_id=?""",
+                (now, tenant_id, circle_id, member_id, member_user_id))
+            if cur.rowcount != 1:
+                raise PermissionError("Only the invited member can revoke their own location-sharing consent.")
+            db.execute("DELETE FROM circle_geofence_state WHERE tenant_id=? AND circle_id=? AND member_id=?",
+                       (tenant_id, circle_id, member_id))
+            db.execute("INSERT INTO circle_audit(tenant_id,circle_id,actor_user_id,member_id,event_type,created_at) VALUES(?,?,?,?,?,?)",
+                       (tenant_id, circle_id, member_user_id, member_id, "consent_revoked_and_location_cleared", now))
+        return {"status": "consent_revoked", "member_id": member_id, "location_cleared": True}
+
+    def add_geofence(self, tenant_id: str, owner_user_id: str, circle_id: str, label: str,
+                     lat: float, lon: float, radius_miles: float = 2.0) -> dict[str, Any]:
+        lat, lon = _coordinates(lat, lon)
+        if isinstance(radius_miles, bool) or not math.isfinite(float(radius_miles)) or not 0.05 <= float(radius_miles) <= 100:
+            raise GlobalHubError("radius_miles must be between 0.05 and 100.")
+        label = _valid_text(label, "label", 100)
+        fence_id = "fence-" + hashlib.sha256(f"{tenant_id}:{circle_id}:{label}".encode()).hexdigest()[:16]
+        with self._connect() as db:
+            row = db.execute("SELECT owner_user_id FROM family_circles WHERE tenant_id=? AND circle_id=?",
+                             (tenant_id, circle_id)).fetchone()
+            if not row or row["owner_user_id"] != owner_user_id:
+                raise PermissionError("Only the authenticated circle owner may create geofences.")
+            db.execute("INSERT OR REPLACE INTO circle_geofences VALUES(?,?,?,?,?,?,?)",
+                       (tenant_id, circle_id, fence_id, label, lat, lon, float(radius_miles)))
+        return {"fence_id": fence_id, "label": label, "radius_miles": float(radius_miles)}
+
+    def update_member_location(self, tenant_id: str, member_user_id: str, circle_id: str,
+                               member_id: str, lat: float, lon: float, city: str = "",
+                               battery_pct: int | None = None, sos_active: bool = False) -> dict[str, Any]:
+        lat, lon = _coordinates(lat, lon)
+        if battery_pct is not None and (isinstance(battery_pct, bool) or not isinstance(battery_pct, int) or not 0 <= battery_pct <= 100):
+            raise GlobalHubError("battery_pct must be an integer from 0 to 100.")
+        if type(sos_active) is not bool:
+            raise GlobalHubError("sos_active must be boolean.")
+        city = city.strip()[:120]
+        now = _utc_now()
+        with self._connect() as db:
+            member = db.execute("""SELECT display_name FROM circle_members
+                WHERE tenant_id=? AND circle_id=? AND member_id=? AND member_user_id=? AND consent_granted=1""",
+                (tenant_id, circle_id, member_id, member_user_id)).fetchone()
+            if not member:
+                raise PermissionError("An active member-side consent grant is required to share location.")
+            db.execute("""UPDATE circle_members SET last_lat=?,last_lon=?,last_city=?,battery_pct=?,
+                sos_active=?,updated_at=? WHERE tenant_id=? AND circle_id=? AND member_id=?""",
+                (lat, lon, city, battery_pct, int(sos_active), now, tenant_id, circle_id, member_id))
+            alerts = []
+            if sos_active:
+                alerts.append({"type": "SOS_EMERGENCY", "member": member["display_name"],
+                               "message": "A circle member has activated SOS. Contact local emergency services if needed."})
+            if battery_pct is not None and battery_pct <= 15:
+                alerts.append({"type": "LOW_BATTERY", "member": member["display_name"], "battery_pct": battery_pct})
+            fences = db.execute("SELECT * FROM circle_geofences WHERE tenant_id=? AND circle_id=?",
+                                (tenant_id, circle_id)).fetchall()
+            for fence in fences:
+                distance = haversine_miles(lat, lon, fence["center_lat"], fence["center_lon"])
+                inside = distance <= fence["radius_miles"]
+                previous = db.execute("""SELECT is_inside FROM circle_geofence_state
+                    WHERE tenant_id=? AND circle_id=? AND member_id=? AND fence_id=?""",
+                    (tenant_id, circle_id, member_id, fence["fence_id"])).fetchone()
+                if previous is None or bool(previous["is_inside"]) != inside:
+                    event = "GEOFENCE_ARRIVAL" if inside else "GEOFENCE_DEPARTURE"
+                    alerts.append({"type": event, "zone": fence["label"], "distance_miles": round(distance, 2)})
+                db.execute("""INSERT OR REPLACE INTO circle_geofence_state
+                    VALUES(?,?,?,?,?,?)""",
+                    (tenant_id, circle_id, member_id, fence["fence_id"], int(inside), now))
+            db.execute("INSERT INTO circle_audit(tenant_id,circle_id,actor_user_id,member_id,event_type,created_at) VALUES(?,?,?,?,?,?)",
+                       (tenant_id, circle_id, member_user_id, member_id, "location_updated", now))
+        return {"status": "updated", "member": member["display_name"], "city": city,
+                "inside_geofences": [f["label"] for f in fences if haversine_miles(lat, lon, f["center_lat"], f["center_lon"]) <= f["radius_miles"]],
+                "alerts": alerts, "updated_at": now,
+                "notification_delivery": "not_configured; alerts are returned to the authenticated caller"}
+
+    def get_circle_status(self, tenant_id: str, owner_user_id: str, circle_id: str) -> dict[str, Any]:
+        with self._connect() as db:
+            circle = db.execute("SELECT * FROM family_circles WHERE tenant_id=? AND circle_id=? AND owner_user_id=?",
+                                (tenant_id, circle_id, owner_user_id)).fetchone()
+            if not circle:
+                raise PermissionError("Circle not found or not owned by the authenticated user.")
+            members = db.execute("""SELECT member_id,display_name,relation_label,last_lat,last_lon,
+                last_city,battery_pct,sos_active,updated_at FROM circle_members
+                WHERE tenant_id=? AND circle_id=? AND consent_granted=1""",
+                (tenant_id, circle_id)).fetchall()
+            fences = db.execute("""SELECT fence_id,label,center_lat,center_lon,radius_miles
+                FROM circle_geofences WHERE tenant_id=? AND circle_id=?""",
+                (tenant_id, circle_id)).fetchall()
+        return {"circle_id": circle_id, "label": circle["label"], "member_count": len(members),
+                "members": [dict(row) for row in members], "geofences": [dict(row) for row in fences]}
