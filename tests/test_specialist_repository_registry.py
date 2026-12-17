@@ -85,6 +85,9 @@ class SpecialistRepositoryRegistryTests(unittest.TestCase):
         self.assertEqual(data_science["status"], "manifest_merged_unverified")
         self.assertEqual(data_science["manifest_pr_url"], "https://github.com/DreamCo-Technologies/dreamco-data-science/pull/8")
         self.assertFalse(data_science["runtime_verified"])
+        self.assertIn("authenticated_task_execution_verified", data_science["promotion_requirements"]["to_sandbox_verified"])
+        self.assertIn("persistent_nonce_store_verified", data_science["promotion_requirements"]["to_sandbox_verified"])
+        self.assertIn("tenant_isolation_verified", data_science["promotion_requirements"]["to_production_verified"])
 
     def test_commandcore_manifest_does_not_duplicate_orchestration(self):
         manifest = self.load(".dreamco/capability.json")
