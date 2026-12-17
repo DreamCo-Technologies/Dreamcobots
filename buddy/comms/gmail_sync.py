@@ -475,6 +475,7 @@ def process_claimed_gmail_notification(
     process_history_record: Callable[[Mapping[str, Any]], None],
     full_sync: Callable[[], str],
     lease_seconds: int = 900,
+    retryable_on_error: Callable[[Exception], bool] | None = None,
 ) -> GmailPushResult:
     """Reconcile one already-leased notification through Gmail history.
 
@@ -546,7 +547,8 @@ def process_claimed_gmail_notification(
     except Exception as exc:
         store.release_notification(
             owner_id, mailbox_key, notification_id, lease_token,
-            error_code=type(exc).__name__.lower()[:64], retryable=True,
+            error_code=type(exc).__name__.lower()[:64],
+            retryable=retryable_on_error(exc) if retryable_on_error else True,
         )
         raise
 
