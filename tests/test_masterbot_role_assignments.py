@@ -13,7 +13,7 @@ ROLES = [{"role_id": "AI_LEAD"}, {"role_id": "ROBOT_LEAD"}, {"role_id": "HUMAN_L
 
 def fixtures():
     registry = {"canonical_count": 65, "divisions": [{"id": i, "name": "MB" + str(i)} for i in range(1, 66)]}
-    models = {"masterbot_models": [{"masterbot_id": i, "model_id": "model/" + str(i), "model_status": "SPECIFIED_NOT_TRAINED"} for i in range(1, 66)]}
+    models = {"masterbot_models": [{"masterbot_id": i, "masterbot_name": "MB" + str(i), "model_id": "model/" + str(i), "model_status": "SPECIFIED_NOT_TRAINED"} for i in range(1, 66)]}
     crosswalk = {
         "counts": {
             "masterbots": 65, "domain_divisions": 55,
@@ -26,6 +26,7 @@ def fixtures():
             {
                 "masterbot_id": i, "masterbot_name": "MB" + str(i),
                 "primary_domain_id": "domain/" + str(i) if i <= 45 else None,
+                "mapping_status": "approved_primary_domain_owner" if i <= 45 else "approved_shared_platform_service",
                 "collaborator_domain_ids": (
                     ["collaborator/" + str(i), "collaborator/9-extra"] if i == 9
                     else ["collaborator/" + str(i)] if 1 <= i <= 8 else []
