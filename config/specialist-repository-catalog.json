@@ -163,17 +163,22 @@
       "language": "Python",
       "domain": "Dataset validation and reproducible descriptive analytics",
       "capability_ids": [
-        "data_science.python.dataset_quality"
+        "dreamco.data_science"
       ],
       "manifest_path": "dreamco-repo.json",
-      "review_branch": "codex/operational-foundation-2026-11-30",
-      "pull_request": "https://github.com/DreamCo-Technologies/dreamco-data-science/pull/1",
+      "review_branch": "feat/data-science-buddy-runtime-adapter-20261217",
+      "pull_request": "https://github.com/DreamCo-Technologies/dreamco-data-science/pull/9",
       "readiness": "review_pending",
       "execution_policy": "no_credentials_no_external_writes_no_autonomous_hardware_or_production_actions",
       "evidence_required": [
         "pull_request_ci",
         "domain_unit_tests",
-        "integration_contract_review",
+        "buddy_task_contract_tests",
+        "authenticated_task_execution",
+        "persistent_replay_protection",
+        "hmac_result_verification",
+        "data_privacy_review",
+        "sandbox_execution_receipt",
         "approved_commit_sha"
       ],
       "supported_languages": [
@@ -183,7 +188,7 @@
         "Julia",
         "Scala"
       ],
-      "planned_scope": "Dataset validation and reproducible descriptive analytics"
+      "planned_scope": "Bounded dataset profiling, descriptive statistics, Pearson correlation, Welch group comparison, IQR anomaly detection, split integrity, and signed per-invocation Buddy adapter; central host integration remains pending."
     },
     {
       "repository": "DreamCo-Technologies/dreamco-robotics",

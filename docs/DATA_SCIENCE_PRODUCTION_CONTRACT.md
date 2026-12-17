@@ -33,3 +33,10 @@ Freshness bands are disclosure conventions, not claims about provider publicatio
 ## Verification boundary
 
 Offline quality tests are deterministic and do not prove upstream availability, legal reuse rights, completeness of provider data, or production deployment safety. All such claims require separate evidence.
+
+
+## Dedicated Data Science specialist
+
+General-purpose dataset profiling and descriptive analytics are owned by [DreamCo-Technologies/dreamco-data-science](https://github.com/DreamCo-Technologies/dreamco-data-science), not duplicated in the Global Intelligence observation-quality module. The specialist's main branch contains the profiler, bounded numeric analytics, Pearson correlation, and split-integrity checks. PR #9 adds six signed allowlisted operations: dataset profile, numeric summary, Pearson correlation, split-integrity validation, Welch group comparison and IQR anomaly detection. Data Science CI and the Buddy Specialist Repository Intake PR-path both passed on current specialist PR #9 head `25127b14444ac76fb54c832ee7011d7e8f87428b`. The intake event was `pull_request`; it did not receive a `repository_dispatch` task or execute the adapter.
+
+The adapter still requires central Buddy host integration with an authenticated approval verifier, persistent atomic nonce store, separate managed task/result HMAC key rotation, exact-commit pinning, and a sandbox receipt. It is not yet runtime-verified or production-ready. The observation-level validator in `buddy/world/data_quality.py` remains a separate component.

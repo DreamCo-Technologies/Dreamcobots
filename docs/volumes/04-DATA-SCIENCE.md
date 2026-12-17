@@ -19,7 +19,7 @@ This volume defines how DreamCo treats source data, datasets, feature/metric pip
 | Domain | Source anchors |
 |---|---|
 | Data and training resource docs | `data/`, `study_packs/datasets/`, `benchmarks/` |
-| Data-foundry ownership | REPO-06 data-foundry |
+| Dedicated Data Science specialist | [dreamco-data-science](https://github.com/DreamCo-Technologies/dreamco-data-science), `src/dreamco_data_science/`, manifest `.dreamco/capability.json`, adapter PR #9 |
 | Data policy and rights | REPO-07 data governance |
 | Source synchronization | REPO-05 upstream sync |
 | Portfolio and repository scans | `tools/dreamco_portfolio_scan.py`, `tools/dreamco_portfolio_source_scan.py` |
@@ -70,6 +70,43 @@ For experiments, preserve hypothesis, treatment/control definition, randomizatio
 | Generated reports vs source evidence | `reports/`, `evidence/`, config/generated | Generated summaries link to immutable input and tool version; do not hand-edit generated outputs. |
 | Historical metric snapshots vs current dashboards | Dated reports and live dashboards | Keep timestamps and source revision; do not present stale values as current. |
 | Latest economic observation vs retrieval time | World Bank observation year vs Buddy retrieval timestamp | Preserve both; classify age, retain missingness and never describe retrieval time as observation time. |
+
+## Dedicated specialist runtime and evidence
+
+The canonical general-purpose data-science implementation lives in `DreamCo-Technologies/dreamco-data-science`, not a duplicate module in Dreamcobots. Its main branch provides bounded dataset profiling, descriptive statistics/quantiles, Pearson correlation, split-integrity checks and HMAC envelope support. PR #9 adds six strict signed Buddy operations: dataset profile, numeric summary, Pearson correlation, split-integrity validation, Welch group comparison and IQR anomaly detection. It adds exact-commit pinning, expiry, separate task/result HMAC keys, host approval callback, persistent replay callback and signed aggregate results. Data Science CI passed on current PR head `25127b14444ac76fb54c832ee7011d7e8f87428b`, including contract-consistency tests. Buddy Specialist Repository Intake passed on current PR head only through its `pull_request` path; it did not receive a `repository_dispatch` task or execute the adapter. The two later PR commits are documentation/contract-only. PR #9 remains under review. The specialist manifest remains `implemented_unverified` and the central lifecycle remains `discovered` until a real authenticated Buddy host invokes the adapter in a sandbox and records a verifiable receipt.
+
+## Data Scientist capability status
+
+| Capability | Evidence state | Boundary |
+|---|---|---|
+| Dataset profiling and schema/missingness/duplicate checks | Main-branch offline library | Aggregate summaries only; rights/privacy approval remains separate |
+| Descriptive statistics and quantiles | Main-branch offline library | Deterministic calculations; no causal claim |
+| Pearson correlation | Main-branch offline library | Association only; not causality |
+| Train/validation/test split integrity | Main-branch offline library | ID-overlap check; not proof of holdout custody |
+| Sensitive-field redaction and bounded profile ingestion | PR #9 review branch; code/test CI passed | Header heuristics are not a substitute for owner-declared sensitivity classification |
+| Welch two-sample group comparison | PR #9 review branch; code/test CI passed | Reports a two-sided p-value; does not verify randomization or justify causal claims |
+| IQR anomaly detection | PR #9 review branch; code/test CI passed | Returns fences and bounded row positions, not source values; does not model seasonality or drift |
+| Predictive model building and model promotion | Not implemented/verified | Requires train/evaluation pipelines, model registry, protected holdouts and independent evidence |
+| Feature engineering and point-in-time leakage controls | Not implemented/verified | Requires feature contracts and temporal leakage tests |
+| Full A/B experiment design and power analysis | Not implemented/verified | Welch comparison alone is not a complete experiment workflow |
+| Visualization and automated reporting | Not implemented/verified | Requires rendering, accessibility, reproducibility and export controls |
+| Authenticated data connectors and production runtime | Blocked pending host integration | Requires authenticated principal, persistent replay protection, separate HMAC keys, tenant isolation, audit receipts and sandbox/deployment evidence |
+
+The specialist PR's intake workflow passing on a pull-request event is repository intake evidence only; it is not a repository-dispatch receipt or capability execution. The Data Scientist profile therefore remains `Production ready: False`.
+
+## Incremental specialist provenance — 2026-12-17
+
+The dedicated Data Science specialist details above were reconciled against these exact source revisions:
+
+- Specialist repository: `DreamCo-Technologies/dreamco-data-science`.
+- Main baseline and merged manifest/foundation PR #8: `c24ee99285bcae6ca5dbd8c16c80d4a6d8ae483b` (merge commit and current main SHA at verification time).
+- Adapter implementation review: [PR #9](https://github.com/DreamCo-Technologies/dreamco-data-science/pull/9), head `25127b14444ac76fb54c832ee7011d7e8f87428b`, still open/draft and not merged.
+- Exact-head Data Science CI: run [49950180796](https://github.com/DreamCo-Technologies/dreamco-data-science/actions/runs/49950180796), conclusion `success`.
+- Exact-head Buddy Specialist Repository Intake: run [49950180781](https://github.com/DreamCo-Technologies/dreamco-data-science/actions/runs/49950180781), conclusion `success`, event `pull_request`. This validates repository intake only; no `repository_dispatch` task was received and no adapter operation was executed.
+- The current specialist capability manifest pins its last code/test verification to `13e9d52fd7ab50e4100ff1c89eee8e6945aaae50`; the current head also passed Data Science CI after documentation/manifest updates and the contract-consistency test.
+- Central registry/docs reconciliation is reviewed in Dreamcobots PR #19634. The central registry remains `manifest_merged_unverified` with `runtime_verified=false`.
+
+These records prove source identity and CI results only. They do not prove authenticated Buddy invocation, persistent replay protection, production data access, deployment, or production readiness.
 
 ## Data-science acceptance gate
 

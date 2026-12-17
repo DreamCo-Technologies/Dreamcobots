@@ -8,6 +8,7 @@
 - Human/category landing page: `docs/knowledge/README.md`.
 - Data-science quality contract: `docs/DATA_SCIENCE_PRODUCTION_CONTRACT.md`.
 - Deterministic observation-quality implementation: `buddy/world/data_quality.py` with offline tests in `tests/test_buddy_world_data_quality.py`.
+- General Data Science specialist: [DreamCo-Technologies/dreamco-data-science](https://github.com/DreamCo-Technologies/dreamco-data-science); central agent profile `bots/data-scientist.md`; specialist adapter review [PR #9](https://github.com/DreamCo-Technologies/dreamco-data-science/pull/9). Keep observation-level world quality and general dataset profiling as separate owners.
 - Complete tracked Markdown category index: `docs/MARKDOWN_CATEGORY_INDEX.md`.
 - Machine-readable path/title/category catalog: `docs/KNOWLEDGE_CATALOG.json`.
 - Buddy/DreamSearch Markdown records: `config/generated/markdown_documentation_search.json`.
@@ -71,6 +72,8 @@ Start with [the seven-volume knowledge hub](docs/volumes/README.md). Use the ded
 | Creator render router and provenance | media_studio/creator/router.py, media_studio/creator/provenance.py |
 | Money OS escrow adapter | media_studio/commerce/commercial_ledger.py |
 | Creator release gates | config/buddy-creator-release-gates.json, docs/engineering/BUDDY_CREATOR_RELEASE_GATES.md |
+| Data Science specialist contract and adapter | `config/specialist-repository-registry.json`, `config/specialist-repository-catalog.json`, `buddy/integration/cross_repo_dispatcher.py`, `bots/data-scientist.md` |
+| Data Science task/result contracts | specialist repo `contracts/specialist-task.v1.schema.json`, `contracts/specialist-result.v1.schema.json` |
 | Production evidence ledger | config/generated/production-evidence-ledger.json |
 | Runtime connection evidence | config/runtime-connection-evidence.json |
 
