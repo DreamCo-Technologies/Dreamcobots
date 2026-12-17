@@ -44,7 +44,9 @@ def assess_observation(value: Any, year: Any, *, source: str, source_url: str,
         year_status = "missing" if year is None else "invalid"
     else:
         age_years = reference_year - normalized_year
-        freshness = ("fresh" if age_years <= FRESHNESS_THRESHOLDS_YEARS["fresh"] else\n                     "aging" if age_years <= FRESHNESS_THRESHOLDS_YEARS["aging"] else "stale")"
+        fresh_limit = FRESHNESS_THRESHOLDS_YEARS["fresh"]
+        aging_limit = FRESHNESS_THRESHOLDS_YEARS["aging"]
+        freshness = "fresh" if age_years <= fresh_limit else "aging" if age_years <= aging_limit else "stale"
 
     if value_status == "invalid" or year_status == "invalid":
         status = "invalid"
