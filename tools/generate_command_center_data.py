@@ -506,7 +506,7 @@ def write_or_check(payloads: dict[str, dict[str, Any]], check: bool) -> list[str
             directory.mkdir(parents=True, exist_ok=True)
         for name in GENERATED_NAMES:
             path = directory / name
-            expected = canonical_json(payloads[name])
+            expected = canonical_json(payloads[name]) if directory == COMMAND_DATA else json.dumps(payloads[name], separators=(",", ":"), sort_keys=True, ensure_ascii=False) + "\n"
             if check:
                 if not path.exists() or path.read_text(encoding="utf-8") != expected:
                     stale.append(path.relative_to(ROOT).as_posix())
