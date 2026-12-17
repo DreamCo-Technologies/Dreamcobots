@@ -52,3 +52,17 @@ test("model preference migration enforces owner-scoped PostgreSQL row security",
   assert.match(migration, /current_setting\('app\.owner_id', true\)/);
   assert.match(migration, /WITH CHECK \(owner_id = NULLIF/);
 });
+
+
+test("server model selection merges the signed-in owner's saved preferences", () => {
+  const routes = readFileSync("server/routes.ts", "utf8");
+  const start = routes.indexOf('app.post("/api/buddy/models/select"');
+  const end = routes.indexOf('app.post("/api/buddy/model-benchmarks/plan"', start);
+  assert.ok(start >= 0 && end > start, "model selection route must exist");
+  const handler = routes.slice(start, end);
+  assert.match(handler, /getAuthenticatedOAuthIdentity\(req\)/);
+  assert.match(handler, /getBuddyModelPreferences\(identity\.ownerId\)/);
+  assert.match(handler, /routingStrategy: strategy/);
+  assert.match(handler, /selectBuddyModelsForTask\(parsed\.data/);
+  assert.match(handler, /Private model preferences are unavailable/);
+});
