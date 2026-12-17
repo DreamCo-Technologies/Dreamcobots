@@ -79,7 +79,7 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
             + sum(len(path["subjects"]) for path in workforce["training_paths"])
             + len(benchmark_index["programs"]) + len(benchmark_tasks["tasks"])
             + 330 + len(robotics["capabilities"]) + len(dream_ai_401["modules"])
-            + len(biomed["tracks"])
+            + len(biomed["tracks"]) + 24
         )
         self.assertEqual(len(lessons), expected_count)
         fcc_lessons = [lesson for lesson in lessons if lesson.track_id == "freecodecamp"]
@@ -88,9 +88,32 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
         self.assertTrue(any(lesson.lesson_id == "fcc-primitive-workshops" for lesson in fcc_lessons))
         self.assertEqual(len({lesson.resource_id for lesson in lessons}), len(lessons))
         self.assertEqual(len({(lesson.track_id, lesson.lesson_id) for lesson in lessons}), len(lessons))
-        expected = {"tolkien", "tokenizer", "cpu-first-llm", "onet", "hugging-face", "freecodecamp", "google-systems-engineering", "huggingface-full", "freecodecamp-video-catalog", "freecodecamp-specialist-learning-paths", "freecodecamp-metadata-triage", "universal-software-libraries", "workforce-entrepreneurship", "benchmark-guides", "dreamco-division-specialist", "robotics-embodied", "dream-ai-401-distillation", "biomedical-genomics"}
+        expected = {"tolkien", "tokenizer", "cpu-first-llm", "onet", "hugging-face", "freecodecamp", "google-systems-engineering", "huggingface-full", "freecodecamp-video-catalog", "freecodecamp-specialist-learning-paths", "freecodecamp-metadata-triage", "universal-software-libraries", "workforce-entrepreneurship", "benchmark-guides", "dreamco-division-specialist", "robotics-embodied", "dream-ai-401-distillation", "biomedical-genomics", "autonomous-money"}
         self.assertEqual({lesson.track_id for lesson in lessons}, expected)
 
+
+
+    def test_autonomous_money_course_is_registered_as_shared_owner_review_backlog(self):
+        lessons = [
+            lesson for lesson in load_course_lessons()
+            if lesson.track_id == "autonomous-money"
+        ]
+        self.assertEqual(len(lessons), 24)
+        self.assertEqual(
+            {lesson.lesson_id.split("-")[0] for lesson in lessons},
+            {"mon"},
+        )
+        self.assertTrue(all(not lesson.learner_visible for lesson in lessons))
+        self.assertTrue(all(lesson.review_status == "review_required" for lesson in lessons))
+        self.assertTrue(all(
+            lesson.training_eligibility == "blocked_pending_rights_and_dataset_approval"
+            for lesson in lessons
+        ))
+        self.assertTrue(all(not lesson.source_url for lesson in lessons))
+        self.assertEqual(
+            {lesson.content_status for lesson in lessons},
+            {"authored_review_required"},
+        )
 
     def test_dream_ai_401_modules_are_registered_as_owner_review_backlog(self):
         lessons = [
