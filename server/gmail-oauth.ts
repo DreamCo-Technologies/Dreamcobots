@@ -150,8 +150,8 @@ async function verifyGooglePushJwt(token: string): Promise<GoogleClaims> {
   if (pieces.length !== 3) throw new Error("Malformed Google push token");
   const header = decodeJwtPart(pieces[0]);
   const claims = decodeJwtPart(pieces[1]) as GoogleClaims;
-  if (header.alg !== "RS256" || typeof header.kid !== "string") throw new Error("Unsupported push-token signature");
-  let jwk = (await loadGoogleJwks()).find((key) => key.kid === header.kid && key.kty === "RSA" && (!key.alg || key.alg === "RS256"));
+  if (header.alg !== "RS256" || typeof header.kid !== "string" || (header.typ !== undefined && header.typ !== "JWT")) throw new Error("Unsupported push-token signature");
+  let jwk = (await loadGoogleJwks()).find((key) => key.kid === header.kid && key.kty === "RSA" && (!key.alg || key.alg === "RS256") && (!key.use || key.use === "sig"));
   if (!jwk) {
     jwksCache = undefined;
     jwk = (await loadGoogleJwks()).find((key) => key.kid === header.kid && key.kty === "RSA" && (!key.alg || key.alg === "RS256"));
@@ -163,7 +163,7 @@ async function verifyGooglePushJwt(token: string): Promise<GoogleClaims> {
   const audience = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
   const now = Math.floor(Date.now() / 1000);
   const expectedEmail = requiredEnv("BUDDY_GMAIL_PUBSUB_SERVICE_ACCOUNT_EMAIL").toLowerCase();
-  if (!claims.iss || !GOOGLE_ISSUERS.has(claims.iss) ||
+  if (!claims.iss || !GOOGLE_ISSUERS.has(claims.iss) || typeof claims.sub !== "string" || !claims.sub ||
       !audience.includes(requiredEnv("BUDDY_GMAIL_PUBSUB_AUDIENCE")) ||
       claims.email?.toLowerCase() !== expectedEmail || claims.email_verified !== true ||
       !Number.isInteger(claims.exp) || !Number.isInteger(claims.iat) ||
@@ -228,7 +228,7 @@ export function registerGmailOAuthRoutes(app: Express): void {
       const tokens = await exchangeCode(code);
       if (!tokens.refresh_token) throw new Error("Google did not issue an offline refresh token");
       const granted = new Set((tokens.scope ?? "").split(/\s+/).filter(Boolean));
-      if (!GMAIL_SCOPES.every((scope) => granted.has(scope))) throw new Error("Google did not grant the complete requested Gmail scope set");
+      if (granted.size !== GMAIL_SCOPES.length || !GMAIL_SCOPES.every((scope) => granted.has(scope)) || granted.has("https://www.googleapis.com/auth/gmail.send")) throw new Error("Google did not grant the exact least-privilege Gmail scope set");
       const profile = await fetchGmailProfile(tokens.access_token!);
       const encrypted = encryptRefreshToken(ownerId, tokens.refresh_token);
       await withOwner(ownerId, async (client) => {
@@ -369,6 +369,10 @@ export async function claimGmailPubSubEvents(limit = 20, leaseSeconds = 90): Pro
     throw new Error("invalid Gmail event lease bounds");
   }
   return withService("gmail_worker", async (client) => {
+    await client.query(
+      "UPDATE gmail_pubsub_events SET status='failed', lease_expires_at=NULL, last_error_code='lease_attempts_exhausted' WHERE status='leased' AND lease_expires_at < NOW() AND attempts >= 12",
+    );
+    await client.query("DELETE FROM gmail_pubsub_events WHERE status='processed' AND processed_at < NOW() - INTERVAL '30 days'");
     const result = await client.query<GmailPubSubLease>(
       `WITH candidates AS (
          SELECT id FROM gmail_pubsub_events
@@ -376,8 +380,8 @@ export async function claimGmailPubSubEvents(limit = 20, leaseSeconds = 90): Pro
            status = 'pending' OR (status = 'leased' AND lease_expires_at < NOW())
          )
          ORDER BY created_at
-         FOR UPDATE SKIP LOCKED
          LIMIT $1
+         FOR UPDATE SKIP LOCKED
        )
        UPDATE gmail_pubsub_events AS event
        SET status='leased', attempts=event.attempts+1,
