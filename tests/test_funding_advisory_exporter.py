@@ -4,6 +4,7 @@ from scripts.export_funding_advisory_lessons import (
     build_candidate_records,
     write_candidate_jsonl,
 )
+from tools.compile_dataset_families import compile_families
 
 
 def test_exporter_creates_review_only_candidate_records():
@@ -27,3 +28,20 @@ def test_exporter_writes_deterministic_jsonl(tmp_path):
     assert len(rows) == first["record_count"]
     assert first["training_eligible_count"] == 0
     assert first["status"] == "CANDIDATE_ONLY_NOT_APPROVED_NOT_TRAINED"
+
+
+
+def test_candidate_export_is_rejected_by_approved_dataset_compiler(tmp_path):
+    candidate_path = tmp_path / "funding-advisory.candidate.jsonl"
+    export = write_candidate_jsonl(candidate_path)
+
+    receipt = compile_families(
+        [candidate_path],
+        tmp_path / "compiled",
+    )
+
+    assert export["training_eligible_count"] == 0
+    assert receipt["accepted_unique_records"] == 0
+    assert receipt["rejected_records"] == export["record_count"]
+    assert receipt["training_status"] == "NOT_AUTHORIZED_BY_COMPILATION"
+    assert receipt["rejection_reasons"]
