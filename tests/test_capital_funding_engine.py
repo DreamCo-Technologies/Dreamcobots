@@ -162,3 +162,24 @@ def test_predatory_finance_and_scam_patterns_are_flagged():
         "credit_repair_scams",
         "unregistered_investment_solicitation",
     } <= ids
+
+
+def test_factor_rate_cost_is_not_misrepresented_as_apr():
+    result = BuddyCapitalFundingEngine.calculate_factor_cost(
+        advance_usd=10000,
+        factor_rate=1.2,
+        expected_term_days=180,
+        upfront_fee_pct=2,
+    )
+    assert result["net_cash_received_usd"] == 9800
+    assert result["total_repayment_usd"] == 12000
+    assert result["total_cost_including_upfront_fee_usd"] == 2200
+    assert result["lump_sum_equivalent_annualized_cost_pct_not_apr"] > 0
+    assert "not an APR" in result["warning"]
+
+
+def test_factor_rate_cost_rejects_invalid_inputs():
+    with pytest.raises(ValueError):
+        BuddyCapitalFundingEngine.calculate_factor_cost(10000, 0.9, 180)
+    with pytest.raises(ValueError):
+        BuddyCapitalFundingEngine.calculate_factor_cost(10000, 1.2, 0)
