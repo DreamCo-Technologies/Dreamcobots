@@ -28,8 +28,8 @@ class AeadPrivateDataCodec:
     """AES-256-GCM codec with key IDs and decrypt-only rotation support."""
 
     def __init__(self, keys: dict[str, bytes], active_key_id: str) -> None:
-        if not isinstance(keys, dict) or not keys:
-            raise PrivateDataCryptoError("At least one managed private-data key is required.")
+        if not isinstance(keys, dict) or not 1 <= len(keys) <= 8:
+            raise PrivateDataCryptoError("Private-data keyring must contain between one and eight keys.")
         if not isinstance(active_key_id, str) or not KEY_ID_RE.fullmatch(active_key_id):
             raise PrivateDataCryptoError("Active private-data key ID is invalid.")
         normalized: dict[str, bytes] = {}
