@@ -91,6 +91,8 @@ Verify the exact registry and manifests before changing ownership. The owner tab
 - Reconcile architecture claims against current manifests, dependency graphs, and deployed topology.
 - Validate all 19 repository identities from the live registry.
 - Verify route/service ownership with tests rather than documentation alone.
+- Inject the trusted per-user AuthenticatedPrincipal dependency before mounting the new funding/advisory router factories; then run route-level tenant-isolation tests.
+- Rebuild generated Markdown category and documentation catalogs after the new source documents merge.
 - Keep static Pages, backend APIs, authenticated integrations, background workers, and production deployments as separate readiness states.
 - Resolve the architecture reconciliation register only after source/test/runtime evidence and owner review.
 
