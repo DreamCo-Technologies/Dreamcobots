@@ -1,7 +1,35 @@
 name: Buddy Read-Only Pull Request Triage
 
 on:
+  pull_request:
+    types: [opened, synchronize, reopened]
   workflow_run:
+    workflows:
+      - Repository Test Matrix
+      - CodeQL Security Scan
+      - Code Trust Gate
+      - Master Preflight and Root Cause Gate
+      - DreamCo Core Health
+      - Validate Buddy Master Bootcamp Dataset
+      - Buddy Authorized Repository Index
+      - DreamCo Mainline Health Watch
+      - Repository Documentation Catalog
+      - Release Supply Chain Evidence
+      - DreamCo PR Quality Gate
+      - Fleet runtime truth
+      - DreamCo PR Review and MR Issue Gate
+      - Full System Certification
+      - DreamCo Production Closure Audit
+      - Buddy Unified Autonomy Runtime
+      - Buddy Continuous Learning Runner and Four-Stream Evidence Check
+      - DreamCo 55-Division Curriculum
+      - Autonomous Revenue Bootcamp Offline Contract
+      - Buddy Bootcamp Curriculum
+      - DREAM-AI-401 Course Validation
+      - Google and freeCodeCamp Bootcamp Readiness
+      - DreamCo Auto-Ingest PR Validation
+      - DreamCo Fast Track Knowledge Index
+      - Buddy Continuous Study Policy
     types: [completed]
   schedule:
     - cron: "17 */4 * * *"
@@ -14,7 +42,7 @@ on:
         type: string
 
 concurrency:
-  group: buddy-pr-read-only-triage-${{ github.event.workflow_run.head_branch || github.run_id }}-${{ github.event_name }}
+  group: buddy-pr-read-only-triage-${{ github.event.pull_request.number || github.event.workflow_run.id || github.run_id }}-${{ github.event_name }}
   cancel-in-progress: true
 
 permissions:
@@ -26,22 +54,31 @@ permissions:
 
 jobs:
   triage:
-    if: github.repository == 'DreamCo-Technologies/Dreamcobots' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.name != 'Buddy Read-Only Pull Request Triage'))
+    # Keep a job eligible for successful workflow_run events too. Filtering the
+    # whole job by conclusion creates "No jobs were run" workflow failures.
+    if: github.repository == 'DreamCo-Technologies/Dreamcobots'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Skip successful or self-triggered workflow completion
+        if: github.event_name == 'workflow_run' && (github.event.workflow_run.conclusion != 'failure' || github.event.workflow_run.name == 'Buddy Read-Only Pull Request Triage')
+        run: echo "No PR triage required for this upstream completion."
+
       - name: Check out trusted main
+        if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.name != 'Buddy Read-Only Pull Request Triage')
         uses: actions/checkout@v4
         with:
           ref: main
           persist-credentials: false
 
       - name: Set up Python
+        if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.name != 'Buddy Read-Only Pull Request Triage')
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
       - name: Inspect open PR heads without executing their code
+        if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.name != 'Buddy Read-Only Pull Request Triage')
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -51,7 +88,7 @@ jobs:
           python tools/buddy_pr_triage.py --limit "$LIMIT" --output-dir artifacts
 
       - name: Upload read-only triage report
-        if: always()
+        if: always() && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.name != 'Buddy Read-Only Pull Request Triage'))
         uses: actions/upload-artifact@v4
         with:
           name: buddy-read-only-pr-triage-${{ github.run_id }}
