@@ -53,10 +53,19 @@ def _client_for(principal, global_hub=None):
         return principal
 
     app = FastAPI()
-    funding_kwargs = {"principal_dependency": principal_dependency}
-    if global_hub is not None:
-        funding_kwargs["global_hub_dependency"] = lambda: global_hub
-    app.include_router(create_funding_router(**funding_kwargs))
+    if global_hub is None:
+        funding_router = create_funding_router(
+            principal_dependency=principal_dependency,
+        )
+    else:
+        def global_hub_dependency():
+            return global_hub
+
+        funding_router = create_funding_router(
+            principal_dependency=principal_dependency,
+            global_hub_dependency=global_hub_dependency,
+        )
+    app.include_router(funding_router)
     app.include_router(
         create_advisory_router(principal_dependency=principal_dependency),
     )
