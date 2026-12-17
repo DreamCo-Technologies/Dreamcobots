@@ -40,6 +40,8 @@ def handle(payload: dict[str, Any]) -> dict[str, Any]:
             evidence = dict(evidence)
             evidence.pop("settled_payment_receipts", None)
             evidence.pop("buyer_commitments", None)
+            trusted_receipts = payload.get("trusted_settled_payment_receipts")
+            evidence["settled_payment_receipts"] = trusted_receipts if isinstance(trusted_receipts, list) else []
             card = {**card, "validation_evidence": evidence}
         # Only the locally persisted resource registry is trusted; API callers
         # cannot inject a self-asserted official/free resource into a result.
