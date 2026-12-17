@@ -67,6 +67,11 @@ def test_location_country_and_world_bank_urls_are_valid_and_cached(hub, monkeypa
     assert indicator["quality"]["imputed"] is False
     assert stats["data_quality"]["total"] == 7
     assert stats["data_quality"]["valid"] == 7
+    assert indicator["indicator_code"] == "NY.GDP.PCAP.CD"
+    assert indicator["unit"] == "current US dollars per person"
+    calls_after_first_world_bank_read = len(calls)
+    assert hub.get_living_standards("US") == stats
+    assert len(calls) == calls_after_first_world_bank_read
     assert all("api.worldbank.org/v2/country/US/indicator/" in url for url in calls if "worldbank" in url)
 
 
