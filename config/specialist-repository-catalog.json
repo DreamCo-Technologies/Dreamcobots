@@ -173,7 +173,12 @@
       "evidence_required": [
         "pull_request_ci",
         "domain_unit_tests",
-        "integration_contract_review",
+        "buddy_task_contract_tests",
+        "authenticated_task_execution",
+        "persistent_replay_protection",
+        "hmac_result_verification",
+        "data_privacy_review",
+        "sandbox_execution_receipt",
         "approved_commit_sha"
       ],
       "supported_languages": [
