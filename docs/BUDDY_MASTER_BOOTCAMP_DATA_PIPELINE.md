@@ -1,0 +1,40 @@
+# Buddy Master Bootcamp Data Pipeline
+
+## Contract
+This compiler prepares data; it does not train models, prove ownership, grant
+licenses, or certify production readiness. Only source entries with an approved
+rights status plus evidence reference, reviewer, and review date enter the
+training JSONL. Missing/incomplete entries are quarantined in
+artifacts/bootcamp_review_queue.jsonl.
+
+## Run
+\`\`\`bash
+PYTHONPATH=. python scripts/compile_master_bootcamp_jsonl.py
+PYTHONPATH=. pytest -q tests/test_compile_master_bootcamp.py
+\`\`\`
+Use --strict for release validation. Never bypass rights review to increase
+dataset size.
+
+## Repair lesson admission
+Require merged=true, relevant_checks_passed=true, exact head_sha or
+merge_commit_sha, regression_test_ref, verification_timestamp, and prompt plus
+verified completion. A patch, PR description, or claimed fix alone is not
+training evidence.
+
+## Data-science release gates
+Before training, create deterministic train/validation/test partitions by
+normalized content hash; run near-duplicate and contamination checks; inspect
+domain balance; validate factual/legal freshness; review PII and secrets; and
+record tokenizer, template, masking, and split settings. Split by source or
+incident family where appropriate to prevent leakage. This compiler does not
+invent a holdout score or claim mastery.
+
+## 120-target architecture
+Each record has target_model_ids. Empty means shared curriculum material is not
+assigned to a target. A separately reviewed mapping is needed for the 65
+MasterBots and 55 Domain Models. Assignment does not imply training or evaluation.
+
+## CI
+The workflow is read-only for repository contents. It validates and uploads
+artifacts; it never pushes to main or changes model checkpoints. Review data
+and provenance before committing curated datasets or starting training.
