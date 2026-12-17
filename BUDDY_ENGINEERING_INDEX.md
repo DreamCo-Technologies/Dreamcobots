@@ -89,13 +89,14 @@ Start with [the seven-volume knowledge hub](docs/volumes/README.md). Use the ded
 | Grant, loan and B2B/GovCon proposal drafts | `buddy/finance/proposal_generator.py` |
 | NDA/MSA/SOW/SOP/deal/lesson Markdown and DOCX drafts | `buddy/advisory/document_builder.py` |
 | Funding and advisory API factories | `buddy/api/funding_router.py`, `buddy/api/advisory_router.py` |
+| Combined local and global funding discovery | `POST /api/buddy/funding/resources/funding-discovery` (requires injected Global Intelligence Hub) |
 | Candidate Q&A exporter | `scripts/export_funding_advisory_lessons.py` |
 | Candidate dataset status and rights boundary | `docs/training/FUNDING_ADVISORY_CANDIDATE_DATASET.md` |
 | Architecture, source maps and duplicate/conflict register | `docs/architecture/BUDDY_CAPITAL_HUMAN_RESOURCE_ADVISORY_INTEGRATION.md`, `docs/volumes/01-ARCHITECTURE.md`, `02-BUDDY-RUNTIME.md`, `03-TRAINING-MODEL-FOUNDRY.md`, `05-GOVERNANCE-SECURITY.md`, `06-PRODUCT-REVENUE.md` |
 
-**Readiness boundary:** API routers are factories requiring an injected trusted per-user `AuthenticatedPrincipal`; do not mount them with a platform-wide admin token or caller-supplied identity. The resource registry is US-first; local 211 provider availability and current program eligibility require live verification. Funding scores are not approval probabilities. Proposals/documents are drafts only. Exported Q&A is pending review, rights unverified, training-ineligible and `SPECIFIED_NOT_TRAINED`; no weights or mastery evidence are created.
+**Readiness boundary:** API routers are factories requiring an injected trusted per-user `AuthenticatedPrincipal`; do not mount them with a platform-wide admin token or caller-supplied identity. The resource registry is US-first with selected multi-country grant/procurement directories and 83 curated records; non-US country-specific local coverage, local 211 provider availability and current program eligibility require live verification. Non-US searches are filtered to explicit multi-country or exact-country sources to prevent US-only program leakage. Funding scores are not approval probabilities. Proposals/documents are drafts only. Exported Q&A is pending review, rights unverified, training-ineligible and `SPECIFIED_NOT_TRAINED`; no weights or mastery evidence are created.
 
-Focused tests: `tests/test_capital_funding_engine.py`, `tests/test_human_resource_navigator.py`, `tests/test_multi_domain_advisory_engine.py`, `tests/test_buddy_advisory_api_factories.py`, `tests/test_funding_proposal_generator.py`, `tests/test_advisory_document_builder.py`, `tests/test_funding_advisory_exporter.py`.
+Focused tests: `tests/test_capital_funding_engine.py`, `tests/test_human_resource_navigator.py`, `tests/test_multi_domain_advisory_engine.py`, `tests/test_buddy_advisory_api_factories.py`, `tests/test_funding_proposal_generator.py`, `tests/test_advisory_document_builder.py`, `tests/test_funding_advisory_exporter.py` (including candidate-compiler rejection and country-scope leak tests).
 
 ## What the daily run reports
 

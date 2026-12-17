@@ -121,3 +121,58 @@ maps its verified output into the existing approved-record contract. Adapters
 must preserve jurisdiction/source freshness, citations, source rights,
 safety-review state, and repair-verification evidence; they must not
 manufacture approvals or turn illustrative examples into observed facts.
+
+
+## Bootcamp compiler integration
+
+The canonical Bootcamp ChatML compiler and the dataset-family compiler have
+different record contracts. Do not copy either compiler into each domain.
+Use `tools/adapt_bootcamp_records_for_dataset_families.py` to bridge a
+Bootcamp output file into the family compiler's input contract.
+
+The adapter requires a separate
+`dreamco.bootcamp_family_enrichment.v1` JSON document keyed by the exact
+Bootcamp `sample_id`. Each enrichment record supplies the division, domain,
+learning objective, G0-G6 difficulty, independent verification test,
+authoring method, dataset version, content approval, privacy review,
+commercial-use permission, reviewer identity and UTC timestamp. Missing or
+invalid enrichment is written to the review queue; the adapter does not invent
+these fields.
+
+Before conversion, it re-hashes every repository source in the Bootcamp
+record's source lineage and checks that the primary source is represented.
+The Bootcamp source's rights status, training permission and evidence reference
+must already be approved. The adapter maps that existing approval into the
+family record; it cannot grant rights or elevate commercial permission.
+Commercial-use permission remains an explicit, separately reviewed boolean.
+
+The adapter writes family-input JSONL, a rejection queue and a hash receipt
+atomically. Its receipt explicitly states that it did not authorize training,
+register a Model Foundry dataset, or create a private holdout. The resulting
+JSONL may be passed to `tools/compile_dataset_families.py`; it is still not a
+signed Foundry training dataset. The native Model Foundry signed-manifest,
+run-ticket, tokenizer, split, holdout and worker gates remain authoritative.
+
+
+## Bootcamp split integrity
+
+The Bootcamp compiler's train/validation/test split groups connected records
+that share any repository source-lineage ID, curriculum domain/subdomain, or
+verified repair incident. Connected components are kept wholly within one
+split, preventing the same source file or repair incident from leaking across
+the three compiler splits. Fewer than three independent connected groups
+produces `BLOCKED_INSUFFICIENT_INDEPENDENT_GROUPS` and empty split artifacts.
+Strict compilation also fails when no eligible rows remain or split integrity
+is blocked.
+
+These three compiler splits are not a private per-target evaluation holdout.
+The receipt keeps `private_holdout_status` explicitly uncreated, and the
+native Foundry signed-manifest and target-owned holdout process remains
+mandatory before training.
+
+
+The Bootcamp compiler receipt also hashes and validates the canonical fleet
+inputs: 65 MasterBots, 55 separate Domain Models, the 45/10/20 approved
+crosswalk, zero unresolved mappings, unique model IDs, matching registry
+identities and the exact 45,038,208 parameter formula. This is a registry
+contract check, not a measured runtime parameter count or a training claim.

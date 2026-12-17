@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 from tools.buddy_pr_triage import (
     build_report, classify_pull_request, redact_label, render_markdown,
@@ -146,3 +147,16 @@ def test_missing_or_unconfirmed_mergeability_is_blocked():
     comparison = {"behind_by": 0, "ahead_by": 1, "status": "ahead"}
     assert classify_pull_request(_pr(mergeable=None), summary, comparison) == "MERGEABILITY_NOT_CONFIRMED"
     assert classify_pull_request(_pr(mergeable=True, mergeable_state=None), summary, comparison) == "MERGEABILITY_NOT_CONFIRMED"
+
+
+def test_workflow_run_successes_do_not_leave_the_workflow_with_zero_jobs():
+    workflow = Path(".github/workflows/buddy-pr-read-only-triage.yml").read_text(encoding="utf-8")
+    triage_start = workflow.index("  triage:")
+    steps_start = workflow.index("    steps:", triage_start)
+    job_header = workflow[triage_start:steps_start]
+    assert "if: github.repository == 'DreamCo-Technologies/Dreamcobots'" in job_header
+    assert "workflow_run.conclusion" not in job_header
+    assert "Skip successful or self-triggered workflow completion" in workflow
+    assert "github.event.workflow_run.conclusion != 'failure'" in workflow
+    assert "Buddy Read-Only Pull Request Triage" in workflow
+    assert "DreamCo PR Review and MR Issue Gate" in workflow

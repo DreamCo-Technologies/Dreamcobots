@@ -158,3 +158,32 @@ def test_govcon_sow_includes_solicitation_and_contract_vehicle():
     assert result["status"] == "draft_ready_for_human_review"
     assert "SOL-123" in result["markdown"]
     assert "Contract vehicle supplied by buyer" in result["markdown"]
+
+
+
+def test_proposal_amounts_are_bounded_and_decimal_overflow_is_rejected():
+    facts = {
+        "organization_name": "Example Org",
+        "applicant_type": "nonprofit",
+        "jurisdiction": "Wisconsin",
+        "program_name": "Community Innovation Grant",
+        "project_title": "Digital Skills Access",
+        "problem_statement": "Applicant-supplied need statement.",
+        "target_population": "Adult learners",
+        "activities": ["Deliver workshops"],
+        "outcomes": ["Train learners"],
+        "evaluation_method": "Pre/post assessment",
+        "timeline": "12 months",
+        "requested_amount_usd": "1e10000",
+        "budget_items": [
+            {
+                "line_item": "Training",
+                "amount_usd": 1,
+                "justification": "Applicant budget evidence",
+            }
+        ],
+        "sustainability": "Applicant-supplied continuation plan",
+        "evidence_refs": ["file:approved-project-budget"],
+    }
+    with pytest.raises(ValueError, match="at most 1 trillion USD"):
+        BuddyProposalGenerator().generate("grant", facts)

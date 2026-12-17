@@ -12,79 +12,79 @@ DEFAULT_SOURCE_FILE = ROOT / "config/watchtower/civic-opportunity-sources.json"
 DEFAULT_211_ADAPTER_FILE = ROOT / "config/buddy-211-source-adapters.json"
 
 DOMAIN_LANES = {
-    "housing": (
-        "public_benefits",
-        "community_support",
-        "housing_finance",
-        "public_services_211",
-    ),
-    "food": ("public_benefits", "community_support", "public_services_211"),
-    "utilities": ("public_benefits", "community_support", "public_services_211"),
-    "healthcare": ("public_benefits", "community_support", "public_services_211"),
+    "housing": ("public_benefits", "community_support", "grants_and_funding"),
+    "food": ("public_benefits", "community_support"),
+    "utilities": ("public_benefits", "community_support"),
+    "healthcare": ("public_benefits", "community_support"),
     "disability": (
         "public_benefits",
         "community_support",
         "workforce",
-        "public_services_211",
     ),
     "veterans": (
         "public_benefits",
-        "education_funding",
+        "grants_and_funding",
         "workforce",
-        "public_services_211",
+        "community_support",
     ),
     "education": (
-        "education_funding",
+        "grants_and_funding",
         "workforce",
         "public_benefits",
-        "public_services_211",
+        "community_support",
     ),
-    "employment": ("workforce", "public_benefits", "public_services_211"),
-    "childcare": ("public_benefits", "community_support", "public_services_211"),
-    "seniors": ("public_benefits", "community_support", "public_services_211"),
-    "legal_aid": ("community_support", "public_benefits", "public_services_211"),
-    "emergency": ("community_support", "public_benefits", "public_services_211"),
+    "employment": ("workforce", "public_benefits"),
+    "childcare": ("public_benefits", "community_support"),
+    "seniors": ("public_benefits", "community_support"),
+    "legal_aid": ("community_support", "public_benefits"),
+    "emergency": ("community_support", "public_benefits"),
     "small_business": (
         "grants_and_funding",
         "government_contracts",
-        "subcontracts_suppliers",
         "workforce",
         "inventor_support",
         "credit",
-        "personal_loans",
-        "economic_development",
-        "nonprofit_funding",
+        "community_support",
+        "public_benefits",
     ),
     "nonprofit": (
         "grants_and_funding",
-        "nonprofit_funding",
+        "government_contracts",
+        "workforce",
         "community_support",
-        "public_services_211",
+        "public_benefits",
     ),
     "agriculture": (
         "grants_and_funding",
-        "agriculture_rural_finance",
+        "government_contracts",
         "public_benefits",
-        "economic_development",
+        "workforce",
+        "credit",
     ),
     "inventor": (
         "inventor_support",
         "grants_and_funding",
-        "economic_development",
+        "government_contracts",
+        "workforce",
+        "credit",
     ),
-    "credit": ("credit", "personal_loans"),
-    "housing_finance": ("housing_finance", "public_benefits"),
+    "credit": ("credit", "public_benefits", "community_support"),
+    "housing_finance": (
+        "public_benefits",
+        "grants_and_funding",
+        "community_support",
+        "credit",
+    ),
     "transportation": (
         "public_benefits",
         "community_support",
         "workforce",
-        "public_services_211",
     ),
     "disaster": (
         "public_benefits",
         "community_support",
-        "loans",
-        "public_services_211",
+        "grants_and_funding",
+        "government_contracts",
     ),
     "general": (
         "public_benefits",
@@ -94,15 +94,6 @@ DOMAIN_LANES = {
         "grants_and_funding",
         "credit",
         "inventor_support",
-        "personal_loans",
-        "housing_finance",
-        "education_funding",
-        "agriculture_rural_finance",
-        "tax_credits_incentives",
-        "economic_development",
-        "nonprofit_funding",
-        "subcontracts_suppliers",
-        "public_services_211",
     ),
 }
 
@@ -304,6 +295,7 @@ def _resolve_need(need: str) -> str:
 def discover_resources(
     *,
     need: str,
+    country_code: str = "US",
     state_code: str | None = None,
     jurisdiction_id: str | None = None,
     jurisdiction_label: str | None = None,
@@ -313,9 +305,20 @@ def discover_resources(
 ) -> dict[str, Any]:
     if not isinstance(need, str) or not 2 <= len(need.strip()) <= 500:
         raise ValueError("need must be 2-500 characters")
+    if (
+        not isinstance(country_code, str)
+        or len(country_code) != 2
+        or not country_code.isascii()
+        or not country_code.isalpha()
+    ):
+        raise ValueError("country_code must be a two-letter ISO code")
+    country = country_code.upper()
+    if state_code is not None and country != "US":
+        raise ValueError("state_code is only supported for US resource discovery")
     if state_code is not None and (
         not isinstance(state_code, str)
         or len(state_code) != 2
+        or not state_code.isascii()
         or not state_code.isalpha()
     ):
         raise ValueError("state_code must be a two-letter code")
@@ -346,13 +349,19 @@ def discover_resources(
         if isinstance(single_jurisdiction, str) and single_jurisdiction:
             jurisdictions.add(single_jurisdiction)
 
+        source_country = source.get("country_code")
+        is_multi_country = "MULTI" in jurisdictions
+        if country != "US" and source_country != country and not is_multi_country:
+            continue
+        if country == "US" and source_country not in (None, "US", "MULTI"):
+            continue
         if state and source_state and source_state.upper() != state:
             continue
         if state and source.get("scope") in {"city", "county", "local"}:
             if not source_state:
                 continue
         if jurisdiction_id and jurisdictions:
-            is_in_scope = any(
+            is_in_scope = is_multi_country or any(
                 jurisdiction_id == source_id
                 or jurisdiction_id.startswith(f"{source_id}-")
                 or source_id.startswith(f"{jurisdiction_id}-")
@@ -380,8 +389,10 @@ def discover_resources(
             item["source_id"],
         )
     )
-    selected_adapter_ids = set(COMMON_ADAPTERS)
-    selected_adapter_ids.update(DOMAIN_ADAPTERS.get(key, ()))
+    selected_adapter_ids = set()
+    if country == "US":
+        selected_adapter_ids.update(COMMON_ADAPTERS)
+        selected_adapter_ids.update(DOMAIN_ADAPTERS.get(key, ()))
     adapters = [
         {
             **adapter,
@@ -393,16 +404,25 @@ def discover_resources(
     ]
     return {
         "need": need.strip(),
+        "country_code": country,
         "state_code": state,
         "jurisdiction_id": jurisdiction_id,
         "jurisdiction_label": jurisdiction_label,
         "discovery_adapters": adapters,
-        "local_211_handoff_required": True,
+        "local_211_handoff_required": country == "US",
         "coverage_scope": (
-            "US-first federal, state, territorial, tribal and local source registry; "
-            "international country-specific coverage is not established here"
+            "US federal, state, territorial, tribal and local curated sources"
+            if country == "US"
+            else (
+                "Multi-country official directories only; country-specific "
+                "local services are not established"
+            )
         ),
-        "international_coverage_status": "not_established",
+        "international_coverage_status": (
+            "not_established"
+            if country == "US"
+            else "multi_country_sources_only_country_specific_coverage_not_established"
+        ),
         "matched_sources": matches[:limit],
         "candidate_count": len(matches),
         "coverage_claim": (

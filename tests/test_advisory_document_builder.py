@@ -56,3 +56,34 @@ def test_docx_renderer_removes_invalid_xml_control_characters():
     ElementTree.fromstring(document)
     assert b"invalid control" in document
     assert b"\x00" not in document
+
+
+
+def test_mutual_nda_is_distinct_from_unilateral_nda():
+    facts = {
+        "party_a": "Company A",
+        "party_b": "Company B",
+        "effective_date": "2026-12-16",
+        "purpose": "Evaluate a reciprocal software partnership",
+        "confidential_information": ["Source code", "Business plans"],
+        "term": "Two years",
+        "exclusions": ["Public information"],
+        "permitted_disclosures": ["Disclosure required by law"],
+        "return_or_destroy": "Return or destroy on written request",
+        "governing_law": "Wisconsin",
+    }
+    result = BuddyDocumentBuilder().build("mutual_nda", facts)
+    assert result["status"] == "draft_ready_for_human_review"
+    assert "Mutual Non-Disclosure Agreement" in result["markdown"]
+    assert "Company A" in result["markdown"]
+    assert "Company B" in result["markdown"]
+
+
+def test_docx_renderer_removes_xml_10_forbidden_noncharacters():
+    payload = render_docx_bytes("Valid text\ufffe and \uffff")
+    archive = ZipFile(BytesIO(payload))
+    document = archive.read("word/document.xml")
+    ElementTree.fromstring(document)
+    assert b"Valid text" in document
+    assert b"\xef\xbf\xbe" not in document
+    assert b"\xef\xbf\xbf" not in document
