@@ -78,6 +78,19 @@ class MeetingCopilotTests(unittest.TestCase):
                 transcript, meeting_id="meeting-1", consent_evidence=evidence, owner_id="owner"
             )
 
+    def test_unverified_consent_or_remote_extractor_is_blocked(self):
+        transcript = "Private meeting transcript."
+        remote = MeetingCopilot(lambda _text: [], consent_verifier=lambda *_: True,
+                                extractor_is_local=False)
+        with self.assertRaises(MeetingBlocked):
+            remote.process_transcript(transcript, meeting_id="m1",
+                                      participant_consent=True, owner_id="owner")
+        unverified = MeetingCopilot(lambda _text: [], consent_verifier=lambda *_: False,
+                                    extractor_is_local=True)
+        with self.assertRaises(MeetingBlocked):
+            unverified.process_transcript(transcript, meeting_id="m1",
+                                          participant_consent=True, owner_id="owner")
+
 
 class FakeChannel:
     def __init__(self):
