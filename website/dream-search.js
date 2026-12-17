@@ -15,6 +15,7 @@
         }
         return {
           id: item.i,
+          type: item.y,
           title: item.t,
           summary: item.s,
           url: item.u,
@@ -24,7 +25,6 @@
           status: item.x,
           evidence_level: item.l,
           evidence: item.e,
-          type: item.y,
         };
       }),
     };
