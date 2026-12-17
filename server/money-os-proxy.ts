@@ -75,7 +75,7 @@ function moneyOsTarget(path: string): { url: URL; token: string } | null {
   } catch { return null; }
 }
 
-async function forwardMoneyOs(request: Request, response: Response, path: string, method: "GET" | "POST"): Promise<void> {
+async function forwardMoneyOs(request: Request, response: Response, path: string, method: "GET" | "POST", timeoutMs = 35_000): Promise<void> {
   const target = moneyOsTarget(path);
   if (!target) {
     response.status(503).json({ error: "Money OS internal service connection is not configured." });
@@ -91,7 +91,7 @@ async function forwardMoneyOs(request: Request, response: Response, path: string
         ...(method === "POST" ? { "content-type": "application/json" } : {}),
       },
       body: method === "POST" ? JSON.stringify(request.body || {}) : undefined,
-      signal: AbortSignal.timeout(35_000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     const payload = await upstream.json().catch(() => ({ error: "Money OS returned an invalid response." }));
     response.set("Cache-Control", "no-store");
@@ -121,10 +121,10 @@ export function registerMoneyOsProxyRoutes(app: Express): void {
       await forwardMoneyOs(request, response, upstream(request), "GET");
     });
   };
-  const post = (route: string, upstream: string | ((request: Request) => string), limiter = moneyOsRateLimit) => {
+  const post = (route: string, upstream: string | ((request: Request) => string), limiter = moneyOsRateLimit, timeoutMs = 35_000) => {
     app.post(route, limiter, async (request, response) => {
       if (!requireMoneyOsOwner(request, response)) return;
-      await forwardMoneyOs(request, response, typeof upstream === "function" ? upstream(request) : upstream, "POST");
+      await forwardMoneyOs(request, response, typeof upstream === "function" ? upstream(request) : upstream, "POST", timeoutMs);
     });
   };
 
@@ -140,7 +140,7 @@ export function registerMoneyOsProxyRoutes(app: Express): void {
   get("/api/money-os/roles", () => "/api/roles");
   get("/api/money-os/travel/flights/offers/:offerId/refresh", request => "/api/travel/flights/offers/" + encodeURIComponent(request.params.offerId) + "/refresh", moneyOsTravelRateLimit);
 
-  post("/api/money-os/run", "/api/run", moneyOsScanRateLimit);
+  post("/api/money-os/run", "/api/run", moneyOsScanRateLimit, 90_000);
   post("/api/money-os/opportunities/evaluate", "/api/opportunities/evaluate");
   post("/api/money-os/opportunities/:ideaId/sales-preview", request => "/api/opportunities/" + encodeURIComponent(request.params.ideaId) + "/sales-preview");
   post("/api/money-os/roles/match", "/api/roles/match");
