@@ -207,6 +207,9 @@ export function registerGmailOAuthRoutes(app: Express): void {
       }
       const draftConsent = req.body.draftConsent === true;
       const labelsConsent = req.body.labelsConsent === true;
+      if (draftConsent || labelsConsent) {
+        return res.status(409).json({ error: "Gmail write scopes are disabled until the separate owner-approval workflow is implemented and verified." });
+      }
       const state = randomBytes(32).toString("base64url");
       const stateHash = createHash("sha256").update(state).digest("hex");
       const expiresAt = new Date(Date.now() + 10 * 60 * 1000);

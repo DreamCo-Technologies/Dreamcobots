@@ -37,7 +37,7 @@ attachments. Do not use mail content for model training.
   resolver; no parallel persona or memory store is created.
 
 ## Gmail API and OAuth
-Use the narrowest scope for each feature. The OAuth flow requests gmail.readonly by default. Draft creation and label mutation are separately optional, owner-consented capabilities. Google classifies gmail.compose and gmail.modify as restricted scopes; both can authorize sending through Gmail API methods. Enabling either optional capability therefore grants a provider token with send capability even though Buddy deliberately exposes no send method, route, or worker action. The Command Center discloses this before the optional checkboxes. A public release also requires Google verification and, where applicable, a security assessment.
+Use the narrowest scope for each feature. The live OAuth flow requests only gmail.readonly. The backend rejects draft and label write-consent flags until a separate owner-approval workflow is implemented and verified. Google classifies gmail.compose and gmail.modify as restricted scopes; both can authorize sending through Gmail API methods. Those scopes are not requested by the live integration. A public release also requires Google verification and, where applicable, a security assessment.
 
 users.watch requires a pre-created Pub/Sub topic and Gmail publisher grant. Its response
 includes a history cursor and expiration timestamp; renew before expiry. Push events are
@@ -72,8 +72,8 @@ social/dating providers, and voice/SMS providers require their own authorized ad
 
 ## OAuth, consent, and push foundation added in the follow-up implementation
 - OAuth start is authenticated and same-origin; state is random, stored as a hash, expires after ten minutes, and is consumed once.
-- The owner must explicitly consent to content processing. Draft and label capabilities are separate optional grants and are stored with the connection.
-- The default token requests only gmail.readonly. Optional gmail.compose and gmail.modify scopes are requested only when their corresponding capabilities are enabled.
+- The owner must explicitly consent to content processing. Draft and label write grants are rejected by the live API until the owner-approval workflow exists.
+- The live token requests only gmail.readonly; the API rejects requests for gmail.compose and gmail.modify.
 - Refresh tokens are encrypted with AES-256-GCM and owner-bound authenticated data; browser APIs never return credentials.
 - Pub/Sub push JWTs are checked against Google's rotating JWKS, expected audience, service-account email, verified-email claim, issuer, subject, and time bounds.
 - Push messages are deduplicated into a durable owner-scoped queue. Bounded leases, retries, watch renewal, and history pagination/cursor primitives are present.

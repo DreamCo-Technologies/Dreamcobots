@@ -13,6 +13,8 @@ test("Gmail OAuth is owner-bound, one-use, offline, and explicitly consented", (
   assert.ok(moduleSource.includes("DELETE FROM gmail_oauth_states WHERE state_sha256 = $1 AND expires_at > NOW() RETURNING owner_id"));
   assert.ok(moduleSource.includes('access_type: "offline"'));
   assert.ok(moduleSource.includes("req.body.contentConsent !== true"));
+  assert.ok(moduleSource.includes("if (draftConsent || labelsConsent)"));
+  assert.ok(moduleSource.includes("return res.status(409).json({ error: \"Gmail write scopes are disabled"));
   assert.ok(moduleSource.includes("draft_consent"));
   assert.ok(moduleSource.includes("labels_consent"));
   assert.ok(moduleSource.includes("content_consent !== true"));
