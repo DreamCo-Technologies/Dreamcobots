@@ -57,6 +57,23 @@ class RuntimeQueueTests(unittest.TestCase):
         second = self.queue.enqueue(self.envelope(), policy=self.allow)
         self.assertEqual(first["task_id"], second["task_id"])
 
+    def test_idempotency_key_cannot_be_reused_for_different_payload(self):
+        self.queue.enqueue(self.envelope(), policy=self.allow)
+        with self.assertRaises(TaskBlocked):
+            self.queue.enqueue(
+                self.envelope(payload={"query": "different request"}),
+                policy=self.allow,
+            )
+
+    def test_reused_request_can_only_become_more_restrictive(self):
+        first = self.queue.enqueue(self.envelope(), policy=self.allow)
+        second = self.queue.enqueue(
+            self.envelope(requires_approval=True), policy=self.allow
+        )
+        self.assertEqual(first["task_id"], second["task_id"])
+        self.assertEqual(second["status"], "awaiting_approval")
+        self.assertIsNone(self.queue.claim("worker-before-approval"))
+
     def test_blocked_policy_never_queues(self):
         with self.assertRaises(TaskBlocked):
             self.queue.enqueue(self.envelope(), policy=lambda *_: "BLOCK")
