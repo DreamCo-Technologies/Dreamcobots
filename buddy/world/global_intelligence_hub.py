@@ -615,6 +615,28 @@ class BuddyGlobalIntelligenceHub:
                 (tenant_id, user_id, trip_id, plan_envelope, _utc_now()))
         return {"trip_id": trip_id, "itinerary": plan}
 
+    def private_data_key_usage(self) -> dict[str, dict[str, int]]:
+        """Count retained private envelopes by key ID without decrypting payloads."""
+        usage: dict[str, dict[str, int]] = {
+            "locations": {}, "geofences": {}, "itineraries": {},
+        }
+
+        def record(group: str, envelope: str | None) -> None:
+            if envelope is None:
+                return
+            parts = envelope.split(":", 3)
+            key_id = parts[2] if len(parts) == 4 and parts[:2] == ["enc", "v1"] else "invalid"
+            usage[group][key_id] = usage[group].get(key_id, 0) + 1
+
+        with self._db() as db:
+            for row in db.execute("SELECT location_envelope FROM circle_members WHERE location_envelope IS NOT NULL"):
+                record("locations", row["location_envelope"])
+            for row in db.execute("SELECT center_envelope FROM circle_geofences WHERE center_envelope IS NOT NULL"):
+                record("geofences", row["center_envelope"])
+            for row in db.execute("SELECT plan_envelope FROM trip_itineraries_secure"):
+                record("itineraries", row["plan_envelope"])
+        return usage
+
     def rotate_private_data_envelopes(self) -> dict[str, int]:
         """Re-encrypt all retained private envelopes with the active host key.
 
