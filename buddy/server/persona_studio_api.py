@@ -142,18 +142,16 @@ def consent_policy_authorizer(consent_policy_store):
     """
     def authorize(*, tenant_id: str, authenticated_requester_id: str, asset_id: str,
                   asset_owner_id: str, consent_id: str, modality: str,
-                  purpose: str, operation: str,
-                  synthetic_disclosure_provided: bool = False,
-                  attribution_included: bool = False) -> bool:
-        record = consent_policy_store.authorize(
+                  purpose: str, operation: str) -> bool:
+        # Binding verifies the signed grant and its generate scope only. The
+        # actual output path must still call ConsentPolicyStore.authorize()
+        # with real disclosure and attribution state before media generation.
+        record = consent_policy_store.authorize_for_binding(
             tenant_id=tenant_id,
             authenticated_requester_id=authenticated_requester_id,
             asset_id=asset_id,
             purpose=purpose,
             operation=operation,
-            require_commercial=False,
-            synthetic_disclosure_provided=synthetic_disclosure_provided,
-            attribution_included=attribution_included,
         )
         return (
             record.get("consent_id") == consent_id
