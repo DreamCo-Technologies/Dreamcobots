@@ -32,3 +32,12 @@ Configure authorized sources in \`money_os/config/opportunity_sources.runtime.js
 \`POST /api/run\` runs one read-only scan; \`GET /api/opportunities\` returns persisted discoveries. Set \`MONEY_OS_API_TOKEN\` for bearer authentication; production refuses discovery runs without it. A persistent scheduler/worker is still required for recurring scans; this API does not claim to run continuously.
 
 Discovery results are unverified leads, not earnings. No external submission, outreach, publication, spending, investment, contract, or payout is performed.
+
+
+## Paid work and income-role taxonomy
+
+`config/earning_roles.catalog.json` is a structured taxonomy of 50+ role archetypes across employment, gigs, AI/data work, implementation services, creator monetization, digital products, ecommerce, grants, and asset businesses. These are not live vacancies or income guarantees. Buddy must discover a current employer/program/supplier source before describing an opening as available. The catalog distinguishes application support, supervised service delivery, user-approved publishing, and research-only activity. Capital, property, fleet, wholesale, and other high-risk roles remain research-only until legal, insurance, licensing, and unit-economics checks pass.
+
+## Free-resource and travel modules
+
+The Python opportunity engine now includes a zero-trap free-resource verifier and travel quote/package calculations. See `services/opportunity_engine/README.md` for the exact official-domain, cost, freshness, eligibility, all-in quote, margin, and booking approval contracts. These modules are deterministic gates; they do not claim a live daily refresh, live fare feed, reprice watcher, or booking integration.
