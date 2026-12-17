@@ -18,7 +18,6 @@ from buddy.learning.study_resource_scheduler import (
 
 
 COURSE_CATEGORY = "autonomous_revenue_monetization"
-_RESOURCE_KIND_ORDER = ("core_lesson", "lab", "teach-back-01", "teach-back-02")
 
 
 class AutonomousMoneyCourseAdapter:
@@ -28,13 +27,38 @@ class AutonomousMoneyCourseAdapter:
         self.course = course or AutonomousMoneyBootcampCourse()
         self._resources: dict[int, dict[str, Any]] = {}
         for module in self.course.MODULES:
-            entries = (
-                ("core_lesson", module.title, module.core_lesson_markdown),
-                (module.lab.lab_id, f"{module.course_code} practical lab", module.lab.prompt),
-                ("teach-back-01", f"{module.course_code} teach-back 1", module.teach_back_questions[0]),
-                ("teach-back-02", f"{module.course_code} teach-back 2", module.teach_back_questions[1]),
+            delegation = "\n".join(
+                f"- {actor.replace('_', ' ').title()}: {', '.join(tasks)}"
+                for actor, tasks in module.task_delegation_matrix.items()
             )
-            for offset, (item_id, title, _content) in enumerate(entries, start=1):
+            entries = (
+                (
+                    "core_lesson",
+                    module.title,
+                    f"{module.core_lesson_markdown}\n\n### Task delegation\n{delegation}",
+                ),
+                (
+                    module.lab.lab_id,
+                    f"{module.course_code} practical lab",
+                    "\n".join((
+                        f"## Lab prompt\n{module.lab.prompt}",
+                        "### Required guardrails\n" + "\n".join(f"- {item}" for item in module.lab.required_guardrails),
+                        "### Grading rubric\n" + "\n".join(f"- {item}" for item in module.lab.grading_rubric),
+                        f"### Reference solution\n{module.lab.reference_solution}",
+                    )),
+                ),
+                (
+                    "teach-back-01",
+                    f"{module.course_code} teach-back 1",
+                    f"Question: {module.teach_back_questions[0]}\n\nReference answer: {module.teach_back_reference_answers[0]}",
+                ),
+                (
+                    "teach-back-02",
+                    f"{module.course_code} teach-back 2",
+                    f"Question: {module.teach_back_questions[1]}\n\nReference answer: {module.teach_back_reference_answers[1]}",
+                ),
+            )
+            for offset, (item_id, title, content) in enumerate(entries, start=1):
                 resource_id = int(module.course_code.removeprefix("MON-")) * 10 + offset
                 if resource_id in self._resources:
                     raise ValueError(f"duplicate course resource ID: {resource_id}")
@@ -42,13 +66,13 @@ class AutonomousMoneyCourseAdapter:
                     "course_code": module.course_code,
                     "item_id": item_id,
                     "title": title,
-                    "content": _content,
+                    "content": content,
                     "uri": f"dreamco://bootcamp/{module.course_code}/{item_id}",
                 }
 
     def resources_for_division(self, division_id: str | int | None = None) -> list[Resource]:
-        """Return the same six-tier curriculum for a division; no model identity is inferred."""
-        del division_id  # Course is shared learning material, not a model/ownership assignment.
+        """Return shared course material without inferring model ownership or identity."""
+        del division_id
         return [
             Resource(
                 id=resource_id,
@@ -66,7 +90,7 @@ class AutonomousMoneyCourseAdapter:
         *,
         recent_resource_ids: set[int] | None = None,
     ) -> dict[str, Any] | None:
-        """Select one course resource using the repository's existing scheduler."""
+        """Select one resource using the repository's existing evidence-driven scheduler."""
         if not isinstance(capability, Capability):
             raise TypeError("capability must be a study_resource_scheduler.Capability")
         selected = choose_next(
@@ -99,7 +123,7 @@ class AutonomousMoneyCourseAdapter:
 
     @staticmethod
     def evaluate_training_use(review_record: Mapping[str, Any] | None = None) -> dict[str, Any]:
-        """Evaluate only the existing first-party policy; signed training gates remain separate."""
+        """Expose first-party policy review without converting it into training authorization."""
         record = dict(review_record or {})
         defaults = {
             "scope": "first_party_dreamco",
@@ -111,12 +135,13 @@ class AutonomousMoneyCourseAdapter:
             "safety_review_passed": False,
         }
         defaults.update(record)
-        decision = evaluate_bootcamp_learning_use(defaults)
+        policy_decision = evaluate_bootcamp_learning_use(defaults)
         return {
-            **decision,
+            "first_party_policy_decision": policy_decision,
+            "training_eligible": False,
             "training_gate_authorized": False,
             "training_gate_note": (
-                "This policy result alone never authorizes a training run. The signed "
+                "A first-party policy result alone never authorizes training. The signed "
                 "dataset manifest, private holdout, signed ticket, compute lease, and "
                 "verified worker prerequisites remain mandatory."
             ),
