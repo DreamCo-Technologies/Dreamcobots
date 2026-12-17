@@ -83,7 +83,7 @@ def git(args: list[str], cwd: Path, check: bool = False) -> subprocess.Completed
         raise HealerError(f"git {' '.join(args)} failed: {result.stderr[-2000:]}")
     return result
 
-def pytest_gate(worktree: Path) -> tuple[bool, str, int]:
+def pytest_gate(worktree: Path) -> tuple[bool, str, int, int, int]:
     """Run untrusted PR tests in a source snapshot with an independent local Git repo."""
     with tempfile.TemporaryDirectory(prefix="buddy-pytest-sandbox-") as tmp:
         sandbox = Path(tmp) / "repository"
@@ -100,18 +100,18 @@ def pytest_gate(worktree: Path) -> tuple[bool, str, int]:
                     try:
                         candidate.resolve(strict=True).relative_to(root)
                     except (OSError, ValueError):
-                        return False, "SANDBOX_REJECTED_EXTERNAL_SYMLINK: " + str(candidate), 0
+                        return False, "SANDBOX_REJECTED_EXTERNAL_SYMLINK: " + str(candidate), 0, 0, 0
         init = subprocess.run(["git", "init", "-b", "main"], cwd=sandbox,
                               text=True, capture_output=True, timeout=60)
         if init.returncode:
-            return False, "SANDBOX_GIT_INIT_FAILED: " + init.stderr[-3000:], 0
+            return False, "SANDBOX_GIT_INIT_FAILED: " + init.stderr[-3000:], 0, 0, 0
         subprocess.run(["git", "config", "user.name", "Buddy Test Sandbox"], cwd=sandbox, check=True)
         subprocess.run(["git", "config", "user.email", "sandbox@invalid.local"], cwd=sandbox, check=True)
         subprocess.run(["git", "add", "-A"], cwd=sandbox, check=True)
         snapshot = subprocess.run(["git", "commit", "-m", "isolated candidate snapshot"],
                                   cwd=sandbox, text=True, capture_output=True, timeout=120)
         if snapshot.returncode:
-            return False, "SANDBOX_SNAPSHOT_FAILED: " + snapshot.stderr[-3000:], 0
+            return False, "SANDBOX_SNAPSHOT_FAILED: " + snapshot.stderr[-3000:], 0, 0, 0
         # Use an allowlist rather than trying to enumerate every possible secret prefix.
         # The test process gets no GitHub/cloud credentials or runner control-plane variables.
         home = Path(tmp) / "home"
@@ -134,17 +134,27 @@ def pytest_gate(worktree: Path) -> tuple[bool, str, int]:
         match = re.search(r"(\d+)\s+tests?\s+collected", output)
         count = int(match.group(1)) if match else 0
         if collect.returncode != 0 or count < 1:
-            return False, "TEST_COLLECTION_FAILED\n" + output[-8000:], count
+            return False, "TEST_COLLECTION_FAILED\n" + output[-8000:], count, 0, 0
         if subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"],
                           cwd=sandbox, capture_output=True, text=True).stdout:
-            return False, "TEST_COLLECTION_MODIFIED_SANDBOX\n" + output[-4000:], count
+            return False, "TEST_COLLECTION_MODIFIED_SANDBOX\n" + output[-4000:], count, 0, 0
         run = subprocess.run([sys.executable, "-m", "pytest", "-q", "--tb=short"],
             cwd=sandbox, env=safe_env, text=True, capture_output=True, timeout=2400)
         final_status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"],
             cwd=sandbox, capture_output=True, text=True).stdout
         if final_status:
-            return False, "TEST_EXECUTION_MODIFIED_SANDBOX\n" + final_status[-4000:] + "\n" + run.stdout[-4000:], count
-        return run.returncode == 0, redact(run.stdout + "\n" + run.stderr), count
+            return False, "TEST_EXECUTION_MODIFIED_SANDBOX\n" + final_status[-4000:] + "\n" + run.stdout[-4000:], count, 0, 0
+        run_output = run.stdout + "\n" + run.stderr
+        passed_match = re.search(r"(\\d+)\\s+passed", run_output)
+        skipped_match = re.search(r"(\\d+)\\s+skipped", run_output)
+        passed_count = int(passed_match.group(1)) if passed_match else 0
+        skipped_count = int(skipped_match.group(1)) if skipped_match else 0
+        # Pytest exits 0 when every test is skipped. Such a run is not proof
+        # that the candidate behavior was exercised.
+        verified = run.returncode == 0 and passed_count > 0
+        if run.returncode == 0 and passed_count == 0:
+            run_output += "\\nVERIFICATION_REJECTED: no test actually passed"
+        return verified, redact(run_output), count, passed_count, skipped_count
 
 def is_healer_owned_pr(branch: str, title: str) -> bool:
     """Prevent recursive self-repair of the healer that owns this workflow."""
@@ -477,7 +487,7 @@ def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
             if git(["diff", "--quiet"], wt).returncode != 0:
                 result["strategies"].append("ruff_format_and_lint_changed_python_files")
             candidate_status = worktree_status(wt)
-            passed, test_log, count = pytest_gate(wt)
+            passed, test_log, count, passed_count, skipped_count = pytest_gate(wt)
             if worktree_status(wt) != candidate_status:
                 result["reason"] = "test_execution_modified_worktree"
                 return result
@@ -505,9 +515,9 @@ def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
                 source_head_sha=pr["sha"], base_sha=base_sha,
                 verified_commit_sha=verified_sha, root_cause_categories=categories,
                 failure_traceback=trace, verified_patch=patch,
-                collected_tests=count, pytest_exit_code=0)
+                collected_tests=count, passed_tests=passed_count, skipped_tests=skipped_count, pytest_exit_code=0)
             final_status = worktree_status(wt)
-            passed, final_log, final_count = pytest_gate(wt)
+            passed, final_log, final_count, final_passed_count, final_skipped_count = pytest_gate(wt)
             if worktree_status(wt) != final_status:
                 result["reason"] = "post_distillation_tests_modified_worktree"
                 return result
@@ -535,7 +545,9 @@ def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
                          f"- Lesson: {lesson['lesson_id']} (candidate only; not yet trained).\n"
                          "- Draft PR; the original PR branch and base branch were not force-pushed.")})
             result.update(status="verified_repair_pr_opened", repair_pr=created["number"],
-                          repair_branch=repair_branch, lesson_id=lesson["lesson_id"], collected_tests=final_count)
+                          repair_branch=repair_branch, lesson_id=lesson["lesson_id"],
+                          collected_tests=final_count, passed_tests=final_passed_count,
+                          skipped_tests=final_skipped_count)
             return result
         finally:
             git(["worktree", "remove", "--force", str(wt)], repo_root)
