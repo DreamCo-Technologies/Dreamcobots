@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.compile_dataset_families import compile_families
+from tools.compile_dataset_families import compile_families, main
 
 
 def _row(record_id="r1", domain="programming", prompt="Explain a stack data structure", response="A stack is a last-in, first-out data structure used to manage ordered operations."):
@@ -78,6 +78,9 @@ def test_compiles_only_rights_approved_records_and_is_deterministic(tmp_path):
     assert first["rejected_records"] == 2
     assert any(item["record_id"] == "unmapped" and item["source"] == "input.jsonl" and item["line"] == 5 for item in first["rejected_sample"])
     assert first["training_status"] == "NOT_AUTHORIZED_BY_COMPILATION"
+    assert len(first["compiler_sha256"]) == 64
+    assert len(first["rights_validator_sha256"]) == 64
+    assert len(first["receipt_sha256"]) == 64
     assert first["output_datasets"] == second["output_datasets"]
     for output in first["output_datasets"]:
         left = (tmp_path / "out1" / output["path"]).read_bytes()
@@ -241,3 +244,16 @@ def test_refuses_to_clean_using_unsafe_prior_receipt(tmp_path):
     source.write_text(json.dumps(_row()) + "\n", encoding="utf-8")
     with pytest.raises(ValueError, match="unsafe cleanup"):
         compile_families([source], output_dir, config_path=config)
+
+
+
+def test_cli_fails_when_no_eligible_records_exist(tmp_path, monkeypatch):
+    config = tmp_path / "factory.json"
+    _config(config)
+    source = tmp_path / "input.jsonl"
+    source.write_text("{}\n", encoding="utf-8")
+    monkeypatch.setattr("sys.argv", [
+        "compile_dataset_families", "--input", str(source),
+        "--config", str(config), "--output-dir", str(tmp_path / "out"),
+    ])
+    assert main() == 2
