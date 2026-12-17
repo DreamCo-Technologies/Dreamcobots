@@ -364,18 +364,18 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
 
     def test_production_trainer_rejects_non_v2_recipe_before_optimizer_steps(self):
         with tempfile.TemporaryDirectory() as temp:
-            with self.assertRaisesRegex(PermissionError, "native optimizer steps require the validated exact 45M v2 recipe contract"):
+            with self.assertRaisesRegex(PermissionError, "optimizer execution is blocked"):
                 module.train_local_stage(
                     "pretrain", {"mode": "scratch"}, {}, Path(temp) / "tokenizer",
                     None, None, Path(temp) / "checkpoint",
                 )
 
-    def test_native_trainer_accepts_v3_domain_recipe_but_blocks_without_target_scoped_data(self):
+    def test_native_trainer_blocks_v3_until_architecture_decision_is_resolved(self):
         bundle = ROOT / "config" / "generated" / "training-recipes-120.json"
         recipe = weights_module.load_recipe(bundle, "domain_model", "commandcore")
         self.assertEqual(recipe["schema"], "dreamco.foundry.recipe.v3")
         with tempfile.TemporaryDirectory() as temp:
-            with self.assertRaisesRegex(ValueError, "requires signed training dataset provenance"):
+            with self.assertRaisesRegex(PermissionError, "optimizer execution is blocked"):
                 module.train_local_stage(
                     "pretrain", recipe, {"datasets": []}, Path(temp) / "tokenizer",
                     None, None, Path(temp) / "checkpoint",
@@ -395,12 +395,14 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             np.asarray([12, 13, 14, 15, 16, 17, 18, 19], dtype=np.uint32).tofile(shard)
             np.asarray([20, 21, 22, 23, 24, 25, 26, 27], dtype=np.uint32).tofile(validation_shard)
             recipe = {
-                "run_name": "local-smoke", "division_id": "DreamData",
+                "run_name": "test-fixture/local-smoke", "division_id": "TEST-FIXTURE-DREAMDATA",
+                "test_fixture_only": True, "canonical_masterbot": False,
+                "production_eligible": False, "training_status": "TEST_FIXTURE_ONLY_NOT_PRODUCTION",
                 "architecture": {"hidden_size": 16, "intermediate_size": 32, "layers": 1, "attention_heads": 4, "parameters_target": 7408},
                 "packing": {"sequence_length": 8},
                 "pretrain": {"batch_size": 1, "epochs": 1, "max_steps": 1, "learning_rate": 0.001},
             }
-            manifest = {"_source_manifest_sha256": "a" * 64, "datasets": [{
+            manifest = {"_source_manifest_sha256": "a" * 64, "_test_fixture_only": True, "datasets": [{
                 "dataset_id": "toy-train", "division_id": "DreamData", "category": "general_replay", "splits": ["train"],
                 "license_tier": "DREAMCO_ORIGINAL", "policy_decision_id": "POL-TOY",
                 "sha256": hashlib.sha256(shard.read_bytes()).hexdigest(),
@@ -431,12 +433,12 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertEqual(evidence["validation_split"], "validation")
             self.assertTrue(self.torch.isfinite(self.torch.tensor(evidence["validation_loss"])).item())
             self.assertTrue(evidence["weight_updates_started"])
-            self.assertFalse(evidence["test_fixture_only"])
+            self.assertTrue(evidence["test_fixture_only"])
             self.assertFalse(evidence["canonical_masterbot"])
             self.assertFalse(evidence["production_eligible"])
-            self.assertEqual(evidence["training_status"], "UNVERIFIED_NOT_PRODUCTION_READY")
-            self.assertEqual(evidence["run_name"], "local-smoke")
-            self.assertEqual(evidence["division_id"], "DreamData")
+            self.assertEqual(evidence["training_status"], "TEST_FIXTURE_ONLY_NOT_PRODUCTION")
+            self.assertEqual(evidence["run_name"], "test-fixture/local-smoke")
+            self.assertEqual(evidence["division_id"], "TEST-FIXTURE-DREAMDATA")
             self.assertGreater(evidence["optimizer_steps"], 0)
             self.assertNotEqual(evidence["before_weights_sha256"], evidence["after_weights_sha256"])
             self.assertGreater(evidence["changed_parameter_count"], 0)
