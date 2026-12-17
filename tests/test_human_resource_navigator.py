@@ -134,3 +134,28 @@ def test_education_and_housing_finance_find_real_official_sources():
     assert "wi-wioa" in education_ids
     assert "hud-housing-counseling" in housing_ids
     assert "usda-rural-housing" in housing_ids
+
+
+
+def test_current_wisconsin_funding_and_human_assistance_directories_are_indexed():
+    business = discover_resources(
+        need="small business funding",
+        state_code="WI",
+    )
+    housing = discover_resources(
+        need="housing",
+        state_code="WI",
+        jurisdiction_id="US-WI-ROCK-JANESVILLE",
+    )
+
+    business_ids = {
+        row["source_id"] for row in business["matched_sources"]
+    }
+    housing_ids = {
+        row["source_id"] for row in housing["matched_sources"]
+    }
+
+    assert "wedc-programs-directory" in business_ids
+    assert "wedc-small-business" in business_ids
+    assert "wi-dehcr-assistance" in housing_ids
+    assert "wi-rock-2026-community-resource-directory" in housing_ids
