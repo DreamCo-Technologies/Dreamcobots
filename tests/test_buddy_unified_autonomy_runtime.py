@@ -10,6 +10,7 @@ from pathlib import Path
 from buddy.runtime.proactive_dot_daemon import (
     DurableTaskQueue, ProactiveDotDaemon, TaskEnvelope, TaskBlocked
 )
+from buddy.runtime.proactive_scheduler import PersistentProactiveScheduler
 from buddy.orchestrator.bot_swarm_room import BotSpec, BotSwarmRoom, SwarmBlocked
 from buddy.local.model_router import LocalModelEndpoint, LocalModelRouter, LocalModelUnavailable
 from buddy.desktop.skydive_engine import BuddyDesktopEngine, DesktopAction, DesktopBlocked
@@ -137,6 +138,24 @@ class RuntimeQueueTests(unittest.TestCase):
         )
         self.assertEqual(result["result"]["idempotency_key"], "same-request")
 
+
+    def test_daemon_dispatches_due_schedules_before_claiming_work(self):
+        scheduler = PersistentProactiveScheduler(Path(self.temp.name) / "schedules.sqlite3", self.queue)
+        scheduler.schedule_once(owner_id="owner-1", capability="research.read",
+                                payload={"query": "scheduled"}, run_at=1000)
+        daemon = ProactiveDotDaemon(
+            self.queue,
+            {"research.read": lambda payload: {"query": payload["query"]}},
+            policy=self.allow,
+            worker_id="scheduled-daemon",
+            poll_interval_seconds=0.05,
+            scheduler=scheduler,
+        )
+        totals = daemon.run_forever(max_cycles=1)
+        self.assertEqual(totals["scheduled"], 1)
+        self.assertEqual(totals["succeeded"], 1)
+        self.assertEqual(totals["scheduler_errors"], 0)
+
     def test_wrong_owner_cannot_cancel_or_approve(self):
         task = self.queue.enqueue(self.envelope(), policy=lambda *_: "REQUIRE_APPROVAL")
         with self.assertRaises(TaskBlocked):
@@ -157,7 +176,8 @@ class RuntimeQueueTests(unittest.TestCase):
         totals = daemon.run_forever(max_cycles=1)
         self.assertEqual(totals, {
             "cycles": 1, "succeeded": 1, "failed_attempts": 0,
-            "awaiting_approval": 0, "blocked": 0, "idle": 0
+            "awaiting_approval": 0, "blocked": 0, "idle": 0,
+            "scheduled": 0, "scheduler_errors": 0
         })
         self.assertIsNone(self.queue.claim("another-worker"))
 
