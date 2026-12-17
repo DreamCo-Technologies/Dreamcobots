@@ -1,10 +1,12 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const DEFAULT_SOURCES = process.env.MONEY_OS_SOURCES_PATH || 'money_os/config/opportunity_sources.runtime.json';
-const DATA_DIR = process.env.MONEY_OS_PERSISTENT_DATA_DIR || 'money_os/data';
-const DEFAULT_STORE = process.env.MONEY_OS_STORE_PATH || join(DATA_DIR, 'opportunities.json');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+const DEFAULT_SOURCES = resolve(process.env.MONEY_OS_SOURCES_PATH || join(REPO_ROOT, 'money_os/config/opportunity_sources.runtime.json'));
+const DATA_DIR = resolve(process.env.MONEY_OS_PERSISTENT_DATA_DIR || join(REPO_ROOT, 'money_os/data'));
+const DEFAULT_STORE = resolve(process.env.MONEY_OS_STORE_PATH || join(DATA_DIR, 'opportunities.json'));
 let activeDiscovery = null;
 const at = (obj, path) => String(path || '').split('.').filter(Boolean).reduce((v, k) => v?.[k], obj);
 const safeUrl = value => { try { const u = new URL(value); return ['http:', 'https:'].includes(u.protocol) ? u.toString() : null; } catch { return null; } };
