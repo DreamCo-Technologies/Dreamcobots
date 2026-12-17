@@ -156,32 +156,100 @@ def is_healer_owned_pr(branch: str, title: str) -> bool:
     )
 
 
+def triage_marker(head_sha: str, main_sha: str) -> str:
+    return f"<!-- buddy-pr-healer-triage:v1 head={head_sha} main={main_sha} -->"
+
+
+def has_triage_marker(pr_number: int, head_sha: str, main_sha: str) -> bool:
+    marker = triage_marker(head_sha, main_sha)
+    comments = api(
+        f"/issues/{pr_number}/comments?per_page=100&sort=updated&direction=desc"
+    )
+    return any(marker in str(comment.get("body", "")) for comment in comments)
+
+
+def record_triage_marker(pr: dict[str, Any], result: dict[str, Any]) -> None:
+    """Persist a non-sensitive exact-head receipt so later 50-item batches can advance."""
+    reason = str(result.get("reason", ""))
+    retryable = {
+        "failed_workflow_logs_unavailable_no_repair_or_distillation",
+        "main_advanced_during_repair_retry_against_latest_main",
+        "pr_head_changed_since_triage",
+        "original_pr_closed_or_head_changed_during_repair",
+        "batch_time_budget_exhausted",
+    }
+    if result.get("status") == "deferred" or reason in retryable:
+        return
+    marker = triage_marker(pr["sha"], pr["main_sha"])
+    status = str(result.get("status", "unknown"))
+    summary = str(result.get("reason", "No additional reason supplied."))
+    repair_pr = result.get("repair_pr")
+    body = (
+        f"{marker}\n"
+        "Buddy PR healer exact-SHA triage receipt.\n\n"
+        f"- Source head: `{pr['sha']}`\n"
+        f"- Main at triage: `{pr['main_sha']}`\n"
+        f"- Result: `{status}`\n"
+        f"- Reason: {summary}\n"
+        + (f"- Draft repair PR: #{repair_pr}\n" if repair_pr else "")
+        + "\nThis receipt prevents the same source-head/main-SHA pair from occupying "
+        "later 50-item batches. A new PR head or new main SHA is eligible for re-triage."
+    )
+    api(f"/issues/{pr['number']}/comments", "POST", {"body": body})
+
+
 def list_broken(limit: int) -> list[dict[str, Any]]:
-    prs = api(f"/pulls?state=open&per_page={min(limit, 100)}&sort=updated&direction=asc")
+    """Return up to limit untriaged main-target PRs, paging past prior batch receipts."""
     main_sha = api("/branches/main")["commit"]["sha"]
-    broken = []
-    for item in prs[:limit]:
-        number = item["number"]
-        detail = api(f"/pulls/{number}")
-        head = detail["head"]
-        if head.get("repo", {}).get("full_name", "").lower() != REPO.lower():
-            continue
-        if is_healer_owned_pr(head.get("ref", ""), detail.get("title", "")):
-            continue
-        checks = api(f"/commits/{head['sha']}/check-runs?per_page=100")
-        runs = checks.get("check_runs", [])
-        failed = [c for c in runs if c.get("conclusion") in FAILURES]
-        blocked = [c for c in runs if c.get("conclusion") == "action_required"]
-        conflict = detail.get("mergeable") is False
-        comparison = api(f"/compare/main...{head['sha']}")
-        behind_main_by = int(comparison.get("behind_by") or 0)
-        if failed or conflict or blocked or behind_main_by > 0:
-            broken.append({"number": number, "title": detail["title"], "branch": head["ref"],
-                "base": detail["base"]["ref"], "reconcile_base": "main", "main_sha": main_sha,
-                "behind_main_by": behind_main_by, "sha": head["sha"],
-                "failed_checks": [c["name"] for c in failed],
-                "blocked_checks": [c["name"] for c in blocked],
-                "merge_conflict": conflict, "draft": detail.get("draft", False)})
+    broken: list[dict[str, Any]] = []
+    page = 1
+    while len(broken) < limit:
+        prs = api(
+            f"/pulls?state=open&per_page=100&page={page}&sort=updated&direction=asc"
+        )
+        if not prs:
+            break
+        for item in prs:
+            number = item["number"]
+            detail = api(f"/pulls/{number}")
+            head = detail["head"]
+            if head.get("repo", {}).get("full_name", "").lower() != REPO.lower():
+                continue
+            if is_healer_owned_pr(head.get("ref", ""), detail.get("title", "")):
+                continue
+            # This healer reconciles only PRs whose actual target is main.
+            if detail.get("base", {}).get("ref") != "main":
+                continue
+            head_sha = head["sha"]
+            if has_triage_marker(number, head_sha, main_sha):
+                continue
+            checks = api(f"/commits/{head_sha}/check-runs?per_page=100")
+            runs = checks.get("check_runs", [])
+            failed = [c for c in runs if c.get("conclusion") in FAILURES]
+            blocked = [c for c in runs if c.get("conclusion") == "action_required"]
+            conflict = detail.get("mergeable") is False
+            comparison = api(f"/compare/main...{head_sha}")
+            behind_main_by = int(comparison.get("behind_by") or 0)
+            if failed or conflict or blocked or behind_main_by > 0:
+                broken.append({
+                    "number": number,
+                    "title": detail["title"],
+                    "branch": head["ref"],
+                    "base": detail["base"]["ref"],
+                    "reconcile_base": "main",
+                    "main_sha": main_sha,
+                    "behind_main_by": behind_main_by,
+                    "sha": head_sha,
+                    "failed_checks": [c["name"] for c in failed],
+                    "blocked_checks": [c["name"] for c in blocked],
+                    "merge_conflict": conflict,
+                    "draft": detail.get("draft", False),
+                })
+                if len(broken) >= limit:
+                    break
+        if len(prs) < 100:
+            break
+        page += 1
     return broken
 
 def resolve_jsonl_conflicts(worktree: Path) -> list[str]:
@@ -353,7 +421,15 @@ def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
                 return result
             patch = git(["diff", f"origin/{pr['branch']}...HEAD"], wt).stdout
             if not patch.strip():
-                result.update(status="already_current_and_green", collected_tests=count)
+                if pr["failed_checks"]:
+                    result.update(
+                        status="escalated",
+                        reason="no_patch_generated_for_failed_checks",
+                        root_causes=root_cause(pr, trace + "\\n" + test_log),
+                        collected_tests=count,
+                    )
+                else:
+                    result.update(status="already_current_and_green", collected_tests=count)
                 return result
             categories = root_cause(pr, trace + "\n" + test_log)
             base_sha = git(["rev-parse", "origin/main"], wt, check=True).stdout.strip()
@@ -436,7 +512,9 @@ def main() -> int:
                            for item in candidates[len(results):])
             break
         try:
-            results.append(heal(pr, args.repo_root))
+            outcome = heal(pr, args.repo_root)
+            record_triage_marker(pr, outcome)
+            results.append(outcome)
         except Exception as exc:
             results.append({"pr": pr["number"], "status": "escalated",
                             "reason": type(exc).__name__, "detail": redact(str(exc))[:1500]})
