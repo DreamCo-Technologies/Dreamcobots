@@ -76,8 +76,14 @@ test("one-shot and streaming chat share the loopback-only local model dispatcher
   const streamingBlock = routes.slice(streaming, routes.indexOf("// Tasks", streaming));
   assert.match(oneShotBlock, /resolveBuddyLocalModel\(routingPreferences\)/);
   assert.match(oneShotBlock, /completeBuddyLocalChat\(messagesForModel, routingPreferences/);
+  assert.match(oneShotBlock, /trimBuddyLocalChatHistory/);
+  assert.ok(oneShotBlock.indexOf("trimBuddyLocalChatHistory") < oneShotBlock.indexOf('storage.createMessage(conversationId, identity.ownerId, "user", input.content)'));
+
   assert.match(streamingBlock, /resolveBuddyLocalModel\(routingPreferences\)/);
   assert.match(streamingBlock, /streamBuddyLocalChat\(/);
+  assert.match(streamingBlock, /trimBuddyLocalChatHistory/);
+  assert.ok(streamingBlock.indexOf("trimBuddyLocalChatHistory") < streamingBlock.indexOf('storage.createMessage(conversationId, identity.ownerId, "user", input.content)'));
+
   assert.doesNotMatch(oneShotBlock, /openai\.chat\.completions\.create/);
   assert.doesNotMatch(streamingBlock, /openai\.chat\.completions\.create/);
   assert.match(oneShotBlock, /Runtime boundary: this chat route is text-only/);
