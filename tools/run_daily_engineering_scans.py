@@ -217,6 +217,15 @@ def run_scan() -> dict:
                 if item.get("status") == "completed" and item.get("conclusion") not in (None, "success", "neutral", "skipped")
             ]
             pr_check_results.append({"pr_number": number, "head_sha": sha, "check_count": len(checks), "failing_checks": failures})
+            if not checks:
+                findings.append(finding(
+                    f"github.pr.{number}.checks_missing",
+                    "medium",
+                    "pull_request_checks",
+                    f"No check-run records were returned for PR #{number}'s head SHA.",
+                    pr.get("html_url") or f"https://github.com/{repository}/pull/{number}",
+                    {"head_sha": sha, "check_count": 0},
+                ))
             if failures:
                 url = (pr.get("html_url") or f"https://github.com/{repository}/pull/{number}")
                 findings.append(finding(
@@ -228,8 +237,19 @@ def run_scan() -> dict:
                     {"head_sha": sha, "checks": failures},
                 ))
         except ScanError as exc:
-            reader.record_error(f"pr_{number}_checks", exc)
-            pr_check_results.append({"pr_number": number, "head_sha": sha, "status": "unavailable", "error": str(exc)})
+            if "HTTP 404" in str(exc):
+                pr_check_results.append({"pr_number": number, "head_sha": sha, "status": "not_found"})
+                findings.append(finding(
+                    f"github.pr.{number}.checks_unavailable",
+                    "medium",
+                    "pull_request_checks",
+                    f"GitHub returned no check-run resource for PR #{number}'s head SHA; verify required checks on the PR.",
+                    pr.get("html_url") or f"https://github.com/{repository}/pull/{number}",
+                    {"head_sha": sha, "check_status": "not_found"},
+                ))
+            else:
+                reader.record_error(f"pr_{number}_checks", exc)
+                pr_check_results.append({"pr_number": number, "head_sha": sha, "status": "unavailable", "error": str(exc)})
 
     if len(prs) > check_scan_limit:
         reader.errors.append({"source": "pull_request_check_coverage", "error": f"Only {check_scan_limit} of {len(prs)} open PR heads were inspected."})
