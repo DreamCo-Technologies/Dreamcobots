@@ -106,6 +106,8 @@ app.get('/ready', async (_req, res) => {
   if (process.env.NODE_ENV === 'production' && !process.env.MONEY_OS_API_TOKEN) blockers.push('MONEY_OS_API_TOKEN is not configured');
   if (process.env.NODE_ENV === 'production' && !process.env.MONEY_OS_PERSISTENT_DATA_DIR) blockers.push('MONEY_OS_PERSISTENT_DATA_DIR must point to a persistent writable volume');
   if (process.env.NODE_ENV === 'production' && !process.env.MONEY_OS_WORKER_ENABLED) blockers.push('MONEY_OS_WORKER_ENABLED must be true for continuous discovery');
+  if (process.env.NODE_ENV === 'production' && (!process.env.DREAMPAYMENTS_BASE_URL || !process.env.OWNER_BILLING_TOKEN)) blockers.push('DreamPayments owner-authenticated sales preview forwarding is not configured');
+  if (process.env.NODE_ENV === 'production' && !process.env.MONEY_OS_VERIFIED_ELIGIBILITY_TAGS) blockers.push('No server-verified eligibility profile is configured');
   try {
     const dataDir = resolve(process.env.MONEY_OS_PERSISTENT_DATA_DIR || join(REPO_ROOT, 'money_os/data'));
     await mkdir(dataDir, { recursive: true });
