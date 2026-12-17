@@ -40,7 +40,9 @@ def test_docx_renderer_creates_valid_minimal_office_package():
     assert "[Content_Types].xml" in archive.namelist()
     assert "_rels/.rels" in archive.namelist()
     assert "word/document.xml" in archive.namelist()
-    document = archive.read("word/document.xml").decode("utf-8")
-    assert "Title" in document
-    assert "A paragraph." in document
-    assert "A bullet" in document
+    document = archive.read("word/document.xml")
+    ElementTree.fromstring(document)
+    document_text = document.decode("utf-8")
+    assert "Title" in document_text
+    assert "A paragraph." in document_text
+    assert "A bullet" in document_text
