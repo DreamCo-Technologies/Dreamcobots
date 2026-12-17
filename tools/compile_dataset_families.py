@@ -48,7 +48,22 @@ def _sha256_bytes(value: bytes) -> str:
 
 
 def _atomic_write(path: Path, content: bytes) -> None:
+    # Refuse symlinked roots, parents, and destinations before creating or
+    # replacing anything. A symlinked family directory could otherwise make
+    # a supposedly contained dataset write escape the configured output root.
+    path = path.absolute()
+    for parent in (path.parent, *path.parent.parents):
+        if parent.is_symlink():
+            raise ValueError(f"refusing to write through symlinked directory: {parent}")
+    if path.is_symlink():
+        raise ValueError(f"refusing to replace symlinked output: {path}")
+    if path.exists() and not path.is_file():
+        raise ValueError(f"refusing to replace non-file output: {path}")
     path.parent.mkdir(parents=True, exist_ok=True)
+    # Recheck after mkdir to catch a pre-existing symlinked component.
+    for parent in (path.parent, *path.parent.parents):
+        if parent.is_symlink():
+            raise ValueError(f"refusing to write through symlinked directory: {parent}")
     fd, temporary = tempfile.mkstemp(prefix=f".{path.name}.", dir=str(path.parent))
     try:
         with os.fdopen(fd, "wb") as stream:
@@ -248,14 +263,31 @@ def compile_families(
             })
             continue
         identity = {
-            "family_id": family_id, "domain": row["domain"],
+            # Keep rights and provenance in the deduplication key. Identical
+            # educational text from different owners or licenses is not the
+            # same governed training record.
+            "family_id": family_id,
+            "domain": row["domain"],
             "division_id": row["division_id"],
             "learning_objective": row["learning_objective"].strip(),
             "difficulty": row["difficulty"],
-            "prompt": row["prompt"].strip(), "response": row["response"].strip(),
+            "prompt": row["prompt"].strip(),
+            "response": row["response"].strip(),
             "original_prompt": row["original_prompt"].strip(),
             "original_completion": row["original_completion"].strip(),
             "verification_test": row["verification_test"].strip(),
+            "source_kind": row.get("source_kind"),
+            "source_ref": row.get("source_ref"),
+            "rights_status": row.get("rights_status"),
+            "training_permission": row.get("training_permission"),
+            "ai_training_allowed": row.get("ai_training_allowed"),
+            "rights_evidence_ref": row.get("rights_evidence_ref"),
+            "approved_by": row.get("approved_by"),
+            "source_sha256": row.get("source_sha256"),
+            "source_rights_refs": sorted(row.get("source_rights_refs", [])),
+            "commercial_use_permission": row.get("commercial_use_permission"),
+            "authoring_method": row.get("authoring_method"),
+            "reviewer_identity": row.get("reviewer_identity"),
         }
         digest = _sha256_bytes(_canonical_bytes(identity))
         if digest in seen_content:
