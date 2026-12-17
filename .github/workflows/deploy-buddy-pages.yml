@@ -3,6 +3,16 @@ name: Deploy Buddy Website
 on:
   workflow_dispatch:
   workflow_call:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "website/**"
+      - "docs/**"
+      - "ui_interface_manifest.schema.json"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/deploy-buddy-pages.yml"
   push:
     branches:
       - main
