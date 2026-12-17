@@ -55,3 +55,6 @@ body[data-buddy-shell="zen_garden"] .buddy-simple-shell,body[data-buddy-shell="j
 body[data-buddy-shell="corkboard"] .buddy-simple-thread { background-image:radial-gradient(var(--buddy-ui-border) 1px,transparent 1px); background-size:20px 20px; }
 @media(max-width:850px){.buddy-interface-controls{grid-template-columns:repeat(2,minmax(0,1fr));}.buddy-interface-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.buddy-interface-studio-head{padding:16px}.buddy-interface-controls{padding:12px 16px}.buddy-interface-grid{padding:0 16px 16px}}
 @media(max-width:520px){.buddy-interface-grid{grid-template-columns:1fr}.buddy-interface-controls{grid-template-columns:1fr}.buddy-interface-studio-foot{align-items:flex-start;flex-direction:column}.buddy-interface-studio-head{align-items:flex-start}.buddy-interface-dialog{max-height:94vh}}
+
+.buddy-interface-provenance { display:inline-flex; align-items:center; max-width:210px; padding:4px 7px; border:1px solid #9a713b; border-radius:999px; color:#e7c58d; background:#2b2115; font-size:.62rem; line-height:1.25; }
+.buddy-interface-provenance[hidden] { display:none; }
