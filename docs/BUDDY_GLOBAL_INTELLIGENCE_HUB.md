@@ -1,7 +1,7 @@
 # Buddy Global Intelligence Hub
 
 **Status:** implementation branch; authenticated host integration and exact-head CI are pending.  
-**Source files:** `buddy/world/global_intelligence_hub.py`, `buddy/api/world_hub_router.py`, `tests/test_global_intelligence_hub.py`.
+**Source files:** `buddy/world/global_intelligence_hub.py`, `buddy/api/world_hub_router.py`, `tests/test_global_intelligence_hub.py`, `tests/test_world_hub_router.py`.
 
 ## Scope
 
@@ -45,6 +45,7 @@ The hub combines six related capabilities behind one service:
 - Only a consented member can submit their own location pings.
 - Only the authenticated circle owner can view the circle snapshot or add geofences.
 - Revocation clears the member's stored coordinates, city, battery and SOS state and removes their geofence transition state.
+- Location envelopes expire after a configurable retention period (default 30 days; allowed configuration 1–365 days). Expired envelopes are purged on service initialization and before circle status is returned; stale points are not reused for geofence or SOS transition decisions.
 - Geofence arrival/departure events are emitted only on state transitions, not on every ping.
 - SOS and low-battery alerts are returned to the authenticated caller. Push/SMS delivery is not implemented by this service and must not be represented as live notification delivery.
 - No background GPS collection is implemented. A trusted mobile client must obtain operating-system permissions and submit member-authorized pings.
