@@ -70,7 +70,7 @@ SECRET_PATTERNS = (
     re.compile(r"(?ms)^-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----.*?^-----END [A-Z0-9 ]*PRIVATE KEY-----\s*"),
 )
 KEY_VALUE_SECRET = re.compile(
-    r"(?im)\b([A-Z0-9_]*(?:API[_-]?KEY|SECRET|PASSWORD|TOKEN|AUTHORIZATION))(\s*[:=]\s*)([^\s,;]+)"
+    r"(?im)\b([A-Z0-9_]*(?:API[_-]?KEY|SECRET(?:[_-]?ACCESS[_-]?KEY)?|ACCESS[_-]?KEY|PRIVATE[_-]?KEY|PASSWORD|TOKEN|AUTHORIZATION))(\s*[:=]\s*)([^\s,;]+)"
 )
 
 
