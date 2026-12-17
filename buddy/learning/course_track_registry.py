@@ -74,6 +74,11 @@ def _rows(track: dict, data: dict, root: Path = ROOT, *, include_blueprint: bool
         course = AutonomousMoneyBootcampCourse()
         rows = []
         for module in course.MODULES:
+            delegation = "\n".join(
+                f"- {actor.replace('_', ' ').title()}: {', '.join(tasks)}"
+                for actor, tasks in module.task_delegation_matrix.items()
+            )
+            legal_topics = "; ".join(module.legal_review_topics)
             base = {
                 "category": track.get("category", "workforce_and_entrepreneurship"),
                 "content_status": "authored_review_required",
@@ -89,8 +94,11 @@ def _rows(track: dict, data: dict, root: Path = ROOT, *, include_blueprint: bool
                     "id": f"{module.course_code.lower()}-core-lesson",
                     "title": f"{module.course_code}: {module.title}",
                     "objective": "; ".join(module.learning_objectives),
-                    "practice": module.core_lesson_markdown,
-                    "assessment": "Teach-back questions: " + " | ".join(module.teach_back_questions),
+                    "practice": module.core_lesson_markdown + "\n\nTask delegation:\n" + delegation,
+                    "assessment": (
+                        "Teach-back questions: " + " | ".join(module.teach_back_questions)
+                        + ("\nLegal review topics: " + legal_topics if legal_topics else "")
+                    ),
                     "benchmark": "Independent unit-economics, rights, compliance-boundary and unseen-transfer assessment.",
                 },
                 {
