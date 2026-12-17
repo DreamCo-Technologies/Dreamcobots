@@ -90,7 +90,7 @@ def summarize_check_runs(check_runs: Any, reported_total: int | None = None,
     statuses = commit_status.get("statuses", []) if isinstance(commit_status, dict) else []
     if not isinstance(statuses, list):
         statuses = []
-    legacy_failed, legacy_pending = [], []
+    legacy_failed, legacy_pending, legacy_successful = [], [], []
     for item in statuses:
         if not isinstance(item, dict):
             continue
@@ -102,6 +102,8 @@ def summarize_check_runs(check_runs: Any, reported_total: int | None = None,
             legacy_failed.append(entry)
         elif state == "pending":
             legacy_pending.append(entry)
+        elif state == "success":
+            legacy_successful.append(entry)
     legacy_total = commit_status.get("total_count") if isinstance(commit_status, dict) else None
     legacy_total = legacy_total if isinstance(legacy_total, int) and legacy_total >= 0 else len(statuses)
     legacy_state = str(commit_status.get("state") or "").lower() if isinstance(commit_status, dict) else ""
@@ -110,9 +112,9 @@ def summarize_check_runs(check_runs: Any, reported_total: int | None = None,
     if legacy_state == "pending" and statuses and not legacy_pending:
         legacy_pending.append({"name": "combined-commit-status", "status": "pending", "conclusion": "pending"})
     return {
-        "total": total, "returned": len(rows),
+        "total": max(total, legacy_total), "returned": len(rows),
         "truncated": total > len(rows) or legacy_total > len(statuses),
-        "successful_count": len(successful), "failed_count": len(failed) + len(legacy_failed),
+        "successful_count": len(successful) + len(legacy_successful), "failed_count": len(failed) + len(legacy_failed),
         "pending_count": len(pending) + len(legacy_pending),
         "skipped_or_neutral_count": len(skipped),
         "failed": failed + legacy_failed, "pending": pending + legacy_pending,
@@ -135,7 +137,7 @@ def classify_pull_request(pr: dict[str, Any], checks: dict[str, Any],
         return "BEHIND_MAIN"
     if pr.get("mergeable_state") == "dirty":
         return "MERGE_CONFLICT"
-    if pr.get("mergeable_state") in {"blocked", "unstable", "unknown", "has_hooks"}:
+    if pr.get("mergeable") is not True or pr.get("mergeable_state") != "clean":
         return "MERGEABILITY_NOT_CONFIRMED"
     if checks["failed_count"]:
         return "FAILED_CHECKS"
@@ -165,7 +167,7 @@ def inspect_pull_request(pr: dict[str, Any], repo: str, token: str,
         return record
     try:
         check_data = api_get(repo, f"/commits/{sha}/check-runs?per_page=100", token)
-        status_data = api_get(repo, f"/commits/{sha}/status", token)
+        status_data = api_get(repo, f"/commits/{sha}/status?per_page=100", token)
         compare = api_get(repo, f"/compare/{quote(main_branch, safe='')}...{sha}", token)
         rows = check_data.get("check_runs", []) if isinstance(check_data, dict) else []
         reported = check_data.get("total_count") if isinstance(check_data, dict) else None
