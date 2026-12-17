@@ -153,6 +153,8 @@
       byId('model-route-custom-model').value = preferences.exactModelId || '';
       byId('model-route-tier').value = preferences.preferredTier || 'free';
       byId('model-route-count').value = String(preferences.maxCandidates || 5);
+      byId('model-route-min-quality').value = String(preferences.minimumQuality ?? 0.85);
+      byId('model-route-max-cost').value = String(preferences.maximumCostUsd ?? 0);
       byId('model-route-discovery').checked = preferences.allowDiscovery === true;
       for (const key of ['quality', 'cost', 'latency', 'privacy']) {
         const control = byId('model-priority-' + key);
@@ -336,6 +338,7 @@
       if (!includeDiscovery && target.discoveryTarget) return false;
       const provider = target.provider.toLowerCase();
       const normalizedProvider = provider.replace(/[^a-z0-9]/g, '');
+      if (routingStrategy === 'open_source' && !(target.openSource === true && target.licenseVerified === true)) return false;
       if (routingStrategy === 'buddy' && normalizedProvider !== 'dreamco') return false;
       if (routingStrategy === 'frontier' && !['paid', 'freemium'].includes(target.tier)) return false;
       if (routingStrategy === 'open_weight' && !openWeightProviderHints.some((hint) => provider.includes(hint))) return false;
@@ -383,6 +386,7 @@
     }));
     const strategyLabels = {
       auto: 'automatic quality + efficiency',
+      open_source: 'verified open-source only (exact license evidence required)',
       open_weight: 'open-weight / self-host-first (license review required)',
       frontier: 'frontier models (paid approval still required)',
       buddy: 'Buddy custom intelligence',
@@ -391,7 +395,7 @@
     };
     byId('model-route-status').textContent = candidates.length
       ? `${candidates.length} provider-diverse candidates prepared using ${strategyLabels[routingStrategy] || routingStrategy} for ${signals.join(', ')}. Metadata fit is not measured quality; no provider has been called. ${routingStrategy === 'open_weight' ? 'Provider family is only a discovery hint: verify the exact model license and self-hosting rights before use.' : ''}`
-      : `No catalogued candidates match ${strategyLabels[routingStrategy] || routingStrategy}. Add an exact catalogued model or provider, or register and verify the model before routing. No provider has been called.`;
+      : `No catalogued candidates match ${strategyLabels[routingStrategy] || routingStrategy}. ${routingStrategy === 'open_source' ? 'No model currently carries the required exact-model open-source license verification in the catalog.' : 'Add an exact catalogued model or provider, or register and verify the model before routing.'} No provider has been called.`;
   }
 
   function filteredTargets() {
@@ -691,7 +695,7 @@
   byId('export-model-json').addEventListener('click', exportCatalogJson);
   byId('export-model-csv').addEventListener('click', exportCatalogCsv);
   byId('model-route-form').addEventListener('submit', prepareModelRoute);
-  ['model-route-strategy', 'model-route-providers', 'model-route-custom-model', 'model-route-tier', 'model-route-count', 'model-route-discovery', 'model-priority-quality', 'model-priority-cost', 'model-priority-latency', 'model-priority-privacy'].forEach((id) => byId(id).addEventListener('change', saveModelPreferences));
+  ['model-route-strategy', 'model-route-providers', 'model-route-custom-model', 'model-route-tier', 'model-route-count', 'model-route-discovery', 'model-priority-quality', 'model-priority-cost', 'model-priority-latency', 'model-priority-privacy', 'model-route-min-quality', 'model-route-max-cost'].forEach((id) => byId(id).addEventListener('change', saveModelPreferences));
   byId('demand-search').addEventListener('input', renderDemandReasons);
   byId('demand-category').addEventListener('change', renderDemandReasons);
   byId('model-detail-close').addEventListener('click', () => byId('model-detail').close());
