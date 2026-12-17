@@ -137,8 +137,8 @@ def _validate_factory_record(row: dict[str, Any], required: tuple[str, ...]) -> 
 
 def _read_inputs(
     paths: Iterable[Path], required: tuple[str, ...]
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, str]]]:
-    accepted: list[dict[str, Any]] = []
+) -> tuple[list[tuple[dict[str, Any], str, int]], list[dict[str, Any]], list[dict[str, str]]]:
+    accepted: list[tuple[dict[str, Any], str, int]] = []
     rejected: list[dict[str, Any]] = []
     input_hashes: list[dict[str, str]] = []
     for path in sorted({p.resolve() for p in paths}, key=lambda p: str(p)):
@@ -183,7 +183,7 @@ def _read_inputs(
                     "reasons": sorted(set(errors)),
                 })
                 continue
-            accepted.append(dict(row))
+            accepted.append((dict(row), path.name, line_number))
     return accepted, rejected, sorted(input_hashes, key=lambda item: (item["name"], item["sha256"]))
 
 
@@ -196,6 +196,21 @@ def compile_families(
     """Compile fully approved records into family/division JSONL without granting rights."""
     families, required = load_factory(config_path)
     records, rejected, input_hashes = _read_inputs(input_paths, required)
+    previous_paths: set[Path] = set()
+    previous_receipt_path = output_dir / "compile_receipt.json"
+    if previous_receipt_path.is_file():
+        try:
+            previous_receipt = json.loads(previous_receipt_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise ValueError("existing compile receipt is unreadable; refusing unsafe cleanup") from exc
+        if previous_receipt.get("schema") != "dreamco.dataset_family_compile_receipt.v1" or not isinstance(previous_receipt.get("output_datasets"), list):
+            raise ValueError("existing compile receipt has an unsupported shape; refusing unsafe cleanup")
+        for item in previous_receipt["output_datasets"]:
+            raw_path = item.get("path") if isinstance(item, dict) else None
+            relative = Path(raw_path) if isinstance(raw_path, str) else Path("/")
+            if relative.is_absolute() or len(relative.parts) != 2 or ".." in relative.parts or relative.parts[0] not in families or not re.fullmatch(r"division-[0-9]{2,}.jsonl", relative.name):
+                raise ValueError("existing compile receipt contains an unsafe output path; refusing cleanup")
+            previous_paths.add(relative)
     family_for_domain: dict[str, str] = {}
     for family_id, domains in families.items():
         for domain in domains:
@@ -207,11 +222,11 @@ def compile_families(
     seen_content: set[str] = set()
     seen_record_ids: set[str] = set()
     duplicate_count = 0
-    for row in records:
+    for row, source_name, source_line in records:
         record_id = row["record_id"]
         if record_id in seen_record_ids:
             rejected.append({
-                "source": "validated_input", "line": 0, "record_id": record_id,
+                "source": source_name, "line": source_line, "record_id": record_id,
                 "reasons": ["duplicate_record_id"],
             })
             continue
@@ -226,7 +241,12 @@ def compile_families(
         identity = {
             "family_id": family_id, "domain": row["domain"],
             "division_id": row["division_id"],
+            "learning_objective": row["learning_objective"].strip(),
+            "difficulty": row["difficulty"],
             "prompt": row["prompt"].strip(), "response": row["response"].strip(),
+            "original_prompt": row["original_prompt"].strip(),
+            "original_completion": row["original_completion"].strip(),
+            "verification_test": row["verification_test"].strip(),
         }
         digest = _sha256_bytes(_canonical_bytes(identity))
         if digest in seen_content:
@@ -247,6 +267,20 @@ def compile_families(
             "path": relative.as_posix(), "records": len(rows),
             "sha256": _sha256_bytes(payload),
         })
+
+    current_paths = {Path(item["path"]) for item in outputs}
+    for stale_path in previous_paths - current_paths:
+        stale_file = output_dir / stale_path
+        if stale_file.is_symlink():
+            raise ValueError(f"refusing to remove symlinked prior output: {stale_path.as_posix()}")
+        if stale_file.exists():
+            if not stale_file.is_file():
+                raise ValueError(f"refusing to remove non-file prior output: {stale_path.as_posix()}")
+            stale_file.unlink()
+            try:
+                stale_file.parent.rmdir()
+            except OSError:
+                pass
 
     rejection_counts = Counter(reason for item in rejected for reason in item["reasons"])
     receipt = {
