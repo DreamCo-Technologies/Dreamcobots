@@ -22,7 +22,8 @@ MAX_FILE_BYTES = 50 * 1024 * 1024
 MAX_CONTRACT_BYTES = 1024 * 1024
 MAX_ROWS = 500_000
 MAX_COLUMNS = 500
-MAX_DISTINCT_TRACKED = 10_000
+MAX_DISTINCT_TRACKED = 2_000
+MAX_DISTINCT_TRACKED_TOTAL = 50_000
 ALLOWED_CONTRACT_KEYS = {
     "schema", "dataset_id", "required_columns", "primary_key",
     "numeric_columns", "numeric_ranges", "sensitive_columns",
@@ -97,7 +98,7 @@ def load_contract(path: Path) -> dict[str, Any]:
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 1:
             raise DataQualityError(f"{key} must be between 0 and 1")
     max_age = contract.get("max_age_days")
-    if max_age is not None and (isinstance(max_age, bool) or not isinstance(max_age, (int, float)) or max_age < 0):
+    if max_age is not None and (isinstance(max_age, bool) or not isinstance(max_age, (int, float)) or not math.isfinite(max_age) or max_age < 0):
         raise DataQualityError("max_age_days must be a non-negative number")
     freshness = contract.get("freshness_column")
     if (freshness is None) != (max_age is None):
@@ -182,6 +183,7 @@ def profile_csv(
         missing_counts = {name: 0 for name in header}
         distinct = {name: set() for name in header if name not in sensitive}
         distinct_capped = set()
+        distinct_total = 0
         primary_seen: set[tuple[str, ...]] = set()
         duplicate_keys = 0
         malformed_rows = 0
@@ -205,10 +207,12 @@ def profile_csv(
                     missing_counts[name] += 1
                 elif name in distinct:
                     values = distinct[name]
-                    if len(values) < MAX_DISTINCT_TRACKED:
-                        values.add(value)
-                    else:
-                        distinct_capped.add(name)
+                    if value not in values:
+                        if len(values) < MAX_DISTINCT_TRACKED and distinct_total < MAX_DISTINCT_TRACKED_TOTAL:
+                            values.add(value)
+                            distinct_total += 1
+                        else:
+                            distinct_capped.add(name)
             key = tuple(record[name].strip() for name in contract["primary_key"])
             if any(_is_missing(value) for value in key):
                 duplicate_keys += 1
