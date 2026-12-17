@@ -335,6 +335,10 @@ class BuddyMultiDomainAdvisoryEngine:
             "objective": objective.strip(),
             "skill_level": skill_level,
             "mandatory_disclosure": spec.disclosure,
+            "system_prompt_enforcement": (
+                "PREPEND the mandatory disclosure verbatim before domain-specific "
+                f"output. Enforce prohibited acts and require human review: {spec.disclosure}"
+            ),
             "prohibited_acts": list(spec.prohibited),
             "structured_workflow": plans[key],
             "curated_resources_not_live_verified": list(spec.resources),
