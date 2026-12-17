@@ -203,8 +203,8 @@ app.get('/ready', async (_req, res) => {
   if (process.env.NODE_ENV === 'production' && bridgeReadiness.role_count < 90) blockers.push('Paid-role ontology is incomplete or unavailable');
   const proofReadiness = { independent_smoke_test_verifier: false, buyer_commitment_verifier: false, public_bridge_can_promote_demand: false };
   if (process.env.NODE_ENV === 'production') blockers.push('Independent smoke-test, buyer-commitment, and demand-proof adapters are not implemented; public evaluations remain signal-only');
-  const buddyIntegration = { session_auth_proxy: false, browser_token_exposure_allowed: false };
-  if (process.env.NODE_ENV === 'production') blockers.push('Buddy session-auth proxy and user-facing Money OS integration are not implemented; never expose the service bearer token to a browser');
+  const buddyIntegration = { session_auth_proxy: process.env.MONEY_OS_BUDDY_PROXY_CONFIGURED === 'true', browser_token_exposure_allowed: false };
+  if (process.env.NODE_ENV === 'production' && !buddyIntegration.session_auth_proxy) blockers.push('Buddy session-auth proxy and user-facing Money OS integration are not configured; never expose the service bearer token to a browser');
   const travelReadiness = {
     flight_search_adapter: duffelConfigurationReady(),
     hotel_transfer_adapters: false,
