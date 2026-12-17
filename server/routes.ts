@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { createOpenAIProviderClient } from "./openaiConfig";
-import type { ChatCompletionChunk, ChatCompletionMessageParam } from "openai/resources/chat/completions";
+import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
 import { z } from "zod";
 import { sql } from "drizzle-orm";
 import multer from "multer";
@@ -3190,8 +3190,8 @@ export async function registerRoutes(
         return res.status(503).json({ code: "model_preferences_unavailable", message: "Model routing policy is unavailable; no provider was called." });
       }
       try {
-        resolveBuddyLocalModel(routingPreferences);
-      } catch (error) {
+      resolveBuddyLocalModel(routingPreferences);
+    } catch (error) {
         const code = error instanceof BuddyLocalModelError ? error.code : "local_model_policy_rejected";
         const message = error instanceof Error ? error.message : "No eligible local model adapter is configured.";
         return res.status(409).json({ code, strategy: routingPreferences.strategy, providerCallExecuted: false, message });
@@ -3358,7 +3358,7 @@ export async function registerRoutes(
         routingPreferences,
         (delta) => {
           if (abortController.signal.aborted || res.destroyed) return;
-          res.write(`data: ${JSON.stringify({ type: "delta", content: delta, messageId: userMsg.id, conversationId })}\\n\\n`);
+          res.write(`data: ${JSON.stringify({ type: "delta", content: delta, messageId: userMsg.id, conversationId })}\n\n`);
         },
         { signal: abortController.signal },
       );
@@ -3378,7 +3378,7 @@ export async function registerRoutes(
           providerApiCostUsd: completion.providerApiCostUsd,
           billingNote: completion.billingNote,
         },
-      })}\\n\\n`);
+      })}\n\n`);
       res.end();
     } catch (error) {
       if (clientDisconnected || abortController.signal.aborted || res.destroyed) return;
