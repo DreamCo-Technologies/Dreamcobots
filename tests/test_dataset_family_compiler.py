@@ -257,3 +257,29 @@ def test_cli_fails_when_no_eligible_records_exist(tmp_path, monkeypatch):
         "--config", str(config), "--output-dir", str(tmp_path / "out"),
     ])
     assert main() == 2
+
+
+
+def test_rejects_malformed_factory_configuration(tmp_path):
+    config = tmp_path / "factory.json"
+    config.write_text(json.dumps({
+        "schema": "dreamco.dataset_factory.v1",
+        "families": ["not-an-object"],
+        "record_requirements": ["record_id"],
+    }), encoding="utf-8")
+    source = tmp_path / "input.jsonl"
+    source.write_text("{}\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="each dataset family must be an object"):
+        compile_families([source], tmp_path / "out", config_path=config)
+
+
+def test_rejects_duplicate_domains_inside_one_family(tmp_path):
+    config = tmp_path / "factory.json"
+    _config(config)
+    config_data = json.loads(config.read_text(encoding="utf-8"))
+    config_data["families"][0]["domains"] = ["programming", "programming"]
+    config.write_text(json.dumps(config_data), encoding="utf-8")
+    source = tmp_path / "input.jsonl"
+    source.write_text("{}\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate domains"):
+        compile_families([source], tmp_path / "out", config_path=config)
