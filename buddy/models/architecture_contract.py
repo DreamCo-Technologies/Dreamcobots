@@ -20,6 +20,14 @@ def count_parameters(architecture: dict[str, Any]) -> int:
     heads = values["attention_heads"]
     if hidden % heads or (hidden // heads) % 2:
         raise ValueError("hidden_size / attention_heads must be an even RoPE head dimension")
+    if architecture.get("tie_word_embeddings") is not True:
+        raise ValueError("parameter formula requires tied input/output embeddings")
+    if architecture.get("attention_bias") is not False or architecture.get("mlp_bias") is not False:
+        raise ValueError("parameter formula requires bias-free attention and MLP projections")
+    if architecture.get("normalization") != "rmsnorm" or architecture.get("final_norm") is not True:
+        raise ValueError("parameter formula requires RMSNorm and a final normalization layer")
+    if architecture.get("positional_embedding") != "rotary_parameter_free":
+        raise ValueError("parameter formula requires parameter-free rotary positional encoding")
     return (
         values["vocab_size"] * hidden
         + values["layers"] * (
