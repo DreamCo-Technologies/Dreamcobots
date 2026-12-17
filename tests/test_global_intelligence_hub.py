@@ -174,6 +174,8 @@ def test_circle_requires_member_consent_and_tracks_geofence_transitions(hub):
     assert "GEOFENCE_ARRIVAL" not in {alert["type"] for alert in second["alerts"]}
     assert "SOS_EMERGENCY" not in {alert["type"] for alert in second["alerts"]}
     assert "LOW_BATTERY" not in {alert["type"] for alert in second["alerts"]}
+    assert "SOS_CLEARED" in {alert["type"] for alert in second["alerts"]}
+    assert "BATTERY_RECOVERED" in {alert["type"] for alert in second["alerts"]}
 
     departed = hub.update_member_location("tenant-a", "member-user", circle_id, member_id,
                                           43.5, -89.5, "Away", 50, False)
