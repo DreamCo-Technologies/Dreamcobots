@@ -4,6 +4,7 @@ import base64
 import json
 from pathlib import Path
 import sqlite3
+from datetime import datetime, timezone
 
 import pytest
 
@@ -225,6 +226,37 @@ def test_family_location_and_geofence_coordinates_are_not_stored_in_plaintext(hu
     snapshot = hub.get_circle_status("tenant-a", "owner-a", cid)
     assert snapshot["members"][0]["last_city"] == "Janesville"
     assert snapshot["geofences"][0]["center_lat"] == pytest.approx(42.6828)
+
+
+def test_expired_family_location_is_purged_on_read(hub):
+    hub.location_retention_days = 1
+    circle = hub.create_circle("tenant-a", "owner-a", "Family")
+    cid = circle["circle_id"]
+    invite = hub.invite_member("tenant-a", "owner-a", cid, "member-user", "Member")
+    mid = invite["member_id"]
+    hub.grant_member_consent("tenant-a", "member-user", cid, mid)
+    hub.update_member_location("tenant-a", "member-user", cid, mid, 42.0, -89.0, "Janesville")
+
+    with sqlite3.connect(hub.db_path) as db:
+        expiry = db.execute(
+            "SELECT location_expires_at FROM circle_members WHERE tenant_id=? AND circle_id=? AND member_id=?",
+            ("tenant-a", cid, mid),
+        ).fetchone()[0]
+        assert datetime.fromisoformat(expiry) > datetime.now(timezone.utc)
+        db.execute(
+            "UPDATE circle_members SET location_expires_at=? WHERE tenant_id=? AND circle_id=? AND member_id=?",
+            ("2000-01-01T00:00:00+00:00", "tenant-a", cid, mid),
+        )
+
+    status = hub.get_circle_status("tenant-a", "owner-a", cid)
+    assert status["members"][0]["last_lat"] is None
+    assert status["members"][0]["last_city"] is None
+    with sqlite3.connect(hub.db_path) as db:
+        cleared = db.execute(
+            "SELECT location_envelope,location_expires_at FROM circle_members WHERE tenant_id=? AND circle_id=? AND member_id=?",
+            ("tenant-a", cid, mid),
+        ).fetchone()
+    assert cleared == (None, None)
 
 
 def test_location_sharing_fails_closed_without_host_encryption(tmp_path):
