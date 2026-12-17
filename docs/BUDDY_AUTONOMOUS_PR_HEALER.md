@@ -2,7 +2,7 @@
 
 ## What it does
 
-The batch workflow inspects up to 80 open same-repository pull requests in one serialized runner. It is triggered by a failed GitHub check suite, a four-hour schedule, or manual dispatch. It reads check runs for the exact PR head SHA, excludes fork PRs, and treats workflow approval blocks as operational blockers rather than code defects. It distinguishes failed checks from queued, skipped, neutral, cancelled, and action-required states. It also compares every candidate branch with current main, so a branch that is behind main is queued for reconciliation even when its own checks are green.
+The batch workflow inspects up to 50 open same-repository pull requests per batch in one serialized runner. It is triggered by a failed GitHub check suite, a four-hour schedule, or manual dispatch. It reads check runs for the exact PR head SHA, excludes fork PRs, and treats workflow approval blocks as operational blockers rather than code defects. It distinguishes failed checks from queued, skipped, neutral, cancelled, and action-required states. It also compares every candidate branch with current main, so a branch that is behind main is queued for reconciliation even when its own checks are green.
 
 Each eligible PR is handled in a detached temporary Git worktree. The healer fetches the PR and current main, attempts to reconcile main into the isolated candidate, and automatically resolves only JSONL conflicts where both index stages contain valid JSON objects. It canonicalizes and deduplicates records. Other conflicts are escalated for human repair.
 
