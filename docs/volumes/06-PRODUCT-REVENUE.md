@@ -77,6 +77,8 @@ Creator onboarding and commercial licensing remain disabled until release gates 
 | Payment adapter vs payment operations | OAuth/webhook adapters, checkout UI, ledger | Require authenticated end-to-end sandbox/live receipts, idempotency and reconciliation. |
 | Trading research vs execution | Algo-trading bot profiles, backtests, brokerage adapters | No trading execution from a strategy document or backtest; require risk and authorization gates. |
 | Similar bot profiles | `bots/` profiles and legacy `original-bots/` | Preserve each source; map canonical identities and unique capabilities before any consolidation. |
+| Funding opportunity vs collected capital | Grant lead, loan summary, investor pitch or signed intent vs awarded/settled funds | A lead, proposal or contract draft is not an award, approved loan, collected cash or realized revenue. |
+| Advisory deal pack vs brokerage | Deal teaser and buyer/seller research vs licensed brokerage | Research and handoff do not authorize negotiation, transaction-based compensation, escrow or regulated intermediary activity. |
 
 ## Product acceptance gates
 
