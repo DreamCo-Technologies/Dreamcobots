@@ -83,6 +83,8 @@ Verify the exact registry and manifests before changing ownership. The owner tab
 | Static architecture graph vs live health graph | data-foundry architecture extraction; repo-sentinel live monitoring | Preserve separate graph meanings and source timestamps. |
 | Taxonomy vs learning graph | taxonomy vs curriculum-forge | Share graph-rendering contracts, not domain models or ownership. |
 | REPO-01 vs REPO-16–19 | Canonical repository and historical source repos | Historical repos are evidence sources; unique capability extraction requires provenance and review. |
+| Funding taxonomy vs opportunity registry | Capital instrument catalog vs Watchtower/211 source registries | Taxonomy describes mechanisms; source registries establish opportunity leads and freshness. Neither implies current eligibility or availability. |
+| API factory vs mounted route | New funding/advisory router factories vs host application | A factory and unit test do not establish authenticated live routes; trusted principal injection and integration tests are required. |
 
 ## Open evidence gaps
 
