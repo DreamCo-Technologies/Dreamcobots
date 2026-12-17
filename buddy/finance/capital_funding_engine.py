@@ -523,6 +523,46 @@ INSTRUMENTS = (
         ("Written governance and contribution terms", "Ownership, IP and exit provisions"),
         ("Shared control, profit allocation and partner dependency",),
     ),
+
+)
+
+HIGH_RISK_RED_FLAGS = (
+    {
+        "id": "payday_loans",
+        "name": "Payday and deferred-deposit loans",
+        "risk": "Very high fees and short repayment windows can create repeat borrowing.",
+        "buddy_handling": "Flag as high risk; compare nonprofit, benefit and regulated lower-cost alternatives first.",
+    },
+    {
+        "id": "vehicle_title_loans",
+        "name": "Vehicle title loans",
+        "risk": "Default can result in loss of the vehicle used as collateral.",
+        "buddy_handling": "Flag collateral-loss risk and total repayment before any comparison.",
+    },
+    {
+        "id": "daily_debit_mca",
+        "name": "Daily-debit merchant cash advances",
+        "risk": "Factor rates, frequent withdrawals and reconciliation terms can produce severe cash-flow stress.",
+        "buddy_handling": "Calculate the implied annualized cost where cash-flow timing is known; do not recommend by default.",
+    },
+    {
+        "id": "advance_fee_scams",
+        "name": "Advance-fee grant and loan scams",
+        "risk": "Fraudsters demand upfront payment, gift cards, crypto or sensitive credentials for a promised award.",
+        "buddy_handling": "Reject the offer and direct the user to the real agency or lender domain.",
+    },
+    {
+        "id": "credit_repair_scams",
+        "name": "Guaranteed credit repair and identity-file schemes",
+        "risk": "False disputes, CPNs, synthetic identities and tradelines-for-sale can be fraudulent or harmful.",
+        "buddy_handling": "Support only lawful education and disputes of genuine report inaccuracies.",
+    },
+    {
+        "id": "unregistered_investment_solicitation",
+        "name": "Unverified investment solicitations",
+        "risk": "Unregistered offerings, guaranteed returns and pressure tactics can signal securities fraud.",
+        "buddy_handling": "Require independent verification and qualified securities counsel before any investment commitment.",
+    },
 )
 
 
@@ -557,6 +597,9 @@ class BuddyCapitalFundingEngine:
     """Rank consented funding paths without predicting lender or agency decisions."""
 
     INSTRUMENTS = INSTRUMENTS
+
+    def list_risk_guardrails(self) -> list[dict[str, str]]:
+        return [dict(item) for item in HIGH_RISK_RED_FLAGS]
 
     def list_all_instruments(
         self,
