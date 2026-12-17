@@ -12,7 +12,7 @@ class EarningRoleCatalogTests(unittest.TestCase):
         catalog = json.loads((ROOT / "money_os/config/earning_roles.catalog.json").read_text())
         roles = catalog["roles"]
         ids = [item["role_id"] for item in roles]
-        self.assertGreaterEqual(len(roles), 50)
+        self.assertGreaterEqual(len(roles), 90)
         self.assertEqual(len(ids), len(set(ids)))
         self.assertTrue(all(item["availability_status"] == "catalogued_not_a_live_opening" for item in roles))
         self.assertTrue(all(item["revenue_status"] == "not_realized" for item in roles))
