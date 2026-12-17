@@ -112,7 +112,7 @@ def test_deterministic_train_validation_test_split_is_reproducible(tmp_path: Pat
       "reviewed_by":"reviewer","reviewed_at":"2026-12-16"}}
     rows=[]
     for i in range(100):
-        rows.append(make_record("testing","split",f"Explain dataset split strategy number {i} in detail.",
+        rows.append(make_record("testing",f"split-{i//10}",f"Explain dataset split strategy number {i} in detail.",
           f"Split strategy {i} assigns examples deterministically by content hash.","src",f"record-{i}.py",f"{i:064x}",registry))
     first=deterministic_splits(rows,tmp_path/"splits-a")
     second=deterministic_splits(rows,tmp_path/"splits-b")
@@ -120,4 +120,7 @@ def test_deterministic_train_validation_test_split_is_reproducible(tmp_path: Pat
     assert sum(first["counts"].values())==100
     assert first["counts"]["train"]>first["counts"]["validation"]>0
     assert first["private_holdout_included"] is False
+    assert first["strategy"]=="deterministic_grouped_greedy_80_10_10_v1"
+    assert first["counts"]=={"train":80,"validation":10,"test":10}
+    assert first["group_counts"]=={"total":10,"train":8,"validation":1,"test":1}
     assert len(list((tmp_path/"splits-a").glob("*.jsonl")))==3
