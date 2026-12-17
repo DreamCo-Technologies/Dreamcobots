@@ -83,6 +83,11 @@ Verify the exact registry and manifests before changing ownership. The owner tab
 | Taxonomy vs learning graph | taxonomy vs curriculum-forge | Share graph-rendering contracts, not domain models or ownership. |
 | REPO-01 vs REPO-16–19 | Canonical repository and historical source repos | Historical repos are evidence sources; unique capability extraction requires provenance and review. |
 
+### Capital/advisory duplicate and conflict entries
+
+- Funding taxonomy versus opportunity registry: the capital catalog describes mechanisms; Watchtower/211 registries provide source leads and freshness. Neither establishes current eligibility or availability.
+- API factory versus mounted route: a router factory and unit test do not establish an authenticated live endpoint; trusted principal injection and host integration tests are required.
+
 ## Open evidence gaps
 
 - Reconcile architecture claims against current manifests, dependency graphs, and deployed topology.
