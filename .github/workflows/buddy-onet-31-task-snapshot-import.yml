@@ -1,0 +1,76 @@
+name: Buddy O*NET 31.0 Task Snapshot Import
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: buddy-onet-31-task-snapshot-import
+  cancel-in-progress: false
+
+jobs:
+  import-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out trusted main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download official O*NET 31.0 Task Statements CSV
+        env:
+          ONET_TASKS_URL: https://www.onetcenter.org/dl_files/database/db_31_0_csv/task_statements.csv
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-delay 2 \
+            --user-agent "DreamCo-Buddy-ONET-Importer" \
+            "$ONET_TASKS_URL" \
+            --output "$RUNNER_TEMP/onet-31-task-statements.csv"
+          test -s "$RUNNER_TEMP/onet-31-task-statements.csv"
+
+      - name: Import pinned release with source provenance
+        run: |
+          set -euo pipefail
+          python tools/import_onet_task_statements.py \
+            --input "$RUNNER_TEMP/onet-31-task-statements.csv" \
+            --output stages/02_curriculum/onet_task_candidates.jsonl \
+            --index-output data/onet/onet-task-index.json \
+            --version 31.0 \
+            --expected-count 18838
+
+      - name: Validate complete source snapshot and blocked mapping state
+        run: |
+          set -euo pipefail
+          python tools/validate_onet_task_import.py \
+            --index data/onet/onet-task-index.json \
+            --candidates stages/02_curriculum/onet_task_candidates.jsonl \
+            --release 31.0 \
+            --expected-count 18838
+
+      - name: Run O*NET import, validation, and course-registry tests
+        run: |
+          set -euo pipefail
+          python -m unittest \
+            tests.test_import_onet_task_statements \
+            tests.test_validate_onet_task_import \
+            tests.test_buddy_course_track_registry -v
+
+      - name: Upload source-backed review artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buddy-onet-31-task-snapshot
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            data/onet/onet-task-index.json
+            stages/02_curriculum/onet_task_candidates.jsonl
