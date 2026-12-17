@@ -11,7 +11,6 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "docs/knowledge-base/catalog.json"
@@ -146,7 +145,7 @@ def render_category_index(category: dict[str, Any], documents: list[dict[str, An
     ]
     for document in documents:
         relative = posixpath.relpath(document["path"], parent)
-        target = quote(relative, safe="/._-")
+        target = relative
         label = document["path"].replace(BT, "")
         lines.append(
             f"- [{BT}{label}{BT}]({target}) — {BT}{document['artifact_type']}{BT}; "
