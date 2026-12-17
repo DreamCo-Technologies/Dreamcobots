@@ -187,6 +187,7 @@ app.get('/ready', async (_req, res) => {
   } catch { sourceReadiness.valid = false; }
   if (process.env.NODE_ENV === 'production' && !sourceReadiness.valid) blockers.push('No fully credentialed approved live opportunity source is enabled');
   if (process.env.NODE_ENV === 'production' && !sourceReadiness.market_lanes.employment && !sourceReadiness.market_lanes.custom_leads) blockers.push('No live employer-job or approved paid-work lead source is configured');
+  if (process.env.NODE_ENV === 'production' && !sourceReadiness.market_lanes.public_contracts && !sourceReadiness.market_lanes.custom_leads) blockers.push('No live public-contract or approved commercial client-lead source is configured');
   let resourceReadiness = { verified: 0, commercial_eligible: 0 };
   try {
     const resourceStore = JSON.parse(await readFile(join(DATA_DIR, 'free_resources.json'), 'utf8'));
