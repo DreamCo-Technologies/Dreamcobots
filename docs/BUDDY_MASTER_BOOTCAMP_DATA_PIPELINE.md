@@ -2,9 +2,10 @@
 
 ## Contract
 This compiler prepares data; it does not train models, prove ownership, grant
-licenses, or certify production readiness. Only source entries with an approved
-rights status plus evidence reference, reviewer, and review date enter the
-training JSONL. Missing/incomplete entries are quarantined in
+licenses, or certify production readiness. Only source entries with an approved rights status, evidence reference,
+reviewer, review date, and explicit `training_permission: true` enter the
+training JSONL. Commercial-use permission is a separate decision and is never
+inferred from training permission. Missing/incomplete entries are quarantined in
 artifacts/bootcamp_review_queue.jsonl.
 
 ## Run
@@ -90,11 +91,14 @@ approval evidence):
   "reviewed_by": "REPLACE_WITH_AUTHORIZED_REVIEWER",
   "reviewed_at": "2026-12-16",
   "license": "REPLACE_WITH_VERIFIED_LICENSE",
+  "training_permission": true,
   "verified_as_of": "2026-12-16",
   "review_due_at": "2027-01-15"
 }
 ```
 
-The compiler checks the presence of the evidence fields and date formats; it
-cannot independently authenticate a reviewer or determine legal ownership.
+The compiler requires an explicit boolean training permission in addition to
+rights evidence. Commercial-use permission remains separate and is not inferred
+from training permission. The compiler checks evidence fields and date formats;
+it cannot independently authenticate a reviewer or determine legal ownership.
 That approval remains an accountable human governance decision.
