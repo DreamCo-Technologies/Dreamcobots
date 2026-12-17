@@ -252,3 +252,10 @@ The existing enabled automation "Daily DreamCo Distillation & Repair" was update
 - Added official SEC Regulation Crowdfunding issuer guidance, Investor.gov professional verification, FINRA BrokerCheck and SEC Investment Adviser Public Disclosure.
 - Added tests that business-funding searches surface the SEC crowdfunding guidance and credit/investor-safety searches surface all three professional-verification sources.
 - Buddy may explain official verification and compliance information but must not recommend securities, assess investment suitability, solicit investors or imply registration is an endorsement.
+
+
+### Healthcare and crisis-support directory expansion — PR #19667
+
+- The curated registry now contains 83 records (version 1.7.0).
+- Added SAMHSA's official mental-health/substance-use helplines directory (including 988, Veterans Crisis Line and Disaster Distress), HealthCare.gov and Wisconsin BadgerCare Plus.
+- Added source-routing tests for healthcare and emergency needs. The sources provide information and referral/application paths, not clinical advice, eligibility determinations, enrollment or provider availability.
