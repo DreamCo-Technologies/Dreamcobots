@@ -681,6 +681,16 @@ class BuddyCapitalFundingEngine:
         ):
             raise ValueError("urgency_days must be an integer from 1 to 3650")
 
+        if consented_fields is not None and not isinstance(
+            consented_fields,
+            (set, frozenset, list, tuple),
+        ):
+            raise ValueError("consented_fields must be a collection of field names")
+        if consented_fields and any(
+            not isinstance(field, str) or not field.strip()
+            for field in consented_fields
+        ):
+            raise ValueError("consented_fields entries must be non-empty strings")
         consent = set(consented_fields or ())
         raw_profile = {
             "credit_score": credit_score,
@@ -709,6 +719,28 @@ class BuddyCapitalFundingEngine:
                 0,
                 1e9,
             )
+        for boolean_field in (
+            "has_collateral",
+            "willing_to_give_equity",
+            "repayment_capacity",
+        ):
+            if boolean_field in profile and not isinstance(
+                profile[boolean_field], bool
+            ):
+                raise ValueError(f"{boolean_field} must be a boolean")
+        if "applicant_type" in profile and (
+            not isinstance(profile["applicant_type"], str)
+            or not profile["applicant_type"].strip()
+        ):
+            raise ValueError("applicant_type must be a non-empty string")
+        if "uses_of_funds" in profile and (
+            not isinstance(profile["uses_of_funds"], (list, tuple))
+            or any(
+                not isinstance(value, str) or not value.strip()
+                for value in profile["uses_of_funds"]
+            )
+        ):
+            raise ValueError("uses_of_funds must contain non-empty strings")
 
         debt_types = {
             "debt",
