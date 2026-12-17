@@ -65,3 +65,20 @@ def test_canonical_target_inventory_preserves_65_plus_55_contract():
     assert catalog["total_independent_targets"]==120
     assert catalog["domain_parameter_target"]==45038208
     assert catalog["training_claim"] is False
+
+
+def test_content_deduplication_is_domain_independent_and_preserves_lineage():
+    registry={"src-a":{"rights_status":"APPROVED_PROPRIETARY","evidence_ref":"rights:a",
+      "reviewed_by":"reviewer","reviewed_at":"2026-12-16"},
+      "src-b":{"rights_status":"APPROVED_PROPRIETARY","evidence_ref":"rights:b",
+      "reviewed_by":"reviewer","reviewed_at":"2026-12-16"}}
+    first=make_record("finance","loans","Explain a safe repayment schedule.",
+      "A repayment schedule lists due dates and amounts.","src-a","finance.py","a"*64,registry)
+    second=make_record("advisory","planning","Explain a safe repayment schedule.",
+      "A repayment schedule lists due dates and amounts.","src-b","advisory.py","b"*64,registry)
+    assert first["content_sha256"]==second["content_sha256"]
+    assert first["sample_id"]==second["sample_id"]
+    assert first["content_sha256"]==__import__("hashlib").sha256(
+      __import__("json").dumps({"schema":"buddy-sft-v1","prompt":"Explain a safe repayment schedule.",
+        "answer":"A repayment schedule lists due dates and amounts."},
+        ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()).hexdigest()
