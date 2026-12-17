@@ -30,7 +30,7 @@ The hub combines six related capabilities behind one service:
 
 ## Family Safety Circle privacy contract
 
-- Precise member coordinates, city, battery/SOS state, and geofence center coordinates are persisted only in a versioned `enc:v1:` envelope supplied by the authenticated host's encryption/key-management provider.
+- Precise member coordinates, city, battery/SOS state, and geofence center coordinates are persisted only in a versioned AES-256-GCM `enc:v1:` envelope using the host-managed keyring.
 - User-specific travel itineraries (origin, destination, dates, budget and coordinates) are persisted only as the same authenticated private-data envelope; travel-plan persistence fails closed if the provider is absent.
 - The previous plaintext `trip_itineraries` table is dropped during migration rather than copied without an encryption key. Existing saved trips must be recreated after the host encryption provider is configured.
 - The built-in `AeadPrivateDataCodec` uses AES-256-GCM with authenticated metadata, versioned envelopes and key IDs. `BuddyGlobalIntelligenceHub.from_environment()` loads the host-managed keyring and binds the codec for both location and itinerary payloads. The service rejects missing/malformed envelopes and fails closed when the provider is unavailable.
@@ -61,7 +61,7 @@ The hub combines six related capabilities behind one service:
 - An authenticated-principal provider returning the application's `AuthenticatedPrincipal(tenant_id, user_id)`.
 - A configured `BuddyGlobalIntelligenceHub` instance with the approved private-data AEAD provider.
 
-The router has no anonymous singleton and accepts no owner or tenant identity in request bodies. The test suite mounts it with test-only principals and a reversible test codec. The production application does not mount this router because no verified application-level principal dependency and AEAD key-provider binding have been established. The test codec is never a production option. Do not replace the missing integrations with a shared admin token, caller-supplied identity, or a reversible encoder.
+The router has no anonymous singleton and accepts no owner or tenant identity in request bodies. The test suite mounts it with test-only principals and ephemeral AES-256-GCM test keys. The production application does not mount this router because no verified application-level principal dependency or production secret-manager keyring has been configured. Do not replace these integrations with a shared admin token or caller-supplied identity.
 
 ## API surface
 
@@ -86,9 +86,9 @@ The router has no anonymous singleton and accepts no owner or tenant identity in
 | Public provider response validation and caching | Implemented; focused offline tests added |
 | Data lineage, freshness and missingness | Implemented; focused offline tests added |
 | SQLite transaction lifecycle and bounded cache | Implemented; exact-head CI not yet verified |
-| Family location and geofence encryption | Host AEAD callback contract implemented; no production key provider bound |
+| Family location and geofence encryption | AES-256-GCM codec, environment keyring and transactional rotation implemented; production keyring not configured/verified |
 | Family location retention | Configurable expiry and purge implemented; backup retention is not verified |
-| Travel itinerary encryption | Private envelope persistence implemented; no production key provider bound |
+| Travel itinerary encryption | AES-256-GCM private envelopes and owner-scoped read/delete implemented; production keyring not configured/verified |
 | API authentication and tenant tests | Test router and tests implemented; production router remains unmounted |
 | Push/SMS notification delivery | Not implemented; alerts are returned to the authenticated caller |
 | Background GPS and mobile permission UX | Not implemented |
