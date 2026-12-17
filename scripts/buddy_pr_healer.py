@@ -148,6 +148,7 @@ def pytest_gate(worktree: Path) -> tuple[bool, str, int]:
 
 def list_broken(limit: int) -> list[dict[str, Any]]:
     prs = api(f"/pulls?state=open&per_page={min(limit, 100)}&sort=updated&direction=asc")
+    main_sha = api("/branches/main")["commit"]["sha"]
     broken = []
     for item in prs[:limit]:
         number = item["number"]
@@ -162,9 +163,12 @@ def list_broken(limit: int) -> list[dict[str, Any]]:
         failed = [c for c in runs if c.get("conclusion") in FAILURES]
         blocked = [c for c in runs if c.get("conclusion") == "action_required"]
         conflict = detail.get("mergeable") is False
-        if failed or conflict or blocked:
+        comparison = api(f"/compare/main...{head['sha']}")
+        behind_main_by = int(comparison.get("behind_by") or 0)
+        if failed or conflict or blocked or behind_main_by > 0:
             broken.append({"number": number, "title": detail["title"], "branch": head["ref"],
-                "base": detail["base"]["ref"], "sha": head["sha"],
+                "base": detail["base"]["ref"], "reconcile_base": "main", "main_sha": main_sha,
+                "behind_main_by": behind_main_by, "sha": head["sha"],
                 "failed_checks": [c["name"] for c in failed],
                 "blocked_checks": [c["name"] for c in blocked],
                 "merge_conflict": conflict, "draft": detail.get("draft", False)})
@@ -225,6 +229,8 @@ def root_cause(pr: dict[str, Any], log: str) -> list[str]:
     categories = []
     if pr["merge_conflict"]:
         categories.append("merge_conflict")
+    if int(pr.get("behind_main_by", 0)) > 0:
+        categories.append("mainline_drift")
     if "modulenotfounderror" in text or "no module named" in text:
         categories.append("missing_dependency_or_import")
     if "ruff" in text or "format" in text or "lint" in text:
@@ -289,7 +295,7 @@ def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
         else:
             result.update(reason="orphaned_repair_branch_requires_review", repair_branch=repair_branch)
             return result
-        fetch = git_authenticated(["fetch", "origin", pr["branch"], pr["base"]], repo_root)
+        fetch = git_authenticated(["fetch", "origin", pr["branch"], "main"], repo_root)
         if fetch.returncode:
             raise HealerError("Could not fetch PR and base refs: " + fetch.stderr[-1500:])
         fetched_head = git(["rev-parse", f"origin/{pr['branch']}"], repo_root, check=True).stdout.strip()
@@ -298,11 +304,16 @@ def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
             return result
         git(["worktree", "add", "--detach", str(wt), f"origin/{pr['branch']}"], repo_root, check=True)
         try:
-            merge = git(["merge", "--no-edit", f"origin/{pr['base']}"], wt)
+            merge = git(["merge", "--no-edit", "origin/main"], wt)
             trace = fetch_failure_logs(pr)
             if pr["failed_checks"] and not trace:
                 result["reason"] = "failed_workflow_logs_unavailable_no_repair_or_distillation"
                 return result
+            if not trace and int(pr.get("behind_main_by", 0)) > 0:
+                trace = (
+                    f"PR branch {pr['branch']} is {pr['behind_main_by']} commits behind "
+                    f"main at {pr.get('main_sha', 'unknown SHA')}."
+                )
             if merge.returncode:
                 trace = redact(trace + "\n" + merge.stdout + "\n" + merge.stderr)
                 resolved = resolve_jsonl_conflicts(wt)
@@ -314,7 +325,7 @@ def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
                 if resolved:
                     result["strategies"].append("validated_jsonl_union:" + ",".join(resolved))
                 git(["commit", "-m", f"chore(healer): reconcile PR #{pr['number']} with {pr['base']}"], wt, check=True)
-            changed = git(["diff", "--name-only", f"origin/{pr['base']}...HEAD"], wt).stdout.splitlines()
+            changed = git(["diff", "--name-only", "origin/main...HEAD"], wt).stdout.splitlines()
             py_files = [f for f in changed if f.endswith(".py") and (wt / f).is_file()]
             if py_files:
                 lint = subprocess.run(["ruff", "check", "--fix", *py_files], cwd=wt,
@@ -335,7 +346,7 @@ def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
                 result.update(status="already_current_and_green", collected_tests=count)
                 return result
             categories = root_cause(pr, trace + "\n" + test_log)
-            base_sha = git(["rev-parse", f"origin/{pr['base']}"], wt, check=True).stdout.strip()
+            base_sha = git(["rev-parse", "origin/main"], wt, check=True).stdout.strip()
             verified_sha = git(["rev-parse", "HEAD"], wt, check=True).stdout.strip()
             lesson = distill_verified_repair(
                 output_path=wt / LESSONS, repository=REPO, pr_number=pr["number"],
@@ -355,8 +366,12 @@ def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
             git(["add", "-u"], wt, check=True)
             git(["commit", "-m", f"fix(healer): verified repair for PR #{pr['number']}"], wt, check=True)
             latest_pr = api(f"/pulls/{pr['number']}")
+            latest_main_sha = api("/branches/main")["commit"]["sha"]
             if latest_pr.get("state") != "open" or latest_pr.get("head", {}).get("sha") != pr["sha"]:
                 result["reason"] = "original_pr_closed_or_head_changed_during_repair"
+                return result
+            if latest_main_sha != base_sha:
+                result["reason"] = "main_advanced_during_repair_retry_against_latest_main"
                 return result
             git(["branch", "-f", repair_branch, "HEAD"], repo_root, check=True)
             push_repair_branch(repo_root, repair_branch)
