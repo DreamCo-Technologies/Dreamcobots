@@ -29,6 +29,8 @@ def distill_verified_repair(
     failure_traceback: str,
     verified_patch: str,
     collected_tests: int,
+    passed_tests: int,
+    skipped_tests: int,
     pytest_exit_code: int,
 ) -> dict[str, Any]:
     """Append a provenance-only lesson after an explicit non-empty passing test receipt."""
@@ -36,6 +38,10 @@ def distill_verified_repair(
         raise ValueError("Unsuccessful verification cannot be distilled.")
     if collected_tests < 1:
         raise ValueError("A zero-test collection cannot be distilled.")
+    if passed_tests < 1:
+        raise ValueError("At least one test must actually pass before distillation.")
+    if skipped_tests < 0:
+        raise ValueError("Skipped test count cannot be negative.")
     if not failure_traceback.strip() or not verified_patch.strip():
         raise ValueError("Both an observed failure trace and a verified patch are required.")
     trace_sha = _sha256(failure_traceback)
@@ -55,12 +61,14 @@ def distill_verified_repair(
             "head_sha": source_head_sha,
             "base_sha": base_sha,
             "verified_commit": verified_commit_sha,
-            "retrieval": "Retrieve failure trace and patch from the source PR at the recorded immutable SHAs; do not copy raw content into this lesson.",
+            "retrieval": "Retrieve the failure trace from workflow runs for the source PR head SHA; retrieve the verified patch from the immutable verified commit SHA. Do not copy raw content into this lesson.",
         },
         "root_cause_categories": sorted(set(root_cause_categories)),
         "verification": {
             "command": "python -m pytest --collect-only -q && python -m pytest -q --tb=short",
             "collected_tests": collected_tests,
+            "passed_tests": passed_tests,
+            "skipped_tests": skipped_tests,
             "exit_code": pytest_exit_code,
             "claim": "pytest passed in isolated worktree before lesson append",
         },
