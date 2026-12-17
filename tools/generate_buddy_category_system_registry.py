@@ -160,7 +160,9 @@ def build(root: Path = ROOT) -> dict:
     return registry
 
 
-def render(payload: dict) -> str:
+def render(payload: dict, *, compact: bool = False) -> str:
+    if compact:
+        return json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + chr(10)
     return json.dumps(payload, ensure_ascii=False, indent=2) + chr(10)
 
 
