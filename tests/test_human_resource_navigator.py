@@ -1,0 +1,16 @@
+from pathlib import Path
+import pytest
+from buddy.resources.human_resource_navigator import discover_resources,load_source_catalog
+ROOT=Path(__file__).resolve().parents[1]
+def test_canonical_registry_loads_unique_https_sources():
+    rows=load_source_catalog(ROOT/"config/watchtower/civic-opportunity-sources.json")
+    assert len(rows)>=15 and len({x["source_id"] for x in rows})==len(rows)
+    assert all(x["url"].startswith("https://") for x in rows)
+def test_wisconsin_workforce_search_is_scoped_and_not_live_claim():
+    result=discover_resources(need="employment",state_code="WI")
+    assert result["matched_sources"] and all(x.get("state_code") in (None,"WI") for x in result["matched_sources"])
+    assert result["no_application_submitted"] is True and result["coverage_claim"].startswith("curated leads only")
+def test_bad_inputs_rejected():
+    with pytest.raises(ValueError): discover_resources(need="x")
+    with pytest.raises(ValueError): discover_resources(need="housing",state_code="Wisconsin")
+    with pytest.raises(ValueError): discover_resources(need="housing",limit=101)
