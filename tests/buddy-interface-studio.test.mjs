@@ -37,6 +37,7 @@ test('voice and likeness presets remain preview-only and require explicit consen
     assert.equal(item.previewOnly, true);
     assert.ok(item.requiredAdapters.includes('signed_consent_record'));
     assert.ok(item.requiredAdapters.includes('provenance_badge'));
+    assert.ok(item.requiredAdapters.includes('estate_or_next_of_kin_authorization_if_deceased'));
   }
   assert.ok(manifest.interfaces.every((item) => item.availability === 'layout_preview'));
 });
@@ -50,6 +51,7 @@ test('interface studio supports search, three user filters, persistent selection
     'buddy-interface-sensory',
     'buddy-interface-persona',
     'buddy-interface-context',
+    'buddy-interface-provenance',
     'buddy-interface-grid',
   ]) assert.ok(html.includes('id="' + id + '"'), 'missing interface control: ' + id);
   assert.match(script, /buddy-ui-interface-manifest\.json/);
@@ -58,6 +60,7 @@ test('interface studio supports search, three user filters, persistent selection
   assert.match(script, /data-buddy-shell/);
   assert.match(script, /data-buddy-persona/);
   assert.match(script, /data-buddy-io/);
+  assert.match(script, /AI Voice \/ Likeness Simulation · locked pending consent/);
   assert.match(script, /textContent = item\.name/);
   assert.match(css, /--buddy-ui-background/);
 });
