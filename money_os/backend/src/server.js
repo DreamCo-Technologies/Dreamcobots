@@ -3,6 +3,7 @@ import { mkdir, access, readFile, writeFile, rename, unlink } from 'node:fs/prom
 import crypto, { randomUUID } from 'node:crypto';
 import { checkPaymentLedgerReadiness, listVerifiedSettledReceipts, closePaymentLedgerPool } from './payment-reconciliation.js';
 import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { listOpportunities, runDiscovery } from './opportunity-engine.js';
 import { runOpportunityBridge } from './opportunity-bridge.js';
 
@@ -17,7 +18,8 @@ const state = {
   lastWorkerError: null,
   scanInFlight: false
 };
-const DATA_DIR = resolve(process.env.MONEY_OS_PERSISTENT_DATA_DIR || 'money_os/data');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+const DATA_DIR = resolve(process.env.MONEY_OS_PERSISTENT_DATA_DIR || join(REPO_ROOT, 'money_os/data'));
 const EVALUATED_STORE = resolve(process.env.MONEY_OS_EVALUATED_STORE_PATH || join(DATA_DIR, 'evaluated_opportunities.json'));
 let evaluationWrite = Promise.resolve();
 const rateWindows = new Map();
@@ -105,7 +107,7 @@ app.get('/ready', async (_req, res) => {
   if (process.env.NODE_ENV === 'production' && !process.env.MONEY_OS_PERSISTENT_DATA_DIR) blockers.push('MONEY_OS_PERSISTENT_DATA_DIR must point to a persistent writable volume');
   if (process.env.NODE_ENV === 'production' && !process.env.MONEY_OS_WORKER_ENABLED) blockers.push('MONEY_OS_WORKER_ENABLED must be true for continuous discovery');
   try {
-    const dataDir = resolve(process.env.MONEY_OS_PERSISTENT_DATA_DIR || 'money_os/data');
+    const dataDir = resolve(process.env.MONEY_OS_PERSISTENT_DATA_DIR || join(REPO_ROOT, 'money_os/data'));
     await mkdir(dataDir, { recursive: true });
     await access(dataDir);
     const probe = resolve(dataDir, '.money-os-write-probe-' + randomUUID());
@@ -119,7 +121,7 @@ app.get('/ready', async (_req, res) => {
   }
   let sourceReadiness = { enabled: 0, credentialed: 0, valid: false };
   try {
-    const config = JSON.parse(await readFile(resolve(process.env.MONEY_OS_SOURCES_PATH || 'money_os/config/opportunity_sources.runtime.json'), 'utf8'));
+    const config = JSON.parse(await readFile(resolve(process.env.MONEY_OS_SOURCES_PATH || join(REPO_ROOT, 'money_os/config/opportunity_sources.runtime.json')), 'utf8'));
     const enabled = Array.isArray(config.sources) ? config.sources.filter(source => source.enabled === true) : [];
     sourceReadiness.enabled = enabled.length;
     sourceReadiness.credentialed = enabled.filter(source => {
