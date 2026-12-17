@@ -10,7 +10,7 @@
 | Funding/resource policy | Existing Watchtower contracts | config/watchtower/civic-opportunity-policy.json |
 | 211 and government service source adapters | Existing civic navigator | config/buddy-211-source-adapters.json and config/buddy-211-government-service-navigator.json |
 | Legal/consulting/deal/mentor/teacher workflows | buddy/advisory/multi_domain_advisory_engine.py | Domain disclosures, prohibited acts and curated source URLs |
-| Funding API | buddy/api/funding_router.py | Injected AuthenticatedPrincipal dependency |
+| Funding API | buddy/api/funding_router.py | Injected AuthenticatedPrincipal dependency; optional injected Global Intelligence Hub for combined funding discovery |
 | Advisory API | buddy/api/advisory_router.py | Injected AuthenticatedPrincipal dependency |
 
 ## Avoiding duplicate systems
@@ -42,7 +42,10 @@ The FastAPI router factories require the same trusted per-user/per-tenant identi
     from buddy.api.funding_router import create_funding_router
     from buddy.api.advisory_router import create_advisory_router
 
-    app.include_router(create_funding_router(principal_dependency=trusted_principal_dependency))
+    app.include_router(create_funding_router(
+        principal_dependency=trusted_principal_dependency,
+        global_hub_dependency=trusted_global_hub_dependency,
+    ))
     app.include_router(create_advisory_router(principal_dependency=trusted_principal_dependency))
 
 The current Buddy OS host app does not expose that trusted principal dependency as an importable application contract. Therefore these factories are intentionally not mounted by this PR. Do not substitute the platform admin token, a shared secret masquerading as a person, or a caller-provided user ID. Host identity integration and authenticated route tests are release prerequisites.
@@ -51,6 +54,7 @@ The current Buddy OS host app does not expose that trusted principal dependency 
 
 - `buddy/finance/proposal_generator.py` builds grant, SBA/business-loan summary, B2B SOW and GovCon SOW drafts from complete caller-supplied facts. Missing facts block output; grant budgets and contract payment milestones must reconcile exactly.
 - `buddy/advisory/document_builder.py` builds unilateral and mutual NDA, MSA, SOW, SOP, deal teaser and lesson-plan Markdown drafts and renders minimal DOCX packages using the standard library. The `nda` schema is one-way; use `mutual_nda` for reciprocal party obligations.
+- When the host injects its configured `BuddyGlobalIntelligenceHub`, `POST /api/buddy/funding/resources/funding-discovery` combines Janesville/Wisconsin and other jurisdiction-scoped civic registry leads with the Global Hub's official US funding directories. The response explicitly says eligibility and current funding are not verified.
 - `scripts/export_funding_advisory_lessons.py` emits candidate Q&A from the canonical funding and advisory engines. Candidate rows remain pending human review, privacy not reviewed, rights unverified, training permission false and training eligible false.
 - Proposal/document routes are part of the authenticated router factories. The factories remain unmounted until the host exposes the trusted per-user identity dependency.
 - Candidate Q&A is not added to an approved manifest and does not update model weights or mastery.
@@ -79,3 +83,10 @@ A test pass on an earlier commit does not verify a later commit. Record the exac
 - DOCX text sanitation uses the XML 1.0 permitted character ranges before XML serialization.
 - Proposal monetary fields reject non-finite, negative (where prohibited), out-of-range and precision-overflow values rather than returning an uncontrolled server error.
 - Router factory tests exercise real FastAPI requests using an `AuthenticatedPrincipal` and assert missing principals receive 401. This does not mount the factories in the production host; the host's trusted identity dependency remains a separately evidenced integration prerequisite.
+
+
+## Combined funding-resource discovery endpoint
+
+The funding router optionally registers `POST /api/buddy/funding/resources/funding-discovery` only when the host injects a real `BuddyGlobalIntelligenceHub` dependency. The endpoint combines the local Watchtower/211 source registry with the Global Hub's government and small-business directory entry points. If no hub dependency is supplied, the endpoint is not registered; it does not return a fake or placeholder success response.
+
+The US directory stack includes Grants.gov, USA.gov benefits, SBA funding programs and Lender Match, SCORE mentoring, SEC adviser disclosure and SBA SBDC resources. The Global Hub currently provides discovery directories, not live offers. Non-US results are explicitly unverified discovery leads; international country-specific official-source coverage remains unestablished.
