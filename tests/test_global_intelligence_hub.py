@@ -305,6 +305,46 @@ def test_malformed_provider_payloads_fail_closed_without_cached_success(hub, mon
     assert facilities["facilities"] == []
 
 
+def test_corrupt_cache_entry_is_evicted(hub):
+    hub._cache_put("corrupt-entry", {"ok": True}, 1)
+    with sqlite3.connect(hub.db_path) as db:
+        db.execute(
+            "UPDATE intel_cache SET payload_json=? WHERE cache_key=?",
+            ("{not-json", "corrupt-entry"),
+        )
+    assert hub._cache_get("corrupt-entry") is None
+    with sqlite3.connect(hub.db_path) as db:
+        row = db.execute(
+            "SELECT cache_key FROM intel_cache WHERE cache_key=?",
+            ("corrupt-entry",),
+        ).fetchone()
+    assert row is None
+
+
+def test_legacy_plaintext_trip_table_is_purged_on_migration(tmp_path):
+    db_path = tmp_path / "legacy.sqlite3"
+    with sqlite3.connect(db_path) as db:
+        db.execute("""CREATE TABLE trip_itineraries(
+            tenant_id TEXT,user_id TEXT,trip_id TEXT,destination TEXT,start_date TEXT,
+            end_date TEXT,budget_usd REAL,plan_json TEXT,created_at TEXT
+        )""")
+        db.execute(
+            "INSERT INTO trip_itineraries VALUES(?,?,?,?,?,?,?,?,?)",
+            ("tenant-a", "user-a", "trip-old", "Janesville", "2026-12-01",
+             "2026-12-02", 100.0, '{"coordinates":{"lat":42.68}}', "2026-12-01T00:00:00+00:00"),
+        )
+    BuddyGlobalIntelligenceHub(db_path)
+    with sqlite3.connect(db_path) as db:
+        old_table = db.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='trip_itineraries'"
+        ).fetchone()
+        secure_table = db.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='trip_itineraries_secure'"
+        ).fetchone()
+    assert old_table is None
+    assert secure_table is not None
+
+
 def test_coordinate_and_radius_validation(hub):
     with pytest.raises(GlobalHubError):
         hub.find_local_facilities(91, 0)
