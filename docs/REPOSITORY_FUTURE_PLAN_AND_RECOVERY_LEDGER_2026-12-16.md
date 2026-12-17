@@ -34,6 +34,20 @@ The latest main commit observed during this audit is `fc4de700720a56a2b313c32dfc
 
 The PostgreSQL log entries `buddy_conversation_rls_requires_non_bypass_database_role` and RLS policy violations were observed while the integration test exercised the expected rejection paths for bypass and cross-owner writes. They are **not classified as defects** based on those log lines alone. The isolation contract must remain fail-closed; only an independently failing assertion or an incorrect database role configuration is a repair target.
 
+## 2A. Mainline deployment and preflight findings
+
+Additional exact-main evidence from Repository Test Matrix, Code Trust, Buddy Fleet Execution Map, Live Dashboard, Deploy Buddy Website, and Master Preflight runs on `fc4de700720a56a2b313c32dfc216cdea2671389`:
+
+| ID | Evidence | Classification | Disposition |
+|---|---|---|---|
+| B1-008 | Deploy Buddy Website run `49936757911`: static site measured 53.42 MiB against the 52 MiB limit | Current main deployment budget failure | PR #19616 compacts 16 public JSON mirrors and claims a 2,191,718-byte reduction. Its estimate was based on an older 54.03 MiB snapshot; recalculate on the latest main and verify the exact PR branch with `npm run buddy:deployment-cost-check` before accepting it |
+| B1-009 | Master Preflight run `49937802694`: RC-4 blocked on safe relative Markdown links in `docs/knowledge/CORE_OPERATING_HANDBOOK.md` and `docs/MARKDOWN_CATEGORY_INDEX.md` | Broken internal documentation links | Corrected the exact safe rewrites in this recovery branch; re-run Master Preflight and Documentation Catalog on its latest head |
+| B1-010 | Deploy preflight claim-trust report: `sandbox_soak=false`, `claimable=false`; missing 24-hour tick/history/report and no independent Buddy learning demonstration | Evidence/claimability blocker, not the static-site size failure | Keep frontier/learning claims unproven until a real 24-hour soak and independent baseline/candidate/holdout/safety/regression evidence exist |
+| B1-011 | Main Code Trust run `49936758127`, Fleet Execution Map run `49936884770`, and Live Dashboard run `49936758026` | Generated DreamSearch browser index and Markdown ranking contract; browser JS has `Invalid or unexpected token`, and the main index reports zero indexed Markdown docs | Search repair is in #19618; #19616 overlaps with and extends that repair. The exact-head test now combines the base index and Markdown-document index; re-run all affected checks |
+| B1-012 | Full System Certification run `49931990952` on older main commit `cac63de`: missing `runtime_smoke` and `verification` evidence | Historical certification evidence gap on that SHA | Do not treat this older run as a current-main result; require a fresh certification receipt on the current main SHA after its prerequisites pass |
+
+The missing 24-hour soak and learning demonstration are not fabricated to satisfy deployment. The deployment job's fatal error in run `49936757911` was the 53.42 MiB static-site budget; the claim-trust report returned an informational non-claimable result.
+
 ## 3. Current PR recovery queue
 
 Live open-PR inventory returned 82 entries. The current-main-based PRs with the most immediate relevance are:
