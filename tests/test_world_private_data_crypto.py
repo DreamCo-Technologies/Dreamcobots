@@ -12,6 +12,19 @@ NEW_KEY = b"abcdef0123456789abcdef0123456789"
 
 LOCATION_CONTEXT = {
     "record_type": "location",
+    "tenant_id": "tenant-a",
+    "circle_id": "circle-a",
+    "member_id": "member-a",
+}
+ITINERARY_CONTEXT = {
+    "record_type": "itinerary",
+    "tenant_id": "tenant-a",
+    "user_id": "user-a",
+    "trip_id": "trip-a",
+}
+
+LOCATION_CONTEXT = {
+    "record_type": "location",
     "tenant_id": "tenant-1",
     "circle_id": "circle-1",
     "member_id": "member-1",
@@ -104,6 +117,16 @@ def test_environment_keyring_loads_and_rejects_missing_or_invalid_keys(monkeypat
     monkeypatch.setenv("BUDDY_WORLD_PRIVATE_DATA_KEYS", '{"key-2026":"not-base64!"}')
     with pytest.raises(PrivateDataCryptoError, match="valid base64"):
         AeadPrivateDataCodec.from_environment()
+
+
+def test_aes_gcm_authenticates_tenant_and_record_context():
+    codec = AeadPrivateDataCodec({"key-2026": OLD_KEY}, "key-2026")
+    envelope = codec.seal({"lat": 42.0, "lon": -89.0}, LOCATION_CONTEXT)
+    other_owner = {**LOCATION_CONTEXT, "tenant_id": "tenant-b"}
+    with pytest.raises(PrivateDataCryptoError, match="authentication or decryption failed"):
+        codec.open(envelope, other_owner)
+    with pytest.raises(PrivateDataCryptoError, match="context has an invalid shape"):
+        codec.open(envelope, {"tenant_id": "tenant-a"})
 
 
 def test_aes_gcm_bounds_plaintext_and_keyring_size(monkeypatch):
