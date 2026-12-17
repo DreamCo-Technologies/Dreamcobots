@@ -61,3 +61,15 @@ Keep external network access, paid services, real outreach, publishing, account 
 For CI/debugging tasks, use the repository custom agent `.github/agents/buddy-debugger.agent.md` when available. Preserve the failing command, root cause, focused fix, verification evidence, and residual risk in the task/PR summary.
 
 - Model-factory and Bootcamp changes must target 120 independently trained models: 65 MasterBots plus all 55 domain profiles, each with exactly 45,038,208 measured trainable parameters. Do not treat domain profiles as routing-only labels or merge same-name domain and MasterBot models. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+
+
+## Standardized vibe-coding and reverse-engineering contract
+
+- This repository is the Python member of the C/Rust/Swift/Python engineering arena. Keep its native Python toolchain; do not replace the repository's broader governed verification.
+- Standard commands: `make build`, `make lint`, `make test`, and `make re`.
+- `make build` runs the existing compile check. `make test` runs the existing `test-all` contract; preserve its component targets and all repository-specific verification.
+- `make lint` applies Ruff to the maintained `reverse_engineer/` package. Expand scope only after the wider repository has an explicit, verified Ruff baseline.
+- `make re` statically parses and compiles source files under `reverse_engineer/` without importing or executing them, then writes AST, bytecode-disassembly, and SHA-256 manifest evidence under `build/re/`.
+- Inspect source, AST, bytecode, and locally generated artifacts only. Never execute untrusted bytecode or unknown binaries.
+- Never commit, promote, or claim readiness until the relevant build, lint, test, and inspection checks pass on the exact proposed commit.
+- Do not weaken tests, suppress diagnostics, use `|| true`, or represent missing tools/artifacts as successful checks.
