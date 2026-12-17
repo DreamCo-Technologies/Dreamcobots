@@ -52,12 +52,14 @@ class BuddyDesktopEngine:
                  governed_engine: Any | None = None,
                  learning_database: str | None = None,
                  deep_planner: Callable[[bytes, str], DesktopAction] | None = None,
+                 deep_planner_is_local: bool = False,
                  max_frame_bytes: int = 12_000_000) -> None:
         self.backend = backend
         self.policy = policy
         self.governed_engine = governed_engine
         self.learning_database = learning_database
         self.deep_planner = deep_planner
+        self.deep_planner_is_local = deep_planner_is_local
         self.max_frame_bytes = max_frame_bytes
         self._interrupted = threading.Event()
         self._last_window_id: str | None = None
@@ -91,6 +93,8 @@ class BuddyDesktopEngine:
             return reflex, "local_reflex"
         if self.deep_planner is None:
             raise DesktopBlocked("deep_vision_planner_unavailable")
+        if self.deep_planner_is_local is not True:
+            raise DesktopBlocked("screen_content_requires_verified_local_planner")
         action = self.deep_planner(observation["frame"], instruction)
         if not isinstance(action, DesktopAction):
             raise DesktopBlocked("planner_must_return_desktop_action")
