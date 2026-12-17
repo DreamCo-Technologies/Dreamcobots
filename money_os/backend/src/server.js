@@ -197,10 +197,27 @@ app.post('/api/opportunities/evaluate', requireApiAuth, rateLimit, async (req, r
     if (!card || typeof card !== 'object' || Array.isArray(card)) {
       return res.status(400).json({ error: 'card object is required' });
     }
-    const trustedReceipts = await listVerifiedSettledReceipts(card.idea_id);
-    const result = await runOpportunityBridge({ operation: 'evaluate_opportunity', card, trusted_settled_payment_receipts: trustedReceipts });
+    const result = await runOpportunityBridge({ operation: 'evaluate_opportunity', card });
     await saveEvaluation(result.result);
     res.json(result);
+  } catch (error) { next(error); }
+});
+
+app.get('/api/opportunities/:ideaId/revenue', requireApiAuth, rateLimit, async (req, res, next) => {
+  try {
+    const receipts = await listVerifiedSettledReceipts(String(req.params.ideaId || ''));
+    const customerCount = new Set(receipts.map(item => item.customer_id)).size;
+    const amount = receipts.reduce((sum, item) => sum + item.amount_usd, 0);
+    res.json({
+      opportunity_id: req.params.ideaId,
+      status: customerCount > 0 ? 'verified_settled_payments' : 'no_verified_settled_payments',
+      paying_customer_count: customerCount,
+      net_settled_customer_payments_usd: Math.round(amount * 100) / 100,
+      last_settled_at: receipts.reduce((latest, item) => !latest || item.settled_at > latest ? item.settled_at : latest, null),
+      profit_calculated: false,
+      refunds_included: true,
+      source: 'DreamPayments signed live Stripe webhook ledger'
+    });
   } catch (error) { next(error); }
 });
 
