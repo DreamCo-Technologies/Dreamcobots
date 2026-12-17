@@ -229,6 +229,10 @@
     const tier = byId('model-route-tier').value;
     const maxCandidates = Number(byId('model-route-count').value);
     const includeDiscovery = byId('model-route-discovery').checked;
+    const routingStrategy = byId('model-route-strategy').value;
+    const preferredProviders = byId('model-route-providers').value.split(',').map((value) => value.trim().toLowerCase()).filter(Boolean);
+    const customModel = byId('model-route-custom-model').value.trim().toLowerCase();
+    const openWeightProviderHints = ['ollama', 'hugging face', 'huggingface', 'deepseek', 'mistral', 'alibaba', 'meta', 'qwen', 'nvidia'];
     const priorities = {
       quality: Number(byId('model-priority-quality').value),
       cost: Number(byId('model-priority-cost').value),
@@ -238,7 +242,20 @@
     const requestText = `${objective} ${capabilities.join(' ')}`.toLowerCase();
     const signals = routingSignals.filter(([, terms]) => terms.some((term) => requestText.includes(term))).map(([id]) => id);
     if (!signals.length) signals.push('reasoning');
-    const scored = targets.filter((target) => includeDiscovery || !target.discoveryTarget).map((target) => {
+    const strategyTargets = targets.filter((target) => {
+      if (!includeDiscovery && target.discoveryTarget) return false;
+      const provider = target.provider.toLowerCase();
+      const normalizedProvider = provider.replace(/[^a-z0-9]/g, '');
+      if (routingStrategy === 'buddy' && normalizedProvider !== 'dreamco') return false;
+      if (routingStrategy === 'frontier' && !['paid', 'freemium'].includes(target.tier)) return false;
+      if (routingStrategy === 'open_weight' && !openWeightProviderHints.some((hint) => provider.includes(hint))) return false;
+      if (preferredProviders.length && !preferredProviders.some((choice) => provider.includes(choice))) return false;
+      if (routingStrategy === 'custom' && customModel
+        && !(target.name + ' ' + (target.exactModelId || '')).toLowerCase().includes(customModel)) return false;
+      if (routingStrategy === 'custom' && !customModel && !preferredProviders.length) return false;
+      return true;
+    });
+    const scored = strategyTargets.map((target) => {
       const searchable = targetText(target);
       const matchedSignals = signals.filter((signal) => searchable.includes(signal));
       const matchedCapabilities = capabilities.filter((capability) => searchable.includes(capability));
@@ -274,7 +291,17 @@
       selected.clear(); selected.add(targetId); renderRows();
       byId('model-route-status').textContent = `${target?.name || 'Model'} selected for benchmark preparation. Selection does not call the provider, authorize payment, or prove live availability.`;
     }));
-    byId('model-route-status').textContent = `${candidates.length} provider-diverse candidates prepared for ${signals.join(', ')}. Quality contributed 0 points because no live signed benchmark evidence exists.`;
+    const strategyLabels = {
+      auto: 'automatic quality + efficiency',
+      open_weight: 'open-weight / self-host-first (license review required)',
+      frontier: 'frontier models (paid approval still required)',
+      buddy: 'Buddy custom intelligence',
+      custom: 'your exact custom model/provider preference',
+      council: 'cross-provider model council',
+    };
+    byId('model-route-status').textContent = candidates.length
+      ? `${candidates.length} provider-diverse candidates prepared using ${strategyLabels[routingStrategy] || routingStrategy} for ${signals.join(', ')}. Metadata fit is not measured quality; no provider has been called. ${routingStrategy === 'open_weight' ? 'Provider family is only a discovery hint: verify the exact model license and self-hosting rights before use.' : ''}`
+      : `No catalogued candidates match ${strategyLabels[routingStrategy] || routingStrategy}. Add an exact catalogued model or provider, or register and verify the model before routing. No provider has been called.`;
   }
 
   function filteredTargets() {

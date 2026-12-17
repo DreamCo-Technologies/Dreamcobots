@@ -216,3 +216,5 @@
   .model-route-candidate { grid-template-columns: 32px minmax(0, 1fr); align-items: start; }
   .model-route-candidate dl, .model-route-tags, .model-route-actions { grid-column: 2; }
 }
+
+.model-route-policy-note { grid-column: 1 / -1; margin: -2px 0 4px; color: var(--text3); font-size: .7rem; line-height: 1.5; }
