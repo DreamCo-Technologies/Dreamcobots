@@ -1,107 +1,49 @@
-# MasterBot 65-Division Fleet Reconciliation
+# 65 MasterBots / 55 Domain Divisions / Shared-Platform Reconciliation
 
-Generated from the canonical MasterBot registry, generated bot fleet catalog, and independent 120-model registry.
+## Structural result
 
-## Reconciliation status
+- Structural status: **IDENTITY_AND_CROSSWALK_RECONCILED**
+- Operational status: **BLOCKED_TRAINING_AND_CURRICULUM_TASKS_PENDING**
+- 65 independent MasterBot identities: 45 primary domain owners + 20 shared-platform services.
+- 55 domain divisions: 45 primary mappings + 10 collaborator mappings.
+- Shared-platform manifests: 20/20 verified present; all are SPEC_ONLY with dispatch disabled.
+- Crosswalk unresolved MasterBot mappings: 0; unresolved domain divisions: 0.
+- App_bots catalog: 45 primary divisions + 10 supplemental domain portfolios.
+- Profile inventory: 1051 primary + 69 supplemental = 1120 total.
 
-- Status: **RECONCILIATION_REQUIRED**
-- Canonical MasterBot identities: 65
-- Divisions with catalog profile inventory: 45
-- Registry-only divisions with missing profile inventory: 20
-- Missing domain contracts: 20
-- Independent MasterBot model identities registered: 65
-- MasterBot models with trained evidence: 0
-- Supplemental portfolios kept separate: 10
+## Shared-platform MasterBots
 
-A registry entry is an identity, not proof of a bot profile, domain contract, runtime route, training run, or production release. Missing profiles and contracts remain explicit gaps; this report does not fabricate them.
+| ID | MasterBot | Manifest | Status | Dispatch enabled |
+|---:|---|---|---|---|
+| 46 | DreamResearch | masterbots/dream-research/manifest.json | SPEC_ONLY | false |
+| 47 | DreamBenchmark | masterbots/dream-benchmark/manifest.json | SPEC_ONLY | false |
+| 48 | DreamKnowledge | masterbots/dream-knowledge/manifest.json | SPEC_ONLY | false |
+| 49 | DreamEvolution | masterbots/dream-evolution/manifest.json | SPEC_ONLY | false |
+| 50 | DreamIntegration | masterbots/dream-integration/manifest.json | SPEC_ONLY | false |
+| 51 | DreamReason | masterbots/dream-reason/manifest.json | SPEC_ONLY | false |
+| 52 | DreamWorld | masterbots/dream-world/manifest.json | SPEC_ONLY | false |
+| 53 | DreamVision | masterbots/dream-vision/manifest.json | SPEC_ONLY | false |
+| 54 | DreamVoice | masterbots/dream-voice/manifest.json | SPEC_ONLY | false |
+| 55 | DreamHuman | masterbots/dream-human/manifest.json | SPEC_ONLY | false |
+| 56 | DreamSecurity | masterbots/dream-security/manifest.json | SPEC_ONLY | false |
+| 57 | DreamProduct | masterbots/dream-product/manifest.json | SPEC_ONLY | false |
+| 58 | DreamOperations | masterbots/dream-operations/manifest.json | SPEC_ONLY | false |
+| 59 | DreamStrategy | masterbots/dream-strategy/manifest.json | SPEC_ONLY | false |
+| 60 | DreamExperiment | masterbots/dream-experiment/manifest.json | SPEC_ONLY | false |
+| 61 | DreamSimulation | masterbots/dream-simulation/manifest.json | SPEC_ONLY | false |
+| 62 | DreamDiscovery | masterbots/dream-discovery/manifest.json | SPEC_ONLY | false |
+| 63 | DreamQuality | masterbots/dream-quality/manifest.json | SPEC_ONLY | false |
+| 64 | DreamResource | masterbots/dream-resource/manifest.json | SPEC_ONLY | false |
+| 65 | DreamFuture | masterbots/dream-future/manifest.json | SPEC_ONLY | false |
 
-## Canonical divisions
+## Model lifecycle
 
-| ID | Division | Profile inventory | Domain contract | Runtime-routed profiles | Model status |
-|---:|---|---|---|---:|---|
-| 1 | DreamFinance | PRESENT (25) | PRESENT | 25 | SPECIFIED_NOT_TRAINED |
-| 2 | DreamRealEstate | PRESENT (25) | PRESENT | 25 | SPECIFIED_NOT_TRAINED |
-| 3 | DreamSalesPro | PRESENT (37) | PRESENT | 37 | SPECIFIED_NOT_TRAINED |
-| 4 | DreamAIInfra | PRESENT (25) | PRESENT | 25 | SPECIFIED_NOT_TRAINED |
-| 5 | DreamRetail | PRESENT (26) | PRESENT | 26 | SPECIFIED_NOT_TRAINED |
-| 6 | DreamProServices | PRESENT (25) | PRESENT | 25 | SPECIFIED_NOT_TRAINED |
-| 7 | DreamData | PRESENT (16) | PRESENT | 16 | SPECIFIED_NOT_TRAINED |
-| 8 | DreamGlobal | PRESENT (16) | PRESENT | 16 | SPECIFIED_NOT_TRAINED |
-| 9 | DreamAutomation | PRESENT (21) | PRESENT | 21 | SPECIFIED_NOT_TRAINED |
-| 10 | DreamEmpire | PRESENT (5) | PRESENT | 5 | SPECIFIED_NOT_TRAINED |
-| 11 | DreamContent | PRESENT (16) | PRESENT | 16 | SPECIFIED_NOT_TRAINED |
-| 12 | DreamTrade | PRESENT (12) | PRESENT | 12 | SPECIFIED_NOT_TRAINED |
-| 13 | DreamFlow | PRESENT (5) | PRESENT | 5 | SPECIFIED_NOT_TRAINED |
-| 14 | DreamMarket | PRESENT (5) | PRESENT | 5 | SPECIFIED_NOT_TRAINED |
-| 15 | CommandCore | PRESENT (13) | PRESENT | 13 | SPECIFIED_NOT_TRAINED |
-| 16 | GameTitan | PRESENT (4) | PRESENT | 4 | SPECIFIED_NOT_TRAINED |
-| 17 | DreamInfluence | PRESENT (25) | PRESENT | 25 | SPECIFIED_NOT_TRAINED |
-| 18 | DreamDecision | PRESENT (25) | PRESENT | 25 | SPECIFIED_NOT_TRAINED |
-| 19 | DreamOps | PRESENT (26) | PRESENT | 26 | SPECIFIED_NOT_TRAINED |
-| 20 | DreamPlanetary | PRESENT (25) | PRESENT | 25 | SPECIFIED_NOT_TRAINED |
-| 21 | DreamEntFinance | PRESENT (25) | PRESENT | 25 | SPECIFIED_NOT_TRAINED |
-| 22 | DreamCustIntel | PRESENT (25) | PRESENT | 25 | SPECIFIED_NOT_TRAINED |
-| 23 | DreamLegal | PRESENT (25) | PRESENT | 25 | SPECIFIED_NOT_TRAINED |
-| 24 | DreamCyber | PRESENT (25) | PRESENT | 25 | SPECIFIED_NOT_TRAINED |
-| 25 | DreamHealth | PRESENT (20) | PRESENT | 20 | SPECIFIED_NOT_TRAINED |
-| 26 | DreamEducation | PRESENT (20) | PRESENT | 20 | SPECIFIED_NOT_TRAINED |
-| 27 | DreamConstruction | PRESENT (19) | PRESENT | 19 | SPECIFIED_NOT_TRAINED |
-| 28 | DreamTransport | PRESENT (19) | PRESENT | 19 | SPECIFIED_NOT_TRAINED |
-| 29 | DreamFood | PRESENT (20) | PRESENT | 20 | SPECIFIED_NOT_TRAINED |
-| 30 | DreamScience | PRESENT (20) | PRESENT | 20 | SPECIFIED_NOT_TRAINED |
-| 31 | DreamArts | PRESENT (18) | PRESENT | 18 | SPECIFIED_NOT_TRAINED |
-| 32 | DreamProtection | PRESENT (20) | PRESENT | 20 | SPECIFIED_NOT_TRAINED |
-| 33 | DreamAgriculture | PRESENT (20) | PRESENT | 20 | SPECIFIED_NOT_TRAINED |
-| 34 | DreamMaintenance | PRESENT (21) | PRESENT | 21 | SPECIFIED_NOT_TRAINED |
-| 35 | DreamProduction | PRESENT (20) | PRESENT | 20 | SPECIFIED_NOT_TRAINED |
-| 36 | DreamSocial | PRESENT (33) | PRESENT | 33 | SPECIFIED_NOT_TRAINED |
-| 37 | DreamAdmin | PRESENT (21) | PRESENT | 21 | SPECIFIED_NOT_TRAINED |
-| 38 | DreamCrypto | PRESENT (20) | PRESENT | 20 | SPECIFIED_NOT_TRAINED |
-| 39 | DreamPayments | PRESENT (23) | PRESENT | 23 | SPECIFIED_NOT_TRAINED |
-| 40 | DreamBizLaunch | PRESENT (21) | PRESENT | 21 | SPECIFIED_NOT_TRAINED |
-| 41 | DreamCodeLab | PRESENT (146) | PRESENT | 146 | SPECIFIED_NOT_TRAINED |
-| 42 | DreamLoans | PRESENT (23) | PRESENT | 23 | SPECIFIED_NOT_TRAINED |
-| 43 | DreamPersonalCare | PRESENT (30) | PRESENT | 30 | SPECIFIED_NOT_TRAINED |
-| 44 | DreamMilitary | PRESENT (20) | PRESENT | 20 | SPECIFIED_NOT_TRAINED |
-| 45 | DreamAgents | PRESENT (20) | PRESENT | 20 | SPECIFIED_NOT_TRAINED |
-| 46 | DreamResearch | MISSING (0) | MISSING | 0 | SPECIFIED_NOT_TRAINED |
-| 47 | DreamBenchmark | MISSING (0) | MISSING | 0 | SPECIFIED_NOT_TRAINED |
-| 48 | DreamKnowledge | MISSING (0) | MISSING | 0 | SPECIFIED_NOT_TRAINED |
-| 49 | DreamEvolution | MISSING (0) | MISSING | 0 | SPECIFIED_NOT_TRAINED |
-| 50 | DreamIntegration | MISSING (0) | MISSING | 0 | SPECIFIED_NOT_TRAINED |
-| 51 | DreamReason | MISSING (0) | MISSING | 0 | SPECIFIED_NOT_TRAINED |
-| 52 | DreamWorld | MISSING (0) | MISSING | 0 | SPECIFIED_NOT_TRAINED |
-| 53 | DreamVision | MISSING (0) | MISSING | 0 | SPECIFIED_NOT_TRAINED |
-| 54 | DreamVoice | MISSING (0) | MISSING | 0 | SPECIFIED_NOT_TRAINED |
-| 55 | DreamHuman | MISSING (0) | MISSING | 0 | SPECIFIED_NOT_TRAINED |
-| 56 | DreamSecurity | MISSING (0) | MISSING | 0 | SPECIFIED_NOT_TRAINED |
-| 57 | DreamProduct | MISSING (0) | MISSING | 0 | SPECIFIED_NOT_TRAINED |
-| 58 | DreamOperations | MISSING (0) | MISSING | 0 | SPECIFIED_NOT_TRAINED |
-| 59 | DreamStrategy | MISSING (0) | MISSING | 0 | SPECIFIED_NOT_TRAINED |
-| 60 | DreamExperiment | MISSING (0) | MISSING | 0 | SPECIFIED_NOT_TRAINED |
-| 61 | DreamSimulation | MISSING (0) | MISSING | 0 | SPECIFIED_NOT_TRAINED |
-| 62 | DreamDiscovery | MISSING (0) | MISSING | 0 | SPECIFIED_NOT_TRAINED |
-| 63 | DreamQuality | MISSING (0) | MISSING | 0 | SPECIFIED_NOT_TRAINED |
-| 64 | DreamResource | MISSING (0) | MISSING | 0 | SPECIFIED_NOT_TRAINED |
-| 65 | DreamFuture | MISSING (0) | MISSING | 0 | SPECIFIED_NOT_TRAINED |
+The 65 MasterBot and 55 Domain Model identities remain 120 separate models. All 120 remain SPECIFIED_NOT_TRAINED; registry presence, a manifest, or a recipe is not training evidence.
 
-## Supplemental portfolios
+## Curriculum task-mapping gap
 
-These portfolios are not silently counted as canonical MasterBot divisions.
+The AI-college assignment registry has 65 lanes and 260 task-tier buckets. Current status: TASK_MAPPING_PENDING; populated: 0; empty: 260. These four task tiers are not the separate four bot-role assignments and must not be counted as such.
 
-| Portfolio | Profiles |
-|---|---:|
-| DreamAffiliate | 5 |
-| DreamAgency | 5 |
-| DreamFoundry | 5 |
-| DreamFranchise | 5 |
-| DreamIntegrations | 5 |
-| DreamLicensing | 5 |
-| DreamRobotics | 5 |
-| DreamSaaS | 5 |
-| DreamStreaming | 5 |
-| DreamTravel | 5 |
+## Production boundary
 
-## Required closure evidence
-
-For every registry-only division: add an owner-approved domain contract and source-backed profile inventory, map runtime routes, add division-specific tests, then regenerate the catalog. Training remains SPECIFIED_NOT_TRAINED until independent full-weight training and checkpoint evidence exists.
+Identity and crosswalk structure are reconciled. Operational readiness remains blocked until rights-approved curriculum tasks, required bot-role assignment evidence, full-weight training, independent evaluation, runtime isolation, and release gates have actual evidence. No trained or production-ready claims are made.
