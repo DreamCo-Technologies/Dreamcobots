@@ -139,7 +139,8 @@ import {
   selectBuddyModelsForTask,
 } from "./buddy-model-policy";
 import { buddyModelAccessFrom, buddyModelRouteGate } from "./buddy-model-route-gate";
-import { getBuddyModelPreferences, isLegacyBuddyChatDefault, saveBuddyModelPreferences } from "./buddy-model-preferences";
+import { getBuddyModelPreferences, saveBuddyModelPreferences } from "./buddy-model-preferences";
+import { BuddyLocalModelError, completeBuddyLocalChat, resolveBuddyLocalModel, streamBuddyLocalChat } from "./buddy-local-chat-adapter";
 import {
   createResourceOnboardingPlan,
   getModelSourceConnectionAudit,
@@ -3188,13 +3189,12 @@ export async function registerRoutes(
       } catch {
         return res.status(503).json({ code: "model_preferences_unavailable", message: "Model routing policy is unavailable; no provider was called." });
       }
-      if (!isLegacyBuddyChatDefault(routingPreferences)) {
-        return res.status(409).json({
-          code: "model_dispatch_adapter_required",
-          strategy: routingPreferences.strategy,
-          providerCallExecuted: false,
-          message: "No policy-aware chat dispatcher currently satisfies this account's model, quality, privacy, and cost requirements. The legacy fixed-model route is disabled; no provider was called. Configure and verify an eligible adapter before retrying.",
-        });
+      try {
+        resolveBuddyLocalModel(routingPreferences);
+      } catch (error) {
+        const code = error instanceof BuddyLocalModelError ? error.code : "local_model_policy_rejected";
+        const message = error instanceof Error ? error.message : "No eligible local model adapter is configured.";
+        return res.status(409).json({ code, strategy: routingPreferences.strategy, providerCallExecuted: false, message });
       }
       const bot = input.botSlug
         ? await storage.getBotProfileBySlug(input.botSlug)
@@ -3226,21 +3226,28 @@ export async function registerRoutes(
       };
       res.on("close", abortOnDisconnect);
       try {
-        const completion = await openai.chat.completions.create({
-          model: "gpt-4.1-mini",
-          messages: messagesForModel,
-          max_completion_tokens: 1800,
-        }, {
+        const completion = await completeBuddyLocalChat(messagesForModel, routingPreferences, {
           signal: abortController.signal,
-          timeout: 90_000,
         });
 
         if (abortController.signal.aborted || res.destroyed) return;
-        const assistantText = completion.choices[0]?.message?.content ?? "";
-        const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", assistantText);
+        const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", completion.content);
         if (abortController.signal.aborted || res.destroyed) return;
         res.setHeader("Cache-Control", "no-store");
-        res.status(201).json({ message: userMsg, assistantMessage: assistantMsg });
+        res.status(201).json({
+          message: userMsg,
+          assistantMessage: assistantMsg,
+          modelReceipt: {
+            provider: completion.provider,
+            modelId: completion.modelId,
+            modelRevision: completion.modelRevision,
+            usage: completion.usage,
+            latencyMs: completion.latencyMs,
+            providerApiCostUsd: completion.providerApiCostUsd,
+            billingNote: completion.billingNote,
+            credentialsEmitted: completion.credentialsEmitted,
+          },
+        });
       } catch (error) {
         if (abortController.signal.aborted || res.destroyed) return;
         console.error("Buddy chat provider request failed:", error);
@@ -3281,14 +3288,13 @@ export async function registerRoutes(
     } catch {
       return res.status(503).json({ code: "model_preferences_unavailable", message: "Model routing policy is unavailable; no provider was called." });
     }
-    if (!isLegacyBuddyChatDefault(routingPreferences)) {
-      return res.status(409).json({
-        code: "model_dispatch_adapter_required",
-        strategy: routingPreferences.strategy,
-        providerCallExecuted: false,
-        message: "No policy-aware chat dispatcher currently satisfies this account's model, quality, privacy, and cost requirements. The legacy fixed-model route is disabled; no provider was called. Configure and verify an eligible adapter before retrying.",
-      });
-    }
+    try {
+        resolveBuddyLocalModel(routingPreferences);
+      } catch (error) {
+        const code = error instanceof BuddyLocalModelError ? error.code : "local_model_policy_rejected";
+        const message = error instanceof Error ? error.message : "No eligible local model adapter is configured.";
+        return res.status(409).json({ code, strategy: routingPreferences.strategy, providerCallExecuted: false, message });
+      }
 
     const bot = input.botSlug
       ? await storage.getBotProfileBySlug(input.botSlug)
@@ -3336,26 +3342,6 @@ export async function registerRoutes(
     };
     res.on("close", abortOnDisconnect);
 
-    let stream: AsyncIterable<ChatCompletionChunk>;
-    try {
-      // The SDK timeout bounds provider setup; AbortController also covers disconnects
-      // while awaiting provider setup and while consuming the returned async stream.
-      stream = await openai.chat.completions.create({
-        model: CHAT_MODEL,
-        messages: messagesForModel,
-        stream: true,
-        max_completion_tokens: MAX_CHAT_TOKENS,
-      }, {
-        signal: abortController.signal,
-        timeout: 90_000,
-      });
-    } catch (error) {
-      res.off("close", abortOnDisconnect);
-      if (clientDisconnected || res.destroyed) return;
-      console.error("Buddy chat provider stream initialization failed:", error);
-      return res.status(502).json({ message: "Chat provider unavailable" });
-    }
-
     if (clientDisconnected || res.destroyed) {
       res.off("close", abortOnDisconnect);
       return;
@@ -3366,26 +3352,39 @@ export async function registerRoutes(
     res.setHeader("Connection", "keep-alive");
     res.setHeader("X-Accel-Buffering", "no");
 
-    let assistantText = "";
     try {
-      for await (const chunk of stream) {
-        if (abortController.signal.aborted || res.destroyed) break;
-        const delta = chunk.choices[0]?.delta?.content ?? "";
-        if (!delta) continue;
-        assistantText += delta;
-        res.write(`data: ${JSON.stringify({ type: "delta", content: delta, messageId: userMsg.id, conversationId })}\n\n`);
-      }
+      const completion = await streamBuddyLocalChat(
+        messagesForModel,
+        routingPreferences,
+        (delta) => {
+          if (abortController.signal.aborted || res.destroyed) return;
+          res.write(`data: ${JSON.stringify({ type: "delta", content: delta, messageId: userMsg.id, conversationId })}\\n\\n`);
+        },
+        { signal: abortController.signal },
+      );
 
       if (clientDisconnected || abortController.signal.aborted || res.destroyed) return;
-      const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", assistantText);
+      const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", completion.content);
       streamCompleted = true;
-      res.write(`data: ${JSON.stringify({ type: "done", conversationId, messageId: assistantMsg.id })}\n\n`);
+      res.write(`data: ${JSON.stringify({
+        type: "done",
+        conversationId,
+        messageId: assistantMsg.id,
+        modelReceipt: {
+          provider: completion.provider,
+          modelId: completion.modelId,
+          modelRevision: completion.modelRevision,
+          latencyMs: completion.latencyMs,
+          providerApiCostUsd: completion.providerApiCostUsd,
+          billingNote: completion.billingNote,
+        },
+      })}\\n\\n`);
       res.end();
     } catch (error) {
       if (clientDisconnected || abortController.signal.aborted || res.destroyed) return;
-      console.error("Buddy chat provider stream failed:", error);
+      const code = error instanceof BuddyLocalModelError ? error.code : "local_model_stream_failed";
       streamCompleted = true;
-      res.write(`data: ${JSON.stringify({ type: "error", error: "Stream failed" })}\n\n`);
+      res.write(`data: ${JSON.stringify({ type: "error", code, error: error instanceof Error ? error.message : "Local model stream failed." })}\\n\\n`);
       res.end();
     } finally {
       res.off("close", abortOnDisconnect);
