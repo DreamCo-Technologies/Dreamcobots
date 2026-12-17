@@ -222,7 +222,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "recipe.json"
             path.write_text(json.dumps(recipe), encoding="utf-8")
-            loaded = weights_module.load_recipe(path)
+            loaded = weights_module.load_recipe(path, allow_test_fixture=True)
             self.assertEqual(loaded["schema"], "dreamco.foundry.recipe.v2")
             recipe["offline_runtime"]["huggingface_dependencies_allowed"] = True
             path.write_text(json.dumps(recipe), encoding="utf-8")
@@ -248,7 +248,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             path = Path(temp) / "pending.json"
             path.write_text(json.dumps(recipe), encoding="utf-8")
             with self.assertRaisesRegex(PermissionError, "runtime status does not match its production or test-fixture classification"):
-                weights_module.load_recipe(path)
+                weights_module.load_recipe(path, allow_test_fixture=True)
 
     @classmethod
     def setUpClass(cls):
