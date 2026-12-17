@@ -144,8 +144,8 @@ class BuddyGlobalIntelligenceHub:
         db_path: str | Path = DEFAULT_DB,
         *,
         json_fetcher: Callable[..., Any] = _http_json,
-        location_sealer: Callable[[dict[str, Any]], str] | None = None,
-        location_opener: Callable[[str], dict[str, Any]] | None = None,
+        private_data_sealer: Callable[[dict[str, Any]], str] | None = None,
+        private_data_opener: Callable[[str], dict[str, Any]] | None = None,
         location_retention_days: int = 30,
     ) -> None:
         self.db_path = Path(db_path)
@@ -161,8 +161,8 @@ class BuddyGlobalIntelligenceHub:
             or not 1 <= location_retention_days <= 365
         ):
             raise GlobalHubError("location_retention_days must be an integer from 1 to 365.")
-        self._location_sealer = location_sealer
-        self._location_opener = location_opener
+        self._private_data_sealer = private_data_sealer
+        self._private_data_opener = private_data_opener
         self.location_retention_days = location_retention_days
         self._init_db()
         if self.db_path.exists():
@@ -198,10 +198,9 @@ class BuddyGlobalIntelligenceHub:
                 CREATE TABLE IF NOT EXISTS intel_cache(
                     cache_key TEXT PRIMARY KEY, payload_json TEXT NOT NULL, expires_at TEXT NOT NULL
                 );
-                CREATE TABLE IF NOT EXISTS trip_itineraries(
+                CREATE TABLE IF NOT EXISTS trip_itineraries_secure(
                     tenant_id TEXT NOT NULL, user_id TEXT NOT NULL, trip_id TEXT NOT NULL,
-                    destination TEXT NOT NULL, start_date TEXT NOT NULL, end_date TEXT NOT NULL,
-                    budget_usd REAL NOT NULL, plan_json TEXT NOT NULL, created_at TEXT NOT NULL,
+                    plan_envelope TEXT NOT NULL, created_at TEXT NOT NULL,
                     PRIMARY KEY(tenant_id, user_id, trip_id)
                 );
                 CREATE TABLE IF NOT EXISTS family_circles(
@@ -256,32 +255,49 @@ class BuddyGlobalIntelligenceHub:
             db.execute("""UPDATE circle_geofences SET center_lat=0.0,center_lon=0.0
                 WHERE center_envelope IS NULL""")
             db.execute("DROP TABLE IF EXISTS circle_geofence_state")
+            # Previous trip rows stored destinations, dates and coordinates as plaintext.
+            # They are purged rather than copied into the secure envelope table without a key.
+            db.execute("DROP TABLE IF EXISTS trip_itineraries")
 
-    def _seal_location(self, payload: dict[str, Any]) -> str:
+    def _seal_private_data(self, payload: dict[str, Any]) -> str:
         if not isinstance(payload, dict):
-            raise GlobalHubError("Location payload must be an object.")
-        if not callable(self._location_sealer) or not callable(self._location_opener):
-            raise GlobalHubError("Family location encryption is not configured; location-sharing operations are disabled.")
+            raise GlobalHubError("Private payload must be an object.")
+        if not callable(self._private_data_sealer) or not callable(self._private_data_opener):
+            raise GlobalHubError("Private-data encryption is not configured; private persistence is disabled.")
         try:
-            envelope = self._location_sealer(payload)
+            envelope = self._private_data_sealer(payload)
         except Exception as exc:
-            raise GlobalHubError("Family location encryption failed; no location was stored.") from exc
+            raise GlobalHubError("Private-data encryption failed; no private data was stored.") from exc
         if not isinstance(envelope, str) or not envelope.startswith("enc:v1:") or len(envelope) > 16_384:
-            raise GlobalHubError("Location sealer must return a bounded enc:v1 authenticated envelope.")
+            raise GlobalHubError("Private-data sealer must return a bounded enc:v1 authenticated envelope.")
         return envelope
 
-    def _open_location(self, envelope: str | None) -> dict[str, Any] | None:
+    def _open_private_data(self, envelope: str | None) -> dict[str, Any] | None:
         if envelope is None:
             return None
         if not isinstance(envelope, str) or not envelope.startswith("enc:v1:"):
-            raise GlobalHubError("Stored family location envelope is missing or malformed.")
-        if not callable(self._location_opener):
-            raise GlobalHubError("Stored family location cannot be decrypted by the configured key provider.")
+            raise GlobalHubError("Stored private-data envelope is missing or malformed.")
+        if not callable(self._private_data_opener):
+            raise GlobalHubError("Stored private data cannot be opened by the configured key provider.")
         try:
-            payload = self._location_opener(envelope)
+            payload = self._private_data_opener(envelope)
         except Exception as exc:
-            raise GlobalHubError("Stored family location authentication/decryption failed.") from exc
-        if not isinstance(payload, dict) or "lat" not in payload or "lon" not in payload:
+            raise GlobalHubError("Stored private-data authentication/decryption failed.") from exc
+        if not isinstance(payload, dict):
+            raise GlobalHubError("Decrypted private data has an invalid payload.")
+        return payload
+
+    def _seal_location(self, payload: dict[str, Any]) -> str:
+        if "lat" not in payload or "lon" not in payload:
+            raise GlobalHubError("Location payload must contain coordinates.")
+        _coordinates(payload["lat"], payload["lon"])
+        return self._seal_private_data(payload)
+
+    def _open_location(self, envelope: str | None) -> dict[str, Any] | None:
+        payload = self._open_private_data(envelope)
+        if payload is None:
+            return None
+        if "lat" not in payload or "lon" not in payload:
             raise GlobalHubError("Decrypted family location has an invalid payload.")
         lat, lon = _coordinates(payload["lat"], payload["lon"])
         normalized = dict(payload)
@@ -312,7 +328,7 @@ class BuddyGlobalIntelligenceHub:
         with self._db() as db:
             db.execute("DELETE FROM intel_cache WHERE expires_at <= ?", (now,))
             db.execute("""DELETE FROM intel_cache WHERE cache_key IN (
-                SELECT cache_key FROM intel_cache ORDER BY expires_at DESC LIMIT -1 OFFSET 10000
+                SELECT cache_key FROM intel_cache ORDER BY expires_at DESC LIMIT -1 OFFSET 9999
             )""")
             db.execute("INSERT OR REPLACE INTO intel_cache VALUES(?,?,?)",
                        (key, json.dumps(value, ensure_ascii=False, allow_nan=False), expiry))
@@ -565,11 +581,11 @@ class BuddyGlobalIntelligenceHub:
             "booking_status": "not_booked", "live_prices_checked": False,
         }
         trip_id = "trip-" + hashlib.sha256(f"{tenant_id}:{user_id}:{destination}:{start_date}".encode()).hexdigest()[:16]
+        plan_envelope = self._seal_private_data(plan)
         with self._db() as db:
-            db.execute("""INSERT OR REPLACE INTO trip_itineraries
-                VALUES(?,?,?,?,?,?,?,?,?)""",
-                (tenant_id, user_id, trip_id, destination, start.isoformat(), end.isoformat(),
-                 budget, json.dumps(plan), _utc_now()))
+            db.execute("""INSERT OR REPLACE INTO trip_itineraries_secure
+                (tenant_id,user_id,trip_id,plan_envelope,created_at) VALUES(?,?,?,?,?)""",
+                (tenant_id, user_id, trip_id, plan_envelope, _utc_now()))
         return {"trip_id": trip_id, "itinerary": plan}
 
     def create_circle(self, tenant_id: str, owner_user_id: str, label: str) -> dict[str, Any]:
@@ -730,15 +746,15 @@ class BuddyGlobalIntelligenceHub:
 
     def get_circle_status(self, tenant_id: str, owner_user_id: str, circle_id: str) -> dict[str, Any]:
         with self._db() as db:
+            circle = db.execute("SELECT * FROM family_circles WHERE tenant_id=? AND circle_id=? AND owner_user_id=?",
+                                (tenant_id, circle_id, owner_user_id)).fetchone()
+            if not circle:
+                raise PermissionError("Circle not found or not owned by the authenticated user.")
             db.execute(
                 "UPDATE circle_members SET location_envelope=NULL,location_expires_at=NULL "
                 "WHERE tenant_id=? AND circle_id=? AND location_expires_at IS NOT NULL AND location_expires_at <= ?",
                 (tenant_id, circle_id, _utc_now()),
             )
-            circle = db.execute("SELECT * FROM family_circles WHERE tenant_id=? AND circle_id=? AND owner_user_id=?",
-                                (tenant_id, circle_id, owner_user_id)).fetchone()
-            if not circle:
-                raise PermissionError("Circle not found or not owned by the authenticated user.")
             members = db.execute("""SELECT member_id,display_name,relation_label,location_envelope
                 FROM circle_members WHERE tenant_id=? AND circle_id=? AND consent_granted=1""",
                 (tenant_id, circle_id)).fetchall()
