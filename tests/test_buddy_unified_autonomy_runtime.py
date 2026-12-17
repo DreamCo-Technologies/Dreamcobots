@@ -169,10 +169,22 @@ class LocalRouterTests(unittest.TestCase):
             LocalModelRouter([]).generate([{"role": "user", "content": "private"}])
 
 
+class FakeGovernedEngine:
+    def __init__(self, status="VERIFIED"):
+        self.status = status
+        self.calls = []
+
+    def run(self, objective, inputs, *, approval_record=None):
+        self.calls.append((objective, dict(inputs), approval_record))
+        return {"status": self.status, "receipt_sha256": "a" * 64}
+
+
 class DesktopEngineTests(unittest.TestCase):
     def setUp(self):
         self.backend = FakeDesktop()
-        self.engine = BuddyDesktopEngine(self.backend, policy=lambda *_: "AUTO_ALLOW")
+        self.governed = FakeGovernedEngine()
+        self.engine = BuddyDesktopEngine(self.backend, policy=lambda *_: "AUTO_ALLOW",
+                                         governed_engine=self.governed)
 
     def test_single_window_capture_is_scoped_and_not_persisted(self):
         observed = self.engine.observe()
@@ -190,7 +202,22 @@ class DesktopEngineTests(unittest.TestCase):
         self.engine.observe()
         result = self.engine.execute(DesktopAction("click", x=10, y=10), dry_run=False)
         self.assertEqual(result["status"], "verified")
-        self.assertEqual(len(self.backend.calls), 1)
+        self.assertEqual(len(self.backend.calls), 0)
+        self.assertEqual(len(self.governed.calls), 1)
+        self.assertEqual(self.governed.calls[0][0], "desktop:click")
+
+    def test_live_action_requires_canonical_governed_engine(self):
+        engine = BuddyDesktopEngine(self.backend, policy=lambda *_: "AUTO_ALLOW")
+        engine.observe()
+        with self.assertRaises(DesktopBlocked):
+            engine.execute(DesktopAction("click", x=10, y=10), dry_run=False)
+
+    def test_unverified_governed_execution_is_rejected(self):
+        engine = BuddyDesktopEngine(self.backend, policy=lambda *_: "AUTO_ALLOW",
+                                    governed_engine=FakeGovernedEngine(status="FAILED"))
+        engine.observe()
+        with self.assertRaises(DesktopBlocked):
+            engine.execute(DesktopAction("click", x=10, y=10), dry_run=False)
 
     def test_out_of_bounds_click_is_blocked(self):
         self.engine.observe()
