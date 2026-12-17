@@ -72,6 +72,28 @@ Start with [the seven-volume knowledge hub](docs/volumes/README.md). Use the ded
 | Production evidence ledger | config/generated/production-evidence-ledger.json |
 | Runtime connection evidence | config/runtime-connection-evidence.json |
 
+## Capital, human resources and multi-domain advisory
+
+Canonical code and documentation for the funding/resource/advisory subsystem:
+
+| Capability | Canonical source |
+|---|---|
+| Funding taxonomy, consent-aware matching, loan/factor/equity calculations | `buddy/finance/capital_funding_engine.py` |
+| Human assistance/resource discovery | `buddy/resources/human_resource_navigator.py` |
+| Official opportunity sources | `config/watchtower/civic-opportunity-sources.json`, `config/watchtower/civic-opportunity-policy.json` |
+| 211 and government-service handoffs | `config/buddy-211-source-adapters.json`, `config/buddy-211-government-service-navigator.json` |
+| Legal, consulting, deal, mentor and teacher guardrails | `buddy/advisory/multi_domain_advisory_engine.py` |
+| Grant, loan and B2B/GovCon proposal drafts | `buddy/finance/proposal_generator.py` |
+| NDA/MSA/SOW/SOP/deal/lesson Markdown and DOCX drafts | `buddy/advisory/document_builder.py` |
+| Funding and advisory API factories | `buddy/api/funding_router.py`, `buddy/api/advisory_router.py` |
+| Candidate Q&A exporter | `scripts/export_funding_advisory_lessons.py` |
+| Candidate dataset status and rights boundary | `docs/training/FUNDING_ADVISORY_CANDIDATE_DATASET.md` |
+| Architecture, source maps and duplicate/conflict register | `docs/architecture/BUDDY_CAPITAL_HUMAN_RESOURCE_ADVISORY_INTEGRATION.md`, `docs/volumes/01-ARCHITECTURE.md`, `02-BUDDY-RUNTIME.md`, `03-TRAINING-MODEL-FOUNDRY.md`, `05-GOVERNANCE-SECURITY.md`, `06-PRODUCT-REVENUE.md` |
+
+**Readiness boundary:** the API routers are factories requiring an injected trusted per-user `AuthenticatedPrincipal`; do not mount them with a platform-wide admin token or caller-supplied identity. The resource registry is US-first; local 211 provider availability and current program eligibility require live verification. Funding scores are not approval probabilities. Proposals/documents are drafts only. Exported Q&A is pending review, rights unverified, training-ineligible and `SPECIFIED_NOT_TRAINED`; no weights or mastery evidence are created.
+
+Focused tests: `tests/test_capital_funding_engine.py`, `tests/test_human_resource_navigator.py`, `tests/test_multi_domain_advisory_engine.py`, `tests/test_buddy_advisory_api_factories.py`, `tests/test_funding_proposal_generator.py`, `tests/test_advisory_document_builder.py`, `tests/test_funding_advisory_exporter.py`.
+
 ## What the daily run reports
 
 - Repository inventory and coverage: accessible, inaccessible, incomplete, archived, and discovered.
