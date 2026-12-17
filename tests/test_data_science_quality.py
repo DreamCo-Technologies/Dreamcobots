@@ -179,3 +179,24 @@ def test_cli_refuses_to_overwrite_source_csv(tmp_path):
         main(["--csv", str(source), "--contract", str(contract_path), "--output", str(source)])
     assert exc.value.code == 2
     assert "order_id" in source.read_text(encoding="utf-8")
+
+
+def test_distinct_value_tracking_is_bounded(tmp_path):
+    rows = [["row_id", "category"]]
+    rows.extend([[f"R-{index:08d}", f"category-{index}"] for index in range(2_005)])
+    path = write_csv(tmp_path / "categories.csv", rows)
+    c = contract(required_columns=["row_id"], primary_key=["row_id"],
+                 numeric_columns=[], numeric_ranges={}, sensitive_columns=[])
+    report = profile_csv(path, c, evaluated_at="2026-12-16T12:00:00Z")
+    assert report["status"] == "pass"
+    assert report["columns"]["category"]["distinct_count_lower_bound"] == 2_000
+    assert report["columns"]["category"]["distinct_count_capped"] is True
+    assert "category-2004" not in json.dumps(report)
+
+
+def test_contract_rejects_nonfinite_freshness_threshold(tmp_path):
+    path = tmp_path / "contract.json"
+    value = contract(freshness_column="created_at", max_age_days=float("nan"))
+    path.write_text(json.dumps(value), encoding="utf-8")
+    with pytest.raises(DataQualityError, match="max_age_days"):
+        load_contract(path)
