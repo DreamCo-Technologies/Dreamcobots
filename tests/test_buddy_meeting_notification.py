@@ -86,10 +86,13 @@ class MeetingCopilotTests(unittest.TestCase):
 class FakeApprovalGate:
     def __init__(self):
         self.calls = []
+        self.consumed = set()
 
     def verify_and_consume(self, record, **bindings):
-        if record != {"signed": "approval"}:
-            raise PermissionError("invalid test approval")
+        signature = record.get("signed") if isinstance(record, Mapping) else None
+        if signature != "approval" or signature in self.consumed:
+            raise PermissionError("invalid or replayed test approval")
+        self.consumed.add(signature)
         self.calls.append(bindings)
 
 
@@ -119,11 +122,15 @@ class NotificationGatewayTests(unittest.TestCase):
         pending = self.gateway.deliver("sms", "+15555550123", "Hello")
         self.assertEqual(pending["status"], "awaiting_approval")
         self.assertEqual(self.channel.sent, [])
-        delivered = self.gateway.deliver("sms", "+15555550123", "Hello",
-                                         approval_record={"signed": "approval"})
+        approval = {"signed": "approval"}
+        delivered = self.gateway.deliver(
+            "sms", "+15555550123", "Hello", approval_record=approval
+        )
         self.assertTrue(delivered["sent"])
         self.assertEqual(self.gate.calls[0]["capability_id"], "dreamco.notification_send")
         self.assertEqual(self.gate.calls[0]["required_scope"], "external:notification_send")
+        with self.assertRaises(NotificationBlocked):
+            self.gateway.deliver("sms", "+15555550123", "Hello", approval_record=approval)
         self.assertEqual(len(self.channel.sent), 1)
 
     def test_blocked_unconnected_and_unconfirmed_channel_never_report_sent(self):
