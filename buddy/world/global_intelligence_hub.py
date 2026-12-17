@@ -660,12 +660,21 @@ class BuddyGlobalIntelligenceHub:
         city = city.strip()[:120]
         now = _utc_now()
         with self._db() as db:
-            member = db.execute("""SELECT display_name,location_envelope FROM circle_members
+            member = db.execute("""SELECT display_name,location_envelope,location_expires_at FROM circle_members
                 WHERE tenant_id=? AND circle_id=? AND member_id=? AND member_user_id=? AND consent_granted=1""",
                 (tenant_id, circle_id, member_id, member_user_id)).fetchone()
             if not member:
                 raise PermissionError("An active member-side consent grant is required to share location.")
-            previous_location = self._open_location(member["location_envelope"])
+            previous_expiry = member["location_expires_at"]
+            if previous_expiry is not None and previous_expiry <= now:
+                previous_location = None
+                db.execute(
+                    "UPDATE circle_members SET location_envelope=NULL,location_expires_at=NULL "
+                    "WHERE tenant_id=? AND circle_id=? AND member_id=?",
+                    (tenant_id, circle_id, member_id),
+                )
+            else:
+                previous_location = self._open_location(member["location_envelope"])
             current_location = {
                 "lat": lat, "lon": lon, "city": city, "battery_pct": battery_pct,
                 "sos_active": sos_active, "updated_at": now,
