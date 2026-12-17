@@ -299,6 +299,73 @@ export async function setupGmailWatch(ownerId: string): Promise<{ historyId: str
 }
 
 export function registerGmailOAuthRoutes(app: Express) {
+  app.post("/api/gmail/pubsub", pushLimit, async (request: Request, response: Response) => {
+    response.setHeader("Cache-Control", "no-store");
+    const contentLength = Number(request.headers["content-length"] || 0);
+    if (contentLength > MAX_PUSH_BYTES) return response.status(413).json({ error: "Pub/Sub payload too large." });
+    if (!process.env.BUDDY_GMAIL_PUBSUB_SUBSCRIPTION ||
+        !process.env.BUDDY_GMAIL_PUBSUB_AUDIENCE ||
+        !process.env.BUDDY_GMAIL_PUBSUB_SERVICE_ACCOUNT_EMAIL) {
+      return response.status(503).json({ error: "Gmail Pub/Sub authentication is not configured." });
+    }
+    const authorization = request.headers.authorization || "";
+    const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+    if (!token) return response.status(401).json({ error: "Google Pub/Sub bearer identity is required." });
+    try {
+      await verifyGooglePushJwt(token);
+    } catch {
+      return response.status(401).json({ error: "Google Pub/Sub identity could not be verified." });
+    }
+    const envelope = request.body as { subscription?: unknown; message?: { messageId?: unknown; data?: unknown } };
+    if (!envelope || typeof envelope !== "object" || Array.isArray(envelope)) {
+      return response.status(400).json({ error: "Invalid Pub/Sub envelope." });
+    }
+    if (envelope.subscription !== process.env.BUDDY_GMAIL_PUBSUB_SUBSCRIPTION) {
+      return response.status(403).json({ error: "Unexpected Pub/Sub subscription." });
+    }
+    const message = envelope.message;
+    if (!message || typeof message.messageId !== "string" ||
+        !/^[A-Za-z0-9_-]{1,256}$/.test(message.messageId) ||
+        typeof message.data !== "string" || message.data.length > 12_000 ||
+        !/^[A-Za-z0-9+/]+={0,2}$/.test(message.data)) {
+      return response.status(400).json({ error: "Invalid Pub/Sub message." });
+    }
+    let notification: { emailAddress?: unknown; historyId?: unknown };
+    try {
+      notification = JSON.parse(Buffer.from(message.data, "base64").toString("utf8")) as { emailAddress?: unknown; historyId?: unknown };
+    } catch {
+      return response.status(400).json({ error: "Invalid Gmail notification payload." });
+    }
+    if (typeof notification.emailAddress !== "string" ||
+        typeof notification.historyId !== "string" ||
+        !/^[0-9]{1,32}$/.test(notification.historyId)) {
+      return response.status(400).json({ error: "Invalid Gmail notification identity or history cursor." });
+    }
+    let key: string;
+    try {
+      key = mailboxKey(notification.emailAddress);
+    } catch {
+      return response.status(400).json({ error: "Invalid Gmail mailbox identity." });
+    }
+    try {
+      const accepted = await withGmailService("gmail_pubsub_ingress", async (tx) => {
+        const state = await tx.execute(sql`SELECT owner_id FROM buddy_gmail_sync_state
+          WHERE mailbox_key = ${key} LIMIT 1`);
+        const owner = resultRows(state as QueryResult<{ owner_id: string }>)[0];
+        if (!owner) return false;
+        await tx.execute(sql`INSERT INTO buddy_gmail_sync_notifications
+          (owner_id, mailbox_key, notification_id, lease_expires_at)
+          VALUES (${owner.owner_id}, ${key}, ${message.messageId}, NOW())
+          ON CONFLICT (owner_id, mailbox_key, notification_id) DO NOTHING`);
+        return true;
+      });
+      if (!accepted) return response.status(202).json({ accepted: false, reason: "No active Gmail sync state for mailbox." });
+      return response.status(204).end();
+    } catch {
+      return response.status(503).json({ error: "Gmail notification could not be durably queued." });
+    }
+  });
+
   app.get("/api/gmail/connection", apiLimit, async (request, response) => {
     const identity = getAuthenticatedOAuthIdentity(request);
     if (!identity) return response.status(401).json({ error: "Authentication required." });
