@@ -20,7 +20,7 @@ import urllib.request
 import uuid
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Mapping
 
 from buddy.world.data_quality import assess_observation, summarize_observation_quality
 
@@ -144,8 +144,8 @@ class BuddyGlobalIntelligenceHub:
         db_path: str | Path = DEFAULT_DB,
         *,
         json_fetcher: Callable[..., Any] = _http_json,
-        private_data_sealer: Callable[[dict[str, Any]], str] | None = None,
-        private_data_opener: Callable[[str], dict[str, Any]] | None = None,
+        private_data_sealer: Callable[[dict[str, Any], Mapping[str, str]], str] | None = None,
+        private_data_opener: Callable[[str, Mapping[str, str]], dict[str, Any]] | None = None,
         location_retention_days: int = 30,
     ) -> None:
         self.db_path = Path(db_path)
@@ -279,20 +279,20 @@ class BuddyGlobalIntelligenceHub:
             # They are purged rather than copied into the secure envelope table without a key.
             db.execute("DROP TABLE IF EXISTS trip_itineraries")
 
-    def _seal_private_data(self, payload: dict[str, Any]) -> str:
+    def _seal_private_data(self, payload: dict[str, Any], context: Mapping[str, str]) -> str:
         if not isinstance(payload, dict):
             raise GlobalHubError("Private payload must be an object.")
         if not callable(self._private_data_sealer) or not callable(self._private_data_opener):
             raise GlobalHubError("Private-data encryption is not configured; private persistence is disabled.")
         try:
-            envelope = self._private_data_sealer(payload)
+            envelope = self._private_data_sealer(payload, context)
         except Exception as exc:
             raise GlobalHubError("Private-data encryption failed; no private data was stored.") from exc
         if not isinstance(envelope, str) or not envelope.startswith("enc:v1:") or len(envelope) > 16_384:
             raise GlobalHubError("Private-data sealer must return a bounded enc:v1 authenticated envelope.")
         return envelope
 
-    def _open_private_data(self, envelope: str | None) -> dict[str, Any] | None:
+    def _open_private_data(self, envelope: str | None, context: Mapping[str, str]) -> dict[str, Any] | None:
         if envelope is None:
             return None
         if not isinstance(envelope, str) or not envelope.startswith("enc:v1:"):
@@ -300,21 +300,21 @@ class BuddyGlobalIntelligenceHub:
         if not callable(self._private_data_opener):
             raise GlobalHubError("Stored private data cannot be opened by the configured key provider.")
         try:
-            payload = self._private_data_opener(envelope)
+            payload = self._private_data_opener(envelope, context)
         except Exception as exc:
             raise GlobalHubError("Stored private-data authentication/decryption failed.") from exc
         if not isinstance(payload, dict):
             raise GlobalHubError("Decrypted private data has an invalid payload.")
         return payload
 
-    def _seal_location(self, payload: dict[str, Any]) -> str:
+    def _seal_location(self, payload: dict[str, Any], context: Mapping[str, str]) -> str:
         if "lat" not in payload or "lon" not in payload:
             raise GlobalHubError("Location payload must contain coordinates.")
         _coordinates(payload["lat"], payload["lon"])
-        return self._seal_private_data(payload)
+        return self._seal_private_data(payload, context)
 
-    def _open_location(self, envelope: str | None) -> dict[str, Any] | None:
-        payload = self._open_private_data(envelope)
+    def _open_location(self, envelope: str | None, context: Mapping[str, str]) -> dict[str, Any] | None:
+        payload = self._open_private_data(envelope, context)
         if payload is None:
             return None
         if "lat" not in payload or "lon" not in payload:
