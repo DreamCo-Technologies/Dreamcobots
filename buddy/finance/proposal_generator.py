@@ -186,7 +186,10 @@ class BuddyProposalGenerator:
                 "| Line item | Amount | Justification |",
                 "|---|---:|---|",
                 *[
-                    f"| {row['line_item']} | {_currency(row['amount_usd'])} | {row['justification']} |"
+                    (
+                    f"| {row['line_item']} | {_currency(row['amount_usd'])} | "
+                    f"{row['justification']} |"
+                )
                     for row in budget
                 ],
             ])
@@ -219,7 +222,10 @@ class BuddyProposalGenerator:
                 facts["monthly_net_cash_flow_usd"],
                 "monthly_net_cash_flow_usd",
             )
-            debt_service = _money(facts["monthly_debt_service_usd"], "monthly_debt_service_usd")
+            debt_service = _money(
+                facts["monthly_debt_service_usd"],
+                "monthly_debt_service_usd",
+            )
             injection = _money(facts["owner_injection_usd"], "owner_injection_usd")
             if amount <= 0:
                 raise ValueError("requested_amount_usd must be greater than zero")
@@ -274,7 +280,10 @@ class BuddyProposalGenerator:
                 "| Milestone | Due condition | Amount |",
                 "|---|---|---:|",
                 *[
-                    f"| {row['name']} | {row['due_condition']} | {_currency(row['amount_usd'])} |"
+                    (
+                        f"| {row['name']} | {row['due_condition']} | "
+                        f"{_currency(row['amount_usd'])} |"
+                    )
                     for row in milestones
                 ],
             ])
@@ -285,7 +294,9 @@ class BuddyProposalGenerator:
                 "Project": facts["project_title"],
             }
             if kind == "govcon_sow":
-                party_details["Solicitation or award ID"] = facts["solicitation_or_award_id"]
+                party_details["Solicitation or award ID"] = facts[
+                    "solicitation_or_award_id"
+                ]
                 party_details["Contract vehicle"] = facts["contract_vehicle"]
             sections = [
                 ("Parties and procurement context", party_details),
