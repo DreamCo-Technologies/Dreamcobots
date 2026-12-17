@@ -2,7 +2,7 @@ import express from 'express';
 import { mkdir, access, readFile, writeFile, rename, unlink } from 'node:fs/promises';
 import crypto, { randomUUID } from 'node:crypto';
 import { checkPaymentLedgerReadiness, checkStripeWebhookReadiness, listVerifiedSettledReceipts, acquireMoneyOsWorkerLease, verifyMoneyOsWorkerLease, closePaymentLedgerPool } from './payment-reconciliation.js';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listOpportunities, runDiscovery } from './opportunity-engine.js';
 import { runOpportunityBridge } from './opportunity-bridge.js';
@@ -120,8 +120,19 @@ app.get('/health', (_req, res) => res.json({ ok: true, service: 'dreamco-money-o
 app.get('/ready', async (_req, res) => {
   const blockers = [];
   if (process.env.NODE_ENV === 'production' && (!process.env.MONEY_OS_API_TOKEN || Buffer.byteLength(process.env.MONEY_OS_API_TOKEN, 'utf8') < 32)) blockers.push('MONEY_OS_API_TOKEN must be configured with at least 32 bytes');
-  if (process.env.NODE_ENV === 'production' && !process.env.MONEY_OS_PERSISTENT_DATA_DIR) blockers.push('MONEY_OS_PERSISTENT_DATA_DIR must point to a persistent writable volume');
-  if (process.env.NODE_ENV === 'production' && !process.env.MONEY_OS_WORKER_ENABLED) blockers.push('MONEY_OS_WORKER_ENABLED must be true for continuous discovery');
+  if (process.env.NODE_ENV === 'production') {
+    if (!process.env.MONEY_OS_PERSISTENT_DATA_DIR || !isAbsolute(process.env.MONEY_OS_PERSISTENT_DATA_DIR)) {
+      blockers.push('MONEY_OS_PERSISTENT_DATA_DIR must be an absolute path on a persistent writable volume');
+    } else {
+      try {
+        await mkdir(DATA_DIR, { recursive: true });
+        const probe = join(DATA_DIR, '.money-os-ready-' + process.pid + '-' + randomUUID());
+        await writeFile(probe, 'ok', { flag: 'wx', mode: 0o600 });
+        await unlink(probe);
+      } catch { blockers.push('MONEY OS persistent data volume is not writable'); }
+    }
+  }
+  if (process.env.NODE_ENV === 'production' && process.env.MONEY_OS_WORKER_ENABLED !== 'true') blockers.push('MONEY_OS_WORKER_ENABLED must be true for continuous discovery');
   if (process.env.NODE_ENV === 'production' && state.workerEnabled) {
     try {
       state.workerLeaseAcquired = state.workerLeaseAcquired
