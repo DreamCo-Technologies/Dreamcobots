@@ -25,7 +25,7 @@ class OpportunityBridgeTests(unittest.TestCase):
         }
         result = handle({"operation": "evaluate_opportunity", "card": card})
         self.assertTrue(result["ok"])
-        self.assertNotEqual(result["result"]["status"], "revenue_verified")
+        self.assertEqual(result["result"]["status"], "signal")
         self.assertEqual(result["result"]["validation_evidence"]["verified_paid_customer_count"], 0)
         self.assertEqual(result["result"]["autonomy_level"], "supervised")
 
