@@ -210,7 +210,7 @@ app.get('/api/opportunities', requireApiAuth, rateLimit, async (req, res, next) 
     const expired = item => {
       if (item.status === 'closed') return true;
       if (!item.deadline || item.deadline === 'rolling') return false;
-      if (/^\\d{4}-\\d{2}-\\d{2}$/.test(item.deadline)) return item.deadline < todayEastern;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(item.deadline)) return item.deadline < todayEastern;
       const deadlineMs = Date.parse(item.deadline);
       return !Number.isFinite(deadlineMs) || deadlineMs < now;
     };
