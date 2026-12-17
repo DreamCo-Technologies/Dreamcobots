@@ -27,12 +27,15 @@ def discover_resources(*,need:str,state_code:str|None=None,jurisdiction_id:str|N
     if state_code is not None and (not isinstance(state_code,str) or len(state_code)!=2 or not state_code.isalpha()): raise ValueError("state_code must be a two-letter code")
     if jurisdiction_id is not None and (not isinstance(jurisdiction_id,str) or not 3<=len(jurisdiction_id)<=128): raise ValueError("invalid jurisdiction_id")
     if isinstance(limit,bool) or not isinstance(limit,int) or not 1<=limit<=100: raise ValueError("limit must be 1-100")
-    key=need.strip().lower().replace(" ","_"); lanes=DOMAIN_LANES.get(key,DOMAIN_LANES["general"]); state=state_code.upper() if state_code else None
+    raw_key=need.strip().lower().replace(" ","_")
+    aliases={"rent":"housing","rental_assistance":"housing","homelessness":"housing","food_assistance":"food","foodshare":"food","energy":"utilities","utility_bill":"utilities","medical":"healthcare","health":"healthcare","health_insurance":"healthcare","job":"employment","jobs":"employment","career":"employment","tuition":"education","scholarship":"education","student_aid":"education","child_care":"childcare","senior":"seniors","elder":"seniors","lawyer":"legal_aid","legal":"legal_aid","crisis":"emergency","startup":"small_business","business":"small_business","farm":"agriculture","patent":"inventor","credit_repair":"credit","car":"transportation","transport":"transportation","fema":"disaster","storm":"disaster"}
+    key=aliases.get(raw_key,raw_key); lanes=DOMAIN_LANES.get(key,DOMAIN_LANES["general"]); state=state_code.upper() if state_code else None
     matches=[]
     for row in load_source_catalog(source_file):
         if row.get("lane") not in lanes: continue
         row_state=row.get("state_code"); jurisdictions=row.get("jurisdiction_ids",[])
         if state and row_state and row_state.upper()!=state: continue
+        if state and row.get("scope") in {"city","county","local"} and not row_state: continue
         if jurisdiction_id and jurisdictions and jurisdiction_id not in jurisdictions: continue
         if jurisdiction_id and not jurisdictions and row.get("scope") in {"city","county","local"}: continue
         matches.append({**row,"availability":"not_live_verified","eligibility_determined":False,"verification_required":True})
