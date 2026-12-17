@@ -27,7 +27,9 @@ inference around the existing DreamCo governed runtime.
 - Meeting transcript processing requires explicit participant consent. Extracted follow-ups are drafts and are never sent automatically.
 - Notification channels must be explicitly registered and policy-approved. The gateway reports channel acceptance, not proof that a human read a message.
 - Local model URLs must be HTTP loopback addresses. This router never routes to paid providers and never falls back to the internet.
-- Desktop actions default to dry-run. Coordinates are valid only for the last observed active window. Focus changes invalidate the plan. Every non-dry-run action requires backend verification.
+- Desktop actions default to dry-run. Coordinates are valid only for the last observed active window. Focus changes invalidate the plan. Every non-dry-run action is delegated to the canonical `MasterFrontierEngine`; a boolean supplied by a caller is never treated as approval.
+- Screen frames are passed to a deep planner only when the host explicitly attests that planner is local. Remote vision planning is blocked by default.
+- Verified desktop trajectories reuse `buddy.learning.engineering_action_trace`; they are recorded only after explicit learning opt-in, a signed execution receipt, permission/rights/privacy review, an independent holdout ID and a correct independent reviewer label. Screenshots and typed text are not stored. Recording is separate from dataset export and weight training.
 - Emergency interruption is cooperative inside the Python process. The native host must additionally bind an OS-level stop hotkey and ensure the capture/action loop honors it.
 
 ## Worker lifecycle and cancellation semantics
@@ -48,7 +50,9 @@ masking, secure input exclusions, focus identity and immediate stop behavior. A 
 or incomplete backend fails closed.
 
 The same separation applies to voice capture and meeting providers: the host must supply
-consented audio/transcript streams. The repository module consumes bounded transcript
+consented audio/transcript streams. The existing `buddy_os/server/duplex_gateway.py`
+is a consent-aware JSON control channel, not a media transport; it explicitly reports
+`NOT_IMPLEMENTED` for media. The repository module consumes bounded transcript
 text; it does not claim a live Zoom, Google Meet or Microsoft Teams OAuth integration.
 
 The local router supports actual Ollama `/api/chat` and OpenAI-compatible local
