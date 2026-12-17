@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       mode: {description: "quick, standard, or maximum", required: false, default: "standard"}
-permissions: {contents: read, issues: write, actions: read}
+permissions: {contents: read, actions: read}
 concurrency:
   group: "run-everything-now-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && 'manual' || 'automatic' }}"
   cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
@@ -14,7 +14,7 @@ jobs:
     env: {DREAMCO_DISABLE_AUTO_SYNC: "1"}
     steps:
       - uses: actions/checkout@v7
-        with: {fetch-depth: 2}
+        with: {fetch-depth: 2, persist-credentials: false}
       - uses: actions/setup-node@v7
         with: {node-version: 22, cache: npm}
       - uses: actions/setup-python@v7
@@ -83,24 +83,15 @@ jobs:
           live=load('config/generated/live-user-testing-readiness.json')
           if live: print(f"- Live-user stage: **{live['recommended_stage']}**")
           PY
-      - name: Open or update repair issue when failures exist
+      - name: Upload sanitized run summary for trusted issue publisher
         if: always()
-        env: {GH_TOKEN: "${{ github.token }}"}
-        run: |
-          python3 - <<'PY'
-          import json,os,subprocess
-          from pathlib import Path
-          p=Path('config/generated/run-everything-now-latest.json')
-          if not p.exists(): raise SystemExit(0)
-          d=json.loads(p.read_text())
-          if not d.get('failed'): raise SystemExit(0)
-          title='Run Everything Now: repair current main blockers'
-          body=['# Run Everything Now repair backlog','',f"Run: {os.environ.get('GITHUB_SERVER_URL')}/{os.environ.get('GITHUB_REPOSITORY')}/actions/runs/{os.environ.get('GITHUB_RUN_ID')}",f"Passed: {d['passed']}/{d['step_count']}",f"Failed: {d['failed']}",'']
-          for r in d['results']:
-              if r['exit_code']!=0: body += [f"## {r['name']}",'```text',(r['stderr_tail'] or r['stdout_tail'])[-2500:],'```','']
-          Path('tmp-run-all-issue.md').write_text('\n'.join(body)); q=subprocess.run(['gh','issue','list','--state','open','--search',title+' in:title','--json','number','--jq','.[0].number // empty'],capture_output=True,text=True); n=q.stdout.strip()
-          subprocess.run(['gh','issue','comment',n,'--body-file','tmp-run-all-issue.md'] if n else ['gh','issue','create','--title',title,'--body-file','tmp-run-all-issue.md'],check=False)
-          PY
+        uses: actions/upload-artifact@v7
+        with:
+          name: run-everything-now-summary-${{ github.run_id }}
+          path: config/generated/run-everything-now-latest.json
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Upload all evidence
         if: always()
         uses: actions/upload-artifact@v7
