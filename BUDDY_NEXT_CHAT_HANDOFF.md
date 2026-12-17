@@ -158,7 +158,7 @@ The existing enabled automation "Daily DreamCo Distillation & Repair" was update
 
 - Branch: `feat/buddy-proposal-documents-training-export-20261216-v2`
 - PR: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19632
-- Exact head at this handoff update: `873b0bd6b679845afc6a3d7c8daa9fb0b7536bca`
+- Exact head at this handoff update: `1a9df9b3a3193def535436b2276218e786b93243`
 - Base at branch creation: `84a97b5d1925f23c4c798b89d8c203c595b95c75`; fetch the live base before any future edits.
 - Added `buddy/finance/proposal_generator.py` for evidence-bound grant, SBA/business-loan summary, B2B SOW and GovCon SOW drafts. Missing facts block output; grant budgets and payment milestones must reconcile.
 - Added `buddy/advisory/document_builder.py` for NDA, MSA, SOW, SOP, deal teaser and lesson-plan Markdown/DOCX drafts. Markdown is canonical; DOCX tables render as text.
