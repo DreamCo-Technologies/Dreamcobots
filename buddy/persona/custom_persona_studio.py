@@ -97,6 +97,8 @@ class IdentityAssetBinding:
                     modality=self.modality,
                     purpose="persona",
                     operation="generate",
+                    synthetic_disclosure_provided=self.synthetic_disclosure_provided,
+                    attribution_included=self.attribution_included,
                 )
             except Exception as exc:
                 raise PersonaGovernanceError("CAP-11 consent authorization failed; asset binding denied.") from exc

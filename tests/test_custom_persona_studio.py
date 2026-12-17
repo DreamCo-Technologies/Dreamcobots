@@ -178,14 +178,20 @@ def test_cap11_adapter_pins_grant_and_modality():
     from buddy.server.persona_studio_api import consent_policy_authorizer
 
     class FakePolicyStore:
-        def authorize(self, **kwargs):
+        def authorize_for_binding(self, **kwargs):
+            self.last_kwargs = kwargs
             return {"consent_id": "grant-1", "modality": "voice", "owner_id": "friend-a"}
 
-    authorize = consent_policy_authorizer(FakePolicyStore())
+    store = FakePolicyStore()
+    authorize = consent_policy_authorizer(store)
     common = dict(tenant_id="tenant-a", authenticated_requester_id="user-a",
                   asset_id="voice-a", asset_owner_id="friend-a", consent_id="grant-1",
                   purpose="persona", operation="generate")
     assert authorize(**common, modality="voice") is True
+    assert store.last_kwargs == {
+        "tenant_id": "tenant-a", "authenticated_requester_id": "user-a",
+        "asset_id": "voice-a", "purpose": "persona", "operation": "generate",
+    }
     assert authorize(**common, modality="avatar") is False
     assert authorize(**{**common, "asset_owner_id": "attacker"}, modality="voice") is False
 
@@ -218,7 +224,7 @@ def test_detects_tampered_persona_record(tmp_path):
 
 
 def test_persona_family_binding_uses_real_cap11_owner_scope_and_revocation(tmp_path):
-    from media_studio.core.consent_policy import ConsentPolicyStore
+    from media_studio.core.consent_policy import ConsentPolicyError, ConsentPolicyStore
     from media_studio.rights.signing import LocalHmacSigner
     from buddy.server.persona_studio_api import consent_policy_authorizer
 
@@ -269,6 +275,20 @@ def test_persona_family_binding_uses_real_cap11_owner_scope_and_revocation(tmp_p
     )
     studio.save_persona(approved, principal)
     assert studio.get_persona("approved-friend", principal).voice_binding.asset_id == "friend-voice"
+
+    # Binding is not generation: the default consent still blocks output until
+    # the actual generation path supplies the required disclosure and attribution.
+    with pytest.raises(ConsentPolicyError, match="synthetic-media disclosure missing"):
+        consent_store.authorize(
+            tenant_id="tenant-a", authenticated_requester_id="user-a",
+            asset_id="friend-voice", purpose="persona", operation="generate",
+        )
+    generated = consent_store.authorize(
+        tenant_id="tenant-a", authenticated_requester_id="user-a",
+        asset_id="friend-voice", purpose="persona", operation="generate",
+        synthetic_disclosure_provided=True, attribution_included=True,
+    )
+    assert generated["consent_id"] == consent_id
 
     consent_store.revoke(
         tenant_id="tenant-a", authenticated_actor_id="friend-a", asset_id="friend-voice",
