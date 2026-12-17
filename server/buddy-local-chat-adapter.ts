@@ -82,8 +82,9 @@ export function resolveBuddyLocalModel(
     || !["", "/", "/v1"].includes(url.pathname.replace(/\/$/, ""))) {
     throw new BuddyLocalModelError("local_model_endpoint_not_loopback", "Local model inference is restricted to a loopback endpoint without embedded credentials, query strings, or fragments.");
   }
-  const baseUrl = rawBaseUrl.replace(/\/+$/, "");
-  return { baseUrl, modelId, revision, maxTokens: 2048, timeoutMs: 90_000 };
+  const baseUrl = url.origin + "/v1";
+  const tagsUrl = url.origin + "/api/tags";
+  return { baseUrl, modelId, revision, tagsUrl, maxTokens: 2048, timeoutMs: 90_000 };
 }
 
 function validateMessages(messages: BuddyLocalChatMessage[]): void {
@@ -254,10 +255,13 @@ export async function streamBuddyLocalChat(
       const { value, done } = await reader.read();
       if (done) break;
       buffer += decoder.decode(value, { stream: true });
-      const events = buffer.split("\n\n");
+      if (buffer.length > 2_000_000 || assistantText.length > 1_000_000) {
+        throw new BuddyLocalModelError("local_model_stream_too_large", "Local model stream exceeded the configured response limit.");
+      }
+      const events = buffer.split(/\r?\n\r?\n/);
       buffer = events.pop() || "";
       for (const event of events) {
-        const line = event.split("\n").find((part) => part.startsWith("data:"));
+        const line = event.split(/\r?\n/).find((part) => part.startsWith("data:"));
         if (!line) continue;
         const data = line.slice(5).trim();
         if (data === "[DONE]") { finished = true; streamFinished = true; break; }
