@@ -9,10 +9,9 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
 import math
-import statistics
-import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -143,7 +142,7 @@ def profile_csv(
     except UnicodeDecodeError as exc:
         raise DataQualityError("source CSV must be UTF-8") from exc
     try:
-        reader = csv.reader(text.splitlines(), strict=True)
+        reader = csv.reader(io.StringIO(text, newline=""), strict=True)
         header = next(reader, None)
         if not header:
             raise DataQualityError("CSV has no header")
@@ -160,6 +159,9 @@ def profile_csv(
             raise DataQualityError("contract references missing CSV columns: " + ", ".join(missing_columns))
         numeric_columns = set(contract.get("numeric_columns", [])) | set(contract.get("numeric_ranges", {}))
         explicit_sensitive = set(contract.get("sensitive_columns", []))
+        unknown_sensitive = sorted(explicit_sensitive - set(header))
+        if unknown_sensitive:
+            raise DataQualityError("contract references missing sensitive columns: " + ", ".join(unknown_sensitive))
         sensitive = {name for name in header if _sensitive(name, explicit_sensitive)}
         stats = {name: {"count": 0, "invalid": 0, "mean": 0.0, "m2": 0.0,
                         "min": None, "max": None, "range_violations": 0}
@@ -173,6 +175,7 @@ def profile_csv(
         row_count = 0
         freshness_values: list[datetime] = []
         freshness_invalid = 0
+        freshness_missing = 0
         ranges = contract.get("numeric_ranges", {})
         for row_number, row in enumerate(reader, start=2):
             if not row or (len(row) == 1 and not row[0].strip()):
@@ -223,11 +226,14 @@ def profile_csv(
                                or (bounds[1] is not None and number > bounds[1])):
                     item["range_violations"] += 1
             freshness_column = contract.get("freshness_column")
-            if freshness_column and not _is_missing(record[freshness_column]):
-                try:
-                    freshness_values.append(_parse_timestamp(record[freshness_column]))
-                except ValueError:
-                    freshness_invalid += 1
+            if freshness_column:
+                if _is_missing(record[freshness_column]):
+                    freshness_missing += 1
+                else:
+                    try:
+                        freshness_values.append(_parse_timestamp(record[freshness_column]))
+                    except ValueError:
+                        freshness_invalid += 1
     except (csv.Error, StopIteration) as exc:
         raise DataQualityError("CSV parsing failed") from exc
     if row_count == 0:
@@ -283,8 +289,8 @@ def profile_csv(
             age_days = (now - latest).total_seconds() / 86400
             max_age = contract["max_age_days"]
             add("freshness", round(age_days, 6), max_age,
-                age_days >= 0 and age_days <= max_age and freshness_invalid == 0,
-                f"Latest timestamp age in days; {freshness_invalid} invalid timestamps.")
+                age_days >= 0 and age_days <= max_age and freshness_invalid == 0 and freshness_missing == 0,
+                f"Latest timestamp age in days; {freshness_invalid} invalid and {freshness_missing} missing timestamps.")
         else:
             add("freshness", None, contract["max_age_days"], False, "No valid timestamps found.")
     if malformed_rows:
@@ -296,12 +302,15 @@ def profile_csv(
         warnings.append("Sensitive-looking columns were detected; cell values are never emitted.")
     if distinct_capped:
         warnings.append("Distinct counts are lower bounds for columns reaching the tracking cap.")
+    if evaluated_at:
+        evaluated_dt = _parse_timestamp(evaluated_at)
+    else:
+        evaluated_dt = datetime.now(timezone.utc)
     report = {
         "schema": REPORT_SCHEMA,
         "dataset_id": contract["dataset_id"],
         "status": "fail" if failed else "pass",
-        "evaluated_at": (datetime.fromisoformat(evaluated_at.replace("Z", "+00:00")).astimezone(timezone.utc).isoformat()
-                         if evaluated_at else datetime.now(timezone.utc).isoformat()),
+        "evaluated_at": evaluated_dt.isoformat(),
         "source": {"file_name": source.name, "size_bytes": size, "sha256": digest, "format": "csv"},
         "contract": {"schema": contract["schema"], "sha256": hashlib.sha256(
             json.dumps(contract, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()},
