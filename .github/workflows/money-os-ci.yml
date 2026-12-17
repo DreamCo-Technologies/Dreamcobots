@@ -31,5 +31,9 @@ jobs:
       - run: node --check src/server.js
       - run: node --check src/runner.js
       - run: npm test
-      - name: Test all Python opportunity, free-resource, and travel gates
-        run: PYTHONPATH=../.. python -m unittest discover -s ../../tests -p 'test_*.py' -v
+      - name: Test evidence-gated opportunity engine
+        run: PYTHONPATH=../.. python -m unittest discover -s ../../tests -p 'test_opportunity_engine.py' -v
+      - name: Test zero-trap free-resource verification
+        run: PYTHONPATH=../.. python -m unittest discover -s ../../tests -p 'test_free_resource_scout.py' -v
+      - name: Test travel quote and package gates
+        run: PYTHONPATH=../.. python -m unittest discover -s ../../tests -p 'test_travel_savings.py' -v
