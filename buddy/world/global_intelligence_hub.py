@@ -317,12 +317,18 @@ class BuddyGlobalIntelligenceHub:
         address = item.get("address") or {}
         if not isinstance(address, dict):
             address = {}
+        try:
+            lat, lon = _coordinates(item.get("lat"), item.get("lon"))
+        except (TypeError, ValueError, GlobalHubError):
+            result = {"found": False, "query": query, "source": "OpenStreetMap Nominatim"}
+            self._cache_put(key, result, 1)
+            return result
         result = {
-            "found": True, "query": query, "display_name": item.get("display_name", query),
-            "city": address.get("city") or address.get("town") or address.get("village") or address.get("county", ""),
-            "state": address.get("state", ""), "country": address.get("country", ""),
-            "country_code": str(address.get("country_code", "")).upper(),
-            "lat": float(item["lat"]), "lon": float(item["lon"]),
+            "found": True, "query": query, "display_name": str(item.get("display_name", query))[:500],
+            "city": str(address.get("city") or address.get("town") or address.get("village") or address.get("county", ""))[:200],
+            "state": str(address.get("state", ""))[:200], "country": str(address.get("country", ""))[:200],
+            "country_code": str(address.get("country_code", "")).upper()[:2],
+            "lat": lat, "lon": lon,
             "source": "OpenStreetMap Nominatim",
         }
         self._cache_put(key, result, 168)
