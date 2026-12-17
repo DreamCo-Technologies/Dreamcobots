@@ -437,6 +437,17 @@ class DesktopEngineTests(unittest.TestCase):
         self.assertEqual(action.kind, "click")
         self.assertEqual(brain, "deep_vision")
 
+
+    def test_desktop_require_approval_needs_signed_record(self):
+        engine = BuddyDesktopEngine(self.backend, policy=lambda *_: "REQUIRE_APPROVAL",
+                                    governed_engine=self.governed)
+        engine.observe()
+        with self.assertRaises(DesktopBlocked):
+            engine.execute(DesktopAction("click", x=10, y=10), dry_run=False)
+        result = engine.execute(DesktopAction("click", x=10, y=10), dry_run=False,
+                                approval_record={"signed": "approval"})
+        self.assertEqual(result["status"], "verified")
+
     def test_live_action_requires_canonical_governed_engine(self):
         engine = BuddyDesktopEngine(self.backend, policy=lambda *_: "AUTO_ALLOW")
         engine.observe()
