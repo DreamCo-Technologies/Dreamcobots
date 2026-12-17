@@ -139,7 +139,10 @@ class BuddyDocumentBuilder:
         }[kind]
         disclosure = DISCLOSURES.get(
             kind,
-            "This is a working document prepared from supplied facts and requires owner review.",
+            (
+                "This is a working document prepared from supplied facts "
+                "and requires owner review."
+            ),
         )
         markdown = [f"# {title}", "", f"> {disclosure}", ""]
         if jurisdiction:
@@ -159,11 +162,17 @@ class BuddyDocumentBuilder:
         ])
         if kind in {"nda", "msa", "sow"}:
             markdown.append(
-                "- This draft does not create an attorney-client relationship or legal representation."
+                (
+                    "- This draft does not create an attorney-client "
+                    "relationship or legal representation."
+                )
             )
         if kind == "deal_teaser":
             markdown.append(
-                "- No offer, solicitation, valuation opinion, brokerage service or securities recommendation is made."
+                (
+                    "- No offer, solicitation, valuation opinion, brokerage "
+                    "service or securities recommendation is made."
+                )
             )
 
         document_id = uuid4().hex
@@ -207,7 +216,8 @@ def render_docx_bytes(markdown: str) -> bytes:
 
     document_xml = (
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/'
+        '2006/main>'
         "<w:body>"
         + "".join(paragraphs)
         + '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/>'
@@ -218,17 +228,21 @@ def render_docx_bytes(markdown: str) -> bytes:
     content_types = (
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package/'
+        'relationships+xml"/>'
         '<Default Extension="xml" ContentType="application/xml"/>'
         '<Override PartName="/word/document.xml" '
-        'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+        'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.'
+        'document.main+xml"/>'
         "</Types>"
     )
     relationships = (
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/'
+        '2006/relationships>'
         '<Relationship Id="rId1" '
-        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" '
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/'
+        'officeDocument" '
         'Target="word/document.xml"/>'
         "</Relationships>"
     )
