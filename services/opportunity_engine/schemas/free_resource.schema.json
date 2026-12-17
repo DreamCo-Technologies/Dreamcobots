@@ -20,7 +20,8 @@
     "last_checked_at",
     "use_case_tags",
     "resolved_url",
-    "http_status"
+    "http_status",
+    "terms_reviewed_at"
   ],
   "properties": {
     "resource_id": {
@@ -169,6 +170,10 @@
       "type": "integer",
       "minimum": 200,
       "maximum": 299
+    },
+    "terms_reviewed_at": {
+      "type": "string",
+      "format": "date-time"
     }
   }
 }
