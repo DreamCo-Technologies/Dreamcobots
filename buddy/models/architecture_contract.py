@@ -20,6 +20,8 @@ def count_parameters(architecture: dict[str, Any]) -> int:
     heads = values["attention_heads"]
     if hidden % heads or (hidden // heads) % 2:
         raise ValueError("hidden_size / attention_heads must be an even RoPE head dimension")
+    if architecture.get("key_value_heads") != heads:
+        raise ValueError("parameter formula requires full multi-head attention with key_value_heads == attention_heads")
     if architecture.get("tie_word_embeddings") is not True:
         raise ValueError("parameter formula requires tied input/output embeddings")
     if architecture.get("attention_bias") is not False or architecture.get("mlp_bias") is not False:
