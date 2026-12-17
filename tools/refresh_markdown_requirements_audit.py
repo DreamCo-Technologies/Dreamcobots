@@ -173,9 +173,13 @@ def main(argv: list[str] | None = None) -> int:
     head = git("rev-parse", "HEAD")
     actual = tracked_markdown()
     fingerprint = inventory_fingerprint(actual)
-    commit_date = git("show", "-s", "--format=%cs", "HEAD")
+    # Snapshot commits themselves must not invalidate their own review receipts.
+    # Anchor invalidation metadata to the latest commit that changed tracked
+    # Markdown, not the current HEAD that contains the generated JSON snapshots.
+    source_revision = git("log", "-1", "--format=%H", "HEAD", "--", "*.md", "*.mdx") or head
+    commit_date = git("show", "-s", "--format=%cs", source_revision)
     generated_at = commit_date if manifest.get("source_tree_sha") != fingerprint else manifest.get("generated_at", commit_date)
-    payload = serialize(reconcile(manifest, actual, fingerprint, head, generated_at))
+    payload = serialize(reconcile(manifest, actual, fingerprint, source_revision, generated_at))
     stale = []
     for output in (SOURCE, PAGES):
         if args.check:
