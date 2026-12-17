@@ -30,9 +30,14 @@ incident family where appropriate to prevent leakage. This compiler does not
 invent a holdout score or claim mastery.
 
 ## 120-target architecture
-Each record has target_model_ids. Empty means shared curriculum material is not
-assigned to a target. A separately reviewed mapping is needed for the 65
-MasterBots and 55 Domain Models. Assignment does not imply training or evaluation.
+The compiler reads and validates the canonical 65-entry MasterBot registry and
+55-entry independent Domain Model registry, then records their IDs, source
+hashes, model-status counts, and exact 45,038,208-parameter Domain Model target
+in the receipt. It does not turn inventory into training examples. Each SFT
+record has target_model_ids; empty means shared curriculum material is not
+assigned to a target. A separately reviewed mapping is needed for assignment.
+Registry status such as SPECIFIED_NOT_TRAINED remains authoritative; no registry
+audit implies training, checkpoint creation, or evaluation.
 
 ## CI
 The workflow is read-only for repository contents. It validates and uploads
