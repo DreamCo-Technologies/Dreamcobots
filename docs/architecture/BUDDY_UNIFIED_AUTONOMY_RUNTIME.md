@@ -21,7 +21,7 @@ inference around the existing DreamCo governed runtime.
 
 - All queue records are scoped to an owner. Idempotency is unique per owner.
 - Workers must own the active lease to heartbeat, finish or fail a task.
-- Policy is checked both when a task is enqueued and immediately before execution.
+- Policy is checked both when a task is enqueued and immediately before execution. A policy upgrade to `REQUIRE_APPROVAL` returns the running task to the approval queue; a `BLOCK` decision terminates dispatch. Workers receive the task's stable idempotency key so downstream adapters can prevent duplicate effects.
 - `BLOCK` is terminal; `REQUIRE_APPROVAL` does not become executable until the owner approves it.
 - A queue entry is not authority to perform external effects. External actions still pass through the canonical `MasterFrontierEngine` and its signed, scoped, one-use approval records.
 - Bot IDs and capabilities must be supplied from the canonical registry by the host. This module does not invent division or bot identities.
