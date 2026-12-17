@@ -873,27 +873,32 @@
     let buffer = '';
     let receipt = null;
     let doneEvent = false;
-    while (true) {
-      const { value, done } = await reader.read();
-      buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
-      const events = buffer.split(/\r?\n\r?\n/);
-      buffer = events.pop() || '';
-      for (const event of events) {
-        const line = event.split(/\r?\n/).find((part) => part.startsWith('data:'));
-        if (!line) continue;
-        let payload;
-        try { payload = JSON.parse(line.slice(5).trim()); } catch (_) { continue; }
-        if (payload.type === 'delta' && typeof payload.content === 'string') message.append(payload.content);
-        if (payload.type === 'done') {
-          doneEvent = true;
-          receipt = payload.modelReceipt || null;
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
+        const events = buffer.split(/\r?\n\r?\n/);
+        buffer = events.pop() || '';
+        for (const event of events) {
+          const line = event.split(/\r?\n/).find((part) => part.startsWith('data:'));
+          if (!line) continue;
+          let payload;
+          try { payload = JSON.parse(line.slice(5).trim()); } catch (_) { continue; }
+          if (payload.type === 'delta' && typeof payload.content === 'string') message.append(payload.content);
+          if (payload.type === 'done') {
+            doneEvent = true;
+            receipt = payload.modelReceipt || null;
+          }
+          if (payload.type === 'error') {
+            if (!message.getText()) message.remove();
+            throw new Error(payload.error || payload.code || 'Buddy model stream failed.');
+          }
         }
-        if (payload.type === 'error') {
-          if (!message.getText()) message.remove();
-          throw new Error(payload.error || payload.code || 'Buddy model stream failed.');
-        }
+        if (done) break;
       }
-      if (done) break;
+    } catch (error) {
+      if (!message.getText()) message.remove();
+      throw error;
     }
     if (!doneEvent || !message.getText().trim()) {
       message.remove();
