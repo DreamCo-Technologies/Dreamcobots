@@ -1010,7 +1010,7 @@
     premiumPanel.hidden = free;
     if (free) premiumApproval.checked = false;
     routeStatus.textContent = free
-      ? 'Free mode is on. Buddy will not call a paid model.'
+      ? 'Local-only route. A configured loopback model is required; no paid fallback is available.'
       : 'Frontier chat is not connected. No paid provider will be called from this chat.';
     input.focus();
   }
@@ -1759,7 +1759,7 @@
   if (prompt) input.value = prompt;
   if (params.get('preferences') === '1') boundaryOpen.click();
   if (index.summary.profiles) {
-    routeStatus.textContent = `Ready to route across ${Number(index.summary.profiles).toLocaleString()} verified specialists in free mode.`;
+    routeStatus.textContent = `Ready to route across ${Number(index.summary.profiles).toLocaleString()} verified specialists in local-only mode.`;
   }
   const pagesPreviewNotice = document.getElementById('buddy-pages-preview-notice');
   if (pagesPreviewNotice && location.hostname.endsWith('github.io')) pagesPreviewNotice.hidden = false;
