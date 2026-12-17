@@ -47,6 +47,7 @@ jobs:
             exit 0
           fi
           ruff check "${files[@]}"
+          ruff format --diff "${files[@]}" || true
           ruff format --check "${files[@]}"
           black --check --diff "${files[@]}"
 
