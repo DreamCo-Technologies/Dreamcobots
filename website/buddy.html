@@ -60,7 +60,7 @@
       <a class="buddy-header-link" href="success.html">Success</a>
       <button id="local-open" class="buddy-header-link" type="button">This laptop</button>
       <a class="buddy-header-link" href="https://github.com/DreamCo-Technologies/Dreamcobots" target="_blank" rel="noopener">GitHub</a>
-      <a class="buddy-header-link" href="buddy.html">New chat</a>
+      <a class="buddy-header-link" href="buddy.html?new=1">New chat</a>
       <details class="buddy-explore-menu">
         <summary>Explore</summary>
         <nav class="plan-desks" aria-label="Buddy tools">
@@ -242,12 +242,12 @@
         <label>Provider
           <select id="premium-provider"></select>
         </label>
-        <label>Model ID <span>(optional)</span>
+        <label>Requested model ID <span>(not executed)</span>
           <input id="premium-model-id" placeholder="Auto-pick for this task" autocomplete="off" />
         </label>
         <label class="buddy-premium-approval">
           <input id="premium-approval" type="checkbox" />
-          <span>Allow this paid provider for this message only.</span>
+          <span>Paid provider execution is disabled until its adapter, exact price, and budget gates are verified.</span>
         </label>
         <button id="premium-back" type="button">Back to free</button>
       </div>
