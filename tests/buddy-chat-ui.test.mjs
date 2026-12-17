@@ -36,7 +36,7 @@ test('assistant responses render safe Markdown and fenced code without HTML inje
   const renderer = script.slice(start, end);
   assert.match(renderer, /document\.createTextNode/);
   assert.match(renderer, /highlightBuddyCode\(code, codeLines\.join/);
-  assert.match(script, /buddy-code-token-keyword/);
+  assert.match(script, /buddy-code-token-\x27 \+ kind/);
   assert.doesNotMatch(renderer, /innerHTML/);
   assert.match(script, /finish\(\) \{ renderSafeMarkdown/);
 });
