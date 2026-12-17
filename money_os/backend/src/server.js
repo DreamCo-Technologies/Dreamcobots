@@ -1,7 +1,7 @@
 import express from 'express';
 import { mkdir, access, readFile, writeFile, rename, unlink } from 'node:fs/promises';
 import crypto, { randomUUID } from 'node:crypto';
-import { checkPaymentLedgerReadiness, listVerifiedSettledReceipts, acquireMoneyOsWorkerLease, closePaymentLedgerPool } from './payment-reconciliation.js';
+import { checkPaymentLedgerReadiness, checkStripeWebhookReadiness, listVerifiedSettledReceipts, acquireMoneyOsWorkerLease, closePaymentLedgerPool } from './payment-reconciliation.js';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listOpportunities, runDiscovery } from './opportunity-engine.js';
@@ -128,9 +128,12 @@ app.get('/ready', async (_req, res) => {
     await unlink(probe);
   } catch { blockers.push('Money OS data directory is not writable'); }
   let paymentLedger = { configured: false, ready: false, reason: 'DATABASE_URL is not configured' };
+  let stripeWebhook = { configured: false, ready: false, reason: 'Not checked outside production' };
   if (process.env.NODE_ENV === 'production') {
     paymentLedger = await checkPaymentLedgerReadiness();
     if (!paymentLedger.ready) blockers.push(paymentLedger.reason || 'DreamPayments settlement ledger is not ready');
+    stripeWebhook = await checkStripeWebhookReadiness();
+    if (!stripeWebhook.ready) blockers.push(stripeWebhook.reason || 'Stripe payment/refund webhook configuration is not ready');
   }
   let sourceReadiness = { enabled: 0, credentialed: 0, valid: false };
   try {
@@ -161,7 +164,7 @@ app.get('/ready', async (_req, res) => {
   } catch { blockers.push('Python opportunity evaluation bridge is unavailable'); }
   const travelReadiness = { live_supplier_adapters: false, quote_inputs: 'caller_supplied_estimates_only' };
   if (process.env.NODE_ENV === 'production') blockers.push('Live airline, hotel, transfer, and reprice supplier adapters are not implemented');
-  res.status(blockers.length ? 503 : 200).json({ ready: blockers.length === 0, blockers, payment_ledger: paymentLedger, source_readiness: sourceReadiness, resource_readiness: resourceReadiness, bridge_readiness: bridgeReadiness, travel_readiness: travelReadiness, ...state });
+  res.status(blockers.length ? 503 : 200).json({ ready: blockers.length === 0, blockers, payment_ledger: paymentLedger, stripe_webhook: stripeWebhook, source_readiness: sourceReadiness, resource_readiness: resourceReadiness, bridge_readiness: bridgeReadiness, travel_readiness: travelReadiness, ...state });
 });
 
 app.get('/api/opportunities', requireApiAuth, rateLimit, async (req, res, next) => {
