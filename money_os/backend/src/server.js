@@ -255,6 +255,7 @@ app.get('/api/opportunities', requireApiAuth, rateLimit, async (req, res, next) 
 
 app.post('/api/run', requireApiAuth, rateLimit, async (_req, res, next) => {
   try {
+    if (process.env.NODE_ENV === 'production' && !state.workerLeaseAcquired) return res.status(503).json({ error: 'This instance is not the active Money OS worker leader.' });
     const result = await executeScan();
     if (!result.accepted && result.status === 'already_running') return res.status(409).json(result);
     res.json(result);
@@ -293,6 +294,7 @@ app.get('/api/roles', requireApiAuth, rateLimit, async (_req, res, next) => {
 
 app.post('/api/opportunities/evaluate', requireApiAuth, rateLimit, async (req, res, next) => {
   try {
+    if (process.env.NODE_ENV === 'production' && !state.workerLeaseAcquired) return res.status(503).json({ error: 'This instance is not the active Money OS writer.' });
     const { card } = req.body || {};
     if (!card || typeof card !== 'object' || Array.isArray(card)) {
       return res.status(400).json({ error: 'card object is required' });
