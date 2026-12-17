@@ -341,7 +341,7 @@
 
   async function routePrompt(objective) {
     const fallback = localRoute(objective);
-    const staticPreview = location.hostname.endsWith('github.io') || location.hostname.endsWith('vercel.app') || location.port === '8765';
+    const staticPreview = location.hostname.endsWith('github.io') || location.port === '8765';
     if (!location.protocol.startsWith('http') || staticPreview) {
       return { ...fallback, previewOnly: true, providerCallExecuted: false };
     }
@@ -842,6 +842,11 @@
         throw new Error('Buddy returned an invalid conversation ID. No model was called.');
       }
       activeConversationId = conversation.id;
+      if (forceNew) {
+        const cleanUrl = new URL(location.href);
+        cleanUrl.searchParams.delete('new');
+        window.history.replaceState({}, '', cleanUrl.toString());
+      }
     }
     try { localStorage.setItem(conversationStorageKey, String(activeConversationId)); } catch (_) {}
     return activeConversationId;
