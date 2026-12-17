@@ -1,7 +1,8 @@
 import crypto from 'node:crypto';
 import express from 'express';
-import { mkdir, access, readFile, writeFile, rename } from 'node:fs/promises';
+import { mkdir, access, readFile, writeFile, rename, unlink } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
+import { checkPaymentLedgerReadiness, listVerifiedSettledReceipts, closePaymentLedgerPool } from './payment-reconciliation.js';
 import { dirname, join, resolve } from 'node:path';
 import { listOpportunities, runDiscovery } from './opportunity-engine.js';
 import { runOpportunityBridge } from './opportunity-bridge.js';
@@ -108,8 +109,23 @@ app.get('/ready', async (_req, res) => {
     const dataDir = resolve(process.env.MONEY_OS_PERSISTENT_DATA_DIR || 'money_os/data');
     await mkdir(dataDir, { recursive: true });
     await access(dataDir);
+    const probe = resolve(dataDir, '.money-os-write-probe-' + randomUUID());
+    await writeFile(probe, 'ok', { mode: 0o600 });
+    await unlink(probe);
   } catch { blockers.push('Money OS data directory is not writable'); }
-  res.status(blockers.length ? 503 : 200).json({ ready: blockers.length === 0, blockers, ...state });
+  let paymentLedger = { configured: false, ready: false, reason: 'DATABASE_URL is not configured' };
+  if (process.env.NODE_ENV === 'production') {
+    paymentLedger = await checkPaymentLedgerReadiness();
+    if (!paymentLedger.ready) blockers.push(paymentLedger.reason || 'DreamPayments settlement ledger is not ready');
+  }
+  let sourceReadiness = { enabled: 0, valid: false };
+  try {
+    const config = JSON.parse(await readFile(resolve(process.env.MONEY_OS_SOURCES_PATH || 'money_os/config/opportunity_sources.runtime.json'), 'utf8'));
+    sourceReadiness.enabled = Array.isArray(config.sources) ? config.sources.filter(source => source.enabled === true).length : 0;
+    sourceReadiness.valid = sourceReadiness.enabled > 0;
+  } catch { sourceReadiness.valid = false; }
+  if (process.env.NODE_ENV === 'production' && !sourceReadiness.valid) blockers.push('No approved live opportunity source is enabled');
+  res.status(blockers.length ? 503 : 200).json({ ready: blockers.length === 0, blockers, payment_ledger: paymentLedger, source_readiness: sourceReadiness, ...state });
 });
 
 app.get('/api/opportunities', requireApiAuth, rateLimit, async (req, res, next) => {
@@ -145,7 +161,8 @@ app.post('/api/opportunities/evaluate', requireApiAuth, rateLimit, async (req, r
     if (!card || typeof card !== 'object' || Array.isArray(card)) {
       return res.status(400).json({ error: 'card object is required' });
     }
-    const result = await runOpportunityBridge({ operation: 'evaluate_opportunity', card });
+    const trustedReceipts = await listVerifiedSettledReceipts(card.idea_id);
+    const result = await runOpportunityBridge({ operation: 'evaluate_opportunity', card, trusted_settled_payment_receipts: trustedReceipts });
     await saveEvaluation(result.result);
     res.json(result);
   } catch (error) { next(error); }
@@ -194,7 +211,7 @@ if (state.workerEnabled) {
 
 function shutdown(signal) {
   console.log('Money OS received ' + signal);
-  server.close(() => process.exit(0));
+  server.close(async () => { await closePaymentLedgerPool().catch(() => {}); process.exit(0); });
   setTimeout(() => process.exit(1), 10000).unref();
 }
 process.on('SIGTERM', () => shutdown('SIGTERM'));
