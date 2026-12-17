@@ -46,7 +46,9 @@ class RunEverythingNowTests(unittest.TestCase):
         self.assertEqual(names, module.CFG["daily_steps"])
         for required in (
             "engineering_scan_catalog",
-            "daily_engineering_scan",
+            "daily_reconciliation",
+            "branch_health_inventory",
+            "pr_continuity_audit",
             "bot_accounting",
             "connection_truth",
             "repository_connections",
