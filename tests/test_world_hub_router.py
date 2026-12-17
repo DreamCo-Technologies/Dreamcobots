@@ -122,6 +122,15 @@ def test_world_hub_router_reads_travel_plan_only_for_authenticated_owner(tmp_pat
     principal["value"] = AuthenticatedPrincipal(tenant_id="tenant-a", user_id="other-user")
     denied = client.get(f"/api/buddy/world/travel/{created['trip_id']}")
     assert denied.status_code == 404
+    denied_delete = client.delete(f"/api/buddy/world/travel/{created['trip_id']}")
+    assert denied_delete.status_code == 404
+
+    principal["value"] = AuthenticatedPrincipal(tenant_id="tenant-a", user_id="owner-a")
+    deleted = client.delete(f"/api/buddy/world/travel/{created['trip_id']}")
+    assert deleted.status_code == 200
+    assert deleted.json()["status"] == "deleted"
+    missing = client.get(f"/api/buddy/world/travel/{created['trip_id']}")
+    assert missing.status_code == 404
 
 
 def test_world_hub_router_rejects_unauthenticated_requests(tmp_path):
