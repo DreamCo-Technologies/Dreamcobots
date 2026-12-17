@@ -1,0 +1,126 @@
+import pytest
+
+from buddy.finance.proposal_generator import BuddyProposalGenerator
+
+
+def test_grant_proposal_blocks_missing_facts_without_inventing_content():
+    result = BuddyProposalGenerator().generate("grant", {"organization_name": "DreamCo"})
+    assert result["status"] == "blocked_missing_required_facts"
+    assert "program_name" in result["missing_fields"]
+    assert result["markdown"] is None
+    assert result["submission_performed"] is False
+
+
+def test_grant_proposal_requires_budget_to_reconcile():
+    facts = {
+        "organization_name": "Example Org",
+        "applicant_type": "nonprofit",
+        "jurisdiction": "Wisconsin",
+        "program_name": "Community Innovation Grant",
+        "project_title": "Digital Skills Access",
+        "problem_statement": "Applicant-supplied need statement.",
+        "target_population": "Adult learners in Rock County",
+        "activities": ["Deliver workshops", "Provide mentoring"],
+        "outcomes": ["Train 50 learners"],
+        "evaluation_method": "Pre/post skills assessment",
+        "timeline": "12 months",
+        "requested_amount_usd": 10000,
+        "budget_items": [
+            {
+                "line_item": "Training",
+                "amount_usd": 9000,
+                "justification": "Applicant budget evidence",
+            }
+        ],
+        "sustainability": "Applicant-supplied continuation plan",
+        "evidence_refs": ["file:approved-project-budget"],
+    }
+    with pytest.raises(ValueError, match="budget item total"):
+        BuddyProposalGenerator().generate("grant", facts)
+
+
+def test_grant_proposal_generates_a_reviewable_evidence_bound_draft():
+    facts = {
+        "organization_name": "Example Org",
+        "applicant_type": "nonprofit",
+        "jurisdiction": "Wisconsin",
+        "program_name": "Community Innovation Grant",
+        "project_title": "Digital Skills Access",
+        "problem_statement": "Applicant-supplied need statement.",
+        "target_population": "Adult learners in Rock County",
+        "activities": ["Deliver workshops", "Provide mentoring"],
+        "outcomes": ["Train 50 learners"],
+        "evaluation_method": "Pre/post skills assessment",
+        "timeline": "12 months",
+        "requested_amount_usd": 10000,
+        "budget_items": [
+            {
+                "line_item": "Training",
+                "amount_usd": 9000,
+                "justification": "Applicant budget evidence",
+            },
+            {
+                "line_item": "Materials",
+                "amount_usd": 1000,
+                "justification": "Applicant budget evidence",
+            },
+        ],
+        "sustainability": "Applicant-supplied continuation plan",
+        "evidence_refs": ["file:approved-project-budget"],
+    }
+    result = BuddyProposalGenerator().generate("grant", facts)
+    assert result["status"] == "draft_ready_for_human_review"
+    assert "USD 10,000.00" in result["markdown"]
+    assert result["evidence_status"] == "caller_supplied_not_independently_verified"
+    assert result["human_review_required"] is True
+    assert result["submission_performed"] is False
+
+
+def test_sba_summary_preserves_negative_cash_flow_and_flags_it():
+    facts = {
+        "organization_name": "Example LLC",
+        "applicant_type": "small_business",
+        "jurisdiction": "Wisconsin",
+        "project_title": "Equipment Purchase",
+        "requested_amount_usd": 50000,
+        "use_of_funds": ["Equipment"],
+        "repayment_source": "Operating cash flow",
+        "monthly_revenue_usd": 12000,
+        "monthly_net_cash_flow_usd": -500,
+        "monthly_debt_service_usd": 1000,
+        "collateral_description": "Applicant-described equipment",
+        "owner_injection_usd": 5000,
+        "business_history": "Three years, applicant supplied",
+        "evidence_refs": ["file:monthly-financials"],
+    }
+    result = BuddyProposalGenerator().generate("sba_loan", facts)
+    assert result["normalized_calculations"]["monthly_net_cash_flow_usd"] == -500
+    assert any("negative" in flag for flag in result["review_flags"])
+    assert "not an SBA eligibility determination" in result["review_flags"][-1]
+
+
+def test_sow_payment_milestones_must_equal_total_price():
+    facts = {
+        "buyer_name": "Buyer LLC",
+        "provider_name": "Provider LLC",
+        "jurisdiction": "Wisconsin",
+        "project_title": "Automation Services",
+        "scope": "Applicant-supplied scope",
+        "deliverables": ["Workflow A"],
+        "acceptance_criteria": ["Buyer signs acceptance"],
+        "timeline": "90 days",
+        "price_usd": 10000,
+        "payment_milestones": [
+            {
+                "name": "Start",
+                "due_condition": "Contract signature",
+                "amount_usd": 2000,
+            }
+        ],
+        "assumptions": ["Access provided by buyer"],
+        "exclusions": ["Hardware"],
+        "change_control": "Written change orders",
+        "evidence_refs": ["file:buyer-requirements"],
+    }
+    with pytest.raises(ValueError, match="milestone total"):
+        BuddyProposalGenerator().generate("b2b_sow", facts)
