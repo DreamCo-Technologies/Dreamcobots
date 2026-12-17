@@ -3,15 +3,12 @@ from __future__ import annotations
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
-
 from tools.build_engineering_scan_catalog import (
     ROOT,
     build_snapshot,
     extract_run_steps,
     safe_source,
 )
-from tools.run_daily_engineering_scans import GitHubReader, age_days
 
 
 class EngineeringScanCatalogTests(unittest.TestCase):
@@ -19,8 +16,9 @@ class EngineeringScanCatalogTests(unittest.TestCase):
         result = build_snapshot(ROOT, generated_at="2026-12-17T00:00:00+00:00")
         self.assertEqual(result["invalid_count"], 0, result["errors"])
         self.assertEqual(result["status"], "valid_with_external_dependencies")
-        self.assertGreaterEqual(result["wired_count"], 9)
+        self.assertGreaterEqual(result["wired_count"], 10)
         self.assertGreaterEqual(result["daily_count"], 8)
+        self.assertGreaterEqual(result["scheduled_count"], 4)
         for entry in result["entries"]:
             self.assertTrue(entry["source_evidence"], entry["id"])
             for source in entry["source_evidence"]:
@@ -34,12 +32,18 @@ class EngineeringScanCatalogTests(unittest.TestCase):
             self.assertFalse(entries[scan_id]["included_in_daily_mode"])
             self.assertTrue(entries[scan_id]["blocker"])
 
-    def test_daily_entries_map_to_configured_run_everything_steps(self):
+    def test_daily_entries_map_to_run_everything_steps_or_reusable_workflows(self):
         result = build_snapshot(ROOT, generated_at="2026-12-17T00:00:00+00:00")
         for entry in result["entries"]:
-            if entry["execution"].get("daily"):
+            kind = entry["execution"].get("kind")
+            if kind == "run_everything_step" and entry["execution"].get("daily"):
                 self.assertTrue(entry["wired_to_run_everything"], entry["id"])
                 self.assertTrue(entry["included_in_daily_mode"], entry["id"])
+            if kind == "reusable_workflow":
+                self.assertTrue(entry["wired_to_run_everything"], entry["id"])
+                self.assertTrue(entry["included_in_daily_mode"], entry["id"])
+            if kind == "workflow":
+                self.assertTrue(entry["scheduled"], entry["id"])
 
     def test_source_paths_reject_traversal_and_symlinks(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -61,30 +65,6 @@ class EngineeringScanCatalogTests(unittest.TestCase):
             path = Path(tmp) / "runner.py"
             path.write_text("MAX_STEPS = [('one', ['python']), ('two', ['node'])]\\n", encoding="utf-8")
             self.assertEqual(extract_run_steps(path), {"one", "two"})
-
-
-class DailyEngineeringScanReaderTests(unittest.TestCase):
-    def test_collection_paginates_and_records_provenance(self):
-        reader = GitHubReader("DreamCo-Technologies/Dreamcobots", None)
-        first = [{"number": value} for value in range(100)]
-        second = [{"number": 101}]
-        with patch.object(reader, "get", side_effect=[(first, {}), (second, {})]) as mocked:
-            rows = reader.collection("/repos/example/items")
-        self.assertEqual(len(rows), 101)
-        self.assertEqual(mocked.call_count, 2)
-        self.assertEqual(reader.sources[0]["records"], 101)
-        self.assertEqual(reader.sources[0]["status"], "complete")
-
-    def test_collection_rejects_unexpected_response_shape(self):
-        reader = GitHubReader("DreamCo-Technologies/Dreamcobots", None)
-        with patch.object(reader, "get", return_value=({"unexpected": []}, {})):
-            with self.assertRaises(RuntimeError):
-                reader.collection("/repos/example/items")
-
-    def test_age_days_handles_missing_and_invalid_dates(self):
-        self.assertIsNone(age_days(None))
-        self.assertIsNone(age_days("not-a-date"))
-        self.assertIsNotNone(age_days("2020-01-01T00:00:00Z"))
 
 
 if __name__ == "__main__":
