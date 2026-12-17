@@ -1,0 +1,35 @@
+name: Buddy Gmail Productivity Contracts
+on:
+  pull_request:
+    paths:
+      - "buddy/comms/**"
+      - "tests/test_gmail_productivity_engine.py"
+      - ".github/workflows/buddy-gmail-productivity.yml"
+      - "docs/BUDDY_GMAIL_PRODUCTIVITY_AND_OMNICHANNEL.md"
+  push:
+    branches: [main, feat/buddy-gmail-productivity-omnichannel-20261217]
+    paths:
+      - "buddy/comms/**"
+      - "tests/test_gmail_productivity_engine.py"
+      - ".github/workflows/buddy-gmail-productivity.yml"
+      - "docs/BUDDY_GMAIL_PRODUCTIVITY_AND_OMNICHANNEL.md"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: buddy-gmail-productivity-\${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  gmail-productivity-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: false
+      - name: Compile Gmail productivity worker
+        run: python -m compileall -q buddy/comms
+      - name: Run Gmail productivity safety tests
+        run: python -m unittest -v tests.test_gmail_productivity_engine
