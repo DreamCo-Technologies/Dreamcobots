@@ -259,3 +259,11 @@ The existing enabled automation "Daily DreamCo Distillation & Repair" was update
 - The curated registry now contains 83 records (version 1.7.0).
 - Added SAMHSA's official mental-health/substance-use helplines directory (including 988, Veterans Crisis Line and Disaster Distress), HealthCare.gov and Wisconsin BadgerCare Plus.
 - Added source-routing tests for healthcare and emergency needs. The sources provide information and referral/application paths, not clinical advice, eligibility determinations, enrollment or provider availability.
+
+
+### SBA program-specific funding knowledge — PR #19667
+
+- The capital taxonomy now explicitly names SBA 7(a), 504 and Microloan programs rather than collapsing them into an undifferentiated SBA loan.
+- It distinguishes 7(a) working-capital/ownership-change/mixed-use pathways, 504 fixed-asset and qualifying real-estate/equipment use, and Microloan smaller startup/growth uses.
+- It records key use restrictions: 504 generally excludes working capital/inventory; SBA Microloan proceeds cannot purchase real estate or refinance existing debt. The user is directed to current SBA program rules and participating lenders; no eligibility, amount or approval is inferred.
+- Added catalog regression assertions for those program distinctions.
