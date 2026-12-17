@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       max_prs:
-        description: "Maximum open PRs to inspect (1-80)"
+        description: "Maximum open PRs to inspect per batch (1-50)"
         required: false
-        default: "80"
+        default: "50"
         type: string
 
 concurrency:
@@ -71,7 +71,7 @@ jobs:
           BUDDY_HEALER_TOKEN: ${{ secrets.BUDDY_HEALER_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
-          LIMIT="${{ inputs.max_prs || '80' }}"
+          LIMIT="${{ inputs.max_prs || '50' }}"
           python scripts/buddy_pr_healer.py --limit "$LIMIT"
 
       - name: Upload batch receipt and distilled lesson evidence
