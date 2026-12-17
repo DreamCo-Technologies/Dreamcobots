@@ -115,7 +115,7 @@
         </select>
       </label>
       <label for="model-route-providers">Preferred providers (optional, comma-separated)
-        <input id="model-route-providers" type="text" maxlength="500" placeholder="Ollama, Mistral, DeepSeek, OpenAI" />
+        <input id="model-route-providers" type="text" maxlength="500" placeholder="Ollama, Mistral AI, DeepSeek, OpenAI" />
       </label>
       <label for="model-route-min-quality">Minimum verified quality floor
         <input id="model-route-min-quality" type="number" min="0" max="1" step="0.01" value="0.85" />
@@ -136,10 +136,10 @@
         <label for="model-priority-latency">Latency <input id="model-priority-latency" type="range" min="0" max="1" value="0.5" step="0.1" /></label>
         <label for="model-priority-privacy">Privacy <input id="model-priority-privacy" type="range" min="0" max="1" value="0.7" step="0.1" /></label>
       </div>
-      <label class="model-check"><input id="model-route-discovery" type="checkbox" checked /> Include official-catalog discovery lanes.</label>
+      <label class="model-check"><input id="model-route-discovery" type="checkbox" /> Include official-catalog discovery lanes.</label>
       <button class="btn btn-primary" type="submit">Build shortlist</button>
     </form>
-    <p id="model-route-preference-status" class="model-route-policy-note" aria-live="polite">Sign in to Buddy to save routing preferences privately to your account.</p>
+    <p id="model-route-preference-status" class="model-route-policy-note" aria-live="polite">Sign in to Buddy on the same-origin backend to save preferences privately; paid approval remains per request.</p>
     <p id="model-route-status" class="model-status" aria-live="polite">Describe a task to prepare a local routing comparison. A routing score measures metadata fit, not model quality.</p>
     <div id="model-route-results" class="model-route-results" hidden></div>
   </section>
