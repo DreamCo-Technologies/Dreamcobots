@@ -347,9 +347,29 @@ export function registerGmailOAuthRoutes(app: Express): void {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ error: "Authentication required" });
     try {
+      // Best-effort Google revocation; local credential deletion is authoritative even if Google is unreachable.
+      try {
+        const stored = await withOwner(identity.ownerId, async (client) => {
+          const result = await client.query(
+            "SELECT refresh_token_ciphertext, refresh_token_iv, refresh_token_tag FROM gmail_connections WHERE owner_id=$1",
+            [identity.ownerId],
+          );
+          return result.rows[0] ?? null;
+        });
+        if (stored) {
+          const refreshToken = decryptRefreshToken(identity.ownerId, stored);
+          await fetch("https://oauth2.googleapis.com/revoke", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams({ token: refreshToken }),
+            signal: AbortSignal.timeout(5_000),
+          }).catch(() => undefined);
+        }
+      } catch {
+        // Continue with local deletion even if revocation cannot be completed.
+      }
       await withOwner(identity.ownerId, async (client) => {
         await client.query("DELETE FROM gmail_connections WHERE owner_id=$1", [identity.ownerId]);
-        await client.query("DELETE FROM gmail_pubsub_events WHERE owner_id=$1", [identity.ownerId]);
       });
       return res.status(204).end();
     } catch {
