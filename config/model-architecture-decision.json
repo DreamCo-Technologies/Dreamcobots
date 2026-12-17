@@ -1,0 +1,50 @@
+{
+  "schema": "dreamco.model_architecture_decision.v1",
+  "status": "OWNER_DECISION_REQUIRED",
+  "training_execution_allowed": false,
+  "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + hidden_size",
+  "parameter_count_target_currently_registered": 45038208,
+  "alternatives": [
+    {
+      "id": "APR-020",
+      "source": "docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md",
+      "status": "REPOSITORY_APPROVED",
+      "architecture": {
+        "vocab_size": 512,
+        "hidden_size": 384,
+        "layers": 19,
+        "attention_heads": 8,
+        "intermediate_size": 1536,
+        "norms_per_layer": 2
+      },
+      "derived_parameter_count": 45038208
+    },
+    {
+      "id": "LATER_PROJECT_REQUIREMENT",
+      "source": "later user project requirement recorded in ChatGPT context",
+      "status": "OWNER_CONFIRMATION_REQUIRED",
+      "architecture": {
+        "vocab_size": 32000,
+        "hidden_size": 512,
+        "layers": 12,
+        "attention_heads": 8,
+        "intermediate_size": 1376,
+        "norms_per_layer": 2
+      },
+      "derived_parameter_count": 54342144
+    }
+  ],
+  "conflict": {
+    "parameter_count_target": 45038208,
+    "requested_topology_derived_parameter_count": 54342144,
+    "absolute_difference": 9303936,
+    "reason": "The later requested topology does not satisfy the existing exact 45,038,208 parameter target under the same model-count formula."
+  },
+  "resolution": null,
+  "policy": {
+    "never_change_dimensions_silently": true,
+    "never_claim_formula_count_as_measured_runtime_count": true,
+    "never_start_optimizer_steps_before_resolution": true,
+    "all_120_model_identities_remain_independent": true
+  }
+}
