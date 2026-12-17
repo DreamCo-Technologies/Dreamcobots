@@ -137,3 +137,31 @@ def test_grouped_profile_has_no_raw_rows_or_examples(tmp_path):
     report = profile_csv(path, contract(), evaluated_at="2026-12-16T12:00:00Z")
     assert "rows_data" not in report and "samples" not in report
     assert "alice@example.test" not in json.dumps(report)
+
+def test_quoted_multiline_csv_fields_are_parsed_as_one_record(tmp_path):
+    path = tmp_path / "multiline.csv"
+    path.write_text(
+        'order_id,amount,email,note\\nA-1,12,a@example.test,"first line\\nsecond line"\\n',
+        encoding="utf-8",
+    )
+    c = contract(required_columns=["order_id", "amount"], primary_key=["order_id"],
+                 numeric_columns=["amount"], numeric_ranges={}, sensitive_columns=["email", "note"])
+    report = profile_csv(path, c, evaluated_at="2026-12-16T12:00:00Z")
+    assert report["status"] == "pass"
+    assert report["shape"]["rows"] == 1
+    assert report["shape"]["malformed_rows"] == 0
+    assert "first line" not in json.dumps(report)
+
+
+def test_declared_freshness_column_cannot_be_missing(tmp_path):
+    path = write_csv(tmp_path / "events.csv", [
+        ["event_id", "created_at"],
+        ["E-00000001", "2026-12-15T12:00:00Z"],
+        ["E-00000002", ""],
+    ])
+    c = contract(required_columns=["event_id"], primary_key=["event_id"],
+                 numeric_columns=[], numeric_ranges={}, freshness_column="created_at", max_age_days=2)
+    report = profile_csv(path, c, "2026-12-16T12:00:00Z")
+    assert "freshness" in report["failed_checks"]
+    freshness = next(item for item in report["checks"] if item["id"] == "freshness")
+    assert "1 missing timestamps" in freshness["details"]
