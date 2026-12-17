@@ -33,3 +33,6 @@ The workflow runs every four hours or by manual dispatch, serializes all runs gl
 This implementation currently has no configured LLM patch-synthesis adapter. It classifies observed failures and applies only the bounded deterministic repairs described above; cases requiring code reasoning are escalated. It does not install dependencies from inferred import names. A model-router endpoint, authentication contract, data-retention policy, and patch-review policy must be integrated and tested before enabling autonomous LLM patch generation.
 
 The workflow itself has not been run against the repository's full PR fleet in this change. A passing unit test for the distiller is not proof that all PRs are healed. The first scheduled/manual run must be reviewed through its receipt and draft child PRs.
+
+
+Before the pytest gate, the healer runs Ruff format, Ruff autofix/check, and Black `--check` on changed Python files. Formatter or lint failures stop the repair instead of being hidden.
