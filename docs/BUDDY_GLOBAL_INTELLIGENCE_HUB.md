@@ -31,7 +31,9 @@ The hub combines six related capabilities behind one service:
 ## Family Safety Circle privacy contract
 
 - Precise member coordinates, city, battery/SOS state, and geofence center coordinates are persisted only in a versioned `enc:v1:` envelope supplied by the authenticated host's encryption/key-management provider.
-- The host sealer/opener callbacks must implement authenticated encryption (AEAD), managed key rotation, and integrity verification. The service rejects missing/malformed envelopes and fails closed when the provider is unavailable.
+- User-specific travel itineraries (origin, destination, dates, budget and coordinates) are persisted only as the same authenticated private-data envelope; travel-plan persistence fails closed if the provider is absent.
+- The previous plaintext `trip_itineraries` table is dropped during migration rather than copied without an encryption key. Existing saved trips must be recreated after the host encryption provider is configured.
+- The host private-data sealer/opener callbacks must implement authenticated encryption (AEAD), managed key rotation, and integrity verification for both location and itinerary payloads. The service rejects missing/malformed envelopes and fails closed when the provider is unavailable.
 - The encryption provider must use host-managed keys, key identifiers/rotation, and tamper detection. The service cannot certify the security of a host-supplied callback; production deployment must bind it to the approved key-management service and verify ciphertext integrity in an integration test.
 - The SQLite schema keeps legacy coordinate columns null/zero for new writes; geofence transition state is derived from the previously decrypted member location rather than persisted as plaintext.
 - On migration from the earlier plaintext schema, legacy location values and old geofence coordinates are cleared rather than silently retained unencrypted. Existing geofences with cleared coordinates must be recreated after the host encryption provider is configured.
@@ -39,7 +41,7 @@ The hub combines six related capabilities behind one service:
 - Without host-provided encryption callbacks, circle creation/invitation and consent records may be tested, but location pings and geofence creation are disabled.
 
 - Every record is keyed by tenant and circle; a circle has one authenticated owner.
-- Family location fields are never written as plaintext SQLite columns; storage requires a host-provided authenticated encryption envelope.
+- Family location and travel itinerary payloads are never written as plaintext SQLite columns; persistence requires a host-provided authenticated encryption envelope.
 - The owner can invite a member, but cannot grant consent on that member's behalf.
 - Only the invited authenticated member can grant or revoke their own location-sharing consent.
 - Only a consented member can submit their own location pings.
