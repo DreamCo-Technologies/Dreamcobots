@@ -22,7 +22,7 @@ DreamCo is a governed AI workbench with a changing specialist and division inven
 - [Knowledge Discovery Standard](docs/KNOWLEDGE_DISCOVERY_STANDARD.md) — rules for Google indexing and Buddy retrieval.
 
 - [Open the searchable Documentation Library](website/documentation-library.html) — every tracked Markdown file, grouped by repository category, with direct links to the original files.
-- [Complete Markdown Category Index](docs/MARKDOWN_CATEGORY_INDEX.md) — repository-side index of all document paths.
+- [Markdown Category Index](docs/MARKDOWN_CATEGORY_INDEX.md) — historical 2,014-path snapshot; the current 2,062-path inventory is tracked in [the Markdown requirements audit](config/markdown-requirements-audit.json).
 - [Documentation index](docs/README.md) — canonical start-here guide, governance rules, and documentation tooling.
 
 ## Capability Workbench and verified boundaries
