@@ -380,9 +380,18 @@ class DesktopEngineTests(unittest.TestCase):
                                     governed_engine=self.governed, deep_planner=planner)
         with self.assertRaises(DesktopBlocked):
             remote.plan("click the continue button")
-        local = BuddyDesktopEngine(self.backend, policy=lambda *_: "AUTO_ALLOW",
-                                   governed_engine=self.governed, deep_planner=planner,
-                                   deep_planner_is_local=True)
+        unverified = BuddyDesktopEngine(
+            self.backend, policy=lambda *_: "AUTO_ALLOW",
+            governed_engine=self.governed, deep_planner=planner,
+            local_planner_verifier=lambda _candidate: False,
+        )
+        with self.assertRaises(DesktopBlocked):
+            unverified.plan("click the continue button")
+        local = BuddyDesktopEngine(
+            self.backend, policy=lambda *_: "AUTO_ALLOW",
+            governed_engine=self.governed, deep_planner=planner,
+            local_planner_verifier=lambda candidate: candidate is planner,
+        )
         action, brain = local.plan("click the continue button")
         self.assertEqual(action.kind, "click")
         self.assertEqual(brain, "deep_vision")
