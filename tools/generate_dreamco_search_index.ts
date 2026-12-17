@@ -105,19 +105,9 @@ function pageDescription(html: string, filename: string): string {
 }
 
 function document(input: DreamSearchDocument): DreamSearchDocument {
-  const keywords = unique(input.keywords);
   return {
     ...input,
-    keywords,
-    search_text: normalizeSearchText([
-      input.title,
-      input.summary,
-      input.category,
-      input.division,
-      input.status,
-      input.evidence_level,
-      ...keywords,
-    ].join(" ")),
+    keywords: unique(input.keywords),
   };
 }
 
@@ -408,6 +398,29 @@ const duplicateIds = documents.filter((item, index) => documents.findIndex((cand
   };
 }
 
+function compactWebsiteIndex(index: ReturnType<typeof buildDreamSearchIndex>) {
+  return {
+    schema_version: 1,
+    schema: index.schema,
+    engine: index.engine,
+    summary: index.summary,
+    filters: index.filters,
+    documents: index.documents.map((item) => ({
+      i: item.id,
+      t: item.title,
+      s: item.summary,
+      u: item.url,
+      k: item.keywords,
+      c: item.category,
+      d: item.division,
+      x: item.status,
+      l: item.evidence_level,
+      e: item.evidence,
+      y: item.type,
+    })),
+  };
+}
+
 function stableJson(value: unknown): string {
   return `${JSON.stringify(value, null, 2)}\n`;
 }
@@ -461,9 +474,9 @@ export function writeDreamSearchIndex({ check = false } = {}) {
   };
   const outputs = [
     [GENERATED_PATH, stableJson(index)],
-    [WEBSITE_PATH, `window.DREAMCO_SEARCH_DATA=${JSON.stringify(index)};\n`],
+    [WEBSITE_PATH, `window.DREAMCO_SEARCH_DATA=${JSON.stringify(compactWebsiteIndex(index))};\n`],
     [MARKDOWN_GENERATED_PATH, stableJson(markdownIndex)],
-    [MARKDOWN_WEBSITE_PATH, `window.DREAMCO_MARKDOWN_DOCUMENTATION_DATA=${JSON.stringify(markdownIndex)};\n`],
+    [MARKDOWN_WEBSITE_PATH, `window.DREAMCO_MARKDOWN_DOCUMENTATION_DATA=${JSON.stringify(compactWebsiteIndex(markdownIndex))};\n`],
     [REPORT_PATH, report(index, markdownDocuments.length)],
   ] as const;
   if (check) {
