@@ -35,6 +35,15 @@ class MasterbotFleetReconciliationTests(unittest.TestCase):
         self.assertEqual((s["primary_catalog_divisions"], s["supplemental_catalog_divisions"]), (45, 10))
         self.assertEqual(s["combined_profiles"], 1120)
 
+    def test_mission_contracts_and_resource_routes_are_not_provisioning_evidence(self):
+        result = build_reconciliation(*fixtures())
+        summary = result["summary"]
+        self.assertEqual(summary["mission_contracts"], 65)
+        self.assertEqual(summary["resource_routes"], 65)
+        self.assertEqual(summary["provisioned_resource_routes"], 0)
+        self.assertEqual(summary["dataset_training_approved_routes"], 0)
+        self.assertEqual(result["operational_status"], "BLOCKED_TRAINING_AND_CURRICULUM_TASKS_PENDING")
+
     def test_task_tiers_are_not_four_bot_role_assignments(self):
         result = build_reconciliation(*fixtures())
         self.assertEqual(result["summary"]["task_assignment_lanes"], 65)
