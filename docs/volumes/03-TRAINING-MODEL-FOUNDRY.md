@@ -61,6 +61,10 @@ Use a minimum assessment rubric only as the rubric specifies; preserve critical-
 
 Classify external resources by rights state (e.g., public domain, permissive commercial, fact extraction only, blocked). Explicitly exclude private prompts, customer/tenant data, secrets, protected holdouts, and unlicensed content from shared model training unless a valid, scoped authorization and rights policy explicitly permits the exact use. Keep source attribution and license terms attached to dataset manifests.
 
+## Funding and advisory learning-candidate supplement
+
+The funding/advisory exporter produces candidate Q&A only. Every row remains PENDING_HUMAN_REVIEW, privacy NOT_REVIEWED, rights NOT_VERIFIED, training permission false, training eligible false, and SPECIFIED_NOT_TRAINED. No row is added to the approved manifest; no checkpoint or mastery record is updated. See [candidate dataset contract](../training/FUNDING_ADVISORY_CANDIDATE_DATASET.md).
+
 ## Duplicate/conflict register
 
 | Cluster | Conflicting or overlapping concepts | Resolution |
