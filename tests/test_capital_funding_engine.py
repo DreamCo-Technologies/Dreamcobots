@@ -35,6 +35,6 @@ def test_revenue_and_use_of_funds_improve_relevant_fit_only_with_consent():
     baseline=engine.match_funding_options(target_amount_usd=50000)
     enriched=engine.match_funding_options(target_amount_usd=50000,monthly_revenue_usd=8000,uses_of_funds=["equipment"],applicant_type="small_business",consented_fields={"monthly_revenue_usd","uses_of_funds","applicant_type"})
     def score(result, instrument_id):
-        return next(x["fit_score"] for x in result["recommended_stack"] if x["instrument"]["id"]==instrument_id)
+        return next(x["fit_score"] for x in result["all_candidate_scores"] if x["instrument"]["id"]==instrument_id)
     assert score(enriched,"sba_loan_programs") > score(baseline,"sba_loan_programs")
     assert score(enriched,"bank_credit") > score(baseline,"bank_credit")
