@@ -108,7 +108,26 @@ class ModelInstaller:
             os.replace(staging, revision_dir)
             active_file = model_dir / "active.json"
             history_file = model_dir / "history.json"
-            history = json.loads(history_file.read_text(encoding="utf-8")) if history_file.exists() else []
+            if history_file.exists():
+                try:
+                    history_document = json.loads(history_file.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError) as exc:
+                    raise ModelLifecycleError("installation_history_invalid") from exc
+                # history.json is persisted as {"revisions": [...]}; accept a
+                # legacy list only for safe migration, never append to a dict.
+                if isinstance(history_document, list):
+                    history = history_document
+                elif isinstance(history_document, dict):
+                    history = history_document.get("revisions")
+                else:
+                    history = None
+                if not isinstance(history, list) or any(
+                    not isinstance(item, dict) or not isinstance(item.get("revision"), str)
+                    for item in history
+                ):
+                    raise ModelLifecycleError("installation_history_invalid")
+            else:
+                history = []
             previous = json.loads(active_file.read_text(encoding="utf-8")) if active_file.exists() else None
             if previous and previous.get("revision") != manifest["revision"]:
                 history.append(previous)
