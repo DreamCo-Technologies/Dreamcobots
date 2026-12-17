@@ -35,6 +35,11 @@
 | 64 | DreamResource | masterbots/dream-resource/manifest.json | SPEC_ONLY | False |
 | 65 | DreamFuture | masterbots/dream-future/manifest.json | SPEC_ONLY | False |
 
+## Mission and resource readiness
+
+Mission contracts: 65 (MISSION_CONTRACTS_DEFINED_IMPLEMENTATION_AND_CERTIFICATION_PENDING).
+Resource routes: 65 (requirements_defined_not_provisioned); provisioned: 0; dataset-training-approved: 0. Rights remain unverified until explicit source review.
+
 ## Model lifecycle
 
 The 65 MasterBot and 55 Domain Model identities remain 120 separate models. All remain SPECIFIED_NOT_TRAINED; registry presence, a manifest, or a recipe is not training evidence.
