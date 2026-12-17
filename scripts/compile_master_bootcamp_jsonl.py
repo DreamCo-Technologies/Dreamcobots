@@ -165,6 +165,8 @@ def validate_record(row:dict[str,Any], today:date|None=None)->list[str]:
     if row.get("content_sha256")!=sha(canonical(identity)): errors.append("content hash mismatch")
     if not row.get("source",{}).get("source_sha256"): errors.append("source hash missing")
     if row.get("rights",{}).get("rights_status") not in APPROVED: errors.append("source rights not approved")
+    sensitive=scan_sensitive_text(messages[1]["content"]+"\\n"+messages[2]["content"])
+    if sensitive: errors.extend(sensitive)
     if row.get("domain")=="ai_law_compliance":
         rights=row.get("rights",{})
         try:
@@ -238,6 +240,70 @@ def deduplicate_records(rows:list[dict[str,Any]])->tuple[dict[str,dict[str,Any]]
             unique[key]=row
     return unique,duplicates
 
+
+EMAIL_RE=re.compile(r"(?i)\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b")
+PHONE_RE=re.compile(r"(?<!\\d)(?:\\+?1[ .-]?)?(?:\\(?\\d{3}\\)?[ .-]?)\\d{3}[ .-]\\d{4}(?!\\d)")
+SECRET_PATTERNS=(
+    re.compile(r"\\bsk-[A-Za-z0-9_-]{20,}\\b"),
+    re.compile(r"\\bgh[pousr]_[A-Za-z0-9]{20,}\\b"),
+    re.compile(r"\\bAKIA[0-9A-Z]{16}\\b"),
+    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
+)
+
+def scan_sensitive_text(value:str)->list[str]:
+    findings=[]
+    if EMAIL_RE.search(value): findings.append("possible_email_address")
+    if PHONE_RE.search(value): findings.append("possible_phone_number")
+    if any(pattern.search(value) for pattern in SECRET_PATTERNS): findings.append("possible_secret_or_private_key")
+    return findings
+
+def _prompt_shingles(value:str)->set[str]:
+    tokens=re.findall(r"[a-z0-9]+",value.casefold())
+    if len(tokens)<3:
+        compact=" ".join(tokens)
+        return {compact[i:i+5] for i in range(max(1,len(compact)-4))} if compact else set()
+    return {" ".join(tokens[i:i+3]) for i in range(len(tokens)-2)}
+
+def find_near_duplicate_pairs(rows:list[dict[str,Any]],threshold:float=0.92)->list[tuple[str,str,float]]:
+    """Find highly similar prompts using deterministic token-trigram Jaccard."""
+    if len(rows)>5000:
+        raise ValueError("near-duplicate scan is capped at 5000 rows; use a scalable reviewed deduplication job")
+    shingles=[_prompt_shingles(row["messages"][1]["content"]) for row in rows]
+    inverted:dict[str,list[int]]={}
+    for index,items in enumerate(shingles):
+        for item in items: inverted.setdefault(item,[]).append(index)
+    candidates=set()
+    for indexes in inverted.values():
+        if len(indexes)>250: continue
+        for offset,left in enumerate(indexes):
+            for right in indexes[offset+1:]:
+                candidates.add((left,right))
+    pairs=[]
+    for left,right in sorted(candidates):
+        a,b=shingles[left],shingles[right]
+        if not a or not b: continue
+        score=len(a&b)/len(a|b)
+        if score>=threshold:
+            pairs.append((rows[left]["sample_id"],rows[right]["sample_id"],round(score,4)))
+    return pairs
+
+def deterministic_splits(rows:list[dict[str,Any]],split_dir:Path)->dict[str,Any]:
+    buckets={"train":[],"validation":[],"test":[]}
+    for row in rows:
+        value=int(sha(row["content_sha256"]+"|buddy-split-v1")[:8],16)%100
+        key="train" if value<80 else "validation" if value<90 else "test"
+        buckets[key].append(row)
+    split_dir.mkdir(parents=True,exist_ok=True)
+    hashes={}
+    counts={}
+    for name,items in buckets.items():
+        items.sort(key=lambda row:row["content_sha256"])
+        payload="".join(canonical(row)+"\\n" for row in items).encode("utf-8")
+        (split_dir/f"{name}.jsonl").write_bytes(payload)
+        hashes[name]=sha(payload); counts[name]=len(items)
+    return {"strategy":"deterministic_content_hash_80_10_10_v1","counts":counts,
+      "sha256":hashes,"private_holdout_included":False}
+
 def compile_master_dataset(output_path:Path=DEFAULT_OUTPUT,receipt_path:Path=DEFAULT_RECEIPT,
     review_path:Path=DEFAULT_REVIEW,registry_path:Path=DEFAULT_REGISTRY,strict:bool=False)->dict[str,Any]:
     registry=load_registry(registry_path)
@@ -252,11 +318,24 @@ def compile_master_dataset(output_path:Path=DEFAULT_OUTPUT,receipt_path:Path=DEF
         elif row["rights"]["rights_status"] in APPROVED: eligible.append(row)
         else: row["review_reasons"]=["rights approval missing or incomplete"]; review.append(row)
     order=lambda r:(r["domain"],r["subdomain"],r["content_sha256"])
+    near_pairs=find_near_duplicate_pairs(eligible)
+    near_ids={sample_id for left,right,_score in near_pairs for sample_id in (left,right)}
+    remaining=[]
+    for row in eligible:
+        if row["sample_id"] in near_ids:
+            row["review_reasons"]=["near_duplicate_prompt_requires_human_resolution"]
+            review.append(row)
+        else:
+            remaining.append(row)
+    eligible=remaining
     eligible.sort(key=order); review.sort(key=order)
     output_path.parent.mkdir(parents=True,exist_ok=True); review_path.parent.mkdir(parents=True,exist_ok=True); receipt_path.parent.mkdir(parents=True,exist_ok=True)
     output_bytes=("".join(canonical(r)+"\n" for r in eligible)).encode()
     review_bytes=("".join(canonical(r)+"\n" for r in review)).encode()
     output_path.write_bytes(output_bytes); review_path.write_bytes(review_bytes)
+    split_manifest=deterministic_splits(eligible,ROOT/"artifacts/bootcamp_splits") if eligible else {
+      "strategy":"NOT_CREATED_NO_APPROVED_ROWS","counts":{"train":0,"validation":0,"test":0},
+      "sha256":{"train":sha(b""),"validation":sha(b""),"test":sha(b"")},"private_holdout_included":False}
     manifest.sort(key=lambda x:x["source_id"])
     receipt={"schema_version":1,"compiler_schema":SCHEMA,"compiler_version":"1.0.0",
       "compiled_at":datetime.now(timezone.utc).isoformat(),"output_sha256":sha(output_bytes),
@@ -266,15 +345,17 @@ def compile_master_dataset(output_path:Path=DEFAULT_OUTPUT,receipt_path:Path=DEF
       "source_manifest":manifest,"canonical_target_catalog":target_catalog,"rights_policy":"Only explicitly approved sources enter training JSONL.",
       "training_status":"DATASET_COMPILED_NOT_TRAINED","model_training_claim":False,
       "dataset_release_status":"BLOCKED_NO_APPROVED_ROWS" if not eligible else "REQUIRES_HOLDOUT_AND_DATASET_REVIEW",
-      "holdout_status":"NOT_CREATED",
+      "holdout_status":"NOT_CREATED","split_manifest":split_manifest,
       "quality_checks":{"schema_validation":"PASS" if invalid==0 else "FAIL",
         "exact_content_deduplication":"APPLIED","source_sha256":"RECORDED",
         "rights_evidence":"REQUIRED","legal_freshness":"REQUIRED_FOR_AI_LAW",
         "repair_evidence":"MERGED_CHECKED_SHA_AND_REGRESSION_REQUIRED",
-        "near_duplicate_scan":"NOT_IMPLEMENTED","pii_secret_scan":"NOT_IMPLEMENTED",
-        "train_validation_test_split":"NOT_CREATED"},
-      "known_gaps":["near-duplicate and semantic leakage analysis",
-        "PII and secret scanning","curated train/validation/test split",
+        "near_duplicate_scan":"PASS" if not near_pairs else "REVIEW_REQUIRED",
+        "pii_secret_scan":"APPLIED_DURING_SCHEMA_VALIDATION",
+        "train_validation_test_split":"CREATED" if eligible else "NOT_CREATED"},
+      "known_gaps":["near-duplicate semantic similarity beyond token-trigram Jaccard",
+        "advanced PII detection beyond email/phone patterns and common secret formats",
+        "private per-target holdout creation",
         "target-specific curriculum assignment and coverage audit",
         "human review of source facts and legal freshness"]}
     receipt_path.write_text(json.dumps(receipt,ensure_ascii=False,sort_keys=True,indent=2)+"\n",encoding="utf-8")
