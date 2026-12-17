@@ -129,6 +129,11 @@ def test_workflow_triggers_on_failed_check_suite_and_retains_manual_schedule() -
     assert "check_suite:" in source
     assert "types: [completed]" in source
     assert "github.event.check_suite.conclusion == 'failure'" in source
+    assert "github.event.check_suite.head_branch != 'main'" in source
+    assert "ref: main" in source
+    assert "BUDDY_TEST_SANDBOX_IMAGE" in source
+    assert "docker build" in source
+    assert "--network=none" in (Path(__file__).resolve().parents[1] / "scripts" / "buddy_pr_healer.py").read_text(encoding="utf-8")
     assert "schedule:" in source
     assert "workflow_dispatch:" in source
 
