@@ -4873,7 +4873,7 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     }
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ message: "Authentication required" });
-    let savedPreferences;
+    let savedPreferences: Awaited<ReturnType<typeof getBuddyModelPreferences>>;
     try {
       savedPreferences = await getBuddyModelPreferences(identity.ownerId);
     } catch {
