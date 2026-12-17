@@ -24,8 +24,14 @@ ALTER TABLE gmail_connections ENABLE ROW LEVEL SECURITY;
 ALTER TABLE gmail_connections FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS gmail_connections_owner_isolation ON gmail_connections;
 CREATE POLICY gmail_connections_owner_isolation ON gmail_connections
-  USING (owner_id = NULLIF(current_setting('app.owner_id', true), ''))
-  WITH CHECK (owner_id = NULLIF(current_setting('app.owner_id', true), ''));
+  USING (
+    owner_id = NULLIF(current_setting('app.owner_id', true), '')
+    OR current_setting('app.gmail_service_role', true) IN ('gmail_pubsub_ingress','gmail_worker')
+  )
+  WITH CHECK (
+    owner_id = NULLIF(current_setting('app.owner_id', true), '')
+    OR current_setting('app.gmail_service_role', true) IN ('gmail_pubsub_ingress','gmail_worker')
+  );
 
 CREATE TABLE IF NOT EXISTS gmail_pubsub_events (
   id BIGSERIAL PRIMARY KEY,
@@ -49,8 +55,14 @@ ALTER TABLE gmail_pubsub_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE gmail_pubsub_events FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS gmail_pubsub_events_owner_isolation ON gmail_pubsub_events;
 CREATE POLICY gmail_pubsub_events_owner_isolation ON gmail_pubsub_events
-  USING (owner_id = NULLIF(current_setting('app.owner_id', true), ''))
-  WITH CHECK (owner_id = NULLIF(current_setting('app.owner_id', true), ''));
+  USING (
+    owner_id = NULLIF(current_setting('app.owner_id', true), '')
+    OR current_setting('app.gmail_service_role', true) IN ('gmail_pubsub_ingress','gmail_worker')
+  )
+  WITH CHECK (
+    owner_id = NULLIF(current_setting('app.owner_id', true), '')
+    OR current_setting('app.gmail_service_role', true) IN ('gmail_pubsub_ingress','gmail_worker')
+  );
 
 COMMENT ON TABLE gmail_connections IS 'Owner-scoped Gmail OAuth refresh credentials; token bytes are AES-256-GCM encrypted and never returned to clients.';
 COMMENT ON TABLE gmail_pubsub_events IS 'Idempotent, durable Gmail Pub/Sub notifications; message bodies are never stored.';

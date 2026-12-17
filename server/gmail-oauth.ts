@@ -66,6 +66,22 @@ function safeOwnerId(value: string): string {
   return value;
 }
 
+async function withService<T>(service: "gmail_pubsub_ingress" | "gmail_worker", fn: (client: import("pg").PoolClient) => Promise<T>): Promise<T> {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("SELECT set_config('app.gmail_service_role', $1, true)", [service]);
+    const result = await fn(client);
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => undefined);
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 async function withOwner<T>(ownerId: string, fn: (client: import("pg").PoolClient) => Promise<T>): Promise<T> {
   const client = await pool.connect();
   try {
@@ -281,17 +297,19 @@ export function registerGmailOAuthRoutes(app: Express): void {
       const decoded = JSON.parse(Buffer.from(message.data, "base64").toString("utf8")) as { emailAddress?: unknown; historyId?: unknown };
       if (typeof decoded.emailAddress !== "string" || decoded.emailAddress.length > 320 ||
           typeof decoded.historyId !== "string" || !/^\d{1,30}$/.test(decoded.historyId)) return res.status(400).json({ error: "Invalid Gmail notification" });
-      const result = await pool.query(
-        `INSERT INTO gmail_pubsub_events (owner_id, message_id, gmail_email, history_id, publish_time, status)
-         SELECT owner_id, $1, gmail_email, $3, NULLIF($4,'')::timestamptz, 'pending'
-         FROM gmail_connections WHERE gmail_email=$2 AND status='connected'
-         ON CONFLICT (message_id) DO NOTHING RETURNING message_id`,
-        [message.messageId, decoded.emailAddress.toLowerCase(), decoded.historyId, typeof message.publishTime === "string" ? message.publishTime : ""],
-      );
-      if (result.rowCount === 0) {
-        const exists = await pool.query("SELECT 1 FROM gmail_pubsub_events WHERE message_id=$1", [message.messageId]);
-        if (exists.rowCount === 0) return res.status(202).json({ accepted: false, reason: "No active owner connection for mailbox" });
-      }
+      const accepted = await withService("gmail_pubsub_ingress", async (client) => {
+        const result = await client.query(
+          `INSERT INTO gmail_pubsub_events (owner_id, message_id, gmail_email, history_id, publish_time, status)
+           SELECT owner_id, $1, gmail_email, $3, NULLIF($4,'')::timestamptz, 'pending'
+           FROM gmail_connections WHERE gmail_email=$2 AND status='connected'
+           ON CONFLICT (message_id) DO NOTHING RETURNING message_id`,
+          [message.messageId, decoded.emailAddress.toLowerCase(), decoded.historyId, typeof message.publishTime === "string" ? message.publishTime : ""],
+        );
+        if (result.rowCount) return true;
+        const exists = await client.query("SELECT 1 FROM gmail_pubsub_events WHERE message_id=$1", [message.messageId]);
+        return (exists.rowCount ?? 0) > 0;
+      });
+      if (!accepted) return res.status(202).json({ accepted: false, reason: "No active owner connection for mailbox" });
       return res.status(204).end();
     } catch {
       return res.status(401).json({ error: "Pub/Sub request could not be authenticated or validated." });
@@ -326,4 +344,120 @@ export async function getGmailAccessTokenForWorker(ownerId: string): Promise<str
   const tokens = await response.json().catch(() => ({})) as TokenResponse;
   if (!response.ok || !tokens.access_token || tokens.token_type?.toLowerCase() !== "bearer") throw new Error("Gmail access-token refresh failed");
   return tokens.access_token;
+}
+
+export type GmailPubSubLease = {
+  id: string;
+  owner_id: string;
+  gmail_email: string;
+  history_id: string;
+  attempts: number;
+};
+
+/** Atomically lease notifications; expired leases are reclaimable after worker crashes. */
+export async function claimGmailPubSubEvents(limit = 20, leaseSeconds = 90): Promise<GmailPubSubLease[]> {
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100 || !Number.isInteger(leaseSeconds) || leaseSeconds < 15 || leaseSeconds > 900) {
+    throw new Error("invalid Gmail event lease bounds");
+  }
+  return withService("gmail_worker", async (client) => {
+    const result = await client.query<GmailPubSubLease>(
+      `WITH candidates AS (
+         SELECT id FROM gmail_pubsub_events
+         WHERE attempts < 12 AND (
+           status = 'pending' OR (status = 'leased' AND lease_expires_at < NOW())
+         )
+         ORDER BY created_at
+         FOR UPDATE SKIP LOCKED
+         LIMIT $1
+       )
+       UPDATE gmail_pubsub_events AS event
+       SET status='leased', attempts=event.attempts+1,
+           lease_expires_at=NOW() + ($2::text || ' seconds')::interval
+       FROM candidates
+       WHERE event.id=candidates.id
+       RETURNING event.id::text, event.owner_id, event.gmail_email, event.history_id, event.attempts`,
+      [limit, leaseSeconds],
+    );
+    return result.rows;
+  });
+}
+
+export async function completeGmailPubSubEvent(eventId: string): Promise<boolean> {
+  if (!/^\\d{1,20}$/.test(eventId)) throw new Error("invalid Gmail event id");
+  return withService("gmail_worker", async (client) => {
+    const result = await client.query(
+      "UPDATE gmail_pubsub_events SET status='processed', processed_at=NOW(), lease_expires_at=NULL, last_error_code=NULL WHERE id=$1::bigint AND status='leased'",
+      [eventId],
+    );
+    return (result.rowCount ?? 0) === 1;
+  });
+}
+
+export async function failGmailPubSubEvent(eventId: string, errorCode: string, retryable = true): Promise<boolean> {
+  if (!/^\\d{1,20}$/.test(eventId)) throw new Error("invalid Gmail event id");
+  const safeCode = /^[a-z0-9_.-]{1,64}$/i.test(errorCode) ? errorCode : "worker_error";
+  return withService("gmail_worker", async (client) => {
+    const result = await client.query(
+      `UPDATE gmail_pubsub_events
+       SET status=CASE WHEN $2::boolean AND attempts < 12 THEN 'pending' ELSE 'failed' END,
+           lease_expires_at=NULL, last_error_code=$3
+       WHERE id=$1::bigint AND status='leased'`,
+      [eventId, retryable, safeCode],
+    );
+    return (result.rowCount ?? 0) === 1;
+  });
+}
+
+/** Renew Gmail's expiring watch and persist its server-issued history cursor/expiry. */
+export async function renewGmailWatchForWorker(ownerId: string): Promise<{ historyId: string; expiration: string }> {
+  const accessToken = await getGmailAccessTokenForWorker(ownerId);
+  const topicName = requiredEnv("BUDDY_GMAIL_PUBSUB_TOPIC");
+  if (!/^projects\\/[A-Za-z0-9._:-]+\\/topics\\/[A-Za-z0-9._:-]+$/.test(topicName)) throw new Error("invalid configured Pub/Sub topic");
+  const response = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/watch", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ topicName, labelIds: ["INBOX"], labelFilterBehavior: "include" }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  const value = await response.json().catch(() => ({})) as { historyId?: string; expiration?: string };
+  if (!response.ok || !value.historyId || !/^\\d{1,30}$/.test(value.historyId) || !value.expiration || !/^\\d{10,16}$/.test(value.expiration)) {
+    throw new Error("Gmail watch registration failed");
+  }
+  const expiration = new Date(Number(value.expiration));
+  if (!Number.isFinite(expiration.getTime()) || expiration.getTime() <= Date.now()) throw new Error("Gmail returned an invalid watch expiration");
+  await withOwner(ownerId, async (client) => {
+    await client.query(
+      "UPDATE gmail_connections SET history_id=$2, watch_expiration=$3, updated_at=NOW() WHERE owner_id=$1 AND status='connected'",
+      [safeOwnerId(ownerId), value.historyId, expiration],
+    );
+  });
+  return { historyId: value.historyId, expiration: expiration.toISOString() };
+}
+
+/** Fetch a bounded Gmail history page; the caller advances the cursor only after processing every page. */
+export async function fetchGmailHistoryPageForWorker(ownerId: string, startHistoryId: string, pageToken?: string): Promise<Record<string, unknown>> {
+  if (!/^\\d{1,30}$/.test(startHistoryId) || (pageToken && pageToken.length > 2048)) throw new Error("invalid Gmail history cursor");
+  const accessToken = await getGmailAccessTokenForWorker(ownerId);
+  const params = new URLSearchParams({ startHistoryId, historyTypes: "messageAdded", maxResults: "100" });
+  if (pageToken) params.set("pageToken", pageToken);
+  const response = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/history?${params.toString()}`, {
+    headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" },
+    signal: AbortSignal.timeout(15_000),
+  });
+  const payload = await response.json().catch(() => ({})) as Record<string, unknown>;
+  if (response.status === 404) throw new Error("GMAIL_HISTORY_CURSOR_EXPIRED");
+  if (!response.ok) throw new Error("Gmail history reconciliation failed");
+  return payload;
+}
+
+export async function advanceGmailHistoryCursorForWorker(ownerId: string, historyId: string): Promise<void> {
+  if (!/^\\d{1,30}$/.test(historyId)) throw new Error("invalid Gmail history cursor");
+  await withOwner(ownerId, async (client) => {
+    await client.query(
+      `UPDATE gmail_connections SET history_id=$2, updated_at=NOW()
+       WHERE owner_id=$1 AND status='connected'
+         AND (history_id IS NULL OR history_id::numeric <= $2::numeric)`,
+      [safeOwnerId(ownerId), historyId],
+    );
+  });
 }

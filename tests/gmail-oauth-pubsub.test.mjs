@@ -38,3 +38,14 @@ test("Gmail integration routes use the existing signed OAuth owner and same-orig
   assert.match(moduleSource, /sendPermissionRequested: false/);
   assert.doesNotMatch(moduleSource, /gmail\.send/);
 });
+
+test("Gmail event worker uses bounded SKIP LOCKED leases and cursor advancement", () => {
+  assert.match(moduleSource, /FOR UPDATE SKIP LOCKED/);
+  assert.match(moduleSource, /lease_expires_at/);
+  assert.match(moduleSource, /claimGmailPubSubEvents/);
+  assert.match(moduleSource, /renewGmailWatchForWorker/);
+  assert.match(moduleSource, /fetchGmailHistoryPageForWorker/);
+  assert.match(moduleSource, /advanceGmailHistoryCursorForWorker/);
+  assert.match(moduleSource, /GMAIL_HISTORY_CURSOR_EXPIRED/);
+  assert.match(migration, /app\.gmail_service_role/);
+});
