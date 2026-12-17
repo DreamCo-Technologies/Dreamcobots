@@ -286,6 +286,81 @@ def test_private_travel_plan_persistence_fails_closed_without_encryption(tmp_pat
         )
 
 
+def test_private_data_key_rotation_reencrypts_locations_fences_and_trips(hub):
+    circle = hub.create_circle("tenant-a", "owner-a", "Family")
+    cid = circle["circle_id"]
+    invite = hub.invite_member("tenant-a", "owner-a", cid, "member-user", "Member")
+    mid = invite["member_id"]
+    hub.grant_member_consent("tenant-a", "member-user", cid, mid)
+    hub.add_geofence("tenant-a", "owner-a", cid, "Home", 42.6828, -89.0187, 1.0)
+    hub.update_member_location("tenant-a", "member-user", cid, mid, 42.6830, -89.0190, "Janesville")
+    trip = hub.build_travel_plan(
+        "tenant-a", "owner-a", "Janesville, WI", "Madison, WI",
+        "2026-12-20", "2026-12-22", 500.0,
+    )
+
+    rotated_codec = AeadPrivateDataCodec(
+        {
+            "test-v1": b"0123456789abcdef0123456789abcdef",
+            "test-v2": b"abcdef0123456789abcdef0123456789",
+        },
+        "test-v2",
+    )
+    rotated_hub = BuddyGlobalIntelligenceHub(
+        hub.db_path,
+        json_fetcher=hub._fetch,
+        private_data_sealer=rotated_codec.seal,
+        private_data_opener=rotated_codec.open,
+    )
+    counts = rotated_hub.rotate_private_data_envelopes()
+    assert counts == {"locations": 1, "geofences": 1, "itineraries": 1, "expired_locations": 0}
+
+    with sqlite3.connect(hub.db_path) as db:
+        location_envelope = db.execute(
+            "SELECT location_envelope FROM circle_members WHERE tenant_id=? AND circle_id=? AND member_id=?",
+            ("tenant-a", cid, mid),
+        ).fetchone()[0]
+        fence_envelope = db.execute(
+            "SELECT center_envelope FROM circle_geofences WHERE tenant_id=? AND circle_id=?",
+            ("tenant-a", cid),
+        ).fetchone()[0]
+        trip_envelope = db.execute(
+            "SELECT plan_envelope FROM trip_itineraries_secure WHERE tenant_id=? AND user_id=? AND trip_id=?",
+            ("tenant-a", "owner-a", trip["trip_id"]),
+        ).fetchone()[0]
+    assert location_envelope.startswith("enc:v1:test-v2:")
+    assert fence_envelope.startswith("enc:v1:test-v2:")
+    assert trip_envelope.startswith("enc:v1:test-v2:")
+    assert rotated_hub.get_circle_status("tenant-a", "owner-a", cid)["members"][0]["last_city"] == "Janesville"
+    assert rotated_hub.get_travel_plan("tenant-a", "owner-a", trip["trip_id"]) == trip
+
+
+def test_private_data_rotation_rolls_back_if_old_key_is_missing(hub):
+    circle = hub.create_circle("tenant-a", "owner-a", "Family")
+    cid = circle["circle_id"]
+    invite = hub.invite_member("tenant-a", "owner-a", cid, "member-user", "Member")
+    mid = invite["member_id"]
+    hub.grant_member_consent("tenant-a", "member-user", cid, mid)
+    hub.update_member_location("tenant-a", "member-user", cid, mid, 42.6830, -89.0190, "Janesville")
+    new_only = AeadPrivateDataCodec(
+        {"test-v2": b"abcdef0123456789abcdef0123456789"},
+        "test-v2",
+    )
+    rotated_hub = BuddyGlobalIntelligenceHub(
+        hub.db_path,
+        private_data_sealer=new_only.seal,
+        private_data_opener=new_only.open,
+    )
+    with pytest.raises(GlobalHubError, match="authentication/decryption failed"):
+        rotated_hub.rotate_private_data_envelopes()
+    with sqlite3.connect(hub.db_path) as db:
+        envelope = db.execute(
+            "SELECT location_envelope FROM circle_members WHERE tenant_id=? AND circle_id=? AND member_id=?",
+            ("tenant-a", cid, mid),
+        ).fetchone()[0]
+    assert envelope.startswith("enc:v1:test-v1:")
+
+
 def test_location_sharing_fails_closed_without_host_encryption(tmp_path):
     hub = BuddyGlobalIntelligenceHub(tmp_path / "unencrypted.sqlite3")
     circle = hub.create_circle("tenant-a", "owner-a", "Family")
