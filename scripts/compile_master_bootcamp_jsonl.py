@@ -375,7 +375,7 @@ def compile_master_dataset(output_path:Path=DEFAULT_OUTPUT,receipt_path:Path=DEF
         "near_duplicate_scan":"NO_APPROVED_ROWS" if not eligible and not near_pairs else "PASS" if not near_pairs else "REVIEW_REQUIRED",
         "pii_secret_scan":"APPLIED_DURING_SCHEMA_VALIDATION",
         "train_validation_test_split":"CREATED" if eligible else "CREATED_EMPTY_NO_APPROVED_ROWS"},
-      "known_gaps":["near-duplicate semantic similarity beyond token-trigram Jaccard",
+      "known_gaps":["semantic near-duplicate detection beyond normalized sequence similarity",
         "advanced PII detection beyond email/phone patterns and common secret formats",
         "source-group and incident-group leakage controls","private per-target holdout creation",
         "target-specific curriculum assignment and coverage audit",
