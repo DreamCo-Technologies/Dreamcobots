@@ -168,6 +168,7 @@ test("allowlisted premium targets still require per-request approval and never b
     objective: "Write and review production code",
     requiredCapabilities: ["coding"],
     preferredTier: "premium",
+    maximumCostUsd: 5,
     approvePaidModelForThisRequest: false,
   }, { OPENAI_API_KEY: "configured-for-test" });
   assert.ok(unapproved.candidates.length > 0);
@@ -177,9 +178,10 @@ test("allowlisted premium targets still require per-request approval and never b
     objective: "Write and review production code",
     requiredCapabilities: ["coding"],
     preferredTier: "premium",
+    maximumCostUsd: 5,
     approvePaidModelForThisRequest: true,
   }, { OPENAI_API_KEY: "configured-for-test" });
-  assert.ok(approved.candidates.every((candidate) => candidate.readiness === "exact_model_verification_required"));
+  assert.ok(approved.candidates.every((candidate) => candidate.readiness === "exact_price_evidence_required"));
   assert.equal(approved.providerCallExecuted, false);
 });
 
