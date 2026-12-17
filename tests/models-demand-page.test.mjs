@@ -46,3 +46,14 @@ test('Models page shows a sign-in notice on gated 401 and keeps the local fallba
   assert.match(script, /model-live-auth-notice/);
   assert.doesNotMatch(script, /console\.(error|warn|log).*401/);
 });
+
+
+test('model routing preferences persist through the authenticated owner-scoped API', () => {
+  assert.match(html, /id="model-route-preference-status"/);
+  assert.match(script, /async function hydrateModelPreferences/);
+  assert.match(script, /async function saveModelPreferences/);
+  assert.match(script, /\/api\/buddy\/models\/preferences/);
+  assert.match(script, /credentials: 'same-origin'/);
+  assert.match(script, /Routing preferences saved privately to your Buddy account/);
+  assert.match(script, /Paid approval is still required separately/);
+});
