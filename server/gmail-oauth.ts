@@ -224,6 +224,9 @@ export async function getGmailAccessToken(ownerId: string): Promise<string> {
   if (!row) throw new Error("gmail_connection_missing");
   const granted = new Set(row.scopes || []);
   if (row.reauth_required_at || !granted.has(GMAIL_READONLY_SCOPE) || [...granted].some((scope) => GMAIL_WRITE_SCOPES.has(scope))) {
+    await withOwner(ownerId, async (tx) => {
+      await tx.execute(sql`UPDATE buddy_gmail_connections SET reauth_required_at=COALESCE(reauth_required_at, NOW()), updated_at=NOW() WHERE owner_id=${ownerId} AND revoked_at IS NULL`);
+    });
     throw new Error("gmail_readonly_reauthorization_required");
   }
   const refreshToken = decryptRefreshToken(row.refresh_token_ciphertext, row.refresh_token_iv, row.refresh_token_tag);
