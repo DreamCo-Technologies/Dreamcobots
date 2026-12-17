@@ -56,6 +56,18 @@ class PersistentSchedulerTests(unittest.TestCase):
         )
         self.assertEqual(first["task_id"], second["task_id"])
 
+
+    def test_policy_block_disables_due_schedule_without_creating_task(self):
+        schedule_id = self.scheduler.schedule_once(
+            owner_id="owner-1", capability="research.read", payload={"topic": "blocked"},
+            run_at=1000,
+        )
+        result = self.scheduler.dispatch_due(policy=lambda *_: "BLOCK", now=1001)
+        self.assertEqual(result[0]["schedule_id"], schedule_id)
+        self.assertEqual(result[0]["status"], "blocked")
+        self.assertIsNone(self.queue.claim("worker"))
+        self.assertEqual(self.scheduler.dispatch_due(policy=self.allow, now=2000), [])
+
     def test_owner_can_disable_only_their_schedule(self):
         schedule_id = self.scheduler.schedule_once(
             owner_id="owner-1", capability="research.read", payload={"topic": "x"}, run_at=1000,
