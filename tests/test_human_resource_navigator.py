@@ -19,7 +19,7 @@ def test_canonical_registry_loads_unique_https_sources():
     rows = load_source_catalog(
         ROOT / "config/watchtower/civic-opportunity-sources.json"
     )
-    assert len(rows) >= 76
+    assert len(rows) >= 80
     source_ids = {row["source_id"] for row in rows}
     assert len(source_ids) == len(rows)
     assert {
@@ -29,6 +29,10 @@ def test_canonical_registry_loads_unique_https_sources():
         "lsc-legal-aid-directory",
         "wi-courts-self-help-center",
         "wi-law-library-legal-assistance",
+        "sec-regulation-crowdfunding",
+        "investor-gov-professional-check",
+        "finra-brokercheck",
+        "sec-adviser-iapd",
     } <= source_ids
     assert all(row["url"].startswith("https://") for row in rows)
 
@@ -227,3 +231,24 @@ def test_every_domain_adapter_is_present_in_the_211_adapter_registry():
     for adapter_ids in DOMAIN_ADAPTERS.values():
         referenced.update(adapter_ids)
     assert referenced <= registered
+
+
+
+def test_investor_and_crowdfunding_paths_include_official_safety_sources():
+    business = discover_resources(
+        need="small business funding",
+        state_code="WI",
+    )
+    credit = discover_resources(need="credit")
+
+    business_ids = {
+        row["source_id"] for row in business["matched_sources"]
+    }
+    credit_ids = {
+        row["source_id"] for row in credit["matched_sources"]
+    }
+
+    assert "sec-regulation-crowdfunding" in business_ids
+    assert "investor-gov-professional-check" in credit_ids
+    assert "finra-brokercheck" in credit_ids
+    assert "sec-adviser-iapd" in credit_ids
