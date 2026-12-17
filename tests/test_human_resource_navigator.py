@@ -3,6 +3,8 @@ from pathlib import Path
 import pytest
 
 from buddy.resources.human_resource_navigator import (
+    COMMON_ADAPTERS,
+    DOMAIN_ADAPTERS,
     DOMAIN_LANES,
     discover_resources,
     load_211_adapters,
@@ -214,3 +216,14 @@ def test_every_supported_need_returns_at_least_one_curated_source():
     for need in DOMAIN_LANES:
         result = discover_resources(need=need)
         assert result["matched_sources"], need
+
+
+
+def test_every_domain_adapter_is_present_in_the_211_adapter_registry():
+    registered = {
+        row["id"] for row in load_211_adapters()
+    }
+    referenced = set(COMMON_ADAPTERS)
+    for adapter_ids in DOMAIN_ADAPTERS.values():
+        referenced.update(adapter_ids)
+    assert referenced <= registered
