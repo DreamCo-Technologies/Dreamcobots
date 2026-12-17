@@ -192,7 +192,7 @@ def _xml_escape(value: str) -> str:
     safe = "".join(
         character
         for character in value
-        if character in "\\t\\n\\r"
+        if character in "\t\n\r"
         or (
             ord(character) >= 0x20
             and not 0xD800 <= ord(character) <= 0xDFFF
