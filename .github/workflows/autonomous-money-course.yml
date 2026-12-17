@@ -9,6 +9,11 @@ on:
       - "scripts/export_autonomous_money_course.py"
       - "tests/test_autonomous_money_course*.py"
       - "buddy/bootcamp/AUTONOMOUS_MONEY_COURSE.md"
+      - "buddy/learning/course_track_registry.py"
+      - "config/buddy-course-track-registry.json"
+      - "config/buddy-continuous-study-policy.json"
+      - "tests/test_buddy_course_track_registry.py"
+      - "tests/test_buddy_universal_library_registry.py"
       - ".github/workflows/autonomous-money-course.yml"
   push:
     branches: [main, feat/autonomous-money-bootcamp-20261216]
@@ -46,6 +51,10 @@ jobs:
       - name: Run focused offline tests
         run: |
           python -m unittest discover -s tests -p 'test_autonomous_money_course*.py' -v
+      - name: Verify canonical course registry and study-policy integration
+        run: |
+          python -m unittest discover -s tests -p 'test_buddy_course_track_registry.py' -v
+          python -m unittest discover -s tests -p 'test_buddy_universal_library_registry.py' -v
       - name: Export and verify deterministic training candidates
         run: |
           python scripts/export_autonomous_money_course.py --jsonl /tmp/autonomous_money_course.jsonl --catalog /tmp/autonomous_money_course_catalog.json
