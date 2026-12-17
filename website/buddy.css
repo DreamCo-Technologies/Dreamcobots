@@ -907,3 +907,9 @@
 .buddy-chat-stream-content pre { max-width:100%; overflow:auto; margin:10px 0; padding:13px; border:1px solid var(--buddy-ui-border,#343b49); border-radius:9px; background:var(--buddy-ui-surface,#191d26); }
 .buddy-chat-stream-content pre code { display:block; white-space:pre; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.82rem; }
 .buddy-chat-stream-content p code,.buddy-chat-stream-content li code { padding:1px 4px; border-radius:4px; background:var(--buddy-ui-surface,#191d26); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+
+.buddy-chat-stream-content .buddy-code-token-keyword { color:#9bbcff; font-weight:700; }
+.buddy-chat-stream-content .buddy-code-token-string { color:#a7d8a8; }
+.buddy-chat-stream-content .buddy-code-token-number { color:#e5b878; }
+.buddy-chat-stream-content .buddy-code-token-comment { color:#89939f; font-style:italic; }
+.buddy-chat-stream-content .buddy-code-token-literal { color:#d5a7f2; }
