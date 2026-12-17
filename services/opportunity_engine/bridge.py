@@ -38,9 +38,9 @@ def handle(payload: dict[str, Any]) -> dict[str, Any]:
             evidence.pop("settled_payment_receipts", None)
             evidence.pop("buyer_commitments", None)
             card = {**card, "validation_evidence": evidence}
-        resources = payload.get("free_resources")
-        if not isinstance(resources, list):
-            resources = _load_json(ROOT / "money_os/data/free_resources.json", [])
+        # Only the locally persisted resource registry is trusted; API callers
+        # cannot inject a self-asserted official/free resource into a result.
+        resources = _load_json(ROOT / "money_os/data/free_resources.json", [])
         tags = payload.get("user_eligibility_tags")
         if not isinstance(tags, list):
             tags = []
