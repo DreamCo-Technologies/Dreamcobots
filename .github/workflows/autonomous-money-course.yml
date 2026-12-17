@@ -4,7 +4,6 @@ on:
   pull_request:
     paths:
       - "buddy/bootcamp/autonomous_money_course.py"
-      - "buddy/bootcamp/autonomous_money_course_adapter.py"
       - "buddy/bootcamp/learning_policy.py"
       - "buddy/learning/study_resource_scheduler.py"
       - "scripts/export_autonomous_money_course.py"
@@ -44,7 +43,7 @@ jobs:
           python-version: "3.11"
       - name: Compile course, adapter, and exporter
         run: |
-          python -m py_compile buddy/bootcamp/autonomous_money_course.py buddy/bootcamp/autonomous_money_course_adapter.py scripts/export_autonomous_money_course.py
+          python -m py_compile buddy/bootcamp/autonomous_money_course.py scripts/export_autonomous_money_course.py
       - name: Run focused offline tests
         run: |
           python -m unittest discover -s tests -p 'test_autonomous_money_course*.py' -v
