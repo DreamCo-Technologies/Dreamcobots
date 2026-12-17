@@ -108,6 +108,7 @@ app.get('/ready', async (_req, res) => {
   if (process.env.NODE_ENV === 'production' && !process.env.MONEY_OS_WORKER_ENABLED) blockers.push('MONEY_OS_WORKER_ENABLED must be true for continuous discovery');
   if (process.env.NODE_ENV === 'production' && (!process.env.DREAMPAYMENTS_BASE_URL || !process.env.OWNER_BILLING_TOKEN)) blockers.push('DreamPayments owner-authenticated sales preview forwarding is not configured');
   if (process.env.NODE_ENV === 'production' && !process.env.MONEY_OS_VERIFIED_ELIGIBILITY_TAGS) blockers.push('No server-verified eligibility profile is configured');
+  if (process.env.NODE_ENV === 'production' && process.env.MONEY_OS_COMMERCIAL_USE_REQUIRED !== 'true') blockers.push('Commercial-use rights must be required for client fulfillment');
   try {
     const dataDir = resolve(process.env.MONEY_OS_PERSISTENT_DATA_DIR || join(REPO_ROOT, 'money_os/data'));
     await mkdir(dataDir, { recursive: true });
