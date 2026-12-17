@@ -136,10 +136,11 @@ def test_healer_does_not_select_its_own_pr_or_generated_repair_pr() -> None:
 
 def test_list_broken_includes_green_prs_that_are_behind_main(monkeypatch) -> None:
     sha = "a" * 40
+    main_sha = "b" * 40
     responses = {
         "/pulls?state=open&per_page=100&page=1&sort=updated&direction=asc": [{"number": 123}],
         "/issues/123/comments?per_page=100&sort=updated&direction=desc": [],
-        "/branches/main": {"commit": {"sha": "b" * 40}},
+        "/branches/main": {"commit": {"sha": main_sha}},
         "/pulls/123": {
             "title": "Feature PR",
             "head": {"sha": sha, "ref": "feature/test", "repo": {"full_name": "DreamCo-Technologies/Dreamcobots"}},
@@ -148,7 +149,7 @@ def test_list_broken_includes_green_prs_that_are_behind_main(monkeypatch) -> Non
             "draft": False,
         },
         f"/commits/{sha}/check-runs?per_page=100": {"check_runs": []},
-        f"/compare/{"b" * 40}...{sha}": {"behind_by": 7},
+        f"/compare/{main_sha}...{sha}": {"behind_by": 7},
     }
     monkeypatch.setattr(buddy_pr_healer, "api", lambda path, *args, **kwargs: responses[path])
     result = buddy_pr_healer.list_broken(50)
