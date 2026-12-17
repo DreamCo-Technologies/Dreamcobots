@@ -52,13 +52,21 @@ def validate_import(index_path: Path, candidates_path: Path, *,
         raise ValueError("O*NET import must not enable training or claim mastery")
 
     seen: set[tuple[str, str]] = set()
+    index_records: dict[tuple[str, str], dict[str, Any]] = {}
     for task in tasks:
         if not isinstance(task, dict):
             raise ValueError("O*NET index task must be an object")
         identity = (task.get("occupation_code"), task.get("task_id"))
         if not all(isinstance(part, str) and part.strip() for part in identity) or identity in seen:
             raise ValueError("O*NET index contains invalid or duplicate task identity")
+        if not isinstance(task.get("task_statement"), str) or not task["task_statement"].strip():
+            raise ValueError("O*NET index task statement is missing")
+        if not isinstance(task.get("occupation_title"), str) or not task["occupation_title"].strip():
+            raise ValueError("O*NET index occupation title is missing")
+        if task.get("onet_release") != expected_release or not isinstance(task.get("source_record"), dict):
+            raise ValueError("O*NET index task provenance is incomplete")
         seen.add(identity)
+        index_records[identity] = task
         mapping = task.get("dreamco_mapping")
         if not isinstance(mapping, dict) or mapping.get("training_eligible") is not False:
             raise ValueError("O*NET task must remain training-ineligible")
@@ -83,6 +91,16 @@ def validate_import(index_path: Path, candidates_path: Path, *,
                 raise ValueError(f"invalid or duplicate candidate identity at line {line_number}")
             if row_source.get("version") != expected_release or row_source.get("source_file_sha256") != source_hash:
                 raise ValueError(f"candidate provenance mismatch at line {line_number}")
+            indexed = index_records.get(identity)
+            if indexed is None or row_source != indexed.get("source_record"):
+                raise ValueError(f"candidate source record does not match index at line {line_number}")
+            if (
+                row.get("task_statement") != indexed.get("task_statement")
+                or row.get("title") != indexed.get("task_statement")
+                or row.get("task_type") != indexed.get("task_type")
+                or row_source.get("occupation_title") != indexed.get("occupation_title")
+            ):
+                raise ValueError(f"candidate task content does not match index at line {line_number}")
             if mapping.get("training_eligible") is not False or mapping.get("masterbot_lane_id") is not None:
                 raise ValueError(f"candidate unexpectedly enabled or mapped at line {line_number}")
             if mapping.get("execution_tier") is not None or mapping.get("mapping_status") != "pending_domain_and_tier_review":
