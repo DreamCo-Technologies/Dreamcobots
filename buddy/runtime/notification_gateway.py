@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from typing import Any, Callable, Mapping, Protocol
 
 
@@ -33,8 +34,8 @@ class NotificationGateway:
         self.commit_sha = commit_sha
         if not callable(getattr(approval_gate, "verify_and_consume", None)):
             raise ValueError("canonical signed ApprovalGate is required")
-        if not principal_id.strip() or len(commit_sha) != 40:
-            raise ValueError("authenticated principal and full commit SHA are required")
+        if not isinstance(principal_id, str) or not principal_id.strip() or not isinstance(commit_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", commit_sha):
+            raise ValueError("authenticated principal and full lowercase commit SHA are required")
 
     def deliver(self, channel: str, recipient: str, message: str, *,
                 approval_record: Mapping[str, Any] | None = None,
