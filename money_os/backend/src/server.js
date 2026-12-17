@@ -187,6 +187,61 @@ app.post('/api/opportunities/evaluate', requireApiAuth, rateLimit, async (req, r
   } catch (error) { next(error); }
 });
 
+app.post('/api/opportunities/:ideaId/sales-preview', requireApiAuth, rateLimit, async (req, res, next) => {
+  try {
+    const baseValue = process.env.DREAMPAYMENTS_BASE_URL;
+    const ownerToken = process.env.OWNER_BILLING_TOKEN;
+    if (!baseValue || !ownerToken) return res.status(503).json({ error: 'DreamPayments preview forwarding is not configured.' });
+    const base = new URL(baseValue);
+    if (base.protocol !== 'https:' || base.username || base.password) return res.status(503).json({ error: 'DreamPayments base URL must be a credential-free HTTPS origin.' });
+    const ideaId = String(req.params.ideaId || '');
+    const saved = await listEvaluations(500);
+    const opportunity = saved.items.find(item => item.idea_id === ideaId);
+    if (!opportunity) return res.status(404).json({ error: 'Evaluated opportunity not found.' });
+    if (!['demand_evidenced', 'buyer_committed', 'revenue_verified'].includes(opportunity.status)) {
+      return res.status(409).json({ error: 'A demand-evidenced opportunity is required before creating a sales preview.', current_status: opportunity.status });
+    }
+    const body = req.body || {};
+    const lineItems = body.lineItems;
+    if (!Array.isArray(lineItems) || lineItems.length < 1 || lineItems.length > 100) return res.status(400).json({ error: '1 to 100 lineItems are required.' });
+    let subtotal = 0;
+    for (const item of lineItems) {
+      if (!Number.isSafeInteger(item?.quantity) || item.quantity < 1 || !Number.isSafeInteger(item?.unitPriceMinor) || item.unitPriceMinor < 0) {
+        return res.status(400).json({ error: 'Each line item needs a positive integer quantity and non-negative integer unitPriceMinor.' });
+      }
+      subtotal += item.quantity * item.unitPriceMinor;
+      if (!Number.isSafeInteger(subtotal)) return res.status(400).json({ error: 'Line item total exceeds safe integer precision.' });
+    }
+    const tax = body.taxAmountMinor ?? 0;
+    if (!Number.isSafeInteger(tax) || tax < 0 || !/^[A-Z]{3}$/.test(String(body.currency || ''))) {
+      return res.status(400).json({ error: 'taxAmountMinor and three-letter uppercase currency are required.' });
+    }
+    const previewPayload = {
+      merchantId: body.merchantId,
+      opportunityId: ideaId,
+      actionType: 'generate_payment_link',
+      customer: body.customer,
+      lineItems,
+      currency: body.currency,
+      taxAmountMinor: tax,
+      totalAmountMinor: subtotal + tax,
+      processorFeeAmountMinor: body.processorFeeAmountMinor ?? null,
+      processorFeeBasis: body.processorFeeBasis ?? null,
+      provider: body.provider || 'stripe'
+    };
+    const response = await fetch(new URL('/api/sales/packets/preview', base.origin), {
+      method: 'POST',
+      redirect: 'error',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + ownerToken },
+      body: JSON.stringify(previewPayload),
+      signal: AbortSignal.timeout(10000)
+    });
+    const result = await response.json().catch(() => ({ error: 'DreamPayments returned a non-JSON response.' }));
+    if (!response.ok) return res.status(response.status).json({ error: result.error || 'DreamPayments rejected the sales preview.' });
+    return res.status(201).json({ ...result, opportunity_id: ideaId, executionStarted: false, owner_approval_required: true });
+  } catch (error) { next(error); }
+});
+
 app.post('/api/travel/compare', requireApiAuth, rateLimit, async (req, res, next) => {
   try {
     const quotes = req.body?.quotes;
