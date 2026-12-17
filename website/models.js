@@ -315,7 +315,7 @@
     downloadFile('buddy-ai-systems-encyclopedia.csv', `${csv}\n`, 'text/csv');
   }
 
-  function prepareModelRoute(event) {
+  async function prepareModelRoute(event) {
     event.preventDefault();
     const objective = byId('model-route-objective').value.trim();
     if (objective.length < 3) return;
@@ -336,8 +336,57 @@
     const requestText = `${objective} ${capabilities.join(' ')}`.toLowerCase();
     const signals = routingSignals.filter(([, terms]) => terms.some((term) => requestText.includes(term))).map(([id]) => id);
     if (!signals.length) signals.push('reasoning');
+
+    let serverSelection = null;
+    let backendSelectionNote = '';
+    const backendBase = modelPreferencesApiBase();
+    if (backendBase) {
+      try {
+        const response = await fetch(new URL('/api/buddy/models/select', backendBase), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            objective,
+            requiredCapabilities: capabilities,
+            preferredTier: tier,
+            routingStrategy,
+            preferredProviders,
+            exactModelId: customModel || undefined,
+            priorities,
+            minimumQuality: Number(byId('model-route-min-quality').value),
+            maximumCostUsd: Number(byId('model-route-max-cost').value),
+            maxCandidates,
+            allowDiscovery: includeDiscovery,
+            approvePaidModelForThisRequest: false,
+          }),
+        });
+        if (response.status === 401) {
+          showModelLiveAuthNotice();
+          backendSelectionNote = 'Sign in required for private server-side selection; showing only the public catalog shortlist.';
+        } else if (response.status === 403) {
+          const denied = await response.json().catch(() => ({}));
+          byId('model-route-status').textContent = denied.message || denied.error || 'Server policy denied this selection. No provider has been called.';
+          return;
+        } else if (!response.ok) {
+          const rejected = await response.json().catch(() => ({}));
+          byId('model-route-status').textContent = rejected.message || rejected.error || 'Server-side model selection is unavailable. No provider has been called.';
+          return;
+        } else {
+          serverSelection = await response.json();
+        }
+      } catch (_) {
+        backendSelectionNote = 'Backend selection could not be reached; showing only the public catalog shortlist.';
+      }
+    } else {
+      backendSelectionNote = 'No same-origin Buddy backend is configured; this is a public catalog shortlist only.';
+    }
+    const serverAllowedIds = serverSelection && Array.isArray(serverSelection.candidates)
+      ? new Set(serverSelection.candidates.map((candidate) => candidate.targetId))
+      : null;
     const strategyTargets = targets.filter((target) => {
       if (!includeDiscovery && target.discoveryTarget) return false;
+      if (serverAllowedIds && !serverAllowedIds.has(target.id)) return false;
       const provider = target.provider.toLowerCase();
       const normalizedProvider = provider.replace(/[^a-z0-9]/g, '');
       if (routingStrategy === 'open_source' && !(target.openSource === true && target.licenseVerified === true)) return false;
@@ -395,9 +444,12 @@
       custom: 'your exact custom model/provider preference',
       council: 'cross-provider model council',
     };
+    const serverStatus = serverSelection
+      ? `Server policy: ${serverSelection.status}. ${serverSelection.nextStep || ''}`
+      : backendSelectionNote;
     byId('model-route-status').textContent = candidates.length
-      ? `${candidates.length} provider-diverse candidates prepared using ${strategyLabels[routingStrategy] || routingStrategy} for ${signals.join(', ')}. Metadata fit is not measured quality; no provider has been called. ${routingStrategy === 'open_weight' ? 'Provider family is only a discovery hint: verify the exact model license and self-hosting rights before use.' : ''}`
-      : `No catalogued candidates match ${strategyLabels[routingStrategy] || routingStrategy}. ${routingStrategy === 'open_source' ? 'No model currently carries the required exact-model open-source license verification in the catalog.' : 'Add an exact catalogued model or provider, or register and verify the model before routing.'} No provider has been called.`;
+      ? `${candidates.length} provider-diverse candidates prepared using ${strategyLabels[routingStrategy] || routingStrategy} for ${signals.join(', ')}. Metadata fit is not measured quality. ${serverStatus} No provider has been called.`
+      : `No eligible catalogued candidates match ${strategyLabels[routingStrategy] || routingStrategy}. ${serverSelection?.nextStep || (routingStrategy === 'open_source' ? 'No model currently carries the required exact-model open-source license verification in the catalog.' : 'Add an exact catalogued model or provider, or register and verify the model before routing.')} ${serverStatus} No provider has been called.`;
   }
 
   function filteredTargets() {
