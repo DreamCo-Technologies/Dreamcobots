@@ -6,8 +6,9 @@ from pathlib import Path
 
 from buddy.models.architecture_contract import count_parameters, inspect_decision, require_resolved_architecture
 
-APR020 = {"vocab_size": 512, "hidden_size": 384, "layers": 19, "attention_heads": 8, "intermediate_size": 1536, "norms_per_layer": 2}
-LATER = {"vocab_size": 32000, "hidden_size": 512, "layers": 12, "attention_heads": 8, "intermediate_size": 1376, "norms_per_layer": 2}
+COMMON = {"tie_word_embeddings": True, "attention_bias": False, "mlp_bias": False, "normalization": "rmsnorm", "final_norm": True, "positional_embedding": "rotary_parameter_free"}
+APR020 = {**COMMON, "vocab_size": 512, "hidden_size": 384, "layers": 19, "attention_heads": 8, "intermediate_size": 1536, "norms_per_layer": 2}
+LATER = {**COMMON, "vocab_size": 32000, "hidden_size": 512, "layers": 12, "attention_heads": 8, "intermediate_size": 1376, "norms_per_layer": 2}
 
 class MasterbotArchitectureContractTests(unittest.TestCase):
     def test_apr020_topology_matches_exact_45038208_formula(self):
