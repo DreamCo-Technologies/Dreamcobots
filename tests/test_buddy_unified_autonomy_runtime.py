@@ -125,6 +125,21 @@ class SwarmTests(unittest.TestCase):
                                        artifact={"passed": False}, evidence_ref="untrusted")
         self.assertEqual(self.room.inspect(self.created["room_id"], owner_id=self.owner)["handoffs"][0]["status"], "rejected")
 
+
+    def test_per_bot_concurrency_limit_and_failure_release(self):
+        room_id = self.created["room_id"]
+        first = self.room.delegate(room_id, owner_id=self.owner, from_bot="chief-of-staff",
+                                   to_bot="qa", capability="test.run", task={"suite": "one"})
+        second = self.room.delegate(room_id, owner_id=self.owner, from_bot="chief-of-staff",
+                                    to_bot="qa", capability="test.run", task={"suite": "two"})
+        self.room.claim_handoff(room_id, first["handoff_id"], owner_id=self.owner, bot_id="qa")
+        with self.assertRaises(SwarmBlocked):
+            self.room.claim_handoff(room_id, second["handoff_id"], owner_id=self.owner, bot_id="qa")
+        self.room.fail_handoff(room_id, first["handoff_id"], owner_id=self.owner,
+                               bot_id="qa", error_code="test_failed")
+        claimed = self.room.claim_handoff(room_id, second["handoff_id"], owner_id=self.owner, bot_id="qa")
+        self.assertEqual(claimed["status"], "claimed")
+
     def test_cannot_delegate_unknown_capability_or_cross_tenant(self):
         with self.assertRaises(SwarmBlocked):
             self.room.delegate(self.created["room_id"], owner_id=self.owner,
