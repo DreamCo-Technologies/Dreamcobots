@@ -336,8 +336,8 @@ app.post('/api/opportunities/:ideaId/sales-preview', requireApiAuth, rateLimit, 
     if (!Array.isArray(lineItems) || lineItems.length < 1 || lineItems.length > 100) return res.status(400).json({ error: '1 to 100 lineItems are required.' });
     let subtotal = 0;
     for (const item of lineItems) {
-      if (!Number.isSafeInteger(item?.quantity) || item.quantity < 1 || !Number.isSafeInteger(item?.unitPriceMinor) || item.unitPriceMinor < 0) {
-        return res.status(400).json({ error: 'Each line item needs a positive integer quantity and non-negative integer unitPriceMinor.' });
+      if (!Number.isSafeInteger(item?.quantity) || item.quantity < 1 || !Number.isSafeInteger(item?.unitPriceMinor) || item.unitPriceMinor < 0 || typeof item?.sku !== 'string' || !item.sku.trim() || typeof item?.description !== 'string' || !item.description.trim()) {
+        return res.status(400).json({ error: 'Each line item needs a SKU, description, positive integer quantity, and non-negative integer unitPriceMinor.' });
       }
       subtotal += item.quantity * item.unitPriceMinor;
       if (!Number.isSafeInteger(subtotal)) return res.status(400).json({ error: 'Line item total exceeds safe integer precision.' });
@@ -350,8 +350,14 @@ app.post('/api/opportunities/:ideaId/sales-preview', requireApiAuth, rateLimit, 
     if (!body.customer || typeof body.customer.email !== 'string' || !body.customer.email.includes('@')) {
       return res.status(400).json({ error: 'A customer email is required for the current Stripe payment-link workflow.' });
     }
+    if (typeof body.merchantId !== 'string' || body.merchantId.trim().length < 2) return res.status(400).json({ error: 'A valid merchantId is required.' });
+    const feeAmount = body.processorFeeAmountMinor ?? null;
+    const feeBasis = body.processorFeeBasis ?? null;
+    if ((feeAmount === null) !== (feeBasis === null) || (feeAmount !== null && (!Number.isSafeInteger(feeAmount) || feeAmount < 0 || typeof feeBasis !== 'string' || feeBasis.trim().length < 3))) {
+      return res.status(400).json({ error: 'Processor fee amount and fee basis must be supplied together.' });
+    }
     const previewPayload = {
-      merchantId: body.merchantId,
+      merchantId: body.merchantId.trim(),
       opportunityId: ideaId,
       actionType: 'generate_payment_link',
       customer: body.customer,
@@ -359,8 +365,8 @@ app.post('/api/opportunities/:ideaId/sales-preview', requireApiAuth, rateLimit, 
       currency: body.currency,
       taxAmountMinor: tax,
       totalAmountMinor: subtotal + tax,
-      processorFeeAmountMinor: body.processorFeeAmountMinor ?? null,
-      processorFeeBasis: body.processorFeeBasis ?? null,
+      processorFeeAmountMinor: feeAmount,
+      processorFeeBasis: feeBasis,
       provider: body.provider || 'stripe'
     };
     const response = await fetch(new URL('/api/sales/packets/preview', base.origin), {
