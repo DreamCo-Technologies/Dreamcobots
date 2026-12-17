@@ -35,8 +35,10 @@ jobs:
         run: |
           npm ci
           python3 -m pip install --disable-pip-version-check openpyxl
-      - name: Validate Run Everything mode dependency plans
-        run: python3 -m unittest discover -s tests -p 'test_run_everything_now*.py' -v
+      - name: Validate Run Everything and engineering scan catalog contracts
+        run: |
+          python3 -m unittest discover -s tests -p 'test_run_everything_now*.py' -v
+          python3 -m unittest tests.test_engineering_scan_catalog -v
       - name: Refresh generated verification contracts
         run: |
           python3 tools/generate_repository_test_registry.py
