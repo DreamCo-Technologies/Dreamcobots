@@ -197,3 +197,25 @@ The full repository is test-ready only when:
 | `ireanjordan24/dreamcobots` | 1 | PR #7, Swift OpenRouter provider option encoding; requires its own exact-base review. |
 | `ireanjordan24/Dreamcobots-frontier-trust` | 0 | No open PRs returned by the live search. |
 
+
+## 13. Existing Buddy PR-healer implementation review
+
+The canonical implementation is already present as draft PR #19578, branch `codex/autonomous-pr-healer-distillation`, latest reviewed head `d61b0beb23cf8e2c699a38e2f38552c6c9e20190`, with six changed files. Do not create a competing healer subsystem.
+
+Changes made during this recovery effort:
+- Reduced the per-run limit from 80 to 50 across workflow input, CLI default/validation, test fixture, and documentation.
+- Added paginated discovery so a 50-item batch can advance beyond the first page.
+- Added a non-sensitive triage receipt comment bound to source head SHA, main SHA, and a fingerprint of check-run IDs/statuses/conclusions, mergeability, and mainline distance. This lets changed checks, a new PR head, or a new main SHA be reconsidered without repeating an unchanged result forever.
+- Restricted automatic reconciliation to PRs whose actual base branch is `main`.
+- Corrected the no-patch path so a PR with failed required checks is escalated rather than falsely reported as already green.
+- Added regression tests for exact-state skip behavior and retryable main advancement.
+
+**Still not merge-ready:** the healer runs pytest in a separate source snapshot with a reduced environment, but that is not an OS/container/network sandbox. It does not reproduce every original check family (including Rust, Swift, browser, deployment, and external-service checks), and it has no LLM patch-synthesis adapter. Keep it draft until its tests pass and the execution isolation and full-check verification boundary are accepted or implemented. No PR fleet run or healing result is claimed.
+
+## 14. PR verification snapshot
+
+- PR #19618 search-index repair: Documentation Catalog, Safe Formatter, PR Quality Gate, and Master Preflight reported success at the last poll; the Repository Test Matrix and several other gates were still queued/in progress. This is partial progress, not a full green result.
+- PR #19616 static-site budget repair: Safe Formatter failed because four changed Python files need Ruff formatting: `tools/audit_markdown_implementation_gaps.py`, `tools/build_buddy_learning_os_connection_graph.py`, `tools/generate_buddy_category_system_registry.py`, and `tools/generate_command_center_data.py`. Other checks were still running or cancelled at the last poll.
+- PR #19615 DoRA/AFT: Training Strategy College Contract and several quality checks passed, but Safe Formatter and Code Trust failed on the reviewed head. Do not mark the DoRA/AFT change ready until the formatting and Code Trust failures are resolved.
+- PR #19621 this recovery ledger: its workflow checks were queued/pending at the last poll. This documentation PR is not merged or certified.
+
