@@ -8,8 +8,6 @@ on:
         required: false
         default: "maximum"
         options: ["quick", "daily", "standard", "maximum"]
-  schedule:
-    - cron: "15 13 * * *"
 permissions:
   contents: read
   actions: read
@@ -26,7 +24,7 @@ jobs:
     env: {DREAMCO_DISABLE_AUTO_SYNC: "1"}
     steps:
       - uses: actions/checkout@v7
-        with: {fetch-depth: 2, persist-credentials: false}
+        with: {fetch-depth: 0, persist-credentials: false}
       - uses: actions/setup-node@v7
         with: {node-version: 22, cache: npm}
       - uses: actions/setup-python@v7
@@ -85,11 +83,16 @@ jobs:
           if d: print(f"- Mode: **{d['mode']}**\n- Passed: **{d['passed']}/{d['step_count']}**\n- Failed: **{d['failed']}**")
           catalog=load('config/generated/engineering-scan-catalog-latest.json')
           if catalog: print(f"- Engineering scan catalog: **{catalog['wired_count']}/{catalog['scan_count']} wired · {catalog['daily_count']} daily · {catalog['external_dependency_count']} external dependencies**")
-          scan=load('config/generated/daily-engineering-scan-latest.json')
-          if scan:
-              counts=scan.get('counts', {})
-              print(f"- GitHub inventory: **{counts.get('branches',0)} branches · {counts.get('open_pull_requests',0)} open PRs · {counts.get('open_issues',0)} open issues · {counts.get('failed_main_workflow_runs',0)} failed main runs · {counts.get('pull_requests_with_failing_checks',0)} PRs with failing checks**")
-              print(f"- Daily scan source status: **{', '.join(f'{k}={v}' for k,v in scan.get('source_status', {}).items())}**")
+          reconciliation=load('reports/buddy-hourly-reconciliation.json')
+          if reconciliation:
+              s=reconciliation.get('summary', {})
+              print(f"- PR/issue reconciliation: **{s.get('open_pull_requests_scanned',0)} open PRs · {s.get('open_issues_scanned',0)} issues · {s.get('failed_or_cancelled_runs_scanned',0)} failed/cancelled workflow runs · {s.get('overlap_candidates',0)} overlap candidates**")
+          branch=load('reports/branch-health-daily.json')
+          if branch: print(f"- Branch health: **{branch.get('branchCount',0)} branches · {branch.get('prOpen',0)} open PRs · {branch.get('blocked',0)} blocked · {branch.get('healthy',0)} healthy**")
+          preservation=load('reports/pr-work-preservation-audit.json')
+          if preservation:
+              s=preservation.get('summary', {})
+              print(f"- PR work preservation: **{preservation.get('coverage_status','unknown')} · {s.get('pull_requests_scanned',0)} PRs · {s.get('owner_review_required',0)} owner reviews required**")
           u=load('config/generated/universal-capability-benchmark.json')
           if u: print(f"- Universal capability cases/domains: **{u['case_count']}/{u['domain_count']}**")
           g=load('config/generated/universal-capability-gap-workers.json')
@@ -130,6 +133,11 @@ jobs:
             reports/RUN_EVERYTHING_NOW.md
             reports/ENGINEERING_SCAN_CATALOG.md
             reports/DAILY_ENGINEERING_SCAN.md
+            reports/buddy-hourly-reconciliation.json
+            reports/branch-health-daily.json
+            reports/branch-health-daily.md
+            reports/pr-work-preservation-audit.json
+            website/data/branch-health.json
             reports/LEGACY_BOT_RECOVERY.md
             reports/LEGACY_BOT_PROMOTION_BACKLOG.md
             reports/LEGACY_CAPABILITY_MERGE_PROPOSALS.md
@@ -150,3 +158,18 @@ jobs:
           if not p.exists(): raise SystemExit(1)
           raise SystemExit(1 if json.loads(p.read_text()).get('failed') else 0)
           PY
+
+  daily-portfolio-and-bootcamp:
+    name: Existing daily portfolio, source and 120-target Bootcamp pipeline
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && (github.event.inputs.mode == 'daily' || github.event.inputs.mode == 'maximum') }}
+    needs: run-all
+    uses: ./.github/workflows/buddy-trusted-daily-distillation.yml
+    with:
+      run_mode: build_daily_packages
+    secrets: inherit
+
+  continuous-learning-evidence:
+    name: Existing continuous-learning evidence and regression checks
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && (github.event.inputs.mode == 'daily' || github.event.inputs.mode == 'maximum') }}
+    needs: run-all
+    uses: ./.github/workflows/continuous-learning-runner.yml
