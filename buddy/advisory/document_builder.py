@@ -188,6 +188,19 @@ class BuddyDocumentBuilder:
         }
 
 
+def _xml_escape(value: str) -> str:
+    safe = "".join(
+        character
+        for character in value
+        if character in "\\t\\n\\r"
+        or (
+            ord(character) >= 0x20
+            and not 0xD800 <= ord(character) <= 0xDFFF
+        )
+    )
+    return escape(safe)
+
+
 def render_docx_bytes(markdown: str) -> bytes:
     """Render a minimal standards-compliant DOCX without optional dependencies."""
     if not isinstance(markdown, str) or not markdown.strip():
@@ -205,7 +218,7 @@ def render_docx_bytes(markdown: str) -> bytes:
             text = text.lstrip("#").strip()
         elif is_bullet:
             text = "• " + text[2:]
-        escaped = escape(text)
+        escaped = _xml_escape(text)
         run_properties = "<w:rPr><w:b/></w:rPr>" if is_heading else ""
         paragraphs.append(
             "<w:p><w:r>"
