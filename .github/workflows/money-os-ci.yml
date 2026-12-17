@@ -10,6 +10,10 @@ on:
       - 'tests/test_travel_savings.py'
       - 'tests/test_earning_roles.py'
       - 'tests/test_opportunity_bridge.py'
+      - 'server/sales-processing-policy.ts'
+      - 'server/webhookHandlers.ts'
+      - 'tests/sales-processing-policy.test.ts'
+      - 'migrations/20261130_sales_processing.sql'
       - '.github/workflows/money-os-ci.yml'
   pull_request:
     paths:
@@ -52,3 +56,16 @@ jobs:
         run: PYTHONPATH=../.. python -m unittest discover -s ../../tests -p 'test_earning_roles.py' -v
       - name: Test integrated Python bridge trust boundaries
         run: PYTHONPATH=../.. python -m unittest discover -s ../../tests -p 'test_opportunity_bridge.py' -v
+
+  dreampayments-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: npm run test:sales-processing
