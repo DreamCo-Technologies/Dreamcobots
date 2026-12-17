@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 from buddy.api.advisory_router import create_advisory_router
 from buddy.api.funding_router import create_funding_router
 from buddy.persona.custom_persona_studio import AuthenticatedPrincipal
+from buddy.world.global_intelligence_hub import BuddyGlobalIntelligenceHub
 
 
 def _principal():
@@ -47,14 +48,15 @@ def test_factories_create_only_authenticated_routes():
     )
 
 
-def _client_for(principal):
+def _client_for(principal, global_hub=None):
     def principal_dependency():
         return principal
 
     app = FastAPI()
-    app.include_router(
-        create_funding_router(principal_dependency=principal_dependency),
-    )
+    funding_kwargs = {"principal_dependency": principal_dependency}
+    if global_hub is not None:
+        funding_kwargs["global_hub_dependency"] = lambda: global_hub
+    app.include_router(create_funding_router(**funding_kwargs))
     app.include_router(
         create_advisory_router(principal_dependency=principal_dependency),
     )
@@ -182,3 +184,53 @@ def test_authenticated_funding_and_advisory_routes_execute_end_to_end():
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     )
     assert docx.content.startswith(b"PK")
+
+
+
+def test_global_funding_discovery_combines_local_and_global_official_directories(
+    tmp_path,
+):
+    principal = AuthenticatedPrincipal(
+        tenant_id="tenant-test",
+        user_id="user-test",
+    )
+    hub = BuddyGlobalIntelligenceHub(tmp_path / "world.sqlite3")
+    client = _client_for(principal, global_hub=hub)
+
+    response = client.post(
+        "/api/buddy/funding/resources/funding-discovery",
+        json={
+            "city": "Janesville",
+            "state": "Wisconsin",
+            "country_code": "US",
+            "state_code": "WI",
+            "jurisdiction_id": "US-WI-ROCK-JANESVILLE",
+            "jurisdiction_label": "Janesville, Rock County, Wisconsin",
+        },
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["location"]["jurisdiction_id"] == "US-WI-ROCK-JANESVILLE"
+    assert payload["local_official_resource_discovery"]["no_application_submitted"]
+    assert payload["global_funding_directories"]["funding_verified"] is False
+    assert payload["eligibility_determined"] is False
+    categories = payload["global_funding_directories"]["categories"]
+    assert any(
+        item["name"] == "SBA funding programs"
+        for item in categories["small_business_finance"]
+    )
+    assert payload["application_submitted"] is False
+
+
+def test_global_funding_discovery_route_is_not_registered_without_hub_dependency():
+    principal = AuthenticatedPrincipal(
+        tenant_id="tenant-test",
+        user_id="user-test",
+    )
+    client = _client_for(principal)
+    response = client.post(
+        "/api/buddy/funding/resources/funding-discovery",
+        json={"city": "Janesville", "state": "Wisconsin", "country_code": "US"},
+    )
+    assert response.status_code == 404
