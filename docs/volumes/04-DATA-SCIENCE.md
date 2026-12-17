@@ -19,7 +19,7 @@ This volume defines how DreamCo treats source data, datasets, feature/metric pip
 | Domain | Source anchors |
 |---|---|
 | Data and training resource docs | `data/`, `study_packs/datasets/`, `benchmarks/` |
-| Data-foundry ownership | REPO-06 data-foundry |
+| Dedicated Data Science specialist | [dreamco-data-science](https://github.com/DreamCo-Technologies/dreamco-data-science), `src/dreamco_data_science/`, manifest `.dreamco/capability.json`, adapter PR #9 |
 | Data policy and rights | REPO-07 data governance |
 | Source synchronization | REPO-05 upstream sync |
 | Portfolio and repository scans | `tools/dreamco_portfolio_scan.py`, `tools/dreamco_portfolio_source_scan.py` |
@@ -70,6 +70,10 @@ For experiments, preserve hypothesis, treatment/control definition, randomizatio
 | Generated reports vs source evidence | `reports/`, `evidence/`, config/generated | Generated summaries link to immutable input and tool version; do not hand-edit generated outputs. |
 | Historical metric snapshots vs current dashboards | Dated reports and live dashboards | Keep timestamps and source revision; do not present stale values as current. |
 | Latest economic observation vs retrieval time | World Bank observation year vs Buddy retrieval timestamp | Preserve both; classify age, retain missingness and never describe retrieval time as observation time. |
+
+## Dedicated specialist runtime and evidence
+
+The canonical general-purpose data-science implementation lives in `DreamCo-Technologies/dreamco-data-science`, not a duplicate module in Dreamcobots. Its main branch provides bounded dataset profiling, descriptive statistics/quantiles, Pearson correlation, split-integrity checks and HMAC envelope support. PR #9 adds the strict signed Buddy adapter with exact-commit pinning, expiry, host approval callback, persistent replay callback and signed aggregate results. Exact-head Data Science CI and Buddy intake passed on `cc487475d5d4335d502aef7f285276073a9d8fe5`; PR #9 remains under review. The specialist manifest remains `implemented_unverified` and the central lifecycle remains `discovered` until a real authenticated Buddy host invokes the adapter in a sandbox and records a verifiable receipt.
 
 ## Data-science acceptance gate
 
