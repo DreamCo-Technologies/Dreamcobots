@@ -116,7 +116,7 @@ class OpportunityEngineTests(unittest.TestCase):
             "official_url": "https://api.open-meteo.com/v1/forecast", "provider_id": "open-meteo",
             "official_domain": "open-meteo.com", "resolved_url": "https://api.open-meteo.com/v1/forecast",
             "http_status": 200, "value_type": "ongoing_free_tier", "requires_credit_card": False, "requires_api_key": False, "requires_account": False, "commercial_use_allowed": True,
-            "terms_source_url": "https://open-meteo.com/en/terms", "terms_summary": "Commercially permitted.", "required_disclosures": ["Attribution required."],
+            "terms_source_url": "https://open-meteo.com/en/terms", "terms_resolved_url": "https://open-meteo.com/en/terms", "terms_http_status": 200, "terms_checked_at": "2026-12-10T00:00:00Z", "terms_summary": "Commercially permitted.", "required_disclosures": ["Attribution required."],
             "shipping_cost_usd": 0, "auto_renews_paid": False, "eligibility": ["individual"],
             "deadline": "rolling", "status": "rolling", "last_checked_at": "2026-12-10T00:00:00Z",
             "terms_reviewed_at": "2026-12-10T00:00:00Z",
