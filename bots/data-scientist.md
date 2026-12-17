@@ -23,11 +23,13 @@ The Data Science Agent provides governed dataset analysis, reproducible descript
 
 ## PR #9 review-branch additions
 - Required-field completeness and sensitive-field summary suppression.
+- Welch two-sample group comparison reports a two-sided p-value but never certifies randomization or causality.
+- IQR anomaly detection returns bounded row positions and fences, not source values.
 - Bounded profile ingestion and strict task/result JSON contracts.
-- Four allowlisted signed task operations: dataset profile, numeric summary, Pearson correlation and split-integrity validation.
+- Six allowlisted signed task operations: dataset profile, numeric summary, Pearson correlation, split-integrity validation, Welch two-sample group comparison, and IQR anomaly detection.
 - HMAC-signed result envelope, exact-commit pin, expiry, approval and replay-protection callbacks.
 
-**Exact-head evidence:** Data Science CI and Buddy Specialist Repository Intake both passed on PR #9 head `cc487475d5d4335d502aef7f285276073a9d8fe5`. These are review-branch CI/intake results, not runtime or production verification.
+**Exact-head evidence:** Data Science CI and Buddy Specialist Repository Intake both passed on PR #9 head `13e9d52fd7ab50e4100ff1c89eee8e6945aaae50`. These are review-branch CI/intake results, not runtime or production verification.
 
 ## Invocation and safety boundary
 The adapter requires:
