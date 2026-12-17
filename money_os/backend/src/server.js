@@ -302,10 +302,12 @@ app.post('/api/opportunities/:ideaId/sales-preview', requireApiAuth, rateLimit, 
     const saved = await listEvaluations(500);
     const opportunity = saved.items.find(item => item.idea_id === ideaId);
     if (!opportunity) return res.status(404).json({ error: 'Evaluated opportunity not found.' });
-    if (!['demand_evidenced', 'buyer_committed', 'revenue_verified'].includes(opportunity.status)) {
-      return res.status(409).json({ error: 'A demand-evidenced opportunity is required before creating a sales preview.', current_status: opportunity.status });
-    }
     const body = req.body || {};
+    const demandValidated = ['demand_evidenced', 'buyer_committed', 'revenue_verified'].includes(opportunity.status);
+    const explicitlyPreviewOnly = opportunity.status === 'signal' && body.operator_confirmation === 'preview_only';
+    if (!demandValidated && !explicitlyPreviewOnly) {
+      return res.status(409).json({ error: 'This idea is still an unvalidated signal. To create a non-binding preview only, explicitly set operator_confirmation to preview_only.', current_status: opportunity.status });
+    }
     const lineItems = body.lineItems;
     if (!Array.isArray(lineItems) || lineItems.length < 1 || lineItems.length > 100) return res.status(400).json({ error: '1 to 100 lineItems are required.' });
     let subtotal = 0;
@@ -346,7 +348,7 @@ app.post('/api/opportunities/:ideaId/sales-preview', requireApiAuth, rateLimit, 
     });
     const result = await response.json().catch(() => ({ error: 'DreamPayments returned a non-JSON response.' }));
     if (!response.ok) return res.status(response.status).json({ error: result.error || 'DreamPayments rejected the sales preview.' });
-    return res.status(201).json({ ...result, opportunity_id: ideaId, executionStarted: false, owner_approval_required: true });
+    return res.status(201).json({ ...result, opportunity_id: ideaId, demand_validation_status: demandValidated ? 'evidence_gated' : 'not_validated_operator_preview_only', executionStarted: false, payment_link_created: false, owner_approval_required: true });
   } catch (error) { next(error); }
 });
 
