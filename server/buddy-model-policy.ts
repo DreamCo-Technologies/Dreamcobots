@@ -437,6 +437,11 @@ export function selectBuddyModelsForTask(
     detectedTaskSignals: taskSignals.map((signal) => signal.id),
     requiredCapabilities: request.requiredCapabilities,
     preferredTier: request.preferredTier,
+    routingStrategy: request.routingStrategy,
+    preferredProviders: request.preferredProviders,
+    exactModelId: request.exactModelId || null,
+    minimumQuality: request.minimumQuality,
+    maximumCostUsd: request.maximumCostUsd,
     priorities: request.priorities,
     candidateCount: ranked.length,
     candidates: ranked,
@@ -463,15 +468,19 @@ export function selectBuddyModelsForTask(
       ? "Resolve the exact current model ID, version, access terms, and price from the official catalog, then benchmark it."
       : selectedStatus === "allowlist_evidence_required"
         ? "Add Path A benchmark evidence or Path B adapter evidence and a reviewed allowlist entry before users can select this model."
-      : selectedStatus === "paid_approval_required"
-        ? "Approve paid use for this request or keep the Buddy Native fallback."
-        : selectedStatus === "configuration_required"
-          ? "Connect the selected provider using a backend secret reference."
-          : selectedStatus === "adapter_required"
-            ? "Build and test a governed adapter before execution."
-            : selectedStatus === "exact_model_verification_required"
-              ? "Record the exact provider model ID and run signed benchmarks before production routing."
-              : "The local route may prepare this task; no external model has been called.",
+        : selectedStatus === "paid_budget_not_configured"
+          ? "Set a positive per-request cost ceiling before considering paid models."
+          : selectedStatus === "paid_approval_required"
+            ? "Approve paid use for this request or keep the Buddy Native fallback."
+            : selectedStatus === "exact_price_evidence_required"
+              ? "Verify exact input/output pricing for the selected model before cost-bounded execution."
+              : selectedStatus === "configuration_required"
+                ? "Connect the selected provider using a backend secret reference."
+                : selectedStatus === "adapter_required"
+                  ? "Build and test a governed adapter before execution."
+                  : selectedStatus === "exact_model_verification_required"
+                    ? "Record the exact provider model ID and run signed benchmarks before production routing."
+                    : "The local route may prepare this task; no external model has been called.",
     truthContract: {
       rankingUsesDeclaredMetadataOnly: true,
       rankingIsLiveQualityEvidence: false,
