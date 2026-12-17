@@ -4,6 +4,10 @@ on:
   push:
     paths:
       - 'money_os/**'
+      - 'services/opportunity_engine/**'
+      - 'tests/test_*opportunity*.py'
+      - 'tests/test_free_resource_scout.py'
+      - 'tests/test_travel_savings.py'
       - '.github/workflows/money-os-ci.yml'
   pull_request:
     paths:
@@ -27,5 +31,5 @@ jobs:
       - run: node --check src/server.js
       - run: node --check src/runner.js
       - run: npm test
-      - name: Test evidence-gated Python opportunity engine
-        run: PYTHONPATH=../.. python -m unittest discover -s ../../tests -p 'test_opportunity_engine.py' -v
+      - name: Test all Python opportunity, free-resource, and travel gates
+        run: PYTHONPATH=../.. python -m unittest discover -s ../../tests -p 'test_*.py' -v
