@@ -33,6 +33,44 @@
         "logistics",
         "ai_agents",
         "no_key"
+      ],
+      "requires_api_key": false,
+      "requires_account": false
+    },
+    {
+      "resource_id": "free_api_noaa_weather_2026",
+      "title": "National Weather Service API",
+      "category": "free_api",
+      "official_url": "https://www.weather.gov/documentation/services-web-api",
+      "api_base_url": "https://api.weather.gov",
+      "provider_id": "noaa-weather",
+      "official_domain": "weather.gov",
+      "value_type": "ongoing_free_tier",
+      "requires_credit_card": false,
+      "requires_api_key": false,
+      "requires_account": false,
+      "shipping_cost_usd": 0,
+      "auto_renews_paid": false,
+      "commercial_use_allowed": true,
+      "terms_source_url": "https://www.weather.gov/documentation/services-web-api",
+      "terms_summary": "National Weather Service API information is intended as open data and is free to use for any purpose. No usage fees are charged; reasonable rate limits apply and may return HTTP 429 during high traffic.",
+      "required_disclosures": [
+        "Respect published caching guidance and reasonable rate limits; back off on HTTP 429 responses.",
+        "Weather alerts and forecasts are time-sensitive; display source timestamps and verify current conditions before safety-critical use."
+      ],
+      "eligibility": [
+        "individual"
+      ],
+      "deadline": "rolling",
+      "status": "rolling",
+      "terms_reviewed_at": "2026-12-17T00:00:00Z",
+      "use_case_tags": [
+        "weather",
+        "travel",
+        "logistics",
+        "alerts",
+        "ai_agents",
+        "no_key"
       ]
     }
   ]
