@@ -18,7 +18,7 @@ const environment = {
   LOCAL_MODEL_BASE_URL: "http://127.0.0.1:11434/v1",
   LOCAL_MODEL_ID: "qwen2.5:7b",
   LOCAL_MODEL_ALLOWED_MODELS: "qwen2.5:7b,deepseek-coder:6.7b",
-  LOCAL_MODEL_REVISION: "sha256:0123456789abcdef",
+  LOCAL_MODEL_REVISION: "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
 };
 
 test("local adapter requires exact backend model allowlist and pinned revision", () => {
