@@ -115,6 +115,7 @@ class DurableTaskQueue:
         if decision == "BLOCK":
             raise TaskBlocked("capability_blocked_by_policy")
         status = "awaiting_approval" if decision == "REQUIRE_APPROVAL" or envelope.requires_approval else "queued"
+        serialized_payload = json.dumps(dict(envelope.payload), sort_keys=True, allow_nan=False)
         now, task_id = time.time(), str(uuid.uuid4())
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
@@ -123,6 +124,26 @@ class DurableTaskQueue:
                 (envelope.owner_id, envelope.idempotency_key),
             ).fetchone()
             if existing:
+                same_request = (
+                    existing["capability"] == envelope.capability
+                    and existing["payload_json"] == serialized_payload
+                    and existing["priority"] == envelope.priority
+                    and existing["max_attempts"] == envelope.max_attempts
+                    and existing["timeout_seconds"] == envelope.timeout_seconds
+                )
+                if not same_request:
+                    db.rollback()
+                    raise TaskBlocked("idempotency_key_reused_with_different_task")
+                if status == "awaiting_approval" and existing["status"] == "queued":
+                    db.execute(
+                        "UPDATE buddy_tasks SET status='awaiting_approval',updated_at=? WHERE task_id=?",
+                        (now, existing["task_id"]),
+                    )
+                    self._event(db, existing["task_id"], "approval_required",
+                                {"reason": "policy_or_envelope_requires_approval"}, now)
+                    existing = db.execute(
+                        "SELECT * FROM buddy_tasks WHERE task_id=?", (existing["task_id"],)
+                    ).fetchone()
                 db.commit()
                 return dict(existing)
             db.execute("""
@@ -130,8 +151,7 @@ class DurableTaskQueue:
                   priority,status,attempts,max_attempts,timeout_seconds,created_at,updated_at)
                 VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
             """, (task_id, envelope.owner_id, envelope.capability,
-                  json.dumps(dict(envelope.payload), sort_keys=True, allow_nan=False),
-                  envelope.idempotency_key, envelope.priority, status, 0,
+                  serialized_payload, envelope.idempotency_key, envelope.priority, status, 0,
                   envelope.max_attempts, envelope.timeout_seconds, now, now))
             self._event(db, task_id, "enqueued", {"policy": decision, "status": status}, now)
             row = db.execute("SELECT * FROM buddy_tasks WHERE task_id=?", (task_id,)).fetchone()
