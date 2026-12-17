@@ -82,9 +82,9 @@ test("local adapter rejects a prompt above the configured context budget before 
   let calls = 0;
   await assert.rejects(
     () => completeBuddyLocalChat(
-      [{ role: "user", content: "too long ".repeat(200_000) }],
+      [{ role: "user", content: "too long ".repeat(10_000) }],
       preferences,
-      { environment, fetchImpl: async () => { calls += 1; return new Response("{}", { status: 200 }); } },
+      { environment: { ...environment, LOCAL_MODEL_CONTEXT_TOKENS: "4096" }, fetchImpl: async () => { calls += 1; return new Response("{}", { status: 200 }); } },
     ),
     (error: unknown) => error instanceof BuddyLocalModelError && error.code === "input_budget_exceeded",
   );
