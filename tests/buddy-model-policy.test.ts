@@ -169,6 +169,7 @@ test("allowlisted premium targets still require per-request approval and never b
     requiredCapabilities: ["coding"],
     preferredTier: "premium",
     maximumCostUsd: 5,
+    minimumQuality: 0,
     approvePaidModelForThisRequest: false,
   }, { OPENAI_API_KEY: "configured-for-test" });
   assert.ok(unapproved.candidates.length > 0);
@@ -179,6 +180,7 @@ test("allowlisted premium targets still require per-request approval and never b
     requiredCapabilities: ["coding"],
     preferredTier: "premium",
     maximumCostUsd: 5,
+    minimumQuality: 0,
     approvePaidModelForThisRequest: true,
   }, { OPENAI_API_KEY: "configured-for-test" });
   assert.ok(approved.candidates.every((candidate) => candidate.readiness === "exact_price_evidence_required"));
@@ -245,6 +247,7 @@ test("frontier routes require both a positive cost ceiling and per-request appro
     routingStrategy: "frontier",
     preferredTier: "any",
     maximumCostUsd: 0,
+    minimumQuality: 0,
     approvePaidModelForThisRequest: true,
     maxCandidates: 20,
   }, { OPENAI_API_KEY: "configured-for-test" }, OWNER);
@@ -273,4 +276,19 @@ test("frontier routes require both a positive cost ceiling and per-request appro
   assert.ok(unknownPrice.candidates.every((candidate) => candidate.qualityGateStatus === "signed_benchmark_evidence_required"));
   assert.ok(unknownPrice.candidates.every((candidate) => candidate.costEvidenceStatus === "exact_price_evidence_required"));
   assert.equal(unknownPrice.providerCallExecuted, false);
+});
+
+
+test("default quality floor blocks execution without signed task-specific benchmark evidence", () => {
+  const result = selectBuddyModelsForTask({
+    objective: "Write a secure production API",
+    routingStrategy: "auto",
+    preferredTier: "any",
+    minimumQuality: 0.85,
+    maxCandidates: 20,
+  }, { OPENAI_API_KEY: "configured-for-test" }, OWNER);
+  assert.ok(result.candidates.length > 0);
+  assert.ok(result.candidates.every((candidate) => candidate.readiness === "signed_benchmark_evidence_required"));
+  assert.ok(result.candidates.every((candidate) => candidate.qualityGateStatus === "signed_benchmark_evidence_required"));
+  assert.equal(result.providerCallExecuted, false);
 });
