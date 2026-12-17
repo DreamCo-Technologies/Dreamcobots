@@ -99,14 +99,26 @@ INSTRUMENTS = (
     FundingInstrument(
         "sba_loan_programs",
         "loans",
-        "SBA-backed loan programs",
+        "SBA 7(a), 504 and Microloan programs",
         "debt_guaranteed",
         True,
         True,
         False,
-        "Eligible business working capital, equipment and real estate",
-        ("Participating lender underwriting", "Program-specific eligible use"),
-        ("SBA guarantee is not approval", "Fees and guarantees vary"),
+        (
+            "7(a) working capital, eligible ownership changes and mixed uses; "
+            "504 fixed assets and qualifying real estate/equipment; "
+            "Microloans for smaller startup and growth needs"
+        ),
+        (
+            "Participating lender or intermediary underwriting",
+            "Program-specific eligible use and size standards",
+            "504 generally excludes working capital and inventory",
+            "Microloan proceeds cannot purchase real estate or refinance existing debt",
+        ),
+        (
+            "SBA guarantee is not approval",
+            "Rates, fees, collateral and guarantees vary by program and lender",
+        ),
     ),
     FundingInstrument(
         "bank_credit",
