@@ -4,11 +4,13 @@ import { pool } from "./db";
 import { getAuthenticatedOAuthIdentity, isSameOriginRequest } from "./oauth-login";
 import { rateLimit } from "express-rate-limit";
 
-const GMAIL_SCOPES = [
-  "https://www.googleapis.com/auth/gmail.readonly",
-  "https://www.googleapis.com/auth/gmail.modify",
-  "https://www.googleapis.com/auth/gmail.compose",
-] as const;
+const GMAIL_READ_SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
+const GMAIL_DRAFT_SCOPE = "https://www.googleapis.com/auth/gmail.compose";
+const GMAIL_LABEL_SCOPE = "https://www.googleapis.com/auth/gmail.modify";
+
+function scopesForConsent(consent: { draftConsent: boolean; labelsConsent: boolean }): string[] {
+  return [GMAIL_READ_SCOPE, ...(consent.draftConsent ? [GMAIL_DRAFT_SCOPE] : []), ...(consent.labelsConsent ? [GMAIL_LABEL_SCOPE] : [])];
+}
 const GOOGLE_ISSUERS = new Set(["accounts.google.com", "https://accounts.google.com"]);
 const MAX_PUSH_BYTES = 64 * 1024;
 const MAX_JWKS_AGE_MS = 60 * 60 * 1000;
@@ -207,7 +209,7 @@ export function registerGmailOAuthRoutes(app: Express): void {
         client_id: requiredEnv("BUDDY_GMAIL_CLIENT_ID"),
         redirect_uri: callbackUrl(),
         response_type: "code",
-        scope: GMAIL_SCOPES.join(" "),
+        scope: scopesForConsent({ draftConsent, labelsConsent }).join(" "),
         access_type: "offline",
         prompt: "consent",
         include_granted_scopes: "false",
@@ -237,7 +239,8 @@ export function registerGmailOAuthRoutes(app: Express): void {
       const tokens = await exchangeCode(code);
       if (!tokens.refresh_token) throw new Error("Google did not issue an offline refresh token");
       const granted = new Set((tokens.scope ?? "").split(/\s+/).filter(Boolean));
-      if (granted.size !== GMAIL_SCOPES.length || !GMAIL_SCOPES.every((scope) => granted.has(scope)) || granted.has("https://www.googleapis.com/auth/gmail.send")) throw new Error("Google did not grant the exact least-privilege Gmail scope set");
+      const expectedScopes = scopesForConsent({ draftConsent: stateRow.draft_consent, labelsConsent: stateRow.labels_consent });
+      if (granted.size !== expectedScopes.length || !expectedScopes.every((scope) => granted.has(scope)) || granted.has("https://www.googleapis.com/auth/gmail.send")) throw new Error("Google did not grant the exact least-privilege Gmail scope set");
       const profile = await fetchGmailProfile(tokens.access_token!);
       const encrypted = encryptRefreshToken(ownerId, tokens.refresh_token);
       await withOwner(ownerId, async (client) => {
@@ -342,7 +345,7 @@ export function registerGmailOAuthRoutes(app: Express): void {
 export async function getGmailAccessTokenForWorker(ownerId: string): Promise<string> {
   const row = await withOwner(ownerId, async (client) => {
     const result = await client.query(
-      "SELECT refresh_token_ciphertext, refresh_token_iv, refresh_token_tag, granted_scopes, content_consent FROM gmail_connections WHERE owner_id=$1 AND status='connected' FOR UPDATE",
+      "SELECT refresh_token_ciphertext, refresh_token_iv, refresh_token_tag, granted_scopes, content_consent, draft_consent, labels_consent FROM gmail_connections WHERE owner_id=$1 AND status='connected' FOR UPDATE",
       [safeOwnerId(ownerId)],
     );
     const connection = result.rows[0];
@@ -350,7 +353,8 @@ export async function getGmailAccessTokenForWorker(ownerId: string): Promise<str
     return connection;
   });
   const granted = new Set(row.granted_scopes as string[]);
-  if (!GMAIL_SCOPES.every((scope) => granted.has(scope))) throw new Error("Required Gmail scopes are missing");
+  const expectedScopes = scopesForConsent({ draftConsent: row.draft_consent === true, labelsConsent: row.labels_consent === true });
+  if (granted.size !== expectedScopes.length || !expectedScopes.every((scope) => granted.has(scope)) || granted.has("https://www.googleapis.com/auth/gmail.send")) throw new Error("Required Gmail scopes do not match owner consent");
   const refreshToken = decryptRefreshToken(ownerId, row);
   const body = new URLSearchParams({
     client_id: requiredEnv("BUDDY_GMAIL_CLIENT_ID"),
