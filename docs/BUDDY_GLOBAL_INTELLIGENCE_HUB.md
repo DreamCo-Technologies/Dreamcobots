@@ -46,11 +46,13 @@ The hub combines six related capabilities behind one service:
 - The owner can invite a member, but cannot grant consent on that member's behalf.
 - Only the invited authenticated member can grant or revoke their own location-sharing consent.
 - Only a consented member can submit their own location pings.
+- Coordinates are authenticated-client submissions, not independently device-attested GPS proofs. The current API does not provide anti-spoofing, continuous background collection, or emergency-grade location guarantees.
 - Only the authenticated circle owner can view the circle snapshot or add geofences.
 - Revocation clears the member's stored coordinates, city, battery and SOS state and removes their geofence transition state.
 - Location envelopes expire after a configurable retention period (default 30 days; allowed configuration 1–365 days). Expired envelopes are purged on service initialization and before circle status is returned; stale points are not reused for geofence or SOS transition decisions.
 - Geofence arrival/departure events are emitted only on state transitions, not on every ping.
 - SOS and low-battery alerts are returned to the authenticated caller. Push/SMS delivery is not implemented by this service and must not be represented as live notification delivery.
+- The API emits SOS activation/clear and low-battery/recovery transitions; those event objects are not sent to family members unless a separately verified delivery provider is connected.
 - No background GPS collection is implemented. A trusted mobile client must obtain operating-system permissions and submit member-authorized pings.
 - SOS and low-battery events are transition-triggered to avoid repeating the same alert on every location ping. Delivery is still not configured; an alert response is not a delivered notification.
 
