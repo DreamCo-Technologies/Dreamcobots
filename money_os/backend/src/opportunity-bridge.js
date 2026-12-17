@@ -1,11 +1,15 @@
 import { spawn } from 'node:child_process';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 
 const MAX_OUTPUT_BYTES = 2 * 1024 * 1024;
 
 export function runOpportunityBridge(payload, {
   pythonBin = process.env.MONEY_OS_PYTHON_BIN || 'python3',
   timeoutMs = Number(process.env.MONEY_OS_PYTHON_TIMEOUT_MS || 10000),
-  cwd = process.cwd()
+  cwd = REPO_ROOT
 } = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(pythonBin, ['-m', 'services.opportunity_engine.bridge'], {
