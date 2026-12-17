@@ -28,7 +28,7 @@ def summarize_failures(stdout: str, stderr: str, *, limit: int = 40) -> list[str
             match = pattern.match(line)
             if match:
                 identifier = match.group(1).strip()
-                identifier = re.sub(r"(?:sk|rk)_(?:live|test)_[A-Za-z0-9]+", "[REDACTED_CREDENTIAL]", identifier)
+                identifier = re.sub(r"(?:sk|rk)_(?:live|test)_[A-Za-z0-9_-]+", "[REDACTED_CREDENTIAL]", identifier)
                 identifier = re.sub(r"gh[pousr]_[A-Za-z0-9]+", "[REDACTED_CREDENTIAL]", identifier)
                 identifier = re.sub(r"AIza[0-9A-Za-z_-]+", "[REDACTED_CREDENTIAL]", identifier)
                 if identifier and identifier not in found:
