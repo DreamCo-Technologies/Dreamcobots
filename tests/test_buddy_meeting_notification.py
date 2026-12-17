@@ -7,35 +7,80 @@ from buddy.runtime.notification_gateway import NotificationGateway, Notification
 
 
 class MeetingCopilotTests(unittest.TestCase):
-    def test_consent_required_and_raw_transcript_not_returned(self):
+    @staticmethod
+    def verify_once(record, scope):
+        if record.get("signature_valid") is not True or record.get("consumed") is True:
+            return False
+        if record.get("owner_id") != scope["owner_id"]:
+            return False
+        if record.get("meeting_id") != scope["meeting_id"]:
+            return False
+        if record.get("transcript_sha256") != scope["transcript_sha256"]:
+            return False
+        if scope.get("processing_location") != "local":
+            return False
+        participants = set(record.get("participant_ids", []))
+        consented = set(record.get("consented_participant_ids", []))
+        if not participants or participants != consented:
+            return False
+        record["consumed"] = True
+        return True
+
+    def test_signed_participant_consent_is_bound_to_owner_meeting_transcript_and_local_processing(self):
+        import hashlib
+
         transcript = "Alex: Jordan will deliver the test report Friday."
         copilot = MeetingCopilot(
-            lambda text: [{"title": "Deliver test report", "assignee": "Jordan", "due": "Friday"}],
-            consent_verifier=lambda meeting_id, owner_id: meeting_id == "meeting-1" and owner_id == "owner",
-            extractor_is_local=True,
+            lambda _text: [{"title": "Deliver test report", "assignee": "Jordan", "due": "Friday"}],
+            consent_verifier=self.verify_once,
         )
         with self.assertRaises(MeetingBlocked):
-            copilot.process_transcript(transcript, meeting_id="meeting-1",
-                                       participant_consent=False, owner_id="owner")
-        result = copilot.process_transcript(transcript, meeting_id="meeting-1",
-                                            participant_consent=True, owner_id="owner")
+            copilot.process_transcript(
+                transcript, meeting_id="meeting-1", consent_evidence=None, owner_id="owner"
+            )
+        evidence = {
+            "signature_valid": True,
+            "owner_id": "owner",
+            "meeting_id": "meeting-1",
+            "transcript_sha256": hashlib.sha256(transcript.encode()).hexdigest(),
+            "participant_ids": ["owner", "alex"],
+            "consented_participant_ids": ["owner", "alex"],
+        }
+        result = copilot.process_transcript(
+            transcript, meeting_id="meeting-1", consent_evidence=evidence, owner_id="owner"
+        )
         self.assertFalse(result["raw_transcript_retained"])
         self.assertFalse(result["external_followups_sent"])
         self.assertNotIn(transcript, str(result))
         self.assertEqual(result["action_items"][0]["status"], "draft_requires_owner_review")
+        self.assertTrue(evidence["consumed"])
+        with self.assertRaises(MeetingBlocked):
+            copilot.process_transcript(
+                transcript, meeting_id="meeting-1", consent_evidence=evidence, owner_id="owner"
+            )
 
-    def test_unverified_consent_or_remote_extractor_is_blocked(self):
+    def test_owner_or_participant_mismatch_fails_closed(self):
+        import hashlib
+
         transcript = "Private meeting transcript."
-        remote = MeetingCopilot(lambda _text: [], consent_verifier=lambda *_: True,
-                                extractor_is_local=False)
+        evidence = {
+            "signature_valid": True,
+            "owner_id": "other-owner",
+            "meeting_id": "meeting-1",
+            "transcript_sha256": hashlib.sha256(transcript.encode()).hexdigest(),
+            "participant_ids": ["owner", "attendee"],
+            "consented_participant_ids": ["owner"],
+        }
+        copilot = MeetingCopilot(lambda _text: [], consent_verifier=self.verify_once)
         with self.assertRaises(MeetingBlocked):
-            remote.process_transcript(transcript, meeting_id="m1",
-                                      participant_consent=True, owner_id="owner")
-        unverified = MeetingCopilot(lambda _text: [], consent_verifier=lambda *_: False,
-                                    extractor_is_local=True)
+            copilot.process_transcript(
+                transcript, meeting_id="meeting-1", consent_evidence=evidence, owner_id="owner"
+            )
+        without_verifier = MeetingCopilot(lambda _text: [])
         with self.assertRaises(MeetingBlocked):
-            unverified.process_transcript(transcript, meeting_id="m1",
-                                          participant_consent=True, owner_id="owner")
+            without_verifier.process_transcript(
+                transcript, meeting_id="meeting-1", consent_evidence=evidence, owner_id="owner"
+            )
 
 
 class FakeApprovalGate:
