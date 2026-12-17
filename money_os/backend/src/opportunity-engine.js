@@ -1,9 +1,11 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
-const DEFAULT_SOURCES = 'money_os/config/opportunity_sources.runtime.json';
-const DEFAULT_STORE = 'money_os/data/opportunities.json';
+const DEFAULT_SOURCES = process.env.MONEY_OS_SOURCES_PATH || 'money_os/config/opportunity_sources.runtime.json';
+const DATA_DIR = process.env.MONEY_OS_PERSISTENT_DATA_DIR || 'money_os/data';
+const DEFAULT_STORE = process.env.MONEY_OS_STORE_PATH || join(DATA_DIR, 'opportunities.json');
+let activeDiscovery = null;
 const at = (obj, path) => String(path || '').split('.').filter(Boolean).reduce((v, k) => v?.[k], obj);
 const safeUrl = value => { try { const u = new URL(value); return ['http:', 'https:'].includes(u.protocol) ? u.toString() : null; } catch { return null; } };
 
@@ -102,12 +104,12 @@ async function readStore(path) {
 }
 async function writeStore(path, value) {
   await mkdir(dirname(path), { recursive: true });
-  const temp = path + '.' + process.pid + '.tmp';
+  const temp = path + '.' + randomUUID() + '.tmp';
   await writeFile(temp, JSON.stringify(value, null, 2) + '\n', { encoding: 'utf8', mode: 0o600 });
   await rename(temp, path);
 }
 
-export async function runDiscovery({ sourcesPath = DEFAULT_SOURCES, storePath = DEFAULT_STORE, env = process.env, fetchImpl = fetch, now = new Date() } = {}) {
+async function performDiscovery({ sourcesPath = DEFAULT_SOURCES, storePath = DEFAULT_STORE, env = process.env, fetchImpl = fetch, now = new Date() } = {}) {
   const config = JSON.parse(await readFile(resolve(sourcesPath), 'utf8'));
   const sources = Array.isArray(config.sources) ? config.sources.filter(x => x.enabled) : [];
   const store = await readStore(resolve(storePath));
@@ -129,4 +131,12 @@ export async function runDiscovery({ sourcesPath = DEFAULT_SOURCES, storePath = 
 export async function listOpportunities({ storePath = DEFAULT_STORE, limit = 100 } = {}) {
   const store = await readStore(resolve(storePath));
   return { opportunities: store.opportunities.slice(0, Math.max(1, Math.min(1000, Number(limit) || 100))), last_run: store.last_run };
+}
+
+
+export async function runDiscovery(options = {}) {
+  if (activeDiscovery) throw new Error('A discovery scan is already running');
+  activeDiscovery = performDiscovery(options);
+  try { return await activeDiscovery; }
+  finally { activeDiscovery = null; }
 }
