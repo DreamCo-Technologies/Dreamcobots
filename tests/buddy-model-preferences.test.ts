@@ -76,17 +76,19 @@ test("legacy direct-provider chat is disabled until policy-aware dispatch is imp
   assert.equal(isLegacyBuddyChatDefault(buddyModelPreferencesSchema.parse({ minimumQuality: 0.95 })), false);
 });
 
-test("one-shot and streaming chat fail closed before provider calls for unsupported saved routes", () => {
+test("one-shot and streaming chat share the loopback-only local model dispatcher", () => {
   const routes = readFileSync("server/routes.ts", "utf8");
   const createMessage = routes.indexOf("app.post(api.conversations.createMessage.path");
   const streaming = routes.indexOf("app.post(api.conversations.stream.path");
   assert.ok(createMessage >= 0 && streaming > createMessage);
   const oneShotBlock = routes.slice(createMessage, streaming);
   const streamingBlock = routes.slice(streaming, routes.indexOf("// Tasks", streaming));
-  for (const block of [oneShotBlock, streamingBlock]) {
-    assert.match(block, /getBuddyModelPreferences\(identity\.ownerId\)/);
-    assert.match(block, /isLegacyBuddyChatDefault\(routingPreferences\)/);
-    assert.match(block, /model_dispatch_adapter_required/);
-    assert.match(block, /providerCallExecuted: false/);
-  }
+  assert.match(oneShotBlock, /resolveBuddyLocalModel\(routingPreferences\)/);
+  assert.match(oneShotBlock, /completeBuddyLocalChat\(messagesForModel, routingPreferences/);
+  assert.match(streamingBlock, /resolveBuddyLocalModel\(routingPreferences\)/);
+  assert.match(streamingBlock, /streamBuddyLocalChat\(/);
+  assert.doesNotMatch(oneShotBlock, /openai\.chat\.completions\.create/);
+  assert.doesNotMatch(streamingBlock, /openai\.chat\.completions\.create/);
+  assert.match(oneShotBlock, /modelReceipt/);
+  assert.match(streamingBlock, /modelReceipt/);
 });
