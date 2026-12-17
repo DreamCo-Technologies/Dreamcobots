@@ -94,6 +94,20 @@ The canonical general-purpose data-science implementation lives in `DreamCo-Tech
 
 The specialist PR's intake workflow passing on a pull-request event is repository intake evidence only; it is not a repository-dispatch receipt or capability execution. The Data Scientist profile therefore remains `Production ready: False`.
 
+## Incremental specialist provenance — 2026-12-17
+
+The dedicated Data Science specialist details above were reconciled against these exact source revisions:
+
+- Specialist repository: `DreamCo-Technologies/dreamco-data-science`.
+- Main baseline and merged manifest/foundation PR #8: `c24ee99285bcae6ca5dbd8c16c80d4a6d8ae483b` (merge commit and current main SHA at verification time).
+- Adapter implementation review: [PR #9](https://github.com/DreamCo-Technologies/dreamco-data-science/pull/9), head `25127b14444ac76fb54c832ee7011d7e8f87428b`, still open/draft and not merged.
+- Exact-head Data Science CI: run [49950180796](https://github.com/DreamCo-Technologies/dreamco-data-science/actions/runs/49950180796), conclusion `success`.
+- Exact-head Buddy Specialist Repository Intake: run [49950180781](https://github.com/DreamCo-Technologies/dreamco-data-science/actions/runs/49950180781), conclusion `success`, event `pull_request`. This validates repository intake only; no `repository_dispatch` task was received and no adapter operation was executed.
+- The current specialist capability manifest pins its last code/test verification to `13e9d52fd7ab50e4100ff1c89eee8e6945aaae50`; the current head also passed Data Science CI after documentation/manifest updates and the contract-consistency test.
+- Central registry/docs reconciliation is reviewed in Dreamcobots PR #19634. The central registry remains `manifest_merged_unverified` with `runtime_verified=false`.
+
+These records prove source identity and CI results only. They do not prove authenticated Buddy invocation, persistent replay protection, production data access, deployment, or production readiness.
+
 ## Data-science acceptance gate
 
 An analytical output is reviewable only when the source population, data contract, transformations, metric definitions, validation results, reproducibility metadata, uncertainty and limitations are inspectable. A dashboard or model score without source lineage is not sufficient.
