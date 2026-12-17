@@ -9,6 +9,12 @@ import { runOpportunityBridge } from './opportunity-bridge.js';
 
 const app = express();
 app.disable('x-powered-by');
+app.use((_req, res, next) => {
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('Referrer-Policy', 'no-referrer');
+  res.set('Cache-Control', 'no-store');
+  next();
+});
 app.use(express.json({ limit: '64kb', strict: true }));
 const state = {
   startedAt: new Date().toISOString(),
@@ -37,7 +43,7 @@ function safeEqual(left, right) {
 
 function requireApiAuth(req, res, next) {
   const token = process.env.MONEY_OS_API_TOKEN;
-  if (!token) {
+  if (!token || Buffer.byteLength(token, 'utf8') < 32) {
     if (process.env.NODE_ENV === 'production') {
       return res.status(503).json({ error: 'MONEY_OS_API_TOKEN is required before production API access is enabled.' });
     }
@@ -64,6 +70,7 @@ function rateLimit(req, res, next) {
 }
 
 async function saveEvaluation(item) {
+  if (process.env.NODE_ENV === 'production' && !state.workerLeaseAcquired) throw new Error('Only the Money OS worker leader can persist evaluations');
   if (!item || typeof item.idea_id !== 'string' || !item.idea_id.trim()) throw new Error('Evaluated opportunity requires idea_id');
   evaluationWrite = evaluationWrite.then(async () => {
     let items = [];
@@ -108,7 +115,7 @@ async function executeScan() {
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'dreamco-money-os', ...state }));
 app.get('/ready', async (_req, res) => {
   const blockers = [];
-  if (process.env.NODE_ENV === 'production' && !process.env.MONEY_OS_API_TOKEN) blockers.push('MONEY_OS_API_TOKEN is not configured');
+  if (process.env.NODE_ENV === 'production' && (!process.env.MONEY_OS_API_TOKEN || Buffer.byteLength(process.env.MONEY_OS_API_TOKEN, 'utf8') < 32)) blockers.push('MONEY_OS_API_TOKEN must be configured with at least 32 bytes');
   if (process.env.NODE_ENV === 'production' && !process.env.MONEY_OS_PERSISTENT_DATA_DIR) blockers.push('MONEY_OS_PERSISTENT_DATA_DIR must point to a persistent writable volume');
   if (process.env.NODE_ENV === 'production' && !process.env.MONEY_OS_WORKER_ENABLED) blockers.push('MONEY_OS_WORKER_ENABLED must be true for continuous discovery');
   if (process.env.NODE_ENV === 'production' && state.workerEnabled && !state.workerLeaseAcquired) {
@@ -116,7 +123,12 @@ app.get('/ready', async (_req, res) => {
     catch { state.workerLeaseAcquired = false; }
     if (!state.workerLeaseAcquired) blockers.push('Another instance owns the Money OS worker lease or the lease database is unavailable');
   }
-  if (process.env.NODE_ENV === 'production' && (!process.env.DREAMPAYMENTS_BASE_URL || !process.env.OWNER_BILLING_TOKEN)) blockers.push('DreamPayments owner-authenticated sales preview forwarding is not configured');
+  if (process.env.NODE_ENV === 'production') {
+    try {
+      const paymentsBase = new URL(process.env.DREAMPAYMENTS_BASE_URL || '');
+      if (paymentsBase.protocol !== 'https:' || paymentsBase.username || paymentsBase.password || !process.env.OWNER_BILLING_TOKEN) blockers.push('DreamPayments owner-authenticated HTTPS sales preview forwarding is not configured');
+    } catch { blockers.push('DreamPayments owner-authenticated HTTPS sales preview forwarding is not configured'); }
+  }
   if (process.env.NODE_ENV === 'production' && !process.env.MONEY_OS_VERIFIED_ELIGIBILITY_TAGS) blockers.push('No server-verified eligibility profile is configured');
   if (process.env.NODE_ENV === 'production' && process.env.MONEY_OS_COMMERCIAL_USE_REQUIRED !== 'true') blockers.push('Commercial-use rights must be required for client fulfillment');
   try {
@@ -315,8 +327,9 @@ app.post('/api/travel/proposals', requireApiAuth, rateLimit, async (req, res, ne
 });
 
 app.use((error, _req, res, _next) => {
-  console.error('Money OS request failed:', error.message);
-  res.status(500).json({ error: 'Money OS request failed', detail: process.env.NODE_ENV === 'production' ? undefined : error.message });
+  const status = error?.type === 'entity.too.large' ? 413 : error instanceof SyntaxError ? 400 : 500;
+  console.error('Money OS request failed; details withheld from logs to protect credentials.');
+  res.status(status).json({ error: status === 413 ? 'Request body too large' : status === 400 ? 'Invalid JSON request body' : 'Money OS request failed' });
 });
 
 const port = Number(process.env.PORT || 3100);
