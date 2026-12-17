@@ -94,16 +94,20 @@ def production_runtime_smoke_ready(document):
         return False
 
     readiness_status = document.get("readiness_status")
+    external = document.get("external_configuration")
+    if not isinstance(external, dict):
+        return False
     if readiness_status == 200:
-        return document.get("application_ready") is True
+        return (
+            document.get("application_ready") is True
+            and external.get("stripe") is True
+            and external.get("stripe_webhook") is True
+        )
     if readiness_status != 503 or document.get("application_ready") is not False:
         return False
 
     # /api/ready intentionally remains 503 until both billing credentials are
     # configured. Never treat an unexplained 503 or an OpenAI-only gap as safe.
-    external = document.get("external_configuration")
-    if not isinstance(external, dict):
-        return False
     return external.get("stripe") is False or external.get("stripe_webhook") is False
 
 
