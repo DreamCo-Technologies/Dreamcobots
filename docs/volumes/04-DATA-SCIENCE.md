@@ -28,6 +28,8 @@ This volume defines how DreamCo treats source data, datasets, feature/metric pip
 | Evaluation and benchmark catalog | `eval/`, `evals/`, `benchmarks/`, `docs/benchmarks/` |
 | Evidence ledgers | `evidence/`, `reports/`, `config/generated/production-evidence-ledger.json` |
 | Data quality work | [Data quality workflow](../../tools/) and the Data Foundry quality contracts |
+| Public global intelligence and economic indicators | `buddy/world/global_intelligence_hub.py`, `buddy/world/data_quality.py`, `tests/test_global_intelligence_hub.py`, `tests/test_buddy_world_data_quality.py` |
+| Data-science quality contract | `docs/DATA_SCIENCE_PRODUCTION_CONTRACT.md`; provider URLs, observation years, units, freshness, missingness and no-imputation policy |
 
 ## Recommended analytical lifecycle
 
@@ -67,6 +69,7 @@ For experiments, preserve hypothesis, treatment/control definition, randomizatio
 | Repository inventory vs product analytics | Portfolio scanners and operational telemetry | Different grains and questions; do not merge counts or denominators. |
 | Generated reports vs source evidence | `reports/`, `evidence/`, config/generated | Generated summaries link to immutable input and tool version; do not hand-edit generated outputs. |
 | Historical metric snapshots vs current dashboards | Dated reports and live dashboards | Keep timestamps and source revision; do not present stale values as current. |
+| Latest economic observation vs retrieval time | World Bank observation year vs Buddy retrieval timestamp | Preserve both; classify age, retain missingness and never describe retrieval time as observation time. |
 
 ## Data-science acceptance gate
 
@@ -86,5 +89,7 @@ An analytical output is reviewable only when the source population, data contrac
 - Preservation rules: `docs/MARKDOWN_PRESERVATION_AND_STATUS_RULES.md`, blob `4a9c031a092b55befd324179c2e0bc31b6f96191`.
 - Architecture conflict register: `docs/ARCHITECTURE_RECONCILIATION.md`, blob `95ebe338a68f5d5868f4e6afb818c6db6b76d671`.
 - Root README: `README.md`, blob `b49cd21e70ec8de5975030824130423c79edff4c`.
+
+PR #19622 adds the Global Intelligence Hub and observation-quality contract to this volume. The branch contribution is not production-verified until focused tests, security checks, authenticated host integration and exact-head repository CI pass.
 
 The seven volumes are curated navigation and synthesis layers over the source corpus, not destructive concatenations. Original files, paths, Git blobs, and historical wording remain intact. A source path being listed does not mean its full contents have been audited or its claims verified. Each claim retains its source path and must be checked against current code, tests, runtime receipts, and exact tested SHA before being promoted to implementation truth.

@@ -1,3 +1,7 @@
+# DreamCo / Buddy Global Intelligence Hub
+
+See [Buddy Global Intelligence Hub](docs/BUDDY_GLOBAL_INTELLIGENCE_HUB.md) for the current implementation scope, public-data provenance, API contract, family-circle privacy controls, and exact verification requirements.
+
 # DreamCo Empire OS - Bot Registry
 
 **Start here:** [Buddy Engineering Index for ChatGPT, Google, and developers](BUDDY_ENGINEERING_INDEX.md) · [Documentation index](docs/README.md) · [Daily distillation and Bootcamp operating model](docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md) · [Owner guide: what exists and what needs setup](docs/REPOSITORY_OWNER_GUIDE.md) · [Public issue catalog](docs/ISSUE_CATALOG.md) · [Repository map](docs/REPOSITORY_OWNER_GUIDE.md)

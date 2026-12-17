@@ -1,0 +1,90 @@
+# Buddy Global Intelligence Hub
+
+**Status:** implementation branch; authenticated host integration and exact-head CI are pending.  
+**Source files:** `buddy/world/global_intelligence_hub.py`, `buddy/api/world_hub_router.py`, `tests/test_global_intelligence_hub.py`.
+
+## Scope
+
+The hub combines six related capabilities behind one service:
+
+1. Global city/state/country resolution through OpenStreetMap Nominatim.
+2. Country profile and currency/language metadata through REST Countries.
+3. Living-standard indicators through World Bank Open Data, retaining each indicator's observation year.
+4. Local public facility discovery through OpenStreetMap Overpass.
+5. Funding, government assistance, cultural context, faith, demographic, neighborhood-history and prevention-oriented research entry points.
+6. Budget-aware travel itinerary drafts and an opt-in, tenant-scoped family/friend safety circle.
+
+## Source and evidence policy
+
+- Nominatim, REST Countries, World Bank and Overpass results are external public data. Responses are cached in DreamCo SQLite with bounded TTLs.
+- Economic indicators are reported with their source and observation year. Missing or unavailable values remain null/unavailable; they are not estimated.
+- U.S. funding links point to official government or recognized directory entry points. International search results are explicitly labeled discovery leads, not verified grants or lenders.
+- Funding eligibility, investor availability, loan approval, and current program availability are never inferred.
+- Facility results are OpenStreetMap records and may be incomplete or stale. Verify contact details before relying on them.
+- Travel plans are budget-allocation drafts. They do not book flights, lodging, transport, or activities and do not claim live prices.
+- Culture, religion, race/ethnicity, language and gang-history topics use source-discovery links. Buddy must not infer an individual's race, religion, language, gang affiliation or risk from appearance, name, address or neighborhood.
+- Gang-history material is limited to historical, sociological and violence-prevention context. It must not become operational criminal guidance.
+
+## Family Safety Circle privacy contract
+
+- Every record is keyed by tenant and circle; a circle has one authenticated owner.
+- The owner can invite a member, but cannot grant consent on that member's behalf.
+- Only the invited authenticated member can grant or revoke their own location-sharing consent.
+- Only a consented member can submit their own location pings.
+- Only the authenticated circle owner can view the circle snapshot or add geofences.
+- Revocation clears the member's stored coordinates, city, battery and SOS state and removes their geofence transition state.
+- Geofence arrival/departure events are emitted only on state transitions, not on every ping.
+- SOS and low-battery alerts are returned to the authenticated caller. Push/SMS delivery is not implemented by this service and must not be represented as live notification delivery.
+- No background GPS collection is implemented. A trusted mobile client must obtain operating-system permissions and submit member-authorized pings.
+
+## API integration
+
+`create_world_hub_router` deliberately requires two host dependencies:
+
+- `principal_dependency`: the application's real authenticated-principal provider, returning `AuthenticatedPrincipal(tenant_id, user_id)`.
+- `hub_dependency`: a configured `BuddyGlobalIntelligenceHub` instance.
+
+The router has no anonymous singleton and accepts no owner or tenant identity in request bodies. The host must mount the returned router only after supplying its real authentication dependency. Do not substitute a shared admin token or a caller-supplied user ID for member identity.
+
+Example host wiring (adapt the dependency imports to the actual authenticated application):
+
+```python
+from buddy.api.world_hub_router import create_world_hub_router
+from buddy.world.global_intelligence_hub import BuddyGlobalIntelligenceHub
+
+world_hub = BuddyGlobalIntelligenceHub()
+
+app.include_router(
+    create_world_hub_router(
+        principal_dependency=real_authenticated_principal_dependency,
+        hub_dependency=lambda: world_hub,
+    )
+)
+```
+
+## API surface
+
+| Method | Path | Authorization |
+|---|---|---|
+| GET | `/api/buddy/world/brief?location=...` | Authenticated principal |
+| POST | `/api/buddy/world/travel/plan` | Authenticated principal; itinerary stored under principal |
+| POST | `/api/buddy/world/circle` | Creates circle owned by principal |
+| POST | `/api/buddy/world/circle/{circle_id}/invites` | Circle owner |
+| POST | `/api/buddy/world/circle/{circle_id}/members/{member_id}/consent` | Invited member only |
+| DELETE | `/api/buddy/world/circle/{circle_id}/members/{member_id}/consent` | Invited member only |
+| POST | `/api/buddy/world/circle/{circle_id}/geofences` | Circle owner |
+| POST | `/api/buddy/world/circle/{circle_id}/members/{member_id}/location` | Invited, consented member only |
+| GET | `/api/buddy/world/circle/{circle_id}` | Circle owner |
+
+## Required next verification
+
+1. Run `pytest -q tests/test_global_intelligence_hub.py` on the exact PR head.
+2. Run the repository's pinned Python formatter, lint, type and security checks on changed files.
+3. Add the router to the actual authenticated host after identifying its principal dependency; add host integration tests for tenant isolation and 401/403 behavior.
+4. Add mobile permission UX and an authenticated notification-delivery adapter before advertising real-time Life360-style alerts.
+5. Add source-specific freshness/attribution UI and verify external API usage policies before enabling scheduled harvests.
+6. Run the full repository matrix, Code Trust, CodeQL, documentation catalog and production-closure gates on the exact final SHA.
+
+## Explicit non-claims
+
+This branch does not claim: complete worldwide coverage; exhaustive or real-time local listings; verified international funding opportunities; funding eligibility; live travel prices or bookings; automatic GPS collection; push/SMS delivery; or production readiness. Those claims require separate evidence and integrations.

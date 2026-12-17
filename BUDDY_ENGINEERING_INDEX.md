@@ -6,6 +6,8 @@
 ## Documentation discovery and retrieval
 
 - Human/category landing page: `docs/knowledge/README.md`.
+- Data-science quality contract: `docs/DATA_SCIENCE_PRODUCTION_CONTRACT.md`.
+- Deterministic observation-quality implementation: `buddy/world/data_quality.py` with offline tests in `tests/test_buddy_world_data_quality.py`.
 - Complete tracked Markdown category index: `docs/MARKDOWN_CATEGORY_INDEX.md`.
 - Machine-readable path/title/category catalog: `docs/KNOWLEDGE_CATALOG.json`.
 - Buddy/DreamSearch Markdown records: `config/generated/markdown_documentation_search.json`.
@@ -123,3 +125,8 @@ Start with [the seven-volume knowledge hub](docs/volumes/README.md). Use the ded
 - Draft implementation PR #19473: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19473
 - Copy-ready next-chat handoff: BUDDY_NEXT_CHAT_HANDOFF.md
 - Creator release flags remain false until exact-head CI, authenticated host mounting, provider/KMS/payment integrations, and legal/security evidence are verified.
+
+
+## Global Intelligence Hub
+
+- [Buddy Global Intelligence Hub](docs/BUDDY_GLOBAL_INTELLIGENCE_HUB.md) — worldwide place and country data, living-standard indicators, local public facilities, funding discovery, cultural/historical research safeguards, travel planning, and consent-based family/friend circles. This document distinguishes implemented code from pending authenticated-host integration and unverified external capabilities.
