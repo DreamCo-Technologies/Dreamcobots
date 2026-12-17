@@ -615,6 +615,77 @@ class BuddyGlobalIntelligenceHub:
                 (tenant_id, user_id, trip_id, plan_envelope, _utc_now()))
         return {"trip_id": trip_id, "itinerary": plan}
 
+    def rotate_private_data_envelopes(self) -> dict[str, int]:
+        """Re-encrypt all retained private envelopes with the active host key.
+
+        The configured opener must retain old key IDs and the sealer must use
+        the new active key. All updates are one SQLite transaction; any
+        authentication/decryption failure rolls the entire rotation back.
+        """
+        counts = {"locations": 0, "geofences": 0, "itineraries": 0, "expired_locations": 0}
+        now = _utc_now()
+        with self._db() as db:
+            expired = db.execute(
+                "SELECT tenant_id,circle_id,member_id FROM circle_members "
+                "WHERE location_expires_at IS NOT NULL AND location_expires_at <= ?",
+                (now,),
+            ).fetchall()
+            for row in expired:
+                db.execute(
+                    "UPDATE circle_members SET location_envelope=NULL,location_expires_at=NULL "
+                    "WHERE tenant_id=? AND circle_id=? AND member_id=?",
+                    (row["tenant_id"], row["circle_id"], row["member_id"]),
+                )
+                counts["expired_locations"] += 1
+
+            locations = db.execute(
+                "SELECT tenant_id,circle_id,member_id,location_envelope FROM circle_members "
+                "WHERE location_envelope IS NOT NULL"
+            ).fetchall()
+            for row in locations:
+                payload = self._open_location(row["location_envelope"])
+                if payload is None:
+                    continue
+                envelope = self._seal_location(payload)
+                db.execute(
+                    "UPDATE circle_members SET location_envelope=? "
+                    "WHERE tenant_id=? AND circle_id=? AND member_id=?",
+                    (envelope, row["tenant_id"], row["circle_id"], row["member_id"]),
+                )
+                counts["locations"] += 1
+
+            fences = db.execute(
+                "SELECT tenant_id,circle_id,fence_id,center_envelope FROM circle_geofences "
+                "WHERE center_envelope IS NOT NULL"
+            ).fetchall()
+            for row in fences:
+                payload = self._open_location(row["center_envelope"])
+                if payload is None:
+                    continue
+                envelope = self._seal_location(payload)
+                db.execute(
+                    "UPDATE circle_geofences SET center_envelope=? "
+                    "WHERE tenant_id=? AND circle_id=? AND fence_id=?",
+                    (envelope, row["tenant_id"], row["circle_id"], row["fence_id"]),
+                )
+                counts["geofences"] += 1
+
+            trips = db.execute(
+                "SELECT tenant_id,user_id,trip_id,plan_envelope FROM trip_itineraries_secure"
+            ).fetchall()
+            for row in trips:
+                payload = self._open_private_data(row["plan_envelope"])
+                if payload is None:
+                    continue
+                envelope = self._seal_private_data(payload)
+                db.execute(
+                    "UPDATE trip_itineraries_secure SET plan_envelope=? "
+                    "WHERE tenant_id=? AND user_id=? AND trip_id=?",
+                    (envelope, row["tenant_id"], row["user_id"], row["trip_id"]),
+                )
+                counts["itineraries"] += 1
+        return counts
+
     def get_travel_plan(self, tenant_id: str, user_id: str, trip_id: str) -> dict[str, Any]:
         tenant_id = _valid_text(tenant_id, "tenant_id", 128)
         user_id = _valid_text(user_id, "user_id", 128)
