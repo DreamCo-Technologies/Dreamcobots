@@ -145,15 +145,15 @@ def pytest_gate(worktree: Path) -> tuple[bool, str, int, int, int]:
         if final_status:
             return False, "TEST_EXECUTION_MODIFIED_SANDBOX\n" + final_status[-4000:] + "\n" + run.stdout[-4000:], count, 0, 0
         run_output = run.stdout + "\n" + run.stderr
-        passed_match = re.search(r"(\\d+)\\s+passed", run_output)
-        skipped_match = re.search(r"(\\d+)\\s+skipped", run_output)
+        passed_match = re.search(r"(\d+)\s+passed", run_output)
+        skipped_match = re.search(r"(\d+)\s+skipped", run_output)
         passed_count = int(passed_match.group(1)) if passed_match else 0
         skipped_count = int(skipped_match.group(1)) if skipped_match else 0
         # Pytest exits 0 when every test is skipped. Such a run is not proof
         # that the candidate behavior was exercised.
         verified = run.returncode == 0 and passed_count > 0
         if run.returncode == 0 and passed_count == 0:
-            run_output += "\\nVERIFICATION_REJECTED: no test actually passed"
+            run_output += "\nVERIFICATION_REJECTED: no test actually passed"
         return verified, redact(run_output), count, passed_count, skipped_count
 
 def is_healer_owned_pr(branch: str, title: str) -> bool:
