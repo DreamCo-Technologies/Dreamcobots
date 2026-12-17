@@ -3193,7 +3193,7 @@ export async function registerRoutes(
           code: "model_dispatch_adapter_required",
           strategy: routingPreferences.strategy,
           providerCallExecuted: false,
-          message: "Your saved model choice is not yet connected to Buddy chat execution. No provider was called; keep the default route until its adapter passes verification.",
+          message: "No policy-aware chat dispatcher currently satisfies this account's model, quality, privacy, and cost requirements. The legacy fixed-model route is disabled; no provider was called. Configure and verify an eligible adapter before retrying.",
         });
       }
       const bot = input.botSlug
@@ -3286,7 +3286,7 @@ export async function registerRoutes(
         code: "model_dispatch_adapter_required",
         strategy: routingPreferences.strategy,
         providerCallExecuted: false,
-        message: "Your saved model choice is not yet connected to Buddy chat execution. No provider was called; keep the default route until its adapter passes verification.",
+        message: "No policy-aware chat dispatcher currently satisfies this account's model, quality, privacy, and cost requirements. The legacy fixed-model route is disabled; no provider was called. Configure and verify an eligible adapter before retrying.",
       });
     }
 
