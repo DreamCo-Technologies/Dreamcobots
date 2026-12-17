@@ -48,7 +48,8 @@ class GmailSyncStore(Protocol):
     def complete_notification(self, owner_id: str, mailbox_key: str, notification_id: str,
                               lease_token: str) -> bool: ...
     def release_notification(self, owner_id: str, mailbox_key: str, notification_id: str,
-                             lease_token: str) -> None: ...
+                             lease_token: str, *, error_code: str = "worker_error",
+                             retryable: bool = True) -> None: ...
 
 
 @dataclass(frozen=True)
@@ -57,6 +58,22 @@ class GmailPushResult:
     mailbox_key: str
     history_id: str | None
     history_records_processed: int
+
+
+@dataclass(frozen=True)
+class GmailNotificationLease:
+    owner_id: str
+    mailbox_key: str
+    notification_id: str
+    lease_token: str
+    attempts: int
+
+
+@dataclass(frozen=True)
+class GmailWatchLease:
+    owner_id: str
+    mailbox_key: str
+    lease_token: str
 
 
 def mailbox_key_for(email_address: str) -> str:
