@@ -36,7 +36,7 @@ export const BUDDY_MODEL_ROUTES = [
   { method: "POST", path: "/api/buddy/open-model-lab/comparison-plan", kind: "plan" },
   { method: "POST", path: "/api/buddy/open-secure-ai-defense/model-discovery-plan", kind: "discovery_plan" },
   { method: "POST", path: "/api/buddy/route-capability", kind: "plan" },
-] as const satisfies ReadonlyArray<{ method: "GET" | "POST"; path: string; kind: BuddyModelRouteKind }>;
+] as const satisfies ReadonlyArray<{ method: "GET" | "POST" | "PUT"; path: string; kind: BuddyModelRouteKind }>;
 
 export type BuddyModelCaller = {
   provider: string;
