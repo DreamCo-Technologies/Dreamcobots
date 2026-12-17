@@ -6,7 +6,7 @@ This is the first, read-only stage of the Buddy PR catch-up workflow. It invento
 
 ## What it does
 
-- Runs from the trusted base-branch workflow definition on `pull_request_target` when a PR opens/updates, when one of six core validation workflows fails, on a four-hour schedule, or on manual dispatch. It checks out only `main`; it never checks out or executes PR code. Failed workflow runs from the same head branch share a concurrency group so a newer failure supersedes an obsolete read-only inspection. The workflow excludes its own failure event to prevent recursion. The explicit workflow list avoids self-triggering loops.
+- Runs after any GitHub Actions workflow completes, but proceeds only for failed runs; it excludes its own workflow name to prevent recursion. It also runs on a four-hour schedule or manual dispatch. It checks out only `main`; it never checks out or executes PR code. Failed workflow runs from the same head branch share a concurrency group so a newer failure supersedes an obsolete read-only inspection. It does not depend on `pull_request_target` or an allowlist of workflow names.
 - Inspects up to 100 open PRs per batch (default 50).
 - Captures exact PR head/base SHAs, main SHA, base branch, mergeability state, check-run outcomes, legacy commit-status contexts, and ahead/behind counts.
 - Separates failed, pending, skipped/neutral, no-check, behind-main, non-main-base, conflict, and incomplete-inspection states.
