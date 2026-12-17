@@ -15,7 +15,7 @@ Generated navigation for the exact repository tree inspected at `0fd272d6ee9d08b
 ## Categories
 
 - [**.agents** (11)](#cat-agents) — Agent memory and working context
-- [**.github** (21)](#cat-github) — Agent instructions, contribution templates and repository automation guidance
+- [**.github** (20)](#cat-github) — Agent instructions, contribution templates and repository automation guidance
 - [**Root-level guides** (14)](#cat-root) — Repository documentation and reference material
 - [**benchmarks** (6)](#cat-benchmarks) — Benchmark definitions and evaluation resources
 - [**bots** (1120)](#cat-bots) — Specialist bot profiles and role contracts
@@ -90,7 +90,6 @@ Generated navigation for the exact repository tree inspected at `0fd272d6ee9d08b
 - [copilot-instructions.md](../.github/copilot-instructions.md) — `.github/copilot-instructions.md` · 4097 bytes
 - [thing-to-fix.md](../.github/ISSUE_TEMPLATE/thing-to-fix.md) — `.github/ISSUE_TEMPLATE/thing-to-fix.md` · 436 bytes
 - [pull_request_template.md](../.github/pull_request_template.md) — `.github/pull_request_template.md` · 1470 bytes
-- [PULL_REQUEST_TEMPLATE.md](../.github/PULL_REQUEST_TEMPLATE.md) — `.github/PULL_REQUEST_TEMPLATE.md` · 1470 bytes
 - [SKILL.md](../.github/skills/buddy-duplex-persona/SKILL.md) — `.github/skills/buddy-duplex-persona/SKILL.md` · 2129 bytes
 
 <a id="cat-root"></a>
