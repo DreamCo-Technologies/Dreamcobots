@@ -1,31 +1,20 @@
-"""Provenance-backed distillation for repairs that passed isolated repository tests."""
+"""Provenance-only distillation for repairs that passed isolated repository tests.
+
+Raw failure traces and patches are deliberately never persisted here. They can
+contain credentials, personal data, proprietary code, or other sensitive input.
+The source PR and immutable SHAs remain the retrieval authority.
+"""
 from __future__ import annotations
 
 import hashlib
 import json
-import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-_SECRET_PATTERNS = (
-    re.compile(r"(?i)(authorization\s*:\s*bearer\s+)[A-Za-z0-9._~+/=-]+"),
-    re.compile(r"(?i)((?:api[_-]?key|token|password|secret)\s*[=:]\s*)[^\s,;]+"),
-    re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b"),
-    re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"),
-    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----[\s\S]*?-----END (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
-    re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
-    re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
-    re.compile(r"\bAIza[0-9A-Za-z_-]{30,}\b"),
-    re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b"),
-    re.compile(r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"),
-)
 
-
-def _redact(value: str) -> str:
-    for pattern in _SECRET_PATTERNS:
-        value = pattern.sub(r"\1[REDACTED]" if pattern.groups else "[REDACTED]", value)
-    return value
+def _sha256(value: str) -> str:
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
 def distill_verified_repair(
@@ -42,26 +31,24 @@ def distill_verified_repair(
     collected_tests: int,
     pytest_exit_code: int,
 ) -> dict[str, Any]:
-    """Append one lesson only after an explicit non-empty, successful pytest receipt."""
+    """Append a provenance-only lesson after an explicit non-empty passing test receipt."""
     if pytest_exit_code != 0:
         raise ValueError("Unsuccessful verification cannot be distilled.")
     if collected_tests < 1:
         raise ValueError("A zero-test collection cannot be distilled.")
     if not failure_traceback.strip() or not verified_patch.strip():
         raise ValueError("Both an observed failure trace and a verified patch are required.")
-    trace = _redact(failure_traceback)
-    patch = _redact(verified_patch)
-    if "[REDACTED]" in patch or "[REDACTED]" in trace:
-        raise ValueError("Potential secret detected; lesson requires manual sanitization.")
-    if len(patch) > 16000:
+    if len(verified_patch) > 16000:
         raise ValueError("Patch exceeds the 16 KB lesson limit; split it before distillation.")
-    trace = trace[-8000:]
-    patch_sha = hashlib.sha256(patch.encode("utf-8")).hexdigest()
-    trace_sha = hashlib.sha256(trace.encode("utf-8")).hexdigest()
-    identity = f"{repository}:{pr_number}:{source_head_sha}:{base_sha}:{verified_commit_sha}:{patch_sha}"
-    receipt_sha = hashlib.sha256(identity.encode("utf-8")).hexdigest()
+    trace_sha = _sha256(failure_traceback)
+    patch_sha = _sha256(verified_patch)
+    identity = (
+        f"{repository}:{pr_number}:{source_head_sha}:{base_sha}:"
+        f"{verified_commit_sha}:{trace_sha}:{patch_sha}"
+    )
+    receipt_sha = _sha256(identity)
     record = {
-        "schema_version": 1,
+        "schema_version": 2,
         "lesson_id": f"dreamco-pr-heal-{receipt_sha[:20]}",
         "created_at": datetime.now(timezone.utc).isoformat(),
         "source": {
@@ -70,10 +57,9 @@ def distill_verified_repair(
             "head_sha": source_head_sha,
             "base_sha": base_sha,
             "verified_commit": verified_commit_sha,
+            "retrieval": "Retrieve failure trace and patch from the source PR at the recorded immutable SHAs; do not copy raw content into this lesson.",
         },
         "root_cause_categories": sorted(set(root_cause_categories)),
-        "failure_traceback": trace,
-        "verified_patch": patch,
         "verification": {
             "command": "python -m pytest --collect-only -q && python -m pytest -q --tb=short",
             "collected_tests": collected_tests,
@@ -85,8 +71,13 @@ def distill_verified_repair(
             "trace_sha256": trace_sha,
             "receipt_sha256": receipt_sha,
         },
+        "data_handling": {
+            "raw_failure_trace_persisted": False,
+            "raw_patch_persisted": False,
+            "reason": "Raw traces and patches may contain secrets, personal data, or proprietary content.",
+        },
         "rights_status": "REVIEW_REQUIRED_BEFORE_MODEL_TRAINING",
-        "training_status": "VERIFIED_REPAIR_CANDIDATE_NOT_YET_TRAINED",
+        "training_status": "VERIFIED_REPAIR_METADATA_NOT_YET_TRAINED",
     }
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("a", encoding="utf-8") as stream:
