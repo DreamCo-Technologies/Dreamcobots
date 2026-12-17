@@ -21,96 +21,206 @@
       "domain": "github_operations",
       "title": "GitHub branches, pull requests, issues and Actions",
       "purpose": "Inventory current branches, open PRs, open issues, recent main workflow runs and failing check-runs using read-only GitHub API access.",
-      "source_paths": ["tools/run_daily_engineering_scans.py", ".github/workflows/run-everything-now.yml", "config/buddy/control-plane.json", "docs/BUDDY_CONTROL_PLANE.md"],
-      "execution": {"kind": "run_everything_step", "target": "daily_engineering_scan", "daily": true, "read_only": true}
+      "source_paths": [
+        "tools/run_daily_engineering_scans.py",
+        "tools/build_engineering_scan_catalog.py",
+        "tools/run_everything_now.py",
+        "config/run-everything-now.json",
+        ".github/workflows/run-everything-now.yml",
+        "config/buddy/control-plane.json",
+        "docs/BUDDY_CONTROL_PLANE.md"
+      ],
+      "execution": {
+        "kind": "run_everything_step",
+        "target": "daily_engineering_scan",
+        "daily": true,
+        "read_only": true
+      }
     },
     {
       "id": "repository_connectivity",
       "domain": "repositories",
       "title": "Repository and specialist connectivity",
       "purpose": "Audit repository connection declarations and specialist repository availability; presence is not runtime proof.",
-      "source_paths": ["tools/audit_repository_connections.py", "docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md", "README.md"],
-      "execution": {"kind": "run_everything_step", "target": "repository_connections", "daily": true, "read_only": true}
+      "source_paths": [
+        "tools/audit_repository_connections.py",
+        "docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md",
+        "README.md"
+      ],
+      "execution": {
+        "kind": "run_everything_step",
+        "target": "repository_connections",
+        "daily": true,
+        "read_only": true
+      }
     },
     {
       "id": "runtime_connections",
       "domain": "integrations",
       "title": "Runtime connection truth",
       "purpose": "Audit declared versus implemented runtime connections and preserve unavailable or unverified states.",
-      "source_paths": ["tools/audit_runtime_connections.py", "docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md"],
-      "execution": {"kind": "run_everything_step", "target": "connection_truth", "daily": true, "read_only": true}
+      "source_paths": [
+        "tools/audit_runtime_connections.py",
+        "docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md"
+      ],
+      "execution": {
+        "kind": "run_everything_step",
+        "target": "connection_truth",
+        "daily": true,
+        "read_only": true
+      }
     },
     {
       "id": "documentation_to_code_traceability",
       "domain": "documentation",
       "title": "Markdown requirements and documentation-to-code gaps",
       "purpose": "Refresh requirement-to-code gap evidence and source discovery indexes without treating plans as implementations.",
-      "source_paths": ["tools/build_notes_to_code_backlog.py", "tools/audit_markdown_implementation_gaps.py", "docs/KNOWLEDGE_DISCOVERY_STANDARD.md", "docs/README.md"],
-      "execution": {"kind": "run_everything_step", "target": "notes_to_code", "daily": true, "read_only": true}
+      "source_paths": [
+        "tools/build_notes_to_code_backlog.py",
+        "tools/audit_markdown_implementation_gaps.py",
+        "docs/KNOWLEDGE_DISCOVERY_STANDARD.md",
+        "docs/README.md"
+      ],
+      "execution": {
+        "kind": "run_everything_step",
+        "target": "notes_to_code",
+        "daily": true,
+        "read_only": true
+      }
     },
     {
       "id": "fleet_registry_accounting",
       "domain": "buddy_fleet",
       "title": "Canonical bot and division accounting",
       "purpose": "Verify fleet identity and registry accounting; registry presence does not establish training or runtime readiness.",
-      "source_paths": ["tools/audit_all_bots_categories_and_agents.py", "tools/build_unified_bot_system.py", "config/masterbot-65-registry.json", "docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md"],
-      "execution": {"kind": "run_everything_step", "target": "bot_accounting", "daily": true, "read_only": true}
+      "source_paths": [
+        "tools/audit_all_bots_categories_and_agents.py",
+        "tools/build_unified_bot_system.py",
+        "config/masterbot-65-registry.json",
+        "docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md"
+      ],
+      "execution": {
+        "kind": "run_everything_step",
+        "target": "bot_accounting",
+        "daily": true,
+        "read_only": true
+      }
     },
     {
       "id": "model_training_evidence",
       "domain": "model_training",
       "title": "Model identity and training-evidence verification",
       "purpose": "Check model identity and evidence boundaries. This inventory does not train weights or certify mastery by itself.",
-      "source_paths": ["config/masterbot-65-registry.json", "docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md", "tools/run_universal_verification.ts"],
-      "execution": {"kind": "run_everything_step", "target": "production_verification", "daily": true, "read_only": true}
+      "source_paths": [
+        "config/masterbot-65-registry.json",
+        "docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md",
+        "tools/run_universal_verification.ts"
+      ],
+      "execution": {
+        "kind": "run_everything_step",
+        "target": "production_verification",
+        "daily": true,
+        "read_only": true
+      }
     },
     {
       "id": "trusted_code_security",
       "domain": "security",
       "title": "Trusted-code and delivery security",
       "purpose": "Run the repository's trusted-code delivery audit and retain fail-closed security findings.",
-      "source_paths": ["tools/audit_trusted_code_delivery.py", "docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md"],
-      "execution": {"kind": "run_everything_step", "target": "trusted_code", "daily": true, "read_only": true}
+      "source_paths": [
+        "tools/audit_trusted_code_delivery.py",
+        "docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md"
+      ],
+      "execution": {
+        "kind": "run_everything_step",
+        "target": "trusted_code",
+        "daily": true,
+        "read_only": true
+      }
     },
     {
       "id": "benchmark_gap_registry",
       "domain": "benchmarks",
       "title": "Capability benchmark and gap registry",
       "purpose": "Build the capability benchmark and parallel benchmark gap registry; generated cases are not passing benchmark evidence.",
-      "source_paths": ["tools/build_universal_capability_benchmark.py", "tools/build_parallel_benchmark_gap_registry.py"],
-      "execution": {"kind": "run_everything_step", "target": "parallel_benchmark_gap_registry", "daily": false, "read_only": true}
+      "source_paths": [
+        "tools/build_universal_capability_benchmark.py",
+        "tools/build_parallel_benchmark_gap_registry.py"
+      ],
+      "execution": {
+        "kind": "run_everything_step",
+        "target": "parallel_benchmark_gap_registry",
+        "daily": false,
+        "read_only": true
+      }
     },
     {
       "id": "sandbox_coverage",
       "domain": "sandbox",
       "title": "Maximum sandbox coverage and runtime receipts",
       "purpose": "Build sandbox coverage and audit actual runtime evidence without promoting plans or static matrices to executed tests.",
-      "source_paths": ["tools/build_maximum_sandbox_matrix.py", "tools/audit_maximum_sandbox_runtime.py"],
-      "execution": {"kind": "run_everything_step", "target": "maximum_sandbox_runtime", "daily": true, "read_only": true}
+      "source_paths": [
+        "tools/build_maximum_sandbox_matrix.py",
+        "tools/audit_maximum_sandbox_runtime.py"
+      ],
+      "execution": {
+        "kind": "run_everything_step",
+        "target": "maximum_sandbox_runtime",
+        "daily": true,
+        "read_only": true
+      }
     },
     {
       "id": "ontology_and_gap_closure",
       "domain": "architecture",
       "title": "Operational ontology and engineering gap closure",
       "purpose": "Refresh the ontology snapshot and engineering gap plan while preserving source provenance.",
-      "source_paths": ["tools/build_ontology_snapshot.py", "tools/build_engineering_gap_closure_plan.py", "docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md"],
-      "execution": {"kind": "run_everything_step", "target": "ontology_snapshot", "daily": true, "read_only": true}
+      "source_paths": [
+        "tools/build_ontology_snapshot.py",
+        "tools/build_engineering_gap_closure_plan.py",
+        "docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md"
+      ],
+      "execution": {
+        "kind": "run_everything_step",
+        "target": "ontology_snapshot",
+        "daily": true,
+        "read_only": true
+      }
     },
     {
       "id": "production_runtime_certification",
       "domain": "production",
       "title": "Production verification, smoke and certification",
       "purpose": "Run current-source production verification, runtime smoke and fail-closed certification/readiness gates.",
-      "source_paths": ["tools/run_universal_verification.ts", "tools/smoke_production_runtime.py", "tools/build_full_system_certification.py", "tools/build_live_user_testing_readiness.py"],
-      "execution": {"kind": "run_everything_step", "target": "full_certification", "daily": true, "read_only": true}
+      "source_paths": [
+        "tools/run_universal_verification.ts",
+        "tools/smoke_production_runtime.py",
+        "tools/build_full_system_certification.py",
+        "tools/build_live_user_testing_readiness.py"
+      ],
+      "execution": {
+        "kind": "run_everything_step",
+        "target": "full_certification",
+        "daily": true,
+        "read_only": true
+      }
     },
     {
       "id": "gmail_github_notifications",
       "domain": "communications",
       "title": "Gmail GitHub notification reconciliation",
       "purpose": "Match Gmail alerts to authoritative GitHub PRs, checks and commits. GitHub Actions cannot read Gmail without a separately authorized connector.",
-      "source_paths": ["docs/BUDDY_ACTIONS_ENGINE.md", "docs/BUDDY_CONTROL_PLANE.md"],
-      "execution": {"kind": "external_connector", "target": "Gmail", "daily": false, "read_only": true},
+      "source_paths": [
+        "docs/BUDDY_ACTIONS_ENGINE.md",
+        "docs/BUDDY_CONTROL_PLANE.md"
+      ],
+      "execution": {
+        "kind": "external_connector",
+        "target": "Gmail",
+        "daily": false,
+        "read_only": true
+      },
       "status": "external_dependency",
       "blocker": "Requires an authorized Gmail connector or separately secured service integration; no Gmail credential is available to this workflow."
     },
@@ -119,8 +229,16 @@
       "domain": "organizational_context",
       "title": "Unblocked organizational context",
       "purpose": "Evaluate or connect Unblocked context retrieval over approved code, conversations, documentation, issues and production sources.",
-      "source_paths": ["docs/KNOWLEDGE_DISCOVERY_STANDARD.md", "docs/BUDDY_ACTIONS_ENGINE.md"],
-      "execution": {"kind": "external_connector", "target": "Unblocked MCP", "daily": false, "read_only": true},
+      "source_paths": [
+        "docs/KNOWLEDGE_DISCOVERY_STANDARD.md",
+        "docs/BUDDY_ACTIONS_ENGINE.md"
+      ],
+      "execution": {
+        "kind": "external_connector",
+        "target": "Unblocked MCP",
+        "daily": false,
+        "read_only": true
+      },
       "status": "external_dependency",
       "blocker": "Requires an authenticated Unblocked account, supported MCP/API access and permission review."
     }
