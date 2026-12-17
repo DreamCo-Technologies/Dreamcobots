@@ -1,7 +1,10 @@
 import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 
 from buddy.api.advisory_router import create_advisory_router
 from buddy.api.funding_router import create_funding_router
+from buddy.persona.custom_persona_studio import AuthenticatedPrincipal
 
 
 def _principal():
@@ -42,3 +45,140 @@ def test_factories_create_only_authenticated_routes():
         route.dependant.dependencies
         for route in advisory_router.routes + funding_router.routes
     )
+
+
+def _client_for(principal):
+    def principal_dependency():
+        return principal
+
+    app = FastAPI()
+    app.include_router(
+        create_funding_router(principal_dependency=principal_dependency),
+    )
+    app.include_router(
+        create_advisory_router(principal_dependency=principal_dependency),
+    )
+    return TestClient(app)
+
+
+def test_routes_reject_missing_authenticated_principal():
+    client = _client_for(None)
+
+    funding = client.get("/api/buddy/funding/catalog")
+    advisory = client.get("/api/buddy/advisory/domains")
+
+    assert funding.status_code == 401
+    assert advisory.status_code == 401
+    assert funding.json()["detail"] == "Authenticated principal required"
+    assert advisory.json()["detail"] == "Authenticated principal required"
+
+
+def test_authenticated_funding_and_advisory_routes_execute_end_to_end():
+    principal = AuthenticatedPrincipal(
+        tenant_id="tenant-test",
+        user_id="user-test",
+    )
+    client = _client_for(principal)
+
+    catalog = client.get("/api/buddy/funding/catalog")
+    assert catalog.status_code == 200
+    assert catalog.json()["instruments"]
+    assert catalog.json()["risk_guardrails"]
+
+    match = client.post(
+        "/api/buddy/funding/match",
+        json={
+            "target_amount_usd": 25000,
+            "credit_score": 710,
+            "consented_fields": ["credit_score"],
+        },
+    )
+    assert match.status_code == 200
+    assert match.json()["profile_evaluated"]["consented_fields_used"] == [
+        "credit_score",
+    ]
+    assert match.json()["decision_authority"] == (
+        "lenders_and_responsible_agencies_only"
+    )
+
+    cost = client.post(
+        "/api/buddy/funding/calculate-cost",
+        json={
+            "principal_usd": 12000,
+            "annual_apr_pct": 0,
+            "term_months": 12,
+        },
+    )
+    assert cost.status_code == 200
+    assert cost.json()["monthly_payment_usd"] == 1000
+
+    missing_proposal = client.post(
+        "/api/buddy/funding/proposals/draft",
+        json={"proposal_type": "grant", "facts": {}},
+    )
+    assert missing_proposal.status_code == 200
+    assert missing_proposal.json()["status"] == (
+        "blocked_missing_required_facts"
+    )
+    assert missing_proposal.json()["submission_performed"] is False
+
+    domains = client.get("/api/buddy/advisory/domains")
+    assert domains.status_code == 200
+    assert {row["domain"] for row in domains.json()["domains"]} == {
+        "legal",
+        "consulting",
+        "broker",
+        "mentor",
+        "teacher",
+    }
+
+    session = client.post(
+        "/api/buddy/advisory/execute",
+        json={
+            "domain": "legal",
+            "objective": "Prepare an NDA review checklist",
+            "jurisdiction": "Wisconsin, USA",
+        },
+    )
+    assert session.status_code == 200
+    assert "not a lawyer" in session.json()["mandatory_disclosure"].lower()
+    assert session.json()["external_action_performed"] is False
+
+    missing_document = client.post(
+        "/api/buddy/advisory/documents/build",
+        json={"document_type": "nda", "facts": {}},
+    )
+    assert missing_document.status_code == 200
+    assert missing_document.json()["status"] == (
+        "blocked_missing_required_facts"
+    )
+
+    nda_facts = {
+        "disclosing_party": "Company A",
+        "receiving_party": "Company B",
+        "effective_date": "2026-12-16",
+        "purpose": "Evaluate a software partnership",
+        "confidential_information": ["Source code", "Business plans"],
+        "term": "Two years",
+        "exclusions": ["Public information"],
+        "permitted_disclosures": ["Disclosure required by law"],
+        "return_or_destroy": "Return or destroy on written request",
+        "governing_law": "Wisconsin",
+    }
+    document = client.post(
+        "/api/buddy/advisory/documents/build",
+        json={"document_type": "nda", "facts": nda_facts},
+    )
+    assert document.status_code == 200
+    assert document.json()["status"] == "draft_ready_for_human_review"
+    assert document.json()["external_action_performed"] is False
+
+    docx = client.post(
+        "/api/buddy/advisory/documents/docx",
+        json={"document_type": "nda", "facts": nda_facts},
+    )
+    assert docx.status_code == 200
+    assert docx.headers["content-type"].startswith(
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    )
+    assert docx.content.startswith(b"PK")
