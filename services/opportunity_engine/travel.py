@@ -12,7 +12,8 @@ from urllib.parse import urlparse
 
 COST_COMPONENTS = (
     "base_fare", "taxes", "baggage", "seat_selection", "resort_destination_fees",
-    "local_transit", "fx_spread", "booking_fees", "mandatory_addons",
+    "local_transit", "airport_transfers", "parking", "foreign_transaction_fees",
+    "travel_insurance", "visa_entry_costs", "fx_spread", "booking_fees", "mandatory_addons",
 )
 
 
@@ -44,6 +45,9 @@ def normalize_travel_quote(quote: dict[str, Any], *, now: datetime | None = None
         errors.append("quote_id and supplier are required")
     if not isinstance(result.get("comparison_key"), str) or not result["comparison_key"].strip():
         errors.append("comparison_key is required to prove quotes describe the same trip")
+    trip = result.get("trip_constraints")
+    if not isinstance(trip, dict) or not all(isinstance(trip.get(key), str) and trip[key].strip() for key in ("origin", "destination", "departure_date", "service_scope", "cabin_class")) or not isinstance(trip.get("traveler_count"), int) or trip["traveler_count"] < 1:
+        errors.append("trip_constraints must include origin, destination, departure_date, service_scope, cabin_class, and positive traveler_count")
     if not _https(result.get("supplier_url")):
         errors.append("supplier_url must be a direct HTTPS source")
     retrieved = _time(result.get("retrieved_at"))
@@ -86,7 +90,8 @@ def compare_travel_quotes(quotes: Iterable[dict[str, Any]], *, now: datetime | N
     normalized = [normalize_travel_quote(q, now=now, max_age_hours=max_age_hours) for q in quotes]
     comparable = [q for q in normalized if q["comparable"]]
     keys = {q.get("comparison_key") for q in comparable}
-    if len(keys) != 1:
+    constraints = {__import__("json").dumps(q.get("trip_constraints"), sort_keys=True, separators=(",", ":")) for q in comparable}
+    if len(keys) != 1 or len(constraints) != 1:
         return {"status": "incomparable_trip_constraints", "quotes": normalized, "savings_usd": None, "recommendation": None}
     comparable = sorted(comparable, key=lambda q: q["all_in_total_usd"])
     if len(comparable) < 2:
@@ -102,14 +107,20 @@ def calculate_package_economics(package: dict[str, Any]) -> dict[str, Any]:
     errors: list[str] = []
     cost = result.get("base_cost_estimate_usd")
     model = result.get("markup_or_fee_model") if isinstance(result.get("markup_or_fee_model"), dict) else {}
-    payment_pct = model.get("payment_fee_pct", 0)
-    payment_fixed = model.get("payment_fee_fixed_usd", 0)
+    payment_pct = model.get("payment_fee_pct")
+    payment_fixed = model.get("payment_fee_fixed_usd")
+    platform_pct = model.get("platform_fee_pct")
+    platform_fixed = model.get("platform_fee_fixed_usd")
+    refund_reserve_pct = model.get("refund_reserve_pct")
+    fulfillment_cost = model.get("fulfillment_cost_usd")
     if not isinstance(cost, (int, float)) or isinstance(cost, bool) or cost < 0:
         errors.append("base_cost_estimate_usd must be non-negative")
-    if not isinstance(payment_pct, (int, float)) or isinstance(payment_pct, bool) or not 0 <= payment_pct < 100:
-        errors.append("payment_fee_pct must be between 0 and 100")
-    if not isinstance(payment_fixed, (int, float)) or isinstance(payment_fixed, bool) or payment_fixed < 0:
-        errors.append("payment_fee_fixed_usd must be non-negative")
+    for field, value in (("payment_fee_pct", payment_pct), ("platform_fee_pct", platform_pct), ("refund_reserve_pct", refund_reserve_pct)):
+        if not isinstance(value, (int, float)) or isinstance(value, bool) or not 0 <= value < 100:
+            errors.append(f"{field} must be explicitly set between 0 and 100")
+    for field, value in (("payment_fee_fixed_usd", payment_fixed), ("platform_fee_fixed_usd", platform_fixed), ("fulfillment_cost_usd", fulfillment_cost)):
+        if not isinstance(value, (int, float)) or isinstance(value, bool) or value < 0:
+            errors.append(f"{field} must be explicitly set to a non-negative amount")
     kind = model.get("type")
     if kind == "fixed_fee":
         fee = model.get("amount_usd")
@@ -128,11 +139,19 @@ def calculate_package_economics(package: dict[str, Any]) -> dict[str, Any]:
         retail = None
     if retail is not None and not errors:
         payment_fee = round(retail * float(payment_pct) / 100 + float(payment_fixed), 2)
+        platform_fee = round(retail * float(platform_pct) / 100 + float(platform_fixed), 2)
+        refund_reserve = round(retail * float(refund_reserve_pct) / 100, 2)
+        fulfillment = float(fulfillment_cost)
         commission = float(result.get("commission_estimate_usd", 0))
         result["suggested_retail_usd"] = round(retail, 2)
         result["payment_fee_estimate_usd"] = payment_fee
-        result["estimated_net_margin_usd"] = round(retail - float(cost) - payment_fee + commission, 2)
+        result["platform_fee_estimate_usd"] = platform_fee
+        result["refund_reserve_estimate_usd"] = refund_reserve
+        result["fulfillment_cost_usd"] = fulfillment
+        result["estimated_net_margin_usd"] = round(retail - float(cost) - payment_fee - platform_fee - refund_reserve - fulfillment + commission, 2)
         result["margin_is_estimate"] = True
+        if result["estimated_net_margin_usd"] <= 0:
+            errors.append("estimated net margin must be positive after all configured fees, fulfillment, and refund reserve")
     else:
         result["suggested_retail_usd"] = None
         result["estimated_net_margin_usd"] = None
@@ -172,7 +191,9 @@ def build_travel_package(package: dict[str, Any], *, approval: dict[str, Any] | 
     suppliers = result.get("supplier_links")
     if not isinstance(suppliers, list) or not suppliers or any(not _https(x) for x in suppliers): result.setdefault("economics_errors", []).append("supplier_links must contain direct HTTPS URLs")
     if not isinstance(result.get("cancellation_policy"), str) or not result["cancellation_policy"].strip(): result.setdefault("economics_errors", []).append("cancellation_policy is required")
-    if not isinstance(result.get("disclosures"), list) or not result["disclosures"]: result.setdefault("economics_errors", []).append("disclosures are required")
+    if not isinstance(result.get("base_cost_estimate_includes"), list) or not result["base_cost_estimate_includes"] or any(not isinstance(x, str) or not x.strip() for x in result["base_cost_estimate_includes"]): result.setdefault("economics_errors", []).append("base_cost_estimate_includes must itemize what is included in estimated cost")
+    if not isinstance(result.get("disclosures"), list) or not result["disclosures"] or any(not isinstance(x, str) or not x.strip() for x in result["disclosures"]): result.setdefault("economics_errors", []).append("disclosures are required")
+    if result.get("booking_type") == "affiliate_referral" and not any("affiliate" in x.lower() or "commission" in x.lower() for x in result.get("disclosures", []) if isinstance(x, str)): result.setdefault("economics_errors", []).append("affiliate referral proposals require an explicit affiliate/commission disclosure")
     gate = approval or {}
     result["booking_gate"] = booking_authorization_gate(**{
         "booking_type": result.get("booking_type", "digital_itinerary"),
