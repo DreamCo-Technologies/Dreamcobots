@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import tempfile
 import threading
+import time
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -155,6 +156,17 @@ class RuntimeQueueTests(unittest.TestCase):
         self.assertEqual(totals["scheduled"], 1)
         self.assertEqual(totals["succeeded"], 1)
         self.assertEqual(totals["scheduler_errors"], 0)
+
+
+    def test_long_running_handler_renews_worker_lease(self):
+        self.queue.enqueue(self.envelope(), policy=self.allow)
+        result = self.queue.run_once(
+            "slow-worker",
+            {"research.read": lambda _payload: (time.sleep(5.3) or {"ok": True})},
+            policy=self.allow,
+        )
+        self.assertEqual(result["status"], "succeeded")
+        self.assertIsNone(self.queue.claim("second-worker"))
 
     def test_wrong_owner_cannot_cancel_or_approve(self):
         task = self.queue.enqueue(self.envelope(), policy=lambda *_: "REQUIRE_APPROVAL")
