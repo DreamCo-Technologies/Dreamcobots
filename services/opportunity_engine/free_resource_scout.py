@@ -85,47 +85,59 @@ class _SameDomainRedirectHandler(HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def resolve_official_endpoint(resource: dict[str, Any], *, timeout_seconds: int = 10, opener: Any = None, now: datetime | None = None) -> dict[str, Any]:
-    """Perform a bounded read-only HTTP check and record the final official host.
+def _fetch_same_domain(url: str, expected_domain: str, *, timeout_seconds: int, opener: Any = None) -> tuple[int, str]:
+    request = Request(url, headers={"User-Agent": "DreamCo-MoneyOS-ResourceVerifier/1.0", "Accept": "application/json,text/html,*/*"}, method="GET")
+    fetch = opener or build_opener(_SameDomainRedirectHandler(expected_domain)).open
+    response = fetch(request, timeout=max(1, min(int(timeout_seconds), 20)))
+    try:
+        status_value = getattr(response, "status", None)
+        if status_value is None:
+            status_value = response.getcode()
+        status = int(status_value)
+        final_url = str(response.geturl())
+    finally:
+        response.close()
+    final_host = _host(final_url)
+    if final_host is None or not _same_domain(final_host, expected_domain):
+        raise ValueError("final redirect destination left the reviewed provider domain")
+    if not 200 <= status < 300:
+        raise ValueError(f"official source returned HTTP {status}")
+    return status, final_url
 
-    The provider hostname is allowlisted before any request is sent. Redirects
-    are accepted only when the final destination remains on that same provider
-    domain; shorteners and affiliate redirect URLs are rejected up front.
+
+def resolve_official_endpoint(resource: dict[str, Any], *, timeout_seconds: int = 10, opener: Any = None, now: datetime | None = None) -> dict[str, Any]:
+    """Resolve both the provider URL and its terms URL on the same allowlisted domain.
+
+    The redirect handler validates each destination BEFORE issuing the redirected
+    request, preventing an allowlisted URL from being used as an SSRF hop.
     """
     result = deepcopy(resource) if isinstance(resource, dict) else {}
-    host = _host(result.get("official_url"))
     provider = result.get("provider_id")
     expected = OFFICIAL_PROVIDER_DOMAINS.get(provider) if isinstance(provider, str) else None
-    if host is None or not expected or not _same_domain(host, expected):
+    checked_at = now or datetime.now(timezone.utc)
+    checked_at = checked_at.replace(tzinfo=timezone.utc) if checked_at.tzinfo is None else checked_at.astimezone(timezone.utc)
+    stamp = checked_at.isoformat().replace("+00:00", "Z")
+    official_host = _host(result.get("official_url"))
+    if official_host is None or not expected or not _same_domain(official_host, expected):
         result.update({"http_status": None, "resolved_url": None, "resolution_error": "source URL is not on a reviewed official provider domain"})
         return result
-    request = Request(str(result["official_url"]), headers={"User-Agent": "DreamCo-MoneyOS-ResourceVerifier/1.0", "Accept": "application/json,text/html,*/*"}, method="GET")
-    # The default opener validates each redirect BEFORE issuing the redirected
-    # request, preventing an allowlisted URL from being abused as an SSRF hop.
-    fetch = opener or build_opener(_SameDomainRedirectHandler(expected)).open
     try:
-        response = fetch(request, timeout=max(1, min(int(timeout_seconds), 20)))
-        try:
-            status_value = getattr(response, "status", None)
-            if status_value is None:
-                status_value = response.getcode()
-            status = int(status_value)
-            final_url = str(response.geturl())
-        finally:
-            response.close()
-        final_host = _host(final_url)
-        if final_host is None or not _same_domain(final_host, expected):
-            raise ValueError("final redirect destination left the reviewed provider domain")
-        result["http_status"] = status
-        result["resolved_url"] = final_url
-        checked_at = now or datetime.now(timezone.utc)
-        checked_at = checked_at.replace(tzinfo=timezone.utc) if checked_at.tzinfo is None else checked_at.astimezone(timezone.utc)
-        result["last_checked_at"] = checked_at.isoformat().replace("+00:00", "Z")
+        status, final_url = _fetch_same_domain(str(result["official_url"]), expected, timeout_seconds=timeout_seconds, opener=opener)
+        result.update({"http_status": status, "resolved_url": final_url, "last_checked_at": stamp})
         result.pop("resolution_error", None)
-        if not 200 <= status < 300:
-            result["resolution_error"] = f"official source returned HTTP {status}"
     except Exception as exc:
-        result.update({"http_status": None, "resolved_url": None, "resolution_error": str(exc)[:300]})
+        result.update({"http_status": None, "resolved_url": None, "last_checked_at": stamp, "resolution_error": str(exc)[:300]})
+        return result
+    terms_host = _host(result.get("terms_source_url"))
+    if terms_host is None or not _same_domain(terms_host, expected):
+        result.update({"terms_http_status": None, "terms_resolved_url": None, "terms_resolution_error": "terms URL is not on the reviewed official provider domain"})
+        return result
+    try:
+        terms_status, terms_final = _fetch_same_domain(str(result["terms_source_url"]), expected, timeout_seconds=timeout_seconds, opener=opener)
+        result.update({"terms_http_status": terms_status, "terms_resolved_url": terms_final, "terms_checked_at": stamp})
+        result.pop("terms_resolution_error", None)
+    except Exception as exc:
+        result.update({"terms_http_status": None, "terms_resolved_url": None, "terms_checked_at": stamp, "terms_resolution_error": str(exc)[:300]})
     return result
 
 
@@ -190,8 +202,17 @@ def validate_free_resource(resource: dict[str, Any]) -> list[str]:
     if not isinstance(resource.get("commercial_use_allowed"), bool):
         errors.append("commercial_use_allowed must explicitly disclose commercial-use rights")
     terms_url = _host(resource.get("terms_source_url"))
+    terms_resolved_host = _host(resource.get("terms_resolved_url"))
+    terms_status = resource.get("terms_http_status")
+    terms_checked = _parse_datetime(resource.get("terms_checked_at"))
     if terms_url is None or not expected_domain or not _same_domain(terms_url, expected_domain):
         errors.append("terms_source_url must be on the reviewed provider domain")
+    if terms_resolved_host is None or not expected_domain or not _same_domain(terms_resolved_host, expected_domain):
+        errors.append("terms_resolved_url must prove the terms page stayed on the reviewed provider domain")
+    if not isinstance(terms_status, int) or isinstance(terms_status, bool) or not 200 <= terms_status < 300:
+        errors.append("terms_http_status must be a successful 2xx response")
+    if terms_checked is None:
+        errors.append("terms_checked_at must be an ISO-8601 timestamp")
     if not isinstance(resource.get("terms_summary"), str) or not resource["terms_summary"].strip():
         errors.append("terms_summary is required")
     disclosures = resource.get("required_disclosures")
@@ -229,9 +250,11 @@ def evaluate_free_resource(resource: dict[str, Any], *, user_eligibility_tags: I
     errors = validate_free_resource(result)
     checked = _parse_datetime(result.get("last_checked_at"))
     terms_reviewed = _parse_datetime(result.get("terms_reviewed_at"))
+    terms_checked = _parse_datetime(result.get("terms_checked_at"))
     endpoint_fresh = checked is not None and checked <= current + timedelta(minutes=5) and current - checked <= timedelta(days=max_age_days)
+    terms_endpoint_fresh = terms_checked is not None and terms_checked <= current + timedelta(minutes=5) and current - terms_checked <= timedelta(days=max_age_days)
     terms_fresh = terms_reviewed is not None and terms_reviewed <= current + timedelta(minutes=5) and current - terms_reviewed <= timedelta(days=max_age_days)
-    fresh = endpoint_fresh and terms_fresh
+    fresh = endpoint_fresh and terms_endpoint_fresh and terms_fresh
     deadline_status, expiry = _deadline_state(result.get("deadline"), current)
     eligible_tags = {tag for tag in user_eligibility_tags if isinstance(tag, str) and tag.strip()}
     required_tags = set(result.get("eligibility", [])) if isinstance(result.get("eligibility"), list) else set()
