@@ -41,12 +41,12 @@ export class WebhookHandlers {
       const currency = typeof object.currency === 'string' ? object.currency.toUpperCase() : '';
       const paid = event.type !== 'checkout.session.completed' || object.payment_status === 'paid';
       const selected = await db.execute(sql`
-        SELECT id, total_amount_minor, currency
+        SELECT id, total_amount_minor, currency, packet
         FROM sales_action_packets
         WHERE id = ${packetId}::uuid
         LIMIT 1
       `);
-      const sale = selected.rows[0] as { id: string; total_amount_minor: number | string; currency: string } | undefined;
+      const sale = selected.rows[0] as { id: string; total_amount_minor: number | string; currency: string; packet?: Record<string, unknown> } | undefined;
       if (sale) {
         const amountMatches = Number(sale.total_amount_minor) === amount
           && String(sale.currency).trim().toUpperCase() === currency;
@@ -64,7 +64,7 @@ export class WebhookHandlers {
             ${packetId}::uuid, 'stripe', ${event.id}, ${event.type},
             ${eventStatus},
             ${Number.isFinite(amount) ? amount : null}, ${currency || null},
-            ${event.livemode}, ${JSON.stringify({ stripeObjectId: object.id, paid, eventCreated: event.created })}::jsonb
+            ${event.livemode}, ${JSON.stringify({ stripeObjectId: object.id, paid, eventCreated: event.created, opportunityId: typeof sale.packet?.opportunityId === 'string' ? sale.packet.opportunityId : null })}::jsonb
           )
           ON CONFLICT (provider_event_id) DO NOTHING
         `);
