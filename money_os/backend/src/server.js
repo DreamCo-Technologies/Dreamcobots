@@ -6,6 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listOpportunities, runDiscovery } from './opportunity-engine.js';
 import { runOpportunityBridge } from './opportunity-bridge.js';
+import { searchDuffelFlights, refreshDuffelFlightOffer, duffelConfigurationReady } from './travel-duffel.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -177,8 +178,14 @@ app.get('/ready', async (_req, res) => {
     const roles = await runOpportunityBridge({ operation: 'list_roles' });
     bridgeReadiness = { available: true, role_count: Array.isArray(roles.roles) ? roles.roles.length : 0 };
   } catch { blockers.push('Python opportunity evaluation bridge is unavailable'); }
-  const travelReadiness = { live_supplier_adapters: false, quote_inputs: 'caller_supplied_estimates_only' };
-  if (process.env.NODE_ENV === 'production') blockers.push('Live airline, hotel, transfer, and reprice supplier adapters are not implemented');
+  const travelReadiness = {
+    flight_search_adapter: duffelConfigurationReady(),
+    hotel_transfer_adapters: false,
+    all_in_pricing: false,
+    quote_inputs: 'Duffel flight fares plus caller-supplied hotel/ground estimates'
+  };
+  if (process.env.NODE_ENV === 'production' && !travelReadiness.flight_search_adapter) blockers.push('Duffel read-only live flight search credentials are not configured');
+  if (process.env.NODE_ENV === 'production') blockers.push('Live hotel, transfer, insurance, loyalty, and complete all-in repricing adapters are not implemented');
   res.status(blockers.length ? 503 : 200).json({ ready: blockers.length === 0, blockers, payment_ledger: paymentLedger, stripe_webhook: stripeWebhook, source_readiness: sourceReadiness, resource_readiness: resourceReadiness, bridge_readiness: bridgeReadiness, travel_readiness: travelReadiness, ...state });
 });
 
@@ -332,6 +339,23 @@ app.post('/api/opportunities/:ideaId/sales-preview', requireApiAuth, rateLimit, 
     const result = await response.json().catch(() => ({ error: 'DreamPayments returned a non-JSON response.' }));
     if (!response.ok) return res.status(response.status).json({ error: result.error || 'DreamPayments rejected the sales preview.' });
     return res.status(201).json({ ...result, opportunity_id: ideaId, executionStarted: false, owner_approval_required: true });
+  } catch (error) { next(error); }
+});
+
+app.post('/api/travel/flights/search', requireApiAuth, rateLimit, async (req, res, next) => {
+  try {
+    if (!duffelConfigurationReady()) return res.status(503).json({ error: 'Read-only Duffel flight search is not configured.' });
+    const result = await searchDuffelFlights(req.body || {});
+    if (!result.ok) return res.status(400).json(result);
+    res.json(result);
+  } catch (error) { next(error); }
+});
+
+app.get('/api/travel/flights/offers/:offerId/refresh', requireApiAuth, rateLimit, async (req, res, next) => {
+  try {
+    if (!duffelConfigurationReady()) return res.status(503).json({ error: 'Read-only Duffel flight search is not configured.' });
+    const result = await refreshDuffelFlightOffer(req.params.offerId);
+    res.json(result);
   } catch (error) { next(error); }
 });
 
