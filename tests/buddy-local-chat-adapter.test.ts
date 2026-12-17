@@ -1,0 +1,103 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  BuddyLocalModelError,
+  completeBuddyLocalChat,
+  resolveBuddyLocalModel,
+  streamBuddyLocalChat,
+} from "../server/buddy-local-chat-adapter.ts";
+
+const preferences = {
+  strategy: "auto" as const,
+  preferredProviders: [],
+  exactModelId: "",
+  preferredTier: "free" as const,
+  minimumQuality: 0,
+};
+const environment = {
+  LOCAL_MODEL_BASE_URL: "http://127.0.0.1:11434/v1",
+  LOCAL_MODEL_ID: "qwen2.5:7b",
+  LOCAL_MODEL_ALLOWED_MODELS: "qwen2.5:7b,deepseek-coder:6.7b",
+  LOCAL_MODEL_REVISION: "sha256:0123456789abcdef",
+};
+
+test("local adapter requires exact backend model allowlist and pinned revision", () => {
+  const resolved = resolveBuddyLocalModel(preferences, environment);
+  assert.equal(resolved.modelId, "qwen2.5:7b");
+  assert.equal(resolved.revision, "sha256:0123456789abcdef");
+  assert.equal(resolved.baseUrl, "http://127.0.0.1:11434/v1");
+});
+
+test("local adapter refuses missing configuration, unverified quality floors, and open-source overclaims", () => {
+  assert.throws(() => resolveBuddyLocalModel(preferences, {}), (error: unknown) =>
+    error instanceof BuddyLocalModelError && error.code === "local_model_not_configured");
+  assert.throws(() => resolveBuddyLocalModel({ ...preferences, minimumQuality: 0.85 }, environment), (error: unknown) =>
+    error instanceof BuddyLocalModelError && error.code === "quality_evidence_required");
+  assert.throws(() => resolveBuddyLocalModel({ ...preferences, strategy: "open_source" }, environment), (error: unknown) =>
+    error instanceof BuddyLocalModelError && error.code === "license_evidence_required");
+});
+
+test("local adapter rejects non-loopback endpoints and unlisted exact model IDs", () => {
+  assert.throws(() => resolveBuddyLocalModel(preferences, {
+    ...environment,
+    LOCAL_MODEL_BASE_URL: "https://provider.example/v1",
+  }), (error: unknown) => error instanceof BuddyLocalModelError && error.code === "local_model_endpoint_not_loopback");
+  assert.throws(() => resolveBuddyLocalModel({ ...preferences, exactModelId: "unlisted-model" }, environment), (error: unknown) =>
+    error instanceof BuddyLocalModelError && error.code === "exact_model_id_mismatch");
+  assert.throws(() => resolveBuddyLocalModel(preferences, {
+    ...environment,
+    LOCAL_MODEL_ALLOWED_MODELS: "other-model",
+  }), (error: unknown) => error instanceof BuddyLocalModelError && error.code === "local_model_not_configured");
+});
+
+test("local adapter returns bounded assistant text and token usage without provider API billing", async () => {
+  let called = false;
+  const result = await completeBuddyLocalChat(
+    [{ role: "user", content: "Hello Buddy" }],
+    preferences,
+    {
+      environment,
+      fetchImpl: async (url, init) => {
+        called = true;
+        assert.equal(String(url), environment.LOCAL_MODEL_BASE_URL + "/chat/completions");
+        const body = JSON.parse(String(init?.body));
+        assert.equal(body.model, environment.LOCAL_MODEL_ID);
+        assert.equal(body.stream, false);
+        return new Response(JSON.stringify({
+          choices: [{ message: { content: "Hello. I am running locally." } }],
+          usage: { prompt_tokens: 7, completion_tokens: 8, total_tokens: 15 },
+        }), { status: 200, headers: { "Content-Type": "application/json" } });
+      },
+    },
+  );
+  assert.equal(called, true);
+  assert.equal(result.content, "Hello. I am running locally.");
+  assert.equal(result.usage.totalTokens, 15);
+  assert.equal(result.providerApiCostUsd, null);
+  assert.equal(result.credentialsEmitted, false);
+});
+
+test("local adapter streams text deltas and supports cancellation", async () => {
+  const payload = [
+    'data: {"choices":[{"delta":{"content":"Hello "}}]}\n\n',
+    'data: {"choices":[{"delta":{"content":"there."}}]}\n\n',
+    "data: [DONE]\n\n",
+  ].join("");
+  const chunks = [new TextEncoder().encode(payload)];
+  const body = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      const chunk = chunks.shift();
+      if (chunk) controller.enqueue(chunk);
+      else controller.close();
+    },
+  });
+  const deltas: string[] = [];
+  const result = await streamBuddyLocalChat(
+    [{ role: "user", content: "Hello" }],
+    preferences,
+    (delta) => deltas.push(delta),
+    { environment, fetchImpl: async () => new Response(body, { status: 200 }) },
+  );
+  assert.deepEqual(deltas, ["Hello ", "there."]);
+  assert.equal(result.content, "Hello there.");
+});
