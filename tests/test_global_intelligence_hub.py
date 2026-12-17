@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import base64
+import json
 from pathlib import Path
+import sqlite3
 
 import pytest
 
@@ -37,7 +40,22 @@ def hub(tmp_path: Path) -> BuddyGlobalIntelligenceHub:
             }]}
         raise AssertionError(f"Unexpected external URL: {url}")
 
-    return BuddyGlobalIntelligenceHub(tmp_path / "world.sqlite3", json_fetcher=fetcher)
+    def test_seal(payload):
+        encoded = base64.urlsafe_b64encode(
+            json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).decode("ascii")
+        return "enc:v1:" + encoded
+
+    def test_open(envelope):
+        if not envelope.startswith("enc:v1:"):
+            raise ValueError("invalid test envelope")
+        raw = base64.urlsafe_b64decode(envelope.removeprefix("enc:v1:").encode("ascii"))
+        return json.loads(raw.decode("utf-8"))
+
+    return BuddyGlobalIntelligenceHub(
+        tmp_path / "world.sqlite3", json_fetcher=fetcher,
+        location_sealer=test_seal, location_opener=test_open,
+    )
 
 
 def test_location_country_and_world_bank_urls_are_valid_and_cached(hub, monkeypatch):
@@ -164,9 +182,58 @@ def test_circle_owner_and_tenant_boundaries_and_consent_revocation_clear_locatio
 
     revoked = hub.revoke_member_consent("tenant-a", "member-user", cid, mid)
     assert revoked["location_cleared"] is True
+    with sqlite3.connect(hub.db_path) as db:
+        stored = db.execute(
+            "SELECT location_envelope FROM circle_members WHERE tenant_id=? AND circle_id=? AND member_id=?",
+            ("tenant-a", cid, mid),
+        ).fetchone()
+    assert stored[0] is None
     assert hub.get_circle_status("tenant-a", "owner-a", cid)["member_count"] == 0
     with pytest.raises(PermissionError):
         hub.update_member_location("tenant-a", "member-user", cid, mid, 42.0, -89.0)
+
+
+def test_family_location_and_geofence_coordinates_are_not_stored_in_plaintext(hub):
+    circle = hub.create_circle("tenant-a", "owner-a", "Family")
+    cid = circle["circle_id"]
+    invite = hub.invite_member("tenant-a", "owner-a", cid, "member-user", "Member")
+    mid = invite["member_id"]
+    hub.grant_member_consent("tenant-a", "member-user", cid, mid)
+    hub.add_geofence("tenant-a", "owner-a", cid, "Home", 42.6828, -89.0187, 1.0)
+    hub.update_member_location("tenant-a", "member-user", cid, mid, 42.6830, -89.0190, "Janesville", 12, True)
+
+    with sqlite3.connect(hub.db_path) as db:
+        member = db.execute(
+            "SELECT last_lat,last_lon,last_city,battery_pct,sos_active,updated_at,location_envelope "
+            "FROM circle_members WHERE tenant_id=? AND circle_id=? AND member_id=?",
+            ("tenant-a", cid, mid),
+        ).fetchone()
+        fence = db.execute(
+            "SELECT center_lat,center_lon,center_envelope FROM circle_geofences "
+            "WHERE tenant_id=? AND circle_id=?",
+            ("tenant-a", cid),
+        ).fetchone()
+
+    assert member[:6] == (None, None, None, None, 0, None)
+    assert member[6].startswith("enc:v1:")
+    assert "Janesville" not in member[6]
+    assert fence[:2] == (0.0, 0.0)
+    assert fence[2].startswith("enc:v1:")
+
+    snapshot = hub.get_circle_status("tenant-a", "owner-a", cid)
+    assert snapshot["members"][0]["last_city"] == "Janesville"
+    assert snapshot["geofences"][0]["center_lat"] == pytest.approx(42.6828)
+
+
+def test_location_sharing_fails_closed_without_host_encryption(tmp_path):
+    hub = BuddyGlobalIntelligenceHub(tmp_path / "unencrypted.sqlite3")
+    circle = hub.create_circle("tenant-a", "owner-a", "Family")
+    invite = hub.invite_member("tenant-a", "owner-a", circle["circle_id"], "member-user", "Member")
+    hub.grant_member_consent("tenant-a", "member-user", circle["circle_id"], invite["member_id"])
+    with pytest.raises(GlobalHubError, match="encryption is not configured"):
+        hub.update_member_location(
+            "tenant-a", "member-user", circle["circle_id"], invite["member_id"], 42.0, -89.0
+        )
 
 
 def test_coordinate_and_radius_validation(hub):
