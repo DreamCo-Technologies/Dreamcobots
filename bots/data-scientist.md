@@ -14,16 +14,20 @@ The Data Science Agent provides governed dataset analysis, reproducible descript
 - Task/result contracts: `contracts/specialist-task.v1.schema.json`, `contracts/specialist-result.v1.schema.json`.
 - Central registry: `config/specialist-repository-registry.json`, capability ID `dreamco.data_science`.
 
-## Implemented offline capabilities
+## Main-branch offline capabilities
 - Dataset schema, missingness and duplicate profiling.
-- Required-field completeness and sensitive-field summary suppression.
 - Bounded finite numeric validation, descriptive summaries and quantiles.
 - Pearson correlation with constant-input guards.
 - Train/validation/test split-integrity checks.
-- HMAC envelope signing/verification.
-- PR #9 adds four allowlisted signed task operations: dataset profile, numeric summary, Pearson correlation and split-integrity validation.
+- Legacy HMAC envelope signing/verification.
 
-**Exact-head evidence:** Data Science CI and Buddy Specialist Repository Intake both passed on PR #9 head `cc487475d5d4335d502aef7f285276073a9d8fe5`. This is repository CI/intake evidence, not runtime or production verification.
+## PR #9 review-branch additions
+- Required-field completeness and sensitive-field summary suppression.
+- Bounded profile ingestion and strict task/result JSON contracts.
+- Four allowlisted signed task operations: dataset profile, numeric summary, Pearson correlation and split-integrity validation.
+- HMAC-signed result envelope, exact-commit pin, expiry, approval and replay-protection callbacks.
+
+**Exact-head evidence:** Data Science CI and Buddy Specialist Repository Intake both passed on PR #9 head `cc487475d5d4335d502aef7f285276073a9d8fe5`. These are review-branch CI/intake results, not runtime or production verification.
 
 ## Invocation and safety boundary
 The adapter requires:
