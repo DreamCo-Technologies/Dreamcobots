@@ -28,6 +28,8 @@ export type BuddyLocalModelConfig = {
   revision: string;
   tagsUrl: string;
   maxTokens: number;
+  maxInputTokens: number;
+  contextTokens: number;
   timeoutMs: number;
 };
 
@@ -83,9 +85,45 @@ export function resolveBuddyLocalModel(
     || !["", "/", "/v1"].includes(url.pathname.replace(/\/$/, ""))) {
     throw new BuddyLocalModelError("local_model_endpoint_not_loopback", "Local model inference is restricted to a loopback endpoint without embedded credentials, query strings, or fragments.");
   }
+  const contextTokens = Number(environment.LOCAL_MODEL_CONTEXT_TOKENS);
+  const configuredOutputTokens = Number(environment.LOCAL_MODEL_MAX_OUTPUT_TOKENS || "2048");
+  if (!Number.isSafeInteger(contextTokens) || contextTokens < 4096 || contextTokens > 200_000
+    || !Number.isSafeInteger(configuredOutputTokens) || configuredOutputTokens < 128
+    || configuredOutputTokens > 4096 || configuredOutputTokens > contextTokens - 1024) {
+    throw new BuddyLocalModelError("local_model_context_not_configured", "Set LOCAL_MODEL_CONTEXT_TOKENS to the verified model context window. LOCAL_MODEL_MAX_OUTPUT_TOKENS must leave at least 1024 tokens for input and safety margin.");
+  }
+  const maxTokens = configuredOutputTokens;
+  const maxInputTokens = contextTokens - maxTokens - 256;
   const baseUrl = url.origin + "/v1";
   const tagsUrl = url.origin + "/api/tags";
-  return { baseUrl, modelId, revision, tagsUrl, maxTokens: 2048, timeoutMs: 90_000 };
+  return { baseUrl, modelId, revision, tagsUrl, maxTokens, maxInputTokens, contextTokens, timeoutMs: 90_000 };
+}
+
+export function estimateBuddyLocalInputTokens(messages: BuddyLocalChatMessage[]): number {
+  const characters = messages.reduce((total, message) => total + message.content.length, 0);
+  // Conservative character-based estimate; exact prompt_tokens from the model response remain authoritative.
+  return Math.ceil(characters / 3.5) + messages.length * 8;
+}
+
+export function trimBuddyLocalChatHistory(
+  messages: BuddyLocalChatMessage[],
+  maxMessages: number,
+  maxInputTokens: number,
+): BuddyLocalChatMessage[] {
+  if (!Number.isSafeInteger(maxMessages) || maxMessages < 2 || !Number.isSafeInteger(maxInputTokens) || maxInputTokens < 1) {
+    throw new BuddyLocalModelError("input_budget_invalid", "The local chat history budget is invalid.");
+  }
+  let selected = messages.length > maxMessages
+    ? [messages[0], ...messages.slice(-(maxMessages - 1))]
+    : [...messages];
+  while (selected.length > 2 && estimateBuddyLocalInputTokens(selected) > maxInputTokens) {
+    // Preserve the system prompt and newest turn; remove the oldest conversation context first.
+    selected.splice(1, 1);
+  }
+  if (estimateBuddyLocalInputTokens(selected) > maxInputTokens) {
+    throw new BuddyLocalModelError("input_budget_exceeded", "The current prompt exceeds the configured local model input budget. Shorten the prompt or raise the verified context window; no content was silently truncated.");
+  }
+  return selected;
 }
 
 function validateMessages(messages: BuddyLocalChatMessage[]): void {
@@ -168,6 +206,8 @@ export async function completeBuddyLocalChat(
 ) {
   validateMessages(messages);
   const config = resolveBuddyLocalModel(preferences, options.environment || process.env);
+  const estimatedInputTokens = estimateBuddyLocalInputTokens(messages);
+  if (estimatedInputTokens > config.maxInputTokens) throw new BuddyLocalModelError("input_budget_exceeded", "The current prompt exceeds the configured local model input budget. Shorten the prompt; no content was silently truncated.");
   const controller = new AbortController();
   const abort = () => controller.abort();
   options.signal?.addEventListener("abort", abort, { once: true });
@@ -195,6 +235,9 @@ export async function completeBuddyLocalChat(
       modelId: config.modelId,
       modelRevision: config.revision,
       content,
+      estimatedInputTokens,
+      contextTokens: config.contextTokens,
+      maxInputTokens: config.maxInputTokens,
       usage: {
         inputTokens: Number.isFinite(usage.prompt_tokens) ? usage.prompt_tokens : null,
         outputTokens: Number.isFinite(usage.completion_tokens) ? usage.completion_tokens : null,
@@ -229,6 +272,8 @@ export async function streamBuddyLocalChat(
 ) {
   validateMessages(messages);
   const config = resolveBuddyLocalModel(preferences, options.environment || process.env);
+  const estimatedInputTokens = estimateBuddyLocalInputTokens(messages);
+  if (estimatedInputTokens > config.maxInputTokens) throw new BuddyLocalModelError("input_budget_exceeded", "The current prompt exceeds the configured local model input budget. Shorten the prompt; no content was silently truncated.");
   const controller = new AbortController();
   const abort = () => controller.abort();
   options.signal?.addEventListener("abort", abort, { once: true });
@@ -281,6 +326,9 @@ export async function streamBuddyLocalChat(
       modelId: config.modelId,
       modelRevision: config.revision,
       content: assistantText,
+      estimatedInputTokens,
+      contextTokens: config.contextTokens,
+      maxInputTokens: config.maxInputTokens,
       latencyMs: Math.round(performance.now() - started),
       providerApiCostUsd: null,
       billingNote: "Loopback inference; provider API billing is not incurred. Local compute/electricity cost is not measured.",
