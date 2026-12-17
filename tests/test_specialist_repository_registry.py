@@ -102,7 +102,7 @@ class DataScienceSpecialistDispatchMappingTests(unittest.TestCase):
     def test_canonical_data_science_capability_maps_to_dedicated_repository(self):
         from buddy.integration.cross_repo_dispatcher import CrossRepoMCPDispatcher
 
-        dispatcher = CrossRepoMCPDispatcher(allow_remote=False)
+        dispatcher = CrossRepoMCPDispatcher(allow_remote=True)
         self.assertEqual(
             dispatcher.resolve_target_repo("dreamco.data_science"),
             "DreamCo-Technologies/dreamco-data-science",
