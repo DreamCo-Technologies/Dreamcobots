@@ -19,7 +19,7 @@ def test_reverse_engineering_inspects_without_executing_source(tmp_path: Path) -
     )
     (root / "sample.py").write_text(fixture, encoding="utf-8")
     external = tmp_path / "outside.py"
-    external.write_text("raise RuntimeError(\\\"must not be inspected\\\")\\n", encoding="utf-8")
+    external.write_text('raise RuntimeError("must not be inspected")\n', encoding="utf-8")
     (root / "external.py").symlink_to(external)
 
     script = Path(__file__).resolve().parents[1] / "scripts" / "re_inspect.py"
