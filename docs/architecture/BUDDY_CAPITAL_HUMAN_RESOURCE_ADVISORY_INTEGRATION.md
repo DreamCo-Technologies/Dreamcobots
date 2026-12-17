@@ -17,7 +17,7 @@
 
 The repository already has a canonical 211, government-service and funding-discovery system in Watchtower and its civic source registry. This addition deliberately reuses that registry instead of creating another scheduler, opportunity store, or source catalog. The existing global intelligence work is a separate reviewable layer; this PR does not claim that its international discovery adapters are live or exhaustive.
 
-The civic registry contained 70 curated source records at the initial funding/advisory implementation. The current follow-up branch adds three source-verified Wisconsin entries (WEDC's all-programs directory, Wisconsin DEHCR assistance, and Rock County's 2026 community/senior directory), bringing the branch catalog to 73 records. These are catalog counts, not coverage percentages, proof of current availability, or evidence that every jurisdiction has been connected. The resource facade also reads config/buddy-211-source-adapters.json for handoff pathways; a listed adapter may be planned or require jurisdiction-specific integration and is never represented as a live local service directory.
+The civic registry contained 70 curated source records at the initial funding/advisory implementation. The current follow-up branch adds three source-verified Wisconsin entries (WEDC's all-programs directory, Wisconsin DEHCR assistance, and Rock County's 2026 community/senior directory), bringing the branch catalog to 76 records, including a national LSC civil legal-aid directory and Wisconsin Court System and State Law Library legal-help directories. These are catalog counts, not coverage percentages, proof of current availability, or evidence that every jurisdiction has been connected. The resource facade also reads config/buddy-211-source-adapters.json for handoff pathways; a listed adapter may be planned or require jurisdiction-specific integration and is never represented as a live local service directory.
 
 ## Human-resource coverage map
 
@@ -93,3 +93,6 @@ The US directory stack includes Grants.gov, USA.gov benefits, SBA funding progra
 
 
 The navigator's need-to-lane routing is constrained to the seven lanes that actually exist in the authoritative 70-source registry. Tests reject phantom/unregistered lanes and verify that education searches surface Federal Student Aid/WIOA while housing-finance searches surface HUD counseling and USDA Rural Housing. The source catalog remains a curated lead set, not an exhaustive provider inventory.
+
+
+The legal-aid lane includes the Legal Services Corporation's national locator, Wisconsin Court System Self-Help Law Center, and Wisconsin State Law Library legal-assistance directory. These are referral and self-help resources; they do not establish representation, case acceptance, legal eligibility, or an attorney-client relationship.
