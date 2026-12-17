@@ -95,6 +95,8 @@ Verify the exact registry and manifests before changing ownership. The owner tab
 - Verify route/service ownership with tests rather than documentation alone.
 - Keep static Pages, backend APIs, authenticated integrations, background workers, and production deployments as separate readiness states.
 - Resolve the architecture reconciliation register only after source/test/runtime evidence and owner review.
+- Inject the trusted per-user AuthenticatedPrincipal dependency before mounting the new funding/advisory router factories; then run route-level tenant-isolation tests.
+- Rebuild generated Markdown category and documentation catalogs after the new source documents merge.
 
 ## Provenance and status
 
