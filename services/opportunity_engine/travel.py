@@ -42,6 +42,8 @@ def normalize_travel_quote(quote: dict[str, Any], *, now: datetime | None = None
     errors: list[str] = []
     if not result.get("quote_id") or not result.get("supplier"):
         errors.append("quote_id and supplier are required")
+    if not isinstance(result.get("comparison_key"), str) or not result["comparison_key"].strip():
+        errors.append("comparison_key is required to prove quotes describe the same trip")
     if not _https(result.get("supplier_url")):
         errors.append("supplier_url must be a direct HTTPS source")
     retrieved = _time(result.get("retrieved_at"))
@@ -82,7 +84,11 @@ def normalize_travel_quote(quote: dict[str, Any], *, now: datetime | None = None
 def compare_travel_quotes(quotes: Iterable[dict[str, Any]], *, now: datetime | None = None, max_age_hours: int = 6) -> dict[str, Any]:
     """Compare at least two fresh complete quotes and expose savings transparently."""
     normalized = [normalize_travel_quote(q, now=now, max_age_hours=max_age_hours) for q in quotes]
-    comparable = sorted((q for q in normalized if q["comparable"]), key=lambda q: q["all_in_total_usd"])
+    comparable = [q for q in normalized if q["comparable"]]
+    keys = {q.get("comparison_key") for q in comparable}
+    if len(keys) != 1:
+        return {"status": "incomparable_trip_constraints", "quotes": normalized, "savings_usd": None, "recommendation": None}
+    comparable = sorted(comparable, key=lambda q: q["all_in_total_usd"])
     if len(comparable) < 2:
         return {"status": "insufficient_comparable_quotes", "quotes": normalized, "savings_usd": None, "recommendation": None}
     baseline = comparable[-1]["all_in_total_usd"]
