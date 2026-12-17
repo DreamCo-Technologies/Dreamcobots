@@ -165,3 +165,17 @@ def test_declared_freshness_column_cannot_be_missing(tmp_path):
     assert "freshness" in report["failed_checks"]
     freshness = next(item for item in report["checks"] if item["id"] == "freshness")
     assert "1 missing timestamps" in freshness["details"]
+
+
+def test_cli_refuses_to_overwrite_source_csv(tmp_path):
+    from buddy.data_science.quality import main
+
+    source = write_csv(tmp_path / "orders.csv", [
+        ["order_id", "amount", "email"], ["A-1", "12", "alice@example.test"]
+    ])
+    contract_path = tmp_path / "contract.json"
+    contract_path.write_text(json.dumps(contract()), encoding="utf-8")
+    with pytest.raises(SystemExit) as exc:
+        main(["--csv", str(source), "--contract", str(contract_path), "--output", str(source)])
+    assert exc.value.code == 2
+    assert "order_id" in source.read_text(encoding="utf-8")
