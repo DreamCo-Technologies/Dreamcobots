@@ -10,6 +10,10 @@ test("Gmail OAuth is owner-bound, one-use, offline, and requests no send scope",
   assert.match(moduleSource, /randomBytes\(32\)/);
   assert.match(moduleSource, /DELETE FROM gmail_oauth_states WHERE state_sha256 = \$1 AND expires_at > NOW\(\) RETURNING owner_id/);
   assert.match(moduleSource, /access_type: "offline"/);
+  assert.match(moduleSource, /req\\.body\\.contentConsent !== true/);
+  assert.match(moduleSource, /draft_consent/);
+  assert.match(moduleSource, /labels_consent/);
+  assert.match(moduleSource, /content_consent !== true/);
   assert.match(moduleSource, /prompt: "consent"/);
   assert.match(moduleSource, /gmail\.readonly/);
   assert.match(moduleSource, /gmail\.modify/);
