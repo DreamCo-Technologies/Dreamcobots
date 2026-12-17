@@ -25,6 +25,11 @@ def validate_assignment_registry(payload: dict[str, Any]) -> None:
     if any(not isinstance(value, str) or not value.strip() for value in ids) or len(set(ids)) != 260:
         raise RoleAssignmentError("role assignment IDs must be 260 unique non-empty strings")
     by_masterbot: dict[int, set[str]] = {}
+    model_ids_by_masterbot: dict[int, str] = {}
+    names_by_masterbot: dict[int, str] = {}
+    versions_by_masterbot: dict[int, str] = {}
+    trained_masterbots: set[int] = set()
+    shared_masterbots: set[int] = set()
     for row in rows:
         mid, role = row.get("masterbot_id"), row.get("role_id")
         if not isinstance(row.get("mapping"), dict):
@@ -33,6 +38,35 @@ def validate_assignment_registry(payload: dict[str, Any]) -> None:
             raise RoleAssignmentError("assignment contains invalid MasterBot identity")
         if role not in REQUIRED_ROLES:
             raise RoleAssignmentError("assignment contains unsupported role")
+        model_id, name, version = row.get("masterbot_model_id"), row.get("masterbot_name"), row.get("role_contract_version")
+        if not isinstance(model_id, str) or not model_id.strip():
+            raise RoleAssignmentError("assignment requires a non-empty model identity")
+        if not isinstance(name, str) or not name.strip():
+            raise RoleAssignmentError("assignment requires a non-empty MasterBot name")
+        if not isinstance(version, str) or not version.strip():
+            raise RoleAssignmentError("assignment requires a role contract version")
+        if mid in model_ids_by_masterbot and model_ids_by_masterbot[mid] != model_id:
+            raise RoleAssignmentError("one MasterBot cannot map to multiple model identities")
+        if mid in names_by_masterbot and names_by_masterbot[mid] != name:
+            raise RoleAssignmentError("one MasterBot cannot map to multiple names")
+        if mid in versions_by_masterbot and versions_by_masterbot[mid] != version:
+            raise RoleAssignmentError("one MasterBot cannot map to multiple role contract versions")
+        model_ids_by_masterbot[mid], names_by_masterbot[mid], versions_by_masterbot[mid] = model_id, name, version
+        if row.get("model_status") == "TRAINED":
+            trained_masterbots.add(mid)
+        mapping = row["mapping"]
+        collaborators = mapping.get("collaborator_domain_ids", [])
+        if not isinstance(collaborators, list) or any(not isinstance(x, str) or not x.strip() for x in collaborators):
+            raise RoleAssignmentError("collaborator domain IDs must be non-empty strings")
+        if len(set(collaborators)) != len(collaborators):
+            raise RoleAssignmentError("collaborator domain IDs must be unique within an assignment")
+        if mapping.get("shared_platform_service") is True:
+            shared_masterbots.add(mid)
+        if not isinstance(mapping.get("shared_platform_service"), bool) or not isinstance(mapping.get("available_to_all_domain_divisions"), bool):
+            raise RoleAssignmentError("shared-platform mapping flags must be booleans")
+        primary = mapping.get("primary_domain_id")
+        if primary is not None and (not isinstance(primary, str) or not primary.strip()):
+            raise RoleAssignmentError("primary domain ID must be a non-empty string or null")
         by_masterbot.setdefault(mid, set()).add(role)
         if row.get("runtime_dispatch_enabled") is not False or row.get("sandbox_execution_enabled") is not False:
             raise RoleAssignmentError("registry-only role assignments cannot enable runtime or sandbox execution")
@@ -42,6 +76,23 @@ def validate_assignment_registry(payload: dict[str, Any]) -> None:
             raise RoleAssignmentError("trained model assignments must remain blocked until runtime and sandbox evidence pass")
     if set(by_masterbot) != set(range(1, 66)) or any(roles != REQUIRED_ROLES for roles in by_masterbot.values()):
         raise RoleAssignmentError("every MasterBot must have exactly one assignment for each of the four roles")
+    if len(set(model_ids_by_masterbot.values())) != 65:
+        raise RoleAssignmentError("each canonical MasterBot must own an independent model identity")
+    summary = payload.get("summary")
+    expected_counts = {role: 65 for role in REQUIRED_ROLES}
+    if not isinstance(summary, dict):
+        raise RoleAssignmentError("role assignment summary is required")
+    if (summary.get("masterbot_identities"), summary.get("role_contracts"),
+        summary.get("role_assignments"), summary.get("assignments_per_masterbot")) != (65, 4, 260, 4):
+        raise RoleAssignmentError("role assignment summary does not match the 65-by-4 registry")
+    if summary.get("role_counts") != expected_counts:
+        raise RoleAssignmentError("role assignment summary role counts do not match the assignments")
+    if summary.get("trained_masterbots") != len(trained_masterbots):
+        raise RoleAssignmentError("trained MasterBot summary does not match row evidence")
+    if summary.get("shared_platform_masterbots") != len(shared_masterbots):
+        raise RoleAssignmentError("shared-platform MasterBot summary does not match assignment rows")
+    if summary.get("runtime_dispatch_enabled") != 0 or summary.get("sandbox_execution_enabled") != 0:
+        raise RoleAssignmentError("registry-only role assignments must report zero execution permissions")
 
 
 def load_role_assignment_registry(path: Path = DEFAULT_PATH) -> dict[str, Any]:
