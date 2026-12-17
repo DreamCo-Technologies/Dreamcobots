@@ -33,6 +33,9 @@ class RunEverythingNowWorkflowSecurityTests(unittest.TestCase):
         self.assertIn("run-id: ${{ github.event.workflow_run.id }}", text)
         self.assertNotIn("actions/checkout", text)
         self.assertIn("GH_TOKEN: ${{ github.token }}", text)
+        self.assertIn("candidate.get(\"commit_sha\") == head_sha", text)
+        self.assertIn("candidate.get(\"repository\") == repository", text)
+        self.assertIn("gh", text)
         self.assertNotIn("stderr_tail", text)
         self.assertNotIn("stdout_tail", text)
 
