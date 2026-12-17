@@ -372,6 +372,42 @@ def push_repair_branch(repo_root: Path, branch_name: str) -> None:
         raise HealerError("Isolated repair branch push failed: " + result.stderr[-1500:])
 
 
+
+def format_python_files(worktree: Path, changed_files: list[str]) -> tuple[bool, str]:
+    """Apply deterministic Ruff/Black formatting and lint checks to changed Python files."""
+    py_files = sorted(
+        {
+            path
+            for path in changed_files
+            if path.endswith(".py") and (worktree / path).is_file()
+        }
+    )
+    if not py_files:
+        return True, "no changed Python files"
+    commands = [
+        ["ruff", "format", *py_files],
+        ["ruff", "check", "--fix", *py_files],
+        ["ruff", "check", *py_files],
+        ["black", "--check", *py_files],
+    ]
+    output = []
+    for command in commands:
+        completed = subprocess.run(
+            command,
+            cwd=worktree,
+            text=True,
+            capture_output=True,
+            timeout=300,
+        )
+        output.append(completed.stdout + "\\n" + completed.stderr)
+        if completed.returncode:
+            return (
+                False,
+                f"{command[0]} failed with exit {completed.returncode}: "
+                + "\\n".join(output)[-6000:],
+            )
+    return True, "\\n".join(output)[-6000:]
+
 def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
     result = {"pr": pr["number"], "status": "escalated", "strategies": []}
     if pr["blocked_checks"]:
@@ -431,12 +467,15 @@ def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
                     result["strategies"].append("validated_jsonl_union:" + ",".join(resolved))
                 git(["commit", "-m", f"chore(healer): reconcile PR #{pr['number']} with {pr['base']}"], wt, check=True)
             changed = git(["diff", "--name-only", "origin/main...HEAD"], wt).stdout.splitlines()
-            py_files = [f for f in changed if f.endswith(".py") and (wt / f).is_file()]
-            if py_files:
-                lint = subprocess.run(["ruff", "check", "--fix", *py_files], cwd=wt,
-                                      text=True, capture_output=True, timeout=300)
-                if lint.returncode == 0 and git(["diff", "--quiet"], wt).returncode != 0:
-                    result["strategies"].append("ruff_fix_changed_python_files")
+            quality_ok, quality_log = format_python_files(wt, changed)
+            if not quality_ok:
+                result.update(
+                    reason="python_format_or_lint_gate_failed",
+                    detail=redact(quality_log)[-6000:],
+                )
+                return result
+            if git(["diff", "--quiet"], wt).returncode != 0:
+                result["strategies"].append("ruff_format_and_lint_changed_python_files")
             candidate_status = worktree_status(wt)
             passed, test_log, count = pytest_gate(wt)
             if worktree_status(wt) != candidate_status:
