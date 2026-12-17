@@ -28,3 +28,14 @@ test('frontier selection cannot silently use the local model or a paid fallback'
   assert.match(html, /Frontier \(not enabled\)/);
   assert.match(html, /Paid provider execution is disabled/);
 });
+
+test('assistant responses render safe Markdown and fenced code without HTML injection', () => {
+  const start = script.indexOf('function renderSafeMarkdown');
+  const end = script.indexOf('function addAssistantMarkdownMessage', start);
+  assert.ok(start >= 0 && end > start);
+  const renderer = script.slice(start, end);
+  assert.match(renderer, /document\.createTextNode/);
+  assert.match(renderer, /code\.textContent = codeLines\.join/);
+  assert.doesNotMatch(renderer, /innerHTML/);
+  assert.match(script, /finish\(\) \{ renderSafeMarkdown/);
+});
