@@ -170,7 +170,19 @@ def compile_master_dataset(output_path:Path=DEFAULT_OUTPUT,receipt_path:Path=DEF
       "rejected_repair_rows":rejected,"duplicate_count":duplicates,"validation_error_count":invalid,
       "domain_breakdown":dict(sorted(Counter(r["domain"] for r in eligible).items())),
       "source_manifest":manifest,"rights_policy":"Only explicitly approved sources enter training JSONL.",
-      "training_status":"DATASET_COMPILED_NOT_TRAINED","model_training_claim":False}
+      "training_status":"DATASET_COMPILED_NOT_TRAINED","model_training_claim":False,
+      "dataset_release_status":"BLOCKED_NO_APPROVED_ROWS" if not eligible else "REQUIRES_HOLDOUT_AND_DATASET_REVIEW",
+      "holdout_status":"NOT_CREATED",
+      "quality_checks":{"schema_validation":"PASS" if invalid==0 else "FAIL",
+        "exact_content_deduplication":"APPLIED","source_sha256":"RECORDED",
+        "rights_evidence":"REQUIRED","legal_freshness":"REQUIRED_FOR_AI_LAW",
+        "repair_evidence":"MERGED_CHECKED_SHA_AND_REGRESSION_REQUIRED",
+        "near_duplicate_scan":"NOT_IMPLEMENTED","pii_secret_scan":"NOT_IMPLEMENTED",
+        "train_validation_test_split":"NOT_CREATED"},
+      "known_gaps":["near-duplicate and semantic leakage analysis",
+        "PII and secret scanning","curated train/validation/test split",
+        "target-specific curriculum assignment and coverage audit",
+        "human review of source facts and legal freshness"]}
     receipt_path.write_text(json.dumps(receipt,ensure_ascii=False,sort_keys=True,indent=2)+"\n",encoding="utf-8")
     if strict and (review or rejected or invalid): raise RuntimeError("strict compilation failed: records require review or were rejected")
     return receipt
