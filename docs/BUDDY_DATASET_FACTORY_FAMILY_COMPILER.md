@@ -35,8 +35,12 @@ rejected rather than silently weakening validation.
 
 The compiler is deterministic for identical input bytes and configuration.
 It does not put wall-clock timestamps into outputs or receipts. Content
-identity is based on family, domain, division, prompt, and response, so
-identical examples are deduplicated even if their record IDs differ.
+identity includes family, domain, division, learning objective, difficulty,
+prompt/completion, and the verification test. This avoids collapsing records
+that teach the same text at different mastery levels or use different holdout
+checks. Recompilation removes stale files only when they are explicitly listed
+in a prior compiler receipt with validated in-family paths; untracked files
+are never swept. Rejection entries retain the source filename and input line.
 
 ## Data-quality and governance checks
 
