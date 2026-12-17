@@ -1,6 +1,8 @@
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "./db";
+import { withBuddyConversationOwner } from "./storage";
+import type { BuddyConversationTx } from "./storage";
 import { buddyModelPreferences as preferencesTable } from "@shared/schema";
 import { MODEL_BENCHMARK_TARGETS } from "@shared/model-benchmark-targets";
 
@@ -52,6 +54,14 @@ export const buddyModelPreferencesSchema = z.object({
 });
 
 export type BuddyModelPreferences = z.infer<typeof buddyModelPreferencesSchema>;
+
+async function withOwner<T>(
+  ownerId: string,
+  operation: (tx: BuddyConversationTx) => Promise<T>,
+): Promise<T> {
+  const safeOwnerId = ownerIdSchema.parse(ownerId);
+  return withBuddyConversationOwner(safeOwnerId, operation);
+}
 
 
 export async function getBuddyModelPreferences(ownerId: string): Promise<BuddyModelPreferences> {
