@@ -27,3 +27,5 @@ jobs:
       - run: node --check src/server.js
       - run: node --check src/runner.js
       - run: npm test
+      - name: Test evidence-gated Python opportunity engine
+        run: PYTHONPATH=../.. python -m unittest discover -s ../../tests -p 'test_opportunity_engine.py' -v
