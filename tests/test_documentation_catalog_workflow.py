@@ -25,3 +25,10 @@ def test_generated_status_snapshots_must_match_committed_files():
     committed_gate = text.index("git diff --exit-code -- command-center/data/documentation-status.json website/data/command-center/documentation-status.json")
     verify = text.index("python3 tools/build_documentation_catalog.py --check")
     assert regenerate < committed_gate < verify
+
+
+def test_knowledge_base_generator_is_checked_in_documentation_workflow():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    assert "scripts/build_markdown_knowledge_base.py --check" in text
+    assert "tests.test_markdown_knowledge_base_generator" in text
+    assert 'scripts/build_markdown_knowledge_base.py' in text
