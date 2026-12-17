@@ -137,6 +137,8 @@ class BuddyDesktopEngine:
             raise DesktopBlocked("invalid_desktop_policy_decision")
         if decision == "BLOCK":
             raise DesktopBlocked("desktop_action_blocked_by_policy")
+        if not dry_run and decision == "REQUIRE_APPROVAL" and approval_record is None:
+            raise DesktopBlocked("desktop_action_requires_signed_approval_record")
         if dry_run:
             return {"status": "dry_run", "action": payload, "window_id": window_id,
                     "executed": False, "policy": decision}
