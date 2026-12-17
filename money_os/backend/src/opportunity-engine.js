@@ -9,7 +9,20 @@ const DATA_DIR = resolve(process.env.MONEY_OS_PERSISTENT_DATA_DIR || join(REPO_R
 const DEFAULT_STORE = resolve(process.env.MONEY_OS_STORE_PATH || join(DATA_DIR, 'opportunities.json'));
 let activeDiscovery = null;
 const at = (obj, path) => String(path || '').split('.').filter(Boolean).reduce((v, k) => v?.[k], obj);
-const safeUrl = value => { try { const u = new URL(value); return ['http:', 'https:'].includes(u.protocol) ? u.toString() : null; } catch { return null; } };
+const SHORTENERS = new Set(['bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'ow.ly', 'buff.ly', 'rebrand.ly', 'cutt.ly', 'shorturl.at']);
+const REDIRECT_KEYS = new Set(['url', 'u', 'redirect', 'redirect_url', 'target', 'dest', 'destination', 'aff', 'affiliate', 'ref', 'referrer']);
+const safeUrl = value => {
+  try {
+    const u = new URL(value);
+    const host = u.hostname.toLowerCase().replace(/\\.$/, '');
+    if (u.protocol !== 'https:' || !host || u.username || u.password || u.port && u.port !== '443') return null;
+    if (SHORTENERS.has(host) || [...SHORTENERS].some(domain => host.endsWith('.' + domain))) return null;
+    if (['localhost', '127.0.0.1', '::1'].includes(host) || host.endsWith('.local')) return null;
+    if ([...u.searchParams.keys()].some(key => REDIRECT_KEYS.has(key.toLowerCase()))) return null;
+    if (/^\\/(redirect|out|click|go)(\\/|$)/i.test(u.pathname)) return null;
+    return u.toString();
+  } catch { return null; }
+};
 
 function normalize(item, source) {
   const title = String(item.title || '').trim();
@@ -48,9 +61,10 @@ function parseRss(xml, source) {
 }
 
 async function fetchSource(source, env, fetchImpl) {
-  let url = source.url;
+  let url = safeUrl(source.url);
+  if (!url) throw new Error('source URL must be a direct HTTPS endpoint without redirects or shorteners');
   const headers = { accept: source.type === 'rss' ? 'application/rss+xml, application/atom+xml, application/xml' : 'application/json', ...(source.headers || {}) };
-  const options = { method: 'GET', headers, signal: AbortSignal.timeout(source.timeout_ms || 15000) };
+  const options = { method: 'GET', headers, redirect: 'error', signal: AbortSignal.timeout(source.timeout_ms || 15000) };
   if (source.type === 'sam_gov') {
     const key = env[source.api_key_env || 'SAM_GOV_API_KEY'];
     if (!key) throw new Error('missing ' + (source.api_key_env || 'SAM_GOV_API_KEY'));
