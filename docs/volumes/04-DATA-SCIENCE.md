@@ -27,7 +27,12 @@ This volume defines how DreamCo treats source data, datasets, feature/metric pip
 | Daily measurements | `config/buddy-daily-distillation-measurement-contract.json`, `buddy/learning/daily_distillation_measurements.py` |
 | Evaluation and benchmark catalog | `eval/`, `evals/`, `benchmarks/`, `docs/benchmarks/` |
 | Evidence ledgers | `evidence/`, `reports/`, `config/generated/production-evidence-ledger.json` |
-| Data quality work | [Data quality workflow](../../tools/) and the Data Foundry quality contracts |
+| Generic CSV quality profiling | `buddy/data_science/quality.py`, `config/data-science-quality-contract.example.json`, `tests/test_data_science_quality.py`, `docs/DATA_SCIENCE_RUNTIME.md` |
+| O*NET package-specific quality | `tools/score_data_package_dataset.py`, `config/data_package_dataset_qa_scorecard.json`, `tests/test_score_data_package_dataset.py` |
+| Data rights and sale gate | `tools/license_provenance_gate.py`, `tools/build_sellable_data_package.py`, `tests/test_license_provenance_gate.py` |
+| Split-manifest structural preflight | `tools/validate_buddy_dataset_splits.py` |
+| Training-resource catalog | `tools/build_dreamco_training_catalog.py`, `data/dreamco_training/README.md` |
+| Data quality work | Data Foundry quality contracts and the above focused validators |
 
 ## Recommended analytical lifecycle
 
@@ -67,6 +72,12 @@ For experiments, preserve hypothesis, treatment/control definition, randomizatio
 | Repository inventory vs product analytics | Portfolio scanners and operational telemetry | Different grains and questions; do not merge counts or denominators. |
 | Generated reports vs source evidence | `reports/`, `evidence/`, config/generated | Generated summaries link to immutable input and tool version; do not hand-edit generated outputs. |
 | Historical metric snapshots vs current dashboards | Dated reports and live dashboards | Keep timestamps and source revision; do not present stale values as current. |
+
+## Production data-science runtime slice
+
+A reusable offline CSV profiler now lives at `buddy/data_science/quality.py`. It checks required-field completeness, composite primary-key uniqueness, malformed row shape, numeric parsing and declared ranges, plus optional timezone-aware freshness. Reports include source/contract SHA-256 pins, suppress cell values, redact sensitive-looking columns, and enforce bounded input sizes. Its example contract is `config/data-science-quality-contract.example.json`; its regression suite is `tests/test_data_science_quality.py` and is wired into `make test-all` through `test-data-science`.
+
+This is one implemented local capability, not a complete Data Scientist product. It does not replace the O*NET-specific QA scorecard, rights/provenance gate, dataset split preflight, or sellable package builder. The Data Scientist profile remains `Production ready: False` until all declared capabilities, adapters, auth, tenant isolation, evidence logging, deployment telemetry and owner review are verified.
 
 ## Data-science acceptance gate
 
