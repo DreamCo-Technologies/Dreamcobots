@@ -12,6 +12,33 @@ OUT = ROOT / "config" / "generated" / "system-speed-accuracy-benchmarks.json"
 REPORT = ROOT / "reports" / "SYSTEM_SPEED_ACCURACY_BENCHMARKS.md"
 
 
+
+def summarize_failures(stdout: str, stderr: str, *, limit: int = 40) -> list[str]:
+    """Return bounded test identifiers only; never copy arbitrary failure output into artifacts."""
+    import re
+
+    patterns = (
+        re.compile(r"^\s*not ok\s+\d+\s+-\s+(.+?)\s*$"),
+        re.compile(r"^\s*(?:FAIL|ERROR):\s+(.+?)\s*$"),
+        re.compile(r"^\s*FAILED\s+([^ ]+)(?:\s+-.*)?$"),
+    )
+    found: list[str] = []
+    for line in f"{stdout}\n{stderr}".splitlines():
+        for pattern in patterns:
+            match = pattern.match(line)
+            if match:
+                identifier = match.group(1).strip()
+                identifier = re.sub(r"(?:sk|rk)_(?:live|test)_[A-Za-z0-9]+", "[REDACTED_CREDENTIAL]", identifier)
+                identifier = re.sub(r"gh[pousr]_[A-Za-z0-9]+", "[REDACTED_CREDENTIAL]", identifier)
+                identifier = re.sub(r"AIza[0-9A-Za-z_-]+", "[REDACTED_CREDENTIAL]", identifier)
+                if identifier and identifier not in found:
+                    found.append(identifier[:240])
+                break
+        if len(found) >= limit:
+            break
+    return found
+
+
 def run(command: list[str], timeout: int) -> dict:
     started = time.perf_counter()
     try:
@@ -23,6 +50,7 @@ def run(command: list[str], timeout: int) -> dict:
             "duration_seconds": round(elapsed, 3),
             "stdout_tail": proc.stdout[-3000:],
             "stderr_tail": proc.stderr[-3000:],
+            "failure_summary": summarize_failures(proc.stdout, proc.stderr),
             "timed_out": False,
         }
     except subprocess.TimeoutExpired as exc:
@@ -33,6 +61,10 @@ def run(command: list[str], timeout: int) -> dict:
             "duration_seconds": round(elapsed, 3),
             "stdout_tail": (exc.stdout or "")[-3000:] if isinstance(exc.stdout, str) else "",
             "stderr_tail": (exc.stderr or "")[-3000:] if isinstance(exc.stderr, str) else "",
+            "failure_summary": summarize_failures(
+                exc.stdout if isinstance(exc.stdout, str) else "",
+                exc.stderr if isinstance(exc.stderr, str) else "",
+            ),
             "timed_out": True,
         }
 
@@ -74,6 +106,7 @@ def main() -> int:
             "exit_code": result["exit_code"],
             "passed": passed,
             "output_tail": (result["stderr_tail"] or result["stdout_tail"])[-1500:],
+            "failure_summary": result.get("failure_summary", []),
         }
         accuracy_rows.append(row)
         if not passed:
