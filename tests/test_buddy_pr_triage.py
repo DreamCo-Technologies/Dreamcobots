@@ -1,0 +1,116 @@
+from __future__ import annotations
+
+import json
+
+from tools.buddy_pr_triage import (
+    build_report, classify_pull_request, redact_label, render_markdown,
+    summarize_check_runs, write_report,
+)
+
+
+def _pr(**overrides):
+    row = {
+        "number": 42, "title": "Fix failing repository tests",
+        "html_url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/42",
+        "head": {"ref": "fix/tests", "sha": "a" * 40},
+        "base": {"ref": "main", "sha": "b" * 40},
+        "mergeable": True, "mergeable_state": "clean",
+        "updated_at": "2026-12-17T00:00:00Z",
+    }
+    row.update(overrides)
+    return row
+
+
+def test_check_summary_distinguishes_failed_pending_skipped_and_success():
+    summary = summarize_check_runs([
+        {"name": "unit", "status": "completed", "conclusion": "success"},
+        {"name": "lint", "status": "completed", "conclusion": "failure"},
+        {"name": "integration", "status": "in_progress", "conclusion": None},
+        {"name": "docs", "status": "completed", "conclusion": "skipped"},
+    ])
+    assert summary["successful_count"] == 1
+    assert summary["failed_count"] == 1
+    assert summary["pending_count"] == 1
+    assert summary["skipped_or_neutral_count"] == 1
+
+
+def test_truncated_check_run_page_is_incomplete():
+    summary = summarize_check_runs([{"name": "unit", "status": "completed", "conclusion": "success"}], 101)
+    comparison = {"behind_by": 0, "ahead_by": 1, "status": "ahead"}
+    assert classify_pull_request(_pr(), summary, comparison) == "INSPECTION_INCOMPLETE"
+
+
+def test_pending_checks_are_never_classified_as_ready():
+    summary = summarize_check_runs([
+        {"name": "unit", "status": "completed", "conclusion": "success"},
+        {"name": "integration", "status": "queued", "conclusion": None},
+    ])
+    comparison = {"behind_by": 0, "ahead_by": 1, "status": "ahead"}
+    assert classify_pull_request(_pr(), summary, comparison) == "PENDING_CHECKS"
+
+
+def test_behind_main_is_reported_even_when_checks_pass():
+    summary = summarize_check_runs([{"name": "unit", "status": "completed", "conclusion": "success"}])
+    comparison = {"behind_by": 4, "ahead_by": 2, "status": "diverged"}
+    assert classify_pull_request(_pr(), summary, comparison) == "BEHIND_MAIN"
+
+
+def test_failed_checks_are_distinct_from_pending_and_never_called_root_cause():
+    summary = summarize_check_runs([{"name": "unit", "status": "completed", "conclusion": "failure"}])
+    comparison = {"behind_by": 0, "ahead_by": 1, "status": "ahead"}
+    assert classify_pull_request(_pr(), summary, comparison) == "FAILED_CHECKS"
+
+
+def test_skipped_and_neutral_checks_are_not_passes():
+    summary = summarize_check_runs([
+        {"name": "unit", "status": "completed", "conclusion": "success"},
+        {"name": "optional", "status": "completed", "conclusion": "neutral"},
+    ])
+    comparison = {"behind_by": 0, "ahead_by": 1, "status": "ahead"}
+    assert classify_pull_request(_pr(), summary, comparison) == "SKIPPED_OR_NEUTRAL_CHECKS"
+
+
+def test_non_main_base_and_missing_checks_remain_blocked():
+    comparison = {"behind_by": 0, "ahead_by": 1, "status": "ahead"}
+    empty = summarize_check_runs([])
+    assert classify_pull_request(_pr(base={"ref": "release", "sha": "c" * 40}), empty, comparison) == "NON_MAIN_BASE"
+    assert classify_pull_request(_pr(), empty, comparison) == "NO_CHECK_RUNS"
+
+
+def test_dirty_merge_state_and_incomplete_inspection_are_not_ready():
+    summary = summarize_check_runs([{"name": "unit", "status": "completed", "conclusion": "success"}])
+    comparison = {"behind_by": 0, "ahead_by": 1, "status": "ahead"}
+    assert classify_pull_request(_pr(mergeable_state="dirty"), summary, comparison) == "MERGE_CONFLICT"
+    assert classify_pull_request(_pr(), summary, None) == "INSPECTION_INCOMPLETE"
+    assert classify_pull_request(_pr(), summary, comparison, inspection_error="API unavailable") == "INSPECTION_INCOMPLETE"
+
+
+def test_redaction_and_report_truth_boundary():
+    report = build_report(
+        [_pr()],
+        [{
+            "number": 42, "status": "FAILED_CHECKS", "base_ref": "main",
+            "check_summary": summarize_check_runs([{"name": "test", "status": "completed", "conclusion": "failure"}]),
+            "comparison": {"behind_by": 0},
+        }],
+        repository="DreamCo-Technologies/Dreamcobots", main_sha="d" * 40,
+        generated_at="2026-12-17T00:00:00Z",
+    )
+    markdown = render_markdown(report)
+    assert report["read_only"] is True
+    assert report["pr_code_executed"] is False
+    assert report["merges_performed"] is False
+    assert "failed check is not a diagnosed root cause" in report["truth_boundary"]
+    assert "FAILED_CHECKS" in markdown
+    assert "token=[REDACTED]" in redact_label("token=ghp_123456789012345678901234567890")
+
+
+def test_reports_are_written_as_json_and_markdown(tmp_path):
+    report = build_report(
+        [_pr()], [{"number": 42, "status": "NO_CHECK_RUNS", "base_ref": "main"}],
+        repository="DreamCo-Technologies/Dreamcobots", main_sha="d" * 40,
+        generated_at="2026-12-17T00:00:00Z",
+    )
+    json_path, markdown_path = write_report(report, tmp_path)
+    assert json.loads(json_path.read_text(encoding="utf-8"))["pull_requests_inspected"] == 1
+    assert "Buddy Read-Only Pull Request Triage" in markdown_path.read_text(encoding="utf-8")
