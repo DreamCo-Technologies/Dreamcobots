@@ -157,7 +157,8 @@ def test_list_broken_includes_green_prs_that_are_behind_main(monkeypatch) -> Non
 def test_list_broken_skips_pr_already_triaged_for_exact_head_and_main(monkeypatch) -> None:
     head_sha = "a" * 40
     main_sha = "b" * 40
-    marker = buddy_pr_healer.triage_marker(head_sha, main_sha)
+    signal_sha = buddy_pr_healer.triage_signal_sha([], True, 0)
+    marker = buddy_pr_healer.triage_marker(head_sha, main_sha, signal_sha)
     responses = {
         "/branches/main": {"commit": {"sha": main_sha}},
         "/pulls?state=open&per_page=100&page=1&sort=updated&direction=asc": [{"number": 123}],
@@ -175,6 +176,8 @@ def test_list_broken_skips_pr_already_triaged_for_exact_head_and_main(monkeypatc
         "/issues/123/comments?per_page=100&sort=updated&direction=desc": [
             {"body": marker}
         ],
+        f"/commits/{head_sha}/check-runs?per_page=100": {"check_runs": []},
+        f"/compare/main...{head_sha}": {"behind_by": 0},
     }
     monkeypatch.setattr(buddy_pr_healer, "api", lambda path, *args, **kwargs: responses[path])
     assert buddy_pr_healer.list_broken(50) == []
@@ -187,7 +190,7 @@ def test_record_triage_marker_persists_only_exact_sha_and_result(monkeypatch) ->
         "api",
         lambda path, method="GET", payload=None: calls.append((path, method, payload)) or {},
     )
-    pr = {"number": 123, "sha": "a" * 40, "main_sha": "b" * 40}
+    pr = {"number": 123, "sha": "a" * 40, "main_sha": "b" * 40, "triage_signal_sha": "c" * 16}
     buddy_pr_healer.record_triage_marker(
         pr, {"status": "escalated", "reason": "manual_conflict_review_required"}
     )
@@ -195,7 +198,7 @@ def test_record_triage_marker_persists_only_exact_sha_and_result(monkeypatch) ->
     path, method, payload = calls[0]
     assert path == "/issues/123/comments"
     assert method == "POST"
-    assert buddy_pr_healer.triage_marker(pr["sha"], pr["main_sha"]) in payload["body"]
+    assert buddy_pr_healer.triage_marker(pr["sha"], pr["main_sha"], pr["triage_signal_sha"]) in payload["body"]
     assert "manual_conflict_review_required" in payload["body"]
 
 
@@ -207,7 +210,7 @@ def test_record_triage_marker_does_not_mark_retryable_main_advance(monkeypatch) 
         lambda *args, **kwargs: calls.append((args, kwargs)) or {},
     )
     buddy_pr_healer.record_triage_marker(
-        {"number": 123, "sha": "a" * 40, "main_sha": "b" * 40},
+        {"number": 123, "sha": "a" * 40, "main_sha": "b" * 40, "triage_signal_sha": "c" * 16},
         {
             "status": "escalated",
             "reason": "main_advanced_during_repair_retry_against_latest_main",
