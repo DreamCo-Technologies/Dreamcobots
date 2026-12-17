@@ -14,7 +14,7 @@ Human-resource search maps housing, food, utilities, healthcare, disability, vet
 
 A fit score is a transparent heuristic, not approval probability, credit decision, eligibility determination, award or underwriting. Only profile fields explicitly listed in consented_fields affect matching. Missing facts remain unknown. Protected traits are not used. Agencies and lenders decide eligibility and approval.
 
-Loan math assumes fixed-rate fully amortizing monthly payments and an upfront fee deducted from proceeds. It excludes late fees, insurance, taxes, variable rates, prepayment penalties and other contract terms. The annualized cost calculation includes the origination fee. Equity dilution uses post-money ownership math, not a valuation opinion.
+Loan math assumes fixed-rate fully amortizing monthly payments and an upfront fee deducted from proceeds. It excludes late fees, insurance, taxes, variable rates, prepayment penalties and other contract terms. The annualized cost calculation includes the origination fee. Factor-rate financing has a separate lump-sum equivalent cost estimator that is explicitly not labeled APR because daily/weekly remittance timing, holdbacks and reconciliation terms change the true cash-flow yield. Equity dilution uses post-money ownership math, not a valuation opinion.
 
 ## API and safety
 
