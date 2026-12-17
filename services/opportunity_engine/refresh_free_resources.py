@@ -15,8 +15,9 @@ from services.opportunity_engine.free_resource_scout import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "money_os/config/free_resources.reviewed.json"
-STORE = ROOT / "money_os/data/free_resources.json"
+SOURCE = Path(os.environ.get("MONEY_OS_FREE_RESOURCES_CONFIG", ROOT / "money_os/config/free_resources.reviewed.json"))
+DATA_DIR = Path(os.environ.get("MONEY_OS_PERSISTENT_DATA_DIR", ROOT / "money_os/data"))
+STORE = DATA_DIR / "free_resources.json"
 
 
 def refresh(now: datetime | None = None) -> dict:
@@ -47,7 +48,7 @@ def refresh(now: datetime | None = None) -> dict:
         "sections": resource_feed_sections(visible),
     }
     STORE.parent.mkdir(parents=True, exist_ok=True)
-    temp = STORE.with_suffix(".json.tmp")
+    temp = STORE.with_suffix(".json." + str(os.getpid()) + ".tmp")
     temp.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     os.replace(temp, STORE)
     return {"resource_count": len(visible), "quarantined_count": len(quarantined), "refreshed_at": payload["refreshed_at"]}
