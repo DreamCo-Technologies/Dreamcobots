@@ -674,10 +674,14 @@
       if (response.status === 401) throw new Error("Sign in with your Buddy account before connecting Gmail.");
       if (!response.ok) throw new Error(result.error || "Gmail status is unavailable.");
       const connection = result.connection;
-      if (!result.connected || !connection) {
-        status.textContent = "No Gmail mailbox is connected. Content consent is required; draft and label access are optional.";
+      if (!connection) {
+        status.textContent = "No Gmail mailbox is connected. Explicit content consent is required.";
         status.className = "cc-status";
         disconnect.disabled = true;
+      } else if (!result.connected) {
+        status.textContent = "Gmail reauthorization required for " + connection.email + ". Connect again to restore read-only access.";
+        status.className = "cc-status warn";
+        disconnect.disabled = false;
       } else {
         status.textContent = "Connected: " + connection.email +
           " · content consent: " + Boolean(connection.contentConsent) +
