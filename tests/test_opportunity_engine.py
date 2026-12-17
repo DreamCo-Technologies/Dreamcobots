@@ -28,12 +28,13 @@ def card():
         "lead_source": "Public bookkeeping firm directories",
         "proof_hook": "Sample a consented dummy client workflow",
         "buddy_adapters": ["dify", "activepieces", "twenty"],
+        "adapter_coverage_pct": 85,
         "validation_evidence": {
             "tier": "revenue_verified",
             "pain_sources": ["https://example.com/review"],
             "existing_price_anchor_usd": 450,
             "workaround_today": "Manual spreadsheet and email follow-ups",
-            "smoke_test_metrics": {"impressions": 20, "clicks": 3, "reply_count": 1, "deposit_count": 0},
+            "smoke_test_metrics": {"impressions": 20, "clicks": 3, "reply_count": 1, "deposit_count": 0, "evidence_url": "https://example.com/smoke-test"},
             "commitment_rule": {"target_paid_customers": 3, "deadline_days": 14, "deadline_at": "2026-12-15T00:00:00Z", "auto_archive_if_missed": True},
             "buyer_commitments": [],
             "settled_payment_receipts": [],
@@ -85,6 +86,14 @@ class OpportunityEngineTests(unittest.TestCase):
         ]
         result = evaluate_opportunity(candidate, now=datetime(2026, 12, 11, tzinfo=timezone.utc))
         self.assertNotEqual(result["status"], "revenue_verified")
+
+    def test_no_smoke_test_proof_or_under_80_percent_adapter_fit_stays_signal(self):
+        candidate = card()
+        candidate["validation_evidence"]["smoke_test_metrics"]["evidence_url"] = None
+        self.assertEqual(evaluate_opportunity(candidate, now=datetime(2026, 12, 10, tzinfo=timezone.utc))["status"], "signal")
+        candidate = card()
+        candidate["adapter_coverage_pct"] = 79
+        self.assertEqual(evaluate_opportunity(candidate, now=datetime(2026, 12, 10, tzinfo=timezone.utc))["status"], "signal")
 
     def test_structure_validation_rejects_vague_or_incomplete_cards(self):
         candidate = card()
