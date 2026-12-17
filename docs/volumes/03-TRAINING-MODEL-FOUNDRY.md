@@ -9,7 +9,7 @@ This volume consolidates the 120-target training contract, Bootcamp curricula, d
 - Exactly 120 independent targets: 65 MasterBots plus 55 separate Domain Models.
 - Do not collapse the two populations or count aliases as separate models.
 - Each target has its own identity, curriculum, dataset lineage, checkpoint/artifacts, training receipts, evaluation receipts, private holdout, and mastery state.
-- Full-weight architecture target: exactly 45,038,208 measured parameters per model; target architecture details are specified in the canonical contract.
+- Registered full-weight parameter target remains 45,038,208, but the user-specified canonical MasterBot topology evaluates to 54,342,144 under the same formula. The 9,303,936 mismatch is unresolved; optimizer execution remains blocked. APR-020's 512/384/19/1536/512 shape is a legacy noncanonical test fixture only.
 - Four independent measurement streams: study/learning, coding exercise, actual full-weight update, and image distillation.
 - Mastery levels G0–G6; no mastery from generated plans, profiles, or package existence.
 
@@ -17,7 +17,7 @@ This volume consolidates the 120-target training contract, Bootcamp curricula, d
 
 | Concern | Canonical source |
 |---|---|
-| Model fleet contract | [Canonical 120-model fleet](../architecture/CANONICAL_120_MODEL_FLEET_45038208.md) |
+| Legacy 45M proposal and canonical topology conflict | [Architecture conflict record](../architecture/CANONICAL_120_MODEL_FLEET_45038208.md), `config/model-architecture-decision.json`, `tests/test_masterbot_architecture_contract.py` |
 | MasterBot registry | `config/model-fleet-120-registry.json` |
 | Domain model registry | `config/domain-55-training-registry.json` |
 | Mission contracts | `config/masterbot-65-mission-contracts.json` |
