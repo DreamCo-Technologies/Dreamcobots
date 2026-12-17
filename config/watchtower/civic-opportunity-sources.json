@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.civic_opportunity_sources.v1",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "last_curated": "2026-12-16",
   "sources": [
     {
@@ -692,6 +692,31 @@
       "title": "SEC Investment Adviser Public Disclosure",
       "url": "https://adviserinfo.sec.gov/",
       "purpose": "Official SEC/state investment-adviser firm and professional registration and disclosure lookup; registration is not an endorsement.",
+      "authoritative": true
+    },
+    {
+      "source_id": "samhsa-mental-health-helplines",
+      "lane": "community_support",
+      "title": "SAMHSA Mental Health and Substance Use Helplines",
+      "url": "https://www.samhsa.gov/find-help/helplines",
+      "purpose": "Official 24/7 crisis and treatment-referral directory including 988, Veterans Crisis Line, SAMHSA National Helpline and Disaster Distress Helpline; emergency danger requires local emergency services.",
+      "authoritative": true
+    },
+    {
+      "source_id": "healthcare-gov-marketplace",
+      "lane": "public_benefits",
+      "title": "HealthCare.gov Health Insurance Marketplace",
+      "url": "https://www.healthcare.gov/",
+      "purpose": "Official federal health coverage marketplace, cost-savings information and local enrollment assistance; enrollment windows and state marketplace arrangements vary.",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-badgercare-plus",
+      "lane": "public_benefits",
+      "title": "Wisconsin BadgerCare Plus Medicaid",
+      "url": "https://www.dhs.wisconsin.gov/badgercareplus/index.htm",
+      "purpose": "Wisconsin Medicaid coverage and application information for eligible low-income residents; current income, household and program rules control.",
+      "state_code": "WI",
       "authoritative": true
     }
   ]
