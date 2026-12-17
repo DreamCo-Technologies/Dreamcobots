@@ -113,6 +113,13 @@ class FreeResourceScoutTests(unittest.TestCase):
         evaluated = evaluate_free_resource(resolved, user_eligibility_tags=["individual"], now=NOW)
         self.assertFalse(evaluated["visible"])
 
+    def test_api_endpoint_must_be_resolved_separately_from_documentation(self):
+        candidate = resource()
+        candidate["api_base_url"] = "https://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=13.41&current=temperature_2m"
+        result = evaluate_free_resource(candidate, user_eligibility_tags=["individual"], now=NOW)
+        self.assertFalse(result["visible"])
+        self.assertIn("api_resolved_url", " ".join(result["hide_reasons"]))
+
     def test_missing_http_resolution_evidence_is_hidden(self):
         candidate = resource()
         candidate.pop("resolved_url")
