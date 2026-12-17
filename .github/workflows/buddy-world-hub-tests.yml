@@ -1,0 +1,57 @@
+name: Buddy Global Intelligence Tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "buddy/world/**"
+      - "buddy/api/world_hub_router.py"
+      - "tests/test_global_intelligence_hub.py"
+      - "tests/test_buddy_world_data_quality.py"
+      - "tests/test_world_hub_router.py"
+      - "requirements-world-hub.txt"
+      - ".github/workflows/buddy-world-hub-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "buddy/world/**"
+      - "buddy/api/world_hub_router.py"
+      - "tests/test_global_intelligence_hub.py"
+      - "tests/test_buddy_world_data_quality.py"
+      - "tests/test_world_hub_router.py"
+      - "requirements-world-hub.txt"
+      - ".github/workflows/buddy-world-hub-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: buddy-world-hub-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  focused-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-world-hub.txt
+      - name: Install focused test dependencies
+        run: python -m pip install -r requirements-world-hub.txt
+      - name: Compile changed Python modules and tests
+        run: |
+          python -m compileall -q buddy/world buddy/api/world_hub_router.py
+          python -m compileall -q tests/test_global_intelligence_hub.py tests/test_buddy_world_data_quality.py tests/test_world_hub_router.py
+      - name: Run offline global-hub, privacy, API and data-quality tests
+        run: |
+          python -m pytest -q \
+            tests/test_global_intelligence_hub.py \
+            tests/test_buddy_world_data_quality.py \
+            tests/test_world_hub_router.py
