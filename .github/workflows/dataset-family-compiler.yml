@@ -1,0 +1,51 @@
+name: Buddy Dataset Family Compiler Tests
+
+on:
+  pull_request:
+    paths:
+      - "tools/compile_dataset_families.py"
+      - "tools/build_training_dataset.py"
+      - "config/dreamco-dataset-factory.json"
+      - "contracts/dataset-provenance.schema.json"
+      - "tests/test_dataset_family_compiler.py"
+      - "docs/BUDDY_DATASET_FACTORY_FAMILY_COMPILER.md"
+      - ".github/workflows/dataset-family-compiler.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tools/compile_dataset_families.py"
+      - "tools/build_training_dataset.py"
+      - "config/dreamco-dataset-factory.json"
+      - "contracts/dataset-provenance.schema.json"
+      - "tests/test_dataset_family_compiler.py"
+      - "docs/BUDDY_DATASET_FACTORY_FAMILY_COMPILER.md"
+      - ".github/workflows/dataset-family-compiler.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  dataset-family-compiler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install test runner
+        run: python -m pip install --disable-pip-version-check pytest
+
+      - name: Run dataset family compiler tests
+        env:
+          PYTHONPATH: .
+        run: python -m pytest -q tests/test_dataset_family_compiler.py
+
+      - name: Check compiler CLI
+        env:
+          PYTHONPATH: .
+        run: python tools/compile_dataset_families.py --help
