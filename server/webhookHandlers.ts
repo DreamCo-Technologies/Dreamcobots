@@ -112,8 +112,8 @@ export class WebhookHandlers {
       const refundedMinor = Number(object.amount_refunded);
       const refundCurrency = typeof object.currency === 'string' ? object.currency.toUpperCase() : '';
       if (paymentIntentId) {
-        const refundPacketResult = await db.execute(sql`
-          SELECT p.id, p.total_amount_minor, p.currency, p.packet
+        const existingPacketResult = await db.execute(sql`
+          SELECT p.id
           FROM sales_action_packets p
           JOIN sales_action_events e ON e.packet_id = p.id
           WHERE e.provider = 'stripe'
@@ -123,6 +123,18 @@ export class WebhookHandlers {
           ORDER BY e.created_at DESC
           LIMIT 1
         `);
+        let refundPacketId = typeof object.metadata?.sale_packet_id === 'string' ? object.metadata.sale_packet_id : String(existingPacketResult.rows[0]?.id || '');
+        if (!refundPacketId) {
+          const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+          refundPacketId = typeof paymentIntent.metadata?.sale_packet_id === 'string' ? paymentIntent.metadata.sale_packet_id : '';
+        }
+        const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+        const refundPacketResult = uuidPattern.test(refundPacketId) ? await db.execute(sql`
+          SELECT id, total_amount_minor, currency, packet
+          FROM sales_action_packets
+          WHERE id = ${refundPacketId}::uuid
+          LIMIT 1
+        `) : { rows: [] };
         const refundPacket = refundPacketResult.rows[0] as {
           id: string; total_amount_minor: number | string; currency: string; packet?: Record<string, unknown>;
         } | undefined;
@@ -169,7 +181,7 @@ export class WebhookHandlers {
               SET payment_status = ${fullRefund ? 'refunded' : 'partially_refunded'},
                   updated_at = NOW()
               WHERE id = ${refundPacket.id}::uuid
-                AND payment_status IN ('settled', 'partially_refunded', 'refunded')
+                AND payment_status IN ('pending', 'settled', 'partially_refunded', 'refunded')
             `);
           }
         }
