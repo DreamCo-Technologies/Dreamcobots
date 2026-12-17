@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS gmail_connections (
   history_id TEXT,
   watch_expiration TIMESTAMPTZ,
   watch_lease_expires_at TIMESTAMPTZ,
+  sync_lease_expires_at TIMESTAMPTZ,
   status TEXT NOT NULL CHECK (status IN ('connected','reauth_required','revoked')),
   connected_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -51,6 +52,7 @@ CREATE TABLE IF NOT EXISTS gmail_pubsub_events (
   processed_at TIMESTAMPTZ
 );
 CREATE INDEX IF NOT EXISTS gmail_connections_watch_lease_idx ON gmail_connections (status, watch_lease_expires_at, watch_expiration);
+CREATE INDEX IF NOT EXISTS gmail_connections_sync_lease_idx ON gmail_connections (status, sync_lease_expires_at);
 
 CREATE INDEX IF NOT EXISTS gmail_pubsub_events_claim_idx
   ON gmail_pubsub_events (status, lease_expires_at, created_at);
