@@ -52,6 +52,10 @@ class RuntimeQueueTests(unittest.TestCase):
         values.update(kwargs)
         return TaskEnvelope(**values)
 
+    def test_in_memory_database_is_rejected_for_durable_queue(self):
+        with self.assertRaises(ValueError):
+            DurableTaskQueue(":memory:")
+
     def test_enqueue_is_idempotent_per_owner(self):
         first = self.queue.enqueue(self.envelope(), policy=self.allow)
         second = self.queue.enqueue(self.envelope(), policy=self.allow)
