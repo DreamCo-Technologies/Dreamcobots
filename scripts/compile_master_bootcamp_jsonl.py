@@ -165,7 +165,7 @@ def validate_record(row:dict[str,Any], today:date|None=None)->list[str]:
     if row.get("content_sha256")!=sha(canonical(identity)): errors.append("content hash mismatch")
     if not row.get("source",{}).get("source_sha256"): errors.append("source hash missing")
     if row.get("rights",{}).get("rights_status") not in APPROVED: errors.append("source rights not approved")
-    sensitive=scan_sensitive_text(messages[1]["content"]+"\\n"+messages[2]["content"])
+    sensitive=scan_sensitive_text(messages[1]["content"]+"\n"+messages[2]["content"])
     if sensitive: errors.extend(sensitive)
     if row.get("domain")=="ai_law_compliance":
         rights=row.get("rights",{})
@@ -241,12 +241,12 @@ def deduplicate_records(rows:list[dict[str,Any]])->tuple[dict[str,dict[str,Any]]
     return unique,duplicates
 
 
-EMAIL_RE=re.compile(r"(?i)\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b")
-PHONE_RE=re.compile(r"(?<!\\d)(?:\\+?1[ .-]?)?(?:\\(?\\d{3}\\)?[ .-]?)\\d{3}[ .-]\\d{4}(?!\\d)")
+EMAIL_RE=re.compile(r"(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b")
+PHONE_RE=re.compile(r"(?<!\d)(?:\+?1[ .-]?)?(?:\(?\d{3}\)?[ .-]?)\d{3}[ .-]\d{4}(?!\d)")
 SECRET_PATTERNS=(
-    re.compile(r"\\bsk-[A-Za-z0-9_-]{20,}\\b"),
-    re.compile(r"\\bgh[pousr]_[A-Za-z0-9]{20,}\\b"),
-    re.compile(r"\\bAKIA[0-9A-Z]{16}\\b"),
+    re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"),
+    re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b"),
+    re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
 )
 
@@ -298,7 +298,7 @@ def deterministic_splits(rows:list[dict[str,Any]],split_dir:Path)->dict[str,Any]
     counts={}
     for name,items in buckets.items():
         items.sort(key=lambda row:row["content_sha256"])
-        payload="".join(canonical(row)+"\\n" for row in items).encode("utf-8")
+        payload="".join(canonical(row)+"\n" for row in items).encode("utf-8")
         (split_dir/f"{name}.jsonl").write_bytes(payload)
         hashes[name]=sha(payload); counts[name]=len(items)
     return {"strategy":"deterministic_content_hash_80_10_10_v1","counts":counts,
