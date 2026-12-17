@@ -6,14 +6,14 @@ This is the first, read-only stage of the Buddy PR catch-up workflow. It invento
 
 ## What it does
 
-- Runs after any GitHub Actions workflow completes, but proceeds only for failed runs; it excludes its own workflow name to prevent recursion. It also runs on a four-hour schedule or manual dispatch. It checks out only `main`; it never checks out or executes PR code. Failed workflow runs from the same head branch share a concurrency group so a newer failure supersedes an obsolete read-only inspection. It does not depend on `pull_request_target` or an allowlist of workflow names.
+- Runs on PR opened/synchronize/reopened events, failures from six explicitly named core validation workflows, a four-hour schedule, or manual dispatch. The `workflow_run` allowlist excludes this triage workflow, preventing recursion. PR events use the default read-only `GITHUB_TOKEN`; no secrets or write permissions are granted. Because a `pull_request` workflow definition is taken from the PR merge commit, that definition must remain read-only. The job checks out only trusted `main` and never checks out, imports, installs, or executes PR source code. Newer read-only triage runs supersede obsolete runs for the same PR/head.
 - Inspects up to 100 open PRs per batch (default 50).
 - Captures exact PR head/base SHAs, main SHA, base branch, mergeability state, check-run outcomes, legacy commit-status contexts, and ahead/behind counts.
 - Separates failed, pending, skipped/neutral, no-check, behind-main, non-main-base, conflict, and incomplete-inspection states.
 - Redacts common credential and contact-identifier patterns from PR titles and API error summaries.
 - Uses only the standard library and the read-only GitHub Actions token. Regression tests reject literal backslashes before GitHub expression markers so the token, repository, concurrency key, input limit, and artifact name resolve correctly.
 
-The workflow-run trigger reads GitHub metadata only. It does not download or trust artifacts from the failed workflow; all check details are fetched directly from the GitHub API by exact commit SHA.
+The workflow-run trigger reads GitHub metadata only. It does not download or trust artifacts from the failed workflow; all check details are fetched directly from the GitHub API by exact commit SHA. The PR trigger is also metadata-only: the workflow uses a read-only token, no secrets, and trusted-main checkout, and does not execute PR source.
 
 ## Explicitly not done
 
