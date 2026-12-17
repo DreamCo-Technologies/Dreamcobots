@@ -18,7 +18,9 @@
     "deadline",
     "status",
     "last_checked_at",
-    "use_case_tags"
+    "use_case_tags",
+    "resolved_url",
+    "http_status"
   ],
   "properties": {
     "resource_id": {
@@ -157,6 +159,16 @@
         "100_percent_free_no_card",
         "costs_or_terms_apply"
       ]
+    },
+    "resolved_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "http_status": {
+      "type": "integer",
+      "minimum": 200,
+      "maximum": 299
     }
   }
 }
