@@ -1,8 +1,8 @@
 # Markdown requirements audit
 
-> **Inventory freshness notice (2026-12-16):** The 1,816-file count and source tree SHA below describe the historical 2026-11-28 baseline; they are not the current repository total. The later non-truncated tree inventory at `e12c264373db2556657d5a24e0b2288d1a963a18` contains 2,004 tracked `.md` files. See [the current path-level Markdown catalog](MARKDOWN_DOCUMENTATION_CATALOG.md) and [documentation index](README.md). Regenerate the existing per-file audit through its owning validator before treating its JSON counts as current. No historical checklist records are discarded by this notice.
+> **Inventory freshness (2026-12-17):** The per-file audit is being refreshed against the current tracked tree. The verified source inventory contains 2,062 `.md`/`.mdx` files. Newly discovered files remain `not_started`; changed files retain prior evidence only as stale history until their updated content is reviewed. This is a path/checklist inventory, not a claim that every document has been semantically reviewed.
 
-This checklist inventory covers **1,816 tracked Markdown files** on `main` at source tree `9ca81cfa196098388ccf68d258ba7c0afd09cf30` (2026-11-28): 1,816 `.md` files and 0 `.mdx` files. The validator includes both extensions so future `.mdx` files are covered. This is a path inventory, not a claim that every file has been semantically reviewed.
+This checklist inventory covers **2,062 tracked Markdown files** in the current repository snapshot dated 2026-12-17. It includes both `.md` and `.mdx` files. The exact path/blob/size fingerprint and per-file records live in the JSON manifest. This is a path inventory, not a claim that every file has been semantically reviewed.
 
 ## Per-file checklist
 
