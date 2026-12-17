@@ -208,3 +208,12 @@ The existing enabled automation "Daily DreamCo Distillation & Repair" was update
 - The funding/advisory router HTTP tests now exercise real authenticated requests, 401 behavior, DOCX download, Janesville/Rock County local discovery and Global Hub directory enrichment.
 - Latest code changes also separate mutual/unilateral NDA, enforce XML 1.0 character validity and bound monetary input precision.
 - PR #19667: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19667. Exact head must be fetched from GitHub before future edits. Required checks are pending; do not merge or claim testing complete until the exact head passes.
+
+
+### Resource-routing and training-boundary hardening — PR #19667
+
+- The local resource navigator's original need taxonomy referenced lane names absent from the actual civic source registry (for example, `housing_finance`, `education_funding`, `public_services_211`, and `loans`). These phantom lanes could silently return no sources for some needs.
+- The navigator now maps every need to one or more of the seven real source-registry lanes and removes duplicate lane entries. Tests require every configured lane to exist in the registry.
+- Added source-routing tests for Federal Student Aid/WIOA and HUD housing counseling/USDA rural housing, plus Janesville/Rock County funding checks for WEDC and Rock County Community Initiatives.
+- Funding matching now explicitly labels amount suitability `not_assessed_no_verified_instrument_amount_range`; requested amount is not falsely represented as an amount-band match.
+- Added a dataset-family compiler integration test proving funding/advisory candidate JSONL is rejected from approved training datasets until rights, privacy, review and required record fields are satisfied.
