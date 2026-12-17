@@ -117,14 +117,34 @@ app.get('/ready', async (_req, res) => {
     paymentLedger = await checkPaymentLedgerReadiness();
     if (!paymentLedger.ready) blockers.push(paymentLedger.reason || 'DreamPayments settlement ledger is not ready');
   }
-  let sourceReadiness = { enabled: 0, valid: false };
+  let sourceReadiness = { enabled: 0, credentialed: 0, valid: false };
   try {
     const config = JSON.parse(await readFile(resolve(process.env.MONEY_OS_SOURCES_PATH || 'money_os/config/opportunity_sources.runtime.json'), 'utf8'));
-    sourceReadiness.enabled = Array.isArray(config.sources) ? config.sources.filter(source => source.enabled === true).length : 0;
-    sourceReadiness.valid = sourceReadiness.enabled > 0;
+    const enabled = Array.isArray(config.sources) ? config.sources.filter(source => source.enabled === true) : [];
+    sourceReadiness.enabled = enabled.length;
+    sourceReadiness.credentialed = enabled.filter(source => {
+      if (source.type === 'sam_gov') return Boolean(process.env[source.api_key_env || 'SAM_GOV_API_KEY']);
+      if (source.type === 'usajobs') return Boolean(process.env[source.api_key_env || 'USAJOBS_API_KEY'] && process.env[source.email_env || 'USAJOBS_USER_AGENT']);
+      if (source.type === 'youtube_channel') return Boolean(process.env[source.api_key_env || 'YOUTUBE_DATA_API_KEY']);
+      return ['rss', 'json', 'grants_gov'].includes(source.type);
+    }).length;
+    sourceReadiness.valid = enabled.length > 0 && sourceReadiness.credentialed === enabled.length;
   } catch { sourceReadiness.valid = false; }
-  if (process.env.NODE_ENV === 'production' && !sourceReadiness.valid) blockers.push('No approved live opportunity source is enabled');
-  res.status(blockers.length ? 503 : 200).json({ ready: blockers.length === 0, blockers, payment_ledger: paymentLedger, source_readiness: sourceReadiness, ...state });
+  if (process.env.NODE_ENV === 'production' && !sourceReadiness.valid) blockers.push('No fully credentialed approved live opportunity source is enabled');
+  let resourceReadiness = { verified: 0 };
+  try {
+    const resourceStore = JSON.parse(await readFile(join(DATA_DIR, 'free_resources.json'), 'utf8'));
+    resourceReadiness.verified = Array.isArray(resourceStore.resources) ? resourceStore.resources.length : 0;
+  } catch { resourceReadiness.verified = 0; }
+  if (process.env.NODE_ENV === 'production' && resourceReadiness.verified === 0) blockers.push('No current free-resource records have passed official URL and independent terms review');
+  let bridgeReadiness = { available: false, role_count: 0 };
+  try {
+    const roles = await runOpportunityBridge({ operation: 'list_roles' });
+    bridgeReadiness = { available: true, role_count: Array.isArray(roles.roles) ? roles.roles.length : 0 };
+  } catch { blockers.push('Python opportunity evaluation bridge is unavailable'); }
+  const travelReadiness = { live_supplier_adapters: false, quote_inputs: 'caller_supplied_estimates_only' };
+  if (process.env.NODE_ENV === 'production') blockers.push('Live airline, hotel, transfer, and reprice supplier adapters are not implemented');
+  res.status(blockers.length ? 503 : 200).json({ ready: blockers.length === 0, blockers, payment_ledger: paymentLedger, source_readiness: sourceReadiness, resource_readiness: resourceReadiness, bridge_readiness: bridgeReadiness, travel_readiness: travelReadiness, ...state });
 });
 
 app.get('/api/opportunities', requireApiAuth, rateLimit, async (req, res, next) => {
