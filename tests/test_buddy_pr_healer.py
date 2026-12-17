@@ -3,7 +3,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from scripts.buddy_pr_healer import pytest_gate, redact, resolve_token, root_cause, strip_process_secrets
+from scripts.buddy_pr_healer import is_healer_owned_pr, pytest_gate, redact, resolve_token, root_cause, strip_process_secrets
 
 
 def test_resolve_token_accepts_dedicated_healer_secret(monkeypatch) -> None:
@@ -119,3 +119,10 @@ def test_workflow_triggers_on_failed_check_suite_and_retains_manual_schedule() -
     assert "github.event.check_suite.conclusion == 'failure'" in source
     assert "schedule:" in source
     assert "workflow_dispatch:" in source
+
+
+
+def test_healer_does_not_select_its_own_pr_or_generated_repair_pr() -> None:
+    assert is_healer_owned_pr("codex/autonomous-pr-healer-distillation", "Add Buddy PR healer")
+    assert is_healer_owned_pr("buddy-healer/pr-123-abcdef12-12345678", "Verified repair")
+    assert not is_healer_owned_pr("fix/ordinary-test-failure", "Fix failing test")
