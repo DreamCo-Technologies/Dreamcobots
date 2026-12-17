@@ -52,6 +52,7 @@ class MeetingCopilot:
             raise MeetingBlocked("verified_participant_consent_required")
         consent_scope = {
             "action": "meeting_transcript_processing",
+            "processing_location": "local",
             "owner_id": owner_id,
             "meeting_id": meeting_id,
             "transcript_sha256": _digest(transcript),
