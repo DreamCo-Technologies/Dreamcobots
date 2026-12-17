@@ -89,7 +89,8 @@ def test_content_deduplication_is_domain_independent_and_preserves_lineage():
 
 
 def test_sensitive_data_scan_detects_email_phone_and_common_secrets():
-    findings=scan_sensitive_text("Contact learner@example.com or 608-555-0100; token sk-abcdefghijklmnopqrstuvwxyz123456")
+    synthetic_token = "sk-" + ("abcd" * 8)
+    findings=scan_sensitive_text(f"Contact learner@example.com or 608-555-0100; token {synthetic_token}")
     assert "possible_email_address" in findings
     assert "possible_phone_number" in findings
     assert "possible_secret_or_private_key" in findings
