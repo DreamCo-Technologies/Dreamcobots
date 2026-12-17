@@ -38,3 +38,13 @@ MasterBots and 55 Domain Models. Assignment does not imply training or evaluatio
 The workflow is read-only for repository contents. It validates and uploads
 artifacts; it never pushes to main or changes model checkpoints. Review data
 and provenance before committing curated datasets or starting training.
+
+
+## Release decision fields
+The compile receipt includes a `dataset_release_status`, `holdout_status`,
+`quality_checks`, and `known_gaps`. A successful compile is not a training
+release. The current pipeline explicitly reports semantic near-duplicate
+analysis, PII/secret scanning, target coverage, and train/validation/test
+partitioning as incomplete until those checks are implemented and evidenced.
+Legal records additionally require ISO `verified_as_of` and `review_due_at`
+dates in the source registry; overdue or undated legal records are quarantined.
