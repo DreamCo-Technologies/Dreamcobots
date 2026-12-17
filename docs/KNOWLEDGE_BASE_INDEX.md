@@ -7,7 +7,7 @@
 - **People:** choose a subject below, then open the source document.
 - **Buddy / coding agents:** use the exact repository-relative path as the stable document identifier; retrieve the source file before acting.
 - **Google and other search crawlers:** every entry has a descriptive path-based anchor and a direct Markdown link. Keep this index linked from repository entry points.
-- **Authority:** prefer current canonical contracts and source code over historical notes, generated snapshots, and plans. See [documentation status and preservation rules](docs/MARKDOWN_PRESERVATION_AND_STATUS_RULES.md).
+- **Authority:** prefer current canonical contracts and source code over historical notes, generated snapshots, and plans. See [documentation status and preservation rules](MARKDOWN_PRESERVATION_AND_STATUS_RULES.md).
 
 ## At a glance
 
@@ -1417,10 +1417,10 @@ Database and schema documentation.
 
 Architecture, engineering, governance, product, operations, training and system documentation.
 
-- [`500_MODEL_RESEARCH.md`](../docs/500_MODEL_RESEARCH.md) <sub>3,813 bytes · [GitHub](https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/500_MODEL_RESEARCH.md)</sub>
-- [`65_INDEPENDENT_45M_OFFLINE_TRAINING.md`](../docs/65_INDEPENDENT_45M_OFFLINE_TRAINING.md) <sub>4,324 bytes · [GitHub](https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/65_INDEPENDENT_45M_OFFLINE_TRAINING.md)</sub>
-- [`65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md`](../docs/65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md) <sub>5,094 bytes · [GitHub](https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md)</sub>
-- [`ACTIONS_CONTROL_PLANE.md`](../docs/ACTIONS_CONTROL_PLANE.md) <sub>2,039 bytes · [GitHub](https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/ACTIONS_CONTROL_PLANE.md)</sub>
+- [`500_MODEL_RESEARCH.md`](500_MODEL_RESEARCH.md) <sub>3,813 bytes · [GitHub](https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/500_MODEL_RESEARCH.md)</sub>
+- [`65_INDEPENDENT_45M_OFFLINE_TRAINING.md`](65_INDEPENDENT_45M_OFFLINE_TRAINING.md) <sub>4,324 bytes · [GitHub](https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/65_INDEPENDENT_45M_OFFLINE_TRAINING.md)</sub>
+- [`65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md`](65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md) <sub>5,094 bytes · [GitHub](https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/65_LANE_BENCHMARK_HOLDOUT_AND_FRONTIER_PLAN.md)</sub>
+- [`ACTIONS_CONTROL_PLANE.md`](ACTIONS_CONTROL_PLANE.md) <sub>2,039 bytes · [GitHub](https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/ACTIONS_CONTROL_PLANE.md)</sub>
 - [`ACTIONS_MASTER_GOALS_TRACKER_SPEC.md`](../docs/ACTIONS_MASTER_GOALS_TRACKER_SPEC.md) <sub>4,447 bytes · [GitHub](https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/ACTIONS_MASTER_GOALS_TRACKER_SPEC.md)</sub>
 - [`ACTIONS_RECOVERY_AND_BENCHMARK_DASHBOARD.md`](../docs/ACTIONS_RECOVERY_AND_BENCHMARK_DASHBOARD.md) <sub>3,824 bytes · [GitHub](https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/ACTIONS_RECOVERY_AND_BENCHMARK_DASHBOARD.md)</sub>
 - [`ACTIONS_RECOVERY_BUTTONS.md`](../docs/ACTIONS_RECOVERY_BUTTONS.md) <sub>1,572 bytes · [GitHub](https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/ACTIONS_RECOVERY_BUTTONS.md)</sub>
@@ -1830,7 +1830,7 @@ Architecture, engineering, governance, product, operations, training and system 
 - [`local-command-center.md`](../docs/local-command-center.md) <sub>1,014 bytes · [GitHub](https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/local-command-center.md)</sub>
 - [`MARKDOWN_CATEGORY_INDEX.md`](../docs/MARKDOWN_CATEGORY_INDEX.md) <sub>210,275 bytes · [GitHub](https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/MARKDOWN_CATEGORY_INDEX.md)</sub>
 - [`MARKDOWN_DOCUMENTATION_CATALOG.md`](../docs/MARKDOWN_DOCUMENTATION_CATALOG.md) <sub>245,065 bytes · [GitHub](https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/MARKDOWN_DOCUMENTATION_CATALOG.md)</sub>
-- [`MARKDOWN_PRESERVATION_AND_STATUS_RULES.md`](../docs/MARKDOWN_PRESERVATION_AND_STATUS_RULES.md) <sub>3,371 bytes · [GitHub](https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/MARKDOWN_PRESERVATION_AND_STATUS_RULES.md)</sub>
+- [`MARKDOWN_PRESERVATION_AND_STATUS_RULES.md`](../MARKDOWN_PRESERVATION_AND_STATUS_RULES.md) <sub>3,371 bytes · [GitHub](https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/MARKDOWN_PRESERVATION_AND_STATUS_RULES.md)</sub>
 - [`MARKDOWN_REQUIREMENTS_AUDIT.md`](../docs/MARKDOWN_REQUIREMENTS_AUDIT.md) <sub>3,013 bytes · [GitHub](https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/MARKDOWN_REQUIREMENTS_AUDIT.md)</sub>
 - [`MARKDOWN_TO_CAPABILITY_COMPILER.md`](../docs/MARKDOWN_TO_CAPABILITY_COMPILER.md) <sub>3,255 bytes · [GitHub](https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/MARKDOWN_TO_CAPABILITY_COMPILER.md)</sub>
 - [`MARKDOWN_TO_CODE_TRACEABILITY_INVENTORY.md`](../docs/MARKDOWN_TO_CODE_TRACEABILITY_INVENTORY.md) <sub>20,263 bytes · [GitHub](https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/MARKDOWN_TO_CODE_TRACEABILITY_INVENTORY.md)</sub>
