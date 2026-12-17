@@ -117,6 +117,7 @@ label{display:grid;gap:5px;color:var(--muted);font-size:13px}input,select{backgr
     if(item.description)card.append(node("p",item.description.length>460?item.description.slice(0,457)+"…":item.description));
     if(Array.isArray(item.role_matches)&&item.role_matches.length){card.append(node("p","Potential paid-work fit: "+item.role_matches.slice(0,3).map(x=>x.title||x.role_title||x.role_id).join(" · ")));}
     const link=safeLink(item.url||item.source_url,"Open official source");if(link)card.append(link);
+    if(item.attribution)card.append(node("p",item.attribution,"fine"));
     if(item.last_checked_at)card.append(node("p","Last checked: "+item.last_checked_at,"fine"));
     return card;
   }
