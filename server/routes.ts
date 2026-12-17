@@ -928,8 +928,7 @@ export async function registerRoutes(
             payload: sql`${commandCenterRecords.payload} || jsonb_build_object(
               'occurrenceCount',
               COALESCE(NULLIF(${commandCenterRecords.payload}->>'occurrenceCount', '')::integer, 0) + 1,
-              'submittedAt', CAST(${candidate.payload.submittedAt} AS text),
-              'lastSubmittedAt', CAST(${candidate.payload.submittedAt} AS text)
+              'lastSubmittedAt', CURRENT_TIMESTAMP
             )`,
             updatedAt: new Date(),
           },
