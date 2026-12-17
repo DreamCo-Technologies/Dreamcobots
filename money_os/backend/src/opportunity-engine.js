@@ -227,7 +227,12 @@ async function writeStore(path, value) {
     const existing = await readStore(path);
     const merged = new Map(existing.opportunities.map(item => [item.id, item]));
     for (const item of value.opportunities || []) merged.set(item.id, { ...merged.get(item.id), ...item });
-    const report = { ...value, opportunities: [...merged.values()] };
+    const cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000;
+    const retained = [...merged.values()].filter(item => {
+      const timestamp = Date.parse(item.last_checked_at || item.discovered_at || '');
+      return Number.isFinite(timestamp) && timestamp >= cutoff;
+    }).sort((a, b) => Date.parse(b.last_checked_at || b.discovered_at) - Date.parse(a.last_checked_at || a.discovered_at)).slice(0, 5000);
+    const report = { ...value, opportunities: retained };
     const temp = path + '.' + randomUUID() + '.tmp';
     try {
       await writeFile(temp, JSON.stringify(report, null, 2) + '\n', { encoding: 'utf8', mode: 0o600 });
