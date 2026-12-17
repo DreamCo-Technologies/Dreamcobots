@@ -51,13 +51,13 @@ PYTHONPATH=. python -m unittest discover -s tests -p 'test_travel_savings.py' -v
 
 ## Earning-role taxonomy
 
-`money_os/config/earning_roles.catalog.json` contains 70 role archetypes spanning employment, contract/gig work, paid AI evaluation, service delivery, creator monetization, digital commerce, grants, and asset businesses. It is a role ontology, not a job board. Each role requires a current source-backed opening before Buddy can call it available; all roles start as `catalogued_not_a_live_opening` and `not_realized`. Research-only roles cannot be converted into execution permissions by a score or recommendation.
+`money_os/config/earning_roles.catalog.json` contains 95 role archetypes spanning employment, contract/gig work, paid AI evaluation, service delivery, creator monetization, digital commerce, grants, and asset businesses. It is a role ontology, not a job board. Each role requires a current source-backed opening before Buddy can call it available; all roles start as `catalogued_not_a_live_opening` and `not_realized`. Research-only roles cannot be converted into execution permissions by a score or recommendation.
 
 
 ## Runtime integration and production controls
 
 - `money_os/backend/src/opportunity-bridge.js` invokes the Python evidence engine as a bounded subprocess from the repository root. The bridge has a timeout, output cap, no shell, and no arbitrary operation execution.
-- The Node API exposes authenticated role, reviewed-resource, opportunity evaluation, travel estimate, and travel proposal endpoints. Evaluations are persisted to the configured data volume.
+- The Node API exposes authenticated role, role-match, reviewed-resource, opportunity evaluation, travel estimate, and travel proposal endpoints. Discovered opportunity records are tagged with similarity matches to the role ontology; a match is not a live job or qualification. Evaluations are persisted to the configured data volume.
 - `MONEY_OS_VERIFIED_ELIGIBILITY_TAGS` is server-side single-tenant configuration. Request callers cannot claim student, nonprofit, startup, or geography eligibility. A multi-user deployment must replace this with identity-bound verified profiles.
 - `refresh_free_resources.py` only checks URLs from the reviewed registry. It never infers card, auto-renewal, shipping, or eligibility terms from HTTP status; `terms_reviewed_at` is a separate review timestamp and expires after seven days. The registry intentionally starts empty until provider terms are reviewed.
 - The Money OS API reads only live-mode, signed Stripe settlement events from the existing DreamPayments Postgres ledger. Sales packets carry an optional `opportunityId`; the Stripe webhook copies that ID into immutable evidence. Refund webhook records are reconciled using the cumulative refunded amount per packet so refunded customers do not count as paid demand.
