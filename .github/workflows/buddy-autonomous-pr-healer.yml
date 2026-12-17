@@ -25,7 +25,7 @@ permissions:
 
 jobs:
   batch-heal:
-    if: github.event_name != 'check_suite' || github.event.check_suite.conclusion == 'failure'
+    if: github.event_name != 'check_suite' || (github.event.check_suite.conclusion == 'failure' && github.event.check_suite.head_branch != 'main')
     runs-on: ubuntu-latest
     timeout-minutes: 330
     permissions:
@@ -43,9 +43,10 @@ jobs:
             exit 1
           fi
 
-      - name: Checkout repository
+      - name: Check out trusted main implementation
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
           token: ${{ secrets.BUDDY_HEALER_TOKEN }}
           persist-credentials: false
@@ -55,11 +56,25 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install repository test dependencies
+      - name: Install trusted formatter tools
+        run: python -m pip install --disable-pip-version-check ruff black
+
+      - name: Build network-isolated test image from trusted main
+        env:
+          BUDDY_TEST_SANDBOX_IMAGE: buddy-pr-healer-test:${{ github.run_id }}
         run: |
-          python -m pip install --upgrade pip pytest ruff black
-          if [ -f requirements.txt ]; then python -m pip install -r requirements.txt; fi
-          if [ -f requirements-dev.txt ]; then python -m pip install -r requirements-dev.txt; fi
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/BuddyHealer.Dockerfile" <<'DOCKERFILE'
+          FROM python:3.11-slim
+          ENV PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1 PYTHONDONTWRITEBYTECODE=1
+          WORKDIR /opt/dreamco
+          COPY . /opt/dreamco
+          RUN python -m pip install --upgrade pip pytest && \
+              if [ -f requirements.txt ]; then python -m pip install -r requirements.txt; fi && \
+              if [ -f requirements-dev.txt ]; then python -m pip install -r requirements-dev.txt; fi
+          WORKDIR /workspace
+          DOCKERFILE
+          docker build --file "$RUNNER_TEMP/BuddyHealer.Dockerfile" --tag "$BUDDY_TEST_SANDBOX_IMAGE" .
 
       - name: Configure Git identity
         run: |
@@ -69,6 +84,7 @@ jobs:
       - name: Triage and repair isolated PR worktrees
         env:
           BUDDY_HEALER_TOKEN: ${{ secrets.BUDDY_HEALER_TOKEN }}
+          BUDDY_TEST_SANDBOX_IMAGE: buddy-pr-healer-test:${{ github.run_id }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           LIMIT="${{ inputs.max_prs || '50' }}"
