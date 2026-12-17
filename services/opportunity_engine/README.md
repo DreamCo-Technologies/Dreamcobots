@@ -19,3 +19,31 @@ python -m unittest discover -s tests -p 'test_opportunity_engine.py' -v
 ```
 
 The module does not send outreach, publish content, execute client work, sign agreements, spend money, create invoices, or initiate payouts. All external actions remain supervised and must be implemented through separately authorized adapters.
+
+
+## Free-resource zero-trap gate
+
+- `free_resource_scout.py` evaluates provider records without making network calls. Adapters must provide a reviewed `provider_id`, exact official domain, canonical HTTPS URL, explicit card/shipping/auto-renewal disclosures, eligibility tags, deadline/status, and `last_checked_at`.
+- The provider-domain registry is an allowlist, not a self-asserted hostname. Shorteners, redirect-style URLs, unreviewed domains, stale records (older than seven days), closed cohorts, and records with incomplete disclosures are hidden.
+- Eligibility is an exact all-required-tags match. When user eligibility is unknown, the gate returns no personalized results rather than assuming qualification.
+- `is_truly_free` is computed, never trusted from source data. Card-required trials, paid auto-renewals, or nonzero shipping are never labelled 100% free. A free trial is a separate category.
+- `resource_feed_sections` separates free software/API credits, card-required trials, active non-dilutive grants, and verified $0 samples. A sample is only in the $0 feed if shipping is explicitly zero and the other zero-cost checks pass.
+- The module does not independently fetch or prove that a provider page is currently live. The source adapter must perform the check and timestamp it; a timestamp older than seven days is hidden. No daily scheduler is claimed.
+
+## Travel savings and package economics
+
+- `travel.py` compares at least two quotes only when they share a `comparison_key`, have recent timestamps, direct HTTPS supplier sources, a complete explicit all-in cost breakdown, and sourced current FX conversion where needed. Unknown fees or stale quotes make a quote non-comparable.
+- All-in components include base fare, taxes, baggage, seat selection, resort/destination fees, local transit, FX spread, booking fees, and mandatory add-ons. Savings are only the difference between supplied comparable quotes, not guaranteed savings.
+- Package economics supports fixed-fee, markup-percent, and commission-percent models, estimates payment fees and net margin, and requires persona, season, supplier links, cancellation policy, and disclosures before a proposal is ready.
+- Digital itineraries, affiliate referrals, hosted bookings, and commissioned packages have separate approval gates. Hosted/commissioned bookings require verified licensing, host-agency agreement, seller-of-travel applicability, supplier terms, user approval, and separate payment authorization. Even a passed gate does not execute a booking.
+- Live fare feeds, schedule-change monitoring, reprice hooks, visa/entry checks, insurance comparisons, loyalty/points optimization, and booking integrations are not implemented by these deterministic calculation modules. They require authorized provider adapters and jurisdiction-specific verification.
+
+## Verification
+
+Run the three focused suites from the repository root:
+
+```bash
+PYTHONPATH=. python -m unittest discover -s tests -p 'test_opportunity_engine.py' -v
+PYTHONPATH=. python -m unittest discover -s tests -p 'test_free_resource_scout.py' -v
+PYTHONPATH=. python -m unittest discover -s tests -p 'test_travel_savings.py' -v
+```
