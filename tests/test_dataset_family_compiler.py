@@ -334,3 +334,15 @@ def test_refuses_symlinked_family_output_directory(tmp_path):
     with pytest.raises(ValueError, match="symlinked directory"):
         compile_families([source], output_dir, config_path=config)
     assert list(outside.iterdir()) == []
+
+
+
+def test_malformed_source_kind_is_rejected_without_crashing(tmp_path):
+    config = tmp_path / "factory.json"
+    _config(config)
+    source = tmp_path / "input.jsonl"
+    malformed = {**_row(), "source_kind": ["synthetic"]}
+    source.write_text(json.dumps(malformed) + "\\n", encoding="utf-8")
+    receipt = compile_families([source], tmp_path / "out", config_path=config)
+    assert receipt["accepted_unique_records"] == 0
+    assert receipt["rejection_reasons"]["invalid_source_kind"] == 1
