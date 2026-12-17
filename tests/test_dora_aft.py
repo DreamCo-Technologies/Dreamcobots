@@ -131,7 +131,7 @@ class DoRAAFTTests(unittest.TestCase):
 
     def test_training_requires_verified_data_binding_and_exact_training_split(self):
         unbound = strategy(bind=False)
-        with self.assertRaisesRegex(TrainingContractError, "verified dataset and record-set bindings"):
+        with self.assertRaisesRegex(TrainingContractError, "verified dataset binding and record-set binding"):
             unbound.train_step(unbound.prepare_data([record()]))
         wrong = strategy()
         wrong_row = record("wrong", dataset_id="other-training", split_id="other-split")
@@ -286,7 +286,8 @@ class DoRAAFTTests(unittest.TestCase):
             self.assertTrue((root / "evidence.jsonl").is_file())
 
     def test_checkpoint_restore_recovers_adapter_optimizer_and_step_count(self):
-        scheduler_factory = lambda optimizer: torch.optim.lr_scheduler.StepLR(optimizer, step_size=1, gamma=0.5)
+        def scheduler_factory(optimizer):
+            return torch.optim.lr_scheduler.StepLR(optimizer, step_size=1, gamma=0.5)
         trainer = strategy(scheduler_factory=scheduler_factory)
         trainer.train_step(trainer.prepare_data([record()]))
         expected = {name: {key: value.clone() for key, value in state.items()} for name, state in __import__(
