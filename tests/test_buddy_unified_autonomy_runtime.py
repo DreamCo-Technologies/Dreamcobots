@@ -104,8 +104,11 @@ class SwarmTests(unittest.TestCase):
         handoff = self.room.delegate(self.created["room_id"], owner_id=self.owner,
                                      from_bot="chief-of-staff", to_bot="code-fixer",
                                      capability="code.fix", task={"issue": 42})
+        self.room.claim_handoff(self.created["room_id"], handoff["handoff_id"],
+                                owner_id=self.owner, bot_id="code-fixer")
         result = self.room.complete_handoff(self.created["room_id"], handoff["handoff_id"],
-                                            owner_id=self.owner, artifact={"passed": True},
+                                            owner_id=self.owner, bot_id="code-fixer",
+                                            artifact={"passed": True},
                                             evidence_ref="sha256:" + "a" * 64)
         self.assertEqual(result["status"], "verified")
         self.assertEqual(len(result["artifact"]["sha256"]), 64)
@@ -114,10 +117,12 @@ class SwarmTests(unittest.TestCase):
         handoff = self.room.delegate(self.created["room_id"], owner_id=self.owner,
                                      from_bot="chief-of-staff", to_bot="qa",
                                      capability="test.run", task={"suite": "unit"})
+        self.room.claim_handoff(self.created["room_id"], handoff["handoff_id"],
+                                owner_id=self.owner, bot_id="qa")
         with self.assertRaises(SwarmBlocked):
             self.room.complete_handoff(self.created["room_id"], handoff["handoff_id"],
-                                       owner_id=self.owner, artifact={"passed": False},
-                                       evidence_ref="untrusted")
+                                       owner_id=self.owner, bot_id="qa",
+                                       artifact={"passed": False}, evidence_ref="untrusted")
         self.assertEqual(self.room.inspect(self.created["room_id"], owner_id=self.owner)["handoffs"][0]["status"], "rejected")
 
     def test_cannot_delegate_unknown_capability_or_cross_tenant(self):
