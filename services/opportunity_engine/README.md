@@ -28,7 +28,7 @@ The module does not send outreach, publish content, execute client work, sign ag
 - Eligibility is an exact all-required-tags match. When user eligibility is unknown, the gate returns no personalized results rather than assuming qualification.
 - `is_truly_free` is computed, never trusted from source data. Card-required trials, paid auto-renewals, or nonzero shipping are never labelled 100% free. A free trial is a separate category.
 - `resource_feed_sections` separates free software/API credits, card-required trials, active non-dilutive grants, and verified $0 samples. A sample is only in the $0 feed if shipping is explicitly zero and the other zero-cost checks pass.
-- The module does not independently fetch or prove that a provider page is currently live. The source adapter must perform the check and timestamp it; a timestamp older than seven days is hidden. No daily scheduler is claimed.
+- The resolver independently checks the official information page, actual API endpoint when provided, and terms page. The built-in Money OS worker refreshes the reviewed registry daily under a PostgreSQL lease; a timestamp older than seven days is hidden.
 
 ## Travel savings and package economics
 
@@ -63,7 +63,7 @@ PYTHONPATH=. python -m unittest discover -s tests -p 'test_travel_savings.py' -v
 - The Money OS API reads only live-mode, signed Stripe `payment_intent.succeeded` settlement events from the existing DreamPayments Postgres ledger. A restricted read-only Stripe key audits that the exact configured webhook endpoint subscribes to both `payment_intent.succeeded` and `charge.refunded`; unresolved live reconciliation exceptions block readiness. Sales packets carry an optional `opportunityId`; the Stripe webhook copies that ID into immutable evidence. Refund webhook records are reconciled using the cumulative refunded amount per packet so refunded customers do not count as paid demand.
 - A sale preview is forwarded to the existing owner-authenticated DreamPayments preview endpoint. It creates only a pending preview; payment-link creation still requires the existing digest-bound owner approval. Money OS does not create a payment link, charge a customer, issue refunds, or alter payout destinations.
 - Configure Stripe webhook subscriptions for `payment_intent.succeeded` and `charge.refunded` (plus existing checkout/invoice events) and apply both `migrations/20261130_sales_processing.sql` and `migrations/20261217_sales_action_reconciliation_exceptions.sql`. Sandbox events are deliberately excluded from realized revenue.
-- Production `/ready` fails closed unless auth, a persistent writable volume, the worker, enabled credentialed discovery sources, Python bridge, DreamPayments ledger tables, and at least one currently reviewed free-resource record are available. Live travel supplier adapters remain an explicit blocker; caller-supplied travel quotes are labeled estimates only.
+- Production `/ready` fails closed unless auth, a persistent writable volume, the worker lease, approved discovery sources, a verified eligibility profile, Python bridge, Buddy session proxy, DreamPayments ledger and live webhook configuration, and at least one currently verified commercially usable $0 resource are available. Duffel flight search is a separate fare-only integration; hotels, transfers, insurance, loyalty, all-in repricing, and hosted-booking legal checks remain blockers.
 
 ### API routes
 
