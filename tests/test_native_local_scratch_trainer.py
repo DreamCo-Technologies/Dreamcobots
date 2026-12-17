@@ -74,8 +74,8 @@ def noncanonical_45m_test_fixture():
             "cross_division_mixing": False,
         },
         "dataset": {
-            "manifest_path": "data/clean_room/authorization_manifest.json",
-            "division_scope": "DIV-01-DREAMFINANCE",
+            "manifest_path": "data/test_fixtures/noncanonical_45m/authorization_manifest.json",
+            "division_scope": "DIV-TEST-NONCANONICAL-45M",
             "required_splits": ["train", "validation", "holdout"],
             "holdout_used_for_training": False,
             "rights_review_required": True,
@@ -94,6 +94,7 @@ def noncanonical_45m_test_fixture():
             "independent_full_weights": True,
             "shared_trainable_weights": False,
             "adapter_only_is_not_compliant": True,
+            "test_fixture_only": True,
         },
     }
 
