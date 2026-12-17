@@ -1,0 +1,136 @@
+import type { Express, Request, Response } from "express";
+import { rateLimit } from "express-rate-limit";
+import { resolve } from "node:path";
+import { getAuthenticatedOAuthIdentity, isSameOriginRequest } from "./oauth-login";
+
+const moneyOsRateLimit = rateLimit({
+  windowMs: 60_000,
+  limit: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Money OS request limit reached. Try again shortly." },
+});
+
+function allowedOwner(request: Request): boolean {
+  const identity = getAuthenticatedOAuthIdentity(request);
+  if (!identity?.email) return false;
+  const allowed = (process.env.MONEY_OS_OWNER_EMAILS || "")
+    .split(",")
+    .map(value => value.trim().toLowerCase())
+    .filter(Boolean);
+  return allowed.length > 0 && allowed.includes(identity.email.toLowerCase());
+}
+
+function sameOriginBrowserRequest(request: Request): boolean {
+  const fetchSite = request.get("sec-fetch-site");
+  if (fetchSite) return fetchSite === "same-origin";
+  if (isSameOriginRequest(request)) return true;
+  const referer = request.get("referer");
+  const host = request.get("host");
+  if (!referer || !host) return false;
+  try { return new URL(referer).host.toLowerCase() === host.toLowerCase(); }
+  catch { return false; }
+}
+
+function requireMoneyOsOwner(request: Request, response: Response, requireSameOrigin = true): boolean {
+  if (!getAuthenticatedOAuthIdentity(request)) {
+    response.status(401).json({ error: "Sign in with your DreamCo account to access Money OS." });
+    return false;
+  }
+  if (!allowedOwner(request)) {
+    response.status(403).json({ error: "This account is not on the configured Money OS owner allowlist." });
+    return false;
+  }
+  if (requireSameOrigin && !sameOriginBrowserRequest(request)) {
+    response.status(403).json({ error: "Cross-origin Money OS requests are not permitted." });
+    return false;
+  }
+  return true;
+}
+
+function moneyOsTarget(path: string): { url: URL; token: string } | null {
+  const baseValue = process.env.MONEY_OS_INTERNAL_BASE_URL;
+  const token = process.env.MONEY_OS_INTERNAL_API_TOKEN;
+  if (!baseValue || !token || Buffer.byteLength(token, "utf8") < 32) return null;
+  try {
+    const base = new URL(baseValue);
+    if (base.username || base.password || base.search || base.hash || base.pathname !== "/") return null;
+    if (process.env.NODE_ENV === "production" && base.protocol !== "https:") return null;
+    if (base.protocol !== "https:" && !(base.protocol === "http:" && ["localhost", "127.0.0.1"].includes(base.hostname))) return null;
+    return { url: new URL(path, base.origin), token };
+  } catch { return null; }
+}
+
+async function forwardMoneyOs(request: Request, response: Response, path: string, method: "GET" | "POST"): Promise<void> {
+  const target = moneyOsTarget(path);
+  if (!target) {
+    response.status(503).json({ error: "Money OS internal service connection is not configured." });
+    return;
+  }
+  try {
+    const upstream = await fetch(target.url, {
+      method,
+      redirect: "error",
+      headers: {
+        authorization: "Bearer " + target.token,
+        accept: "application/json",
+        ...(method === "POST" ? { "content-type": "application/json" } : {}),
+      },
+      body: method === "POST" ? JSON.stringify(request.body || {}) : undefined,
+      signal: AbortSignal.timeout(35_000),
+    });
+    const payload = await upstream.json().catch(() => ({ error: "Money OS returned an invalid response." }));
+    response.set("Cache-Control", "no-store");
+    response.status(upstream.status).json(payload);
+  } catch {
+    response.status(502).json({ error: "Money OS internal service could not be reached." });
+  }
+}
+
+export function registerMoneyOsProxyRoutes(app: Express): void {
+  app.get("/money-os", (request, response) => {
+    if (!getAuthenticatedOAuthIdentity(request)) {
+      response.redirect("/api/auth/google/start");
+      return;
+    }
+    if (!allowedOwner(request)) {
+      response.status(403).send("This account is not on the configured Money OS owner allowlist.");
+      return;
+    }
+    response.set("Cache-Control", "no-store");
+    response.sendFile(resolve(process.cwd(), "money_os/dashboard.html"));
+  });
+
+  const get = (route: string, upstream: (request: Request) => string) => {
+    app.get(route, moneyOsRateLimit, async (request, response) => {
+      if (!requireMoneyOsOwner(request, response)) return;
+      await forwardMoneyOs(request, response, upstream(request), "GET");
+    });
+  };
+  const post = (route: string, upstream: string) => {
+    app.post(route, moneyOsRateLimit, async (request, response) => {
+      if (!requireMoneyOsOwner(request, response)) return;
+      await forwardMoneyOs(request, response, upstream, "POST");
+    });
+  };
+
+  get("/api/money-os/health", () => "/health");
+  get("/api/money-os/ready", () => "/ready");
+  get("/api/money-os/opportunities", request => {
+    const limit = Math.max(1, Math.min(200, Number(request.query.limit) || 100));
+    return "/api/opportunities?limit=" + limit;
+  });
+  get("/api/money-os/opportunities/evaluated", () => "/api/opportunities/evaluated");
+  get("/api/money-os/opportunities/:ideaId/revenue", request => "/api/opportunities/" + encodeURIComponent(request.params.ideaId) + "/revenue");
+  get("/api/money-os/resources", () => "/api/resources");
+  get("/api/money-os/roles", () => "/api/roles");
+  get("/api/money-os/travel/flights/offers/:offerId/refresh", request => "/api/travel/flights/offers/" + encodeURIComponent(request.params.offerId) + "/refresh");
+
+  post("/api/money-os/run", "/api/run");
+  post("/api/money-os/opportunities/evaluate", "/api/opportunities/evaluate");
+  post("/api/money-os/opportunities/:ideaId/sales-preview", "/api/opportunities/" + ":ideaId" + "/sales-preview");
+  post("/api/money-os/roles/match", "/api/roles/match");
+  post("/api/money-os/travel/flights/search", "/api/travel/flights/search");
+  post("/api/money-os/travel/compare", "/api/travel/compare");
+  post("/api/money-os/travel/proposals", "/api/travel/proposals");
+}
