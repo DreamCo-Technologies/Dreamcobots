@@ -1,0 +1,329 @@
+import type { Express, Request, Response } from "express";
+import { createCipheriv, createDecipheriv, createHash, createPublicKey, randomBytes, verify } from "node:crypto";
+import { pool } from "./db";
+import { getAuthenticatedOAuthIdentity, isSameOriginRequest } from "./oauth-login";
+import { rateLimit } from "express-rate-limit";
+
+const GMAIL_SCOPES = [
+  "https://www.googleapis.com/auth/gmail.readonly",
+  "https://www.googleapis.com/auth/gmail.modify",
+  "https://www.googleapis.com/auth/gmail.compose",
+] as const;
+const GOOGLE_ISSUERS = new Set(["accounts.google.com", "https://accounts.google.com"]);
+const MAX_PUSH_BYTES = 64 * 1024;
+const MAX_JWKS_AGE_MS = 60 * 60 * 1000;
+const stateLimit = rateLimit({ windowMs: 60_000, limit: 10, standardHeaders: true, legacyHeaders: false });
+const callbackLimit = rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: true, legacyHeaders: false });
+const pushLimit = rateLimit({ windowMs: 60_000, limit: 600, standardHeaders: true, legacyHeaders: false });
+
+type GoogleJwk = { kid?: string; kty?: string; alg?: string; use?: string; n?: string; e?: string };
+type GoogleClaims = { iss?: string; aud?: string | string[]; sub?: string; email?: string; email_verified?: boolean; exp?: number; iat?: number };
+type TokenResponse = { access_token?: string; refresh_token?: string; expires_in?: number; scope?: string; token_type?: string; error?: string };
+
+let jwksCache: { expiresAt: number; keys: GoogleJwk[] } | undefined;
+
+function requiredEnv(name: string): string {
+  const value = process.env[name]?.trim();
+  if (!value) throw new Error(`${name} is not configured`);
+  return value;
+}
+
+function encryptionKey(): Buffer {
+  const encoded = requiredEnv("BUDDY_GMAIL_TOKEN_ENCRYPTION_KEY");
+  if (!/^[A-Za-z0-9_-]{43}$/.test(encoded)) throw new Error("Gmail token encryption key must be 32-byte base64url");
+  const key = Buffer.from(encoded, "base64url");
+  if (key.length !== 32) throw new Error("Gmail token encryption key must decode to 32 bytes");
+  return key;
+}
+
+function encryptRefreshToken(ownerId: string, refreshToken: string) {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", encryptionKey(), iv);
+  cipher.setAAD(Buffer.from(ownerId, "utf8"));
+  const ciphertext = Buffer.concat([cipher.update(refreshToken, "utf8"), cipher.final()]);
+  return { ciphertext: ciphertext.toString("base64url"), iv: iv.toString("base64url"), tag: cipher.getAuthTag().toString("base64url") };
+}
+
+function decryptRefreshToken(ownerId: string, row: { refresh_token_ciphertext: string; refresh_token_iv: string; refresh_token_tag: string }): string {
+  const decipher = createDecipheriv("aes-256-gcm", encryptionKey(), Buffer.from(row.refresh_token_iv, "base64url"));
+  decipher.setAAD(Buffer.from(ownerId, "utf8"));
+  decipher.setAuthTag(Buffer.from(row.refresh_token_tag, "base64url"));
+  return Buffer.concat([
+    decipher.update(Buffer.from(row.refresh_token_ciphertext, "base64url")),
+    decipher.final(),
+  ]).toString("utf8");
+}
+
+function callbackUrl(): string {
+  const configured = new URL(requiredEnv("BUDDY_GMAIL_REDIRECT_URI"));
+  if (configured.protocol !== "https:" && process.env.NODE_ENV === "production") throw new Error("Gmail OAuth redirect URI must use HTTPS in production");
+  if (!configured.pathname.endsWith("/api/integrations/gmail/oauth/callback")) throw new Error("Gmail OAuth redirect URI path must match the registered callback route");
+  return configured.toString();
+}
+
+function safeOwnerId(value: string): string {
+  if (!/^oauth_[a-f0-9]{48}$/.test(value)) throw new Error("invalid authenticated owner identifier");
+  return value;
+}
+
+async function withOwner<T>(ownerId: string, fn: (client: import("pg").PoolClient) => Promise<T>): Promise<T> {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("SELECT set_config('app.owner_id', $1, true)", [safeOwnerId(ownerId)]);
+    const result = await fn(client);
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => undefined);
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+async function exchangeCode(code: string): Promise<TokenResponse> {
+  const body = new URLSearchParams({
+    code, client_id: requiredEnv("BUDDY_GMAIL_CLIENT_ID"),
+    client_secret: requiredEnv("BUDDY_GMAIL_CLIENT_SECRET"),
+    redirect_uri: callbackUrl(), grant_type: "authorization_code",
+  });
+  const response = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body,
+    signal: AbortSignal.timeout(15_000),
+  });
+  const data = await response.json().catch(() => ({})) as TokenResponse;
+  if (!response.ok || data.token_type?.toLowerCase() !== "bearer" || !data.access_token) {
+    throw new Error("Google did not complete the Gmail OAuth token exchange");
+  }
+  return data;
+}
+
+async function fetchGmailProfile(accessToken: string): Promise<{ emailAddress: string; historyId?: string }> {
+  const response = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/profile", {
+    headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" },
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) throw new Error("Unable to verify the connected Gmail mailbox");
+  const value = await response.json() as { emailAddress?: string; historyId?: string };
+  if (!value.emailAddress || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.emailAddress)) throw new Error("Google returned an invalid Gmail address");
+  return { emailAddress: value.emailAddress, historyId: value.historyId };
+}
+
+async function loadGoogleJwks(): Promise<GoogleJwk[]> {
+  if (jwksCache && jwksCache.expiresAt > Date.now()) return jwksCache.keys;
+  const response = await fetch("https://www.googleapis.com/oauth2/v3/certs", {
+    headers: { Accept: "application/json" }, signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) throw new Error("Google signing-key service unavailable");
+  const payload = await response.json() as { keys?: GoogleJwk[] };
+  if (!Array.isArray(payload.keys) || payload.keys.length === 0) throw new Error("Google signing keys are invalid");
+  jwksCache = { keys: payload.keys, expiresAt: Date.now() + MAX_JWKS_AGE_MS };
+  return payload.keys;
+}
+
+function decodeJwtPart(part: string): Record<string, unknown> {
+  const parsed: unknown = JSON.parse(Buffer.from(part, "base64url").toString("utf8"));
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Malformed JWT");
+  return parsed as Record<string, unknown>;
+}
+
+async function verifyGooglePushJwt(token: string): Promise<GoogleClaims> {
+  if (token.length > 12_000) throw new Error("Push token too large");
+  const pieces = token.split(".");
+  if (pieces.length !== 3) throw new Error("Malformed Google push token");
+  const header = decodeJwtPart(pieces[0]);
+  const claims = decodeJwtPart(pieces[1]) as GoogleClaims;
+  if (header.alg !== "RS256" || typeof header.kid !== "string") throw new Error("Unsupported push-token signature");
+  const jwk = (await loadGoogleJwks()).find((key) => key.kid === header.kid && key.kty === "RSA" && (!key.alg || key.alg === "RS256"));
+  if (!jwk) throw new Error("Unknown Google signing key");
+  const signature = Buffer.from(pieces[2], "base64url");
+  const signed = Buffer.from(`${pieces[0]}.${pieces[1]}`);
+  if (!verify("RSA-SHA256", signed, createPublicKey({ key: jwk as JsonWebKey, format: "jwk" }), signature)) throw new Error("Google push-token signature is invalid");
+  const audience = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+  const now = Math.floor(Date.now() / 1000);
+  const expectedEmail = requiredEnv("BUDDY_GMAIL_PUBSUB_SERVICE_ACCOUNT_EMAIL").toLowerCase();
+  if (!claims.iss || !GOOGLE_ISSUERS.has(claims.iss) ||
+      !audience.includes(requiredEnv("BUDDY_GMAIL_PUBSUB_AUDIENCE")) ||
+      claims.email?.toLowerCase() !== expectedEmail || claims.email_verified !== true ||
+      !Number.isInteger(claims.exp) || !Number.isInteger(claims.iat) ||
+      (claims.exp as number) <= now || (claims.iat as number) > now + 30 ||
+      now - (claims.iat as number) > 3600) {
+    throw new Error("Google push-token claims failed audience, identity, or time validation");
+  }
+  return claims;
+}
+
+function bearerToken(request: Request): string | undefined {
+  const header = request.header("authorization") ?? "";
+  const match = /^Bearer ([A-Za-z0-9._~-]+)$/.exec(header);
+  return match?.[1];
+}
+
+export function registerGmailOAuthRoutes(app: Express): void {
+  app.post("/api/integrations/gmail/oauth/start", stateLimit, async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store, private");
+    if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required" });
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Authentication required" });
+    try {
+      const state = randomBytes(32).toString("base64url");
+      const stateHash = createHash("sha256").update(state).digest("hex");
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+      await pool.query(
+        "INSERT INTO gmail_oauth_states (state_sha256, owner_id, expires_at) VALUES ($1, $2, $3)",
+        [stateHash, safeOwnerId(identity.ownerId), expiresAt],
+      );
+      const params = new URLSearchParams({
+        client_id: requiredEnv("BUDDY_GMAIL_CLIENT_ID"),
+        redirect_uri: callbackUrl(),
+        response_type: "code",
+        scope: GMAIL_SCOPES.join(" "),
+        access_type: "offline",
+        prompt: "consent",
+        include_granted_scopes: "false",
+        state,
+      });
+      return res.json({ authorizationUrl: `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`, expiresInSeconds: 600, scopes: GMAIL_SCOPES, sendPermissionRequested: false });
+    } catch {
+      return res.status(503).json({ error: "Gmail OAuth is not configured or temporarily unavailable." });
+    }
+  });
+
+  app.get("/api/integrations/gmail/oauth/callback", callbackLimit, async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store, private");
+    const state = typeof req.query.state === "string" ? req.query.state : "";
+    const code = typeof req.query.code === "string" ? req.query.code : "";
+    if (!state || state.length > 256 || !code || code.length > 4096 || req.query.error) return res.status(400).send("Gmail connection was not completed. Return to Buddy and try again.");
+    try {
+      const stateHash = createHash("sha256").update(state).digest("hex");
+      const consumed = await pool.query<{ owner_id: string; expires_at: Date }>(
+        "DELETE FROM gmail_oauth_states WHERE state_sha256 = $1 AND expires_at > NOW() RETURNING owner_id, expires_at",
+        [stateHash],
+      );
+      const ownerId = consumed.rows[0]?.owner_id;
+      if (!ownerId) return res.status(400).send("Gmail connection state expired or was already used.");
+      safeOwnerId(ownerId);
+      const tokens = await exchangeCode(code);
+      if (!tokens.refresh_token) throw new Error("Google did not issue an offline refresh token");
+      const granted = new Set((tokens.scope ?? "").split(/\s+/).filter(Boolean));
+      if (!GMAIL_SCOPES.every((scope) => granted.has(scope))) throw new Error("Google did not grant the complete requested Gmail scope set");
+      const profile = await fetchGmailProfile(tokens.access_token!);
+      const encrypted = encryptRefreshToken(ownerId, tokens.refresh_token);
+      await withOwner(ownerId, async (client) => {
+        await client.query(
+          `INSERT INTO gmail_connections
+            (owner_id, gmail_email, refresh_token_ciphertext, refresh_token_iv, refresh_token_tag, granted_scopes, history_id, status, connected_at, updated_at)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,'connected',NOW(),NOW())
+           ON CONFLICT (owner_id) DO UPDATE SET
+             gmail_email=EXCLUDED.gmail_email,
+             refresh_token_ciphertext=EXCLUDED.refresh_token_ciphertext,
+             refresh_token_iv=EXCLUDED.refresh_token_iv,
+             refresh_token_tag=EXCLUDED.refresh_token_tag,
+             granted_scopes=EXCLUDED.granted_scopes,
+             history_id=EXCLUDED.history_id,
+             status='connected', connected_at=NOW(), updated_at=NOW()`,
+          [ownerId, profile.emailAddress.toLowerCase(), encrypted.ciphertext, encrypted.iv, encrypted.tag, [...granted], profile.historyId ?? null],
+        );
+      });
+      return res.redirect("/buddy-command-center.html?gmail=connected");
+    } catch {
+      return res.redirect("/buddy-command-center.html?gmail=connection_failed");
+    }
+  });
+
+  app.get("/api/integrations/gmail/connection", async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store, private");
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Authentication required" });
+    try {
+      const result = await withOwner(identity.ownerId, (client) => client.query(
+        "SELECT gmail_email, granted_scopes, status, connected_at, history_id, watch_expiration FROM gmail_connections WHERE owner_id=$1",
+        [identity.ownerId],
+      ));
+      const row = result.rows[0];
+      return res.json({ connected: Boolean(row && row.status === "connected"), connection: row ? { email: row.gmail_email, scopes: row.granted_scopes, status: row.status, connectedAt: row.connected_at, historyCursorPresent: Boolean(row.history_id), watchExpiration: row.watch_expiration } : null, sendPermissionRequested: false });
+    } catch {
+      return res.status(503).json({ error: "Gmail connection status is unavailable." });
+    }
+  });
+
+  app.delete("/api/integrations/gmail/connection", async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store, private");
+    if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required" });
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Authentication required" });
+    try {
+      await withOwner(identity.ownerId, async (client) => {
+        await client.query("DELETE FROM gmail_connections WHERE owner_id=$1", [identity.ownerId]);
+        await client.query("DELETE FROM gmail_pubsub_events WHERE owner_id=$1", [identity.ownerId]);
+      });
+      return res.status(204).end();
+    } catch {
+      return res.status(503).json({ error: "Gmail disconnection could not be completed." });
+    }
+  });
+
+  app.post("/api/integrations/gmail/pubsub", pushLimit, async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store");
+    const rawLength = Number(req.header("content-length") ?? 0);
+    if (rawLength > MAX_PUSH_BYTES) return res.status(413).json({ error: "Payload too large" });
+    try {
+      const token = bearerToken(req);
+      if (!token) return res.status(401).json({ error: "Google Pub/Sub bearer token required" });
+      await verifyGooglePushJwt(token);
+      const body = req.body as { subscription?: unknown; message?: { messageId?: unknown; data?: unknown; publishTime?: unknown } };
+      const expectedSubscription = requiredEnv("BUDDY_GMAIL_PUBSUB_SUBSCRIPTION");
+      if (body.subscription !== expectedSubscription) return res.status(403).json({ error: "Unexpected Pub/Sub subscription" });
+      const message = body.message;
+      if (!message || typeof message.messageId !== "string" || !/^[A-Za-z0-9_-]{1,256}$/.test(message.messageId) ||
+          typeof message.data !== "string" || message.data.length > 12_000) return res.status(400).json({ error: "Invalid Pub/Sub message" });
+      const decoded = JSON.parse(Buffer.from(message.data, "base64").toString("utf8")) as { emailAddress?: unknown; historyId?: unknown };
+      if (typeof decoded.emailAddress !== "string" || decoded.emailAddress.length > 320 ||
+          typeof decoded.historyId !== "string" || !/^\d{1,30}$/.test(decoded.historyId)) return res.status(400).json({ error: "Invalid Gmail notification" });
+      const result = await pool.query(
+        `INSERT INTO gmail_pubsub_events (owner_id, message_id, gmail_email, history_id, publish_time, status)
+         SELECT owner_id, $1, gmail_email, $3, NULLIF($4,'')::timestamptz, 'pending'
+         FROM gmail_connections WHERE gmail_email=$2 AND status='connected'
+         ON CONFLICT (message_id) DO NOTHING RETURNING message_id`,
+        [message.messageId, decoded.emailAddress.toLowerCase(), decoded.historyId, typeof message.publishTime === "string" ? message.publishTime : ""],
+      );
+      if (result.rowCount === 0) {
+        const exists = await pool.query("SELECT 1 FROM gmail_pubsub_events WHERE message_id=$1", [message.messageId]);
+        if (exists.rowCount === 0) return res.status(202).json({ accepted: false, reason: "No active owner connection for mailbox" });
+      }
+      return res.status(204).end();
+    } catch {
+      return res.status(401).json({ error: "Pub/Sub request could not be authenticated or validated." });
+    }
+  });
+}
+
+/** Worker-only credential access. Never expose refresh tokens to browser routes or logs. */
+export async function getGmailAccessTokenForWorker(ownerId: string): Promise<string> {
+  const row = await withOwner(ownerId, async (client) => {
+    const result = await client.query(
+      "SELECT refresh_token_ciphertext, refresh_token_iv, refresh_token_tag, granted_scopes FROM gmail_connections WHERE owner_id=$1 AND status='connected' FOR UPDATE",
+      [safeOwnerId(ownerId)],
+    );
+    const connection = result.rows[0];
+    if (!connection) throw new Error("Gmail connection is not active");
+    return connection;
+  });
+  const granted = new Set(row.granted_scopes as string[]);
+  if (!GMAIL_SCOPES.every((scope) => granted.has(scope))) throw new Error("Required Gmail scopes are missing");
+  const refreshToken = decryptRefreshToken(ownerId, row);
+  const body = new URLSearchParams({
+    client_id: requiredEnv("BUDDY_GMAIL_CLIENT_ID"),
+    client_secret: requiredEnv("BUDDY_GMAIL_CLIENT_SECRET"),
+    refresh_token: refreshToken,
+    grant_type: "refresh_token",
+  });
+  const response = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body,
+    signal: AbortSignal.timeout(15_000),
+  });
+  const tokens = await response.json().catch(() => ({})) as TokenResponse;
+  if (!response.ok || !tokens.access_token || tokens.token_type?.toLowerCase() !== "bearer") throw new Error("Gmail access-token refresh failed");
+  return tokens.access_token;
+}
