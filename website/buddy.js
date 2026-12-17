@@ -340,7 +340,9 @@
   async function routePrompt(objective) {
     const fallback = localRoute(objective);
     const staticPreview = location.hostname.endsWith('github.io') || location.hostname.endsWith('vercel.app') || location.port === '8765';
-    if (!location.protocol.startsWith('http') || staticPreview) return fallback;
+    if (!location.protocol.startsWith('http') || staticPreview) {
+      return { ...fallback, previewOnly: true, providerCallExecuted: false };
+    }
     try {
       const response = await fetch('/api/buddy/route-capability', {
         method: 'POST',
@@ -471,6 +473,26 @@
     const specialistName = document.createElement('strong');
     specialistName.textContent = `Buddy with ${selected.name}`;
     heading.append(specialistEmoji, specialistName);
+
+    if (result.previewOnly) {
+      specialistName.textContent = 'Buddy · Pages preview';
+      const previewLead = document.createElement('p');
+      previewLead.textContent = 'I can help you test the interface, specialist matching, and local task packet flow here.';
+      const previewBoundary = document.createElement('p');
+      previewBoundary.className = 'buddy-preview-boundary';
+      previewBoundary.textContent = 'This GitHub Pages preview does not run a language model, call a provider, execute repository work, or access your accounts. The response below is a local routing preview—not an AI-generated answer.';
+      const previewPlan = document.createElement('ol');
+      previewPlan.className = 'buddy-plan-list';
+      planSteps(mode).forEach((step) => {
+        const item = document.createElement('li');
+        item.textContent = step;
+        previewPlan.append(item);
+      });
+      bubble.append(heading, previewLead, previewBoundary, previewPlan);
+      row.append(avatar, bubble);
+      thread.append(row);
+      return;
+    }
 
     const lead = document.createElement('p');
     lead.textContent = responseLead(mode, result.communicationPlan);
@@ -762,7 +784,9 @@
     const selectedName = result.selected?.name || result.selected?.display_name || 'the best available specialist';
     if (currentTaskId) updateCurrentTask(currentTaskId, { status: 'ready_for_review', specialist: selectedName });
     activeSlug = result.selected?.slug || activeSlug;
-    routeStatus.textContent = `Routed through ${selectedName} in ${modelMode === 'free' ? 'free' : 'premium-requested'} mode.`;
+    routeStatus.textContent = result.previewOnly
+      ? 'Pages preview only · no model/provider call · no backend execution.'
+      : `Capability route prepared through ${selectedName}. This is a routing plan, not proof that a model or tool executed.`;
     sendButton.disabled = false;
     sendButton.textContent = 'Send';
     premiumApproval.checked = false;
