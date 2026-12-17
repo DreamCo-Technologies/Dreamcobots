@@ -288,6 +288,7 @@ class DoRAAFTTests(unittest.TestCase):
     def test_checkpoint_restore_recovers_adapter_optimizer_and_step_count(self):
         def scheduler_factory(optimizer):
             return torch.optim.lr_scheduler.StepLR(optimizer, step_size=1, gamma=0.5)
+
         trainer = strategy(scheduler_factory=scheduler_factory)
         trainer.train_step(trainer.prepare_data([record()]))
         expected = {name: {key: value.clone() for key, value in state.items()} for name, state in __import__(
