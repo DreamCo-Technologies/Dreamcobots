@@ -4,7 +4,7 @@
 
 ## User controls
 
-The Model Lab supports six strategies: automatic quality/efficiency, open-weight/self-host discovery, frontier, Buddy-native, custom model/provider, and model council. Preferences include provider allowlist hints, exact catalogued model ID, tier, quality/cost/latency/privacy weights, minimum quality, maximum cost, candidate count, and owner-only discovery.
+The Model Lab supports seven strategies: automatic quality/efficiency, verified open-source only, open-weight/self-host discovery, frontier, Buddy-native, custom model/provider, and model council. Preferences include provider allowlist hints, exact catalogued model ID, tier, quality/cost/latency/privacy weights, minimum quality floor, per-request maximum cost ceiling, candidate count, and owner-only discovery. The verified open-source shortlist is empty unless the exact catalog entry has both openSource=true and licenseVerified=true; provider-family names never qualify.
 
 An exact custom model/provider selection never causes an arbitrary URL to be contacted. It must match the catalog and separately pass connector, model allowlist, capability, privacy, quality, and paid-approval checks. Open-weight is not equivalent to open-source; license, commercial, redistribution, hosting, and data terms require exact-model verification.
 
@@ -23,7 +23,7 @@ The preference record is not an execution authorization. Runtime execution must 
 
 ## Remaining runtime integration gate
 
-The repository has multiple provider execution surfaces, including OpenAI-compatible and native Anthropic/Gemini adapters plus Ollama in a specialized facade. This PR does not claim those separate callers all consume the saved preferences. Before describing routing as end-to-end production enabled:
+The repository has multiple provider execution surfaces, including OpenAI-compatible and native Anthropic/Gemini adapters plus Ollama in a specialized facade. The primary one-shot and streaming Buddy conversation routes in server/routes.ts currently call the fixed OpenAI client directly (the one-shot route pins gpt-4.1-mini). They do not yet consume the saved preferences. This is a production-blocking integration gap, not a completed feature. Before describing routing as end-to-end production enabled:
 
 1. Route every model invocation through one shared server-side policy/dispatch contract; direct adapter calls must be denied unless supplied a validated policy decision.
 2. Bind the authenticated owner preference to the task envelope and propagate it to every provider adapter and all 120 independent model targets.
