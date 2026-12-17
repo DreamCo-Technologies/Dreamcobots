@@ -57,3 +57,26 @@ test('model routing preferences persist through the authenticated owner-scoped A
   assert.match(script, /Routing preferences saved privately to your Buddy account/);
   assert.match(script, /Paid approval is still required separately/);
 });
+
+
+test('users can select all six routing strategies and exact custom model filters', () => {
+  for (const id of ['model-route-strategy', 'model-route-providers', 'model-route-custom-model']) {
+    assert.ok(html.includes('id="' + id + '"'), 'missing ' + id);
+    assert.ok(script.includes("byId('" + id + "')"), 'unbound ' + id);
+  }
+  for (const strategy of ['auto', 'open_weight', 'frontier', 'buddy', 'custom', 'council']) {
+    assert.ok(html.includes('value="' + strategy + '"'), 'missing strategy ' + strategy);
+    assert.ok(script.includes(strategy), 'strategy is not handled: ' + strategy);
+  }
+  assert.match(html, /Open-weight is not the same as open-source/);
+  assert.match(html, /Must match a catalogued model exactly/);
+  assert.match(script, /license review required/);
+  assert.match(script, /no provider has been called/);
+});
+
+test('model preference hydration is async and uses same-origin authenticated requests', () => {
+  assert.match(script, /async function hydrateBackendConnectionState/);
+  assert.match(script, /async function hydrateModelPreferences/);
+  assert.match(script, /async function saveModelPreferences/);
+  assert.match(script, /credentials: 'same-origin'/);
+});
