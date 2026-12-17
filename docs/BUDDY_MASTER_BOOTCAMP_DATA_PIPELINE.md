@@ -46,13 +46,23 @@ and provenance before committing curated datasets or starting training.
 
 
 ## Release decision fields
-The compile receipt includes a `dataset_release_status`, `holdout_status`,
-`quality_checks`, and `known_gaps`. A successful compile is not a training
-release. The current pipeline explicitly reports semantic near-duplicate
-analysis, PII/secret scanning, target coverage, and train/validation/test
-partitioning as incomplete until those checks are implemented and evidenced.
-Legal records additionally require ISO `verified_as_of` and `review_due_at`
-dates in the source registry; overdue or undated legal records are quarantined.
+The compile receipt includes a dataset release status, holdout status, quality
+checks, split manifest, and known gaps. The compiler now performs exact
+content-level deduplication, high-similarity prompt screening (token-trigram
+candidate blocking plus normalized sequence similarity), and heuristic
+screening for email addresses, phone numbers, common API-token formats, and
+private-key headers. Suspected sensitive records and near-duplicate prompts are
+quarantined; these heuristics are not a substitute for enterprise DLP or human
+review.
+
+Eligible records receive a deterministic 80/10/10 train/validation/test split
+with per-file SHA-256 hashes. This is not a private holdout: per-target private
+holdouts must be independently curated and access-controlled. The receipt
+continues to report advanced semantic leakage analysis, comprehensive PII
+detection, and target-specific coverage as open gates. A successful compile is
+not a training release. Legal records additionally require ISO verified_as_of
+and review_due_at dates in the source registry; overdue or undated legal
+records are quarantined.
 
 
 ## Global intelligence source handling
