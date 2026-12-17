@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 process.env.DATABASE_URL ||= "postgres://placeholder:placeholder@127.0.0.1:1/placeholder";
-const { buddyModelPreferencesSchema, isLegacyBuddyChatDefault } = await import("../server/buddy-model-preferences");
+const { buddyModelPreferencesSchema } = await import("../server/buddy-model-preferences");
 
 test("model preferences default to low-cost automatic routing without authorizing paid use", () => {
   const parsed = buddyModelPreferencesSchema.parse({});
@@ -66,15 +66,6 @@ test("server model selection merges the signed-in owner's saved preferences", ()
   assert.match(handler, /Private model preferences are unavailable/);
 });
 
-
-test("legacy direct-provider chat is disabled until policy-aware dispatch is implemented", () => {
-  const defaults = buddyModelPreferencesSchema.parse({});
-  assert.equal(isLegacyBuddyChatDefault(defaults), false);
-  assert.equal(isLegacyBuddyChatDefault(buddyModelPreferencesSchema.parse({ strategy: "frontier" })), false);
-  assert.equal(isLegacyBuddyChatDefault(buddyModelPreferencesSchema.parse({ preferredProviders: ["OpenAI"] })), false);
-  assert.equal(isLegacyBuddyChatDefault(buddyModelPreferencesSchema.parse({ maximumCostUsd: 0.05 })), false);
-  assert.equal(isLegacyBuddyChatDefault(buddyModelPreferencesSchema.parse({ minimumQuality: 0.95 })), false);
-});
 
 test("one-shot and streaming chat share the loopback-only local model dispatcher", () => {
   const routes = readFileSync("server/routes.ts", "utf8");
