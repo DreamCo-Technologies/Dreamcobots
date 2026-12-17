@@ -429,6 +429,12 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertEqual(evidence["validation_split"], "validation")
             self.assertTrue(self.torch.isfinite(self.torch.tensor(evidence["validation_loss"])).item())
             self.assertTrue(evidence["weight_updates_started"])
+            self.assertTrue(evidence["test_fixture_only"])
+            self.assertFalse(evidence["canonical_masterbot"])
+            self.assertFalse(evidence["production_eligible"])
+            self.assertEqual(evidence["training_status"], "TEST_FIXTURE_ONLY_NOT_PRODUCTION")
+            self.assertEqual(evidence["run_name"], "test-fixture/noncanonical-45m-cpu-smoke")
+            self.assertEqual(evidence["division_id"], "DIV-TEST-NONCANONICAL-45M")
             self.assertGreater(evidence["optimizer_steps"], 0)
             self.assertNotEqual(evidence["before_weights_sha256"], evidence["after_weights_sha256"])
             self.assertGreater(evidence["changed_parameter_count"], 0)
@@ -457,7 +463,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertEqual(evaluator.checkpoint_digest(result), evidence["checkpoint_sha256"])
             self.assertEqual(hashlib.sha256((result / "model.safetensors").read_bytes()).hexdigest(), evidence["weights_sha256"])
 
-    def test_exact_45m_cpu_one_step_training_uses_learned_bpe_and_updates_weights(self):
+    def test_noncanonical_45m_test_fixture_cpu_one_step_smoke_is_never_production_evidence(self):
         from local_byte_tokenizer import LocalByteTokenizer
         from buddy.learning.byte_bpe_trainer import train_byte_bpe
         self.torch.set_num_threads(2)
@@ -485,8 +491,12 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             np.asarray([12, 13, 14, 15, 16, 17, 18, 19], dtype=np.uint32).tofile(train_shard)
             np.asarray([20, 21, 22, 23, 24, 25, 26, 27], dtype=np.uint32).tofile(validation_shard)
             recipe = {
-                "run_name": "dreamco-45m-cpu-proof",
-                "division_id": "DIV-01-DREAMFINANCE",
+                "run_name": "test-fixture/noncanonical-45m-cpu-smoke",
+                "test_fixture_only": True,
+                "canonical_masterbot": False,
+                "production_eligible": False,
+                "training_status": "TEST_FIXTURE_ONLY_NOT_PRODUCTION",
+                "division_id": "DIV-TEST-NONCANONICAL-45M",
                 "seed": 42001,
                 "architecture": {
                     "parameters_target": 45038208,
@@ -508,8 +518,9 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             manifest = {
                 "_source_manifest_sha256": "a" * 64,
                 "_active_training_stages": ["pretrain"],
+                "_test_fixture_only": True,
                 "datasets": [{
-                    "dataset_id": "dreamco-45m-cpu-proof-train", "division_id": "DIV-01-DREAMFINANCE",
+                    "dataset_id": "test-fixture/noncanonical-45m-cpu-smoke-train", "division_id": "DIV-TEST-NONCANONICAL-45M",
                     "category": "general_replay",
                     "splits": ["train"],
                     "sha256": hashlib.sha256(train_shard.read_bytes()).hexdigest(),
