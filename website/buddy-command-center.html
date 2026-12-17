@@ -11,10 +11,8 @@
   <p class="actions-kicker">Connected inbox · owner-controlled</p>
   <h2 id="cc-gmail-heading">Gmail productivity connection</h2>
   <p>Connect a Gmail mailbox for Buddy's productivity workflows. Message content is processed only after explicit consent; raw bodies and attachments are not written to the event queue or engineering-learning ledger.</p>
-  <div class="cc-note"><strong>Permission warning:</strong> Google's <code>gmail.compose</code> and <code>gmail.modify</code> scopes can technically send email through the Gmail API. Buddy's current integration has no send action or send endpoint, but enabling either optional capability grants a provider token with send capability. Leave both unchecked if that permission is unacceptable.</div>
+  <div class="cc-note"><strong>Read-only launch boundary:</strong> This connection requests only <code>gmail.readonly</code>. Draft creation, labels, archive, delete, and send are disabled. Google documents that <code>gmail.compose</code> and <code>gmail.modify</code> can send email; Buddy will not request those broader scopes until a separate approval-gated workflow is implemented and verified.</div>
   <div class="cc-controls"><label><input id="gmail-content-consent" type="checkbox"> I authorize Buddy to read and process Gmail message content for productivity (not model training).</label></div>
-  <div class="cc-controls"><label><input id="gmail-draft-consent" type="checkbox"> Optional: allow Buddy to create unsent Gmail drafts (Google's scope can also send through the API).</label></div>
-  <div class="cc-controls"><label><input id="gmail-label-consent" type="checkbox"> Optional: allow Buddy to apply Buddy labels (Google's scope can also send through the API).</label></div>
   <div class="cc-controls"><button class="btn btn-primary" id="gmail-connect">Connect Gmail</button><button class="btn btn-outline" id="gmail-disconnect" disabled>Disconnect Gmail</button><button class="btn btn-outline" id="gmail-refresh">Refresh status</button></div>
   <p id="gmail-connection-status" class="cc-status" aria-live="polite">Checking Gmail connection…</p>
 </section>
