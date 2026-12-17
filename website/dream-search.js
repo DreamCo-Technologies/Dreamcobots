@@ -1,8 +1,37 @@
 (function () {
   'use strict';
 
-  const baseData = window.DREAMCO_SEARCH_DATA;
-  const markdownData = window.DREAMCO_MARKDOWN_DOCUMENTATION_DATA;
+  function expandPublishedIndex(index) {
+    if (!index || index.schema_version !== 1) return index;
+    if (!Array.isArray(index.documents)) throw new Error('Compact DreamSearch index has no documents array.');
+    const metadata = { ...index };
+    delete metadata.schema_version;
+    const documents = index.documents;
+    return {
+      ...metadata,
+      documents: documents.map((item) => {
+        if (!item || typeof item.i !== 'string' || !Array.isArray(item.k)) {
+          throw new Error('Compact DreamSearch document is malformed.');
+        }
+        return {
+          id: item.i,
+          type: item.y,
+          title: item.t,
+          summary: item.s,
+          url: item.u,
+          keywords: item.k,
+          category: item.c,
+          division: item.d,
+          status: item.x,
+          evidence_level: item.l,
+          evidence: item.e,
+        };
+      }),
+    };
+  }
+
+  const baseData = expandPublishedIndex(window.DREAMCO_SEARCH_DATA);
+  const markdownData = expandPublishedIndex(window.DREAMCO_MARKDOWN_DOCUMENTATION_DATA);
   const data = markdownData?.documents?.length ? {
     ...baseData,
     summary: { ...baseData.summary, documents: baseData.summary.documents + markdownData.documents.length, indexed_markdown_documents: markdownData.documents.length, counts_by_type: { ...baseData.summary.counts_by_type, document: markdownData.documents.length } },

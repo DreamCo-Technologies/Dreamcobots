@@ -32,6 +32,36 @@ function readPublishedGlobal(path: string, globalName: string): unknown {
   return JSON.parse(source.slice(prefix.length).replace(/;\s*$/, ""));
 }
 
+
+function expandPublishedIndex(value: unknown): unknown {
+  const compact = value as {
+    schema_version?: number;
+    documents?: Array<Record<string, any>>;
+    [key: string]: any;
+  };
+  if (compact.schema_version !== 1) return value;
+  assert.ok(Array.isArray(compact.documents));
+  const metadata = { ...compact };
+  delete metadata.schema_version;
+  const documents = compact.documents!;
+  return {
+    ...metadata,
+    documents: documents.map((item) => ({
+      id: item.i,
+      type: item.y,
+      title: item.t,
+      summary: item.s,
+      url: item.u,
+      keywords: item.k,
+      category: item.c,
+      division: item.d,
+      status: item.x,
+      evidence_level: item.l,
+      evidence: item.e,
+    })),
+  };
+}
+
 test("DreamSearch indexes the complete routed fleet and reference catalogs", () => {
   assert.equal(index.summary.indexed_bot_profiles, allBots.length);
   assert.equal(index.summary.canonical_indexed_bot_profiles, fleet.bots.length);
@@ -77,6 +107,8 @@ test("DreamSearch indexes every tracked Markdown file as documentation, not impl
   assert.ok(rankDreamSearchDocuments(combinedDocuments, "BUDDY_NEXT_CHAT_HANDOFF", searchConfig, { type: "document" })
     .some((result) => result.document.id === handoff.id));
   const pageSource = readFileSync("website/dream-search.js", "utf8");
+  assert.match(pageSource, /function expandPublishedIndex/);
+  assert.match(pageSource, /id: item\.i/);
   assert.match(pageSource, /documents:\s*\[\.\.\.baseData\.documents,\s*\.\.\.markdownData\.documents\]/);
 });
 
@@ -115,7 +147,7 @@ test("every indexed public page points at a real website file and the page count
 });
 
 test("published browser search data exactly matches the canonical search index", () => {
-  assert.deepEqual(readPublishedGlobal("website/data/dreamco-search-index.js", "DREAMCO_SEARCH_DATA"), index);
+  assert.deepEqual(expandPublishedIndex(readPublishedGlobal("website/data/dreamco-search-index.js", "DREAMCO_SEARCH_DATA")), index);
 });
 
 test("DreamSearch expands DreamCo task language and ranks implemented evidence above roadmap ideas", () => {
@@ -179,10 +211,12 @@ test("web search URLs encode one visible query", () => {
 });
 
 test("published DreamSearch data is exactly the canonical generated index (no drift between copies)", () => {
-  assert.deepEqual(readPublishedGlobal("website/data/dreamco-search-index.js", "DREAMCO_SEARCH_DATA"), index);
-  assert.deepEqual(
-    readPublishedGlobal("website/data/markdown-documentation-search.js", "DREAMCO_MARKDOWN_DOCUMENTATION_DATA"),
-    markdownIndex,
-  );
+  const publishedSearch = readPublishedGlobal("website/data/dreamco-search-index.js", "DREAMCO_SEARCH_DATA");
+  const publishedMarkdown = readPublishedGlobal("website/data/markdown-documentation-search.js", "DREAMCO_MARKDOWN_DOCUMENTATION_DATA");
+  assert.equal((publishedSearch as any).schema_version, 1);
+  assert.equal((publishedMarkdown as any).schema_version, 1);
+  assert.ok((publishedSearch as any).documents.every((item: any) => !("search_text" in item) && "i" in item));
+  assert.deepEqual(expandPublishedIndex(publishedSearch), index);
+  assert.deepEqual(expandPublishedIndex(publishedMarkdown), markdownIndex);
   assert.ok(index.documents.some((item) => JSON.stringify(item).includes("system-progress.html")));
 });
