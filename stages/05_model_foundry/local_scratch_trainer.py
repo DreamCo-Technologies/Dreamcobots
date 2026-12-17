@@ -469,27 +469,37 @@ def _model_state_sha256(model: Any) -> str:
 def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
                       tokenizer_path: Path, shard_payload: dict[str, Any] | None,
                       checkpoint: Path | None, output: Path) -> Path:
-    """Production entry point: only validated exact 45M native v2/v3 recipes may train."""
+    """Production entry point; unresolved architecture decisions block before optimizer setup."""
+    from buddy.models.architecture_contract import require_resolved_architecture
+
+    resolved = require_resolved_architecture()
+    resolved_architecture = resolved["architecture"]
+    expected_dimensions = {
+        "family": "decoder_only_transformer",
+        "vocab_size": resolved_architecture["vocab_size"],
+        "hidden_size": resolved_architecture["hidden_size"],
+        "layers": resolved_architecture["layers"],
+        "attention_heads": resolved_architecture["attention_heads"],
+        "intermediate_size": resolved_architecture["intermediate_size"],
+        "norms_per_layer": resolved_architecture["norms_per_layer"],
+    }
     architecture_contract = recipe.get("architecture", {})
     runtime_contract = recipe.get("offline_runtime", {})
     tokenizer_contract = recipe.get("tokenizer", {})
     packing_contract = recipe.get("packing", {})
     independent_contract = recipe.get("independent_model_contract", {})
-    expected_dimensions = {
-        "family": "decoder_only_transformer", "vocab_size": 512, "hidden_size": 384,
-        "layers": 19, "attention_heads": 8, "intermediate_size": 1536, "norms_per_layer": 2,
-    }
-    if (recipe.get("schema") not in {"dreamco.foundry.recipe.v2", "dreamco.foundry.recipe.v3"}
+    resolved_parameter_count = int(resolved["parameter_count"])
+    if (recipe.get("schema") != "dreamco.foundry.recipe.v3"
             or recipe.get("status") != "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED"
             or recipe.get("mode") != "scratch"
             or runtime_contract.get("backend") != "native_pytorch"
             or runtime_contract.get("native_runtime_implementation_required") is not False
             or runtime_contract.get("huggingface_dependencies_allowed") is not False
             or runtime_contract.get("network_access_during_optimizer_steps") is not False
-            or architecture_contract.get("parameters_target") != 45_038_208
+            or architecture_contract.get("parameters_target") != resolved_parameter_count
             or architecture_contract.get("parameter_tolerance_fraction") != 0.0
             or any(architecture_contract.get(key) != value for key, value in expected_dimensions.items())
-            or tokenizer_contract.get("vocab_size") != 512
+            or tokenizer_contract.get("vocab_size") != resolved_architecture["vocab_size"]
             or tokenizer_contract.get("division_owned") is not True
             or tokenizer_contract.get("fit_split") != "train"
             or packing_contract.get("sequence_length") != 1024
@@ -497,7 +507,7 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
             or independent_contract.get("independent_full_weights") is not True
             or independent_contract.get("shared_trainable_weights") is not False
             or independent_contract.get("adapter_only_is_not_compliant") is not True):
-        raise PermissionError("native optimizer steps require the validated exact 45M v2 recipe contract")
+        raise PermissionError("native optimizer steps require the resolved canonical v3 architecture and exact full-weight recipe contract")
     return _train_local_stage_impl(stage, recipe, manifest, tokenizer_path, shard_payload, checkpoint, output)
 
 
