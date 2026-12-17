@@ -18,7 +18,7 @@ The static preview does not make an LLM request. Its answer is a deterministic l
 
 A real chat session requires the existing authenticated conversation API, owner-scoped PostgreSQL conversation/message storage, a policy-approved inference adapter, server-side credentials, token/context budgeting, usage and cost receipts, cancellation/timeouts, and audit logging. The backend route is not the same thing as a model call from GitHub Pages.
 
-The current frontend's static route path does not call `/api/conversations/:id/messages`; it prepares a local capability route. The server conversation API has a fixed OpenAI chat path behind a fail-closed model-preference guard. A loopback-only OpenAI-compatible local adapter is now invoked by both one-shot and streaming conversation routes. It is intentionally narrow: only a backend-host loopback endpoint with an exact configured model allowlist and operator-configured revision can execute. This is not yet the universal dispatcher; frontier, Buddy-native, and arbitrary custom provider routes remain blocked.
+The current frontend's static route path does not call `/api/conversations/:id/messages`; it prepares a local capability route. The server conversation API has a fixed OpenAI chat path behind a fail-closed model-preference guard. A loopback-only OpenAI-compatible local adapter is now invoked by both one-shot and streaming conversation routes. It is intentionally narrow: only a backend-host loopback endpoint with an exact configured model allowlist and SHA-256 digest verified against Ollama's live model inventory can execute. This is not yet the universal dispatcher; frontier, Buddy-native, and arbitrary custom provider routes remain blocked.
 
 ## Model and spending policy
 
@@ -34,7 +34,7 @@ The current frontend's static route path does not call `/api/conversations/:id/m
 
 1. Complete a shared dispatcher for all eligible adapters that consumes owner preferences and per-request approval, budget, data classification, and exact model ID. The local-only route is the first narrow adapter, not universal routing.
 2. Integrate the existing OpenAI-compatible and native provider runtime modules through server-side adapters; do not copy credentials into the Pages client.
-3. Extend the local adapter with stronger loaded-model revision verification and streaming parser size bounds; current inference is loopback-only and requires exact model allowlisting.
+3. Add deployment-level Ollama startup/readiness checks and load-test the bounded streaming adapter; per-request loaded-model digest verification and stream response bounds are now implemented.
 4. Make both one-shot and streaming conversation routes call the same dispatcher and persist provider/model/token/cost/latency receipts.
 5. Connect the Buddy frontend to authenticated conversation create/list/get/message/stream APIs when served from the authenticated backend origin.
 6. Wire the local adapter through the shared dispatcher; add provider adapter contract tests, tenant-isolation tests, no-paid-call-without-approval tests, cost-budget tests, stream cancellation/reconnect tests, and exact-head CI.
@@ -50,7 +50,7 @@ The current frontend's static route path does not call `/api/conversations/:id/m
 | Authenticated server conversation API | Exists; owner-scoped backend path |
 | Buddy frontend wired to server conversations | Implemented for authenticated same-origin backend; Pages remains preview-only |
 | Universal policy-aware provider dispatcher | Not implemented; local-only route is wired |
-| Loopback local inference adapter | Wired into one-shot and streaming routes; requires backend env configuration and explicit quality-floor opt-out |
+| Loopback local inference adapter | Wired into one-shot and streaming routes; requires backend env configuration, live Ollama digest match, and explicit quality-floor opt-out |
 | Frontier/custom provider execution | Not production-ready |
 | Local model receipt | Model/revision, token usage when returned, latency, and zero provider API cost note; local compute cost remains unknown |
 | 120-target runtime dispatch conformance | Not verified |
