@@ -244,6 +244,7 @@ class GmailSyncWorker:
                 })
             except Exception:
                 pass
+            logger.warning("gmail_event_failure status=%s code=%s", exc.status, exc.code)
         except Exception as exc:
             code = str(exc) if str(exc) in {
                 "owner_content_consent_missing", "gmail_read_scope_missing",
@@ -259,11 +260,15 @@ class GmailSyncWorker:
                 })
             except Exception:
                 pass
+            logger.error("gmail_event_failure type=%s code=%s", type(exc).__name__, code)
 
     def run_once(self) -> None:
         try:
             watch_claim = self.api.post("/api/internal/gmail/worker/watch-claim", {"limit": 20, "leaseSeconds": 120})
-            for connection in watch_claim.get("connections", []):
+            connections = watch_claim.get("connections", [])
+            if connections:
+                logger.info("gmail_watch_renewals_due count=%s", len(connections))
+            for connection in connections:
                 try:
                     self.api.post("/api/internal/gmail/worker/watch-renew", {"ownerId": connection["owner_id"]})
                 except Exception:
@@ -272,7 +277,10 @@ class GmailSyncWorker:
             pass
         try:
             claimed = self.api.post("/api/internal/gmail/worker/claim", {"limit": 20, "leaseSeconds": 900})
-            for event in claimed.get("events", []):
+            events = claimed.get("events", [])
+            if events:
+                logger.info("gmail_events_claimed count=%s", len(events))
+            for event in events:
                 self._process_event(event)
         except Exception:
             return
