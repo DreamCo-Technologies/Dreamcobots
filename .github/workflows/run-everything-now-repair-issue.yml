@@ -101,12 +101,15 @@ jobs:
                           workflow_failures.extend(f"{job_name} / {step_name}" for step_name in failed_steps)
                       elif job.get("conclusion") == "failure":
                           workflow_failures.append(job_name)
-              except (TypeError, json.JSONDecodeError):
+              except (AttributeError, TypeError, json.JSONDecodeError):
                   workflow_failures = []
 
           pipeline_failures = []
+          summary_results = summary.get("results", []) if summary_valid else []
+          if not isinstance(summary_results, list):
+              summary_results = []
           if summary_valid:
-              for item in summary.get("results", [])[:200]:
+              for item in summary_results[:200]:
                   if not isinstance(item, dict) or safe_int(item.get("exit_code", 0)) == 0:
                       continue
                   name = safe_name(item.get("name"))
