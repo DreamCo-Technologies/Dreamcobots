@@ -1,8 +1,8 @@
 """Fail-closed discovery and eligibility gate for free resources and samples.
 
-No network calls are made here. Injected adapters must supply source records;
-this module validates canonical provider URLs, cost terms, freshness, expiry,
-and exact eligibility tags before an item can be surfaced.
+The explicit endpoint resolver performs bounded read-only HTTP verification;
+injected adapters supply source records and must attach its result before the
+cost, freshness, expiry, and eligibility gates can surface a resource.
 """
 from __future__ import annotations
 
