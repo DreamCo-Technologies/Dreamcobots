@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from buddy.resources.human_resource_navigator import (
+    DOMAIN_LANES,
     discover_resources,
     load_211_adapters,
     load_source_catalog,
@@ -96,3 +97,40 @@ def test_janesville_jurisdiction_includes_city_and_parent_county_sources():
     assert "wi-janesville-service-directory" in source_ids
     assert "wi-211-rock" in source_ids
     assert "wi-rock-dhs-resources" in source_ids
+
+
+
+def test_every_need_route_uses_real_unique_catalog_lanes():
+    actual_lanes = {
+        row["lane"]
+        for row in load_source_catalog(
+            ROOT / "config/watchtower/civic-opportunity-sources.json"
+        )
+    }
+    for need, lanes in DOMAIN_LANES.items():
+        assert lanes
+        assert len(lanes) == len(set(lanes)), need
+        assert set(lanes) <= actual_lanes, need
+
+
+def test_education_and_housing_finance_find_real_official_sources():
+    education = discover_resources(
+        need="education",
+        state_code="WI",
+    )
+    housing = discover_resources(
+        need="housing finance",
+        state_code="WI",
+    )
+
+    education_ids = {
+        row["source_id"] for row in education["matched_sources"]
+    }
+    housing_ids = {
+        row["source_id"] for row in housing["matched_sources"]
+    }
+
+    assert "studentaid" in education_ids
+    assert "wi-wioa" in education_ids
+    assert "hud-housing-counseling" in housing_ids
+    assert "usda-rural-housing" in housing_ids
