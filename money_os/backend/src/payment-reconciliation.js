@@ -1,4 +1,5 @@
 import pg from 'pg';
+import Stripe from 'stripe';
 
 const { Pool } = pg;
 const WORKER_LOCK_ID = '7402112293329114';
@@ -22,12 +23,46 @@ export async function checkPaymentLedgerReadiness() {
   const db = databasePool();
   if (!db) return { configured: false, ready: false, reason: 'DATABASE_URL is not configured' };
   try {
-    const result = await db.query("SELECT to_regclass('public.sales_action_packets') AS packets, to_regclass('public.sales_action_events') AS events");
+    const result = await db.query("SELECT to_regclass('public.sales_action_packets') AS packets, to_regclass('public.sales_action_events') AS events, to_regclass('public.sales_action_reconciliation_exceptions') AS exceptions");
     const row = result.rows[0] || {};
-    const ready = Boolean(row.packets && row.events);
-    return { configured: true, ready, reason: ready ? null : 'DreamPayments sales ledger migrations are not applied' };
+    const tablesReady = Boolean(row.packets && row.events && row.exceptions);
+    if (!tablesReady) return { configured: true, ready: false, reason: 'DreamPayments sales and reconciliation-exception migrations are not applied' };
+    const pending = await db.query('SELECT COUNT(*)::int AS count FROM sales_action_reconciliation_exceptions WHERE livemode = TRUE AND resolved_at IS NULL');
+    const unresolved = Number(pending.rows[0]?.count || 0);
+    return { configured: true, ready: unresolved === 0, unresolved_live_exceptions: unresolved, reason: unresolved === 0 ? null : 'Unresolved live payment/refund reconciliation exceptions exist' };
   } catch {
     return { configured: true, ready: false, reason: 'DreamPayments ledger database is unreachable' };
+  }
+}
+
+
+export async function checkStripeWebhookReadiness() {
+  const secret = process.env.STRIPE_SECRET_KEY;
+  const endpointUrl = process.env.DREAMPAYMENTS_STRIPE_WEBHOOK_URL;
+  if (!secret || !secret.startsWith('sk_live_')) {
+    return { configured: false, ready: false, reason: 'A live Stripe read-only secret key is required to verify webhook subscriptions' };
+  }
+  if (!endpointUrl || !endpointUrl.startsWith('https://')) {
+    return { configured: false, ready: false, reason: 'DREAMPAYMENTS_STRIPE_WEBHOOK_URL must be the exact HTTPS webhook endpoint URL' };
+  }
+  try {
+    const stripe = new Stripe(secret);
+    const endpoints = await stripe.webhookEndpoints.list({ limit: 100 });
+    const endpoint = endpoints.data.find(item => item.url === endpointUrl && item.status === 'enabled');
+    const events = new Set(endpoint?.enabled_events || []);
+    const wildcard = events.has('*');
+    const required = ['payment_intent.succeeded', 'charge.refunded'];
+    const missing = wildcard ? [] : required.filter(event => !events.has(event));
+    return {
+      configured: true,
+      ready: Boolean(endpoint) && missing.length === 0,
+      endpoint_verified: Boolean(endpoint),
+      required_events: required,
+      missing_events: missing,
+      reason: !endpoint ? 'The configured live Stripe webhook endpoint is not enabled' : missing.length ? 'Required payment/refund events are not subscribed' : null
+    };
+  } catch {
+    return { configured: true, ready: false, reason: 'Unable to verify live Stripe webhook configuration using the read-only key' };
   }
 }
 
