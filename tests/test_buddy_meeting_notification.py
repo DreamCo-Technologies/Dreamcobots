@@ -31,24 +31,62 @@ class FakeChannel:
 
 
 class NotificationGatewayTests(unittest.TestCase):
-    def test_approval_is_required_before_channel_send(self):
+    @staticmethod
+    def verify_once(record, action):
+        return (
+            record.get("signature_valid") is True
+            and record.get("unused") is True
+            and record.get("action") == action["action"]
+            and record.get("recipient") == action["recipient"]
+        )
+
+    def test_signed_scoped_one_use_approval_required_before_channel_send(self):
         channel = FakeChannel()
-        gateway = NotificationGateway({"sms": channel},
-                                      policy=lambda *_: "REQUIRE_APPROVAL")
+        gateway = NotificationGateway(
+            {"sms": channel},
+            policy=lambda *_: "REQUIRE_APPROVAL",
+            approval_verifier=self.verify_once,
+        )
         result = gateway.deliver("sms", "+15555550123", "Hello")
         self.assertEqual(result["status"], "awaiting_approval")
         self.assertEqual(channel.sent, [])
-        delivered = gateway.deliver("sms", "+15555550123", "Hello", owner_approved=True)
+        with self.assertRaises(NotificationBlocked):
+            gateway.deliver(
+                "sms", "+15555550123", "Hello",
+                approval_record={"signature_valid": True, "unused": True,
+                                 "action": "notification:sms", "recipient": "+15555559999"},
+            )
+        self.assertEqual(channel.sent, [])
+        delivered = gateway.deliver(
+            "sms", "+15555550123", "Hello",
+            approval_record={"signature_valid": True, "unused": True,
+                             "action": "notification:sms", "recipient": "+15555550123"},
+        )
         self.assertTrue(delivered["sent"])
         self.assertEqual(len(channel.sent), 1)
 
-    def test_blocked_or_unconnected_channel_never_sends(self):
+    def test_approval_record_cannot_be_used_for_blocked_or_unconnected_channel(self):
         channel = FakeChannel()
-        blocked = NotificationGateway({"sms": channel}, policy=lambda *_: "BLOCK")
+        approval = {"signature_valid": True, "unused": True,
+                    "action": "notification:sms", "recipient": "+15555550123"}
+        blocked = NotificationGateway(
+            {"sms": channel}, policy=lambda *_: "BLOCK",
+            approval_verifier=self.verify_once,
+        )
         with self.assertRaises(NotificationBlocked):
-            blocked.deliver("sms", "+15555550123", "Hello", owner_approved=True)
+            blocked.deliver("sms", "+15555550123", "Hello", approval_record=approval)
         with self.assertRaises(NotificationBlocked):
-            blocked.deliver("slack", "channel", "Hello", owner_approved=True)
+            blocked.deliver("slack", "channel", "Hello", approval_record=approval)
+        self.assertEqual(channel.sent, [])
+
+    def test_required_approval_fails_closed_without_canonical_verifier(self):
+        channel = FakeChannel()
+        gateway = NotificationGateway({"sms": channel}, policy=lambda *_: "REQUIRE_APPROVAL")
+        with self.assertRaises(NotificationBlocked):
+            gateway.deliver(
+                "sms", "+15555550123", "Hello",
+                approval_record={"signature_valid": True},
+            )
         self.assertEqual(channel.sent, [])
 
 
