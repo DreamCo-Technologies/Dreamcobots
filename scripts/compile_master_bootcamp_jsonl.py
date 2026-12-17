@@ -336,9 +336,7 @@ def compile_master_dataset(output_path:Path=DEFAULT_OUTPUT,receipt_path:Path=DEF
     output_bytes=("".join(canonical(r)+"\n" for r in eligible)).encode()
     review_bytes=("".join(canonical(r)+"\n" for r in review)).encode()
     output_path.write_bytes(output_bytes); review_path.write_bytes(review_bytes)
-    split_manifest=deterministic_splits(eligible,ROOT/"artifacts/bootcamp_splits") if eligible else {
-      "strategy":"NOT_CREATED_NO_APPROVED_ROWS","counts":{"train":0,"validation":0,"test":0},
-      "sha256":{"train":sha(b""),"validation":sha(b""),"test":sha(b"")},"private_holdout_included":False}
+    split_manifest=deterministic_splits(eligible,ROOT/"artifacts/bootcamp_splits")
     manifest.sort(key=lambda x:x["source_id"])
     receipt={"schema_version":1,"compiler_schema":SCHEMA,"compiler_version":"1.0.0",
       "compiled_at":datetime.now(timezone.utc).isoformat(),"output_sha256":sha(output_bytes),
