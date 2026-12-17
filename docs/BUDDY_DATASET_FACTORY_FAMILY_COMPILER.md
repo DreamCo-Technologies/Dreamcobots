@@ -29,8 +29,9 @@ rejected rather than silently weakening validation.
 ## Outputs
 
 - One JSONL file per populated family and division.
-- `compile_receipt.json` with input/config/output hashes, counts, duplicate
-  suppression, rejection reasons, and a truthful training-status boundary.
+- `compile_receipt.json` with input/config/output hashes, exact compiler and
+  rights-validator hashes, counts, duplicate suppression, rejection reasons,
+  and a truthful training-status boundary.
 - No empty placeholder datasets are emitted.
 
 The compiler is deterministic for identical input bytes and configuration.
@@ -41,6 +42,9 @@ that teach the same text at different mastery levels or use different holdout
 checks. Recompilation removes stale files only when they are explicitly listed
 in a prior compiler receipt with validated in-family paths; untracked files
 are never swept. Rejection entries retain the source filename and input line.
+The CLI exits nonzero when no eligible records remain, while still writing the
+receipt for diagnosis. The receipt hash scope is explicitly recorded and
+covers the canonical receipt before its own hash field is added.
 
 ## Data-quality and governance checks
 
