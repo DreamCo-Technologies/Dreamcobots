@@ -131,6 +131,17 @@ def test_travel_plan_validates_dates_and_persists_by_authenticated_owner(hub):
     assert result["itinerary"]["budget_allocation_estimate"]["lodging_usd"] == 200.0
     assert result["itinerary"]["booking_status"] == "not_booked"
     assert result["itinerary"]["live_prices_checked"] is False
+    with sqlite3.connect(hub.db_path) as db:
+        saved = db.execute(
+            "SELECT plan_envelope FROM trip_itineraries_secure WHERE tenant_id=? AND user_id=? AND trip_id=?",
+            ("tenant-a", "user-a", result["trip_id"]),
+        ).fetchone()
+        legacy_table = db.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='trip_itineraries'"
+        ).fetchone()
+    assert saved[0].startswith("enc:v1:")
+    assert "Madison" not in saved[0]
+    assert legacy_table is None
     with pytest.raises(GlobalHubError):
         hub.build_travel_plan("tenant-a", "user-a", "Janesville, WI", "Madison, WI",
                               "2026-12-22", "2026-12-20", 500.0)
@@ -257,6 +268,15 @@ def test_expired_family_location_is_purged_on_read(hub):
             ("tenant-a", cid, mid),
         ).fetchone()
     assert cleared == (None, None)
+
+
+def test_private_travel_plan_persistence_fails_closed_without_encryption(tmp_path):
+    hub = BuddyGlobalIntelligenceHub(tmp_path / "unencrypted-trip.sqlite3")
+    with pytest.raises(GlobalHubError, match="Private-data encryption is not configured"):
+        hub.build_travel_plan(
+            "tenant-a", "user-a", "Janesville, WI", "Madison, WI",
+            "2026-12-20", "2026-12-22", 500.0,
+        )
 
 
 def test_location_sharing_fails_closed_without_host_encryption(tmp_path):
