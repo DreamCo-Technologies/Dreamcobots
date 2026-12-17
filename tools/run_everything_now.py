@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
-import argparse,json,subprocess,sys,time
-from datetime import datetime,timezone
+import argparse
+import json
+import re
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 CFG=json.loads((ROOT/'config/run-everything-now.json').read_text()); OUT=ROOT/'config/generated/run-everything-now-latest.json'; REPORT=ROOT/'reports/RUN_EVERYTHING_NOW.md'
@@ -56,16 +61,68 @@ def select_steps(mode):
     return validate_plan(steps)
 
 
-def run(name,command):
-    started=time.perf_counter(); p=subprocess.run(command,cwd=ROOT,capture_output=True,text=True); return {'name':name,'command':command,'exit_code':p.returncode,'duration_seconds':round(time.perf_counter()-started,3),'stdout_tail':p.stdout[-4000:],'stderr_tail':p.stderr[-4000:]}
+SECRET_PATTERNS = (
+    re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b"),
+    re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+    re.compile(r"\bsk_(?:live|test)_[A-Za-z0-9]{16,}\b"),
+    re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"),
+    re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]{16,}"),
+    re.compile(r"(?ms)^-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----.*?^-----END [A-Z0-9 ]*PRIVATE KEY-----\s*"),
+)
+KEY_VALUE_SECRET = re.compile(
+    r"(?im)\b([A-Z0-9_]*(?:API[_-]?KEY|SECRET|PASSWORD|TOKEN|AUTHORIZATION))(\s*[:=]\s*)([^\s,;]+)"
+)
+
+
+def redact_output(value):
+    """Remove common credential shapes before test output reaches reports or artifacts."""
+    text = value or ""
+    for pattern in SECRET_PATTERNS:
+        text = pattern.sub("[REDACTED]", text)
+    return KEY_VALUE_SECRET.sub(r"\1\2[REDACTED]", text)
+
+
+def run(name, command, timeout_seconds=1800):
+    started_at = datetime.now(timezone.utc).isoformat()
+    started = time.perf_counter()
+    try:
+        proc = subprocess.run(
+            command, cwd=ROOT, capture_output=True, text=True,
+            timeout=timeout_seconds, check=False,
+        )
+        exit_code = proc.returncode
+        stdout = proc.stdout or ""
+        stderr = proc.stderr or ""
+        timed_out = False
+    except subprocess.TimeoutExpired as exc:
+        partial_stdout = exc.stdout if exc.stdout is not None else exc.output
+        stdout = partial_stdout.decode(errors="replace") if isinstance(partial_stdout, bytes) else (partial_stdout or "")
+        stderr = exc.stderr.decode(errors="replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
+        exit_code = 124
+        timed_out = True
+        stderr += f"\nTimed out after {timeout_seconds} seconds."
+    except OSError as exc:
+        exit_code = 127
+        stdout = ""
+        stderr = f"{type(exc).__name__}: {exc}"
+        timed_out = False
+    return {
+        "name": name, "command": command, "exit_code": exit_code,
+        "status": "timed_out" if timed_out else ("passed" if exit_code == 0 else "failed"),
+        "timed_out": timed_out, "timeout_seconds": timeout_seconds,
+        "started_at": started_at, "finished_at": datetime.now(timezone.utc).isoformat(),
+        "duration_seconds": round(time.perf_counter() - started, 3),
+        "stdout_tail": redact_output(stdout)[-4000:],
+        "stderr_tail": redact_output(stderr)[-4000:],
+    }
 
 def write_snapshot(mode, step_count, results, in_progress):
     failures=[r for r in results if r['exit_code']!=0]
     payload={
-        'schema':'dreamco.run_everything_now_result.v16',
+        'schema':'dreamco.run_everything_now_result.v17',
         'generated_at':datetime.now(timezone.utc).isoformat(),
         'mode':mode,
-        'step_count':len(results),
+        'step_count':step_count,
         'total_planned_steps':step_count,
         'completed_steps':len(results),
         'pending_steps':max(step_count-len(results),0),
@@ -74,6 +131,7 @@ def write_snapshot(mode, step_count, results, in_progress):
         'failed':len(failures),
         'results':results,
         'first_failure':failures[0] if failures else None,
+        'result_status': 'failed' if failures else ('running' if in_progress else 'passed'),
         'truth_boundary':CFG['truth_rule'],
     }
     OUT.parent.mkdir(parents=True,exist_ok=True); REPORT.parent.mkdir(parents=True,exist_ok=True); OUT.write_text(json.dumps(payload,indent=2)+'\n')
