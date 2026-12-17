@@ -16,6 +16,7 @@ def test_documentation_catalog_workflow_is_scoped_to_documentation_inputs():
     assert text.count('"config/documentation-status-overrides.json"') == 2
     assert text.count('"tools/verify_documentation_evidence.py"') == 2
     assert text.count('"tests/test_documentation_catalog_workflow.py"') == 2
+    assert text.count('"scripts/build_markdown_knowledge_base.py"') == 2
     assert "workflow_dispatch:" in text
 
 
