@@ -1,5 +1,7 @@
 import json
 import unittest
+
+from services.opportunity_engine.role_matcher import match_roles
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,6 +17,18 @@ class EarningRoleCatalogTests(unittest.TestCase):
         self.assertTrue(all(item["availability_status"] == "catalogued_not_a_live_opening" for item in roles))
         self.assertTrue(all(item["revenue_status"] == "not_realized" for item in roles))
         self.assertTrue(all(item["live_opportunity_required"] is True for item in roles))
+
+    def test_ai_workflow_request_matches_service_role_archetypes(self):
+        matches = match_roles("Build an AI agent workflow with Dify", "Automate customer intake and CRM updates for small businesses")
+        ids = {item["role_id"] for item in matches}
+        self.assertIn("ai_workflow_automation", ids)
+        self.assertIn("ai_agent_builder", ids)
+        self.assertTrue(all(item["availability_status"] == "catalogued_not_a_live_opening" for item in matches))
+
+    def test_travel_itinerary_request_matches_travel_income_roles(self):
+        matches = match_roles("Travel itinerary designer", "Create reusable family vacation guides and digital trip packages")
+        ids = {item["role_id"] for item in matches}
+        self.assertIn("travel_itinerary_designer", ids)
 
     def test_high_risk_and_publishing_roles_remain_gated(self):
         catalog = json.loads((ROOT / "money_os/config/earning_roles.catalog.json").read_text())
