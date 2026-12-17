@@ -16,7 +16,7 @@ export const BUDDY_MODEL_ROUTE_GATE_SCHEMA = "dreamco.buddy_model_route_gate.v1"
  * plan: benchmark/improvement/comparison/capability plans; never executes a provider call.
  * discovery_plan: official-catalog discovery planning; owner only, never executed.
  */
-export type BuddyModelRouteKind = "catalog" | "selection" | "plan" | "discovery_plan";
+export type BuddyModelRouteKind = "catalog" | "selection" | "plan" | "discovery_plan" | "preferences";
 
 /** Every model-related API route. tests/buddy-model-route-gate.test.ts fails if routes.ts drifts from this list. */
 export const BUDDY_MODEL_ROUTES = [
@@ -25,6 +25,8 @@ export const BUDDY_MODEL_ROUTES = [
   { method: "GET", path: "/api/buddy/models/connections", kind: "catalog" },
   { method: "GET", path: "/api/buddy/models/progress", kind: "catalog" },
   { method: "GET", path: "/api/buddy/models/council", kind: "selection" },
+  { method: "GET", path: "/api/buddy/models/preferences", kind: "preferences" },
+  { method: "PUT", path: "/api/buddy/models/preferences", kind: "preferences" },
   { method: "GET", path: "/api/buddy/models/demand-ontology", kind: "catalog" },
   { method: "POST", path: "/api/buddy/models/demand-match", kind: "selection" },
   { method: "POST", path: "/api/buddy/models/select", kind: "selection" },
