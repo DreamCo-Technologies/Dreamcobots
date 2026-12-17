@@ -349,6 +349,7 @@ class ProactiveDotDaemon:
         policy: Callable[[str, Mapping[str, Any]], str],
         worker_id: str,
         poll_interval_seconds: float = 1.0,
+        scheduler: Any | None = None,
     ) -> None:
         if not worker_id.strip():
             raise ValueError("worker_id is required")
@@ -359,6 +360,9 @@ class ProactiveDotDaemon:
         self.policy = policy
         self.worker_id = worker_id
         self.poll_interval_seconds = poll_interval_seconds
+        self.scheduler = scheduler
+        if scheduler is not None and not callable(getattr(scheduler, "dispatch_due", None)):
+            raise ValueError("scheduler must expose dispatch_due")
         self._stop = threading.Event()
 
     def stop(self) -> None:
@@ -370,10 +374,16 @@ class ProactiveDotDaemon:
         if max_cycles is not None and max_cycles < 1:
             raise ValueError("max_cycles must be positive when provided")
         totals = {"cycles": 0, "succeeded": 0, "failed_attempts": 0,
-                  "awaiting_approval": 0, "blocked": 0, "idle": 0}
+                  "awaiting_approval": 0, "blocked": 0, "idle": 0,
+                  "scheduled": 0, "scheduler_errors": 0}
         while not self._stop.is_set():
             if max_cycles is not None and totals["cycles"] >= max_cycles:
                 break
+            if self.scheduler is not None:
+                try:
+                    totals["scheduled"] += len(self.scheduler.dispatch_due(policy=self.policy))
+                except Exception:
+                    totals["scheduler_errors"] += 1
             result = self.queue.run_once(
                 self.worker_id, self.handlers, policy=self.policy
             )
