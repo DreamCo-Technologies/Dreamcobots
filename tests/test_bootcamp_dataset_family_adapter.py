@@ -2,6 +2,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from scripts.compile_master_bootcamp_jsonl import make_record
 from tools.adapt_bootcamp_records_for_dataset_families import adapt_records
 from tools.compile_dataset_families import compile_families
 
@@ -14,50 +15,29 @@ def _fixture(tmp_path: Path, monkeypatch):
     source_file.parent.mkdir(parents=True)
     source_file.write_text("ORIGINAL DREAMCO SOURCE FIXTURE\n", encoding="utf-8")
     source_hash = hashlib.sha256(source_file.read_bytes()).hexdigest()
-    sample_id = "buddy-fixture-0001"
     prompt = "Explain a stack data structure and its basic operations."
     completion = "A stack is a last-in, first-out structure. Push adds an item and pop removes the most recently added item."
     evidence_ref = "rights-review:fixture-001"
-    bootcamp = {
-        "schema_version": "buddy-sft-v1",
-        "sample_id": sample_id,
-        "content_sha256": "a" * 64,
-        "domain": "engineering",
-        "subdomain": "programming",
-        "source": {
-            "source_id": "repo:buddy/finance/funding_engine.py",
-            "source_ref": "buddy.finance.funding_engine",
-            "source_sha256": source_hash,
-        },
-        "source_lineage": [{
-            "source_id": "repo:buddy/finance/funding_engine.py",
-            "source_ref": "buddy.finance.funding_engine",
-            "source_sha256": source_hash,
+    source_id = "repo:buddy/finance/funding_engine.py"
+    registry = {
+        source_id: {
             "rights_status": "APPROVED_PROPRIETARY",
             "evidence_ref": evidence_ref,
             "reviewed_by": "fixture-reviewer",
             "reviewed_at": "2026-12-16",
+            "ownership_claim": "DreamCo original fixture",
             "license": "internal",
             "training_permission": True,
-        }],
-        "rights": {
-            "rights_status": "APPROVED_PROPRIETARY",
-            "evidence_ref": evidence_ref,
-            "reviewed_by": "fixture-reviewer",
-            "reviewed_at": "2026-12-16",
-            "license": "internal",
-            "training_permission": True,
-        },
-        "messages": [
-            {"role": "system", "content": "Be accurate and state uncertainty."},
-            {"role": "user", "content": prompt},
-            {"role": "assistant", "content": completion},
-        ],
+        }
     }
+    bootcamp = make_record(
+        "engineering", "programming", prompt, completion, source_id,
+        "buddy.finance.funding_engine", source_hash, registry,
+    )
     metadata = {
         "schema": "dreamco.bootcamp_family_enrichment.v1",
         "records": [{
-            "sample_id": sample_id,
+            "sample_id": bootcamp["sample_id"],
             "division_id": 1,
             "domain": "programming",
             "learning_objective": "Explain stack operations and apply LIFO behavior.",
