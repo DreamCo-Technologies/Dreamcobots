@@ -55,6 +55,9 @@ def validate_opportunity(card: dict[str, Any]) -> list[str]:
         errors.append("buddy_adapters must name at least one concrete adapter")
     if not isinstance(card.get("detected_at"), str) or _parse_time(card.get("detected_at")) is None:
         errors.append("detected_at must be an ISO-8601 timestamp")
+    coverage = card.get("adapter_coverage_pct")
+    if not isinstance(coverage, (int, float)) or isinstance(coverage, bool) or not 0 <= coverage <= 100 or coverage < 80:
+        errors.append("adapter_coverage_pct must be 80-100 for a user-facing offer")
     return errors
 
 
@@ -91,14 +94,16 @@ def evaluate_opportunity(card: dict[str, Any], *, now: datetime | None = None) -
     workaround = evidence.get("workaround_today")
     smoke = evidence.get("smoke_test_metrics") if isinstance(evidence.get("smoke_test_metrics"), dict) else {}
     commitment_valid = isinstance(target, int) and not isinstance(target, bool) and target > 0 and isinstance(days, int) and not isinstance(days, bool) and days > 0 and rule.get("auto_archive_if_missed") is True and deadline is not None
-    demand_ready = (not errors and bool(valid_pain) and isinstance(price, (int, float)) and not isinstance(price, bool) and price > 0 and isinstance(workaround, str) and bool(workaround.strip()) and commitment_valid and isinstance(smoke, dict))
+    smoke_has_signal = any(isinstance(smoke.get(k), int) and not isinstance(smoke.get(k), bool) and smoke.get(k, 0) > 0 for k in ("clicks", "reply_count", "deposit_count"))
+    smoke_proven = _valid_http_url(smoke.get("evidence_url")) and smoke_has_signal
+    demand_ready = (not errors and bool(valid_pain) and isinstance(price, (int, float)) and not isinstance(price, bool) and price > 0 and isinstance(workaround, str) and bool(workaround.strip()) and commitment_valid and smoke_proven)
 
     if commitment_valid and rule.get("auto_archive_if_missed") is True and deadline <= current and paid_customers < target:
         status = "archived_no_wtp"
         reasons.append(f"commitment deadline expired: {paid_customers}/{target} verified paid customers")
-    elif verified_receipts and paid_customers >= (target if isinstance(target, int) and target > 0 else 1):
+    elif demand_ready and verified_receipts and paid_customers >= target:
         status = "revenue_verified"
-    elif verified_commitments:
+    elif demand_ready and verified_commitments:
         status = "buyer_committed"
     elif demand_ready:
         status = "demand_evidenced"
@@ -108,6 +113,7 @@ def evaluate_opportunity(card: dict[str, Any], *, now: datetime | None = None) -
         if not isinstance(price, (int, float)) or isinstance(price, bool) or price <= 0: reasons.append("demand requires a positive existing_price_anchor_usd")
         if not isinstance(workaround, str) or not workaround.strip(): reasons.append("demand requires workaround_today")
         if not commitment_valid: reasons.append("demand requires a valid commitment_rule with deadline and auto-archive")
+        if not smoke_proven: reasons.append("demand requires a zero-build smoke test with measurable clicks, replies, or deposits and an evidence URL")
 
     result["status"] = status
     result["validation_evidence"] = {**evidence, "tier": status, "verified_paid_customer_count": paid_customers}
