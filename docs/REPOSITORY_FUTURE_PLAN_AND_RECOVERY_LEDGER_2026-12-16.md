@@ -1,0 +1,190 @@
+# DreamCo Repository Future Plan and Recovery Ledger
+
+**Snapshot date:** 2026-12-16 (local)  
+**Canonical repository:** `DreamCo-Technologies/Dreamcobots`  
+**Default branch:** `main`  
+**Audited main SHA:** `fc4de700720a56a2b313c32dfc216cdea2671389`  
+**Status:** Recovery in progress; this document is an inventory and governance contract, not a completion claim.
+
+## 1. Executive state
+
+The connected GitHub account exposes the canonical repository and specialist repositories. The first accessible repository listing page returned 23 repositories. A live pull-request search returned 82 open pull requests for the canonical repository. Gmail search returned an estimated 201 matching failure-related threads, with additional pages available.
+
+These are different populations:
+- Pull requests are GitHub work items, not necessarily defects.
+- Gmail threads are notifications, not unique root causes.
+- Workflow failures on old commits must not be represented as current-main failures without exact-SHA verification.
+- A skipped or cancelled job is not a passing job and is not automatically a product defect.
+
+The latest main commit observed during this audit is `fc4de700720a56a2b313c32dfc216cdea2671389`. The latest main Repository Test Matrix run reported 17 Universal Verification checks passed, 2 failed, and 11 skipped. The governed test sub-suite reported 365 passing tests and 4 failures. The production application build passed in that run. The current mainline is therefore **not test-ready as a whole**.
+
+## 2. First confirmed failure clusters
+
+| ID | Source / revision | Evidence | Root-cause classification | Required disposition |
+|---|---|---|---|---|
+| B1-001 | Main `fc4de700`, Repository Test Matrix run `49936758077` | Universal Verification summary: 17 passed, 2 failed, 11 skipped; governed tests: 365 passed, 4 failed | Four governed-test failures require exact subtest identification and reproduction | Repair the underlying contract or implementation; rerun on exact SHA |
+| B1-002 | Main `fc4de700`, deployment-cost check | Public static site measured at 54.03 MiB against a 52 MiB cap | Actual 2.03 MiB budget overage | Evaluate PR #19616 compaction; verify all deterministic generators and exact site size without raising the cap or dropping data |
+| B1-003 | PR #19615, head `8e03a77c` | Safe Formatter run `49937137265`: Ruff passed; Ruff format and Black report `tests/test_dora_aft.py` would be reformatted | Test-file formatting defect | Format only; preserve DoRA/AFT behavior and rerun exact-head formatter and training tests |
+| B1-004 | PR #19619 predecessor run, commit `998d844` | Complaint API test expected a doubly escaped whitespace expression while source contained a normal `recordType: "buddy_complaint"` property | Test assertion mismatch, not evidence that the route is broken | Keep the corrected assertion in the current mainline-based PR and verify its exact head |
+| B1-005 | PR #19619 predecessor run, commit `998d844` | Documentation Catalog failed because both Markdown requirements audit JSON snapshots were stale | Generated evidence drift | Regenerate both snapshots from the exact branch tree; validate paths, blob hashes, and retained stale evidence |
+| B1-006 | PR #19618, head `d76f1f8f` | PR description and test history identify literal backslash-n output in generated browser index JavaScript and incorrect expectation that Markdown docs are embedded in the JSON index | Generated search-index runtime and test-contract defect | Verify generated JS syntax, JSON parity, separate Markdown index coverage, and all search tests on the exact head |
+| B1-007 | PR #19620, head `03dcf3b9` | Recipe fixture used `tokenizer_fit_method` where the builder reads `tokenizer.fit_method` | Test fixture schema mismatch | Verify the corrected fixture, recipe contract, and 45M artifact gate; do not claim trained weights |
+
+### Security interpretation
+
+The PostgreSQL log entries `buddy_conversation_rls_requires_non_bypass_database_role` and RLS policy violations were observed while the integration test exercised the expected rejection paths for bypass and cross-owner writes. They are **not classified as defects** based on those log lines alone. The isolation contract must remain fail-closed; only an independently failing assertion or an incorrect database role configuration is a repair target.
+
+## 3. Current PR recovery queue
+
+Live open-PR inventory returned 82 entries. The current-main-based PRs with the most immediate relevance are:
+
+- #19620 — 65-division recipe policy fixture
+- #19619 — governed Buddy complaint intake and bounded repair
+- #19618 — generated browser search index and Markdown coverage
+- #19616 — public static-site size budget
+- #19615 — DoRA/AFT binding assertion and formatter
+- #19614 — earlier DoRA binding assertion repair; base SHA differs from current main
+- #19610 — searchable knowledge base and lossless Markdown consolidation
+- #19607 — Buddy home category navigation; merge conflict reported
+- #19578 — evidence-gated Buddy PR healer and repair distillation; draft
+
+PRs #19614, #19607, and older work must be rebased or superseded only after inspecting their changed files and history. Do not merge a stale branch merely because its title matches a current issue. Do not close an older PR until its unique changes are either preserved in a current branch or explicitly documented as obsolete.
+
+## 4. Batch protocol: 50 issues per batch
+
+Each batch contains up to 50 **deduplicated root-cause work items**, not 50 email notifications. The ledger uses these states:
+
+- `DISCOVERED`: evidence found, not yet reproduced.
+- `REPRODUCED`: failure reproduced on a pinned SHA.
+- `ROOT_CAUSE_CONFIRMED`: failing condition and affected owner identified.
+- `PATCHED`: code or test correction committed to a feature branch.
+- `VERIFIED`: required tests pass on the exact patched SHA.
+- `PR_READY`: PR review, required checks, and base compatibility are satisfied.
+- `MERGED`: merge commit and resulting mainline SHA recorded.
+- `BLOCKED_EXTERNAL`: requires a credential, external service, hardware, or owner decision not available to CI.
+- `WONT_FIX_WITH_REASON`: duplicate, obsolete, unsafe, or unsupported request with rationale and provenance.
+
+Every issue record must include:
+1. Stable issue ID and deduplication key.
+2. Repository, PR/issue number, workflow/run ID, job ID, and exact commit SHA.
+3. First and most recent observed timestamps.
+4. Failure excerpt and authoritative GitHub source URL.
+5. Reproduction command and environment.
+6. Root cause, affected files, and blast radius.
+7. Patch commit, tests, test output, and exact verification SHA.
+8. PR URL, base SHA, head SHA, merge status, and resulting main SHA.
+9. Related Gmail thread IDs as notification references only.
+10. Remaining risk, external dependency, or reason for closure.
+
+**Batch 1 capacity:** 50 items. Seven root-cause clusters are currently populated above; remaining slots stay unassigned until evidence is retrieved. No defect is invented to fill the batch. Continue with the next Gmail page and GitHub workflow/PR evidence until 50 unique work items are accounted for, then open Batch 2.
+
+## 5. Twelve repository workstreams
+
+| Workstream | Scope | Exit evidence |
+|---|---|---|
+| W01 — Core runtime and Command Center | API contracts, authentication, owner isolation, health/readiness, UI truth, persistence | Integration tests, browser checks, health and readiness receipts |
+| W02 — Buddy learning and self-improvement | retrieval, progressive hints, confidence calibration, learning ledger, reviewable feedback | Reproducible learning evaluations and holdout results |
+| W03 — Specialist fleet and divisions | canonical bot registry, 65 divisions, four role assignments per division, runtime routing | Duplicate-free inventory, division contracts, offline and sandbox E2E |
+| W04 — 120-target Model Foundry | 65 MasterBots plus 55 Domain Models, separate identities and evidence | 120 independent manifests/checkpoints/evaluation identities; no collapsed targets |
+| W05 — Training and data rights | authorized datasets, provenance, split hashes, DoRA/AFT, checkpoint integrity | Rights receipts, tokenization and masking tests, real weight-update receipts, holdout evaluation |
+| W06 — Data science and benchmarks | benchmark registry, baselines, metrics, statistical evaluation, drift | Versioned datasets, methodology, reproducible scores, uncertainty and regression reports |
+| W07 — Research and model routing | model/provider catalog, capability routing, quality-first selection, fallback evaluation | Dated provider evidence, task-level benchmark comparisons, license and security review |
+| W08 — Repository intelligence and PR recovery | Gmail alert indexing, GitHub exact-head reconciliation, root-cause grouping, branch repair suggestions | Read-only alert ingestion, deduplicated ledger, exact-SHA evidence, review-branch-only writes |
+| W09 — Documentation and knowledge architecture | source maps, taxonomy, searchable MD/MDX index, duplicate/conflict register, provenance | Every tracked Markdown path indexed, source blob SHA retained, link and catalog checks pass |
+| W10 — Governance and security | secrets, permissions, consent, privacy, audit trail, supply chain, approval boundaries | Security gates pass; no credential exposure; human authorization for consequential actions |
+| W11 — Product, creator, and revenue | GameTitan, media/creator rights, DreamPayments, sales and permitted revenue workflows | Working sandbox flows, consent/license proofs, measured unit economics; no guaranteed revenue claims |
+| W12 — Release, sandbox, and operations | local reproducibility, deployment cost, smoke tests, rollback, monitoring, operational receipts | Clean install/build, test and sandbox evidence, external dependencies explicitly separated |
+
+## 6. Documentation volumes and source map
+
+The knowledge base must be navigable by humans, Buddy, Google, and data-science tooling. Consolidation is additive: original files remain at their source paths unless a separately reviewed migration explicitly preserves redirects and provenance.
+
+| Volume | Primary contents | Source map must point to |
+|---|---|---|
+| V01 Architecture | system boundaries, service topology, APIs, schemas, runtime diagrams | root architecture documents, `docs/`, `schemas/`, `shared/`, `server/` |
+| V02 Buddy and Runtime | Buddy OS, Command Center, memory, routing, specialist runtime | `buddy/`, `buddy_os/`, `server/`, `client/`, `website/` |
+| V03 Training and Model Foundry | curriculum, 120 targets, 65 divisions, DoRA/AFT, checkpoints | `training_college/`, `buddy/learning/`, model-foundry tools, training reports |
+| V04 Data Science and Research | datasets, evaluation, statistics, benchmarks, research methods | `data/`, `datasets/`, `benchmarks/`, research docs and manifests |
+| V05 Governance and Historical Evidence | privacy, consent, security, approvals, audit ledgers, incidents | `governance/`, `security/`, `reports/`, historical snapshots and PR records |
+| V06 Product, Revenue, and Creator | GameTitan, media studio, creator rights, payments, sales, product specifications | `buddy/gaming/`, `media_studio/`, product docs, revenue and integration policies |
+| V07 Engineering and Operations | CI, test matrix, release, sandbox, deployment cost, local developer workflows | `.github/workflows/`, `tools/`, `scripts/`, runbooks and test registries |
+
+Each volume requires:
+- An index with direct links to original canonical files.
+- A source map with exact path, blob SHA, size, and source revision.
+- A duplicate register distinguishing byte-identical duplicates from semantic overlap.
+- A conflict register that preserves both claims and records the owner and resolution evidence.
+- A historical section that never rewrites the original event record.
+- A generated manifest consumed by Buddy and search, with deterministic `--check` validation.
+
+## 7. Sixteen-PR implementation sequence
+
+The 16 PRs are work packages, not permission to create duplicate subsystems. Combine adjacent work when the canonical owner and verification boundaries are identical. Keep each PR reviewable and based on the latest main SHA.
+
+1. Repository inventory, source provenance, and live PR/failure ledger.
+2. Mainline Universal Verification Engine failure isolation and exact reproductions.
+3. DreamSearch generator/runtime and browser-index parity.
+4. Markdown audit snapshot reconciliation and searchable category catalog.
+5. Buddy PR-healer read-only Gmail/GitHub evidence intake.
+6. Deduplicated failure classifier and 50-item batch ledger.
+7. Safe branch freshness/rebase planner with exact-base and exact-head checks.
+8. Review-branch-only repair executor with allowlisted edits and no auto-merge.
+9. Core runtime health/readiness and authenticated persistence contracts.
+10. Fleet registry, division assignment, and offline sandbox evidence.
+11. 120 independent target manifests and crosswalk reconciliation.
+12. Training College/DoRA/AFT verified data binding and actual update receipts.
+13. Dataset licensing, provenance, contamination and holdout governance.
+14. Creator rights, consent ledger, and KMS/HSM-backed signing evidence.
+15. Product/revenue integrations with sandbox-only financial and external-action boundaries.
+16. Full-system test, sandbox, security, performance, and release-readiness receipts.
+
+## 8. Required future behavior for Buddy PR recovery
+
+Buddy's PR recovery system must be conservative by default:
+
+1. Read Gmail notifications as an alert index; fetch authoritative workflow jobs, logs, PR files, and checks from GitHub.
+2. Pin every diagnosis to the exact failed commit and current main SHA.
+3. Group repeated notifications by workflow, job, failing assertion, stack fingerprint, and changed-file range.
+4. Identify the canonical owning subsystem and detect duplicate PRs before creating work.
+5. Produce a minimal patch proposal with test coverage and security impact.
+6. Create or update only a dedicated feature branch after policy checks.
+7. Rebase/update a branch only when the merge base and file overlap are understood; never force-push or overwrite user changes.
+8. Run focused tests first, then the relevant required matrix and security gates.
+9. Re-read the branch head after every write and bind results to the final SHA.
+10. Open a reviewable PR; never merge, deploy, trade, spend, close issues, or promote training without a separately authorized gate.
+
+The healer must preserve failure history and report `fixed`, `still failing`, `superseded`, `blocked`, and `not reproduced` distinctly.
+
+## 9. Canonical readiness states
+
+Use the repository lifecycle consistently:
+
+`CATALOGUED → DESIGNED → IMPLEMENTED → REPOSITORY_TESTED → SANDBOX_TESTED → INTEGRATION_TESTED → LIVE_VERIFIED → PRODUCTION_READY`
+
+A green workflow alone is not proof of production readiness. A plan, catalog entry, mock, fixture, synthetic checkpoint, or skipped test does not count as implementation or training evidence. The 45,038,208-parameter MasterBot specification and the 65 + 55 independent target count must remain separate from actual trained-weight evidence.
+
+The full repository is test-ready only when:
+- All merge-blocking checks pass on the exact current main SHA.
+- Required PRs are merged or explicitly superseded with all unique changes preserved.
+- No unresolved high-severity security, data-rights, privacy, or correctness blockers remain.
+- Local setup, build, targeted tests, integration tests, and sandbox smoke tests have reproducible receipts.
+- External dependencies and missing credentials are documented as explicit blockers rather than silently skipped.
+- The final inventory and Markdown source maps match the exact resulting main tree.
+
+## 10. Provenance and change log
+
+- Live GitHub repository inventory: connected GitHub account, listing page 1, 2026-12-16.
+- Live PR inventory: GitHub search for open PRs in `DreamCo-Technologies/Dreamcobots`, 82 returned, 2026-12-16.
+- Gmail failure inventory: Gmail query over DreamCo/Dreamcobots/frontier-trust failure terms, estimated 201+ matching threads, first 50-page sample inspected, 2026-12-16.
+- Main Repository Test Matrix: run `49936758077`, main SHA `fc4de700720a56a2b313c32dfc216cdea2671389`.
+- Safe Formatter: run `49937137265`, PR #19615 head `8e03a77ceb856f314efc4d6d88e30b19833e64f1`.
+- Complaint API tests: run `49936574648`, predecessor PR commit `998d844`.
+- Documentation Catalog: run `49936573791`, predecessor PR commit `998d844`.
+- Deployment cost evidence: included in Repository Test Matrix run `49936758077`.
+- This file is a new additive planning and evidence ledger. It does not replace prior architecture, training, governance, or historical records.
+
+## 11. Change log
+
+| Date | Change |
+|---|---|
+| 2026-12-16 | Initial live repository, PR, Gmail, and workflow audit. Added 12 workstreams, seven documentation volumes, 16-PR sequence, batch protocol, and first seven confirmed failure clusters. |
