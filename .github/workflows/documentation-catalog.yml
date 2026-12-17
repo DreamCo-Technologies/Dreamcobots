@@ -2,7 +2,7 @@ name: Repository Documentation Catalog
 
 on:
   pull_request:
-    paths: &documentation_catalog_paths
+    paths:
       - "**/*.md"
       - "**/*.mdx"
       - "docs/knowledge-base/**"
@@ -21,9 +21,29 @@ on:
       - "tests/test_documentation_catalog.py"
       - "tests/test_documentation_evidence.py"
       - "tests/test_markdown_knowledge_base*.py"
+      - "tests/test_documentation_catalog_workflow.py"
   push:
     branches: [main]
-    paths: *documentation_catalog_paths
+    paths:
+      - "**/*.md"
+      - "**/*.mdx"
+      - "docs/knowledge-base/**"
+      - ".github/workflows/documentation-catalog.yml"
+      - "config/markdown-requirements-audit.json"
+      - "website/data/markdown-requirements-audit.json"
+      - "config/documentation-status-overrides.json"
+      - "command-center/data/documentation-status.json"
+      - "website/data/command-center/documentation-status.json"
+      - "tools/refresh_markdown_requirements_audit.py"
+      - "tools/validate_markdown_requirements_audit.py"
+      - "tools/build_documentation_catalog.py"
+      - "tools/verify_documentation_evidence.py"
+      - "scripts/validate_markdown_knowledge_base.py"
+      - "tests/test_markdown_requirements_audit*.py"
+      - "tests/test_documentation_catalog.py"
+      - "tests/test_documentation_evidence.py"
+      - "tests/test_markdown_knowledge_base*.py"
+      - "tests/test_documentation_catalog_workflow.py"
   workflow_dispatch:
 
 permissions:
