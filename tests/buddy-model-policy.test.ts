@@ -208,3 +208,67 @@ test("the allowlist file is valid and fails closed on unevidenced or mismatched 
   assert.throws(() => validateBuddyModelAllowlist(withEntry(raw.entries[0])), /Duplicate/);
   assert.throws(() => validateBuddyModelAllowlist({ ...raw, default_policy: "allow_all" }));
 });
+
+
+test("server selection honors Buddy-native, open-source, and custom provider filters", () => {
+  const buddy = selectBuddyModelsForTask({
+    objective: "Plan a coding task",
+    routingStrategy: "buddy",
+    preferredTier: "any",
+    maxCandidates: 20,
+  }, {}, OWNER);
+  assert.ok(buddy.candidates.length > 0);
+  assert.ok(buddy.candidates.every((candidate) => candidate.provider === "DreamCo"));
+
+  const openSource = selectBuddyModelsForTask({
+    objective: "Write code",
+    routingStrategy: "open_source",
+    preferredTier: "any",
+    maxCandidates: 20,
+  }, {}, OWNER);
+  assert.equal(openSource.candidateCount, 0, "unverified license metadata must not be treated as open source");
+
+  const custom = selectBuddyModelsForTask({
+    objective: "Write code",
+    routingStrategy: "custom",
+    preferredProviders: ["OpenAI"],
+    preferredTier: "any",
+    maxCandidates: 20,
+  }, {}, OWNER);
+  assert.ok(custom.candidates.every((candidate) => candidate.provider === "OpenAI"));
+  assert.equal(custom.providerCallExecuted, false);
+});
+
+test("frontier routes require both a positive cost ceiling and per-request approval", () => {
+  const noBudget = selectBuddyModelsForTask({
+    objective: "Complex reasoning",
+    routingStrategy: "frontier",
+    preferredTier: "any",
+    maximumCostUsd: 0,
+    approvePaidModelForThisRequest: true,
+    maxCandidates: 20,
+  }, { OPENAI_API_KEY: "configured-for-test" }, OWNER);
+  assert.ok(noBudget.candidates.length > 0);
+  assert.ok(noBudget.candidates.every((candidate) => candidate.readiness === "paid_budget_not_configured"));
+
+  const noApproval = selectBuddyModelsForTask({
+    objective: "Complex reasoning",
+    routingStrategy: "frontier",
+    preferredTier: "any",
+    maximumCostUsd: 5,
+    approvePaidModelForThisRequest: false,
+    maxCandidates: 20,
+  }, { OPENAI_API_KEY: "configured-for-test" }, OWNER);
+  assert.ok(noApproval.candidates.every((candidate) => candidate.readiness === "paid_approval_required"));
+
+  const unknownPrice = selectBuddyModelsForTask({
+    objective: "Complex reasoning",
+    routingStrategy: "frontier",
+    preferredTier: "any",
+    maximumCostUsd: 5,
+    approvePaidModelForThisRequest: true,
+    maxCandidates: 20,
+  }, { OPENAI_API_KEY: "configured-for-test" }, OWNER);
+  assert.ok(unknownPrice.candidates.every((candidate) => candidate.readiness === "exact_price_evidence_required"));
+  assert.equal(unknownPrice.providerCallExecuted, false);
+});
