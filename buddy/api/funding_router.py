@@ -71,7 +71,7 @@ class ProposalDraftRequest(BaseModel):
 
 class ResourceSearchRequest(BaseModel):
     need: str = Field(min_length=2, max_length=500)
-    state_code: str | None = Field(default=None, min_length=2, max_length=2)
+    state_code: str | None = Field(default=None, min_length=2, max_length=2, pattern="^[A-Za-z]{2}$")
     jurisdiction_id: str | None = Field(default=None, min_length=3, max_length=128)
     jurisdiction_label: str | None = Field(default=None, min_length=2, max_length=200)
     limit: int = Field(default=30, ge=1, le=100)
@@ -82,7 +82,7 @@ class ResourceSearchRequest(BaseModel):
 class FundingDiscoveryRequest(BaseModel):
     city: str = Field(min_length=2, max_length=120)
     state: str = Field(default="", max_length=120)
-    country_code: str = Field(default="US", min_length=2, max_length=2)
+    country_code: str = Field(default="US", min_length=2, max_length=2, pattern="^[A-Za-z]{2}$")
     state_code: str | None = Field(default=None, min_length=2, max_length=2)
     jurisdiction_id: str | None = Field(default=None, min_length=3, max_length=128)
     jurisdiction_label: str | None = Field(default=None, min_length=2, max_length=200)
