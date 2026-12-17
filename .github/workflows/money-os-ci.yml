@@ -8,6 +8,7 @@ on:
       - 'tests/test_*opportunity*.py'
       - 'tests/test_free_resource_scout.py'
       - 'tests/test_travel_savings.py'
+      - 'tests/test_earning_roles.py'
       - '.github/workflows/money-os-ci.yml'
   pull_request:
     paths:
@@ -37,3 +38,5 @@ jobs:
         run: PYTHONPATH=../.. python -m unittest discover -s ../../tests -p 'test_free_resource_scout.py' -v
       - name: Test travel quote and package gates
         run: PYTHONPATH=../.. python -m unittest discover -s ../../tests -p 'test_travel_savings.py' -v
+      - name: Test paid-role and hustle taxonomy
+        run: PYTHONPATH=../.. python -m unittest discover -s ../../tests -p 'test_earning_roles.py' -v
