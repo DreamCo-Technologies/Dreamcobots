@@ -19,7 +19,15 @@ export const buddyModelPreferencesSchema = z.object({
   maximumCostUsd: z.number().min(0).max(100).default(0),
   maxCandidates: z.number().int().min(1).max(20).default(5),
   allowDiscovery: z.boolean().default(false),
-}).strict();
+}).strict().superRefine((value, context) => {
+  if (value.strategy === "custom" && !value.exactModelId && value.preferredProviders.length === 0) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["exactModelId"],
+      message: "custom_route_requires_exact_model_or_provider",
+    });
+  }
+});
 
 export type BuddyModelPreferences = z.infer<typeof buddyModelPreferencesSchema>;
 type OwnerTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
