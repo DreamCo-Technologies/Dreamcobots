@@ -18,10 +18,13 @@ PYTHONPATH=. python tools/compile_dataset_families.py \
 pytest -q tests/test_dataset_family_compiler.py
 ```
 
-Repeat `--input` for additional JSONL sources. Inputs must already use the
-record contract enforced by `tools.build_training_dataset.validate_record`.
-Each accepted row must also carry a `domain` present in exactly one family
-in `config/dreamco-dataset-factory.json`.
+Repeat `--input` for additional JSONL sources. Inputs must satisfy both
+contracts: the existing training-record rights validator and every field in
+the factory config's `record_requirements`. The compiler additionally checks
+field types and controlled states for mastery level, authoring method,
+approval, privacy review, UTC timestamp, content hash, and rights references.
+A factory configuration that omits or duplicates its required-field list is
+rejected rather than silently weakening validation.
 
 ## Outputs
 
@@ -31,16 +34,33 @@ in `config/dreamco-dataset-factory.json`.
 - No empty placeholder datasets are emitted.
 
 The compiler is deterministic for identical input bytes and configuration.
-It does not put wall-clock timestamps into records or receipts. Content
+It does not put wall-clock timestamps into outputs or receipts. Content
 identity is based on family, domain, division, prompt, and response, so
 identical examples are deduplicated even if their record IDs differ.
+
+## Data-quality and governance checks
+
+Records are rejected when required factory metadata is missing, values have
+the wrong type, a mastery level is outside G0-G6, the authoring method is not
+one of the contract's supported values, approval is not `APPROVED`, privacy
+review is not `PASSED`, or the recorded timestamp is not timezone-aware UTC.
+The existing rights validator independently requires explicit training
+permission, source provenance, owner evidence, source hash, and AI-training
+permission. Commercial-use permission is recorded as a separate boolean; a
+false value does not block non-commercial training, and this compiler never
+asserts commercial rights.
+
+The compiler preserves the original record fields and adds a deterministic
+content identity. It does not claim that the declared content hash is a
+cryptographic signature or independently prove the accuracy of source
+attestations. Human review and signature verification remain separate gates.
 
 ## Rights and training boundary
 
 A record is emitted only when the existing validator accepts its source kind,
 rights status, training permission, AI-training permission, owner evidence
 reference, source hash, division, and synthetic-data requirements where
-applicable. Missing or pending rights fail closed.
+applicable, and the factory record contract is satisfied.
 
 Compilation is not rights approval. This tool does not sign receipts, change
 `config/authorized-training-datasets/manifest.json`, authorize a weight
@@ -60,7 +80,6 @@ This is not a declaration that all 65 divisions have training-ready data.
 The 120-target model fleet remains governed by its existing independent
 target registry and evidence gates; this compiler does not collapse targets
 or create training eligibility for any target.
-
 
 ## Mainline integration audit (2026-12-16)
 
