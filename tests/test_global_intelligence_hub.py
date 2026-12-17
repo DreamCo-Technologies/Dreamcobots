@@ -1,0 +1,165 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from buddy.world.global_intelligence_hub import BuddyGlobalIntelligenceHub, GlobalHubError
+
+
+@pytest.fixture
+def hub(tmp_path: Path) -> BuddyGlobalIntelligenceHub:
+    def fetcher(url: str, timeout: float = 12.0, data: bytes | None = None):
+        if "nominatim.openstreetmap.org/search" in url:
+            return [{
+                "display_name": "Janesville, Rock County, Wisconsin, United States",
+                "lat": "42.6828",
+                "lon": "-89.0187",
+                "address": {
+                    "city": "Janesville", "state": "Wisconsin",
+                    "country": "United States", "country_code": "us",
+                },
+            }]
+        if "restcountries.com" in url:
+            return [{
+                "name": {"common": "United States", "official": "United States of America"},
+                "region": "Americas", "subregion": "North America", "capital": ["Washington, D.C."],
+                "population": 330000000, "languages": {"eng": "English"},
+                "currencies": {"USD": {"name": "United States dollar", "symbol": "$"}},
+                "timezones": ["UTC-12:00"],
+            }]
+        if "api.worldbank.org" in url:
+            return [{"page": 1}, [{"value": 12345.0, "date": "2024"}]]
+        if "overpass-api.de/api/interpreter" in url:
+            return {"elements": [{
+                "type": "way", "center": {"lat": 42.68, "lon": -89.01},
+                "tags": {"name": "Public Library", "amenity": "library"},
+            }]}
+        raise AssertionError(f"Unexpected external URL: {url}")
+
+    return BuddyGlobalIntelligenceHub(tmp_path / "world.sqlite3", json_fetcher=fetcher)
+
+
+def test_location_country_and_world_bank_urls_are_valid_and_cached(hub, monkeypatch):
+    calls = []
+    original = hub._fetch
+
+    def capture(url, **kwargs):
+        calls.append(url)
+        return original(url, **kwargs)
+
+    monkeypatch.setattr(hub, "_fetch", capture)
+    first = hub.resolve_location("Janesville, WI")
+    second = hub.resolve_location("Janesville, WI")
+    assert first == second
+    assert first["country_code"] == "US"
+    assert "nominatim.openstreetmap.org/search?" in calls[0]
+
+    profile = hub.get_country_profile("US")
+    assert profile["languages"] == ["English"]
+    assert "restcountries.com/v3.1/alpha/US" in calls[-1]
+
+    stats = hub.get_living_standards("US")
+    assert stats["indicators"]["gdp_per_capita_usd"]["value"] == 12345.0
+    assert all("api.worldbank.org/v2/country/US/indicator/" in url for url in calls if "worldbank" in url)
+
+
+def test_facility_discovery_supports_overpass_ways_and_cache(hub, monkeypatch):
+    calls = []
+    original = hub._fetch
+
+    def capture(url, **kwargs):
+        calls.append((url, kwargs))
+        return original(url, **kwargs)
+
+    monkeypatch.setattr(hub, "_fetch", capture)
+    first = hub.find_local_facilities(42.6828, -89.0187)
+    second = hub.find_local_facilities(42.6828, -89.0187)
+    assert first == second
+    assert first["facilities"][0]["name"] == "Public Library"
+    assert first["facilities"][0]["lat"] == 42.68
+    assert calls[0][0] == "https://overpass-api.de/api/interpreter"
+    assert b"out center tags" in calls[0][1]["data"]
+
+
+def test_funding_and_cultural_brief_are_careful_about_unverified_claims(hub):
+    us = hub.find_funding_resources("Janesville", "Wisconsin", "US")
+    assert us["funding_verified"] is False
+    assert any(item["name"] == "SBA Lender Match" for item in us["categories"]["small_business_finance"])
+
+    international = hub.find_funding_resources("Nairobi", "", "KE")
+    assert international["categories"]["official_discovery"][0]["kind"] == "discovery_search_not_verified"
+
+    brief = hub.get_cultural_brief("Janesville", "Wisconsin", "US", ["English", "Spanish"])
+    assert "Do not infer an individual's race" in brief["guardrails"][0]
+    assert "gang_history_and_violence_prevention" in brief["research_topics"]
+
+
+def test_travel_plan_validates_dates_and_persists_by_authenticated_owner(hub):
+    result = hub.build_travel_plan("tenant-a", "user-a", "Janesville, WI", "Madison, WI",
+                                   "2026-12-20", "2026-12-22", 500.0)
+    assert result["itinerary"]["budget_allocation_estimate"]["lodging_usd"] == 200.0
+    assert result["itinerary"]["booking_status"] == "not_booked"
+    assert result["itinerary"]["live_prices_checked"] is False
+    with pytest.raises(GlobalHubError):
+        hub.build_travel_plan("tenant-a", "user-a", "Janesville, WI", "Madison, WI",
+                              "2026-12-22", "2026-12-20", 500.0)
+
+
+def test_circle_requires_member_consent_and_tracks_geofence_transitions(hub):
+    circle = hub.create_circle("tenant-a", "owner-a", "Family")
+    circle_id = circle["circle_id"]
+    invite = hub.invite_member("tenant-a", "owner-a", circle_id, "member-user", "Jordan", "Family")
+    member_id = invite["member_id"]
+
+    with pytest.raises(PermissionError):
+        hub.update_member_location("tenant-a", "member-user", circle_id, member_id, 42.68, -89.01)
+    with pytest.raises(PermissionError):
+        hub.grant_member_consent("tenant-a", "attacker", circle_id, member_id)
+
+    hub.grant_member_consent("tenant-a", "member-user", circle_id, member_id)
+    hub.add_geofence("tenant-a", "owner-a", circle_id, "Home Base", 42.6828, -89.0187, 3.0)
+
+    first = hub.update_member_location("tenant-a", "member-user", circle_id, member_id,
+                                       42.6830, -89.0190, "Janesville", 12, True)
+    kinds = {alert["type"] for alert in first["alerts"]}
+    assert {"SOS_EMERGENCY", "LOW_BATTERY", "GEOFENCE_ARRIVAL"} <= kinds
+
+    second = hub.update_member_location("tenant-a", "member-user", circle_id, member_id,
+                                        42.6830, -89.0190, "Janesville", 50, False)
+    assert "GEOFENCE_ARRIVAL" not in {alert["type"] for alert in second["alerts"]}
+
+    departed = hub.update_member_location("tenant-a", "member-user", circle_id, member_id,
+                                          43.5, -89.5, "Away", 50, False)
+    assert "GEOFENCE_DEPARTURE" in {alert["type"] for alert in departed["alerts"]}
+
+    status = hub.get_circle_status("tenant-a", "owner-a", circle_id)
+    assert status["member_count"] == 1
+    assert status["members"][0]["last_city"] == "Away"
+
+
+def test_circle_owner_and_tenant_boundaries_and_consent_revocation_clear_location(hub):
+    circle = hub.create_circle("tenant-a", "owner-a", "Family")
+    cid = circle["circle_id"]
+    invite = hub.invite_member("tenant-a", "owner-a", cid, "member-user", "Member")
+    mid = invite["member_id"]
+    hub.grant_member_consent("tenant-a", "member-user", cid, mid)
+    hub.update_member_location("tenant-a", "member-user", cid, mid, 42.0, -89.0)
+
+    with pytest.raises(PermissionError):
+        hub.get_circle_status("tenant-b", "owner-a", cid)
+    with pytest.raises(PermissionError):
+        hub.get_circle_status("tenant-a", "attacker", cid)
+
+    revoked = hub.revoke_member_consent("tenant-a", "member-user", cid, mid)
+    assert revoked["location_cleared"] is True
+    assert hub.get_circle_status("tenant-a", "owner-a", cid)["member_count"] == 0
+    with pytest.raises(PermissionError):
+        hub.update_member_location("tenant-a", "member-user", cid, mid, 42.0, -89.0)
+
+
+def test_coordinate_and_radius_validation(hub):
+    with pytest.raises(GlobalHubError):
+        hub.find_local_facilities(91, 0)
+    with pytest.raises(GlobalHubError):
+        hub.find_local_facilities(0, 0, 10)
