@@ -13,6 +13,11 @@ on:
   pull_request:
     paths:
       - 'money_os/**'
+      - 'services/opportunity_engine/**'
+      - 'tests/test_*opportunity*.py'
+      - 'tests/test_free_resource_scout.py'
+      - 'tests/test_travel_savings.py'
+      - 'tests/test_earning_roles.py'
       - '.github/workflows/money-os-ci.yml'
 
 jobs:
