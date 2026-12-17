@@ -683,13 +683,12 @@
           " · content consent: " + Boolean(connection.contentConsent) +
           " · draft permission: " + Boolean(connection.draftConsent) +
           " · label permission: " + Boolean(connection.labelsConsent) +
-          " · provider scope can send: " + Boolean(result.providerScopeCanSend) +
-          " · Buddy send action: disabled.";
+          " · provider send-capable scope: " + Boolean(result.providerScopeCanSend) +
+          " · read-only mode: " + !Boolean(result.providerScopeCanSend) + ".";
         status.className = "cc-status good";
         disconnect.disabled = false;
         $("gmail-content-consent").checked = Boolean(connection.contentConsent);
-        $("gmail-draft-consent").checked = Boolean(connection.draftConsent);
-        $("gmail-label-consent").checked = Boolean(connection.labelsConsent);
+        // The live integration is intentionally read-only until the approval-gated write path ships.
       }
     } catch (error) {
       status.textContent = error.message;
@@ -714,8 +713,8 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contentConsent: true,
-          draftConsent: $("gmail-draft-consent").checked,
-          labelsConsent: $("gmail-label-consent").checked
+          draftConsent: false,
+          labelsConsent: false
         })
       });
       const result = await response.json().catch(() => ({}));
@@ -741,8 +740,7 @@
       status.textContent = "Gmail disconnected. Stored credentials and queued notifications were deleted.";
       status.className = "cc-status good";
       $("gmail-content-consent").checked = false;
-      $("gmail-draft-consent").checked = false;
-      $("gmail-label-consent").checked = false;
+
       $("gmail-disconnect").disabled = true;
     } catch (error) {
       status.textContent = error.message;
