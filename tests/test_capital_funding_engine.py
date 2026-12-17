@@ -32,7 +32,8 @@ def test_catalog_covers_legal_funding_and_support_types():
     assert "7(a)" in sba["name"]
     assert "504" in sba["name"]
     assert "Microloan" in sba["name"]
-    assert any("working capital" in item for item in sba["risks"]) is False
+    assert any("504 generally excludes working capital" in item for item in sba["requirements"])
+    assert any("Microloan proceeds cannot purchase real estate" in item for item in sba["requirements"])
     for row in rows:
         assert row["name"].strip()
         assert row["repayment_type"].strip()
