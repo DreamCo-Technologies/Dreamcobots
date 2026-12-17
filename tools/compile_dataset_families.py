@@ -66,16 +66,23 @@ def _atomic_write(path: Path, content: bytes) -> None:
 
 def load_factory(config_path: Path) -> tuple[dict[str, set[str]], tuple[str, ...]]:
     config = json.loads(config_path.read_text(encoding="utf-8"))
-    if config.get("schema") != "dreamco.dataset_factory.v1":
+    if not isinstance(config, dict) or config.get("schema") != "dreamco.dataset_factory.v1":
         raise ValueError("unsupported dataset factory schema")
+    family_entries = config.get("families")
+    if not isinstance(family_entries, list) or not family_entries:
+        raise ValueError("dataset factory families must be a non-empty list")
     families: dict[str, set[str]] = {}
-    for family in config.get("families", []):
+    for family in family_entries:
+        if not isinstance(family, dict):
+            raise ValueError("each dataset family must be an object")
         family_id = family.get("id")
         domains = family.get("domains")
         if not isinstance(family_id, str) or not _SAFE_FAMILY_ID.fullmatch(family_id) or family_id in families:
             raise ValueError("family IDs must be unique, lowercase path-safe identifiers")
         if not isinstance(domains, list) or not domains or any(not isinstance(x, str) or not x.strip() for x in domains):
             raise ValueError(f"{family_id}: domains must be a non-empty list of strings")
+        if len(domains) != len(set(domains)):
+            raise ValueError(f"{family_id}: duplicate domains are not allowed")
         families[family_id] = set(domains)
     if not families:
         raise ValueError("dataset factory must define at least one family")
