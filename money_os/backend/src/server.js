@@ -344,7 +344,7 @@ if (state.workerEnabled) {
         const result = await executeScan();
         if (result.accepted) console.log(JSON.stringify({ worker: 'money-os', ...result }));
       } catch (error) {
-        state.lastWorkerError = error.message;
+        state.lastWorkerError = error?.name || 'WorkerError';
         console.error('Money OS scheduled scan failed; inspect sanitized run status.');
       }
     })();
@@ -369,7 +369,7 @@ if (state.workerEnabled) {
       await runWorker();
       scheduleNext(state.lastWorkerError ? Math.max(60000, Math.min(3600000, Number(process.env.MONEY_OS_WORKER_RETRY_MS || 900000))) : intervalMs);
     } catch (error) {
-      state.lastWorkerError = error.message;
+      state.lastWorkerError = error?.name || 'WorkerError';
       console.error('Money OS worker lease acquisition failed; inspect readiness status.');
     }
   };
