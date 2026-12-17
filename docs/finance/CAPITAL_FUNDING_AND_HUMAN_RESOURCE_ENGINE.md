@@ -31,3 +31,8 @@ Catalog presence is not a live offer. Recheck source authority, service area, av
 ## Verification
 
 Run pytest -q tests/test_capital_funding_engine.py tests/test_human_resource_navigator.py. Also run tests/test_civic_opportunity_navigator.py and tests/test_global_civic_coverage_contract.py as adjacent regressions. Exact-head CI and security checks are release evidence; unit tests alone do not establish production readiness.
+
+
+## Amount-fit evidence boundary
+
+The matcher records the requested amount but does not claim that an instrument's typical range matches it unless a current, source-backed range is available. Each candidate therefore returns `amount_fit_status=not_assessed_no_verified_instrument_amount_range`. The user must verify current minimums, maximums, fees, uses and provider terms through the linked official directories or lender.
