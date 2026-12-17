@@ -21,7 +21,7 @@ checks, and evidence recording through the existing Bootcamp lifecycle.
 
 ## Rights and training boundaries
 
-The exporter intentionally marks every JSONL row `training_eligible: false`.
+The exporter writes candidate JSONL under `data/bootcamp/candidates/`, outside the normal `data/training/` ingestion path, and intentionally marks every row `training_eligible: false`.
 The adapter evaluates the existing first-party Bootcamp learning-use policy, but
 that policy result is not a training authorization. Before training ingestion,
 the asset still needs verified ownership/contributor rights, safety and privacy
