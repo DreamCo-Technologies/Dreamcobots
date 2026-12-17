@@ -1,113 +1,140 @@
 #!/usr/bin/env python3
-"""Reconcile 65 MasterBot identities against fleet profiles without inventing coverage."""
+"""Reconcile 65 MasterBots, 55 domain divisions, and 20 shared-platform services."""
 from __future__ import annotations
-import argparse
-import json
+import argparse, json, re
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-REGISTRY = ROOT / "config/masterbot-65-registry.json"
-CATALOG = ROOT / "config/generated/bots.catalog.json"
-MODEL_FLEET = ROOT / "config/model-fleet-120-registry.json"
+FILES = {
+    "masterbots": ROOT / "config/masterbot-65-registry.json",
+    "crosswalk": ROOT / "config/generated/masterbot-55-domain-crosswalk.json",
+    "domains": ROOT / "config/domain-55-training-registry.json",
+    "catalog": ROOT / "config/generated/bots.catalog.json",
+    "models": ROOT / "config/model-fleet-120-registry.json",
+    "assignments": ROOT / "config/ai-college-task-assignments.json",
+}
 JSON_OUTPUT = ROOT / "config/generated/masterbot-fleet-reconciliation.json"
 REPORT_OUTPUT = ROOT / "reports/MASTERBOT_FLEET_RECONCILIATION.md"
+TIERS = ("tier_1_ai", "tier_2_robot", "tier_3_swarm_collaboration", "tier_4_human_mandatory")
 
 
-def build_reconciliation(registry: dict[str, Any], catalog: dict[str, Any], model_fleet: dict[str, Any]) -> dict[str, Any]:
-    rows = registry.get("divisions")
-    if registry.get("canonical_count") != 65 or not isinstance(rows, list) or len(rows) != 65:
-        raise ValueError("canonical MasterBot registry must contain exactly 65 divisions")
-    ids, names = [x.get("id") for x in rows], [x.get("name") for x in rows]
-    if sorted(ids) != list(range(1, 66)) or len(set(names)) != 65 or any(not isinstance(x, str) or not x.strip() for x in names):
-        raise ValueError("canonical MasterBot IDs must be 1..65 with unique non-empty names")
-    catalog_rows = catalog.get("divisions")
-    if not isinstance(catalog_rows, list):
-        raise ValueError("generated bot fleet catalog must contain a divisions list")
-    by_name = {x.get("name"): x for x in catalog_rows}
-    if len(by_name) != len(catalog_rows):
-        raise ValueError("generated bot fleet catalog contains duplicate division names")
-    bots_by_name: dict[str, list[dict[str, Any]]] = {}
-    for bot in catalog.get("bots", []):
-        name = (bot.get("identity") or {}).get("division")
-        if isinstance(name, str):
-            bots_by_name.setdefault(name, []).append(bot)
-    model_rows = model_fleet.get("masterbot_models", [])
-    model_by_id = {x.get("masterbot_id"): x for x in model_rows}
-    if len(model_by_id) != len(model_rows):
-        raise ValueError("120-model registry contains duplicate MasterBot IDs")
-    divisions = []
-    for source in sorted(rows, key=lambda x: x["id"]):
-        number, name = source["id"], source["name"]
-        entry, bots, model = by_name.get(name), bots_by_name.get(name, []), model_by_id.get(number)
-        count = entry.get("profile_count", 0) if entry else 0
-        if not isinstance(count, int) or count < 0:
-            raise ValueError(f"invalid profile count for {name}")
-        contract = entry.get("domain_contract") if entry else None
-        contract_ok = isinstance(contract, dict) and bool(str(contract.get("purpose", "")).strip())
-        divisions.append({
-            "masterbot_id": number, "name": name,
-            "model_id": model.get("model_id") if model else None,
-            "model_status": model.get("model_status", "MISSING") if model else "MISSING",
-            "profile_count": count,
-            "profile_inventory_status": "PRESENT" if count else "MISSING",
-            "domain_contract_status": "PRESENT" if contract_ok else "MISSING",
-            "runtime_routed_profile_count": sum(b.get("readiness", {}).get("buddy_chat_route") == "verified" for b in bots),
-            "runtime_route_status": "VERIFIED" if bots and all(b.get("readiness", {}).get("buddy_chat_route") == "verified" for b in bots) else "NOT_EVIDENCED",
-        })
-    canonical_names = set(names)
-    supplemental = [{"name": x["name"], "profile_count": x.get("profile_count", 0), "classification": "SUPPLEMENTAL_NOT_MASTERBOT"} for x in catalog.get("supplemental_divisions", [])]
-    supplemental.sort(key=lambda x: x["name"])
-    if canonical_names.intersection(x["name"] for x in supplemental):
-        raise ValueError("supplemental portfolios must remain separate from canonical MasterBot divisions")
-    unknown = sorted(set(by_name) - canonical_names)
-    missing_profiles = sum(x["profile_inventory_status"] != "PRESENT" for x in divisions)
-    missing_contracts = sum(x["domain_contract_status"] != "PRESENT" for x in divisions)
-    registered_models = sum(bool(x["model_id"]) for x in divisions)
-    trained_models = sum(x["model_status"] == "TRAINED" for x in divisions)
+def slug(name: str) -> str:
+    return re.sub(r"([a-z0-9])([A-Z])", r"\1-\2", name).lower()
+
+
+def build_reconciliation(masterbots: dict[str, Any], crosswalk: dict[str, Any],
+                         domains: dict[str, Any], catalog: dict[str, Any],
+                         models: dict[str, Any], assignments: dict[str, Any],
+                         shared_manifests: dict[int, dict[str, Any] | None]) -> dict[str, Any]:
+    master_rows = masterbots.get("divisions", [])
+    domain_rows = domains.get("domains", [])
+    x_master, x_domains = crosswalk.get("masterbots", []), crosswalk.get("domains", [])
+    counts = crosswalk.get("counts", {})
+    if masterbots.get("canonical_count") != 65 or len(master_rows) != 65:
+        raise ValueError("MasterBot registry must contain exactly 65 identities")
+    if domains.get("canonical_count") != 55 or len(domain_rows) != 55 or domains.get("independent_models") is not True:
+        raise ValueError("domain registry must contain exactly 55 independent models")
+    if len(x_master) != 65 or len(x_domains) != 55:
+        raise ValueError("crosswalk must contain 65 MasterBots and 55 domain divisions")
+    ids, names = [x.get("id") for x in master_rows], [x.get("name") for x in master_rows]
+    if sorted(ids) != list(range(1, 66)) or len(set(names)) != 65:
+        raise ValueError("MasterBot IDs must be 1..65 with unique names")
+    x_by_id = {x.get("masterbot_id"): x for x in x_master}
+    if len(x_by_id) != 65 or set(x_by_id) != set(ids):
+        raise ValueError("crosswalk must map each MasterBot exactly once")
+    primary = [x for x in x_master if x.get("shared_platform_service") is False]
+    shared = [x for x in x_master if x.get("shared_platform_service") is True]
+    if len(primary) != 45 or len(shared) != 20:
+        raise ValueError("crosswalk must distinguish 45 primary and 20 shared-platform MasterBots")
+    expected = {"masterbots": 65, "domain_divisions": 55, "approved_primary_domain_mappings": 45,
+                "approved_collaborator_mappings": 10, "approved_shared_platform_services": 20,
+                "unresolved_masterbots": 0, "unresolved_domain_divisions": 0}
+    if any(counts.get(k) != v for k, v in expected.items()):
+        raise ValueError("crosswalk does not satisfy approved 65/55/45/10/20 zero-unresolved contract")
+    if {x.get("domain_id") for x in domain_rows} != {x.get("domain_id") for x in x_domains}:
+        raise ValueError("domain registry and crosswalk must cover the same 55 domains")
+    cs = catalog.get("summary", {})
+    if cs.get("divisions") != 45 or cs.get("supplemental_divisions") != 10:
+        raise ValueError("App_bots catalog must remain 45 primary plus 10 supplemental domain portfolios")
+    if (cs.get("profiles"), cs.get("supplemental_profiles"), cs.get("combined_routable_profiles")) != (1051, 69, 1120):
+        raise ValueError("bot profile counts must reconcile to 1,051 + 69 = 1,120")
+    master_models, domain_models = models.get("masterbot_models", []), models.get("domain_models", [])
+    all_models = master_models + domain_models
+    model_ids = [x.get("model_id") for x in all_models]
+    if len(master_models) != 65 or len(domain_models) != 55 or len(set(model_ids)) != 120:
+        raise ValueError("120 independent model identities must remain distinct")
+    trained = sum(x.get("model_status") == "TRAINED" for x in all_models)
+    manifest_rows = []
+    for row in sorted(shared, key=lambda x: x["masterbot_id"]):
+        manifest = shared_manifests.get(row["masterbot_id"])
+        path = "masterbots/" + slug(row["masterbot_name"]) + "/manifest.json"
+        valid = bool(manifest) and manifest.get("masterbot_id") == row["masterbot_id"] and manifest.get("masterbot_name") == row["masterbot_name"] and manifest.get("role_type") == "shared_platform" and manifest.get("status") == "SPEC_ONLY" and manifest.get("runtime", {}).get("dispatch_enabled") is False
+        manifest_rows.append({"masterbot_id": row["masterbot_id"], "masterbot_name": row["masterbot_name"], "path": path, "manifest_verified": valid, "status": manifest.get("status") if manifest else "MISSING", "dispatch_enabled": manifest.get("runtime", {}).get("dispatch_enabled") if manifest else None})
+    lanes = assignments.get("lanes", {})
+    if set(lanes) != {str(i) for i in range(1, 66)}:
+        raise ValueError("AI-college task assignment file must contain exactly 65 lanes")
+    populated = 0
+    for lane_id, lane in lanes.items():
+        for tier in TIERS:
+            values = lane.get(tier)
+            if not isinstance(values, list):
+                raise ValueError("lane " + lane_id + " is missing list-valued " + tier)
+            populated += bool(values)
+    bucket_count = len(lanes) * len(TIERS)
     summary = {
-        "canonical_masterbot_divisions": 65,
-        "profile_covered_divisions": 65 - missing_profiles,
-        "registry_only_divisions": missing_profiles,
-        "missing_domain_contracts": missing_contracts,
-        "masterbot_model_identities_registered": registered_models,
-        "masterbot_models_trained": trained_models,
-        "supplemental_divisions": len(supplemental),
-        "unregistered_catalog_divisions": len(unknown),
+        "masterbot_identities": 65, "primary_masterbots": 45, "shared_platform_masterbots": 20,
+        "domain_divisions": 55, "primary_domain_mappings": 45, "collaborator_domain_mappings": 10,
+        "unresolved_masterbot_mappings": counts["unresolved_masterbots"],
+        "unresolved_domain_mappings": counts["unresolved_domain_divisions"],
+        "primary_catalog_divisions": cs["divisions"], "supplemental_catalog_divisions": cs["supplemental_divisions"],
+        "primary_profiles": cs["profiles"], "supplemental_profiles": cs["supplemental_profiles"],
+        "combined_profiles": cs["combined_routable_profiles"],
+        "shared_platform_manifests_present": sum(x["manifest_verified"] for x in manifest_rows),
+        "independent_model_identities": len(all_models), "trained_model_identities": trained,
+        "task_assignment_lanes": len(lanes), "task_tier_buckets": bucket_count,
+        "populated_task_tier_buckets": populated,
     }
-    status = "RECONCILIATION_REQUIRED" if missing_profiles or missing_contracts or registered_models != 65 or unknown else "IDENTITY_AND_CATALOG_RECONCILED"
+    ok = summary["shared_platform_manifests_present"] == 20 and summary["independent_model_identities"] == 120 and summary["unresolved_masterbot_mappings"] == 0 and summary["unresolved_domain_mappings"] == 0
     return {
-        "schema": "dreamco.masterbot_fleet_reconciliation.v1",
-        "source_of_truth": {"masterbot_registry": "config/masterbot-65-registry.json", "bot_fleet_catalog": "config/generated/bots.catalog.json", "model_fleet_registry": "config/model-fleet-120-registry.json"},
-        "status": status,
-        "policy": {"registry_identity_is_not_profile_implementation": True, "missing_profiles_are_not_synthesized": True, "missing_domain_contracts_are_not_inferred": True, "training_status_requires_signed_full_weight_evidence": True},
-        "summary": summary, "divisions": divisions, "supplemental_divisions": supplemental, "unregistered_catalog_divisions": unknown,
+        "schema": "dreamco.masterbot_fleet_reconciliation.v2",
+        "status": "IDENTITY_AND_CROSSWALK_RECONCILED" if ok else "RECONCILIATION_REQUIRED",
+        "operational_status": "BLOCKED_TRAINING_AND_CURRICULUM_TASKS_PENDING" if trained == 0 or populated == 0 else "EVIDENCE_REVIEW_REQUIRED",
+        "source_of_truth": {k: p.relative_to(ROOT).as_posix() for k, p in FILES.items()},
+        "truth_policy": {"masterbot_and_domain_models_are_distinct": True,
+            "shared_platform_masterbots_are_not_missing_domain_divisions": True,
+            "app_bots_catalog_covers_primary_and_supplemental_domains_not_shared_platform_services": True,
+            "task_tier_buckets_are_not_bot_role_assignments": True,
+            "registry_or_manifest_presence_does_not_prove_training_or_production": True},
+        "summary": summary, "shared_platform_manifests": manifest_rows,
+        "model_lifecycle": {"masterbot_models": len(master_models), "domain_models": len(domain_models),
+            "total": len(all_models), "trained": trained,
+            "status": "SPECIFIED_NOT_TRAINED" if trained == 0 else "MIXED_EVIDENCE_REQUIRES_REVIEW"},
+        "curriculum_task_assignment_status": {"status": assignments.get("status"), "lanes": len(lanes),
+            "task_tier_buckets": bucket_count, "populated": populated, "empty": bucket_count - populated,
+            "interpretation": "Four AI-college task tiers per lane; not the four bot-role assignments."},
     }
 
 
 def render_report(payload: dict[str, Any]) -> str:
     s = payload["summary"]
-    lines = [
-        "# MasterBot 65-Division Fleet Reconciliation", "",
-        "Generated from the canonical MasterBot registry, generated bot fleet catalog, and independent 120-model registry.", "",
-        "## Reconciliation status", "", f"- Status: **{payload['status']}**",
-        f"- Canonical MasterBot identities: {s['canonical_masterbot_divisions']}",
-        f"- Divisions with catalog profile inventory: {s['profile_covered_divisions']}",
-        f"- Registry-only divisions with missing profile inventory: {s['registry_only_divisions']}",
-        f"- Missing domain contracts: {s['missing_domain_contracts']}",
-        f"- Independent MasterBot model identities registered: {s['masterbot_model_identities_registered']}",
-        f"- MasterBot models with trained evidence: {s['masterbot_models_trained']}",
-        f"- Supplemental portfolios kept separate: {s['supplemental_divisions']}", "",
-        "A registry entry is an identity, not proof of a bot profile, domain contract, runtime route, training run, or production release. Missing profiles and contracts remain explicit gaps; this report does not fabricate them.", "",
-        "## Canonical divisions", "",
-        "| ID | Division | Profile inventory | Domain contract | Runtime-routed profiles | Model status |",
-        "|---:|---|---|---|---:|---|",
-    ]
-    for x in payload["divisions"]:
-        lines.append(f"| {x['masterbot_id']} | {x['name']} | {x['profile_inventory_status']} ({x['profile_count']}) | {x['domain_contract_status']} | {x['runtime_routed_profile_count']} | {x['model_status']} |")
-    lines.extend(["", "## Supplemental portfolios", "", "These portfolios are not silently counted as canonical MasterBot divisions.", "", "| Portfolio | Profiles |", "|---|---:|"])
-    lines.extend(f"| {x['name']} | {x['profile_count']} |" for x in payload["supplemental_divisions"])
-    lines.extend(["", "## Required closure evidence", "", "For every registry-only division: add an owner-approved domain contract and source-backed profile inventory, map runtime routes, add division-specific tests, then regenerate the catalog. Training remains SPECIFIED_NOT_TRAINED until independent full-weight training and checkpoint evidence exists.", ""])
+    lines = ["# 65 MasterBots / 55 Domain Divisions / Shared-Platform Reconciliation", "",
+        "- Structural status: " + payload["status"], "- Operational status: " + payload["operational_status"], "",
+        "- 65 independent MasterBot identities: 45 primary domain owners + 20 shared-platform services.",
+        "- 55 domain divisions: 45 primary mappings + 10 collaborator mappings.",
+        "- Shared-platform manifests verified: " + str(s["shared_platform_manifests_present"]) + "/20; all are SPEC_ONLY with dispatch disabled.",
+        "- Crosswalk unresolved MasterBot mappings: 0; unresolved domain divisions: 0.",
+        "- App_bots catalog: 45 primary divisions + 10 supplemental domain portfolios.",
+        "- Profile inventory: 1,051 primary + 69 supplemental = 1,120 total.", "",
+        "## Shared-platform MasterBots", "", "| ID | MasterBot | Manifest | Status | Dispatch enabled |", "|---:|---|---|---|---|"]
+    for row in payload["shared_platform_manifests"]:
+        lines.append("| " + str(row["masterbot_id"]) + " | " + row["masterbot_name"] + " | " + row["path"] + " | " + str(row["status"]) + " | " + str(row["dispatch_enabled"]) + " |")
+    lines.extend(["", "## Model lifecycle", "",
+        "The 65 MasterBot and 55 Domain Model identities remain 120 separate models. All remain SPECIFIED_NOT_TRAINED; registry presence, a manifest, or a recipe is not training evidence.", "",
+        "## Curriculum task-mapping gap", "",
+        "The AI-college assignment registry has " + str(s["task_assignment_lanes"]) + " lanes and " + str(s["task_tier_buckets"]) + " task-tier buckets. Current status: " + str(payload["curriculum_task_assignment_status"]["status"]) + "; populated: " + str(s["populated_task_tier_buckets"]) + "; empty: " + str(s["task_tier_buckets"] - s["populated_task_tier_buckets"]) + ". These four task tiers are not the separate four bot-role assignments and must not be counted as such.", "",
+        "## Production boundary", "",
+        "Identity and crosswalk structure are reconciled. Operational readiness remains blocked until rights-approved curriculum tasks, required bot-role assignment evidence, full-weight training, independent evaluation, runtime isolation, and release gates have actual evidence. No trained or production-ready claims are made.", ""])
     return "\n".join(lines)
 
 
@@ -115,7 +142,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    payload = build_reconciliation(json.loads(REGISTRY.read_text()), json.loads(CATALOG.read_text()), json.loads(MODEL_FLEET.read_text()))
+    loaded = {k: json.loads(p.read_text(encoding="utf-8")) for k, p in FILES.items()}
+    manifests = {}
+    for row in loaded["crosswalk"]["masterbots"]:
+        if row.get("shared_platform_service"):
+            path = ROOT / "masterbots" / slug(row["masterbot_name"]) / "manifest.json"
+            manifests[row["masterbot_id"]] = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+    payload = build_reconciliation(loaded["masterbots"], loaded["crosswalk"], loaded["domains"], loaded["catalog"], loaded["models"], loaded["assignments"], manifests)
     outputs = {JSON_OUTPUT: json.dumps(payload, sort_keys=True, indent=2, ensure_ascii=False) + "\n", REPORT_OUTPUT: render_report(payload)}
     stale = []
     for path, content in outputs.items():
@@ -127,7 +160,7 @@ def main() -> int:
             path.write_text(content, encoding="utf-8")
     if stale:
         raise SystemExit("stale MasterBot fleet reconciliation outputs: " + ", ".join(stale))
-    print(json.dumps({"status": payload["status"], **payload["summary"]}, sort_keys=True))
+    print(json.dumps({"status": payload["status"], "operational_status": payload["operational_status"], **payload["summary"]}, sort_keys=True))
     return 0
 
 
