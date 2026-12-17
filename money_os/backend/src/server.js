@@ -120,17 +120,8 @@ app.get('/health', (_req, res) => res.json({ ok: true, service: 'dreamco-money-o
 app.get('/ready', async (_req, res) => {
   const blockers = [];
   if (process.env.NODE_ENV === 'production' && (!process.env.MONEY_OS_API_TOKEN || Buffer.byteLength(process.env.MONEY_OS_API_TOKEN, 'utf8') < 32)) blockers.push('MONEY_OS_API_TOKEN must be configured with at least 32 bytes');
-  if (process.env.NODE_ENV === 'production') {
-    if (!process.env.MONEY_OS_PERSISTENT_DATA_DIR || !isAbsolute(process.env.MONEY_OS_PERSISTENT_DATA_DIR)) {
-      blockers.push('MONEY_OS_PERSISTENT_DATA_DIR must be an absolute path on a persistent writable volume');
-    } else {
-      try {
-        await mkdir(DATA_DIR, { recursive: true });
-        const probe = join(DATA_DIR, '.money-os-ready-' + process.pid + '-' + randomUUID());
-        await writeFile(probe, 'ok', { flag: 'wx', mode: 0o600 });
-        await unlink(probe);
-      } catch { blockers.push('MONEY OS persistent data volume is not writable'); }
-    }
+  if (process.env.NODE_ENV === 'production' && (!process.env.MONEY_OS_PERSISTENT_DATA_DIR || !isAbsolute(process.env.MONEY_OS_PERSISTENT_DATA_DIR))) {
+    blockers.push('MONEY_OS_PERSISTENT_DATA_DIR must be an absolute path on a persistent writable volume');
   }
   if (process.env.NODE_ENV === 'production' && process.env.MONEY_OS_WORKER_ENABLED !== 'true') blockers.push('MONEY_OS_WORKER_ENABLED must be true for continuous discovery');
   if (process.env.NODE_ENV === 'production' && state.workerEnabled) {
@@ -147,7 +138,8 @@ app.get('/ready', async (_req, res) => {
       if (paymentsBase.protocol !== 'https:' || paymentsBase.username || paymentsBase.password || !process.env.OWNER_BILLING_TOKEN) blockers.push('DreamPayments owner-authenticated HTTPS sales preview forwarding is not configured');
     } catch { blockers.push('DreamPayments owner-authenticated HTTPS sales preview forwarding is not configured'); }
   }
-  if (process.env.NODE_ENV === 'production' && !process.env.MONEY_OS_VERIFIED_ELIGIBILITY_TAGS) blockers.push('No server-verified eligibility profile is configured');
+  const verifiedEligibilityTags = (process.env.MONEY_OS_VERIFIED_ELIGIBILITY_TAGS || '').split(',').map(x => x.trim()).filter(Boolean);
+  if (process.env.NODE_ENV === 'production' && verifiedEligibilityTags.length === 0) blockers.push('No server-verified eligibility profile is configured');
   if (process.env.NODE_ENV === 'production' && process.env.MONEY_OS_COMMERCIAL_USE_REQUIRED !== 'true') blockers.push('Commercial-use rights must be required for client fulfillment');
   try {
     const dataDir = resolve(process.env.MONEY_OS_PERSISTENT_DATA_DIR || join(REPO_ROOT, 'money_os/data'));
@@ -192,7 +184,7 @@ app.get('/ready', async (_req, res) => {
   try {
     const resourceStore = JSON.parse(await readFile(join(DATA_DIR, 'free_resources.json'), 'utf8'));
     resourceReadiness.verified = Array.isArray(resourceStore.resources) ? resourceStore.resources.length : 0;
-    resourceReadiness.commercial_eligible = Array.isArray(resourceStore.resources) ? resourceStore.resources.filter(item => item.commercial_use_allowed === true).length : 0;
+    resourceReadiness.commercial_eligible = Array.isArray(resourceStore.resources) ? resourceStore.resources.filter(item => item.visible === true && item.is_truly_free === true && item.commercial_use_allowed === true).length : 0;
   } catch { resourceReadiness.verified = 0; }
   if (process.env.NODE_ENV === 'production' && resourceReadiness.verified === 0) blockers.push('No current free-resource records have passed official URL and independent terms review');
   if (process.env.NODE_ENV === 'production' && resourceReadiness.commercial_eligible === 0) blockers.push('No reviewed free-resource option is permitted for commercial fulfillment');
@@ -208,7 +200,7 @@ app.get('/ready', async (_req, res) => {
     all_in_pricing: false,
     quote_inputs: 'Duffel flight fares plus caller-supplied hotel/ground estimates'
   };
-  if (process.env.NODE_ENV === 'production' && !travelReadiness.flight_search_adapter) blockers.push('Duffel read-only live flight search credentials are not configured');
+  if (process.env.NODE_ENV === 'production' && !travelReadiness.flight_search_adapter) blockers.push('Duffel flight-search token is not configured');
   if (process.env.NODE_ENV === 'production') blockers.push('Live hotel, transfer, insurance, loyalty, and complete all-in repricing adapters are not implemented');
   res.status(blockers.length ? 503 : 200).json({ ready: blockers.length === 0, blockers, payment_ledger: paymentLedger, stripe_webhook: stripeWebhook, source_readiness: sourceReadiness, resource_readiness: resourceReadiness, bridge_readiness: bridgeReadiness, travel_readiness: travelReadiness, ...state });
 });
