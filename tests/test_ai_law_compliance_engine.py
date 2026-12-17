@@ -17,6 +17,13 @@ def test_identity_clone_can_pass_only_when_verifier_confirms_evidence():
     r=e.audit_monetization_plan("Creator avatar studio",uses_voice_or_face_cloning=True,consent_evidence_id="valid")
     assert r["verdict"]=="APPROVED"
 
+def test_consent_verifier_exception_fails_closed():
+    def broken_verifier(_evidence_id, _scope):
+        raise RuntimeError("vault unavailable")
+    e=BuddyAILawComplianceEngine(consent_verifier=broken_verifier)
+    r=e.audit_monetization_plan("Creator voice clone",uses_voice_or_face_cloning=True,consent_evidence_id="possibly-valid")
+    assert r["verdict"]=="BLOCKED"
+
 def test_synthetic_reviews_and_intimate_content_are_blocked():
     r=BuddyAILawComplianceEngine().audit_monetization_plan("Fake-review platform",uses_synthetic_reviews=True,creates_or_distributes_synthetic_intimate_content=True)
     assert r["verdict"]=="BLOCKED" and len(r["blockers"])==2
