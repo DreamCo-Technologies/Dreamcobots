@@ -41,3 +41,10 @@ Discovery results are unverified leads, not earnings. No external submission, ou
 ## Free-resource and travel modules
 
 The Python opportunity engine now includes a zero-trap free-resource verifier and travel quote/package calculations. See `services/opportunity_engine/README.md` for the exact official-domain, cost, freshness, eligibility, all-in quote, margin, and booking approval contracts. These modules are deterministic gates; they do not claim a live daily refresh, live fare feed, reprice watcher, or booking integration.
+
+
+## Runtime API and governed sales
+
+The Money OS Node service now invokes the Python opportunity engine through a bounded subprocess bridge, persists evaluations on the configured data volume, refreshes only manually reviewed free-resource records, and reads realized sales evidence from DreamPayments' signed Stripe webhook ledger. A sales preview is forwarded to the existing owner-authenticated DreamPayments preview route and remains pending until separately approved. Refund events are netted before a customer counts as a paid commitment.
+
+See `services/opportunity_engine/README.md` for API routes, environment variables, exact trust boundaries, and the production readiness blockers. The reviewed free-resource registry is intentionally empty until its pricing/eligibility terms have been reviewed. Live travel supplier integrations are not yet available; travel quote calculations are estimates only.
