@@ -24,7 +24,7 @@
 
 # DreamCo Empire OS - Bot Registry
 
-**Start here:** [Buddy Engineering Index for ChatGPT, Google, and developers](BUDDY_ENGINEERING_INDEX.md) · [Documentation index](docs/README.md) · [Daily distillation and Bootcamp operating model](docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md) · [Owner guide: what exists and what needs setup](docs/REPOSITORY_OWNER_GUIDE.md) · [Public issue catalog](docs/ISSUE_CATALOG.md) · [Repository map](docs/REPOSITORY_OWNER_GUIDE.md)
+**Start here:** [Buddy Engineering Index for ChatGPT, Google, and developers](../../BUDDY_ENGINEERING_INDEX.md) · [Documentation index](../README.md) · [Daily distillation and Bootcamp operating model](../BUDDY_DAILY_RUN_OPERATING_MODEL.md) · [Owner guide: what exists and what needs setup](../REPOSITORY_OWNER_GUIDE.md) · [Public issue catalog](../ISSUE_CATALOG.md) · [Repository map](../REPOSITORY_OWNER_GUIDE.md)
 
 [![Bots](https://img.shields.io/badge/bots-live%20registry-blue)](App_bots/)
 [![Divisions](https://img.shields.io/badge/divisions-dynamic-purple)](App_bots/)
@@ -36,7 +36,7 @@ DreamCo is a governed AI workbench with a changing specialist and division inven
 
 - [Open the searchable Documentation Library](website/documentation-library.html) — every tracked Markdown file, grouped by repository category, with direct links to the original files.
 - [Complete Markdown Category Index](docs/MARKDOWN_CATEGORY_INDEX.md) — repository-side index of all document paths.
-- [Documentation index](docs/README.md) — canonical start-here guide, governance rules, and documentation tooling.
+- [Documentation index](../README.md) — canonical start-here guide, governance rules, and documentation tooling.
 
 ## Capability Workbench and verified boundaries
 
@@ -192,7 +192,7 @@ All bots are accessible via the Empire OS REST API:
 
 # Start here
 
-[What the repository has and what needs setup](docs/REPOSITORY_OWNER_GUIDE.md) · [All website pages](https://dreamco-technologies.github.io/Dreamcobots/repository-guide.html)
+[What the repository has and what needs setup](../REPOSITORY_OWNER_GUIDE.md) · [All website pages](https://dreamco-technologies.github.io/Dreamcobots/repository-guide.html)
 
 **Buddy is the easy way to use this GitHub project.**
 
