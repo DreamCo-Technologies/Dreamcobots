@@ -17,7 +17,7 @@
 
 The repository already has a canonical 211, government-service and funding-discovery system in Watchtower and its civic source registry. This addition deliberately reuses that registry instead of creating another scheduler, opportunity store, or source catalog. The existing global intelligence work is a separate reviewable layer; this PR does not claim that its international discovery adapters are live or exhaustive.
 
-The civic registry contained 70 curated source records at the initial funding/advisory implementation. The current follow-up branch adds three source-verified Wisconsin entries (WEDC's all-programs directory, Wisconsin DEHCR assistance, and Rock County's 2026 community/senior directory), bringing the branch catalog to 80 records, including a national LSC civil legal-aid directory, Wisconsin Court System and State Law Library legal-help directories, SEC Regulation Crowdfunding guidance, Investor.gov professional verification, FINRA BrokerCheck and SEC IAPD. These are catalog counts, not coverage percentages, proof of current availability, or evidence that every jurisdiction has been connected. The resource facade also reads config/buddy-211-source-adapters.json for handoff pathways; a listed adapter may be planned or require jurisdiction-specific integration and is never represented as a live local service directory.
+The civic registry contained 70 curated source records at the initial funding/advisory implementation. The current follow-up branch adds three source-verified Wisconsin entries (WEDC's all-programs directory, Wisconsin DEHCR assistance, and Rock County's 2026 community/senior directory), bringing the branch catalog to 83 records, including a national LSC civil legal-aid directory, Wisconsin Court System and State Law Library legal-help directories, SEC Regulation Crowdfunding guidance, Investor.gov professional verification, FINRA BrokerCheck, SEC IAPD, SAMHSA crisis/treatment helplines, HealthCare.gov and Wisconsin BadgerCare Plus. These are catalog counts, not coverage percentages, proof of current availability, or evidence that every jurisdiction has been connected. The resource facade also reads config/buddy-211-source-adapters.json for handoff pathways; a listed adapter may be planned or require jurisdiction-specific integration and is never represented as a live local service directory.
 
 ## Human-resource coverage map
 
@@ -104,3 +104,6 @@ Resource search accepts a two-letter `country_code`. For the United States it re
 
 
 The funding and credit lanes also include official securities-crowdfunding issuer guidance and investor-professional verification through Investor.gov, FINRA BrokerCheck and SEC IAPD. Buddy may explain how to verify an intermediary and point to official disclosures; it does not recommend securities, evaluate investment suitability or solicit investments.
+
+
+Healthcare and emergency need routing includes the SAMHSA helpline directory, HealthCare.gov and Wisconsin BadgerCare Plus. These sources provide official information and referral/application routes; Buddy does not diagnose, determine benefit eligibility, enroll the person or replace emergency services.
