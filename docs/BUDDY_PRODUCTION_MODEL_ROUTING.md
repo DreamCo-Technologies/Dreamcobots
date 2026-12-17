@@ -60,7 +60,7 @@ In the Model Lab, select `open_weight` with provider `Ollama` (or `auto` with no
 - Preference GET/PUT routes require verified OAuth identity; writes are same-origin and rate-limited.
 - The selection planner remains allowlist-filtered. Its candidate list is not itself execution authorization.
 - Discovery remains owner-only.
-- The browser never receives backend provider secrets.
+- The browser never receives backend provider secrets. The current local chat route is text-only: it does not invoke tools, browse, execute code, access repository files, send messages, or perform external actions. The system prompt explicitly tells the model not to claim those actions were executed.
 
 ## Remaining production gates
 
