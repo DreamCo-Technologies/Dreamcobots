@@ -3190,8 +3190,8 @@ export async function registerRoutes(
         return res.status(503).json({ code: "model_preferences_unavailable", message: "Model routing policy is unavailable; no provider was called." });
       }
       try {
-      resolveBuddyLocalModel(routingPreferences);
-    } catch (error) {
+        resolveBuddyLocalModel(routingPreferences);
+      } catch (error) {
         const code = error instanceof BuddyLocalModelError ? error.code : "local_model_policy_rejected";
         const message = error instanceof Error ? error.message : "No eligible local model adapter is configured.";
         return res.status(409).json({ code, strategy: routingPreferences.strategy, providerCallExecuted: false, message });
@@ -3289,8 +3289,8 @@ export async function registerRoutes(
       return res.status(503).json({ code: "model_preferences_unavailable", message: "Model routing policy is unavailable; no provider was called." });
     }
     try {
-        resolveBuddyLocalModel(routingPreferences);
-      } catch (error) {
+      resolveBuddyLocalModel(routingPreferences);
+    } catch (error) {
         const code = error instanceof BuddyLocalModelError ? error.code : "local_model_policy_rejected";
         const message = error instanceof Error ? error.message : "No eligible local model adapter is configured.";
         return res.status(409).json({ code, strategy: routingPreferences.strategy, providerCallExecuted: false, message });
