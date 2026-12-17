@@ -86,7 +86,8 @@ class _SameDomainRedirectHandler(HTTPRedirectHandler):
 
 
 def _fetch_same_domain(url: str, expected_domain: str, *, timeout_seconds: int, opener: Any = None) -> tuple[int, str]:
-    request = Request(url, headers={"User-Agent": "DreamCo-MoneyOS-ResourceVerifier/1.0", "Accept": "application/json,text/html,*/*"}, method="GET")
+    user_agent = os.environ.get("MONEY_OS_HTTP_USER_AGENT", "DreamCo-MoneyOS-ResourceVerifier/1.0")
+    request = Request(url, headers={"User-Agent": user_agent, "Accept": "application/json,text/html,*/*"}, method="GET")
     fetch = opener or build_opener(_SameDomainRedirectHandler(expected_domain)).open
     response = fetch(request, timeout=max(1, min(int(timeout_seconds), 20)))
     try:
