@@ -14,7 +14,9 @@ def fixtures():
     models = {"masterbot_models": [{"model_id": "mb" + str(i), "model_status": "SPECIFIED_NOT_TRAINED"} for i in range(65)], "domain_models": [{"model_id": "dm" + str(i), "model_status": "SPECIFIED_NOT_TRAINED"} for i in range(55)]}
     assignments = {"status": "TASK_MAPPING_PENDING", "lanes": {str(i): {tier: [] for tier in TIERS} for i in range(1, 66)}}
     manifests = {i: {"masterbot_id": i, "masterbot_name": "MB" + str(i), "role_type": "shared_platform", "status": "SPEC_ONLY", "runtime": {"dispatch_enabled": False}} for i in range(46, 66)}
-    return masterbots, crosswalk, domains, catalog, models, assignments, manifests
+    mission = {"canonical_count": 65, "status": "MISSION_CONTRACTS_DEFINED_IMPLEMENTATION_AND_CERTIFICATION_PENDING", "divisions": [{"masterbot_id": i, "masterbot_name": "MB" + str(i)} for i in range(1, 66)]}
+    resources = {"status": "requirements_defined_not_provisioned", "counts": {"masterbots": 65, "domain_divisions": 55, "unresolved_masterbot_mappings": 0}, "routes": [{"masterbot_id": i, "readiness_status": "requirements_defined_not_provisioned", "dataset_training_approved": False, "domain_mapping": {"unresolved": False}} for i in range(1, 66)]}
+    return masterbots, crosswalk, domains, catalog, models, assignments, mission, resources, manifests
 
 class MasterbotFleetReconciliationTests(unittest.TestCase):
     def test_distinguishes_65_masterbots_55_domains_and_20_shared_platform_services(self):
