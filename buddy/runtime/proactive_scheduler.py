@@ -7,6 +7,7 @@ claim; the service manager must keep its worker process alive.
 from __future__ import annotations
 
 import json
+import math
 import sqlite3
 import time
 import uuid
@@ -62,9 +63,9 @@ class PersistentProactiveScheduler:
                           first_run_at: float, interval_seconds: int,
                           max_runs: int | None = None, priority: int = 50,
                           requires_approval: bool = False) -> str:
-        if not 60 <= interval_seconds <= 31_536_000:
-            raise SchedulerError("interval_seconds must be between 60 and 31536000")
-        if max_runs is not None and not 1 <= max_runs <= 100_000:
+        if type(interval_seconds) is not int or not 60 <= interval_seconds <= 31_536_000:
+            raise SchedulerError("interval_seconds must be an integer between 60 and 31536000")
+        if max_runs is not None and (type(max_runs) is not int or not 1 <= max_runs <= 100_000):
             raise SchedulerError("max_runs must be between 1 and 100000")
         return self._create(owner_id, capability, payload, first_run_at, interval_seconds,
                             max_runs, priority, requires_approval)
@@ -72,14 +73,16 @@ class PersistentProactiveScheduler:
     def _create(self, owner_id: str, capability: str, payload: Mapping[str, Any],
                 run_at: float, interval: int | None, max_runs: int | None,
                 priority: int, requires_approval: bool) -> str:
-        if not owner_id.strip() or not capability.strip():
+        if not isinstance(owner_id, str) or not owner_id.strip() or not isinstance(capability, str) or not capability.strip():
             raise SchedulerError("owner_id and capability are required")
         if not isinstance(payload, Mapping):
             raise SchedulerError("payload must be a mapping")
         serialized = json.dumps(dict(payload), sort_keys=True, allow_nan=False)
         scheduled = float(run_at)
-        if scheduled <= 0:
-            raise SchedulerError("run_at must be a positive Unix timestamp")
+        if not math.isfinite(scheduled) or scheduled <= 0:
+            raise SchedulerError("run_at must be a finite positive Unix timestamp")
+        if type(priority) is not int or not -100 <= priority <= 100:
+            raise SchedulerError("priority must be an integer between -100 and 100")
         if type(requires_approval) is not bool:
             raise SchedulerError("requires_approval must be a boolean")
         schedule_id, now = str(uuid.uuid4()), time.time()
@@ -103,8 +106,9 @@ class PersistentProactiveScheduler:
                       capability: str, payload: Mapping[str, Any],
                       policy: Callable[[str, Mapping[str, Any]], str],
                       requires_approval: bool = False, priority: int = 50) -> dict[str, Any]:
-        if not event_type.strip() or not event_id.strip():
-            raise SchedulerError("event_type and event_id are required")
+        if (not isinstance(event_type, str) or not event_type.strip() or len(event_type) > 100
+                or not isinstance(event_id, str) or not event_id.strip() or len(event_id) > 200):
+            raise SchedulerError("event_type and event_id are required and must be bounded strings")
         envelope = TaskEnvelope(
             owner_id=owner_id, capability=capability, payload=payload,
             idempotency_key=f"event:{event_type}:{event_id}",
@@ -115,7 +119,9 @@ class PersistentProactiveScheduler:
     def dispatch_due(self, *, policy: Callable[[str, Mapping[str, Any]], str],
                      now: float | None = None, limit: int = 100) -> list[dict[str, Any]]:
         timestamp = time.time() if now is None else float(now)
-        if not 1 <= limit <= 1000:
+        if not math.isfinite(timestamp):
+            raise SchedulerError("now must be a finite timestamp")
+        if type(limit) is not int or not 1 <= limit <= 1000:
             raise SchedulerError("limit must be between 1 and 1000")
         with closing(self._connect()) as db:
             rows = db.execute("""
