@@ -154,3 +154,14 @@ if __name__ == "__main__":
         payload["summary"]["role_assignments"] = 259
         with self.assertRaisesRegex(RoleAssignmentError, "summary does not match"):
             validate_assignment_registry(payload)
+
+
+    def test_resolver_rejects_mapping_drift_across_roles_and_shared_flag_mismatch(self):
+        payload = build_assignments(*fixtures())
+        payload["assignments"][1]["mapping"]["primary_domain_id"] = "different-domain"
+        with self.assertRaisesRegex(RoleAssignmentError, "share one canonical mapping"):
+            validate_assignment_registry(payload)
+        payload = build_assignments(*fixtures())
+        payload["assignments"][0]["mapping"]["available_to_all_domain_divisions"] = True
+        with self.assertRaisesRegex(RoleAssignmentError, "availability must match"):
+            validate_assignment_registry(payload)
