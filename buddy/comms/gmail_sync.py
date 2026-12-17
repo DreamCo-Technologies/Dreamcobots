@@ -547,7 +547,7 @@ def process_claimed_gmail_notification(
     except Exception as exc:
         store.release_notification(
             owner_id, mailbox_key, notification_id, lease_token,
-            error_code=type(exc).__name__.lower()[:64],
+            error_code=str(getattr(exc, "code", type(exc).__name__)).lower()[:64],
             retryable=retryable_on_error(exc) if retryable_on_error else True,
         )
         raise
