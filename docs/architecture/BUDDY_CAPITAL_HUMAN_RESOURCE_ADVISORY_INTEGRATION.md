@@ -50,7 +50,7 @@ The current Buddy OS host app does not expose that trusted principal dependency 
 ## Proposal, document and training-candidate layers
 
 - `buddy/finance/proposal_generator.py` builds grant, SBA/business-loan summary, B2B SOW and GovCon SOW drafts from complete caller-supplied facts. Missing facts block output; grant budgets and contract payment milestones must reconcile exactly.
-- `buddy/advisory/document_builder.py` builds NDA, MSA, SOW, SOP, deal teaser and lesson-plan Markdown drafts and renders minimal DOCX packages using the standard library.
+- `buddy/advisory/document_builder.py` builds unilateral and mutual NDA, MSA, SOW, SOP, deal teaser and lesson-plan Markdown drafts and renders minimal DOCX packages using the standard library. The `nda` schema is one-way; use `mutual_nda` for reciprocal party obligations.
 - `scripts/export_funding_advisory_lessons.py` emits candidate Q&A from the canonical funding and advisory engines. Candidate rows remain pending human review, privacy not reviewed, rights unverified, training permission false and training eligible false.
 - Proposal/document routes are part of the authenticated router factories. The factories remain unmounted until the host exposes the trusted per-user identity dependency.
 - Candidate Q&A is not added to an approved manifest and does not update model weights or mastery.
@@ -64,10 +64,18 @@ No grant/benefit application, loan or credit application, hard inquiry, contract
 - tests/test_capital_funding_engine.py
 - tests/test_human_resource_navigator.py
 - tests/test_multi_domain_advisory_engine.py
-- tests/test_buddy_advisory_api_factories.py
+- tests/test_buddy_advisory_api_factories.py — HTTP-level authenticated and unauthenticated route behavior, proposal/document responses and DOCX download
 - tests/test_funding_proposal_generator.py
 - tests/test_advisory_document_builder.py
 - tests/test_funding_advisory_exporter.py
 - Existing adjacent regressions: tests/test_civic_opportunity_navigator.py and tests/test_global_civic_coverage_contract.py
 
 A test pass on an earlier commit does not verify a later commit. Record the exact PR head SHA and completed CI/security results before changing the draft status or claiming test readiness.
+
+
+## Follow-up hardening
+
+- Mutual and unilateral NDA templates are separate document types; do not label a one-way template as mutual.
+- DOCX text sanitation uses the XML 1.0 permitted character ranges before XML serialization.
+- Proposal monetary fields reject non-finite, negative (where prohibited), out-of-range and precision-overflow values rather than returning an uncontrolled server error.
+- Router factory tests exercise real FastAPI requests using an `AuthenticatedPrincipal` and assert missing principals receive 401. This does not mount the factories in the production host; the host's trusted identity dependency remains a separately evidenced integration prerequisite.
