@@ -51,7 +51,8 @@ def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def load_contract(path: Path) -> dict[str, Any]:
-    payload = path.read_bytes()
+    with path.open("rb") as stream:
+        payload = stream.read(MAX_CONTRACT_BYTES + 1)
     if len(payload) > MAX_CONTRACT_BYTES:
         raise DataQualityError("contract exceeds 1 MiB limit")
     try:
@@ -76,6 +77,8 @@ def load_contract(path: Path) -> dict[str, Any]:
         if len(value) != len(set(value)):
             raise DataQualityError(f"{key} must not contain duplicates")
     pk = contract.get("primary_key", [])
+    if not contract.get("required_columns"):
+        raise DataQualityError("required_columns must declare at least one field")
     if not pk:
         raise DataQualityError("primary_key must declare at least one column")
     ranges = contract.get("numeric_ranges", {})
