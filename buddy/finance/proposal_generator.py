@@ -81,7 +81,9 @@ def _signed_money(value: Any, field: str) -> Decimal:
     try:
         return amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     except InvalidOperation as exc:
-        raise ValueError(f"{field} is outside the supported monetary precision") from exc
+        raise ValueError(
+            f"{field} is outside the supported monetary precision"
+        ) from exc
 
 
 def _currency(value: Decimal) -> str:
