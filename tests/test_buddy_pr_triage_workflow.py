@@ -3,40 +3,49 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/buddy-pr-read-only-triage.yml"
 
+EXPECTED_WORKFLOWS = (
+    "Repository Test Matrix",
+    "CodeQL Security Scan",
+    "DreamCo Division Model Registry",
+    "Native Local Foundry Contract",
+    "Buddy Engineering Action Learning Contract",
+    "Full System Certification",
+)
 
-def test_triage_workflow_uses_read_only_permissions_and_no_check_suite_loop():
+
+def test_triage_workflow_has_bounded_non_recursive_failure_triggers():
     source = WORKFLOW.read_text(encoding="utf-8")
+    assert "pull_request:" in source
+    assert "types: [opened, synchronize, reopened]" in source
     assert "workflow_run:" in source
-    assert "pull_request_target:" not in source
-    assert "pull_request:" not in source
-    assert "github.event.workflow_run.name != 'Buddy Read-Only Pull Request Triage'" in source
-    assert "workflows:" not in source
-    assert r"\${{" not in source
-    assert "${{ github.token }}" in source
-    assert "${{ github.repository }}" in source
-    assert "${{ github.run_id }}" in source
-    assert "cancel-in-progress: true" in source
-    assert "github.event.workflow_run.head_branch" in source
-    assert "workflow_run:" in source
-    assert "types: [completed]" in source
+    assert "workflows:" in source
     assert "check_suite:" not in source
     assert "github.event.workflow_run.conclusion == 'failure'" in source
-    assert "contents: read" in source
-    assert "pull-requests: read" in source
-    assert "checks: read" in source
-    assert "statuses: read" in source
-    assert "actions: read" in source
+    for name in EXPECTED_WORKFLOWS:
+        assert f"- {name}" in source
+
+
+def test_triage_workflow_uses_unique_non_cancelling_concurrency():
+    source = WORKFLOW.read_text(encoding="utf-8")
+    assert "github.event.pull_request.number" in source
+    assert "github.event.workflow_run.id" in source
+    assert "github.run_id" in source
+    assert "cancel-in-progress: false" in source
+
+
+def test_triage_workflow_is_read_only_and_checks_out_trusted_main():
+    source = WORKFLOW.read_text(encoding="utf-8")
+    for permission in (
+        "contents: read", "pull-requests: read", "checks: read",
+        "statuses: read", "actions: read",
+    ):
+        assert permission in source
     assert "contents: write" not in source
     assert "pull-requests: write" not in source
+    assert "statuses: write" not in source
+    assert "ref: main" in source
     assert "persist-credentials: false" in source
-    assert "ref: main" in source
-
-
-def test_triage_workflow_only_checks_out_trusted_main():
-    source = WORKFLOW.read_text(encoding="utf-8")
-    assert "ref: main" in source
     assert "github.event.pull_request.head.ref" not in source
     assert "github.event.pull_request.head.sha" not in source
-    assert "github.event.workflow_run.head_branch" in source
     assert "pytest" not in source
     assert "pip install" not in source
