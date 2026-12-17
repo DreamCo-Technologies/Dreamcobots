@@ -116,9 +116,9 @@ def _validate_factory_record(row: dict[str, Any], required: tuple[str, ...]) -> 
         or not _SHA256.fullmatch(row["content_sha256"])
     ):
         errors.append("factory_invalid_content_sha256")
-    if "difficulty" in required and row.get("difficulty") not in _DIFFICULTIES:
+    if "difficulty" in required and (not isinstance(row.get("difficulty"), str) or row["difficulty"] not in _DIFFICULTIES):
         errors.append("factory_invalid_difficulty")
-    if "authoring_method" in required and row.get("authoring_method") not in _AUTHORING_METHODS:
+    if "authoring_method" in required and (not isinstance(row.get("authoring_method"), str) or row["authoring_method"] not in _AUTHORING_METHODS):
         errors.append("factory_invalid_authoring_method")
     if "approval_status" in required and row.get("approval_status") != "APPROVED":
         errors.append("factory_record_not_approved")
