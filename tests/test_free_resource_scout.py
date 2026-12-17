@@ -18,6 +18,8 @@ def resource(**overrides):
         "http_status": 200,
         "value_type": "ongoing_free_tier",
         "requires_credit_card": False,
+        "requires_api_key": False,
+        "requires_account": False,
         "shipping_cost_usd": 0,
         "auto_renews_paid": False,
         "commercial_use_allowed": True,
