@@ -1,5 +1,8 @@
 # DreamCo division model lifecycle
 
+> **SUPERSEDED ARCHITECTURE PROPOSAL — NOT CANONICAL OR PRODUCTION-TRAINABLE.** The registered parameter target remains 45,038,208, but the user-specified canonical MasterBot topology (vocabulary 32,000; hidden size 512; 12 layers; 8 heads; FFN 1,376) evaluates to 54,342,144 under the same formula. The 9,303,936 mismatch is unresolved. `config/model-architecture-decision.json` is authoritative and optimizer execution remains blocked. The legacy 512/384/19/1536/512 APR-020 shape is a test fixture only. Do not use the old topology in this document as a production training recipe.
+
+
 ## Canonical requirement
 
 The canonical fleet comprises 65 MasterBots plus 55 domain-specialist models: 120 independent model targets. Every model must own and train a complete **45,038,208-parameter full-weight model** with its own unique checkpoint, optimizer/run lineage, tokenizer artifact, dataset manifest, benchmark record, model card, and release evidence.
