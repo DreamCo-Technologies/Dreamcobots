@@ -215,12 +215,7 @@ def static_source_manifest()->list[dict[str,str]]:
     return [{"source_id":f"repo:{name}","status":"PRESENT" if (ROOT/name).is_file() else "MISSING",
       "sha256":file_hash(ROOT/name)} for name in paths]
 
-def compile_master_dataset(output_path:Path=DEFAULT_OUTPUT,receipt_path:Path=DEFAULT_RECEIPT,
-    review_path:Path=DEFAULT_REVIEW,registry_path:Path=DEFAULT_REGISTRY,strict:bool=False)->dict[str,Any]:
-    registry=load_registry(registry_path)
-    target_catalog=inspect_canonical_targets()
-    manifest=static_source_manifest()
-    rows,engine_manifest=collect_engine_records(registry); manifest.extend(engine_manifest); repairs,rejected=collect_repair_lessons(registry); rows.extend(repairs)
+def deduplicate_records(rows:list[dict[str,Any]])->tuple[dict[str,dict[str,Any]],int]:
     unique={}; duplicates=0
     for row in rows:
         key=row["content_sha256"]
@@ -237,6 +232,15 @@ def compile_master_dataset(output_path:Path=DEFAULT_OUTPUT,receipt_path:Path=DEF
             existing["source_lineage"].sort(key=lambda x:(x["source_id"],x["source_ref"]))
         else:
             unique[key]=row
+    return unique,duplicates
+
+def compile_master_dataset(output_path:Path=DEFAULT_OUTPUT,receipt_path:Path=DEFAULT_RECEIPT,
+    review_path:Path=DEFAULT_REVIEW,registry_path:Path=DEFAULT_REGISTRY,strict:bool=False)->dict[str,Any]:
+    registry=load_registry(registry_path)
+    target_catalog=inspect_canonical_targets()
+    manifest=static_source_manifest()
+    rows,engine_manifest=collect_engine_records(registry); manifest.extend(engine_manifest); repairs,rejected=collect_repair_lessons(registry); rows.extend(repairs)
+    unique,duplicates=deduplicate_records(rows)
     eligible=[]; review=[]; invalid=0
     for row in unique.values():
         errors=validate_record(row)
