@@ -15,7 +15,7 @@ This package is the deterministic evidence gate for Money OS offer cards. It is 
 ## Run tests
 
 ```bash
-python -m unittest tests.test_opportunity_engine -v
+python -m unittest discover -s tests -p 'test_opportunity_engine.py' -v
 ```
 
 The module does not send outreach, publish content, execute client work, sign agreements, spend money, create invoices, or initiate payouts. All external actions remain supervised and must be implemented through separately authorized adapters.
