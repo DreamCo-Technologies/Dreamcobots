@@ -26,6 +26,8 @@ def test_factories_create_only_authenticated_routes():
         "/api/buddy/advisory/domains",
         "/api/buddy/advisory/domains/{domain}",
         "/api/buddy/advisory/execute",
+        "/api/buddy/advisory/documents/build",
+        "/api/buddy/advisory/documents/docx",
     }
     assert {route.path for route in funding_router.routes} == {
         "/api/buddy/funding/catalog",
@@ -34,6 +36,7 @@ def test_factories_create_only_authenticated_routes():
         "/api/buddy/funding/calculate-factor-cost",
         "/api/buddy/funding/calculate-equity-dilution",
         "/api/buddy/funding/resources/search",
+        "/api/buddy/funding/proposals/draft",
     }
     assert all(
         route.dependant.dependencies
