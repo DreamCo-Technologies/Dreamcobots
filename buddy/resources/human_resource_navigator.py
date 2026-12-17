@@ -389,6 +389,11 @@ def discover_resources(
         "jurisdiction_label": jurisdiction_label,
         "discovery_adapters": adapters,
         "local_211_handoff_required": True,
+        "coverage_scope": (
+            "US-first federal, state, territorial, tribal and local source registry; "
+            "international country-specific coverage is not established here"
+        ),
+        "international_coverage_status": "not_established",
         "matched_sources": matches[:limit],
         "candidate_count": len(matches),
         "coverage_claim": (
