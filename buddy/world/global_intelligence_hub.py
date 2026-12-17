@@ -612,6 +612,19 @@ class BuddyGlobalIntelligenceHub:
             raise GlobalHubError("Stored travel plan is unavailable or invalid.")
         return {"trip_id": trip_id, "itinerary": plan}
 
+    def delete_travel_plan(self, tenant_id: str, user_id: str, trip_id: str) -> dict[str, Any]:
+        tenant_id = _valid_text(tenant_id, "tenant_id", 128)
+        user_id = _valid_text(user_id, "user_id", 128)
+        trip_id = _valid_text(trip_id, "trip_id", 64)
+        with self._db() as db:
+            result = db.execute(
+                "DELETE FROM trip_itineraries_secure WHERE tenant_id=? AND user_id=? AND trip_id=?",
+                (tenant_id, user_id, trip_id),
+            )
+            if result.rowcount != 1:
+                raise KeyError("Travel plan was not found for the authenticated user.")
+        return {"trip_id": trip_id, "status": "deleted"}
+
     def create_circle(self, tenant_id: str, owner_user_id: str, label: str) -> dict[str, Any]:
         tenant_id, owner_user_id = _valid_text(tenant_id, "tenant_id", 128), _valid_text(owner_user_id, "owner_user_id", 128)
         label = _valid_text(label, "label", 100)
