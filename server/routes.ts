@@ -139,7 +139,7 @@ import {
 } from "./buddy-model-policy";
 import { buddyModelAccessFrom, buddyModelRouteGate } from "./buddy-model-route-gate";
 import { getBuddyModelPreferences, saveBuddyModelPreferences } from "./buddy-model-preferences";
-import { BuddyLocalModelError, completeBuddyLocalChat, resolveBuddyLocalModel, streamBuddyLocalChat } from "./buddy-local-chat-adapter";
+import { BuddyLocalModelError, completeBuddyLocalChat, resolveBuddyLocalModel, streamBuddyLocalChat, trimBuddyLocalChatHistory } from "./buddy-local-chat-adapter";
 import type { BuddyLocalChatMessage } from "./buddy-local-chat-adapter";
 import {
   createResourceOnboardingPlan,
@@ -343,12 +343,6 @@ function toCache(key: string, result: unknown): void {
 }
 
 // Trim conversation history to stay within token budget
-function trimHistory(messages: BuddyLocalChatMessage[], max = MAX_HISTORY_MSG) {
-  if (messages.length <= max) return messages;
-  // Always keep first message (context) + last (max-1) messages
-  return [messages[0], ...messages.slice(-(max - 1))];
-}
-
 const openai = createOpenAIProviderClient();
 
 function zodValidationError(err: z.ZodError) {
@@ -3189,8 +3183,9 @@ export async function registerRoutes(
       } catch {
         return res.status(503).json({ code: "model_preferences_unavailable", message: "Model routing policy is unavailable; no provider was called." });
       }
+      let localModelConfig: ReturnType<typeof resolveBuddyLocalModel>;
       try {
-        resolveBuddyLocalModel(routingPreferences);
+        localModelConfig = resolveBuddyLocalModel(routingPreferences);
       } catch (error) {
         const code = error instanceof BuddyLocalModelError ? error.code : "local_model_policy_rejected";
         const message = error instanceof Error ? error.message : "No eligible local model adapter is configured.";
@@ -3217,11 +3212,11 @@ export async function registerRoutes(
         role: m.role === "assistant" ? "assistant" : "user",
         content: m.content,
       }));
-      const messagesForModel = [
+      const messagesForModel = trimBuddyLocalChatHistory([
         { role: "system" as const, content: system },
         ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
-        ...trimHistory(historyMsgs),
-      ];
+        ...historyMsgs,
+      ], MAX_HISTORY_MSG, localModelConfig.maxInputTokens);
 
       const abortController = new AbortController();
       const abortOnDisconnect = () => {
@@ -3291,8 +3286,9 @@ export async function registerRoutes(
     } catch {
       return res.status(503).json({ code: "model_preferences_unavailable", message: "Model routing policy is unavailable; no provider was called." });
     }
+    let localModelConfig: ReturnType<typeof resolveBuddyLocalModel>;
     try {
-      resolveBuddyLocalModel(routingPreferences);
+      localModelConfig = resolveBuddyLocalModel(routingPreferences);
     } catch (error) {
         const code = error instanceof BuddyLocalModelError ? error.code : "local_model_policy_rejected";
         const message = error instanceof Error ? error.message : "No eligible local model adapter is configured.";
@@ -3331,11 +3327,11 @@ export async function registerRoutes(
       role: m.role === "assistant" ? "assistant" : "user",
       content: m.content,
     }));
-    const messagesForModel = [
+    const messagesForModel = trimBuddyLocalChatHistory([
       { role: "system" as const, content: system },
       ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
-      ...trimHistory(historyMsgs),
-    ];
+      ...historyMsgs,
+    ], MAX_HISTORY_MSG, localModelConfig.maxInputTokens);
 
     const abortController = new AbortController();
     let clientDisconnected = false;
