@@ -542,6 +542,7 @@ def grade_exam(
     qualified = score >= PASS_SCORE and practical_passed
     result = {
         "cycle_id": exam.cycle_id,
+        "candidate_id": candidate_id,
         "question_set_sha256": exam.question_set_sha256,
         "question_count": QUESTION_COUNT,
         "correct": correct,
