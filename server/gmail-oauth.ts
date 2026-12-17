@@ -1,6 +1,6 @@
 import type { Express, Request, Response } from "express";
 import { rateLimit } from "express-rate-limit";
-import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, createHmac, createPublicKey, randomBytes, timingSafeEqual, verify } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { db } from "./db";
 import { getAuthenticatedOAuthIdentity, isSameOriginRequest } from "./oauth-login";
@@ -103,6 +103,95 @@ function mailboxKey(email: string): string {
 
 function resultRows<T>(result: QueryResult<T>): T[] {
   return Array.isArray(result) ? result : (result.rows || []);
+}
+
+type GmailServiceRole = "gmail_worker" | "gmail_pubsub_ingress";
+
+async function withGmailService<T>(role: GmailServiceRole, operation: (tx: OwnerTx) => Promise<T>): Promise<T> {
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`select set_config('app.gmail_service_role', ${role}, true)`);
+    return operation(tx);
+  });
+}
+
+function encryptTriagePayload(ownerId: string, mailboxKeyValue: string, payload: unknown) {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", tokenEncryptionKey(), iv);
+  cipher.setAAD(Buffer.from(ownerId + ":" + mailboxKeyValue + ":gmail-triage-v1", "utf8"));
+  const ciphertext = Buffer.concat([cipher.update(JSON.stringify(payload), "utf8"), cipher.final()]);
+  return { ciphertext: ciphertext.toString("base64url"), iv: iv.toString("base64url"), tag: cipher.getAuthTag().toString("base64url") };
+}
+
+function decryptTriagePayload(ownerId: string, mailboxKeyValue: string, row: { payload_ciphertext: string; payload_iv: string; payload_tag: string }): unknown {
+  const decipher = createDecipheriv("aes-256-gcm", tokenEncryptionKey(), Buffer.from(row.payload_iv, "base64url"));
+  decipher.setAAD(Buffer.from(ownerId + ":" + mailboxKeyValue + ":gmail-triage-v1", "utf8"));
+  decipher.setAuthTag(Buffer.from(row.payload_tag, "base64url"));
+  const clear = Buffer.concat([decipher.update(Buffer.from(row.payload_ciphertext, "base64url")), decipher.final()]).toString("utf8");
+  return JSON.parse(clear);
+}
+
+let googleJwksCache: { expiresAt: number; keys: Map<string, JsonWebKey> } | undefined;
+
+async function googleJwks(forceRefresh = false): Promise<Map<string, JsonWebKey>> {
+  if (!forceRefresh && googleJwksCache && googleJwksCache.expiresAt > Date.now()) return googleJwksCache.keys;
+  const response = await fetch("https://www.googleapis.com/oauth2/v3/certs", { signal: AbortSignal.timeout(8_000) });
+  if (!response.ok) throw new Error("google_jwks_unavailable");
+  const payload = await response.json() as { keys?: JsonWebKey[] };
+  if (!Array.isArray(payload.keys) || payload.keys.length > 100) throw new Error("google_jwks_invalid");
+  const keys = new Map<string, JsonWebKey>();
+  for (const key of payload.keys) {
+    const kid = (key as JsonWebKey & { kid?: string }).kid;
+    if (kid && key.kty === "RSA" && key.use === "sig") keys.set(kid, key);
+  }
+  if (!keys.size) throw new Error("google_jwks_empty");
+  const cacheControl = response.headers.get("cache-control") || "";
+  const maxAge = Number(cacheControl.match(/max-age=(\d+)/i)?.[1] || 3600);
+  googleJwksCache = { keys, expiresAt: Date.now() + Math.min(Math.max(maxAge, 60), 3600) * 1000 };
+  return keys;
+}
+
+async function verifyGooglePushJwt(token: string): Promise<Record<string, unknown>> {
+  if (!token || token.length > 8192) throw new Error("google_push_jwt_invalid");
+  const parts = token.split(".");
+  if (parts.length !== 3) throw new Error("google_push_jwt_invalid");
+  const header = JSON.parse(Buffer.from(parts[0], "base64url").toString("utf8")) as { alg?: string; kid?: string };
+  if (header.alg !== "RS256" || typeof header.kid !== "string") throw new Error("google_push_jwt_algorithm_invalid");
+  let keys = await googleJwks();
+  let jwk = keys.get(header.kid);
+  if (!jwk) {
+    keys = await googleJwks(true);
+    jwk = keys.get(header.kid);
+  }
+  if (!jwk) throw new Error("google_push_jwt_key_unknown");
+  const signature = Buffer.from(parts[2], "base64url");
+  const valid = verify("RSA-SHA256", Buffer.from(parts[0] + "." + parts[1]), createPublicKey({ key: jwk, format: "jwk" }), signature);
+  if (!valid) throw new Error("google_push_jwt_signature_invalid");
+  const claims = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8")) as Record<string, unknown>;
+  const audience = claims.aud;
+  const audiences = Array.isArray(audience) ? audience : [audience];
+  const expectedAudience = process.env.BUDDY_GMAIL_PUBSUB_AUDIENCE || "";
+  const expectedEmail = (process.env.BUDDY_GMAIL_PUBSUB_SERVICE_ACCOUNT_EMAIL || "").toLowerCase();
+  const now = Math.floor(Date.now() / 1000);
+  const issuer = claims.iss;
+  if (!expectedAudience || !expectedEmail || !audiences.includes(expectedAudience) ||
+      !["accounts.google.com", "https://accounts.google.com"].includes(String(issuer)) ||
+      typeof claims.sub !== "string" || !claims.sub ||
+      String(claims.email || "").toLowerCase() !== expectedEmail || claims.email_verified !== true ||
+      !Number.isInteger(claims.iat) || !Number.isInteger(claims.exp) ||
+      Number(claims.iat) > now + 60 || Number(claims.iat) < now - 3600 ||
+      Number(claims.exp) <= now || Number(claims.exp) <= Number(claims.iat) ||
+      (claims.nbf !== undefined && Number(claims.nbf) > now + 60)) {
+    throw new Error("google_push_jwt_claims_invalid");
+  }
+  return claims;
+}
+
+function workerAuthorized(request: Request): boolean {
+  const expected = process.env.BUDDY_GMAIL_WORKER_SHARED_SECRET || "";
+  const authorization = request.headers.authorization || "";
+  const supplied = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+  if (!/^[A-Za-z0-9_-]{43,128}$/.test(expected) || supplied.length !== expected.length) return false;
+  return timingSafeEqual(Buffer.from(supplied), Buffer.from(expected));
 }
 
 async function withOwner<T>(ownerId: string, operation: (tx: OwnerTx) => Promise<T>): Promise<T> {
