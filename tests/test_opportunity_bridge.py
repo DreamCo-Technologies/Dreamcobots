@@ -29,11 +29,32 @@ class OpportunityBridgeTests(unittest.TestCase):
         self.assertEqual(result["result"]["validation_evidence"]["verified_paid_customer_count"], 0)
         self.assertEqual(result["result"]["autonomy_level"], "supervised")
 
-    def test_client_cannot_inject_free_resources_into_verified_feed(self):
-        fake = {"resource_id": "fake", "title": "Fake free resource", "visible": True, "is_truly_free": True}
-        result = handle({"operation": "evaluate_resources", "resources": [fake], "user_eligibility_tags": ["individual"]})
-        self.assertTrue(result["ok"])
-        self.assertEqual(result["resources"], [])
+    def test_noncommercial_free_tier_is_hidden_from_commercial_resource_feed(self):
+        from datetime import datetime, timezone
+        prior = __import__("os").environ.get("MONEY_OS_COMMERCIAL_USE_REQUIRED")
+        __import__("os").environ["MONEY_OS_COMMERCIAL_USE_REQUIRED"] = "true"
+        try:
+            record = {
+                "resource_id": "open_meteo", "title": "Open-Meteo", "category": "free_api",
+                "official_url": "https://open-meteo.com/en/pricing", "provider_id": "open-meteo",
+                "official_domain": "open-meteo.com", "resolved_url": "https://open-meteo.com/en/pricing", "http_status": 200,
+                "value_type": "ongoing_free_tier", "requires_credit_card": False, "requires_api_key": False,
+                "requires_account": False, "shipping_cost_usd": 0, "auto_renews_paid": False,
+                "commercial_use_allowed": False, "terms_source_url": "https://open-meteo.com/en/terms",
+                "terms_resolved_url": "https://open-meteo.com/en/terms", "terms_http_status": 200,
+                "terms_checked_at": "2026-12-17T00:00:00Z", "terms_reviewed_at": "2026-12-17T00:00:00Z",
+                "terms_summary": "Non-commercial only.", "required_disclosures": ["No paid client use."],
+                "eligibility": ["individual", "non_commercial_use"], "deadline": "rolling", "status": "rolling",
+                "last_checked_at": "2026-12-17T00:00:00Z", "use_case_tags": ["weather"]
+            }
+            result = handle({"operation": "evaluate_resources", "resources": [record], "user_eligibility_tags": ["individual", "non_commercial_use"]})
+            self.assertTrue(result["ok"])
+            self.assertEqual(len(result["resources"]), 1)
+            self.assertFalse(result["resources"][0]["visible"])
+            self.assertTrue(result["resources"][0]["is_truly_free"])
+        finally:
+            if prior is None: __import__("os").environ.pop("MONEY_OS_COMMERCIAL_USE_REQUIRED", None)
+            else: __import__("os").environ["MONEY_OS_COMMERCIAL_USE_REQUIRED"] = prior
 
     def test_role_matching_returns_archetypes_not_vacancies(self):
         result = handle({"operation": "match_roles", "title": "travel itinerary designer", "description": "create family vacation guides"})
@@ -44,7 +65,7 @@ class OpportunityBridgeTests(unittest.TestCase):
     def test_role_catalog_is_exposed_as_archetypes(self):
         result = handle({"operation": "list_roles"})
         self.assertTrue(result["ok"])
-        self.assertGreaterEqual(len(result["roles"]), 60)
+        self.assertGreaterEqual(len(result["roles"]), 90)
         self.assertTrue(all(role["availability_status"] == "catalogued_not_a_live_opening" for role in result["roles"]))
 
     def test_travel_proposal_bridge_never_authorizes_booking(self):
