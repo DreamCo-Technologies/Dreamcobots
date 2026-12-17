@@ -7,7 +7,9 @@ import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from buddy.runtime.proactive_dot_daemon import DurableTaskQueue, TaskEnvelope, TaskBlocked
+from buddy.runtime.proactive_dot_daemon import (
+    DurableTaskQueue, ProactiveDotDaemon, TaskEnvelope, TaskBlocked
+)
 from buddy.orchestrator.bot_swarm_room import BotSpec, BotSwarmRoom, SwarmBlocked
 from buddy.local.model_router import LocalModelEndpoint, LocalModelRouter, LocalModelUnavailable
 from buddy.desktop.skydive_engine import BuddyDesktopEngine, DesktopAction, DesktopBlocked
@@ -87,6 +89,22 @@ class RuntimeQueueTests(unittest.TestCase):
             self.queue.approve(task["task_id"], owner_id="other-owner")
         with self.assertRaises(TaskBlocked):
             self.queue.cancel(task["task_id"], owner_id="other-owner")
+
+
+    def test_daemon_drains_queued_task_and_reports_work(self):
+        self.queue.enqueue(self.envelope(), policy=self.allow)
+        daemon = ProactiveDotDaemon(
+            self.queue,
+            {"research.read": lambda payload: {"answer": payload["query"]}},
+            policy=self.allow,
+            worker_id="daemon-test",
+            poll_interval_seconds=0.05,
+        )
+        totals = daemon.run_forever(max_cycles=1)
+        self.assertEqual(totals, {
+            "cycles": 1, "succeeded": 1, "failed_attempts": 0, "idle": 0
+        })
+        self.assertIsNone(self.queue.claim("another-worker"))
 
 
 class SwarmTests(unittest.TestCase):
