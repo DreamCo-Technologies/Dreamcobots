@@ -60,9 +60,9 @@ PYTHONPATH=. python -m unittest discover -s tests -p 'test_travel_savings.py' -v
 - The Node API exposes authenticated role, role-match, reviewed-resource, opportunity evaluation, travel estimate, and travel proposal endpoints. Discovered opportunity records are tagged with similarity matches to the role ontology; a match is not a live job or qualification. Evaluations are persisted to the configured data volume.
 - `MONEY_OS_VERIFIED_ELIGIBILITY_TAGS` is server-side single-tenant configuration. Request callers cannot claim student, nonprofit, startup, or geography eligibility. A multi-user deployment must replace this with identity-bound verified profiles.
 - `refresh_free_resources.py` only checks URLs from the reviewed registry. It never infers card, auto-renewal, shipping, or eligibility terms from HTTP status; `terms_reviewed_at` is a separate review timestamp and expires after seven days. The registry intentionally starts empty until provider terms are reviewed.
-- The Money OS API reads only live-mode, signed Stripe settlement events from the existing DreamPayments Postgres ledger. Sales packets carry an optional `opportunityId`; the Stripe webhook copies that ID into immutable evidence. Refund webhook records are reconciled using the cumulative refunded amount per packet so refunded customers do not count as paid demand.
+- The Money OS API reads only live-mode, signed Stripe `payment_intent.succeeded` settlement events from the existing DreamPayments Postgres ledger. A restricted read-only Stripe key audits that the exact configured webhook endpoint subscribes to both `payment_intent.succeeded` and `charge.refunded`; unresolved live reconciliation exceptions block readiness. Sales packets carry an optional `opportunityId`; the Stripe webhook copies that ID into immutable evidence. Refund webhook records are reconciled using the cumulative refunded amount per packet so refunded customers do not count as paid demand.
 - A sale preview is forwarded to the existing owner-authenticated DreamPayments preview endpoint. It creates only a pending preview; payment-link creation still requires the existing digest-bound owner approval. Money OS does not create a payment link, charge a customer, issue refunds, or alter payout destinations.
-- Configure Stripe webhook subscriptions for `payment_intent.succeeded` and `charge.refunded` (plus the existing checkout/invoice events) and apply `migrations/20261130_sales_processing.sql`. Sandbox events are deliberately excluded from realized revenue.
+- Configure Stripe webhook subscriptions for `payment_intent.succeeded` and `charge.refunded` (plus existing checkout/invoice events) and apply both `migrations/20261130_sales_processing.sql` and `migrations/20261217_sales_action_reconciliation_exceptions.sql`. Sandbox events are deliberately excluded from realized revenue.
 - Production `/ready` fails closed unless auth, a persistent writable volume, the worker, enabled credentialed discovery sources, Python bridge, DreamPayments ledger tables, and at least one currently reviewed free-resource record are available. Live travel supplier adapters remain an explicit blocker; caller-supplied travel quotes are labeled estimates only.
 
 ### API routes
@@ -70,10 +70,11 @@ PYTHONPATH=. python -m unittest discover -s tests -p 'test_travel_savings.py' -v
 - `GET /health`: liveness only.
 - `GET /ready`: production readiness and blocker report.
 - `GET /api/opportunities`, `GET /api/opportunities/evaluated`: discovered and evidence-evaluated records.
-- `GET /api/roles`: earning-role taxonomy; not a job board.
+- `GET /api/roles`: 95-role earning-role taxonomy; not a job board.
+- `POST /api/roles/match`: match a description to role archetypes; not a job/eligibility decision.
 - `GET /api/resources`: currently reviewed resource feed filtered by server-configured eligibility.
 - `POST /api/run`: run authorized discovery and resource refresh.
-- `POST /api/opportunities/evaluate`: evidence evaluation and persistence, with settled receipts read from DreamPayments.
+- `POST /api/opportunities/evaluate`: evidence evaluation and persistence. The public bridge strips all caller-supplied demand/commitment/payment proof, so it cannot promote beyond `signal` until independent proof adapters are connected.
 - `POST /api/opportunities/:ideaId/sales-preview`: create a pending, owner-reviewable DreamPayments sales packet.
 - `POST /api/travel/compare`: compare caller-supplied estimates; does not fetch live fares.
 - `POST /api/travel/proposals`: calculate a draft package; never books or charges.
