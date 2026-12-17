@@ -140,8 +140,9 @@ async function googleJwks(forceRefresh = false): Promise<Map<string, JsonWebKey>
   if (!Array.isArray(payload.keys) || payload.keys.length > 100) throw new Error("google_jwks_invalid");
   const keys = new Map<string, JsonWebKey>();
   for (const key of payload.keys) {
-    const kid = (key as JsonWebKey & { kid?: string }).kid;
-    if (kid && key.kty === "RSA" && key.use === "sig") keys.set(kid, key);
+    const typedKey = key as JsonWebKey & { kid?: string; use?: string };
+    const kid = typedKey.kid;
+    if (kid && typedKey.kty === "RSA" && typedKey.use === "sig") keys.set(kid, typedKey);
   }
   if (!keys.size) throw new Error("google_jwks_empty");
   const cacheControl = response.headers.get("cache-control") || "";
