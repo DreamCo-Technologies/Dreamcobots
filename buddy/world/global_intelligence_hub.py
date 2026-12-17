@@ -595,6 +595,23 @@ class BuddyGlobalIntelligenceHub:
                 (tenant_id, user_id, trip_id, plan_envelope, _utc_now()))
         return {"trip_id": trip_id, "itinerary": plan}
 
+    def get_travel_plan(self, tenant_id: str, user_id: str, trip_id: str) -> dict[str, Any]:
+        tenant_id = _valid_text(tenant_id, "tenant_id", 128)
+        user_id = _valid_text(user_id, "user_id", 128)
+        trip_id = _valid_text(trip_id, "trip_id", 64)
+        with self._db() as db:
+            row = db.execute(
+                """SELECT plan_envelope FROM trip_itineraries_secure
+                WHERE tenant_id=? AND user_id=? AND trip_id=?""",
+                (tenant_id, user_id, trip_id),
+            ).fetchone()
+        if not row:
+            raise KeyError("Travel plan was not found for the authenticated user.")
+        plan = self._open_private_data(row["plan_envelope"])
+        if not isinstance(plan, dict):
+            raise GlobalHubError("Stored travel plan is unavailable or invalid.")
+        return {"trip_id": trip_id, "itinerary": plan}
+
     def create_circle(self, tenant_id: str, owner_user_id: str, label: str) -> dict[str, Any]:
         tenant_id, owner_user_id = _valid_text(tenant_id, "tenant_id", 128), _valid_text(owner_user_id, "owner_user_id", 128)
         label = _valid_text(label, "label", 100)
