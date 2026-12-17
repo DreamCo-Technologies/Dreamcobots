@@ -1,7 +1,8 @@
 import unittest
 from datetime import datetime, timezone
+from urllib.error import HTTPError
 
-from services.opportunity_engine.free_resource_scout import evaluate_free_resource, enrich_opportunity_with_free_resources, resource_feed_sections, resolve_official_endpoint, scout_free_resources
+from services.opportunity_engine.free_resource_scout import _SameDomainRedirectHandler, evaluate_free_resource, enrich_opportunity_with_free_resources, resource_feed_sections, resolve_official_endpoint, scout_free_resources
 
 NOW = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
 
@@ -78,6 +79,11 @@ class FreeResourceScoutTests(unittest.TestCase):
             result = evaluate_free_resource(resource(official_url=url), user_eligibility_tags=["individual"], now=NOW)
             self.assertFalse(result["visible"])
             self.assertEqual(result["status"], "unverified")
+
+    def test_redirect_handler_blocks_off_domain_target_before_following(self):
+        handler = _SameDomainRedirectHandler("open-meteo.com")
+        with self.assertRaises(HTTPError):
+            handler.redirect_request(None, None, 302, "Found", {}, "https://127.0.0.1/private")
 
     def test_live_resolution_rejects_redirects_off_provider_domain(self):
         class Response:
