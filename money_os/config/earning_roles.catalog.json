@@ -1,0 +1,1106 @@
+{
+  "catalog_version": "1.0.0",
+  "purpose": "Role taxonomy for classifying paid work and income models. Entries are archetypes, not live vacancies, earnings promises, or authorization to act.",
+  "roles": [
+    {
+      "role_id": "ai_workflow_automation",
+      "title": "AI workflow automation implementer",
+      "category": "services",
+      "earning_model": "setup_plus_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": false,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "Dify",
+        "Activepieces",
+        "Pipecat",
+        "Chatwoot"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "ai_agent_builder",
+      "title": "AI agent and RAG application builder",
+      "category": "services",
+      "earning_model": "project_fee_plus_support",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": false,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "Dify",
+        "OpenMausBot",
+        "DeepTutor"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "website_builder",
+      "title": "Business website and landing-page builder",
+      "category": "services",
+      "earning_model": "project_fee_plus_maintenance",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": false,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "B12",
+        "WebsitePublisher",
+        "WordPress"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "booking_system_builder",
+      "title": "Appointment and booking-system implementer",
+      "category": "services",
+      "earning_model": "setup_plus_support",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "booking systems",
+        "Stripe test mode"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "seo_auditor",
+      "title": "SEO audit and optimization service",
+      "category": "services",
+      "earning_model": "audit_fee_plus_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": false,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "OpenSEO",
+        "Elmo"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "ai_search_visibility",
+      "title": "AI-search visibility analyst",
+      "category": "services",
+      "earning_model": "audit_fee_plus_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": false,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "Elmo"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "lead_researcher",
+      "title": "B2B prospect and lead researcher",
+      "category": "services",
+      "earning_model": "project_fee_or_qualified_lead_fee",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "Agent Reach",
+        "Twenty"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "crm_implementer",
+      "title": "CRM setup and migration specialist",
+      "category": "services",
+      "earning_model": "setup_fee_plus_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "Twenty",
+        "Chatwoot"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "dashboard_builder",
+      "title": "Business dashboard and analytics implementer",
+      "category": "services",
+      "earning_model": "project_fee_plus_support",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": false,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "Metabase"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "document_automation",
+      "title": "Document OCR and workflow automation specialist",
+      "category": "services",
+      "earning_model": "setup_fee_plus_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "Paperless-ngx",
+        "Docling"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "invoice_operations",
+      "title": "Invoice and billing operations specialist",
+      "category": "services",
+      "earning_model": "setup_fee_plus_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "Invoice Ninja"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "email_marketing",
+      "title": "Consent-based email lifecycle marketer",
+      "category": "services",
+      "earning_model": "setup_fee_plus_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "Listmonk"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "social_media_manager",
+      "title": "Social publishing and analytics manager",
+      "category": "services",
+      "earning_model": "monthly_retainer",
+      "autonomy_class": "user_approved_publishing",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "Postiz"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "short_form_video_editor",
+      "title": "Short-form video clipping and editing specialist",
+      "category": "services",
+      "earning_model": "per_deliverable_or_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "OpenShorts",
+        "WhisperX"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "video_ad_producer",
+      "title": "Product video and video-ad producer",
+      "category": "services",
+      "earning_model": "per_project",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "HyperFrames",
+        "OpenMontage",
+        "ComfyUI"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "podcast_editor",
+      "title": "Podcast editing and repurposing specialist",
+      "category": "services",
+      "earning_model": "per_episode_or_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "WhisperX",
+        "OpenShorts"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "transcriptionist",
+      "title": "Transcription and diarization service",
+      "category": "services",
+      "earning_model": "per_audio_minute",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "WhisperX"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "voice_dubbing_artist",
+      "title": "Consented voice dubbing and localization provider",
+      "category": "services",
+      "earning_model": "per_minute_or_project",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "Voice Studio",
+        "Pipecat"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "graphic_image_designer",
+      "title": "Commercial image and product-creative designer",
+      "category": "services",
+      "earning_model": "per_asset_or_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "ComfyUI"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "proposal_deck_designer",
+      "title": "Proposal and presentation designer",
+      "category": "services",
+      "earning_model": "per_deck_or_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": false,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "Presenton"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "security_auditor",
+      "title": "Authorized application and configuration security auditor",
+      "category": "services",
+      "earning_model": "audit_fee",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "Cloud Security Audit Skill"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "research_briefing_analyst",
+      "title": "Research and competitive-intelligence analyst",
+      "category": "services",
+      "earning_model": "briefing_fee_or_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": false,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "Open Notebook",
+        "Scrapling",
+        "Firecrawl"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "website_monitoring_operator",
+      "title": "Website, bid, and uptime monitoring operator",
+      "category": "services",
+      "earning_model": "monthly_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": false,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "changedetection.io",
+        "Uptime Kuma"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "survey_research_operator",
+      "title": "Survey and customer-feedback researcher",
+      "category": "services",
+      "earning_model": "project_fee",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "Formbricks",
+        "Respondent"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "esignature_workflow_operator",
+      "title": "Document-signing workflow implementer",
+      "category": "services",
+      "earning_model": "setup_fee",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "Documenso"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "tutor_course_creator",
+      "title": "Tutor, curriculum, and course creator",
+      "category": "services",
+      "earning_model": "hourly_or_course_sales",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "DeepTutor",
+        "DataCamp"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "cad_design_service",
+      "title": "CAD and part-design service",
+      "category": "services",
+      "earning_model": "per_design_or_project",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "Text-to-CAD"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "inventory_system_operator",
+      "title": "Inventory and parts-system implementer",
+      "category": "services",
+      "earning_model": "setup_plus_support",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": false,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "InvenTree"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "fleet_tracking_operator",
+      "title": "Consented fleet tracking and reporting provider",
+      "category": "services",
+      "earning_model": "setup_plus_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "Traccar"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "hr_workflow_implementer",
+      "title": "HR workflow and HRMS implementer",
+      "category": "services",
+      "earning_model": "setup_plus_support",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "Frappe HRMS"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "customer_support_operator",
+      "title": "Shared inbox and customer-support operator",
+      "category": "services",
+      "earning_model": "monthly_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "Chatwoot"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "appointment_lead_qualifier",
+      "title": "Website chatbot and lead-qualification operator",
+      "category": "services",
+      "earning_model": "setup_plus_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "Typebot"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "paid_user_research_participant",
+      "title": "Paid user research and product-testing participant",
+      "category": "gigs",
+      "earning_model": "per_study",
+      "autonomy_class": "apply_support_only",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "Respondent",
+        "research panels"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "ai_model_evaluator",
+      "title": "AI model evaluator and data annotator",
+      "category": "gigs",
+      "earning_model": "per_task_or_hour",
+      "autonomy_class": "apply_support_only",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "Outlier",
+        "AI training platforms"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "freelance_consultant",
+      "title": "Independent business and operations consultant",
+      "category": "services",
+      "earning_model": "hourly_or_project",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "Corey Ganim service patterns"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "public_speaker",
+      "title": "Paid speaker and workshop facilitator",
+      "category": "services",
+      "earning_model": "per_engagement",
+      "autonomy_class": "apply_support_only",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "speaking engagements"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "digital_template_seller",
+      "title": "Digital template and downloadable asset seller",
+      "category": "digital_products",
+      "earning_model": "one_time_or_bundle_sales",
+      "autonomy_class": "user_approved_publishing",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "Payhip",
+        "DreamCo marketplace"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "ebook_audiobook_author",
+      "title": "Book, ebook, and audiobook publisher",
+      "category": "digital_products",
+      "earning_model": "royalties_or_direct_sales",
+      "autonomy_class": "user_approved_publishing",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "KDP",
+        "direct storefront"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "online_course_seller",
+      "title": "Online course and paid video-content seller",
+      "category": "digital_products",
+      "earning_model": "course_sales_or_membership",
+      "autonomy_class": "user_approved_publishing",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "course platforms"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "stock_media_licensor",
+      "title": "Stock photo, video, and media licensor",
+      "category": "digital_products",
+      "earning_model": "license_royalties",
+      "autonomy_class": "user_approved_publishing",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "stock media marketplaces"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "print_on_demand_seller",
+      "title": "Print-on-demand merchandise seller",
+      "category": "commerce",
+      "earning_model": "product_margin",
+      "autonomy_class": "user_approved_publishing",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "Printify",
+        "Etsy",
+        "Shopify"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "affiliate_publisher",
+      "title": "Disclosed affiliate publisher and referral partner",
+      "category": "commerce",
+      "earning_model": "verified_commission",
+      "autonomy_class": "user_approved_publishing",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "Amazon Associates",
+        "software affiliate programs"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "ecommerce_operator",
+      "title": "E-commerce storefront operator",
+      "category": "commerce",
+      "earning_model": "product_margin",
+      "autonomy_class": "user_approved_publishing",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "storefront platforms"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "wholesale_reseller",
+      "title": "Wholesale and resale operator",
+      "category": "commerce",
+      "earning_model": "resale_margin",
+      "autonomy_class": "research_only",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "wholesale suppliers"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "dropshipping_operator",
+      "title": "Dropshipping store operator",
+      "category": "commerce",
+      "earning_model": "product_margin",
+      "autonomy_class": "research_only",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "supplier platforms"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "brand_sponsor_creator",
+      "title": "Sponsored content and brand-deal creator",
+      "category": "creator_economy",
+      "earning_model": "sponsorship_fee",
+      "autonomy_class": "user_approved_publishing",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "YouTube",
+        "creator platforms"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "membership_community_operator",
+      "title": "Paid membership and community operator",
+      "category": "creator_economy",
+      "earning_model": "recurring_membership",
+      "autonomy_class": "user_approved_publishing",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "Patreon",
+        "YouTube memberships"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "youtube_creator",
+      "title": "YouTube and faceless-channel creator",
+      "category": "creator_economy",
+      "earning_model": "ads_sponsorships_memberships",
+      "autonomy_class": "user_approved_publishing",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "YouTube Partner Program"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "ai_music_creator",
+      "title": "Original or licensed AI-assisted music creator",
+      "category": "creator_economy",
+      "earning_model": "license_or_streaming_royalties",
+      "autonomy_class": "user_approved_publishing",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "music distribution platforms"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "ugc_video_creator",
+      "title": "AI-assisted UGC and product-video creator",
+      "category": "creator_economy",
+      "earning_model": "per_asset_or_campaign",
+      "autonomy_class": "user_approved_publishing",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "brand marketplaces"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "blog_ad_publisher",
+      "title": "Blog and website advertising publisher",
+      "category": "creator_economy",
+      "earning_model": "ad_revenue_and_affiliate",
+      "autonomy_class": "user_approved_publishing",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "ad networks"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "event_retreat_operator",
+      "title": "Event, retreat, and workshop operator",
+      "category": "services",
+      "earning_model": "ticket_sales_and_sponsorship",
+      "autonomy_class": "research_only",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "ticketing platforms"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "vehicle_fleet_operator",
+      "title": "Vehicle, taxi, and fleet-service operator",
+      "category": "asset_business",
+      "earning_model": "rental_or_service_revenue",
+      "autonomy_class": "research_only",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "fleet marketplaces"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "warehouse_space_lessor",
+      "title": "Warehouse and commercial-space lessor",
+      "category": "asset_business",
+      "earning_model": "rental_income",
+      "autonomy_class": "research_only",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "commercial property marketplaces"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "real_estate_rental_operator",
+      "title": "Real-estate rental and subletting operator",
+      "category": "asset_business",
+      "earning_model": "rental_income",
+      "autonomy_class": "research_only",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "property platforms"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "grant_applicant",
+      "title": "Non-dilutive grant and public-contract applicant",
+      "category": "non_dilutive_funding",
+      "earning_model": "grant_or_contract_award",
+      "autonomy_class": "apply_support_only",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "SAM.gov",
+        "Grants.gov",
+        "SBA"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "employment_candidate",
+      "title": "Employee and contract-role applicant",
+      "category": "employment",
+      "earning_model": "wages_or_salary",
+      "autonomy_class": "apply_support_only",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "USAJOBS",
+        "employer career sites"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "bond_investment_research",
+      "title": "Bond and fixed-income opportunity researcher",
+      "category": "capital_research",
+      "earning_model": "interest_income_research",
+      "autonomy_class": "research_only",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "regulated broker and issuer sources"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "angel_investment_research",
+      "title": "Angel and private-company investment researcher",
+      "category": "capital_research",
+      "earning_model": "equity_return_research",
+      "autonomy_class": "research_only",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "verified issuer disclosures"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "real_estate_investment_research",
+      "title": "Property investment and land-deal researcher",
+      "category": "capital_research",
+      "earning_model": "rental_or_resale_return_research",
+      "autonomy_class": "research_only",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "public property records"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "competitor_price_intelligence",
+      "title": "Competitor price and market-monitoring analyst",
+      "category": "services",
+      "earning_model": "setup_fee_plus_monitoring_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": false,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "Scrapling",
+        "changedetection.io"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "permit_bid_tracker",
+      "title": "Permit, procurement, and public-bid tracking specialist",
+      "category": "services",
+      "earning_model": "monthly_monitoring_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": false,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "Browser Use",
+        "SAM.gov"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "secret_shopper_auditor",
+      "title": "Secret-shopper and speed-to-lead audit provider",
+      "category": "services",
+      "earning_model": "audit_fee_plus_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "Browser Use",
+        "Chatwoot"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "productivity_auditor",
+      "title": "Opt-in productivity and time-use auditor",
+      "category": "services",
+      "earning_model": "audit_fee",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "ActivityWatch"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "camera_alert_operator",
+      "title": "Privacy- and consent-aware camera alert operator",
+      "category": "services",
+      "earning_model": "setup_plus_monitoring_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "Frigate"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "corporate_merchandise_sourcer",
+      "title": "Corporate merchandise sourcing and procurement broker",
+      "category": "commerce",
+      "earning_model": "sourcing_fee_or_margin",
+      "autonomy_class": "research_only",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "supplier catalogs"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "coupon_deal_researcher",
+      "title": "Coupon stacking, deal sourcing, and savings researcher",
+      "category": "gigs",
+      "earning_model": "verified_savings_fee_or_subscription",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "deal feeds",
+        "coupon programs"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "attribution_analytics_consultant",
+      "title": "Affiliate and campaign attribution analytics consultant",
+      "category": "services",
+      "earning_model": "setup_fee_plus_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": false,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "Dub",
+        "Metabase"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "ai_receptionist_implementer",
+      "title": "AI receptionist and real-time voice-agent implementer",
+      "category": "services",
+      "earning_model": "setup_plus_usage_or_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "Pipecat",
+        "Voice Studio"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "creator_rights_coordinator",
+      "title": "Creator consent, rights, and licensing workflow coordinator",
+      "category": "services",
+      "earning_model": "project_fee_or_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "Documenso",
+        "consent ledger"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    }
+  ],
+  "global_rules": {
+    "no_guaranteed_income": true,
+    "live_job_requires_current_employer_source": true,
+    "commission_requires_verified_settled_payment": true,
+    "affiliate_disclosure_required": true,
+    "human_approval_required_for_outreach_publishing_spending_contracts_and_payouts": true,
+    "regulated_or_high_risk_roles_require_jurisdiction_review": true,
+    "creator_rights_and_likeness_consent_required": true
+  }
+}

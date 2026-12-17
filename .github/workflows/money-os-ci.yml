@@ -4,10 +4,21 @@ on:
   push:
     paths:
       - 'money_os/**'
+      - 'services/opportunity_engine/**'
+      - 'tests/test_*opportunity*.py'
+      - 'tests/test_free_resource_scout.py'
+      - 'tests/test_travel_savings.py'
+      - 'tests/test_earning_roles.py'
+      - 'tests/test_opportunity_bridge.py'
       - '.github/workflows/money-os-ci.yml'
   pull_request:
     paths:
       - 'money_os/**'
+      - 'services/opportunity_engine/**'
+      - 'tests/test_*opportunity*.py'
+      - 'tests/test_free_resource_scout.py'
+      - 'tests/test_travel_savings.py'
+      - 'tests/test_earning_roles.py'
       - '.github/workflows/money-os-ci.yml'
 
 jobs:
@@ -18,6 +29,9 @@ jobs:
         working-directory: money_os/backend
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
       - uses: actions/setup-node@v7
         with:
           node-version: 20
@@ -26,4 +40,15 @@ jobs:
       - run: npm install --ignore-scripts
       - run: node --check src/server.js
       - run: node --check src/runner.js
+      - run: node --check src/opportunity-bridge.js
       - run: npm test
+      - name: Test evidence-gated opportunity engine
+        run: PYTHONPATH=../.. python -m unittest discover -s ../../tests -p 'test_opportunity_engine.py' -v
+      - name: Test zero-trap free-resource verification
+        run: PYTHONPATH=../.. python -m unittest discover -s ../../tests -p 'test_free_resource_scout.py' -v
+      - name: Test travel quote and package gates
+        run: PYTHONPATH=../.. python -m unittest discover -s ../../tests -p 'test_travel_savings.py' -v
+      - name: Test paid-role and hustle taxonomy
+        run: PYTHONPATH=../.. python -m unittest discover -s ../../tests -p 'test_earning_roles.py' -v
+      - name: Test integrated Python bridge trust boundaries
+        run: PYTHONPATH=../.. python -m unittest discover -s ../../tests -p 'test_opportunity_bridge.py' -v

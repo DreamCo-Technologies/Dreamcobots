@@ -1,0 +1,49 @@
+{
+  "schema": "dreamco.money_os.sources.v1",
+  "policy": "read_only_authorized_sources_only",
+  "sources": [
+    {
+      "id": "sam-gov-active-opportunities",
+      "name": "SAM.gov active federal opportunities",
+      "type": "sam_gov",
+      "category": "federal_contract",
+      "url": "https://api.sam.gov/opportunities/v2/search",
+      "api_key_env": "SAM_GOV_API_KEY",
+      "limit": 100,
+      "enabled": false
+    },
+    {
+      "id": "grants-gov-opportunities",
+      "name": "Grants.gov opportunities",
+      "type": "grants_gov",
+      "category": "grant",
+      "url": "https://api.grants.gov/v1/api/search2",
+      "api_key_env": "GRANTS_GOV_API_KEY",
+      "keyword": "small business",
+      "limit": 50,
+      "enabled": false
+    },
+    {
+      "id": "usajobs-it",
+      "name": "USAJOBS technology and AI roles",
+      "type": "usajobs",
+      "category": "federal_job",
+      "url": "https://data.usajobs.gov/api/search",
+      "api_key_env": "USAJOBS_API_KEY",
+      "email_env": "USAJOBS_USER_AGENT",
+      "keyword": "AI automation",
+      "enabled": false
+    },
+    {
+      "id": "rockstar-academy-videos",
+      "name": "Rockstar Academy public video metadata",
+      "type": "youtube_channel",
+      "category": "creator_research",
+      "url": "https://www.googleapis.com/youtube/v3/search",
+      "channel_id": "UCCkgwbNGfabPtfGFlWOaJfQ",
+      "api_key_env": "YOUTUBE_DATA_API_KEY",
+      "limit": 25,
+      "enabled": false
+    }
+  ]
+}

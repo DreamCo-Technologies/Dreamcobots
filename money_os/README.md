@@ -1,6 +1,6 @@
 # DreamCo Money OS
 
-A revenue-opportunity discovery layer for DreamCo. It combines deal/price-drop discovery, coupon stacking, receipt analysis, resale/flip analysis, settlement/class-action discovery, grants/contracts, lead generation, jobs/gigs, and revenue tracking.
+A revenue-opportunity discovery layer for DreamCo. It combines deal/price-drop discovery, coupon stacking, receipt analysis, resale/flip analysis, settlement/class-action discovery, grants/contracts, lead generation, jobs/gigs, creator research and revenue tracking.
 
 ## Safety and accuracy
 - No fabricated live deals, payouts, lawsuits, prices, or earnings are bundled.
@@ -10,21 +10,34 @@ A revenue-opportunity discovery layer for DreamCo. It combines deal/price-drop d
 - Never store payment credentials, claim passwords, or secrets in Git.
 
 ## Components
-- `backend/` — Node.js opportunity engine and REST API.
-- `config/bot_registry.json` — revenue lanes for the existing DreamCo bot ecosystem.
-- `data/opportunity_sources.json` — source registry; intentionally no fake live deals.
-- `automation/workflows.json` — scheduler/event contract for hourly discovery and validation.
-- `frontend/README.md` — FlutterFlow screen/data contract.
-- `docs/launch.md` — deployment, monetization, compliance, and launch checklist.
+- \`backend/\` — Node.js opportunity engine and REST API.
+- \`config/bot_registry.json\` — revenue lanes for existing DreamCo bots.
+- \`config/opportunity_sources.runtime.json\` — disabled-by-default authorized source adapters.
+- \`config/monetization_matrix.json\` — revenue recognition requirements.
+- \`docs/REVENUE_CAPABILITY_RESEARCH.md\` — Corey/Odetta capability inventory and resource sources.
+- \`automation/workflows.json\` — scheduler/event contract.
+- \`docs/launch.md\` — governance and launch requirements.
 
 ## Run locally
-```bash
+\`\`\`bash
 cd money_os/backend
 npm install
+npm test
+npm run scan
 npm start
-```
+\`\`\`
 
-Environment variables are documented in `backend/.env.example`. The default mode is dry-run so the system cannot accidentally publish unverified opportunities.
+Configure authorized sources in \`money_os/config/opportunity_sources.runtime.json\`. Supported source types are RSS/Atom, mapped JSON, SAM.gov, Grants.gov, USAJOBS and YouTube public channel metadata. Set the documented environment credentials; never commit them. Example sources ship disabled and must be deliberately enabled. The YouTube adapter reads public metadata, not transcripts or private account data.
 
-## Production principle
-Discovery -> normalize -> verify -> score -> monetize -> alert -> user action -> outcome tracking.
+\`POST /api/run\` runs one read-only scan; \`GET /api/opportunities\` returns persisted discoveries. Set \`MONEY_OS_API_TOKEN\` for bearer authentication; production refuses discovery runs without it. A persistent scheduler/worker is still required for recurring scans; this API does not claim to run continuously.
+
+Discovery results are unverified leads, not earnings. No external submission, outreach, publication, spending, investment, contract, or payout is performed.
+
+
+## Paid work and income-role taxonomy
+
+`config/earning_roles.catalog.json` is a structured taxonomy of 50+ role archetypes across employment, gigs, AI/data work, implementation services, creator monetization, digital products, ecommerce, grants, and asset businesses. These are not live vacancies or income guarantees. Buddy must discover a current employer/program/supplier source before describing an opening as available. The catalog distinguishes application support, supervised service delivery, user-approved publishing, and research-only activity. Capital, property, fleet, wholesale, and other high-risk roles remain research-only until legal, insurance, licensing, and unit-economics checks pass.
+
+## Free-resource and travel modules
+
+The Python opportunity engine now includes a zero-trap free-resource verifier and travel quote/package calculations. See `services/opportunity_engine/README.md` for the exact official-domain, cost, freshness, eligibility, all-in quote, margin, and booking approval contracts. These modules are deterministic gates; they do not claim a live daily refresh, live fare feed, reprice watcher, or booking integration.

@@ -4,6 +4,7 @@ import { assertSalesPacketApproval, createSalesActionPacket } from "../server/sa
 
 const valid = {
   merchantId: "merchant_demo",
+  opportunityId: "opp_bookkeeper_close",
   actionType: "generate_payment_link",
   customer: { email: "customer@example.com", displayName: "Demo Customer" },
   lineItems: [{ sku: "SKU-001", description: "Consulting session", quantity: 2, unitPriceMinor: 12500 }],
@@ -19,6 +20,7 @@ test("creates a preview that cannot execute and starts pending approval", () => 
   const packet = createSalesActionPacket(valid, new Date("2026-11-30T12:00:00.000Z"));
   assert.equal(packet.approvalStatus, "pending_owner_approval");
   assert.equal(packet.executionAllowed, false);
+  assert.equal(packet.opportunityId, "opp_bookkeeper_close");
   assert.equal(packet.subtotalMinor, 25000);
   assert.equal(packet.totalAmountMinor, 27000);
   assert.match(packet.approvalDigest, /^[a-f0-9]{64}$/);

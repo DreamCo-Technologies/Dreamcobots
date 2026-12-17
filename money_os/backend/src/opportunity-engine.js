@@ -1,0 +1,142 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
+
+const DEFAULT_SOURCES = process.env.MONEY_OS_SOURCES_PATH || 'money_os/config/opportunity_sources.runtime.json';
+const DATA_DIR = process.env.MONEY_OS_PERSISTENT_DATA_DIR || 'money_os/data';
+const DEFAULT_STORE = process.env.MONEY_OS_STORE_PATH || join(DATA_DIR, 'opportunities.json');
+let activeDiscovery = null;
+const at = (obj, path) => String(path || '').split('.').filter(Boolean).reduce((v, k) => v?.[k], obj);
+const safeUrl = value => { try { const u = new URL(value); return ['http:', 'https:'].includes(u.protocol) ? u.toString() : null; } catch { return null; } };
+
+function normalize(item, source) {
+  const title = String(item.title || '').trim();
+  const url = safeUrl(item.url || item.link);
+  if (!title || !url) return null;
+  const externalId = String(item.external_id || item.id || url);
+  const published = item.published_at || item.publishedAt || item.date || null;
+  const publishedAt = published && !Number.isNaN(Date.parse(published)) ? new Date(published).toISOString() : null;
+  const description = String(item.description || item.summary || '').replace(/\s+/g, ' ').trim().slice(0, 8000);
+  return {
+    id: createHash('sha256').update(source.id + '\n' + externalId).digest('hex'),
+    source_id: source.id, source_name: source.name || source.id, source_type: source.type,
+    external_id: externalId, title: title.slice(0, 500), description, url, published_at: publishedAt,
+    category: item.category || source.category || 'general', location: item.location || '',
+    discovered_at: new Date().toISOString(), verified: false, revenue_status: 'not_realized'
+  };
+}
+
+function itemsFrom(payload, path) {
+  const v = path ? at(payload, path) : payload;
+  if (Array.isArray(v)) return v;
+  for (const key of ['items', 'results', 'opportunitiesData', 'oppHits', 'data']) if (Array.isArray(v?.[key])) return v[key];
+  return [];
+}
+
+function parseRss(xml, source) {
+  return [...xml.matchAll(/<(item|entry)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/gi)].map((m, i) => {
+    const block = m[2];
+    const tag = name => {
+      const hit = block.match(new RegExp('<' + name + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + name + '>', 'i'));
+      return hit ? hit[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').trim() : '';
+    };
+    const link = tag('link') || block.match(/<link[^>]+href=["']([^"']+)["']/i)?.[1];
+    return normalize({ id: tag('guid') || tag('id') || link || i, title: tag('title'), description: tag('description') || tag('summary'), url: link, published_at: tag('pubDate') || tag('published') || tag('updated'), category: tag('category') }, source);
+  }).filter(Boolean);
+}
+
+async function fetchSource(source, env, fetchImpl) {
+  let url = source.url;
+  const headers = { accept: source.type === 'rss' ? 'application/rss+xml, application/atom+xml, application/xml' : 'application/json', ...(source.headers || {}) };
+  const options = { method: 'GET', headers, signal: AbortSignal.timeout(source.timeout_ms || 15000) };
+  if (source.type === 'sam_gov') {
+    const key = env[source.api_key_env || 'SAM_GOV_API_KEY'];
+    if (!key) throw new Error('missing ' + (source.api_key_env || 'SAM_GOV_API_KEY'));
+    const q = new URLSearchParams({ api_key: key, postedFrom: source.posted_from || new Date(Date.now() - 7 * 86400000).toLocaleDateString('en-US'), postedTo: source.posted_to || new Date().toLocaleDateString('en-US'), limit: String(source.limit || 100), offset: '0' });
+    if (source.keyword) q.set('keyword', source.keyword);
+    url += '?' + q;
+  } else if (source.type === 'grants_gov') {
+    const key = env[source.api_key_env || 'GRANTS_GOV_API_KEY'];
+    if (key) headers['X-API-Key'] = key;
+    options.method = 'POST'; headers['content-type'] = 'application/json';
+    options.body = JSON.stringify({ keyword: source.keyword || '', rows: source.limit || 50, oppStatuses: source.statuses || ['posted'] });
+  } else if (source.type === 'usajobs') {
+    const key = env[source.api_key_env || 'USAJOBS_API_KEY'];
+    const email = env[source.email_env || 'USAJOBS_USER_AGENT'];
+    if (!key || !email) throw new Error('missing ' + (!key ? (source.api_key_env || 'USAJOBS_API_KEY') : (source.email_env || 'USAJOBS_USER_AGENT')));
+    headers.Host = 'data.usajobs.gov'; headers['User-Agent'] = email; headers['Authorization-Key'] = key;
+    const u = new URL(url); if (source.keyword) u.searchParams.set('Keyword', source.keyword); if (source.location) u.searchParams.set('LocationName', source.location); url = u.toString();
+  } else if (source.type === 'youtube_channel') {
+    const key = env[source.api_key_env || 'YOUTUBE_DATA_API_KEY'];
+    if (!key) throw new Error('missing ' + (source.api_key_env || 'YOUTUBE_DATA_API_KEY'));
+    const u = new URL(url); for (const [k, v] of Object.entries({ part: 'snippet', channelId: source.channel_id, type: 'video', order: 'date', maxResults: String(source.limit || 25), key })) u.searchParams.set(k, v); url = u.toString();
+  } else if (!['rss', 'json'].includes(source.type)) throw new Error('unsupported source type: ' + source.type);
+
+  const response = await fetchImpl(url, options);
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  if (source.type === 'rss') return parseRss(await response.text(), source);
+  const payload = await response.json();
+  if (source.type === 'sam_gov') return itemsFrom(payload, source.items_path || 'opportunitiesData').map(x => normalize({ id: x.noticeId || x.solicitationNumber, title: x.title, description: x.description, url: x.uiLink || x.additionalInfoLink, published_at: x.postedDate, category: 'federal_contract', location: x.placeOfPerformance?.city?.name || x.placeOfPerformance?.state?.name }, source)).filter(Boolean);
+  if (source.type === 'grants_gov') return itemsFrom(payload, source.items_path || 'oppHits').map(x => normalize({ id: x.id || x.oppId, title: x.title, description: x.synopsis || x.description, url: x.url || (x.id ? 'https://www.grants.gov/search-results-detail/' + x.id : null), published_at: x.openDate || x.postedDate, category: 'grant' }, source)).filter(Boolean);
+  if (source.type === 'usajobs') return itemsFrom(payload, source.items_path || 'SearchResult.SearchResultItems').map(x => { const j = x.MatchedObjectDescriptor || x; return normalize({ id: j.PositionID, title: j.PositionTitle, description: j.UserArea?.Details?.JobSummary, url: j.PositionURI, published_at: j.PublicationStartDate, category: 'federal_job', location: j.PositionLocationDisplay }, source); }).filter(Boolean);
+  if (source.type === 'youtube_channel') return itemsFrom(payload, 'items').map(x => normalize({ id: x.id?.videoId, title: x.snippet?.title, description: x.snippet?.description, url: x.id?.videoId ? 'https://www.youtube.com/watch?v=' + x.id.videoId : null, published_at: x.snippet?.publishedAt, category: 'creator_video' }, source)).filter(Boolean);
+  return itemsFrom(payload, source.items_path).map(x => normalize({
+    id: at(x, source.fields?.id) || x.id, title: at(x, source.fields?.title) || x.title,
+    description: at(x, source.fields?.description) || x.description, url: at(x, source.fields?.url) || x.url,
+    published_at: at(x, source.fields?.published_at) || x.published_at,
+    category: at(x, source.fields?.category) || source.category, location: at(x, source.fields?.location)
+  }, source)).filter(Boolean);
+}
+
+export function scoreOpportunity(item, now = Date.now()) {
+  let score = 20;
+  if (item.title) score += 15;
+  if ((item.description || '').length >= 120) score += 15;
+  if (item.url) score += 10;
+  if (['sam_gov', 'grants_gov'].includes(item.source_type)) score += 20;
+  if (item.published_at) { const age = Math.max(0, (now - Date.parse(item.published_at)) / 86400000); score += age <= 7 ? 20 : age <= 30 ? 12 : age <= 90 ? 5 : 0; }
+  return Math.min(100, score);
+}
+
+async function readStore(path) {
+  try { const v = JSON.parse(await readFile(path, 'utf8')); return { opportunities: Array.isArray(v.opportunities) ? v.opportunities : [], last_run: v.last_run || null }; }
+  catch (e) { if (e.code !== 'ENOENT') throw e; return { opportunities: [], last_run: null }; }
+}
+async function writeStore(path, value) {
+  await mkdir(dirname(path), { recursive: true });
+  const temp = path + '.' + randomUUID() + '.tmp';
+  await writeFile(temp, JSON.stringify(value, null, 2) + '\n', { encoding: 'utf8', mode: 0o600 });
+  await rename(temp, path);
+}
+
+async function performDiscovery({ sourcesPath = DEFAULT_SOURCES, storePath = DEFAULT_STORE, env = process.env, fetchImpl = fetch, now = new Date() } = {}) {
+  const config = JSON.parse(await readFile(resolve(sourcesPath), 'utf8'));
+  const sources = Array.isArray(config.sources) ? config.sources.filter(x => x.enabled) : [];
+  const store = await readStore(resolve(storePath));
+  const found = new Map(store.opportunities.map(x => [x.id, x]));
+  const sourceResults = [];
+  for (const source of sources) {
+    try {
+      const records = await fetchSource(source, env, fetchImpl);
+      for (const item of records) { item.score = scoreOpportunity(item, now.getTime()); found.set(item.id, { ...found.get(item.id), ...item }); }
+      sourceResults.push({ source_id: source.id, status: 'ok', found: records.length });
+    } catch (error) { sourceResults.push({ source_id: source.id, status: 'error', found: 0, error: error.message }); }
+  }
+  const opportunities = [...found.values()].sort((a, b) => b.score - a.score || String(b.published_at || '').localeCompare(String(a.published_at || '')));
+  const report = { schema: 'dreamco.money_os.opportunities.v1', opportunities, last_run: { at: now.toISOString(), sources_configured: sources.length, source_results: sourceResults, total_opportunities: opportunities.length } };
+  await writeStore(resolve(storePath), report);
+  return report.last_run;
+}
+
+export async function listOpportunities({ storePath = DEFAULT_STORE, limit = 100 } = {}) {
+  const store = await readStore(resolve(storePath));
+  return { opportunities: store.opportunities.slice(0, Math.max(1, Math.min(1000, Number(limit) || 100))), last_run: store.last_run };
+}
+
+
+export async function runDiscovery(options = {}) {
+  if (activeDiscovery) throw new Error('A discovery scan is already running');
+  activeDiscovery = performDiscovery(options);
+  try { return await activeDiscovery; }
+  finally { activeDiscovery = null; }
+}

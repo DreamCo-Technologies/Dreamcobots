@@ -1,0 +1,139 @@
+import unittest
+from datetime import datetime, timezone
+
+from services.opportunity_engine.free_resource_scout import evaluate_free_resource, enrich_opportunity_with_free_resources, resource_feed_sections, resolve_official_endpoint, scout_free_resources
+
+NOW = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
+
+
+def resource(**overrides):
+    value = {
+        "resource_id": "free_api_open_meteo_2026",
+        "title": "Open-Meteo Weather API",
+        "category": "free_api",
+        "official_url": "https://api.open-meteo.com/v1/forecast",
+        "provider_id": "open-meteo",
+        "official_domain": "open-meteo.com",
+        "resolved_url": "https://api.open-meteo.com/v1/forecast",
+        "http_status": 200,
+        "value_type": "ongoing_free_tier",
+        "requires_credit_card": False,
+        "shipping_cost_usd": 0,
+        "auto_renews_paid": False,
+        "eligibility": ["individual"],
+        "deadline": "rolling",
+        "status": "rolling",
+        "last_checked_at": "2026-12-17T11:00:00Z",
+        "terms_reviewed_at": "2026-12-17T10:30:00Z",
+        "use_case_tags": ["weather", "logistics", "ai_agents", "no_key"],
+    }
+    value.update(overrides)
+    return value
+
+
+class Adapter:
+    def __init__(self, records): self.records = records
+    def discover(self): return self.records
+
+
+class FreeResourceScoutTests(unittest.TestCase):
+    def test_official_no_card_zero_shipping_nonrenewing_resource_is_truly_free(self):
+        result = evaluate_free_resource(resource(), user_eligibility_tags=["individual"], now=NOW)
+        self.assertTrue(result["visible"])
+        self.assertTrue(result["is_truly_free"])
+        self.assertEqual(result["status"], "rolling")
+        self.assertEqual(result["verified_source_type"], "official")
+
+    def test_card_required_trial_is_never_100_percent_free(self):
+        result = evaluate_free_resource(resource(value_type="free_trial", requires_credit_card=True, auto_renews_paid=True), user_eligibility_tags=["individual"], now=NOW)
+        self.assertFalse(result["is_truly_free"])
+        self.assertIn("credit card required", " ".join(result["hide_reasons"]))
+        self.assertEqual(result["cost_classification"], "free_trial_card_required_auto_renews")
+
+    def test_no_card_trial_with_paid_auto_renewal_is_not_free(self):
+        result = evaluate_free_resource(resource(value_type="free_trial", requires_credit_card=False, auto_renews_paid=True), user_eligibility_tags=["individual"], now=NOW)
+        self.assertFalse(result["is_truly_free"])
+        self.assertEqual(result["cost_classification"], "free_trial_auto_renews_paid")
+
+    def test_shipping_fee_prevents_truly_free_sample(self):
+        result = evaluate_free_resource(resource(value_type="verified_free_sample", shipping_cost_usd=4.99), user_eligibility_tags=["individual"], now=NOW)
+        self.assertFalse(result["is_truly_free"])
+        self.assertFalse(result["visible"])
+
+    def test_shortener_and_affiliate_redirect_chain_are_rejected(self):
+        for url in ("https://bit.ly/abc", "https://open-meteo.com/redirect?url=https://evil.example"):
+            result = evaluate_free_resource(resource(official_url=url), user_eligibility_tags=["individual"], now=NOW)
+            self.assertFalse(result["visible"])
+            self.assertEqual(result["status"], "unverified")
+
+    def test_live_resolution_rejects_redirects_off_provider_domain(self):
+        class Response:
+            status = 200
+            def geturl(self): return "https://affiliate.example/redirect"
+            def close(self): pass
+        result = resolve_official_endpoint(resource(), opener=lambda request, timeout: Response(), now=NOW)
+        self.assertIsNone(result["http_status"])
+        self.assertIn("left the reviewed provider domain", result["resolution_error"])
+
+    def test_missing_http_resolution_evidence_is_hidden(self):
+        candidate = resource()
+        candidate.pop("resolved_url")
+        result = evaluate_free_resource(candidate, user_eligibility_tags=["individual"], now=NOW)
+        self.assertFalse(result["visible"])
+
+    def test_wrong_official_domain_is_rejected(self):
+        result = evaluate_free_resource(resource(official_url="https://not-open-meteo.example/api"), user_eligibility_tags=["individual"], now=NOW)
+        self.assertFalse(result["visible"])
+
+    def test_stale_terms_review_is_hidden_even_when_endpoint_is_live(self):
+        result = evaluate_free_resource(resource(terms_reviewed_at="2026-12-01T00:00:00Z"), user_eligibility_tags=["individual"], now=NOW)
+        self.assertFalse(result["visible"])
+        self.assertFalse(result["is_truly_free"])
+
+    def test_stale_resource_is_hidden(self):
+        result = evaluate_free_resource(resource(last_checked_at="2026-12-01T00:00:00Z"), user_eligibility_tags=["individual"], now=NOW)
+        self.assertFalse(result["visible"])
+        self.assertEqual(result["status"], "unverified")
+
+    def test_expired_cohort_is_closed_and_hidden(self):
+        result = evaluate_free_resource(resource(deadline="2026-12-16"), user_eligibility_tags=["individual"], now=NOW)
+        self.assertFalse(result["visible"])
+        self.assertEqual(result["status"], "closed")
+
+    def test_exact_eligibility_tags_are_required(self):
+        result = evaluate_free_resource(resource(eligibility=["us_only", "student"]), user_eligibility_tags=["individual", "student"], now=NOW)
+        self.assertFalse(result["visible"])
+        self.assertFalse(result["eligibility_match"])
+
+    def test_scout_only_returns_verified_fresh_eligible_resources(self):
+        records = [resource(), resource(resource_id="stale", last_checked_at="2026-11-01T00:00:00Z")]
+        found = scout_free_resources([Adapter(records)], user_eligibility_tags=["individual"], now=NOW)
+        self.assertEqual([x["resource_id"] for x in found], ["free_api_open_meteo_2026"])
+
+    def test_feed_sections_and_free_stack_check(self):
+        evaluated = evaluate_free_resource(resource(), user_eligibility_tags=["individual"], now=NOW)
+        sections = resource_feed_sections([evaluated])
+        self.assertEqual(len(sections["free_software_api_credits"]), 1)
+        trial = evaluate_free_resource(resource(resource_id="trial", category="software_trial", value_type="free_trial", requires_credit_card=True, auto_renews_paid=True), user_eligibility_tags=["individual"], now=NOW)
+        trial["visible"] = True
+        sections = resource_feed_sections([trial])
+        self.assertEqual(len(sections["free_trials_terms_apply"]), 1)
+        self.assertEqual(len(sections["free_software_api_credits"]), 0)
+        enriched = enrich_opportunity_with_free_resources({"resource_use_case_tags": ["weather"]}, [resource()], user_eligibility_tags=["individual"], now=NOW)
+        self.assertTrue(enriched["free_resource_check_performed"])
+        self.assertTrue(enriched["paid_stack_selection_deferred"])
+        self.assertEqual(len(enriched["free_resource_alternatives"]), 1)
+
+    def test_unreviewed_provider_cannot_self_assert_official_domain(self):
+        candidate = resource(provider_id="made-up-provider", official_domain="open-meteo.com")
+        result = evaluate_free_resource(candidate, user_eligibility_tags=["individual"], now=NOW)
+        self.assertFalse(result["visible"])
+
+    def test_caller_cannot_override_status_or_free_flag(self):
+        result = evaluate_free_resource(resource(status="open", is_truly_free=True, last_checked_at="2026-11-01T00:00:00Z"), user_eligibility_tags=["individual"], now=NOW)
+        self.assertEqual(result["status"], "unverified")
+        self.assertFalse(result["is_truly_free"])
+
+
+if __name__ == "__main__":
+    unittest.main()

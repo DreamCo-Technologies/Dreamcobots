@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DreamCo Travel Quote",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "quote_id",
+    "comparison_key",
+    "supplier",
+    "supplier_url",
+    "retrieved_at",
+    "currency",
+    "costs"
+  ],
+  "properties": {
+    "quote_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "comparison_key": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable fingerprint for same route/dates/party/room/itinerary constraints."
+    },
+    "supplier": {
+      "type": "string",
+      "minLength": 1
+    },
+    "supplier_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "retrieved_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "fx_to_usd": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "fx_rate_checked_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "fx_rate_source_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "costs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base_fare",
+        "taxes",
+        "baggage",
+        "seat_selection",
+        "resort_destination_fees",
+        "local_transit",
+        "fx_spread",
+        "booking_fees",
+        "mandatory_addons"
+      ],
+      "properties": {
+        "base_fare": {
+          "type": "number",
+          "minimum": 0
+        },
+        "taxes": {
+          "type": "number",
+          "minimum": 0
+        },
+        "baggage": {
+          "type": "number",
+          "minimum": 0
+        },
+        "seat_selection": {
+          "type": "number",
+          "minimum": 0
+        },
+        "resort_destination_fees": {
+          "type": "number",
+          "minimum": 0
+        },
+        "local_transit": {
+          "type": "number",
+          "minimum": 0
+        },
+        "fx_spread": {
+          "type": "number",
+          "minimum": 0
+        },
+        "booking_fees": {
+          "type": "number",
+          "minimum": 0
+        },
+        "mandatory_addons": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

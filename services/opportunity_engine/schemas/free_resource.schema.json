@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DreamCo Verified Free Resource",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "resource_id",
+    "title",
+    "category",
+    "official_url",
+    "provider_id",
+    "official_domain",
+    "value_type",
+    "requires_credit_card",
+    "shipping_cost_usd",
+    "auto_renews_paid",
+    "eligibility",
+    "deadline",
+    "status",
+    "last_checked_at",
+    "use_case_tags",
+    "resolved_url",
+    "http_status",
+    "terms_reviewed_at"
+  ],
+  "properties": {
+    "resource_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category": {
+      "enum": [
+        "free_api",
+        "cloud_credit",
+        "ai_credit",
+        "open_source_grant",
+        "cash_grant",
+        "dataset",
+        "educational_asset",
+        "product_sample",
+        "hardware_kit",
+        "software_trial",
+        "startup_program",
+        "research_access",
+        "other"
+      ]
+    },
+    "official_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "official_domain": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9.-]+$"
+    },
+    "value_type": {
+      "enum": [
+        "ongoing_free_tier",
+        "free_trial",
+        "verified_free_sample",
+        "open_source",
+        "grant",
+        "credit_program",
+        "educational_asset",
+        "dataset",
+        "evaluation_kit"
+      ]
+    },
+    "requires_credit_card": {
+      "type": "boolean"
+    },
+    "shipping_cost_usd": {
+      "type": "number",
+      "minimum": 0
+    },
+    "auto_renews_paid": {
+      "type": "boolean"
+    },
+    "eligibility": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "deadline": {
+      "oneOf": [
+        {
+          "const": "rolling"
+        },
+        {
+          "type": "string",
+          "format": "date"
+        }
+      ]
+    },
+    "status": {
+      "enum": [
+        "open",
+        "rolling",
+        "closed",
+        "unverified"
+      ]
+    },
+    "last_checked_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "use_case_tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "is_truly_free": {
+      "type": "boolean"
+    },
+    "eligibility_match": {
+      "type": "boolean"
+    },
+    "visible": {
+      "type": "boolean"
+    },
+    "hide_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "verified_source_type": {
+      "enum": [
+        "official",
+        "trusted_aggregator",
+        "unverified"
+      ]
+    },
+    "provider_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verified_aggregator_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "cost_classification": {
+      "enum": [
+        "free_trial_card_required",
+        "free_trial_card_required_auto_renews",
+        "free_trial_auto_renews_paid",
+        "free_trial_no_card",
+        "100_percent_free_no_card",
+        "costs_or_terms_apply"
+      ]
+    },
+    "resolved_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "http_status": {
+      "type": "integer",
+      "minimum": 200,
+      "maximum": 299
+    },
+    "terms_reviewed_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
