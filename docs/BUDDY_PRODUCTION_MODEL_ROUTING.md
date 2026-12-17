@@ -13,13 +13,14 @@ An exact custom model/provider selection never causes an arbitrary URL to be con
 - buddy_model_preferences stores only validated preference metadata, never API keys, credentials, arbitrary endpoints, or paid approval tokens.
 - PostgreSQL row-level security is enabled and forced. Every storage operation sets transaction-local app.owner_id, validates the OAuth owner identifier, and rejects superuser/BYPASSRLS database roles.
 - GET and PUT /api/buddy/models/preferences require a verified Buddy OAuth session. Writes additionally require same-origin requests and are rate-limited.
+- POST /api/buddy/models/select now merges the signed-in owner's saved strategy, providers, exact model, tier, quality floor, budget ceiling, priorities, candidate count, and discovery preference into the server-side allowlist-filtered selection plan. Request-specific fields may override these preferences for that selection only.
 - Preferences are isolated per authenticated owner. Paid-use approval is intentionally not persisted; it must be granted for each paid request.
 - Discovery remains owner-only, and the route gate rejects discovery requests from ordinary users.
 - If the backend is unavailable or the user is signed out, the Model Lab remains usable as a local shortlist; it clearly reports that preferences were not saved.
 
 ## Cost and safety policy
 
-The preference record is not an execution authorization. Runtime execution must independently enforce exact model identity, adapter readiness, task capability, benchmark quality floor, context fit, privacy/data classification, rights, per-request paid approval, cost ceiling, timeout, and fallback eligibility. Unknown prices or unknown quality are not treated as zero-cost or passing evidence. Automatic paid upgrades remain disabled.
+The preference record and selection response are not execution authorizations. Runtime execution must independently enforce exact model identity, adapter readiness, task capability, benchmark quality floor, context fit, privacy/data classification, rights, per-request paid approval, verified input/output pricing against the cost ceiling, timeout, and fallback eligibility. A positive budget alone does not supply price evidence; paid candidates remain blocked while exact price evidence is unknown. Unknown prices or unknown quality are not treated as zero-cost or passing evidence. Automatic paid upgrades remain disabled.
 
 ## Remaining runtime integration gate
 
