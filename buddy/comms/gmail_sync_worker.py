@@ -249,10 +249,11 @@ class GmailSyncWorker:
                 message = addition.get("message", {}) if isinstance(addition, dict) else {}
                 thread_id = message.get("threadId") if isinstance(message, dict) else None
                 if isinstance(thread_id, str):
-                    self.store.renew_notification(
+                    if not self.store.renew_notification(
                         lease.owner_id, lease.mailbox_key, lease.notification_id,
                         lease.lease_token, 900,
-                    )
+                    ):
+                        raise GmailSyncError("Gmail notification lease was lost")
                     process_thread(thread_id)
 
         def full_sync() -> str:
@@ -260,10 +261,11 @@ class GmailSyncWorker:
             pages = 0
             thread_ids: set[str] = set()
             while True:
-                self.store.renew_notification(
+                if not self.store.renew_notification(
                     lease.owner_id, lease.mailbox_key, lease.notification_id,
                     lease.lease_token, 900,
-                )
+                ):
+                    raise GmailSyncError("Gmail notification lease was lost")
                 pages += 1
                 if pages > MAX_FULL_SYNC_PAGES:
                     raise GmailSyncError("Gmail full sync exceeded its page safety limit")
@@ -283,10 +285,11 @@ class GmailSyncWorker:
                 if not isinstance(page_token, str) or len(page_token) > 2048:
                     raise GmailSyncError("Gmail full sync returned an invalid page token")
             for thread_id in sorted(thread_ids):
-                self.store.renew_notification(
+                if not self.store.renew_notification(
                     lease.owner_id, lease.mailbox_key, lease.notification_id,
                     lease.lease_token, 900,
-                )
+                ):
+                    raise GmailSyncError("Gmail notification lease was lost")
                 process_thread(thread_id)
             profile = gmail.get_profile()
             history_id = str(profile.get("historyId", ""))
