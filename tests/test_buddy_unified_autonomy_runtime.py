@@ -181,6 +181,54 @@ class LocalRouterTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             LocalModelEndpoint("ollama", "http://example.com:11434", "model").validate()
 
+    def test_hostname_endpoint_is_rejected_to_prevent_dns_rebinding(self):
+        with self.assertRaises(ValueError):
+            LocalModelEndpoint("ollama", "http://localhost:11434", "model").validate()
+
+    def test_loopback_redirect_is_not_followed(self):
+        redirected = {"calls": 0}
+
+        class TargetHandler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                redirected["calls"] += 1
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b'{"message":{"content":"must not be reached"}}')
+
+            def log_message(self, *_):
+                pass
+
+        target = ThreadingHTTPServer(("127.0.0.1", 0), TargetHandler)
+        target_thread = threading.Thread(target=target.serve_forever, daemon=True)
+        target_thread.start()
+
+        class RedirectHandler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                self.send_response(302)
+                self.send_header("Location", f"http://127.0.0.1:{target.server_port}/capture")
+                self.end_headers()
+
+            def log_message(self, *_):
+                pass
+
+        redirector = ThreadingHTTPServer(("127.0.0.1", 0), RedirectHandler)
+        redirect_thread = threading.Thread(target=redirector.serve_forever, daemon=True)
+        redirect_thread.start()
+        try:
+            endpoint = LocalModelEndpoint(
+                "ollama", f"http://127.0.0.1:{redirector.server_port}", "qwen-test"
+            )
+            with self.assertRaises(LocalModelUnavailable):
+                LocalModelRouter([endpoint]).generate([{"role": "user", "content": "private prompt"}])
+            self.assertEqual(redirected["calls"], 0)
+        finally:
+            redirector.shutdown()
+            redirector.server_close()
+            redirect_thread.join(timeout=2)
+            target.shutdown()
+            target.server_close()
+            target_thread.join(timeout=2)
+
     def test_ollama_response_is_parsed_from_local_server(self):
         class Handler(BaseHTTPRequestHandler):
             def do_POST(self):
