@@ -35,14 +35,10 @@ def handle(payload: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(card, dict):
             return {"ok": False, "error": "card must be an object"}
         # Client-provided verification booleans are never trusted by this bridge.
-        evidence = card.get("validation_evidence")
-        if isinstance(evidence, dict):
-            evidence = dict(evidence)
-            evidence.pop("settled_payment_receipts", None)
-            evidence.pop("buyer_commitments", None)
-            trusted_receipts = payload.get("trusted_settled_payment_receipts")
-            evidence["settled_payment_receipts"] = trusted_receipts if isinstance(trusted_receipts, list) else []
-            card = {**card, "validation_evidence": evidence}
+        # This public evaluation bridge accepts ideas, not proof. URLs, click
+        # counts, LOIs, receipts, and status fields supplied by callers cannot
+        # promote an item. Only internal proof adapters may write trusted evidence.
+        card = {**card, "validation_evidence": {}}
         # Only the locally persisted resource registry is trusted; API callers
         # cannot inject a self-asserted official/free resource into a result.
         resources = _load_json(DATA_DIR / "free_resources.json", [])
