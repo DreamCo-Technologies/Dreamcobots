@@ -22,7 +22,7 @@ export const buddyModelPreferencesSchema = z.object({
   allowDiscovery: z.boolean().default(false),
 }).strict().superRefine((value, context) => {
   const curatedTargets = MODEL_BENCHMARK_TARGETS.filter((target) => !target.discoveryTarget);
-  const knownProviders = new Set(curatedTargets.map((target) => target.provider.toLowerCase()));
+  const knownProviders = new Set(MODEL_BENCHMARK_TARGETS.map((target) => target.provider.toLowerCase()));
   if (value.strategy === "custom" && !value.exactModelId && value.preferredProviders.length === 0) {
     context.addIssue({
       code: z.ZodIssueCode.custom,
@@ -39,7 +39,7 @@ export const buddyModelPreferencesSchema = z.object({
       message: "custom_model_must_match_a_catalogued_exact_model",
     });
   }
-  if (value.strategy === "custom") {
+  {
     value.preferredProviders.forEach((provider, index) => {
       if (!knownProviders.has(provider.toLowerCase())) {
         context.addIssue({
