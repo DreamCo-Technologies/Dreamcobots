@@ -15,7 +15,13 @@
         "layers": 19,
         "attention_heads": 8,
         "intermediate_size": 1536,
-        "norms_per_layer": 2
+        "norms_per_layer": 2,
+        "tie_word_embeddings": true,
+        "attention_bias": false,
+        "mlp_bias": false,
+        "normalization": "rmsnorm",
+        "final_norm": true,
+        "positional_embedding": "rotary_parameter_free"
       },
       "derived_parameter_count": 45038208
     },
@@ -29,7 +35,13 @@
         "layers": 12,
         "attention_heads": 8,
         "intermediate_size": 1376,
-        "norms_per_layer": 2
+        "norms_per_layer": 2,
+        "tie_word_embeddings": true,
+        "attention_bias": false,
+        "mlp_bias": false,
+        "normalization": "rmsnorm",
+        "final_norm": true,
+        "positional_embedding": "rotary_parameter_free"
       },
       "derived_parameter_count": 54342144
     }
