@@ -252,7 +252,14 @@ def direct_source_verified(resource: dict[str, Any]) -> bool:
     provider = resource.get("provider_id")
     expected = OFFICIAL_PROVIDER_DOMAINS.get(provider) if isinstance(provider, str) else None
     host = _host(resource.get("official_url"))
-    return bool(expected and resource.get("official_domain") == expected and host and _same_domain(host, expected))
+    resolved_host = _host(resource.get("resolved_url"))
+    status = resource.get("http_status")
+    return bool(
+        expected and resource.get("official_domain") == expected
+        and host and _same_domain(host, expected)
+        and resolved_host and _same_domain(resolved_host, expected)
+        and isinstance(status, int) and not isinstance(status, bool) and 200 <= status < 300
+    )
 
 
 def aggregator_source_verified(resource: dict[str, Any]) -> bool:
