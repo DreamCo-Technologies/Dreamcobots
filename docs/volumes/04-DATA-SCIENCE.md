@@ -127,6 +127,6 @@ An analytical output is reviewable only when the source population, data contrac
 - Architecture conflict register: `docs/ARCHITECTURE_RECONCILIATION.md`, blob `95ebe338a68f5d5868f4e6afb818c6db6b76d671`.
 - Root README: `README.md`, blob `b49cd21e70ec8de5975030824130423c79edff4c`.
 
-PR #19622 adds the Global Intelligence Hub and observation-quality contract to this volume. The branch contribution is not production-verified until focused tests, security checks, authenticated host integration and exact-head repository CI pass.
+PR #19622 added the first Global Intelligence Hub and observation-quality implementation. PR #19671 adds AES-256-GCM private-data envelopes, key rotation, retention, provider throttling and authenticated route tests. PR #9 in `DreamCo-Technologies/dreamco-data-science` adds a separate authenticated analytics runtime. The specialist CI passed on its recorded exact head; the Global Hub hardening branch's exact-head CI and the specialist's central host integration remain unverified.
 
 The seven volumes are curated navigation and synthesis layers over the source corpus, not destructive concatenations. Original files, paths, Git blobs, and historical wording remain intact. A source path being listed does not mean its full contents have been audited or its claims verified. Each claim retains its source path and must be checked against current code, tests, runtime receipts, and exact tested SHA before being promoted to implementation truth.
