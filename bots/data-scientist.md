@@ -29,7 +29,7 @@ The Data Science Agent provides governed dataset analysis, reproducible descript
 - Six allowlisted signed task operations: dataset profile, numeric summary, Pearson correlation, split-integrity validation, Welch two-sample group comparison, and IQR anomaly detection.
 - HMAC-signed result envelope, exact-commit pin, expiry, approval and replay-protection callbacks.
 
-**Exact-head evidence:** Data Science CI and Buddy Specialist Repository Intake both passed on PR #9 head `13e9d52fd7ab50e4100ff1c89eee8e6945aaae50`. These are review-branch CI/intake results, not runtime or production verification.
+**Exact-head evidence:** Data Science CI and Buddy Specialist Repository Intake both passed on PR #9 head `13e9d52fd7ab50e4100ff1c89eee8e6945aaae50`. Data Science CI passed on that code/test head. Buddy Specialist Repository Intake passed only on its `pull_request` event path; it did not receive a `repository_dispatch` task or execute the adapter. Neither result is runtime or production verification.
 
 ## Invocation and safety boundary
 The adapter requires:
