@@ -19,7 +19,6 @@ test("users can select all supported routing strategies and preference dimension
     const parsed = buddyModelPreferencesSchema.parse({
       strategy,
       preferredProviders: ["Ollama", "Mistral AI"],
-      exactModelId: "GPT-4o",
       preferredTier: "any",
       priorities: { quality: 0.9, cost: 1, latency: 0.4, privacy: 0.8 },
       minimumQuality: 0.85,
