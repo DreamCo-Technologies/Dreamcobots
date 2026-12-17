@@ -31,6 +31,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from buddy.training.training_gate import TrainingReadinessGate, trusted_key_fingerprints_from_env
+from buddy.models.architecture_contract import require_resolved_architecture
 
 
 
@@ -858,6 +859,8 @@ def main():
     args = parser.parse_args()
 
     recipe = load_recipe(args.recipe, args.training_target_kind, args.training_target_id)
+    if args.execute and recipe.get("schema") in {"dreamco.foundry.recipe.v2", "dreamco.foundry.recipe.v3"}:
+        require_resolved_architecture(REPO_ROOT / "config" / "model-architecture-decision.json")
     if recipe.get("schema") in {"dreamco.foundry.recipe.v2", "dreamco.foundry.recipe.v3"}:
         expected_manifest = (Path(__file__).resolve().parents[2] / recipe["dataset"]["manifest_path"]).resolve()
         if args.manifest.resolve() != expected_manifest:

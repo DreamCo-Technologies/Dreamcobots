@@ -74,3 +74,14 @@ The project owner explicitly corrected the previous target in this conversation:
 ## Biomedical category extension
 
 DreamHealth (domain division 48) and DreamScience (domain division 47) remain independent 45,038,208-parameter domain model targets already included in the 55-domain/120-model fleet. DreamBiotech (domain division 23) is recorded as a 45M specialist category under the DreamScience collaboration, not as an additional independent full-weight model; this preserves the 120-model count. Its category is not trained, and no model weights or production readiness are claimed.
+
+
+## 7. Conflicting architecture request — training blocked pending owner resolution
+
+The repository's approved APR-020 blueprint is vocabulary 512, hidden size 384, 19 layers, 8 heads, and intermediate size 1,536. Its declared formula evaluates to exactly 45,038,208 parameters.
+
+A later project requirement specifies vocabulary 32,000, hidden size 512, 12 layers, 8 heads, and intermediate size 1,376 while retaining the 45,038,208 target. Under the same tied-embedding, bias-free formula, that topology evaluates to 54,342,144 parameters, a difference of 9,303,936. The requirements cannot both be true.
+
+The machine-readable decision file `config/model-architecture-decision.json` records both alternatives. Until the owner explicitly resolves the target topology and parameter count, canonical 120-target optimizer execution is blocked. Recipe inspection and non-mutating preflight remain available. No topology is silently changed and no training claim is made.
+
+The formula counts above are derived architecture counts, not measured runtime tensor counts. The decision record currently sets runtime evidence to `NOT_MEASURED_NO_VERIFIED_MODEL_INSTANCE` with no checkpoint SHA or evidence reference. The existing scratch trainer measures `sum(parameter.numel() for parameter in model.parameters())` and validates it against the recipe target before optimizer steps; that runtime receipt still needs to be captured from an authorized, exact-revision training run after the architecture decision is resolved.
