@@ -24,8 +24,10 @@ regression/safety checks, and progress recording.
 ## Rights and training boundaries
 
 The exporter writes candidate JSONL under `data/bootcamp/candidates/`, outside the normal `data/training/` ingestion path, and intentionally marks every row `training_eligible: false`.
-The adapter evaluates the existing first-party Bootcamp learning-use policy, but
-that policy result is not a training authorization. Before training ingestion,
+The existing first-party Bootcamp learning-use policy is a standalone helper;
+the course parser and exporter do not currently invoke it. A future admission
+workflow must explicitly evaluate the policy and record its result, but even an
+eligible policy result is not a training authorization. Before training ingestion,
 the asset still needs verified ownership/contributor rights, safety and privacy
 review, and acceptance by DatasetHub's existing clean-room registration path.
 Actual weight training additionally requires all five prerequisites in
