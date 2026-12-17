@@ -54,7 +54,7 @@ High-risk payment/auth/security/privacy/database/deployment changes require doma
 
 ## Run Everything Now
 
-`tools/run_everything_now.py --mode maximum` is the broad owner verification lane. It inventories legacy bots, rebuilds the unified system/runtime plan, refreshes work/manufacturing benchmarks and ontology, runs sandbox/accounting/connection/code-trust checks, production verification, fleet E2E, speed/accuracy, production smoke, full certification, live-user readiness, and system progress.
+`tools/run_everything_now.py --mode maximum` is the broad owner verification lane. The same runner also exposes `--mode daily`, which validates the sourced engineering scan catalog, inventories GitHub branches/PRs/issues/Actions/check-runs, and runs the configured daily evidence lanes. The machine-readable scan definitions live in `config/engineering-scan-catalog.json`; generated evidence is written to `config/generated/engineering-scan-catalog-latest.json` and `config/generated/daily-engineering-scan-latest.json`. It inventories legacy bots, rebuilds the unified system/runtime plan, refreshes work/manufacturing benchmarks and ontology, runs sandbox/accounting/connection/code-trust checks, production verification, fleet E2E, speed/accuracy, production smoke, full certification, live-user readiness, and system progress.
 
 The scheduled GitHub workflow runs this repeatedly and creates/updates repair issues when blockers are found. Independent checks continue after failures so the evidence packet shows the breadth of damage instead of only the first failing command.
 
