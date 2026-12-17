@@ -105,6 +105,11 @@ class DataScienceSpecialistDispatchMappingTests(unittest.TestCase):
             "DreamCo-Technologies/dreamco-data-science",
         )
         self.assertIsNone(dispatcher.resolve_target_repo("data_science.python.dataset_quality"))
+        result = dispatcher.dispatch_workflow(
+            "dreamco.data_science", "ds.test.1", "profile authorized synthetic data"
+        )
+        self.assertFalse(result["dispatched"])
+        self.assertEqual(result["mode"], "adapter_host_integration_pending")
 
 
 if __name__ == "__main__":
