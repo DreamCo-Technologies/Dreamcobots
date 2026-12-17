@@ -333,7 +333,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertEqual(sampled.shape[0], 2)
 
             from buddy.learning.byte_bpe_trainer import train_byte_bpe
-            alternate_merges = train_byte_bpe([b"ba" * 80, b"ba" * 80], vocab_size=300)["merges"]
+            alternate_merges = train_byte_bpe([bytes(range(256)) * 4], vocab_size=300)["merges"]
             alternate_tokenizer = tokenizer_module_obj.LocalByteTokenizer(300, merges=alternate_merges)
             alternate_tokenizer.save_pretrained(tokenizer_path)
             self.assertEqual(len(alternate_tokenizer), len(tokenizer))
