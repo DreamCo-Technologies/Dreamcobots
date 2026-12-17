@@ -57,7 +57,7 @@ def fixture_policy():
             "vocab_size": 512,
             "learned_merges": 244,
             "requires_corpus_learned_tokenizer": True,
-            "tokenizer_fit_method": "deterministic_byte_level_bpe_train_split_only",
+            "fit_method": "train_split_only",
             "special_tokens": ["<|pad|>", "<|bos|>", "<|eos|>", "<|unk|>", "<|system|>", "<|user|>", "<|assistant|>", "<|tool_call|>", "<|division_id|>", "<|sandbox_stdout|>", "<|teach_back|>", "<|rubric_pass|>"]
         },
         "native_runtime": {
