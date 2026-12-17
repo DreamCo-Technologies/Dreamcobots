@@ -254,7 +254,6 @@ def compile_families(
                 "reasons": ["duplicate_record_id"],
             })
             continue
-        seen_record_ids.add(record_id)
         family_id = family_for_domain.get(row["domain"])
         if family_id is None:
             rejected.append({
@@ -262,6 +261,9 @@ def compile_families(
                 "reasons": ["domain_not_mapped_to_dataset_family"],
             })
             continue
+        # A rejected/unmapped record must not reserve an ID and suppress a
+        # later valid record with the same identifier.
+        seen_record_ids.add(record_id)
         identity = {
             # Keep rights and provenance in the deduplication key. Identical
             # educational text from different owners or licenses is not the
