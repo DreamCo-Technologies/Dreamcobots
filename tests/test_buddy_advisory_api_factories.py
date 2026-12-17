@@ -300,3 +300,26 @@ def test_combined_funding_discovery_marks_non_us_search_as_unverified(tmp_path):
     ][0]["kind"] == "discovery_search_not_verified"
     assert payload["eligibility_determined"] is False
     assert payload["application_submitted"] is False
+
+
+
+def test_resource_discovery_endpoints_require_authenticated_principal(tmp_path):
+    hub = BuddyGlobalIntelligenceHub(tmp_path / "unauthorized.sqlite3")
+    client = _client_for(None, global_hub=hub)
+
+    local = client.post(
+        "/api/buddy/funding/resources/search",
+        json={"need": "housing", "country_code": "US"},
+    )
+    global_result = client.post(
+        "/api/buddy/funding/resources/funding-discovery",
+        json={
+            "city": "Janesville",
+            "state": "Wisconsin",
+            "country_code": "US",
+            "state_code": "WI",
+        },
+    )
+
+    assert local.status_code == 401
+    assert global_result.status_code == 401
