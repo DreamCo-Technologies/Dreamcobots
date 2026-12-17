@@ -3205,18 +3205,25 @@ export async function registerRoutes(
         "Runtime boundary: this chat route is text-only. It cannot invoke tools, browse the web, execute code, access repository files, send messages, make purchases, or change external systems. Never claim an action was executed; explain what would be needed instead.",
       ].join("\n\n");
 
-      const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
-
       const history = await storage.getMessages(conversationId, identity.ownerId);
       const historyMsgs: BuddyLocalChatMessage[] = history.map((m) => ({
         role: m.role === "assistant" ? "assistant" : "user",
         content: m.content,
       }));
-      const messagesForModel = trimBuddyLocalChatHistory([
-        { role: "system" as const, content: system },
-        ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
-        ...historyMsgs,
-      ], MAX_HISTORY_MSG, localModelConfig.maxInputTokens);
+      let messagesForModel: BuddyLocalChatMessage[];
+      try {
+        messagesForModel = trimBuddyLocalChatHistory([
+          { role: "system" as const, content: system },
+          ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
+          ...historyMsgs,
+          { role: "user" as const, content: input.content },
+        ], MAX_HISTORY_MSG, localModelConfig.maxInputTokens);
+      } catch (error) {
+        const code = error instanceof BuddyLocalModelError ? error.code : "input_budget_exceeded";
+        const message = error instanceof Error ? error.message : "The request exceeds the local model context budget.";
+        return res.status(413).json({ code, message, providerCallExecuted: false });
+      }
+      const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
 
       const abortController = new AbortController();
       const abortOnDisconnect = () => {
@@ -3324,17 +3331,25 @@ export async function registerRoutes(
       buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, mode, memories, bot?.slug ?? ""),
       "Runtime boundary: this chat route is text-only. It cannot invoke tools, browse the web, execute code, access repository files, send messages, make purchases, or change external systems. Never claim an action was executed; explain what would be needed instead.",
     ].join("\n\n");
-    const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
     const history = await storage.getMessages(conversationId, identity.ownerId);
     const historyMsgs: BuddyLocalChatMessage[] = history.map((m) => ({
       role: m.role === "assistant" ? "assistant" : "user",
       content: m.content,
     }));
-    const messagesForModel = trimBuddyLocalChatHistory([
-      { role: "system" as const, content: system },
-      ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
-      ...historyMsgs,
-    ], MAX_HISTORY_MSG, localModelConfig.maxInputTokens);
+    let messagesForModel: BuddyLocalChatMessage[];
+    try {
+      messagesForModel = trimBuddyLocalChatHistory([
+        { role: "system" as const, content: system },
+        ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
+        ...historyMsgs,
+        { role: "user" as const, content: input.content },
+      ], MAX_HISTORY_MSG, localModelConfig.maxInputTokens);
+    } catch (error) {
+      const code = error instanceof BuddyLocalModelError ? error.code : "input_budget_exceeded";
+      const message = error instanceof Error ? error.message : "The request exceeds the local model context budget.";
+      return res.status(413).json({ code, message, providerCallExecuted: false });
+    }
+    const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
 
     const abortController = new AbortController();
     let clientDisconnected = false;
