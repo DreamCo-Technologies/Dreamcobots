@@ -124,3 +124,19 @@ def test_deterministic_train_validation_test_split_is_reproducible(tmp_path: Pat
     assert first["counts"]=={"train":80,"validation":10,"test":10}
     assert first["group_counts"]=={"total":10,"train":8,"validation":1,"test":1}
     assert len(list((tmp_path/"splits-a").glob("*.jsonl")))==3
+
+
+def test_grouped_split_fails_closed_when_three_independent_groups_do_not_exist(tmp_path: Path):
+    registry={"src":{"rights_status":"APPROVED_PROPRIETARY","evidence_ref":"rights:single-group",
+      "reviewed_by":"reviewer","reviewed_at":"2026-12-16"}}
+    rows=[]
+    for i in range(8):
+        rows.append(make_record("testing","one-group",f"Explain isolated split case {i} in detail.",
+          f"Isolated split case {i} keeps related examples together.", "src", f"record-{i}.py",
+          f"{i:064x}", registry))
+    result=deterministic_splits(rows,tmp_path/"blocked-splits")
+    assert result["status"]=="BLOCKED_INSUFFICIENT_INDEPENDENT_GROUPS"
+    assert result["counts"]=={"train":0,"validation":0,"test":0}
+    assert result["private_holdout_included"] is False
+    assert all((tmp_path/"blocked-splits"/f"{name}.jsonl").read_bytes()==b""
+      for name in ("train","validation","test"))
