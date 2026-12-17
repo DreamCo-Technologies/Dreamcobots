@@ -28,7 +28,7 @@ def test_aes_gcm_round_trip_hides_private_payload():
     codec = AeadPrivateDataCodec({"key-2026": OLD_KEY}, "key-2026")
     payload = {"lat": 42.6828, "lon": -89.0187, "city": "Janesville", "sos_active": False}
     envelope = codec.seal(payload, LOCATION_CONTEXT)
-    assert envelope.startswith("enc:v1:key-2026:")
+    assert envelope.startswith("enc:v2:key-2026:")
     assert "Janesville" not in envelope
     assert "42.6828" not in envelope
     assert codec.open(envelope, LOCATION_CONTEXT) == payload
@@ -84,7 +84,7 @@ def test_key_rotation_keeps_old_key_for_decryption_and_uses_new_key_for_writes()
     )
     assert rotated.open(old_envelope, ITINERARY_CONTEXT) == {"trip": "legacy"}
     new_envelope = rotated.seal({"trip": "current"}, ITINERARY_CONTEXT)
-    assert new_envelope.startswith("enc:v1:key-new:")
+    assert new_envelope.startswith("enc:v2:key-new:")
     assert rotated.open(new_envelope, ITINERARY_CONTEXT) == {"trip": "current"}
 
 
@@ -139,5 +139,5 @@ def test_hub_from_environment_uses_aes_gcm_private_data_codec(tmp_path, monkeypa
     hub = BuddyGlobalIntelligenceHub.from_environment(tmp_path / "hub.sqlite3")
     context = ITINERARY_CONTEXT
     envelope = hub._seal_private_data({"secret": "not-plaintext"}, context)
-    assert envelope.startswith("enc:v1:key-2026:")
+    assert envelope.startswith("enc:v2:key-2026:")
     assert hub._open_private_data(envelope, context) == {"secret": "not-plaintext"}
