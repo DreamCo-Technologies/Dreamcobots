@@ -11,7 +11,7 @@ import importlib
 import json
 import re
 from difflib import SequenceMatcher
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -293,20 +293,36 @@ def find_near_duplicate_pairs(rows:list[dict[str,Any]],threshold:float=0.92)->li
     return pairs
 
 def deterministic_splits(rows:list[dict[str,Any]],split_dir:Path)->dict[str,Any]:
-    buckets={"train":[],"validation":[],"test":[]}
+    """Split by domain/subdomain or repair incident group to reduce leakage."""
+    grouped:dict[str,list[dict[str,Any]]]=defaultdict(list)
     for row in rows:
-        value=int(sha(row["content_sha256"]+"|buddy-split-v1")[:8],16)%100
-        key="train" if value<80 else "validation" if value<90 else "test"
-        buckets[key].append(row)
+        evidence=row.get("repair_evidence",{})
+        incident=evidence.get("merge_commit_sha") or evidence.get("head_sha")
+        group_id=f"repair:{incident}" if incident else (
+            "curriculum:"+",".join(sorted(row.get("domain_tags",[row["domain"]])))+"|"+
+            ",".join(sorted(row.get("subdomain_tags",[row["subdomain"]])))
+        )
+        grouped[group_id].append(row)
+    total=len(rows)
+    targets={"train":total*0.8,"validation":total*0.1,"test":total*0.1}
+    buckets={"train":[],"validation":[],"test":[]}
+    group_assignments={"train":0,"validation":0,"test":0}
+    ordered=sorted(grouped.items(),key=lambda item:(-len(item[1]),sha(item[0])))
+    for _group_id,items in ordered:
+        deficits={name:targets[name]-len(buckets[name]) for name in buckets}
+        destination=max(("train","validation","test"),
+            key=lambda name:(deficits[name],-("train","validation","test").index(name)))
+        buckets[destination].extend(items)
+        group_assignments[destination]+=1
     split_dir.mkdir(parents=True,exist_ok=True)
-    hashes={}
-    counts={}
+    hashes={}; counts={}
     for name,items in buckets.items():
         items.sort(key=lambda row:row["content_sha256"])
-        payload="".join(canonical(row)+"\n" for row in items).encode("utf-8")
+        payload="".join(canonical(row)+"\\n" for row in items).encode("utf-8")
         (split_dir/f"{name}.jsonl").write_bytes(payload)
         hashes[name]=sha(payload); counts[name]=len(items)
-    return {"strategy":"deterministic_content_hash_80_10_10_v1","counts":counts,
+    return {"strategy":"deterministic_grouped_greedy_80_10_10_v1","counts":counts,
+      "group_counts":{"total":len(grouped),**group_assignments},
       "sha256":hashes,"private_holdout_included":False}
 
 def compile_master_dataset(output_path:Path=DEFAULT_OUTPUT,receipt_path:Path=DEFAULT_RECEIPT,
