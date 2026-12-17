@@ -15,7 +15,7 @@ from typing import Any, Mapping
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 KEY_ID_RE = re.compile(r"[A-Za-z0-9._-]{1,64}\Z")
-ENVELOPE_PREFIX = "enc:v1:"
+ENVELOPE_PREFIX = "enc:v2:"
 NONCE_BYTES = 12
 TAG_BYTES = 16
 
@@ -93,7 +93,7 @@ class AeadPrivateDataCodec:
         encoded_context = json.dumps(
             normalized, sort_keys=True, separators=(",", ":"), ensure_ascii=True
         )
-        return f"buddy-private-data:v1:{key_id}:{encoded_context}".encode("ascii")
+        return f"buddy-private-data:v2:{key_id}:{encoded_context}".encode("ascii")
 
     def seal(self, payload: dict[str, Any], context: Mapping[str, str]) -> str:
         if not isinstance(payload, dict):
