@@ -47,3 +47,12 @@ def test_rights_claim_without_evidence_does_not_pass(tmp_path: Path):
 def test_repair_lesson_claims_do_not_become_verified_without_exact_evidence(tmp_path: Path):
     result=compile_master_dataset(tmp_path/"out.jsonl",tmp_path/"receipt.json",tmp_path/"review.jsonl",tmp_path/"missing.json")
     assert result["training_status"]=="DATASET_COMPILED_NOT_TRAINED"
+
+
+def test_legal_training_records_require_freshness_review_dates():
+    registry={"legal":{"rights_status":"APPROVED_PROPRIETARY","evidence_ref":"review:legal-1",
+      "reviewed_by":"authorized-reviewer","reviewed_at":"2026-12-16",
+      "ownership_claim":"DreamCo proprietary","license":"internal"}}
+    row=make_record("ai_law_compliance","sample-law","Explain this legal requirement accurately.",
+      "The applicable rule depends on jurisdiction and effective date.","legal","law-source","b"*64,registry)
+    assert any("legal source requires ISO" in error for error in validate_record(row))
