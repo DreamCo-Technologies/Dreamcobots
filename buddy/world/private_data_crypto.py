@@ -10,7 +10,7 @@ import base64
 import json
 import os
 import re
-from typing import Any
+from typing import Any, Mapping
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
@@ -69,10 +69,33 @@ class AeadPrivateDataCodec:
         return cls(keys, active_key_id)
 
     @staticmethod
-    def _aad(key_id: str) -> bytes:
-        return f"buddy-private-data:v1:{key_id}".encode("ascii")
+    def _aad(key_id: str, context: Mapping[str, str]) -> bytes:
+        required_fields = {
+            "location": ("tenant_id", "circle_id", "member_id"),
+            "geofence": ("tenant_id", "circle_id", "fence_id"),
+            "itinerary": ("tenant_id", "user_id", "trip_id"),
+        }
+        if not isinstance(context, Mapping):
+            raise PrivateDataCryptoError("Private-data record context is required.")
+        record_type = context.get("record_type")
+        fields = required_fields.get(record_type)
+        if fields is None or set(context) != {"record_type", *fields}:
+            raise PrivateDataCryptoError("Private-data record context has an invalid shape.")
+        normalized = {"record_type": record_type}
+        for field in fields:
+            value = context.get(field)
+            if (
+                not isinstance(value, str) or not value.strip()
+                or len(value) > 128 or any(ord(char) < 32 for char in value)
+            ):
+                raise PrivateDataCryptoError("Private-data record context contains an invalid identity.")
+            normalized[field] = value
+        encoded_context = json.dumps(
+            normalized, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+        )
+        return f"buddy-private-data:v1:{key_id}:{encoded_context}".encode("ascii")
 
-    def seal(self, payload: dict[str, Any]) -> str:
+    def seal(self, payload: dict[str, Any], context: Mapping[str, str]) -> str:
         if not isinstance(payload, dict):
             raise PrivateDataCryptoError("Private payload must be a JSON object.")
         try:
@@ -86,14 +109,14 @@ class AeadPrivateDataCodec:
             raise PrivateDataCryptoError("Private payload exceeds the 12 KiB plaintext limit.")
         key_id = self.active_key_id
         nonce = os.urandom(NONCE_BYTES)
-        ciphertext = AESGCM(self._keys[key_id]).encrypt(nonce, plaintext, self._aad(key_id))
+        ciphertext = AESGCM(self._keys[key_id]).encrypt(nonce, plaintext, self._aad(key_id, context))
         encoded = base64.urlsafe_b64encode(nonce + ciphertext).decode("ascii").rstrip("=")
         envelope = f"{ENVELOPE_PREFIX}{key_id}:{encoded}"
         if len(envelope) > 16_384:
             raise PrivateDataCryptoError("Encrypted private payload exceeds the storage envelope limit.")
         return envelope
 
-    def open(self, envelope: str) -> dict[str, Any]:
+    def open(self, envelope: str, context: Mapping[str, str]) -> dict[str, Any]:
         if not isinstance(envelope, str) or len(envelope) > 16_384:
             raise PrivateDataCryptoError("Private-data envelope is malformed or oversized.")
         parts = envelope.split(":", 3)
@@ -113,7 +136,7 @@ class AeadPrivateDataCodec:
             raise PrivateDataCryptoError("Private-data envelope is truncated.")
         nonce, ciphertext = packed[:NONCE_BYTES], packed[NONCE_BYTES:]
         try:
-            plaintext = AESGCM(self._keys[key_id]).decrypt(nonce, ciphertext, self._aad(key_id))
+            plaintext = AESGCM(self._keys[key_id]).decrypt(nonce, ciphertext, self._aad(key_id, context))
             payload = json.loads(plaintext.decode("utf-8"))
         except Exception as exc:
             raise PrivateDataCryptoError("Private-data authentication or decryption failed.") from exc
