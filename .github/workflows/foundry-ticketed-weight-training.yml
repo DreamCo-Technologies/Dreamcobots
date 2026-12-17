@@ -82,22 +82,17 @@ jobs:
         run: |
           test "$SOURCE_COMMIT_SHA" = "$GITHUB_SHA"
           test "${{ github.ref }}" = "refs/heads/main"
-      - "config/model-architecture-decision.json"
-      - "buddy/models/architecture_contract.py"
-      - "tests/test_masterbot_architecture_contract.py"
-      - "stages/05_model_foundry/train_weights.py"
-      - ".github/workflows/foundry-ticketed-weight-training.yml"
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.source_commit_sha }}
           persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - name: Require an owner-resolved, parameter-count-consistent architecture before GPU work
         run: |
           python -m unittest tests.test_masterbot_architecture_contract -v
           python -c "from buddy.models.architecture_contract import require_resolved_architecture; require_resolved_architecture()"
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
       - name: Install native worker dependencies without replacing its CUDA PyTorch
         run: |
           python -m pip install --upgrade pip
