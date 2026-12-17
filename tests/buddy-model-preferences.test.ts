@@ -42,7 +42,7 @@ test("preferences reject unsafe or unbounded values and unknown fields", () => {
 });
 
 test("model preference migration enforces owner-scoped PostgreSQL row security", () => {
-  const migration = readFileSync("migrations/0004_buddy_model_preferences.sql", "utf8");
+  const migration = readFileSync("migrations/20261217_buddy_model_preferences.sql", "utf8");
   assert.match(migration, /CREATE TABLE IF NOT EXISTS buddy_model_preferences/);
   assert.match(migration, /owner_id TEXT PRIMARY KEY/);
   assert.match(migration, /ALTER TABLE buddy_model_preferences ENABLE ROW LEVEL SECURITY/);
