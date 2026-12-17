@@ -1,5 +1,5 @@
 import type { Express, Request, Response } from "express";
-import { createCipheriv, createDecipheriv, createHash, createPublicKey, randomBytes, verify } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, createPublicKey, randomBytes, timingSafeEqual, verify } from "node:crypto";
 import { pool } from "./db";
 import { getAuthenticatedOAuthIdentity, isSameOriginRequest } from "./oauth-login";
 import { rateLimit } from "express-rate-limit";
@@ -17,6 +17,7 @@ const MAX_JWKS_AGE_MS = 60 * 60 * 1000;
 const stateLimit = rateLimit({ windowMs: 60_000, limit: 10, standardHeaders: true, legacyHeaders: false });
 const callbackLimit = rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: true, legacyHeaders: false });
 const pushLimit = rateLimit({ windowMs: 60_000, limit: 600, standardHeaders: true, legacyHeaders: false });
+const workerLimit = rateLimit({ windowMs: 60_000, limit: 1200, standardHeaders: true, legacyHeaders: false });
 
 type GoogleJwk = { kid?: string; kty?: string; alg?: string; use?: string; n?: string; e?: string };
 type GoogleClaims = { iss?: string; aud?: string | string[]; sub?: string; email?: string; email_verified?: boolean; exp?: number; iat?: number };
@@ -174,6 +175,15 @@ async function verifyGooglePushJwt(token: string): Promise<GoogleClaims> {
     throw new Error("Google push-token claims failed audience, identity, or time validation");
   }
   return claims;
+}
+
+function workerAuthorized(request: Request): boolean {
+  const provided = bearerToken(request);
+  const expected = process.env.BUDDY_GMAIL_WORKER_SHARED_SECRET ?? "";
+  if (!provided || !/^[A-Za-z0-9_-]{43,128}$/.test(expected)) return false;
+  const left = Buffer.from(provided, "utf8");
+  const right = Buffer.from(expected, "utf8");
+  return left.length === right.length && timingSafeEqual(left, right);
 }
 
 function bearerToken(request: Request): string | undefined {
@@ -337,6 +347,103 @@ export function registerGmailOAuthRoutes(app: Express): void {
       return res.status(204).end();
     } catch {
       return res.status(401).json({ error: "Pub/Sub request could not be authenticated or validated." });
+    }
+  });
+
+  app.post("/api/internal/gmail/worker/claim", workerLimit, async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store");
+    if (!workerAuthorized(req)) return res.status(401).json({ error: "Worker authentication failed" });
+    try {
+      const limit = Number(req.body?.limit ?? 20);
+      const leaseSeconds = Number(req.body?.leaseSeconds ?? 90);
+      return res.json({ events: await claimGmailPubSubEvents(limit, leaseSeconds) });
+    } catch {
+      return res.status(400).json({ error: "Unable to claim Gmail notifications" });
+    }
+  });
+
+  app.post("/api/internal/gmail/worker/watch-claim", workerLimit, async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store");
+    if (!workerAuthorized(req)) return res.status(401).json({ error: "Worker authentication failed" });
+    try {
+      const limit = Number(req.body?.limit ?? 20);
+      const leaseSeconds = Number(req.body?.leaseSeconds ?? 120);
+      return res.json({ connections: await claimGmailWatchRenewals(limit, leaseSeconds) });
+    } catch {
+      return res.status(400).json({ error: "Unable to claim Gmail watch renewals" });
+    }
+  });
+
+  app.post("/api/internal/gmail/worker/access-token", workerLimit, async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store");
+    if (!workerAuthorized(req)) return res.status(401).json({ error: "Worker authentication failed" });
+    try {
+      const ownerId = safeOwnerId(String(req.body?.ownerId ?? ""));
+      return res.json({ accessToken: await getGmailAccessTokenForWorker(ownerId) });
+    } catch {
+      return res.status(403).json({ error: "Gmail worker access is not authorized for this owner" });
+    }
+  });
+
+  app.post("/api/internal/gmail/worker/history-page", workerLimit, async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store");
+    if (!workerAuthorized(req)) return res.status(401).json({ error: "Worker authentication failed" });
+    try {
+      const ownerId = safeOwnerId(String(req.body?.ownerId ?? ""));
+      const startHistoryId = String(req.body?.startHistoryId ?? "");
+      const pageToken = typeof req.body?.pageToken === "string" ? req.body.pageToken : undefined;
+      return res.json(await fetchGmailHistoryPageForWorker(ownerId, startHistoryId, pageToken));
+    } catch (error) {
+      if (error instanceof Error && error.message === "GMAIL_HISTORY_CURSOR_EXPIRED") return res.status(409).json({ error: "GMAIL_HISTORY_CURSOR_EXPIRED" });
+      return res.status(502).json({ error: "Gmail history fetch failed" });
+    }
+  });
+
+  app.post("/api/internal/gmail/worker/advance-cursor", workerLimit, async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store");
+    if (!workerAuthorized(req)) return res.status(401).json({ error: "Worker authentication failed" });
+    try {
+      await advanceGmailHistoryCursorForWorker(safeOwnerId(String(req.body?.ownerId ?? "")), String(req.body?.historyId ?? ""));
+      return res.status(204).end();
+    } catch {
+      return res.status(400).json({ error: "Gmail cursor could not be advanced" });
+    }
+  });
+
+  app.post("/api/internal/gmail/worker/complete", workerLimit, async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store");
+    if (!workerAuthorized(req)) return res.status(401).json({ error: "Worker authentication failed" });
+    try {
+      const completed = await completeGmailPubSubEvent(String(req.body?.eventId ?? ""));
+      return res.json({ completed });
+    } catch {
+      return res.status(400).json({ error: "Gmail event completion failed" });
+    }
+  });
+
+  app.post("/api/internal/gmail/worker/fail", workerLimit, async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store");
+    if (!workerAuthorized(req)) return res.status(401).json({ error: "Worker authentication failed" });
+    try {
+      const failed = await failGmailPubSubEvent(
+        String(req.body?.eventId ?? ""),
+        String(req.body?.errorCode ?? "worker_error"),
+        req.body?.retryable !== false,
+      );
+      return res.json({ updated: failed });
+    } catch {
+      return res.status(400).json({ error: "Gmail event retry update failed" });
+    }
+  });
+
+  app.post("/api/internal/gmail/worker/watch-renew", workerLimit, async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store");
+    if (!workerAuthorized(req)) return res.status(401).json({ error: "Worker authentication failed" });
+    try {
+      const ownerId = safeOwnerId(String(req.body?.ownerId ?? ""));
+      return res.json(await renewGmailWatchForWorker(ownerId));
+    } catch {
+      return res.status(502).json({ error: "Gmail watch renewal failed" });
     }
   });
 }
