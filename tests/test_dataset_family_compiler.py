@@ -87,3 +87,23 @@ def test_rejects_invalid_json_without_crashing(tmp_path):
     receipt = compile_families([source], tmp_path / "out", config_path=config)
     assert receipt["accepted_unique_records"] == 1
     assert receipt["rejection_reasons"]["invalid_json"] == 1
+
+
+
+def test_rejects_duplicate_record_ids_and_boolean_division_ids(tmp_path):
+    config = tmp_path / "factory.json"
+    _config(config)
+    source = tmp_path / "input.jsonl"
+    source.write_text(
+        "\\n".join([
+            json.dumps(_row(record_id="same", prompt="Explain queues", response="A queue is a first-in, first-out structure for ordered work processing.")),
+            json.dumps(_row(record_id="same", prompt="Explain trees", response="A tree is a hierarchical data structure with parent and child nodes.")),
+            json.dumps({**_row(record_id="bool-division"), "division_id": True}),
+        ]) + "\\n",
+        encoding="utf-8",
+    )
+    receipt = compile_families([source], tmp_path / "out", config_path=config)
+    assert receipt["accepted_unique_records"] == 1
+    assert receipt["rejected_records"] == 2
+    assert receipt["rejection_reasons"]["duplicate_record_id"] == 1
+    assert receipt["rejection_reasons"]["invalid_division_id_type"] == 1
