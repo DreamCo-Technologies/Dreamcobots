@@ -7,12 +7,13 @@ WORKFLOW = ROOT / ".github/workflows/documentation-catalog.yml"
 
 def test_documentation_catalog_workflow_is_scoped_to_documentation_inputs():
     text = WORKFLOW.read_text(encoding="utf-8")
-    assert 'pull_request:\n    paths: &documentation_catalog_paths' in text
-    assert 'push:\n    branches: [main]\n    paths: *documentation_catalog_paths' in text
-    assert '"**/*.md"' in text
-    assert '"**/*.mdx"' in text
-    assert '"docs/knowledge-base/**"' in text
-    assert '"config/markdown-requirements-audit.json"' in text
-    assert '"config/documentation-status-overrides.json"' in text
-    assert '"tools/verify_documentation_evidence.py"' in text
+    assert 'pull_request:\n    paths:' in text
+    assert 'push:\n    branches: [main]\n    paths:' in text
+    assert text.count('"**/*.md"') == 2
+    assert text.count('"**/*.mdx"') == 2
+    assert text.count('"docs/knowledge-base/**"') == 2
+    assert text.count('"config/markdown-requirements-audit.json"') == 2
+    assert text.count('"config/documentation-status-overrides.json"') == 2
+    assert text.count('"tools/verify_documentation_evidence.py"') == 2
+    assert text.count('"tests/test_documentation_catalog_workflow.py"') == 2
     assert "workflow_dispatch:" in text
