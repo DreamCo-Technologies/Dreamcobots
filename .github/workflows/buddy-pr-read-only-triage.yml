@@ -1,7 +1,7 @@
 name: Buddy Read-Only Pull Request Triage
 
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, synchronize, reopened]
   workflow_run:
     workflows:
@@ -23,8 +23,8 @@ on:
         type: string
 
 concurrency:
-  group: buddy-pr-read-only-triage-\${{ github.event_name }}
-  cancel-in-progress: false
+  group: buddy-pr-read-only-triage-\${{ github.event.pull_request.number || github.event.workflow_run.id || github.run_id }}-\${{ github.event_name }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
