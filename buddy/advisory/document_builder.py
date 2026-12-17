@@ -217,7 +217,7 @@ def render_docx_bytes(markdown: str) -> bytes:
     document_xml = (
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/'
-        '2006/main>'
+        '2006/main">'
         "<w:body>"
         + "".join(paragraphs)
         + '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/>'
@@ -239,7 +239,7 @@ def render_docx_bytes(markdown: str) -> bytes:
     relationships = (
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         '<Relationships xmlns="http://schemas.openxmlformats.org/package/'
-        '2006/relationships>'
+        '2006/relationships">'
         '<Relationship Id="rId1" '
         'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/'
         'officeDocument" '
