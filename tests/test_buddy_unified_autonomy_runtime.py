@@ -271,7 +271,7 @@ class FakeGovernedEngine:
 
     def run(self, objective, inputs, *, approval_record=None):
         self.calls.append((objective, dict(inputs), approval_record))
-        return {"status": self.status, "receipt_sha256": "a" * 64}
+        return {"status": self.status, "receipt_sha256": "a" * 64, "receipt_signature": "signed-test-receipt"}
 
 
 class DesktopEngineTests(unittest.TestCase):
@@ -300,6 +300,44 @@ class DesktopEngineTests(unittest.TestCase):
         self.assertEqual(len(self.backend.calls), 0)
         self.assertEqual(len(self.governed.calls), 1)
         self.assertEqual(self.governed.calls[0][0], "desktop:click")
+
+
+    def test_desktop_learning_trace_requires_opt_in_and_independent_evidence(self):
+        import tempfile
+        from pathlib import Path
+        from buddy.learning.engineering_action_trace import list_traces
+
+        with tempfile.TemporaryDirectory() as temp:
+            database = str(Path(temp) / "traces.sqlite3")
+            engine = BuddyDesktopEngine(self.backend, policy=lambda *_: "AUTO_ALLOW",
+                                        governed_engine=self.governed, learning_database=database)
+            engine.observe()
+            context = {
+                "event_id": "desktop-trace-0001",
+                "repository": "DreamCo-Technologies/Dreamcobots",
+                "branch": "feat/buddy-unified-autonomy-runtime-20261216",
+                "commit_sha": "a" * 40,
+                "evidence_refs": ["https://github.com/DreamCo-Technologies/Dreamcobots/pull/19664"],
+                "curriculum_refs": ["desktop-computer-use"],
+                "split": "train",
+                "permission_approved": True,
+                "source_rights_verified": True,
+                "privacy_reviewed": True,
+                "independent_holdout_id": "desktop-holdout-001",
+                "reviewer_label": "correct",
+            }
+            no_opt_in = engine.execute(DesktopAction("click", x=10, y=10), dry_run=False)
+            self.assertEqual(no_opt_in["learning_trace_status"], "not_requested")
+            self.assertEqual(list_traces(database), [])
+            recorded = engine.execute(DesktopAction("click", x=10, y=10), dry_run=False,
+                                      learning_opt_in=True, learning_context=context)
+            self.assertEqual(recorded["learning_trace_status"], "recorded")
+            traces = list_traces(database)
+            self.assertEqual(len(traces), 1)
+            self.assertEqual(traces[0]["status"], "VERIFIED")
+            self.assertNotIn("frame", str(traces[0]["input_summary"]))
+            self.assertNotIn("text", traces[0]["input_summary"])
+            self.assertIn("sha256:" + "a" * 64, traces[0]["evidence_refs"])
 
     def test_live_action_requires_canonical_governed_engine(self):
         engine = BuddyDesktopEngine(self.backend, policy=lambda *_: "AUTO_ALLOW")
