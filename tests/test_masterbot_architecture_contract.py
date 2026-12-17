@@ -22,6 +22,8 @@ class MasterbotArchitectureContractTests(unittest.TestCase):
         report = inspect_decision()
         self.assertEqual(report["decision"]["status"], "OWNER_DECISION_REQUIRED")
         self.assertFalse(report["decision"]["training_execution_allowed"])
+        self.assertEqual(report["decision"]["runtime_parameter_count_evidence"]["status"], "NOT_MEASURED_NO_VERIFIED_MODEL_INSTANCE")
+        self.assertIsNone(report["decision"]["runtime_parameter_count_evidence"]["measured_parameter_count"])
         with self.assertRaisesRegex(PermissionError, "optimizer execution is blocked"):
             require_resolved_architecture()
 
