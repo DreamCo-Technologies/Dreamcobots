@@ -105,6 +105,8 @@ The documented local CLI entry point is `python3 tools/buddy_cli.py local-start`
 - The daily learning-cycle builder queues work but does not execute training, grade attempts, or award mastery without signed receipts from an authorized isolated FleetExecutor.
 - Preserve production/deployment isolation holds until review-branch pushes are proven unable to trigger production deployments.
 - Keep creator release flags false until issue #19472's legal, security, KMS, identity, payment and CI gates are evidenced.
+- Mount the funding/advisory router factories only through the host's trusted principal dependency; complete authenticated API and DOCX download tests.
+- Verify official funding/resource availability at runtime; do not turn curated URLs or 211 adapter metadata into live availability claims.
 
 ## Provenance and status
 
