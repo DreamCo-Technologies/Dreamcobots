@@ -173,7 +173,10 @@ class BuddyProposalGenerator:
         normalized: dict[str, Any] = {}
         flags = [
             "Verify every factual claim against the supplied evidence.",
-            "Confirm current program, solicitation and jurisdiction rules from official sources.",
+            (
+                "Confirm current program, solicitation and jurisdiction rules "
+                "from official sources."
+            ),
             "Obtain qualified legal, financial or procurement review as applicable.",
         ]
         if kind == "grant":
@@ -214,7 +217,10 @@ class BuddyProposalGenerator:
                 }),
             ]
             title = "Grant Proposal Narrative — Draft for Review"
-            flags.append("This draft does not establish applicant eligibility or award likelihood.")
+            flags.append(
+                "This draft does not establish applicant eligibility "
+                "or award likelihood."
+            )
         elif kind == "sba_loan":
             amount = _money(facts["requested_amount_usd"], "requested_amount_usd")
             revenue = _money(facts["monthly_revenue_usd"], "monthly_revenue_usd")
@@ -241,9 +247,15 @@ class BuddyProposalGenerator:
                 ),
             }
             if cash_flow < 0:
-                flags.append("Reported monthly net cash flow is negative; debt affordability needs careful review.")
+                flags.append(
+                    "Reported monthly net cash flow is negative; "
+                    "debt affordability needs careful review."
+                )
             if debt_service == 0:
-                flags.append("No existing debt service was supplied; no coverage ratio can be calculated.")
+                flags.append(
+                    "No existing debt service was supplied; no coverage "
+                    "ratio can be calculated."
+                )
             sections = [
                 ("Applicant profile", {
                     "Organization": facts["organization_name"],
@@ -269,7 +281,10 @@ class BuddyProposalGenerator:
                 }),
             ]
             title = "Business Loan Request Summary — Draft for Lender Review"
-            flags.append("This is not an SBA eligibility determination, lender approval or loan offer.")
+            flags.append(
+                "This is not an SBA eligibility determination, lender "
+                "approval or loan offer."
+            )
         else:
             price = _money(facts["price_usd"], "price_usd")
             if price <= 0:
@@ -319,7 +334,10 @@ class BuddyProposalGenerator:
                 if kind == "govcon_sow"
                 else "B2B Statement of Work — Draft"
             )
-            flags.append("This is a drafting aid, not a procurement award, legal opinion or brokerage service.")
+            flags.append(
+                "This is a drafting aid, not a procurement award, legal "
+                "opinion or brokerage service."
+            )
 
         markdown = [f"# {title}", ""]
         markdown.extend([
@@ -341,7 +359,10 @@ class BuddyProposalGenerator:
         markdown.extend(f"- {item}" for item in flags)
         markdown.extend([
             "",
-            "No application, bid, offer, contract, signature or external submission has been sent.",
+            (
+                "No application, bid, offer, contract, signature or external "
+                "submission has been sent."
+            ),
         ])
         canonical = json.dumps(
             {"proposal_type": kind, "facts": facts},
