@@ -4,20 +4,24 @@ on:
   pull_request:
     paths:
       - "tools/compile_dataset_families.py"
+      - "tools/adapt_bootcamp_records_for_dataset_families.py"
       - "tools/build_training_dataset.py"
       - "config/dreamco-dataset-factory.json"
       - "contracts/dataset-provenance.schema.json"
       - "tests/test_dataset_family_compiler.py"
+      - "tests/test_bootcamp_dataset_family_adapter.py"
       - "docs/BUDDY_DATASET_FACTORY_FAMILY_COMPILER.md"
       - ".github/workflows/dataset-family-compiler.yml"
   push:
     branches: [main]
     paths:
       - "tools/compile_dataset_families.py"
+      - "tools/adapt_bootcamp_records_for_dataset_families.py"
       - "tools/build_training_dataset.py"
       - "config/dreamco-dataset-factory.json"
       - "contracts/dataset-provenance.schema.json"
       - "tests/test_dataset_family_compiler.py"
+      - "tests/test_bootcamp_dataset_family_adapter.py"
       - "docs/BUDDY_DATASET_FACTORY_FAMILY_COMPILER.md"
       - ".github/workflows/dataset-family-compiler.yml"
 
@@ -43,9 +47,12 @@ jobs:
       - name: Run dataset family compiler tests
         env:
           PYTHONPATH: .
-        run: python -m pytest -q tests/test_dataset_family_compiler.py
+        run: python -m pytest -q tests/test_dataset_family_compiler.py tests/test_bootcamp_dataset_family_adapter.py
 
       - name: Check compiler CLI
         env:
           PYTHONPATH: .
-        run: python tools/compile_dataset_families.py --help
+        run: |
+          python tools/compile_dataset_families.py --help
+          python tools/adapt_bootcamp_records_for_dataset_families.py --help
+          python -m py_compile tools/compile_dataset_families.py tools/adapt_bootcamp_records_for_dataset_families.py

@@ -9,6 +9,8 @@ on:
       - "buddy/world/**"
       - "data/training/**"
       - "scripts/compile_master_bootcamp_jsonl.py"
+      - "tools/adapt_bootcamp_records_for_dataset_families.py"
+      - "tests/test_bootcamp_dataset_family_adapter.py"
       - "tests/test_compile_master_bootcamp.py"
       - ".github/workflows/compile-master-bootcamp.yml"
   push:
@@ -20,7 +22,9 @@ on:
       - "buddy/world/**"
       - "data/training/**"
       - "scripts/compile_master_bootcamp_jsonl.py"
+      - "tools/adapt_bootcamp_records_for_dataset_families.py"
       - "tests/test_compile_master_bootcamp.py"
+      - "tests/test_bootcamp_dataset_family_adapter.py"
   workflow_dispatch:
 
 permissions:
@@ -43,14 +47,16 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install pytest
           if [ -f requirements.txt ]; then python -m pip install -r requirements.txt; fi
+      - name: Compile-check compiler and adapter
+        run: python -m py_compile scripts/compile_master_bootcamp_jsonl.py tools/adapt_bootcamp_records_for_dataset_families.py
       - name: Run compiler tests
         env:
           PYTHONPATH: .
-        run: python -m pytest -q tests/test_compile_master_bootcamp.py
+        run: python -m pytest -q tests/test_compile_master_bootcamp.py tests/test_bootcamp_dataset_family_adapter.py
       - name: Compile dataset and review queue
         env:
           PYTHONPATH: .
-        run: python scripts/compile_master_bootcamp_jsonl.py
+        run: python scripts/compile_master_bootcamp_jsonl.py --split-dir artifacts/bootcamp_splits
       - name: Verify output digest and ChatML
         run: |
           python - <<'PY'
@@ -59,11 +65,29 @@ jobs:
           out=Path("data/training/buddy_master_curriculum.jsonl")
           receipt=json.loads(Path("artifacts/bootcamp_compile_receipt.json").read_text())
           assert hashlib.sha256(out.read_bytes()).hexdigest()==receipt["output_sha256"]
+          receipt_payload=dict(receipt)
+          receipt_hash=receipt_payload.pop("receipt_sha256")
+          canonical=json.dumps(receipt_payload,ensure_ascii=False,sort_keys=True,separators=(",",":"))
+          assert hashlib.sha256(canonical.encode()).hexdigest()==receipt_hash
+          assert receipt["canonical_target_catalog"]["total_independent_targets"]==120
+          assert receipt["canonical_target_catalog"]["crosswalk_counts"]["unresolved_domain_divisions"]==0
+          assert receipt["canonical_target_catalog"]["crosswalk_counts"]["unresolved_masterbots"]==0
+          assert receipt["canonical_target_catalog"]["fleet_model_status_counts"]=={"SPECIFIED_NOT_TRAINED":120}
+          assert receipt["canonical_target_catalog"]["fleet_artifact_status_counts"]=={"PLANNED_PATHS_NOT_CREATED":120}
+          assert receipt["split_directory"]=="artifacts/bootcamp_splits"
           for line in out.read_text().splitlines():
               row=json.loads(line)
               assert [m["role"] for m in row["messages"]]==["system","user","assistant"]
               assert row["rights"]["rights_status"].startswith("APPROVED_")
           assert receipt["training_status"]=="DATASET_COMPILED_NOT_TRAINED"
+          assert receipt["training_authorization"]=="NOT_AUTHORIZED_BY_COMPILATION"
+          assert receipt["model_foundry_eligibility"]=="NOT_REGISTERED_IN_AUTHORIZED_TRAINING_MANIFEST"
+          assert receipt["private_holdout_status"]=="NOT_CREATED_BY_BOOTCAMP_COMPILER"
+          if receipt["total_training_pairs"] == 0:
+              assert receipt["dataset_release_status"] == "BLOCKED_NO_APPROVED_ROWS"
+          else:
+              assert receipt["dataset_release_status"] in {"BLOCKED_INSUFFICIENT_INDEPENDENT_GROUPS", "REQUIRES_PRIVATE_HOLDOUT_AND_SIGNED_DATASET_REVIEW"}
+          assert receipt["split_manifest"]["status"] in {"BLOCKED_INSUFFICIENT_INDEPENDENT_GROUPS", "GROUPED_SPLIT_CREATED"}
           splits=receipt["split_manifest"]
           assert splits["private_holdout_included"] is False
           for name, expected in splits["sha256"].items():
