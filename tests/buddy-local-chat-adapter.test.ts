@@ -37,6 +37,14 @@ test("local adapter refuses missing configuration, unverified quality floors, an
     error instanceof BuddyLocalModelError && error.code === "license_evidence_required");
 });
 
+test("automatic routing never overrides a different saved provider preference", () => {
+  assert.throws(() => resolveBuddyLocalModel({
+    ...preferences,
+    preferredProviders: ["OpenAI"],
+  }, environment), (error: unknown) =>
+    error instanceof BuddyLocalModelError && error.code === "provider_preference_mismatch");
+});
+
 test("local adapter rejects non-loopback endpoints and unlisted exact model IDs", () => {
   assert.throws(() => resolveBuddyLocalModel(preferences, {
     ...environment,
