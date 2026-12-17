@@ -135,7 +135,7 @@ async function fetchSource(source, env, fetchImpl) {
         return rawCode ? eligibilityMap[rawCode.padStart(2, '0')] : null;
       }).filter(Boolean);
       const closeDate = hit.closeDate || synopsis.closeDate || null;
-      const closeMatch = typeof closeDate === 'string' ? closeDate.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/) : null;
+      const closeMatch = typeof closeDate === 'string' ? closeDate.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/) : null;
       const closeDateIso = closeMatch ? closeMatch[3] + '-' + closeMatch[1].padStart(2, '0') + '-' + closeMatch[2].padStart(2, '0') : closeDate && Number.isFinite(Date.parse(closeDate)) ? new Date(closeDate).toISOString().slice(0, 10) : null;
       const todayEastern = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
       const sourceStatus = String(hit.oppStatus || '').toLowerCase();
