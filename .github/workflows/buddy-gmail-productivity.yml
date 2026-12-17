@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - "buddy/comms/**"
+      - "buddy/foundry/**"
+      - "buddy/training/**"
+      - "tests/test_foundry_liveness_truth_gate.py"
       - "tests/test_gmail_productivity_engine.py"
       - "tests/test_gmail_productivity_workflows.py"
       - ".github/workflows/buddy-gmail-productivity.yml"
@@ -32,6 +35,6 @@ jobs:
           python-version: "3.12"
           cache: false
       - name: Compile Gmail productivity worker
-        run: python -m compileall -q buddy/comms
+        run: python -m compileall -q buddy/comms buddy/foundry buddy/training
       - name: Run Gmail productivity safety tests
-        run: python -m unittest -v tests.test_gmail_productivity_engine tests.test_gmail_productivity_workflows
+        run: python -m unittest -v tests.test_gmail_productivity_engine tests.test_gmail_productivity_workflows tests.test_foundry_liveness_truth_gate
