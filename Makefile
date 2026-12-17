@@ -1,6 +1,6 @@
 PYTHON ?= python3
-.PHONY: test-all test-contracts test-stages test-ci-tools test-repair-stage test-watchtower test-media-foundry compile build-sandbox test-sandbox-integration test-report audit-ip audit-ip-offline test-ip install-hooks test-bootcamp-tracks
-test-all: test-contracts test-stages test-ci-tools test-repair-stage test-watchtower test-media-foundry test-bootcamp-tracks compile
+.PHONY: test-all test-contracts test-stages test-ci-tools test-repair-stage test-watchtower test-media-foundry compile build-sandbox test-sandbox-integration test-report audit-ip audit-ip-offline test-ip install-hooks test-bootcamp-tracks test-data-science
+test-all: test-contracts test-stages test-ci-tools test-repair-stage test-watchtower test-media-foundry test-bootcamp-tracks test-data-science compile
 test-contracts:
 	$(PYTHON) -m pytest -q tests/test_pipeline_contracts.py
 test-stages:
