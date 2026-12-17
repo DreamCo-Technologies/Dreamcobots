@@ -4871,7 +4871,20 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     if ((killSwitch?.value as { enabled?: boolean } | undefined)?.enabled) {
       return res.status(423).json({ message: "Model selection planning is locked by the kill switch" });
     }
-    const parsed = buddyModelSelectionRequestSchema.safeParse(req.body);
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    let savedPreferences;
+    try {
+      savedPreferences = await getBuddyModelPreferences(identity.ownerId);
+    } catch {
+      return res.status(503).json({ message: "Private model preferences are unavailable; selection is paused." });
+    }
+    const { strategy, ...storedSelectionPreferences } = savedPreferences;
+    const parsed = buddyModelSelectionRequestSchema.safeParse({
+      ...storedSelectionPreferences,
+      routingStrategy: strategy,
+      ...req.body,
+    });
     if (!parsed.success) return res.status(400).json(zodValidationError(parsed.error));
     try {
       return res.status(201).json(selectBuddyModelsForTask(parsed.data, process.env, buddyModelAccessFrom(res)));
