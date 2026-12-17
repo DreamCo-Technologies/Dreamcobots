@@ -19,6 +19,7 @@ from typing import Any
 SCHEMA = "dreamco.data_quality_contract.v1"
 REPORT_SCHEMA = "dreamco.data_quality_report.v1"
 MAX_FILE_BYTES = 50 * 1024 * 1024
+MAX_CONTRACT_BYTES = 1024 * 1024
 MAX_ROWS = 500_000
 MAX_COLUMNS = 500
 MAX_DISTINCT_TRACKED = 10_000
@@ -50,7 +51,13 @@ def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def load_contract(path: Path) -> dict[str, Any]:
-    raw = path.read_text(encoding="utf-8")
+    payload = path.read_bytes()
+    if len(payload) > MAX_CONTRACT_BYTES:
+        raise DataQualityError("contract exceeds 1 MiB limit")
+    try:
+        raw = payload.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise DataQualityError("contract must be UTF-8") from exc
     try:
         contract = json.loads(raw, object_pairs_hook=_unique_object)
     except (json.JSONDecodeError, RecursionError) as exc:
@@ -135,7 +142,10 @@ def profile_csv(
     size = source.stat().st_size
     if size > MAX_FILE_BYTES:
         raise DataQualityError(f"source exceeds {MAX_FILE_BYTES} byte limit")
-    raw = source.read_bytes()
+    with source.open("rb") as stream:
+        raw = stream.read(MAX_FILE_BYTES + 1)
+    if len(raw) > MAX_FILE_BYTES:
+        raise DataQualityError(f"source exceeds {MAX_FILE_BYTES} byte limit")
     digest = hashlib.sha256(raw).hexdigest()
     try:
         text = raw.decode("utf-8-sig")
@@ -341,6 +351,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.exit(2, f"data-quality assessment blocked: {exc}\n")
     rendered = json.dumps(report, indent=2, sort_keys=True) + "\n"
     if args.output:
+        if args.output.resolve() in {args.csv.resolve(), args.contract.resolve()}:
+            parser.error("--output must not overwrite the source CSV or contract")
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(rendered, encoding="utf-8")
     print(rendered, end="")
