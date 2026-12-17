@@ -107,6 +107,15 @@ class RuntimeQueueTests(unittest.TestCase):
         self.assertIsNone(self.queue.claim("another-worker"))
 
 
+    def test_running_task_cannot_be_cancelled_out_from_under_handler(self):
+        task = self.queue.enqueue(self.envelope(), policy=self.allow)
+        self.queue.claim("worker-1")
+        with self.assertRaises(TaskBlocked):
+            self.queue.cancel(task["task_id"], owner_id="owner-1")
+        self.queue.finish(task["task_id"], "worker-1", {"completed": True})
+        self.assertIsNone(self.queue.claim("worker-2"))
+
+
 class SwarmTests(unittest.TestCase):
     def setUp(self):
         bots = {
