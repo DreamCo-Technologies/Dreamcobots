@@ -108,6 +108,8 @@
   let activeLauncher = null;
   let executionMode = 'now';
   let selectedSetupOptions = new Set();
+  let activeConversationId = null;
+  const conversationStorageKey = 'buddy-active-conversation-v1';
   let scheduledTaskRunning = false;
   const scheduleStorageKey = 'buddy-scheduled-tasks-v2';
   const taskStorageKey = 'buddy-current-tasks-v1';
@@ -759,9 +761,186 @@
     });
   }
 
+  function addAssistantNotice(message) {
+    const row = document.createElement('article');
+    row.className = 'buddy-chat-row assistant';
+    const avatar = document.createElement('img');
+    avatar.className = 'buddy-chat-avatar';
+    avatar.src = 'assets/images/buddy-icon-192.png';
+    avatar.alt = 'Buddy';
+    const bubble = document.createElement('div');
+    bubble.className = 'buddy-chat-bubble';
+    const heading = document.createElement('strong');
+    heading.textContent = 'Buddy';
+    const content = document.createElement('p');
+    content.className = 'buddy-chat-runtime-notice';
+    content.textContent = message;
+    bubble.append(heading, content);
+    row.append(avatar, bubble);
+    thread.append(row);
+    return row;
+  }
+
+  function createStreamingAssistantMessage() {
+    const row = document.createElement('article');
+    row.className = 'buddy-chat-row assistant';
+    const avatar = document.createElement('img');
+    avatar.className = 'buddy-chat-avatar';
+    avatar.src = 'assets/images/buddy-icon-192.png';
+    avatar.alt = 'Buddy';
+    const bubble = document.createElement('div');
+    bubble.className = 'buddy-chat-bubble';
+    const heading = document.createElement('strong');
+    heading.textContent = 'Buddy';
+    const content = document.createElement('div');
+    content.className = 'buddy-chat-stream-content';
+    content.setAttribute('aria-live', 'polite');
+    bubble.append(heading, content);
+    row.append(avatar, bubble);
+    thread.append(row);
+    return {
+      append(delta) { content.textContent += delta; },
+      getText() { return content.textContent; },
+    };
+  }
+
+  async function readBuddyApiError(response) {
+    const payload = await response.json().catch(() => ({}));
+    if (response.status === 401) {
+      showBuddyModelAuthNotice();
+      return new Error('Sign in to Buddy on the authenticated backend before starting a live model conversation. No model was called.');
+    }
+    return new Error(payload.message || payload.error || ('Buddy chat request failed with HTTP ' + response.status + '.'));
+  }
+
+  async function ensureBuddyConversation(title) {
+    if (activeConversationId !== null) return activeConversationId;
+    const forceNew = params.get('new') === '1';
+    if (!forceNew) {
+      const listResponse = await fetch('/api/conversations', {
+        headers: { Accept: 'application/json' },
+        credentials: 'same-origin',
+      });
+      if (!listResponse.ok) throw await readBuddyApiError(listResponse);
+      const conversations = await listResponse.json();
+      if (Array.isArray(conversations) && conversations.length) {
+        const savedId = (() => { try { return localStorage.getItem(conversationStorageKey); } catch (_) { return null; } })();
+        const saved = conversations.find((item) => String(item.id) === String(savedId));
+        activeConversationId = (saved || conversations[0]).id;
+      }
+    }
+    if (activeConversationId === null) {
+      const createResponse = await fetch('/api/conversations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ title: title.slice(0, 140) || 'Buddy conversation' }),
+      });
+      if (!createResponse.ok) throw await readBuddyApiError(createResponse);
+      const conversation = await createResponse.json();
+      if (!conversation || !Number.isSafeInteger(Number(conversation.id))) {
+        throw new Error('Buddy returned an invalid conversation ID. No model was called.');
+      }
+      activeConversationId = conversation.id;
+    }
+    try { localStorage.setItem(conversationStorageKey, String(activeConversationId)); } catch (_) {}
+    return activeConversationId;
+  }
+
+  async function sendBuddyConversationStream(content, botSlug) {
+    const conversationId = await ensureBuddyConversation(content);
+    const response = await fetch('/api/conversations/' + encodeURIComponent(String(conversationId)) + '/stream', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+      credentials: 'same-origin',
+      body: JSON.stringify({
+        content,
+        botSlug: botSlug || undefined,
+        mode: mode === 'Plan' ? 'plan' : mode === 'Create' ? 'teach' : mode === 'Fix' ? 'execute' : 'build',
+      }),
+    });
+    if (!response.ok) throw await readBuddyApiError(response);
+    if (!response.body) throw new Error('Buddy streaming is unavailable in this browser.');
+    const message = createStreamingAssistantMessage();
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let receipt = null;
+    let doneEvent = false;
+    while (true) {
+      const { value, done } = await reader.read();
+      buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
+      const events = buffer.split(/\r?\n\r?\n/);
+      buffer = events.pop() || '';
+      for (const event of events) {
+        const line = event.split(/\r?\n/).find((part) => part.startsWith('data:'));
+        if (!line) continue;
+        let payload;
+        try { payload = JSON.parse(line.slice(5).trim()); } catch (_) { continue; }
+        if (payload.type === 'delta' && typeof payload.content === 'string') message.append(payload.content);
+        if (payload.type === 'done') {
+          doneEvent = true;
+          receipt = payload.modelReceipt || null;
+        }
+        if (payload.type === 'error') {
+          throw new Error(payload.error || payload.code || 'Buddy model stream failed.');
+        }
+      }
+      if (done) break;
+    }
+    if (!doneEvent || !message.getText().trim()) {
+      throw new Error('Buddy stream ended without a completed assistant message.');
+    }
+    return receipt;
+  }
+
+  async function restoreBuddyConversation() {
+    if (location.hostname.endsWith('github.io') || location.hostname.endsWith('vercel.app') || location.port === '8765') return;
+    if (params.get('new') === '1') {
+      try { localStorage.removeItem(conversationStorageKey); } catch (_) {}
+      return;
+    }
+    try {
+      const response = await fetch('/api/conversations', { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+      if (response.status === 401) { showBuddyModelAuthNotice(); return; }
+      if (!response.ok) return;
+      const conversations = await response.json();
+      if (!Array.isArray(conversations) || !conversations.length) return;
+      const savedId = (() => { try { return localStorage.getItem(conversationStorageKey); } catch (_) { return null; } })();
+      const selected = conversations.find((item) => String(item.id) === String(savedId)) || conversations[0];
+      if (!Number.isSafeInteger(Number(selected.id))) return;
+      activeConversationId = selected.id;
+      try { localStorage.setItem(conversationStorageKey, String(activeConversationId)); } catch (_) {}
+      const detail = await fetch('/api/conversations/' + encodeURIComponent(String(activeConversationId)), {
+        headers: { Accept: 'application/json' }, credentials: 'same-origin',
+      });
+      if (!detail.ok) return;
+      const payload = await detail.json();
+      if (!Array.isArray(payload.messages) || !payload.messages.length) return;
+      welcome.hidden = true;
+      payload.messages.forEach((item) => {
+        if (item.role === 'user') addUserMessage(item.content);
+        else if (item.role === 'assistant') addAssistantNotice(item.content);
+      });
+      routeStatus.textContent = 'Conversation restored from your authenticated Buddy account.';
+    } catch (_) {
+      // Conversation restoration is best-effort; it must not block a new chat.
+    }
+  }
+
   async function send(options = {}) {
     const objective = input.value.trim();
     if (!objective) return;
+
+    if (modelMode === 'premium') {
+      welcome.hidden = true;
+      addUserMessage(objective);
+      input.value = '';
+      addAssistantNotice('Frontier provider chat dispatch is not enabled yet. No paid provider was called. Configure and verify a provider adapter, exact model ID, price evidence, and per-request budget before using a paid route.');
+      routeStatus.textContent = 'Frontier chat unavailable · no paid provider call.';
+      return;
+    }
+
     const inferredMode = manualModeForNextMessage ? mode : inferIntent(objective);
     setBuddyMode(inferredMode);
     manualModeForNextMessage = false;
@@ -776,22 +955,36 @@
     input.value = '';
     sendButton.disabled = true;
     sendButton.textContent = 'Working...';
-    routeStatus.textContent = inferredMode === 'Plan'
-      ? `Planning across ${Number(index.summary.profiles || 0).toLocaleString()} specialists...`
-      : `Starting your task across ${Number(index.summary.profiles || 0).toLocaleString()} specialists...`;
-    const result = await routePrompt(objective);
-    addBuddyMessage(result);
-    const selectedName = result.selected?.name || result.selected?.display_name || 'the best available specialist';
-    if (currentTaskId) updateCurrentTask(currentTaskId, { status: result.previewOnly ? 'preview_only' : 'planned', specialist: selectedName });
-    activeSlug = result.selected?.slug || activeSlug;
-    routeStatus.textContent = result.previewOnly
-      ? 'Pages preview only · no model/provider call · no backend execution.'
-      : `Capability route prepared through ${selectedName}. This is a routing plan, not proof that a model or tool executed.`;
-    sendButton.disabled = false;
-    sendButton.textContent = 'Send';
-    premiumApproval.checked = false;
-    input.focus();
-    thread.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    routeStatus.textContent = 'Matching a specialist and checking the configured local chat runtime...';
+
+    try {
+      const route = await routePrompt(objective);
+      if (route.previewOnly) {
+        addBuddyMessage(route);
+        if (currentTaskId) updateCurrentTask(currentTaskId, { status: 'preview_only', specialist: route.selected?.name || 'Local preview' });
+        routeStatus.textContent = 'Pages preview only · no model/provider call · no backend execution.';
+        return;
+      }
+
+      const selectedName = route.selected?.name || route.selected?.display_name || 'Buddy';
+      activeSlug = route.selected?.slug || activeSlug;
+      const receipt = await sendBuddyConversationStream(objective, activeSlug);
+      if (currentTaskId) updateCurrentTask(currentTaskId, { status: 'planned', specialist: selectedName });
+      routeStatus.textContent = receipt
+        ? `Answered by local model ${receipt.modelId || ''} · API billing not incurred · local compute cost not measured.`
+        : 'Buddy completed the conversation response.';
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Buddy chat could not complete this request.';
+      addAssistantNotice(message);
+      if (currentTaskId) updateCurrentTask(currentTaskId, { status: 'blocked', blocker: message });
+      routeStatus.textContent = 'Chat blocked safely · no unapproved provider fallback.';
+    } finally {
+      sendButton.disabled = false;
+      sendButton.textContent = 'Send';
+      premiumApproval.checked = false;
+      input.focus();
+      thread.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   }
 
   function setModelMode(nextMode) {
