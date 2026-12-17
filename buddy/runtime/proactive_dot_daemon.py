@@ -41,6 +41,8 @@ class TaskEnvelope:
             raise ValueError("max_attempts must be between 1 and 10")
         if not 1 <= self.timeout_seconds <= 86400:
             raise ValueError("timeout_seconds must be between 1 and 86400")
+        if "_buddy_execution" in self.payload:
+            raise ValueError("_buddy_execution is reserved for runtime metadata")
         json.dumps(dict(self.payload), sort_keys=True, allow_nan=False)
 
 
@@ -241,6 +243,37 @@ class DurableTaskQueue:
                 raise TaskBlocked("task_not_cancellable_or_wrong_owner")
             self._event(db, task_id, "cancelled", {"owner_id": owner_id}, now)
 
+
+    def await_approval(self, task_id: str, worker_id: str, reason: str) -> None:
+        now = time.time()
+        with closing(self._connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            cur = db.execute("""
+                UPDATE buddy_tasks SET status='awaiting_approval',worker_id=NULL,
+                  lease_until=NULL,error_code=?,updated_at=?
+                WHERE task_id=? AND worker_id=? AND status='running'
+            """, (reason[:128], now, task_id, worker_id))
+            if cur.rowcount != 1:
+                db.rollback()
+                raise TaskBlocked("worker_does_not_own_active_lease")
+            self._event(db, task_id, "approval_required_at_execution", {"reason": reason[:128]}, now)
+            db.commit()
+
+    def block(self, task_id: str, worker_id: str, reason: str) -> None:
+        now = time.time()
+        with closing(self._connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            cur = db.execute("""
+                UPDATE buddy_tasks SET status='failed',worker_id=NULL,lease_until=NULL,
+                  error_code=?,updated_at=?
+                WHERE task_id=? AND worker_id=? AND status='running'
+            """, (reason[:128], now, task_id, worker_id))
+            if cur.rowcount != 1:
+                db.rollback()
+                raise TaskBlocked("worker_does_not_own_active_lease")
+            self._event(db, task_id, "blocked_at_execution", {"reason": reason[:128]}, now)
+            db.commit()
+
     def run_once(self, worker_id: str, handlers: Mapping[str, Callable[[Mapping[str, Any]], Mapping[str, Any]]],
                  *, policy: Callable[[str, Mapping[str, Any]], str]) -> dict[str, Any] | None:
         task = self.claim(worker_id)
@@ -249,12 +282,26 @@ class DurableTaskQueue:
         payload = json.loads(task["payload_json"])
         try:
             decision = policy(task["capability"], payload)
+            if decision == "REQUIRE_APPROVAL":
+                self.await_approval(task["task_id"], worker_id, "execution_policy_changed_after_enqueue")
+                return {"task_id": task["task_id"], "status": "awaiting_approval"}
+            if decision == "BLOCK":
+                self.block(task["task_id"], worker_id, "execution_policy_blocked_at_dispatch")
+                return {"task_id": task["task_id"], "status": "blocked"}
             if decision != "AUTO_ALLOW":
-                raise TaskBlocked("execution_policy_changed_after_enqueue")
+                self.block(task["task_id"], worker_id, "invalid_execution_policy_decision")
+                return {"task_id": task["task_id"], "status": "blocked"}
             handler = handlers.get(task["capability"])
             if handler is None:
                 raise TaskBlocked("no_handler_registered_for_capability")
-            result = handler(payload)
+            execution_payload = dict(payload)
+            execution_payload["_buddy_execution"] = {
+                "task_id": task["task_id"],
+                "owner_id": task["owner_id"],
+                "idempotency_key": task["idempotency_key"],
+                "attempt": task["attempts"],
+            }
+            result = handler(execution_payload)
             if not isinstance(result, Mapping):
                 raise TypeError("handler_result_must_be_mapping")
             self.finish(task["task_id"], worker_id, result)
