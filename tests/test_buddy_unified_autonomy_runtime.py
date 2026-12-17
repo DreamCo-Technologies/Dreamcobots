@@ -392,7 +392,7 @@ class DesktopEngineTests(unittest.TestCase):
     def test_desktop_learning_trace_requires_opt_in_and_independent_evidence(self):
         import tempfile
         from pathlib import Path
-        from buddy.learning.engineering_action_trace import list_traces
+        from buddy.learning.engineering_action_trace import build_training_examples, list_traces
 
         with tempfile.TemporaryDirectory() as temp:
             database = str(Path(temp) / "traces.sqlite3")
@@ -432,6 +432,9 @@ class DesktopEngineTests(unittest.TestCase):
             self.assertNotIn("frame", str(traces[0]["input_summary"]))
             self.assertFalse(traces[0]["input_summary"]["typed_text_persisted"])
             self.assertIn("sha256:" + "a" * 64, traces[0]["evidence_refs"])
+            examples = build_training_examples(database, "DreamCo-Technologies/Dreamcobots")
+            self.assertEqual(len(examples), 1)
+            self.assertEqual(examples[0]["task"]["action_type"], "verified_desktop_action")
 
 
     def test_screen_frames_are_blocked_from_unverified_remote_planner(self):
