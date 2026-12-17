@@ -28,11 +28,13 @@ LOCAL_MODEL_BASE_URL=http://127.0.0.1:11434/v1
 LOCAL_MODEL_ID=qwen2.5-coder:7b
 LOCAL_MODEL_ALLOWED_MODELS=qwen2.5-coder:7b
 LOCAL_MODEL_REVISION=sha256:<64-hex-digest>
+LOCAL_MODEL_CONTEXT_TOKENS=32768
+LOCAL_MODEL_MAX_OUTPUT_TOKENS=2048
 ```
 
-The model ID must be exactly allowlisted and present in the live Ollama inventory. The SHA-256 digest must match the loaded model's actual `/api/tags` digest. The endpoint is restricted to loopback; the browser never contacts Ollama directly. Do not place credentials or these backend settings in GitHub Pages assets.
+The model ID must be exactly allowlisted and present in the live Ollama inventory. The SHA-256 digest must match the loaded model's actual `/api/tags` digest. Set the context window from the model's actual metadata; the example value is not a claim about any installed model. The endpoint is restricted to loopback; the browser never contacts Ollama directly. Do not place credentials or these backend settings in GitHub Pages assets.
 
-On the authenticated backend origin, open `models.html?backend=1` to load and save private preferences. Select the local/open-weight route and provider Ollama. Set the minimum quality floor to zero only if you accept an unbenchmarked model. GitHub Pages uses local-only shortlist controls and cannot save the private preference or reach the backend runtime. The adapter does not claim the local model is open-source; exact license evidence is required for that strategy.
+On the authenticated backend origin, open `models.html?backend=1` to load and save private preferences. Select the local/open-weight route and provider Ollama. Set the minimum quality floor to zero only if you accept an unbenchmarked model. GitHub Pages uses local-only shortlist controls and cannot save the private preference or reach the backend runtime. The adapter conservatively estimates prompt tokens, drops oldest history before sending, preserves the system prompt and newest turn, and blocks if the remaining prompt exceeds the configured context budget. It does not silently truncate. The adapter does not claim the local model is open-source; exact license evidence is required for that strategy.
 
 ## Model and spending policy
 
