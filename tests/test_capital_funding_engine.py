@@ -24,6 +24,7 @@ def test_catalog_covers_legal_funding_and_support_types():
         "acquisition_finance",
         "self_funding",
         "strategic_capital",
+        "credit_enhancement",
     } <= categories
     assert len({row["id"] for row in rows}) == len(rows)
 
@@ -66,6 +67,7 @@ def test_fit_is_not_eligibility_and_uses_only_consented_fields():
         "receivables_sale_or_debt",
         "revenue_share",
         "debt_or_transaction_fee",
+        "debt_guarantee",
     }
     assert all(
         row["fit_score"] < 50
