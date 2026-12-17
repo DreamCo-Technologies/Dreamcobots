@@ -5,7 +5,11 @@ Only sources explicitly approved in data/training/source_registry.json enter
 training JSONL. All other records are quarantined for human review.
 """
 from __future__ import annotations
-import argparse, hashlib, importlib, json, re
+import argparse
+import hashlib
+import importlib
+import json
+import re
 from collections import Counter
 from datetime import date, datetime, timezone
 from pathlib import Path
