@@ -1131,7 +1131,7 @@
       const receipt = await sendBuddyConversationStream(objective, activeSlug);
       if (currentTaskId) updateCurrentTask(currentTaskId, { status: 'planned', specialist: selectedName });
       routeStatus.textContent = receipt
-        ? `Answered by local model ${receipt.modelId || ''} · API billing not incurred · local compute cost not measured.`
+        ? `Answered by local model ${receipt.modelId || ''} · ~${receipt.estimatedInputTokens ?? 'unknown'} estimated input tokens / ${receipt.maxInputTokens ?? 'unknown'} budget · provider API billing not incurred · local compute cost not measured.`
         : 'Buddy completed the conversation response.';
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Buddy chat could not complete this request.';
