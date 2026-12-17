@@ -2,15 +2,15 @@
 
 ## What it does
 
-The batch workflow inspects up to 80 open same-repository pull requests in one serialized runner. It reads check runs for the exact PR head SHA, excludes fork PRs, and treats workflow approval blocks as operational blockers rather than code defects. It distinguishes failed checks from queued, skipped, neutral, cancelled, and action-required states.
+The batch workflow inspects up to 80 open same-repository pull requests in one serialized runner. It is triggered by a failed GitHub check suite, a four-hour schedule, or manual dispatch. It reads check runs for the exact PR head SHA, excludes fork PRs, and treats workflow approval blocks as operational blockers rather than code defects. It distinguishes failed checks from queued, skipped, neutral, cancelled, and action-required states. It also compares every candidate branch with current main, so a branch that is behind main is queued for reconciliation even when its own checks are green.
 
-Each eligible PR is handled in a detached temporary Git worktree. The healer fetches the PR and its base, attempts to reconcile the latest base, and automatically resolves only JSONL conflicts where both index stages contain valid JSON objects. It canonicalizes and deduplicates records. Other conflicts are escalated for human repair.
+Each eligible PR is handled in a detached temporary Git worktree. The healer fetches the PR and current main, attempts to reconcile main into the isolated candidate, and automatically resolves only JSONL conflicts where both index stages contain valid JSON objects. It canonicalizes and deduplicates records. Other conflicts are escalated for human repair.
 
 For changed Python files, Ruff may apply its supported safe fixes. The workflow does not infer package names from import names, run pip installs based on tracebacks, rewrite generated model registries, choose one side of lockfiles, or apply unreviewed model-generated code.
 
 The full repository pytest collection must succeed and collect at least one test. The complete pytest suite must then pass. Test subprocesses receive a small environment allowlist (PATH, temporary HOME/TMPDIR, locale, and Python bytecode control), not inherited runner variables or GitHub/cloud credentials. Checkout credentials are not persisted. Tests are rejected if they modify the tracked/untracked worktree state. This is an isolated source snapshot, not an OS/container or network sandbox: test code still runs with the GitHub runner user's filesystem and network privileges. Fork PRs are excluded, and this workflow must not be given unrelated secrets.
 
-A verified repair is pushed to a new deterministic healer branch and opened as a **draft child PR targeting the original PR branch**. This creates a reviewable path for bringing the original PR forward without force-pushing its branch or main. The original PR is not considered caught up until the child PR is reviewed/merged and exact-head checks pass. No PR is auto-merged.
+A verified repair is pushed to a new deterministic healer branch and opened as a **draft child PR targeting the original PR branch**. This creates a reviewable path for bringing the original PR forward to current main without force-pushing its branch or main. The healer rechecks the main SHA before publishing and defers if main moved during repair. The original PR is not considered caught up until the child PR is reviewed/merged and exact-head checks pass. No PR is auto-merged.
 
 ## Distillation and data handling
 
