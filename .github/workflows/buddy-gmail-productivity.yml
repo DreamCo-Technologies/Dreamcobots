@@ -7,6 +7,8 @@ on:
       - "buddy/training/**"
       - "server/gmail-oauth.ts"
       - "server/routes.ts"
+      - "website/buddy-command-center.html"
+      - "website/buddy-command-center.js"
       - "migrations/20261217_buddy_gmail_oauth_pubsub.sql"
       - "tests/gmail-oauth-pubsub.test.mjs"
       - "tests/test_foundry_liveness_truth_gate.py"
@@ -48,3 +50,5 @@ jobs:
         run: python -m unittest -v tests.test_gmail_productivity_engine tests.test_gmail_productivity_workflows tests.test_foundry_liveness_truth_gate
       - name: Run Gmail OAuth and Pub/Sub contract tests
         run: node --test tests/gmail-oauth-pubsub.test.mjs
+      - name: Check Command Center JavaScript syntax
+        run: node --check website/buddy-command-center.js

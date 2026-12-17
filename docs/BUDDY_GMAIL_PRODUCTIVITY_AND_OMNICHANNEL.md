@@ -37,10 +37,7 @@ attachments. Do not use mail content for model training.
   resolver; no parallel persona or memory store is created.
 
 ## Gmail API and OAuth
-Use the narrowest scope for each feature. Gmail read, compose, and modify scopes are
-restricted scopes. Google verification and, where applicable, a security assessment
-may be required before distribution. gmail.compose permits sending at the API layer,
-so Buddy policy must continue to prohibit send; this client exposes no send method.
+Use the narrowest scope for each feature. The OAuth flow requests gmail.readonly by default. Draft creation and label mutation are separately optional, owner-consented capabilities. Google classifies gmail.compose and gmail.modify as restricted scopes; both can authorize sending through Gmail API methods. Enabling either optional capability therefore grants a provider token with send capability even though Buddy deliberately exposes no send method, route, or worker action. The Command Center discloses this before the optional checkboxes. A public release also requires Google verification and, where applicable, a security assessment.
 
 users.watch requires a pre-created Pub/Sub topic and Gmail publisher grant. Its response
 includes a history cursor and expiration timestamp; renew before expiry. Push events are
@@ -72,3 +69,12 @@ Pub/Sub topic/subscription, production database migration, worker installation, 
 provider acceptance test is claimed. Test against an owner-authorized staging mailbox
 before marking live. Calendar negotiation, Sheets export, accounting forwarding,
 social/dating providers, and voice/SMS providers require their own authorized adapters.
+
+## OAuth, consent, and push foundation added in the follow-up implementation
+- OAuth start is authenticated and same-origin; state is random, stored as a hash, expires after ten minutes, and is consumed once.
+- The owner must explicitly consent to content processing. Draft and label capabilities are separate optional grants and are stored with the connection.
+- The default token requests only gmail.readonly. Optional gmail.compose and gmail.modify scopes are requested only when their corresponding capabilities are enabled.
+- Refresh tokens are encrypted with AES-256-GCM and owner-bound authenticated data; browser APIs never return credentials.
+- Pub/Sub push JWTs are checked against Google's rotating JWKS, expected audience, service-account email, verified-email claim, issuer, subject, and time bounds.
+- Push messages are deduplicated into a durable owner-scoped queue. Bounded leases, retries, watch renewal, and history pagination/cursor primitives are present.
+- The persistent worker that consumes the queue, invokes the Python analyzer/triage engine, and writes durable user-visible triage results is still an integration/release gate. A queue is not evidence that messages have been synchronized.

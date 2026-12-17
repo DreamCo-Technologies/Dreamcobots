@@ -5,6 +5,8 @@ import test from "node:test";
 const moduleSource = fs.readFileSync("server/gmail-oauth.ts", "utf8");
 const routesSource = fs.readFileSync("server/routes.ts", "utf8");
 const migration = fs.readFileSync("migrations/20261217_buddy_gmail_oauth_pubsub.sql", "utf8");
+const dashboardHtml = fs.readFileSync("website/buddy-command-center.html", "utf8");
+const dashboardJs = fs.readFileSync("website/buddy-command-center.js", "utf8");
 
 test("Gmail OAuth is owner-bound, one-use, offline, and requests no send scope", () => {
   assert.match(moduleSource, /randomBytes\(32\)/);
@@ -54,4 +56,25 @@ test("Gmail event worker uses bounded SKIP LOCKED leases and cursor advancement"
   assert.match(moduleSource, /advanceGmailHistoryCursorForWorker/);
   assert.match(moduleSource, /GMAIL_HISTORY_CURSOR_EXPIRED/);
   assert.match(migration, /app\.gmail_service_role/);
+});
+
+test("Command Center requires explicit read consent and warns that optional Gmail scopes can send", () => {
+  assert.match(dashboardHtml, /gmail-content-consent/);
+  assert.match(dashboardHtml, /gmail-draft-consent/);
+  assert.match(dashboardHtml, /gmail-label-consent/);
+  assert.match(dashboardHtml, /can technically send email through the Gmail API/);
+  assert.match(dashboardJs, /contentConsent: true/);
+  assert.match(dashboardJs, /draftConsent:/);
+  assert.match(dashboardJs, /labelsConsent:/);
+  assert.match(dashboardJs, /method: "DELETE"/);
+  assert.match(moduleSource, /providerScopeCanSend/);
+  assert.match(moduleSource, /buddySendActionImplemented: false/);
+});
+
+test("Gmail scopes are capability-specific and do not request broad write access by default", () => {
+  assert.match(moduleSource, /GMAIL_READ_SCOPE/);
+  assert.match(moduleSource, /draftConsent \? \[GMAIL_DRAFT_SCOPE\]/);
+  assert.match(moduleSource, /labelsConsent \? \[GMAIL_LABEL_SCOPE\]/);
+  assert.match(moduleSource, /GMAIL_READ_SCOPE, \./);
+  assert.doesNotMatch(moduleSource, /GMAIL_SCOPES = \[/);
 });
