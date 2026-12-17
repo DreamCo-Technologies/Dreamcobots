@@ -11,7 +11,8 @@ from pathlib import Path
 from safetensors.torch import save_file
 
 
-def exact_45m_recipe():
+def noncanonical_45m_test_fixture():
+    """Explicitly noncanonical model shape used only for local tensor-count tests."""
     special_tokens = [
         "<|pad|>", "<|bos|>", "<|eos|>", "<|unk|>", "<|system|>", "<|user|>",
         "<|assistant|>", "<|tool_call|>", "<|division_id|>", "<|sandbox_stdout|>",
@@ -19,16 +20,19 @@ def exact_45m_recipe():
     ]
     return {
         "schema": "dreamco.foundry.recipe.v2",
-        "status": "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED",
-        "run_name": "dreamco/masterbot/dreamfinance-45038208",
-        "model_id": "dreamco/masterbot/dreamfinance-45038208",
-        "model_version": "0.1.0",
-        "division_number": 1,
-        "division_name": "DreamFinance",
-        "division_id": "DIV-01-DREAMFINANCE",
+        "status": "TEST_FIXTURE_ONLY_NOT_PRODUCTION",
+        "test_fixture_only": True,
+        "canonical_masterbot": False,
+        "production_eligible": False,
+        "run_name": "test-fixture/noncanonical-45m-vocab512-hidden384-layers19-ffn1536",
+        "model_id": "test-fixture/noncanonical-45m-vocab512-hidden384-layers19-ffn1536",
+        "model_version": "test-fixture-only",
+        "division_number": 0,
+        "division_name": "NONCANONICAL_45M_TEST_FIXTURE",
+        "division_id": "DIV-TEST-NONCANONICAL-45M",
         "seed": 42001,
         "mode": "scratch",
-        "artifact_dir": "artifacts/foundry/65_divisions/DIV-01-DREAMFINANCE/45m-v1",
+        "artifact_dir": "artifacts/test-fixtures/noncanonical-45m-vocab512-hidden384-layers19-ffn1536",
         "architecture": {
             "family": "decoder_only_transformer",
             "parameters_target": 45038208,
@@ -81,7 +85,7 @@ def exact_45m_recipe():
             "huggingface_dependencies_allowed": False,
             "network_access_during_optimizer_steps": False,
             "native_runtime_implementation_required": False,
-            "training_status": "BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET",
+            "training_status": "TEST_FIXTURE_ONLY_NOT_PRODUCTION",
         },
         "independent_model_contract": {
             "full_parameter_target": 45038208,
@@ -175,8 +179,18 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
         self.assertFalse(weights_module.network_namespace_isolated("net:[1]", "net:[1]", {"lo"}))
         self.assertFalse(weights_module.network_namespace_isolated("net:[100]", "net:[1]", {"lo", "eth0"}))
 
+    def test_noncanonical_fixture_metadata_is_explicit(self):
+        recipe = noncanonical_45m_test_fixture()
+        self.assertTrue(recipe["test_fixture_only"])
+        self.assertFalse(recipe["canonical_masterbot"])
+        self.assertFalse(recipe["production_eligible"])
+        self.assertEqual(recipe["model_id"], recipe["run_name"])
+        self.assertTrue(recipe["model_id"].startswith("test-fixture/"))
+        self.assertEqual(recipe["division_number"], 0)
+        self.assertEqual(recipe["offline_runtime"]["training_status"], "TEST_FIXTURE_ONLY_NOT_PRODUCTION")
+
     def test_recipe_v2_contract_loads_in_native_trainer(self):
-        recipe = exact_45m_recipe()
+        recipe = noncanonical_45m_test_fixture()
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "division-recipe.json"
             path.write_text(json.dumps(recipe), encoding="utf-8")
@@ -186,7 +200,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertEqual(loaded["tokenizer"]["vocab_size"], 512)
 
     def test_recipe_v2_rejects_legacy_268_token_vocabulary(self):
-        recipe = exact_45m_recipe()
+        recipe = noncanonical_45m_test_fixture()
         recipe["architecture"]["vocab_size"] = 268
         recipe["tokenizer"]["vocab_size"] = 268
         with tempfile.TemporaryDirectory() as temp:
@@ -196,7 +210,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
                 weights_module.load_recipe(path)
 
     def test_native_loader_accepts_only_offline_full_weight_recipe_v2(self):
-        recipe = exact_45m_recipe()
+        recipe = noncanonical_45m_test_fixture()
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "recipe.json"
             path.write_text(json.dumps(recipe), encoding="utf-8")
@@ -220,7 +234,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
                 weights_module.load_recipe(path)
 
     def test_stale_native_runtime_pending_recipe_is_rejected(self):
-        recipe = exact_45m_recipe()
+        recipe = noncanonical_45m_test_fixture()
         recipe["status"] = "RECIPE_ONLY_NATIVE_RUNTIME_PENDING"
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "pending.json"
@@ -240,9 +254,9 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             "max_position_embeddings": 16, "rope_theta": 10000.0,
         }
 
-    def test_exact_45m_recipe_instantiates_with_even_rope_head_dimension(self):
+    def test_noncanonical_45m_test_fixture_instantiates_with_even_rope_head_dimension(self):
         from local_byte_tokenizer import LocalByteTokenizer
-        recipe = exact_45m_recipe()
+        recipe = noncanonical_45m_test_fixture()
         tokenizer = LocalByteTokenizer(recipe["tokenizer"]["vocab_size"])
         config = module.local_model_config(recipe, tokenizer)
         self.assertEqual(config["hidden_size"] // config["num_attention_heads"] % 2, 0)
