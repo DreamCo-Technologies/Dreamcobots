@@ -76,6 +76,11 @@ The funding/advisory exporter produces candidate Q&A only. Every row remains PEN
 | Training vs evaluation | Foundry and evaluator responsibilities overlap in reporting | REPO-08 orchestrates training; REPO-09 owns independent holdout and mastery report. |
 | Training-ready vs release-ready | Five-prerequisite TrainingReadinessGate vs deployment certification | Training authorization is not release certification; keep separate gates. |
 
+### Candidate-data duplicate and conflict entries
+
+- Candidate Q&A versus approved dataset: exporter output is pending review, rights unverified and training-ineligible until the canonical dataset compiler and authorization gates accept it.
+- Catalog knowledge versus model mastery: repository facts do not prove weight updates, target-level training, evaluation passes or mastery.
+
 ## Current blockers to keep visible
 
 - A real authorized isolated FleetExecutor binding is required for task execution and signed receipts.
