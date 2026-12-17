@@ -142,7 +142,9 @@ def consent_policy_authorizer(consent_policy_store):
     """
     def authorize(*, tenant_id: str, authenticated_requester_id: str, asset_id: str,
                   asset_owner_id: str, consent_id: str, modality: str,
-                  purpose: str, operation: str) -> bool:
+                  purpose: str, operation: str,
+                  synthetic_disclosure_provided: bool = False,
+                  attribution_included: bool = False) -> bool:
         record = consent_policy_store.authorize(
             tenant_id=tenant_id,
             authenticated_requester_id=authenticated_requester_id,
@@ -150,6 +152,8 @@ def consent_policy_authorizer(consent_policy_store):
             purpose=purpose,
             operation=operation,
             require_commercial=False,
+            synthetic_disclosure_provided=synthetic_disclosure_provided,
+            attribution_included=attribution_included,
         )
         return (
             record.get("consent_id") == consent_id
