@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import replace
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -81,6 +84,33 @@ class AutonomousMoneyBootcampCourseTests(unittest.TestCase):
             export_course(first, root / "first.json")
             export_course(second, root / "second.json")
             self.assertEqual(first.read_bytes(), second.read_bytes())
+
+
+    def test_cli_imports_from_an_external_working_directory_without_pythonpath(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            jsonl_path = root / "candidate.jsonl"
+            catalog_path = root / "catalog.json"
+            env = os.environ.copy()
+            env.pop("PYTHONPATH", None)
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(Path(__file__).resolve().parents[1] / "scripts/export_autonomous_money_course.py"),
+                    "--jsonl", str(jsonl_path),
+                    "--catalog", str(catalog_path),
+                ],
+                cwd=root,
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            receipt = json.loads(result.stdout)
+            self.assertFalse(receipt["training_eligible"])
+            self.assertTrue(jsonl_path.is_file())
+            self.assertTrue(catalog_path.is_file())
 
     def test_course_rejects_incomplete_teach_back_pairs(self):
         course = AutonomousMoneyBootcampCourse()
