@@ -174,3 +174,18 @@ def test_rejects_invalid_utf8_input_file(tmp_path):
     receipt = compile_families([source], tmp_path / "out", config_path=config)
     assert receipt["accepted_unique_records"] == 0
     assert receipt["rejection_reasons"]["input_file_invalid_utf8"] == 1
+
+
+
+def test_rejects_unhashable_enum_values_without_crashing(tmp_path):
+    config = tmp_path / "factory.json"
+    _config(config)
+    source = tmp_path / "input.jsonl"
+    bad_difficulty = {**_row(record_id="bad-difficulty"), "difficulty": ["G1"]}
+    bad_authoring = {**_row(record_id="bad-authoring"), "authoring_method": {"method": "unknown"}}
+    source.write_text("\\n".join(json.dumps(row) for row in [bad_difficulty, bad_authoring]) + "\\n", encoding="utf-8")
+    receipt = compile_families([source], tmp_path / "out", config_path=config)
+    assert receipt["accepted_unique_records"] == 0
+    assert receipt["rejected_records"] == 2
+    assert receipt["rejection_reasons"]["factory_invalid_difficulty"] == 1
+    assert receipt["rejection_reasons"]["factory_invalid_authoring_method"] == 1
