@@ -318,6 +318,7 @@ export function registerGmailOAuthRoutes(app: Express) {
     const identity = getAuthenticatedOAuthIdentity(request);
     if (!identity) return response.status(401).json({ error: "Sign in before connecting Gmail." });
     if (!isSameOriginRequest(request)) return response.status(403).json({ error: "Same-origin request required." });
+    if (request.body?.contentConsent !== true) return response.status(400).json({ error: "Explicit Gmail content-processing consent is required." });
     try {
       const { clientId, redirectUri } = requireGoogleConfig();
       const state = randomBytes(32).toString("base64url");
@@ -329,7 +330,7 @@ export function registerGmailOAuthRoutes(app: Express) {
         scope: `openid email ${GMAIL_READONLY_SCOPE}`, access_type: "offline", prompt: "consent",
         include_granted_scopes: "false", state, code_challenge: challenge, code_challenge_method: "S256",
       });
-      return response.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${query.toString()}`);
+      return response.json({ authorizationUrl: `https://accounts.google.com/o/oauth2/v2/auth?${query.toString()}` });
     } catch {
       return response.status(503).json({ error: "Gmail OAuth is not configured on the Buddy backend." });
     }
