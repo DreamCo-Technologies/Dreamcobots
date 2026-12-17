@@ -62,8 +62,11 @@ def test_sensitive_inputs_are_hashed_but_never_persisted(tmp_path: Path) -> None
     assert record["provenance"]["patch_sha256"]
 
 
-def test_rejects_truncated_patch_evidence(tmp_path: Path) -> None:
+def test_large_verified_patch_is_hashed_without_persisting_raw_content(tmp_path: Path) -> None:
     values = _kwargs(tmp_path / "lessons.jsonl")
-    values["verified_patch"] = "x" * 16001
-    with pytest.raises(ValueError, match="16 KB"):
-        distill_verified_repair(**values)
+    values["verified_patch"] = "x" * 100000
+    record = distill_verified_repair(**values)
+    persisted = values["output_path"].read_text(encoding="utf-8")
+    assert len(record["provenance"]["patch_sha256"]) == 64
+    assert "x" * 1000 not in persisted
+    assert record["data_handling"]["raw_patch_persisted"] is False
