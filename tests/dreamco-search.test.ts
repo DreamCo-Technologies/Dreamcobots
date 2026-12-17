@@ -107,6 +107,8 @@ test("DreamSearch indexes every tracked Markdown file as documentation, not impl
   assert.ok(rankDreamSearchDocuments(combinedDocuments, "BUDDY_NEXT_CHAT_HANDOFF", searchConfig, { type: "document" })
     .some((result) => result.document.id === handoff.id));
   const pageSource = readFileSync("website/dream-search.js", "utf8");
+  assert.match(pageSource, /function expandPublishedIndex/);
+  assert.match(pageSource, /id: item\.i/);
   assert.match(pageSource, /documents:\s*\[\.\.\.baseData\.documents,\s*\.\.\.markdownData\.documents\]/);
 });
 
