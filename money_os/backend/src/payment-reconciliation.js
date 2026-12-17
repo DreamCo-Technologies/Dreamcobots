@@ -75,11 +75,12 @@ export async function listVerifiedSettledReceipts(opportunityId) {
        SELECT
          p.id AS packet_id,
          COALESCE(p.packet->'customer'->>'customerId', p.packet->'customer'->>'email') AS customer_id,
-         COALESCE(MAX(e.amount_minor) FILTER (WHERE e.event_status = 'verified_payment'), 0) AS gross_minor,
+         COALESCE(MAX(e.amount_minor) FILTER (WHERE e.event_status = 'verified_payment' AND e.event_type = 'payment_intent.succeeded'), 0) AS gross_minor,
          COALESCE(MAX(e.amount_minor) FILTER (WHERE e.event_status = 'refund_verified'), 0) AS refunded_minor,
-         MAX(e.created_at) FILTER (WHERE e.event_status = 'verified_payment') AS settled_at,
+         MAX(e.created_at) FILTER (WHERE e.event_status = 'verified_payment' AND e.event_type = 'payment_intent.succeeded') AS settled_at,
          STRING_AGG(e.provider_event_id, ',' ORDER BY e.created_at)
-           FILTER (WHERE e.event_status = 'verified_payment') AS payment_event_ids
+           FILTER (WHERE e.event_status = 'verified_payment' AND e.event_type = 'payment_intent.succeeded') AS payment_event_ids,
+         COUNT(*) FILTER (WHERE e.event_status = 'reconciliation_exception') AS exception_count
        FROM sales_action_events e
        JOIN sales_action_packets p ON p.id = e.packet_id
        WHERE e.provider = 'stripe'
@@ -87,7 +88,7 @@ export async function listVerifiedSettledReceipts(opportunityId) {
          AND e.currency = 'USD'
          AND p.currency = 'USD'
          AND p.packet->>'opportunityId' = $1
-         AND e.event_status IN ('verified_payment', 'refund_verified')
+         AND e.event_status IN ('verified_payment', 'refund_verified', 'reconciliation_exception')
          AND p.payment_status IN ('settled', 'partially_refunded', 'refunded')
        GROUP BY p.id, p.packet
      ), per_customer AS (
@@ -96,7 +97,7 @@ export async function listVerifiedSettledReceipts(opportunityId) {
          MAX(settled_at) AS settled_at,
          STRING_AGG(payment_event_ids, ',' ORDER BY settled_at) AS payment_event_ids
        FROM per_packet
-       WHERE gross_minor > 0
+       WHERE gross_minor > 0 AND exception_count = 0
        GROUP BY customer_id
      )
      SELECT payment_event_ids AS provider_event_id, customer_id,
