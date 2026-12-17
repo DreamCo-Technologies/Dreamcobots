@@ -1,0 +1,105 @@
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+from scripts.buddy_pr_healer import pytest_gate, redact, resolve_token, root_cause, strip_process_secrets
+
+
+def test_resolve_token_accepts_dedicated_healer_secret(monkeypatch) -> None:
+    monkeypatch.setenv("BUDDY_HEALER_TOKEN", "dedicated-test-token")
+    monkeypatch.delenv("GH_TOKEN", raising=False)
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    assert resolve_token() == "dedicated-test-token"
+
+
+def test_strip_process_secrets_removes_dedicated_and_common_credentials(monkeypatch) -> None:
+    monkeypatch.setenv("BUDDY_HEALER_TOKEN", "dedicated-test-token")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-api-key")
+    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "test-aws-key")
+    monkeypatch.setenv("GH_TOKEN", "test-gh-token")
+    strip_process_secrets()
+    assert "BUDDY_HEALER_TOKEN" not in os.environ
+    assert "OPENAI_API_KEY" not in os.environ
+    assert "AWS_SECRET_ACCESS_KEY" not in os.environ
+    assert "GH_TOKEN" not in os.environ
+
+
+def test_workflow_passes_the_dedicated_secret_name() -> None:
+    workflow = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "buddy-autonomous-pr-healer.yml"
+    source = workflow.read_text(encoding="utf-8")
+    assert "BUDDY_HEALER_TOKEN: ${{ secrets.BUDDY_HEALER_TOKEN }}" in source
+    assert "GH_TOKEN: ${{ secrets.BUDDY_HEALER_TOKEN }}" not in source
+    assert "GITHUB_TOKEN: ${{ secrets.BUDDY_HEALER_TOKEN }}" not in source
+
+
+def test_script_entrypoint_help_resolves_repo_package() -> None:
+    repository_root = Path(__file__).resolve().parents[1]
+    script = repository_root / "scripts" / "buddy_pr_healer.py"
+    result = subprocess.run(
+        [sys.executable, str(script), "--help"],
+        cwd=repository_root,
+        text=True,
+        capture_output=True,
+        timeout=30,
+    )
+    assert result.returncode == 0
+    assert "--limit" in result.stdout
+
+
+def test_redact_removes_common_secret_shapes() -> None:
+    value = redact("Authorization: Bearer abcdefghijklmnop API_KEY=secret-value")
+    assert "abcdefghijklmnop" not in value
+    assert "secret-value" not in value
+
+
+def test_root_cause_classifies_observed_failure() -> None:
+    pr = {"merge_conflict": False, "blocked_checks": []}
+    assert "missing_dependency_or_import" in root_cause(pr, "ModuleNotFoundError: No module named 'yaml'")
+
+
+def test_root_cause_does_not_treat_approval_gate_as_code_failure() -> None:
+    pr = {"merge_conflict": False, "blocked_checks": ["workflow approval"]}
+    assert root_cause(pr, "") == ["blocked_workflow_approval"]
+
+
+def test_pytest_gate_keeps_runner_temp_dirs_outside_source_snapshot(tmp_path: Path, monkeypatch) -> None:
+    real_run = subprocess.run
+
+    def fake_run(args, *positional, **kwargs):
+        if args[:3] == [sys.executable, "-m", "pytest"]:
+            env = kwargs["env"]
+            cwd = Path(kwargs["cwd"]).resolve()
+            assert not Path(env["HOME"]).resolve().is_relative_to(cwd)
+            assert not Path(env["TMPDIR"]).resolve().is_relative_to(cwd)
+            if "--collect-only" in args:
+                return subprocess.CompletedProcess(args, 0, "1 test collected", "")
+            return subprocess.CompletedProcess(args, 0, "1 passed", "")
+        return real_run(args, *positional, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    (tmp_path / "sample.py").write_text("VALUE = 1", encoding="utf-8")
+    passed, output, count = pytest_gate(tmp_path)
+    assert passed
+    assert count == 1
+    assert "1 passed" in output
+
+
+def test_pytest_gate_rejects_empty_collection(tmp_path: Path, monkeypatch) -> None:
+    real_run = subprocess.run
+
+    def fake_run(args, *positional, **kwargs):
+        if args[:3] == [sys.executable, "-m", "pytest"]:
+            assert set(kwargs["env"]).issubset({
+                "PATH", "HOME", "TMPDIR", "TEMP", "TMP", "LANG", "LC_ALL",
+                "PYTHONDONTWRITEBYTECODE",
+            })
+            return subprocess.CompletedProcess(args, 5, "no tests ran", "")
+        return real_run(args, *positional, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    (tmp_path / "sample.py").write_text("VALUE = 1\n", encoding="utf-8")
+    passed, output, count = pytest_gate(tmp_path)
+    assert not passed
+    assert count == 0
+    assert "TEST_COLLECTION_FAILED" in output
