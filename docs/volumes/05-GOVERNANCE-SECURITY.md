@@ -70,6 +70,12 @@ Do not enable them based on merged code alone. The handoff requires exact-head C
 | Failure record vs remediation status | Issue closure, fix PR, later verification | Preserve occurrence history; close only after post-merge verification. |
 | Historical policy vs current policy | Pasted plans and older security checklists | Keep history; current policy/code and signed owner decision control. |
 
+### Capital/advisory duplicate and conflict entries
+
+- AI disclosure versus licensed service: a disclaimer does not authorize legal representation, regulated brokerage, CPA/audit work, clinical treatment or accredited credential issuance.
+- Applicant consent versus profile availability: only explicitly consented fields may influence funding fit; data availability is not consent.
+- Training candidate versus rights-cleared content: repository provenance alone is not a training or commercial-use license.
+
 ## Audit rules
 
 - Keep security incidents and failure labels append-only where the system contract requires.
