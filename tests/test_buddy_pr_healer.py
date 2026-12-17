@@ -133,7 +133,7 @@ def test_healer_does_not_select_its_own_pr_or_generated_repair_pr() -> None:
 def test_list_broken_includes_green_prs_that_are_behind_main(monkeypatch) -> None:
     sha = "a" * 40
     responses = {
-        "/pulls?state=open&per_page=80&sort=updated&direction=asc": [{"number": 123}],
+        "/pulls?state=open&per_page=50&sort=updated&direction=asc": [{"number": 123}],
         "/branches/main": {"commit": {"sha": "b" * 40}},
         "/pulls/123": {
             "title": "Feature PR",
@@ -146,7 +146,7 @@ def test_list_broken_includes_green_prs_that_are_behind_main(monkeypatch) -> Non
         f"/compare/main...{sha}": {"behind_by": 7},
     }
     monkeypatch.setattr(buddy_pr_healer, "api", lambda path, *args, **kwargs: responses[path])
-    result = buddy_pr_healer.list_broken(80)
+    result = buddy_pr_healer.list_broken(50)
     assert len(result) == 1
     assert result[0]["behind_main_by"] == 7
     assert result[0]["reconcile_base"] == "main"
