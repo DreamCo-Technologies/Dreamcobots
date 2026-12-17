@@ -13,6 +13,18 @@ from urllib.parse import parse_qs, urlparse
 
 # Only aggregators whose records can be cross-checked against official source
 # references are accepted. Additions require code review and source verification.
+OFFICIAL_PROVIDER_DOMAINS = {
+    "open-meteo": "open-meteo.com", "aws": "aws.amazon.com", "google-cloud": "cloud.google.com",
+    "microsoft-azure": "azure.microsoft.com", "cloudflare": "cloudflare.com", "confluent": "confluent.io",
+    "pinecone": "pinecone.io", "algolia": "algolia.com", "elevenlabs": "elevenlabs.io",
+    "jetbrains": "jetbrains.com", "twilio": "twilio.com", "sovereign-tech-fund": "sovereign.tech",
+    "nlnet": "nlnet.nl", "numfocus": "numfocus.org", "openssf": "openssf.org",
+    "world-bank": "worldbank.org", "imf": "imf.org", "who": "who.int",
+    "fred": "stlouisfed.org", "rest-countries": "restcountries.com", "coingecko": "coingecko.com",
+    "mapbox": "mapbox.com", "unsplash": "unsplash.com", "tmdb": "themoviedb.org",
+    "jsonplaceholder": "jsonplaceholder.typicode.com", "grants-gov": "grants.gov",
+    "sam-gov": "sam.gov", "usajobs": "usajobs.gov",
+}
 TRUSTED_AGGREGATOR_DOMAINS = frozenset({
     "grants.gov", "sam.gov", "usajobs.gov", "europa.eu",
 })
@@ -81,12 +93,17 @@ def validate_free_resource(resource: dict[str, Any]) -> list[str]:
     host = _host(resource.get("official_url"))
     if host is None:
         errors.append("official_url must be a canonical HTTPS URL, not a shortener or redirect")
+    provider_id = resource.get("provider_id")
     official_domain = resource.get("official_domain")
-    aggregator_domain = resource.get("verified_aggregator_domain")
-    direct_ok = isinstance(official_domain, str) and host is not None and _same_domain(host, official_domain)
-    aggregator_ok = isinstance(aggregator_domain, str) and host is not None and aggregator_domain.lower() in TRUSTED_AGGREGATOR_DOMAINS and _same_domain(host, aggregator_domain)
-    if not (direct_ok or aggregator_ok):
-        errors.append("URL host must match the provider official_domain or an explicitly trusted aggregator domain")
+    expected_domain = OFFICIAL_PROVIDER_DOMAINS.get(provider_id) if isinstance(provider_id, str) else None
+    direct_ok = bool(expected_domain and isinstance(official_domain, str) and official_domain.lower() == expected_domain and host is not None and _same_domain(host, expected_domain))
+    aggregator_url = resource.get("verified_aggregator_url")
+    aggregator_host = _host(aggregator_url) if aggregator_url else None
+    aggregator_ok = bool(direct_ok and aggregator_host and any(_same_domain(aggregator_host, d) for d in TRUSTED_AGGREGATOR_DOMAINS))
+    if not direct_ok:
+        errors.append("provider_id and official_domain must match the reviewed provider-domain registry and official_url host")
+    if resource.get("verified_aggregator_url") and not aggregator_ok:
+        errors.append("verified_aggregator_url must use an explicitly trusted aggregator domain")
     if resource.get("value_type") not in VALID_VALUE_TYPES:
         errors.append("value_type is not supported")
     if not isinstance(resource.get("requires_credit_card"), bool):
@@ -131,10 +148,12 @@ def evaluate_free_resource(resource: dict[str, Any], *, user_eligibility_tags: I
     eligible = bool(required_tags) and required_tags.issubset(eligible_tags)
     cost_valid = isinstance(result.get("requires_credit_card"), bool) and isinstance(result.get("auto_renews_paid"), bool) and isinstance(result.get("shipping_cost_usd"), (int, float)) and not isinstance(result.get("shipping_cost_usd"), bool) and result.get("shipping_cost_usd") == 0
     truly_free = (not errors and cost_valid and result["requires_credit_card"] is False and result["auto_renews_paid"] is False and result["value_type"] in {"ongoing_free_tier", "verified_free_sample", "open_source", "educational_asset", "dataset"})
-    if errors or not fresh:
+    if errors:
         status = "unverified"
     elif deadline_status == "closed":
         status = "closed"
+    elif not fresh:
+        status = "unverified"
     else:
         status = deadline_status
     visible = not errors and fresh and status in {"open", "rolling"} and eligible
@@ -157,8 +176,54 @@ def evaluate_free_resource(resource: dict[str, Any], *, user_eligibility_tags: I
     result["eligibility_match"] = eligible
     result["visible"] = visible
     result["hide_reasons"] = reasons
-    result["verified_source_type"] = "official" if isinstance(result.get("official_domain"), str) and _host(result.get("official_url")) and _same_domain(_host(result.get("official_url")) or "", result["official_domain"]) else ("trusted_aggregator" if result.get("verified_aggregator_domain") in TRUSTED_AGGREGATOR_DOMAINS else "unverified")
+    result["verified_source_type"] = "official" if direct_source_verified(result) else ("trusted_aggregator" if aggregator_source_verified(result) else "unverified")
     return result
+
+
+
+def direct_source_verified(resource: dict[str, Any]) -> bool:
+    provider = resource.get("provider_id")
+    expected = OFFICIAL_PROVIDER_DOMAINS.get(provider) if isinstance(provider, str) else None
+    host = _host(resource.get("official_url"))
+    return bool(expected and resource.get("official_domain") == expected and host and _same_domain(host, expected))
+
+
+def aggregator_source_verified(resource: dict[str, Any]) -> bool:
+    aggregator_host = _host(resource.get("verified_aggregator_url"))
+    return bool(direct_source_verified(resource) and aggregator_host and any(_same_domain(aggregator_host, d) for d in TRUSTED_AGGREGATOR_DOMAINS))
+
+
+def resource_feed_sections(resources: Iterable[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    """Split already evaluated resources into the three user-facing feeds."""
+    sections = {"free_software_api_credits": [], "active_non_dilutive_grants": [], "verified_zero_dollar_samples": []}
+    for item in resources:
+        if not isinstance(item, dict) or not item.get("visible"):
+            continue
+        category = item.get("category")
+        if category in {"free_api", "cloud_credit", "ai_credit", "dataset", "educational_asset", "open_source_grant"}:
+            sections["free_software_api_credits"].append(item)
+        elif category in {"cash_grant", "startup_program"}:
+            sections["active_non_dilutive_grants"].append(item)
+        elif category in {"product_sample", "hardware_kit"} and item.get("is_truly_free"):
+            sections["verified_zero_dollar_samples"].append(item)
+    return sections
+
+
+def enrich_opportunity_with_free_resources(card: dict[str, Any], resources: Iterable[dict[str, Any]], *, user_eligibility_tags: Iterable[str], now: datetime | None = None) -> dict[str, Any]:
+    """Attach eligible no-cost alternatives before a paid stack is selected."""
+    result = deepcopy(card)
+    required = set(result.get("resource_use_case_tags", [])) if isinstance(result.get("resource_use_case_tags"), list) else set()
+    eligible = scout_free_resources([_StaticResourceAdapter(list(resources))], user_eligibility_tags=user_eligibility_tags, now=now)
+    matches = [r for r in eligible if not required or required.intersection(set(r.get("use_case_tags", [])))]
+    result["free_resource_alternatives"] = matches
+    result["free_resource_check_performed"] = True
+    result["paid_stack_selection_deferred"] = bool(matches)
+    return result
+
+
+class _StaticResourceAdapter:
+    def __init__(self, records: list[dict[str, Any]]): self.records = records
+    def discover(self): return self.records
 
 
 def scout_free_resources(adapters: Iterable[Any], *, user_eligibility_tags: Iterable[str], now: datetime | None = None) -> list[dict[str, Any]]:
