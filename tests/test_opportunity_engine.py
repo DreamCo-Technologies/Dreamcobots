@@ -110,6 +110,22 @@ class OpportunityEngineTests(unittest.TestCase):
         self.assertGreaterEqual(score_opportunity(card()), 0)
         self.assertLessEqual(score_opportunity(card()), 100)
 
+    def test_opportunity_evaluation_attaches_only_verified_free_stack_alternatives(self):
+        free_resource = {
+            "resource_id": "open_meteo", "title": "Open-Meteo API", "category": "free_api",
+            "official_url": "https://api.open-meteo.com/v1/forecast", "provider_id": "open-meteo",
+            "official_domain": "open-meteo.com", "resolved_url": "https://api.open-meteo.com/v1/forecast",
+            "http_status": 200, "value_type": "ongoing_free_tier", "requires_credit_card": False,
+            "shipping_cost_usd": 0, "auto_renews_paid": False, "eligibility": ["individual"],
+            "deadline": "rolling", "status": "rolling", "last_checked_at": "2026-12-10T00:00:00Z",
+            "use_case_tags": ["weather", "logistics"],
+        }
+        candidate = card()
+        candidate["resource_use_case_tags"] = ["weather"]
+        result = evaluate_opportunity(candidate, now=datetime(2026, 12, 10, tzinfo=timezone.utc), free_resources=[free_resource], user_eligibility_tags=["individual"])
+        self.assertTrue(result["free_resource_check_performed"])
+        self.assertEqual([x["resource_id"] for x in result["free_resource_alternatives"]], ["open_meteo"])
+
     def test_structure_validation_rejects_vague_or_incomplete_cards(self):
         candidate = card()
         candidate["target_buyer"] = {"role": "small businesses"}
