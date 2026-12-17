@@ -10,7 +10,8 @@
     "supplier_url",
     "retrieved_at",
     "currency",
-    "costs"
+    "costs",
+    "trip_constraints"
   ],
   "properties": {
     "quote_id": {
@@ -64,7 +65,12 @@
         "local_transit",
         "fx_spread",
         "booking_fees",
-        "mandatory_addons"
+        "mandatory_addons",
+        "airport_transfers",
+        "parking",
+        "foreign_transaction_fees",
+        "travel_insurance",
+        "visa_entry_costs"
       ],
       "properties": {
         "base_fare": {
@@ -102,6 +108,91 @@
         "mandatory_addons": {
           "type": "number",
           "minimum": 0
+        },
+        "airport_transfers": {
+          "type": "number",
+          "minimum": 0
+        },
+        "parking": {
+          "type": "number",
+          "minimum": 0
+        },
+        "foreign_transaction_fees": {
+          "type": "number",
+          "minimum": 0
+        },
+        "travel_insurance": {
+          "type": "number",
+          "minimum": 0
+        },
+        "visa_entry_costs": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "trip_constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin",
+        "destination",
+        "departure_date",
+        "service_scope",
+        "cabin_class",
+        "traveler_count"
+      ],
+      "properties": {
+        "origin": {
+          "type": "string",
+          "minLength": 1
+        },
+        "destination": {
+          "type": "string",
+          "minLength": 1
+        },
+        "departure_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "return_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "service_scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cabin_class": {
+          "type": "string",
+          "minLength": 1
+        },
+        "traveler_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "room_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "room_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "flexibility": {
+          "type": [
+            "string",
+            "null"
+          ]
         }
       }
     }
