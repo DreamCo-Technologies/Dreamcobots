@@ -71,27 +71,27 @@ The existing `.github/workflows/documentation-catalog.yml` and `.github/workflow
 
 ## Repository Markdown inventory
 
-The current main tree inspected for this refresh contains **2,014 tracked Markdown files**. The refreshed [category index](MARKDOWN_CATEGORY_INDEX.md) and [machine-readable catalog](KNOWLEDGE_CATALOG.json) were built from the exact recursive Git tree at `0fd272d6ee9d08bebc2bc3f05945186566f76a31`. The older [path catalog](MARKDOWN_DOCUMENTATION_CATALOG.md) remains a historical baseline and is not a current count. The inventory is grouped by these existing top-level locations:
+The current tracked tree contains **2,062 Markdown/MDX files**. The current path-level checklist is [the Markdown requirements audit](../config/markdown-requirements-audit.json), generated from source fingerprint `91218043ee22baf267903f5891c7568a68f23164` (a SHA-1 of sorted path/blob-SHA/size records, not a Git commit). Its status counts are 0 complete, 118 in progress, and 1,944 not started. The linked [category index](MARKDOWN_CATEGORY_INDEX.md) and [knowledge catalog](KNOWLEDGE_CATALOG.json) still describe an older 2,014-file snapshot at `0fd272d6ee9d08bebc2bc3f05945186566f76a31`; they remain historical until regenerated from the current tracked tree.
 
 | Existing location | Files | Main role |
 |---|---:|---|
 | `bots/` | 1,120 | Specialist bot profiles and role descriptions |
-| `docs/` | 545 | Architecture, engineering, operations, governance, product and learning documentation |
+| `docs/` | 589 | Architecture, engineering, operations, governance, product and learning documentation |
 | `study_packs/` | 78 | Structured curricula, lessons, drills and evaluation material |
-| `reports/` | 70 | Audits, status snapshots, evidence and generated reports |
-| `buddy/` | 39 | Buddy runtime, bootcamp, learning, autonomy and specialist subsystems |
+| `reports/` | 72 | Audits, status snapshots, evidence and generated reports |
+| `buddy/` | 40 | Buddy runtime, bootcamp, learning, autonomy and specialist subsystems |
 | `original-bots/` | 21 | Original/legacy bot definitions and system material |
 | `.github/` | 21 | Agent instructions, issue/PR templates and workflow-adjacent guidance |
-| `data/` | 18 | Knowledge, training and dataset documentation |
+| `data/` | 19 | Knowledge, training and dataset documentation |
 | `masterbots/` | 16 | MasterBot division documentation |
 | `.agents/` | 11 | Agent memory/context notes |
 | `media_studio/` | 8 | Media Studio and creator workflows |
 | `stages/` | 6 | Stage-oriented system documentation |
 | `money_os/` | 6 | Money OS documentation |
 | `benchmarks/` | 6 | Benchmark descriptions and evaluation material |
-| Other existing locations | 49 | Root guides, policies, evidence, integrations, schemas and smaller subsystems |
+| Other existing locations | 41 | Root guides, policies, evidence, integrations, schemas and smaller subsystems |
 
-The category table is a snapshot, not a permanent count. The refreshed category index and JSON catalog are the current path-level reference for the inspected source commit. The consolidated core handbook is an additional verbatim compilation of ten owner/engineering source documents; the originals remain unchanged.
+The table above reflects the current requirements-audit group counts. The category index and knowledge catalog remain historical until their owning generator is refreshed; the 2,062-path audit is an inventory, not evidence that every document has been read or implemented. The consolidated core handbook is an additional verbatim compilation of ten owner/engineering source documents; the originals remain unchanged.
 
 ## Existing subcategories inside `docs/`
 
