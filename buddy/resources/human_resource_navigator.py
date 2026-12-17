@@ -411,7 +411,10 @@ def discover_resources(
         "coverage_scope": (
             "US federal, state, territorial, tribal and local curated sources"
             if country == "US"
-            else "Multi-country official directories only; country-specific local services are not established"
+            else (
+                "Multi-country official directories only; country-specific "
+                "local services are not established"
+            )
         ),
         "international_coverage_status": (
             "not_established"
