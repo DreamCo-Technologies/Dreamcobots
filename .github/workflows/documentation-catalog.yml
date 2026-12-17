@@ -2,13 +2,57 @@ name: Repository Documentation Catalog
 
 on:
   pull_request:
+    paths:
+      - "**/*.md"
+      - "**/*.mdx"
+      - "docs/knowledge-base/**"
+      - ".github/workflows/documentation-catalog.yml"
+      - "config/markdown-requirements-audit.json"
+      - "website/data/markdown-requirements-audit.json"
+      - "config/documentation-status-overrides.json"
+      - "command-center/data/documentation-status.json"
+      - "website/data/command-center/documentation-status.json"
+      - "tools/refresh_markdown_requirements_audit.py"
+      - "tools/validate_markdown_requirements_audit.py"
+      - "tools/build_documentation_catalog.py"
+      - "tools/verify_documentation_evidence.py"
+      - "scripts/validate_markdown_knowledge_base.py"
+      - "tests/test_markdown_requirements_audit*.py"
+      - "tests/test_documentation_catalog.py"
+      - "tests/test_documentation_evidence.py"
+      - "tests/test_markdown_knowledge_base*.py"
+      - "tests/test_documentation_catalog_workflow.py"
   push:
     branches: [main]
+    paths:
+      - "**/*.md"
+      - "**/*.mdx"
+      - "docs/knowledge-base/**"
+      - ".github/workflows/documentation-catalog.yml"
+      - "config/markdown-requirements-audit.json"
+      - "website/data/markdown-requirements-audit.json"
+      - "config/documentation-status-overrides.json"
+      - "command-center/data/documentation-status.json"
+      - "website/data/command-center/documentation-status.json"
+      - "tools/refresh_markdown_requirements_audit.py"
+      - "tools/validate_markdown_requirements_audit.py"
+      - "tools/build_documentation_catalog.py"
+      - "tools/verify_documentation_evidence.py"
+      - "scripts/validate_markdown_knowledge_base.py"
+      - "tests/test_markdown_requirements_audit*.py"
+      - "tests/test_documentation_catalog.py"
+      - "tests/test_documentation_evidence.py"
+      - "tests/test_markdown_knowledge_base*.py"
+      - "tests/test_documentation_catalog_workflow.py"
   workflow_dispatch:
 
 permissions:
   actions: read
   contents: read
+
+concurrency:
+  group: documentation-catalog-${{ github.event.pull_request.number || github.ref_name }}-${{ github.event_name }}
+  cancel-in-progress: true
 
 jobs:
   documentation-catalog:
@@ -17,13 +61,29 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - name: Verify lossless Markdown requirements audit coverage
+      - name: Validate governed Markdown knowledge base
         run: |
-          python3 tools/refresh_markdown_requirements_audit.py --check
+          python3 -m unittest tests.test_markdown_knowledge_base tests.test_markdown_knowledge_base_validator tests.test_documentation_catalog_workflow -v
+          python3 scripts/validate_markdown_knowledge_base.py
+      - name: Regenerate Markdown requirements audit snapshot
+        run: python3 tools/refresh_markdown_requirements_audit.py
+      - name: Upload regenerated Markdown requirements audit
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: markdown-requirements-audit-${{ github.run_id }}
+          path: |
+            config/markdown-requirements-audit.json
+            website/data/markdown-requirements-audit.json
+          if-no-files-found: error
+      - name: Require committed Markdown requirements audit snapshot
+        run: |
+          git diff --exit-code -- config/markdown-requirements-audit.json website/data/markdown-requirements-audit.json
           python3 tools/validate_markdown_requirements_audit.py
           python3 -m unittest tests.test_markdown_requirements_audit tests.test_markdown_requirements_audit_refresh
       - name: Test classification and evidence rules
