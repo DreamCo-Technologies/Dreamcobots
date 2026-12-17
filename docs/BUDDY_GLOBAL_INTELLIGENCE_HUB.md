@@ -69,6 +69,7 @@ The router has no anonymous singleton and accepts no owner or tenant identity in
 | GET | `/api/buddy/world/brief?location=...` | Authenticated principal |
 | POST | `/api/buddy/world/travel/plan` | Authenticated principal; itinerary stored under principal |
 | GET | `/api/buddy/world/travel/{trip_id}` | Authenticated owner; decrypts only the caller's saved itinerary |
+| DELETE | `/api/buddy/world/travel/{trip_id}` | Authenticated owner; deletes only the caller's saved itinerary |
 | POST | `/api/buddy/world/circle` | Creates circle owned by principal |
 | POST | `/api/buddy/world/circle/{circle_id}/invites` | Circle owner |
 | POST | `/api/buddy/world/circle/{circle_id}/members/{member_id}/consent` | Invited member only |
