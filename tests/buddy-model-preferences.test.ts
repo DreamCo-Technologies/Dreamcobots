@@ -15,7 +15,7 @@ test("model preferences default to low-cost automatic routing without authorizin
 });
 
 test("users can select all supported routing strategies and preference dimensions", () => {
-  for (const strategy of ["auto", "open_weight", "frontier", "buddy", "custom", "council"] as const) {
+  for (const strategy of ["auto", "open_source", "open_weight", "frontier", "buddy", "custom", "council"] as const) {
     const parsed = buddyModelPreferencesSchema.parse({
       strategy,
       preferredProviders: ["Ollama", "Mistral"],
