@@ -182,3 +182,28 @@ def test_legal_aid_routes_to_national_and_wisconsin_official_directories():
     assert "lsc-legal-aid-directory" in source_ids
     assert "wi-courts-self-help-center" in source_ids
     assert "wi-law-library-legal-assistance" in source_ids
+
+
+
+def test_non_us_discovery_only_returns_multicountry_sources():
+    result = discover_resources(
+        need="small business funding",
+        country_code="CA",
+    )
+    assert result["country_code"] == "CA"
+    assert result["local_211_handoff_required"] is False
+    assert result["discovery_adapters"] == []
+    assert (
+        result["international_coverage_status"]
+        == "multi_country_sources_only_country_specific_coverage_not_established"
+    )
+    assert result["matched_sources"]
+    assert all(
+        row.get("country_code") == "CA"
+        or row.get("jurisdiction_id") == "MULTI"
+        or "MULTI" in row.get("jurisdiction_ids", [])
+        for row in result["matched_sources"]
+    )
+    source_ids = {row["source_id"] for row in result["matched_sources"]}
+    assert "sba-funding" not in source_ids
+    assert "wedc-small-business" not in source_ids
