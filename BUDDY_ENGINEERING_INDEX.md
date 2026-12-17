@@ -6,6 +6,8 @@
 ## Documentation discovery and retrieval
 
 - Human/category landing page: `docs/knowledge/README.md`.
+- Data-science quality contract: `docs/DATA_SCIENCE_PRODUCTION_CONTRACT.md`.
+- Deterministic observation-quality implementation: `buddy/world/data_quality.py` with offline tests in `tests/test_buddy_world_data_quality.py`.
 - Complete tracked Markdown category index: `docs/MARKDOWN_CATEGORY_INDEX.md`.
 - Machine-readable path/title/category catalog: `docs/KNOWLEDGE_CATALOG.json`.
 - Buddy/DreamSearch Markdown records: `config/generated/markdown_documentation_search.json`.
