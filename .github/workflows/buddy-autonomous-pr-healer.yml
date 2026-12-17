@@ -3,6 +3,8 @@ name: Buddy Autonomous PR Healer and Repair Distiller
 on:
   schedule:
     - cron: "0 */4 * * *"
+  check_suite:
+    types: [completed]
   workflow_dispatch:
     inputs:
       max_prs:
@@ -23,6 +25,7 @@ permissions:
 
 jobs:
   batch-heal:
+    if: github.event_name != 'check_suite' || github.event.check_suite.conclusion == 'failure'
     runs-on: ubuntu-latest
     timeout-minutes: 330
     permissions:
