@@ -30,7 +30,7 @@ inference around the existing DreamCo governed runtime.
 - Local model URLs must be HTTP loopback addresses. This router never routes to paid providers and never falls back to the internet.
 - Desktop actions default to dry-run. Coordinates are valid only for the last observed active window. Focus changes invalidate the plan. Every non-dry-run action is delegated to the canonical `MasterFrontierEngine`; a boolean supplied by a caller is never treated as approval.
 - Screen frames are passed to a deep planner only when a trusted host-supplied attestation verifier validates the actual local planner process/endpoint. A caller-supplied boolean is not accepted as local-runtime proof. Remote vision planning is blocked by default.
-- Verified desktop trajectories reuse `buddy.learning.engineering_action_trace`; they are recorded only after explicit learning opt-in, a signed execution receipt, permission/rights/privacy review, an independent holdout ID and a correct independent reviewer label. Screenshots and typed text are not stored. Recording is separate from dataset export and weight training.
+- Verified desktop trajectories reuse `buddy.learning.engineering_action_trace`; they are recorded only after explicit learning opt-in, a signed execution receipt, a trusted host evidence verifier, permission/rights/privacy review, an independent holdout ID and a correct independent reviewer label. Screenshots and typed text are not stored. Recording is separate from dataset export and weight training.
 - Emergency interruption is cooperative inside the Python process. The native host must additionally bind an OS-level stop hotkey and ensure the capture/action loop honors it.
 
 ## Worker lifecycle and cancellation semantics
