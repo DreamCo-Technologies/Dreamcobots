@@ -761,6 +761,119 @@
     });
   }
 
+  function appendInlineMarkdown(parent, value) {
+    const pattern = /(\`[^\`]+\`|\*\*[^*]+\*\*|\*[^*]+\*)/g;
+    let offset = 0;
+    for (const match of value.matchAll(pattern)) {
+      const index = match.index || 0;
+      if (index > offset) parent.append(document.createTextNode(value.slice(offset, index)));
+      const token = match[0];
+      let node;
+      if (token.startsWith('\`')) {
+        node = document.createElement('code');
+        node.textContent = token.slice(1, -1);
+      } else if (token.startsWith('**')) {
+        node = document.createElement('strong');
+        node.textContent = token.slice(2, -2);
+      } else {
+        node = document.createElement('em');
+        node.textContent = token.slice(1, -1);
+      }
+      parent.append(node);
+      offset = index + token.length;
+    }
+    if (offset < value.length) parent.append(document.createTextNode(value.slice(offset)));
+  }
+
+  function renderSafeMarkdown(container, markdown) {
+    container.replaceChildren();
+    const lines = String(markdown || '').split(/\r?\n/);
+    let paragraph = [];
+    let list = null;
+    let codeLines = null;
+    let codeLanguage = '';
+
+    const flushParagraph = () => {
+      if (!paragraph.length) return;
+      const p = document.createElement('p');
+      appendInlineMarkdown(p, paragraph.join(' '));
+      container.append(p);
+      paragraph = [];
+    };
+    const flushList = () => {
+      if (list) container.append(list);
+      list = null;
+    };
+    const flushCode = () => {
+      if (!codeLines) return;
+      const pre = document.createElement('pre');
+      const code = document.createElement('code');
+      if (codeLanguage) code.className = 'language-' + codeLanguage.replace(/[^a-z0-9_-]/gi, '');
+      code.textContent = codeLines.join('\n');
+      pre.append(code);
+      container.append(pre);
+      codeLines = null;
+      codeLanguage = '';
+    };
+
+    for (const line of lines) {
+      const fence = line.match(/^\s*```([a-z0-9_-]*)\s*$/i);
+      if (fence) {
+        flushParagraph();
+        flushList();
+        if (codeLines) flushCode();
+        else { codeLines = []; codeLanguage = fence[1] || ''; }
+        continue;
+      }
+      if (codeLines) { codeLines.push(line); continue; }
+      const heading = line.match(/^(#{1,3})\s+(.+)$/);
+      if (heading) {
+        flushParagraph(); flushList();
+        const h = document.createElement('h' + Math.min(4, heading[1].length + 1));
+        appendInlineMarkdown(h, heading[2]);
+        container.append(h);
+        continue;
+      }
+      const bullet = line.match(/^\s*[-*]\s+(.+)$/);
+      const ordered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+      if (bullet || ordered) {
+        flushParagraph();
+        const tag = bullet ? 'ul' : 'ol';
+        if (!list || list.tagName.toLowerCase() !== tag) { flushList(); list = document.createElement(tag); }
+        const li = document.createElement('li');
+        appendInlineMarkdown(li, (bullet || ordered)[1]);
+        list.append(li);
+        continue;
+      }
+      if (!line.trim()) { flushParagraph(); flushList(); continue; }
+      flushList();
+      paragraph.push(line.trim());
+    }
+    flushParagraph();
+    flushList();
+    if (codeLines) flushCode();
+  }
+
+  function addAssistantMarkdownMessage(markdown) {
+    const row = document.createElement('article');
+    row.className = 'buddy-chat-row assistant';
+    const avatar = document.createElement('img');
+    avatar.className = 'buddy-chat-avatar';
+    avatar.src = 'assets/images/buddy-icon-192.png';
+    avatar.alt = 'Buddy';
+    const bubble = document.createElement('div');
+    bubble.className = 'buddy-chat-bubble';
+    const heading = document.createElement('strong');
+    heading.textContent = 'Buddy';
+    const content = document.createElement('div');
+    content.className = 'buddy-chat-stream-content';
+    renderSafeMarkdown(content, markdown);
+    bubble.append(heading, content);
+    row.append(avatar, bubble);
+    thread.append(row);
+    return row;
+  }
+
   function addAssistantNotice(message) {
     const row = document.createElement('article');
     row.className = 'buddy-chat-row assistant';
@@ -801,6 +914,7 @@
     return {
       append(delta) { content.textContent += delta; },
       getText() { return content.textContent; },
+      finish() { renderSafeMarkdown(content, content.textContent); },
       remove() { row.remove(); },
     };
   }
@@ -904,6 +1018,7 @@
       message.remove();
       throw new Error('Buddy stream ended without a completed assistant message.');
     }
+    message.finish();
     return receipt;
   }
 
@@ -933,7 +1048,7 @@
       welcome.hidden = true;
       payload.messages.forEach((item) => {
         if (item.role === 'user') addUserMessage(item.content);
-        else if (item.role === 'assistant') addAssistantNotice(item.content);
+        else if (item.role === 'assistant') addAssistantMarkdownMessage(item.content);
       });
       routeStatus.textContent = 'Conversation restored from your authenticated Buddy account.';
     } catch (_) {
