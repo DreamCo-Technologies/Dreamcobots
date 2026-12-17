@@ -391,7 +391,14 @@ def enrich_opportunity_with_free_resources(card: dict[str, Any], resources: Iter
     matches = [r for r in eligible if not required or required.intersection(set(r.get("use_case_tags", [])))]
     result["free_resource_alternatives"] = matches
     result["free_resource_check_performed"] = True
-    result["paid_stack_selection_deferred"] = bool(matches)
+    result["paid_stack_selection_deferred"] = True
+    result["fulfillment_stack_decision"] = {
+        "strategy": "verified_free_first" if matches else "no_verified_free_match",
+        "selected_free_resource_ids": [item["resource_id"] for item in matches],
+        "paid_options_evaluated": False,
+        "paid_spend_authorized": False,
+        "requires_human_review_for_paid_alternatives": not bool(matches),
+    }
     return result
 
 
