@@ -230,11 +230,12 @@ class DurableTaskQueue:
             db.commit()
 
     def cancel(self, task_id: str, *, owner_id: str) -> None:
+        """Cancel work before claim; running handlers require cooperative cancellation."""
         now = time.time()
         with closing(self._connect()) as db:
             cur = db.execute("""
                 UPDATE buddy_tasks SET status='cancelled',worker_id=NULL,lease_until=NULL,updated_at=?
-                WHERE task_id=? AND owner_id=? AND status IN ('queued','awaiting_approval','running')
+                WHERE task_id=? AND owner_id=? AND status IN ('queued','awaiting_approval')
             """, (now, task_id, owner_id))
             if cur.rowcount != 1:
                 raise TaskBlocked("task_not_cancellable_or_wrong_owner")
