@@ -10,9 +10,9 @@
 | 2 | `docs/NOTES_ORGANIZATION.md` | `297360fad502e48c1a106586c1cb273b5673475e` | 4057 |
 | 3 | `docs/REPOSITORY_DOCUMENTATION_STATUS_STANDARD.md` | `cc25567e8b29785ce9ae5f393ead13f5532e019b` | 1874 |
 | 4 | `docs/MARKDOWN_PRESERVATION_AND_STATUS_RULES.md` | `4a9c031a092b55befd324179c2e0bc31b6f96191` | 3359 |
-| 5 | `docs/REPOSITORY_OWNER_GUIDE.md` | `c5a0214655c4d6748e9a9c920d0ad186a11d45cb` | 11694 |
+| 5 | `REPOSITORY_OWNER_GUIDE.md` | `c5a0214655c4d6748e9a9c920d0ad186a11d45cb` | 11694 |
 | 6 | `docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md` | `bbd6d51a299685917c921fb5b0fe2180c0b24b1a` | 15914 |
-| 7 | `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md` | `684e283eacdbcfbe2bd1963bd2c4728e425a1909` | 6446 |
+| 7 | `architecture/CANONICAL_120_MODEL_FLEET_45038208.md` | `684e283eacdbcfbe2bd1963bd2c4728e425a1909` | 6446 |
 | 8 | `docs/engineering/BUDDY_CREATOR_RELEASE_GATES.md` | `6436842138f92b9efcd42e72e8d699c16d834ce8` | 3143 |
 | 9 | `docs/MARKDOWN_TO_CODE_TRACEABILITY_INVENTORY.md` | `5e0a3cf12d7eca4a159ae18d41817208bea49d0e` | 20257 |
 
@@ -342,7 +342,7 @@ This catalog does not claim that all 2,004 documents have been read, that every 
 
 ---
 
-# Source 5: `docs/REPOSITORY_OWNER_GUIDE.md`
+# Source 5: `REPOSITORY_OWNER_GUIDE.md`
 
 > Original source blob: `c5a0214655c4d6748e9a9c920d0ad186a11d45cb`
 
@@ -498,7 +498,7 @@ Canonical sources:
 - config/buddy-division-masterbot-learning-paths.json
 - config/buddy-bootcamp-curriculum-v1.json
 - config/divisions/ (canonical domain mission/profile files when present)
-- docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md
+- architecture/CANONICAL_120_MODEL_FLEET_45038208.md
 
 ## 120-target training readiness and execution boundary
 
@@ -628,7 +628,7 @@ The full-weight training task is separately blocked until every required authori
 
 ---
 
-# Source 7: `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`
+# Source 7: `architecture/CANONICAL_120_MODEL_FLEET_45038208.md`
 
 > Original source blob: `684e283eacdbcfbe2bd1963bd2c4728e425a1909`
 
@@ -940,7 +940,7 @@ This is a targeted review of PRs directly affecting Markdown governance, Buddy, 
 
 # DreamCo Empire OS
 
-> **Status: historical architecture snapshot — reconciliation required.** Preserve this document for its original product and implementation context, but do not treat its bot/division/provider counts, “full autonomy” wording, named integrations, API inventory, database-table count, or deployment claims as current verified facts. This file contains multiple incompatible historical bot totals internally and predates the current evidence-first governance and the owner-approved 120-independent-model target. For current architectural boundaries, start with [ARCHITECTURE.md](ARCHITECTURE.md), [Repository Status and Testing Guide](docs/REPOSITORY_STATUS_AND_TESTING_GUIDE.md), and the [canonical 120-model fleet contract](docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md). Reconcile individual claims against current source, tests, runtime receipts, and exact commit SHAs before reusing them.
+> **Status: historical architecture snapshot — reconciliation required.** Preserve this document for its original product and implementation context, but do not treat its bot/division/provider counts, “full autonomy” wording, named integrations, API inventory, database-table count, or deployment claims as current verified facts. This file contains multiple incompatible historical bot totals internally and predates the current evidence-first governance and the owner-approved 120-independent-model target. For current architectural boundaries, start with [ARCHITECTURE.md](ARCHITECTURE.md), [Repository Status and Testing Guide](REPOSITORY_STATUS_AND_TESTING_GUIDE.md), and the [canonical 120-model fleet contract](architecture/CANONICAL_120_MODEL_FLEET_45038208.md). Reconcile individual claims against current source, tests, runtime receipts, and exact commit SHAs before reusing them.
 
 
 ## Overview
@@ -1075,7 +1075,7 @@ Before any implementation or readiness claim, read `docs/PRODUCTION_READY_DEFINI
 
 - Treat the canonical registry and approved taxonomy crosswalk as the authority. The current 55-domain-route versus 65-MasterBot-lane distinction must be reconciled by its owner; do not silently relabel or fabricate 65 division records.
 - For the requested curriculum milestone, validate 65 approved division records, four canonical bot assignments per division, and goals/course Markdown for every division and bot (260 assignments total).
-- Follow APR-020: 120 independent full-weight models (65 MasterBots plus 55 domain-specialist models), exactly 45,038,208 measured trainable parameters each. Domain-to-MasterBot mappings never merge model identities, weights, tokenizers, datasets, optimizer state, checkpoints, run IDs, or evaluation lineage. Never substitute a shared backbone or adapter-only model; see `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+- Follow APR-020: 120 independent full-weight models (65 MasterBots plus 55 domain-specialist models), exactly 45,038,208 measured trainable parameters each. Domain-to-MasterBot mappings never merge model identities, weights, tokenizers, datasets, optimizer state, checkpoints, run IDs, or evaluation lineage. Never substitute a shared backbone or adapter-only model; see `architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
 - Map existing goals into G0–G6 without discarding domain outcomes: G0 orientation/prerequisites; G1 foundations; G2 guided practice; G3 independent execution; G4 integrated projects; G5 specialization/optimization; G6 mastery/teach-back/independent assessment.
 - Never describe docs, curriculum, generated catalogs, mocks, plans, or green static CI as proof of real datasets, trained weights, continuous training, model mastery, live integrations, or deployed services.
 - Use precise lifecycle labels: Planned, Documented, Implemented, Repository-tested, Sandbox-tested, Integration-tested, Live-verified, Production-ready. State the exact scope and evidence.
@@ -1120,7 +1120,7 @@ Keep external network access, paid services, real outreach, publishing, account 
 
 For CI/debugging tasks, use the repository custom agent `.github/agents/buddy-debugger.agent.md` when available. Preserve the failing command, root cause, focused fix, verification evidence, and residual risk in the task/PR summary.
 
-- Model-factory and Bootcamp changes must target 120 independently trained models: 65 MasterBots plus all 55 domain profiles, each with exactly 45,038,208 measured trainable parameters. Do not treat domain profiles as routing-only labels or merge same-name domain and MasterBot models. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+- Model-factory and Bootcamp changes must target 120 independently trained models: 65 MasterBots plus all 55 domain profiles, each with exactly 45,038,208 measured trainable parameters. Do not treat domain profiles as routing-only labels or merge same-name domain and MasterBot models. See `architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
 
 
 
@@ -1190,7 +1190,7 @@ Read `AGENTS.md` and `docs/PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.
 - Do not call curriculum documentation readiness proof of real datasets, trained model weights, continuous training, model mastery, live integrations or deployment.
 - For curriculum work, preserve the canonical 55-domain-route/65-MasterBot-lane distinction until the registry owner approves a reconciled taxonomy; never invent or duplicate IDs.
 - Map existing goals to the shared G0–G6 ladder without losing division-specific learning outcomes.
-- Model-foundry changes must implement APR-020: 120 independent, fully trainable models (65 MasterBots plus 55 domain profiles), each with exactly 45,038,208 measured parameters. Shared infrastructure is allowed; shared trainable weights, optimizer state, checkpoints, or adapter-only substitutes are not. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+- Model-foundry changes must implement APR-020: 120 independent, fully trainable models (65 MasterBots plus 55 domain profiles), each with exactly 45,038,208 measured parameters. Shared infrastructure is allowed; shared trainable weights, optimizer state, checkpoints, or adapter-only substitutes are not. See `architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
 - Keep consequential external actions behind approval gates.
 - Prefer shared infrastructure improvements over copying the same fix into many bots.
 - Add regression coverage when fixing a real bug.
@@ -1213,7 +1213,7 @@ Open the failed run, inspect its logs/artifacts, then use **Agents → Buddy Deb
 
 # Start here
 
-[What the repository has and what needs setup](docs/REPOSITORY_OWNER_GUIDE.md) · [All website pages](https://dreamco-technologies.github.io/Dreamcobots/repository-guide.html)
+[What the repository has and what needs setup](REPOSITORY_OWNER_GUIDE.md) · [All website pages](https://dreamco-technologies.github.io/Dreamcobots/repository-guide.html)
 
 **Buddy is the easy way to use this GitHub project.**
 
@@ -1221,8 +1221,8 @@ You can talk in normal words. Buddy translates.
 
 ## Go next
 
-1. [Easy words](buddy/easy_github/WORDS.md) — issue, pull request, CI → ticket, change request, robot check
-2. [Say this](buddy/easy_github/SAY_THIS.md) — copy-paste sentences
+1. [Easy words](../buddy/easy_github/WORDS.md) — issue, pull request, CI → ticket, change request, robot check
+2. [Say this](../buddy/easy_github/SAY_THIS.md) — copy-paste sentences
 3. [Map](buddy/easy_github/MAP.md) — rooms of the house
 4. [Easy GitHub tool](buddy/easy_github/buddy_easy_github.py)
 
