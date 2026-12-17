@@ -1,0 +1,41 @@
+.bis-shell{max-width:1440px;margin:0 auto;padding:28px 22px 64px}
+.bis-hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.65fr);gap:18px;align-items:stretch;margin:22px 0}
+.bis-panel{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px}
+.bis-eyebrow{font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;color:var(--primary2);font-weight:700}
+.bis-hero h1{font-size:clamp(2rem,4vw,3.3rem);margin:8px 0 12px}
+.bis-hero p{max-width:780px;color:var(--text2)}
+.bis-truth{border-color:rgba(245,158,11,.35);background:linear-gradient(145deg,rgba(245,158,11,.09),var(--card))}
+.bis-truth strong{color:#fbbf24}
+.bis-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bis-metric{padding:14px;border:1px solid var(--border);border-radius:13px;background:var(--card2)}
+.bis-metric strong{display:block;font-size:1.7rem;color:var(--text)}
+.bis-metric span{font-size:.75rem;color:var(--text2)}
+.bis-toolbar{display:grid;grid-template-columns:minmax(220px,1.5fr) repeat(2,minmax(160px,.7fr));gap:10px;margin:18px 0}
+.bis-toolbar input,.bis-toolbar select,.bis-brief textarea{width:100%;padding:12px 14px;border-radius:11px;background:var(--bg2);border:1px solid var(--border2);color:var(--text);font:inherit}
+.bis-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,.75fr);gap:16px;align-items:start}
+.bis-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bis-card{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--border);border-radius:15px;background:var(--card);min-width:0}
+.bis-card-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.bis-card h3{font-size:1rem;line-height:1.35}
+.bis-card p{font-size:.85rem;color:var(--text2)}
+.bis-pill{display:inline-flex;align-items:center;border:1px solid var(--border2);border-radius:999px;padding:4px 8px;font-size:.68rem;color:var(--text2);white-space:nowrap}
+.bis-pill.pending{border-color:rgba(245,158,11,.4);color:#fbbf24}
+.bis-card button,.bis-detail button{align-self:flex-start;border:1px solid var(--border2);border-radius:10px;background:var(--card2);color:var(--text);padding:9px 12px;font:inherit;font-size:.8rem;cursor:pointer}
+.bis-card button:hover,.bis-detail button:hover{border-color:var(--primary);background:rgba(79,142,247,.13)}
+.bis-detail{position:sticky;top:88px}
+.bis-detail h2{font-size:1.35rem;margin:6px 0 8px}
+.bis-detail h3{font-size:.95rem;margin:18px 0 7px}
+.bis-detail p,.bis-detail li{font-size:.83rem;color:var(--text2);overflow-wrap:anywhere}
+.bis-detail ul{padding-left:19px}
+.bis-detail code{overflow-wrap:anywhere}
+.bis-detail .bis-safety{padding:12px;border-radius:12px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.24);margin-top:12px}
+.bis-brief{display:grid;gap:10px;margin-top:18px}
+.bis-brief textarea{min-height:100px;resize:vertical}
+.bis-brief button{justify-self:start}
+.bis-status{min-height:1.4em;font-size:.78rem;color:var(--text2)}
+.bis-empty{grid-column:1/-1;padding:26px;border:1px dashed var(--border2);border-radius:14px;color:var(--text2);text-align:center}
+.bis-footnote{font-size:.76rem;color:var(--text3);margin-top:16px}
+@media(max-width:900px){.bis-hero,.bis-layout{grid-template-columns:1fr}.bis-detail{position:static}.bis-toolbar{grid-template-columns:1fr 1fr}.bis-toolbar input{grid-column:1/-1}}
+@media(max-width:560px){.bis-shell{padding:18px 14px 44px}.bis-grid,.bis-toolbar{grid-template-columns:1fr}.bis-toolbar input{grid-column:auto}.bis-metrics{gap:7px}.bis-metric{padding:10px}.bis-metric strong{font-size:1.35rem}}
+
+.bis-shell .hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
