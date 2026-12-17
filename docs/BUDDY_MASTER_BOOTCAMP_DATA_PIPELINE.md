@@ -53,3 +53,12 @@ analysis, PII/secret scanning, target coverage, and train/validation/test
 partitioning as incomplete until those checks are implemented and evidenced.
 Legal records additionally require ISO `verified_as_of` and `review_due_at`
 dates in the source registry; overdue or undated legal records are quarantined.
+
+
+## Global intelligence source handling
+When the global hub module is present, the compiler extracts only its static
+official-resource directory and World Bank indicator catalog. It never calls
+geocoding, Overpass, World Bank, travel, or other live endpoints during an
+offline build. Live observations require separate timestamped source records
+and freshness checks; a directory URL is not proof of eligibility or current
+funding availability.
