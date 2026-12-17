@@ -54,7 +54,8 @@ def handle(payload: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(records, list) or not isinstance(tags, list):
             return {"ok": False, "error": "resources and user_eligibility_tags must be arrays"}
         now = datetime.now(timezone.utc)
-        evaluated = [evaluate_free_resource(item, user_eligibility_tags=tags, now=now) for item in records if isinstance(item, dict)]
+        commercial_required = os.environ.get("MONEY_OS_COMMERCIAL_USE_REQUIRED", "true").lower() == "true"
+        evaluated = [evaluate_free_resource(item, user_eligibility_tags=tags, now=now, commercial_use_required=commercial_required) for item in records if isinstance(item, dict)]
         return {"ok": True, "resources": evaluated, "sections": resource_feed_sections(evaluated)}
     if operation == "compare_travel_quotes":
         quotes = payload.get("quotes")
