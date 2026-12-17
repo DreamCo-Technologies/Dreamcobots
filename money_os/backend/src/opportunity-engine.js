@@ -102,7 +102,9 @@ async function fetchSource(source, env, fetchImpl) {
   if (source.type === 'grants_gov' && payload?.errorcode != null && Number(payload.errorcode) !== 0) throw new Error('Grants.gov search API reported an error');
   if (source.type === 'sam_gov') return itemsFrom(payload, source.items_path || 'opportunitiesData').map(x => normalize({ id: x.noticeId || x.solicitationNumber, title: x.title, description: x.description, url: x.uiLink || x.additionalInfoLink, published_at: x.postedDate, category: 'federal_contract', location: x.placeOfPerformance?.city?.name || x.placeOfPerformance?.state?.name }, source)).filter(Boolean);
   if (source.type === 'grants_gov') {
-    const hits = itemsFrom(payload, source.items_path || 'data.oppHits').slice(0, Math.min(50, source.detail_limit || 20));
+    const hits = itemsFrom(payload, source.items_path || 'data.oppHits')
+      .filter(hit => Number.isSafeInteger(Number(hit?.id)) && Number(hit.id) > 0)
+      .slice(0, Math.min(50, source.detail_limit || 20));
     const eligibilityMap = {
       '00': 'state_government', '01': 'county_government', '02': 'local_government',
       '04': 'special_district', '05': 'school_district', '06': 'public_higher_education',
