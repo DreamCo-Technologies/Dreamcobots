@@ -415,12 +415,12 @@ def strip_process_secrets() -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--limit", type=int, default=80)
+    parser.add_argument("--limit", type=int, default=50)
     parser.add_argument("--repo-root", type=Path, default=ROOT)
     parser.add_argument("--max-seconds", type=int, default=16200)
     args = parser.parse_args()
-    if not 1 <= args.limit <= 80:
-        parser.error("--limit must be between 1 and 80")
+    if not 1 <= args.limit <= 50:
+        parser.error("--limit must be between 1 and 50")
     if args.max_seconds < 60:
         parser.error("--max-seconds must be at least 60")
     if not TOKEN:
