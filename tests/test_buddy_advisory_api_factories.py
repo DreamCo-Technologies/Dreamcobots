@@ -213,6 +213,12 @@ def test_global_funding_discovery_combines_local_and_global_official_directories
     payload = response.json()
     assert payload["location"]["jurisdiction_id"] == "US-WI-ROCK-JANESVILLE"
     assert payload["local_official_resource_discovery"]["no_application_submitted"]
+    local_source_ids = {
+        row["source_id"]
+        for row in payload["local_official_resource_discovery"]["matched_sources"]
+    }
+    assert "wedc-small-business" in local_source_ids
+    assert "wi-rock-community-funding" in local_source_ids
     assert payload["global_funding_directories"]["funding_verified"] is False
     assert payload["eligibility_determined"] is False
     categories = payload["global_funding_directories"]["categories"]
