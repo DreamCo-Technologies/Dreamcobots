@@ -261,10 +261,16 @@ app.post('/api/run', requireApiAuth, rateLimit, async (_req, res, next) => {
   } catch (error) { next(error); }
 });
 
-app.get('/api/resources', requireApiAuth, rateLimit, async (req, res, next) => {
+app.get('/api/resources', requireApiAuth, rateLimit, async (_req, res, next) => {
   try {
-    const result = await runOpportunityBridge({ operation: 'evaluate_resources' });
-    res.json({ ...result, source_data_class: 'reviewed_registry_only', eligibility_context: 'server_configured_single_tenant', eligibility_configured: Boolean(process.env.MONEY_OS_VERIFIED_ELIGIBILITY_TAGS), last_refresh: state.lastWorkerRun });
+    let resources = [];
+    try {
+      const stored = JSON.parse(await readFile(join(DATA_DIR, 'free_resources.json'), 'utf8'));
+      resources = Array.isArray(stored.resources) ? stored.resources : [];
+    } catch (error) { if (error.code !== 'ENOENT') throw error; }
+    const tags = (process.env.MONEY_OS_VERIFIED_ELIGIBILITY_TAGS || '').split(',').map(x => x.trim()).filter(Boolean);
+    const result = await runOpportunityBridge({ operation: 'evaluate_resources', resources, user_eligibility_tags: tags });
+    res.json({ ...result, source_data_class: 'reviewed_registry_only', eligibility_context: 'server_configured_single_tenant', eligibility_configured: tags.length > 0, commercial_use_required: process.env.MONEY_OS_COMMERCIAL_USE_REQUIRED === 'true', last_refresh: state.lastWorkerRun });
   } catch (error) { next(error); }
 });
 
