@@ -3222,7 +3222,7 @@ export async function registerRoutes(
 
       const abortController = new AbortController();
       const abortOnDisconnect = () => {
-        if (!res.writableEnded && !res.destroyed) abortController.abort();
+        if (!res.writableEnded) abortController.abort();
       };
       res.on("close", abortOnDisconnect);
       try {
