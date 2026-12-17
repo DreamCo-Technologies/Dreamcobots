@@ -203,7 +203,7 @@ def compile_families(
             previous_receipt = json.loads(previous_receipt_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
             raise ValueError("existing compile receipt is unreadable; refusing unsafe cleanup") from exc
-        if previous_receipt.get("schema") != "dreamco.dataset_family_compile_receipt.v1" or not isinstance(previous_receipt.get("output_datasets"), list):
+        if not isinstance(previous_receipt, dict) or previous_receipt.get("schema") != "dreamco.dataset_family_compile_receipt.v1" or not isinstance(previous_receipt.get("output_datasets"), list):
             raise ValueError("existing compile receipt has an unsupported shape; refusing unsafe cleanup")
         for item in previous_receipt["output_datasets"]:
             raw_path = item.get("path") if isinstance(item, dict) else None
@@ -234,7 +234,7 @@ def compile_families(
         family_id = family_for_domain.get(row["domain"])
         if family_id is None:
             rejected.append({
-                "source": "validated_input", "line": 0, "record_id": record_id,
+                "source": source_name, "line": source_line, "record_id": record_id,
                 "reasons": ["domain_not_mapped_to_dataset_family"],
             })
             continue
@@ -271,8 +271,8 @@ def compile_families(
     current_paths = {Path(item["path"]) for item in outputs}
     for stale_path in previous_paths - current_paths:
         stale_file = output_dir / stale_path
-        if stale_file.is_symlink():
-            raise ValueError(f"refusing to remove symlinked prior output: {stale_path.as_posix()}")
+        if stale_file.is_symlink() or stale_file.parent.is_symlink():
+            raise ValueError(f"refusing to remove symlinked prior output path: {stale_path.as_posix()}")
         if stale_file.exists():
             if not stale_file.is_file():
                 raise ValueError(f"refusing to remove non-file prior output: {stale_path.as_posix()}")
