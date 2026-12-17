@@ -288,6 +288,8 @@ def compile_families(
     receipt = {
         "schema": "dreamco.dataset_family_compile_receipt.v1",
         "compiler": "tools/compile_dataset_families.py",
+        "compiler_sha256": _sha256_bytes(Path(__file__).read_bytes()),
+        "rights_validator_sha256": _sha256_bytes((ROOT / "tools" / "build_training_dataset.py").read_bytes()),
         "config_sha256": _sha256_bytes(config_path.read_bytes()),
         "input_files": input_hashes,
         "families_defined": len(families),
@@ -301,6 +303,7 @@ def compile_families(
         "rights_boundary": "Only records passing both the factory record contract and existing training-record rights validator are emitted. Compilation does not grant rights, sign approvals, authorize weight updates, or establish mastery.",
         "training_status": "NOT_AUTHORIZED_BY_COMPILATION",
     }
+    receipt["receipt_hash_scope"] = "SHA-256 of canonical receipt JSON before receipt_sha256 is added."
     receipt_bytes = _canonical_bytes(receipt)
     receipt["receipt_sha256"] = _sha256_bytes(receipt_bytes)
     _atomic_write(output_dir / "compile_receipt.json", _canonical_bytes(receipt))
@@ -320,7 +323,7 @@ def main() -> int:
         "rejected_records": receipt["rejected_records"],
         "training_status": receipt["training_status"],
     }, sort_keys=True))
-    return 0
+    return 2 if receipt["accepted_unique_records"] == 0 else 0
 
 
 if __name__ == "__main__":
