@@ -398,14 +398,12 @@ const duplicateIds = documents.filter((item, index) => documents.findIndex((cand
   };
 }
 
-function compactWebsiteIndex(index: ReturnType<typeof buildDreamSearchIndex>) {
+function compactWebsiteIndex<T extends { schema: string; documents: DreamSearchDocument[] }>(index: T) {
+  const { documents, ...metadata } = index;
   return {
     schema_version: 1,
-    schema: index.schema,
-    engine: index.engine,
-    summary: index.summary,
-    filters: index.filters,
-    documents: index.documents.map((item) => ({
+    ...metadata,
+    documents: documents.map((item) => ({
       i: item.id,
       t: item.title,
       s: item.summary,
