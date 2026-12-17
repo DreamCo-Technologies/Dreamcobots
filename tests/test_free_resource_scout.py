@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timezone
 
-from services.opportunity_engine.free_resource_scout import evaluate_free_resource, enrich_opportunity_with_free_resources, resource_feed_sections, scout_free_resources
+from services.opportunity_engine.free_resource_scout import evaluate_free_resource, enrich_opportunity_with_free_resources, resource_feed_sections, resolve_official_endpoint, scout_free_resources
 
 NOW = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
 
@@ -14,6 +14,8 @@ def resource(**overrides):
         "official_url": "https://api.open-meteo.com/v1/forecast",
         "provider_id": "open-meteo",
         "official_domain": "open-meteo.com",
+        "resolved_url": "https://api.open-meteo.com/v1/forecast",
+        "http_status": 200,
         "value_type": "ongoing_free_tier",
         "requires_credit_card": False,
         "shipping_cost_usd": 0,
@@ -57,6 +59,21 @@ class FreeResourceScoutTests(unittest.TestCase):
             result = evaluate_free_resource(resource(official_url=url), user_eligibility_tags=["individual"], now=NOW)
             self.assertFalse(result["visible"])
             self.assertEqual(result["status"], "unverified")
+
+    def test_live_resolution_rejects_redirects_off_provider_domain(self):
+        class Response:
+            status = 200
+            def geturl(self): return "https://affiliate.example/redirect"
+            def close(self): pass
+        result = resolve_official_endpoint(resource(), opener=lambda request, timeout: Response(), now=NOW)
+        self.assertIsNone(result["http_status"])
+        self.assertIn("left the reviewed provider domain", result["resolution_error"])
+
+    def test_missing_http_resolution_evidence_is_hidden(self):
+        candidate = resource()
+        candidate.pop("resolved_url")
+        result = evaluate_free_resource(candidate, user_eligibility_tags=["individual"], now=NOW)
+        self.assertFalse(result["visible"])
 
     def test_wrong_official_domain_is_rejected(self):
         result = evaluate_free_resource(resource(official_url="https://not-open-meteo.example/api"), user_eligibility_tags=["individual"], now=NOW)
