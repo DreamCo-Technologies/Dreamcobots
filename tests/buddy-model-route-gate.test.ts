@@ -218,6 +218,7 @@ test("premium selection still requires per-request approval through the gated ro
     objective: "Write and review production code",
     requiredCapabilities: ["coding"],
     preferredTier: "premium",
+    maximumCostUsd: 5,
     approvePaidModelForThisRequest: false,
   });
   assert.equal(unapproved.status, 201);
@@ -232,6 +233,7 @@ test("premium selection still requires per-request approval through the gated ro
     objective: "Write and review production code",
     requiredCapabilities: ["coding"],
     preferredTier: "premium",
+    maximumCostUsd: 5,
     approvePaidModelForThisRequest: true,
   });
   assert.equal(approved.status, 201);
