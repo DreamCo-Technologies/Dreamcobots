@@ -65,6 +65,21 @@ def test_environment_keyring_loads_and_rejects_missing_or_invalid_keys(monkeypat
         AeadPrivateDataCodec.from_environment()
 
 
+def test_aes_gcm_bounds_plaintext_and_keyring_size(monkeypatch):
+    codec = AeadPrivateDataCodec({"key-2026": OLD_KEY}, "key-2026")
+    with pytest.raises(PrivateDataCryptoError, match="12 KiB"):
+        codec.seal({"payload": "x" * 12_100})
+
+    encoded_key = base64.b64encode(OLD_KEY).decode("ascii")
+    monkeypatch.setenv(
+        "BUDDY_WORLD_PRIVATE_DATA_KEYS",
+        json.dumps({f"key-{index}": encoded_key for index in range(9)}),
+    )
+    monkeypatch.setenv("BUDDY_WORLD_PRIVATE_DATA_ACTIVE_KEY_ID", "key-0")
+    with pytest.raises(PrivateDataCryptoError, match="between one and eight"):
+        AeadPrivateDataCodec.from_environment()
+
+
 def test_aes_gcm_rejects_non_json_and_wrong_key_lengths():
     with pytest.raises(PrivateDataCryptoError, match="exactly 32 bytes"):
         AeadPrivateDataCodec({"short": b"short"}, "short")
