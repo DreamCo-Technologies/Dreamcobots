@@ -56,6 +56,11 @@ test("Pub/Sub ingress verifies Google's signed identity and queues notifications
     "sync_lease_expires_at", "watch_lease_expires_at",
   ]) assert.ok(migration.includes(value), value);
   assert.ok(migration.includes("expires_at TIMESTAMPTZ NOT NULL"));
+  assert.ok(migration.includes("triage_ciphertext TEXT NOT NULL"));
+  assert.ok(!migration.includes("executive_summary TEXT"));
+  assert.ok(moduleSource.includes("encryptOwnerPayload(ownerId"));
+  assert.ok(moduleSource.includes("decryptOwnerPayload(identity.ownerId"));
+  assert.ok(moduleSource.includes("90 days"));
   assert.ok(migration.includes("owner_id TEXT NOT NULL CHECK (owner_id ~ '^oauth_[a-f0-9]{48}$')"));
 });
 
