@@ -215,7 +215,9 @@ def static_source_manifest()->list[dict[str,str]]:
       "config/authorized-training-datasets/manifest.json","config/buddy-bootcamp-curriculum-v1.json",
       "buddy/bootcamp/buddy_bootcamp.yaml","buddy/bootcamp/resource_registry.yaml",
       "buddy/bootcamp/learning_source_catalog.yaml",
-      "buddy/world/global_intelligence_hub.py","tools/buddy_complaint_intake.py",
+      "buddy/world/global_intelligence_hub.py","buddy/world/data_quality.py","buddy/api/world_hub_router.py",
+      "docs/BUDDY_GLOBAL_INTELLIGENCE_HUB.md","docs/DATA_SCIENCE_PRODUCTION_CONTRACT.md",
+      "tools/buddy_complaint_intake.py","docs/BUDDY_COMPLAINT_SELF_HEALING.md",
       "data/training/self_healing_lessons.jsonl","data/training/user_bug_lessons.jsonl",
       "buddy/learning/division_curriculum_builder.py",
     ]
