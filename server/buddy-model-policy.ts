@@ -392,6 +392,8 @@ export function selectBuddyModelsForTask(
         ? "allowlist_evidence_required"
       : paidBudgetBlocked
         ? "paid_budget_not_configured"
+      : request.minimumQuality > 0
+        ? "signed_benchmark_evidence_required"
       : paidApprovalRequired
         ? "paid_approval_required"
       : costEvidenceRequired
@@ -477,8 +479,10 @@ export function selectBuddyModelsForTask(
       ? "Resolve the exact current model ID, version, access terms, and price from the official catalog, then benchmark it."
       : selectedStatus === "allowlist_evidence_required"
         ? "Add Path A benchmark evidence or Path B adapter evidence and a reviewed allowlist entry before users can select this model."
-        : selectedStatus === "paid_budget_not_configured"
-          ? "Set a positive per-request cost ceiling before considering paid models."
+        : selectedStatus === "signed_benchmark_evidence_required"
+          ? "Run and verify a signed task-specific benchmark meeting the configured minimum quality before execution."
+          : selectedStatus === "paid_budget_not_configured"
+            ? "Set a positive per-request cost ceiling before considering paid models."
           : selectedStatus === "paid_approval_required"
             ? "Approve paid use for this request or keep the Buddy Native fallback."
             : selectedStatus === "exact_price_evidence_required"
