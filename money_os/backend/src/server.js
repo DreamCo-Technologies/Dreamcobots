@@ -73,7 +73,7 @@ function rateLimit(req, res, next) {
 async function saveEvaluation(item) {
   if (process.env.NODE_ENV === 'production' && !state.workerLeaseAcquired) throw new Error('Only the Money OS worker leader can persist evaluations');
   if (!item || typeof item.idea_id !== 'string' || !item.idea_id.trim()) throw new Error('Evaluated opportunity requires idea_id');
-  evaluationWrite = evaluationWrite.then(async () => {
+  evaluationWrite = evaluationWrite.catch(() => {}).then(async () => {
     let items = [];
     try { const parsed = JSON.parse(await readFile(EVALUATED_STORE, 'utf8')); items = Array.isArray(parsed.items) ? parsed.items : []; }
     catch (error) { if (error.code !== 'ENOENT') throw error; }
