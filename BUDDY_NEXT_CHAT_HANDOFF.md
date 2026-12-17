@@ -165,11 +165,11 @@ The existing enabled automation "Daily DreamCo Distillation & Repair" was update
 - The funding taxonomy includes 45 mechanisms and six high-risk financing/scam guardrails. Resource discovery reuses the Watchtower civic source registry and 211 adapter registry, including Janesville/Rock County jurisdiction IDs. The source catalog is US-first; international country-specific coverage is not established.
 - The API routers are dependency-injected factories, not mounted routes. The host must provide a trusted per-user/per-tenant `AuthenticatedPrincipal`; never substitute a global admin token or caller-supplied identity.
 
-### Draft follow-up PR #19632
+### Merged follow-up PR #19632
 
 - Branch: `feat/buddy-proposal-documents-training-export-20261216-v2`
 - PR: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19632
-- Exact head at this handoff update: `1a9df9b3a3193def535436b2276218e786b93243`
+- PR head at merge: `69afaaefcc8d2cb01ae7afa6b203bfa002b0accb`; merge commit: `618a3d00e93d29abd98b96a7f21cd955500ba9a1`.
 - Base at branch creation: `84a97b5d1925f23c4c798b89d8c203c595b95c75`; fetch the live base before any future edits.
 - Added `buddy/finance/proposal_generator.py` for evidence-bound grant, SBA/business-loan summary, B2B SOW and GovCon SOW drafts. Missing facts block output; grant budgets and payment milestones must reconcile.
 - Added `buddy/advisory/document_builder.py` for NDA, MSA, SOW, SOP, deal teaser and lesson-plan Markdown/DOCX drafts. Markdown is canonical; DOCX tables render as text.
@@ -180,8 +180,19 @@ The existing enabled automation "Daily DreamCo Distillation & Repair" was update
 ### Required next verification
 
 - Fetch the live PR #19632 head and base SHAs before changing code.
-- At the latest recorded head `873b0bd6b679845afc6a3d7c8daa9fb0b7536bca`, exact-head CI, Ruff/Black, pytest and CodeQL results must be rechecked; no passing result is claimed unless the current check-runs show success.
+- The merge commit's workflow check-runs were mostly cancelled or skipped; the PR head's required tests, CodeQL, format and dataset checks were queued at the time of inspection. The successful Workers build is a build receipt only, not test/security certification. No complete exact-head CI pass is claimed.
 - Confirm the proposal/document/exporter tests, DOCX XML test, adjacent civic navigator regressions and dataset-family compiler rejection of unapproved candidate records.
-- Do not merge until exact-head checks pass and any findings are resolved.
+- PR #19632 is already merged; do not infer that queued or cancelled checks passed. Follow-up regression verification is tracked in the next PR.
 - Do not mount the routers until the host's trusted principal dependency exists and authenticated route/tenant-isolation tests pass.
 - Do not claim international source coverage, live local provider availability, proposal eligibility, legal advice, brokerage, approved training data, weight updates or mastery from these modules.
+
+
+## Follow-up verification and hardening — 2026-12-16
+
+- New branch from live main: `test/funding-advisory-authenticated-routes-20261216`.
+- This branch adds HTTP-level tests that instantiate both router factories with a real `AuthenticatedPrincipal`, verify unauthenticated requests receive 401, exercise the funding catalog/matcher/cost/proposal endpoints, exercise advisory domain/session/document endpoints, and verify DOCX download response bytes and MIME type.
+- It adds distinct `mutual_nda` support. The original `nda` schema is one-way and is now correctly titled a unilateral NDA rather than incorrectly advertising mutual terms.
+- DOCX XML filtering now follows XML 1.0 legal-character ranges, including U+FFFE/U+FFFF exclusion.
+- Proposal monetary inputs are bounded to +/- 1 trillion USD and Decimal quantization overflow is converted to a controlled ValueError.
+- These changes have been committed to the follow-up branch; exact-head CI has not yet run to completion. The repository host still does not expose an importable trusted principal dependency. Do not mount the router using a fake identity or platform token.
+- Candidate exporter remains intentionally training-ineligible. Before weight updates, require privacy and rights review, explicit training permission, approval, dataset-family compiler acceptance, exact base/checkpoint hashes, authorized training job, and separate evaluation evidence.
