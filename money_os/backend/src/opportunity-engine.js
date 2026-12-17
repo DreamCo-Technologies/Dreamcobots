@@ -126,19 +126,25 @@ async function fetchSource(source, env, fetchImpl) {
       } catch { /* preserve the signal but keep eligibility unverified */ }
       const synopsis = detail.synopsis || {};
       const applicantTypes = Array.isArray(synopsis.applicantTypes) ? synopsis.applicantTypes : [];
-      const eligibilityTags = applicantTypes.map(item => eligibilityMap[String(item.id || '').padStart(2, '0')]).filter(Boolean);
+      const eligibilityTags = applicantTypes.map(item => {
+        const rawCode = item.id == null ? '' : String(item.id).trim();
+        return rawCode ? eligibilityMap[rawCode.padStart(2, '0')] : null;
+      }).filter(Boolean);
       const closeDate = hit.closeDate || synopsis.closeDate || null;
-      const closeMs = closeDate ? Date.parse(closeDate) : NaN;
+      const closeMatch = typeof closeDate === 'string' ? closeDate.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/) : null;
+      const closeDateIso = closeMatch ? closeMatch[3] + '-' + closeMatch[1].padStart(2, '0') + '-' + closeMatch[2].padStart(2, '0') : closeDate && Number.isFinite(Date.parse(closeDate)) ? new Date(closeDate).toISOString().slice(0, 10) : null;
+      const todayEastern = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
       const sourceStatus = String(hit.oppStatus || '').toLowerCase();
-      const status = ['closed', 'archived'].includes(sourceStatus) || (Number.isFinite(closeMs) && closeMs < Date.now()) ? 'closed' : sourceStatus === 'posted' ? (closeDate ? 'open' : 'rolling') : 'unverified';
+      const status = ['closed', 'archived'].includes(sourceStatus) || (closeDateIso && closeDateIso < todayEastern) ? 'closed' : sourceStatus === 'posted' ? (closeDateIso ? 'open' : 'rolling') : 'unverified';
       return normalize({
         id: hit.id, title: detail.opportunityTitle || hit.title,
         description: synopsis.synopsisDesc || '',
         url: 'https://www.grants.gov/search-results-detail/' + encodeURIComponent(String(hit.id)),
         published_at: hit.openDate || synopsis.postingDate || null,
-        deadline: closeDate, closeDate, status, oppStatus: sourceStatus,
+        deadline: closeDateIso, closeDate: closeDateIso, status, oppStatus: sourceStatus,
         eligibility_tags: eligibilityTags,
-        eligibility_status: applicantTypes.length ? 'source_listed' : 'unverified',
+        eligibility_labels: applicantTypes.map(item => item.description).filter(Boolean),
+        eligibility_status: eligibilityTags.length ? 'source_listed' : 'unverified',
         funding_floor: synopsis.awardFloorFormatted || synopsis.awardFloor || null,
         funding_ceiling: synopsis.awardCeilingFormatted || synopsis.awardCeiling || null,
         agency: synopsis.agencyName || hit.agencyName || null,
