@@ -27,8 +27,8 @@ def fixtures():
                 "masterbot_id": i, "masterbot_name": "MB" + str(i),
                 "primary_domain_id": "domain/" + str(i) if i <= 45 else None,
                 "collaborator_domain_ids": (
-                    ["collaborator/" + str(i), "collaborator/10-extra"] if i == 10
-                    else ["collaborator/" + str(i)] if 1 <= i <= 9 else []
+                    ["collaborator/" + str(i), "collaborator/9-extra"] if i == 9
+                    else ["collaborator/" + str(i)] if 1 <= i <= 8 else []
                 ),
                 "shared_platform_service": i > 45,
                 "available_to_all_domain_divisions": i > 45,
