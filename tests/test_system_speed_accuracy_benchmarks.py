@@ -66,9 +66,12 @@ ERROR: test_revocation (tests.test_persona.PersonaTests)
         self.assertNotIn("stderr_tail", diagnostics)
 
     def test_deduplicates_and_bounds_failure_identifiers(self) -> None:
-        output = "\n".join(f"not ok {i} - same failure" for i in range(1, 45))
+        output = "\n".join(
+            [f"not ok {i} - failure {i}" for i in range(1, 8)]
+            + ["not ok 8 - failure 1"]
+        )
         result = summarize_failures(output, "", limit=5)
-        self.assertEqual(result, ["same failure"])
+        self.assertEqual(result, [f"failure {i}" for i in range(1, 6)])
 
     def test_returns_empty_for_successful_output(self) -> None:
         self.assertEqual(summarize_failures("ok 1 - passed", ""), [])
