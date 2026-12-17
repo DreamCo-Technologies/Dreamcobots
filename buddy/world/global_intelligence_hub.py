@@ -171,6 +171,26 @@ class BuddyGlobalIntelligenceHub:
             except OSError:
                 pass
 
+    @classmethod
+    def from_environment(
+        cls,
+        db_path: str | Path = DEFAULT_DB,
+        *,
+        json_fetcher: Callable[..., Any] = _http_json,
+        location_retention_days: int = 30,
+    ) -> "BuddyGlobalIntelligenceHub":
+        """Build a hub using the host-managed AES-256-GCM keyring from environment."""
+        from buddy.world.private_data_crypto import AeadPrivateDataCodec
+
+        codec = AeadPrivateDataCodec.from_environment()
+        return cls(
+            db_path,
+            json_fetcher=json_fetcher,
+            private_data_sealer=codec.seal,
+            private_data_opener=codec.open,
+            location_retention_days=location_retention_days,
+        )
+
     def _connect(self) -> sqlite3.Connection:
         db = sqlite3.connect(str(self.db_path), timeout=15)
         db.row_factory = sqlite3.Row
