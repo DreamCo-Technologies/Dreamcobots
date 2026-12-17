@@ -236,3 +236,11 @@ The existing enabled automation "Daily DreamCo Distillation & Repair" was update
 - Added national Legal Services Corporation civil legal-aid locator, Wisconsin Court System Self-Help Law Center, and Wisconsin State Law Library legal-assistance directory.
 - Added tests proving the legal-aid need route returns all three national/state resources for Wisconsin/Janesville scope.
 - These are legal-information and referral resources; they do not guarantee representation, case acceptance or legal eligibility.
+
+
+### Country-scoped source safety — PR #19667
+
+- Resource discovery now accepts a country code. US queries retain US federal/state/local source and 211 adapter behavior.
+- Non-US queries are filtered to sources explicitly marked multi-country or to exact country-tagged sources. US-only SBA, WEDC, benefit and local 211 sources are not returned to non-US users.
+- Non-US results do not claim local 211 coverage. The Global Hub's non-US web search is labeled `discovery_search_not_verified`; country-specific official directory coverage remains unestablished.
+- Added service and authenticated API tests for Canada to ensure no US-source leakage and to keep the non-US discovery result explicitly unverified.
