@@ -889,3 +889,10 @@
   .buddy-task-toolbar { align-items: stretch; flex-direction: column; }
   .buddy-task-toolbar label { min-width: 0; }
 }
+
+.buddy-pages-preview-notice { display:grid; gap:7px; margin:0 0 18px; padding:13px 15px; border:1px solid #8b6a2c; border-radius:10px; background:#241d11; color:#f2dfb7; font-size:.8rem; }
+.buddy-pages-preview-notice[hidden] { display:none; }
+.buddy-pages-preview-notice strong { color:#ffe3a0; }
+.buddy-pages-preview-notice span { color:#d7c6a4; line-height:1.5; }
+.buddy-pages-preview-notice a { color:#9ed9ff; width:max-content; }
+.buddy-preview-boundary { padding:10px 12px; border-left:3px solid #c58c37; background:#251e13; color:#f0d6a7; font-size:.82rem; line-height:1.5; }
