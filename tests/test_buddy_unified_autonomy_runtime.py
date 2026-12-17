@@ -83,6 +83,39 @@ class RuntimeQueueTests(unittest.TestCase):
         self.assertEqual(result["status"], "succeeded")
         self.assertEqual(result["result"]["verified"], True)
 
+
+    def test_policy_upgrade_to_approval_pauses_before_handler_execution(self):
+        self.queue.enqueue(self.envelope(), policy=self.allow)
+        calls = []
+        result = self.queue.run_once(
+            "worker-approval", {"research.read": lambda payload: calls.append(payload) or {"ok": True}},
+            policy=lambda *_: "REQUIRE_APPROVAL",
+        )
+        self.assertEqual(result["status"], "awaiting_approval")
+        self.assertEqual(calls, [])
+        claimed = self.queue.claim("worker-approval")
+        self.assertIsNone(claimed)
+
+    def test_policy_block_at_dispatch_is_terminal_and_never_runs_handler(self):
+        self.queue.enqueue(self.envelope(), policy=self.allow)
+        calls = []
+        result = self.queue.run_once(
+            "worker-block", {"research.read": lambda payload: calls.append(payload) or {"ok": True}},
+            policy=lambda *_: "BLOCK",
+        )
+        self.assertEqual(result["status"], "blocked")
+        self.assertEqual(calls, [])
+        self.assertIsNone(self.queue.claim("another-worker"))
+
+    def test_handler_receives_idempotency_metadata(self):
+        self.queue.enqueue(self.envelope(), policy=self.allow)
+        result = self.queue.run_once(
+            "worker-meta",
+            {"research.read": lambda payload: {"idempotency_key": payload["_buddy_execution"]["idempotency_key"]}},
+            policy=self.allow,
+        )
+        self.assertEqual(result["result"]["idempotency_key"], "same-request")
+
     def test_wrong_owner_cannot_cancel_or_approve(self):
         task = self.queue.enqueue(self.envelope(), policy=lambda *_: "REQUIRE_APPROVAL")
         with self.assertRaises(TaskBlocked):
