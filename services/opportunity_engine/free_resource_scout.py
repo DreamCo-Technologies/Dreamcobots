@@ -10,7 +10,8 @@ from copy import deepcopy
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Iterable
 from urllib.parse import parse_qs, urlparse
-from urllib.request import Request, urlopen
+from urllib.error import HTTPError
+from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 # Only aggregators whose records can be cross-checked against official source
 # references are accepted. Additions require code review and source verification.
@@ -72,6 +73,18 @@ def _same_domain(host: str, domain: str) -> bool:
     return bool(normalized) and (host == normalized or host.endswith("." + normalized))
 
 
+class _SameDomainRedirectHandler(HTTPRedirectHandler):
+    def __init__(self, expected_domain: str):
+        super().__init__()
+        self.expected_domain = expected_domain
+
+    def redirect_request(self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str) -> Any:
+        destination = _host(newurl)
+        if destination is None or not _same_domain(destination, self.expected_domain):
+            raise HTTPError(newurl, code, "redirect left reviewed provider domain", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def resolve_official_endpoint(resource: dict[str, Any], *, timeout_seconds: int = 10, opener: Any = None, now: datetime | None = None) -> dict[str, Any]:
     """Perform a bounded read-only HTTP check and record the final official host.
 
@@ -87,7 +100,9 @@ def resolve_official_endpoint(resource: dict[str, Any], *, timeout_seconds: int 
         result.update({"http_status": None, "resolved_url": None, "resolution_error": "source URL is not on a reviewed official provider domain"})
         return result
     request = Request(str(result["official_url"]), headers={"User-Agent": "DreamCo-MoneyOS-ResourceVerifier/1.0", "Accept": "application/json,text/html,*/*"}, method="GET")
-    fetch = opener or urlopen
+    # The default opener validates each redirect BEFORE issuing the redirected
+    # request, preventing an allowlisted URL from being abused as an SSRF hop.
+    fetch = opener or build_opener(_SameDomainRedirectHandler(expected)).open
     try:
         response = fetch(request, timeout=max(1, min(int(timeout_seconds), 20)))
         try:
