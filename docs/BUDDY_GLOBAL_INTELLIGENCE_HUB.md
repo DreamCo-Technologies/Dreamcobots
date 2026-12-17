@@ -17,6 +17,9 @@ The hub combines six related capabilities behind one service:
 ## Source and evidence policy
 
 - Nominatim, REST Countries, World Bank and Overpass results are external public data. Responses are cached in DreamCo SQLite with bounded TTLs.
+- Provider requests use a process-local throttle (Nominatim and Overpass: at least one second between requests per process), at most two retries for retryable HTTP status codes, a 5 MiB response ceiling, and bounded request timeouts. Multi-worker deployments must share an external rate-limit policy before public endpoints are exposed at scale.
+- Expired cache entries are pruned and the local cache is capped at 10,000 entries. Fully valid World Bank snapshots cache for 24 hours, partial snapshots for one hour, and all-invalid/unavailable snapshots are not cached as successful data.
+- SQLite transaction handles are closed after every operation; failed transactions roll back. Cache JSON rejects non-finite values.
 - Economic indicators are reported with their source and observation year. Missing or unavailable values remain null/unavailable; they are not estimated.
 - U.S. funding links point to official government or recognized directory entry points. International search results are explicitly labeled discovery leads, not verified grants or lenders.
 - Funding eligibility, investor availability, loan approval, and current program availability are never inferred.
@@ -29,6 +32,7 @@ The hub combines six related capabilities behind one service:
 
 - Precise member coordinates, city, battery/SOS state, and geofence center coordinates are persisted only in a versioned `enc:v1:` envelope supplied by the authenticated host's encryption/key-management provider.
 - The host sealer/opener callbacks must implement authenticated encryption (AEAD), managed key rotation, and integrity verification. The service rejects missing/malformed envelopes and fails closed when the provider is unavailable.
+- The encryption provider must use host-managed keys, key identifiers/rotation, and tamper detection. The service cannot certify the security of a host-supplied callback; production deployment must bind it to the approved key-management service and verify ciphertext integrity in an integration test.
 - The SQLite schema keeps legacy coordinate columns null/zero for new writes; geofence transition state is derived from the previously decrypted member location rather than persisted as plaintext.
 - On migration from the earlier plaintext schema, legacy location values and old geofence coordinates are cleared rather than silently retained unencrypted. Existing geofences with cleared coordinates must be recreated after the host encryption provider is configured.
 - Unit tests use a reversible test-only codec to verify storage boundaries. It is not production encryption and must never be configured in a deployed environment.
@@ -44,6 +48,7 @@ The hub combines six related capabilities behind one service:
 - Geofence arrival/departure events are emitted only on state transitions, not on every ping.
 - SOS and low-battery alerts are returned to the authenticated caller. Push/SMS delivery is not implemented by this service and must not be represented as live notification delivery.
 - No background GPS collection is implemented. A trusted mobile client must obtain operating-system permissions and submit member-authorized pings.
+- SOS and low-battery events are transition-triggered to avoid repeating the same alert on every location ping. Delivery is still not configured; an alert response is not a delivered notification.
 
 ## API integration
 
