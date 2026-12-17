@@ -102,7 +102,7 @@ def test_pytest_gate_rejects_empty_collection(tmp_path: Path, monkeypatch) -> No
 
     monkeypatch.setattr(subprocess, "run", fake_run)
     (tmp_path / "sample.py").write_text("VALUE = 1\n", encoding="utf-8")
-    passed, output, count = pytest_gate(tmp_path)
+    passed, output, count, passed_count, skipped_count = pytest_gate(tmp_path)
     assert not passed
     assert count == 0
     assert passed_count == 0
