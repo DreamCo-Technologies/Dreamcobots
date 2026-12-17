@@ -48,7 +48,12 @@ class FreeResourceScoutTests(unittest.TestCase):
         result = evaluate_free_resource(resource(value_type="free_trial", requires_credit_card=True, auto_renews_paid=True), user_eligibility_tags=["individual"], now=NOW)
         self.assertFalse(result["is_truly_free"])
         self.assertIn("credit card required", " ".join(result["hide_reasons"]))
-        self.assertEqual(result["cost_classification"], "free_trial_card_required")
+        self.assertEqual(result["cost_classification"], "free_trial_card_required_auto_renews")
+
+    def test_no_card_trial_with_paid_auto_renewal_is_not_free(self):
+        result = evaluate_free_resource(resource(value_type="free_trial", requires_credit_card=False, auto_renews_paid=True), user_eligibility_tags=["individual"], now=NOW)
+        self.assertFalse(result["is_truly_free"])
+        self.assertEqual(result["cost_classification"], "free_trial_auto_renews_paid")
 
     def test_shipping_fee_prevents_truly_free_sample(self):
         result = evaluate_free_resource(resource(value_type="verified_free_sample", shipping_cost_usd=4.99), user_eligibility_tags=["individual"], now=NOW)
@@ -112,7 +117,7 @@ class FreeResourceScoutTests(unittest.TestCase):
         trial = evaluate_free_resource(resource(resource_id="trial", category="software_trial", value_type="free_trial", requires_credit_card=True, auto_renews_paid=True), user_eligibility_tags=["individual"], now=NOW)
         trial["visible"] = True
         sections = resource_feed_sections([trial])
-        self.assertEqual(len(sections["free_trials_card_required"]), 1)
+        self.assertEqual(len(sections["free_trials_terms_apply"]), 1)
         self.assertEqual(len(sections["free_software_api_credits"]), 0)
         enriched = enrich_opportunity_with_free_resources({"resource_use_case_tags": ["weather"]}, [resource()], user_eligibility_tags=["individual"], now=NOW)
         self.assertTrue(enriched["free_resource_check_performed"])
