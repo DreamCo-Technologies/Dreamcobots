@@ -6,7 +6,7 @@ from pathlib import Path
 
 from buddy.models.architecture_contract import count_parameters, inspect_decision, require_resolved_architecture
 
-COMMON = {"tie_word_embeddings": True, "attention_bias": False, "mlp_bias": False, "normalization": "rmsnorm", "final_norm": True, "positional_embedding": "rotary_parameter_free", "key_value_heads": 8}
+COMMON = {"tie_word_embeddings": True, "attention_bias": False, "mlp_bias": False, "normalization": "rmsnorm", "final_norm": True, "positional_embedding": "rotary_parameter_free", "key_value_heads": 8, "hidden_activation": "silu"}
 APR020 = {**COMMON, "vocab_size": 512, "hidden_size": 384, "layers": 19, "attention_heads": 8, "intermediate_size": 1536, "norms_per_layer": 2}
 LATER = {**COMMON, "vocab_size": 32000, "hidden_size": 512, "layers": 12, "attention_heads": 8, "intermediate_size": 1376, "norms_per_layer": 2}
 
