@@ -1,0 +1,328 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamco.example/schemas/opportunity_card.schema.json",
+  "title": "DreamCo Opportunity Card",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "idea_id",
+    "title",
+    "category",
+    "source_evidence_url",
+    "detected_at",
+    "target_buyer",
+    "workflow",
+    "deliverable_outcome",
+    "suggested_pricing",
+    "lead_source",
+    "proof_hook",
+    "buddy_adapters",
+    "validation_evidence",
+    "status",
+    "autonomy_level"
+  ],
+  "properties": {
+    "idea_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_evidence_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://"
+    },
+    "detected_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "target_buyer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "company_size",
+        "niche"
+      ],
+      "properties": {
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "company_size": {
+          "type": "string",
+          "minLength": 1
+        },
+        "niche": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "workflow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recurring_task",
+        "deadline"
+      ],
+      "properties": {
+        "recurring_task": {
+          "type": "string",
+          "minLength": 1
+        },
+        "deadline": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "deliverable_outcome": {
+      "type": "string",
+      "minLength": 1
+    },
+    "suggested_pricing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "setup_usd",
+        "monthly_retainer_usd",
+        "est_monthly_cost_usd"
+      ],
+      "properties": {
+        "setup_usd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "monthly_retainer_usd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "est_monthly_cost_usd": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "lead_source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "proof_hook": {
+      "type": "string",
+      "minLength": 1
+    },
+    "buddy_adapters": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "validation_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tier",
+        "pain_sources",
+        "existing_price_anchor_usd",
+        "workaround_today",
+        "smoke_test_metrics",
+        "commitment_rule",
+        "buyer_commitments",
+        "settled_payment_receipts"
+      ],
+      "properties": {
+        "tier": {
+          "enum": [
+            "signal",
+            "demand_evidenced",
+            "buyer_committed",
+            "revenue_verified",
+            "archived_no_wtp"
+          ]
+        },
+        "pain_sources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://"
+          }
+        },
+        "existing_price_anchor_usd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "workaround_today": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "smoke_test_metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "impressions": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "clicks": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "reply_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "deposit_count": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "impressions",
+            "clicks",
+            "reply_count",
+            "deposit_count"
+          ]
+        },
+        "commitment_rule": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "target_paid_customers",
+            "deadline_days",
+            "deadline_at",
+            "auto_archive_if_missed"
+          ],
+          "properties": {
+            "target_paid_customers": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "deadline_days": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "deadline_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "auto_archive_if_missed": {
+              "type": "boolean"
+            }
+          }
+        },
+        "buyer_commitments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "commitment_type",
+              "verified",
+              "evidence_url"
+            ],
+            "properties": {
+              "commitment_type": {
+                "enum": [
+                  "signed_loi",
+                  "paid_pilot"
+                ]
+              },
+              "verified": {
+                "type": "boolean"
+              },
+              "evidence_url": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https?://"
+              }
+            }
+          }
+        },
+        "settled_payment_receipts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "provider_event_id",
+              "customer_id",
+              "amount_usd",
+              "settled_at",
+              "status",
+              "verified"
+            ],
+            "properties": {
+              "provider_event_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "customer_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "amount_usd": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "settled_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "status": {
+                "const": "settled"
+              },
+              "verified": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "signal",
+        "demand_evidenced",
+        "buyer_committed",
+        "revenue_verified",
+        "archived_no_wtp"
+      ]
+    },
+    "autonomy_level": {
+      "const": "supervised"
+    },
+    "gate_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "validation_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    }
+  }
+}
