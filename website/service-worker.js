@@ -1,12 +1,12 @@
-const SHELL_CACHE = 'buddy-shell-v70';
-const RUNTIME_CACHE = 'buddy-runtime-v70';
+const SHELL_CACHE = 'buddy-shell-v71';
+const RUNTIME_CACHE = 'buddy-runtime-v71';
 const APP_SHELL = [
   './',
   './buddy.html',
   './phone.html',
   './buddy.css?v=30',
-  './buddy-interface-studio.css?v=1',
-  './buddy-interface-studio.js?v=1',
+  './buddy-interface-studio.css?v=2',
+  './buddy-interface-studio.js?v=2',
   './data/buddy-ui-interface-manifest.json',
   './buddy.js?v=34',
   './actions.html',
