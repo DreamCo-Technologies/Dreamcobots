@@ -11,6 +11,8 @@ def test_compilation_is_reproducible_and_receipted(tmp_path: Path):
     assert out.read_bytes()==raw
     assert first["output_sha256"]==second["output_sha256"]
     assert len(first["output_sha256"])==64
+    assert len(first["compiler_sha256"])==64
+    assert first["output_file"]==str(out)
     assert first["training_status"]=="DATASET_COMPILED_NOT_TRAINED"
     assert first["model_training_claim"] is False
     assert json.loads(receipt.read_text())["output_sha256"]==first["output_sha256"]
