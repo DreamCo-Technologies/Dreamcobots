@@ -27,7 +27,13 @@ This volume defines how DreamCo treats source data, datasets, feature/metric pip
 | Daily measurements | `config/buddy-daily-distillation-measurement-contract.json`, `buddy/learning/daily_distillation_measurements.py` |
 | Evaluation and benchmark catalog | `eval/`, `evals/`, `benchmarks/`, `docs/benchmarks/` |
 | Evidence ledgers | `evidence/`, `reports/`, `config/generated/production-evidence-ledger.json` |
-| Data quality work | [Data quality workflow](../../tools/) and the Data Foundry quality contracts |
+| General CSV dataset quality | `buddy/data_science/quality.py`, `config/data-science-quality-contract.example.json`, `tests/test_data_science_quality.py`, `docs/DATA_SCIENCE_RUNTIME.md` |
+| Public economic observation quality | `buddy/world/data_quality.py`, `tests/test_buddy_world_data_quality.py`, `docs/DATA_SCIENCE_PRODUCTION_CONTRACT.md` |
+| O*NET package-specific quality | `tools/score_data_package_dataset.py`, `config/data_package_dataset_qa_scorecard.json`, `tests/test_score_data_package_dataset.py` |
+| Data rights and sale gate | `tools/license_provenance_gate.py`, `tools/build_sellable_data_package.py`, `tests/test_license_provenance_gate.py` |
+| Split-manifest structural preflight | `tools/validate_buddy_dataset_splits.py` |
+| Training-resource catalog | `tools/build_dreamco_training_catalog.py`, `data/dreamco_training/README.md` |
+| Data quality work | Data Foundry quality contracts and the above focused validators |
 | Public global intelligence and economic indicators | `buddy/world/global_intelligence_hub.py`, `buddy/world/data_quality.py`, `tests/test_global_intelligence_hub.py`, `tests/test_buddy_world_data_quality.py` |
 | Data-science quality contract | `docs/DATA_SCIENCE_PRODUCTION_CONTRACT.md`; provider URLs, observation years, units, freshness, missingness and no-imputation policy |
 
@@ -70,6 +76,12 @@ For experiments, preserve hypothesis, treatment/control definition, randomizatio
 | Generated reports vs source evidence | `reports/`, `evidence/`, config/generated | Generated summaries link to immutable input and tool version; do not hand-edit generated outputs. |
 | Historical metric snapshots vs current dashboards | Dated reports and live dashboards | Keep timestamps and source revision; do not present stale values as current. |
 | Latest economic observation vs retrieval time | World Bank observation year vs Buddy retrieval timestamp | Preserve both; classify age, retain missingness and never describe retrieval time as observation time. |
+
+## Production data-science runtime slice
+
+Two complementary offline quality capabilities now exist: `buddy/world/data_quality.py` assesses individual public economic observations and freshness for the Global Intelligence Hub; `buddy/data_science/quality.py` profiles general CSV datasets against a declared contract. The CSV profiler checks required-field completeness, composite-key uniqueness, malformed row shape, numeric parsing/ranges and optional timezone-aware freshness. It emits source/contract SHA-256 pins, suppresses cell values, redacts sensitive-looking columns and enforces bounded input sizes. Its example contract is `config/data-science-quality-contract.example.json`; regression tests are `tests/test_data_science_quality.py` and are wired into `make test-all`.
+
+These profilers do not replace O*NET-specific QA, rights/provenance checks, split-manifest preflight, training evaluation or the sellable-package gate. The Data Scientist profile remains `Production ready: False`: seven other declared capabilities, authenticated adapters, tenant isolation, audit receipts, deployment telemetry and owner review remain unverified.
 
 ## Data-science acceptance gate
 
