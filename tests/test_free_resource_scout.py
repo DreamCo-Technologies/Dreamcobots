@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timezone
 
-from services.opportunity_engine.free_resource_scout import evaluate_free_resource, scout_free_resources
+from services.opportunity_engine.free_resource_scout import evaluate_free_resource, enrich_opportunity_with_free_resources, resource_feed_sections, scout_free_resources
 
 NOW = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
 
@@ -12,6 +12,7 @@ def resource(**overrides):
         "title": "Open-Meteo Weather API",
         "category": "free_api",
         "official_url": "https://api.open-meteo.com/v1/forecast",
+        "provider_id": "open-meteo",
         "official_domain": "open-meteo.com",
         "value_type": "ongoing_free_tier",
         "requires_credit_card": False,
@@ -78,6 +79,20 @@ class FreeResourceScoutTests(unittest.TestCase):
         records = [resource(), resource(resource_id="stale", last_checked_at="2026-11-01T00:00:00Z")]
         found = scout_free_resources([Adapter(records)], user_eligibility_tags=["individual"], now=NOW)
         self.assertEqual([x["resource_id"] for x in found], ["free_api_open_meteo_2026"])
+
+    def test_feed_sections_and_free_stack_check(self):
+        evaluated = evaluate_free_resource(resource(), user_eligibility_tags=["individual"], now=NOW)
+        sections = resource_feed_sections([evaluated])
+        self.assertEqual(len(sections["free_software_api_credits"]), 1)
+        enriched = enrich_opportunity_with_free_resources({"resource_use_case_tags": ["weather"]}, [resource()], user_eligibility_tags=["individual"], now=NOW)
+        self.assertTrue(enriched["free_resource_check_performed"])
+        self.assertTrue(enriched["paid_stack_selection_deferred"])
+        self.assertEqual(len(enriched["free_resource_alternatives"]), 1)
+
+    def test_unreviewed_provider_cannot_self_assert_official_domain(self):
+        candidate = resource(provider_id="made-up-provider", official_domain="open-meteo.com")
+        result = evaluate_free_resource(candidate, user_eligibility_tags=["individual"], now=NOW)
+        self.assertFalse(result["visible"])
 
     def test_caller_cannot_override_status_or_free_flag(self):
         result = evaluate_free_resource(resource(status="open", is_truly_free=True, last_checked_at="2026-11-01T00:00:00Z"), user_eligibility_tags=["individual"], now=NOW)
