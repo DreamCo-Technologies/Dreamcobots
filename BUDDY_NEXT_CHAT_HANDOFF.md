@@ -158,7 +158,7 @@ The existing enabled automation "Daily DreamCo Distillation & Repair" was update
 
 - Branch: `feat/buddy-proposal-documents-training-export-20261216-v2`
 - PR: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19632
-- Exact head at this handoff update: `75651f0b684adae3d4e2b1f5cf89d802481a322b`
+- Exact head at this handoff update: `873b0bd6b679845afc6a3d7c8daa9fb0b7536bca`
 - Base at branch creation: `84a97b5d1925f23c4c798b89d8c203c595b95c75`; fetch the live base before any future edits.
 - Added `buddy/finance/proposal_generator.py` for evidence-bound grant, SBA/business-loan summary, B2B SOW and GovCon SOW drafts. Missing facts block output; grant budgets and payment milestones must reconcile.
 - Added `buddy/advisory/document_builder.py` for NDA, MSA, SOW, SOP, deal teaser and lesson-plan Markdown/DOCX drafts. Markdown is canonical; DOCX tables render as text.
@@ -169,7 +169,7 @@ The existing enabled automation "Daily DreamCo Distillation & Repair" was update
 ### Required next verification
 
 - Fetch the live PR #19632 head and base SHAs before changing code.
-- All PR checks observed at the initial head were queued; no exact-head CI, Ruff/Black, pytest or CodeQL pass is claimed yet.
+- At the latest recorded head `873b0bd6b679845afc6a3d7c8daa9fb0b7536bca`, exact-head CI, Ruff/Black, pytest and CodeQL results must be rechecked; no passing result is claimed unless the current check-runs show success.
 - Confirm the proposal/document/exporter tests, DOCX XML test, adjacent civic navigator regressions and dataset-family compiler rejection of unapproved candidate records.
 - Do not merge until exact-head checks pass and any findings are resolved.
 - Do not mount the routers until the host's trusted principal dependency exists and authenticated route/tenant-isolation tests pass.
