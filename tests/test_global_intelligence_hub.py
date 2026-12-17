@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import base64
-import json
 from pathlib import Path
 import sqlite3
 from datetime import datetime, timezone
@@ -9,6 +7,7 @@ from datetime import datetime, timezone
 import pytest
 
 from buddy.world.global_intelligence_hub import BuddyGlobalIntelligenceHub, GlobalHubError
+from buddy.world.private_data_crypto import AeadPrivateDataCodec
 
 
 @pytest.fixture
@@ -41,21 +40,13 @@ def hub(tmp_path: Path) -> BuddyGlobalIntelligenceHub:
             }]}
         raise AssertionError(f"Unexpected external URL: {url}")
 
-    def test_seal(payload):
-        encoded = base64.urlsafe_b64encode(
-            json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
-        ).decode("ascii")
-        return "enc:v1:" + encoded
-
-    def test_open(envelope):
-        if not envelope.startswith("enc:v1:"):
-            raise ValueError("invalid test envelope")
-        raw = base64.urlsafe_b64decode(envelope.removeprefix("enc:v1:").encode("ascii"))
-        return json.loads(raw.decode("utf-8"))
-
+    codec = AeadPrivateDataCodec(
+        {"test-v1": b"0123456789abcdef0123456789abcdef"},
+        "test-v1",
+    )
     return BuddyGlobalIntelligenceHub(
         tmp_path / "world.sqlite3", json_fetcher=fetcher,
-        private_data_sealer=test_seal, private_data_opener=test_open,
+        private_data_sealer=codec.seal, private_data_opener=codec.open,
     )
 
 
