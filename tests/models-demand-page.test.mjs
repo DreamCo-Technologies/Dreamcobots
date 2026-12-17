@@ -64,14 +64,19 @@ test('users can select all six routing strategies and exact custom model filters
     assert.ok(html.includes('id="' + id + '"'), 'missing ' + id);
     assert.ok(script.includes("byId('" + id + "')"), 'unbound ' + id);
   }
-  for (const strategy of ['auto', 'open_weight', 'frontier', 'buddy', 'custom', 'council']) {
+  for (const strategy of ['auto', 'open_source', 'open_weight', 'frontier', 'buddy', 'custom', 'council']) {
     assert.ok(html.includes('value="' + strategy + '"'), 'missing strategy ' + strategy);
     assert.ok(script.includes(strategy), 'strategy is not handled: ' + strategy);
   }
   assert.match(html, /Open-weight is not the same as open-source/);
+  assert.match(html, /Verified open-source only/);
+  assert.match(html, /model-route-max-cost/);
+  assert.match(html, /model-route-min-quality/);
   assert.match(html, /Must match a catalogued model exactly/);
   assert.match(script, /license review required/);
   assert.match(script, /no provider has been called/);
+  assert.match(script, /target\.openSource === true && target\.licenseVerified === true/);
+  assert.match(script, /maximumCostUsd: Number/);
 });
 
 test('model preference hydration is async and uses same-origin authenticated requests', () => {
