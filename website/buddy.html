@@ -34,6 +34,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="buddy.css?v=29" />
+  <link rel="stylesheet" href="buddy-interface-studio.css?v=1" />
   <link rel="stylesheet" href="desks.css" />
 </head>
 <body class="buddy-home buddy-simple-home">
@@ -49,6 +50,8 @@
         <button id="model-free" class="active" type="button" aria-pressed="true" title="Use Buddy without a paid model">Free</button>
         <button id="model-premium" type="button" aria-pressed="false" title="Use a connected paid model for one approved request">Premium</button>
       </div>
+      <button id="buddy-interface-open" class="buddy-header-link" type="button" aria-haspopup="dialog">View mode</button>
+      <span id="buddy-interface-active" aria-live="polite">Clean Thread (Classic)</span>
       <button id="specialist-open" class="buddy-header-link" type="button">Specialists</button>
       <button id="task-open" class="buddy-header-link buddy-task-open" type="button">Tasks <span id="task-count" aria-label="0 current tasks">0</span></button>
       <button id="schedule-open" class="buddy-header-link" type="button">Schedules</button>
@@ -509,6 +512,24 @@
     </form>
   </dialog>
 
+
+  <dialog id="buddy-interface-dialog" class="buddy-interface-dialog" aria-labelledby="buddy-interface-title">
+    <header class="buddy-interface-studio-head">
+      <div><p class="buddy-eyebrow">One renderer · four configurable slots</p><h2 id="buddy-interface-title">Buddy Interface Studio</h2><p>Choose from all 100 interface presets. Your active conversation stays in place as the view changes.</p></div>
+      <button id="buddy-interface-close" type="button" aria-label="Close interface studio">Close</button>
+    </header>
+    <div class="buddy-interface-controls">
+      <input id="buddy-interface-search" type="search" placeholder="Search 100 views…" aria-label="Search interface views" />
+      <select id="buddy-interface-category" aria-label="Filter by category"><option value="">All categories</option></select>
+      <select id="buddy-interface-sensory" aria-label="Filter by sensory mode"><option value="">All sensory modes</option></select>
+      <select id="buddy-interface-persona" aria-label="Filter by persona support"><option value="">All persona modes</option></select>
+      <select id="buddy-interface-context" aria-label="Filter by work context"><option value="">All work contexts</option></select>
+    </div>
+    <p id="buddy-interface-status" class="buddy-interface-status" role="status" aria-live="polite">Loading interface presets…</p>
+    <div id="buddy-interface-grid" class="buddy-interface-grid" aria-label="Available interface presets"></div>
+    <footer class="buddy-interface-studio-foot"><span id="buddy-interface-count">Loading 100 views…</span><button id="buddy-interface-reset" type="button">Reset to Clean Thread</button></footer>
+  </dialog>
+
   <script src="data/buddy-routing-index.js"></script>
   <script src="data/buddy-model-router.js"></script>
   <script src="data/buddy-model-progress-center.js?v=2"></script>
@@ -517,6 +538,7 @@
   <script src="data/buddy-setup-catalog.js?v=25"></script>
   <script src="data/buddy-communication-behavior.js?v=28"></script>
   <script src="data/buddy-success-program.js?v=1"></script>
+  <script src="buddy-interface-studio.js?v=1" defer></script>
   <script src="buddy-sales.js" defer></script>
   <script src="buddy.js?v=31" defer></script>
 <script src="repository-actions.js" data-repository-actions="true" defer></script>
