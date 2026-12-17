@@ -244,3 +244,11 @@ The existing enabled automation "Daily DreamCo Distillation & Repair" was update
 - Non-US queries are filtered to sources explicitly marked multi-country or to exact country-tagged sources. US-only SBA, WEDC, benefit and local 211 sources are not returned to non-US users.
 - Non-US results do not claim local 211 coverage. The Global Hub's non-US web search is labeled `discovery_search_not_verified`; country-specific official directory coverage remains unestablished.
 - Added service and authenticated API tests for Canada to ensure no US-source leakage and to keep the non-US discovery result explicitly unverified.
+
+
+### Investor and securities-crowdfunding resource expansion — PR #19667
+
+- The curated civic registry now contains 80 records (version 1.6.0).
+- Added official SEC Regulation Crowdfunding issuer guidance, Investor.gov professional verification, FINRA BrokerCheck and SEC Investment Adviser Public Disclosure.
+- Added tests that business-funding searches surface the SEC crowdfunding guidance and credit/investor-safety searches surface all three professional-verification sources.
+- Buddy may explain official verification and compliance information but must not recommend securities, assess investment suitability, solicit investors or imply registration is an endorsement.
