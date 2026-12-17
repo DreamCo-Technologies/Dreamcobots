@@ -57,7 +57,7 @@ function decryptRefreshToken(ownerId: string, row: { refresh_token_ciphertext: s
 function callbackUrl(): string {
   const configured = new URL(requiredEnv("BUDDY_GMAIL_REDIRECT_URI"));
   if (configured.protocol !== "https:" && process.env.NODE_ENV === "production") throw new Error("Gmail OAuth redirect URI must use HTTPS in production");
-  if (!configured.pathname.endsWith("/api/integrations/gmail/oauth/callback")) throw new Error("Gmail OAuth redirect URI path must match the registered callback route");
+  if (configured.pathname !== "/api/integrations/gmail/oauth/callback" || configured.search || configured.hash) throw new Error("Gmail OAuth redirect URI must exactly match the registered callback route");
   return configured.toString();
 }
 
@@ -151,7 +151,11 @@ async function verifyGooglePushJwt(token: string): Promise<GoogleClaims> {
   const header = decodeJwtPart(pieces[0]);
   const claims = decodeJwtPart(pieces[1]) as GoogleClaims;
   if (header.alg !== "RS256" || typeof header.kid !== "string") throw new Error("Unsupported push-token signature");
-  const jwk = (await loadGoogleJwks()).find((key) => key.kid === header.kid && key.kty === "RSA" && (!key.alg || key.alg === "RS256"));
+  let jwk = (await loadGoogleJwks()).find((key) => key.kid === header.kid && key.kty === "RSA" && (!key.alg || key.alg === "RS256"));
+  if (!jwk) {
+    jwksCache = undefined;
+    jwk = (await loadGoogleJwks()).find((key) => key.kid === header.kid && key.kty === "RSA" && (!key.alg || key.alg === "RS256"));
+  }
   if (!jwk) throw new Error("Unknown Google signing key");
   const signature = Buffer.from(pieces[2], "base64url");
   const signed = Buffer.from(`${pieces[0]}.${pieces[1]}`);
@@ -186,6 +190,7 @@ export function registerGmailOAuthRoutes(app: Express): void {
       const state = randomBytes(32).toString("base64url");
       const stateHash = createHash("sha256").update(state).digest("hex");
       const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+      await pool.query("DELETE FROM gmail_oauth_states WHERE expires_at <= NOW()");
       await pool.query(
         "INSERT INTO gmail_oauth_states (state_sha256, owner_id, expires_at) VALUES ($1, $2, $3)",
         [stateHash, safeOwnerId(identity.ownerId), expiresAt],
@@ -283,7 +288,8 @@ export function registerGmailOAuthRoutes(app: Express): void {
   app.post("/api/integrations/gmail/pubsub", pushLimit, async (req: Request, res: Response) => {
     res.setHeader("Cache-Control", "no-store");
     const rawLength = Number(req.header("content-length") ?? 0);
-    if (rawLength > MAX_PUSH_BYTES) return res.status(413).json({ error: "Payload too large" });
+    const parsedLength = Buffer.isBuffer(req.rawBody) ? req.rawBody.length : 0;
+    if (rawLength > MAX_PUSH_BYTES || parsedLength > MAX_PUSH_BYTES) return res.status(413).json({ error: "Payload too large" });
     try {
       const token = bearerToken(req);
       if (!token) return res.status(401).json({ error: "Google Pub/Sub bearer token required" });
@@ -296,14 +302,17 @@ export function registerGmailOAuthRoutes(app: Express): void {
           typeof message.data !== "string" || message.data.length > 12_000) return res.status(400).json({ error: "Invalid Pub/Sub message" });
       const decoded = JSON.parse(Buffer.from(message.data, "base64").toString("utf8")) as { emailAddress?: unknown; historyId?: unknown };
       if (typeof decoded.emailAddress !== "string" || decoded.emailAddress.length > 320 ||
+          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(decoded.emailAddress) ||
           typeof decoded.historyId !== "string" || !/^\d{1,30}$/.test(decoded.historyId)) return res.status(400).json({ error: "Invalid Gmail notification" });
+      const publishTime = typeof message.publishTime === "string" && Number.isFinite(Date.parse(message.publishTime))
+        ? new Date(message.publishTime).toISOString() : null;
       const accepted = await withService("gmail_pubsub_ingress", async (client) => {
         const result = await client.query(
           `INSERT INTO gmail_pubsub_events (owner_id, message_id, gmail_email, history_id, publish_time, status)
-           SELECT owner_id, $1, gmail_email, $3, NULLIF($4,'')::timestamptz, 'pending'
+           SELECT owner_id, $1, gmail_email, $3, $4::timestamptz, 'pending'
            FROM gmail_connections WHERE gmail_email=$2 AND status='connected'
            ON CONFLICT (message_id) DO NOTHING RETURNING message_id`,
-          [message.messageId, decoded.emailAddress.toLowerCase(), decoded.historyId, typeof message.publishTime === "string" ? message.publishTime : ""],
+          [message.messageId, decoded.emailAddress.toLowerCase(), decoded.historyId, publishTime],
         );
         if (result.rowCount) return true;
         const exists = await client.query("SELECT 1 FROM gmail_pubsub_events WHERE message_id=$1", [message.messageId]);
