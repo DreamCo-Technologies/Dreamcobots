@@ -1092,6 +1092,403 @@
       "live_opportunity_required": true,
       "availability_status": "catalogued_not_a_live_opening",
       "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "freelance_software_developer",
+      "title": "Freelance software and API developer",
+      "category": "services",
+      "earning_model": "hourly_or_project",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "GitHub",
+        "software engineering"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "no_code_app_builder",
+      "title": "No-code and low-code app builder",
+      "category": "services",
+      "earning_model": "setup_fee_or_project",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "B12",
+        "Floot",
+        "Hatchable"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "qa_test_automation",
+      "title": "QA and test-automation contractor",
+      "category": "services",
+      "earning_model": "project_fee_or_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": false,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "Playwright",
+        "test automation"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "data_analyst",
+      "title": "Data analyst and reporting contractor",
+      "category": "services",
+      "earning_model": "project_fee_or_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "Metabase",
+        "SQL",
+        "Python"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "virtual_assistant",
+      "title": "Virtual assistant and remote operations contractor",
+      "category": "gigs",
+      "earning_model": "hourly_or_monthly_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "calendar",
+        "admin workflows"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "bookkeeper",
+      "title": "Bookkeeping and accounts-payable support provider",
+      "category": "services",
+      "earning_model": "monthly_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "Invoice Ninja",
+        "accounting software"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "copywriter",
+      "title": "Commercial copywriter and conversion-content specialist",
+      "category": "services",
+      "earning_model": "per_asset_or_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "content strategy",
+        "landing pages"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "technical_writer",
+      "title": "Technical documentation and knowledge-base writer",
+      "category": "services",
+      "earning_model": "per_document_or_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": false,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "documentation",
+        "Docling"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "translator_localization",
+      "title": "Translation and localization contractor",
+      "category": "gigs",
+      "earning_model": "per_word_or_project",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "translation",
+        "localization"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "local_delivery_contractor",
+      "title": "Local delivery and courier contractor",
+      "category": "gigs",
+      "earning_model": "per_route_or_hour",
+      "autonomy_class": "research_only",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "delivery platforms",
+        "fleet operations"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "rideshare_driver",
+      "title": "Rideshare and passenger-transport contractor",
+      "category": "gigs",
+      "earning_model": "per_trip_or_hour",
+      "autonomy_class": "research_only",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "rideshare platforms",
+        "vehicle operations"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "pet_care_provider",
+      "title": "Pet sitting and dog-walking provider",
+      "category": "gigs",
+      "earning_model": "per_visit_or_booking",
+      "autonomy_class": "research_only",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "pet-care marketplaces"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "home_cleaning_provider",
+      "title": "Residential and commercial cleaning provider",
+      "category": "services",
+      "earning_model": "per_job_or_recurring_contract",
+      "autonomy_class": "research_only",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "local services"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "handyman_service_provider",
+      "title": "Handyman and home-maintenance service provider",
+      "category": "services",
+      "earning_model": "per_job_or_project",
+      "autonomy_class": "research_only",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "local services"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "event_staff_contractor",
+      "title": "Event staffing and on-site event support contractor",
+      "category": "gigs",
+      "earning_model": "per_shift_or_event",
+      "autonomy_class": "research_only",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "event staffing platforms"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "photographer_videographer",
+      "title": "Freelance photographer and videographer",
+      "category": "services",
+      "earning_model": "per_session_or_license",
+      "autonomy_class": "user_approved_publishing",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "camera equipment",
+        "stock media"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "childcare_provider",
+      "title": "Childcare and babysitting provider",
+      "category": "services",
+      "earning_model": "hourly_or_booking",
+      "autonomy_class": "research_only",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "licensed childcare",
+        "background checks"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "equipment_rental_operator",
+      "title": "Equipment and tool rental operator",
+      "category": "asset_business",
+      "earning_model": "rental_income",
+      "autonomy_class": "research_only",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "equipment rental marketplace"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "travel_itinerary_designer",
+      "title": "Digital travel itinerary and destination-guide designer",
+      "category": "digital_products",
+      "earning_model": "one_time_guide_or_bundle_sales",
+      "autonomy_class": "user_approved_publishing",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "travel research",
+        "maps",
+        "Payhip"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "travel_consultant",
+      "title": "Travel planning and concierge consultant",
+      "category": "services",
+      "earning_model": "planning_fee_or_hourly",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "itinerary design",
+        "supplier research"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "travel_affiliate_publisher",
+      "title": "Travel affiliate and referral publisher",
+      "category": "commerce",
+      "earning_model": "disclosed_verified_commission",
+      "autonomy_class": "user_approved_publishing",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "travel affiliate programs"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "travel_hosted_booking_agent",
+      "title": "Hosted travel booking and commissioned package agent",
+      "category": "services",
+      "earning_model": "supplier_commission_or_service_fee",
+      "autonomy_class": "research_only",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "host agency",
+        "seller-of-travel review"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "travel_deal_analyst",
+      "title": "Airfare, hotel, and trip-cost optimization analyst",
+      "category": "services",
+      "earning_model": "audit_fee_or_subscription",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": false,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "fare monitoring",
+        "total-cost normalization"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "travel_concierge",
+      "title": "Travel logistics and disruption-support concierge",
+      "category": "services",
+      "earning_model": "trip_fee_or_retainer",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": true,
+      "capability_refs": [
+        "rebooking playbooks",
+        "travel operations"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
+    },
+    {
+      "role_id": "freelance_prompt_engineer",
+      "title": "Prompt workflow and AI evaluation consultant",
+      "category": "services",
+      "earning_model": "hourly_or_project",
+      "autonomy_class": "supervised_service_delivery",
+      "requires_human_approval": true,
+      "rights_or_consent_sensitive": false,
+      "capability_refs": [
+        "LLM evaluation",
+        "prompt systems"
+      ],
+      "live_opportunity_required": true,
+      "availability_status": "catalogued_not_a_live_opening",
+      "revenue_status": "not_realized"
     }
   ],
   "global_rules": {
