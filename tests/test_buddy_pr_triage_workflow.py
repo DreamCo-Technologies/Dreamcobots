@@ -16,7 +16,7 @@ def test_triage_workflow_uses_read_only_permissions_and_no_check_suite_loop():
     assert "${{ github.repository }}" in source
     assert "${{ github.run_id }}" in source
     assert "cancel-in-progress: true" in source
-    assert "github.event.pull_request.number" in source
+    assert "github.event.workflow_run.head_branch" in source
     assert "workflow_run:" in source
     assert "types: [completed]" in source
     assert "check_suite:" not in source
