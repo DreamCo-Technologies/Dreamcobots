@@ -123,6 +123,7 @@ class RunEverythingNowTests(unittest.TestCase):
             "sk-" + "E" * 32,
             "Bearer " + "F" * 32,
             "PRIVATE_SENTINEL_MATERIAL",
+            "G" * 40,
         ]
         source = (
             "GITHUB_TOKEN=" + secrets[0] + "\n"
@@ -131,6 +132,7 @@ class RunEverythingNowTests(unittest.TestCase):
             "STRIPE_SECRET=" + secrets[3] + "\n"
             "OPENAI_API_KEY=" + secrets[4] + "\n"
             "Authorization: " + secrets[5] + "\n"
+            "AWS_SECRET_ACCESS_KEY=" + secrets[7] + "\n"
             "-----BEGIN RSA PRIVATE KEY-----\n" + secrets[6] +
             "\n-----END RSA PRIVATE KEY-----\n"
         )
