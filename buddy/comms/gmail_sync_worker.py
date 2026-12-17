@@ -198,6 +198,7 @@ class GmailSyncWorker:
             next_cursor = str(cursor)
             thread_ids: set[str] = set()
             while True:
+                self.api.post("/api/internal/gmail/worker/heartbeat", {"eventId": event_id, "leaseSeconds": 900})
                 page = self.api.post("/api/internal/gmail/worker/history-page", {
                     "ownerId": owner_id,
                     "startHistoryId": str(cursor),
@@ -224,6 +225,7 @@ class GmailSyncWorker:
                 if not page_token:
                     break
             for thread_id in sorted(thread_ids):
+                self.api.post("/api/internal/gmail/worker/heartbeat", {"eventId": event_id, "leaseSeconds": 900})
                 result = engine.process_thread(thread_id, context="personal")
                 self._persist_result(owner_id, result)
             self.api.post("/api/internal/gmail/worker/advance-cursor", {
@@ -266,7 +268,7 @@ class GmailSyncWorker:
         except Exception:
             pass
         try:
-            claimed = self.api.post("/api/internal/gmail/worker/claim", {"limit": 20, "leaseSeconds": 180})
+            claimed = self.api.post("/api/internal/gmail/worker/claim", {"limit": 20, "leaseSeconds": 900})
             for event in claimed.get("events", []):
                 self._process_event(event)
         except Exception:
