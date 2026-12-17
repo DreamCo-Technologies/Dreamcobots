@@ -8,7 +8,7 @@
 
 ## 1. Executive state
 
-The connected GitHub account exposes the canonical repository and specialist repositories. The first accessible repository listing page returned 23 repositories. A live pull-request search returned 82 open pull requests for the canonical repository. Gmail search returned an estimated 201 matching failure-related threads, with additional pages available.
+The connected GitHub account exposes the canonical repository and specialist repositories. The first accessible repository listing page returned 23 repositories. A live pull-request search returned 82 open pull requests for the canonical repository: 74 have a base SHA different from current main, 65 are reported unmergeable by GitHub at this snapshot, and 40 are drafts. The private `ireanjordan24/dreamcobots` repository has one open PR (#7); the accessible `ireanjordan24/Dreamcobots-frontier-trust` repository has no open PRs. Gmail search returned an estimated 201 matching failure-related threads, with additional pages available.
 
 These are different populations:
 - Pull requests are GitHub work items, not necessarily defects.
@@ -16,18 +16,18 @@ These are different populations:
 - Workflow failures on old commits must not be represented as current-main failures without exact-SHA verification.
 - A skipped or cancelled job is not a passing job and is not automatically a product defect.
 
-The latest main commit observed during this audit is `fc4de700720a56a2b313c32dfc216cdea2671389`. The latest main Repository Test Matrix run reported 17 Universal Verification checks passed, 2 failed, and 11 skipped. The governed test sub-suite reported 365 passing tests and 4 failures. The production application build passed in that run. The current mainline is therefore **not test-ready as a whole**.
+The latest main commit observed during this audit is `fc4de700720a56a2b313c32dfc216cdea2671389`. The latest main Repository Test Matrix run reported 17 Universal Verification checks passed, 2 failed, and 11 skipped. The governed test sub-suite reported 365 passing tests and 4 failures. The four failures are concentrated in DreamSearch: the Markdown-document index reported 0 instead of 2,014; two browser-index parity tests threw `Invalid or unexpected token`; and the DreamSearch page suite failed while evaluating the malformed generated browser index. The production application build passed in that run. The current mainline is therefore **not test-ready as a whole**.
 
 ## 2. First confirmed failure clusters
 
 | ID | Source / revision | Evidence | Root-cause classification | Required disposition |
 |---|---|---|---|---|
-| B1-001 | Main `fc4de700`, Repository Test Matrix run `49936758077` | Universal Verification summary: 17 passed, 2 failed, 11 skipped; governed tests: 365 passed, 4 failed | Four governed-test failures require exact subtest identification and reproduction | Repair the underlying contract or implementation; rerun on exact SHA |
+| B1-001 | Main `fc4de700`, Repository Test Matrix run `49936758077`; Code Trust run `49936573669` | 365 governed tests passed and 4 failed: Markdown document count was 0 instead of 2,014; two browser-index parity tests raised `Invalid or unexpected token`; the DreamSearch page suite failed on generated browser JavaScript | Search-index generator emits invalid JavaScript and the Markdown index is not populated into the separate documentation dataset expected by tests | Verify PR #19618's newline emission, separate Markdown index coverage, canonical JSON parity, and page runtime tests on exact head |
 | B1-002 | Main `fc4de700`, deployment-cost check | Public static site measured at 54.03 MiB against a 52 MiB cap | Actual 2.03 MiB budget overage | Evaluate PR #19616 compaction; verify all deterministic generators and exact site size without raising the cap or dropping data |
-| B1-003 | PR #19615, head `8e03a77c` | Safe Formatter run `49937137265`: Ruff passed; Ruff format and Black report `tests/test_dora_aft.py` would be reformatted | Test-file formatting defect | Format only; preserve DoRA/AFT behavior and rerun exact-head formatter and training tests |
+| B1-003 | PR #19615, head `8e03a77c` | Safe Formatter run `49937137265`: Ruff lint passed; Ruff format reported `tests/test_dora_aft.py` would be reformatted. The separate #19616 run reported four other files needing formatting | Formatting defects in the changed Python files, not a lint failure | Format the exact changed files with the pinned Ruff/Black versions; preserve behavior and rerun exact-head formatter and tests |
 | B1-004 | PR #19619 predecessor run, commit `998d844` | Complaint API test expected a doubly escaped whitespace expression while source contained a normal `recordType: "buddy_complaint"` property | Test assertion mismatch, not evidence that the route is broken | Keep the corrected assertion in the current mainline-based PR and verify its exact head |
 | B1-005 | PR #19619 predecessor run, commit `998d844` | Documentation Catalog failed because both Markdown requirements audit JSON snapshots were stale | Generated evidence drift | Regenerate both snapshots from the exact branch tree; validate paths, blob hashes, and retained stale evidence |
-| B1-006 | PR #19618, head `d76f1f8f` | PR description and test history identify literal backslash-n output in generated browser index JavaScript and incorrect expectation that Markdown docs are embedded in the JSON index | Generated search-index runtime and test-contract defect | Verify generated JS syntax, JSON parity, separate Markdown index coverage, and all search tests on the exact head |
+| B1-006 | PR #19618, head `d76f1f8f` | PR description and test history identify literal backslash-n output in generated browser index JavaScript and incorrect expectation that Markdown docs are embedded in the JSON index; exact-head workflows were queued when last checked | Generated search-index runtime and test-contract defect | Verify generated JS syntax, JSON parity, separate Markdown index coverage, and all search tests on the exact head |
 | B1-007 | PR #19620, head `03dcf3b9` | Recipe fixture used `tokenizer_fit_method` where the builder reads `tokenizer.fit_method` | Test fixture schema mismatch | Verify the corrected fixture, recipe contract, and 45M artifact gate; do not claim trained weights |
 
 ### Security interpretation
@@ -188,3 +188,12 @@ The full repository is test-ready only when:
 | Date | Change |
 |---|---|
 | 2026-12-16 | Initial live repository, PR, Gmail, and workflow audit. Added 12 workstreams, seven documentation volumes, 16-PR sequence, batch protocol, and first seven confirmed failure clusters. |
+
+## 12. Expanded accessible PR inventory
+
+| Repository | Open PRs | Notes |
+|---|---:|---|
+| `DreamCo-Technologies/Dreamcobots` | 82 | 74 base SHAs differ from current main; 65 reported unmergeable; 40 drafts. These are snapshot indicators, not automatic closure/merge decisions. |
+| `ireanjordan24/dreamcobots` | 1 | PR #7, Swift OpenRouter provider option encoding; requires its own exact-base review. |
+| `ireanjordan24/Dreamcobots-frontier-trust` | 0 | No open PRs returned by the live search. |
+
