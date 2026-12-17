@@ -58,6 +58,14 @@ A calculator, pipeline amount, lead, signed intent, or simulated trade is not re
 
 Creator onboarding and commercial licensing remain disabled until release gates are met. Preserve separate consent, identity verification, licensing scope, media provenance, rights metadata, payment settlement, refunds/disputes, and audit evidence. An adapter registration or KMS callback contract is not proof of a live provider integration.
 
+## Capital formation and advisory product supplement
+
+- [Capital funding and human-resource engine](../finance/CAPITAL_FUNDING_AND_HUMAN_RESOURCE_ENGINE.md)
+- [Funding proposal generator](../finance/FUNDING_PROPOSAL_GENERATOR.md)
+- [Multi-domain advisory compliance engine](../advisory/MULTI_DOMAIN_ADVISORY_COMPLIANCE_ENGINE.md)
+- [Advisory document builder](../advisory/ADVISORY_DOCUMENT_BUILDER.md)
+- A funding lead, fit score, grant narrative, loan summary, deal teaser or contract draft is not an award, lender approval, regulated brokerage service, collected cash or realized revenue.
+
 ## Duplicate/conflict register
 
 | Cluster | Similar systems | Resolution |
