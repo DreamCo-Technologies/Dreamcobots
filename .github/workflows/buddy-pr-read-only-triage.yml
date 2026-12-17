@@ -23,7 +23,7 @@ on:
         type: string
 
 concurrency:
-  group: buddy-pr-read-only-triage-\${{ github.event.pull_request.number || github.event.workflow_run.id || github.run_id }}-\${{ github.event_name }}
+  group: buddy-pr-read-only-triage-${{ github.event.pull_request.number || github.event.workflow_run.id || github.run_id }}-${{ github.event_name }}
   cancel-in-progress: false
 
 permissions:
@@ -52,18 +52,18 @@ jobs:
 
       - name: Inspect open PR heads without executing their code
         env:
-          GH_TOKEN: \${{ github.token }}
-          GITHUB_REPOSITORY: \${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
-          LIMIT="\${{ inputs.max_prs || '50' }}"
+          LIMIT="${{ inputs.max_prs || '50' }}"
           python tools/buddy_pr_triage.py --limit "$LIMIT" --output-dir artifacts
 
       - name: Upload read-only triage report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: buddy-read-only-pr-triage-\${{ github.run_id }}
+          name: buddy-read-only-pr-triage-${{ github.run_id }}
           if-no-files-found: warn
           retention-days: 14
           path: |
