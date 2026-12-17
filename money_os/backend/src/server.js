@@ -135,12 +135,14 @@ app.get('/ready', async (_req, res) => {
     sourceReadiness.valid = enabled.length > 0 && sourceReadiness.credentialed === enabled.length;
   } catch { sourceReadiness.valid = false; }
   if (process.env.NODE_ENV === 'production' && !sourceReadiness.valid) blockers.push('No fully credentialed approved live opportunity source is enabled');
-  let resourceReadiness = { verified: 0 };
+  let resourceReadiness = { verified: 0, commercial_eligible: 0 };
   try {
     const resourceStore = JSON.parse(await readFile(join(DATA_DIR, 'free_resources.json'), 'utf8'));
     resourceReadiness.verified = Array.isArray(resourceStore.resources) ? resourceStore.resources.length : 0;
+    resourceReadiness.commercial_eligible = Array.isArray(resourceStore.resources) ? resourceStore.resources.filter(item => item.commercial_use_allowed === true).length : 0;
   } catch { resourceReadiness.verified = 0; }
   if (process.env.NODE_ENV === 'production' && resourceReadiness.verified === 0) blockers.push('No current free-resource records have passed official URL and independent terms review');
+  if (process.env.NODE_ENV === 'production' && resourceReadiness.commercial_eligible === 0) blockers.push('No reviewed free-resource option is permitted for commercial fulfillment');
   let bridgeReadiness = { available: false, role_count: 0 };
   try {
     const roles = await runOpportunityBridge({ operation: 'list_roles' });
