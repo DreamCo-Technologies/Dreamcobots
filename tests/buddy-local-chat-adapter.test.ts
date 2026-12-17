@@ -24,7 +24,7 @@ const environment = {
 test("local adapter requires exact backend model allowlist and pinned revision", () => {
   const resolved = resolveBuddyLocalModel(preferences, environment);
   assert.equal(resolved.modelId, "qwen2.5:7b");
-  assert.equal(resolved.revision, "sha256:0123456789abcdef");
+  assert.equal(resolved.revision, environment.LOCAL_MODEL_REVISION);
   assert.equal(resolved.baseUrl, "http://127.0.0.1:11434/v1");
 });
 
@@ -58,6 +58,9 @@ test("local adapter returns bounded assistant text and token usage without provi
     {
       environment,
       fetchImpl: async (url, init) => {
+        if (String(url) === "http://127.0.0.1:11434/api/tags") {
+          return new Response(JSON.stringify({ models: [{ name: environment.LOCAL_MODEL_ID, digest: environment.LOCAL_MODEL_REVISION }] }), { status: 200 });
+        }
         called = true;
         assert.equal(String(url), environment.LOCAL_MODEL_BASE_URL + "/chat/completions");
         const body = JSON.parse(String(init?.body));
@@ -75,6 +78,17 @@ test("local adapter returns bounded assistant text and token usage without provi
   assert.equal(result.usage.totalTokens, 15);
   assert.equal(result.providerApiCostUsd, null);
   assert.equal(result.credentialsEmitted, false);
+});
+
+
+test("local adapter rejects an Ollama model whose loaded digest differs from the allowlisted revision", async () => {
+  await assert.rejects(
+    completeBuddyLocalChat([{ role: "user", content: "Hello" }], preferences, {
+      environment,
+      fetchImpl: async () => new Response(JSON.stringify({ models: [{ name: environment.LOCAL_MODEL_ID, digest: "sha256:" + "f".repeat(64) }] }), { status: 200 }),
+    }),
+    (error: unknown) => error instanceof BuddyLocalModelError && error.code === "local_model_revision_mismatch",
+  );
 });
 
 test("local adapter streams text deltas and supports cancellation", async () => {
@@ -96,7 +110,9 @@ test("local adapter streams text deltas and supports cancellation", async () => 
     [{ role: "user", content: "Hello" }],
     preferences,
     (delta) => deltas.push(delta),
-    { environment, fetchImpl: async () => new Response(body, { status: 200 }) },
+    { environment, fetchImpl: async (url) => String(url) === "http://127.0.0.1:11434/api/tags"
+      ? new Response(JSON.stringify({ models: [{ name: environment.LOCAL_MODEL_ID, digest: environment.LOCAL_MODEL_REVISION }] }), { status: 200 })
+      : new Response(body, { status: 200 }) },
   );
   assert.deepEqual(deltas, ["Hello ", "there."]);
   assert.equal(result.content, "Hello there.");
