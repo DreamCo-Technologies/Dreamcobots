@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -122,6 +123,9 @@ def write_snapshot(mode, step_count, results, in_progress):
         'schema':'dreamco.run_everything_now_result.v17',
         'generated_at':datetime.now(timezone.utc).isoformat(),
         'mode':mode,
+        'commit_sha':os.environ.get('GITHUB_SHA'),
+        'workflow_run_id':os.environ.get('GITHUB_RUN_ID'),
+        'repository':os.environ.get('GITHUB_REPOSITORY'),
         'step_count':step_count,
         'total_planned_steps':step_count,
         'completed_steps':len(results),
