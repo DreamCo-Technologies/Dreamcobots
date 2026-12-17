@@ -261,12 +261,12 @@ def list_broken(limit: int) -> list[dict[str, Any]]:
             failed = [c for c in runs if c.get("conclusion") in FAILURES]
             blocked = [c for c in runs if c.get("conclusion") == "action_required"]
             conflict = detail.get("mergeable") is False
-            comparison = api(f"/compare/main...{head_sha}")
+            comparison = api(f"/compare/{main_sha}...{head_sha}")
             behind_main_by = int(comparison.get("behind_by") or 0)
             signal_sha = triage_signal_sha(runs, conflict, behind_main_by)
-            if has_triage_marker(number, head_sha, main_sha, signal_sha):
-                continue
             if failed or conflict or blocked or behind_main_by > 0:
+                if has_triage_marker(number, head_sha, main_sha, signal_sha):
+                    continue
                 broken.append({
                     "number": number,
                     "title": detail["title"],
@@ -315,9 +315,26 @@ def resolve_jsonl_conflicts(worktree: Path) -> list[str]:
                         raise ValueError("JSONL rows must be objects")
                     canonical = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
                     records[hashlib.sha256(canonical.encode()).hexdigest()] = canonical
-        except (ValueError, json.JSONDecodeError):
+        except (ValueError, json.JSONDecodeError, UnicodeError):
             continue
         path = worktree / rel
+        root = worktree.resolve()
+        if path.is_symlink():
+            continue
+        unsafe_parent = False
+        for parent in (path.parent, *path.parent.parents):
+            if parent == worktree.parent:
+                break
+            if parent.is_symlink():
+                unsafe_parent = True
+                break
+            try:
+                parent.resolve(strict=False).relative_to(root)
+            except ValueError:
+                unsafe_parent = True
+                break
+        if unsafe_parent:
+            continue
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("\n".join(records[k] for k in sorted(records)) + "\n", encoding="utf-8")
         git(["add", "--", rel], worktree, check=True)
@@ -385,13 +402,21 @@ def push_repair_branch(repo_root: Path, branch_name: str) -> None:
 
 def format_python_files(worktree: Path, changed_files: list[str]) -> tuple[bool, str]:
     """Apply deterministic Ruff/Black formatting and lint checks to changed Python files."""
-    py_files = sorted(
-        {
-            path
-            for path in changed_files
-            if path.endswith(".py") and (worktree / path).is_file()
-        }
-    )
+    root = worktree.resolve()
+    py_files = []
+    for rel in sorted(set(changed_files)):
+        if not rel.endswith(".py"):
+            continue
+        candidate = worktree / rel
+        if candidate.is_symlink():
+            return False, f"refusing to format symlinked Python path: {rel}"
+        if not candidate.is_file():
+            continue
+        try:
+            candidate.resolve(strict=True).relative_to(root)
+        except (OSError, ValueError):
+            return False, f"refusing Python path outside worktree: {rel}"
+        py_files.append(rel)
     if not py_files:
         return True, "no changed Python files"
     commands = [
