@@ -1,0 +1,89 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from tools.compile_dataset_families import compile_families
+
+
+def _row(record_id="r1", domain="programming", prompt="Explain a stack data structure", response="A stack is a last-in, first-out data structure used to manage ordered operations."):
+    return {
+        "record_id": record_id,
+        "prompt": prompt,
+        "response": response,
+        "division_id": 1,
+        "domain": domain,
+        "source_kind": "dreamco_original",
+        "source_ref": "dreamco://authored/test-fixture",
+        "rights_status": "APPROVED",
+        "training_permission": "GRANTED",
+        "ai_training_allowed": True,
+        "rights_evidence_ref": "test-owner-approval-001",
+        "approved_by": "test-owner",
+        "source_sha256": "a" * 64,
+    }
+
+
+def _config(path: Path):
+    path.write_text(json.dumps({
+        "schema": "dreamco.dataset_factory.v1",
+        "families": [
+            {"id": "engineering_programming", "domains": ["programming"]},
+            {"id": "ai_machine_learning", "domains": ["machine_learning"]},
+        ],
+    }), encoding="utf-8")
+
+
+def test_compiles_only_rights_approved_records_and_is_deterministic(tmp_path):
+    config = tmp_path / "factory.json"
+    _config(config)
+    source = tmp_path / "input.jsonl"
+    source.write_text(
+        "\n".join(json.dumps(row) for row in [
+            _row(),
+            _row(record_id="r2"),  # duplicate content, different record ID
+            _row(record_id="r3", domain="machine_learning", prompt="Explain gradient descent"),
+            {**_row(record_id="blocked"), "training_permission": "PENDING"},
+            _row(record_id="unmapped", domain="unknown"),
+        ]) + "\n",
+        encoding="utf-8",
+    )
+
+    first = compile_families([source], tmp_path / "out1", config_path=config)
+    second = compile_families([source], tmp_path / "out2", config_path=config)
+
+    assert first["accepted_unique_records"] == 2
+    assert first["duplicate_records_skipped"] == 1
+    assert first["rejected_records"] == 2
+    assert first["training_status"] == "NOT_AUTHORIZED_BY_COMPILATION"
+    assert first["output_datasets"] == second["output_datasets"]
+    for output in first["output_datasets"]:
+        left = (tmp_path / "out1" / output["path"]).read_bytes()
+        right = (tmp_path / "out2" / output["path"]).read_bytes()
+        assert left == right
+        assert len(left.splitlines()) == output["records"]
+
+
+def test_rejects_duplicate_domain_mapping(tmp_path):
+    config = tmp_path / "factory.json"
+    config.write_text(json.dumps({
+        "schema": "dreamco.dataset_factory.v1",
+        "families": [
+            {"id": "one", "domains": ["programming"]},
+            {"id": "two", "domains": ["programming"]},
+        ],
+    }), encoding="utf-8")
+    source = tmp_path / "input.jsonl"
+    source.write_text(json.dumps(_row()) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="assigned to multiple families"):
+        compile_families([source], tmp_path / "out", config_path=config)
+
+
+def test_rejects_invalid_json_without_crashing(tmp_path):
+    config = tmp_path / "factory.json"
+    _config(config)
+    source = tmp_path / "input.jsonl"
+    source.write_text("{not-json}\n" + json.dumps(_row()) + "\n", encoding="utf-8")
+    receipt = compile_families([source], tmp_path / "out", config_path=config)
+    assert receipt["accepted_unique_records"] == 1
+    assert receipt["rejection_reasons"]["invalid_json"] == 1
