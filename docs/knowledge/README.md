@@ -3,7 +3,7 @@
 A single starting point for repository documentation, direct source links and consolidated reading copies.
 
 ## Browse
-- [Complete category index — every tracked Markdown file](../MARKDOWN_CATEGORY_INDEX.md)
+- [Historical category index — 2,014-path snapshot](../MARKDOWN_CATEGORY_INDEX.md); current tracked inventory is 2,062 paths in [the Markdown requirements audit](../../config/markdown-requirements-audit.json).
 - [Machine-readable catalog — paths, titles, categories, blob SHAs and links](../KNOWLEDGE_CATALOG.json)
 - [Core Operating Handbook — consolidated owner, engineering, agent, Buddy and security instructions](CORE_OPERATING_HANDBOOK.md)
 - [Knowledge Discovery Standard — Google, Buddy and retrieval rules](../KNOWLEDGE_DISCOVERY_STANDARD.md)
