@@ -12,6 +12,10 @@ EXPECTED_WORKFLOWS = (
     "Validate Buddy Master Bootcamp Dataset",
     "Buddy Authorized Repository Index",
     "DreamCo Mainline Health Watch",
+    "Repository Documentation Catalog",
+    "Release Supply Chain Evidence",
+    "DreamCo PR Quality Gate",
+    "Fleet runtime truth",
 )
 
 
