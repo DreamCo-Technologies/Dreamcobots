@@ -58,7 +58,8 @@ class RunEverythingNowTests(unittest.TestCase):
                 "assert status['failed'] == 0\n"
                 "assert status['completed_steps'] == 1\n"
                 "assert status['step_count'] == 2\n"
-                "assert status['total_planned_steps'] == 2\n"                "assert status['pending_steps'] == 1\n"
+                "assert status['total_planned_steps'] == 2\n"
+                "assert status['pending_steps'] == 1\n"
                 "assert status['results'][0]['name'] == 'first'\n"
                 "print('snapshot ok')\n",
                 encoding="utf-8",
@@ -96,10 +97,6 @@ class RunEverythingNowTests(unittest.TestCase):
                 module.OUT = original["OUT"]
                 module.REPORT = original["REPORT"]
                 module.MAX_STEPS = original["MAX_STEPS"]
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
     def test_run_records_timeout_without_aborting_the_pipeline(self):
@@ -141,3 +138,6 @@ if __name__ == "__main__":
         for secret in secrets:
             self.assertNotIn(secret, redacted)
         self.assertIn("[REDACTED]", redacted)
+
+if __name__ == "__main__":
+    unittest.main()
