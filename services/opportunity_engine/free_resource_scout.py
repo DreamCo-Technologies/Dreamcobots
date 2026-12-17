@@ -148,9 +148,10 @@ def evaluate_free_resource(resource: dict[str, Any], *, user_eligibility_tags: I
     eligible = bool(required_tags) and required_tags.issubset(eligible_tags)
     cost_valid = isinstance(result.get("requires_credit_card"), bool) and isinstance(result.get("auto_renews_paid"), bool) and isinstance(result.get("shipping_cost_usd"), (int, float)) and not isinstance(result.get("shipping_cost_usd"), bool) and result.get("shipping_cost_usd") == 0
     truly_free = (not errors and cost_valid and result["requires_credit_card"] is False and result["auto_renews_paid"] is False and result["value_type"] in {"ongoing_free_tier", "verified_free_sample", "open_source", "educational_asset", "dataset"})
-    if errors:
+    source_status = result.get("status")
+    if errors or source_status == "unverified":
         status = "unverified"
-    elif deadline_status == "closed":
+    elif deadline_status == "closed" or source_status == "closed":
         status = "closed"
     elif not fresh:
         status = "unverified"
