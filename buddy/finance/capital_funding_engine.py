@@ -310,7 +310,7 @@ INSTRUMENTS = (
         "housing_finance",
         "housing_finance",
         "FHA, VA, USDA, state and local housing finance programs",
-        "housing_debt_or_assistance",
+        "debt",
         True,
         True,
         False,
@@ -1045,6 +1045,53 @@ class BuddyCapitalFundingEngine:
                 "Excludes late fees, insurance, taxes, prepayment penalties "
                 "and other charges",
             ],
+        }
+
+    @staticmethod
+    def calculate_factor_cost(
+        advance_usd: float,
+        factor_rate: float,
+        expected_term_days: int,
+        upfront_fee_pct: float = 0.0,
+    ) -> dict[str, Any]:
+        """Estimate factor-cost economics without mislabeling them as APR."""
+        advance = _number("advance_usd", advance_usd, 0.01, 1e9)
+        factor = _number("factor_rate", factor_rate, 1.0, 10.0)
+        fee_pct = _number("upfront_fee_pct", upfront_fee_pct, 0, 25)
+        if (
+            isinstance(expected_term_days, bool)
+            or not isinstance(expected_term_days, int)
+            or not 1 <= expected_term_days <= 1825
+        ):
+            raise ValueError(
+                "expected_term_days must be an integer from 1 to 1825"
+            )
+
+        fee = advance * fee_pct / 100
+        net_proceeds = advance - fee
+        total_repayment = advance * factor
+        finance_charge = total_repayment - advance
+        total_cost = total_repayment - net_proceeds
+        annualized_equivalent = (
+            (total_repayment / net_proceeds) ** (365 / expected_term_days) - 1
+        ) * 100
+        return {
+            "advance_usd": _money(advance),
+            "factor_rate": factor,
+            "expected_term_days": expected_term_days,
+            "upfront_fee_usd": _money(fee),
+            "net_cash_received_usd": _money(net_proceeds),
+            "total_repayment_usd": _money(total_repayment),
+            "factor_finance_charge_usd": _money(finance_charge),
+            "total_cost_including_upfront_fee_usd": _money(total_cost),
+            "lump_sum_equivalent_annualized_cost_pct_not_apr": _money(
+                annualized_equivalent
+            ),
+            "warning": (
+                "This is a simplified lump-sum equivalent, not an APR or lender "
+                "disclosure. Actual daily/weekly remittances, holdbacks, fees, "
+                "reconciliation rights and timing can materially change cost."
+            ),
         }
 
     @staticmethod
