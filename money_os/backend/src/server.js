@@ -200,6 +200,7 @@ app.get('/ready', async (_req, res) => {
     const roles = await runOpportunityBridge({ operation: 'list_roles' });
     bridgeReadiness = { available: true, role_count: Array.isArray(roles.roles) ? roles.roles.length : 0 };
   } catch { blockers.push('Python opportunity evaluation bridge is unavailable'); }
+  if (process.env.NODE_ENV === 'production' && bridgeReadiness.role_count < 90) blockers.push('Paid-role ontology is incomplete or unavailable');
   const travelReadiness = {
     flight_search_adapter: duffelConfigurationReady(),
     hotel_transfer_adapters: false,
