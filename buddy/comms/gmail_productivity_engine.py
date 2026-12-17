@@ -467,6 +467,8 @@ class GmailProductivityEngine:
             ).hexdigest(),
             confidence=analysis.confidence,
         )
+        if self.result_sink is not None:
+            self.result_sink(result)
         self.state.complete_processing(thread_id, latest_id, {
             "intent": result.intent.value, "draft_created": bool(draft_id),
             "labels": list(labels), "archive_proposed": archive_proposed,
