@@ -78,6 +78,12 @@ Creator onboarding and commercial licensing remain disabled until release gates 
 | Trading research vs execution | Algo-trading bot profiles, backtests, brokerage adapters | No trading execution from a strategy document or backtest; require risk and authorization gates. |
 | Similar bot profiles | `bots/` profiles and legacy `original-bots/` | Preserve each source; map canonical identities and unique capabilities before any consolidation. |
 
+### Capital/advisory duplicate and conflict entries
+
+- Funding lead, fit score, grant narrative, loan summary or investor pitch versus awarded/settled capital: none is an award, approval or collected cash.
+- Deal teaser versus brokerage: research and licensed handoff do not authorize negotiation, transaction-based compensation, escrow or regulated intermediary activity.
+- Proposal/document draft versus revenue: a draft is not a signed contract, purchase order, recognized revenue or payment receipt.
+
 ## Product acceptance gates
 
 A product is ready for testing only when its core user flow can be executed in an isolated test environment with reproducible fixtures and clear failure handling. Integration-tested, live-verified, and production-ready are separate milestones. No product should be labeled revenue-generating without transaction and accounting evidence.
