@@ -4,6 +4,7 @@ import pytest
 
 from buddy.resources.human_resource_navigator import (
     discover_resources,
+    load_211_adapters,
     load_source_catalog,
 )
 
@@ -57,3 +58,26 @@ def test_natural_language_rent_request_routes_to_housing_sources():
         }
         for row in result["matched_sources"]
     )
+
+
+def test_211_adapter_registry_exposes_handoffs_without_claiming_live_coverage():
+    adapters = load_211_adapters()
+    by_id = {adapter["id"]: adapter for adapter in adapters}
+    assert "united_way_211" in by_id
+    assert "211_local_operator_catalogs" in by_id
+    assert by_id["211_local_operator_catalogs"]["runtime_state"] == (
+        "coverage_and_adapter_verification_required"
+    )
+
+
+def test_resource_search_returns_211_handoff_and_jurisdiction_context():
+    result = discover_resources(
+        need="I need help paying rent",
+        state_code="WI",
+        jurisdiction_label="Janesville, Rock County, Wisconsin",
+    )
+    adapter_ids = {adapter["id"] for adapter in result["discovery_adapters"]}
+    assert "united_way_211" in adapter_ids
+    assert "211_local_operator_catalogs" in adapter_ids
+    assert result["jurisdiction_label"] == "Janesville, Rock County, Wisconsin"
+    assert result["local_211_handoff_required"] is True
