@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.civic_opportunity_sources.v1",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "last_curated": "2026-12-16",
   "sources": [
     {
@@ -634,6 +634,32 @@
       "purpose": "Official 2026 Rock County community and senior resource directory with local food, crisis, aging, disability and support contacts; call providers to confirm current intake and availability.",
       "state_code": "WI",
       "jurisdiction_id": "US-WI-ROCK",
+      "authoritative": true
+    },
+    {
+      "source_id": "lsc-legal-aid-directory",
+      "lane": "community_support",
+      "title": "Legal Services Corporation Find Legal Aid",
+      "url": "https://www.lsc.gov/about-lsc/what-legal-aid/i-need-legal-help",
+      "purpose": "National directory for locating LSC-funded civil legal aid organizations by address or city; each provider sets case, income, geographic and capacity eligibility.",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-courts-self-help-center",
+      "lane": "community_support",
+      "title": "Wisconsin Court System Self-Help Law Center",
+      "url": "https://www.wicourts.gov/services/public/selfhelp/index.htm",
+      "purpose": "Official Wisconsin court forms, procedures and self-representation information; explicitly not a substitute for legal advice.",
+      "state_code": "WI",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-law-library-legal-assistance",
+      "lane": "community_support",
+      "title": "Wisconsin State Law Library Legal Assistance Directory",
+      "url": "https://wilawlibrary.gov/topics/assist.php",
+      "purpose": "Wisconsin legal-assistance and legal-research resource directory, including civil legal aid and public legal-information resources; provider eligibility and availability must be checked.",
+      "state_code": "WI",
       "authoritative": true
     }
   ]
