@@ -1,0 +1,62 @@
+name: Autonomous Revenue Bootcamp Offline Contract
+
+on:
+  pull_request:
+    paths:
+      - "buddy/bootcamp/autonomous_money_course.py"
+      - "buddy/bootcamp/learning_policy.py"
+      - "buddy/learning/study_resource_scheduler.py"
+      - "scripts/export_autonomous_money_course.py"
+      - "tests/test_autonomous_money_course*.py"
+      - "buddy/bootcamp/AUTONOMOUS_MONEY_COURSE.md"
+      - ".github/workflows/autonomous-money-course.yml"
+  push:
+    branches: [main, feat/autonomous-money-bootcamp-20261216]
+    paths:
+      - "buddy/bootcamp/autonomous_money_course.py"
+      - "buddy/bootcamp/learning_policy.py"
+      - "buddy/learning/study_resource_scheduler.py"
+      - "scripts/export_autonomous_money_course.py"
+      - "tests/test_autonomous_money_course*.py"
+      - "buddy/bootcamp/AUTONOMOUS_MONEY_COURSE.md"
+      - ".github/workflows/autonomous-money-course.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: autonomous-money-course-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11"
+      - name: Compile course and exporter
+        run: |
+          python -m py_compile buddy/bootcamp/autonomous_money_course.py scripts/export_autonomous_money_course.py
+      - name: Run focused offline tests
+        run: |
+          python -m unittest discover -s tests -p 'test_autonomous_money_course*.py' -v
+      - name: Export and verify deterministic training candidates
+        run: |
+          python scripts/export_autonomous_money_course.py --jsonl /tmp/autonomous_money_course.jsonl --catalog /tmp/autonomous_money_course_catalog.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          rows = [json.loads(line) for line in Path("/tmp/autonomous_money_course.jsonl").read_text().splitlines()]
+          catalog = json.loads(Path("/tmp/autonomous_money_course_catalog.json").read_text())
+          assert len(rows) == 24
+          assert len({row["sample_id"] for row in rows}) == 24
+          assert all(row["training_eligible"] is False for row in rows)
+          assert catalog["training_eligibility"]["eligible_for_training"] is False
+          print("verified 24 deterministic candidate rows; training remains blocked")
+          PY
