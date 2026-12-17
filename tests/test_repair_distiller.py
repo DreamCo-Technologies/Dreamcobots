@@ -17,6 +17,8 @@ def _kwargs(path: Path) -> dict:
         "failure_traceback": "AssertionError: expected 2, got 1",
         "verified_patch": "--- a/file.py\n+++ b/file.py\n@@\n-return 1\n+return 2",
         "collected_tests": 17,
+        "passed_tests": 15,
+        "skipped_tests": 2,
         "pytest_exit_code": 0,
     }
 
@@ -27,6 +29,8 @@ def test_distills_only_verified_nonempty_test_runs(tmp_path: Path) -> None:
     persisted = output.read_text(encoding="utf-8")
     assert record["schema_version"] == 2
     assert record["verification"]["collected_tests"] == 17
+    assert record["verification"]["passed_tests"] == 15
+    assert record["verification"]["skipped_tests"] == 2
     assert record["training_status"] == "VERIFIED_REPAIR_METADATA_NOT_YET_TRAINED"
     assert record["rights_status"] == "REVIEW_REQUIRED_BEFORE_MODEL_TRAINING"
     assert len(record["provenance"]["patch_sha256"]) == 64
@@ -70,3 +74,12 @@ def test_large_verified_patch_is_hashed_without_persisting_raw_content(tmp_path:
     assert len(record["provenance"]["patch_sha256"]) == 64
     assert "x" * 1000 not in persisted
     assert record["data_handling"]["raw_patch_persisted"] is False
+
+
+
+def test_rejects_distillation_when_no_test_actually_passed(tmp_path: Path) -> None:
+    values = _kwargs(tmp_path / "lessons.jsonl")
+    values["passed_tests"] = 0
+    values["skipped_tests"] = 17
+    with pytest.raises(ValueError, match="At least one test"):
+        distill_verified_repair(**values)
