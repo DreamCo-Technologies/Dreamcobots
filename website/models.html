@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=40" />
-  <link rel="stylesheet" href="models.css?v=5" />
+  <link rel="stylesheet" href="models.css?v=6" />
 </head>
 <body class="model-lab-page">
 <div id="nav-placeholder"></div><script src="nav.js"></script>
@@ -103,6 +103,23 @@
       <label for="model-route-tier">Access preference
         <select id="model-route-tier"><option value="free">Free first</option><option value="any">Any tier</option><option value="premium">Premium candidates</option></select>
       </label>
+      <label for="model-route-strategy">Routing strategy
+        <select id="model-route-strategy">
+          <option value="auto">Automatic quality + efficiency</option>
+          <option value="open_weight">Open-weight / self-host first</option>
+          <option value="frontier">Frontier models</option>
+          <option value="buddy">Buddy custom intelligence</option>
+          <option value="custom">My custom model or providers</option>
+          <option value="council">Model council (compare all sources)</option>
+        </select>
+      </label>
+      <label for="model-route-providers">Preferred providers (optional, comma-separated)
+        <input id="model-route-providers" type="text" maxlength="500" placeholder="Ollama, Mistral, DeepSeek, OpenAI" />
+      </label>
+      <label for="model-route-custom-model">Exact custom model name / ID (optional)
+        <input id="model-route-custom-model" type="text" maxlength="180" placeholder="Must match a catalogued model exactly" />
+      </label>
+      <p class="model-route-policy-note">Open-weight is not the same as open-source: every exact model's license, weights, hosting terms, and data policy still need review. Custom endpoints and unlisted models are not called from this page.</p>
       <label for="model-route-count">Shortlist size
           <select id="model-route-count"><option value="3">3</option><option value="5">5</option><option value="8">8</option><option value="12">12</option><option value="20" selected>20</option></select>
       </label>
@@ -268,6 +285,6 @@
 <script src="data/buddy-model-benchmarks.js?v=3"></script>
 <script src="data/buddy-demand-ontology.js?v=1"></script>
 <script src="data/ai-organization-intelligence.js?v=2"></script>
-<script src="models.js?v=7" defer></script>
+<script src="models.js?v=9" defer></script>
 </body>
 </html>
