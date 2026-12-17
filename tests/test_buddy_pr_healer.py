@@ -3,6 +3,7 @@ from pathlib import Path
 import subprocess
 import sys
 
+from scripts import buddy_pr_healer
 from scripts.buddy_pr_healer import is_healer_owned_pr, pytest_gate, redact, resolve_token, root_cause, strip_process_secrets
 
 
@@ -126,3 +127,27 @@ def test_healer_does_not_select_its_own_pr_or_generated_repair_pr() -> None:
     assert is_healer_owned_pr("codex/autonomous-pr-healer-distillation", "Add Buddy PR healer")
     assert is_healer_owned_pr("buddy-healer/pr-123-abcdef12-12345678", "Verified repair")
     assert not is_healer_owned_pr("fix/ordinary-test-failure", "Fix failing test")
+
+
+
+def test_list_broken_includes_green_prs_that_are_behind_main(monkeypatch) -> None:
+    sha = "a" * 40
+    responses = {
+        "/pulls?state=open&per_page=80&sort=updated&direction=asc": [{"number": 123}],
+        "/branches/main": {"commit": {"sha": "b" * 40}},
+        "/pulls/123": {
+            "title": "Feature PR",
+            "head": {"sha": sha, "ref": "feature/test", "repo": {"full_name": "DreamCo-Technologies/Dreamcobots"}},
+            "base": {"ref": "main"},
+            "mergeable": True,
+            "draft": False,
+        },
+        f"/commits/{sha}/check-runs?per_page=100": {"check_runs": []},
+        f"/compare/main...{sha}": {"behind_by": 7},
+    }
+    monkeypatch.setattr(buddy_pr_healer, "api", lambda path, *args, **kwargs: responses[path])
+    result = buddy_pr_healer.list_broken(80)
+    assert len(result) == 1
+    assert result[0]["behind_main_by"] == 7
+    assert result[0]["reconcile_base"] == "main"
+    assert result[0]["failed_checks"] == []
