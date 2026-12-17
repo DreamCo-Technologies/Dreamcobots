@@ -347,7 +347,8 @@ class ProactiveDotDaemon:
         """Poll until stopped; max_cycles is provided for deterministic tests."""
         if max_cycles is not None and max_cycles < 1:
             raise ValueError("max_cycles must be positive when provided")
-        totals = {"cycles": 0, "succeeded": 0, "failed_attempts": 0, "idle": 0}
+        totals = {"cycles": 0, "succeeded": 0, "failed_attempts": 0,
+                  "awaiting_approval": 0, "blocked": 0, "idle": 0}
         while not self._stop.is_set():
             if max_cycles is not None and totals["cycles"] >= max_cycles:
                 break
@@ -360,6 +361,10 @@ class ProactiveDotDaemon:
                 self._stop.wait(self.poll_interval_seconds)
             elif result["status"] == "succeeded":
                 totals["succeeded"] += 1
+            elif result["status"] == "awaiting_approval":
+                totals["awaiting_approval"] += 1
+            elif result["status"] == "blocked":
+                totals["blocked"] += 1
             else:
                 totals["failed_attempts"] += 1
         return totals
