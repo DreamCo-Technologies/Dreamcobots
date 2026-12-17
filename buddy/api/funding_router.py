@@ -55,6 +55,7 @@ class ResourceSearchRequest(BaseModel):
     need: str = Field(min_length=2, max_length=500)
     state_code: str | None = Field(default=None, min_length=2, max_length=2)
     jurisdiction_id: str | None = Field(default=None, min_length=3, max_length=128)
+    jurisdiction_label: str | None = Field(default=None, min_length=2, max_length=200)
     limit: int = Field(default=30, ge=1, le=100)
 
     model_config = ConfigDict(extra="forbid")
@@ -154,6 +155,7 @@ def create_funding_router(*, principal_dependency: Callable) -> APIRouter:
                 need=request.need,
                 state_code=request.state_code,
                 jurisdiction_id=request.jurisdiction_id,
+                jurisdiction_label=request.jurisdiction_label,
                 limit=request.limit,
             )
         except (TypeError, ValueError, OSError) as exc:
