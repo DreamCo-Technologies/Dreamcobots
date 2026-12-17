@@ -1,0 +1,26 @@
+# Buddy Read-Only Pull Request Triage
+
+## Purpose
+
+This is the first, read-only stage of the Buddy PR catch-up workflow. It inventories open same-repository PRs, binds every check result to the exact head SHA, compares each head with current main, and produces a reviewable JSON/Markdown artifact.
+
+## What it does
+
+- Runs on failed check-suite events, a four-hour schedule, or manual dispatch.
+- Inspects up to 100 open PRs per batch (default 50).
+- Captures exact PR head/base SHAs, main SHA, base branch, mergeability state, check-run outcomes, and ahead/behind counts.
+- Separates failed, pending, skipped/neutral, no-check, behind-main, non-main-base, conflict, and incomplete-inspection states.
+- Redacts common credential and contact-identifier patterns from PR titles and API error summaries.
+- Uses only the standard library and the read-only GitHub Actions token.
+
+## Explicitly not done
+
+- Does not check out, import, install, or execute pull-request code.
+- Does not claim a root cause from a failed check name.
+- Does not write branches, comments, labels, issues, or pull requests.
+- Does not merge or deploy.
+- Does not treat pending, skipped, cancelled, neutral, or incomplete checks as passing.
+
+## Next stage
+
+A separate, explicitly approved repair workflow may consume the exact-head report and propose a focused patch. Any PR-controlled tests must run in a separate, genuinely isolated environment with no publishing token, no mounted runner credentials, and no network access. Publishing must be a distinct least-privilege job that never executes the untrusted test artifact. This triage workflow deliberately does not implement that boundary by itself.
