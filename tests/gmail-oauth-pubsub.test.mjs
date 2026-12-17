@@ -42,6 +42,7 @@ test("Gmail integration routes use the existing signed OAuth owner and same-orig
   assert.match(moduleSource, /isSameOriginRequest\(req\)/);
   assert.match(routesSource, /registerGmailOAuthRoutes\(app\)/);
   assert.match(moduleSource, /sendScopeRequested: false/);
+  assert.match(moduleSource, /providerScopeCanSend/);
   assert.doesNotMatch(moduleSource, /gmail\.send/);
 });
 
