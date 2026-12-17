@@ -71,6 +71,9 @@ class ProposalDraftRequest(BaseModel):
 
 class ResourceSearchRequest(BaseModel):
     need: str = Field(min_length=2, max_length=500)
+    country_code: str = Field(
+        default="US", min_length=2, max_length=2, pattern="^[A-Za-z]{2}$"
+    )
     state_code: str | None = Field(
         default=None, min_length=2, max_length=2, pattern="^[A-Za-z]{2}$"
     )
@@ -225,6 +228,7 @@ def create_funding_router(
         try:
             return discover_resources(
                 need=request.need,
+                country_code=request.country_code,
                 state_code=request.state_code,
                 jurisdiction_id=request.jurisdiction_id,
                 jurisdiction_label=request.jurisdiction_label,
@@ -249,6 +253,7 @@ def create_funding_router(
             try:
                 local_resources = discover_resources(
                     need="small business funding",
+                    country_code=request.country_code,
                     state_code=request.state_code,
                     jurisdiction_id=request.jurisdiction_id,
                     jurisdiction_label=request.jurisdiction_label,
