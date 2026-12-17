@@ -29,13 +29,13 @@ def summarize_failures(stdout: str, stderr: str, *, limit: int = 40) -> list[str
             if match:
                 identifier = match.group(1).strip()
                 credential_patterns = (
-                    r"\\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9_-]{8,}\\b",
-                    r"\\bgh[pousr]_[A-Za-z0-9]{8,}\\b",
-                    r"\\bAIza[0-9A-Za-z_-]{20,}\\b",
-                    r"\\b(?:AKIA|ASIA)[A-Z0-9]{16}\\b",
-                    r"\\bxox[baprs]-[A-Za-z0-9-]{10,}\\b",
+                    r"\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9_-]{8,}\b",
+                    r"\bgh[pousr]_[A-Za-z0-9]{8,}\b",
+                    r"\bAIza[0-9A-Za-z_-]{20,}\b",
+                    r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b",
+                    r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b",
                     r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----",
-                    r"(?i)\\b(?:api[_-]?key|password|token|secret)\\s*[:=]\\s*[^,\\s]+",
+                    r"(?i)\b(?:api[_-]?key|password|token|secret)\s*[:=]\s*[^,\s]+",
                 )
                 for credential_pattern in credential_patterns:
                     identifier = re.sub(credential_pattern, "[REDACTED_CREDENTIAL]", identifier)
