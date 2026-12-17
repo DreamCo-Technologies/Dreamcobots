@@ -25,7 +25,9 @@
     "commercial_use_allowed",
     "terms_source_url",
     "terms_summary",
-    "required_disclosures"
+    "required_disclosures",
+    "requires_api_key",
+    "requires_account"
   ],
   "properties": {
     "resource_id": {
@@ -202,6 +204,17 @@
         "type": "string",
         "minLength": 1
       }
+    },
+    "requires_api_key": {
+      "type": "boolean"
+    },
+    "requires_account": {
+      "type": "boolean"
+    },
+    "api_base_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
     }
   }
 }
