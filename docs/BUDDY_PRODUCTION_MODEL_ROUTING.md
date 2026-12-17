@@ -17,7 +17,7 @@ A custom provider choice must match a registered provider source. A custom exact
 - Preferences are isolated per authenticated owner. Paid-use approval is intentionally not persisted; it must be granted for each paid request.
 - Discovery remains owner-only, and the route gate rejects discovery requests from ordinary users.
 - If the backend is unavailable or the user is signed out, the Model Lab remains usable as a local shortlist; it clearly reports that preferences were not saved.
-- The current one-shot and streaming Buddy chat routes fail closed with HTTP 409 when a user has saved any non-default routing preference, rather than silently calling the fixed OpenAI model. The untouched legacy default remains available pending the shared dispatcher; it is not claimed to satisfy the new cost/quality policy.
+- The one-shot and streaming Buddy chat routes now invoke the loopback-only local adapter after validating the saved preference and backend model allowlist. This is a narrow local inference path, not a general provider dispatcher. It requires an explicit local model configuration and a minimum quality floor of zero when no benchmark evidence exists; choosing zero is an explicit acceptance of unbenchmarked quality.
 
 ## Cost and safety policy
 
@@ -25,18 +25,18 @@ The preference record and selection response are not execution authorizations. R
 
 ## Remaining runtime integration gate
 
-The repository has multiple provider execution surfaces, including OpenAI-compatible and native Anthropic/Gemini adapters plus Ollama in a specialized facade. The primary one-shot and streaming Buddy conversation routes previously called fixed OpenAI models directly. This change now loads the account's saved preferences and fails closed before any provider call rather than silently bypassing them. The policy-aware execution dispatcher is still not implemented, so chat inference remains unavailable through these routes until a verified adapter is wired. This is a deliberate safety gate, not a completed end-to-end feature. Before describing routing as end-to-end production enabled:
+The repository has multiple provider execution surfaces, including OpenAI-compatible and native Anthropic/Gemini adapters plus Ollama in a specialized facade. The primary one-shot and streaming Buddy conversation routes previously called fixed OpenAI models directly. This change now loads the account's saved preferences and fails closed before any provider call rather than silently bypassing them. The local-only execution adapter is now wired into both routes. The universal policy-aware dispatcher is still not implemented; frontier, Buddy-native, and custom external provider routes remain unavailable. The browser Buddy page is not yet wired to these authenticated conversation APIs. Before describing routing as end-to-end production enabled:
 
 1. Route every model invocation through one shared server-side policy/dispatch contract; direct adapter calls must be denied unless supplied a validated policy decision.
 2. Bind the authenticated owner preference to the task envelope and propagate it to every provider adapter and all 120 independent model targets.
-3. Verify exact-model source/license, endpoint, pinned revision, context, privacy/data residency, quality, reliability, and current pricing metadata.
+3. Verify exact-model source/license, endpoint, actual loaded model digest (not merely an environment label), context, privacy/data residency, quality, reliability, and current pricing metadata.
 4. Record per-task token usage, attributable cost or explicit unknown, latency, retries, selected route, fallback reason, and acceptance score without logging raw private prompts by default.
 5. Add adapter contract tests, user/tenant isolation tests, route-policy tests, fallback tests, no-auto-paid-upgrade tests, and a representative 120-target routing conformance suite.
 6. Measure baseline versus optimized cost and tokens per accepted task on the same locked holdouts before publishing savings claims.
 
 Apply migrations/20261217_buddy_model_preferences.sql before deploying this code, using the deployment's approved database migration identity: `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/20261217_buddy_model_preferences.sql`. Verify the table exists and RLS is enabled/forced before releasing the application. Until the migration is applied, preference reads/writes and the chat routing guard return unavailable rather than silently falling back.
 
-No provider call, paid request, model training, checkpoint change, or production deployment is performed by preference editing.
+The local adapter performs inference only against a backend-host loopback endpoint. It reports zero provider API billing, but local compute/electricity cost remains unmeasured. Preference editing itself performs no provider call, paid request, model training, checkpoint change, or production deployment.
 
 
 ## Quality-floor enforcement update
