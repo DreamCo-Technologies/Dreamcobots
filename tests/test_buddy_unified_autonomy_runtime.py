@@ -396,8 +396,15 @@ class DesktopEngineTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as temp:
             database = str(Path(temp) / "traces.sqlite3")
-            engine = BuddyDesktopEngine(self.backend, policy=lambda *_: "AUTO_ALLOW",
-                                        governed_engine=self.governed, learning_database=database)
+            engine = BuddyDesktopEngine(
+                self.backend, policy=lambda *_: "AUTO_ALLOW",
+                governed_engine=self.governed, learning_database=database,
+                learning_evidence_verifier=lambda context, receipt:
+                    context.get("permission_approved") is True
+                    and context.get("source_rights_verified") is True
+                    and context.get("privacy_reviewed") is True
+                    and receipt.get("status") == "VERIFIED",
+            )
             engine.observe()
             context = {
                 "event_id": "desktop-trace-0001",
