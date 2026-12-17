@@ -206,12 +206,20 @@ app.get('/api/opportunities', requireApiAuth, rateLimit, async (req, res, next) 
     const verifiedTags = (process.env.MONEY_OS_VERIFIED_ELIGIBILITY_TAGS || '').split(',').map(x => x.trim()).filter(Boolean);
     const maxAgeHours = Math.max(1, Math.min(168, Number(process.env.MONEY_OS_OPPORTUNITY_MAX_AGE_HOURS || 24)));
     const now = Date.now();
+    const todayEastern = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now));
+    const expired = item => {
+      if (item.status === 'closed') return true;
+      if (!item.deadline || item.deadline === 'rolling') return false;
+      if (/^\\d{4}-\\d{2}-\\d{2}$/.test(item.deadline)) return item.deadline < todayEastern;
+      const deadlineMs = Date.parse(item.deadline);
+      return !Number.isFinite(deadlineMs) || deadlineMs < now;
+    };
     const fresh = item => {
       const checked = Date.parse(item.last_checked_at || item.discovered_at || '');
       return Number.isFinite(checked) && checked <= now + 5 * 60 * 1000 && now - checked <= maxAgeHours * 3600000;
     };
     const eligible = data.opportunities.filter(item => {
-      if (!fresh(item)) return false;
+      if (!fresh(item) || expired(item)) return false;
       if (item.source_type !== 'grants_gov') return true;
       if (!['open', 'rolling'].includes(item.status) || item.eligibility_status !== 'source_listed') return false;
       return item.eligibility_tags?.includes('unrestricted') || item.eligibility_tags?.some(tag => verifiedTags.includes(tag));
