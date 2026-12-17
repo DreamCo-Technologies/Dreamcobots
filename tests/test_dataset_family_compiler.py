@@ -21,12 +21,33 @@ def _row(record_id="r1", domain="programming", prompt="Explain a stack data stru
         "rights_evidence_ref": "test-owner-approval-001",
         "approved_by": "test-owner",
         "source_sha256": "a" * 64,
+        "learning_objective": "Explain and apply a fundamental data structure.",
+        "difficulty": "G1",
+        "original_prompt": prompt,
+        "original_completion": response,
+        "verification_test": "Given a push then pop operation, verify last-in first-out behavior.",
+        "source_rights_refs": ["test-owner-approval-001"],
+        "authoring_method": "DREAMCO_HUMAN_AUTHORED",
+        "dataset_version": "test-v1",
+        "content_sha256": "b" * 64,
+        "approval_status": "APPROVED",
+        "privacy_review": "PASSED",
+        "commercial_use_permission": False,
+        "reviewer_identity": "test-reviewer",
+        "timestamp_utc": "2026-12-16T00:00:00Z",
     }
 
 
 def _config(path: Path):
     path.write_text(json.dumps({
         "schema": "dreamco.dataset_factory.v1",
+        "record_requirements": [
+            "record_id", "division_id", "domain", "learning_objective", "difficulty",
+            "original_prompt", "original_completion", "verification_test", "source_rights_refs",
+            "authoring_method", "dataset_version", "content_sha256", "approval_status",
+            "privacy_review", "training_permission", "commercial_use_permission",
+            "reviewer_identity", "timestamp_utc",
+        ],
         "families": [
             {"id": "engineering_programming", "domains": ["programming"]},
             {"id": "ai_machine_learning", "domains": ["machine_learning"]},
@@ -41,7 +62,7 @@ def test_compiles_only_rights_approved_records_and_is_deterministic(tmp_path):
     source.write_text(
         "\n".join(json.dumps(row) for row in [
             _row(),
-            _row(record_id="r2"),  # duplicate content, different record ID
+            _row(record_id="r2"),
             _row(record_id="r3", domain="machine_learning", prompt="Explain gradient descent"),
             {**_row(record_id="blocked"), "training_permission": "PENDING"},
             _row(record_id="unmapped", domain="unknown"),
@@ -66,13 +87,10 @@ def test_compiles_only_rights_approved_records_and_is_deterministic(tmp_path):
 
 def test_rejects_duplicate_domain_mapping(tmp_path):
     config = tmp_path / "factory.json"
-    config.write_text(json.dumps({
-        "schema": "dreamco.dataset_factory.v1",
-        "families": [
-            {"id": "one", "domains": ["programming"]},
-            {"id": "two", "domains": ["programming"]},
-        ],
-    }), encoding="utf-8")
+    _config(config)
+    config_data = json.loads(config.read_text(encoding="utf-8"))
+    config_data["families"][1]["domains"] = ["programming"]
+    config.write_text(json.dumps(config_data), encoding="utf-8")
     source = tmp_path / "input.jsonl"
     source.write_text(json.dumps(_row()) + "\n", encoding="utf-8")
     with pytest.raises(ValueError, match="assigned to multiple families"):
@@ -87,7 +105,6 @@ def test_rejects_invalid_json_without_crashing(tmp_path):
     receipt = compile_families([source], tmp_path / "out", config_path=config)
     assert receipt["accepted_unique_records"] == 1
     assert receipt["rejection_reasons"]["invalid_json"] == 1
-
 
 
 def test_rejects_duplicate_record_ids_and_boolean_division_ids(tmp_path):
@@ -109,14 +126,51 @@ def test_rejects_duplicate_record_ids_and_boolean_division_ids(tmp_path):
     assert receipt["rejection_reasons"]["invalid_division_id_type"] == 1
 
 
-
 def test_rejects_unsafe_family_output_path(tmp_path):
     config = tmp_path / "factory.json"
-    config.write_text(json.dumps({
-        "schema": "dreamco.dataset_factory.v1",
-        "families": [{"id": "../outside", "domains": ["programming"]}],
-    }), encoding="utf-8")
+    _config(config)
+    config_data = json.loads(config.read_text(encoding="utf-8"))
+    config_data["families"][0]["id"] = "../outside"
+    config.write_text(json.dumps(config_data), encoding="utf-8")
     source = tmp_path / "input.jsonl"
     source.write_text(json.dumps(_row()) + "\n", encoding="utf-8")
     with pytest.raises(ValueError, match="path-safe"):
         compile_families([source], tmp_path / "out", config_path=config)
+
+
+def test_rejects_incomplete_factory_contract_and_invalid_privacy_state(tmp_path):
+    config = tmp_path / "factory.json"
+    _config(config)
+    source = tmp_path / "input.jsonl"
+    incomplete = _row(record_id="missing-objective")
+    del incomplete["learning_objective"]
+    invalid_privacy = {**_row(record_id="privacy-pending"), "privacy_review": "PENDING"}
+    source.write_text("\n".join(json.dumps(row) for row in [incomplete, invalid_privacy]) + "\n", encoding="utf-8")
+    receipt = compile_families([source], tmp_path / "out", config_path=config)
+    assert receipt["accepted_unique_records"] == 0
+    assert receipt["rejected_records"] == 2
+    assert receipt["rejection_reasons"]["factory_missing_learning_objective"] == 1
+    assert receipt["rejection_reasons"]["factory_privacy_review_not_passed"] == 1
+
+
+def test_rejects_non_string_record_id_and_non_utc_timestamp(tmp_path):
+    config = tmp_path / "factory.json"
+    _config(config)
+    source = tmp_path / "input.jsonl"
+    bad_id = {**_row(), "record_id": {"not": "a string"}}
+    bad_time = {**_row(record_id="bad-time"), "timestamp_utc": "2026-12-16T00:00:00"}
+    source.write_text("\n".join(json.dumps(row) for row in [bad_id, bad_time]) + "\n", encoding="utf-8")
+    receipt = compile_families([source], tmp_path / "out", config_path=config)
+    assert receipt["accepted_unique_records"] == 0
+    assert receipt["rejection_reasons"]["invalid_record_id_type"] == 1
+    assert receipt["rejection_reasons"]["factory_timestamp_not_utc"] == 1
+
+
+def test_rejects_invalid_utf8_input_file(tmp_path):
+    config = tmp_path / "factory.json"
+    _config(config)
+    source = tmp_path / "invalid.jsonl"
+    source.write_bytes(b"\xff\xfe")
+    receipt = compile_families([source], tmp_path / "out", config_path=config)
+    assert receipt["accepted_unique_records"] == 0
+    assert receipt["rejection_reasons"]["input_file_invalid_utf8"] == 1
