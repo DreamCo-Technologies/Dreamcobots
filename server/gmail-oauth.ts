@@ -12,6 +12,9 @@ const OWNER_ID = /^oauth_[a-f0-9]{48}$/;
 const connectLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: "draft-8", legacyHeaders: false });
 const callbackLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: "draft-8", legacyHeaders: false });
 const apiLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 60, standardHeaders: "draft-8", legacyHeaders: false });
+const pushLimit = rateLimit({ windowMs: 60 * 1000, limit: 600, standardHeaders: "draft-8", legacyHeaders: false });
+const workerLimit = rateLimit({ windowMs: 60 * 1000, limit: 1200, standardHeaders: "draft-8", legacyHeaders: false });
+const MAX_PUSH_BYTES = 64 * 1024;
 
 type ConnectState = { ownerId: string; state: string; verifier: string; expiresAt: number };
 type GoogleTokenResponse = { access_token?: string; refresh_token?: string; expires_in?: number; scope?: string; token_type?: string; error?: string };
@@ -290,7 +293,7 @@ export async function setupGmailWatch(ownerId: string): Promise<{ historyId: str
       VALUES (${ownerId}, ${connection.mailbox_key}, ${historyId}, ${expiration}, NOW())
       ON CONFLICT (owner_id, mailbox_key) DO UPDATE SET
         history_id = COALESCE(buddy_gmail_sync_state.history_id, EXCLUDED.history_id),
-        watch_expiration_ms = EXCLUDED.watch_expiration_ms, updated_at = NOW()`);
+        watch_expiration_ms = EXCLUDED.watch_expiration_ms, watch_lease_token = NULL, watch_lease_expires_at = NULL, updated_at = NOW()`);
   });
   return { historyId, expiration };
 }
@@ -381,6 +384,8 @@ export function registerGmailOAuthRoutes(app: Express) {
           await tx.execute(sql`DELETE FROM buddy_gmail_processed_threads
             WHERE owner_id = ${identity.ownerId} AND mailbox_key = ${previous.mailbox_key}`);
           await tx.execute(sql`DELETE FROM buddy_gmail_sync_state
+            WHERE owner_id = ${identity.ownerId} AND mailbox_key = ${previous.mailbox_key}`);
+          await tx.execute(sql`DELETE FROM buddy_gmail_triage_results
             WHERE owner_id = ${identity.ownerId} AND mailbox_key = ${previous.mailbox_key}`);
         }
         await tx.execute(sql`INSERT INTO buddy_gmail_connections
