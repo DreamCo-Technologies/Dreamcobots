@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import ipaddress
 import json
-import socket
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -20,18 +19,18 @@ class LocalModelUnavailable(RuntimeError):
 
 
 def _is_loopback_host(host: str) -> bool:
-    if host.casefold() == "localhost":
-        return True
+    # Only IP literals are accepted. Resolving hostnames during validation
+    # creates a DNS-rebinding time-of-check/time-of-use gap at request time.
     try:
         return ipaddress.ip_address(host).is_loopback
     except ValueError:
-        try:
-            return bool(socket.getaddrinfo(host, None)) and all(
-                ipaddress.ip_address(item[4][0]).is_loopback
-                for item in socket.getaddrinfo(host, None)
-            )
-        except (OSError, ValueError):
-            return False
+        return False
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        # A loopback endpoint must never redirect model prompts to another host.
+        return None
 
 
 @dataclass(frozen=True)
@@ -71,7 +70,8 @@ class LocalModelRouter:
         request = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"},
                                          method="POST")
         try:
-            with urllib.request.urlopen(request, timeout=timeout) as response:
+            opener = urllib.request.build_opener(_NoRedirect())
+            with opener.open(request, timeout=timeout) as response:
                 if response.status != 200:
                     raise LocalModelUnavailable(f"local_provider_http_{response.status}")
                 raw = response.read(limit + 1)
