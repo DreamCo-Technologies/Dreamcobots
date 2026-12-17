@@ -10,12 +10,12 @@ This is the navigational and analytical index for the repository's Markdown corp
 
 | Measure | Value |
 |---|---:|
-| Markdown files indexed | 2,036 |
-| Repository tree entries scanned | 8,325 |
+| Markdown files indexed | 2,041 |
+| Repository tracked files scanned | 7,753 |
 | Primary categories | 18 |
 | Duplicate-content groups flagged | 3 |
 | Documents awaiting classification review | 18 |
-| Source snapshot | `35a9a860174a54d9e7a73ce20df46fd3954f92df` |
+| Source snapshot | `2305f1c75ba82a60bf4f19d4a77b5b81039f735b` |
 
 ## Browse by domain
 
@@ -23,18 +23,18 @@ This is the navigational and analytical index for the repository's Markdown corp
 - [Agents & Specialist Fleet](categories/agents-bot-fleet.md) — 1,174 documents
 - [Data Engineering & Analytics](categories/data-analytics.md) — 37 documents
 - [AI Models & Research](categories/models-ai-research.md) — 51 documents
-- [Training, Curriculum & Learning](categories/training-education.md) — 188 documents
+- [Training, Curriculum & Learning](categories/training-education.md) — 189 documents
 - [Benchmarks & Evaluation](categories/benchmarks-evaluation.md) — 52 documents
 - [Security, Trust & Compliance](categories/security-trust-compliance.md) — 12 documents
 - [Integrations, APIs & Platform](categories/integrations-platform.md) — 14 documents
-- [Infrastructure & DevOps](categories/infrastructure-devops.md) — 32 documents
+- [Infrastructure & DevOps](categories/infrastructure-devops.md) — 34 documents
 - [Quality Engineering & Testing](categories/quality-testing.md) — 10 documents
 - [Operations & Observability](categories/operations-observability.md) — 10 documents
 - [Commercial, Finance & Payments](categories/commercial-finance.md) — 22 documents
 - [Media & Creative Systems](categories/media-creative.md) — 20 documents
 - [Product, UX & Web Experience](categories/product-experience.md) — 43 documents
 - [Strategy, Roadmaps & Delivery](categories/strategy-planning.md) — 24 documents
-- [Reports, Audits & Evidence](categories/reports-evidence.md) — 72 documents
+- [Reports, Audits & Evidence](categories/reports-evidence.md) — 74 documents
 - [Reference & Knowledge Library](categories/reference-knowledge.md) — 172 documents
 - [Needs Classification Review](categories/other-review.md) — 18 documents
 
@@ -51,6 +51,7 @@ Original Markdown files remain at their current paths. Category pages link to so
 Run the repository-backed provenance and index checks from the repository root:
 
 ```bash
+python scripts/build_markdown_knowledge_base.py
 python -m unittest tests.test_markdown_knowledge_base
 python -m unittest tests.test_markdown_knowledge_base_validator
 python scripts/validate_markdown_knowledge_base.py
