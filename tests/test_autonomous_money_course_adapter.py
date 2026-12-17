@@ -36,6 +36,14 @@ class AutonomousMoneyCourseAdapterTests(unittest.TestCase):
         self.assertFalse(plan["mastery_awarded"])
         self.assertIn("run_independent_holdout", plan["required_follow_up"])
 
+    def test_lab_resource_includes_guardrails_rubric_and_reference_solution(self):
+        resources = self.adapter.resources_for_division()
+        lab_resource = next(resource for resource in resources if resource.name.endswith("practical lab"))
+        metadata = self.adapter._resources[lab_resource.id]
+        self.assertIn("Required guardrails", metadata["content"])
+        self.assertIn("Grading rubric", metadata["content"])
+        self.assertIn("Reference solution", metadata["content"])
+
     def test_recent_resources_are_excluded_by_existing_scheduler(self):
         capability = Capability(name="Revenue", category=COURSE_CATEGORY)
         first = self.adapter.select_next(capability)
@@ -44,15 +52,17 @@ class AutonomousMoneyCourseAdapterTests(unittest.TestCase):
 
     def test_training_policy_defaults_fail_closed(self):
         decision = self.adapter.evaluate_training_use()
-        self.assertFalse(decision["eligible"])
+        self.assertFalse(decision["first_party_policy_decision"]["eligible"])
+        self.assertFalse(decision["training_eligible"])
         self.assertFalse(decision["training_gate_authorized"])
 
-    def test_training_policy_requires_all_existing_first_party_checks(self):
+    def test_first_party_policy_pass_is_not_training_authorization(self):
         decision = self.adapter.evaluate_training_use({
             "ownership_confirmed": True,
             "safety_review_passed": True,
         })
-        self.assertTrue(decision["eligible"])
+        self.assertTrue(decision["first_party_policy_decision"]["eligible"])
+        self.assertFalse(decision["training_eligible"])
         self.assertFalse(decision["training_gate_authorized"])
 
     def test_invalid_capability_type_is_rejected(self):
