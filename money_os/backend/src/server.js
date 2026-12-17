@@ -147,7 +147,7 @@ app.get('/ready', async (_req, res) => {
   const verifiedEligibilityTags = (process.env.MONEY_OS_VERIFIED_ELIGIBILITY_TAGS || '').split(',').map(x => x.trim()).filter(Boolean);
   if (process.env.NODE_ENV === 'production' && verifiedEligibilityTags.length === 0) blockers.push('No server-verified eligibility profile is configured');
   if (process.env.NODE_ENV === 'production' && process.env.MONEY_OS_COMMERCIAL_USE_REQUIRED !== 'true') blockers.push('Commercial-use rights must be required for client fulfillment');
-  if (process.env.NODE_ENV === 'production' && !process.env.MONEY_OS_HTTP_USER_AGENT) blockers.push('MONEY_OS_HTTP_USER_AGENT with operator contact details is required for public API terms compliance');
+  if (process.env.NODE_ENV === 'production' && (!process.env.MONEY_OS_HTTP_USER_AGENT || !process.env.MONEY_OS_HTTP_USER_AGENT.includes('@'))) blockers.push('MONEY_OS_HTTP_USER_AGENT must include a real operator contact email for public API terms compliance');
   try {
     const dataDir = resolve(process.env.MONEY_OS_PERSISTENT_DATA_DIR || join(REPO_ROOT, 'money_os/data'));
     await mkdir(dataDir, { recursive: true });
