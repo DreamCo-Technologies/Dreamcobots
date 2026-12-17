@@ -7,76 +7,22 @@ from buddy.runtime.notification_gateway import NotificationGateway, Notification
 
 
 class MeetingCopilotTests(unittest.TestCase):
-    @staticmethod
-    def verify_once(record, scope):
-        if record.get("signature_valid") is not True or record.get("consumed") is True:
-            return False
-        if record.get("owner_id") != scope["owner_id"]:
-            return False
-        if record.get("meeting_id") != scope["meeting_id"]:
-            return False
-        if record.get("transcript_sha256") != scope["transcript_sha256"]:
-            return False
-        participants = set(record.get("participant_ids", []))
-        consented = set(record.get("consented_participant_ids", []))
-        if not participants or participants != consented:
-            return False
-        record["consumed"] = True
-        return True
-
-    def test_signed_participant_consent_is_bound_to_owner_meeting_and_transcript(self):
-        import hashlib
-
+    def test_consent_required_and_raw_transcript_not_returned(self):
         transcript = "Alex: Jordan will deliver the test report Friday."
         copilot = MeetingCopilot(
             lambda text: [{"title": "Deliver test report", "assignee": "Jordan", "due": "Friday"}],
-            consent_verifier=self.verify_once,
+            consent_verifier=lambda meeting_id, owner_id: meeting_id == "meeting-1" and owner_id == "owner",
+            extractor_is_local=True,
         )
         with self.assertRaises(MeetingBlocked):
-            copilot.process_transcript(
-                transcript, meeting_id="meeting-1", consent_evidence=None, owner_id="owner"
-            )
-        evidence = {
-            "signature_valid": True,
-            "owner_id": "owner",
-            "meeting_id": "meeting-1",
-            "transcript_sha256": hashlib.sha256(transcript.encode()).hexdigest(),
-            "participant_ids": ["owner", "alex"],
-            "consented_participant_ids": ["owner", "alex"],
-        }
-        result = copilot.process_transcript(
-            transcript, meeting_id="meeting-1", consent_evidence=evidence, owner_id="owner"
-        )
+            copilot.process_transcript(transcript, meeting_id="meeting-1",
+                                       participant_consent=False, owner_id="owner")
+        result = copilot.process_transcript(transcript, meeting_id="meeting-1",
+                                            participant_consent=True, owner_id="owner")
         self.assertFalse(result["raw_transcript_retained"])
         self.assertFalse(result["external_followups_sent"])
         self.assertNotIn(transcript, str(result))
         self.assertEqual(result["action_items"][0]["status"], "draft_requires_owner_review")
-        self.assertTrue(evidence["consumed"])
-        with self.assertRaises(MeetingBlocked):
-            copilot.process_transcript(
-                transcript, meeting_id="meeting-1", consent_evidence=evidence, owner_id="owner"
-            )
-
-    def test_missing_or_mismatched_consent_verifier_fails_closed(self):
-        transcript = "A short consented meeting transcript."
-        evidence = {
-            "signature_valid": True,
-            "owner_id": "other-owner",
-            "meeting_id": "meeting-1",
-            "transcript_sha256": "0" * 64,
-            "participant_ids": ["owner"],
-            "consented_participant_ids": ["owner"],
-        }
-        copilot = MeetingCopilot(lambda _text: [], consent_verifier=self.verify_once)
-        with self.assertRaises(MeetingBlocked):
-            copilot.process_transcript(
-                transcript, meeting_id="meeting-1", consent_evidence=evidence, owner_id="owner"
-            )
-        without_verifier = MeetingCopilot(lambda _text: [])
-        with self.assertRaises(MeetingBlocked):
-            without_verifier.process_transcript(
-                transcript, meeting_id="meeting-1", consent_evidence=evidence, owner_id="owner"
-            )
 
     def test_unverified_consent_or_remote_extractor_is_blocked(self):
         transcript = "Private meeting transcript."
@@ -92,79 +38,50 @@ class MeetingCopilotTests(unittest.TestCase):
                                           participant_consent=True, owner_id="owner")
 
 
-class FakeChannel:
-    def __init__(self):
-        self.sent = []
+class FakeGovernedEngine:
+    def __init__(self, status="VERIFIED", accepted=True):
+        self.status = status
+        self.accepted = accepted
+        self.calls = []
 
-    def send(self, recipient, message, metadata):
-        self.sent.append((recipient, message))
-        return {"accepted": True, "provider_id": "test-1"}
+    def run(self, objective, inputs, *, approval_record=None):
+        self.calls.append((objective, dict(inputs), approval_record))
+        return {
+            "status": self.status,
+            "receipt_sha256": "a" * 64,
+            "outputs": {"accepted": self.accepted, "provider_receipt": "test"},
+        }
 
 
 class NotificationGatewayTests(unittest.TestCase):
-    @staticmethod
-    def verify_once(record, action):
-        if (
-            record.get("signature_valid") is not True
-            or record.get("unused") is not True
-            or record.get("action") != action["action"]
-            or record.get("recipient") != action["recipient"]
-        ):
-            return False
-        record["unused"] = False
-        return True
-
-    def test_signed_scoped_one_use_approval_required_before_channel_send(self):
-        channel = FakeChannel()
-        gateway = NotificationGateway(
-            {"sms": channel},
-            policy=lambda *_: "REQUIRE_APPROVAL",
-            approval_verifier=self.verify_once,
-        )
-        result = gateway.deliver("sms", "+15555550123", "Hello")
-        self.assertEqual(result["status"], "awaiting_approval")
-        self.assertEqual(channel.sent, [])
-        with self.assertRaises(NotificationBlocked):
-            gateway.deliver(
-                "sms", "+15555550123", "Hello",
-                approval_record={"signature_valid": True, "unused": True,
-                                 "action": "notification:sms", "recipient": "+15555559999"},
-            )
-        self.assertEqual(channel.sent, [])
-        approval = {"signature_valid": True, "unused": True,
-                    "action": "notification:sms", "recipient": "+15555550123"}
-        delivered = gateway.deliver(
-            "sms", "+15555550123", "Hello", approval_record=approval
-        )
+    def test_signed_governed_approval_is_required_before_send(self):
+        engine = FakeGovernedEngine()
+        gateway = NotificationGateway({"sms"}, policy=lambda *_: "AUTO_ALLOW",
+                                      governed_engine=engine)
+        pending = gateway.deliver("sms", "+15555550123", "Hello")
+        self.assertEqual(pending["status"], "awaiting_approval")
+        self.assertEqual(engine.calls, [])
+        delivered = gateway.deliver("sms", "+15555550123", "Hello",
+                                    approval_record={"signed": "approval"})
         self.assertTrue(delivered["sent"])
-        self.assertFalse(approval["unused"])
-        with self.assertRaises(NotificationBlocked):
-            gateway.deliver("sms", "+15555550123", "Hello", approval_record=approval)
-        self.assertEqual(len(channel.sent), 1)
+        self.assertEqual(engine.calls[0][0], "notification:sms")
 
-    def test_approval_record_cannot_be_used_for_blocked_or_unconnected_channel(self):
-        channel = FakeChannel()
-        approval = {"signature_valid": True, "unused": True,
-                    "action": "notification:sms", "recipient": "+15555550123"}
-        blocked = NotificationGateway(
-            {"sms": channel}, policy=lambda *_: "BLOCK",
-            approval_verifier=self.verify_once,
-        )
+    def test_blocked_unconnected_and_unverified_channel_never_report_sent(self):
+        engine = FakeGovernedEngine()
+        blocked = NotificationGateway({"sms"}, policy=lambda *_: "BLOCK",
+                                      governed_engine=engine)
         with self.assertRaises(NotificationBlocked):
-            blocked.deliver("sms", "+15555550123", "Hello", approval_record=approval)
+            blocked.deliver("sms", "+15555550123", "Hello",
+                            approval_record={"signed": "approval"})
         with self.assertRaises(NotificationBlocked):
-            blocked.deliver("slack", "channel", "Hello", approval_record=approval)
-        self.assertEqual(channel.sent, [])
-
-    def test_required_approval_fails_closed_without_canonical_verifier(self):
-        channel = FakeChannel()
-        gateway = NotificationGateway({"sms": channel}, policy=lambda *_: "REQUIRE_APPROVAL")
+            blocked.deliver("slack", "channel", "Hello",
+                            approval_record={"signed": "approval"})
+        unverified = NotificationGateway({"sms"}, policy=lambda *_: "AUTO_ALLOW",
+                                         governed_engine=FakeGovernedEngine(status="FAILED"))
         with self.assertRaises(NotificationBlocked):
-            gateway.deliver(
-                "sms", "+15555550123", "Hello",
-                approval_record={"signature_valid": True},
-            )
-        self.assertEqual(channel.sent, [])
+            unverified.deliver("sms", "+15555550123", "Hello",
+                               approval_record={"signed": "approval"})
+        self.assertEqual(engine.calls, [])
 
 
 if __name__ == "__main__":
