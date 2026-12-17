@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -34,15 +35,28 @@ def distill_verified_repair(
     pytest_exit_code: int,
 ) -> dict[str, Any]:
     """Append a provenance-only lesson after an explicit non-empty passing test receipt."""
+    if not isinstance(repository, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
+        raise ValueError("Repository must be an owner/name slug.")
+    if isinstance(pr_number, bool) or not isinstance(pr_number, int) or pr_number < 1:
+        raise ValueError("PR number must be a positive integer.")
+    for label, sha in (("source head", source_head_sha), ("base", base_sha), ("verified commit", verified_commit_sha)):
+        if not isinstance(sha, str) or not re.fullmatch(r"[a-f0-9]{40}", sha):
+            raise ValueError(f"{label} SHA must be a full 40-character lowercase Git SHA.")
     if pytest_exit_code != 0:
         raise ValueError("Unsuccessful verification cannot be distilled.")
-    if collected_tests < 1:
+    if isinstance(collected_tests, bool) or not isinstance(collected_tests, int) or collected_tests < 1:
         raise ValueError("A zero-test collection cannot be distilled.")
+    if isinstance(passed_tests, bool) or not isinstance(passed_tests, int):
+        raise ValueError("Passed test count must be an integer.")
+    if isinstance(skipped_tests, bool) or not isinstance(skipped_tests, int):
+        raise ValueError("Skipped test count must be an integer.")
     if passed_tests < 1:
         raise ValueError("At least one test must actually pass before distillation.")
     if skipped_tests < 0:
         raise ValueError("Skipped test count cannot be negative.")
-    if not failure_traceback.strip() or not verified_patch.strip():
+    if not root_cause_categories or any(not isinstance(item, str) or not item.strip() for item in root_cause_categories):
+        raise ValueError("At least one non-empty root-cause category is required.")
+    if not isinstance(failure_traceback, str) or not failure_traceback.strip() or not isinstance(verified_patch, str) or not verified_patch.strip():
         raise ValueError("Both an observed failure trace and a verified patch are required.")
     trace_sha = _sha256(failure_traceback)
     patch_sha = _sha256(verified_patch)
