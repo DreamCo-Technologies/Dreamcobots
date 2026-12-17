@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 process.env.DATABASE_URL ||= "postgres://placeholder:placeholder@127.0.0.1:1/placeholder";
-const { buddyModelPreferencesSchema } = await import("../server/buddy-model-preferences");
+const { buddyModelPreferencesSchema, isLegacyBuddyChatDefault } = await import("../server/buddy-model-preferences");
 
 test("model preferences default to low-cost automatic routing without authorizing paid use", () => {
   const parsed = buddyModelPreferencesSchema.parse({});
@@ -64,4 +64,29 @@ test("server model selection merges the signed-in owner's saved preferences", ()
   assert.match(handler, /routingStrategy: strategy/);
   assert.match(handler, /selectBuddyModelsForTask\(parsed\.data/);
   assert.match(handler, /Private model preferences are unavailable/);
+});
+
+
+test("chat does not silently ignore any saved non-default routing choice", () => {
+  const defaults = buddyModelPreferencesSchema.parse({});
+  assert.equal(isLegacyBuddyChatDefault(defaults), true);
+  assert.equal(isLegacyBuddyChatDefault(buddyModelPreferencesSchema.parse({ strategy: "frontier" })), false);
+  assert.equal(isLegacyBuddyChatDefault(buddyModelPreferencesSchema.parse({ preferredProviders: ["OpenAI"] })), false);
+  assert.equal(isLegacyBuddyChatDefault(buddyModelPreferencesSchema.parse({ maximumCostUsd: 0.05 })), false);
+  assert.equal(isLegacyBuddyChatDefault(buddyModelPreferencesSchema.parse({ minimumQuality: 0.95 })), false);
+});
+
+test("one-shot and streaming chat fail closed before provider calls for unsupported saved routes", () => {
+  const routes = readFileSync("server/routes.ts", "utf8");
+  const createMessage = routes.indexOf("app.post(api.conversations.createMessage.path");
+  const streaming = routes.indexOf("app.post(api.conversations.stream.path");
+  assert.ok(createMessage >= 0 && streaming > createMessage);
+  const oneShotBlock = routes.slice(createMessage, streaming);
+  const streamingBlock = routes.slice(streaming, routes.indexOf("// Tasks", streaming));
+  for (const block of [oneShotBlock, streamingBlock]) {
+    assert.match(block, /getBuddyModelPreferences\(identity\.ownerId\)/);
+    assert.match(block, /isLegacyBuddyChatDefault\(routingPreferences\)/);
+    assert.match(block, /model_dispatch_adapter_required/);
+    assert.match(block, /providerCallExecuted: false/);
+  }
 });
