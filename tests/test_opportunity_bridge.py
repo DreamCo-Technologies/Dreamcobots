@@ -56,6 +56,52 @@ class OpportunityBridgeTests(unittest.TestCase):
             if prior is None: __import__("os").environ.pop("MONEY_OS_COMMERCIAL_USE_REQUIRED", None)
             else: __import__("os").environ["MONEY_OS_COMMERCIAL_USE_REQUIRED"] = prior
 
+
+    def test_opportunity_evaluation_uses_persisted_verified_free_stack_before_paid_stack(self):
+        prior_dir = bridge.DATA_DIR
+        prior_tags = os.environ.get("MONEY_OS_VERIFIED_ELIGIBILITY_TAGS")
+        prior_commercial = os.environ.get("MONEY_OS_COMMERCIAL_USE_REQUIRED")
+        with tempfile.TemporaryDirectory() as temp:
+            bridge.DATA_DIR = Path(temp)
+            os.environ["MONEY_OS_VERIFIED_ELIGIBILITY_TAGS"] = "individual"
+            os.environ["MONEY_OS_COMMERCIAL_USE_REQUIRED"] = "true"
+            record = {
+                "resource_id": "noaa_weather_api", "title": "National Weather Service API", "category": "free_api",
+                "official_url": "https://api.weather.gov/points/39.7456,-97.0892", "provider_id": "noaa-weather",
+                "official_domain": "weather.gov", "resolved_url": "https://api.weather.gov/points/39.7456,-97.0892", "http_status": 200,
+                "value_type": "ongoing_free_tier", "requires_credit_card": False, "requires_api_key": False,
+                "requires_account": False, "shipping_cost_usd": 0, "auto_renews_paid": False,
+                "commercial_use_allowed": True, "terms_source_url": "https://www.weather.gov/documentation/services-web-api",
+                "terms_resolved_url": "https://www.weather.gov/documentation/services-web-api", "terms_http_status": 200,
+                "terms_checked_at": "2026-12-17T00:00:00Z", "terms_reviewed_at": "2026-12-17T00:00:00Z",
+                "terms_summary": "Free public weather API; use an identifying User-Agent and observe rate limits.",
+                "required_disclosures": ["Identify the client in the User-Agent.", "Observe published rate limits."],
+                "eligibility": ["individual"], "deadline": "rolling", "status": "rolling",
+                "last_checked_at": "2026-12-17T00:00:00Z", "use_case_tags": ["weather", "logistics", "ai_agents"]
+            }
+            (bridge.DATA_DIR / "free_resources.json").write_text(json.dumps({"resources": [record], "quarantined": []}), encoding="utf-8")
+            card = {
+                "idea_id": "weather-agent", "title": "Weather-aware logistics assistant", "category": "AI automation",
+                "deliverable_outcome": "Weather alerts for a delivery team", "lead_source": "Grants.gov",
+                "proof_hook": "Pilot with one dispatch team", "source_evidence_url": "https://www.grants.gov",
+                "buyer": {"role": "Operations Manager", "company_size": "small", "niche": "local delivery"},
+                "workflow": {"recurring_task": "Check weather before dispatch", "deadline": "Daily"},
+                "pricing": {"setup_fee_usd": 500, "monthly_retainer_usd": 100, "monthly_cost_usd": 10},
+                "adapters": ["noaa_weather_api"], "adapter_coverage_pct": 100,
+                "detected_at": "2026-12-17T00:00:00Z", "resource_use_case_tags": ["weather"],
+                "validation_evidence": {"smoke_test_metrics": {"clicks": 500}, "settled_payment_receipts": [{"verified": True}]}
+            }
+            result = bridge.handle({"operation": "evaluate_opportunity", "card": card})
+            self.assertTrue(result["ok"])
+            self.assertEqual(result["result"]["status"], "signal")
+            self.assertEqual([item["resource_id"] for item in result["result"]["free_resource_alternatives"]], ["noaa_weather_api"])
+            self.assertTrue(result["result"]["free_resource_check_performed"])
+        bridge.DATA_DIR = prior_dir
+        if prior_tags is None: os.environ.pop("MONEY_OS_VERIFIED_ELIGIBILITY_TAGS", None)
+        else: os.environ["MONEY_OS_VERIFIED_ELIGIBILITY_TAGS"] = prior_tags
+        if prior_commercial is None: os.environ.pop("MONEY_OS_COMMERCIAL_USE_REQUIRED", None)
+        else: os.environ["MONEY_OS_COMMERCIAL_USE_REQUIRED"] = prior_commercial
+
     def test_role_matching_returns_archetypes_not_vacancies(self):
         result = handle({"operation": "match_roles", "title": "travel itinerary designer", "description": "create family vacation guides"})
         self.assertTrue(result["ok"])
