@@ -129,6 +129,18 @@ def resolve_official_endpoint(resource: dict[str, Any], *, timeout_seconds: int 
     except Exception as exc:
         result.update({"http_status": None, "resolved_url": None, "last_checked_at": stamp, "resolution_error": str(exc)[:300]})
         return result
+    api_url = result.get("api_base_url")
+    if api_url:
+        api_host = _host(api_url)
+        if api_host is None or not _same_domain(api_host, expected):
+            result.update({"api_http_status": None, "api_resolved_url": None, "api_resolution_error": "API endpoint is not on the reviewed provider domain"})
+        else:
+            try:
+                api_status, api_final = _fetch_same_domain(str(api_url), expected, timeout_seconds=timeout_seconds, opener=opener)
+                result.update({"api_http_status": api_status, "api_resolved_url": api_final, "api_checked_at": stamp})
+                result.pop("api_resolution_error", None)
+            except Exception as exc:
+                result.update({"api_http_status": None, "api_resolved_url": None, "api_checked_at": stamp, "api_resolution_error": str(exc)[:300]})
     terms_host = _host(result.get("terms_source_url"))
     if terms_host is None or not _same_domain(terms_host, expected):
         result.update({"terms_http_status": None, "terms_resolved_url": None, "terms_resolution_error": "terms URL is not on the reviewed official provider domain"})
@@ -214,6 +226,16 @@ def validate_free_resource(resource: dict[str, Any]) -> list[str]:
         errors.append("terms_http_status must be a successful 2xx response")
     if terms_checked is None:
         errors.append("terms_checked_at must be an ISO-8601 timestamp")
+    if resource.get("api_base_url"):
+        api_resolved_host = _host(resource.get("api_resolved_url"))
+        api_status = resource.get("api_http_status")
+        api_checked = _parse_datetime(resource.get("api_checked_at"))
+        if api_resolved_host is None or not expected_domain or not _same_domain(api_resolved_host, expected_domain):
+            errors.append("api_resolved_url must prove the API endpoint stayed on the reviewed provider domain")
+        if not isinstance(api_status, int) or isinstance(api_status, bool) or not 200 <= api_status < 300:
+            errors.append("api_http_status must be a successful 2xx response")
+        if api_checked is None:
+            errors.append("api_checked_at must be an ISO-8601 timestamp")
     if not isinstance(resource.get("terms_summary"), str) or not resource["terms_summary"].strip():
         errors.append("terms_summary is required")
     disclosures = resource.get("required_disclosures")
@@ -252,10 +274,12 @@ def evaluate_free_resource(resource: dict[str, Any], *, user_eligibility_tags: I
     checked = _parse_datetime(result.get("last_checked_at"))
     terms_reviewed = _parse_datetime(result.get("terms_reviewed_at"))
     terms_checked = _parse_datetime(result.get("terms_checked_at"))
+    api_checked = _parse_datetime(result.get("api_checked_at")) if result.get("api_base_url") else None
     endpoint_fresh = checked is not None and checked <= current + timedelta(minutes=5) and current - checked <= timedelta(days=max_age_days)
     terms_endpoint_fresh = terms_checked is not None and terms_checked <= current + timedelta(minutes=5) and current - terms_checked <= timedelta(days=max_age_days)
     terms_fresh = terms_reviewed is not None and terms_reviewed <= current + timedelta(minutes=5) and current - terms_reviewed <= timedelta(days=max_age_days)
-    fresh = endpoint_fresh and terms_endpoint_fresh and terms_fresh
+    api_fresh = not result.get("api_base_url") or (api_checked is not None and api_checked <= current + timedelta(minutes=5) and current - api_checked <= timedelta(days=max_age_days))
+    fresh = endpoint_fresh and terms_endpoint_fresh and terms_fresh and api_fresh
     deadline_status, expiry = _deadline_state(result.get("deadline"), current)
     eligible_tags = {tag for tag in user_eligibility_tags if isinstance(tag, str) and tag.strip()}
     required_tags = set(result.get("eligibility", [])) if isinstance(result.get("eligibility"), list) else set()
