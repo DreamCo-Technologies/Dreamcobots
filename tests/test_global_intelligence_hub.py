@@ -351,6 +351,35 @@ def test_private_data_key_rotation_reencrypts_locations_fences_and_trips(hub):
     }
 
 
+def test_encrypted_location_without_expiry_gets_safe_migration_ttl(hub):
+    circle = hub.create_circle("tenant-a", "owner-a", "Family")
+    cid = circle["circle_id"]
+    invite = hub.invite_member("tenant-a", "owner-a", cid, "member-user", "Member")
+    mid = invite["member_id"]
+    hub.grant_member_consent("tenant-a", "member-user", cid, mid)
+    hub.update_member_location("tenant-a", "member-user", cid, mid, 42.6830, -89.0190, "Janesville")
+    with sqlite3.connect(hub.db_path) as db:
+        db.execute(
+            "UPDATE circle_members SET location_expires_at=NULL WHERE tenant_id=? AND circle_id=? AND member_id=?",
+            ("tenant-a", cid, mid),
+        )
+
+    migrated = BuddyGlobalIntelligenceHub(
+        hub.db_path,
+        json_fetcher=hub._fetch,
+        private_data_sealer=hub._private_data_sealer,
+        private_data_opener=hub._private_data_opener,
+        location_retention_days=7,
+    )
+    with sqlite3.connect(hub.db_path) as db:
+        expiry = db.execute(
+            "SELECT location_expires_at FROM circle_members WHERE tenant_id=? AND circle_id=? AND member_id=?",
+            ("tenant-a", cid, mid),
+        ).fetchone()[0]
+    assert datetime.fromisoformat(expiry) > datetime.now(timezone.utc)
+    assert migrated.get_circle_status("tenant-a", "owner-a", cid)["members"][0]["last_city"] == "Janesville"
+
+
 def test_private_data_rotation_rolls_back_if_old_key_is_missing(hub):
     circle = hub.create_circle("tenant-a", "owner-a", "Family")
     cid = circle["circle_id"]
