@@ -26,7 +26,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: buddy-master-bootcamp-${ github.ref }}
+  group: buddy-master-bootcamp-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -67,7 +67,7 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: buddy-master-bootcamp-${ github.sha }}
+          name: buddy-master-bootcamp-${{ github.sha }}
           path: |
             data/training/buddy_master_curriculum.jsonl
             artifacts/bootcamp_compile_receipt.json
