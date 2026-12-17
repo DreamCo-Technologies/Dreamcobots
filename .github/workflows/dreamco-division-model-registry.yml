@@ -23,6 +23,12 @@ on:
       - "reports/MASTERBOT_FLEET_RECONCILIATION.md"
       - "tools/reconcile_masterbot_fleet.py"
       - "tests/test_masterbot_fleet_reconciliation.py"
+      - "config/masterbot-role-contracts.json"
+      - "config/generated/masterbot-role-assignments.json"
+      - "reports/MASTERBOT_ROLE_ASSIGNMENT_STATUS.md"
+      - "tools/build_masterbot_role_assignments.py"
+      - "buddy/learning/masterbot_role_assignments.py"
+      - "tests/test_masterbot_role_assignments.py"
       - ".github/workflows/dreamco-division-model-registry.yml"
   push:
     branches: [main]
@@ -47,6 +53,12 @@ on:
       - "reports/MASTERBOT_FLEET_RECONCILIATION.md"
       - "tools/reconcile_masterbot_fleet.py"
       - "tests/test_masterbot_fleet_reconciliation.py"
+      - "config/masterbot-role-contracts.json"
+      - "config/generated/masterbot-role-assignments.json"
+      - "reports/MASTERBOT_ROLE_ASSIGNMENT_STATUS.md"
+      - "tools/build_masterbot_role_assignments.py"
+      - "buddy/learning/masterbot_role_assignments.py"
+      - "tests/test_masterbot_role_assignments.py"
 permissions:
   contents: read
 jobs:
@@ -66,3 +78,7 @@ jobs:
         run: |
           python -m unittest tests.test_masterbot_fleet_reconciliation -v
           python tools/reconcile_masterbot_fleet.py --check
+      - name: Verify 260 MasterBot role assignments
+        run: |
+          python -m unittest tests.test_masterbot_role_assignments -v
+          python tools/build_masterbot_role_assignments.py --check
