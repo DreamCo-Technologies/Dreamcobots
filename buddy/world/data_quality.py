@@ -8,6 +8,7 @@ from __future__ import annotations
 import math
 from datetime import datetime, timezone
 from typing import Any
+from urllib.parse import urlsplit
 
 FRESHNESS_THRESHOLDS_YEARS = {"fresh": 2, "aging": 5}
 
@@ -23,8 +24,16 @@ def assess_observation(
     """Validate one numeric observation and report missingness and freshness."""
     if not isinstance(source, str) or not source.strip():
         raise ValueError("source is required")
-    if not isinstance(source_url, str) or not source_url.startswith("https://"):
+    if not isinstance(source_url, str):
         raise ValueError("source_url must be an HTTPS URL")
+    parsed_url = urlsplit(source_url)
+    if (
+        parsed_url.scheme != "https"
+        or not parsed_url.hostname
+        or parsed_url.username is not None
+        or parsed_url.password is not None
+    ):
+        raise ValueError("source_url must be a valid HTTPS URL without embedded credentials")
 
     reference_year = as_of_year if as_of_year is not None else datetime.now(timezone.utc).year
     if (
@@ -45,14 +54,13 @@ def assess_observation(
 
     if value is None:
         value_status = "missing"
-    elif (
-        isinstance(value, bool)
-        or not isinstance(value, (int, float))
-        or not math.isfinite(float(value))
-    ):
+    elif isinstance(value, bool) or not isinstance(value, (int, float)):
         value_status = "invalid"
     else:
-        value_status = "valid"
+        try:
+            value_status = "valid" if math.isfinite(float(value)) else "invalid"
+        except (OverflowError, TypeError, ValueError):
+            value_status = "invalid"
 
     year_status, age_years, freshness = "valid", None, "unknown"
     if normalized_year is None or not 1900 <= normalized_year <= reference_year:
@@ -109,7 +117,7 @@ def summarize_observation_quality(
         "valid": valid,
         "incomplete": incomplete,
         "invalid": invalid,
-        "completeness_pct": round(valid / total * 100, 2) if total else 100.0,
+        "completeness_pct": round(valid / total * 100, 2) if total else 0.0,
         "contains_stale_observations": contains_stale,
         "imputation_count": 0,
     }

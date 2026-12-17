@@ -63,6 +63,8 @@ def create_world_hub_router(
     def map_error(exc: Exception) -> HTTPException:
         if isinstance(exc, PermissionError):
             return HTTPException(status_code=403, detail=str(exc))
+        if isinstance(exc, KeyError):
+            return HTTPException(status_code=404, detail="Requested resource was not found.")
         if isinstance(exc, GlobalHubError):
             return HTTPException(status_code=422, detail=str(exc))
         return HTTPException(status_code=503, detail="Global intelligence service is unavailable.")
@@ -109,6 +111,28 @@ def create_world_hub_router(
                 req.start_date, req.end_date, req.budget_usd,
             )
         except (GlobalHubError, PermissionError, OSError, ValueError) as exc:
+            raise map_error(exc) from exc
+
+    @router.get("/travel/{trip_id}")
+    def get_travel_plan(
+        trip_id: str,
+        principal: AuthenticatedPrincipal = Depends(principal_dependency),
+        hub: BuddyGlobalIntelligenceHub = Depends(hub_dependency),
+    ) -> dict:
+        try:
+            return hub.get_travel_plan(principal.tenant_id, principal.user_id, trip_id)
+        except (GlobalHubError, PermissionError, KeyError, OSError, ValueError) as exc:
+            raise map_error(exc) from exc
+
+    @router.delete("/travel/{trip_id}")
+    def delete_travel_plan(
+        trip_id: str,
+        principal: AuthenticatedPrincipal = Depends(principal_dependency),
+        hub: BuddyGlobalIntelligenceHub = Depends(hub_dependency),
+    ) -> dict:
+        try:
+            return hub.delete_travel_plan(principal.tenant_id, principal.user_id, trip_id)
+        except (GlobalHubError, PermissionError, KeyError, OSError, ValueError) as exc:
             raise map_error(exc) from exc
 
     @router.post("/circle")

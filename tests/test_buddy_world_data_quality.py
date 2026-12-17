@@ -54,3 +54,28 @@ def test_quality_summary_reports_missingness_without_dropping_rows():
         "completeness_pct": 66.67, "contains_stale_observations": True,
         "imputation_count": 0,
     }
+
+
+
+def test_empty_quality_summary_is_not_misreported_as_complete():
+    summary = summarize_observation_quality({})
+    assert summary["total"] == 0
+    assert summary["completeness_pct"] == 0.0
+
+
+def test_quality_validator_rejects_oversized_integer_and_credential_url():
+    huge = assess_observation(
+        1 << 20000, "2025", source="World Bank Open Data",
+        source_url="https://api.worldbank.org/v2/country/US/indicator/NY.GDP.PCAP.CD",
+        as_of_year=2026,
+    )
+    assert huge["status"] == "invalid"
+    assert huge["value_status"] == "invalid"
+
+    import pytest
+    with pytest.raises(ValueError, match="valid HTTPS URL"):
+        assess_observation(
+            1, "2025", source="World Bank Open Data",
+            source_url="https://user:password@example.test/data",
+            as_of_year=2026,
+        )
