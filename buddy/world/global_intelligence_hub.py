@@ -6,6 +6,7 @@ requires member-side consent, and is never exposed through unauthenticated route
 from __future__ import annotations
 
 import hashlib
+from contextlib import contextmanager
 import json
 import math
 import os
@@ -127,8 +128,21 @@ class BuddyGlobalIntelligenceHub:
         db.execute("PRAGMA secure_delete=ON")
         return db
 
+    @contextmanager
+    def _db(self):
+        """Commit or roll back one transaction and always close the SQLite handle."""
+        db = self._connect()
+        try:
+            yield db
+            db.commit()
+        except BaseException:
+            db.rollback()
+            raise
+        finally:
+            db.close()
+
     def _init_db(self) -> None:
-        with self._connect() as db:
+        with self._db() as db:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS intel_cache(
                     cache_key TEXT PRIMARY KEY, payload_json TEXT NOT NULL, expires_at TEXT NOT NULL
@@ -231,7 +245,7 @@ class BuddyGlobalIntelligenceHub:
         return normalized
 
     def _cache_get(self, key: str) -> Any | None:
-        with self._connect() as db:
+        with self._db() as db:
             row = db.execute("SELECT payload_json,expires_at FROM intel_cache WHERE cache_key=?", (key,)).fetchone()
         if row and row["expires_at"] > _utc_now():
             return json.loads(row["payload_json"])
@@ -239,10 +253,15 @@ class BuddyGlobalIntelligenceHub:
 
     def _cache_put(self, key: str, value: Any, ttl_hours: int) -> None:
         from datetime import timedelta
+        now = _utc_now()
         expiry = (datetime.now(timezone.utc) + timedelta(hours=ttl_hours)).isoformat()
-        with self._connect() as db:
+        with self._db() as db:
+            db.execute("DELETE FROM intel_cache WHERE expires_at <= ?", (now,))
+            db.execute("""DELETE FROM intel_cache WHERE cache_key IN (
+                SELECT cache_key FROM intel_cache ORDER BY expires_at DESC LIMIT -1 OFFSET 10000
+            )""")
             db.execute("INSERT OR REPLACE INTO intel_cache VALUES(?,?,?)",
-                       (key, json.dumps(value, ensure_ascii=False), expiry))
+                       (key, json.dumps(value, ensure_ascii=False, allow_nan=False), expiry))
 
     def resolve_location(self, query: str) -> dict[str, Any]:
         query = _valid_text(query, "location", 300)
@@ -450,7 +469,7 @@ class BuddyGlobalIntelligenceHub:
             "booking_status": "not_booked", "live_prices_checked": False,
         }
         trip_id = "trip-" + hashlib.sha256(f"{tenant_id}:{user_id}:{destination}:{start_date}".encode()).hexdigest()[:16]
-        with self._connect() as db:
+        with self._db() as db:
             db.execute("""INSERT OR REPLACE INTO trip_itineraries
                 VALUES(?,?,?,?,?,?,?,?,?)""",
                 (tenant_id, user_id, trip_id, destination, start.isoformat(), end.isoformat(),
@@ -461,7 +480,7 @@ class BuddyGlobalIntelligenceHub:
         tenant_id, owner_user_id = _valid_text(tenant_id, "tenant_id", 128), _valid_text(owner_user_id, "owner_user_id", 128)
         label = _valid_text(label, "label", 100)
         circle_id = "circle-" + uuid.uuid4().hex
-        with self._connect() as db:
+        with self._db() as db:
             db.execute("INSERT INTO family_circles VALUES(?,?,?,?,?)",
                        (tenant_id, circle_id, owner_user_id, label, _utc_now()))
         return {"circle_id": circle_id, "label": label, "status": "created"}
@@ -472,7 +491,7 @@ class BuddyGlobalIntelligenceHub:
         display_name = _valid_text(display_name, "display_name", 100)
         relation_label = _valid_text(relation_label, "relation_label", 64)
         member_id = "member-" + hashlib.sha256(f"{tenant_id}:{circle_id}:{member_user_id}".encode()).hexdigest()[:20]
-        with self._connect() as db:
+        with self._db() as db:
             circle = db.execute("SELECT owner_user_id FROM family_circles WHERE tenant_id=? AND circle_id=?",
                                 (tenant_id, circle_id)).fetchone()
             if not circle or circle["owner_user_id"] != owner_user_id:
@@ -488,7 +507,7 @@ class BuddyGlobalIntelligenceHub:
     def grant_member_consent(self, tenant_id: str, member_user_id: str,
                              circle_id: str, member_id: str) -> dict[str, Any]:
         now = _utc_now()
-        with self._connect() as db:
+        with self._db() as db:
             cur = db.execute("""UPDATE circle_members SET consent_granted=1,consent_updated_at=?
                 WHERE tenant_id=? AND circle_id=? AND member_id=? AND member_user_id=?""",
                 (now, tenant_id, circle_id, member_id, member_user_id))
@@ -501,7 +520,7 @@ class BuddyGlobalIntelligenceHub:
     def revoke_member_consent(self, tenant_id: str, member_user_id: str,
                               circle_id: str, member_id: str) -> dict[str, Any]:
         now = _utc_now()
-        with self._connect() as db:
+        with self._db() as db:
             cur = db.execute("""UPDATE circle_members SET consent_granted=0,consent_updated_at=?,
                 last_lat=NULL,last_lon=NULL,last_city=NULL,battery_pct=NULL,sos_active=0,
                 updated_at=NULL,location_envelope=NULL
@@ -522,7 +541,7 @@ class BuddyGlobalIntelligenceHub:
             raise GlobalHubError("radius_miles must be between 0.05 and 100.")
         label = _valid_text(label, "label", 100)
         fence_id = "fence-" + hashlib.sha256(f"{tenant_id}:{circle_id}:{label}".encode()).hexdigest()[:16]
-        with self._connect() as db:
+        with self._db() as db:
             row = db.execute("SELECT owner_user_id FROM family_circles WHERE tenant_id=? AND circle_id=?",
                              (tenant_id, circle_id)).fetchone()
             if not row or row["owner_user_id"] != owner_user_id:
@@ -544,7 +563,7 @@ class BuddyGlobalIntelligenceHub:
             raise GlobalHubError("sos_active must be boolean.")
         city = city.strip()[:120]
         now = _utc_now()
-        with self._connect() as db:
+        with self._db() as db:
             member = db.execute("""SELECT display_name,location_envelope FROM circle_members
                 WHERE tenant_id=? AND circle_id=? AND member_id=? AND member_user_id=? AND consent_granted=1""",
                 (tenant_id, circle_id, member_id, member_user_id)).fetchone()
@@ -598,7 +617,7 @@ class BuddyGlobalIntelligenceHub:
                 "notification_delivery": "not_configured; alerts are returned to the authenticated caller"}
 
     def get_circle_status(self, tenant_id: str, owner_user_id: str, circle_id: str) -> dict[str, Any]:
-        with self._connect() as db:
+        with self._db() as db:
             circle = db.execute("SELECT * FROM family_circles WHERE tenant_id=? AND circle_id=? AND owner_user_id=?",
                                 (tenant_id, circle_id, owner_user_id)).fetchone()
             if not circle:
