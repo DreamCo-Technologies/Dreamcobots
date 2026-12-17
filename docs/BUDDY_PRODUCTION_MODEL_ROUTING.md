@@ -34,7 +34,7 @@ The repository has multiple provider execution surfaces, including OpenAI-compat
 5. Add adapter contract tests, user/tenant isolation tests, route-policy tests, fallback tests, no-auto-paid-upgrade tests, and a representative 120-target routing conformance suite.
 6. Measure baseline versus optimized cost and tokens per accepted task on the same locked holdouts before publishing savings claims.
 
-Apply migrations/20261217_buddy_model_preferences.sql before deploying this code. Until the migration is applied, preference reads/writes and the chat routing guard return unavailable rather than silently falling back.
+Apply migrations/20261217_buddy_model_preferences.sql before deploying this code, using the deployment's approved database migration identity: `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/20261217_buddy_model_preferences.sql`. Verify the table exists and RLS is enabled/forced before releasing the application. Until the migration is applied, preference reads/writes and the chat routing guard return unavailable rather than silently falling back.
 
 No provider call, paid request, model training, checkpoint change, or production deployment is performed by preference editing.
 
