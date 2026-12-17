@@ -124,6 +124,17 @@ def create_world_hub_router(
         except (GlobalHubError, PermissionError, KeyError, OSError, ValueError) as exc:
             raise map_error(exc) from exc
 
+    @router.delete("/travel/{trip_id}")
+    def delete_travel_plan(
+        trip_id: str,
+        principal: AuthenticatedPrincipal = Depends(principal_dependency),
+        hub: BuddyGlobalIntelligenceHub = Depends(hub_dependency),
+    ) -> dict:
+        try:
+            return hub.delete_travel_plan(principal.tenant_id, principal.user_id, trip_id)
+        except (GlobalHubError, PermissionError, KeyError, OSError, ValueError) as exc:
+            raise map_error(exc) from exc
+
     @router.post("/circle")
     def create_circle(
         req: CircleCreateRequest,
