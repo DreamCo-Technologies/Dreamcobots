@@ -4,9 +4,9 @@
 
 ## User controls
 
-The Model Lab supports seven strategies: automatic quality/efficiency, verified open-source only, open-weight/self-host discovery, frontier, Buddy-native, custom model/provider, and model council. Preferences include provider allowlist hints, exact catalogued model ID, tier, quality/cost/latency/privacy weights, minimum quality floor, per-request maximum cost ceiling, candidate count, and owner-only discovery. The verified open-source shortlist is empty unless the exact catalog entry has both openSource=true and licenseVerified=true; provider-family names never qualify.
+The Model Lab supports seven strategies: automatic quality/efficiency, verified open-source only, open-weight/self-host discovery, frontier, Buddy-native, custom model/provider, and model council. Preferences include provider allowlist hints, exact catalogued model ID, tier, quality/cost/latency/privacy weights, minimum quality floor, per-request maximum cost ceiling, candidate count, and owner-only discovery. The verified open-source shortlist is empty unless the exact catalog entry has both openSource=true and licenseVerified=true; provider-family names never qualify. The current model catalog has no such signed license metadata.
 
-An exact custom model/provider selection never causes an arbitrary URL to be contacted. It must match the catalog and separately pass connector, model allowlist, capability, privacy, quality, and paid-approval checks. Open-weight is not equivalent to open-source; license, commercial, redistribution, hosting, and data terms require exact-model verification.
+A custom provider choice must match a registered provider source. A custom exact model ID must match a verified exactModelId in the model catalog; the current curated target catalog has no verified exact API IDs, so exact-ID custom routing correctly returns no candidate until those records are added. No arbitrary URL is contacted. Every candidate must separately pass connector, model allowlist, capability, privacy, quality, and paid-approval checks. Open-weight is not equivalent to open-source; license, commercial, redistribution, hosting, and data terms require exact-model verification.
 
 ## Persistence and security
 
