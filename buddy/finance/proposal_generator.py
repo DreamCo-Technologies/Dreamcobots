@@ -58,11 +58,15 @@ def _money(value: Any, field: str) -> Decimal:
     except (InvalidOperation, TypeError, ValueError) as exc:
         raise ValueError(f"{field} must be a valid amount") from exc
     if not amount.is_finite() or amount < 0 or amount > Decimal("1000000000000"):
-        raise ValueError(f"{field} must be finite, non-negative and at most 1 trillion USD")
+        raise ValueError(
+            f"{field} must be finite, non-negative and at most 1 trillion USD"
+        )
     try:
         return amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     except InvalidOperation as exc:
-        raise ValueError(f"{field} is outside the supported monetary precision") from exc
+        raise ValueError(
+            f"{field} is outside the supported monetary precision"
+        ) from exc
 
 
 def _signed_money(value: Any, field: str) -> Decimal:
