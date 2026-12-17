@@ -25,7 +25,7 @@ The preference record and selection response are not execution authorizations. R
 
 ## Remaining runtime integration gate
 
-The repository has multiple provider execution surfaces, including OpenAI-compatible and native Anthropic/Gemini adapters plus Ollama in a specialized facade. The primary one-shot and streaming Buddy conversation routes in server/routes.ts currently call the fixed OpenAI client directly (the one-shot route pins gpt-4.1-mini). They do not yet consume the saved preferences. This is a production-blocking integration gap, not a completed feature. Before describing routing as end-to-end production enabled:
+The repository has multiple provider execution surfaces, including OpenAI-compatible and native Anthropic/Gemini adapters plus Ollama in a specialized facade. The primary one-shot and streaming Buddy conversation routes previously called fixed OpenAI models directly. This change now loads the account's saved preferences and fails closed before any provider call rather than silently bypassing them. The policy-aware execution dispatcher is still not implemented, so chat inference remains unavailable through these routes until a verified adapter is wired. This is a deliberate safety gate, not a completed end-to-end feature. Before describing routing as end-to-end production enabled:
 
 1. Route every model invocation through one shared server-side policy/dispatch contract; direct adapter calls must be denied unless supplied a validated policy decision.
 2. Bind the authenticated owner preference to the task envelope and propagate it to every provider adapter and all 120 independent model targets.
@@ -43,3 +43,10 @@ No provider call, paid request, model training, checkpoint change, or production
 - The server selection planner now marks every candidate blocked when the caller's configured minimum quality is above zero and no signed, task-specific benchmark evidence is present.
 - Catalog metadata fit is not a quality score and cannot satisfy the floor. The default 0.85 floor therefore fails closed until benchmark evidence is attached to the exact model/version and task category.
 - Custom model selection matches either an exact catalog display name or an exact provider model ID; it does not accept unregistered arbitrary identifiers.
+
+
+## Legacy chat bypass closure
+- One-shot and streaming conversation routes now load the signed-in owner's saved routing preferences before dispatch.
+- The legacy fixed-model OpenAI path is disabled unconditionally until a shared dispatcher can enforce the same exact-model, signed-quality, privacy, budget, and per-request approval checks.
+- Unsupported or unavailable routes return a structured error with `providerCallExecuted: false`; they do not silently fall back to a paid model.
+- This closes an unsafe bypass but does not restore general chat inference. Production promotion requires a policy-aware dispatcher and verified local/provider adapters.
