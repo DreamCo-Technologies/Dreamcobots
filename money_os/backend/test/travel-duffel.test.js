@@ -17,8 +17,8 @@ const offer = {
 };
 
 test('Duffel search returns live flight fares without booking or implying all-in pricing', async () => {
-  const prior = process.env.DUFFEL_READONLY_ACCESS_TOKEN;
-  process.env.DUFFEL_READONLY_ACCESS_TOKEN = 'test-readonly-token';
+  const prior = process.env.DUFFEL_SEARCH_ACCESS_TOKEN;
+  process.env.DUFFEL_SEARCH_ACCESS_TOKEN = 'test-readonly-token';
   try {
     let request;
     const result = await searchDuffelFlights({
@@ -39,8 +39,8 @@ test('Duffel search returns live flight fares without booking or implying all-in
     assert.equal(request.options.headers['Duffel-Version'], 'v2');
     assert.equal(JSON.parse(request.options.body).data.passengers.length, 3);
   } finally {
-    if (prior === undefined) delete process.env.DUFFEL_READONLY_ACCESS_TOKEN;
-    else process.env.DUFFEL_READONLY_ACCESS_TOKEN = prior;
+    if (prior === undefined) delete process.env.DUFFEL_SEARCH_ACCESS_TOKEN;
+    else process.env.DUFFEL_SEARCH_ACCESS_TOKEN = prior;
   }
 });
 
@@ -53,8 +53,8 @@ test('Duffel search rejects invalid trip constraints before making a request', a
 });
 
 test('Duffel offer refresh returns currently priced services and never books', async () => {
-  const prior = process.env.DUFFEL_READONLY_ACCESS_TOKEN;
-  process.env.DUFFEL_READONLY_ACCESS_TOKEN = 'test-readonly-token';
+  const prior = process.env.DUFFEL_SEARCH_ACCESS_TOKEN;
+  process.env.DUFFEL_SEARCH_ACCESS_TOKEN = 'test-readonly-token';
   try {
     const result = await refreshDuffelFlightOffer('off_123abc', {
       fetchImpl: async (url, options) => {
@@ -67,7 +67,7 @@ test('Duffel offer refresh returns currently priced services and never books', a
     assert.equal(result.offer.available_services[0].total_amount, 35);
     assert.equal(result.booking_executed, false);
   } finally {
-    if (prior === undefined) delete process.env.DUFFEL_READONLY_ACCESS_TOKEN;
-    else process.env.DUFFEL_READONLY_ACCESS_TOKEN = prior;
+    if (prior === undefined) delete process.env.DUFFEL_SEARCH_ACCESS_TOKEN;
+    else process.env.DUFFEL_SEARCH_ACCESS_TOKEN = prior;
   }
 });
