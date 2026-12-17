@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>DreamCo Money OS · Buddy</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#131b2e;--panel2:#18233a;--line:#293750;--text:#edf3ff;--muted:#a8b5ca;--accent:#8eb8ff;--good:#78d8ad;--warn:#f0c77b;--bad:#ff9292}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#1c3156 0,transparent 45%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:24px clamp(18px,4vw,48px) 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#9bc5ff,#547ed0);display:grid;place-items:center;color:#071224;font-weight:900;font-size:20px}.brand h1{font-size:20px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+button,input,select{font:inherit}button{border:1px solid #4a6896;background:#243c62;color:var(--text);border-radius:10px;padding:9px 13px;cursor:pointer}button:hover{background:#2e4b78}button:disabled{opacity:.55;cursor:wait}.quiet{background:transparent;border-color:var(--line)}main{max-width:1440px;margin:auto;padding:22px clamp(16px,3vw,40px) 60px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}nav button[aria-pressed=true]{background:#d6e5ff;color:#10213e;border-color:#d6e5ff;font-weight:700}
+.notice{border:1px solid var(--line);border-radius:12px;padding:13px 16px;color:var(--muted);background:#10192a;margin:14px 0 20px}.notice strong{color:var(--text)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}.stat,.panel,.item{background:linear-gradient(145deg,var(--panel),#10182a);border:1px solid var(--line);border-radius:15px}.stat{padding:16px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:27px;margin-top:5px;font-variant-numeric:tabular-nums}
+.panel{padding:18px;margin:14px 0}.panel h2{font-size:18px;margin:0 0 12px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.item{padding:15px;min-width:0}.item h3{font-size:16px;margin:0 0 7px}.item p{margin:7px 0;color:var(--muted);overflow-wrap:anywhere}.meta{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.pill{border:1px solid #40506b;border-radius:999px;padding:2px 8px;font-size:11px;color:#cbd8eb}.pill.good{border-color:#32765f;color:var(--good)}.pill.warn{border-color:#806536;color:var(--warn)}.pill.bad{border-color:#8a4b54;color:var(--bad)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}.muted{color:var(--muted)}.empty{padding:20px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);text-align:center}
+label{display:grid;gap:5px;color:var(--muted);font-size:13px}input,select{background:#0d1525;color:var(--text);border:1px solid #3a4a64;border-radius:9px;padding:9px;min-width:0;width:100%}
+.form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#readiness{white-space:pre-wrap}.hidden{display:none}.section{scroll-margin-top:16px}.flight{border-left:3px solid var(--accent)}.fine{font-size:12px;color:var(--muted)}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.items{grid-template-columns:1fr}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:1fr 1fr}header{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="mark">B</div><div><h1>DreamCo Money OS</h1><p>Buddy · opportunity intelligence · cost control · travel savings</p></div></div>
+  <div class="actions"><button id="refresh" class="quiet">Refresh data</button><button id="scan">Run discovery scan</button></div>
+</header>
+<main>
+  <nav aria-label="Money OS sections">
+    <button data-tab="overview" aria-pressed="true">Overview</button>
+    <button data-tab="opportunities" aria-pressed="false">Opportunities</button>
+    <button data-tab="resources" aria-pressed="false">Free stack</button>
+    <button data-tab="roles" aria-pressed="false">Paid roles</button>
+    <button data-tab="travel" aria-pressed="false">Travel</button>
+  </nav>
+  <section id="overview" class="section">
+    <div class="grid">
+      <div class="stat"><small>Current opportunities</small><strong id="stat-opps">—</strong></div>
+      <div class="stat"><small>Verified free resources</small><strong id="stat-resources">—</strong></div>
+      <div class="stat"><small>Paid role archetypes</small><strong id="stat-roles">—</strong></div>
+      <div class="stat"><small>Travel flight provider</small><strong id="stat-travel" style="font-size:17px">Checking…</strong></div>
+    </div>
+    <div class="notice"><strong>Evidence rules:</strong> a role match is not a job offer; a grant applicant-type match is not final qualification; a free trial is not a $0 free tier; an airfare is not an all-in trip price. Buddy does not submit applications, contact buyers, book travel, charge cards, or pay out from this screen.</div>
+    <div class="panel"><div class="panel-head"><h2>Production readiness</h2><span id="ready-pill" class="pill warn">Checking</span></div><div id="readiness" class="muted">Checking operational gates…</div></div>
+    <div class="panel"><div class="panel-head"><h2>Latest opportunities</h2><button class="quiet" data-go="opportunities">View all</button></div><div id="overview-opps" class="items"><div class="empty">Loading opportunities…</div></div></div>
+  </section>
+  <section id="opportunities" class="section hidden">
+    <div class="panel"><div class="panel-head"><h2>Live opportunities</h2><span id="opportunity-count" class="muted"></span></div>
+      <p class="fine">Only fresh records are shown. Expired, closed, stale, and Grants.gov applicant-type mismatches are filtered out. Grant matches still require reviewing the complete official notice.</p>
+      <div id="opportunity-list" class="items"><div class="empty">Loading…</div></div>
+      <div id="grant-attribution" class="fine" style="margin-top:12px"></div>
+    </div>
+  </section>
+  <section id="resources" class="section hidden">
+    <div class="panel"><div class="panel-head"><h2>Verified free software and APIs</h2><span id="resource-count" class="muted"></span></div>
+      <p class="fine">Provider page, actual API endpoint, and terms page are checked separately. Cost, commercial-use rights, eligibility, and freshness are re-evaluated before display.</p>
+      <div id="resource-list" class="items"><div class="empty">Loading…</div></div>
+    </div>
+    <div class="panel"><h2>Cost classifications</h2><p><span class="pill good">100% free · no card</span> requires $0 cost, no card, no paid auto-renewal, and zero shipping where relevant.</p><p><span class="pill warn">Free trial</span> is shown separately; card-required trials are never labelled 100% free.</p><p class="fine">Commercial use is separately checked. A free non-commercial API is not recommended for paid client fulfillment.</p></div>
+  </section>
+  <section id="roles" class="section hidden">
+    <div class="panel"><h2>Paid work and income-role library</h2><p class="fine">The catalog describes work models Buddy can help research or deliver. It is not a live job board and does not promise income.</p>
+      <div class="form-grid"><label style="grid-column:span 3">Describe the work you want to find or sell<input id="role-query" placeholder="e.g. build AI booking systems for salons"></label><div style="align-self:end"><button id="role-search" style="width:100%">Find matching roles</button></div></div>
+      <div id="role-match-results" class="items" style="margin-top:12px"></div>
+      <div class="panel-head" style="margin-top:22px"><h2>All role archetypes</h2><span id="role-count" class="muted"></span></div>
+      <label>Filter roles<input id="role-filter" placeholder="Search job, service, gig, product, creator, grant…"></label>
+      <div id="role-list" class="items" style="margin-top:12px"></div>
+    </div>
+  </section>
+  <section id="travel" class="section hidden">
+    <div class="panel"><h2>Live flight search</h2><p class="fine">Duffel search and offer refresh only. Buddy does not book or charge. Fare totals may exclude optional baggage/seats and all hotel, transfer, insurance, foreign-exchange, and card costs.</p>
+      <form id="flight-form">
+        <div class="form-grid">
+          <label>From · IATA<input id="origin" required maxlength="3" pattern="[A-Za-z]{3}" placeholder="JFK"></label>
+          <label>To · IATA<input id="destination" required maxlength="3" pattern="[A-Za-z]{3}" placeholder="MCO"></label>
+          <label>Departure<input id="departure" type="date" required></label>
+          <label>Return · optional<input id="return-date" type="date"></label>
+          <label>Adults<input id="adults" type="number" min="1" max="9" value="1" required></label>
+          <label>Children ages<input id="child-ages" placeholder="e.g. 4, 9"></label>
+          <label>Cabin<select id="cabin"><option value="economy">Economy</option><option value="premium_economy">Premium economy</option><option value="business">Business</option><option value="first">First</option></select></label>
+          <label>Maximum connections<select id="connections"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label>
+        </div>
+        <div class="actions"><button type="submit">Search live fares</button></div>
+      </form>
+      <div id="flight-results" class="items" style="margin-top:16px"></div>
+    </div>
+  </section>
+  <p class="fine" style="text-align:center;margin-top:28px">Money OS uses server-side owner authentication. No service token is stored in this page. All external actions remain approval-gated.</p>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const state = { opportunities: [], resources: [], roles: [] };
+  const node = (tag, text, className) => { const e=document.createElement(tag); if(text!==undefined&&text!==null)e.textContent=String(text); if(className)e.className=className; return e; };
+  const safeLink = (url, label) => { try { const u=new URL(url); if(u.protocol!=="https:")return null; const a=node("a",label||u.hostname); a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";return a; } catch{return null;} };
+  async function api(path, options={}) {
+    const response=await fetch("/api/money-os"+path,{credentials:"same-origin",cache:"no-store",...options,headers:{"accept":"application/json",...(options.body?{"content-type":"application/json"}:{}),...(options.headers||{})}});
+    let data={}; try{data=await response.json();}catch{}
+    return {ok:response.ok,status:response.status,data};
+  }
+  function showError(container,message){container.replaceChildren(node("div",message,"empty"));}
+  function pill(text,kind=""){return node("span",text,"pill "+kind);}
+  function renderOpportunity(item){
+    const card=node("article",undefined,"item");
+    card.append(node("h3",item.title||"Untitled opportunity"));
+    const meta=node("div",undefined,"meta");
+    meta.append(pill(item.status||"unverified",item.status==="open"||item.status==="rolling"?"good":"warn"));
+    if(item.source_name)meta.append(pill(item.source_name));
+    if(item.deadline)meta.append(pill("Deadline: "+item.deadline));
+    if(item.eligibility_match_status)meta.append(pill("Applicant type matched · review full notice","warn"));
+    card.append(meta);
+    if(item.agency)card.append(node("p","Agency: "+item.agency));
+    if(item.description)card.append(node("p",item.description.length>460?item.description.slice(0,457)+"…":item.description));
+    if(Array.isArray(item.role_matches)&&item.role_matches.length){card.append(node("p","Potential paid-work fit: "+item.role_matches.slice(0,3).map(x=>x.title||x.role_title||x.role_id).join(" · ")));}
+    const link=safeLink(item.url||item.source_url,"Open official source");if(link)card.append(link);
+    if(item.last_checked_at)card.append(node("p","Last checked: "+item.last_checked_at,"fine"));
+    return card;
+  }
+  function renderResource(item){
+    const card=node("article",undefined,"item");
+    card.append(node("h3",item.title||item.resource_id));
+    const meta=node("div",undefined,"meta");
+    meta.append(pill(item.cost_classification||"costs/terms apply",item.is_truly_free?"good":"warn"));
+    meta.append(pill(item.status||"unverified"));
+    if(item.commercial_use_allowed===true)meta.append(pill("Commercial use allowed","good"));
+    if(item.commercial_use_allowed===false)meta.append(pill("Non-commercial only","warn"));
+    card.append(meta);
+    if(item.terms_summary)card.append(node("p",item.terms_summary));
+    if(item.requires_credit_card)card.append(node("p","Credit card required","fine"));
+    if(item.auto_renews_paid)card.append(node("p","Paid auto-renewal applies","fine"));
+    if(Number(item.shipping_cost_usd)>0)card.append(node("p","Shipping: $"+item.shipping_cost_usd,"fine"));
+    if(item.required_disclosures?.length)card.append(node("p",item.required_disclosures.join(" · "),"fine"));
+    const link=safeLink(item.official_url,"Provider information");if(link)card.append(link);
+    if(item.last_checked_at)card.append(node("p","Last checked: "+item.last_checked_at,"fine"));
+    return card;
+  }
+  function renderRole(item){
+    const card=node("article",undefined,"item");
+    card.append(node("h3",item.title));
+    card.append(node("div",item.category+" · "+item.earning_model,"muted"));
+    if(item.description)card.append(node("p",item.description));
+    card.append(node("div",item.availability_status||"catalogued_not_a_live_opening","fine"));
+    if(item.autonomy_class)card.append(pill(item.autonomy_class));
+    if(item.rights_or_consent_sensitive)card.append(pill("Rights/consent review","warn"));
+    return card;
+  }
+  function renderFlight(offer){
+    const card=node("article",undefined,"item flight");
+    card.append(node("h3",(offer.operating_carriers||[]).join(", ")||offer.supplier||"Airline offer"));
+    card.append(node("p",offer.currency+" "+offer.total_amount+" · fare only, not all-in",""));
+    card.append(node("p","Expires: "+offer.expires_at,"fine"));
+    for(const slice of offer.slices||[]){
+      card.append(node("p",(slice.origin||"?")+" → "+(slice.destination||"?")));
+      for(const segment of slice.segments||[])card.append(node("p",[
+        segment.operating_carrier,segment.flight_number,segment.origin+" → "+segment.destination,
+        segment.departing_at,segment.arriving_at
+      ].filter(Boolean).join(" · "),"fine"));
+    }
+    for(const passenger of offer.baggage_allowances||[])for(const bag of passenger.baggage||[])card.append(node("p","Included baggage: "+bag.type+" × "+bag.quantity,"fine"));
+    for(const service of offer.available_services||[])card.append(node("p","Optional "+service.type+": "+service.total_currency+" "+service.total_amount,"fine"));
+    const refresh=node("button","Refresh offer","quiet");
+    refresh.addEventListener("click",async()=>{refresh.disabled=true;const result=await api("/travel/flights/offers/"+encodeURIComponent(offer.offer_id)+"/refresh");refresh.disabled=false;if(!result.ok){alert(result.data.error||"Could not refresh offer.");return;}const replacement=renderFlight(result.data.offer);card.replaceWith(replacement);});
+    card.append(refresh);
+    card.append(node("p","No booking or payment was made.","fine"));
+    return card;
+  }
+  async function loadReadiness(){
+    const result=await api("/ready");
+    const data=result.data||{};
+    $("ready-pill").textContent=result.ok?"Ready":result.status===503?"Blocked":"Unavailable";
+    $("ready-pill").className="pill "+(result.ok?"good":"warn");
+    const blockers=Array.isArray(data.blockers)?data.blockers:[];
+    $("readiness").textContent=blockers.length?blockers.map(x=>"• "+x).join("\n"):result.ok?"All reported readiness gates passed.":"Readiness could not be verified.";
+    $("stat-travel").textContent=data.travel_readiness?.flight_search_adapter?"Duffel configured":"Not configured";
+  }
+  async function loadOpportunities(){
+    const r=await api("/opportunities?limit=60");if(!r.ok)throw new Error(r.data.error||"Opportunity feed unavailable");
+    state.opportunities=r.data.opportunities||[];$("stat-opps").textContent=r.data.count??state.opportunities.length;$("opportunity-count").textContent=state.opportunities.length+" fresh records";
+    const list=$("opportunity-list"),overview=$("overview-opps");list.replaceChildren();overview.replaceChildren();
+    if(!state.opportunities.length){showError(list,"No fresh opportunities match the configured eligibility profile.");showError(overview,"No matching opportunities yet.");}
+    else{state.opportunities.forEach(item=>list.append(renderOpportunity(item)));state.opportunities.slice(0,4).forEach(item=>overview.append(renderOpportunity(item)));}
+    $("grant-attribution").textContent=(r.data.required_attributions||[]).join(" ");
+  }
+  async function loadResources(){
+    const r=await api("/resources");if(!r.ok)throw new Error(r.data.error||"Resource feed unavailable");
+    state.resources=r.data.resources||[];$("stat-resources").textContent=state.resources.filter(x=>x.is_truly_free&&x.commercial_use_allowed).length;$("resource-count").textContent=state.resources.length+" verified records";
+    const list=$("resource-list");list.replaceChildren();
+    if(!state.resources.length)showError(list,"No resources currently pass all official-source, cost, terms, freshness, eligibility, and commercial-use gates.");
+    else state.resources.forEach(item=>list.append(renderResource(item)));
+  }
+  async function loadRoles(){
+    const r=await api("/roles");if(!r.ok)throw new Error(r.data.error||"Role catalog unavailable");
+    state.roles=r.data.roles||[];$("stat-roles").textContent=state.roles.length;$("role-count").textContent=state.roles.length+" role archetypes";
+    renderRoles();
+  }
+  function renderRoles(){
+    const query=$("role-filter").value.trim().toLowerCase();
+    const list=$("role-list");list.replaceChildren();
+    const filtered=state.roles.filter(item=>[item.title,item.category,item.earning_model,item.autonomy_class,(item.capability_refs||[]).join(" ")].join(" ").toLowerCase().includes(query));
+    if(!filtered.length)showError(list,"No roles match that filter.");
+    else filtered.forEach(item=>list.append(renderRole(item)));
+  }
+  async function loadAll(){
+    $("refresh").disabled=true;
+    try{await Promise.all([loadReadiness(),loadOpportunities(),loadResources(),loadRoles()]);}
+    catch(error){$("readiness").textContent=error.message;}
+    finally{$("refresh").disabled=false;}
+  }
+  document.querySelectorAll("nav button[data-tab]").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll("nav button[data-tab]").forEach(x=>x.setAttribute("aria-pressed",String(x===button)));document.querySelectorAll("main section").forEach(x=>x.classList.toggle("hidden",x.id!==button.dataset.tab));}));
+  document.querySelectorAll("[data-go]").forEach(button=>button.addEventListener("click",()=>document.querySelector('nav button[data-tab="'+button.dataset.go+'"]').click()));
+  $("refresh").addEventListener("click",loadAll);
+  $("scan").addEventListener("click",async()=>{const button=$("scan");button.disabled=true;button.textContent="Scanning…";const r=await api("/run",{method:"POST",body:"{}"});button.disabled=false;button.textContent="Run discovery scan";if(!r.ok){alert(r.data.error||"Scan could not run.");return;}await loadAll();});
+  $("role-filter").addEventListener("input",renderRoles);
+  $("role-search").addEventListener("click",async()=>{const query=$("role-query").value.trim();if(!query)return;const r=await api("/roles/match",{method:"POST",body:JSON.stringify({title:query,description:query})});const box=$("role-match-results");box.replaceChildren();if(!r.ok){showError(box,r.data.error||"Role matching failed.");return;}const matches=r.data.matches||[];if(!matches.length)showError(box,"No close role archetype match found.");else matches.forEach(item=>box.append(renderRole(item)));});
+  $("flight-form").addEventListener("submit",async event=>{event.preventDefault();const button=event.submitter;button.disabled=true;button.textContent="Searching…";
+    const childAges=$("child-ages").value.split(",").map(x=>x.trim()).filter(Boolean).map(Number);
+    const body={origin:$("origin").value.toUpperCase(),destination:$("destination").value.toUpperCase(),departure_date:$("departure").value,return_date:$("return-date").value||null,adults:Number($("adults").value),child_ages:childAges,cabin_class:$("cabin").value,max_connections:Number($("connections").value)};
+    const r=await api("/travel/flights/search",{method:"POST",body:JSON.stringify(body)});button.disabled=false;button.textContent="Search live fares";const box=$("flight-results");box.replaceChildren();
+    if(!r.ok){showError(box,(r.data.errors||[r.data.error||"Flight search failed."]).join(" · "));return;}
+    if(!r.data.offers?.length){showError(box,"No current offers returned for these trip constraints.");return;}
+    r.data.offers.forEach(offer=>box.append(renderFlight(offer)));
+  });
+  const today=new Date();today.setDate(today.getDate()+1);$("departure").min=today.toISOString().slice(0,10);$("return-date").min=$("departure").min;
+  $("departure").addEventListener("change",()=>{$("return-date").min=$("departure").value;});
+  loadAll();
+})();
+</script>
+</body>
+</html>
