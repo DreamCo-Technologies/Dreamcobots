@@ -125,6 +125,10 @@ class DivisionRecipeTests(unittest.TestCase):
                 loaded = weights_module.load_recipe(path)
                 self.assertEqual(loaded["division_id"], recipe["division_id"])
                 self.assertEqual(loaded["architecture"]["parameters_target"], 45_038_208)
+                self.assertEqual(
+                    loaded["tokenizer"]["tokenizer_fit_method"],
+                    policy["tokenizer"]["fit_method"],
+                )
 
     def test_rejects_noncanonical_count_and_duplicate_ids(self):
         registry = fixture_registry()
