@@ -185,12 +185,27 @@ label{display:grid;gap:5px;color:var(--muted);font-size:13px}input,select{backgr
     else{state.opportunities.forEach(item=>list.append(renderOpportunity(item)));state.opportunities.slice(0,4).forEach(item=>overview.append(renderOpportunity(item)));}
     $("grant-attribution").textContent=(r.data.required_attributions||[]).join(" ");
   }
+  function renderResourceSections(sections={}){
+    const list=$("resource-list");list.replaceChildren();
+    const feeds=[
+      {key:"free_software_api_credits",title:"Free software, API and startup credits",items:sections.free_software_api_credits||[],kind:"resource"},
+      {key:"active_non_dilutive_grants",title:"Active non-dilutive grants",items:state.opportunities.filter(x=>x.source_type==="grants_gov"&&["open","rolling"].includes(x.status)&&x.eligibility_match===true),kind:"opportunity"},
+      {key:"verified_zero_dollar_samples",title:"Verified $0 free samples",items:sections.verified_zero_dollar_samples||[],kind:"resource"},
+      {key:"free_trials_terms_apply",title:"Free trials · terms apply",items:sections.free_trials_terms_apply||[],kind:"resource"}
+    ];
+    for(const feed of feeds){
+      const section=node("section",undefined,"section");
+      const heading=node("div",undefined,"panel-head");heading.append(node("h3",feed.title));heading.append(node("span",feed.items.length+" items","fine"));section.append(heading);
+      const cards=node("div",undefined,"items");
+      if(!feed.items.length)cards.append(node("div","No currently verified items in this feed.","empty"));
+      else feed.items.forEach(item=>cards.append(feed.kind==="opportunity"?renderOpportunity(item):renderResource(item)));
+      section.append(cards);list.append(section);
+    }
+  }
   async function loadResources(){
     const r=await api("/resources");if(!r.ok)throw new Error(r.data.error||"Resource feed unavailable");
-    state.resources=r.data.resources||[];$("stat-resources").textContent=state.resources.filter(x=>x.is_truly_free&&x.commercial_use_allowed).length;$("resource-count").textContent=state.resources.length+" verified records";
-    const list=$("resource-list");list.replaceChildren();
-    if(!state.resources.length)showError(list,"No resources currently pass all official-source, cost, terms, freshness, eligibility, and commercial-use gates.");
-    else state.resources.forEach(item=>list.append(renderResource(item)));
+    state.resources=r.data.resources||[];$("stat-resources").textContent=state.resources.filter(x=>x.is_truly_free&&x.commercial_use_allowed).length;$("resource-count").textContent=state.resources.length+" verified resources";
+    state.resourceSections=r.data.sections||{};
   }
   async function loadRoles(){
     const r=await api("/roles");if(!r.ok)throw new Error(r.data.error||"Role catalog unavailable");
@@ -206,7 +221,7 @@ label{display:grid;gap:5px;color:var(--muted);font-size:13px}input,select{backgr
   }
   async function loadAll(){
     $("refresh").disabled=true;
-    try{await Promise.all([loadReadiness(),loadOpportunities(),loadResources(),loadRoles()]);}
+    try{await Promise.all([loadReadiness(),loadOpportunities(),loadResources(),loadRoles()]);renderResourceSections(state.resourceSections||{});}
     catch(error){$("readiness").textContent=error.message;}
     finally{$("refresh").disabled=false;}
   }
