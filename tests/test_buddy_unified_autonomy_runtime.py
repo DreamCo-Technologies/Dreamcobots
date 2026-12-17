@@ -336,7 +336,7 @@ class DesktopEngineTests(unittest.TestCase):
             self.assertEqual(len(traces), 1)
             self.assertEqual(traces[0]["status"], "VERIFIED")
             self.assertNotIn("frame", str(traces[0]["input_summary"]))
-            self.assertNotIn("text", traces[0]["input_summary"])
+            self.assertFalse(traces[0]["input_summary"]["typed_text_persisted"])
             self.assertIn("sha256:" + "a" * 64, traces[0]["evidence_refs"])
 
     def test_live_action_requires_canonical_governed_engine(self):
