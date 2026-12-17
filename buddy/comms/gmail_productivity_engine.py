@@ -25,6 +25,9 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Callable, Mapping, Protocol
 
+class HistoryCursorExpired(RuntimeError):
+    """Gmail no longer retains the requested history cursor."""
+
 
 GMAIL_READONLY = "https://www.googleapis.com/auth/gmail.readonly"
 GMAIL_COMPOSE = "https://www.googleapis.com/auth/gmail.compose"
@@ -115,7 +118,9 @@ class Analyzer(Protocol):
 
 class StateStore(Protocol):
     def already_processed(self, thread_id: str, latest_message_id: str) -> bool: ...
-    def record_processed(self, thread_id: str, latest_message_id: str, result: Mapping[str, Any]) -> None: ...
+    def claim_processing(self, thread_id: str, latest_message_id: str) -> bool: ...
+    def complete_processing(self, thread_id: str, latest_message_id: str, result: Mapping[str, Any]) -> None: ...
+    def mark_processing_unknown(self, thread_id: str, latest_message_id: str) -> None: ...
 
 
 class GmailRESTClient:
@@ -204,6 +209,23 @@ class GmailRESTClient:
         if label_ids:
             body.update({"labelIds": label_ids, "labelFilterBehavior": "include"})
         return self._request("POST", "watch", body=body)
+
+    def history_list(self, start_history_id: str, *, page_token: str | None = None,
+                     max_results: int = 100) -> Mapping[str, Any]:
+        """Return one bounded Gmail history page; callers must paginate before advancing cursors."""
+        self._require(GMAIL_READONLY, GMAIL_MODIFY)
+        if not re.fullmatch(r"[0-9]{1,32}", str(start_history_id)):
+            raise ValueError("start_history_id must be a Gmail history ID")
+        try:
+            return self._request("GET", "history", query={
+                "startHistoryId": str(start_history_id),
+                "pageToken": page_token,
+                "maxResults": min(max(int(max_results), 1), 500),
+            })
+        except GmailAPIError as exc:
+            if "Gmail API HTTP 404" in str(exc):
+                raise HistoryCursorExpired("Gmail history cursor expired; perform a bounded full sync.") from exc
+            raise
 
 
 class _TextOnlyHTML(HTMLParser):
@@ -305,6 +327,11 @@ class SQLiteGmailStateStore:
                 thread_id TEXT NOT NULL, latest_message_id TEXT NOT NULL,
                 outcome_sha256 TEXT NOT NULL, processed_at TEXT NOT NULL,
                 PRIMARY KEY(thread_id, latest_message_id))""")
+            db.execute("""CREATE TABLE IF NOT EXISTS gmail_processing (
+                thread_id TEXT NOT NULL, latest_message_id TEXT NOT NULL,
+                status TEXT NOT NULL CHECK(status IN ('processing','completed','unknown')),
+                created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+                PRIMARY KEY(thread_id, latest_message_id))""")
 
     def already_processed(self, thread_id: str, latest_message_id: str) -> bool:
         with sqlite3.connect(self.path) as db:
@@ -317,6 +344,41 @@ class SQLiteGmailStateStore:
         with sqlite3.connect(self.path) as db:
             db.execute("INSERT OR IGNORE INTO gmail_processed VALUES(?,?,?,?)",
                        (thread_id, latest_message_id, digest, datetime.now(timezone.utc).isoformat()))
+
+    def claim_processing(self, thread_id: str, latest_message_id: str) -> bool:
+        now = datetime.now(timezone.utc).isoformat()
+        try:
+            with sqlite3.connect(self.path, timeout=30) as db:
+                db.execute("PRAGMA busy_timeout=30000")
+                db.execute("INSERT INTO gmail_processing VALUES(?,?, 'processing', ?, ?)",
+                           (thread_id, latest_message_id, now, now))
+            return True
+        except sqlite3.IntegrityError:
+            return False
+
+    def complete_processing(self, thread_id: str, latest_message_id: str,
+                            result: Mapping[str, Any]) -> None:
+        safe = json.dumps(result, sort_keys=True, separators=(",", ":"))
+        digest = hashlib.sha256(safe.encode()).hexdigest()
+        now = datetime.now(timezone.utc).isoformat()
+        with sqlite3.connect(self.path, timeout=30) as db:
+            cursor = db.execute(
+                "UPDATE gmail_processing SET status='completed', updated_at=? "
+                "WHERE thread_id=? AND latest_message_id=? AND status='processing'",
+                (now, thread_id, latest_message_id),
+            )
+            if cursor.rowcount != 1:
+                raise RuntimeError("Gmail processing claim was lost before completion")
+            db.execute("INSERT OR IGNORE INTO gmail_processed VALUES(?,?,?,?)",
+                       (thread_id, latest_message_id, digest, now))
+
+    def mark_processing_unknown(self, thread_id: str, latest_message_id: str) -> None:
+        with sqlite3.connect(self.path, timeout=30) as db:
+            db.execute(
+                "UPDATE gmail_processing SET status='unknown', updated_at=? "
+                "WHERE thread_id=? AND latest_message_id=? AND status='processing'",
+                (datetime.now(timezone.utc).isoformat(), thread_id, latest_message_id),
+            )
 
 
 @dataclass
@@ -337,13 +399,24 @@ class GmailProductivityEngine:
         messages = thread.get("messages", [])
         if not isinstance(messages, list) or not messages:
             raise ValueError("Gmail thread is empty")
-        messages = messages[-min(max(self.max_thread_messages, 1), MAX_MESSAGES_PER_THREAD):]
+        messages = messages[-min(max(self.max_thread_messages, 1), MAX_THREAD_MESSAGES):]
         latest = messages[-1]
         latest_id = str(latest.get("id", ""))
         if not latest_id:
             raise ValueError("latest Gmail message has no stable ID")
-        if self.state.already_processed(thread_id, latest_id):
-            raise ValueError("thread revision has already been processed")
+        if not self.state.claim_processing(thread_id, latest_id):
+            raise ValueError("thread revision is already processed, in progress, or requires manual recovery")
+        try:
+            return self._process_claimed_thread(thread_id, context, messages, latest, latest_id)
+        except Exception:
+            # A provider side effect may have succeeded before an exception. Keep
+            # the revision blocked for manual reconciliation rather than retrying
+            # and creating duplicate drafts or label mutations.
+            self.state.mark_processing_unknown(thread_id, latest_id)
+            raise
+
+    def _process_claimed_thread(self, thread_id: str, context: str, messages: list[Any],
+                                latest: Mapping[str, Any], latest_id: str) -> GmailTriageResult:
         latest_headers = _headers(latest)
         subject = latest_headers.get("subject", "(No Subject)")[:500]
         sender = parseaddr(latest_headers.get("from", ""))[1]
@@ -379,10 +452,6 @@ class GmailProductivityEngine:
                     in_reply_to=latest_headers.get("message-id"),
                 )
         archive_proposed = analysis.intent == GmailIntent.NEWSLETTER
-        if archive_proposed:
-            # Never archive as a side effect of classification. A separate approval
-            # workflow must execute the approved INBOX-label removal.
-            archive_proposed = True
         result = GmailTriageResult(
             thread_id=thread_id, latest_message_id=latest_id, intent=analysis.intent,
             executive_summary=analysis.executive_summary, action_items=analysis.action_items,
@@ -392,7 +461,7 @@ class GmailProductivityEngine:
                 f"{thread_id}:{latest_id}:{analysis.intent.value}:{draft_id or ''}".encode()
             ).hexdigest(),
         )
-        self.state.record_processed(thread_id, latest_id, {
+        self.state.complete_processing(thread_id, latest_id, {
             "intent": result.intent.value, "draft_created": bool(draft_id),
             "labels": list(labels), "archive_proposed": archive_proposed,
             "audit_sha256": result.audit_sha256,

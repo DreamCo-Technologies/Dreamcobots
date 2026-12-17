@@ -25,8 +25,18 @@ class FakeAnalyzer:
    "action_items":[{"summary":"Prepare proposal","due_date":"2026-12-18"}],
    "suggested_reply":"Thanks. I will review the request and follow up.","confidence":0.95}
 class FakeState:
- def __init__(self): self.seen=set(); self.rows=[]
+ def __init__(self): self.seen=set(); self.rows=[]; self.claimed=set(); self.unknown=set()
  def already_processed(self,t,m): return (t,m) in self.seen
+ def claim_processing(self,t,m):
+  key=(t,m)
+  if key in self.seen or key in self.claimed or key in self.unknown: return False
+  self.claimed.add(key); return True
+ def complete_processing(self,t,m,r):
+  key=(t,m)
+  if key not in self.claimed: raise RuntimeError("claim lost")
+  self.claimed.remove(key); self.seen.add(key); self.rows.append(dict(r))
+ def mark_processing_unknown(self,t,m):
+  key=(t,m); self.claimed.discard(key); self.unknown.add(key)
  def record_processed(self,t,m,r): self.seen.add((t,m)); self.rows.append(dict(r))
 class GmailTests(unittest.TestCase):
  def setup_engine(self,auto_label=False,caps=None,auth=None):
@@ -78,6 +88,33 @@ class GmailTests(unittest.TestCase):
    self.assertTrue(SQLiteGmailStateStore(p).already_processed("t","m"))
    with sqlite3.connect(p) as db: cols={x[1] for x in db.execute("pragma table_info(gmail_processed)")}
    self.assertNotIn("body",cols); self.assertNotIn("subject",cols)
+
+ def test_sqlite_processing_claim_is_atomic_and_unknown_runs_stay_blocked(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   state=SQLiteGmailStateStore(Path(tmp)/"state.sqlite")
+   self.assertTrue(state.claim_processing("thread-1","message-1"))
+   self.assertFalse(state.claim_processing("thread-1","message-1"))
+   state.mark_processing_unknown("thread-1","message-1")
+   self.assertFalse(state.claim_processing("thread-1","message-1"))
+ def test_sqlite_processing_completion_writes_content_free_receipt(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   state=SQLiteGmailStateStore(Path(tmp)/"state.sqlite")
+   self.assertTrue(state.claim_processing("thread-1","message-1"))
+   state.complete_processing("thread-1","message-1",{"intent":"Action-Required"})
+   self.assertTrue(state.already_processed("thread-1","message-1"))
+   self.assertFalse(state.claim_processing("thread-1","message-1"))
+
+ def test_processing_claim_prevents_replay_after_ambiguous_failure(self):
+  g=FakeGmail(); s=FakeState()
+  class FailingAnalyzer:
+   def analyze(self,**kwargs): raise RuntimeError("analyzer unavailable")
+  e=GmailProductivityEngine(gmail=g,analyzer=FailingAnalyzer(),state=s,
+   capabilities=GmailCapabilities(read_content=True),
+   authorize=lambda *a:True,persona_resolver=lambda c,t:"persona")
+  with self.assertRaisesRegex(RuntimeError,"analyzer unavailable"): e.process_thread("t-1")
+  self.assertIn(("t-1","m-1"),s.unknown)
+  with self.assertRaisesRegex(ValueError,"manual recovery"): e.process_thread("t-1")
+
  def test_rest_client_requires_granted_scope_and_has_no_send_delete(self):
   c=GmailRESTClient(lambda:"token",{GMAIL_READONLY},opener=lambda *a,**k:None)
   with self.assertRaises(PermissionError): c.ensure_label("Buddy/Action-Required")

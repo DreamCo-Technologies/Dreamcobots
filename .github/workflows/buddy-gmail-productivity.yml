@@ -3,19 +3,39 @@ on:
   pull_request:
     paths:
       - "buddy/comms/**"
+      - "server/gmail-oauth.ts"
+      - "server/communication-twin.ts"
+      - "server/routes.ts"
+      - "tests/communication-twin.test.ts"
+      - "migrations/0006_buddy_gmail_sync.sql"
+      - "migrations/0007_buddy_gmail_processed_threads.sql"
+      - "migrations/0008_buddy_gmail_connections.sql"
+      - ".env.example"
+      - "tests/gmail-oauth-contract.test.mjs"
       - "buddy/foundry/**"
       - "buddy/training/**"
       - "tests/test_foundry_liveness_truth_gate.py"
       - "tests/test_gmail_productivity_engine.py"
       - "tests/test_gmail_productivity_workflows.py"
+      - "tests/test_gmail_sync.py"
       - ".github/workflows/buddy-gmail-productivity.yml"
       - "docs/BUDDY_GMAIL_PRODUCTIVITY_AND_OMNICHANNEL.md"
   push:
-    branches: [main, feat/buddy-gmail-productivity-omnichannel-20261217]
+    branches: [main, feat/buddy-gmail-productivity-omnichannel-20261217, feat/buddy-omnichannel-gmail-sync-hardening-20261217]
     paths:
       - "buddy/comms/**"
+      - "server/gmail-oauth.ts"
+      - "server/communication-twin.ts"
+      - "server/routes.ts"
+      - "tests/communication-twin.test.ts"
+      - "migrations/0006_buddy_gmail_sync.sql"
+      - "migrations/0007_buddy_gmail_processed_threads.sql"
+      - "migrations/0008_buddy_gmail_connections.sql"
+      - ".env.example"
+      - "tests/gmail-oauth-contract.test.mjs"
       - "tests/test_gmail_productivity_engine.py"
       - "tests/test_gmail_productivity_workflows.py"
+      - "tests/test_gmail_sync.py"
       - ".github/workflows/buddy-gmail-productivity.yml"
       - "docs/BUDDY_GMAIL_PRODUCTIVITY_AND_OMNICHANNEL.md"
   workflow_dispatch:
@@ -37,4 +57,6 @@ jobs:
       - name: Compile Gmail productivity worker
         run: python -m compileall -q buddy/comms buddy/foundry buddy/training
       - name: Run Gmail productivity safety tests
-        run: python -m unittest -v tests.test_gmail_productivity_engine tests.test_gmail_productivity_workflows tests.test_foundry_liveness_truth_gate
+        run: python -m unittest -v tests.test_gmail_productivity_engine tests.test_gmail_productivity_workflows tests.test_gmail_sync tests.test_foundry_liveness_truth_gate
+      - name: Run Gmail OAuth contract tests
+        run: node --test tests/gmail-oauth-contract.test.mjs

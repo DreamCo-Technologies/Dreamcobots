@@ -33,6 +33,7 @@ import { batchProcessWithSSE } from "./provider_integrations/batch";
 import { registerAudioRoutes } from "./provider_integrations/audio";
 import { registerImageRoutes } from "./provider_integrations/image";
 import { getAuthenticatedOAuthIdentity, isSameOriginRequest, registerOAuthLoginRoutes } from "./oauth-login";
+import { registerGmailOAuthRoutes } from "./gmail-oauth";
 import { getPersonaStudioProfile, getPersonaStudioSystemPrompt, savePersonaStudioProfile } from "./persona-studio";
 import {
   connectionPlanRequestSchema,
@@ -67,6 +68,7 @@ import { outboundAdapterReadiness, SecureJsonWebhookAdapter } from "./outbound-a
 import {
   assessCommunicationAction,
   communicationTwinSettingsSchema,
+  resolveCommunicationProfile,
 } from "./communication-twin";
 import {
   acceptInboundMobileMessage,
@@ -2679,7 +2681,7 @@ export async function registerRoutes(
       const plan = buildCommunicationPlan({
         objective: "Prepare a concise, grounded draft reply for owner review. Never send or take action.",
         context,
-        profile: settings.communicationProfile,
+        profile: resolveCommunicationProfile(settings, accepted.channel).profile,
       });
       const completion = await openai.chat.completions.create({
         model: "gpt-4.1-mini",
@@ -5986,6 +5988,7 @@ Return ONLY valid JSON with this exact shape:
 
   // Register media provider routes after core policies are installed.
   registerOAuthLoginRoutes(app);
+  registerGmailOAuthRoutes(app);
   registerImageRoutes(app);
   registerAudioRoutes(app);
 
