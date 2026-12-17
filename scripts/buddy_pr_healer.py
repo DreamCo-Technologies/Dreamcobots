@@ -142,23 +142,23 @@ def pytest_gate(worktree: Path) -> tuple[bool, str, int, int, int]:
             collect = run_in_sandbox("--collect-only", "-q")
         except (OSError, subprocess.TimeoutExpired) as exc:
             return False, f"DOCKER_SANDBOX_COLLECTION_FAILED: {type(exc).__name__}: {exc}", 0, 0, 0
-        output = collect.stdout + "\\n" + collect.stderr
-        match = re.search(r"(\\d+)\\s+tests?\\s+collected", output)
+        output = collect.stdout + "\n" + collect.stderr
+        match = re.search(r"(\d+)\s+tests?\s+collected", output)
         count = int(match.group(1)) if match else 0
         if collect.returncode != 0 or count < 1:
-            return False, "TEST_COLLECTION_FAILED\\n" + output[-8000:], count, 0, 0
+            return False, "TEST_COLLECTION_FAILED\n" + output[-8000:], count, 0, 0
         try:
             run = run_in_sandbox("-q", "--tb=short")
         except (OSError, subprocess.TimeoutExpired) as exc:
             return False, f"DOCKER_SANDBOX_EXECUTION_FAILED: {type(exc).__name__}: {exc}", count, 0, 0
-        run_output = run.stdout + "\\n" + run.stderr
-        passed_match = re.search(r"(\\d+)\\s+passed", run_output)
-        skipped_match = re.search(r"(\\d+)\\s+skipped", run_output)
+        run_output = run.stdout + "\n" + run.stderr
+        passed_match = re.search(r"(\d+)\s+passed", run_output)
+        skipped_match = re.search(r"(\d+)\s+skipped", run_output)
         passed_count = int(passed_match.group(1)) if passed_match else 0
         skipped_count = int(skipped_match.group(1)) if skipped_match else 0
         verified = run.returncode == 0 and passed_count > 0
         if run.returncode == 0 and passed_count == 0:
-            run_output += "\\nVERIFICATION_REJECTED: no test actually passed"
+            run_output += "\nVERIFICATION_REJECTED: no test actually passed"
         return verified, redact(run_output), count, passed_count, skipped_count
 
 def is_healer_owned_pr(branch: str, title: str) -> bool:
@@ -439,14 +439,14 @@ def format_python_files(worktree: Path, changed_files: list[str]) -> tuple[bool,
             capture_output=True,
             timeout=300,
         )
-        output.append(completed.stdout + "\\n" + completed.stderr)
+        output.append(completed.stdout + "\n" + completed.stderr)
         if completed.returncode:
             return (
                 False,
                 f"{command[0]} failed with exit {completed.returncode}: "
-                + "\\n".join(output)[-6000:],
+                + "\n".join(output)[-6000:],
             )
-    return True, "\\n".join(output)[-6000:]
+    return True, "\n".join(output)[-6000:]
 
 def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
     result = {"pr": pr["number"], "status": "escalated", "strategies": []}
@@ -531,7 +531,7 @@ def heal(pr: dict[str, Any], repo_root: Path) -> dict[str, Any]:
                     result.update(
                         status="escalated",
                         reason="no_patch_generated_for_failed_checks",
-                        root_causes=root_cause(pr, trace + "\\n" + test_log),
+                        root_causes=root_cause(pr, trace + "\n" + test_log),
                         collected_tests=count,
                     )
                 else:
