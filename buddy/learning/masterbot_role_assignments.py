@@ -28,6 +28,7 @@ def validate_assignment_registry(payload: dict[str, Any]) -> None:
     model_ids_by_masterbot: dict[int, str] = {}
     names_by_masterbot: dict[int, str] = {}
     versions_by_masterbot: dict[int, str] = {}
+    mappings_by_masterbot: dict[int, dict[str, Any]] = {}
     trained_masterbots: set[int] = set()
     shared_masterbots: set[int] = set()
     for row in rows:
@@ -52,9 +53,14 @@ def validate_assignment_registry(payload: dict[str, Any]) -> None:
         if mid in versions_by_masterbot and versions_by_masterbot[mid] != version:
             raise RoleAssignmentError("one MasterBot cannot map to multiple role contract versions")
         model_ids_by_masterbot[mid], names_by_masterbot[mid], versions_by_masterbot[mid] = model_id, name, version
+        status = row.get("model_status")
+        if not isinstance(status, str) or not status.strip():
+            raise RoleAssignmentError("assignment requires an explicit model lifecycle status")
         if row.get("model_status") == "TRAINED":
             trained_masterbots.add(mid)
         mapping = row["mapping"]
+        if mid in mappings_by_masterbot and mappings_by_masterbot[mid] != mapping:
+            raise RoleAssignmentError("all four roles for a MasterBot must share one canonical mapping")
         collaborators = mapping.get("collaborator_domain_ids", [])
         if not isinstance(collaborators, list) or any(not isinstance(x, str) or not x.strip() for x in collaborators):
             raise RoleAssignmentError("collaborator domain IDs must be non-empty strings")
@@ -64,9 +70,12 @@ def validate_assignment_registry(payload: dict[str, Any]) -> None:
             shared_masterbots.add(mid)
         if not isinstance(mapping.get("shared_platform_service"), bool) or not isinstance(mapping.get("available_to_all_domain_divisions"), bool):
             raise RoleAssignmentError("shared-platform mapping flags must be booleans")
+        if mapping["available_to_all_domain_divisions"] is not mapping["shared_platform_service"]:
+            raise RoleAssignmentError("shared-platform availability must match the mapping classification")
         primary = mapping.get("primary_domain_id")
         if primary is not None and (not isinstance(primary, str) or not primary.strip()):
             raise RoleAssignmentError("primary domain ID must be a non-empty string or null")
+        mappings_by_masterbot[mid] = mapping
         by_masterbot.setdefault(mid, set()).add(role)
         if row.get("runtime_dispatch_enabled") is not False or row.get("sandbox_execution_enabled") is not False:
             raise RoleAssignmentError("registry-only role assignments cannot enable runtime or sandbox execution")
@@ -78,6 +87,15 @@ def validate_assignment_registry(payload: dict[str, Any]) -> None:
         raise RoleAssignmentError("every MasterBot must have exactly one assignment for each of the four roles")
     if len(set(model_ids_by_masterbot.values())) != 65:
         raise RoleAssignmentError("each canonical MasterBot must own an independent model identity")
+    canonical_mappings = list(mappings_by_masterbot.values())
+    primary_ids = [m["primary_domain_id"] for m in canonical_mappings if m.get("primary_domain_id")]
+    collaborator_ids = [item for m in canonical_mappings for item in m.get("collaborator_domain_ids", [])]
+    if len(primary_ids) != 45 or len(set(primary_ids)) != 45:
+        raise RoleAssignmentError("canonical assignments must preserve 45 unique primary domain mappings")
+    if len(collaborator_ids) != 10 or len(set(collaborator_ids)) != 10:
+        raise RoleAssignmentError("canonical assignments must preserve 10 unique collaborator mappings")
+    if len(shared_masterbots) != 20:
+        raise RoleAssignmentError("canonical assignments must preserve 20 shared-platform MasterBots")
     summary = payload.get("summary")
     expected_counts = {role: 65 for role in REQUIRED_ROLES}
     if not isinstance(summary, dict):
