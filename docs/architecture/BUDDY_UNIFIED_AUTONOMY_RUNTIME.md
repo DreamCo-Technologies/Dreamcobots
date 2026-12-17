@@ -30,6 +30,13 @@ inference around the existing DreamCo governed runtime.
 - Desktop actions default to dry-run. Coordinates are valid only for the last observed active window. Focus changes invalidate the plan. Every non-dry-run action requires backend verification.
 - Emergency interruption is cooperative inside the Python process. The native host must additionally bind an OS-level stop hotkey and ensure the capture/action loop honors it.
 
+## Worker lifecycle and cancellation semantics
+
+- `ProactiveDotDaemon.run_forever` is an implemented, stoppable polling loop. A host service manager must launch and supervise it; this PR does not install a launchd, systemd, or Windows Service definition.
+- Queue cancellation is accepted only before a worker claims a task. A running handler is not force-killed or marked cancelled underneath its side effects; handlers that need mid-flight cancellation require a cooperative cancellation contract before that behavior can be enabled.
+- `timeout_seconds` is persisted as a requested handler budget, not a hard thread-kill guarantee. Each registered handler must enforce its own provider/process timeout. Python cannot safely terminate an arbitrary in-process handler thread.
+- Workers provide at-least-once execution after lease expiry or process failure. Handlers that perform effects must therefore be idempotent and must route external writes through the governed execution engine. Queue state alone is never proof that an external effect is authorized or completed.
+
 ## Native desktop and provider boundaries
 
 The Python desktop core intentionally requires a host-supplied native backend implementing
