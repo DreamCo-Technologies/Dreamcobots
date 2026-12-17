@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timezone
 
-from services.opportunity_engine.scorer import evaluate_opportunity, validate_opportunity
+from services.opportunity_engine.scorer import evaluate_opportunity, score_opportunity, validate_opportunity
 from services.opportunity_engine.scout import scout_opportunities
 
 
@@ -33,6 +33,7 @@ def card():
             "tier": "revenue_verified",
             "pain_sources": ["https://example.com/review"],
             "existing_price_anchor_usd": 450,
+            "existing_price_anchor_url": "https://example.com/pricing",
             "workaround_today": "Manual spreadsheet and email follow-ups",
             "smoke_test_metrics": {"impressions": 20, "clicks": 3, "reply_count": 1, "deposit_count": 0, "evidence_url": "https://example.com/smoke-test"},
             "commitment_rule": {"target_paid_customers": 3, "deadline_days": 14, "deadline_at": "2026-12-15T00:00:00Z", "auto_archive_if_missed": True},
@@ -94,6 +95,20 @@ class OpportunityEngineTests(unittest.TestCase):
         candidate = card()
         candidate["adapter_coverage_pct"] = 79
         self.assertEqual(evaluate_opportunity(candidate, now=datetime(2026, 12, 10, tzinfo=timezone.utc))["status"], "signal")
+
+    def test_buyer_commitment_requires_verified_artifact_after_demand_gate(self):
+        candidate = card()
+        candidate["validation_evidence"]["buyer_commitments"] = [{"commitment_type": "signed_loi", "verified": True, "evidence_url": "https://example.com/loi"}]
+        self.assertEqual(evaluate_opportunity(candidate, now=datetime(2026, 12, 10, tzinfo=timezone.utc))["status"], "buyer_committed")
+
+    def test_price_anchor_requires_its_own_source_url(self):
+        candidate = card()
+        candidate["validation_evidence"]["existing_price_anchor_url"] = None
+        self.assertEqual(evaluate_opportunity(candidate, now=datetime(2026, 12, 10, tzinfo=timezone.utc))["status"], "signal")
+
+    def test_evidence_score_is_bounded_and_not_revenue(self):
+        self.assertGreaterEqual(score_opportunity(card()), 0)
+        self.assertLessEqual(score_opportunity(card()), 100)
 
     def test_structure_validation_rejects_vague_or_incomplete_cards(self):
         candidate = card()
