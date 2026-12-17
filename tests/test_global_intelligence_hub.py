@@ -271,7 +271,20 @@ def test_expired_family_location_is_purged_on_read(hub):
 
 
 def test_private_travel_plan_persistence_fails_closed_without_encryption(tmp_path):
-    hub = BuddyGlobalIntelligenceHub(tmp_path / "unencrypted-trip.sqlite3")
+    def fetcher(url, **kwargs):
+        if "nominatim.openstreetmap.org/search" in url:
+            return [{
+                "display_name": "Madison, Wisconsin, United States",
+                "lat": "43.0731",
+                "lon": "-89.4012",
+                "address": {"city": "Madison", "state": "Wisconsin", "country_code": "us"},
+            }]
+        raise AssertionError(f"Unexpected external URL: {url}")
+
+    hub = BuddyGlobalIntelligenceHub(
+        tmp_path / "unencrypted-trip.sqlite3",
+        json_fetcher=fetcher,
+    )
     with pytest.raises(GlobalHubError, match="Private-data encryption is not configured"):
         hub.build_travel_plan(
             "tenant-a", "user-a", "Janesville, WI", "Madison, WI",
