@@ -79,6 +79,8 @@ Classify external resources by rights state (e.g., public domain, permissive com
 | Study/coding/image/full-weight evidence | Combined dashboards may obscure measurement type | Maintain four independent streams and explicit denominators. |
 | Training vs evaluation | Foundry and evaluator responsibilities overlap in reporting | REPO-08 orchestrates training; REPO-09 owns independent holdout and mastery report. |
 | Training-ready vs release-ready | Five-prerequisite TrainingReadinessGate vs deployment certification | Training authorization is not release certification; keep separate gates. |
+| Candidate Q&A vs approved dataset | Funding/advisory candidate exporter vs authorized dataset family compiler | Candidate records are not approved, rights-cleared or training-eligible; the compiler must reject them until review receipts exist. |
+| Catalog knowledge vs model mastery | Funding catalog and advisory domain records vs checkpoint/evaluation evidence | Repository knowledge does not prove a weight update, target-level training, benchmark pass or mastery. |
 
 ## Current blockers to keep visible
 
