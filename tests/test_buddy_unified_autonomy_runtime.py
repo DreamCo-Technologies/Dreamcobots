@@ -1,0 +1,213 @@
+from __future__ import annotations
+
+import json
+import tempfile
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from buddy.runtime.proactive_dot_daemon import DurableTaskQueue, TaskEnvelope, TaskBlocked
+from buddy.orchestrator.bot_swarm_room import BotSpec, BotSwarmRoom, SwarmBlocked
+from buddy.local.model_router import LocalModelEndpoint, LocalModelRouter, LocalModelUnavailable
+from buddy.desktop.skydive_engine import BuddyDesktopEngine, DesktopAction, DesktopBlocked
+
+
+class FakeDesktop:
+    def __init__(self):
+        self.calls = []
+        self.window = {"window_id": "window-1", "width": 800, "height": 600}
+
+    def active_window(self):
+        return dict(self.window)
+
+    def capture_active_window(self):
+        return b"private-frame-bytes"
+
+    def perform(self, action):
+        self.calls.append(dict(action))
+        return {"action_id": len(self.calls), "completed": True}
+
+    def verify(self, action, result):
+        return result.get("completed") is True and bool(action)
+
+
+class RuntimeQueueTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.queue = DurableTaskQueue(Path(self.temp.name) / "tasks.sqlite", lease_seconds=5)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    @staticmethod
+    def allow(_capability, _payload):
+        return "AUTO_ALLOW"
+
+    def envelope(self, **kwargs):
+        values = {"owner_id": "owner-1", "capability": "research.read",
+                  "payload": {"query": "public facts"}, "idempotency_key": "same-request"}
+        values.update(kwargs)
+        return TaskEnvelope(**values)
+
+    def test_enqueue_is_idempotent_per_owner(self):
+        first = self.queue.enqueue(self.envelope(), policy=self.allow)
+        second = self.queue.enqueue(self.envelope(), policy=self.allow)
+        self.assertEqual(first["task_id"], second["task_id"])
+
+    def test_blocked_policy_never_queues(self):
+        with self.assertRaises(TaskBlocked):
+            self.queue.enqueue(self.envelope(), policy=lambda *_: "BLOCK")
+
+    def test_approval_gate_prevents_claim_until_owner_approves(self):
+        task = self.queue.enqueue(self.envelope(), policy=lambda *_: "REQUIRE_APPROVAL")
+        self.assertEqual(task["status"], "awaiting_approval")
+        self.assertIsNone(self.queue.claim("worker-1"))
+        self.queue.approve(task["task_id"], owner_id="owner-1")
+        self.assertEqual(self.queue.claim("worker-1")["status"], "running")
+
+    def test_worker_lease_is_bound_to_worker(self):
+        task = self.queue.enqueue(self.envelope(), policy=self.allow)
+        claimed = self.queue.claim("worker-1")
+        with self.assertRaises(TaskBlocked):
+            self.queue.finish(task["task_id"], "worker-2", {"ok": True})
+        self.queue.finish(task["task_id"], "worker-1", {"ok": True})
+        self.assertEqual(claimed["task_id"], task["task_id"])
+
+    def test_run_once_rechecks_policy_and_persists_result(self):
+        self.queue.enqueue(self.envelope(), policy=self.allow)
+        result = self.queue.run_once("worker-1", {"research.read": lambda p: {"query": p["query"], "verified": True}},
+                                     policy=self.allow)
+        self.assertEqual(result["status"], "succeeded")
+        self.assertEqual(result["result"]["verified"], True)
+
+    def test_wrong_owner_cannot_cancel_or_approve(self):
+        task = self.queue.enqueue(self.envelope(), policy=lambda *_: "REQUIRE_APPROVAL")
+        with self.assertRaises(TaskBlocked):
+            self.queue.approve(task["task_id"], owner_id="other-owner")
+        with self.assertRaises(TaskBlocked):
+            self.queue.cancel(task["task_id"], owner_id="other-owner")
+
+
+class SwarmTests(unittest.TestCase):
+    def setUp(self):
+        bots = {
+            "chief-of-staff": BotSpec("chief-of-staff", frozenset({"delegate"})),
+            "code-fixer": BotSpec("code-fixer", frozenset({"code.review", "code.fix"})),
+            "qa": BotSpec("qa", frozenset({"test.run"})),
+        }
+        self.room = BotSwarmRoom(bots, artifact_verifier=lambda ref, artifact: ref.startswith("sha256:") and artifact.get("passed") is True)
+        self.owner = "owner-1"
+        self.created = self.room.create_room(self.owner, "Fix and verify a regression")
+
+    def test_verified_artifact_handoff(self):
+        handoff = self.room.delegate(self.created["room_id"], owner_id=self.owner,
+                                     from_bot="chief-of-staff", to_bot="code-fixer",
+                                     capability="code.fix", task={"issue": 42})
+        result = self.room.complete_handoff(self.created["room_id"], handoff["handoff_id"],
+                                            owner_id=self.owner, artifact={"passed": True},
+                                            evidence_ref="sha256:" + "a" * 64)
+        self.assertEqual(result["status"], "verified")
+        self.assertEqual(len(result["artifact"]["sha256"]), 64)
+
+    def test_invalid_artifact_cannot_complete_handoff(self):
+        handoff = self.room.delegate(self.created["room_id"], owner_id=self.owner,
+                                     from_bot="chief-of-staff", to_bot="qa",
+                                     capability="test.run", task={"suite": "unit"})
+        with self.assertRaises(SwarmBlocked):
+            self.room.complete_handoff(self.created["room_id"], handoff["handoff_id"],
+                                       owner_id=self.owner, artifact={"passed": False},
+                                       evidence_ref="untrusted")
+        self.assertEqual(self.room.inspect(self.created["room_id"], owner_id=self.owner)["handoffs"][0]["status"], "rejected")
+
+    def test_cannot_delegate_unknown_capability_or_cross_tenant(self):
+        with self.assertRaises(SwarmBlocked):
+            self.room.delegate(self.created["room_id"], owner_id=self.owner,
+                               from_bot="chief-of-staff", to_bot="qa",
+                               capability="payments.send", task={})
+        with self.assertRaises(SwarmBlocked):
+            self.room.inspect(self.created["room_id"], owner_id="attacker")
+
+
+class LocalRouterTests(unittest.TestCase):
+    def test_non_loopback_endpoint_is_rejected(self):
+        with self.assertRaises(ValueError):
+            LocalModelEndpoint("ollama", "http://example.com:11434", "model").validate()
+
+    def test_ollama_response_is_parsed_from_local_server(self):
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                length = int(self.headers["Content-Length"])
+                body = json.loads(self.rfile.read(length))
+                self.server.seen = body
+                payload = json.dumps({"message": {"content": "local answer"}}).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+
+            def log_message(self, *_):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            endpoint = LocalModelEndpoint("ollama", f"http://127.0.0.1:{server.server_port}", "qwen-test")
+            result = LocalModelRouter([endpoint]).generate([{"role": "user", "content": "hello"}])
+            self.assertEqual(result["content"], "local answer")
+            self.assertEqual(result["cost_usd"], 0.0)
+            self.assertEqual(server.seen["model"], "qwen-test")
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=2)
+
+    def test_empty_endpoint_list_fails_without_cloud_fallback(self):
+        with self.assertRaises(LocalModelUnavailable):
+            LocalModelRouter([]).generate([{"role": "user", "content": "private"}])
+
+
+class DesktopEngineTests(unittest.TestCase):
+    def setUp(self):
+        self.backend = FakeDesktop()
+        self.engine = BuddyDesktopEngine(self.backend, policy=lambda *_: "AUTO_ALLOW")
+
+    def test_single_window_capture_is_scoped_and_not_persisted(self):
+        observed = self.engine.observe()
+        self.assertEqual(observed["privacy_scope"], "active_window_only")
+        self.assertEqual(observed["frame"], b"private-frame-bytes")
+        self.assertNotIn("frame", observed.get("metadata", {}))
+
+    def test_dry_run_never_executes(self):
+        self.engine.observe()
+        result = self.engine.execute(DesktopAction("click", x=10, y=10), dry_run=True)
+        self.assertFalse(result["executed"])
+        self.assertEqual(self.backend.calls, [])
+
+    def test_verified_click_requires_fresh_active_window(self):
+        self.engine.observe()
+        result = self.engine.execute(DesktopAction("click", x=10, y=10), dry_run=False)
+        self.assertEqual(result["status"], "verified")
+        self.assertEqual(len(self.backend.calls), 1)
+
+    def test_out_of_bounds_click_is_blocked(self):
+        self.engine.observe()
+        with self.assertRaises(DesktopBlocked):
+            self.engine.execute(DesktopAction("click", x=900, y=10))
+
+    def test_interrupt_blocks_action(self):
+        self.engine.observe()
+        self.engine.interrupt()
+        with self.assertRaises(DesktopBlocked):
+            self.engine.execute(DesktopAction("click", x=10, y=10))
+
+    def test_missing_native_backend_fails_closed(self):
+        engine = BuddyDesktopEngine(None, policy=lambda *_: "AUTO_ALLOW")
+        with self.assertRaises(DesktopBlocked):
+            engine.observe()
+
+
+if __name__ == "__main__":
+    unittest.main()
