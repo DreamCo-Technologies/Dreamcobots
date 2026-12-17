@@ -24,6 +24,7 @@ def resource(**overrides):
         "deadline": "rolling",
         "status": "rolling",
         "last_checked_at": "2026-12-17T11:00:00Z",
+        "terms_reviewed_at": "2026-12-17T10:30:00Z",
         "use_case_tags": ["weather", "logistics", "ai_agents", "no_key"],
     }
     value.update(overrides)
@@ -78,6 +79,11 @@ class FreeResourceScoutTests(unittest.TestCase):
     def test_wrong_official_domain_is_rejected(self):
         result = evaluate_free_resource(resource(official_url="https://not-open-meteo.example/api"), user_eligibility_tags=["individual"], now=NOW)
         self.assertFalse(result["visible"])
+
+    def test_stale_terms_review_is_hidden_even_when_endpoint_is_live(self):
+        result = evaluate_free_resource(resource(terms_reviewed_at="2026-12-01T00:00:00Z"), user_eligibility_tags=["individual"], now=NOW)
+        self.assertFalse(result["visible"])
+        self.assertFalse(result["is_truly_free"])
 
     def test_stale_resource_is_hidden(self):
         result = evaluate_free_resource(resource(last_checked_at="2026-12-01T00:00:00Z"), user_eligibility_tags=["individual"], now=NOW)
