@@ -28,6 +28,8 @@ def count_parameters(architecture: dict[str, Any]) -> int:
         raise ValueError("parameter formula requires bias-free attention and MLP projections")
     if architecture.get("normalization") != "rmsnorm" or architecture.get("final_norm") is not True:
         raise ValueError("parameter formula requires RMSNorm and a final normalization layer")
+    if architecture.get("hidden_activation") != "silu":
+        raise ValueError("parameter formula requires the three-projection SiLU/SwiGLU feed-forward block")
     if architecture.get("positional_embedding") != "rotary_parameter_free":
         raise ValueError("parameter formula requires parameter-free rotary positional encoding")
     return (
