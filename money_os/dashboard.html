@@ -40,7 +40,7 @@ label{display:grid;gap:5px;color:var(--muted);font-size:13px}input,select{backgr
   <section id="overview" class="section">
     <div class="grid">
       <div class="stat"><small>Current opportunities</small><strong id="stat-opps">—</strong></div>
-      <div class="stat"><small>Verified free resources</small><strong id="stat-resources">—</strong></div>
+      <div class="stat"><small>Commercially usable $0 resources</small><strong id="stat-resources">—</strong></div>
       <div class="stat"><small>Paid role archetypes</small><strong id="stat-roles">—</strong></div>
       <div class="stat"><small>Travel flight provider</small><strong id="stat-travel" style="font-size:17px">Checking…</strong></div>
     </div>
@@ -216,7 +216,7 @@ label{display:grid;gap:5px;color:var(--muted);font-size:13px}input,select{backgr
   $("scan").addEventListener("click",async()=>{const button=$("scan");button.disabled=true;button.textContent="Scanning…";const r=await api("/run",{method:"POST",body:"{}"});button.disabled=false;button.textContent="Run discovery scan";if(!r.ok){alert(r.data.error||"Scan could not run.");return;}await loadAll();});
   $("role-filter").addEventListener("input",renderRoles);
   $("role-search").addEventListener("click",async()=>{const query=$("role-query").value.trim();if(!query)return;const r=await api("/roles/match",{method:"POST",body:JSON.stringify({title:query,description:query})});const box=$("role-match-results");box.replaceChildren();if(!r.ok){showError(box,r.data.error||"Role matching failed.");return;}const matches=r.data.matches||[];if(!matches.length)showError(box,"No close role archetype match found.");else matches.forEach(item=>box.append(renderRole(item)));});
-  $("flight-form").addEventListener("submit",async event=>{event.preventDefault();const button=event.submitter;button.disabled=true;button.textContent="Searching…";
+  $("flight-form").addEventListener("submit",async event=>{event.preventDefault();const button=event.submitter||$("flight-form").querySelector('button[type="submit"]');button.disabled=true;button.textContent="Searching…";
     const childAges=$("child-ages").value.split(",").map(x=>x.trim()).filter(Boolean).map(Number);
     const body={origin:$("origin").value.toUpperCase(),destination:$("destination").value.toUpperCase(),departure_date:$("departure").value,return_date:$("return-date").value||null,adults:Number($("adults").value),child_ages:childAges,cabin_class:$("cabin").value,max_connections:Number($("connections").value)};
     const r=await api("/travel/flights/search",{method:"POST",body:JSON.stringify(body)});button.disabled=false;button.textContent="Search live fares";const box=$("flight-results");box.replaceChildren();
@@ -224,7 +224,7 @@ label{display:grid;gap:5px;color:var(--muted);font-size:13px}input,select{backgr
     if(!r.data.offers?.length){showError(box,"No current offers returned for these trip constraints.");return;}
     r.data.offers.forEach(offer=>box.append(renderFlight(offer)));
   });
-  const today=new Date();today.setDate(today.getDate()+1);$("departure").min=today.toISOString().slice(0,10);$("return-date").min=$("departure").min;
+  const today=new Date();today.setDate(today.getDate()+1);const localDate=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");$("departure").min=localDate;$("return-date").min=localDate;
   $("departure").addEventListener("change",()=>{$("return-date").min=$("departure").value;});
   loadAll();
 })();
