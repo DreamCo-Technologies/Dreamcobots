@@ -146,6 +146,16 @@ def pytest_gate(worktree: Path) -> tuple[bool, str, int]:
             return False, "TEST_EXECUTION_MODIFIED_SANDBOX\n" + final_status[-4000:] + "\n" + run.stdout[-4000:], count
         return run.returncode == 0, redact(run.stdout + "\n" + run.stderr), count
 
+def is_healer_owned_pr(branch: str, title: str) -> bool:
+    """Prevent recursive self-repair of the healer that owns this workflow."""
+    return (
+        branch.startswith("buddy-healer/")
+        or "pr-healer" in branch.lower()
+        or "pr healer" in title.lower()
+        or "autonomous pr healer" in title.lower()
+    )
+
+
 def list_broken(limit: int) -> list[dict[str, Any]]:
     prs = api(f"/pulls?state=open&per_page={min(limit, 100)}&sort=updated&direction=asc")
     main_sha = api("/branches/main")["commit"]["sha"]
@@ -156,7 +166,7 @@ def list_broken(limit: int) -> list[dict[str, Any]]:
         head = detail["head"]
         if head.get("repo", {}).get("full_name", "").lower() != REPO.lower():
             continue
-        if head.get("ref", "").startswith("buddy-healer/"):
+        if is_healer_owned_pr(head.get("ref", ""), detail.get("title", "")):
             continue
         checks = api(f"/commits/{head['sha']}/check-runs?per_page=100")
         runs = checks.get("check_runs", [])
