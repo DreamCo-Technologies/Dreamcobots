@@ -85,3 +85,11 @@ test('model preference hydration is async and uses same-origin authenticated req
   assert.match(script, /async function saveModelPreferences/);
   assert.match(script, /credentials: 'same-origin'/);
 });
+
+
+test('authenticated server-side selection constrains the visible shortlist when the backend is available', () => {
+  assert.match(script, /\/api\/buddy\/models\/select/);
+  assert.match(script, /serverAllowedIds/);
+  assert.match(script, /No same-origin Buddy backend is configured; this is a public catalog shortlist only/);
+  assert.match(html, /id="model-route-discovery" type="checkbox"/);
+});
