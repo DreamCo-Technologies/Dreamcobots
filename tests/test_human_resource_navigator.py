@@ -14,3 +14,9 @@ def test_bad_inputs_rejected():
     with pytest.raises(ValueError): discover_resources(need="x")
     with pytest.raises(ValueError): discover_resources(need="housing",state_code="Wisconsin")
     with pytest.raises(ValueError): discover_resources(need="housing",limit=101)
+
+
+def test_natural_language_rent_request_routes_to_housing_sources():
+    result=discover_resources(need="I need help paying rent",state_code="WI")
+    assert result["matched_sources"]
+    assert all(row["lane"] in {"public_benefits","community_support","housing_finance"} for row in result["matched_sources"])
