@@ -4,7 +4,10 @@ from buddy.finance.proposal_generator import BuddyProposalGenerator
 
 
 def test_grant_proposal_blocks_missing_facts_without_inventing_content():
-    result = BuddyProposalGenerator().generate("grant", {"organization_name": "DreamCo"})
+    result = BuddyProposalGenerator().generate(
+        "grant",
+        {"organization_name": "DreamCo"},
+    )
     assert result["status"] == "blocked_missing_required_facts"
     assert "program_name" in result["missing_fields"]
     assert result["markdown"] is None
