@@ -363,8 +363,7 @@ export function selectBuddyModelsForTask(
       }
       if (request.routingStrategy === "custom") {
         if (request.exactModelId) {
-          if (target.name.toLowerCase() !== request.exactModelId.toLowerCase()
-            && target.exactModelId?.toLowerCase() !== request.exactModelId.toLowerCase()) return false;
+          if (target.exactModelId?.toLowerCase() !== request.exactModelId.toLowerCase()) return false;
         } else if (!request.preferredProviders.length) return false;
       }
       if (request.routingStrategy !== "frontier") {
