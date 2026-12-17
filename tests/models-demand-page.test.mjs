@@ -93,3 +93,9 @@ test('authenticated server-side selection constrains the visible shortlist when 
   assert.match(script, /No same-origin Buddy backend is configured; this is a public catalog shortlist only/);
   assert.match(html, /id="model-route-discovery" type="checkbox"/);
 });
+
+test('Model Lab distinguishes the local chat runtime from its benchmark catalog shortlist', () => {
+  assert.match(script, /Live chat uses the exact loopback model configured on the Buddy backend/);
+  assert.match(script, /does not enumerate installed Ollama models or certify their quality\/license/);
+  assert.match(script, /No provider has been called/);
+});
