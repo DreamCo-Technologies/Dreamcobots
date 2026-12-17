@@ -1,52 +1,85 @@
-# Buddy model routing preferences: production integration
+# Buddy Model Routing and Local Chat: Production Integration
 
-**Status:** Account-scoped preference persistence and authenticated API are implemented in this change. This does not claim universal provider dispatch integration or production model execution.
+**Status:** Authenticated owner-scoped preferences, Buddy conversation API integration, and a loopback-only Ollama chat adapter are implemented in this change. Universal multi-provider dispatch, benchmark-backed quality routing, and production deployment are not claimed.
 
 ## User controls
 
-The Model Lab supports seven strategies: automatic quality/efficiency, verified open-source only, open-weight/self-host discovery, frontier, Buddy-native, custom model/provider, and model council. Preferences include provider allowlist hints, exact catalogued model ID, tier, quality/cost/latency/privacy weights, minimum quality floor, per-request maximum cost ceiling, candidate count, and owner-only discovery. The verified open-source shortlist is empty unless the exact catalog entry has both openSource=true and licenseVerified=true; provider-family names never qualify. The current model catalog has no such signed license metadata.
+The Model Lab supports seven strategies: automatic quality/efficiency, verified open-source only, open-weight/self-host, frontier, Buddy-native, custom provider/model, and model council. Preferences include providers, exact catalog model ID, tier, quality/cost/latency/privacy priorities, minimum quality floor, maximum cost ceiling, candidate count, and owner-only discovery.
 
-A custom provider choice must match a registered provider source. A custom exact model ID must match a verified exactModelId in the model catalog; the current curated target catalog has no verified exact API IDs, so exact-ID custom routing correctly returns no candidate until those records are added. No arbitrary URL is contacted. Every candidate must separately pass connector, model allowlist, capability, privacy, quality, and paid-approval checks. Open-weight is not equivalent to open-source; license, commercial, redistribution, hosting, and data terms require exact-model verification.
+The verified open-source shortlist remains empty unless an exact catalog entry has verified license evidence. Open-weight is not equivalent to open-source. The current local Ollama adapter does not label a model open-source merely because it is hosted locally.
 
-## Persistence and security
+## Authenticated chat path
 
-- buddy_model_preferences stores only validated preference metadata, never API keys, credentials, arbitrary endpoints, or paid approval tokens.
-- PostgreSQL row-level security is enabled and forced. Every storage operation sets transaction-local app.owner_id, validates the OAuth owner identifier, and rejects superuser/BYPASSRLS database roles.
-- GET and PUT /api/buddy/models/preferences require a verified Buddy OAuth session. Writes additionally require same-origin requests and are rate-limited.
-- POST /api/buddy/models/select now merges the signed-in owner's saved strategy, providers, exact model, tier, quality floor, budget ceiling, priorities, candidate count, and discovery preference into the server-side allowlist-filtered selection plan. Request-specific fields may override these preferences for that selection only.
-- Preferences are isolated per authenticated owner. Paid-use approval is intentionally not persisted; it must be granted for each paid request.
-- Discovery remains owner-only, and the route gate rejects discovery requests from ordinary users.
-- If the backend is unavailable or the user is signed out, the Model Lab remains usable as a local shortlist; it clearly reports that preferences were not saved.
-- The one-shot and streaming Buddy chat routes now invoke the loopback-only local adapter after validating the saved preference and backend model allowlist. This is a narrow local inference path, not a general provider dispatcher. It requires an explicit local model configuration and a minimum quality floor of zero when no benchmark evidence exists; choosing zero is an explicit acceptance of unbenchmarked quality.
+The Buddy browser client now uses the existing same-origin authenticated APIs:
 
-## Cost and safety policy
+- `GET /api/conversations` to locate owner-scoped conversation history.
+- `POST /api/conversations` to create a new conversation.
+- `GET /api/conversations/:id` to restore authorized history.
+- `POST /api/conversations/:id/stream` for server-sent event chat output.
 
-The preference record and selection response are not execution authorizations. Runtime execution must independently enforce exact model identity, adapter readiness, task capability, benchmark quality floor, context fit, privacy/data classification, rights, per-request paid approval, verified input/output pricing against the cost ceiling, timeout, and fallback eligibility. A positive budget alone does not supply price evidence; paid candidates remain blocked while exact price evidence is unknown. Unknown prices or unknown quality are not treated as zero-cost or passing evidence. Automatic paid upgrades remain disabled.
+The client preserves the active conversation ID in browser storage, supports a new-chat action, restores history on the authenticated backend origin, and renders streamed assistant text using text nodes (not HTML injection). The server still enforces OAuth identity, owner-scoped storage, and same-origin write requests.
 
-## Remaining runtime integration gate
+## Local model dispatch
 
-The repository has multiple provider execution surfaces, including OpenAI-compatible and native Anthropic/Gemini adapters plus Ollama in a specialized facade. The primary one-shot and streaming Buddy conversation routes previously called fixed OpenAI models directly. This change now loads the account's saved preferences and fails closed before any provider call rather than silently bypassing them. The local-only execution adapter is now wired into both routes and checks the exact loaded Ollama digest before inference. The universal policy-aware dispatcher is still not implemented; frontier, Buddy-native, and custom external provider routes remain unavailable. The browser Buddy page is not yet wired to these authenticated conversation APIs. Before describing routing as end-to-end production enabled:
+Both one-shot and streaming conversation endpoints use `server/buddy-local-chat-adapter.ts`. The old fixed-model OpenAI conversation path is no longer used by these routes.
 
-1. Route every model invocation through one shared server-side policy/dispatch contract; direct adapter calls must be denied unless supplied a validated policy decision.
-2. Bind the authenticated owner preference to the task envelope and propagate it to every provider adapter and all 120 independent model targets.
-3. For local Ollama, the adapter now compares the exact loaded model name and SHA-256 digest from the live `/api/tags` inventory against the backend allowlist on each request. Remaining verification includes source/license, context, privacy/data residency, quality, reliability, and current pricing metadata for each external provider.
-4. Record per-task token usage, attributable cost or explicit unknown, latency, retries, selected route, fallback reason, and acceptance score without logging raw private prompts by default.
-5. Add adapter contract tests, user/tenant isolation tests, route-policy tests, fallback tests, no-auto-paid-upgrade tests, and a representative 120-target routing conformance suite.
-6. Measure baseline versus optimized cost and tokens per accepted task on the same locked holdouts before publishing savings claims.
+The adapter:
 
-Apply migrations/20261217_buddy_model_preferences.sql before deploying this code, using the deployment's approved database migration identity: `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/20261217_buddy_model_preferences.sql`. Verify the table exists and RLS is enabled/forced before releasing the application. Until the migration is applied, preference reads/writes and the chat routing guard return unavailable rather than silently falling back.
+- accepts only a backend-configured loopback Ollama-compatible endpoint;
+- requires `LOCAL_MODEL_ID` to exactly match `LOCAL_MODEL_ALLOWED_MODELS`;
+- requires an immutable `sha256:<64 hex>` `LOCAL_MODEL_REVISION`;
+- checks the loaded Ollama model name and digest against live `/api/tags` inventory on each request;
+- bounds message count, message size, output size, and request timeout;
+- supports cancellation and SSE deltas;
+- returns model/revision, token usage where supplied, latency, and an explicit unknown local-compute-cost receipt;
+- never falls back to a paid provider.
 
-The local adapter performs inference only against a backend-host loopback endpoint. It reports zero provider API billing, but local compute/electricity cost remains unmeasured. Preference editing itself performs no provider call, paid request, model training, checkpoint change, or production deployment.
+For an unbenchmarked model, the default quality floor blocks execution. The owner must explicitly set the minimum quality floor to zero in saved preferences to accept unbenchmarked quality. This does not turn unknown quality into a passing benchmark.
 
+`open_source`, frontier, council, Buddy-native model execution, and unimplemented custom providers remain blocked. A local endpoint is not proof of an open-source license. A positive cost ceiling is not price evidence. No paid provider call is made from the chat routes.
 
-## Quality-floor enforcement update
-- The server selection planner now marks every candidate blocked when the caller's configured minimum quality is above zero and no signed, task-specific benchmark evidence is present.
-- Catalog metadata fit is not a quality score and cannot satisfy the floor. The default 0.85 floor therefore fails closed until benchmark evidence is attached to the exact model/version and task category.
-- Custom model selection matches either an exact catalog display name or an exact provider model ID; it does not accept unregistered arbitrary identifiers.
+## Backend configuration
 
+Configure the Buddy backend process, not the Pages frontend:
 
-## Legacy chat bypass closure
-- One-shot and streaming conversation routes now load the signed-in owner's saved routing preferences before dispatch.
-- The legacy fixed-model OpenAI path is disabled unconditionally until a shared dispatcher can enforce the same exact-model, signed-quality, privacy, budget, and per-request approval checks.
-- Unsupported or unavailable routes return a structured error with `providerCallExecuted: false`; they do not silently fall back to a paid model.
-- This closes an unsafe bypass but does not restore general chat inference. Production promotion requires a policy-aware dispatcher and verified local/provider adapters.
+```bash
+LOCAL_MODEL_BASE_URL=http://127.0.0.1:11434/v1
+LOCAL_MODEL_ID=qwen2.5-coder:7b
+LOCAL_MODEL_ALLOWED_MODELS=qwen2.5-coder:7b
+LOCAL_MODEL_REVISION=sha256:<64-hex-digest>
+```
+
+Replace the model ID with the exact model installed in Ollama. Replace the revision placeholder with the actual digest reported by the live Ollama inventory. The model must be present and loaded. Never put these values, or any credentials, into browser local storage or public Pages assets.
+
+In the Model Lab, select `open_weight` with provider `Ollama` (or `auto` with no conflicting provider preference) and set minimum quality to zero only if you explicitly accept the lack of a verified benchmark. The backend rejects a nonzero quality floor without benchmark evidence.
+
+## Preference persistence and security
+
+- `buddy_model_preferences` stores validated preference metadata only; it does not store API keys, arbitrary endpoints, or paid approval tokens.
+- PostgreSQL row-level security is enabled and forced. Owner transactions set transaction-local `app.owner_id` and reject superuser/BYPASSRLS roles.
+- Preference GET/PUT routes require verified OAuth identity; writes are same-origin and rate-limited.
+- The selection planner remains allowlist-filtered. Its candidate list is not itself execution authorization.
+- Discovery remains owner-only.
+- The browser never receives backend provider secrets.
+
+## Remaining production gates
+
+1. Add a shared dispatcher that all inference surfaces must call; no direct provider invocation may bypass it.
+2. Integrate frontier providers only after exact model IDs, current prices, per-request approvals, data-classification rules, quality/reliability evidence, and cost receipts are enforced.
+3. Add verified license and commercial-use evidence before enabling the open-source-only strategy.
+4. Add signed task-specific benchmark receipts and measured context/reliability limits for each exact model revision.
+5. Persist a durable usage/cost ledger for both local and hosted inference. Local API billing is not incurred, but local compute/electricity cost is currently unmeasured.
+6. Extend adapter conformance and no-paid-call-without-approval tests across all 120 independent MasterBot and Domain Model targets.
+7. Test reconnect/replay, conversation deletion, concurrency, load, worker recovery, and provider timeout behavior before production promotion.
+
+Apply `migrations/20261217_buddy_model_preferences.sql` before deploying the preference feature, using the approved database migration identity:
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/20261217_buddy_model_preferences.sql
+```
+
+Verify that the table exists and RLS is enabled and forced before releasing the application.
+
+## GitHub Pages boundary
+
+GitHub Pages is static hosting. It can test the Buddy UI, 100 interface presets, theme persistence, filters, and local planning preview. It cannot host the authenticated API, Ollama loopback endpoint, private provider credentials, or persistent workers. The Pages client therefore labels its response as a local routing preview and does not claim an AI model answered. For real local chat, serve Buddy from the authenticated backend origin with the Ollama runtime configured.
