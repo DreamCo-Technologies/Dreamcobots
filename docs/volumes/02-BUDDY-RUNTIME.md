@@ -93,6 +93,12 @@ The documented local CLI entry point is `python3 tools/buddy_cli.py local-start`
 | Command Center status vs production evidence | Dashboard widgets and evidence ledger | UI is a presentation layer; source ledger and runtime receipts decide status. |
 | Hourly vs daily learning | continuous-learning-runner and buddy-trusted-daily-distillation | Preserve both workflows; daily extends hourly validation, does not replace it. |
 
+### Capital/advisory duplicate and conflict entries
+
+- Funding fit score versus lender decision: heuristic fit is not eligibility or approval probability.
+- 211 adapter metadata versus live service: adapter status is a handoff path, not proof of local provider connection, service coverage or availability.
+- Proposal/document draft versus external action: no application, filing, signature, bid, contract acceptance or regulated transaction is performed.
+
 ## Current known continuation items
 
 - Verify draft PR #19571's exact head and checks before any readiness statement; PR #19473 and #19470 are merged per the current handoff snapshot.
