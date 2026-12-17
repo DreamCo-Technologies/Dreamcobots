@@ -259,13 +259,21 @@
           "repository_access_verified",
           "ci_green",
           "dispatch_receipt_sha256_verified",
-          "human_approval_recorded"
+          "human_approval_recorded",
+          "authenticated_task_execution_verified",
+          "persistent_nonce_store_verified",
+          "hmac_result_signature_verified",
+          "sensitive_field_redaction_verified"
         ],
         "to_production_verified": [
           "ci_green",
           "schema_determinism_verified",
           "dispatch_receipt_sha256_verified",
-          "human_approval_recorded"
+          "human_approval_recorded",
+          "authenticated_host_integration_verified",
+          "tenant_isolation_verified",
+          "audit_receipt_verified",
+          "deployment_telemetry_verified"
         ]
       },
       "division_owners": [
