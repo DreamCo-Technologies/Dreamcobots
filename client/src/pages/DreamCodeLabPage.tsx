@@ -212,7 +212,13 @@ function VibeCodeEditor({ onRunBot }: { onRunBot?: (code: string, language: stri
                   addOutput("error", data.error);
                   setStreamText("");
                 }
-              } catch {}
+              } catch (streamError) {
+                if (streamError instanceof SyntaxError) {
+                  console.warn("[DreamCodeLab] Ignored malformed server-sent event.");
+                } else {
+                  throw streamError;
+                }
+              }
             }
           }
         }
@@ -284,7 +290,13 @@ function VibeCodeEditor({ onRunBot }: { onRunBot?: (code: string, language: stri
                   addOutput("error", data.error);
                   setStreamText("");
                 }
-              } catch {}
+              } catch (streamError) {
+                if (streamError instanceof SyntaxError) {
+                  console.warn("[DreamCodeLab] Ignored malformed server-sent event.");
+                } else {
+                  throw streamError;
+                }
+              }
             }
           }
         }
@@ -589,7 +601,13 @@ function BatchProcessor() {
                 if (event.type === "error") {
                   setIsProcessing(false);
                 }
-              } catch {}
+              } catch (streamError) {
+                if (streamError instanceof SyntaxError) {
+                  console.warn("[DreamCodeLab] Ignored malformed server-sent event.");
+                } else {
+                  throw streamError;
+                }
+              }
             }
           }
         }
