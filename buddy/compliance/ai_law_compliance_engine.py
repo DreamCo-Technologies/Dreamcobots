@@ -70,6 +70,15 @@ class BuddyAILawComplianceEngine:
     def __init__(self, consent_verifier: ConsentVerifier | None = None):
         self._consent_verifier = consent_verifier
 
+    def _verify_consent(self, evidence_id: str | None, scope: str) -> bool:
+        """Treat missing, invalid, revoked, or failing consent verification as denial."""
+        if not evidence_id or not self._consent_verifier:
+            return False
+        try:
+            return self._consent_verifier(evidence_id, scope) is True
+        except Exception:
+            return False
+
     def list_all_laws(self, jurisdiction_filter: str | None = None) -> list[dict[str, Any]]:
         rules=self.RULES
         if jurisdiction_filter and jurisdiction_filter.lower() not in {"all","*"}:
@@ -103,7 +112,7 @@ class BuddyAILawComplianceEngine:
           today=today or datetime.now(timezone.utc).date())
         blockers=[]; conditions=[]; reviews=[]
         if req.uses_voice_or_face_cloning:
-            verified=bool(req.consent_evidence_id and self._consent_verifier and self._consent_verifier(req.consent_evidence_id,"identity_clone"))
+            verified=self._verify_consent(req.consent_evidence_id,"identity_clone")
             if not verified:
                 blockers.append({"law_or_policy":"DreamCo identity-consent policy / applicable publicity, privacy, and biometric laws",
                   "reason":"No independently verified, scope-bound consent evidence was supplied.",
@@ -116,12 +125,12 @@ class BuddyAILawComplianceEngine:
             blockers.append({"law_or_policy":"FTC Act § 5; 16 C.F.R. Part 465",
               "reason":"Fake or false consumer reviews/testimonials presented as genuine are prohibited.",
               "required_action":"Remove fabricated reviews; use authentic feedback with required disclosures."})
-        call_consent_verified=bool(req.call_consent_evidence_id and self._consent_verifier and self._consent_verifier(req.call_consent_evidence_id,"tcpa_prior_express"))
+        call_consent_verified=self._verify_consent(req.call_consent_evidence_id,"tcpa_prior_express")
         if req.outbound_ai_voice_calls and not call_consent_verified:
             blockers.append({"law_or_policy":"TCPA, 47 U.S.C. § 227; FCC 24-17",
               "reason":"No prior express consent or documented applicable exemption was established for the AI-voice call.",
               "required_action":"Verify recipient-specific prior express consent and applicable calling-rule requirements before dialing."})
-        telemarketing_consent_verified=bool(req.telemarketing_consent_evidence_id and self._consent_verifier and self._consent_verifier(req.telemarketing_consent_evidence_id,"tcpa_prior_express_written_telemarketing"))
+        telemarketing_consent_verified=self._verify_consent(req.telemarketing_consent_evidence_id,"tcpa_prior_express_written_telemarketing")
         if req.outbound_ai_telemarketing and not telemarketing_consent_verified:
             blockers.append({"law_or_policy":"TCPA/FCC telemarketing rules",
               "reason":"Required prior express written consent for covered telemarketing has not been established.",
