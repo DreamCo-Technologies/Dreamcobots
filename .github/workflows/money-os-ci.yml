@@ -1,6 +1,7 @@
 name: Money OS CI
 
 on:
+  workflow_dispatch:
   push:
     paths:
       - 'money_os/**'
