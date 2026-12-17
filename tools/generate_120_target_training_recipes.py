@@ -20,6 +20,8 @@ FLEET_PATH = Path("config/model-fleet-120-registry.json")
 DOMAIN_PATH = Path("config/domain-55-training-registry.json")
 OUTPUT_DIR = Path("config/generated/training-recipes-120")
 PARAMETERS = 45_038_208
+CANONICAL_FORMULA_PARAMETERS = 54_342_144
+PARAMETER_COUNT_CONFLICT = CANONICAL_FORMULA_PARAMETERS - PARAMETERS
 
 
 def read_json(root: Path, relative: Path) -> dict[str, Any]:
@@ -32,17 +34,26 @@ def read_json(root: Path, relative: Path) -> dict[str, Any]:
 def architecture() -> dict[str, Any]:
     return {
         "family": "decoder_only_transformer",
+        "canonical": True,
+        "architecture_resolution_status": "OWNER_DECISION_REQUIRED",
+        "training_execution_allowed": False,
         "parameters_target": PARAMETERS,
         "parameter_tolerance_fraction": 0,
-        "estimated_parameters": PARAMETERS,
-        "formula_parameter_count": PARAMETERS,
+        "estimated_parameters": CANONICAL_FORMULA_PARAMETERS,
+        "formula_parameter_count": CANONICAL_FORMULA_PARAMETERS,
         "parameter_count_method": "formula_plus_runtime_tensor_count",
         "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)",
-        "vocab_size": 512,
-        "hidden_size": 384,
-        "layers": 19,
+        "parameter_count_conflict": {
+            "registered_target": PARAMETERS,
+            "canonical_topology_formula_count": CANONICAL_FORMULA_PARAMETERS,
+            "absolute_difference": PARAMETER_COUNT_CONFLICT,
+            "status": "OWNER_DECISION_REQUIRED_TRAINING_BLOCKED",
+        },
+        "vocab_size": 32000,
+        "hidden_size": 512,
+        "layers": 12,
         "attention_heads": 8,
-        "intermediate_size": 1536,
+        "intermediate_size": 1376,
         "norms_per_layer": 2,
         "tie_word_embeddings": True,
         "attention_bias": False,
@@ -74,7 +85,7 @@ def make_recipe(
     division_id = f"{kind}:{target_id}"
     return {
         "schema": "dreamco.foundry.recipe.v3",
-        "status": "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED",
+        "status": "SPECIFICATION_CONFLICT_OWNER_DECISION_REQUIRED",
         "run_name": row["model_id"],
         "model_id": row["model_id"],
         "model_version": row["model_version"],
@@ -93,8 +104,8 @@ def make_recipe(
         "architecture": architecture(),
         "tokenizer": {
             "algorithm": "DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback",
-            "vocab_size": 512,
-            "learned_merges": 244,
+            "vocab_size": 32000,
+            "learned_merges": 31732,
             "requires_corpus_learned_tokenizer": True,
             "tokenizer_fit_method": "deterministic_byte_level_bpe_train_split_only",
             "division_owned": True,
@@ -122,10 +133,14 @@ def make_recipe(
             "huggingface_dependencies_allowed": False,
             "network_access_during_optimizer_steps": False,
             "native_runtime_implementation_required": False,
-            "training_status": "BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET",
+            "training_status": "SPECIFICATION_CONFLICT_OWNER_DECISION_REQUIRED_TRAINING_BLOCKED",
         },
         "independent_model_contract": {
             "full_parameter_target": PARAMETERS,
+            "canonical_formula_parameter_count": CANONICAL_FORMULA_PARAMETERS,
+            "parameter_count_conflict": PARAMETER_COUNT_CONFLICT,
+            "architecture_resolution_status": "OWNER_DECISION_REQUIRED",
+            "training_execution_allowed": False,
             "parameter_tolerance_fraction": 0,
             "independent_initialization": True,
             "independent_full_weights": True,
@@ -199,7 +214,7 @@ def build_recipes(root: Path = ROOT) -> tuple[dict[str, dict[str, Any]], dict[st
         raise ValueError(f"expected 120 independent training recipes, got {len(recipes)}")
     index = {
         "schema": "dreamco.training_recipe_index.v1",
-        "status": "RECIPE_ONLY_NOT_TRAINED",
+        "status": "SPECIFICATION_CONFLICT_OWNER_DECISION_REQUIRED_NOT_TRAINED",
         "masterbot_count": 65,
         "domain_model_count": 55,
         "total_training_targets": 120,
@@ -207,7 +222,7 @@ def build_recipes(root: Path = ROOT) -> tuple[dict[str, dict[str, Any]], dict[st
         "domain_training_registry_version": domain_version,
         "unique_artifact_roots": len(roots),
         "unique_training_seeds": len(seeds),
-        "execution_policy": "NO_TRAINING_WITHOUT_RIGHTS_CLEARED_TARGET_DATA_AND_SIGNED_RUN_TICKET",
+        "execution_policy": "NO_OPTIMIZER_EXECUTION_UNTIL_CANONICAL_TOPOLOGY_AND_PARAMETER_TARGET_CONFLICT_IS_RESOLVED",
         "recipes": [
             {
                 "file": filename,
