@@ -213,8 +213,12 @@ app.post('/api/opportunities/:ideaId/sales-preview', requireApiAuth, rateLimit, 
       if (!Number.isSafeInteger(subtotal)) return res.status(400).json({ error: 'Line item total exceeds safe integer precision.' });
     }
     const tax = body.taxAmountMinor ?? 0;
-    if (!Number.isSafeInteger(tax) || tax < 0 || !/^[A-Z]{3}$/.test(String(body.currency || ''))) {
-      return res.status(400).json({ error: 'taxAmountMinor and three-letter uppercase currency are required.' });
+    if (!Number.isSafeInteger(tax) || tax < 0 || subtotal + tax <= 0 || !/^[A-Z]{3}$/.test(String(body.currency || ''))) {
+      return res.status(400).json({ error: 'A positive total, non-negative tax, and three-letter uppercase currency are required.' });
+    }
+    if (body.provider && body.provider !== 'stripe') return res.status(400).json({ error: 'Only the currently supported Stripe payment-link preview is available.' });
+    if (!body.customer || typeof body.customer.email !== 'string' || !body.customer.email.includes('@')) {
+      return res.status(400).json({ error: 'A customer email is required for the current Stripe payment-link workflow.' });
     }
     const previewPayload = {
       merchantId: body.merchantId,
