@@ -68,7 +68,7 @@ function gateHarness() {
   const app = express();
   app.use(express.json());
   for (const route of BUDDY_MODEL_ROUTES) {
-    const method = route.method === "GET" ? "get" : "post";
+    const method = route.method.toLowerCase() as "get" | "post" | "put" | "patch" | "delete";
     app[method](route.path, buddyModelRouteGate(route.kind), (req, res) => {
       try {
         if (route.path === "/api/buddy/models/select") {
