@@ -456,6 +456,93 @@ def _decode_push_data(encoded: str) -> Mapping[str, Any]:
     return value
 
 
+def process_claimed_gmail_notification(
+    owner_id: str,
+    mailbox_key: str,
+    notification_id: str,
+    lease_token: str,
+    *,
+    store: GmailSyncStore,
+    gmail: GmailHistoryClient,
+    process_history_record: Callable[[Mapping[str, Any]], None],
+    full_sync: Callable[[], str],
+    lease_seconds: int = 900,
+) -> GmailPushResult:
+    """Reconcile one already-leased notification through Gmail history.
+
+    The lease heartbeat runs before every page and history record. The cursor is
+    committed only after all callbacks complete; failures release the lease with
+    a bounded retry receipt.
+    """
+    if not OWNER_ID.fullmatch(owner_id) or not HEX_SHA256.fullmatch(mailbox_key):
+        raise ValueError("invalid Gmail notification owner or mailbox")
+    if not 1 <= len(notification_id) <= 256 or not 30 <= lease_seconds <= 900:
+        raise ValueError("invalid Gmail notification lease")
+
+    def heartbeat() -> None:
+        renew = getattr(store, "renew_notification", None)
+        if callable(renew) and not renew(owner_id, mailbox_key, notification_id, lease_token, lease_seconds):
+            raise GmailSyncError("notification lease was lost during reconciliation")
+
+    try:
+        cursor, _expiration = store.get_state(owner_id, mailbox_key)
+        processed = 0
+        if cursor is None:
+            heartbeat()
+            new_cursor = full_sync()
+            if not HISTORY_ID.fullmatch(str(new_cursor)):
+                raise GmailSyncError("full sync did not return a valid Gmail history cursor")
+        else:
+            page_token: str | None = None
+            new_cursor = cursor
+            page_count = 0
+            while True:
+                heartbeat()
+                page_count += 1
+                if page_count > MAX_HISTORY_PAGES:
+                    raise GmailSyncError("Gmail history pagination exceeded the safety limit")
+                try:
+                    page = gmail.history_list(cursor, page_token=page_token, max_results=MAX_HISTORY_PAGE_SIZE)
+                except Exception as exc:
+                    from buddy.comms.gmail_productivity_engine import HistoryCursorExpired
+                    if isinstance(exc, HistoryCursorExpired):
+                        heartbeat()
+                        new_cursor = full_sync()
+                        if not HISTORY_ID.fullmatch(str(new_cursor)):
+                            raise GmailSyncError("full sync did not return a valid Gmail history cursor")
+                        break
+                    raise
+                records = page.get("history", [])
+                if not isinstance(records, list):
+                    raise GmailSyncError("Gmail history response contained an invalid history list")
+                for record in records:
+                    if isinstance(record, Mapping):
+                        heartbeat()
+                        process_history_record(record)
+                        processed += 1
+                response_cursor = page.get("historyId")
+                if response_cursor is not None:
+                    if not HISTORY_ID.fullmatch(str(response_cursor)):
+                        raise GmailSyncError("Gmail returned an invalid history cursor")
+                    new_cursor = str(response_cursor)
+                page_token = page.get("nextPageToken")
+                if not page_token:
+                    break
+                if not isinstance(page_token, str) or len(page_token) > 2048:
+                    raise GmailSyncError("Gmail returned an invalid history page token")
+
+        store.commit_cursor(owner_id, mailbox_key, str(new_cursor))
+        if not store.complete_notification(owner_id, mailbox_key, notification_id, lease_token):
+            raise GmailSyncError("notification lease was lost before completion")
+        return GmailPushResult("processed", mailbox_key, str(new_cursor), processed)
+    except Exception as exc:
+        store.release_notification(
+            owner_id, mailbox_key, notification_id, lease_token,
+            error_code=type(exc).__name__.lower()[:64], retryable=True,
+        )
+        raise
+
+
 def handle_gmail_pubsub_push(
     envelope: Mapping[str, Any],
     *,
@@ -510,57 +597,11 @@ def handle_gmail_pubsub_push(
     if not store.claim_notification(owner_id, mailbox_key, notification_id, lease_token, lease_seconds):
         return GmailPushResult("duplicate_or_in_flight", mailbox_key, None, 0)
 
-    try:
-        cursor, _expiration = store.get_state(owner_id, mailbox_key)
-        processed = 0
-        if cursor is None:
-            new_cursor = full_sync()
-            if not HISTORY_ID.fullmatch(str(new_cursor)):
-                raise GmailSyncError("full sync did not return a valid Gmail history cursor")
-        else:
-            page_token: str | None = None
-            new_cursor = cursor
-            page_count = 0
-            while True:
-                page_count += 1
-                if page_count > MAX_HISTORY_PAGES:
-                    raise GmailSyncError("Gmail history pagination exceeded the safety limit")
-                try:
-                    page = gmail.history_list(cursor, page_token=page_token, max_results=MAX_HISTORY_PAGE_SIZE)
-                except Exception as exc:
-                    from buddy.comms.gmail_productivity_engine import HistoryCursorExpired
-                    if isinstance(exc, HistoryCursorExpired):
-                        new_cursor = full_sync()
-                        if not HISTORY_ID.fullmatch(str(new_cursor)):
-                            raise GmailSyncError("full sync did not return a valid Gmail history cursor")
-                        break
-                    raise
-                records = page.get("history", [])
-                if not isinstance(records, list):
-                    raise GmailSyncError("Gmail history response contained an invalid history list")
-                for record in records:
-                    if isinstance(record, Mapping):
-                        process_history_record(record)
-                        processed += 1
-                response_cursor = page.get("historyId")
-                if response_cursor is not None:
-                    if not HISTORY_ID.fullmatch(str(response_cursor)):
-                        raise GmailSyncError("Gmail returned an invalid history cursor")
-                    new_cursor = str(response_cursor)
-                page_token = page.get("nextPageToken")
-                if not page_token:
-                    break
-                if not isinstance(page_token, str) or len(page_token) > 2048:
-                    raise GmailSyncError("Gmail returned an invalid history page token")
-
-        # Cursor advancement is deliberately after every page and callback succeeds.
-        store.commit_cursor(owner_id, mailbox_key, str(new_cursor))
-        if not store.complete_notification(owner_id, mailbox_key, notification_id, lease_token):
-            raise GmailSyncError("notification lease was lost before completion")
-        return GmailPushResult("processed", mailbox_key, str(new_cursor), processed)
-    except Exception:
-        store.release_notification(owner_id, mailbox_key, notification_id, lease_token)
-        raise
+    return process_claimed_gmail_notification(
+        owner_id, mailbox_key, notification_id, lease_token,
+        store=store, gmail=gmail, process_history_record=process_history_record,
+        full_sync=full_sync, lease_seconds=lease_seconds,
+    )
 
 
 def renew_gmail_watch_if_due(
