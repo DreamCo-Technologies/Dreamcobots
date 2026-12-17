@@ -193,7 +193,7 @@ The full repository is test-ready only when:
 
 | Repository | Open PRs | Notes |
 |---|---:|---|
-| `DreamCo-Technologies/Dreamcobots` | 82 | 74 base SHAs differ from current main; 65 reported unmergeable; 40 drafts. These are snapshot indicators, not automatic closure/merge decisions. |
+| `DreamCo-Technologies/Dreamcobots` | 81 | After closing duplicate PR #19582: 73 base SHAs differ from current main; 64 reported unmergeable; 39 drafts. The initial inventory before the duplicate closure was 82/74/65/40. These are snapshot indicators, not automatic closure/merge decisions. |
 | `ireanjordan24/dreamcobots` | 1 | PR #7, Swift OpenRouter provider option encoding; requires its own exact-base review. |
 | `ireanjordan24/Dreamcobots-frontier-trust` | 0 | No open PRs returned by the live search. |
 
@@ -218,4 +218,9 @@ Changes made during this recovery effort:
 - PR #19616 static-site budget repair: Safe Formatter failed because four changed Python files need Ruff formatting: `tools/audit_markdown_implementation_gaps.py`, `tools/build_buddy_learning_os_connection_graph.py`, `tools/generate_buddy_category_system_registry.py`, and `tools/generate_command_center_data.py`. Other checks were still running or cancelled at the last poll.
 - PR #19615 DoRA/AFT: Training Strategy College Contract and several quality checks passed, but Safe Formatter and Code Trust failed on the reviewed head. Do not mark the DoRA/AFT change ready until the formatting and Code Trust failures are resolved.
 - PR #19621 this recovery ledger: its workflow checks were queued/pending at the last poll. This documentation PR is not merged or certified.
+
+## 15. Duplicate PR disposition
+
+- Closed PR #19582 as superseded by #19619 after comparing the changed-file inventories and all 18 shared complaint implementation/test/workflow files. The newer main-based PR preserves the complaint route, owner-isolation tests, intake tooling, Command Center, complaint documentation, and test coverage, while carrying current-main updates and generated Markdown audit snapshots. A supersession comment was posted; the old branch and history remain available.
+- The canonical complaint implementation remains PR #19619. Its exact-head CI is still pending/in progress; closing the duplicate is not a claim that the newer PR has passed or merged.
 
