@@ -17,6 +17,7 @@ on:
       - "tools/build_documentation_catalog.py"
       - "tools/verify_documentation_evidence.py"
       - "scripts/validate_markdown_knowledge_base.py"
+      - "scripts/build_markdown_knowledge_base.py"
       - "tests/test_markdown_requirements_audit*.py"
       - "tests/test_documentation_catalog.py"
       - "tests/test_documentation_evidence.py"
@@ -69,6 +70,7 @@ jobs:
       - name: Validate governed Markdown knowledge base
         run: |
           python3 -m unittest tests.test_markdown_knowledge_base tests.test_markdown_knowledge_base_validator tests.test_documentation_catalog_workflow -v
+          python3 scripts/build_markdown_knowledge_base.py --check
           python3 scripts/validate_markdown_knowledge_base.py
       - name: Regenerate Markdown requirements audit snapshot
         run: python3 tools/refresh_markdown_requirements_audit.py
