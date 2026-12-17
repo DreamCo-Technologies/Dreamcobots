@@ -1,44 +1,43 @@
 # 65 MasterBots / 55 Domain Divisions / Shared-Platform Reconciliation
 
-## Structural result
+- Structural status: IDENTITY_AND_CROSSWALK_RECONCILED
+- Operational status: BLOCKED_TRAINING_AND_CURRICULUM_TASKS_PENDING
 
-- Structural status: **IDENTITY_AND_CROSSWALK_RECONCILED**
-- Operational status: **BLOCKED_TRAINING_AND_CURRICULUM_TASKS_PENDING**
 - 65 independent MasterBot identities: 45 primary domain owners + 20 shared-platform services.
 - 55 domain divisions: 45 primary mappings + 10 collaborator mappings.
-- Shared-platform manifests: 20/20 verified present; all are SPEC_ONLY with dispatch disabled.
+- Shared-platform manifests verified: 20/20; all are SPEC_ONLY with dispatch disabled.
 - Crosswalk unresolved MasterBot mappings: 0; unresolved domain divisions: 0.
 - App_bots catalog: 45 primary divisions + 10 supplemental domain portfolios.
-- Profile inventory: 1051 primary + 69 supplemental = 1120 total.
+- Profile inventory: 1,051 primary + 69 supplemental = 1,120 total.
 
 ## Shared-platform MasterBots
 
 | ID | MasterBot | Manifest | Status | Dispatch enabled |
 |---:|---|---|---|---|
-| 46 | DreamResearch | masterbots/dream-research/manifest.json | SPEC_ONLY | false |
-| 47 | DreamBenchmark | masterbots/dream-benchmark/manifest.json | SPEC_ONLY | false |
-| 48 | DreamKnowledge | masterbots/dream-knowledge/manifest.json | SPEC_ONLY | false |
-| 49 | DreamEvolution | masterbots/dream-evolution/manifest.json | SPEC_ONLY | false |
-| 50 | DreamIntegration | masterbots/dream-integration/manifest.json | SPEC_ONLY | false |
-| 51 | DreamReason | masterbots/dream-reason/manifest.json | SPEC_ONLY | false |
-| 52 | DreamWorld | masterbots/dream-world/manifest.json | SPEC_ONLY | false |
-| 53 | DreamVision | masterbots/dream-vision/manifest.json | SPEC_ONLY | false |
-| 54 | DreamVoice | masterbots/dream-voice/manifest.json | SPEC_ONLY | false |
-| 55 | DreamHuman | masterbots/dream-human/manifest.json | SPEC_ONLY | false |
-| 56 | DreamSecurity | masterbots/dream-security/manifest.json | SPEC_ONLY | false |
-| 57 | DreamProduct | masterbots/dream-product/manifest.json | SPEC_ONLY | false |
-| 58 | DreamOperations | masterbots/dream-operations/manifest.json | SPEC_ONLY | false |
-| 59 | DreamStrategy | masterbots/dream-strategy/manifest.json | SPEC_ONLY | false |
-| 60 | DreamExperiment | masterbots/dream-experiment/manifest.json | SPEC_ONLY | false |
-| 61 | DreamSimulation | masterbots/dream-simulation/manifest.json | SPEC_ONLY | false |
-| 62 | DreamDiscovery | masterbots/dream-discovery/manifest.json | SPEC_ONLY | false |
-| 63 | DreamQuality | masterbots/dream-quality/manifest.json | SPEC_ONLY | false |
-| 64 | DreamResource | masterbots/dream-resource/manifest.json | SPEC_ONLY | false |
-| 65 | DreamFuture | masterbots/dream-future/manifest.json | SPEC_ONLY | false |
+| 46 | DreamResearch | masterbots/dream-research/manifest.json | SPEC_ONLY | False |
+| 47 | DreamBenchmark | masterbots/dream-benchmark/manifest.json | SPEC_ONLY | False |
+| 48 | DreamKnowledge | masterbots/dream-knowledge/manifest.json | SPEC_ONLY | False |
+| 49 | DreamEvolution | masterbots/dream-evolution/manifest.json | SPEC_ONLY | False |
+| 50 | DreamIntegration | masterbots/dream-integration/manifest.json | SPEC_ONLY | False |
+| 51 | DreamReason | masterbots/dream-reason/manifest.json | SPEC_ONLY | False |
+| 52 | DreamWorld | masterbots/dream-world/manifest.json | SPEC_ONLY | False |
+| 53 | DreamVision | masterbots/dream-vision/manifest.json | SPEC_ONLY | False |
+| 54 | DreamVoice | masterbots/dream-voice/manifest.json | SPEC_ONLY | False |
+| 55 | DreamHuman | masterbots/dream-human/manifest.json | SPEC_ONLY | False |
+| 56 | DreamSecurity | masterbots/dream-security/manifest.json | SPEC_ONLY | False |
+| 57 | DreamProduct | masterbots/dream-product/manifest.json | SPEC_ONLY | False |
+| 58 | DreamOperations | masterbots/dream-operations/manifest.json | SPEC_ONLY | False |
+| 59 | DreamStrategy | masterbots/dream-strategy/manifest.json | SPEC_ONLY | False |
+| 60 | DreamExperiment | masterbots/dream-experiment/manifest.json | SPEC_ONLY | False |
+| 61 | DreamSimulation | masterbots/dream-simulation/manifest.json | SPEC_ONLY | False |
+| 62 | DreamDiscovery | masterbots/dream-discovery/manifest.json | SPEC_ONLY | False |
+| 63 | DreamQuality | masterbots/dream-quality/manifest.json | SPEC_ONLY | False |
+| 64 | DreamResource | masterbots/dream-resource/manifest.json | SPEC_ONLY | False |
+| 65 | DreamFuture | masterbots/dream-future/manifest.json | SPEC_ONLY | False |
 
 ## Model lifecycle
 
-The 65 MasterBot and 55 Domain Model identities remain 120 separate models. All 120 remain SPECIFIED_NOT_TRAINED; registry presence, a manifest, or a recipe is not training evidence.
+The 65 MasterBot and 55 Domain Model identities remain 120 separate models. All remain SPECIFIED_NOT_TRAINED; registry presence, a manifest, or a recipe is not training evidence.
 
 ## Curriculum task-mapping gap
 
