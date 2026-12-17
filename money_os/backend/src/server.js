@@ -165,7 +165,11 @@ app.get('/ready', async (_req, res) => {
 });
 
 app.get('/api/opportunities', requireApiAuth, rateLimit, async (req, res, next) => {
-  try { res.json(await listOpportunities({ limit: req.query.limit })); } catch (error) { next(error); }
+  try {
+    const data = await listOpportunities({ limit: Math.min(200, Number(req.query.limit) || 100) });
+    const matched = await runOpportunityBridge({ operation: 'match_roles_batch', items: data.opportunities.map(item => ({ title: item.title || '', description: item.description || '' })) });
+    res.json({ ...data, opportunities: data.opportunities.map((item, index) => ({ ...item, role_matches: matched.matches[index] || [], role_match_status: 'archetype_match_only_not_a_job_qualification' })) });
+  } catch (error) { next(error); }
 });
 
 app.post('/api/run', requireApiAuth, rateLimit, async (_req, res, next) => {
@@ -185,6 +189,15 @@ app.get('/api/resources', requireApiAuth, rateLimit, async (req, res, next) => {
 
 app.get('/api/opportunities/evaluated', requireApiAuth, rateLimit, async (req, res, next) => {
   try { res.json(await listEvaluations(req.query.limit)); } catch (error) { next(error); }
+});
+
+app.post('/api/roles/match', requireApiAuth, rateLimit, async (req, res, next) => {
+  try {
+    const { title = '', description = '' } = req.body || {};
+    if (typeof title !== 'string' || typeof description !== 'string' || (!title.trim() && !description.trim())) return res.status(400).json({ error: 'A role title or description is required.' });
+    const result = await runOpportunityBridge({ operation: 'match_roles', title, description });
+    res.json({ ...result, match_type: 'role_archetype_similarity_not_a_live_vacancy_or_qualification' });
+  } catch (error) { next(error); }
 });
 
 app.get('/api/roles', requireApiAuth, rateLimit, async (_req, res, next) => {
