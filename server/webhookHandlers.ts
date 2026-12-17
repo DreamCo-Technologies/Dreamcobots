@@ -111,7 +111,7 @@ export class WebhookHandlers {
           : null;
       const refundedMinor = Number(object.amount_refunded);
       const refundCurrency = typeof object.currency === 'string' ? object.currency.toUpperCase() : '';
-      if (paymentIntentId && Number.isSafeInteger(refundedMinor) && refundedMinor > 0 && refundCurrency) {
+      if (paymentIntentId) {
         const refundPacketResult = await db.execute(sql`
           SELECT p.id, p.total_amount_minor, p.currency, p.packet
           FROM sales_action_packets p
@@ -126,26 +126,43 @@ export class WebhookHandlers {
         const refundPacket = refundPacketResult.rows[0] as {
           id: string; total_amount_minor: number | string; currency: string; packet?: Record<string, unknown>;
         } | undefined;
-        if (refundPacket && refundPacket.currency.toUpperCase() === refundCurrency) {
-          const refundMatchesSale = refundedMinor <= Number(refundPacket.total_amount_minor);
+        if (refundPacket) {
+          const amountValid = Number.isSafeInteger(refundedMinor) && refundedMinor > 0;
+          const currencyMatches = Boolean(refundCurrency) && refundPacket.currency.toUpperCase() === refundCurrency;
+          const refundMatchesSale = amountValid && currencyMatches && refundedMinor <= Number(refundPacket.total_amount_minor);
+          const opportunityId = typeof refundPacket.packet?.opportunityId === 'string' ? refundPacket.packet.opportunityId : null;
           await db.execute(sql`
             INSERT INTO sales_action_events (
               packet_id, provider, provider_event_id, event_type, event_status,
               amount_minor, currency, livemode, evidence
             ) VALUES (
               ${refundPacket.id}::uuid, 'stripe', ${event.id}, ${event.type},
-              ${refundMatchesSale ? 'refund_verified' : 'reconciliation_exception'}, ${refundedMinor}, ${refundCurrency}, ${event.livemode},
+              ${refundMatchesSale ? 'refund_verified' : 'reconciliation_exception'},
+              ${amountValid ? refundedMinor : null}, ${refundCurrency || null}, ${event.livemode},
               ${JSON.stringify({
                 stripeObjectId: object.id,
                 paymentIntentId,
-                amountRefundedCumulative: refundedMinor,
-                opportunityId: typeof refundPacket.packet?.opportunityId === 'string' ? refundPacket.packet.opportunityId : null,
+                amountRefundedCumulative: amountValid ? refundedMinor : null,
+                opportunityId,
                 eventCreated: event.created,
               })}::jsonb
             )
             ON CONFLICT (provider_event_id) DO NOTHING
           `);
-          if (refundMatchesSale) {
+          if (!refundMatchesSale) {
+            await db.execute(sql`
+              INSERT INTO sales_action_reconciliation_exceptions (
+                provider, provider_event_id, event_type, packet_id, opportunity_id,
+                livemode, reason, evidence
+              ) VALUES (
+                'stripe', ${event.id}, ${event.type}, ${refundPacket.id}::uuid,
+                ${opportunityId}, ${event.livemode},
+                'Signed refund event did not reconcile to the approved sale amount or currency',
+                ${JSON.stringify({ stripeObjectId: object.id, paymentIntentId, refundedMinor, refundCurrency })}::jsonb
+              )
+              ON CONFLICT (provider_event_id) DO NOTHING
+            `);
+          } else {
             const fullRefund = refundedMinor >= Number(refundPacket.total_amount_minor);
             await db.execute(sql`
               UPDATE sales_action_packets
