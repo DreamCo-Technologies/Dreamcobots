@@ -83,8 +83,9 @@ CREATE TABLE IF NOT EXISTS gmail_triage_results (
   thread_id TEXT NOT NULL,
   latest_message_id TEXT NOT NULL,
   intent TEXT NOT NULL CHECK (intent IN ('Action-Required','Scheduling','Invoices-Receipts','Leads','Waiting-On','Newsletter','Personal','Spam-Risk','Needs-Review')),
-  executive_summary TEXT NOT NULL CHECK (char_length(executive_summary) BETWEEN 1 AND 2000),
-  action_items JSONB NOT NULL DEFAULT '[]'::jsonb,
+  triage_ciphertext TEXT NOT NULL,
+  triage_iv TEXT NOT NULL,
+  triage_tag TEXT NOT NULL,
   confidence DOUBLE PRECISION NOT NULL CHECK (confidence >= 0 AND confidence <= 1),
   audit_sha256 TEXT NOT NULL CHECK (audit_sha256 ~ '^[a-f0-9]{64}$'),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -107,4 +108,4 @@ CREATE POLICY gmail_triage_results_owner_isolation ON gmail_triage_results
 
 COMMENT ON TABLE gmail_connections IS 'Owner-scoped Gmail OAuth refresh credentials; token bytes are AES-256-GCM encrypted and never returned to clients.';
 COMMENT ON TABLE gmail_pubsub_events IS 'Idempotent, durable Gmail Pub/Sub notifications; message bodies are never stored.';
-COMMENT ON TABLE gmail_triage_results IS 'Minimized owner-visible Gmail summaries and action items only; raw message bodies and attachments are never stored.';
+COMMENT ON TABLE gmail_triage_results IS 'Owner-visible minimized Gmail summaries and action items are AES-256-GCM encrypted; raw message bodies and attachments are never stored.';
