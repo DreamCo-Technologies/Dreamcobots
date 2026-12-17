@@ -88,6 +88,8 @@ Classify external resources by rights state (e.g., public domain, permissive com
 - Per-target rights-cleared datasets, private holdouts, compute authorization, signed tickets, checkpoint save/reload and independent evaluations must be evidenced.
 - GPU access is not implied by GitHub CPU runners or a declared local endpoint.
 - Do not claim all 120 trained, mastered, benchmarked or production-ready based on package/registry counts.
+- Review candidate funding/advisory Q&A for factual currency, rights, privacy and explicit training permission before any authorized dataset compilation.
+- Keep candidate exporter output separate from approved manifests and checkpoint workflows.
 
 ## Provenance and status
 
