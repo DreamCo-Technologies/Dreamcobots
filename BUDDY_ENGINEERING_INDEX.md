@@ -115,3 +115,13 @@ Start with [the seven-volume knowledge hub](docs/volumes/README.md). Use the ded
 - Draft implementation PR #19473: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19473
 - Copy-ready next-chat handoff: BUDDY_NEXT_CHAT_HANDOFF.md
 - Creator release flags remain false until exact-head CI, authenticated host mounting, provider/KMS/payment integrations, and legal/security evidence are verified.
+
+
+## Knowledge discovery and documentation consolidation
+
+- [Knowledge Base Home](docs/KNOWLEDGE_BASE_HOME.md)
+- [Consolidated Knowledge Handbook](docs/CONSOLIDATED_KNOWLEDGE_HANDBOOK.md)
+- [Complete Markdown/MDX Index](docs/KNOWLEDGE_BASE_INDEX.md)
+- [Machine-readable manifest](docs/knowledge-base/manifest.json)
+
+Use repository-relative paths as stable document IDs. Search the index/manifest, fetch the original source, follow canonical references, and preserve source SHA + evidence state. Never treat a plan, profile, generated report, or historical note as proof of implementation.
