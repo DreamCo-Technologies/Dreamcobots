@@ -18,7 +18,7 @@ The static preview does not make an LLM request. Its answer is a deterministic l
 
 A real chat session requires the existing authenticated conversation API, owner-scoped PostgreSQL conversation/message storage, a policy-approved inference adapter, server-side credentials, token/context budgeting, usage and cost receipts, cancellation/timeouts, and audit logging. The backend route is not the same thing as a model call from GitHub Pages.
 
-The current frontend's static route path does not call `/api/conversations/:id/messages`; it prepares a local capability route. The server conversation API has a fixed OpenAI chat path behind a fail-closed model-preference guard. A loopback-only OpenAI-compatible local adapter module now exists, but neither the one-shot nor streaming conversation route invokes it. There is still no shared dispatcher for local open-weight, frontier, Buddy-native, and custom provider choices.
+The current frontend's static route path does not call `/api/conversations/:id/messages`; it prepares a local capability route. The server conversation API has a fixed OpenAI chat path behind a fail-closed model-preference guard. A loopback-only OpenAI-compatible local adapter is now invoked by both one-shot and streaming conversation routes. It is intentionally narrow: only a backend-host loopback endpoint with an exact configured model allowlist and operator-configured revision can execute. This is not yet the universal dispatcher; frontier, Buddy-native, and arbitrary custom provider routes remain blocked.
 
 ## Model and spending policy
 
@@ -32,9 +32,9 @@ The current frontend's static route path does not call `/api/conversations/:id/m
 
 ## Required next implementation sequence
 
-1. Complete a shared dispatcher that consumes owner preferences and per-request approval, budget, data classification, and exact model ID.
+1. Complete a shared dispatcher for all eligible adapters that consumes owner preferences and per-request approval, budget, data classification, and exact model ID. The local-only route is the first narrow adapter, not universal routing.
 2. Integrate the existing OpenAI-compatible and native provider runtime modules through server-side adapters; do not copy credentials into the Pages client.
-3. Implement the local OpenAI-compatible adapter with explicit endpoint and model allowlists, including loopback-only development mode.
+3. Extend the local adapter with stronger loaded-model revision verification and streaming parser size bounds; current inference is loopback-only and requires exact model allowlisting.
 4. Make both one-shot and streaming conversation routes call the same dispatcher and persist provider/model/token/cost/latency receipts.
 5. Connect the Buddy frontend to authenticated conversation create/list/get/message/stream APIs when served from the authenticated backend origin.
 6. Wire the local adapter through the shared dispatcher; add provider adapter contract tests, tenant-isolation tests, no-paid-call-without-approval tests, cost-budget tests, stream cancellation/reconnect tests, and exact-head CI.
@@ -49,10 +49,10 @@ The current frontend's static route path does not call `/api/conversations/:id/m
 | Local specialist matching/task packet | Implemented as local planning only |
 | Authenticated server conversation API | Exists; owner-scoped backend path |
 | Buddy frontend wired to server conversations | Not implemented |
-| Shared policy-aware provider dispatcher | Not implemented |
-| Loopback local inference adapter | Module and contract tests added; conversation routes not wired |
+| Universal policy-aware provider dispatcher | Not implemented; local-only route is wired |
+| Loopback local inference adapter | Wired into one-shot and streaming routes; requires backend env configuration and explicit quality-floor opt-out |
 | Frontier/custom provider execution | Not production-ready |
-| Usage and cost receipts across chat | Not implemented/verified end-to-end |
+| Local model receipt | Model/revision, token usage when returned, latency, and zero provider API cost note; local compute cost remains unknown |
 | 120-target runtime dispatch conformance | Not verified |
 
 This document records the gap so a future build cannot confuse a static UI preview, a route plan, a connected credential, and an actual model response.
