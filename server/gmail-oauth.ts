@@ -472,6 +472,143 @@ export function registerGmailOAuthRoutes(app: Express) {
     }
   });
 
+  app.get("/api/gmail/triage", apiLimit, async (request: Request, response: Response) => {
+    const identity = getAuthenticatedOAuthIdentity(request);
+    if (!identity) return response.status(401).json({ error: "Authentication required." });
+    response.setHeader("Cache-Control", "no-store, private");
+    try {
+      const connection = await withOwner(identity.ownerId, async (tx) => {
+        const result = await tx.execute(sql`SELECT mailbox_key FROM buddy_gmail_connections
+          WHERE owner_id=${identity.ownerId} AND revoked_at IS NULL LIMIT 1`);
+        return resultRows(result as QueryResult<{ mailbox_key: string }>)[0];
+      });
+      if (!connection) return response.json({ results: [] });
+      const result = await withOwner(identity.ownerId, async (tx) => tx.execute(sql`SELECT
+        thread_id, latest_message_id, intent, payload_ciphertext, payload_iv, payload_tag,
+        confidence, audit_sha256, created_at
+        FROM buddy_gmail_triage_results
+        WHERE owner_id=${identity.ownerId} AND mailbox_key=${connection.mailbox_key}
+        ORDER BY created_at DESC LIMIT 100`));
+      const rows = resultRows(result as QueryResult<{
+        thread_id: string; latest_message_id: string; intent: string;
+        payload_ciphertext: string; payload_iv: string; payload_tag: string;
+        confidence: number; audit_sha256: string; created_at: Date;
+      }>).map((row) => ({
+        thread_id: row.thread_id,
+        latest_message_id: row.latest_message_id,
+        intent: row.intent,
+        ...decryptTriagePayload(identity.ownerId, connection.mailbox_key, row) as { executive_summary: string; action_items: unknown[] },
+        confidence: row.confidence,
+        audit_sha256: row.audit_sha256,
+        created_at: row.created_at,
+      }));
+      return response.json({ results: rows });
+    } catch {
+      return response.status(503).json({ error: "Gmail triage results are unavailable." });
+    }
+  });
+
+  app.post("/api/internal/gmail/worker/connection", workerLimit, async (request: Request, response: Response) => {
+    response.setHeader("Cache-Control", "no-store");
+    if (!workerAuthorized(request)) return response.status(401).json({ error: "Worker authentication failed." });
+    try {
+      const ownerId = String(request.body?.ownerId ?? "");
+      if (!OWNER_ID.test(ownerId)) return response.status(400).json({ error: "Invalid owner identity." });
+      const row = await withOwner(ownerId, async (tx) => {
+        const result = await tx.execute(sql`SELECT mailbox_key, scopes, reauth_required_at
+          FROM buddy_gmail_connections WHERE owner_id=${ownerId} AND revoked_at IS NULL LIMIT 1`);
+        return resultRows(result as QueryResult<{ mailbox_key: string; scopes: string[]; reauth_required_at: Date | null }>)[0];
+      });
+      if (!row) return response.status(404).json({ error: "Gmail connection missing." });
+      if (row.reauth_required_at) return response.status(409).json({ error: "Gmail reauthorization required." });
+      if (!Array.isArray(row.scopes) || !row.scopes.includes(GMAIL_READONLY_SCOPE) ||
+          row.scopes.some((scope) => GMAIL_WRITE_SCOPES.has(scope))) {
+        return response.status(409).json({ error: "Gmail connection is not read-only." });
+      }
+      return response.json({ connection: { mailbox_key: row.mailbox_key, granted_scopes: row.scopes } });
+    } catch {
+      return response.status(503).json({ error: "Gmail worker connection lookup failed." });
+    }
+  });
+
+  app.post("/api/internal/gmail/worker/access-token", workerLimit, async (request: Request, response: Response) => {
+    response.setHeader("Cache-Control", "no-store");
+    if (!workerAuthorized(request)) return response.status(401).json({ error: "Worker authentication failed." });
+    try {
+      const ownerId = String(request.body?.ownerId ?? "");
+      if (!OWNER_ID.test(ownerId)) return response.status(400).json({ error: "Invalid owner identity." });
+      const accessToken = await getGmailAccessToken(ownerId);
+      return response.json({ accessToken });
+    } catch {
+      return response.status(409).json({ error: "Gmail access token unavailable; owner reauthorization may be required." });
+    }
+  });
+
+  app.post("/api/internal/gmail/worker/triage-result", workerLimit, async (request: Request, response: Response) => {
+    response.setHeader("Cache-Control", "no-store");
+    if (!workerAuthorized(request)) return response.status(401).json({ error: "Worker authentication failed." });
+    try {
+      const ownerId = String(request.body?.ownerId ?? "");
+      const mailboxKeyValue = String(request.body?.mailboxKey ?? "");
+      const threadId = String(request.body?.threadId ?? "");
+      const latestMessageId = String(request.body?.latestMessageId ?? "");
+      const intent = String(request.body?.intent ?? "");
+      const summary = request.body?.executiveSummary;
+      const items = request.body?.actionItems;
+      const confidence = Number(request.body?.confidence);
+      const auditHash = String(request.body?.auditSha256 ?? "");
+      const allowedIntents = new Set(["Action-Required", "Scheduling", "Invoices-Receipts", "Leads", "Waiting-On", "Newsletter", "Personal", "Spam-Risk", "Needs-Review"]);
+      if (!OWNER_ID.test(ownerId) || !/^[a-f0-9]{64}$/.test(mailboxKeyValue) ||
+          !/^[A-Za-z0-9_-]{1,256}$/.test(threadId) || !/^[A-Za-z0-9_-]{1,256}$/.test(latestMessageId) ||
+          !allowedIntents.has(intent) || typeof summary !== "string" || !summary.trim() || summary.length > 2000 ||
+          !Array.isArray(items) || items.length > 20 || !Number.isFinite(confidence) || confidence < 0 || confidence > 1 ||
+          !/^[a-f0-9]{64}$/.test(auditHash)) return response.status(400).json({ error: "Invalid minimized Gmail triage receipt." });
+      const actionItems = items.map((item: any) => {
+        if (!item || typeof item.summary !== "string" || !item.summary.trim() || item.summary.length > 500) {
+          throw new Error("invalid_action_item");
+        }
+        return {
+          summary: item.summary.trim(),
+          due_date: typeof item.due_date === "string" ? item.due_date.slice(0, 40) : null,
+          amount: typeof item.amount === "string" ? item.amount.slice(0, 40) : null,
+          currency: typeof item.currency === "string" ? item.currency.slice(0, 8) : null,
+        };
+      });
+      const encrypted = encryptTriagePayload(ownerId, mailboxKeyValue, {
+        executive_summary: summary.trim(),
+        action_items: actionItems,
+      });
+      const saved = await withOwner(ownerId, async (tx) => {
+        const result = await tx.execute(sql`INSERT INTO buddy_gmail_triage_results
+          (owner_id, mailbox_key, thread_id, latest_message_id, intent, payload_ciphertext, payload_iv, payload_tag, confidence, audit_sha256)
+          SELECT ${ownerId}, ${mailboxKeyValue}, ${threadId}, ${latestMessageId}, ${intent},
+            ${encrypted.ciphertext}, ${encrypted.iv}, ${encrypted.tag}, ${confidence}, ${auditHash}
+          WHERE EXISTS (SELECT 1 FROM buddy_gmail_connections
+            WHERE owner_id=${ownerId} AND mailbox_key=${mailboxKeyValue} AND revoked_at IS NULL AND reauth_required_at IS NULL)
+          ON CONFLICT (owner_id, mailbox_key, thread_id, latest_message_id) DO NOTHING
+          RETURNING id`);
+        return resultRows(result as QueryResult<{ id: number }>).length === 1;
+      });
+      if (!saved) return response.status(409).json({ error: "Gmail triage receipt was not saved for the active mailbox." });
+      return response.status(201).json({ stored: true });
+    } catch {
+      return response.status(400).json({ error: "Gmail triage receipt could not be validated or stored." });
+    }
+  });
+
+  app.post("/api/internal/gmail/worker/watch-renew", workerLimit, async (request: Request, response: Response) => {
+    response.setHeader("Cache-Control", "no-store");
+    if (!workerAuthorized(request)) return response.status(401).json({ error: "Worker authentication failed." });
+    try {
+      const ownerId = String(request.body?.ownerId ?? "");
+      if (!OWNER_ID.test(ownerId)) return response.status(400).json({ error: "Invalid owner identity." });
+      const watch = await setupGmailWatch(ownerId);
+      return response.json({ renewed: true, expiration: watch.expiration });
+    } catch {
+      return response.status(503).json({ error: "Gmail watch renewal failed." });
+    }
+  });
+
   app.post("/api/gmail/watch", apiLimit, async (request, response) => {
     const identity = getAuthenticatedOAuthIdentity(request);
     if (!identity) return response.status(401).json({ error: "Authentication required." });
