@@ -38,7 +38,9 @@ test("live Command Center requests only Gmail readonly and exposes no write togg
   assert.ok(!moduleSource.includes("gmail.send("));
   // Gmail compose/modify scopes are rejected/avoided until a separately approved write path exists.
   assert.ok(moduleSource.includes("scopesForConsent"));
-  assert.ok(moduleSource.includes("GMAIL_READ_SCOPE"));
+  assert.ok(moduleSource.includes("return [GMAIL_READ_SCOPE]"));
+  assert.ok(!moduleSource.includes("gmail.compose"));
+  assert.ok(!moduleSource.includes("gmail.modify"));
 });
 
 test("Pub/Sub ingress verifies Google's signed identity and queues notifications idempotently", () => {
