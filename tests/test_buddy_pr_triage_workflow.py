@@ -6,10 +6,12 @@ WORKFLOW = ROOT / ".github/workflows/buddy-pr-read-only-triage.yml"
 EXPECTED_WORKFLOWS = (
     "Repository Test Matrix",
     "CodeQL Security Scan",
-    "DreamCo Division Model Registry",
-    "Native Local Foundry Contract",
-    "Buddy Engineering Action Learning Contract",
-    "Full System Certification",
+    "Code Trust Gate",
+    "Master Preflight and Root Cause Gate",
+    "DreamCo Core Health",
+    "Validate Buddy Master Bootcamp Dataset",
+    "Buddy Authorized Repository Index",
+    "DreamCo Mainline Health Watch",
 )
 
 
