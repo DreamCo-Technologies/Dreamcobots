@@ -17,6 +17,13 @@ def test_catalog_covers_legal_funding_and_support_types():
         "crowdfunding",
         "tax_incentives",
         "in_kind",
+        "education_funding",
+        "housing_finance",
+        "agriculture",
+        "personal_loans",
+        "acquisition_finance",
+        "self_funding",
+        "strategic_capital",
     } <= categories
     assert len({row["id"] for row in rows}) == len(rows)
 
@@ -142,3 +149,16 @@ def test_revenue_and_use_of_funds_improve_relevant_fit_only_with_consent():
         baseline,
         "bank_credit",
     )
+
+
+def test_predatory_finance_and_scam_patterns_are_flagged():
+    guardrails = BuddyCapitalFundingEngine().list_risk_guardrails()
+    ids = {item["id"] for item in guardrails}
+    assert {
+        "payday_loans",
+        "vehicle_title_loans",
+        "daily_debit_mca",
+        "advance_fee_scams",
+        "credit_repair_scams",
+        "unregistered_investment_solicitation",
+    } <= ids
