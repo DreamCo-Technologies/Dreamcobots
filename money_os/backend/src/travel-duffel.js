@@ -18,7 +18,7 @@ function validateTrip(input) {
   const connections = Number(input?.max_connections ?? 1);
   if (!/^[A-Z]{3}$/.test(origin) || !/^[A-Z]{3}$/.test(destination) || origin === destination) errors.push('origin and destination must be different three-letter IATA codes');
   const validDate = value => {
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
     const [year, month, day] = value.split('-').map(Number);
     const date = new Date(Date.UTC(year, month - 1, day));
     return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
@@ -26,7 +26,7 @@ function validateTrip(input) {
   if (!validDate(departure) || Date.parse(departure + 'T00:00:00Z') <= Date.now()) errors.push('departure_date must be a future YYYY-MM-DD date');
   if (returnDate && (!validDate(returnDate) || Date.parse(returnDate + 'T00:00:00Z') <= Date.parse(departure + 'T00:00:00Z'))) errors.push('return_date must be after departure_date');
   if (!Number.isInteger(adults) || adults < 1 || adults > 9 || adults + childAges.length > 9) errors.push('passengers must total between 1 and 9 with at least one adult');
-  if (childAges.some(age => !Number.isInteger(age) || age < 0 || age > 17)) errors.push('child_ages must contain integers from 2 through 17');
+  if (childAges.some(age => !Number.isInteger(age) || age < 0 || age > 17)) errors.push('child_ages must contain integers from 0 through 17');
   if (!['economy', 'premium_economy', 'business', 'first'].includes(cabin)) errors.push('cabin_class is not supported');
   if (!Number.isInteger(connections) || connections < 0 || connections > 3) errors.push('max_connections must be between 0 and 3');
   return { errors, value: { origin, destination, departure, returnDate, adults, childAges, cabin, connections } };
