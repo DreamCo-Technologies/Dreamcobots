@@ -195,10 +195,17 @@ async function withFileLock(path, operation) {
   const expiresAt = Date.now() + 30000;
   let handle;
   while (!handle) {
+    let candidate;
     try {
-      handle = await open(lockPath, 'wx', 0o600);
-      await handle.writeFile(JSON.stringify({ pid: process.pid, created_at: new Date().toISOString() }));
+      candidate = await open(lockPath, 'wx', 0o600);
+      await candidate.writeFile(JSON.stringify({ pid: process.pid, created_at: new Date().toISOString() }));
+      handle = candidate;
     } catch (error) {
+      if (candidate) {
+        await candidate.close().catch(() => {});
+        await unlink(lockPath).catch(() => {});
+        throw error;
+      }
       if (error.code !== 'EEXIST') throw error;
       try {
         const lockStat = await stat(lockPath);
