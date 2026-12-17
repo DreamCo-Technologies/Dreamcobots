@@ -26,7 +26,8 @@ const safeUrl = value => {
 
 function normalize(item, source) {
   const title = String(item.title || '').trim();
-  const url = safeUrl(item.url || item.link);
+  const grantsId = source.type === 'grants_gov' ? String(item.id || item.opportunityId || '') : '';
+  const url = safeUrl(item.url || item.link || (grantsId ? 'https://www.grants.gov/search-results-detail/' + encodeURIComponent(grantsId) : null));
   if (!title || !url) return null;
   const externalId = String(item.external_id || item.id || url);
   const published = item.published_at || item.publishedAt || item.date || null;
@@ -37,6 +38,13 @@ function normalize(item, source) {
     source_id: source.id, source_name: source.name || source.id, source_type: source.type,
     external_id: externalId, title: title.slice(0, 500), description, url, published_at: publishedAt,
     category: item.category || source.category || 'general', location: item.location || '',
+    deadline: item.deadline || item.closeDate || null,
+    status: item.status || (item.oppStatus ? (['closed', 'archived'].includes(String(item.oppStatus).toLowerCase()) ? 'closed' : String(item.oppStatus).toLowerCase() === 'posted' ? 'open' : 'unverified') : 'unverified'),
+    eligibility_tags: Array.isArray(item.eligibility_tags) ? item.eligibility_tags : [],
+    eligibility_status: item.eligibility_status || 'unverified',
+    funding_floor: item.funding_floor || null, funding_ceiling: item.funding_ceiling || null,
+    agency: item.agency || null, attribution: source.attribution_text || null,
+    last_checked_at: new Date().toISOString(),
     discovered_at: new Date().toISOString(), verified: false, revenue_status: 'not_realized'
   };
 }
@@ -45,6 +53,7 @@ function itemsFrom(payload, path) {
   const v = path ? at(payload, path) : payload;
   if (Array.isArray(v)) return v;
   for (const key of ['items', 'results', 'opportunitiesData', 'oppHits', 'data']) if (Array.isArray(v?.[key])) return v[key];
+  if (Array.isArray(v?.data?.oppHits)) return v.data.oppHits;
   return [];
 }
 
@@ -72,10 +81,8 @@ async function fetchSource(source, env, fetchImpl) {
     if (source.keyword) q.set('keyword', source.keyword);
     url += '?' + q;
   } else if (source.type === 'grants_gov') {
-    const key = env[source.api_key_env || 'GRANTS_GOV_API_KEY'];
-    if (key) headers['X-API-Key'] = key;
     options.method = 'POST'; headers['content-type'] = 'application/json';
-    options.body = JSON.stringify({ keyword: source.keyword || '', rows: source.limit || 50, oppStatuses: source.statuses || ['posted'] });
+    options.body = JSON.stringify({ keyword: source.keyword || '', rows: Math.min(50, source.limit || 20), oppStatuses: source.statuses || 'posted' });
   } else if (source.type === 'usajobs') {
     const key = env[source.api_key_env || 'USAJOBS_API_KEY'];
     const email = env[source.email_env || 'USAJOBS_USER_AGENT'];
@@ -93,7 +100,52 @@ async function fetchSource(source, env, fetchImpl) {
   if (source.type === 'rss') return parseRss(await response.text(), source);
   const payload = await response.json();
   if (source.type === 'sam_gov') return itemsFrom(payload, source.items_path || 'opportunitiesData').map(x => normalize({ id: x.noticeId || x.solicitationNumber, title: x.title, description: x.description, url: x.uiLink || x.additionalInfoLink, published_at: x.postedDate, category: 'federal_contract', location: x.placeOfPerformance?.city?.name || x.placeOfPerformance?.state?.name }, source)).filter(Boolean);
-  if (source.type === 'grants_gov') return itemsFrom(payload, source.items_path || 'oppHits').map(x => normalize({ id: x.id || x.oppId, title: x.title, description: x.synopsis || x.description, url: x.url || (x.id ? 'https://www.grants.gov/search-results-detail/' + x.id : null), published_at: x.openDate || x.postedDate, category: 'grant' }, source)).filter(Boolean);
+  if (source.type === 'grants_gov') {
+    const hits = itemsFrom(payload, source.items_path || 'data.oppHits').slice(0, Math.min(50, source.detail_limit || 20));
+    const eligibilityMap = {
+      '00': 'state_government', '01': 'county_government', '02': 'local_government',
+      '04': 'special_district', '05': 'school_district', '06': 'public_higher_education',
+      '07': 'federally_recognized_tribe', '08': 'public_housing_authority',
+      '11': 'tribal_organization', '12': '501c3_nonprofit', '13': 'nonprofit',
+      '20': 'private_higher_education', '21': 'individual', '22': 'for_profit_organization',
+      '23': 'small_business', '25': 'other_eligibility', '99': 'unrestricted'
+    };
+    return Promise.all(hits.map(async hit => {
+      let detail = {};
+      try {
+        const detailResponse = await fetchImpl('https://api.grants.gov/v1/api/fetchOpportunity', {
+          method: 'POST', redirect: 'error',
+          headers: { accept: 'application/json', 'content-type': 'application/json' },
+          body: JSON.stringify({ opportunityId: Number(hit.id) }),
+          signal: AbortSignal.timeout(source.timeout_ms || 15000)
+        });
+        if (detailResponse.ok) {
+          const detailPayload = await detailResponse.json();
+          detail = detailPayload?.data || {};
+        }
+      } catch { /* preserve the signal but keep eligibility unverified */ }
+      const synopsis = detail.synopsis || {};
+      const applicantTypes = Array.isArray(synopsis.applicantTypes) ? synopsis.applicantTypes : [];
+      const eligibilityTags = applicantTypes.map(item => eligibilityMap[String(item.id || '').padStart(2, '0')]).filter(Boolean);
+      const closeDate = hit.closeDate || synopsis.closeDate || null;
+      const closeMs = closeDate ? Date.parse(closeDate) : NaN;
+      const sourceStatus = String(hit.oppStatus || '').toLowerCase();
+      const status = ['closed', 'archived'].includes(sourceStatus) || (Number.isFinite(closeMs) && closeMs < Date.now()) ? 'closed' : sourceStatus === 'posted' ? (closeDate ? 'open' : 'rolling') : 'unverified';
+      return normalize({
+        id: hit.id, title: detail.opportunityTitle || hit.title,
+        description: synopsis.synopsisDesc || '',
+        url: 'https://www.grants.gov/search-results-detail/' + encodeURIComponent(String(hit.id)),
+        published_at: hit.openDate || synopsis.postingDate || null,
+        deadline: closeDate, closeDate, status, oppStatus: sourceStatus,
+        eligibility_tags: eligibilityTags,
+        eligibility_status: applicantTypes.length ? 'source_listed' : 'unverified',
+        funding_floor: synopsis.awardFloorFormatted || synopsis.awardFloor || null,
+        funding_ceiling: synopsis.awardCeilingFormatted || synopsis.awardCeiling || null,
+        agency: synopsis.agencyName || hit.agencyName || null,
+        external_id: hit.id
+      }, source);
+    })).then(items => items.filter(Boolean));
+  }
   if (source.type === 'usajobs') return itemsFrom(payload, source.items_path || 'SearchResult.SearchResultItems').map(x => { const j = x.MatchedObjectDescriptor || x; return normalize({ id: j.PositionID, title: j.PositionTitle, description: j.UserArea?.Details?.JobSummary, url: j.PositionURI, published_at: j.PublicationStartDate, category: 'federal_job', location: j.PositionLocationDisplay }, source); }).filter(Boolean);
   if (source.type === 'youtube_channel') return itemsFrom(payload, 'items').map(x => normalize({ id: x.id?.videoId, title: x.snippet?.title, description: x.snippet?.description, url: x.id?.videoId ? 'https://www.youtube.com/watch?v=' + x.id.videoId : null, published_at: x.snippet?.publishedAt, category: 'creator_video' }, source)).filter(Boolean);
   return itemsFrom(payload, source.items_path).map(x => normalize({
