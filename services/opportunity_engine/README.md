@@ -52,3 +52,32 @@ PYTHONPATH=. python -m unittest discover -s tests -p 'test_travel_savings.py' -v
 ## Earning-role taxonomy
 
 `money_os/config/earning_roles.catalog.json` contains 70 role archetypes spanning employment, contract/gig work, paid AI evaluation, service delivery, creator monetization, digital commerce, grants, and asset businesses. It is a role ontology, not a job board. Each role requires a current source-backed opening before Buddy can call it available; all roles start as `catalogued_not_a_live_opening` and `not_realized`. Research-only roles cannot be converted into execution permissions by a score or recommendation.
+
+
+## Runtime integration and production controls
+
+- `money_os/backend/src/opportunity-bridge.js` invokes the Python evidence engine as a bounded subprocess from the repository root. The bridge has a timeout, output cap, no shell, and no arbitrary operation execution.
+- The Node API exposes authenticated role, reviewed-resource, opportunity evaluation, travel estimate, and travel proposal endpoints. Evaluations are persisted to the configured data volume.
+- `MONEY_OS_VERIFIED_ELIGIBILITY_TAGS` is server-side single-tenant configuration. Request callers cannot claim student, nonprofit, startup, or geography eligibility. A multi-user deployment must replace this with identity-bound verified profiles.
+- `refresh_free_resources.py` only checks URLs from the reviewed registry. It never infers card, auto-renewal, shipping, or eligibility terms from HTTP status; `terms_reviewed_at` is a separate review timestamp and expires after seven days. The registry intentionally starts empty until provider terms are reviewed.
+- The Money OS API reads only live-mode, signed Stripe settlement events from the existing DreamPayments Postgres ledger. Sales packets carry an optional `opportunityId`; the Stripe webhook copies that ID into immutable evidence. Refund webhook records are reconciled using the cumulative refunded amount per packet so refunded customers do not count as paid demand.
+- A sale preview is forwarded to the existing owner-authenticated DreamPayments preview endpoint. It creates only a pending preview; payment-link creation still requires the existing digest-bound owner approval. Money OS does not create a payment link, charge a customer, issue refunds, or alter payout destinations.
+- Configure Stripe webhook subscriptions for `payment_intent.succeeded` and `charge.refunded` (plus the existing checkout/invoice events) and apply `migrations/20261130_sales_processing.sql`. Sandbox events are deliberately excluded from realized revenue.
+- Production `/ready` fails closed unless auth, a persistent writable volume, the worker, enabled credentialed discovery sources, Python bridge, DreamPayments ledger tables, and at least one currently reviewed free-resource record are available. Live travel supplier adapters remain an explicit blocker; caller-supplied travel quotes are labeled estimates only.
+
+### API routes
+
+- `GET /health`: liveness only.
+- `GET /ready`: production readiness and blocker report.
+- `GET /api/opportunities`, `GET /api/opportunities/evaluated`: discovered and evidence-evaluated records.
+- `GET /api/roles`: earning-role taxonomy; not a job board.
+- `GET /api/resources`: currently reviewed resource feed filtered by server-configured eligibility.
+- `POST /api/run`: run authorized discovery and resource refresh.
+- `POST /api/opportunities/evaluate`: evidence evaluation and persistence, with settled receipts read from DreamPayments.
+- `POST /api/opportunities/:ideaId/sales-preview`: create a pending, owner-reviewable DreamPayments sales packet.
+- `POST /api/travel/compare`: compare caller-supplied estimates; does not fetch live fares.
+- `POST /api/travel/proposals`: calculate a draft package; never books or charges.
+
+### Production environment
+
+See `money_os/backend/.env.example`. Never commit secrets. Production requires `MONEY_OS_API_TOKEN`, a persistent volume, `MONEY_OS_WORKER_ENABLED=true`, `DATABASE_URL`, approved source credentials, and the DreamPayments owner billing token/base URL for sale previews. Do not mark the service production-ready while `/ready` reports blockers.
