@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.civic_opportunity_sources.v1",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "last_curated": "2026-12-16",
   "sources": [
     {
@@ -660,6 +660,38 @@
       "url": "https://wilawlibrary.gov/topics/assist.php",
       "purpose": "Wisconsin legal-assistance and legal-research resource directory, including civil legal aid and public legal-information resources; provider eligibility and availability must be checked.",
       "state_code": "WI",
+      "authoritative": true
+    },
+    {
+      "source_id": "sec-regulation-crowdfunding",
+      "lane": "grants_and_funding",
+      "title": "SEC Regulation Crowdfunding Issuer Guidance",
+      "url": "https://www.sec.gov/resources-small-businesses/exempt-offerings/regulation-crowdfunding",
+      "purpose": "Official issuer guidance for securities crowdfunding, including registered-intermediary, disclosure, investor-limit and resale requirements; this is securities law information, not an offering or approval.",
+      "authoritative": true
+    },
+    {
+      "source_id": "investor-gov-professional-check",
+      "lane": "credit",
+      "title": "Investor.gov Check an Investment Professional",
+      "url": "https://www.investor.gov/introduction-investing/getting-started/working-investment-professional/check-out-your-investment-professional",
+      "purpose": "SEC investor tool for checking adviser/broker registration and disciplinary background; verify professionals before sharing money or sensitive information.",
+      "authoritative": true
+    },
+    {
+      "source_id": "finra-brokercheck",
+      "lane": "credit",
+      "title": "FINRA BrokerCheck",
+      "url": "https://brokercheck.finra.org/",
+      "purpose": "Free FINRA broker and brokerage-firm registration, employment and disciplinary-history lookup; not a guarantee of investment quality or safety.",
+      "authoritative": true
+    },
+    {
+      "source_id": "sec-adviser-iapd",
+      "lane": "credit",
+      "title": "SEC Investment Adviser Public Disclosure",
+      "url": "https://adviserinfo.sec.gov/",
+      "purpose": "Official SEC/state investment-adviser firm and professional registration and disclosure lookup; registration is not an endorsement.",
       "authoritative": true
     }
   ]
