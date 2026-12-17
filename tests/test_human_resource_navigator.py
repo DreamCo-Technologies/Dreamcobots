@@ -1,0 +1,98 @@
+from pathlib import Path
+
+import pytest
+
+from buddy.resources.human_resource_navigator import (
+    discover_resources,
+    load_211_adapters,
+    load_source_catalog,
+)
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_canonical_registry_loads_unique_https_sources():
+    rows = load_source_catalog(
+        ROOT / "config/watchtower/civic-opportunity-sources.json"
+    )
+    assert len(rows) >= 15
+    assert len({row["source_id"] for row in rows}) == len(rows)
+    assert all(row["url"].startswith("https://") for row in rows)
+
+
+def test_wisconsin_workforce_search_is_scoped_and_not_live_claim():
+    result = discover_resources(
+        need="employment",
+        state_code="WI",
+    )
+    assert result["matched_sources"]
+    assert all(
+        row.get("state_code") in (None, "WI")
+        for row in result["matched_sources"]
+    )
+    assert result["no_application_submitted"] is True
+    assert result["coverage_claim"].startswith("curated leads only")
+
+
+def test_bad_inputs_rejected():
+    with pytest.raises(ValueError):
+        discover_resources(need="x")
+    with pytest.raises(ValueError):
+        discover_resources(need="housing", state_code="Wisconsin")
+    with pytest.raises(ValueError):
+        discover_resources(need="housing", limit=101)
+
+
+def test_natural_language_rent_request_routes_to_housing_sources():
+    result = discover_resources(
+        need="I need help paying rent",
+        state_code="WI",
+    )
+    assert result["matched_sources"]
+    assert all(
+        row["lane"] in {
+            "public_benefits",
+            "community_support",
+            "housing_finance",
+        }
+        for row in result["matched_sources"]
+    )
+
+
+def test_211_adapter_registry_exposes_handoffs_without_claiming_live_coverage():
+    adapters = load_211_adapters()
+    by_id = {adapter["id"]: adapter for adapter in adapters}
+    assert "united_way_211" in by_id
+    assert "211_local_operator_catalogs" in by_id
+    assert by_id["211_local_operator_catalogs"]["runtime_state"] == (
+        "coverage_and_adapter_verification_required"
+    )
+
+
+def test_resource_search_returns_211_handoff_and_jurisdiction_context():
+    result = discover_resources(
+        need="I need help paying rent",
+        state_code="WI",
+        jurisdiction_label="Janesville, Rock County, Wisconsin",
+    )
+    adapter_ids = {adapter["id"] for adapter in result["discovery_adapters"]}
+    assert "united_way_211" in adapter_ids
+    assert "211_local_operator_catalogs" in adapter_ids
+    assert result["jurisdiction_label"] == "Janesville, Rock County, Wisconsin"
+    assert result["local_211_handoff_required"] is True
+    assert result["international_coverage_status"] == "not_established"
+    assert result["coverage_scope"].startswith("US-first")
+
+
+def test_janesville_jurisdiction_includes_city_and_parent_county_sources():
+    result = discover_resources(
+        need="housing",
+        state_code="WI",
+        jurisdiction_id="US-WI-ROCK-JANESVILLE",
+        jurisdiction_label="Janesville, Rock County, Wisconsin",
+    )
+    source_ids = {row["source_id"] for row in result["matched_sources"]}
+    assert "wi-janesville-service-directory" in source_ids
+    assert "wi-211-rock" in source_ids
+    assert "wi-rock-dhs-resources" in source_ids
