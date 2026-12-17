@@ -54,7 +54,8 @@ def evaluate_foundry_truth(repo_root: Path, max_heartbeat_age_sec: float = 300.0
     ): raise ValueError("model_ids must be the exact unique canonical fleet registry")
     root = Path(repo_root).resolve()
     fingerprint = os.environ.get("BUDDY_FOUNDRY_WORKER_PUBLIC_KEY_SHA256", "")
-    if not HEX.fullmatch(fingerprint): raise PermissionError("trusted Foundry worker key fingerprint is not configured")
+    evaluator_fingerprint = os.environ.get("BUDDY_FOUNDRY_EVALUATOR_PUBLIC_KEY_SHA256", "")
+    if not HEX.fullmatch(fingerprint) or not HEX.fullmatch(evaluator_fingerprint): raise PermissionError("trusted worker and independent evaluator key fingerprints must be configured")
     now_utc = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     reasons: list[str] = []; host = None; age = None; heartbeat_ok = False
     try:
@@ -96,7 +97,7 @@ def evaluate_foundry_truth(repo_root: Path, max_heartbeat_age_sec: float = 300.0
         if checkpoint_ok:
             try:
                 ev = _signed(root, base + "/eval_receipt.json", base + "/eval_receipt.sig",
-                             base + "/evaluator_public_key.pem", fingerprint)
+                             base + "/evaluator_public_key.pem", evaluator_fingerprint)
                 if ev.get("schema") != SCHEMA or ev.get("model_id") != model_id or ev.get("evaluated_checkpoint_sha256") != digest: raise ValueError("evaluation does not bind to verified checkpoint")
                 if ev.get("independent_holdout_verified") is not True or ev.get("passed_holdout_gate") is not True: raise ValueError("independent private holdout gate did not pass")
                 if not HEX.fullmatch(str(ev.get("holdout_sha256", ""))): raise ValueError("private holdout hash missing")
@@ -105,10 +106,10 @@ def evaluate_foundry_truth(repo_root: Path, max_heartbeat_age_sec: float = 300.0
                 eval_ok = True; trained_count += 1
             except (OSError, ValueError, TypeError, KeyError, PermissionError) as exc:
                 model_reasons.append("evaluation_proof_invalid:" + str(exc))
-        models.append(ModelTruth(model_id, bool(heartbeat_ok and checkpoint_ok), bool(checkpoint_ok and eval_ok),
+        models.append(ModelTruth(model_id, bool(heartbeat_ok and checkpoint_ok and eval_ok), bool(checkpoint_ok and eval_ok),
                                  digest if checkpoint_ok else None, tuple(model_reasons)))
     if checkpoint_count == 0: reasons.append("zero_verified_weight_checkpoints")
     if trained_count == 0: reasons.append("zero_independently_evaluated_models")
-    return FleetLivenessVerdict(bool(heartbeat_ok and checkpoint_count), host if heartbeat_ok else None,
+    return FleetLivenessVerdict(bool(heartbeat_ok and trained_count > 0), host if heartbeat_ok else None,
         round(age, 2) if age is not None else None, checkpoint_count, trained_count,
         fleet_target, reasons, tuple(models))
