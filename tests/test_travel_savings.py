@@ -11,12 +11,14 @@ NOW = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
 
 def quote(quote_id, base, **overrides):
     value = {
-        "quote_id": quote_id, "comparison_key": "route-abc-2027-03-10-family4", "supplier": "Example Travel", "supplier_url": "https://travel.example/quote",
+        "quote_id": quote_id, "comparison_key": "route-abc-2027-03-10-family4",
+        "trip_constraints": {"origin": "JFK", "destination": "MCO", "departure_date": "2027-03-10", "service_scope": "flight", "cabin_class": "economy", "traveler_count": 4}, "supplier": "Example Travel", "supplier_url": "https://travel.example/quote",
         "retrieved_at": "2026-12-17T11:00:00Z", "currency": "USD",
         "costs": {
             "base_fare": base, "taxes": 50, "baggage": 0, "seat_selection": 0,
             "resort_destination_fees": 0, "local_transit": 0, "fx_spread": 0,
-            "booking_fees": 0, "mandatory_addons": 0,
+            "booking_fees": 0, "mandatory_addons": 0, "airport_transfers": 0, "parking": 0,
+            "foreign_transaction_fees": 0, "travel_insurance": 0, "visa_entry_costs": 0,
         },
     }
     value.update(overrides)
@@ -29,7 +31,8 @@ def package(**overrides):
         "target_persona": "Family of four",
         "season_window": "Spring shoulder season",
         "base_cost_estimate_usd": 1000,
-        "markup_or_fee_model": {"type": "fixed_fee", "amount_usd": 150, "payment_fee_pct": 3, "payment_fee_fixed_usd": 0.30},
+        "markup_or_fee_model": {"type": "fixed_fee", "amount_usd": 150, "payment_fee_pct": 3, "payment_fee_fixed_usd": 0.30, "platform_fee_pct": 0, "platform_fee_fixed_usd": 0, "refund_reserve_pct": 0, "fulfillment_cost_usd": 0},
+        "base_cost_estimate_includes": ["guide production", "research", "map creation"],
         "supplier_links": ["https://supplier.example/booking"],
         "cancellation_policy": "Supplier cancellation terms apply; confirm before purchase.",
         "disclosures": ["Affiliate relationships disclosed where applicable."],
@@ -70,7 +73,7 @@ class TravelSavingsTests(unittest.TestCase):
         self.assertEqual(insufficient["status"], "insufficient_comparable_quotes")
 
     def test_different_trip_constraints_are_never_compared_as_savings(self):
-        second = quote("q2", 600, comparison_key="different-route-or-date")
+        second = quote("q2", 600, comparison_key="different-route-or-date", trip_constraints={"origin": "ORD", "destination": "MCO", "departure_date": "2027-03-10", "service_scope": "flight", "cabin_class": "economy", "traveler_count": 4})
         result = compare_travel_quotes([quote("q1", 500), second], now=NOW)
         self.assertEqual(result["status"], "incomparable_trip_constraints")
         self.assertIsNone(result["savings_usd"])
