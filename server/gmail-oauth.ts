@@ -644,7 +644,14 @@ export async function getGmailAccessTokenForWorker(ownerId: string): Promise<str
     signal: AbortSignal.timeout(15_000),
   });
   const tokens = await response.json().catch(() => ({})) as TokenResponse;
-  if (!response.ok || !tokens.access_token || tokens.token_type?.toLowerCase() !== "bearer") throw new Error("Gmail access-token refresh failed");
+  if (!response.ok || !tokens.access_token || tokens.token_type?.toLowerCase() !== "bearer") {
+    if (tokens.error === "invalid_grant" || tokens.error === "unauthorized_client") {
+      await withOwner(ownerId, async (client) => {
+        await client.query("UPDATE gmail_connections SET status='reauth_required', updated_at=NOW() WHERE owner_id=$1", [safeOwnerId(ownerId)]);
+      });
+    }
+    throw new Error("Gmail access-token refresh failed");
+  }
   return tokens.access_token;
 }
 
