@@ -85,7 +85,7 @@
       const card = node("article", undefined, "bis-card");
       const top = append(card, "div", undefined, "bis-card-top");
       append(top, "h3", item.name);
-      append(top, "span", "Not verified", "bis-pill pending");
+      append(top, "span", "Evidence: " + item.evidence_status.replaceAll("_", " "), "bis-pill pending");
       append(card, "p", item.description);
       append(card, "span", item.collection === "business_first" ? "Business-first · " + item.category : "Revolutionary · " + item.category, "bis-pill");
       const button = append(card, "button", state.selectedId === item.id ? "Selected" : "Inspect mode");
@@ -106,7 +106,7 @@
     append(detail, "span", item.collection === "business_first" ? "BUSINESS-FIRST MODE" : "REVOLUTIONARY MODE", "bis-eyebrow");
     append(detail, "h2", item.name);
     append(detail, "p", item.description);
-    append(detail, "span", "Catalogued · integration and runtime evidence not verified", "bis-pill pending");
+    append(detail, "span", "Lifecycle: " + item.lifecycle_status.replaceAll("_", " ") + " · evidence: " + item.evidence_status.replaceAll("_", " "), "bis-pill pending");
     append(detail, "h3", "Capability contract");
     append(detail, "p", "Capability ID: " + item.capability_id);
     append(detail, "p", "Lifecycle: " + item.lifecycle_status + " · Evidence: " + item.evidence_status);
@@ -120,7 +120,8 @@
     append(safety, "strong", "Safety and authorization");
     append(safety, "p", item.safety);
     const form = append(detail, "form", undefined, "bis-brief");
-    append(form, "label", "What do you want Buddy to help accomplish?");
+    const objectiveLabel = append(form, "label", "What do you want Buddy to help accomplish?");
+    objectiveLabel.htmlFor = "bis-objective";
     const objective = append(form, "textarea");
     objective.id = "bis-objective";
     objective.required = true;
