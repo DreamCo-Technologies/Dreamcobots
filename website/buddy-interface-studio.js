@@ -13,6 +13,7 @@
   const contextFilter = document.getElementById('buddy-interface-context');
   const grid = document.getElementById('buddy-interface-grid');
   const activeLabel = document.getElementById('buddy-interface-active');
+  const provenanceBadge = document.getElementById('buddy-interface-provenance');
   const status = document.getElementById('buddy-interface-status');
   const resetButton = document.getElementById('buddy-interface-reset');
   let manifest = null;
@@ -39,9 +40,13 @@
     document.body.dataset.buddyCollection = item.collection;
     setTheme(item.theme);
     if (activeLabel) activeLabel.textContent = item.name;
+    if (provenanceBadge) {
+      provenanceBadge.hidden = !item.consentRequired;
+      provenanceBadge.textContent = item.consentRequired ? 'AI Voice / Likeness Simulation · locked pending consent' : '';
+    }
     if (status) {
       status.textContent = item.consentRequired
-        ? 'Visual preview only. This style requires a signed consent record, approved profile, provenance badge, and connected media runtime before likeness features can be enabled.'
+        ? 'Visual preview only. This style requires signed consent or estate/next-of-kin authorization if deceased, an approved profile, a visible provenance badge, and a connected media runtime before likeness features can be enabled.'
         : item.requiredAdapters.length
           ? 'Visual preview only. ' + item.requiredAdapters.join(', ') + ' must be connected and permissioned before those inputs can run.'
           : 'View applied. Your current conversation remains in place. This preset changes presentation only; it does not claim unavailable tools or model connections.';
