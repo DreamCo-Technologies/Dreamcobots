@@ -151,11 +151,18 @@ app.get('/ready', async (_req, res) => {
     stripeWebhook = await checkStripeWebhookReadiness();
     if (!stripeWebhook.ready) blockers.push(stripeWebhook.reason || 'Stripe payment/refund webhook configuration is not ready');
   }
-  let sourceReadiness = { enabled: 0, credentialed: 0, valid: false };
+  let sourceReadiness = { enabled: 0, credentialed: 0, valid: false, market_lanes: {} };
   try {
     const config = JSON.parse(await readFile(resolve(process.env.MONEY_OS_SOURCES_PATH || join(REPO_ROOT, 'money_os/config/opportunity_sources.runtime.json')), 'utf8'));
     const enabled = Array.isArray(config.sources) ? config.sources.filter(source => source.enabled === true) : [];
     sourceReadiness.enabled = enabled.length;
+    sourceReadiness.market_lanes = {
+      grants: enabled.some(source => source.type === 'grants_gov'),
+      employment: enabled.some(source => source.type === 'usajobs'),
+      public_contracts: enabled.some(source => source.type === 'sam_gov'),
+      creator_opportunities: enabled.some(source => source.type === 'youtube_channel'),
+      custom_leads: enabled.some(source => ['rss', 'json'].includes(source.type))
+    };
     sourceReadiness.credentialed = enabled.filter(source => {
       if (source.type === 'sam_gov') return Boolean(process.env[source.api_key_env || 'SAM_GOV_API_KEY']);
       if (source.type === 'usajobs') return Boolean(process.env[source.api_key_env || 'USAJOBS_API_KEY'] && process.env[source.email_env || 'USAJOBS_USER_AGENT']);
@@ -165,6 +172,7 @@ app.get('/ready', async (_req, res) => {
     sourceReadiness.valid = enabled.length > 0 && sourceReadiness.credentialed === enabled.length;
   } catch { sourceReadiness.valid = false; }
   if (process.env.NODE_ENV === 'production' && !sourceReadiness.valid) blockers.push('No fully credentialed approved live opportunity source is enabled');
+  if (process.env.NODE_ENV === 'production' && !sourceReadiness.market_lanes.employment && !sourceReadiness.market_lanes.custom_leads) blockers.push('No live employer-job or approved paid-work lead source is configured');
   let resourceReadiness = { verified: 0, commercial_eligible: 0 };
   try {
     const resourceStore = JSON.parse(await readFile(join(DATA_DIR, 'free_resources.json'), 'utf8'));
