@@ -10,8 +10,8 @@
   ],
   "maximum_steps": [
     "machine-readable engineering scan catalog validation",
-    "daily GitHub branches/PRs/issues/Actions metadata scan",
-    "legacy recovery inventory",
+    "hourly PR/issue/exact-head-check reconciliation",
+    "daily all-branch health inventory",
     "legacy capability merge proposals",
     "legacy promotion backlog",
     "unified bot system",
@@ -87,7 +87,8 @@
   "truth_rule": "Running everything creates evidence; it does not make failing or untested systems pass. Always-on operation means supervised recurring/restartable execution with explicit cost and safety controls.",
   "daily_steps": [
     "engineering_scan_catalog",
-    "daily_engineering_scan",
+    "daily_reconciliation",
+    "branch_health_inventory",
     "bot_accounting",
     "connection_truth",
     "repository_connections",
