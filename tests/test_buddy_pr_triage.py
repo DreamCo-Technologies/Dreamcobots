@@ -151,8 +151,8 @@ def test_missing_or_unconfirmed_mergeability_is_blocked():
 
 def test_workflow_run_successes_do_not_leave_the_workflow_with_zero_jobs():
     workflow = Path(".github/workflows/buddy-pr-read-only-triage.yml").read_text(encoding="utf-8")
-    triage_start = workflow.index("\\n  triage:\\n")
-    steps_start = workflow.index("\\n    steps:\\n", triage_start)
+    triage_start = workflow.index("  triage:")
+    steps_start = workflow.index("    steps:", triage_start)
     job_header = workflow[triage_start:steps_start]
     assert "if: github.repository == 'DreamCo-Technologies/Dreamcobots'" in job_header
     assert "workflow_run.conclusion" not in job_header
