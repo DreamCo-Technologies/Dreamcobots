@@ -46,7 +46,8 @@ Start with [the seven-volume knowledge hub](docs/volumes/README.md). Use the ded
 | Signed event verifier and 120-target rollup | buddy/learning/daily_distillation_measurements.py |
 | Event inbox | buddy/learning/daily_distillation_events.json |
 | 65 + 55 model registries | config/model-fleet-120-registry.json, config/domain-55-training-registry.json |
-| 45,038,208-parameter architecture | docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md |
+| Legacy 45,038,208-parameter proposal (noncanonical fixture; training blocked) | docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md, config/model-architecture-decision.json |
+| User-specified canonical MasterBot topology and 54,342,144-vs-45,038,208 conflict | config/model-architecture-decision.json, tests/test_masterbot_architecture_contract.py |
 | Bootcamp task router | buddy/bootcamp/task_learning_router.py |
 | Canonical MasterBot missions | config/masterbot-65-mission-contracts.json |
 | Domain learning paths and crosswalk | config/buddy-division-masterbot-learning-paths.json, config/generated/masterbot-55-domain-crosswalk.json |
