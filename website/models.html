@@ -106,6 +106,7 @@
       <label for="model-route-strategy">Routing strategy
         <select id="model-route-strategy">
           <option value="auto">Automatic quality + efficiency</option>
+          <option value="open_source">Verified open-source only</option>
           <option value="open_weight">Open-weight / self-host first</option>
           <option value="frontier">Frontier models</option>
           <option value="buddy">Buddy custom intelligence</option>
@@ -115,6 +116,12 @@
       </label>
       <label for="model-route-providers">Preferred providers (optional, comma-separated)
         <input id="model-route-providers" type="text" maxlength="500" placeholder="Ollama, Mistral, DeepSeek, OpenAI" />
+      </label>
+      <label for="model-route-min-quality">Minimum verified quality floor
+        <input id="model-route-min-quality" type="number" min="0" max="1" step="0.01" value="0.85" />
+      </label>
+      <label for="model-route-max-cost">Maximum paid cost per request (USD; 0 = no paid spend)
+        <input id="model-route-max-cost" type="number" min="0" max="100" step="0.01" value="0" />
       </label>
       <label for="model-route-custom-model">Exact custom model name / ID (optional)
         <input id="model-route-custom-model" type="text" maxlength="180" placeholder="Must match a catalogued model exactly" />
