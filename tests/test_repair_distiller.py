@@ -24,11 +24,17 @@ def _kwargs(path: Path) -> dict:
 def test_distills_only_verified_nonempty_test_runs(tmp_path: Path) -> None:
     output = tmp_path / "lessons.jsonl"
     record = distill_verified_repair(**_kwargs(output))
+    persisted = output.read_text(encoding="utf-8")
+    assert record["schema_version"] == 2
     assert record["verification"]["collected_tests"] == 17
-    assert record["training_status"] == "VERIFIED_REPAIR_CANDIDATE_NOT_YET_TRAINED"
+    assert record["training_status"] == "VERIFIED_REPAIR_METADATA_NOT_YET_TRAINED"
     assert record["rights_status"] == "REVIEW_REQUIRED_BEFORE_MODEL_TRAINING"
     assert len(record["provenance"]["patch_sha256"]) == 64
-    assert len(output.read_text(encoding="utf-8").splitlines()) == 1
+    assert record["data_handling"]["raw_failure_trace_persisted"] is False
+    assert record["data_handling"]["raw_patch_persisted"] is False
+    assert "AssertionError: expected 2, got 1" not in persisted
+    assert "return 2" not in persisted
+    assert len(persisted.splitlines()) == 1
 
 
 @pytest.mark.parametrize(
@@ -43,23 +49,18 @@ def test_rejects_unverified_or_incomplete_lessons(tmp_path: Path, field: str, va
         distill_verified_repair(**values)
 
 
-def test_rejects_secret_bearing_training_sample(tmp_path: Path) -> None:
+def test_sensitive_inputs_are_hashed_but_never_persisted(tmp_path: Path) -> None:
     values = _kwargs(tmp_path / "lessons.jsonl")
     values["failure_traceback"] = "API_KEY=super-secret-value"
-    with pytest.raises(ValueError, match="secret"):
-        distill_verified_repair(**values)
+    values["verified_patch"] = "token = 'ghp_abcdefghijklmnopqrstuvwxyz0123456789'"
+    record = distill_verified_repair(**values)
+    persisted = values["output_path"].read_text(encoding="utf-8")
+    assert "super-secret-value" not in persisted
+    assert "ghp_abcdefghijklmnopqrstuvwxyz0123456789" not in persisted
+    assert record["data_handling"]["raw_patch_persisted"] is False
+    assert record["provenance"]["trace_sha256"]
+    assert record["provenance"]["patch_sha256"]
 
-
-
-def test_rejects_multiline_private_key_and_fine_grained_github_token(tmp_path: Path) -> None:
-    for secret in (
-        "-----BEGIN PRIVATE KEY-----\nFAKE-PRIVATE-KEY-MATERIAL\n-----END PRIVATE KEY-----",
-        "github_pat_abcdefghijklmnopqrstuvwxyz0123456789",
-    ):
-        values = _kwargs(tmp_path / "lessons.jsonl")
-        values["failure_traceback"] = secret
-        with pytest.raises(ValueError, match="secret"):
-            distill_verified_repair(**values)
 
 def test_rejects_truncated_patch_evidence(tmp_path: Path) -> None:
     values = _kwargs(tmp_path / "lessons.jsonl")
