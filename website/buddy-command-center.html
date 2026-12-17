@@ -7,6 +7,15 @@
 <body><div id="nav-placeholder"></div><script src="nav.js"></script><main class="actions-shell">
 <header class="actions-header"><div><p class="actions-kicker">Local-first DreamCo</p><h1>Buddy Command Center</h1><p>Owner workspace: repositories, bot specifications, approvals, evidence and releases. Private administration requires authenticated backend controls.</p><p>Build, test, benchmark and inspect Buddy from your own dashboard. The browser UI does not require a paid AI provider and never pretends that a local simulation executed a real command.</p></div><div class="actions-header-links"><a class="btn btn-outline" href="actions.html">Actions Control Tower</a><a class="btn btn-outline" href="test-center.html">Benchmark Center</a><a class="btn btn-outline" href="control-tower.html">GitHub Control Tower</a></div></header>
 <div class="cc-note"><strong>Local-first boundary:</strong> this dashboard is an orchestration and test surface. Real code execution happens only through an explicitly configured local runner. No API key is embedded here, and no paid cloud call is required for the planning, task decomposition, benchmark registry, or evidence journal.</div>
+<section class="cc-panel" style="margin-top:16px" aria-labelledby="cc-gmail-heading">
+  <p class="actions-kicker">Connected inbox · owner-controlled</p>
+  <h2 id="cc-gmail-heading">Gmail productivity connection</h2>
+  <p>Connect a Gmail mailbox for Buddy's productivity workflows. Message content is sent to the configured analyzer endpoint after explicit consent (local Ollama by default; a cloud endpoint receives the content if configured). It is not ingested into Buddy's own training datasets. Review any third-party analyzer's data-use and retention terms. Raw bodies and attachments are not written to Buddy's database or engineering-learning ledger.</p>
+  <div class="cc-note"><strong>Read-only launch boundary:</strong> This connection requests only <code>gmail.readonly</code>. Draft creation, labels, archive, delete, and send are disabled. Google documents that <code>gmail.compose</code> and <code>gmail.modify</code> can send email; Buddy will not request those broader scopes until a separate approval-gated workflow is implemented and verified.</div>
+  <div class="cc-controls"><label><input id="gmail-content-consent" type="checkbox"> I authorize Buddy to read and process Gmail message content for productivity and send it to the configured analyzer; it must not enter Buddy's training datasets.</label></div>
+  <div class="cc-controls"><button class="btn btn-primary" id="gmail-connect">Connect Gmail</button><button class="btn btn-outline" id="gmail-disconnect" disabled>Disconnect Gmail</button><button class="btn btn-outline" id="gmail-refresh">Refresh status</button></div>
+  <p id="gmail-connection-status" class="cc-status" aria-live="polite">Checking Gmail connection…</p>
+</section>
 <section aria-labelledby="cc-inventory-heading"><p class="actions-kicker">Generated repository truth</p><h2 id="cc-inventory-heading">Generated Command Center index</h2><div class="cc-metrics" id="cc-metrics"><article class="cc-metric"><strong>—</strong><span>Loading generated data</span></article></div><p id="cc-data-status" class="cc-status">Loading deterministic data from this deployed revision…</p></section>
 <section class="cc-panel" style="margin-top:16px" aria-labelledby="cc-explorer-heading">
   <p class="actions-kicker">DreamCo data library</p><h2 id="cc-explorer-heading">Universal Data Explorer</h2>
@@ -105,6 +114,14 @@
   </div>
   <h3>Your saved buy boxes</h3>
   <pre id="re-buyer-list" class="cc-log" aria-live="polite">No buyer records loaded.</pre>
+</section>
+<section class="cc-panel" style="margin-top:16px" aria-labelledby="cc-gmail-triage-heading">
+  <p class="actions-kicker">Minimized inbox intelligence</p>
+  <h2 id="cc-gmail-triage-heading">Buddy Gmail triage results</h2>
+  <p>Summaries and extracted action items only. This view does not display or retain full message bodies or attachments. No drafts are sent and no messages are archived, deleted, or marked read by the background worker.</p>
+  <div class="cc-controls"><button class="btn btn-outline" id="gmail-triage-refresh">Refresh inbox summaries</button></div>
+  <p id="gmail-triage-status" class="cc-status" aria-live="polite">Sign in and connect Gmail to load minimized triage results.</p>
+  <pre id="gmail-triage-results" class="cc-log" aria-live="polite">No triage results loaded.</pre>
 </section>
 <section class="cc-panel" style="margin-top:16px"><p class="actions-kicker">Evidence Journal</p><h2>What Buddy actually did</h2><div id="cc-log" class="cc-log">Command Center initialized.\nNo execution has been claimed.\n</div></section>
 <section class="cc-grid" style="margin-top:16px"><div class="cc-panel"><p class="actions-kicker">Sandbox Contract</p><h2>Test harness</h2><p>Use this area to prepare reproducible inputs and expected outcomes. A local runner can consume the contract later without changing the dashboard.</p><textarea id="cc-contract" class="cc-code">{

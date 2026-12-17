@@ -662,6 +662,135 @@
     }
   });
 
+
+  async function refreshGmailConnection() {
+    const status = $("gmail-connection-status");
+    const disconnect = $("gmail-disconnect");
+    status.textContent = "Checking Gmail connection…";
+    status.className = "cc-status";
+    try {
+      const response = await fetch("/api/integrations/gmail/connection", { credentials: "same-origin", cache: "no-store" });
+      const result = await response.json().catch(() => ({}));
+      if (response.status === 401) throw new Error("Sign in with your Buddy account before connecting Gmail.");
+      if (!response.ok) throw new Error(result.error || "Gmail status is unavailable.");
+      const connection = result.connection;
+      if (!connection) {
+        status.textContent = "No Gmail mailbox is connected. Explicit content consent is required.";
+        status.className = "cc-status";
+        disconnect.disabled = true;
+      } else if (!result.connected) {
+        status.textContent = "Gmail reauthorization required for " + connection.email + ". Connect again to restore read-only access.";
+        status.className = "cc-status warn";
+        disconnect.disabled = false;
+      } else {
+        status.textContent = "Connected: " + connection.email +
+          " · content consent: " + Boolean(connection.contentConsent) +
+          " · draft permission: " + Boolean(connection.draftConsent) +
+          " · label permission: " + Boolean(connection.labelsConsent) +
+          " · provider send-capable scope: " + Boolean(result.providerScopeCanSend) +
+          " · read-only mode: " + !Boolean(result.providerScopeCanSend) + ".";
+        status.className = "cc-status good";
+        disconnect.disabled = false;
+        $("gmail-content-consent").checked = Boolean(connection.contentConsent);
+        // The live integration is intentionally read-only until the approval-gated write path ships.
+      }
+    } catch (error) {
+      status.textContent = error.message;
+      status.className = "cc-status warn";
+      disconnect.disabled = true;
+    }
+  }
+
+  $("gmail-connect").addEventListener("click", async () => {
+    const status = $("gmail-connection-status");
+    status.className = "cc-status";
+    if (!$("gmail-content-consent").checked) {
+      status.textContent = "Check the explicit content-consent box before connecting.";
+      status.className = "cc-status warn";
+      return;
+    }
+    status.textContent = "Preparing secure Google authorization…";
+    try {
+      const response = await fetch("/api/integrations/gmail/oauth/start", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contentConsent: true,
+          draftConsent: false,
+          labelsConsent: false
+        })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (response.status === 401) throw new Error("Sign in before connecting Gmail.");
+      if (!response.ok || typeof result.authorizationUrl !== "string") throw new Error(result.error || "Gmail authorization could not be started.");
+      status.textContent = "Redirecting to Google. Review the exact permissions on Google's consent screen.";
+      window.location.assign(result.authorizationUrl);
+    } catch (error) {
+      status.textContent = error.message;
+      status.className = "cc-status warn";
+    }
+  });
+
+  $("gmail-disconnect").addEventListener("click", async () => {
+    const status = $("gmail-connection-status");
+    if (!window.confirm("Disconnect Gmail and delete Buddy's stored refresh token and pending notifications?")) return;
+    status.textContent = "Disconnecting Gmail…";
+    try {
+      const response = await fetch("/api/integrations/gmail/connection", {
+        method: "DELETE", credentials: "same-origin"
+      });
+      if (!response.ok && response.status !== 204) throw new Error("Gmail disconnection failed.");
+      status.textContent = "Gmail disconnected. Stored credentials and queued notifications were deleted.";
+      status.className = "cc-status good";
+      $("gmail-content-consent").checked = false;
+
+      $("gmail-disconnect").disabled = true;
+    } catch (error) {
+      status.textContent = error.message;
+      status.className = "cc-status warn";
+    }
+  });
+
+
+  async function loadGmailTriageResults() {
+    const status = $("gmail-triage-status");
+    const target = $("gmail-triage-results");
+    status.textContent = "Loading minimized Gmail summaries…";
+    status.className = "cc-status";
+    target.textContent = "Loading…";
+    try {
+      const response = await fetch("/api/integrations/gmail/triage", { credentials: "same-origin", cache: "no-store" });
+      const result = await response.json().catch(() => ({}));
+      if (response.status === 401) throw new Error("Sign in to view private Gmail triage results.");
+      if (!response.ok) throw new Error(result.error || "Gmail triage results are unavailable.");
+      const rows = Array.isArray(result.results) ? result.results : [];
+      target.textContent = rows.length ? rows.map((row) => [
+        "[" + new Date(row.created_at).toLocaleString() + "] " + row.intent,
+        "Thread: " + row.thread_id,
+        row.executive_summary,
+        "Action items: " + JSON.stringify(row.action_items || [])
+      ].join("\n")).join("\n\n--------------------\n\n") : "No triage results yet. The background Gmail worker may not be configured or may be waiting for a new message.";
+      status.textContent = "Loaded " + rows.length + " minimized triage result(s).";
+      status.className = "cc-status good";
+    } catch (error) {
+      target.textContent = "Private Gmail triage results are unavailable.";
+      status.textContent = error.message;
+      status.className = "cc-status warn";
+    }
+  }
+
+  $("gmail-triage-refresh").addEventListener("click", loadGmailTriageResults);
+
+  $("gmail-refresh").addEventListener("click", refreshGmailConnection);
+  if (new URLSearchParams(window.location.search).has("gmail")) {
+    const outcome = new URLSearchParams(window.location.search).get("gmail");
+    $("gmail-connection-status").textContent = outcome === "connected" ? "Google authorization completed. Checking saved mailbox state…" : "Gmail connection did not complete. Review backend configuration and retry.";
+    if (outcome === "connected") $("gmail-connection-status").className = "cc-status good";
+  }
+  refreshGmailConnection();
+  loadGmailTriageResults();
+
   renderCaps();
   loadCommandCenterData();
   loadSelectedCatalog();
