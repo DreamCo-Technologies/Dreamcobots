@@ -116,27 +116,56 @@ def build_snapshot(root: Path = ROOT, generated_at: str | None = None) -> dict[s
         kind = execution.get("kind")
         status = "wired"
         wired_to_run_everything = False
-        daily = bool(execution.get("daily", False))
+        included_in_daily_mode = False
+        scheduled = False
+        cadence = execution.get("cadence")
         if kind == "run_everything_step":
             target = execution.get("target")
             wired_to_run_everything = isinstance(target, str) and target in run_steps
             if not wired_to_run_everything:
                 status = "not_wired"
                 errors.append(f"{scan_id}: Run Everything step is missing: {target!r}")
-            if daily and target not in daily_steps:
+            if execution.get("daily") and target not in daily_steps:
                 status = "not_wired"
                 errors.append(f"{scan_id}: marked daily but absent from daily_steps: {target!r}")
+            included_in_daily_mode = bool(execution.get("daily") and wired_to_run_everything and target in daily_steps)
+        elif kind == "reusable_workflow":
+            target = execution.get("target")
+            job_id = execution.get("job_id")
+            modes = execution.get("modes", [])
+            try:
+                safe_source(root, target)
+                runner_workflow = safe_source(root, ".github/workflows/run-everything-now.yml")
+                runner_text = runner_workflow.read_text(encoding="utf-8")
+                uses_target = f"uses: ./{target}" in runner_text
+                job_declared = isinstance(job_id, str) and re.search(rf"(?m)^  {re.escape(job_id)}:", runner_text) is not None
+                wired_to_run_everything = uses_target and job_declared and isinstance(modes, list) and bool(modes)
+                if not wired_to_run_everything:
+                    status = "not_wired"
+                    errors.append(f"{scan_id}: reusable workflow/job is not connected to Run Everything")
+                if execution.get("daily") and "daily" not in modes:
+                    status = "not_wired"
+                    errors.append(f"{scan_id}: reusable workflow is marked daily but has no daily mode")
+                included_in_daily_mode = bool(wired_to_run_everything and "daily" in modes)
+            except (OSError, ValueError) as exc:
+                status = "invalid"
+                errors.append(f"{scan_id}: reusable workflow target: {exc}")
         elif kind == "workflow":
             target = execution.get("target")
             try:
-                safe_source(root, target)
+                workflow_path = safe_source(root, target)
+                workflow_text = workflow_path.read_text(encoding="utf-8")
+                scheduled = "schedule:" in workflow_text and "cron:" in workflow_text
+                if not scheduled:
+                    status = "invalid"
+                    errors.append(f"{scan_id}: workflow has no verified schedule trigger")
+                else:
+                    status = "scheduled"
             except (OSError, ValueError) as exc:
                 status = "invalid"
                 errors.append(f"{scan_id}: workflow target: {exc}")
-            daily = bool(execution.get("daily", False))
         elif kind == "external_connector":
             status = "external_dependency"
-            daily = False
             if not scan.get("blocker"):
                 errors.append(f"{scan_id}: external connector must document its blocker")
         else:
@@ -152,13 +181,16 @@ def build_snapshot(root: Path = ROOT, generated_at: str | None = None) -> dict[s
             "execution": execution,
             "status": status,
             "wired_to_run_everything": wired_to_run_everything,
-            "included_in_daily_mode": daily and wired_to_run_everything,
+            "included_in_daily_mode": included_in_daily_mode,
+            "scheduled": scheduled,
+            "cadence": cadence,
             "blocker": scan.get("blocker"),
         })
 
     external_count = sum(item["status"] == "external_dependency" for item in entries)
     wired_count = sum(item["wired_to_run_everything"] for item in entries)
     daily_count = sum(item["included_in_daily_mode"] for item in entries)
+    scheduled_count = sum(item["scheduled"] for item in entries)
     result = {
         "schema": "dreamco.engineering_scan_catalog_result.v1",
         "generated_at": generated_at or datetime.now(timezone.utc).isoformat(),
@@ -170,6 +202,7 @@ def build_snapshot(root: Path = ROOT, generated_at: str | None = None) -> dict[s
         "scan_count": len(entries),
         "wired_count": wired_count,
         "daily_count": daily_count,
+        "scheduled_count": scheduled_count,
         "external_dependency_count": external_count,
         "invalid_count": len(errors),
         "status": "invalid" if errors else ("valid_with_external_dependencies" if external_count else "valid"),
@@ -197,12 +230,13 @@ def write_outputs(root: Path, result: dict[str, Any]) -> None:
         f"- Scans: {result['scan_count']}",
         f"- Wired to Run Everything: {result['wired_count']}",
         f"- Included in daily mode: {result['daily_count']}",
+        f"- Existing scheduled workflows: {result['scheduled_count']}",
         f"- External dependencies: {result['external_dependency_count']}",
         f"- Invalid entries: {result['invalid_count']}",
         f"- Status: {result['status']}",
         "",
-        "| Scan | Domain | Execution | Run Everything | Daily | Status |",
-        "|---|---|---|---:|---:|---|",
+        "| Scan | Domain | Execution | Run Everything | Daily mode | Scheduled | Status |",
+        "|---|---|---|---:|---:|---:|---|",
     ]
     for item in result["entries"]:
         execution = item["execution"]
@@ -210,7 +244,7 @@ def write_outputs(root: Path, result: dict[str, Any]) -> None:
         lines.append(
             f"| {item['id']} | {item.get('domain') or ''} | {execution.get('kind')}:{target} | "
             f"{'yes' if item['wired_to_run_everything'] else 'no'} | "
-            f"{'yes' if item['included_in_daily_mode'] else 'no'} | {item['status']} |"
+            f"{'yes' if item['included_in_daily_mode'] else 'no'} | {'yes' if item['scheduled'] else 'no'} | {item['status']} |"
         )
     if result["errors"]:
         lines.extend(["", "## Catalog validation errors", ""])
