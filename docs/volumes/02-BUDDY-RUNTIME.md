@@ -92,6 +92,8 @@ The documented local CLI entry point is `python3 tools/buddy_cli.py local-start`
 | Local bridge vs remote automation | `tools/buddy_cli.py` and UI actions | Loopback-scoped safe operations do not imply arbitrary desktop control. |
 | Command Center status vs production evidence | Dashboard widgets and evidence ledger | UI is a presentation layer; source ledger and runtime receipts decide status. |
 | Hourly vs daily learning | continuous-learning-runner and buddy-trusted-daily-distillation | Preserve both workflows; daily extends hourly validation, does not replace it. |
+| Funding fit vs eligibility | Capital engine scores vs lender/agency decisions | Heuristic fit is educational ranking only; the lender or agency decides eligibility and approval. |
+| Resource adapter vs live service | 211 adapter registry vs verified local provider directory | Adapter metadata is a handoff path, not proof that a provider is connected, available or serving a specific ZIP/jurisdiction. |
 
 ## Current known continuation items
 
