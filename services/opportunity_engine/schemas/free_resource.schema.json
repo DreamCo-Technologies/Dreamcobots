@@ -8,6 +8,7 @@
     "title",
     "category",
     "official_url",
+    "provider_id",
     "official_domain",
     "value_type",
     "requires_credit_card",
@@ -53,12 +54,6 @@
     "official_domain": {
       "type": "string",
       "pattern": "^[a-zA-Z0-9.-]+$"
-    },
-    "verified_aggregator_domain": {
-      "type": [
-        "string",
-        "null"
-      ]
     },
     "value_type": {
       "enum": [
@@ -142,6 +137,18 @@
         "trusted_aggregator",
         "unverified"
       ]
+    },
+    "provider_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verified_aggregator_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri",
+      "pattern": "^https://"
     }
   }
 }
