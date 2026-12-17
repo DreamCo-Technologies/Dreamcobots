@@ -21,7 +21,8 @@
         "mlp_bias": false,
         "normalization": "rmsnorm",
         "final_norm": true,
-        "positional_embedding": "rotary_parameter_free"
+        "positional_embedding": "rotary_parameter_free",
+        "key_value_heads": 8
       },
       "derived_parameter_count": 45038208
     },
@@ -41,7 +42,8 @@
         "mlp_bias": false,
         "normalization": "rmsnorm",
         "final_norm": true,
-        "positional_embedding": "rotary_parameter_free"
+        "positional_embedding": "rotary_parameter_free",
+        "key_value_heads": 8
       },
       "derived_parameter_count": 54342144
     }
