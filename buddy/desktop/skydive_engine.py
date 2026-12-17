@@ -51,6 +51,7 @@ class BuddyDesktopEngine:
                  policy: Callable[[str, Mapping[str, Any]], str],
                  governed_engine: Any | None = None,
                  learning_database: str | None = None,
+                 learning_evidence_verifier: Callable[[Mapping[str, Any], Mapping[str, Any]], bool] | None = None,
                  deep_planner: Callable[[bytes, str], DesktopAction] | None = None,
                  local_planner_verifier: Callable[[Callable[[bytes, str], DesktopAction]], bool] | None = None,
                  max_frame_bytes: int = 12_000_000) -> None:
@@ -58,6 +59,7 @@ class BuddyDesktopEngine:
         self.policy = policy
         self.governed_engine = governed_engine
         self.learning_database = learning_database
+        self.learning_evidence_verifier = learning_evidence_verifier
         self.deep_planner = deep_planner
         self.local_planner_verifier = local_planner_verifier
         self.max_frame_bytes = max_frame_bytes
@@ -194,6 +196,14 @@ class BuddyDesktopEngine:
             return "not_recorded_consent_rights_or_privacy_gate"
         if context.get("reviewer_label") != "correct" or not context.get("independent_holdout_id"):
             return "not_recorded_independent_review_required"
+        if self.learning_evidence_verifier is None:
+            return "not_recorded_trusted_evidence_verifier_unavailable"
+        try:
+            evidence_verified = self.learning_evidence_verifier(context, result) is True
+        except Exception:
+            evidence_verified = False
+        if not evidence_verified:
+            return "not_recorded_trusted_evidence_verification_failed"
         from buddy.learning.engineering_action_trace import EngineeringActionTrace, record_trace
         receipt_sha = result.get("receipt_sha256") if isinstance(result, Mapping) else None
         receipt_signature = result.get("receipt_signature") if isinstance(result, Mapping) else None
