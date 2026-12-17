@@ -486,6 +486,17 @@ export function registerGmailOAuthRoutes(app: Express): void {
     }
   });
 
+  app.post("/api/internal/gmail/worker/heartbeat", workerLimit, async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "no-store");
+    if (!workerAuthorized(req)) return res.status(401).json({ error: "Worker authentication failed" });
+    try {
+      const renewed = await renewGmailPubSubLease(String(req.body?.eventId ?? ""), Number(req.body?.leaseSeconds ?? 180));
+      return res.json({ renewed });
+    } catch {
+      return res.status(400).json({ error: "Gmail event lease could not be renewed" });
+    }
+  });
+
   app.post("/api/internal/gmail/worker/complete", workerLimit, async (req: Request, res: Response) => {
     res.setHeader("Cache-Control", "no-store");
     if (!workerAuthorized(req)) return res.status(401).json({ error: "Worker authentication failed" });
@@ -637,6 +648,23 @@ export async function claimGmailPubSubEvents(limit = 20, leaseSeconds = 90): Pro
       [limit, leaseSeconds],
     );
     return result.rows;
+  });
+}
+
+export async function renewGmailPubSubLease(eventId: string, leaseSeconds = 180): Promise<boolean> {
+  if (!/^\\d{1,20}$/.test(eventId) || !Number.isInteger(leaseSeconds) || leaseSeconds < 30 || leaseSeconds > 900) {
+    throw new Error("invalid Gmail event heartbeat");
+  }
+  return withService("gmail_worker", async (client) => {
+    const result = await client.query(
+      "UPDATE gmail_pubsub_events SET lease_expires_at=NOW() + ($2::text || ' seconds')::interval WHERE id=$1::bigint AND status='leased' RETURNING owner_id",
+      [eventId, leaseSeconds],
+    );
+    if (result.rows[0]?.owner_id) await client.query(
+      "UPDATE gmail_connections SET sync_lease_expires_at=NOW() + ($2::text || ' seconds')::interval WHERE owner_id=$1",
+      [result.rows[0].owner_id, leaseSeconds],
+    );
+    return (result.rowCount ?? 0) === 1;
   });
 }
 
