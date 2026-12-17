@@ -461,9 +461,9 @@ export function writeDreamSearchIndex({ check = false } = {}) {
   };
   const outputs = [
     [GENERATED_PATH, stableJson(index)],
-    [WEBSITE_PATH, `window.DREAMCO_SEARCH_DATA=${JSON.stringify(index)};\\n`],
+    [WEBSITE_PATH, `window.DREAMCO_SEARCH_DATA=${JSON.stringify(index)};\n`],
     [MARKDOWN_GENERATED_PATH, stableJson(markdownIndex)],
-    [MARKDOWN_WEBSITE_PATH, `window.DREAMCO_MARKDOWN_DOCUMENTATION_DATA=${JSON.stringify(markdownIndex)};\\n`],
+    [MARKDOWN_WEBSITE_PATH, `window.DREAMCO_MARKDOWN_DOCUMENTATION_DATA=${JSON.stringify(markdownIndex)};\n`],
     [REPORT_PATH, report(index, markdownDocuments.length)],
   ] as const;
   if (check) {
