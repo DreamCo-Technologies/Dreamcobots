@@ -179,6 +179,16 @@ def validate_free_resource(resource: dict[str, Any]) -> list[str]:
         errors.append("shipping_cost_usd must be a non-negative number")
     if not isinstance(resource.get("auto_renews_paid"), bool):
         errors.append("auto_renews_paid must be explicit")
+    if not isinstance(resource.get("commercial_use_allowed"), bool):
+        errors.append("commercial_use_allowed must explicitly disclose commercial-use rights")
+    terms_url = _host(resource.get("terms_source_url"))
+    if terms_url is None or not expected_domain or not _same_domain(terms_url, expected_domain):
+        errors.append("terms_source_url must be on the reviewed provider domain")
+    if not isinstance(resource.get("terms_summary"), str) or not resource["terms_summary"].strip():
+        errors.append("terms_summary is required")
+    disclosures = resource.get("required_disclosures")
+    if not isinstance(disclosures, list) or any(not isinstance(x, str) or not x.strip() for x in disclosures):
+        errors.append("required_disclosures must be an explicit list")
     eligibility = resource.get("eligibility")
     if not isinstance(eligibility, list) or not eligibility or any(not isinstance(x, str) or not x.strip() for x in eligibility):
         errors.append("eligibility must contain explicit eligibility tags")
@@ -199,7 +209,7 @@ def validate_free_resource(resource: dict[str, Any]) -> list[str]:
     return errors
 
 
-def evaluate_free_resource(resource: dict[str, Any], *, user_eligibility_tags: Iterable[str], now: datetime | None = None, max_age_days: int = 7) -> dict[str, Any]:
+def evaluate_free_resource(resource: dict[str, Any], *, user_eligibility_tags: Iterable[str], now: datetime | None = None, max_age_days: int = 7, commercial_use_required: bool = False) -> dict[str, Any]:
     """Return a normalized resource with computed cost, freshness, and visibility.
 
     Caller-supplied status/is_truly_free/verified flags are never trusted.
@@ -215,7 +225,7 @@ def evaluate_free_resource(resource: dict[str, Any], *, user_eligibility_tags: I
     terms_fresh = terms_reviewed is not None and terms_reviewed <= current + timedelta(minutes=5) and current - terms_reviewed <= timedelta(days=max_age_days)
     fresh = endpoint_fresh and terms_fresh
     deadline_status, expiry = _deadline_state(result.get("deadline"), current)
-    eligible_tags = set(user_eligibility_tags)
+    eligible_tags = {tag for tag in user_eligibility_tags if isinstance(tag, str) and tag.strip()}
     required_tags = set(result.get("eligibility", [])) if isinstance(result.get("eligibility"), list) else set()
     eligible = bool(required_tags) and required_tags.issubset(eligible_tags)
     cost_valid = isinstance(result.get("requires_credit_card"), bool) and isinstance(result.get("auto_renews_paid"), bool) and isinstance(result.get("shipping_cost_usd"), (int, float)) and not isinstance(result.get("shipping_cost_usd"), bool) and result.get("shipping_cost_usd") == 0
@@ -236,10 +246,14 @@ def evaluate_free_resource(resource: dict[str, Any], *, user_eligibility_tags: I
         status = deadline_status
     sample_category = result.get("category") in {"product_sample", "hardware_kit"} or result.get("value_type") == "verified_free_sample"
     sample_cost_gate = not sample_category or truly_free
-    visible = not errors and fresh and status in {"open", "rolling"} and eligible and sample_cost_gate
+    commercial_eligible = result.get("commercial_use_allowed") is True
+    commercial_gate = not commercial_use_required or commercial_eligible
+    visible = not errors and fresh and status in {"open", "rolling"} and eligible and sample_cost_gate and commercial_gate
     reasons = list(errors)
     if sample_category and not truly_free:
         reasons.append("sample is hidden unless card, auto-renewal, and shipping costs are all explicitly zero")
+    if commercial_use_required and not commercial_eligible:
+        reasons.append("provider terms do not permit commercial use; excluded from paid client fulfillment")
     if not fresh:
         reasons.append("endpoint or cost-terms review is stale, missing, or future-dated")
     if status == "closed":
@@ -268,6 +282,7 @@ def evaluate_free_resource(resource: dict[str, Any], *, user_eligibility_tags: I
     result["cost_classification"] = cost_classification
     result["last_checked_at"] = checked.isoformat().replace("+00:00", "Z") if checked else result.get("last_checked_at")
     result["eligibility_match"] = eligible
+    result["commercial_eligible"] = commercial_eligible
     result["visible"] = visible
     result["hide_reasons"] = reasons
     result["verified_source_type"] = "official" if direct_source_verified(result) else ("trusted_aggregator" if aggregator_source_verified(result) else "unverified")
@@ -312,11 +327,11 @@ def resource_feed_sections(resources: Iterable[dict[str, Any]]) -> dict[str, lis
     return sections
 
 
-def enrich_opportunity_with_free_resources(card: dict[str, Any], resources: Iterable[dict[str, Any]], *, user_eligibility_tags: Iterable[str], now: datetime | None = None) -> dict[str, Any]:
+def enrich_opportunity_with_free_resources(card: dict[str, Any], resources: Iterable[dict[str, Any]], *, user_eligibility_tags: Iterable[str], now: datetime | None = None, commercial_use_required: bool = False) -> dict[str, Any]:
     """Attach eligible no-cost alternatives before a paid stack is selected."""
     result = deepcopy(card)
     required = set(result.get("resource_use_case_tags", [])) if isinstance(result.get("resource_use_case_tags"), list) else set()
-    eligible = scout_free_resources([_StaticResourceAdapter(list(resources))], user_eligibility_tags=user_eligibility_tags, now=now)
+    eligible = scout_free_resources([_StaticResourceAdapter(list(resources))], user_eligibility_tags=user_eligibility_tags, now=now, commercial_use_required=commercial_use_required)
     matches = [r for r in eligible if not required or required.intersection(set(r.get("use_case_tags", [])))]
     result["free_resource_alternatives"] = matches
     result["free_resource_check_performed"] = True
@@ -329,7 +344,7 @@ class _StaticResourceAdapter:
     def discover(self): return self.records
 
 
-def scout_free_resources(adapters: Iterable[Any], *, user_eligibility_tags: Iterable[str], now: datetime | None = None) -> list[dict[str, Any]]:
+def scout_free_resources(adapters: Iterable[Any], *, user_eligibility_tags: Iterable[str], now: datetime | None = None, commercial_use_required: bool = False) -> list[dict[str, Any]]:
     """Collect, validate, and return only eligible, fresh, open/rolling resources."""
     output: dict[str, dict[str, Any]] = {}
     for adapter in adapters:
@@ -343,7 +358,7 @@ def scout_free_resources(adapters: Iterable[Any], *, user_eligibility_tags: Iter
             for record in records:
                 if not isinstance(record, dict):
                     continue
-                evaluated = evaluate_free_resource(record, user_eligibility_tags=user_eligibility_tags, now=now)
+                evaluated = evaluate_free_resource(record, user_eligibility_tags=user_eligibility_tags, now=now, commercial_use_required=commercial_use_required)
                 if evaluated["visible"]:
                     output[evaluated["resource_id"]] = evaluated
         except Exception:
