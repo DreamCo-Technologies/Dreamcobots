@@ -611,7 +611,9 @@ class BuddyGlobalIntelligenceHub:
         # destination/date key silently overwrote a prior plan when the same
         # owner planned the same destination with different dates or budgets.
         trip_id = "trip-" + uuid.uuid4().hex[:24]
-        plan_envelope = self._seal_private_data(plan)
+        itinerary_context = {"record_type": "itinerary", "tenant_id": tenant_id,
+                             "user_id": user_id, "trip_id": trip_id}
+        plan_envelope = self._seal_private_data(plan, itinerary_context)
         with self._db() as db:
             db.execute("""INSERT INTO trip_itineraries_secure
                 (tenant_id,user_id,trip_id,plan_envelope,created_at) VALUES(?,?,?,?,?)""",
@@ -668,10 +670,12 @@ class BuddyGlobalIntelligenceHub:
                 "WHERE location_envelope IS NOT NULL"
             ).fetchall()
             for row in locations:
-                payload = self._open_location(row["location_envelope"])
+                context = {"record_type": "location", "tenant_id": row["tenant_id"],
+                           "circle_id": row["circle_id"], "member_id": row["member_id"]}
+                payload = self._open_location(row["location_envelope"], context)
                 if payload is None:
                     continue
-                envelope = self._seal_location(payload)
+                envelope = self._seal_location(payload, context)
                 db.execute(
                     "UPDATE circle_members SET location_envelope=? "
                     "WHERE tenant_id=? AND circle_id=? AND member_id=?",
@@ -684,10 +688,12 @@ class BuddyGlobalIntelligenceHub:
                 "WHERE center_envelope IS NOT NULL"
             ).fetchall()
             for row in fences:
-                payload = self._open_location(row["center_envelope"])
+                context = {"record_type": "geofence", "tenant_id": row["tenant_id"],
+                           "circle_id": row["circle_id"], "fence_id": row["fence_id"]}
+                payload = self._open_location(row["center_envelope"], context)
                 if payload is None:
                     continue
-                envelope = self._seal_location(payload)
+                envelope = self._seal_location(payload, context)
                 db.execute(
                     "UPDATE circle_geofences SET center_envelope=? "
                     "WHERE tenant_id=? AND circle_id=? AND fence_id=?",
@@ -699,10 +705,12 @@ class BuddyGlobalIntelligenceHub:
                 "SELECT tenant_id,user_id,trip_id,plan_envelope FROM trip_itineraries_secure"
             ).fetchall()
             for row in trips:
-                payload = self._open_private_data(row["plan_envelope"])
+                context = {"record_type": "itinerary", "tenant_id": row["tenant_id"],
+                           "user_id": row["user_id"], "trip_id": row["trip_id"]}
+                payload = self._open_private_data(row["plan_envelope"], context)
                 if payload is None:
                     continue
-                envelope = self._seal_private_data(payload)
+                envelope = self._seal_private_data(payload, context)
                 db.execute(
                     "UPDATE trip_itineraries_secure SET plan_envelope=? "
                     "WHERE tenant_id=? AND user_id=? AND trip_id=?",
@@ -723,7 +731,9 @@ class BuddyGlobalIntelligenceHub:
             ).fetchone()
         if not row:
             raise KeyError("Travel plan was not found for the authenticated user.")
-        plan = self._open_private_data(row["plan_envelope"])
+        itinerary_context = {"record_type": "itinerary", "tenant_id": tenant_id,
+                             "user_id": user_id, "trip_id": trip_id}
+        plan = self._open_private_data(row["plan_envelope"], itinerary_context)
         if not isinstance(plan, dict):
             raise GlobalHubError("Stored travel plan is unavailable or invalid.")
         return {"trip_id": trip_id, "itinerary": plan}
@@ -809,7 +819,9 @@ class BuddyGlobalIntelligenceHub:
                              (tenant_id, circle_id)).fetchone()
             if not row or row["owner_user_id"] != owner_user_id:
                 raise PermissionError("Only the authenticated circle owner may create geofences.")
-            center_envelope = self._seal_location({"lat": lat, "lon": lon})
+            center_context = {"record_type": "geofence", "tenant_id": tenant_id,
+                              "circle_id": circle_id, "fence_id": fence_id}
+            center_envelope = self._seal_location({"lat": lat, "lon": lon}, center_context)
             db.execute("""INSERT OR REPLACE INTO circle_geofences
                 (tenant_id,circle_id,fence_id,label,center_lat,center_lon,radius_miles,center_envelope)
                 VALUES(?,?,?,?,0.0,0.0,?,?)""",
@@ -843,12 +855,14 @@ class BuddyGlobalIntelligenceHub:
                     (tenant_id, circle_id, member_id),
                 )
             else:
-                previous_location = self._open_location(member["location_envelope"])
+                location_context = {"record_type": "location", "tenant_id": tenant_id,
+                                    "circle_id": circle_id, "member_id": member_id}
+                previous_location = self._open_location(member["location_envelope"], location_context)
             current_location = {
                 "lat": lat, "lon": lon, "city": city, "battery_pct": battery_pct,
                 "sos_active": sos_active, "updated_at": now,
             }
-            location_envelope = self._seal_location(current_location)
+            location_envelope = self._seal_location(current_location, location_context)
             location_expires_at = (
                 datetime.now(timezone.utc) + timedelta(days=self.location_retention_days)
             ).isoformat()
@@ -877,7 +891,9 @@ class BuddyGlobalIntelligenceHub:
                 (tenant_id, circle_id)).fetchall()
             inside_labels = []
             for fence in fences:
-                center = self._open_location(fence["center_envelope"])
+                center_context = {"record_type": "geofence", "tenant_id": tenant_id,
+                                  "circle_id": circle_id, "fence_id": fence["fence_id"]}
+                center = self._open_location(fence["center_envelope"], center_context)
                 if center is None:
                     raise GlobalHubError("Geofence coordinates are unavailable; configure encrypted storage again.")
                 distance = haversine_miles(lat, lon, center["lat"], center["lon"])
@@ -922,7 +938,9 @@ class BuddyGlobalIntelligenceHub:
                 (tenant_id, circle_id)).fetchall()
         member_results = []
         for row in members:
-            location = self._open_location(row["location_envelope"])
+            location_context = {"record_type": "location", "tenant_id": tenant_id,
+                                "circle_id": circle_id, "member_id": row["member_id"]}
+            location = self._open_location(row["location_envelope"], location_context)
             member_results.append({
                 "member_id": row["member_id"], "display_name": row["display_name"],
                 "relation_label": row["relation_label"],
@@ -935,7 +953,9 @@ class BuddyGlobalIntelligenceHub:
             })
         fence_results = []
         for row in fences:
-            center = self._open_location(row["center_envelope"])
+            center_context = {"record_type": "geofence", "tenant_id": tenant_id,
+                              "circle_id": circle_id, "fence_id": row["fence_id"]}
+            center = self._open_location(row["center_envelope"], center_context)
             if center is None:
                 raise GlobalHubError("Stored geofence coordinates are unavailable; recreate this geofence.")
             fence_results.append({
