@@ -81,3 +81,5 @@ def test_resource_search_returns_211_handoff_and_jurisdiction_context():
     assert "211_local_operator_catalogs" in adapter_ids
     assert result["jurisdiction_label"] == "Janesville, Rock County, Wisconsin"
     assert result["local_211_handoff_required"] is True
+    assert result["international_coverage_status"] == "not_established"
+    assert result["coverage_scope"].startswith("US-first")
