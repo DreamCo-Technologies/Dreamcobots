@@ -686,7 +686,7 @@ export async function renewGmailWatchForWorker(ownerId: string): Promise<{ histo
   if (!Number.isFinite(expiration.getTime()) || expiration.getTime() <= Date.now()) throw new Error("Gmail returned an invalid watch expiration");
   await withOwner(ownerId, async (client) => {
     await client.query(
-      "UPDATE gmail_connections SET history_id=$2, watch_expiration=$3, watch_lease_expires_at=NULL, updated_at=NOW() WHERE owner_id=$1 AND status='connected'",
+      "UPDATE gmail_connections SET history_id=COALESCE(history_id,$2), watch_expiration=$3, watch_lease_expires_at=NULL, updated_at=NOW() WHERE owner_id=$1 AND status='connected'",
       [safeOwnerId(ownerId), value.historyId, expiration],
     );
   });
