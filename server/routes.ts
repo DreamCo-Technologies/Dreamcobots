@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { createOpenAIProviderClient } from "./openaiConfig";
-import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
 import { z } from "zod";
 import { sql } from "drizzle-orm";
 import multer from "multer";
@@ -141,6 +140,7 @@ import {
 import { buddyModelAccessFrom, buddyModelRouteGate } from "./buddy-model-route-gate";
 import { getBuddyModelPreferences, saveBuddyModelPreferences } from "./buddy-model-preferences";
 import { BuddyLocalModelError, completeBuddyLocalChat, resolveBuddyLocalModel, streamBuddyLocalChat } from "./buddy-local-chat-adapter";
+import type { BuddyLocalChatMessage } from "./buddy-local-chat-adapter";
 import {
   createResourceOnboardingPlan,
   getModelSourceConnectionAudit,
@@ -343,7 +343,7 @@ function toCache(key: string, result: unknown): void {
 }
 
 // Trim conversation history to stay within token budget
-function trimHistory(messages: ChatCompletionMessageParam[], max = MAX_HISTORY_MSG) {
+function trimHistory(messages: BuddyLocalChatMessage[], max = MAX_HISTORY_MSG) {
   if (messages.length <= max) return messages;
   // Always keep first message (context) + last (max-1) messages
   return [messages[0], ...messages.slice(-(max - 1))];
@@ -3210,7 +3210,7 @@ export async function registerRoutes(
       const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
 
       const history = await storage.getMessages(conversationId, identity.ownerId);
-      const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
+      const historyMsgs: BuddyLocalChatMessage[] = history.map((m) => ({
         role: m.role === "assistant" ? "assistant" : "user",
         content: m.content,
       }));
