@@ -83,3 +83,16 @@ def test_resource_search_returns_211_handoff_and_jurisdiction_context():
     assert result["local_211_handoff_required"] is True
     assert result["international_coverage_status"] == "not_established"
     assert result["coverage_scope"].startswith("US-first")
+
+
+def test_janesville_jurisdiction_includes_city_and_parent_county_sources():
+    result = discover_resources(
+        need="housing",
+        state_code="WI",
+        jurisdiction_id="US-WI-ROCK-JANESVILLE",
+        jurisdiction_label="Janesville, Rock County, Wisconsin",
+    )
+    source_ids = {row["source_id"] for row in result["matched_sources"]}
+    assert "wi-janesville-service-directory" in source_ids
+    assert "wi-211-rock" in source_ids
+    assert "wi-rock-dhs-resources" in source_ids
