@@ -149,6 +149,14 @@
       ],
       "format": "uri",
       "pattern": "^https://"
+    },
+    "cost_classification": {
+      "enum": [
+        "free_trial_card_required",
+        "free_trial_no_card",
+        "100_percent_free_no_card",
+        "costs_or_terms_apply"
+      ]
     }
   }
 }
