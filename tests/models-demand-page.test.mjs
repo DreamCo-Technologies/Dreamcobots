@@ -72,7 +72,7 @@ test('users can select all six routing strategies and exact custom model filters
   assert.match(html, /Verified open-source only/);
   assert.match(html, /model-route-max-cost/);
   assert.match(html, /model-route-min-quality/);
-  assert.match(html, /Must match a catalogued model exactly/);
+  assert.match(html, /Must match a verified provider API model ID exactly/);
   assert.match(script, /license review required/);
   assert.match(script, /no provider has been called/);
   assert.match(script, /target\.openSource === true && target\.licenseVerified === true/);
