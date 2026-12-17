@@ -18,8 +18,8 @@ test("users can select all supported routing strategies and preference dimension
   for (const strategy of ["auto", "open_source", "open_weight", "frontier", "buddy", "custom", "council"] as const) {
     const parsed = buddyModelPreferencesSchema.parse({
       strategy,
-      preferredProviders: ["Ollama", "Mistral"],
-      exactModelId: "qwen2.5-coder:7b",
+      preferredProviders: ["Ollama", "Mistral AI"],
+      exactModelId: "GPT-4o",
       preferredTier: "any",
       priorities: { quality: 0.9, cost: 1, latency: 0.4, privacy: 0.8 },
       minimumQuality: 0.85,
@@ -32,6 +32,8 @@ test("users can select all supported routing strategies and preference dimension
 
 test("custom routing cannot be saved without an exact model or provider", () => {
   assert.throws(() => buddyModelPreferencesSchema.parse({ strategy: "custom" }));
+  assert.throws(() => buddyModelPreferencesSchema.parse({ strategy: "custom", exactModelId: "unregistered-model" }));
+  assert.throws(() => buddyModelPreferencesSchema.parse({ preferredProviders: ["made-up-provider"] }));
 });
 
 test("preferences reject unsafe or unbounded values and unknown fields", () => {
