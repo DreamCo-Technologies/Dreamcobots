@@ -27,3 +27,7 @@ The engine returns a structured workflow and source bundle only. It performs no 
 ## Verification
 
 Run pytest -q tests/test_multi_domain_advisory_engine.py tests/test_buddy_advisory_api_factories.py. Exact-head CI and security checks are required before release.
+
+## Document generation
+
+The companion document builder is buddy/advisory/document_builder.py. It supports NDA, MSA, SOW, SOP, deal teaser and lesson-plan first drafts in Markdown and DOCX. Required facts must be supplied; missing terms block generation. The DOCX renderer uses the standard library and renders Markdown tables as text. Legal and deal disclosures remain visible, and no document is signed, filed, sent or accepted.
