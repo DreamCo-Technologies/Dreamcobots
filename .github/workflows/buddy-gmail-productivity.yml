@@ -20,6 +20,8 @@ on:
     branches: [main, feat/buddy-gmail-productivity-omnichannel-20261217, feat/buddy-gmail-oauth-pubsub-20261217]
     paths:
       - "buddy/comms/**"
+      - "website/buddy-command-center.html"
+      - "website/buddy-command-center.js"
       - "server/gmail-oauth.ts"
       - "server/routes.ts"
       - "migrations/20261217_buddy_gmail_oauth_pubsub.sql"
