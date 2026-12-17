@@ -102,8 +102,8 @@ async function executeScan() {
     const report = await runDiscovery();
     const resourceRefresh = await runOpportunityBridge({ operation: 'refresh_free_resources' });
     state.lastWorkerRun = new Date().toISOString();
-    state.lastWorkerError = report.source_results.some(x => x.status === 'error')
-      ? 'One or more configured sources failed; inspect source_results.'
+    state.lastWorkerError = report.source_results.some(x => x.status === 'error' || Number(x.unverified_eligibility || 0) > 0)
+      ? 'One or more configured sources failed or returned unverified eligibility details; inspect source_results.'
       : Number(resourceRefresh.result?.quarantined_count || 0) > 0
         ? 'One or more reviewed free resources failed verification and were quarantined.'
         : null;
