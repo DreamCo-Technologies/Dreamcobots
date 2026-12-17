@@ -423,6 +423,16 @@ export function selectBuddyModelsForTask(
       routingMetadataCoverage: candidate.metadataCoverage,
       routingMetadataCoverageMeaning: "Coverage of declared catalog metadata for this request; not a quality or benchmark score.",
       qualityEvidenceContribution: 0,
+      qualityGateStatus: request.minimumQuality > 0
+        ? "signed_benchmark_evidence_required"
+        : "no_minimum_quality_floor",
+      costEvidenceStatus: isPaid
+        ? paidBudgetBlocked
+          ? "positive_cost_ceiling_required"
+          : paidApprovalRequired
+            ? "per_request_paid_approval_required"
+            : "exact_price_evidence_required"
+        : "provider_cost_not_measured",
       connectorId,
       connectorConfigured,
       readiness,
