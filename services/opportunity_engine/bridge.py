@@ -16,6 +16,7 @@ from services.opportunity_engine.scorer import evaluate_opportunity
 from services.opportunity_engine.free_resource_scout import evaluate_free_resource, resource_feed_sections
 from services.opportunity_engine.travel import compare_travel_quotes, build_travel_package
 from services.opportunity_engine.refresh_free_resources import refresh as refresh_resources
+from services.opportunity_engine.role_matcher import match_roles
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = Path(__import__("os").environ.get("MONEY_OS_PERSISTENT_DATA_DIR", ROOT / "money_os/data"))
@@ -66,6 +67,23 @@ def handle(payload: dict[str, Any]) -> dict[str, Any]:
             return {"ok": False, "error": "package must be an object"}
         # Approval claims are never accepted by this proposal endpoint.
         return {"ok": True, "result": build_travel_package(package, approval={})}
+    if operation == "match_roles":
+        title = payload.get("title", "")
+        description = payload.get("description", "")
+        if not isinstance(title, str) or not isinstance(description, str):
+            return {"ok": False, "error": "title and description must be strings"}
+        return {"ok": True, "matches": match_roles(title[:500], description[:8000], limit=payload.get("limit", 5))}
+    if operation == "match_roles_batch":
+        items = payload.get("items")
+        if not isinstance(items, list) or len(items) > 200:
+            return {"ok": False, "error": "items must be an array of at most 200 records"}
+        matches = []
+        for item in items:
+            if not isinstance(item, dict):
+                matches.append([])
+            else:
+                matches.append(match_roles(str(item.get("title", ""))[:500], str(item.get("description", ""))[:8000], limit=5))
+        return {"ok": True, "matches": matches}
     if operation == "refresh_free_resources":
         return {"ok": True, "result": refresh_resources()}
     if operation == "list_roles":
