@@ -48,17 +48,48 @@ test('Models page shows a sign-in notice on gated 401 and keeps the local fallba
 });
 
 
-test('users can choose open-weight, frontier, Buddy, custom, council, and automatic routing', () => {
+test('model routing preferences persist through the authenticated owner-scoped API', () => {
+  assert.match(html, /id="model-route-preference-status"/);
+  assert.match(script, /async function hydrateModelPreferences/);
+  assert.match(script, /async function saveModelPreferences/);
+  assert.match(script, /\/api\/buddy\/models\/preferences/);
+  assert.match(script, /credentials: 'same-origin'/);
+  assert.match(script, /Routing preferences saved privately to your Buddy account/);
+  assert.match(script, /Paid approval is still required separately/);
+});
+
+
+test('users can select all six routing strategies and exact custom model filters', () => {
   for (const id of ['model-route-strategy', 'model-route-providers', 'model-route-custom-model']) {
-    assert.ok(html.includes('id="' + id + '"') || html.includes("id='" + id + "'"), 'missing ' + id);
-    assert.ok(script.includes("byId('" + id + "')") || script.includes('byId("' + id + '")'), 'unbound ' + id);
+    assert.ok(html.includes('id="' + id + '"'), 'missing ' + id);
+    assert.ok(script.includes("byId('" + id + "')"), 'unbound ' + id);
   }
-  for (const strategy of ['open_weight', 'frontier', 'buddy', 'custom', 'council', 'auto']) {
-    assert.ok(html.includes('value="' + strategy + '"') || html.includes("value='" + strategy + "'"), 'missing strategy ' + strategy);
+  for (const strategy of ['auto', 'open_source', 'open_weight', 'frontier', 'buddy', 'custom', 'council']) {
+    assert.ok(html.includes('value="' + strategy + '"'), 'missing strategy ' + strategy);
     assert.ok(script.includes(strategy), 'strategy is not handled: ' + strategy);
   }
+  assert.match(html, /Open-weight is not the same as open-source/);
+  assert.match(html, /Verified open-source only/);
+  assert.match(html, /model-route-max-cost/);
+  assert.match(html, /model-route-min-quality/);
+  assert.match(html, /Must match a verified provider API model ID exactly/);
   assert.match(script, /license review required/);
   assert.match(script, /no provider has been called/);
-  assert.match(html, /Open-weight is not the same as open-source/);
-  assert.match(html, /Must match a catalogued model exactly/);
+  assert.match(script, /target\.openSource === true && target\.licenseVerified === true/);
+  assert.match(script, /maximumCostUsd: Number/);
+});
+
+test('model preference hydration is async and uses same-origin authenticated requests', () => {
+  assert.match(script, /async function hydrateBackendConnectionState/);
+  assert.match(script, /async function hydrateModelPreferences/);
+  assert.match(script, /async function saveModelPreferences/);
+  assert.match(script, /credentials: 'same-origin'/);
+});
+
+
+test('authenticated server-side selection constrains the visible shortlist when the backend is available', () => {
+  assert.match(script, /\/api\/buddy\/models\/select/);
+  assert.match(script, /serverAllowedIds/);
+  assert.match(script, /No same-origin Buddy backend is configured; this is a public catalog shortlist only/);
+  assert.match(html, /id="model-route-discovery" type="checkbox"/);
 });
