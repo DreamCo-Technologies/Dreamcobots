@@ -128,6 +128,8 @@
         latency: Number(byId('model-priority-latency').value),
         privacy: Number(byId('model-priority-privacy').value),
       },
+      minimumQuality: Number(byId('model-route-min-quality').value),
+      maximumCostUsd: Number(byId('model-route-max-cost').value),
       maxCandidates: Number(byId('model-route-count').value),
       allowDiscovery: byId('model-route-discovery').checked,
     };
