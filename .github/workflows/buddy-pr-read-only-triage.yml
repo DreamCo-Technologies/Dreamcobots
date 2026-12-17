@@ -1,0 +1,61 @@
+name: Buddy Read-Only Pull Request Triage
+
+on:
+  check_suite:
+    types: [completed]
+  schedule:
+    - cron: "17 */4 * * *"
+  workflow_dispatch:
+    inputs:
+      max_prs:
+        description: "Maximum open PRs to inspect (1-100)"
+        required: false
+        default: "50"
+        type: string
+
+concurrency:
+  group: buddy-pr-read-only-triage-\${{ github.event_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pull-requests: read
+  checks: read
+  actions: read
+
+jobs:
+  triage:
+    if: github.repository == 'DreamCo-Technologies/Dreamcobots' && (github.event_name != 'check_suite' || github.event.check_suite.conclusion == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out trusted main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Inspect open PR heads without executing their code
+        env:
+          GH_TOKEN: \${{ github.token }}
+          GITHUB_REPOSITORY: \${{ github.repository }}
+        run: |
+          set -euo pipefail
+          LIMIT="\${{ inputs.max_prs || '50' }}"
+          python tools/buddy_pr_triage.py --limit "$LIMIT" --output-dir artifacts
+
+      - name: Upload read-only triage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buddy-read-only-pr-triage-\${{ github.run_id }}
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            artifacts/buddy_pr_triage.json
+            artifacts/buddy_pr_triage.md
