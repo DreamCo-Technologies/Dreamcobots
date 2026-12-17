@@ -52,6 +52,18 @@ def inspect_file(path: Path, root: Path, ast_out: TextIO, bytecode_out: TextIO):
     }
 
 
+def discover_sources(root: Path) -> list[Path]:
+    """Return regular Python files physically contained by the source root."""
+    files = []
+    for path in root.rglob("*.py"):
+        if path.is_symlink() or not path.is_file():
+            continue
+        resolved = path.resolve()
+        if resolved.is_relative_to(root):
+            files.append(path)
+    return sorted(files, key=lambda path: path.relative_to(root).as_posix())
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path("reverse_engineer"))
@@ -63,7 +75,7 @@ def main() -> int:
     if not root.is_dir():
         parser.error(f"source root does not exist: {root}")
 
-    files = sorted(path for path in root.rglob("*.py") if path.is_file())
+    files = discover_sources(root)
     if not files:
         parser.error(f"no Python source files found under {root}")
 
