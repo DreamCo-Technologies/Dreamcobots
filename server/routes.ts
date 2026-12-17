@@ -139,7 +139,7 @@ import {
   selectBuddyModelsForTask,
 } from "./buddy-model-policy";
 import { buddyModelAccessFrom, buddyModelRouteGate } from "./buddy-model-route-gate";
-import { getBuddyModelPreferences, saveBuddyModelPreferences } from "./buddy-model-preferences";
+import { getBuddyModelPreferences, isLegacyBuddyChatDefault, saveBuddyModelPreferences } from "./buddy-model-preferences";
 import {
   createResourceOnboardingPlan,
   getModelSourceConnectionAudit,
@@ -3182,6 +3182,20 @@ export async function registerRoutes(
 
     try {
       const input = api.conversations.createMessage.input.parse(req.body);
+      let routingPreferences: Awaited<ReturnType<typeof getBuddyModelPreferences>>;
+      try {
+        routingPreferences = await getBuddyModelPreferences(identity.ownerId);
+      } catch {
+        return res.status(503).json({ code: "model_preferences_unavailable", message: "Model routing policy is unavailable; no provider was called." });
+      }
+      if (!isLegacyBuddyChatDefault(routingPreferences)) {
+        return res.status(409).json({
+          code: "model_dispatch_adapter_required",
+          strategy: routingPreferences.strategy,
+          providerCallExecuted: false,
+          message: "Your saved model choice is not yet connected to Buddy chat execution. No provider was called; keep the default route until its adapter passes verification.",
+        });
+      }
       const bot = input.botSlug
         ? await storage.getBotProfileBySlug(input.botSlug)
         : await storage.getDefaultBotProfile();
@@ -3259,6 +3273,21 @@ export async function registerRoutes(
         return res.status(400).json(zodValidationError(err));
       }
       throw err;
+    }
+
+    let routingPreferences: Awaited<ReturnType<typeof getBuddyModelPreferences>>;
+    try {
+      routingPreferences = await getBuddyModelPreferences(identity.ownerId);
+    } catch {
+      return res.status(503).json({ code: "model_preferences_unavailable", message: "Model routing policy is unavailable; no provider was called." });
+    }
+    if (!isLegacyBuddyChatDefault(routingPreferences)) {
+      return res.status(409).json({
+        code: "model_dispatch_adapter_required",
+        strategy: routingPreferences.strategy,
+        providerCallExecuted: false,
+        message: "Your saved model choice is not yet connected to Buddy chat execution. No provider was called; keep the default route until its adapter passes verification.",
+      });
     }
 
     const bot = input.botSlug
