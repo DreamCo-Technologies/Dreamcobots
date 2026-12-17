@@ -23,8 +23,8 @@ The module does not send outreach, publish content, execute client work, sign ag
 
 ## Free-resource zero-trap gate
 
-- `free_resource_scout.py` evaluates provider records without making network calls. Adapters must provide a reviewed `provider_id`, exact official domain, canonical HTTPS URL, explicit card/shipping/auto-renewal disclosures, eligibility tags, deadline/status, and `last_checked_at`.
-- The provider-domain registry is an allowlist, not a self-asserted hostname. Shorteners, redirect-style URLs, unreviewed domains, stale records (older than seven days), closed cohorts, and records with incomplete disclosures are hidden.
+- `free_resource_scout.py` evaluates provider records and exposes `resolve_official_endpoint` for a bounded read-only HTTP check. The adapter must call that resolver before scoring/display, then provide the reviewed `provider_id`, exact official domain, canonical HTTPS URL, resolved final URL, successful HTTP status, explicit card/shipping/auto-renewal disclosures, eligibility tags, deadline/status, and `last_checked_at`.
+- The provider-domain registry is an allowlist, not a self-asserted hostname. The resolver rejects final destinations outside the reviewed provider domain. Shorteners, affiliate redirect parameters, unreviewed domains, stale records (older than seven days), closed cohorts, and records with incomplete disclosures are hidden.
 - Eligibility is an exact all-required-tags match. When user eligibility is unknown, the gate returns no personalized results rather than assuming qualification.
 - `is_truly_free` is computed, never trusted from source data. Card-required trials, paid auto-renewals, or nonzero shipping are never labelled 100% free. A free trial is a separate category.
 - `resource_feed_sections` separates free software/API credits, card-required trials, active non-dilutive grants, and verified $0 samples. A sample is only in the $0 feed if shipping is explicitly zero and the other zero-cost checks pass.
