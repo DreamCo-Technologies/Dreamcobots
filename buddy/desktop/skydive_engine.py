@@ -183,12 +183,18 @@ class BuddyDesktopEngine:
         if context.get("reviewer_label") != "correct" or not context.get("independent_holdout_id"):
             return "not_recorded_independent_review_required"
         from buddy.learning.engineering_action_trace import EngineeringActionTrace, record_trace
+        receipt_sha = result.get("receipt_sha256") if isinstance(result, Mapping) else None
+        receipt_signature = result.get("receipt_signature") if isinstance(result, Mapping) else None
+        if not isinstance(receipt_sha, str) or len(receipt_sha) != 64 or not isinstance(receipt_signature, str) or not receipt_signature:
+            return "not_recorded_missing_signed_execution_receipt"
         safe_input = {
             "action_kind": action.kind,
             "window_scope": "active_window_only",
             "screenshot_persisted": False,
             "typed_text_persisted": False,
         }
+        evidence_refs = list(context["evidence_refs"])
+        evidence_refs.append("sha256:" + receipt_sha)
         event = EngineeringActionTrace(
             event_id=str(context["event_id"]),
             occurred_at=datetime.now(timezone.utc).isoformat(),
@@ -201,7 +207,7 @@ class BuddyDesktopEngine:
             outcome_summary="desktop_action_verified",
             status="VERIFIED",
             curriculum_refs=tuple(context["curriculum_refs"]),
-            evidence_refs=tuple(context["evidence_refs"]),
+            evidence_refs=tuple(evidence_refs),
             split=str(context["split"]),
             permission_approved=True,
             source_rights_verified=True,
