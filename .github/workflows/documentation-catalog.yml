@@ -10,6 +10,10 @@ permissions:
   actions: read
   contents: read
 
+concurrency:
+  group: documentation-catalog-${{ github.event.pull_request.number || github.ref_name }}-${{ github.event_name }}
+  cancel-in-progress: true
+
 jobs:
   documentation-catalog:
     runs-on: ubuntu-latest
@@ -21,6 +25,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
+      - name: Validate governed Markdown knowledge base
+        run: |
+          python3 -m unittest tests.test_markdown_knowledge_base tests.test_markdown_knowledge_base_validator -v
+          python3 scripts/validate_markdown_knowledge_base.py
       - name: Verify lossless Markdown requirements audit coverage
         run: |
           python3 tools/refresh_markdown_requirements_audit.py --check
