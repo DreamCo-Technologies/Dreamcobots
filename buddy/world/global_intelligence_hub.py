@@ -862,10 +862,16 @@ class BuddyGlobalIntelligenceHub:
             if sos_active and not previous_sos:
                 alerts.append({"type": "SOS_EMERGENCY", "member": member["display_name"],
                                "message": "A circle member has activated SOS. Contact local emergency services if needed."})
+            elif previous_sos and not sos_active:
+                alerts.append({"type": "SOS_CLEARED", "member": member["display_name"]})
             if battery_pct is not None and battery_pct <= 15 and (
                 previous_battery is None or previous_battery > 15
             ):
                 alerts.append({"type": "LOW_BATTERY", "member": member["display_name"], "battery_pct": battery_pct})
+            elif battery_pct is not None and battery_pct > 15 and (
+                previous_battery is not None and previous_battery <= 15
+            ):
+                alerts.append({"type": "BATTERY_RECOVERED", "member": member["display_name"], "battery_pct": battery_pct})
             fences = db.execute("""SELECT fence_id,label,radius_miles,center_envelope
                 FROM circle_geofences WHERE tenant_id=? AND circle_id=?""",
                 (tenant_id, circle_id)).fetchall()
