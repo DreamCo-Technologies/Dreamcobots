@@ -124,3 +124,8 @@ A decorative card, static mock, plan, catalog record, disconnected button, synth
 - Model council outputs are attributable specialist opinions, not independent truth; disagreements and sources remain visible.
 - Scenario futures are hypothetical; never rewrite historical facts with simulated outcomes.
 - Public Pages previews use synthetic/demo data clearly labeled as such and contain no secrets.
+
+
+## Public interface explorer
+
+The Pages catalog is published at `website/data/buddy-interface-ecosystem.json` and rendered by `website/buddy-interface-studio.html` with `website/buddy-interface-studio.js`. The shared site navigation and Buddy Explore menu link to the studio. The browser can filter the 50 catalog entries, inspect dependencies and safety contracts, and prepare a typed local-only task brief. It does not execute provider actions or assert backend readiness. The canonical source remains `config/buddy/interface-ecosystem.v1.json`; `tests/buddy-interface-studio.test.mjs` requires the public mirror to match it exactly.
