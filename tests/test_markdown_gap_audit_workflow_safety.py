@@ -14,8 +14,8 @@ class MarkdownGapAuditWorkflowSafetyTests(unittest.TestCase):
         self.assertNotIn("pull-requests: write", text)
         self.assertIn("Publish manual-review instructions", text)
         self.assertIn("uploaded workflow artifact", text)
-        self.assertIn("group: buddy-markdown-gap-audit-${{ github.run_id }}", text)
-        self.assertIn("cancel-in-progress: false", text)
+        self.assertIn("group: buddy-markdown-gap-audit-${{ github.event.pull_request.number || github.ref_name }}-${{ github.event_name }}", text)
+        self.assertIn("cancel-in-progress: true", text)
 
     def test_only_publish_job_has_write_permissions(self):
         text = WORKFLOW.read_text(encoding="utf-8")
