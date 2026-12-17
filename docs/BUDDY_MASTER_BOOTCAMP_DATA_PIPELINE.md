@@ -75,3 +75,26 @@ geocoding, Overpass, World Bank, travel, or other live endpoints during an
 offline build. Live observations require separate timestamped source records
 and freshness checks; a directory URL is not proof of eligibility or current
 funding availability.
+
+
+## Source registry entry contract
+A reviewer may add an entry only after examining the actual source and the
+applicable rights. Example shape (illustrative only; these values are not
+approval evidence):
+
+```json
+{
+  "rights_status": "APPROVED_PROPRIETARY",
+  "ownership_claim": "DreamCo-authored internal source",
+  "evidence_ref": "internal-review-record:REPLACE_WITH_REAL_ID",
+  "reviewed_by": "REPLACE_WITH_AUTHORIZED_REVIEWER",
+  "reviewed_at": "2026-12-16",
+  "license": "REPLACE_WITH_VERIFIED_LICENSE",
+  "verified_as_of": "2026-12-16",
+  "review_due_at": "2027-01-15"
+}
+```
+
+The compiler checks the presence of the evidence fields and date formats; it
+cannot independently authenticate a reviewer or determine legal ownership.
+That approval remains an accountable human governance decision.
