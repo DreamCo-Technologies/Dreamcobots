@@ -47,11 +47,13 @@ LOCAL_MODEL_BASE_URL=http://127.0.0.1:11434/v1
 LOCAL_MODEL_ID=qwen2.5-coder:7b
 LOCAL_MODEL_ALLOWED_MODELS=qwen2.5-coder:7b
 LOCAL_MODEL_REVISION=sha256:<64-hex-digest>
+LOCAL_MODEL_CONTEXT_TOKENS=32768
+LOCAL_MODEL_MAX_OUTPUT_TOKENS=2048
 ```
 
 Replace the model ID with the exact model installed in Ollama. Replace the revision placeholder with the actual digest reported by the live Ollama inventory. The model must be present and loaded. Never put these values, or any credentials, into browser local storage or public Pages assets.
 
-In the Model Lab, select `open_weight` with provider `Ollama` (or `auto` with no conflicting provider preference) and set minimum quality to zero only if you explicitly accept the lack of a verified benchmark. The backend rejects a nonzero quality floor without benchmark evidence.
+In the Model Lab, select `open_weight` with provider `Ollama` (or `auto` with no conflicting provider preference) and set minimum quality to zero only if you explicitly accept the lack of a verified benchmark. The backend rejects a nonzero quality floor without benchmark evidence. It estimates input tokens conservatively, removes oldest conversation context first while preserving the system prompt and newest turn, and blocks rather than silently truncating if the request still exceeds the configured input budget.
 
 ## Preference persistence and security
 
