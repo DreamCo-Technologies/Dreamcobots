@@ -1,0 +1,64 @@
+# Buddy Master Bootcamp Data Pipeline
+
+## Contract
+This compiler prepares data; it does not train models, prove ownership, grant
+licenses, or certify production readiness. Only source entries with an approved
+rights status plus evidence reference, reviewer, and review date enter the
+training JSONL. Missing/incomplete entries are quarantined in
+artifacts/bootcamp_review_queue.jsonl.
+
+## Run
+\`\`\`bash
+PYTHONPATH=. python scripts/compile_master_bootcamp_jsonl.py
+PYTHONPATH=. pytest -q tests/test_compile_master_bootcamp.py
+\`\`\`
+Use --strict for release validation. Never bypass rights review to increase
+dataset size.
+
+## Repair lesson admission
+Require merged=true, relevant_checks_passed=true, exact head_sha or
+merge_commit_sha, regression_test_ref, verification_timestamp, and prompt plus
+verified completion. A patch, PR description, or claimed fix alone is not
+training evidence.
+
+## Data-science release gates
+Before training, create deterministic train/validation/test partitions by
+normalized content hash; run near-duplicate and contamination checks; inspect
+domain balance; validate factual/legal freshness; review PII and secrets; and
+record tokenizer, template, masking, and split settings. Split by source or
+incident family where appropriate to prevent leakage. This compiler does not
+invent a holdout score or claim mastery.
+
+## 120-target architecture
+The compiler reads and validates the canonical 65-entry MasterBot registry and
+55-entry independent Domain Model registry, then records their IDs, source
+hashes, model-status counts, and exact 45,038,208-parameter Domain Model target
+in the receipt. It does not turn inventory into training examples. Each SFT
+record has target_model_ids; empty means shared curriculum material is not
+assigned to a target. A separately reviewed mapping is needed for assignment.
+Registry status such as SPECIFIED_NOT_TRAINED remains authoritative; no registry
+audit implies training, checkpoint creation, or evaluation.
+
+## CI
+The workflow is read-only for repository contents. It validates and uploads
+artifacts; it never pushes to main or changes model checkpoints. Review data
+and provenance before committing curated datasets or starting training.
+
+
+## Release decision fields
+The compile receipt includes a `dataset_release_status`, `holdout_status`,
+`quality_checks`, and `known_gaps`. A successful compile is not a training
+release. The current pipeline explicitly reports semantic near-duplicate
+analysis, PII/secret scanning, target coverage, and train/validation/test
+partitioning as incomplete until those checks are implemented and evidenced.
+Legal records additionally require ISO `verified_as_of` and `review_due_at`
+dates in the source registry; overdue or undated legal records are quarantined.
+
+
+## Global intelligence source handling
+When the global hub module is present, the compiler extracts only its static
+official-resource directory and World Bank indicator catalog. It never calls
+geocoding, Overpass, World Bank, travel, or other live endpoints during an
+offline build. Live observations require separate timestamped source records
+and freshness checks; a directory URL is not proof of eligibility or current
+funding availability.

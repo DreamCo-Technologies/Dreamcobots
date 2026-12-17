@@ -1,0 +1,75 @@
+name: Validate Buddy Master Bootcamp Dataset
+
+on:
+  pull_request:
+    paths:
+      - "buddy/advisory/**"
+      - "buddy/compliance/**"
+      - "buddy/finance/**"
+      - "buddy/world/**"
+      - "data/training/**"
+      - "scripts/compile_master_bootcamp_jsonl.py"
+      - "tests/test_compile_master_bootcamp.py"
+      - ".github/workflows/compile-master-bootcamp.yml"
+  push:
+    branches: [main]
+    paths:
+      - "buddy/advisory/**"
+      - "buddy/compliance/**"
+      - "buddy/finance/**"
+      - "buddy/world/**"
+      - "data/training/**"
+      - "scripts/compile_master_bootcamp_jsonl.py"
+      - "tests/test_compile_master_bootcamp.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: buddy-master-bootcamp-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-dataset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest
+          if [ -f requirements.txt ]; then python -m pip install -r requirements.txt; fi
+      - name: Run compiler tests
+        env:
+          PYTHONPATH: .
+        run: python -m pytest -q tests/test_compile_master_bootcamp.py
+      - name: Compile dataset and review queue
+        env:
+          PYTHONPATH: .
+        run: python scripts/compile_master_bootcamp_jsonl.py
+      - name: Verify output digest and ChatML
+        run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          out=Path("data/training/buddy_master_curriculum.jsonl")
+          receipt=json.loads(Path("artifacts/bootcamp_compile_receipt.json").read_text())
+          assert hashlib.sha256(out.read_bytes()).hexdigest()==receipt["output_sha256"]
+          for line in out.read_text().splitlines():
+              row=json.loads(line)
+              assert [m["role"] for m in row["messages"]]==["system","user","assistant"]
+              assert row["rights"]["rights_status"].startswith("APPROVED_")
+          assert receipt["training_status"]=="DATASET_COMPILED_NOT_TRAINED"
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: buddy-master-bootcamp-${{ github.sha }}
+          path: |
+            data/training/buddy_master_curriculum.jsonl
+            artifacts/bootcamp_compile_receipt.json
+            artifacts/bootcamp_review_queue.jsonl
+          if-no-files-found: error
