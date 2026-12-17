@@ -83,7 +83,7 @@ def score_opportunity(card: dict[str, Any]) -> int:
     return min(100, score)
 
 
-def evaluate_opportunity(card: dict[str, Any], *, now: datetime | None = None, free_resources: list[dict[str, Any]] | None = None, user_eligibility_tags: list[str] | None = None) -> dict[str, Any]:
+def evaluate_opportunity(card: dict[str, Any], *, now: datetime | None = None, free_resources: list[dict[str, Any]] | None = None, user_eligibility_tags: list[str] | None = None, commercial_use_required: bool = False) -> dict[str, Any]:
     """Return a copy with a status derived solely from attached evidence.
 
     A competitor price anchor is market evidence, not buyer willingness-to-pay.
@@ -146,5 +146,5 @@ def evaluate_opportunity(card: dict[str, Any], *, now: datetime | None = None, f
     result["autonomy_level"] = "supervised"
     if free_resources is not None:
         from .free_resource_scout import enrich_opportunity_with_free_resources
-        result = enrich_opportunity_with_free_resources(result, free_resources, user_eligibility_tags=user_eligibility_tags or [], now=now)
+        result = enrich_opportunity_with_free_resources(result, free_resources, user_eligibility_tags=user_eligibility_tags or [], now=now, commercial_use_required=commercial_use_required)
     return result
