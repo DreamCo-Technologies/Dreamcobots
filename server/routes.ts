@@ -33,6 +33,7 @@ import { batchProcessWithSSE } from "./provider_integrations/batch";
 import { registerAudioRoutes } from "./provider_integrations/audio";
 import { registerImageRoutes } from "./provider_integrations/image";
 import { getAuthenticatedOAuthIdentity, isSameOriginRequest, registerOAuthLoginRoutes } from "./oauth-login";
+import { registerMoneyOsProxyRoutes } from "./money-os-proxy";
 import { getPersonaStudioProfile, getPersonaStudioSystemPrompt, savePersonaStudioProfile } from "./persona-studio";
 import {
   connectionPlanRequestSchema,
@@ -5983,6 +5984,9 @@ Return ONLY valid JSON with this exact shape:
       .map(b => ({ id: b.id, slug: b.slug, displayName: b.displayName, division: b.division, category: b.category, description: b.description, tier: b.tier }));
     res.json({ context, matchedCategory: bestCategory, recommendations: recommended });
   });
+
+  // Money OS is exposed only through the authenticated same-origin owner proxy.
+  registerMoneyOsProxyRoutes(app);
 
   // Register media provider routes after core policies are installed.
   registerOAuthLoginRoutes(app);
