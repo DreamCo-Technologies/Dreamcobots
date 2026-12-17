@@ -7,6 +7,7 @@ messages read. Message content is processed in memory and never logged or stored
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import signal
@@ -16,6 +17,8 @@ import urllib.parse
 import urllib.request
 from dataclasses import asdict
 from typing import Any, Mapping
+
+logger = logging.getLogger('buddy.gmail.worker')
 
 from buddy.comms.gmail_productivity_engine import (
     GMAIL_READONLY,
@@ -284,6 +287,7 @@ class GmailSyncWorker:
 
 
 def main() -> int:
+    logging.basicConfig(level=os.environ.get("BUDDY_GMAIL_WORKER_LOG_LEVEL", "INFO").upper(), format="%(asctime)s %(levelname)s %(name)s %(message)s")
     api = WorkerAPI(
         os.environ.get("BUDDY_GMAIL_WORKER_API_URL", "http://127.0.0.1:5000"),
         os.environ.get("BUDDY_GMAIL_WORKER_SHARED_SECRET", ""),
@@ -294,9 +298,12 @@ def main() -> int:
         os.environ.get("BUDDY_GMAIL_ANALYZER_API_KEY"),
     )
     worker = GmailSyncWorker(api, analyzer)
+    poll_seconds = float(os.environ.get("BUDDY_GMAIL_WORKER_POLL_SECONDS", "15"))
+    if not 2 <= poll_seconds <= 60:
+        raise ValueError("BUDDY_GMAIL_WORKER_POLL_SECONDS must be between 2 and 60")
     signal.signal(signal.SIGTERM, worker.stop)
     signal.signal(signal.SIGINT, worker.stop)
-    worker.run_forever(float(os.environ.get("BUDDY_GMAIL_WORKER_POLL_SECONDS", "15")))
+    worker.run_forever(poll_seconds)
     return 0
 
 
