@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from contextlib import closing
 import time
 import uuid
 from dataclasses import dataclass, asdict
@@ -51,7 +52,7 @@ class DurableTaskQueue:
         self.db_path = str(db_path)
         self.lease_seconds = lease_seconds
         Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
-        with self._connect() as db:
+        with closing(self._connect()) as db:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS buddy_tasks (
                     task_id TEXT PRIMARY KEY,
@@ -112,7 +113,7 @@ class DurableTaskQueue:
             raise TaskBlocked("capability_blocked_by_policy")
         status = "awaiting_approval" if decision == "REQUIRE_APPROVAL" or envelope.requires_approval else "queued"
         now, task_id = time.time(), str(uuid.uuid4())
-        with self._connect() as db:
+        with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             existing = db.execute(
                 "SELECT * FROM buddy_tasks WHERE owner_id=? AND idempotency_key=?",
@@ -136,7 +137,7 @@ class DurableTaskQueue:
 
     def approve(self, task_id: str, *, owner_id: str) -> dict[str, Any]:
         now = time.time()
-        with self._connect() as db:
+        with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             cur = db.execute("""
                 UPDATE buddy_tasks SET status='queued',updated_at=?
@@ -154,7 +155,7 @@ class DurableTaskQueue:
         if not worker_id.strip():
             raise ValueError("worker_id is required")
         now = time.time()
-        with self._connect() as db:
+        with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             # Expired leases are retried or dead-lettered before new work is claimed.
             expired = db.execute("""
@@ -186,7 +187,7 @@ class DurableTaskQueue:
 
     def heartbeat(self, task_id: str, worker_id: str) -> None:
         now = time.time()
-        with self._connect() as db:
+        with closing(self._connect()) as db:
             cur = db.execute("""
                 UPDATE buddy_tasks SET lease_until=?,updated_at=?
                 WHERE task_id=? AND worker_id=? AND status='running'
@@ -197,7 +198,7 @@ class DurableTaskQueue:
     def finish(self, task_id: str, worker_id: str, result: Mapping[str, Any]) -> None:
         serialized = json.dumps(dict(result), sort_keys=True, allow_nan=False)
         now = time.time()
-        with self._connect() as db:
+        with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             cur = db.execute("""
                 UPDATE buddy_tasks SET status='succeeded',result_json=?,worker_id=NULL,
@@ -212,7 +213,7 @@ class DurableTaskQueue:
 
     def fail(self, task_id: str, worker_id: str, error_code: str) -> None:
         now = time.time()
-        with self._connect() as db:
+        with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT attempts,max_attempts FROM buddy_tasks WHERE task_id=? AND worker_id=? AND status='running'",
                              (task_id, worker_id)).fetchone()
@@ -229,7 +230,7 @@ class DurableTaskQueue:
 
     def cancel(self, task_id: str, *, owner_id: str) -> None:
         now = time.time()
-        with self._connect() as db:
+        with closing(self._connect()) as db:
             cur = db.execute("""
                 UPDATE buddy_tasks SET status='cancelled',worker_id=NULL,lease_until=NULL,updated_at=?
                 WHERE task_id=? AND owner_id=? AND status IN ('queued','awaiting_approval','running')
