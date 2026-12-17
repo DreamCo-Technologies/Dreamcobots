@@ -10,6 +10,7 @@ from copy import deepcopy
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Iterable
 from urllib.parse import parse_qs, urlparse
+from urllib.request import Request, urlopen
 
 # Only aggregators whose records can be cross-checked against official source
 # references are accepted. Additions require code review and source verification.
@@ -71,6 +72,43 @@ def _same_domain(host: str, domain: str) -> bool:
     return bool(normalized) and (host == normalized or host.endswith("." + normalized))
 
 
+def resolve_official_endpoint(resource: dict[str, Any], *, timeout_seconds: int = 10, opener: Any = None, now: datetime | None = None) -> dict[str, Any]:
+    """Perform a bounded read-only HTTP check and record the final official host.
+
+    The provider hostname is allowlisted before any request is sent. Redirects
+    are accepted only when the final destination remains on that same provider
+    domain; shorteners and affiliate redirect URLs are rejected up front.
+    """
+    result = deepcopy(resource) if isinstance(resource, dict) else {}
+    host = _host(result.get("official_url"))
+    provider = result.get("provider_id")
+    expected = OFFICIAL_PROVIDER_DOMAINS.get(provider) if isinstance(provider, str) else None
+    if host is None or not expected or not _same_domain(host, expected):
+        result.update({"http_status": None, "resolved_url": None, "resolution_error": "source URL is not on a reviewed official provider domain"})
+        return result
+    request = Request(str(result["official_url"]), headers={"User-Agent": "DreamCo-MoneyOS-ResourceVerifier/1.0", "Accept": "application/json,text/html,*/*"}, method="GET")
+    fetch = opener or urlopen
+    try:
+        response = fetch(request, timeout=max(1, min(int(timeout_seconds), 20)))
+        try:
+            status = int(getattr(response, "status", response.getcode()))
+            final_url = str(response.geturl())
+        finally:
+            response.close()
+        final_host = _host(final_url)
+        if final_host is None or not _same_domain(final_host, expected):
+            raise ValueError("final redirect destination left the reviewed provider domain")
+        result["http_status"] = status
+        result["resolved_url"] = final_url
+        result["last_checked_at"] = (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+        result.pop("resolution_error", None)
+        if not 200 <= status < 300:
+            result["resolution_error"] = f"official source returned HTTP {status}"
+    except Exception as exc:
+        result.update({"http_status": None, "resolved_url": None, "resolution_error": str(exc)[:300]})
+    return result
+
+
 def _deadline_state(deadline: Any, now: datetime) -> tuple[str, date | None]:
     if deadline == "rolling":
         return "rolling", None
@@ -102,6 +140,12 @@ def validate_free_resource(resource: dict[str, Any]) -> list[str]:
     aggregator_ok = bool(direct_ok and aggregator_host and any(_same_domain(aggregator_host, d) for d in TRUSTED_AGGREGATOR_DOMAINS))
     if not direct_ok:
         errors.append("provider_id and official_domain must match the reviewed provider-domain registry and official_url host")
+    resolved_host = _host(resource.get("resolved_url"))
+    if resolved_host is None or not expected_domain or not _same_domain(resolved_host, expected_domain):
+        errors.append("resolved_url must prove the final HTTP destination remains on the reviewed provider domain")
+    http_status = resource.get("http_status")
+    if not isinstance(http_status, int) or isinstance(http_status, bool) or not 200 <= http_status < 300:
+        errors.append("http_status must be a successful 2xx response from the resolved official URL")
     if resource.get("verified_aggregator_url") and not aggregator_ok:
         errors.append("verified_aggregator_url must use an explicitly trusted aggregator domain")
     if resource.get("value_type") not in VALID_VALUE_TYPES:
