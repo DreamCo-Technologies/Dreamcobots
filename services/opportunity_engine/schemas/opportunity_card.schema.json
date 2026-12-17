@@ -1,6 +1,5 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dreamco.example/schemas/opportunity_card.schema.json",
   "title": "DreamCo Opportunity Card",
   "type": "object",
   "additionalProperties": false,
@@ -17,6 +16,7 @@
     "lead_source",
     "proof_hook",
     "buddy_adapters",
+    "adapter_coverage_pct",
     "validation_evidence",
     "status",
     "autonomy_level"
@@ -163,7 +163,7 @@
             "number",
             "null"
           ],
-          "minimum": 0
+          "exclusiveMinimum": 0
         },
         "workaround_today": {
           "type": [
@@ -190,13 +190,19 @@
             "deposit_count": {
               "type": "integer",
               "minimum": 0
+            },
+            "evidence_url": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https?://"
             }
           },
           "required": [
             "impressions",
             "clicks",
             "reply_count",
-            "deposit_count"
+            "deposit_count",
+            "evidence_url"
           ]
         },
         "commitment_rule": {
@@ -322,6 +328,11 @@
     "validation_score": {
       "type": "number",
       "minimum": 0,
+      "maximum": 100
+    },
+    "adapter_coverage_pct": {
+      "type": "number",
+      "minimum": 80,
       "maximum": 100
     }
   }
