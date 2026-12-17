@@ -157,6 +157,8 @@ def test_circle_requires_member_consent_and_tracks_geofence_transitions(hub):
     second = hub.update_member_location("tenant-a", "member-user", circle_id, member_id,
                                         42.6830, -89.0190, "Janesville", 50, False)
     assert "GEOFENCE_ARRIVAL" not in {alert["type"] for alert in second["alerts"]}
+    assert "SOS_EMERGENCY" not in {alert["type"] for alert in second["alerts"]}
+    assert "LOW_BATTERY" not in {alert["type"] for alert in second["alerts"]}
 
     departed = hub.update_member_location("tenant-a", "member-user", circle_id, member_id,
                                           43.5, -89.5, "Away", 50, False)
@@ -234,6 +236,21 @@ def test_location_sharing_fails_closed_without_host_encryption(tmp_path):
         hub.update_member_location(
             "tenant-a", "member-user", circle["circle_id"], invite["member_id"], 42.0, -89.0
         )
+
+
+def test_malformed_provider_payloads_fail_closed_without_cached_success(hub, monkeypatch):
+    calls = []
+    monkeypatch.setattr(hub, "_fetch", lambda url, **kwargs: calls.append(url) or {"unexpected": True})
+    first = hub.get_living_standards("US")
+    second = hub.get_living_standards("US")
+    assert first["data_quality"]["valid"] == 0
+    assert first["data_quality"]["incomplete"] == 7
+    assert second["data_quality"]["valid"] == 0
+    assert len(calls) == 14
+
+    facilities = hub.find_local_facilities(42.6828, -89.0187)
+    assert facilities["status"] == "temporarily_unavailable"
+    assert facilities["facilities"] == []
 
 
 def test_coordinate_and_radius_validation(hub):
