@@ -31,8 +31,7 @@ export const buddyModelPreferencesSchema = z.object({
     });
   }
   if (value.strategy === "custom" && value.exactModelId
-    && !curatedTargets.some((target) => target.name.toLowerCase() === value.exactModelId.toLowerCase()
-      || target.exactModelId?.toLowerCase() === value.exactModelId.toLowerCase())) {
+    && !curatedTargets.some((target) => target.exactModelId?.toLowerCase() === value.exactModelId.toLowerCase())) {
     context.addIssue({
       code: z.ZodIssueCode.custom,
       path: ["exactModelId"],
