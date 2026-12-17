@@ -99,7 +99,28 @@ def distill_verified_repair(
         "rights_status": "REVIEW_REQUIRED_BEFORE_MODEL_TRAINING",
         "training_status": "VERIFIED_REPAIR_METADATA_NOT_YET_TRAINED",
     }
+    if output_path.is_symlink():
+        raise ValueError("Refusing to append to a symlinked lesson file.")
+    for parent in (output_path.parent, *output_path.parent.parents):
+        if parent.is_symlink():
+            raise ValueError("Refusing to append through a symlinked lesson directory.")
     output_path.parent.mkdir(parents=True, exist_ok=True)
+    # Make retries idempotent: the same immutable evidence identity is written once.
+    if output_path.exists():
+        if not output_path.is_file():
+            raise ValueError("Lesson output path is not a regular file.")
+        for line_number, line in enumerate(output_path.read_text(encoding="utf-8").splitlines(), 1):
+            if not line.strip():
+                continue
+            try:
+                existing = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"Existing lesson file is malformed at line {line_number}.") from exc
+            if not isinstance(existing, dict):
+                raise ValueError(f"Existing lesson entry at line {line_number} is not an object.")
+            if existing.get("lesson_id") == record["lesson_id"]:
+                return existing
     with output_path.open("a", encoding="utf-8") as stream:
         stream.write(json.dumps(record, sort_keys=True, ensure_ascii=False) + "\n")
+        stream.flush()
     return record
