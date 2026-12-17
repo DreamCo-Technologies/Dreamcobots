@@ -86,6 +86,44 @@ def test_world_hub_router_enforces_authenticated_member_consent_and_owner_scope(
     assert status.json()["members"][0]["last_city"] == "Janesville"
 
 
+def test_world_hub_router_reads_travel_plan_only_for_authenticated_owner(tmp_path):
+    def fetcher(url, **kwargs):
+        if "nominatim.openstreetmap.org/search" in url:
+            return [{
+                "display_name": "Madison, Wisconsin, United States",
+                "lat": "43.0731",
+                "lon": "-89.4012",
+                "address": {"city": "Madison", "state": "Wisconsin", "country_code": "us"},
+            }]
+        raise AssertionError(f"Unexpected external URL: {url}")
+
+    hub = BuddyGlobalIntelligenceHub(
+        tmp_path / "travel-router.sqlite3",
+        json_fetcher=fetcher,
+        private_data_sealer=_test_seal,
+        private_data_opener=_test_open,
+    )
+    created = hub.build_travel_plan(
+        "tenant-a", "owner-a", "Janesville, WI", "Madison, WI",
+        "2026-12-20", "2026-12-22", 500.0,
+    )
+    principal = {"value": AuthenticatedPrincipal(tenant_id="tenant-a", user_id="owner-a")}
+    app = FastAPI()
+    app.include_router(create_world_hub_router(
+        principal_dependency=lambda: principal["value"],
+        hub_dependency=lambda: hub,
+    ))
+    client = TestClient(app)
+
+    response = client.get(f"/api/buddy/world/travel/{created['trip_id']}")
+    assert response.status_code == 200
+    assert response.json() == created
+
+    principal["value"] = AuthenticatedPrincipal(tenant_id="tenant-a", user_id="other-user")
+    denied = client.get(f"/api/buddy/world/travel/{created['trip_id']}")
+    assert denied.status_code == 404
+
+
 def test_world_hub_router_rejects_unauthenticated_requests(tmp_path):
     hub = BuddyGlobalIntelligenceHub(tmp_path / "unauth.sqlite3")
     app = FastAPI()
