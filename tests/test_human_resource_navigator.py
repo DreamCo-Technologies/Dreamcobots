@@ -17,8 +17,14 @@ def test_canonical_registry_loads_unique_https_sources():
     rows = load_source_catalog(
         ROOT / "config/watchtower/civic-opportunity-sources.json"
     )
-    assert len(rows) >= 15
-    assert len({row["source_id"] for row in rows}) == len(rows)
+    assert len(rows) >= 73
+    source_ids = {row["source_id"] for row in rows}
+    assert len(source_ids) == len(rows)
+    assert {
+        "wedc-programs-directory",
+        "wi-dehcr-assistance",
+        "wi-rock-2026-community-resource-directory",
+    } <= source_ids
     assert all(row["url"].startswith("https://") for row in rows)
 
 
