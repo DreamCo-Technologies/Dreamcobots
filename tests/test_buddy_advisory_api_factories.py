@@ -258,6 +258,7 @@ def test_authenticated_resource_search_accepts_country_scope_without_us_leakage(
     assert response.status_code == 200
     payload = response.json()
     assert payload["country_code"] == "CA"
+    assert payload["matched_sources"]
     assert payload["local_211_handoff_required"] is False
     assert payload["discovery_adapters"] == []
     assert all(
@@ -269,3 +270,33 @@ def test_authenticated_resource_search_accepts_country_scope_without_us_leakage(
     assert "sba-funding" not in {
         row["source_id"] for row in payload["matched_sources"]
     }
+
+
+
+def test_combined_funding_discovery_marks_non_us_search_as_unverified(tmp_path):
+    principal = AuthenticatedPrincipal(
+        tenant_id="tenant-test",
+        user_id="user-test",
+    )
+    hub = BuddyGlobalIntelligenceHub(tmp_path / "world-international.sqlite3")
+    client = _client_for(principal, global_hub=hub)
+
+    response = client.post(
+        "/api/buddy/funding/resources/funding-discovery",
+        json={
+            "city": "Toronto",
+            "state": "Ontario",
+            "country_code": "CA",
+        },
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["local_official_resource_discovery"]["country_code"] == "CA"
+    assert payload["local_official_resource_discovery"]["matched_sources"]
+    assert payload["global_funding_directories"]["funding_verified"] is False
+    assert payload["global_funding_directories"]["categories"][
+        "official_discovery"
+    ][0]["kind"] == "discovery_search_not_verified"
+    assert payload["eligibility_determined"] is False
+    assert payload["application_submitted"] is False
