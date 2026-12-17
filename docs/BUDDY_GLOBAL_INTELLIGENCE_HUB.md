@@ -1,6 +1,6 @@
 # Buddy Global Intelligence Hub
 
-**Status:** code implementation under review; production readiness is false until authenticated host wiring, AEAD key-provider integration, and exact-head CI are verified.  
+**Status:** code implementation under review; production readiness is false until authenticated host wiring, secret-manager keyring configuration, and exact-head CI are verified.  
 **Source files:** `buddy/world/global_intelligence_hub.py`, `buddy/world/data_quality.py`, `buddy/world/private_data_crypto.py`, `buddy/api/world_hub_router.py`, `scripts/rotate_buddy_private_data_keys.py`, `tests/test_global_intelligence_hub.py`, `tests/test_buddy_world_data_quality.py`, `tests/test_world_hub_router.py`, `tests/test_world_private_data_crypto.py`.
 
 ## Scope
