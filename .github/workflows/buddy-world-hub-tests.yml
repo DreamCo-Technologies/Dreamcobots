@@ -9,6 +9,8 @@ on:
       - "tests/test_global_intelligence_hub.py"
       - "tests/test_buddy_world_data_quality.py"
       - "tests/test_world_hub_router.py"
+      - "tests/test_world_private_data_crypto.py"
+      - "scripts/rotate_buddy_private_data_keys.py"
       - "requirements-world-hub.txt"
       - ".github/workflows/buddy-world-hub-tests.yml"
   push:
@@ -47,8 +49,9 @@ jobs:
         run: python -m pip install -r requirements-world-hub.txt
       - name: Compile changed Python modules and tests
         run: |
-          python -m compileall -q buddy/world buddy/api/world_hub_router.py
-          python -m compileall -q tests/test_global_intelligence_hub.py tests/test_buddy_world_data_quality.py tests/test_world_hub_router.py
+          python -m compileall -q buddy/world buddy/api/world_hub_router.py scripts/rotate_buddy_private_data_keys.py
+          python -m compileall -q tests/test_global_intelligence_hub.py tests/test_buddy_world_data_quality.py tests/test_world_hub_router.py \
+            tests/test_world_private_data_crypto.py
       - name: Run offline global-hub, privacy, API and data-quality tests
         run: |
           python -m pytest -q \
