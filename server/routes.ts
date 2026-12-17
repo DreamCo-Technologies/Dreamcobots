@@ -3384,7 +3384,7 @@ export async function registerRoutes(
       if (clientDisconnected || abortController.signal.aborted || res.destroyed) return;
       const code = error instanceof BuddyLocalModelError ? error.code : "local_model_stream_failed";
       streamCompleted = true;
-      res.write(`data: ${JSON.stringify({ type: "error", code, error: error instanceof Error ? error.message : "Local model stream failed." })}\\n\\n`);
+      res.write(`data: ${JSON.stringify({ type: "error", code, error: error instanceof Error ? error.message : "Local model stream failed." })}\n\n`);
       res.end();
     } finally {
       res.off("close", abortOnDisconnect);
