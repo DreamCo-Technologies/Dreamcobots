@@ -78,6 +78,10 @@ def test_compiles_only_rights_approved_records_and_is_deterministic(tmp_path):
     assert first["rejected_records"] == 2
     assert any(item["record_id"] == "unmapped" and item["source"] == "input.jsonl" and item["line"] == 5 for item in first["rejected_sample"])
     assert first["training_status"] == "NOT_AUTHORIZED_BY_COMPILATION"
+    assert first["quality_summary"]["domain_record_counts"] == {"machine_learning": 1, "programming": 1}
+    assert first["quality_summary"]["divisions_with_records"] == [1]
+    assert 65 in first["quality_summary"]["divisions_without_records"]
+    assert "NOT_ASSIGNED_BY_FAMILY_COMPILER" in first["quality_summary"]["split_policy"]
     assert len(first["compiler_sha256"]) == 64
     assert len(first["rights_validator_sha256"]) == 64
     assert len(first["receipt_sha256"]) == 64
