@@ -6,6 +6,7 @@ payment verification, or user-supplied proof promotion is performed here.
 from __future__ import annotations
 
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -43,9 +44,9 @@ def handle(payload: dict[str, Any]) -> dict[str, Any]:
         # Only the locally persisted resource registry is trusted; API callers
         # cannot inject a self-asserted official/free resource into a result.
         resources = _load_json(DATA_DIR / "free_resources.json", [])
-        tags = payload.get("user_eligibility_tags")
-        if not isinstance(tags, list):
-            tags = []
+        # Single-tenant eligibility is operator-configured; API clients cannot
+        # self-assert student/nonprofit/startup/US-only qualifications.
+        tags = [tag.strip() for tag in os.environ.get("MONEY_OS_VERIFIED_ELIGIBILITY_TAGS", "").split(",") if tag.strip()]
         return {"ok": True, "result": evaluate_opportunity(card, free_resources=resources, user_eligibility_tags=tags)}
     if operation == "evaluate_resources":
         records = payload.get("resources")
