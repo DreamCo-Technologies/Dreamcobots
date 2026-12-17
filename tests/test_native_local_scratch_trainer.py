@@ -189,12 +189,20 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
         self.assertEqual(recipe["division_number"], 0)
         self.assertEqual(recipe["offline_runtime"]["training_status"], "TEST_FIXTURE_ONLY_NOT_PRODUCTION")
 
+    def test_production_loader_rejects_noncanonical_45m_fixture(self):
+        recipe = noncanonical_45m_test_fixture()
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "fixture.json"
+            path.write_text(json.dumps(recipe), encoding="utf-8")
+            with self.assertRaisesRegex(PermissionError, "cannot be loaded by production training"):
+                weights_module.load_recipe(path)
+
     def test_recipe_v2_contract_loads_in_native_trainer(self):
         recipe = noncanonical_45m_test_fixture()
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "division-recipe.json"
             path.write_text(json.dumps(recipe), encoding="utf-8")
-            loaded = weights_module.load_recipe(path)
+            loaded = weights_module.load_recipe(path, allow_test_fixture=True)
             self.assertEqual(loaded["model_id"], loaded["run_name"])
             self.assertEqual(loaded["architecture"]["parameters_target"], 45038208)
             self.assertEqual(loaded["tokenizer"]["vocab_size"], 512)
@@ -207,9 +215,9 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             path = Path(temp) / "wrong-vocab.json"
             path.write_text(json.dumps(recipe), encoding="utf-8")
             with self.assertRaisesRegex(PermissionError, "exact 512-token vocabulary"):
-                weights_module.load_recipe(path)
+                weights_module.load_recipe(path, allow_test_fixture=True)
 
-    def test_native_loader_accepts_only_offline_full_weight_recipe_v2(self):
+    def test_native_loader_accepts_only_explicit_noncanonical_test_fixture(self):
         recipe = noncanonical_45m_test_fixture()
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "recipe.json"
@@ -239,7 +247,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "pending.json"
             path.write_text(json.dumps(recipe), encoding="utf-8")
-            with self.assertRaisesRegex(PermissionError, "stale pending-runtime"):
+            with self.assertRaisesRegex(PermissionError, "runtime status does not match its production or test-fixture classification"):
                 weights_module.load_recipe(path)
 
     @classmethod
