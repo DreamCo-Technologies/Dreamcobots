@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import tempfile
 from collections import Counter
 from pathlib import Path
@@ -56,8 +57,8 @@ def load_families(config_path: Path) -> dict[str, set[str]]:
     for family in config.get("families", []):
         family_id = family.get("id")
         domains = family.get("domains")
-        if not isinstance(family_id, str) or not family_id.strip() or family_id in families:
-            raise ValueError("family IDs must be non-empty and unique")
+        if not isinstance(family_id, str) or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,79}", family_id) or family_id in families:
+            raise ValueError("family IDs must be unique, lowercase path-safe identifiers")
         if not isinstance(domains, list) or not domains or any(not isinstance(x, str) or not x.strip() for x in domains):
             raise ValueError(f"{family_id}: domains must be a non-empty list of strings")
         families[family_id] = set(domains)
