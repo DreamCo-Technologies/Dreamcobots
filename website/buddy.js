@@ -1753,6 +1753,7 @@
   renderBehaviorControls();
   renderCurrentTasks();
   renderSchedules();
+  restoreBuddyConversation();
   window.setInterval(checkDueSchedules, 30_000);
   window.setTimeout(checkDueSchedules, 1_500);
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
