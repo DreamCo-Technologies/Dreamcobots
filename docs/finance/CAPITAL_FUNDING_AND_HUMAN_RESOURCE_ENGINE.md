@@ -10,6 +10,12 @@ The instrument taxonomy includes public benefits and housing/disaster assistance
 
 Human-resource search maps housing, food, utilities, healthcare, disability, veterans, education, employment, childcare, seniors, legal aid, emergencies, small business, nonprofits, agriculture, inventors, credit, transportation and disaster needs to existing civic source lanes.
 
+## Proposal drafting and candidate training
+
+The evidence-bound proposal generator is documented in docs/finance/FUNDING_PROPOSAL_GENERATOR.md. It supports grant, SBA/business-loan summary, B2B SOW and GovCon SOW drafts. It blocks missing facts, reconciles budget and milestone totals, labels evidence as caller-supplied and unverified, and never submits an application or bid.
+
+The Q&A exporter is scripts/export_funding_advisory_lessons.py. It writes pending candidate records under data/training/candidates; no rights, privacy, human approval, division assignment, training permission or model mastery is inferred.
+
 ## Matching and costs
 
 A fit score is a transparent heuristic, not approval probability, credit decision, eligibility determination, award or underwriting. Only profile fields explicitly listed in consented_fields affect matching. Missing facts remain unknown. Protected traits are not used. Agencies and lenders decide eligibility and approval.
