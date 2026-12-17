@@ -101,6 +101,96 @@
     }
   }
 
+  function modelPreferencesApiBase() {
+    const configuredBase = typeof window.BUDDY_BACKEND_API_BASE === 'string'
+      ? window.BUDDY_BACKEND_API_BASE.trim()
+      : '';
+    const base = configuredBase || (new URLSearchParams(location.search).get('backend') === '1' ? location.origin : '');
+    if (!base) return '';
+    try {
+      const url = new URL(base, location.origin);
+      if (url.origin !== location.origin) return '';
+      return url.origin;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function currentModelPreferences() {
+    return {
+      strategy: byId('model-route-strategy').value,
+      preferredProviders: byId('model-route-providers').value.split(',').map((value) => value.trim()).filter(Boolean),
+      exactModelId: byId('model-route-custom-model').value.trim(),
+      preferredTier: byId('model-route-tier').value,
+      priorities: {
+        quality: Number(byId('model-priority-quality').value),
+        cost: Number(byId('model-priority-cost').value),
+        latency: Number(byId('model-priority-latency').value),
+        privacy: Number(byId('model-priority-privacy').value),
+      },
+      maxCandidates: Number(byId('model-route-count').value),
+      allowDiscovery: byId('model-route-discovery').checked,
+    };
+  }
+
+  async function hydrateModelPreferences() {
+    const base = modelPreferencesApiBase();
+    if (!base) return;
+    try {
+      const response = await fetch(new URL('/api/buddy/models/preferences', base), {
+        headers: { Accept: 'application/json' }, credentials: 'same-origin',
+      });
+      if (response.status === 401) {
+        showModelLiveAuthNotice();
+        byId('model-route-preference-status').textContent = 'Sign in to load and save private routing preferences. Current controls remain local to this page.';
+        return;
+      }
+      if (!response.ok) throw new Error('preferences_load_failed');
+      const { preferences } = await response.json();
+      if (!preferences || typeof preferences !== 'object') throw new Error('preferences_invalid');
+      byId('model-route-strategy').value = preferences.strategy || 'auto';
+      byId('model-route-providers').value = Array.isArray(preferences.preferredProviders) ? preferences.preferredProviders.join(', ') : '';
+      byId('model-route-custom-model').value = preferences.exactModelId || '';
+      byId('model-route-tier').value = preferences.preferredTier || 'free';
+      byId('model-route-count').value = String(preferences.maxCandidates || 5);
+      byId('model-route-discovery').checked = preferences.allowDiscovery === true;
+      for (const key of ['quality', 'cost', 'latency', 'privacy']) {
+        const control = byId('model-priority-' + key);
+        if (control && preferences.priorities && Number.isFinite(preferences.priorities[key])) control.value = String(preferences.priorities[key]);
+      }
+      byId('model-route-preference-status').textContent = 'Your routing preferences are loaded from your private Buddy account.';
+    } catch (_) {
+      byId('model-route-preference-status').textContent = 'Private preference storage is unavailable. No preference was saved; local shortlist controls still work.';
+    }
+  }
+
+  async function saveModelPreferences() {
+    const base = modelPreferencesApiBase();
+    if (!base) return;
+    const preferences = currentModelPreferences();
+    if (preferences.strategy === 'custom' && !preferences.exactModelId && !preferences.preferredProviders.length) {
+      byId('model-route-preference-status').textContent = 'Choose an exact catalogued model or at least one provider before saving Custom routing.';
+      return;
+    }
+    try {
+      const response = await fetch(new URL('/api/buddy/models/preferences', base), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify(preferences),
+      });
+      if (response.status === 401) {
+        showModelLiveAuthNotice();
+        byId('model-route-preference-status').textContent = 'Sign in before saving private routing preferences.';
+        return;
+      }
+      if (!response.ok) throw new Error('preferences_save_failed');
+      byId('model-route-preference-status').textContent = 'Routing preferences saved privately to your Buddy account. Paid approval is still required separately for each paid request.';
+    } catch (_) {
+      byId('model-route-preference-status').textContent = 'Could not save preferences. Your current choices remain active only in this page.';
+    }
+  }
+
   function renderFilters() {
     [...new Set(targets.map((target) => target.tier))].sort().forEach((tier) => byId('model-tier').append(option(tier, tier)));
     [...new Set(targets.map((target) => target.category))].sort().forEach((category) => byId('model-category').append(option(category, category)));
@@ -574,6 +664,7 @@
   byId('export-model-json').addEventListener('click', exportCatalogJson);
   byId('export-model-csv').addEventListener('click', exportCatalogCsv);
   byId('model-route-form').addEventListener('submit', prepareModelRoute);
+  ['model-route-strategy', 'model-route-providers', 'model-route-custom-model', 'model-route-tier', 'model-route-count', 'model-route-discovery', 'model-priority-quality', 'model-priority-cost', 'model-priority-latency', 'model-priority-privacy'].forEach((id) => byId(id).addEventListener('change', saveModelPreferences));
   byId('demand-search').addEventListener('input', renderDemandReasons);
   byId('demand-category').addEventListener('change', renderDemandReasons);
   byId('model-detail-close').addEventListener('click', () => byId('model-detail').close());
@@ -587,6 +678,7 @@
 
   renderMetrics();
   hydrateBackendConnectionState();
+  hydrateModelPreferences();
   renderDemandExplorer();
   renderFilters();
   renderSuites();
