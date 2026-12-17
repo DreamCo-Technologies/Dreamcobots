@@ -20,13 +20,14 @@ class MonetizationAuditRequest(BaseModel):
     uses_synthetic_reviews: bool=False
     outbound_ai_voice_calls: bool=False
     outbound_ai_telemarketing: bool=False
-    has_prior_express_call_consent: bool=False
-    has_prior_express_written_telemarketing_consent: bool=False
+    call_consent_evidence_id: str|None=Field(default=None,max_length=256)
+    telemarketing_consent_evidence_id: str|None=Field(default=None,max_length=256)
     targets_wisconsin_real_estate_ads: bool=False
     alters_property_representation: bool=False
     creates_misleading_property_impression: bool=False
     targets_hiring_or_credit: bool=False
     targets_eu_users: bool=False
+    targets_texas_users: bool=False
     uses_high_impact_or_sensitive_decisioning: bool=False
     is_covered_user_content_platform: bool=False
     today: date|None=None
