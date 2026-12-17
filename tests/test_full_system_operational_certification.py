@@ -116,19 +116,40 @@ class FullSystemOperationalCertificationTests(unittest.TestCase):
         mismatched_state_flag["connections"][0]["runtime_verified"] = False
         self.assertFalse(runtime_connection_evidence_valid(mismatched_state_flag))
 
-    def test_runtime_smoke_requires_application_readiness(self):
-        healthy_but_not_ready = {
+    def test_runtime_smoke_accepts_only_an_explicit_stripe_readiness_gap(self):
+        core_ready_with_external_gap = {
             "passed": True, "health_status": 200, "readiness_status": 503,
             "application_ready": False,
+            "route_runtime_initialized": True,
+            "database_configured": True,
+            "database_healthy": True,
+            "external_configuration": {"stripe": False, "stripe_webhook": False, "openai": False},
         }
-        self.assertFalse(production_runtime_smoke_ready(healthy_but_not_ready))
-        ready = {
-            "passed": True, "health_status": 200, "readiness_status": 200,
-            "application_ready": True,
-        }
+        self.assertTrue(production_runtime_smoke_ready(core_ready_with_external_gap))
+
+        ready = dict(core_ready_with_external_gap, readiness_status=200, application_ready=True,
+                     external_configuration={"stripe": True, "stripe_webhook": True, "openai": False})
         self.assertTrue(production_runtime_smoke_ready(ready))
+        inconsistent_ready = dict(core_ready_with_external_gap, readiness_status=200, application_ready=True)
+        self.assertFalse(production_runtime_smoke_ready(inconsistent_ready))
+
         failed_liveness = dict(ready, health_status=503)
         self.assertFalse(production_runtime_smoke_ready(failed_liveness))
+        failed_routes = dict(ready, route_runtime_initialized=False)
+        self.assertFalse(production_runtime_smoke_ready(failed_routes))
+        failed_database = dict(ready, database_healthy=False)
+        self.assertFalse(production_runtime_smoke_ready(failed_database))
+        missing_db_config = dict(ready, database_configured=False)
+        self.assertFalse(production_runtime_smoke_ready(missing_db_config))
+        unexplained_503 = dict(core_ready_with_external_gap, external_configuration={
+            "stripe": True, "stripe_webhook": True, "openai": False,
+        })
+        self.assertFalse(production_runtime_smoke_ready(unexplained_503))
+        missing_external_evidence = dict(core_ready_with_external_gap)
+        del missing_external_evidence["external_configuration"]
+        self.assertFalse(production_runtime_smoke_ready(missing_external_evidence))
+        unreachable_readiness = dict(ready, readiness_status=None)
+        self.assertFalse(production_runtime_smoke_ready(unreachable_readiness))
 
     def test_work_platform_catalog_missing_or_empty_backlog_blocks_certification(self):
         self.assertFalse(work_platform_benchmarks_ready({
