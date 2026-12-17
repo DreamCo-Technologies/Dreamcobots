@@ -119,8 +119,7 @@ test("conversation storage enforces owner isolation for list, get, messages and 
           payload: sql`${commandCenterRecords.payload} || jsonb_build_object(
             'occurrenceCount',
             COALESCE(NULLIF(${commandCenterRecords.payload}->>'occurrenceCount', '')::integer, 0) + 1,
-            'submittedAt', ${new Date().toISOString()},
-            'lastSubmittedAt', ${new Date().toISOString()}
+            'lastSubmittedAt', CURRENT_TIMESTAMP
           )`,
           updatedAt: new Date(),
         },
@@ -134,6 +133,9 @@ test("conversation storage enforces owner isolation for list, get, messages and 
     const complaintA = complaintsA.find((row) => row.recordKey === complaintRecordKey)?.payload as Record<string, unknown>;
     const complaintB = complaintsB.find((row) => row.recordKey === complaintRecordKey)?.payload as Record<string, unknown>;
     assert.equal(complaintA.details, "complaint-owner-a");
+    assert.equal(complaintA.submittedAt, firstSubmittedAt);
+    assert.equal(complaintA.firstSubmittedAt, firstSubmittedAt);
+    assert.ok(Date.parse(String(complaintA.lastSubmittedAt)));
     assert.equal(complaintA.occurrenceCount, 3);
     assert.equal(complaintA.trainingEligible, false);
     assert.equal(complaintB.details, "complaint-owner-b");
