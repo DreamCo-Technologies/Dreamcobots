@@ -58,6 +58,14 @@ A calculator, pipeline amount, lead, signed intent, or simulated trade is not re
 
 Creator onboarding and commercial licensing remain disabled until release gates are met. Preserve separate consent, identity verification, licensing scope, media provenance, rights metadata, payment settlement, refunds/disputes, and audit evidence. An adapter registration or KMS callback contract is not proof of a live provider integration.
 
+## Capital formation and advisory product supplement
+
+- [Capital funding and human-resource engine](../finance/CAPITAL_FUNDING_AND_HUMAN_RESOURCE_ENGINE.md)
+- [Funding proposal generator](../finance/FUNDING_PROPOSAL_GENERATOR.md)
+- [Multi-domain advisory compliance engine](../advisory/MULTI_DOMAIN_ADVISORY_COMPLIANCE_ENGINE.md)
+- [Advisory document builder](../advisory/ADVISORY_DOCUMENT_BUILDER.md)
+- A funding lead, fit score, grant narrative, loan summary, deal teaser or contract draft is not an award, lender approval, regulated brokerage service, collected cash or realized revenue.
+
 ## Duplicate/conflict register
 
 | Cluster | Similar systems | Resolution |
@@ -70,9 +78,17 @@ Creator onboarding and commercial licensing remain disabled until release gates 
 | Trading research vs execution | Algo-trading bot profiles, backtests, brokerage adapters | No trading execution from a strategy document or backtest; require risk and authorization gates. |
 | Similar bot profiles | `bots/` profiles and legacy `original-bots/` | Preserve each source; map canonical identities and unique capabilities before any consolidation. |
 
+### Capital/advisory duplicate and conflict entries
+
+- Funding lead, fit score, grant narrative, loan summary or investor pitch versus awarded/settled capital: none is an award, approval or collected cash.
+- Deal teaser versus brokerage: research and licensed handoff do not authorize negotiation, transaction-based compensation, escrow or regulated intermediary activity.
+- Proposal/document draft versus revenue: a draft is not a signed contract, purchase order, recognized revenue or payment receipt.
+
 ## Product acceptance gates
 
 A product is ready for testing only when its core user flow can be executed in an isolated test environment with reproducible fixtures and clear failure handling. Integration-tested, live-verified, and production-ready are separate milestones. No product should be labeled revenue-generating without transaction and accounting evidence.
+
+For capital/advisory products, also require exact-head unit/integration tests, trusted authenticated route mounting, current official source verification, reviewed legal/commercial drafts and explicit human authorization. A proposal, funding lead or calculator output is not an award or realized revenue.
 
 ## Provenance and status
 
@@ -90,3 +106,12 @@ A product is ready for testing only when its core user flow can be executed in a
 - Root README: `README.md`, blob `b49cd21e70ec8de5975030824130423c79edff4c`.
 
 The seven volumes are curated navigation and synthesis layers over the source corpus, not destructive concatenations. Original files, paths, Git blobs, and historical wording remain intact. A source path being listed does not mean its full contents have been audited or its claims verified. Each claim retains its source path and must be checked against current code, tests, runtime receipts, and exact tested SHA before being promoted to implementation truth.
+
+
+## Supplemental provenance — capital/advisory implementation
+
+- Funding/resource/advisory foundation: PR #19623, merged by the repository account at merge commit `89140946d6d6bc3a34469dd665b2d84fbb07051b`.
+- Proposal/document/training-candidate follow-up: PR #19632, branch `feat/buddy-proposal-documents-training-export-20261216-v2`, source snapshot `c5b7756729d632359f09d87371562dcf1cbd0728`.
+- The follow-up snapshot adds proposal and DOCX generation, candidate Q&A export, source-map updates and duplicate/conflict entries. It is a review snapshot, not a verified release.
+- At this snapshot, exact-head CI, Ruff/Black, pytest and CodeQL checks were queued; no passing result or production-readiness claim is implied.
+- The original volume synthesis provenance above remains unchanged; this is an additive source supplement.

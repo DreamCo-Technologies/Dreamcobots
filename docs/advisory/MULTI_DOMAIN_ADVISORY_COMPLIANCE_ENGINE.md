@@ -24,6 +24,12 @@ The advisory router requires the host's real AuthenticatedPrincipal dependency. 
 
 The engine returns a structured workflow and source bundle only. It performs no external action. Applications, filings, contracts, bids, signatures, regulated transactions and consequential commitments remain user-controlled and require action-specific authorization. API integration must be tested with the host identity provider before routes are mounted.
 
+## Document generation
+
+The companion builder is buddy/advisory/document_builder.py. It supports NDA, MSA, SOW, SOP, deal teaser and lesson-plan drafts in Markdown and DOCX. Required facts must be supplied; missing terms block generation. The DOCX renderer uses the standard library and represents Markdown tables as text. Legal and deal disclosures remain visible, and no document is signed, filed, sent or accepted.
+
+The authenticated advisory router exposes /api/buddy/advisory/documents/build and /api/buddy/advisory/documents/docx when mounted through the host's trusted principal dependency.
+
 ## Verification
 
 Run pytest -q tests/test_multi_domain_advisory_engine.py tests/test_buddy_advisory_api_factories.py. Exact-head CI and security checks are required before release.

@@ -24,6 +24,17 @@ These volumes consolidate navigation and subject-level synthesis without moving,
 - Code/requirement traceability: [Markdown-to-Code Traceability Inventory](../MARKDOWN_TO_CODE_TRACEABILITY_INVENTORY.md), [Markdown Requirements Audit](../MARKDOWN_REQUIREMENTS_AUDIT.md), [Markdown-to-Code Gap Audit](../../website/markdown-gap-audit.html).
 - Public searchable repository UI: [Documentation Library](../../website/documentation-library.html).
 
+## Capital, human-resource and advisory source map
+
+- [Capital funding and human-resource engine](../finance/CAPITAL_FUNDING_AND_HUMAN_RESOURCE_ENGINE.md)
+- [Funding proposal generator](../finance/FUNDING_PROPOSAL_GENERATOR.md)
+- [Multi-domain advisory compliance engine](../advisory/MULTI_DOMAIN_ADVISORY_COMPLIANCE_ENGINE.md)
+- [Advisory document builder](../advisory/ADVISORY_DOCUMENT_BUILDER.md)
+- [Funding/advisory candidate dataset boundary](../training/FUNDING_ADVISORY_CANDIDATE_DATASET.md)
+- [Integration architecture and evidence gaps](../architecture/BUDDY_CAPITAL_HUMAN_RESOURCE_ADVISORY_INTEGRATION.md)
+
+These references are indexed in the architecture, Buddy/runtime, training, governance and product/revenue volumes. Funding taxonomy, live opportunity registry, 211 adapter metadata, proposal drafts, approved training datasets and model-training receipts remain distinct artifacts.
+
 ## Volume contract
 
 Every volume includes:

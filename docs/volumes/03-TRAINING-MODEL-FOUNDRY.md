@@ -61,6 +61,10 @@ Use a minimum assessment rubric only as the rubric specifies; preserve critical-
 
 Classify external resources by rights state (e.g., public domain, permissive commercial, fact extraction only, blocked). Explicitly exclude private prompts, customer/tenant data, secrets, protected holdouts, and unlicensed content from shared model training unless a valid, scoped authorization and rights policy explicitly permits the exact use. Keep source attribution and license terms attached to dataset manifests.
 
+## Funding and advisory learning-candidate supplement
+
+The funding/advisory exporter produces candidate Q&A only. Every row remains PENDING_HUMAN_REVIEW, privacy NOT_REVIEWED, rights NOT_VERIFIED, training permission false, training eligible false, and SPECIFIED_NOT_TRAINED. No row is added to the approved manifest; no checkpoint or mastery record is updated. See [candidate dataset contract](../training/FUNDING_ADVISORY_CANDIDATE_DATASET.md).
+
 ## Duplicate/conflict register
 
 | Cluster | Conflicting or overlapping concepts | Resolution |
@@ -72,12 +76,19 @@ Classify external resources by rights state (e.g., public domain, permissive com
 | Training vs evaluation | Foundry and evaluator responsibilities overlap in reporting | REPO-08 orchestrates training; REPO-09 owns independent holdout and mastery report. |
 | Training-ready vs release-ready | Five-prerequisite TrainingReadinessGate vs deployment certification | Training authorization is not release certification; keep separate gates. |
 
+### Candidate-data duplicate and conflict entries
+
+- Candidate Q&A versus approved dataset: exporter output is pending review, rights unverified and training-ineligible until the canonical dataset compiler and authorization gates accept it.
+- Catalog knowledge versus model mastery: repository facts do not prove weight updates, target-level training, evaluation passes or mastery.
+
 ## Current blockers to keep visible
 
 - A real authorized isolated FleetExecutor binding is required for task execution and signed receipts.
 - Per-target rights-cleared datasets, private holdouts, compute authorization, signed tickets, checkpoint save/reload and independent evaluations must be evidenced.
 - GPU access is not implied by GitHub CPU runners or a declared local endpoint.
 - Do not claim all 120 trained, mastered, benchmarked or production-ready based on package/registry counts.
+- Review funding/advisory Q&A for factual currency, rights, privacy and explicit training permission before any authorized dataset compilation.
+- Keep candidate exporter output separate from approved manifests and checkpoint workflows.
 
 ## Provenance and status
 
@@ -95,3 +106,12 @@ Classify external resources by rights state (e.g., public domain, permissive com
 - Root README: `README.md`, blob `b49cd21e70ec8de5975030824130423c79edff4c`.
 
 The seven volumes are curated navigation and synthesis layers over the source corpus, not destructive concatenations. Original files, paths, Git blobs, and historical wording remain intact. A source path being listed does not mean its full contents have been audited or its claims verified. Each claim retains its source path and must be checked against current code, tests, runtime receipts, and exact tested SHA before being promoted to implementation truth.
+
+
+## Supplemental provenance — capital/advisory implementation
+
+- Funding/resource/advisory foundation: PR #19623, merged by the repository account at merge commit `89140946d6d6bc3a34469dd665b2d84fbb07051b`.
+- Proposal/document/training-candidate follow-up: PR #19632, branch `feat/buddy-proposal-documents-training-export-20261216-v2`, source snapshot `c5b7756729d632359f09d87371562dcf1cbd0728`.
+- The follow-up snapshot adds proposal and DOCX generation, candidate Q&A export, source-map updates and duplicate/conflict entries. It is a review snapshot, not a verified release.
+- At this snapshot, exact-head CI, Ruff/Black, pytest and CodeQL checks were queued; no passing result or production-readiness claim is implied.
+- The original volume synthesis provenance above remains unchanged; this is an additive source supplement.

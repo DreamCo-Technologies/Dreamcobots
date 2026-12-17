@@ -47,6 +47,14 @@ The FastAPI router factories require the same trusted per-user/per-tenant identi
 
 The current Buddy OS host app does not expose that trusted principal dependency as an importable application contract. Therefore these factories are intentionally not mounted by this PR. Do not substitute the platform admin token, a shared secret masquerading as a person, or a caller-provided user ID. Host identity integration and authenticated route tests are release prerequisites.
 
+## Proposal, document and training-candidate layers
+
+- `buddy/finance/proposal_generator.py` builds grant, SBA/business-loan summary, B2B SOW and GovCon SOW drafts from complete caller-supplied facts. Missing facts block output; grant budgets and contract payment milestones must reconcile exactly.
+- `buddy/advisory/document_builder.py` builds NDA, MSA, SOW, SOP, deal teaser and lesson-plan Markdown drafts and renders minimal DOCX packages using the standard library.
+- `scripts/export_funding_advisory_lessons.py` emits candidate Q&A from the canonical funding and advisory engines. Candidate rows remain pending human review, privacy not reviewed, rights unverified, training permission false and training eligible false.
+- Proposal/document routes are part of the authenticated router factories. The factories remain unmounted until the host exposes the trusted per-user identity dependency.
+- Candidate Q&A is not added to an approved manifest and does not update model weights or mastery.
+
 ## Approval boundaries
 
 No grant/benefit application, loan or credit application, hard inquiry, contract, bid, legal filing, signature, payment, money movement or regulated transaction is submitted or accepted by these modules. User review and action-specific authorization remain mandatory. Sensitive credentials and full identity/credit records must not be requested in chat.
@@ -57,6 +65,9 @@ No grant/benefit application, loan or credit application, hard inquiry, contract
 - tests/test_human_resource_navigator.py
 - tests/test_multi_domain_advisory_engine.py
 - tests/test_buddy_advisory_api_factories.py
+- tests/test_funding_proposal_generator.py
+- tests/test_advisory_document_builder.py
+- tests/test_funding_advisory_exporter.py
 - Existing adjacent regressions: tests/test_civic_opportunity_navigator.py and tests/test_global_civic_coverage_contract.py
 
 A test pass on an earlier commit does not verify a later commit. Record the exact PR head SHA and completed CI/security results before changing the draft status or claiming test readiness.

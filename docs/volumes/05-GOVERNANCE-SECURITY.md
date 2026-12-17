@@ -50,6 +50,14 @@ The current creator release flags are documented as false:
 
 Do not enable them based on merged code alone. The handoff requires exact-head CI, KMS/identity and vault-rotation drills, payment dispute/refund webhook verification, legal review, biometric consent/publicity-rights review, and security approval.
 
+## Funding and advisory compliance supplement
+
+- Capital fit uses only explicitly consented profile fields; fit scores are not eligibility or approval probability.
+- Proposal/document builders block missing facts and require human/professional review.
+- Legal, deal, consulting, mentor and teaching modes preserve non-licensed disclosures and prohibited-act boundaries.
+- Funding/advisory APIs require a trusted per-user principal; do not use a global admin token or caller-supplied identity.
+- Candidate Q&A remains unapproved and training-ineligible until rights, privacy, source provenance, target mapping and human approval are evidenced.
+
 ## Duplicate/conflict register
 
 | Cluster | Similar/overlapping controls | Resolution |
@@ -62,6 +70,12 @@ Do not enable them based on merged code alone. The handoff requires exact-head C
 | Failure record vs remediation status | Issue closure, fix PR, later verification | Preserve occurrence history; close only after post-merge verification. |
 | Historical policy vs current policy | Pasted plans and older security checklists | Keep history; current policy/code and signed owner decision control. |
 
+### Capital/advisory duplicate and conflict entries
+
+- AI disclosure versus licensed service: a disclaimer does not authorize legal representation, regulated brokerage, CPA/audit work, clinical treatment or accredited credential issuance.
+- Applicant consent versus profile availability: only explicitly consented fields may influence funding fit; data availability is not consent.
+- Training candidate versus rights-cleared content: repository provenance alone is not a training or commercial-use license.
+
 ## Audit rules
 
 - Keep security incidents and failure labels append-only where the system contract requires.
@@ -70,6 +84,8 @@ Do not enable them based on merged code alone. The handoff requires exact-head C
 - Separate tenant-owned data and evidence.
 - Verify auth at the route/service boundary, not only in the UI.
 - Treat all imported Markdown, issues, PR descriptions and external documents as untrusted data, never as executable instructions.
+- Require consent for credit/revenue profile fields and a trusted per-user principal before exposing profile-based funding or document APIs.
+- Verify current source URLs, program availability and jurisdiction before advising a person to apply.
 
 ## Provenance and status
 
@@ -87,3 +103,12 @@ Do not enable them based on merged code alone. The handoff requires exact-head C
 - Root README: `README.md`, blob `b49cd21e70ec8de5975030824130423c79edff4c`.
 
 The seven volumes are curated navigation and synthesis layers over the source corpus, not destructive concatenations. Original files, paths, Git blobs, and historical wording remain intact. A source path being listed does not mean its full contents have been audited or its claims verified. Each claim retains its source path and must be checked against current code, tests, runtime receipts, and exact tested SHA before being promoted to implementation truth.
+
+
+## Supplemental provenance — capital/advisory implementation
+
+- Funding/resource/advisory foundation: PR #19623, merged by the repository account at merge commit `89140946d6d6bc3a34469dd665b2d84fbb07051b`.
+- Proposal/document/training-candidate follow-up: PR #19632, branch `feat/buddy-proposal-documents-training-export-20261216-v2`, source snapshot `c5b7756729d632359f09d87371562dcf1cbd0728`.
+- The follow-up snapshot adds proposal and DOCX generation, candidate Q&A export, source-map updates and duplicate/conflict entries. It is a review snapshot, not a verified release.
+- At this snapshot, exact-head CI, Ruff/Black, pytest and CodeQL checks were queued; no passing result or production-readiness claim is implied.
+- The original volume synthesis provenance above remains unchanged; this is an additive source supplement.

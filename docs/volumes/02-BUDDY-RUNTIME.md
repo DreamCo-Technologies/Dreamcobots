@@ -73,6 +73,15 @@ The documented local CLI entry point is `python3 tools/buddy_cli.py local-start`
 - CI: `.github/workflows/buddy-trusted-daily-distillation.yml`, `.github/workflows/continuous-learning-runner.yml`.
 - Security and data sovereignty: `buddy_os/data_sovereignty/`, `media_studio/rights/`.
 
+## Capital and advisory runtime supplement
+
+- Funding/resource API factory: `buddy/api/funding_router.py`.
+- Advisory/document API factory: `buddy/api/advisory_router.py`.
+- Proposal generation: `buddy/finance/proposal_generator.py`.
+- Markdown/DOCX document generation: `buddy/advisory/document_builder.py`.
+- Q&A candidate export: `scripts/export_funding_advisory_lessons.py`.
+- All new routes require a trusted injected per-user AuthenticatedPrincipal. They are not live routes until mounted and tested with the host identity provider.
+
 ## Duplicate/conflict register
 
 | Cluster | Overlap | Canonical treatment |
@@ -84,12 +93,20 @@ The documented local CLI entry point is `python3 tools/buddy_cli.py local-start`
 | Command Center status vs production evidence | Dashboard widgets and evidence ledger | UI is a presentation layer; source ledger and runtime receipts decide status. |
 | Hourly vs daily learning | continuous-learning-runner and buddy-trusted-daily-distillation | Preserve both workflows; daily extends hourly validation, does not replace it. |
 
+### Capital/advisory duplicate and conflict entries
+
+- Funding fit score versus lender decision: heuristic fit is not eligibility or approval probability.
+- 211 adapter metadata versus live service: adapter status is a handoff path, not proof of local provider connection, service coverage or availability.
+- Proposal/document draft versus external action: no application, filing, signature, bid, contract acceptance or regulated transaction is performed.
+
 ## Current known continuation items
 
 - Verify draft PR #19571's exact head and checks before any readiness statement; PR #19473 and #19470 are merged per the current handoff snapshot.
 - The daily learning-cycle builder queues work but does not execute training, grade attempts, or award mastery without signed receipts from an authorized isolated FleetExecutor.
 - Preserve production/deployment isolation holds until review-branch pushes are proven unable to trigger production deployments.
 - Keep creator release flags false until issue #19472's legal, security, KMS, identity, payment and CI gates are evidenced.
+- Mount the funding/advisory router factories only through the host's trusted principal dependency; complete authenticated API and DOCX download tests.
+- Verify official funding/resource availability at runtime; do not turn curated URLs or 211 adapter metadata into live availability claims.
 
 ## Provenance and status
 
@@ -107,3 +124,12 @@ The documented local CLI entry point is `python3 tools/buddy_cli.py local-start`
 - Root README: `README.md`, blob `b49cd21e70ec8de5975030824130423c79edff4c`.
 
 The seven volumes are curated navigation and synthesis layers over the source corpus, not destructive concatenations. Original files, paths, Git blobs, and historical wording remain intact. A source path being listed does not mean its full contents have been audited or its claims verified. Each claim retains its source path and must be checked against current code, tests, runtime receipts, and exact tested SHA before being promoted to implementation truth.
+
+
+## Supplemental provenance — capital/advisory implementation
+
+- Funding/resource/advisory foundation: PR #19623, merged by the repository account at merge commit `89140946d6d6bc3a34469dd665b2d84fbb07051b`.
+- Proposal/document/training-candidate follow-up: PR #19632, branch `feat/buddy-proposal-documents-training-export-20261216-v2`, source snapshot `c5b7756729d632359f09d87371562dcf1cbd0728`.
+- The follow-up snapshot adds proposal and DOCX generation, candidate Q&A export, source-map updates and duplicate/conflict entries. It is a review snapshot, not a verified release.
+- At this snapshot, exact-head CI, Ruff/Black, pytest and CodeQL checks were queued; no passing result or production-readiness claim is implied.
+- The original volume synthesis provenance above remains unchanged; this is an additive source supplement.
