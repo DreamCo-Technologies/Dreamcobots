@@ -9,15 +9,20 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import importlib
 import os
 from pathlib import Path
+import sys
 import tempfile
 from typing import Any
 
-from buddy.bootcamp.autonomous_money_course import AutonomousMoneyBootcampCourse
-
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+AutonomousMoneyBootcampCourse = importlib.import_module(
+    "buddy.bootcamp.autonomous_money_course"
+).AutonomousMoneyBootcampCourse
 DEFAULT_JSONL = ROOT / "data/bootcamp/candidates/autonomous_money_course.jsonl"
 DEFAULT_CATALOG = ROOT / "data/bootcamp/autonomous_money_course_catalog.json"
 
