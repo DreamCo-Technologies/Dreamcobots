@@ -87,8 +87,8 @@ function summarizeOffer(offer, fallbackLiveMode) {
 }
 
 async function duffelRequest(path, { method = 'GET', body, fetchImpl = fetch } = {}) {
-  const token = process.env.DUFFEL_READONLY_ACCESS_TOKEN;
-  if (!token) throw new Error('DUFFEL_READONLY_ACCESS_TOKEN is not configured');
+  const token = process.env.DUFFEL_SEARCH_ACCESS_TOKEN;
+  if (!token) throw new Error('DUFFEL_SEARCH_ACCESS_TOKEN is not configured');
   const response = await fetchImpl(API + path, {
     method, redirect: 'error',
     headers: {
@@ -147,5 +147,5 @@ export async function refreshDuffelFlightOffer(offerId, { fetchImpl = fetch } = 
 }
 
 export function duffelConfigurationReady() {
-  return Boolean(process.env.DUFFEL_READONLY_ACCESS_TOKEN);
+  return Boolean(process.env.DUFFEL_SEARCH_ACCESS_TOKEN);
 }
