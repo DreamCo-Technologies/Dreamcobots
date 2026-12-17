@@ -46,3 +46,12 @@ def test_docx_renderer_creates_valid_minimal_office_package():
     assert "Title" in document_text
     assert "A paragraph." in document_text
     assert "A bullet" in document_text
+
+
+def test_docx_renderer_removes_invalid_xml_control_characters():
+    payload = render_docx_bytes("Safe text\x00 with invalid control")
+    archive = ZipFile(BytesIO(payload))
+    document = archive.read("word/document.xml")
+    ElementTree.fromstring(document)
+    assert b"invalid control" in document
+    assert b"\\x00" not in document
