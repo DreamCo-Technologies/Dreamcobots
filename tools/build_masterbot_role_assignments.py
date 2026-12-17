@@ -25,8 +25,20 @@ def build_assignments(registry: dict[str, Any], models: dict[str, Any],
         raise ValueError("exactly four unique role contracts are required")
     model_by_id = {x.get("masterbot_id"): x for x in model_rows}
     cross_by_id = {x.get("masterbot_id"): x for x in cross_rows}
+    cross_counts = crosswalk.get("counts", {})
     if len(model_by_id) != 65 or len(cross_by_id) != 65:
         raise ValueError("model registry and crosswalk must each cover all 65 MasterBots")
+    expected_cross_counts = {"masterbots": 65, "domain_divisions": 55,
+        "approved_primary_domain_mappings": 45, "approved_collaborator_mappings": 10,
+        "approved_shared_platform_services": 20, "unresolved_masterbots": 0,
+        "unresolved_domain_divisions": 0}
+    if any(cross_counts.get(key) != value for key, value in expected_cross_counts.items()):
+        raise ValueError("role assignment builder requires the approved 65/55/45/10/20 zero-unresolved crosswalk")
+    if sum(x.get("shared_platform_service") is True for x in cross_rows) != 20:
+        raise ValueError("exactly 20 shared-platform MasterBots must be included")
+    model_ids = [x.get("model_id") for x in model_rows]
+    if len(set(model_ids)) != 65 or any(not isinstance(x, str) or not x for x in model_ids):
+        raise ValueError("65 unique MasterBot model IDs are required")
     assignments = []
     for division in sorted(divisions, key=lambda x: x["id"]):
         mid, name = division["id"], division["name"]
