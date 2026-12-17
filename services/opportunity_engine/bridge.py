@@ -14,8 +14,10 @@ from typing import Any
 from services.opportunity_engine.scorer import evaluate_opportunity
 from services.opportunity_engine.free_resource_scout import evaluate_free_resource, resource_feed_sections
 from services.opportunity_engine.travel import compare_travel_quotes, build_travel_package
+from services.opportunity_engine.refresh_free_resources import refresh as refresh_resources
 
 ROOT = Path(__file__).resolve().parents[2]
+DATA_DIR = Path(__import__("os").environ.get("MONEY_OS_PERSISTENT_DATA_DIR", ROOT / "money_os/data"))
 
 
 def _load_json(path: Path, default: Any) -> Any:
@@ -40,7 +42,7 @@ def handle(payload: dict[str, Any]) -> dict[str, Any]:
             card = {**card, "validation_evidence": evidence}
         # Only the locally persisted resource registry is trusted; API callers
         # cannot inject a self-asserted official/free resource into a result.
-        resources = _load_json(ROOT / "money_os/data/free_resources.json", [])
+        resources = _load_json(DATA_DIR / "free_resources.json", [])
         tags = payload.get("user_eligibility_tags")
         if not isinstance(tags, list):
             tags = []
@@ -64,6 +66,8 @@ def handle(payload: dict[str, Any]) -> dict[str, Any]:
             return {"ok": False, "error": "package must be an object"}
         # Approval claims are never accepted by this proposal endpoint.
         return {"ok": True, "result": build_travel_package(package, approval={})}
+    if operation == "refresh_free_resources":
+        return {"ok": True, "result": refresh_resources()}
     if operation == "list_roles":
         catalog = _load_json(ROOT / "money_os/config/earning_roles.catalog.json", {"roles": []})
         return {"ok": True, "roles": catalog.get("roles", []), "catalog_version": catalog.get("catalog_version")}
