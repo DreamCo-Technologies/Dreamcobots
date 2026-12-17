@@ -62,6 +62,15 @@ Verify the exact registry and manifests before changing ownership. The owner tab
 | Architecture decision records | [ADR directory](../adr/) | Individual ADRs and implementation references |
 | Build/test lifecycle | [Repository Status and Testing Guide](../REPOSITORY_STATUS_AND_TESTING_GUIDE.md) | CI workflows, test suites, sandbox receipts |
 
+## Capital and advisory architecture supplement
+
+| Capability | Canonical source | Boundary |
+|---|---|---|
+| Capital/resource/advisory topology | [Integration map](../architecture/BUDDY_CAPITAL_HUMAN_RESOURCE_ADVISORY_INTEGRATION.md) | Additive service contracts; no automatic production readiness |
+| Proposal drafting | `buddy/finance/proposal_generator.py` | Caller-supplied facts and evidence refs; no eligibility or award claims |
+| Document generation | `buddy/advisory/document_builder.py` | Markdown/DOCX drafts only; no signature, filing or submission |
+| Candidate learning export | `scripts/export_funding_advisory_lessons.py` | Candidate-only records; no approval or model training |
+
 ## Duplicate/conflict register
 
 | Cluster | Sources that must remain discoverable | Current handling / resolution needed |
