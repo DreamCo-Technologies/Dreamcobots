@@ -49,3 +49,18 @@ test-bootcamp-tracks:
 ## Install the committed hook into the active Git hooks directory.
 install-hooks:
 	@hooks_dir="$$(git rev-parse --git-path hooks)" && mkdir -p "$$hooks_dir" && target="$$hooks_dir/pre-commit" && { if [ -e "$$target" ] && ! cmp -s scripts/git_hooks/pre-commit "$$target"; then echo "Existing pre-commit hook preserved at $$target; review and chain it manually before installing DreamCo's hook." >&2; exit 1; fi; install -m 0755 scripts/git_hooks/pre-commit "$$target"; echo "Installed $$target"; }
+
+.PHONY: build test lint re test-re-inspect
+build: compile
+
+test: test-all test-re-inspect
+
+test-re-inspect:
+	$(PYTHON) -m pytest -q tests/test_re_inspect.py
+
+lint:
+	ruff check reverse_engineer scripts/re_inspect.py
+	ruff format --check reverse_engineer scripts/re_inspect.py
+
+re:
+	$(PYTHON) scripts/re_inspect.py --root reverse_engineer --output build/re
