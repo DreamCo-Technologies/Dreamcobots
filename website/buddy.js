@@ -785,6 +785,38 @@
     if (offset < value.length) parent.append(document.createTextNode(value.slice(offset)));
   }
 
+  function highlightBuddyCode(codeElement, source, language) {
+    const lang = String(language || '').toLowerCase();
+    const keywords = new Set(
+      lang === 'python' || lang === 'py'
+        ? ['def', 'class', 'return', 'if', 'elif', 'else', 'for', 'while', 'import', 'from', 'as', 'try', 'except', 'with', 'async', 'await', 'yield', 'raise', 'pass', 'True', 'False', 'None']
+        : ['const', 'let', 'var', 'function', 'return', 'if', 'else', 'for', 'while', 'class', 'new', 'import', 'export', 'from', 'async', 'await', 'try', 'catch', 'throw', 'interface', 'type', 'extends', 'implements', 'switch', 'case', 'break']);
+    const pattern = /(\/\/[^\n]*|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_$][\w$]*\b)/g;
+    let offset = 0;
+    for (const match of source.matchAll(pattern)) {
+      const index = match.index || 0;
+      if (index > offset) codeElement.append(document.createTextNode(source.slice(offset, index)));
+      const token = match[0];
+      let kind = '';
+      if ((token.startsWith('//') && !['json', 'python', 'py'].includes(lang))
+        || (token.startsWith('#') && ['python', 'py', 'bash', 'sh', 'shell'].includes(lang))) kind = 'comment';
+      else if (token.startsWith('"') || token.startsWith("'")) kind = 'string';
+      else if (/^\d/.test(token)) kind = 'number';
+      else if (keywords.has(token)) kind = 'keyword';
+      else if (['true', 'false', 'null', 'undefined', 'True', 'False', 'None'].includes(token)) kind = 'literal';
+      if (kind) {
+        const span = document.createElement('span');
+        span.className = 'buddy-code-token-' + kind;
+        span.textContent = token;
+        codeElement.append(span);
+      } else {
+        codeElement.append(document.createTextNode(token));
+      }
+      offset = index + token.length;
+    }
+    if (offset < source.length) codeElement.append(document.createTextNode(source.slice(offset)));
+  }
+
   function renderSafeMarkdown(container, markdown) {
     container.replaceChildren();
     const lines = String(markdown || '').split(/\r?\n/);
@@ -809,7 +841,7 @@
       const pre = document.createElement('pre');
       const code = document.createElement('code');
       if (codeLanguage) code.className = 'language-' + codeLanguage.replace(/[^a-z0-9_-]/gi, '');
-      code.textContent = codeLines.join('\n');
+      highlightBuddyCode(code, codeLines.join('\n'), codeLanguage);
       pre.append(code);
       container.append(pre);
       codeLines = null;
