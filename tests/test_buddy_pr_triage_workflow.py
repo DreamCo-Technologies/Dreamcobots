@@ -6,8 +6,11 @@ WORKFLOW = ROOT / ".github/workflows/buddy-pr-read-only-triage.yml"
 
 def test_triage_workflow_uses_read_only_permissions_and_no_check_suite_loop():
     source = WORKFLOW.read_text(encoding="utf-8")
-    assert "pull_request_target:" in source
+    assert "workflow_run:" in source
+    assert "pull_request_target:" not in source
     assert "pull_request:" not in source
+    assert "github.event.workflow_run.name != 'Buddy Read-Only Pull Request Triage'" in source
+    assert "workflows:" not in source
     assert r"\${{" not in source
     assert "${{ github.token }}" in source
     assert "${{ github.repository }}" in source
@@ -34,5 +37,6 @@ def test_triage_workflow_only_checks_out_trusted_main():
     assert "ref: main" in source
     assert "github.event.pull_request.head.ref" not in source
     assert "github.event.pull_request.head.sha" not in source
+    assert "github.event.workflow_run.head_branch" in source
     assert "pytest" not in source
     assert "pip install" not in source
