@@ -356,6 +356,7 @@ class MasterFrontierEngine:
         run_id = str(uuid.uuid4())
         started = time.perf_counter()
         capability_id = "UNRESOLVED"
+        approval_request: dict[str, Any] | None = None
         outputs: Mapping[str, Any] = {}
         verification: Mapping[str, Any] = {}
         status, exit_status, failure_code = "FAILED", 1, "execution_failed"
@@ -373,12 +374,21 @@ class MasterFrontierEngine:
                 raise ExecutionBlocked("capability_sandbox_contract_missing")
             requires_approval = capability.get("requires_approval") is True or capability.get("external_side_effects") is True
             if requires_approval:
+                approval_scope = str(capability.get("approval_scope", "external:write"))
                 if self.approval_gate is None or approval_record is None:
+                    approval_request = {
+                        "schema": "dreamco.approval_request.v1",
+                        "principal_id": self.principal_id,
+                        "capability_id": capability_id,
+                        "inputs_hash": inputs_hash,
+                        "commit_sha": self.commit_sha,
+                        "scope": approval_scope,
+                    }
                     raise ExecutionBlocked("explicit_signed_approval_required")
                 self.approval_gate.verify_and_consume(
                     approval_record, principal_id=self.principal_id, capability_id=capability_id,
                     inputs_hash=inputs_hash, commit_sha=self.commit_sha,
-                    required_scope=str(capability.get("approval_scope", "external:write")),
+                    required_scope=approval_scope,
                 )
             outputs = self.sandbox_executor(capability, objective, inputs)
             if not isinstance(outputs, Mapping):
@@ -420,7 +430,7 @@ class MasterFrontierEngine:
             failure_code=failure_code,
         )
         self.ledger.commit(receipt, state)
-        return {**receipt, "outputs": dict(outputs), "verification": dict(verification)}
+        return {**receipt, "outputs": dict(outputs), "verification": dict(verification), "approval_request": approval_request}
 
     def run_plan(
         self,
@@ -543,6 +553,7 @@ class MasterFrontierEngine:
                 "outputs": result["outputs"],
                 "failure_code": result["failure_code"],
                 "receipt_sha256": result["receipt_sha256"],
+                "approval_request": result["approval_request"],
             }
 
         verified = sum(item["status"] == "VERIFIED" for item in step_results.values())
@@ -567,6 +578,7 @@ class MasterFrontierEngine:
                 "capability_id": step_results[step_id].get("capability_id"),
                 "receipt_sha256": step_results[step_id].get("receipt_sha256"),
                 "failure_code": step_results[step_id].get("failure_code"),
+                "approval_request": step_results[step_id].get("approval_request"),
             }
             for step_id in ordered
         ]
