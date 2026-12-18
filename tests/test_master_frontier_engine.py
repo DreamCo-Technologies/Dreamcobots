@@ -334,6 +334,10 @@ class GovernedAgentSpineTests(unittest.TestCase):
         self.assertEqual(approval_request["scope"], "external:write")
         self.assertEqual(approval_request["commit_sha"], "a" * 40)
         self.assertEqual(len(approval_request["inputs_hash"]), 64)
+        self.assertTrue(verify_execution_receipt(
+            result["steps"][0]["receipt"],
+            b"test-receipt-key-material-at-least-32-bytes",
+        ))
         self.assertEqual(
             result["receipt"]["step_receipts"][0]["approval_request"],
             approval_request,
