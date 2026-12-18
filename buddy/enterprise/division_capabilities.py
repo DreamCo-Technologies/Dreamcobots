@@ -15,10 +15,9 @@ import re
 import sqlite3
 import tempfile
 import uuid
-from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any, Mapping
 
 DIVISION_ACTIONS = {
     "marketing_and_advertising": {"create_campaign"},
@@ -284,16 +283,15 @@ class EnterpriseDivisionHandlers:
         candidate = Path(raw)
         if candidate.is_absolute() or any(part in {"..", ""} for part in candidate.parts):
             raise DivisionRequestError("path_must_be_relative_and_contained")
-        resolved = (self.data_root / candidate).resolve()
+        lexical = self.data_root / candidate
+        current = self.data_root
+        for part in candidate.parts:
+            current = current / part
+            if current.is_symlink():
+                raise DivisionRequestError("symlink_path_component_not_allowed")
+        resolved = lexical.resolve()
         if resolved == self.data_root or self.data_root not in resolved.parents:
             raise DivisionRequestError("path_outside_data_root")
-        current = self.data_root
-        for part in candidate.parts[:-1]:
-            current = current / part
-            if current.exists() and current.is_symlink():
-                raise DivisionRequestError("symlink_directory_not_allowed")
-        if resolved.exists() and resolved.is_symlink():
-            raise DivisionRequestError("symlink_target_not_allowed")
         return resolved
 
     def _install_sqlite(self, p: Mapping[str, Any]) -> dict[str, Any]:
