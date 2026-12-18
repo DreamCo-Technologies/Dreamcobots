@@ -14,7 +14,6 @@ const apiLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 60, standardHeader
 
 type ConnectState = { ownerId: string; state: string; verifier: string; expiresAt: number };
 type GoogleTokenResponse = { access_token?: string; refresh_token?: string; expires_in?: number; scope?: string; token_type?: string };
-type QueryResult<T> = { rows?: T[] } | T[];
 type OwnerTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 function config() {
@@ -100,8 +99,12 @@ function mailboxKey(email: string): string {
   return createHash("sha256").update(normalized).digest("hex");
 }
 
-function resultRows<T>(result: QueryResult<T>): T[] {
-  return Array.isArray(result) ? result : (result.rows || []);
+function resultRows<T>(result: unknown): T[] {
+  if (Array.isArray(result)) return result as T[];
+  if (result && typeof result === "object" && "rows" in result && Array.isArray(result.rows)) {
+    return result.rows as T[];
+  }
+  return [];
 }
 
 async function withOwner<T>(ownerId: string, operation: (tx: OwnerTx) => Promise<T>): Promise<T> {
@@ -128,7 +131,7 @@ export async function getGmailAccessToken(ownerId: string): Promise<string> {
   const row = await withOwner(ownerId, async (tx) => {
     const result = await tx.execute(sql`SELECT refresh_token_ciphertext, refresh_token_iv, refresh_token_tag
       FROM buddy_gmail_connections WHERE owner_id = ${ownerId} AND revoked_at IS NULL LIMIT 1`);
-    return resultRows(result as QueryResult<{ refresh_token_ciphertext: string; refresh_token_iv: string; refresh_token_tag: string }>)[0];
+    return resultRows(result)[0];
   });
   if (!row) throw new Error("gmail_connection_missing");
   const refreshToken = decryptRefreshToken(row.refresh_token_ciphertext, row.refresh_token_iv, row.refresh_token_tag);
@@ -176,7 +179,7 @@ export async function setupGmailWatch(ownerId: string): Promise<{ historyId: str
   const connection = await withOwner(ownerId, async (tx) => {
     const result = await tx.execute(sql`SELECT mailbox_key FROM buddy_gmail_connections
       WHERE owner_id = ${ownerId} AND revoked_at IS NULL LIMIT 1`);
-    return resultRows(result as QueryResult<{ mailbox_key: string }>)[0];
+    return resultRows(result)[0];
   });
   if (!connection) throw new Error("gmail_connection_missing");
   await withOwner(ownerId, async (tx) => {
@@ -199,7 +202,7 @@ export function registerGmailOAuthRoutes(app: Express) {
       const row = await withOwner(identity.ownerId, async (tx) => {
         const result = await tx.execute(sql`SELECT mailbox_key, scopes, connected_at, updated_at
           FROM buddy_gmail_connections WHERE owner_id = ${identity.ownerId} AND revoked_at IS NULL LIMIT 1`);
-        return resultRows(result as QueryResult<{ mailbox_key: string; scopes: string[]; connected_at: Date; updated_at: Date }>)[0];
+        return resultRows(result)[0];
       });
       return response.json({ connected: Boolean(row),
         scopes: row?.scopes ?? [], connectedAt: row?.connected_at ?? null, updatedAt: row?.updated_at ?? null,
@@ -313,7 +316,7 @@ export function registerGmailOAuthRoutes(app: Express) {
       const row = await withOwner(identity.ownerId, async (tx) => {
         const result = await tx.execute(sql`SELECT mailbox_key, refresh_token_ciphertext, refresh_token_iv, refresh_token_tag
           FROM buddy_gmail_connections WHERE owner_id = ${identity.ownerId} AND revoked_at IS NULL LIMIT 1`);
-        return resultRows(result as QueryResult<{ mailbox_key: string; refresh_token_ciphertext: string; refresh_token_iv: string; refresh_token_tag: string }>)[0];
+        return resultRows(result)[0];
       });
       if (!row) return response.json({ disconnected: true });
       const refreshToken = decryptRefreshToken(row.refresh_token_ciphertext, row.refresh_token_iv, row.refresh_token_tag);
