@@ -148,3 +148,27 @@ def test_invocation_envelope_is_hashed_and_engine_owns_execution():
     assert response["status"] == "VERIFIED_SANDBOX"
     assert observed["approval_record"] is approval
     assert observed["inputs"]["division_invocation"] == invocation["inputs"]["division_invocation"]
+
+def test_zero_budget_campaign_is_prepared_without_spend_approval(tmp_path: Path):
+    result = EnterpriseDivisionHandlers(data_root=tmp_path).run(DivisionRequest(
+        "marketing_and_advertising", "create_campaign", {
+            "product_name": "Buddy", "target_audience": "operations teams", "budget_usd": 0,
+        }))
+    assert result.status == "PREPARED"
+    assert result.requires_approval is False
+    assert result.result["dispatch_performed"] is False
+
+
+def test_sqlite_rejects_symlinked_output_path(tmp_path: Path):
+    handlers = EnterpriseDivisionHandlers(data_root=tmp_path)
+    outside = tmp_path.parent / (tmp_path.name + "-outside")
+    outside.mkdir()
+    link = tmp_path / "linked"
+    try:
+        link.symlink_to(outside, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlink creation is not supported in this environment")
+    with pytest.raises(DivisionRequestError, match="symlink"):
+        handlers.run(DivisionRequest("databases_and_datasets", "install_sqlite_schema", {
+            "database_path": "linked/escape.db", "table_name": "items", "columns": {"name": "TEXT"},
+        }))
