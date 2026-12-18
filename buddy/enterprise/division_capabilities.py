@@ -17,7 +17,7 @@ import tempfile
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 DIVISION_ACTIONS = {
     "marketing_and_advertising": {"create_campaign"},
@@ -417,3 +417,95 @@ def execute_through_master_frontier(engine: Any, request: DivisionRequest, *,
     invocation = prepare_governed_invocation(request)
     return engine.run(invocation["objective"], invocation["inputs"],
                       approval_record=approval_record)
+
+
+def build_enterprise_master_frontier_engine(
+    *,
+    handlers: EnterpriseDivisionHandlers,
+    commit_sha: str,
+    principal_id: str,
+    policy_check: Callable[[str, Mapping[str, Any]], bool],
+    ledger: Any,
+    receipt_key: bytes,
+    approval_gate: Any = None,
+) -> Any:
+    """Build the real governed engine adapter for enterprise *preparation* actions.
+
+    The returned MasterFrontierEngine persists signed execution receipts and
+    deterministic verification through the existing ledger. It deliberately
+    registers no network or external-dispatch capability. Any future dispatch
+    must be a separately registered capability with its own signed approval.
+    """
+    from buddy.orchestrator.master_frontier_engine import MasterFrontierEngine
+
+    if not callable(policy_check):
+        raise TypeError("policy_check must be supplied by the authenticated host")
+
+    def resolve_capability(objective: str, inputs: Mapping[str, Any]) -> Mapping[str, Any]:
+        envelope = inputs.get("division_invocation")
+        supplied_hash = inputs.get("division_invocation_sha256")
+        if not isinstance(envelope, Mapping) or envelope.get("schema") != "dreamco.enterprise_division_invocation.v1":
+            raise DivisionRequestError("enterprise_invocation_schema_invalid")
+        request = DivisionRequest(
+            division=envelope.get("division"),
+            action=envelope.get("action"),
+            params=envelope.get("params"),
+        )
+        request.validate()
+        canonical = json.dumps(dict(envelope), sort_keys=True, separators=(",", ":"),
+                               ensure_ascii=False, allow_nan=False).encode("utf-8")
+        expected_hash = hashlib.sha256(canonical).hexdigest()
+        if not isinstance(supplied_hash, str) or not __import__("hmac").compare_digest(supplied_hash, expected_hash):
+            raise DivisionRequestError("enterprise_invocation_hash_mismatch")
+        expected_objective = f"Prepare {request.division}:{request.action}"
+        if objective != expected_objective:
+            raise DivisionRequestError("enterprise_objective_invocation_mismatch")
+        return {
+            "capability_id": "dreamco.enterprise_division",
+            "enabled": True,
+            "execution_mode": "sandbox",
+            "network_access": "disabled",
+            "requires_approval": False,
+            "external_side_effects": False,
+            "invocation": dict(envelope),
+        }
+
+    def execute_sandbox(capability: Mapping[str, Any], objective: str,
+                        inputs: Mapping[str, Any]) -> Mapping[str, Any]:
+        envelope = capability.get("invocation")
+        if not isinstance(envelope, Mapping):
+            raise DivisionRequestError("enterprise_capability_invocation_missing")
+        request = DivisionRequest(envelope["division"], envelope["action"], envelope["params"])
+        result = handlers.run(request)
+        from dataclasses import asdict
+        return {"division_result": asdict(result), "dispatch_performed": False}
+
+    def verify_output(capability: Mapping[str, Any], outputs: Mapping[str, Any],
+                      inputs: Mapping[str, Any]) -> Mapping[str, Any]:
+        result = outputs.get("division_result")
+        checks = {
+            "registered_enterprise_capability": capability.get("capability_id") == "dreamco.enterprise_division",
+            "network_disabled": capability.get("network_access") == "disabled",
+            "result_schema_valid": isinstance(result, Mapping)
+                and result.get("schema") == "dreamco.enterprise_division_result.v1",
+            "result_division_matches_invocation": isinstance(result, Mapping)
+                and result.get("division") == inputs.get("division_invocation", {}).get("division"),
+            "result_action_matches_invocation": isinstance(result, Mapping)
+                and result.get("action") == inputs.get("division_invocation", {}).get("action"),
+            "no_external_dispatch": outputs.get("dispatch_performed") is False
+                and isinstance(result, Mapping)
+                and result.get("result", {}).get("dispatch_performed", False) is False,
+        }
+        return {"passed": all(checks.values()), "checks": checks}
+
+    return MasterFrontierEngine(
+        commit_sha=commit_sha,
+        principal_id=principal_id,
+        policy_check=policy_check,
+        capability_resolver=resolve_capability,
+        sandbox_executor=execute_sandbox,
+        deterministic_verifier=verify_output,
+        ledger=ledger,
+        approval_gate=approval_gate,
+        receipt_key=receipt_key,
+    )
