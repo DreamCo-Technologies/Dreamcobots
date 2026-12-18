@@ -338,6 +338,14 @@ class GovernedAgentSpineTests(unittest.TestCase):
             result["steps"][0]["receipt"],
             b"test-receipt-key-material-at-least-32-bytes",
         ))
+        tampered_step = {
+            **result["steps"][0]["receipt"],
+            "approval_request": {**approval_request, "scope": "unapproved:scope"},
+        }
+        self.assertFalse(verify_execution_receipt(
+            tampered_step,
+            b"test-receipt-key-material-at-least-32-bytes",
+        ))
         self.assertEqual(
             result["receipt"]["step_receipts"][0]["approval_request"],
             approval_request,
