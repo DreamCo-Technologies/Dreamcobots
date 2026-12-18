@@ -378,10 +378,9 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
             reviewer_policy_path=self.reviewer_policy,
             database=self.database,
         )
+        self.assertEqual(result["score_percent"], 100)
         modified = dict(result)
-        modified["score_percent"] = 100
-        modified["practical_passed"] = True
-        modified["qualified"] = True
+        modified["score_percent"] = 99
         with self.assertRaisesRegex(ValueError, "does not match the persisted"):
             record_mastery_attempt("DreamCo-Technologies/Dreamcobots:engineering", modified, database=self.database)
 
