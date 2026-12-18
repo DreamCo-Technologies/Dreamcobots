@@ -172,3 +172,79 @@ def test_sqlite_rejects_symlinked_output_path(tmp_path: Path):
         handlers.run(DivisionRequest("databases_and_datasets", "install_sqlite_schema", {
             "database_path": "linked/escape.db", "table_name": "items", "columns": {"name": "TEXT"},
         }))
+
+
+def test_real_master_frontier_engine_executes_and_persists_enterprise_receipt(tmp_path: Path):
+    from buddy.enterprise import build_enterprise_master_frontier_engine
+    from buddy.orchestrator.master_frontier_engine import SQLiteEvidenceLedger
+
+    handlers = EnterpriseDivisionHandlers(data_root=tmp_path / "sandbox")
+    ledger = SQLiteEvidenceLedger(tmp_path / "evidence" / "ledger.db")
+    engine = build_enterprise_master_frontier_engine(
+        handlers=handlers,
+        commit_sha="a" * 40,
+        principal_id="test-operator",
+        policy_check=lambda objective, inputs: True,
+        ledger=ledger,
+        receipt_key=b"test-receipt-key-that-is-at-least-32-bytes",
+    )
+    request = DivisionRequest("business_operations", "build_sop", {
+        "workflow_name": "Client onboarding", "owner_role": "Operations",
+        "steps": ["Review signed agreement", "Provision sandbox", "Verify delivery"],
+    })
+    receipt = execute_through_master_frontier(engine, request)
+    assert receipt["status"] == "VERIFIED"
+    assert receipt["capability_id"] == "dreamco.enterprise_division"
+    assert receipt["verification"]["passed"] is True
+    assert all(receipt["verification"]["checks"].values())
+    assert receipt["outputs"]["division_result"]["result"]["execution_performed"] is False
+    with sqlite3.connect(tmp_path / "evidence" / "ledger.db") as conn:
+        row = conn.execute(
+            "SELECT status, receipt_sha256 FROM governed_execution_receipts WHERE run_id = ?",
+            (receipt["run_id"],),
+        ).fetchone()
+    assert row is not None and row[0] == "VERIFIED"
+    assert row[1] == receipt["receipt_sha256"]
+
+
+def test_real_master_frontier_engine_rejects_tampered_invocation_hash(tmp_path: Path):
+    from buddy.enterprise import build_enterprise_master_frontier_engine
+    from buddy.orchestrator.master_frontier_engine import SQLiteEvidenceLedger
+
+    engine = build_enterprise_master_frontier_engine(
+        handlers=EnterpriseDivisionHandlers(data_root=tmp_path / "sandbox"),
+        commit_sha="b" * 40,
+        principal_id="test-operator",
+        policy_check=lambda objective, inputs: True,
+        ledger=SQLiteEvidenceLedger(tmp_path / "ledger.db"),
+        receipt_key=b"test-receipt-key-that-is-at-least-32-bytes",
+    )
+    request = DivisionRequest("business_operations", "build_sop", {
+        "workflow_name": "Intake", "owner_role": "Operations", "steps": ["Review"],
+    })
+    invocation = prepare_governed_invocation(request)
+    invocation["inputs"]["division_invocation_sha256"] = "0" * 64
+    receipt = engine.run(invocation["objective"], invocation["inputs"])
+    assert receipt["status"] == "BLOCKED"
+    assert receipt["failure_code"] == "enterprise_invocation_hash_mismatch"
+    assert receipt["outputs"] == {}
+
+
+def test_real_master_frontier_engine_respects_host_policy_denial(tmp_path: Path):
+    from buddy.enterprise import build_enterprise_master_frontier_engine
+    from buddy.orchestrator.master_frontier_engine import SQLiteEvidenceLedger
+
+    engine = build_enterprise_master_frontier_engine(
+        handlers=EnterpriseDivisionHandlers(data_root=tmp_path / "sandbox"),
+        commit_sha="c" * 40,
+        principal_id="test-operator",
+        policy_check=lambda objective, inputs: False,
+        ledger=SQLiteEvidenceLedger(tmp_path / "ledger.db"),
+        receipt_key=b"test-receipt-key-that-is-at-least-32-bytes",
+    )
+    request = DivisionRequest("business_operations", "build_sop", {
+        "workflow_name": "Intake", "owner_role": "Operations", "steps": ["Review"],
+    })
+    receipt = execute_through_master_frontier(engine, request)
+    assert receipt["status"] == "BLOCKED"
+    assert receipt["failure_code"] == "intent_policy_denied"
