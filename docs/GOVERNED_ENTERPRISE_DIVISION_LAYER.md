@@ -82,3 +82,24 @@ The tests cover draft-only marketing/sales behavior, HR advisory boundaries, inp
 ## Lifecycle truth
 
 Passing these unit tests proves only that the local deterministic handlers pass their tests. It does not establish connected provider integrations, production readiness, live business operations, model training, or completed end-to-end mission-DAG integration.
+
+
+## Capital, procurement, contracts and industry capability planning
+
+`buddy.enterprise.business_autonomy` adds evidence-bound preparation workflows:
+
+- Capital readiness audits enumerate required formation, tax identity, bank-statement, financial-statement, cash-flow, ownership and business-credit evidence. Raw financial documents are not stored by this module.
+- Funding offers are ranked only when a configured source marks them verified and supplies source URLs and observation dates. Published rates, fees, introductory periods, credit-pull disclosures and eligibility criteria are shown as source data. Approval probability is deliberately not predicted; hard inquiries and applications are never initiated.
+- Supplier records expose due-diligence gaps for business registration, independent references, sanctions screening, MOQ, unit pricing and currency. Missing checks keep a supplier unverified.
+- RFQs are prepared as drafts and marked `EXTERNAL_SEND`; no email is sent.
+- Contract opportunities are matched only from source-verified records. Required certifications and documents are surfaced; bids remain unsubmitted and legal review is required.
+- Industry blueprints map common business types to capabilities. The resolver prefers self-hosted/free options, then lower published monthly prices. Catalog entries remain non-production until separately tested and connected.
+- Preparation receipts hash the exact task/module/action/payload. They are preparation evidence, not proof of external execution.
+
+### Provider integration contract
+
+Implement source adapters for lender/card/grant discovery, supplier registries, government and commercial procurement portals, and the capability catalog. Each adapter must return source URL, retrieval timestamp, provenance, and normalized terms. No adapter should infer missing fees, approval odds, supplier credentials, contract deadlines, or legal requirements. Connector writes, outbound RFQs, credit applications, bids, purchases, payments, and signatures must be separate capabilities routed through the existing MasterFrontierEngine and its cryptographically verified, exact-input, scoped, expiring, one-use approval record.
+
+### Explicit non-goals of this module
+
+It does not create or submit credit applications, trigger soft or hard inquiries, link bank accounts, make credit decisions, promise financing, certify suppliers, provide legal advice, submit bids, send RFQs, sign contracts, place orders, or release funds. Live discovery requires configured source adapters; empty or unavailable sources are reported as unavailable rather than replaced with invented records.
