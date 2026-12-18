@@ -323,7 +323,8 @@ class MasterFrontierEngine:
 
     def _receipt(self, *, run_id: str, capability_id: str, inputs_hash: str,
                  outputs_hash: str, verification_hash: str, status: str, latency_ms: float,
-                 exit_status: int, failure_code: str | None) -> dict[str, Any]:
+                 exit_status: int, failure_code: str | None,
+                 approval_request: Mapping[str, Any] | None = None) -> dict[str, Any]:
         payload = {
             "schema": "dreamco.execution_evidence.v1",
             "run_id": run_id,
@@ -337,6 +338,7 @@ class MasterFrontierEngine:
             "exit_status": exit_status,
             "status": status,
             "failure_code": failure_code,
+            "approval_request": dict(approval_request) if approval_request is not None else None,
             "created_at": datetime.now(timezone.utc).isoformat(),
             "signature_algorithm": "HMAC-SHA256",
         }
@@ -427,10 +429,10 @@ class MasterFrontierEngine:
             run_id=run_id, capability_id=capability_id, inputs_hash=inputs_hash,
             outputs_hash=outputs_hash, verification_hash=verification_hash,
             status=status, latency_ms=latency_ms, exit_status=exit_status,
-            failure_code=failure_code,
+            failure_code=failure_code, approval_request=approval_request,
         )
         self.ledger.commit(receipt, state)
-        return {**receipt, "outputs": dict(outputs), "verification": dict(verification), "approval_request": approval_request}
+        return {**receipt, "outputs": dict(outputs), "verification": dict(verification)}
 
     def run_plan(
         self,
