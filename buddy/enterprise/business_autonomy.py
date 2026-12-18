@@ -223,8 +223,13 @@ def rank_funding_offers(profile: FundingProfile, offers: Iterable[FundingOffer])
             _safe_nonnegative(value, field_name)
         if offer.apr_min is not None and offer.apr_max is not None and offer.apr_min > offer.apr_max:
             raise BusinessAutonomyError("apr_min_exceeds_apr_max")
-        if offer.introductory_months is not None and (isinstance(offer.introductory_months, bool) or offer.introductory_months < 0):
+        if offer.introductory_months is not None and (type(offer.introductory_months) is not int or offer.introductory_months < 0):
             raise BusinessAutonomyError("introductory_months_must_be_nonnegative_integer")
+        if offer.stated_minimum_time_in_business_months is not None and (
+            type(offer.stated_minimum_time_in_business_months) is not int or
+            offer.stated_minimum_time_in_business_months < 0
+        ):
+            raise BusinessAutonomyError("minimum_time_in_business_must_be_nonnegative_integer")
         gaps = []
         if offer.stated_minimum_revenue is not None and (revenue is None or revenue < offer.stated_minimum_revenue):
             gaps.append("published_minimum_revenue_not_met_or_unknown")
@@ -276,9 +281,9 @@ def vet_suppliers(suppliers: Iterable[Supplier]) -> list[dict[str, Any]]:
         _require_text(item.source_url, "supplier_source_url")
         missing = []
         _safe_nonnegative(item.unit_price, "supplier_unit_price")
-        if item.minimum_order_quantity is not None and (isinstance(item.minimum_order_quantity, bool) or item.minimum_order_quantity <= 0):
+        if item.minimum_order_quantity is not None and (type(item.minimum_order_quantity) is not int or item.minimum_order_quantity <= 0):
             raise BusinessAutonomyError("minimum_order_quantity_must_be_positive_integer")
-        if item.lead_time_days is not None and (isinstance(item.lead_time_days, bool) or item.lead_time_days < 0):
+        if item.lead_time_days is not None and (type(item.lead_time_days) is not int or item.lead_time_days < 0):
             raise BusinessAutonomyError("lead_time_days_must_be_nonnegative_integer")
         if not item.license_or_registration_evidence:
             missing.append("business_registration_or_license")
@@ -335,6 +340,7 @@ def match_contract_opportunities(
     for item in opportunities:
         if not item.source_verified:
             continue
+        _safe_nonnegative(item.estimated_value, "contract_estimated_value")
         tags = {x.casefold() for x in item.industry_tags}
         required = {x.casefold() for x in item.required_certifications}
         required_capabilities = {x.casefold() for x in item.required_capabilities}
