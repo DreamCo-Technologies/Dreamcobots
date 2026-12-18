@@ -44,7 +44,7 @@ def load_registry(root: Path = ROOT) -> dict[str, Path]:
         raise ContractRegistryError("registry_schema_mismatch")
     contracts = payload.get("contracts")
     if payload.get("contract_count") != 10 or not isinstance(contracts, list) or len(contracts) != 10:
-        raise ContractRegistryError("registry_must_lock_exactly_ten_contracts")
+        raise ContractRegistryError("registry_contract_count_mismatch")
     ids = [item.get("id") for item in contracts if isinstance(item, dict)]
     if len(ids) != 10 or len(set(ids)) != 10 or set(ids) != EXPECTED_CONTRACTS:
         raise ContractRegistryError("registry_contract_ids_do_not_match_canonical_set")
