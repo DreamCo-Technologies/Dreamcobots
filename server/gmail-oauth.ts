@@ -14,7 +14,10 @@ const apiLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 60, standardHeader
 
 type ConnectState = { ownerId: string; state: string; verifier: string; expiresAt: number };
 type GoogleTokenResponse = { access_token?: string; refresh_token?: string; expires_in?: number; scope?: string; token_type?: string };
-type QueryResult<T> = { rows?: T[] } | T[];
+type RefreshTokenRow = { refresh_token_ciphertext: string; refresh_token_iv: string; refresh_token_tag: string };
+type MailboxKeyRow = { mailbox_key: string };
+type ConnectionStatusRow = { mailbox_key: string; scopes: string[]; connected_at: Date | string; updated_at: Date | string };
+type DisconnectRow = MailboxKeyRow & RefreshTokenRow;
 type OwnerTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 function config() {
@@ -100,8 +103,30 @@ function mailboxKey(email: string): string {
   return createHash("sha256").update(normalized).digest("hex");
 }
 
-function resultRows<T>(result: QueryResult<T>): T[] {
-  return Array.isArray(result) ? result : (result.rows || []);
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+function isRefreshTokenRow(value: unknown): value is RefreshTokenRow {
+  return isRecord(value) && typeof value.refresh_token_ciphertext === "string" &&
+    typeof value.refresh_token_iv === "string" && typeof value.refresh_token_tag === "string";
+}
+function isMailboxKeyRow(value: unknown): value is MailboxKeyRow {
+  return isRecord(value) && typeof value.mailbox_key === "string";
+}
+function isConnectionStatusRow(value: unknown): value is ConnectionStatusRow {
+  return isRecord(value) && typeof value.mailbox_key === "string" && Array.isArray(value.scopes) &&
+    value.scopes.every((scope) => typeof scope === "string") &&
+    (value.connected_at instanceof Date || typeof value.connected_at === "string") &&
+    (value.updated_at instanceof Date || typeof value.updated_at === "string");
+}
+function isDisconnectRow(value: unknown): value is DisconnectRow {
+  return isMailboxKeyRow(value) && isRefreshTokenRow(value);
+}
+function resultRows<T>(result: unknown, guard: (value: unknown) => value is T): T[] {
+  const rows: unknown[] = Array.isArray(result)
+    ? result
+    : isRecord(result) && Array.isArray(result.rows) ? result.rows : [];
+  return rows.filter(guard);
 }
 
 async function withOwner<T>(ownerId: string, operation: (tx: OwnerTx) => Promise<T>): Promise<T> {
@@ -128,7 +153,7 @@ export async function getGmailAccessToken(ownerId: string): Promise<string> {
   const row = await withOwner(ownerId, async (tx) => {
     const result = await tx.execute(sql`SELECT refresh_token_ciphertext, refresh_token_iv, refresh_token_tag
       FROM buddy_gmail_connections WHERE owner_id = ${ownerId} AND revoked_at IS NULL LIMIT 1`);
-    return resultRows(result as QueryResult<{ refresh_token_ciphertext: string; refresh_token_iv: string; refresh_token_tag: string }>)[0];
+    return resultRows(result, isRefreshTokenRow)[0];
   });
   if (!row) throw new Error("gmail_connection_missing");
   const refreshToken = decryptRefreshToken(row.refresh_token_ciphertext, row.refresh_token_iv, row.refresh_token_tag);
@@ -176,7 +201,7 @@ export async function setupGmailWatch(ownerId: string): Promise<{ historyId: str
   const connection = await withOwner(ownerId, async (tx) => {
     const result = await tx.execute(sql`SELECT mailbox_key FROM buddy_gmail_connections
       WHERE owner_id = ${ownerId} AND revoked_at IS NULL LIMIT 1`);
-    return resultRows(result as QueryResult<{ mailbox_key: string }>)[0];
+    return resultRows(result, isMailboxKeyRow)[0];
   });
   if (!connection) throw new Error("gmail_connection_missing");
   await withOwner(ownerId, async (tx) => {
@@ -199,7 +224,7 @@ export function registerGmailOAuthRoutes(app: Express) {
       const row = await withOwner(identity.ownerId, async (tx) => {
         const result = await tx.execute(sql`SELECT mailbox_key, scopes, connected_at, updated_at
           FROM buddy_gmail_connections WHERE owner_id = ${identity.ownerId} AND revoked_at IS NULL LIMIT 1`);
-        return resultRows(result as QueryResult<{ mailbox_key: string; scopes: string[]; connected_at: Date; updated_at: Date }>)[0];
+        return resultRows(result, isConnectionStatusRow)[0];
       });
       return response.json({ connected: Boolean(row),
         scopes: row?.scopes ?? [], connectedAt: row?.connected_at ?? null, updatedAt: row?.updated_at ?? null,
@@ -267,7 +292,7 @@ export function registerGmailOAuthRoutes(app: Express) {
       await withOwner(identity.ownerId, async (tx) => {
         const previousResult = await tx.execute(sql`SELECT mailbox_key FROM buddy_gmail_connections
           WHERE owner_id = ${identity.ownerId} AND revoked_at IS NULL FOR UPDATE`);
-        const previous = resultRows(previousResult as QueryResult<{ mailbox_key: string }>)[0];
+        const previous = resultRows(previousResult, isMailboxKeyRow)[0];
         if (previous && previous.mailbox_key !== mailbox) {
           await tx.execute(sql`DELETE FROM buddy_gmail_sync_notifications
             WHERE owner_id = ${identity.ownerId} AND mailbox_key = ${previous.mailbox_key}`);
@@ -313,7 +338,7 @@ export function registerGmailOAuthRoutes(app: Express) {
       const row = await withOwner(identity.ownerId, async (tx) => {
         const result = await tx.execute(sql`SELECT mailbox_key, refresh_token_ciphertext, refresh_token_iv, refresh_token_tag
           FROM buddy_gmail_connections WHERE owner_id = ${identity.ownerId} AND revoked_at IS NULL LIMIT 1`);
-        return resultRows(result as QueryResult<{ mailbox_key: string; refresh_token_ciphertext: string; refresh_token_iv: string; refresh_token_tag: string }>)[0];
+        return resultRows(result, isDisconnectRow)[0];
       });
       if (!row) return response.json({ disconnected: true });
       const refreshToken = decryptRefreshToken(row.refresh_token_ciphertext, row.refresh_token_iv, row.refresh_token_tag);

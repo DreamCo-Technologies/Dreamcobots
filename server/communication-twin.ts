@@ -32,7 +32,13 @@ export const communicationTwinSettingsSchema = z.object({
     voiceCueConsent: false,
     retainBehaviorHistory: false,
   }),
-  channelProfiles: z.record(communicationChannelSchema, communicationProfileSchema).default({}),
+  channelProfiles: z.record(z.string(), communicationProfileSchema).default({}).superRefine((profiles, ctx) => {
+    for (const channel of Object.keys(profiles)) {
+      if (!communicationChannelSchema.safeParse(channel).success) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: `Unsupported communication channel: ${channel}`, path: [channel] });
+      }
+    }
+  }),
 }).strict().superRefine((settings, ctx) => {
   const ids = settings.contacts.map((contact) => contact.contactId);
   if (new Set(ids).size !== ids.length) {

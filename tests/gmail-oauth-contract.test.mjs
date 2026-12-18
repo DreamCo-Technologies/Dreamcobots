@@ -9,10 +9,15 @@ test("Gmail OAuth is a separate explicit owner connection, not sign-in scope exp
   const login = await read("../server/oauth-login.ts");
   assert.match(oauth, /BUDDY_GMAIL_OAUTH_CLIENT_ID/);
   assert.match(oauth, /GMAIL_MODIFY_SCOPE/);
-  assert.match(oauth, /app\.post\("\/api\/gmail\/connect\/start"/);\n  assert.match(oauth, /Same-origin request required/);\n  assert.match(oauth, /code_challenge_method: "S256"/);
+  assert.match(oauth, /app\.post\("\/api\/gmail\/connect\/start"/);
+  assert.match(oauth, /Same-origin request required/);
+  assert.match(oauth, /code_challenge_method: "S256"/);
   assert.match(oauth, /access_type: "offline"/);
   assert.match(oauth, /prompt: "consent"/);
   assert.doesNotMatch(login, /gmail\.modify/);
+  assert.match(oauth, /function isRefreshTokenRow/);
+  assert.match(oauth, /function isConnectionStatusRow/);
+  assert.doesNotMatch(oauth, /as QueryResult/);
 });
 
 test("Gmail refresh tokens are AES-GCM encrypted and owner-scoped at rest", async () => {
