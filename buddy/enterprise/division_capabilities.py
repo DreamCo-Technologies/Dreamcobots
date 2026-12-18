@@ -154,9 +154,15 @@ class EnterpriseDivisionHandlers:
         else:  # Defensive even though request.validate checks the registry.
             raise DivisionRequestError("unsupported_division_action")
 
-        needs_approval = key in EXTERNAL_ACTIONS
+        needs_approval = (
+            key == ("sales", "qualify_and_draft_outreach")
+            or (
+                key == ("marketing_and_advertising", "create_campaign")
+                and result["proposed_budget_usd"] > 0
+            )
+        )
         reason = None
-        if key == ("marketing_and_advertising", "create_campaign") and result["proposed_budget_usd"] > 0:
+        if key == ("marketing_and_advertising", "create_campaign") and needs_approval:
             reason = "Ad spend requires a separately verified, scoped human approval."
         elif key == ("sales", "qualify_and_draft_outreach"):
             reason = "Outbound contact requires consent/compliance review and a verified dispatch approval."
