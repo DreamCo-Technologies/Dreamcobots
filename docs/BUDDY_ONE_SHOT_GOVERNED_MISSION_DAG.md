@@ -9,6 +9,7 @@ Extend the existing `MasterFrontierEngine` so one user objective can be expresse
 - A plan contains 1–64 uniquely identified steps.
 - Dependencies are validated and topologically ordered before any step executes.
 - Each step independently passes policy evaluation, capability resolution, sandbox execution, deterministic verification, and append-only receipt storage.
+- A blocked external-side-effect step returns a machine-readable approval request bound to the principal, capability, exact input hash, commit SHA, and requested scope. The request is included in the aggregate receipt; it is not itself an approval or a permission grant.
 - A dependent step is skipped if any prerequisite is not verified. Independent branches continue so useful work is not discarded after an unrelated failure.
 - Each executed step gets its own signed execution receipt. The mission gets an aggregate HMAC-authenticated receipt that binds the plan hash, commit SHA, principal, step statuses, and step receipt hashes.
 - Repeated plan IDs are allowed; every execution receives a new mission ID and a new append-only ledger record.
