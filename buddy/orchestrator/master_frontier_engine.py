@@ -270,13 +270,17 @@ def verify_mission_receipt(receipt: Mapping[str, Any], key: bytes) -> bool:
     step_receipts = payload.get("step_receipts")
     if not isinstance(step_receipts, list) or not step_receipts:
         return False
-    if any(
-        not isinstance(step, Mapping)
-        or not isinstance(step.get("receipt_sha256"), str)
-        or not re.fullmatch(r"[0-9a-f]{64}", step["receipt_sha256"])
-        for step in step_receipts
-    ):
-        return False
+    for step in step_receipts:
+        if not isinstance(step, Mapping):
+            return False
+        if step.get("status") == "SKIPPED":
+            if step.get("receipt_sha256") is not None:
+                return False
+            continue
+        if not isinstance(step.get("receipt_sha256"), str) or not re.fullmatch(
+            r"[0-9a-f]{64}", step["receipt_sha256"]
+        ):
+            return False
     expected = hmac.new(
         key,
         canonical_json({**payload, "receipt_sha256": supplied_digest}),
