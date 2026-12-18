@@ -276,7 +276,7 @@
     }).sort((left, right) => right.score - left.score || left.target.id - right.target.id);
     const candidates = scored.filter((candidate, index, all) => all.findIndex((item) => item.target.provider.toLowerCase() === candidate.target.provider.toLowerCase()) === index).slice(0, maxCandidates);
     const results = byId('model-route-results');
-    results.innerHTML = candidates.map((candidate, index) => `
+    results.innerHTML = `<p class="model-route-evidence-note">Quality contributed 0 points because no live benchmark evidence exists for these candidates. Ranking uses metadata fit only.</p>` + candidates.map((candidate, index) => `
       <article class="model-route-candidate">
         <div class="model-route-rank">${index + 1}</div>
         <div class="model-route-copy"><span>${escapeHtml(candidate.target.provider)} · ${escapeHtml(candidate.target.tier)}</span><h3>${escapeHtml(candidate.target.name)}</h3><p>${escapeHtml(candidate.target.bestFor)}</p></div>
