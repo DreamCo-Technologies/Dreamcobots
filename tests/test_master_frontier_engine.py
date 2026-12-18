@@ -328,6 +328,16 @@ class GovernedAgentSpineTests(unittest.TestCase):
         self.assertEqual(statuses, {"publish": "BLOCKED", "report": "SKIPPED"})
         self.assertEqual(self.calls, 0)
         self.assertEqual(result["receipt"]["status"], "BLOCKED")
+        approval_request = result["steps"][0]["approval_request"]
+        self.assertEqual(approval_request["schema"], "dreamco.approval_request.v1")
+        self.assertEqual(approval_request["capability_id"], "dreamco.test_capability")
+        self.assertEqual(approval_request["scope"], "external:write")
+        self.assertEqual(approval_request["commit_sha"], "a" * 40)
+        self.assertEqual(len(approval_request["inputs_hash"]), 64)
+        self.assertEqual(
+            result["receipt"]["step_receipts"][0]["approval_request"],
+            approval_request,
+        )
         self.assertTrue(verify_mission_receipt(
             result["receipt"], b"test-receipt-key-material-at-least-32-bytes"
         ))
