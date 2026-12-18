@@ -529,6 +529,8 @@ class MasterFrontierEngine:
                     "failure_code": "dependency_not_verified",
                     "outputs": {},
                     "receipt_sha256": None,
+                    "receipt": None,
+                    "approval_request": None,
                 }
                 continue
             dependency_outputs = {
@@ -555,6 +557,7 @@ class MasterFrontierEngine:
                 "outputs": result["outputs"],
                 "failure_code": result["failure_code"],
                 "receipt_sha256": result["receipt_sha256"],
+                "receipt": {key: value for key, value in result.items() if key not in {"outputs", "verification"}},
                 "approval_request": result["approval_request"],
             }
 
