@@ -13,7 +13,7 @@ import json
 import math
 import re
 import uuid
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Iterable, Mapping, Protocol, Sequence
@@ -318,7 +318,6 @@ def match_contract_opportunities(
 ) -> list[dict[str, Any]]:
     industry_key = _require_text(industry, "industry").casefold()
     jurisdiction_key = _require_text(jurisdiction, "jurisdiction").casefold()
-    capability_set = {x.casefold() for x in capabilities}
     certification_set = {x.casefold() for x in certifications}
     results = []
     for item in opportunities:
