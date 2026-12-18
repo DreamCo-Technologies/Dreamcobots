@@ -71,7 +71,7 @@ class GovernedAgentContractTests(unittest.TestCase):
             registry_path = root / "schemas/governed-agent-contract-registry.json"
             registry_path.write_text(
                 '{"schema":"dreamco.governed_agent_contract_registry.v1",'
-                '"contract_count":10,"contracts":['
+                '"contract_count":' + str(len(EXPECTED_CONTRACTS)) + ',"contracts":['
                 + ",".join(
                     '{"id":"' + name + '","path":"../escape.json"}'
                     for name in sorted(EXPECTED_CONTRACTS)
