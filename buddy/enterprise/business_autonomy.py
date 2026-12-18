@@ -113,6 +113,7 @@ class ContractOpportunity:
     due_at: str | None = None
     estimated_value: float | None = None
     required_certifications: tuple[str, ...] = ()
+    required_capabilities: tuple[str, ...] = ()
     required_documents: tuple[str, ...] = ()
     source_verified: bool = False
 
@@ -203,13 +204,13 @@ def readiness_audit(profile: FundingProfile) -> dict[str, Any]:
 def rank_funding_offers(profile: FundingProfile, offers: Iterable[FundingOffer]) -> list[dict[str, Any]]:
     """Rank only using published, source-backed terms; never predict approval odds."""
     revenue = _safe_nonnegative(profile.annual_revenue, "annual_revenue")
-    monthly = _safe_nonnegative(profile.monthly_revenue, "monthly_revenue")
     requested = _safe_nonnegative(profile.requested_amount, "requested_amount")
     ranked = []
     for offer in offers:
         _require_text(offer.offer_id, "offer_id")
         _require_text(offer.provider, "provider")
         _require_text(offer.source_url, "source_url")
+        _require_text(offer.source_observed_at, "source_observed_at")
         if not offer.source_verified:
             continue
         for value, field_name in (
@@ -217,8 +218,13 @@ def rank_funding_offers(profile: FundingProfile, offers: Iterable[FundingOffer])
             (offer.annual_fee, "annual_fee"), (offer.origination_fee_percent, "origination_fee_percent"),
             (offer.introductory_apr_percent, "introductory_apr_percent"),
             (offer.maximum_amount, "maximum_amount"),
+            (offer.stated_minimum_revenue, "stated_minimum_revenue"),
         ):
             _safe_nonnegative(value, field_name)
+        if offer.apr_min is not None and offer.apr_max is not None and offer.apr_min > offer.apr_max:
+            raise BusinessAutonomyError("apr_min_exceeds_apr_max")
+        if offer.introductory_months is not None and (isinstance(offer.introductory_months, bool) or offer.introductory_months < 0):
+            raise BusinessAutonomyError("introductory_months_must_be_nonnegative_integer")
         gaps = []
         if offer.stated_minimum_revenue is not None and (revenue is None or revenue < offer.stated_minimum_revenue):
             gaps.append("published_minimum_revenue_not_met_or_unknown")
@@ -269,6 +275,11 @@ def vet_suppliers(suppliers: Iterable[Supplier]) -> list[dict[str, Any]]:
         _require_text(item.legal_name, "supplier_legal_name")
         _require_text(item.source_url, "supplier_source_url")
         missing = []
+        _safe_nonnegative(item.unit_price, "supplier_unit_price")
+        if item.minimum_order_quantity is not None and (isinstance(item.minimum_order_quantity, bool) or item.minimum_order_quantity <= 0):
+            raise BusinessAutonomyError("minimum_order_quantity_must_be_positive_integer")
+        if item.lead_time_days is not None and (isinstance(item.lead_time_days, bool) or item.lead_time_days < 0):
+            raise BusinessAutonomyError("lead_time_days_must_be_nonnegative_integer")
         if not item.license_or_registration_evidence:
             missing.append("business_registration_or_license")
         if not item.review_evidence:
@@ -319,18 +330,19 @@ def match_contract_opportunities(
     industry_key = _require_text(industry, "industry").casefold()
     jurisdiction_key = _require_text(jurisdiction, "jurisdiction").casefold()
     certification_set = {x.casefold() for x in certifications}
+    capability_set = {x.casefold() for x in capabilities}
     results = []
     for item in opportunities:
         if not item.source_verified:
             continue
         tags = {x.casefold() for x in item.industry_tags}
         required = {x.casefold() for x in item.required_certifications}
+        required_capabilities = {x.casefold() for x in item.required_capabilities}
         matched = sorted(tags & {industry_key})
         missing = sorted(required - certification_set)
+        missing_capabilities = sorted(required_capabilities - capability_set)
         jurisdiction_match = not item.jurisdiction or item.jurisdiction.casefold() == jurisdiction_key
-        score = (50 if matched else 0) + (30 if jurisdiction_match else 0) + (
-            20 if not missing else 0
-        )
+        score = (40 if matched else 0) + (25 if jurisdiction_match else 0) + (\n            20 if not missing else 0\n        ) + (15 if not missing_capabilities else 0)
         results.append({
             "opportunity_id": item.opportunity_id,
             "title": item.title,
@@ -342,6 +354,7 @@ def match_contract_opportunities(
             "match_score": score,
             "matched_industry_tags": matched,
             "missing_certifications": missing,
+            "missing_capabilities": missing_capabilities,
             "jurisdiction_match": jurisdiction_match,
             "required_documents": list(item.required_documents),
             "bid_submission": "NOT_SUBMITTED",
@@ -370,6 +383,10 @@ def resolve_business_capabilities(industry: str, catalog: CapabilityCatalog) -> 
     missing = []
     for capability in required:
         options = list(catalog.options_for(capability))
+        for option in options:
+            _require_text(option.provider, "capability_provider")
+            if option.price_monthly is not None:
+                _safe_nonnegative(option.price_monthly, "capability_monthly_price")
         options.sort(key=lambda option: (
             not (option.self_hostable or option.price_monthly == 0),
             option.price_monthly is None,
