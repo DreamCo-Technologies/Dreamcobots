@@ -18,6 +18,7 @@ from buddy.orchestrator.master_frontier_engine import (
     canonical_json,
     sha256_json,
     verify_execution_receipt,
+    verify_mission_receipt,
 )
 
 
@@ -227,6 +228,109 @@ class GovernedAgentSpineTests(unittest.TestCase):
 
     def test_canonical_hash_is_deterministic(self):
         self.assertEqual(sha256_json({"b": 2, "a": 1}), sha256_json({"a": 1, "b": 2}))
+
+
+    def test_one_shot_mission_dag_executes_dependencies_and_signs_aggregate_receipt(self):
+        engine = MasterFrontierEngine(
+            commit_sha="a" * 40,
+            principal_id="test-principal",
+            policy_check=lambda *_: True,
+            capability_resolver=lambda *_: self.capability,
+            sandbox_executor=lambda _cap, objective, inputs: {
+                "objective": objective, "received": dict(inputs),
+            },
+            deterministic_verifier=lambda _cap, outputs, _inputs: {
+                "passed": True, "checks": {"output_present": bool(outputs)},
+            },
+            ledger=self.ledger,
+            receipt_key=b"test-receipt-key-material-at-least-32-bytes",
+        )
+        result = engine.run_plan(
+            "business-launch",
+            [
+                {"step_id": "research", "objective": "collect evidence", "inputs": {"topic": "market"}},
+                {"step_id": "draft", "objective": "draft launch plan", "depends_on": ["research"],
+                 "inputs": {"format": "plan"}},
+            ],
+            shared_inputs={"owner": "test-owner"},
+        )
+        self.assertEqual(result["receipt"]["status"], "VERIFIED_SANDBOX")
+        self.assertEqual(result["receipt"]["verified_steps"], 2)
+        self.assertEqual(result["receipt"]["verification_scope"], "SANDBOX_DAG_ONLY_NOT_PRODUCTION")
+        self.assertTrue(verify_mission_receipt(
+            result["receipt"], b"test-receipt-key-material-at-least-32-bytes"
+        ))
+        dependency_output = result["steps"][1]["outputs"]["received"]["dependencies"]["research"]
+        self.assertEqual(dependency_output["objective"], "collect evidence")
+        self.assertEqual(self.rows("governed_execution_receipts"), 2)
+        self.assertEqual(self.rows("governed_mission_receipts"), 1)
+
+        tampered = {**result["receipt"], "verified_steps": 99}
+        self.assertFalse(verify_mission_receipt(
+            tampered, b"test-receipt-key-material-at-least-32-bytes"
+        ))
+
+    def test_mission_dag_rejects_cycles_before_any_execution(self):
+        engine = self.engine()
+        with self.assertRaisesRegex(ValueError, "mission_dependency_cycle"):
+            engine.run_plan(
+                "cyclic-plan",
+                [
+                    {"step_id": "a", "objective": "first", "depends_on": ["b"]},
+                    {"step_id": "b", "objective": "second", "depends_on": ["a"]},
+                ],
+            )
+        self.assertEqual(self.calls, 0)
+        self.assertEqual(self.rows("governed_execution_receipts"), 0)
+        self.assertEqual(self.rows("governed_mission_receipts"), 0)
+
+    def test_mission_dag_skips_dependents_but_continues_independent_work(self):
+        engine = MasterFrontierEngine(
+            commit_sha="a" * 40,
+            principal_id="test-principal",
+            policy_check=lambda *_: True,
+            capability_resolver=lambda *_: self.capability,
+            sandbox_executor=lambda _cap, objective, inputs: {"objective": objective, "inputs": dict(inputs)},
+            deterministic_verifier=lambda _cap, outputs, inputs: {
+                "passed": inputs.get("step_id") != "fail",
+                "checks": {"output_present": bool(outputs)},
+            },
+            ledger=self.ledger,
+            receipt_key=b"test-receipt-key-material-at-least-32-bytes",
+        )
+        result = engine.run_plan(
+            "partial-plan",
+            [
+                {"step_id": "fail", "objective": "fail verification"},
+                {"step_id": "child", "objective": "depends on failure", "depends_on": ["fail"]},
+                {"step_id": "independent", "objective": "independent work"},
+            ],
+        )
+        statuses = {step["step_id"]: step["status"] for step in result["steps"]}
+        self.assertEqual(statuses, {"fail": "FAILED", "independent": "VERIFIED", "child": "SKIPPED"})
+        self.assertEqual(result["receipt"]["status"], "PARTIAL")
+        self.assertEqual(result["receipt"]["skipped_steps"], 1)
+        self.assertTrue(verify_mission_receipt(
+            result["receipt"], b"test-receipt-key-material-at-least-32-bytes"
+        ))
+
+    def test_mission_dag_blocks_external_side_effects_without_signed_approval(self):
+        capability = {**self.capability, "external_side_effects": True}
+        engine = self.engine(capability=capability)
+        result = engine.run_plan(
+            "approval-required-plan",
+            [
+                {"step_id": "publish", "objective": "publish campaign"},
+                {"step_id": "report", "objective": "report publish result", "depends_on": ["publish"]},
+            ],
+        )
+        statuses = {step["step_id"]: step["status"] for step in result["steps"]}
+        self.assertEqual(statuses, {"publish": "BLOCKED", "report": "SKIPPED"})
+        self.assertEqual(self.calls, 0)
+        self.assertEqual(result["receipt"]["status"], "BLOCKED")
+        self.assertTrue(verify_mission_receipt(
+            result["receipt"], b"test-receipt-key-material-at-least-32-bytes"
+        ))
 
 
 if __name__ == "__main__":
