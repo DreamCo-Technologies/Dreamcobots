@@ -120,7 +120,7 @@ class AeadPrivateDataCodec:
         if not isinstance(envelope, str) or len(envelope) > 16_384:
             raise PrivateDataCryptoError("Private-data envelope is malformed or oversized.")
         parts = envelope.split(":", 3)
-        if len(parts) != 4 or parts[0] != "enc" or parts[1] != "v1":
+        if len(parts) != 4 or parts[0] != "enc" or parts[1] != "v2":
             raise PrivateDataCryptoError("Unsupported private-data envelope version.")
         key_id, encoded = parts[2], parts[3]
         if not KEY_ID_RE.fullmatch(key_id) or key_id not in self._keys:
