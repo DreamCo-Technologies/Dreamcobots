@@ -32,7 +32,7 @@ The module intentionally reuses the existing `MasterFrontierEngine` as the execu
 
 ## Runtime integration contract
 
-Configure the existing engine's capability resolver to recognize the registered enterprise capability and its sandbox executor to dispatch the `division_invocation` envelope to `EnterpriseDivisionHandlers.run`. Keep network access disabled for this capability. The engine must enforce approvals for any later external dispatch capability as a separate registered capability. Do not grant this drafting/data-preparation capability broad network or external-side-effect permissions.
+The PR includes `build_enterprise_master_frontier_engine`, a concrete adapter factory for Buddy's existing `MasterFrontierEngine`. It supplies a strict enterprise invocation resolver, local handler executor, and deterministic output verifier. The host must supply its authenticated principal, exact commit SHA, policy callback, canonical SQLite evidence ledger, and a receipt HMAC key. Missing or invalid host configuration fails closed in the engine constructor.
 
 Example:
 
@@ -40,10 +40,20 @@ Example:
 from buddy.enterprise import (
     DivisionRequest,
     EnterpriseDivisionHandlers,
+    build_enterprise_master_frontier_engine,
     execute_through_master_frontier,
 )
+from buddy.orchestrator.master_frontier_engine import SQLiteEvidenceLedger
 
 handlers = EnterpriseDivisionHandlers(data_root="artifacts/enterprise-sandbox")
+engine = build_enterprise_master_frontier_engine(
+    handlers=handlers,
+    commit_sha=verified_full_commit_sha,
+    principal_id=authenticated_operator_id,
+    policy_check=host_policy_check,
+    ledger=SQLiteEvidenceLedger("artifacts/telemetry/buddy_evidence.db"),
+    receipt_key=host_managed_receipt_hmac_key,
+)
 request = DivisionRequest(
     "business_operations",
     "build_sop",
@@ -53,11 +63,11 @@ request = DivisionRequest(
         "steps": ["Validate agreement", "Provision sandbox", "Run smoke tests"],
     },
 )
-
-# engine must already be configured with the enterprise capability resolver
-# and sandbox adapter described above. It owns all execution and receipts.
 receipt = execute_through_master_frontier(engine, request)
+assert receipt["status"] == "VERIFIED"
 ```
+
+This factory registers only the local preparation capability, with network access disabled and no external side effects. The caller's host policy remains authoritative. It does not provide external dispatch or bypass approval. A future send/spend/payroll capability must be registered separately and use the existing signed approval gate with exact principal, capability, input hash, commit SHA, scope, expiry, and one-use nonce.
 
 ## Verification
 
@@ -67,7 +77,7 @@ Run:
 python -m pytest tests/test_enterprise_division_capabilities.py -q
 ```
 
-The tests cover draft-only marketing/sales behavior, HR advisory boundaries, input validation, SQL identifier/path defenses, no-overwrite provisioning, JSONL validity, legal disclaimer behavior, and delegation to the existing engine.
+The tests cover draft-only marketing/sales behavior, HR advisory boundaries, input validation, SQL identifier/path defenses, no-overwrite provisioning, JSONL validity, legal disclaimer behavior, and real MasterFrontierEngine execution, receipt persistence, tamper rejection, and host-policy denial.
 
 ## Lifecycle truth
 
