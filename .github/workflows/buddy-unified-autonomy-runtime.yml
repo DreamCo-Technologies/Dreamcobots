@@ -9,17 +9,15 @@ on:
       - "buddy/orchestrator/meeting_copilot.py"
       - "buddy/runtime/proactive_dot_daemon.py"
       - "buddy/runtime/proactive_scheduler.py"
-      - "buddy/runtime/proactive_scheduler.py"
       - "buddy/runtime/notification_gateway.py"
       - "tests/test_buddy_unified_autonomy_runtime.py"
       - "tests/test_buddy_meeting_notification.py"
       - "tests/test_buddy_proactive_scheduler.py"
-      - "tests/test_buddy_proactive_scheduler.py"
+      - "tests/test_buddy_unified_autonomy_workflow.py"
       - ".github/workflows/buddy-unified-autonomy-runtime.yml"
   push:
     branches:
       - main
-      - feat/buddy-unified-autonomy-runtime-20261216
     paths:
       - "buddy/desktop/**"
       - "buddy/local/**"
@@ -31,6 +29,7 @@ on:
       - "tests/test_buddy_unified_autonomy_runtime.py"
       - "tests/test_buddy_meeting_notification.py"
       - "tests/test_buddy_proactive_scheduler.py"
+      - "tests/test_buddy_unified_autonomy_workflow.py"
       - ".github/workflows/buddy-unified-autonomy-runtime.yml"
   workflow_dispatch:
 
@@ -50,10 +49,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: false
+      - name: Install autonomy test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install cryptography
       - name: Compile autonomy modules
         run: |
           python -m compileall -q buddy/desktop buddy/local buddy/orchestrator/bot_swarm_room.py buddy/orchestrator/meeting_copilot.py buddy/runtime/proactive_dot_daemon.py buddy/runtime/proactive_scheduler.py buddy/runtime/notification_gateway.py
       - name: Run autonomy, desktop, swarm and local inference tests
         run: |
-          python -m unittest -v tests.test_buddy_unified_autonomy_runtime tests.test_buddy_meeting_notification tests.test_buddy_proactive_scheduler tests.test_buddy_proactive_scheduler
+          python -m unittest -v tests.test_buddy_unified_autonomy_runtime tests.test_buddy_meeting_notification tests.test_buddy_proactive_scheduler

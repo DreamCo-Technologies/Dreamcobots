@@ -15,6 +15,15 @@ export const communicationContactPermissionSchema = z.object({
   canReceiveVoiceCalls: z.boolean().default(false),
 }).strict();
 
+const defaultCommunicationProfile = {
+  traits: {} as Record<string, number>,
+  selfReportDimensions: {} as Record<string, number>,
+  adaptSlang: true,
+  voiceCueAdaptation: false,
+  voiceCueConsent: false,
+  retainBehaviorHistory: false,
+};
+
 export const communicationTwinSettingsSchema = z.object({
   autonomyMode: autonomyModeSchema.default("draft_only"),
   sourceConsentGranted: z.boolean().default(false),
@@ -24,15 +33,8 @@ export const communicationTwinSettingsSchema = z.object({
   aiDisclosureEnabled: z.boolean().default(true),
   humanTakeoverEnabled: z.literal(true).default(true),
   contacts: z.array(communicationContactPermissionSchema).default([]),
-  communicationProfile: communicationProfileSchema.default({
-    traits: {},
-    selfReportDimensions: {},
-    adaptSlang: true,
-    voiceCueAdaptation: false,
-    voiceCueConsent: false,
-    retainBehaviorHistory: false,
-  }),
-  channelProfiles: z.record(communicationChannelSchema, communicationProfileSchema).default({}),
+  communicationProfile: communicationProfileSchema.default(defaultCommunicationProfile),
+  channelProfiles: z.record(communicationChannelSchema, communicationProfileSchema).default(() => ({})),
 }).strict().superRefine((settings, ctx) => {
   const ids = settings.contacts.map((contact) => contact.contactId);
   if (new Set(ids).size !== ids.length) {

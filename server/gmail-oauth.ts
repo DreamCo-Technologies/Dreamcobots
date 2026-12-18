@@ -104,6 +104,10 @@ function resultRows<T>(result: QueryResult<T>): T[] {
   return Array.isArray(result) ? result : (result.rows || []);
 }
 
+function asQueryResult<T>(result: unknown): QueryResult<T> {
+  return result as QueryResult<T>;
+}
+
 async function withOwner<T>(ownerId: string, operation: (tx: OwnerTx) => Promise<T>): Promise<T> {
   if (!OWNER_ID.test(ownerId)) throw new Error("invalid_gmail_owner");
   return db.transaction(async (tx) => {
@@ -128,7 +132,7 @@ export async function getGmailAccessToken(ownerId: string): Promise<string> {
   const row = await withOwner(ownerId, async (tx) => {
     const result = await tx.execute(sql`SELECT refresh_token_ciphertext, refresh_token_iv, refresh_token_tag
       FROM buddy_gmail_connections WHERE owner_id = ${ownerId} AND revoked_at IS NULL LIMIT 1`);
-    return resultRows(result as QueryResult<{ refresh_token_ciphertext: string; refresh_token_iv: string; refresh_token_tag: string }>)[0];
+    return resultRows(asQueryResult<{ refresh_token_ciphertext: string; refresh_token_iv: string; refresh_token_tag: string }>(result))[0];
   });
   if (!row) throw new Error("gmail_connection_missing");
   const refreshToken = decryptRefreshToken(row.refresh_token_ciphertext, row.refresh_token_iv, row.refresh_token_tag);
@@ -176,7 +180,7 @@ export async function setupGmailWatch(ownerId: string): Promise<{ historyId: str
   const connection = await withOwner(ownerId, async (tx) => {
     const result = await tx.execute(sql`SELECT mailbox_key FROM buddy_gmail_connections
       WHERE owner_id = ${ownerId} AND revoked_at IS NULL LIMIT 1`);
-    return resultRows(result as QueryResult<{ mailbox_key: string }>)[0];
+    return resultRows(asQueryResult<{ mailbox_key: string }>(result))[0];
   });
   if (!connection) throw new Error("gmail_connection_missing");
   await withOwner(ownerId, async (tx) => {
@@ -199,7 +203,7 @@ export function registerGmailOAuthRoutes(app: Express) {
       const row = await withOwner(identity.ownerId, async (tx) => {
         const result = await tx.execute(sql`SELECT mailbox_key, scopes, connected_at, updated_at
           FROM buddy_gmail_connections WHERE owner_id = ${identity.ownerId} AND revoked_at IS NULL LIMIT 1`);
-        return resultRows(result as QueryResult<{ mailbox_key: string; scopes: string[]; connected_at: Date; updated_at: Date }>)[0];
+        return resultRows(asQueryResult<{ mailbox_key: string; scopes: string[]; connected_at: Date; updated_at: Date }>(result))[0];
       });
       return response.json({ connected: Boolean(row),
         scopes: row?.scopes ?? [], connectedAt: row?.connected_at ?? null, updatedAt: row?.updated_at ?? null,
@@ -267,7 +271,7 @@ export function registerGmailOAuthRoutes(app: Express) {
       await withOwner(identity.ownerId, async (tx) => {
         const previousResult = await tx.execute(sql`SELECT mailbox_key FROM buddy_gmail_connections
           WHERE owner_id = ${identity.ownerId} AND revoked_at IS NULL FOR UPDATE`);
-        const previous = resultRows(previousResult as QueryResult<{ mailbox_key: string }>)[0];
+        const previous = resultRows(asQueryResult<{ mailbox_key: string }>(previousResult))[0];
         if (previous && previous.mailbox_key !== mailbox) {
           await tx.execute(sql`DELETE FROM buddy_gmail_sync_notifications
             WHERE owner_id = ${identity.ownerId} AND mailbox_key = ${previous.mailbox_key}`);
@@ -313,7 +317,7 @@ export function registerGmailOAuthRoutes(app: Express) {
       const row = await withOwner(identity.ownerId, async (tx) => {
         const result = await tx.execute(sql`SELECT mailbox_key, refresh_token_ciphertext, refresh_token_iv, refresh_token_tag
           FROM buddy_gmail_connections WHERE owner_id = ${identity.ownerId} AND revoked_at IS NULL LIMIT 1`);
-        return resultRows(result as QueryResult<{ mailbox_key: string; refresh_token_ciphertext: string; refresh_token_iv: string; refresh_token_tag: string }>)[0];
+        return resultRows(asQueryResult<{ mailbox_key: string; refresh_token_ciphertext: string; refresh_token_iv: string; refresh_token_tag: string }>(result))[0];
       });
       if (!row) return response.json({ disconnected: true });
       const refreshToken = decryptRefreshToken(row.refresh_token_ciphertext, row.refresh_token_iv, row.refresh_token_tag);
@@ -329,11 +333,12 @@ export function registerGmailOAuthRoutes(app: Express) {
           WHERE owner_id = ${identity.ownerId} AND mailbox_key = ${row.mailbox_key}`);
         await tx.execute(sql`DELETE FROM buddy_gmail_sync_state
           WHERE owner_id = ${identity.ownerId} AND mailbox_key = ${row.mailbox_key}`);
-        await tx.execute(sql`DELETE FROM buddy_gmail_connections WHERE owner_id = ${identity.ownerId}`);
+        await tx.execute(sql`UPDATE buddy_gmail_connections SET revoked_at = NOW(), updated_at = NOW()
+          WHERE owner_id = ${identity.ownerId} AND revoked_at IS NULL`);
       });
       return response.json({ disconnected: true });
     } catch {
-      return response.status(503).json({ error: "Gmail could not be disconnected safely." });
+      return response.status(503).json({ error: "Gmail disconnect failed." });
     }
   });
 }
