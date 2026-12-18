@@ -147,7 +147,9 @@ class SQLiteEvidenceLedger:
         }
         if not isinstance(receipt, Mapping) or not required.issubset(receipt):
             raise ValueError("mission_receipt_missing_required_fields")
-        if receipt["status"] not in {"VERIFIED_SANDBOX", "PARTIAL", "BLOCKED", "FAILED"}:
+        if receipt["status"] not in {
+            "VERIFIED_SANDBOX", "PARTIAL", "BLOCKED", "FAILED"
+        }:
             raise ValueError("mission_receipt_status_invalid")
         with closing(self._connect()) as conn:
             conn.execute("BEGIN IMMEDIATE")
@@ -286,7 +288,9 @@ def verify_mission_receipt(receipt: Mapping[str, Any], key: bytes) -> bool:
         canonical_json({**payload, "receipt_sha256": supplied_digest}),
         hashlib.sha256,
     ).hexdigest()
-    return isinstance(supplied_signature, str) and hmac.compare_digest(expected, supplied_signature)
+    return isinstance(supplied_signature, str) and hmac.compare_digest(
+        expected, supplied_signature
+    )
 
 
 class MasterFrontierEngine:
@@ -338,7 +342,9 @@ class MasterFrontierEngine:
             "exit_status": exit_status,
             "status": status,
             "failure_code": failure_code,
-            "approval_request": dict(approval_request) if approval_request is not None else None,
+            "approval_request": (
+                dict(approval_request) if approval_request is not None else None
+            ),
             "created_at": datetime.now(timezone.utc).isoformat(),
             "signature_algorithm": "HMAC-SHA256",
         }
@@ -449,7 +455,9 @@ class MasterFrontierEngine:
         Independent branches continue after a failure; dependent steps are
         skipped. The aggregate result is explicitly sandbox-scoped.
         """
-        if not isinstance(plan_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,95}", plan_id):
+        if not isinstance(plan_id, str) or not re.fullmatch(
+            r"[A-Za-z0-9][A-Za-z0-9._-]{0,95}", plan_id
+        ):
             raise ValueError("mission_plan_id_invalid")
         if not isinstance(steps, list) or not 1 <= len(steps) <= 64:
             raise ValueError("mission_steps_must_contain_between_one_and_64_steps")
@@ -465,13 +473,17 @@ class MasterFrontierEngine:
         normalized: dict[str, dict[str, Any]] = {}
         input_order: list[str] = []
         for raw in steps:
-            if not isinstance(raw, Mapping) or set(raw) - {"step_id", "objective", "inputs", "depends_on"}:
+            if not isinstance(raw, Mapping) or set(raw) - {
+                "step_id", "objective", "inputs", "depends_on"
+            }:
                 raise ValueError("mission_step_shape_invalid")
             step_id = raw.get("step_id")
             objective = raw.get("objective")
             inputs = raw.get("inputs", {})
             dependencies = raw.get("depends_on", [])
-            if not isinstance(step_id, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", step_id):
+            if not isinstance(step_id, str) or not re.fullmatch(
+                r"[a-z0-9][a-z0-9._-]{0,63}", step_id
+            ):
                 raise ValueError("mission_step_id_invalid")
             if step_id in normalized:
                 raise ValueError("mission_step_id_duplicate")
@@ -509,7 +521,8 @@ class MasterFrontierEngine:
         while remaining:
             ready = [
                 step_id for step_id in input_order
-                if step_id in remaining and set(normalized[step_id]["depends_on"]).issubset(completed)
+                if step_id in remaining
+                and set(normalized[step_id]["depends_on"]).issubset(completed)
             ]
             if not ready:
                 raise ValueError("mission_dependency_cycle")
@@ -557,7 +570,11 @@ class MasterFrontierEngine:
                 "outputs": result["outputs"],
                 "failure_code": result["failure_code"],
                 "receipt_sha256": result["receipt_sha256"],
-                "receipt": {key: value for key, value in result.items() if key not in {"outputs", "verification"}},
+                "receipt": {
+                    key: value
+                    for key, value in result.items()
+                    if key not in {"outputs", "verification"}
+                },
                 "approval_request": result["approval_request"],
             }
 
@@ -613,4 +630,7 @@ class MasterFrontierEngine:
         ).hexdigest()
         receipt = {**payload, "receipt_sha256": digest, "receipt_signature": signature}
         self.ledger.commit_mission(receipt)
-        return {"receipt": receipt, "steps": [step_results[step_id] for step_id in ordered]}
+        return {
+            "receipt": receipt,
+            "steps": [step_results[step_id] for step_id in ordered],
+        }
