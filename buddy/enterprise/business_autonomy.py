@@ -342,7 +342,9 @@ def match_contract_opportunities(
         missing = sorted(required - certification_set)
         missing_capabilities = sorted(required_capabilities - capability_set)
         jurisdiction_match = not item.jurisdiction or item.jurisdiction.casefold() == jurisdiction_key
-        score = (40 if matched else 0) + (25 if jurisdiction_match else 0) + (\n            20 if not missing else 0\n        ) + (15 if not missing_capabilities else 0)
+        score = (40 if matched else 0) + (25 if jurisdiction_match else 0) + (
+            20 if not missing else 0
+        ) + (15 if not missing_capabilities else 0)
         results.append({
             "opportunity_id": item.opportunity_id,
             "title": item.title,
