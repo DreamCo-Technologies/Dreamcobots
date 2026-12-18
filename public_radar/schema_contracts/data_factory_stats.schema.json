@@ -1,0 +1,16 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://dreamco-technologies.github.io/Dreamcobots/public_radar/schema_contracts/data_factory_stats.schema.json",
+  "title":"DreamCo Public Data Factory Statistics","type":"object","additionalProperties":false,
+  "required":["schema_version","generated_at","repository","commit_sha","status","sample_count","accepted_count","rejected_count","max_ngram_overlap_percent","deduplication_rejection_rate_percent","division_coverage_percent","provenance_counts","truth_boundary"],
+  "properties":{
+    "schema_version":{"const":"dreamco.public_radar.v1"},"generated_at":{"type":"string","format":"date-time"},"repository":{"const":"DreamCo-Technologies/Dreamcobots"},
+    "commit_sha":{"type":"string","pattern":"^([0-9a-f]{40}|unknown)$"},"status":{"enum":["NOT_REPORTED","REPORTED"]},
+    "sample_count":{"type":["integer","null"],"minimum":0},"accepted_count":{"type":["integer","null"],"minimum":0},"rejected_count":{"type":["integer","null"],"minimum":0},
+    "max_ngram_overlap_percent":{"type":["number","null"],"minimum":0,"maximum":100},
+    "deduplication_rejection_rate_percent":{"type":["number","null"],"minimum":0,"maximum":100},
+    "division_coverage_percent":{"type":["number","null"],"minimum":0,"maximum":100},
+    "provenance_counts":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["license","count","permission_class"],"properties":{"license":{"type":"string","maxLength":80},"count":{"type":"integer","minimum":0},"permission_class":{"enum":["TRAINING_APPROVED","RAG_ONLY","FACT_EXTRACTION_ONLY","BLOCKED","UNKNOWN"]}}}},
+    "truth_boundary":{"type":"string","minLength":1}
+  }
+}
