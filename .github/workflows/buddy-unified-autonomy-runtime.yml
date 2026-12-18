@@ -50,6 +50,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - name: Install declared Buddy OS runtime dependencies
+        run: python -m pip install -r requirements-buddy-os.txt
       - name: Compile autonomy modules
         run: |
           python -m compileall -q buddy/desktop buddy/local buddy/orchestrator/bot_swarm_room.py buddy/orchestrator/meeting_copilot.py buddy/runtime/proactive_dot_daemon.py buddy/runtime/proactive_scheduler.py buddy/runtime/notification_gateway.py
