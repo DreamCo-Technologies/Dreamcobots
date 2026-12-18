@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dreamco:schemas:enterprise-division-invocation:v1",
+  "title": "DreamCo Enterprise Division Invocation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "division", "action", "params"],
+  "properties": {
+    "schema": {"const": "dreamco.enterprise_division_invocation.v1"},
+    "division": {"enum": ["marketing_and_advertising", "sales", "recruiting_and_hr", "business_operations", "databases_and_datasets", "legal_information"]},
+    "action": {"type": "string", "minLength": 1, "maxLength": 96},
+    "params": {"type": "object"}
+  },
+  "allOf": [
+    {"if": {"properties": {"division": {"const": "marketing_and_advertising"}}}, "then": {"properties": {"action": {"const": "create_campaign"}}}},
+    {"if": {"properties": {"division": {"const": "sales"}}}, "then": {"properties": {"action": {"const": "qualify_and_draft_outreach"}}}},
+    {"if": {"properties": {"division": {"const": "recruiting_and_hr"}}}, "then": {"properties": {"action": {"const": "screen_candidate"}}}},
+    {"if": {"properties": {"division": {"const": "business_operations"}}}, "then": {"properties": {"action": {"const": "build_sop"}}}},
+    {"if": {"properties": {"division": {"const": "databases_and_datasets"}}}, "then": {"properties": {"action": {"enum": ["install_sqlite_schema", "export_jsonl"]}}}},
+    {"if": {"properties": {"division": {"const": "legal_information"}}}, "then": {"properties": {"action": {"const": "build_review_checklist"}}}}
+  ]
+}
