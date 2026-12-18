@@ -25,12 +25,19 @@ on:
       - "config/buddy-model-registry.json"
       - "config/buddy-model-selection-registry.json"
       - "config/buddy-fleet-quality-program.json"
+      - "config/buddy/control-plane.json"
+      - "config/engineering-scan-catalog.json"
+      - "config/run-everything-now.json"
       - "config/fleet-growth-policy.json"
       - "config/production-readiness-contract.json"
       - "governance/production-readiness-area-evidence.json"
       - "tools/build_buddy_public_site.py"
       - "tools/generate_github_control_tower.py"
       - "tools/buddy_control_plane.py"
+      - "tools/build_engineering_scan_catalog.py"
+      - "tools/run_everything_now.py"
+      - ".github/workflows/run-everything-now.yml"
+      - ".github/workflows/buddy-command-router.yml"
       - "tools/audit_actions_health.py"
       - "tools/audit_actions_live.py"
       - "tools/build_actions_prospectus.py"
@@ -112,8 +119,14 @@ jobs:
           python3 tools/buddy_control_plane.py check --no-workflows
           python3 tools/buddy_control_plane.py publish-registry
           python3 tools/buddy_control_plane.py status --out website/data/buddy-control-status.json
+      - name: Publish machine-readable engineering scan catalog
+        run: |
+          python3 tools/build_engineering_scan_catalog.py
+          cp config/generated/engineering-scan-catalog-latest.json website/data/engineering-scan-catalog.json
       - name: Run deployment preflight
         run: |
+          python3 -m unittest tests.test_engineering_scan_catalog
+          test -s website/data/engineering-scan-catalog.json
           python3 tools/refresh_buddy_technology_radar.py --project
           python3 tools/refresh_buddy_technology_radar.py --check
           python3 -m unittest tests.test_buddy_technology_radar

@@ -1,0 +1,415 @@
+{
+  "schema": "dreamco.engineering_scan_catalog.v1",
+  "version": "1.0.0",
+  "repository": "DreamCo-Technologies/Dreamcobots",
+  "source_precedence": [
+    "Current exact-SHA source code, schemas, configuration and tests",
+    "Current exact-SHA CI, check-run and runtime evidence",
+    "Approved canonical architecture and policy documents",
+    "Active implementation plans",
+    "Historical reports and conversations"
+  ],
+  "status_rules": {
+    "wired": "A declared scanner or workflow exists and is connected to a verified execution target.",
+    "external_dependency": "The source requires a separately authenticated external connector and is not claimed as executed by GitHub Actions.",
+    "not_wired": "The requirement is cataloged but has no verified execution target.",
+    "invalid": "A source path, workflow, or Run Everything step is missing or inconsistent."
+  },
+  "scans": [
+    {
+      "id": "github_pr_branch_workflow_inventory",
+      "domain": "github_operations",
+      "title": "GitHub PR, issue, branch and workflow reconciliation",
+      "purpose": "Reuse the existing hourly reconciliation, daily branch-health and PR-preservation scanners; do not create a competing GitHub inventory engine.",
+      "source_paths": [
+        "tools/build_engineering_scan_catalog.py",
+        "tools/run_everything_now.py",
+        "config/run-everything-now.json",
+        ".github/workflows/run-everything-now.yml",
+        "config/buddy/control-plane.json",
+        "docs/BUDDY_CONTROL_PLANE.md",
+        "docs/engineering/DAILY_ENGINEERING_SCAN_CATALOG.md",
+        ".github/workflows/deploy-buddy-pages.yml",
+        "website/buddy-control.html",
+        "website/actions.html",
+        "tools/buddy_hourly_reconciliation.py",
+        "tools/branch_health_daily.py",
+        "tools/pr_continuity_audit.py",
+        ".github/workflows/buddy-hourly-fleet-reconciliation.yml",
+        ".github/workflows/branch-health-daily.yml",
+        ".github/workflows/buddy-trusted-daily-distillation.yml",
+        ".github/workflows/continuous-learning-runner.yml"
+      ],
+      "execution": {
+        "kind": "run_everything_step",
+        "target": "daily_reconciliation",
+        "daily": true,
+        "read_only": true
+      }
+    },
+    {
+      "id": "repository_connectivity",
+      "domain": "repositories",
+      "title": "Repository and specialist connectivity",
+      "purpose": "Audit repository connection declarations and specialist repository availability; presence is not runtime proof.",
+      "source_paths": [
+        "tools/audit_repository_connections.py",
+        "docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md",
+        "README.md"
+      ],
+      "execution": {
+        "kind": "run_everything_step",
+        "target": "repository_connections",
+        "daily": true,
+        "read_only": true
+      }
+    },
+    {
+      "id": "runtime_connections",
+      "domain": "integrations",
+      "title": "Runtime connection truth",
+      "purpose": "Audit declared versus implemented runtime connections and preserve unavailable or unverified states.",
+      "source_paths": [
+        "tools/audit_runtime_connections.py",
+        "docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md"
+      ],
+      "execution": {
+        "kind": "run_everything_step",
+        "target": "connection_truth",
+        "daily": true,
+        "read_only": true
+      }
+    },
+    {
+      "id": "documentation_to_code_traceability",
+      "domain": "documentation",
+      "title": "Markdown requirements and documentation-to-code gaps",
+      "purpose": "Refresh requirement-to-code gap evidence and source discovery indexes without treating plans as implementations.",
+      "source_paths": [
+        "tools/build_notes_to_code_backlog.py",
+        "tools/audit_markdown_implementation_gaps.py",
+        "docs/KNOWLEDGE_DISCOVERY_STANDARD.md",
+        "docs/README.md"
+      ],
+      "execution": {
+        "kind": "run_everything_step",
+        "target": "notes_to_code",
+        "daily": true,
+        "read_only": true
+      }
+    },
+    {
+      "id": "fleet_registry_accounting",
+      "domain": "buddy_fleet",
+      "title": "Canonical bot and division accounting",
+      "purpose": "Verify fleet identity and registry accounting; registry presence does not establish training or runtime readiness.",
+      "source_paths": [
+        "tools/audit_all_bots_categories_and_agents.py",
+        "tools/build_unified_bot_system.py",
+        "config/masterbot-65-registry.json",
+        "docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md"
+      ],
+      "execution": {
+        "kind": "run_everything_step",
+        "target": "bot_accounting",
+        "daily": true,
+        "read_only": true
+      }
+    },
+    {
+      "id": "model_training_evidence",
+      "domain": "model_training",
+      "title": "Model identity and training-evidence verification",
+      "purpose": "Check model identity and evidence boundaries. This inventory does not train weights or certify mastery by itself.",
+      "source_paths": [
+        "config/masterbot-65-registry.json",
+        "docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md",
+        "tools/run_universal_verification.ts"
+      ],
+      "execution": {
+        "kind": "run_everything_step",
+        "target": "production_verification",
+        "daily": true,
+        "read_only": true
+      }
+    },
+    {
+      "id": "trusted_code_security",
+      "domain": "security",
+      "title": "Trusted-code and delivery security",
+      "purpose": "Run the repository's trusted-code delivery audit and retain fail-closed security findings.",
+      "source_paths": [
+        "tools/audit_trusted_code_delivery.py",
+        "docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md"
+      ],
+      "execution": {
+        "kind": "run_everything_step",
+        "target": "trusted_code",
+        "daily": true,
+        "read_only": true
+      }
+    },
+    {
+      "id": "benchmark_gap_registry",
+      "domain": "benchmarks",
+      "title": "Capability benchmark and gap registry",
+      "purpose": "Build the capability benchmark and parallel benchmark gap registry; generated cases are not passing benchmark evidence.",
+      "source_paths": [
+        "tools/build_universal_capability_benchmark.py",
+        "tools/build_parallel_benchmark_gap_registry.py"
+      ],
+      "execution": {
+        "kind": "run_everything_step",
+        "target": "parallel_benchmark_gap_registry",
+        "daily": false,
+        "read_only": true
+      }
+    },
+    {
+      "id": "sandbox_coverage",
+      "domain": "sandbox",
+      "title": "Maximum sandbox coverage and runtime receipts",
+      "purpose": "Build sandbox coverage and audit actual runtime evidence without promoting plans or static matrices to executed tests.",
+      "source_paths": [
+        "tools/build_maximum_sandbox_matrix.py",
+        "tools/audit_maximum_sandbox_runtime.py"
+      ],
+      "execution": {
+        "kind": "run_everything_step",
+        "target": "maximum_sandbox_runtime",
+        "daily": true,
+        "read_only": true
+      }
+    },
+    {
+      "id": "ontology_and_gap_closure",
+      "domain": "architecture",
+      "title": "Operational ontology and engineering gap closure",
+      "purpose": "Refresh the ontology snapshot and engineering gap plan while preserving source provenance.",
+      "source_paths": [
+        "tools/build_ontology_snapshot.py",
+        "tools/build_engineering_gap_closure_plan.py",
+        "docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md"
+      ],
+      "execution": {
+        "kind": "run_everything_step",
+        "target": "ontology_snapshot",
+        "daily": true,
+        "read_only": true
+      }
+    },
+    {
+      "id": "production_runtime_certification",
+      "domain": "production",
+      "title": "Production verification, smoke and certification",
+      "purpose": "Run current-source production verification, runtime smoke and fail-closed certification/readiness gates.",
+      "source_paths": [
+        "tools/run_universal_verification.ts",
+        "tools/smoke_production_runtime.py",
+        "tools/build_full_system_certification.py",
+        "tools/build_live_user_testing_readiness.py"
+      ],
+      "execution": {
+        "kind": "run_everything_step",
+        "target": "full_certification",
+        "daily": true,
+        "read_only": true
+      }
+    },
+    {
+      "id": "gmail_github_notifications",
+      "domain": "communications",
+      "title": "Gmail GitHub notification reconciliation",
+      "purpose": "Match Gmail alerts to authoritative GitHub PRs, checks and commits. GitHub Actions cannot read Gmail without a separately authorized connector.",
+      "source_paths": [
+        "docs/BUDDY_ACTIONS_ENGINE.md",
+        "docs/BUDDY_CONTROL_PLANE.md"
+      ],
+      "execution": {
+        "kind": "external_connector",
+        "target": "Gmail",
+        "daily": false,
+        "read_only": true
+      },
+      "status": "external_dependency",
+      "blocker": "Requires an authorized Gmail connector or separately secured service integration; no Gmail credential is available to this workflow."
+    },
+    {
+      "id": "organizational_context_unblocked",
+      "domain": "organizational_context",
+      "title": "Unblocked organizational context",
+      "purpose": "Evaluate or connect Unblocked context retrieval over approved code, conversations, documentation, issues and production sources.",
+      "source_paths": [
+        "docs/KNOWLEDGE_DISCOVERY_STANDARD.md",
+        "docs/BUDDY_ACTIONS_ENGINE.md"
+      ],
+      "execution": {
+        "kind": "external_connector",
+        "target": "Unblocked MCP",
+        "daily": false,
+        "read_only": true
+      },
+      "status": "external_dependency",
+      "blocker": "Requires an authenticated Unblocked account, supported MCP/API access and permission review."
+    },
+    {
+      "id": "all_branch_health_inventory",
+      "domain": "branches",
+      "title": "All-branch health and PR readiness",
+      "purpose": "Reuse the existing local-git/API branch health scanner to inspect branch freshness, required files, mergeability, checks and review state without merging.",
+      "source_paths": [
+        "tools/branch_health_daily.py",
+        ".github/workflows/branch-health-daily.yml",
+        "tools/run_everything_now.py"
+      ],
+      "execution": {
+        "kind": "run_everything_step",
+        "target": "branch_health_inventory",
+        "daily": true,
+        "read_only": true
+      }
+    },
+    {
+      "id": "pr_work_preservation_audit",
+      "domain": "pull_requests",
+      "title": "Historical PR work preservation",
+      "purpose": "Use the existing exact-SHA PR continuity audit to distinguish merged, retained, missing, and closed-unmerged work without deleting or merging anything.",
+      "source_paths": [
+        "tools/pr_continuity_audit.py",
+        ".github/workflows/branch-health-daily.yml"
+      ],
+      "execution": {
+        "kind": "run_everything_step",
+        "target": "pr_continuity_audit",
+        "daily": true,
+        "read_only": true
+      }
+    },
+    {
+      "id": "daily_portfolio_source_and_bootcamp_pipeline",
+      "domain": "portfolio_and_training",
+      "title": "Organization portfolio, source, Bootcamp and 120-target evidence pipeline",
+      "purpose": "Reuse the existing trusted daily distillation workflow for organization inventory, source-link scans, connector capability audit, 120-target readiness, daily packages and learning-cycle evidence.",
+      "source_paths": [
+        "tools/dreamco_portfolio_scan.py",
+        "tools/dreamco_portfolio_source_scan.py",
+        "tools/buddy_connector_capability_audit.py",
+        ".github/workflows/buddy-trusted-daily-distillation.yml",
+        "docs/engineering/DREAMCO_DAILY_PORTFOLIO_SCAN_AND_BOOTCAMP.md"
+      ],
+      "execution": {
+        "kind": "reusable_workflow",
+        "target": ".github/workflows/buddy-trusted-daily-distillation.yml",
+        "job_id": "daily-portfolio-and-bootcamp",
+        "modes": [
+          "daily",
+          "maximum"
+        ],
+        "daily": true
+      }
+    },
+    {
+      "id": "continuous_learning_and_four_stream_evidence",
+      "domain": "continuous_learning",
+      "title": "Continuous-learning and four-stream evidence checks",
+      "purpose": "Reuse the existing continuous-learning workflow and its registered runner, learning-controller, benchmark and daily-distillation contract tests.",
+      "source_paths": [
+        "buddy/learning/continuous_learning_controller.py",
+        "buddy/learning/registered_runner.py",
+        "buddy/learning/workflow_benchmark_readiness.py",
+        ".github/workflows/continuous-learning-runner.yml"
+      ],
+      "execution": {
+        "kind": "reusable_workflow",
+        "target": ".github/workflows/continuous-learning-runner.yml",
+        "job_id": "continuous-learning-evidence",
+        "modes": [
+          "daily",
+          "maximum"
+        ],
+        "daily": true
+      }
+    },
+    {
+      "id": "hourly_reconciliation_schedule",
+      "domain": "github_operations",
+      "title": "Existing hourly PR and failure reconciliation schedule",
+      "purpose": "Catalog the existing hourly schedule that reconciles PR overlap, open issues, recent failures and exact-head check evidence.",
+      "source_paths": [
+        ".github/workflows/buddy-hourly-fleet-reconciliation.yml",
+        "tools/buddy_hourly_reconciliation.py"
+      ],
+      "execution": {
+        "kind": "workflow",
+        "target": ".github/workflows/buddy-hourly-fleet-reconciliation.yml",
+        "cadence": "hourly",
+        "daily": true
+      }
+    },
+    {
+      "id": "daily_branch_health_schedule",
+      "domain": "branches",
+      "title": "Existing daily branch health schedule",
+      "purpose": "Catalog the existing daily all-branch health workflow and its read-only PR readiness checks.",
+      "source_paths": [
+        ".github/workflows/branch-health-daily.yml",
+        "tools/branch_health_daily.py"
+      ],
+      "execution": {
+        "kind": "workflow",
+        "target": ".github/workflows/branch-health-daily.yml",
+        "cadence": "daily",
+        "daily": true
+      }
+    },
+    {
+      "id": "daily_portfolio_schedule",
+      "domain": "portfolio_and_training",
+      "title": "Existing daily portfolio and Bootcamp schedule",
+      "purpose": "Catalog the existing daily portfolio, source-link, connector, Bootcamp and 120-target evidence pipeline.",
+      "source_paths": [
+        ".github/workflows/buddy-trusted-daily-distillation.yml",
+        "tools/dreamco_portfolio_scan.py",
+        "tools/dreamco_portfolio_source_scan.py"
+      ],
+      "execution": {
+        "kind": "workflow",
+        "target": ".github/workflows/buddy-trusted-daily-distillation.yml",
+        "cadence": "daily",
+        "daily": true
+      }
+    },
+    {
+      "id": "hourly_continuous_learning_schedule",
+      "domain": "continuous_learning",
+      "title": "Existing hourly continuous-learning schedule",
+      "purpose": "Catalog the existing hourly learning-evidence and regression-test workflow.",
+      "source_paths": [
+        ".github/workflows/continuous-learning-runner.yml",
+        "buddy/learning/registered_runner.py"
+      ],
+      "execution": {
+        "kind": "workflow",
+        "target": ".github/workflows/continuous-learning-runner.yml",
+        "cadence": "hourly",
+        "daily": true
+      }
+    },
+    {
+      "id": "weekly_repository_scan_update",
+      "domain": "repositories",
+      "title": "Existing weekly repository scan update",
+      "purpose": "Catalog the existing weekly repository connection and scan-update issue workflow; retain its documented weekly cadence because it can write issues.",
+      "source_paths": [
+        ".github/workflows/repository-scan-update.yml",
+        "tools/audit_repository_connections.py"
+      ],
+      "execution": {
+        "kind": "workflow",
+        "target": ".github/workflows/repository-scan-update.yml",
+        "cadence": "weekly",
+        "daily": false
+      }
+    }
+  ]
+}

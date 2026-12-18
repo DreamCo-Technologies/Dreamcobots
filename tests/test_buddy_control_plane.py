@@ -279,7 +279,9 @@ class ValidateTest(unittest.TestCase):
 
     def test_inputs_validated_against_registry(self):
         job, final = self.run_cmd("/buddy run onet_catalog")
-        self.assertEqual(final, {"mode": "quick"})
+        self.assertEqual(final, {"mode": "maximum"})
+        _, final = self.run_cmd("/buddy run onet_catalog mode=daily")
+        self.assertEqual(final, {"mode": "daily"})
         _, final = self.run_cmd("/buddy run onet_catalog mode=maximum")
         self.assertEqual(final, {"mode": "maximum"})
         with self.assertRaisesRegex(bcp.CommandError, "must be one of"):
