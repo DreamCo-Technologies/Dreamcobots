@@ -248,19 +248,30 @@ class GovernedAgentSpineTests(unittest.TestCase):
         result = engine.run_plan(
             "business-launch",
             [
-                {"step_id": "research", "objective": "collect evidence", "inputs": {"topic": "market"}},
-                {"step_id": "draft", "objective": "draft launch plan", "depends_on": ["research"],
+                {
+                    "step_id": "research",
+                    "objective": "collect evidence",
+                    "inputs": {"topic": "market"},
+                },
+                {
+                    "step_id": "draft",
+                    "objective": "draft launch plan",
+                    "depends_on": ["research"],
                  "inputs": {"format": "plan"}},
             ],
             shared_inputs={"owner": "test-owner"},
         )
         self.assertEqual(result["receipt"]["status"], "VERIFIED_SANDBOX")
         self.assertEqual(result["receipt"]["verified_steps"], 2)
-        self.assertEqual(result["receipt"]["verification_scope"], "SANDBOX_DAG_ONLY_NOT_PRODUCTION")
+        self.assertEqual(
+            result["receipt"]["verification_scope"], "SANDBOX_DAG_ONLY_NOT_PRODUCTION"
+        )
         self.assertTrue(verify_mission_receipt(
             result["receipt"], b"test-receipt-key-material-at-least-32-bytes"
         ))
-        dependency_output = result["steps"][1]["outputs"]["received"]["dependencies"]["research"]
+        dependency_output = (
+            result["steps"][1]["outputs"]["received"]["dependencies"]["research"]
+        )
         self.assertEqual(dependency_output["objective"], "collect evidence")
         self.assertEqual(self.rows("governed_execution_receipts"), 2)
         self.assertEqual(self.rows("governed_mission_receipts"), 1)
@@ -290,7 +301,10 @@ class GovernedAgentSpineTests(unittest.TestCase):
             principal_id="test-principal",
             policy_check=lambda *_: True,
             capability_resolver=lambda *_: self.capability,
-            sandbox_executor=lambda _cap, objective, inputs: {"objective": objective, "inputs": dict(inputs)},
+            sandbox_executor=lambda _cap, objective, inputs: {
+                "objective": objective,
+                "inputs": dict(inputs),
+            },
             deterministic_verifier=lambda _cap, outputs, inputs: {
                 "passed": inputs.get("step_id") != "fail",
                 "checks": {"output_present": bool(outputs)},
@@ -302,12 +316,19 @@ class GovernedAgentSpineTests(unittest.TestCase):
             "partial-plan",
             [
                 {"step_id": "fail", "objective": "fail verification"},
-                {"step_id": "child", "objective": "depends on failure", "depends_on": ["fail"]},
+                {
+                    "step_id": "child",
+                    "objective": "depends on failure",
+                    "depends_on": ["fail"],
+                },
                 {"step_id": "independent", "objective": "independent work"},
             ],
         )
         statuses = {step["step_id"]: step["status"] for step in result["steps"]}
-        self.assertEqual(statuses, {"fail": "FAILED", "independent": "VERIFIED", "child": "SKIPPED"})
+        self.assertEqual(
+            statuses,
+            {"fail": "FAILED", "independent": "VERIFIED", "child": "SKIPPED"},
+        )
         self.assertEqual(result["receipt"]["status"], "PARTIAL")
         self.assertEqual(result["receipt"]["skipped_steps"], 1)
         self.assertTrue(verify_mission_receipt(
@@ -321,7 +342,11 @@ class GovernedAgentSpineTests(unittest.TestCase):
             "approval-required-plan",
             [
                 {"step_id": "publish", "objective": "publish campaign"},
-                {"step_id": "report", "objective": "report publish result", "depends_on": ["publish"]},
+                {
+                    "step_id": "report",
+                    "objective": "report publish result",
+                    "depends_on": ["publish"],
+                },
             ],
         )
         statuses = {step["step_id"]: step["status"] for step in result["steps"]}
