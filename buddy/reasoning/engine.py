@@ -3,7 +3,6 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
-import re
 import sqlite3
 import time
 import uuid
@@ -11,6 +10,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
+from buddy.capabilities.task_store import credential_classes
 from .registry import PIPELINE_PRESETS, StrategySpec, get_strategy
 
 
@@ -77,16 +77,6 @@ _KEYWORDS = {
     "research_synthesis": ("research", "paper", "compare", "documentation", "source", "provenance", "study"),
     "autonomous_execution": ("deploy", "pipeline", "orchestrate", "workflow", "execute", "automate", "production write"),
 }
-# These patterns identify credential *classes* only; matched values are never included in receipts.
-_SECRET_PATTERNS = (
-    ("aws_access_key", re.compile(r"AKIA[0-9A-Z]{16}")),
-    ("private_key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
-    ("github_token", re.compile(r"(?i)\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b")),
-    ("bearer_token", re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/-]{12,}")),
-    ("openai_or_service_key", re.compile(r"(?i)\bsk-[A-Za-z0-9_-]{16,}")),
-)
-
-
 class BuddyReasoningEngine:
     """Deterministic routing, guarded executor dispatch and append-only SQLite receipts.
 
@@ -160,10 +150,9 @@ class BuddyReasoningEngine:
     @staticmethod
     def _secret_hits(value: Any) -> list[str]:
         try:
-            blob = value if isinstance(value, str) else json.dumps(value, sort_keys=True, default=str)
+            return credential_classes(value)
         except Exception:
             return ["unserializable_sensitive_payload"]
-        return [label for label, pattern in _SECRET_PATTERNS if pattern.search(blob)]
 
     def execute(self, context: ReasoningContext, explicit_strategies: list[str] | None = None,
                 raise_on_fail_closed: bool = False) -> PipelineReceipt:
