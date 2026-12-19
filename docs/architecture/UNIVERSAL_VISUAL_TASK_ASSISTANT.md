@@ -101,7 +101,7 @@ A phase is complete only when its user journey works end to end against the auth
 ## Initial known gaps from the main-branch audit
 
 - No dedicated camera-session runtime or host permission/indicator contract was found in the inspected repository paths.
-- Existing image-analysis route is documented as provider-credentials-required; a production-safe authenticated upload and vision response contract still needs verification.
+- An existing `POST /api/buddy/analyze-image` handler calls a vision-capable chat model, but the handler accepts caller-provided `imageUrl` or `base64Image` directly and does not itself show typed MIME validation, byte/pixel limits, tenant-bound upload storage, source hashing, or consent-receipt verification. Confirm global authentication/rate-limit middleware and harden the route before exposing it as a customer capture path.
 - Existing vision training/evaluation code is classifier-oriented, not evidence of general image/video question answering.
 - The Creator Pipeline is renderer-agnostic; its own documentation says real video generation is not yet delivered for most production types.
 - The authenticated Creator Studio router factory is not, by itself, proof that the production host mounts it with real trusted dependencies.
