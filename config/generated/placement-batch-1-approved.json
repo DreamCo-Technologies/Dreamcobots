@@ -1,0 +1,26 @@
+{
+  "schema": "dreamco.placement_batch.v1",
+  "batch_id": "placement-batch-1",
+  "status": "approved_for_owner_apply",
+  "created": "2026-12-05",
+  "restated": "2026-12-19",
+  "rule": "Do not auto-move bots in App_bots without updating fleet manifests, capability tests, benchmarks, and collaboration metadata together.",
+  "moves": [
+    {"slug": "self-debug-engine", "from": "CommandCore", "to": "DreamCodeLab"},
+    {"slug": "data-quality-engine", "from": "DreamAIInfra", "to": "DreamData"},
+    {"slug": "finetune-orchestrator", "from": "DreamAIInfra", "to": "DreamData"},
+    {"slug": "openagents-web3", "from": "DreamAgents", "to": "DreamCrypto"},
+    {"slug": "stripe-billing", "from": "DreamSalesPro", "to": "DreamPayments"},
+    {"slug": "rental-cashflow-bot", "from": "DreamLoans", "to": "DreamRealEstate"},
+    {"slug": "scheduling-bot", "from": "DreamAutomation", "to": "DreamAdmin"},
+    {"slug": "social-scheduler", "from": "DreamAutomation", "to": "DreamSocial"}
+  ],
+  "apply_checklist": [
+    "Move bot object between App_bots/{from}.json and App_bots/{to}.json",
+    "Set payload division field to destination",
+    "Regenerate fleet catalogs (npm run buddy:fleet / easy:fleet)",
+    "Re-run tools/audit_bot_division_placement.py",
+    "Update tests that hardcode ownership",
+    "Do not set production_ready true without runtime evidence"
+  ]
+}
