@@ -58,3 +58,6 @@ def test_default_domain_uses_keyword_routing(tmp_path: Path):
     ctx = ReasoningContext("t7", "Fix broken authentication traceback")
     assert engine.classify_domain(ctx.objective, ctx.domain) == "bug_fix"
     assert [s.strategy_id for s in engine.select_pipeline(ctx)] == PIPELINE_PRESETS["bug_fix"]
+
+def test_registry_does_not_claim_unimplemented_strategy_adapters():
+    assert all(spec.implemented is False for spec in REASONING_STRATEGIES.values())
