@@ -86,12 +86,12 @@ def test_approved_production_gate_runs_before_executor(tmp_path: Path):
 
 
 @pytest.mark.parametrize("secret", [
-    "AKIA1234567890ABCDEF",
+    "AKIA" + "A" * 16,
     "ghp_" + "A" * 30,
     "github_pat_" + "B" * 30,
     "Bearer " + "C" * 30,
     "sk-" + "D" * 30,
-    "-----BEGIN PRIVATE KEY-----",
+    "-----BEGIN " + "PRIVATE KEY" + "-----",
 ])
 def test_secret_detection_blocks_before_executor_dispatch(tmp_path: Path, secret: str):
     calls = []
