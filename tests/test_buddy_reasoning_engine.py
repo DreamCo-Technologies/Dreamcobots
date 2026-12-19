@@ -66,3 +66,18 @@ def test_provider_executor_requires_verifier():
     from buddy.reasoning.provider_executor import create_provider_executor
     with pytest.raises(TypeError):
         create_provider_executor(provider_id="openai", model_id="gpt-5.4-mini", paid_approval_id="approved", verifier=None)
+
+
+def test_receipt_integrity_detects_tampered_output(tmp_path: Path):
+    engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite", passing_executor)
+    receipt = engine.execute(ReasoningContext("t8", "Fix failing test", "bug_fix"))
+    assert engine.verify_receipt_integrity(receipt) is True
+    receipt.steps[0].output["checked"] = False
+    assert engine.verify_receipt_integrity(receipt) is False
+
+
+def test_receipt_integrity_detects_tampered_confidence(tmp_path: Path):
+    engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite", passing_executor)
+    receipt = engine.execute(ReasoningContext("t9", "Fix failing test", "bug_fix"))
+    receipt.steps[0].confidence = 0.01
+    assert engine.verify_receipt_integrity(receipt) is False
