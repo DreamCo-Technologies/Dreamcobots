@@ -175,7 +175,8 @@ class BuddyReasoningEngine:
             if not isinstance(output,dict):
                 output = {"value":output}
             payload = {"run_id":run_id,"step_index":index,"strategy_id":spec.strategy_id,"passed":passed,
-                       "status":result.get("status","PASSED" if passed else "FAILED"),"summary":summary,"output":output}
+                       "status":result.get("status","PASSED" if passed else "FAILED"),"confidence":confidence,
+                       "latency_ms":latency,"tokens_used":tokens,"summary":summary,"output":output}
             digest = self._hash(payload)
             step = StepReceipt(index,spec.strategy_id,passed,payload["status"],confidence,latency,tokens,summary,output,digest)
             steps.append(step)
@@ -227,6 +228,34 @@ class BuddyReasoningEngine:
             db.executemany("INSERT INTO reasoning_steps VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                            [(r.run_id,s.step_index,s.strategy_id,int(s.passed),s.status,s.confidence,s.latency_ms,
                              s.tokens_used,s.summary,json.dumps(s.output,sort_keys=True,default=str),s.receipt_hash) for s in r.steps])
+
+    @classmethod
+    def verify_receipt_integrity(cls, receipt: PipelineReceipt) -> bool:
+        """Verify the receipt's content digests; this is not a cryptographic signature."""
+        step_hashes: list[str] = []
+        for step in receipt.steps:
+            payload = {
+                "run_id": receipt.run_id,
+                "step_index": step.step_index,
+                "strategy_id": step.strategy_id,
+                "passed": step.passed,
+                "status": step.status,
+                "confidence": step.confidence,
+                "latency_ms": step.latency_ms,
+                "tokens_used": step.tokens_used,
+                "summary": step.summary,
+                "output": step.output,
+            }
+            if cls._hash(payload) != step.receipt_hash:
+                return False
+            step_hashes.append(step.receipt_hash)
+        master = cls._hash({
+            "run_id": receipt.run_id,
+            "task_id": receipt.task_id,
+            "status": receipt.status,
+            "steps": step_hashes,
+        })
+        return master == receipt.master_receipt_hash
 
     def get_strategy_leaderboard(self) -> list[dict[str, Any]]:
         with self._connect() as db:
