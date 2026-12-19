@@ -334,3 +334,42 @@ def test_executor_receipt_fields_require_safe_types(tmp_path: Path, bad_field: s
     receipt = engine.execute(ReasoningContext("t11", "Test receipt schema"), ["RS-010"])
     assert receipt.status == "FAILED"
     assert receipt.steps[-1].status == "INVALID_EXECUTOR_RESULT"
+
+
+def test_provider_executor_dispatches_only_after_verified_paid_approval(monkeypatch):
+    import buddy.reasoning.provider_executor as adapter
+
+    calls = []
+
+    def provider_call(*_args, **_kwargs):
+        calls.append("provider")
+        return {
+            "provider_id": "openai",
+            "model": "gpt-5.4-mini",
+            "request_id": "synthetic-request-id",
+            "response_text": "synthetic model answer",
+            "usage": {"total_tokens": 25},
+            "latency_ms": 12.0,
+            "training_use_authorized": False,
+        }
+
+    monkeypatch.setattr(adapter, "chat_completion", provider_call)
+    executor = adapter.create_provider_executor(
+        provider_id="openai",
+        model_id="gpt-5.4-mini",
+        paid_approval_id="synthetic-approved-id",
+        verify_paid_approval=lambda provider, model, approval: (
+            provider == "openai" and model == "gpt-5.4-mini" and approval == "synthetic-approved-id"
+        ),
+        verifier=lambda *_: {
+            "passed": True, "confidence": 0.95, "summary": "independently verified",
+            "evidence_refs": ["test-evidence://receipt-1"],
+        },
+    )
+    result = executor(get_strategy("RS-010"), ReasoningContext("paid-ok", "test"), [])
+    assert calls == ["provider"]
+    assert result["status"] == "VERIFIED"
+    assert result["tokens_used"] == 25
+    assert "response_text" not in result["output"]
+    assert "synthetic model answer" not in str(result)
+    assert result["output"]["training_use_authorized"] is False
