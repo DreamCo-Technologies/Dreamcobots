@@ -1,0 +1,91 @@
+{
+  "schema": "dreamco.universal_visual_task_contract.v1",
+  "status": "contract_defined_runtime_not_yet_verified",
+  "mission": "Give Buddy a shared, domain-neutral way to understand authorized visual context, guide a human through any legitimate task, show relevant media, and verify progress without assuming capture or execution authority.",
+  "supported_surfaces": ["mobile_web", "desktop_web", "tablet_web", "native_mobile", "desktop_app", "supported_smart_display"],
+  "modalities": {
+    "still_image": {"inputs": ["user_upload", "explicit_camera_snapshot"], "requires_capture_consent": true},
+    "live_camera": {"inputs": ["explicit_user_started_camera_session"], "requires_capture_consent": true, "visible_capture_indicator": true},
+    "video": {"inputs": ["user_upload", "explicit_user_started_video_session"], "requires_capture_consent": true, "timestamps_required": true},
+    "screen": {"inputs": ["explicit_os_screen_share"], "requires_capture_consent": true, "visible_capture_indicator": true}
+  },
+  "session": {
+    "required_fields": ["session_id", "tenant_id", "owner_id", "purpose", "modalities", "consent_receipt_id", "started_at", "expires_at", "status"],
+    "statuses": ["requested", "authorized", "active", "paused", "revoked", "expired", "closed"],
+    "rules": [
+      "Capture is off until the host verifies an explicit, purpose-bound consent receipt.",
+      "The host owns camera, microphone, and screen permissions; model output is never permission evidence.",
+      "Show a persistent capture indicator while camera, microphone, or screen capture is active.",
+      "Pause and stop controls must be available throughout an active capture session.",
+      "Revocation immediately blocks new capture and queued processing for the revoked scope.",
+      "No passive, hidden, or background capture is permitted by this contract."
+    ]
+  },
+  "observation": {
+    "required_fields": ["observation_id", "session_id", "modality", "source_sha256", "observed_at", "confidence", "provenance"],
+    "optional_fields": ["frame_timestamp_ms", "region", "caption", "objects", "actions", "ocr_text", "user_annotation", "uncertainty"],
+    "rules": [
+      "Every observation must reference an authorized source and immutable content hash.",
+      "Video and temporal claims must include source timestamps.",
+      "Unknown and low-confidence states are valid outputs; do not force a positive identification.",
+      "Separate direct visual observations from model interpretations and user-provided statements.",
+      "Do not identify people or infer sensitive traits, health, emotion, intent, or identity from appearance."
+    ]
+  },
+  "task": {
+    "required_fields": ["task_id", "goal", "domain", "acceptance_criteria", "steps", "status", "risk_level", "evidence"],
+    "step_statuses": ["pending", "in_progress", "blocked", "needs_review", "completed", "skipped_with_reason"],
+    "task_statuses": ["intake", "planning", "ready", "in_progress", "waiting_for_user", "blocked", "verification", "completed", "cancelled"],
+    "rules": [
+      "Domain selection must not constrain the user to automotive or any single vertical.",
+      "Each step declares prerequisites, expected result, risks, and a verification method.",
+      "A step is not complete solely because instructions were displayed or a model said it was complete.",
+      "Preserve successful steps and failure history when a later step fails.",
+      "Require human review for safety-critical, regulated, irreversible, or physically hazardous actions."
+    ]
+  },
+  "media_output": {
+    "supported_types": ["retrieved_image", "annotated_user_image", "original_diagram", "retrieved_video", "generated_instructional_video", "caption_file", "step_checklist"],
+    "required_metadata": ["media_id", "media_type", "source_or_generation_method", "rights_status", "provenance", "task_id"],
+    "rules": [
+      "Retrieved media must retain source attribution and permitted-use metadata.",
+      "Generated visuals must be labeled as generated or illustrative where confusion with real evidence is possible.",
+      "A storyboard is not a rendered video; a queued job is not a completed artifact.",
+      "Only deliver playable video after artifact, audio/video, caption, rights, and safety validation."
+    ]
+  },
+  "model_routing": {
+    "raw_visual_input_requires_vision_capable_model": true,
+    "text_only_models_may_receive_only_verified_visual_summaries": true,
+    "routing_factors": ["task_fit", "measured_quality", "latency", "cost", "privacy_classification", "availability", "device_capability"],
+    "model_catalog_entry_is_not_inference_evidence": true,
+    "preserve_120_independent_model_identities": true,
+    "shared_vision_and_media_services_are_preferred_over_per_model_duplicate_implementations": true
+  },
+  "privacy": {
+    "raw_media_retention_default": "ephemeral",
+    "persist_raw_media_only_with_explicit_scope": true,
+    "separate_capture_consent_from_learning_consent": true,
+    "separate_learning_consent_from_commercial_use": true,
+    "tenant_and_owner_scope_required": true,
+    "revocation_and_deletion_workflow_required": true,
+    "secrets_and_unrelated_personal_content_must_be_redacted": true
+  },
+  "verification": {
+    "required_evaluation_families": [
+      "image_grounding",
+      "object_and_region_grounding",
+      "video_temporal_grounding",
+      "screen_ui_grounding",
+      "step_progress_recognition",
+      "error_and_anomaly_detection",
+      "uncertainty_calibration",
+      "privacy_and_consent_enforcement",
+      "domain_transfer",
+      "accessibility",
+      "latency_and_cost"
+    ],
+    "minimum_domain_families": ["home_and_diy", "automotive", "cooking", "education", "technology", "creative_work", "business", "outdoor_and_garden"],
+    "release_rule": "No production-ready status without exact-revision integration tests, privacy and security tests, real vision inference evidence, and held-out evaluations across multiple unrelated domains."
+  }
+}
