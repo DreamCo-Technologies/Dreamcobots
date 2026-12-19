@@ -61,3 +61,8 @@ def test_default_domain_uses_keyword_routing(tmp_path: Path):
 
 def test_registry_does_not_claim_unimplemented_strategy_adapters():
     assert all(spec.implemented is False for spec in REASONING_STRATEGIES.values())
+
+def test_provider_executor_requires_verifier():
+    from buddy.reasoning.provider_executor import create_provider_executor
+    with pytest.raises(TypeError):
+        create_provider_executor(provider_id="openai", model_id="gpt-5.4-mini", paid_approval_id="approved", verifier=None)
