@@ -20,9 +20,11 @@ _SECRET_FIELDS = {
     "sessiontoken", "token",
 }
 _SECRET_PATTERNS = (
-    re.compile(r"\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,})\b"),
-    re.compile(r"\bBearer\s+[A-Za-z0-9._~+/-]{12,}"),
-    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
+    ("aws_access_key", re.compile(r"AKIA[0-9A-Z]{16}")),
+    ("github_token", re.compile(r"(?i)\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b")),
+    ("bearer_token", re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/-]{12,}")),
+    ("service_key", re.compile(r"(?i)\bsk-[A-Za-z0-9_-]{16,}")),
+    ("private_key", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")),
 )
 
 
@@ -36,8 +38,31 @@ def _reject_secrets(value, path="task"):
     elif isinstance(value, list):
         for index, item in enumerate(value):
             _reject_secrets(item, f"{path}[{index}]")
-    elif isinstance(value, str) and any(pattern.search(value) for pattern in _SECRET_PATTERNS):
+    elif isinstance(value, str) and any(pattern.search(value) for _, pattern in _SECRET_PATTERNS):
         raise ValueError(f"{path}: credential-like value is not allowed in task state")
+
+
+def credential_classes(value):
+    """Return redacted credential classes using the same rules as task storage."""
+    found = set()
+
+    def visit(item):
+        if isinstance(item, dict):
+            for key, nested in item.items():
+                normalized = re.sub(r"[^a-z]", "", str(key).casefold())
+                if normalized in _SECRET_FIELDS:
+                    found.add("credential_field")
+                visit(nested)
+        elif isinstance(item, list):
+            for nested in item:
+                visit(nested)
+        elif isinstance(item, str):
+            for label, pattern in _SECRET_PATTERNS:
+                if pattern.search(item):
+                    found.add(label)
+
+    visit(value)
+    return sorted(found)
 
 
 class TaskStore:
