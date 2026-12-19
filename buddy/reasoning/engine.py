@@ -175,6 +175,9 @@ class BuddyReasoningEngine:
             raise ValueError("token_budget must be a positive integer")
         if not isinstance(context.metadata, dict) or not isinstance(context.evidence, dict):
             raise ValueError("metadata and evidence must be objects")
+        mutation_flag = context.metadata.get("mutates_production", False)
+        if type(mutation_flag) is not bool:
+            raise ValueError("metadata.mutates_production must be set by trusted policy as a boolean")
 
         started = time.perf_counter()
         run_id = "run_" + uuid.uuid4().hex
