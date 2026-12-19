@@ -167,14 +167,20 @@ class BuddyReasoningEngine:
 
     def execute(self, context: ReasoningContext, explicit_strategies: list[str] | None = None,
                 raise_on_fail_closed: bool = False) -> PipelineReceipt:
-        if not isinstance(context.task_id, str) or not context.task_id.strip():
-            raise ValueError("task_id must be a non-empty string")
-        if not isinstance(context.objective, str) or not context.objective.strip():
-            raise ValueError("objective must be a non-empty string")
-        if isinstance(context.token_budget, bool) or not isinstance(context.token_budget, int) or context.token_budget < 1:
-            raise ValueError("token_budget must be a positive integer")
+        if not isinstance(context.task_id, str) or not context.task_id.strip() or len(context.task_id) > 200:
+            raise ValueError("task_id must be a non-empty string of at most 200 characters")
+        if not isinstance(context.objective, str) or not context.objective.strip() or len(context.objective) > 12000:
+            raise ValueError("objective must be a non-empty string of at most 12000 characters")
+        if isinstance(context.token_budget, bool) or not isinstance(context.token_budget, int) or not 1 <= context.token_budget <= 500000:
+            raise ValueError("token_budget must be an integer between 1 and 500000")
+        if not isinstance(context.domain, str):
+            raise ValueError("domain must be a string")
+        if not isinstance(context.constraints, list) or any(not isinstance(item, str) for item in context.constraints):
+            raise ValueError("constraints must be a list of strings")
         if not isinstance(context.metadata, dict) or not isinstance(context.evidence, dict):
             raise ValueError("metadata and evidence must be objects")
+        if type(context.human_approved) is not bool or type(context.require_human_approval_for_writes) is not bool:
+            raise ValueError("approval flags must be booleans supplied by trusted policy")
         mutation_flag = context.metadata.get("mutates_production", False)
         if type(mutation_flag) is not bool:
             raise ValueError("metadata.mutates_production must be set by trusted policy as a boolean")
