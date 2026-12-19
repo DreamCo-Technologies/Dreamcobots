@@ -148,15 +148,13 @@ class BuddyReasoningEngine:
         if len({spec.strategy_id for spec in specs}) != len(specs):
             raise ValueError("Duplicate strategies are not allowed in a pipeline")
 
-        # Credential scanning is mandatory and always first, including custom pipelines.
-        if not any(spec.strategy_id == "RS-095" for spec in specs):
-            specs.insert(0, get_strategy("RS-095"))
-        # Approval is checked before any executor-backed strategy can be dispatched.
+        # Mandatory gates are canonicalized, never allowed to be reordered by custom input.
+        specs = [spec for spec in specs if spec.strategy_id not in {"RS-095", "RS-100"}]
+        specs.insert(0, get_strategy("RS-095"))
         if context.metadata.get("mutates_production") is True and context.require_human_approval_for_writes:
-            if not any(spec.strategy_id == "RS-099" for spec in specs):
-                specs.insert(1, get_strategy("RS-099"))
-        if not specs or specs[-1].strategy_id != "RS-100":
-            specs.append(get_strategy("RS-100"))
+            specs = [spec for spec in specs if spec.strategy_id != "RS-099"]
+            specs.insert(1, get_strategy("RS-099"))
+        specs.append(get_strategy("RS-100"))
         return specs
 
     @staticmethod
