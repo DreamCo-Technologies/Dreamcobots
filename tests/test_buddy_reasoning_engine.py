@@ -216,3 +216,35 @@ def test_ambiguous_production_mutation_flag_is_rejected(tmp_path: Path):
     context = ReasoningContext("t10", "Deploy production migration", metadata={"mutates_production": 1})
     with pytest.raises(ValueError, match="trusted policy"):
         engine.execute(context, ["RS-010"])
+
+
+def test_provider_executor_requires_trusted_paid_approval_verifier():
+    from buddy.reasoning.provider_executor import create_provider_executor
+
+    with pytest.raises(TypeError, match="paid-approval"):
+        create_provider_executor(
+            provider_id="openai",
+            model_id="gpt-5.4-mini",
+            paid_approval_id="arbitrary-string-is-not-proof",
+            verifier=lambda *_: {"passed": True, "confidence": 1.0},
+            verify_paid_approval=None,
+        )
+
+
+def test_provider_executor_blocks_provider_dispatch_without_verified_paid_approval(monkeypatch):
+    import buddy.reasoning.provider_executor as adapter
+
+    def forbidden_provider_call(*_args, **_kwargs):
+        pytest.fail("provider must not be called without a verified paid approval")
+
+    monkeypatch.setattr(adapter, "chat_completion", forbidden_provider_call)
+    executor = adapter.create_provider_executor(
+        provider_id="openai",
+        model_id="gpt-5.4-mini",
+        paid_approval_id="synthetic-unverified-id",
+        verifier=lambda *_: {"passed": True, "confidence": 1.0},
+        verify_paid_approval=lambda *_: False,
+    )
+    result = executor(get_strategy("RS-010"), ReasoningContext("paid-gate", "test"), [])
+    assert result["status"] == "PAID_APPROVAL_REJECTED"
+    assert result["passed"] is False
