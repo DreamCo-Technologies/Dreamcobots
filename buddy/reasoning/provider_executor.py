@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 import json
-import math
 from typing import Any, Callable
 
 from buddy.models.provider_runtime import chat_completion
