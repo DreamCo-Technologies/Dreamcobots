@@ -1,6 +1,6 @@
-from __future__ import annotations
-
 """Explicit, policy-preserving adapter to DreamCo's existing provider runtime."""
+
+from __future__ import annotations
 import json
 import math
 from typing import Any, Callable
