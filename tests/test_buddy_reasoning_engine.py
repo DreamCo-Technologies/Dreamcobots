@@ -121,11 +121,12 @@ def test_executor_output_secrets_are_discarded_before_persistence(tmp_path: Path
     assert secret not in str(receipt.to_dict())
 
 
-def test_budget_is_enforced_before_first_strategy(tmp_path: Path):
+def test_budget_is_enforced_before_first_executor_dispatch(tmp_path: Path):
     engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite", passing_executor)
     receipt = engine.execute(ReasoningContext("t5", "Design architecture", token_budget=1))
     assert receipt.status == "BUDGET_EXCEEDED"
-    assert not receipt.steps
+    assert [step.strategy_id for step in receipt.steps] == ["RS-095"]
+    assert receipt.total_tokens_used == 0
 
 
 def test_completed_step_and_actual_tokens_are_recorded_on_budget_overrun(tmp_path: Path):
