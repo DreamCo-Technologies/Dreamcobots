@@ -209,3 +209,10 @@ def test_receipt_integrity_detects_tampered_confidence(tmp_path: Path):
     receipt = engine.execute(ReasoningContext("t9", "Fix failing test", "bug_fix"))
     receipt.steps[0].confidence = 0.01
     assert engine.verify_receipt_integrity(receipt) is False
+
+
+def test_ambiguous_production_mutation_flag_is_rejected(tmp_path: Path):
+    engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite", passing_executor)
+    context = ReasoningContext("t10", "Deploy production migration", metadata={"mutates_production": 1})
+    with pytest.raises(ValueError, match="trusted policy"):
+        engine.execute(context, ["RS-010"])
