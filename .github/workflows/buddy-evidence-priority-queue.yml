@@ -81,3 +81,16 @@ jobs:
           path: artifacts/buddy-evidence-priority-queue.json
           if-no-files-found: error
           retention-days: 90
+
+  verify-existing-dora-aft-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pinned CPU DoRA dependencies
+        run: python -m pip install -r requirements-training-college.txt
+      - name: Verify real DoRA adapter updates, holdout isolation and checkpoint recovery
+        run: python -m unittest tests.test_dora_aft -v
