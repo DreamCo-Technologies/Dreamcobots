@@ -43,9 +43,9 @@ def build_priority_queue(training_queue: Mapping[str, Any],
         if not isinstance(event, Mapping):
             raise ValueError("each failure event must be an object")
         key = _identity(event)
-        severity = _number(event.get("severity", 1), "severity", 1, 5)
-        recurrence = _number(event.get("recurrence_count", 0), "recurrence_count", 0, 1000)
-        failed = _number(event.get("failed_count", 0), "failed_count", 0, 1000)
+        severity = _number(event.get("severity"), "severity", 1, 5)
+        recurrence = _number(event.get("recurrence_count"), "recurrence_count", 0, 1000)
+        failed = _number(event.get("failed_count"), "failed_count", 0, 1000)
         row = aggregated.setdefault(key, {"severity": 0.0, "recurrence": 0.0, "failed": 0.0})
         row["severity"] = max(row["severity"], severity)
         row["recurrence"] += recurrence
