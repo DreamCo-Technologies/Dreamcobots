@@ -23,12 +23,12 @@ The executor must return verified results and evidence references. Do not set `p
 - Potential credential material in evidence is rejected before it is persisted.
 - Failed high/critical-risk gates halt the pipeline.
 - Token budgets are enforced before and after executor calls.
-- Receipts are stored in SQLite WAL mode with SHA-256 content digests.
+- Receipts are stored in SQLite WAL mode with SHA-256 content-integrity digests. `verify_receipt_integrity` detects changed receipt fields; an unkeyed digest is not a cryptographic signature and does not prove who created a receipt.
 - External documents and model outputs must remain untrusted data at the caller boundary.
 
 ## API
 
-If FastAPI and Pydantic are installed, mount the optional router with `app.include_router(create_reasoning_router(engine))`. Do not expose its execute endpoint publicly without authentication, authorization, rate limits, request-size limits and deployment-specific audit controls.
+If FastAPI and Pydantic are installed, the optional router is **closed by default**. The execute endpoint returns 503 unless the host injects a real `authorize_execute` callback. Production-mutating requests additionally require a host-supplied `verify_production_approval(task_id, approval_ref)` callback backed by the trusted approval ledger. A client-supplied boolean is never accepted as human approval. The host must still supply identity-aware authorization, rate limits, request-size limits, audit controls and deployment-specific abuse protection before mounting the router.
 
 ## Export and tests
 
