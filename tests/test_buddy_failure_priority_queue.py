@@ -39,6 +39,11 @@ class FailurePriorityQueueTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "severity"):
             build_priority_queue(self.queue,event)
 
+    def test_missing_failure_fields_are_rejected(self):
+        event = [{"scope":"masterbot","masterbot_id":1,"severity":5,"recurrence_count":1}]
+        with self.assertRaisesRegex(ValueError, "failed_count"):
+            build_priority_queue(self.queue, event)
+
     def test_order_is_deterministic(self):
         self.assertEqual(build_priority_queue(self.queue),build_priority_queue(self.queue))
 
