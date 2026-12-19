@@ -123,17 +123,24 @@ def create_provider_executor(
             }
 
         confidence = checked.get("confidence", 0.0)
-        if (not isinstance(confidence, (int, float)) or isinstance(confidence, bool)
-                or not math.isfinite(float(confidence)) or not 0.0 <= float(confidence) <= 1.0):
+        valid_confidence = (
+            isinstance(confidence, (int, float))
+            and not isinstance(confidence, bool)
+            and 0 <= confidence <= 1
+        )
+        if not valid_confidence:
             return {
                 "passed": False, "status": "VERIFIER_INVALID_CONFIDENCE",
                 "confidence": 0.0, "tokens_used": tokens,
                 "summary": "Verifier confidence was invalid; strategy not accepted.",
                 "output": {"provider_id": response.get("provider_id"), "request_id": response.get("request_id")},
             }
+        confidence = float(confidence)
 
         evidence_refs = checked.get("evidence_refs", [])
-        if not isinstance(evidence_refs, list) or any(not isinstance(ref, str) for ref in evidence_refs):
+        if (not isinstance(evidence_refs, list)
+                or any(not isinstance(ref, str) or not ref.strip() for ref in evidence_refs)
+                or (checked["passed"] and not evidence_refs)):
             return {
                 "passed": False, "status": "VERIFIER_INVALID_EVIDENCE_REFS",
                 "confidence": 0.0, "tokens_used": tokens,
