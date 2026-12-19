@@ -1,32 +1,118 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dreamco.example/schemas/universal-visual-task-session.schema.json",
+  "$id": "urn:dreamco:schema:universal-visual-task-session:v1",
   "title": "DreamCo Universal Visual Task Session",
   "type": "object",
   "additionalProperties": false,
-  "required": ["session_id", "tenant_id", "owner_id", "purpose", "modalities", "consent_receipt_id", "started_at", "expires_at", "status"],
+  "required": [
+    "session_id",
+    "tenant_id",
+    "owner_id",
+    "purpose",
+    "modalities",
+    "consent_receipt_id",
+    "started_at",
+    "expires_at",
+    "status"
+  ],
   "properties": {
-    "session_id": {"type": "string", "minLength": 1, "maxLength": 128},
-    "tenant_id": {"type": "string", "minLength": 1, "maxLength": 128},
-    "owner_id": {"type": "string", "minLength": 1, "maxLength": 128},
-    "purpose": {"type": "string", "minLength": 1, "maxLength": 512},
-    "modalities": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["still_image", "live_camera", "video", "screen"]}},
-    "consent_receipt_id": {"type": "string", "minLength": 1, "maxLength": 256},
-    "started_at": {"type": "string", "format": "date-time"},
-    "expires_at": {"type": "string", "format": "date-time"},
-    "status": {"enum": ["requested", "authorized", "active", "paused", "revoked", "expired", "closed"]},
-    "capture_indicator_visible": {"type": "boolean"},
-    "revoked_at": {"type": ["string", "null"], "format": "date-time"},
-    "retention_scope": {"enum": ["ephemeral", "task_scoped", "explicitly_retained"]}
+    "session_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "owner_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "modalities": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "still_image",
+          "live_camera",
+          "video",
+          "screen"
+        ]
+      }
+    },
+    "consent_receipt_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "enum": [
+        "requested",
+        "authorized",
+        "active",
+        "paused",
+        "revoked",
+        "expired",
+        "closed"
+      ]
+    },
+    "capture_indicator_visible": {
+      "type": "boolean"
+    },
+    "revoked_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "retention_scope": {
+      "enum": [
+        "ephemeral",
+        "task_scoped",
+        "explicitly_retained"
+      ]
+    }
   },
   "allOf": [
     {
-      "if": {"properties": {"status": {"enum": ["authorized", "active", "paused"]}}, "required": ["status"]},
-      "then": {"properties": {"capture_indicator_visible": {"const": true}}}
-    },
-    {
-      "if": {"properties": {"status": {"const": "active"}}, "required": ["status"]},
-      "then": {"required": ["capture_indicator_visible"], "properties": {"capture_indicator_visible": {"const": true}}}
+      "if": {
+        "properties": {
+          "status": {
+            "const": "active"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "capture_indicator_visible"
+        ],
+        "properties": {
+          "capture_indicator_visible": {
+            "const": true
+          }
+        }
+      }
     }
   ]
 }
