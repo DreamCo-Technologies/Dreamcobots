@@ -10,6 +10,7 @@ from .engine import ReasoningContext, StepReceipt
 from .registry import StrategySpec
 
 Verifier = Callable[[StrategySpec, ReasoningContext, list[StepReceipt], str], dict[str, Any]]
+PaidApprovalVerifier = Callable[[str, str, str], bool]
 
 
 def create_provider_executor(
@@ -18,6 +19,7 @@ def create_provider_executor(
     model_id: str,
     paid_approval_id: str,
     verifier: Verifier,
+    verify_paid_approval: PaidApprovalVerifier | None = None,
     data_classification: str = "public",
     max_tokens: int = 1200,
     timeout_seconds: int = 30,
@@ -28,10 +30,29 @@ def create_provider_executor(
     Raw prompts and completions are not returned to the engine telemetry layer.
     """
     if not callable(verifier):
-        raise TypeError("A verification callback is required")
+        raise TypeError("An independent result-verification callback is required")
+    if not callable(verify_paid_approval):
+        raise TypeError("A trusted paid-approval verification callback is required")
 
     def execute(spec: StrategySpec, context: ReasoningContext,
                 prior: list[StepReceipt]) -> dict[str, Any]:
+        try:
+            paid_approved = verify_paid_approval(provider_id, model_id, paid_approval_id) is True
+        except Exception as exc:
+            return {
+                "passed": False, "status": "PAID_APPROVAL_VERIFICATION_UNAVAILABLE",
+                "confidence": 0.0, "tokens_used": 0,
+                "summary": f"Paid-use approval verification failed safely ({type(exc).__name__}).",
+                "output": {"error_type": type(exc).__name__},
+            }
+        if not paid_approved:
+            return {
+                "passed": False, "status": "PAID_APPROVAL_REJECTED",
+                "confidence": 0.0, "tokens_used": 0,
+                "summary": "Paid-use approval was not verified; provider dispatch was blocked.",
+                "output": {},
+            }
+
         request_payload = {
             "strategy_id": spec.strategy_id,
             "strategy_name": spec.name,
