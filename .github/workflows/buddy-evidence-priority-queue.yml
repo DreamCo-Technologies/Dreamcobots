@@ -1,6 +1,11 @@
 name: Buddy Evidence Priority Queue
 
 on:
+  pull_request:
+    paths:
+      - "tools/buddy_failure_priority_queue.py"
+      - "tests/test_buddy_failure_priority_queue.py"
+      - ".github/workflows/buddy-evidence-priority-queue.yml"
   workflow_run:
     workflows: ["Benchmark Training Queue"]
     types: [completed]
@@ -16,12 +21,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: buddy-evidence-priority-queue
+  group: buddy-evidence-priority-queue-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'scheduled' }}
   cancel-in-progress: false
 
 jobs:
   prioritize:
     if: >-
+      github.event_name == 'pull_request' ||
       github.event_name == 'workflow_dispatch' ||
       github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
@@ -32,15 +38,16 @@ jobs:
         if: github.event_name == 'workflow_run'
         uses: actions/download-artifact@v4
         with:
-          github-token: \${{ secrets.GITHUB_TOKEN }}
-          run-id: \${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event.workflow_run.id }}
           pattern: benchmark-training-queue-*
           path: artifacts/input
           merge-multiple: true
       - name: Build evidence priority queue
+        if: github.event_name != 'pull_request'
         env:
-          EVENT_NAME: \${{ github.event_name }}
-          MANUAL_QUEUE_PATH: \${{ inputs.queue_path }}
+          EVENT_NAME: ${{ github.event_name }}
+          MANUAL_QUEUE_PATH: ${{ inputs.queue_path }}
         run: |
           mkdir -p artifacts
           if [ "$EVENT_NAME" = "workflow_run" ]; then
@@ -53,6 +60,7 @@ jobs:
             --queue "$INPUT" \
             --out artifacts/buddy-evidence-priority-queue.json
       - name: Validate output contract
+        if: github.event_name != 'pull_request'
         run: |
           python - <<'PY'
           import json
@@ -64,10 +72,12 @@ jobs:
           assert [row["priority_rank"] for row in result["queue"]] == list(range(1, len(result["queue"]) + 1))
           PY
       - name: Run focused tests
-        run: python -m unittest tests.test_buddy_failure_priority_queue
-      - uses: actions/upload-artifact@v4
+        run: python -m unittest discover -s tests -p 'test_buddy_failure_priority_queue.py'
+      - name: Upload priority artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
         with:
-          name: buddy-evidence-priority-queue-\${{ github.run_id }}
+          name: buddy-evidence-priority-queue-${{ github.run_id }}
           path: artifacts/buddy-evidence-priority-queue.json
           if-no-files-found: error
           retention-days: 90
