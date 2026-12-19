@@ -15,6 +15,14 @@ on:
         description: "Path to an existing benchmark training queue JSON file"
         required: false
         default: "benchmark-training-queue.json"
+      failure_path:
+        description: "Optional JSON array of verified failures from the previous 24 hours"
+        required: false
+        default: ""
+      dependency_path:
+        description: "Optional JSON object of downstream dependency counts"
+        required: false
+        default: ""
 
 permissions:
   actions: read
@@ -48,6 +56,8 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           MANUAL_QUEUE_PATH: ${{ inputs.queue_path }}
+          MANUAL_FAILURE_PATH: ${{ inputs.failure_path }}
+          MANUAL_DEPENDENCY_PATH: ${{ inputs.dependency_path }}
         run: |
           mkdir -p artifacts
           if [ "$EVENT_NAME" = "workflow_run" ]; then
@@ -56,9 +66,15 @@ jobs:
             INPUT="$MANUAL_QUEUE_PATH"
           fi
           test -f "$INPUT"
-          python tools/buddy_failure_priority_queue.py \
-            --queue "$INPUT" \
-            --out artifacts/buddy-evidence-priority-queue.json
+          ARGS=(--queue "$INPUT" --out artifacts/buddy-evidence-priority-queue.json)
+          if [ "$EVENT_NAME" = "workflow_run" ]; then
+            [ ! -f artifacts/input/failure-events.json ] || ARGS+=(--failures artifacts/input/failure-events.json)
+            [ ! -f artifacts/input/dependency-impact.json ] || ARGS+=(--dependencies artifacts/input/dependency-impact.json)
+          else
+            [ -z "$MANUAL_FAILURE_PATH" ] || ARGS+=(--failures "$MANUAL_FAILURE_PATH")
+            [ -z "$MANUAL_DEPENDENCY_PATH" ] || ARGS+=(--dependencies "$MANUAL_DEPENDENCY_PATH")
+          fi
+          python tools/buddy_failure_priority_queue.py "${ARGS[@]}"
       - name: Validate output contract
         if: github.event_name != 'pull_request'
         run: |
