@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-"""Optional FastAPI adapter. Execution is disabled unless host auth is injected."""
+"""Optional FastAPI adapter. Execution is closed unless host policy is injected."""
 from dataclasses import asdict
 from typing import Any, Callable
 
@@ -24,6 +24,7 @@ class ExecuteRequest(BaseModel):
 
 
 AuthorizeRequest = Callable[[Request, ExecuteRequest], bool]
+ClassifyProductionMutation = Callable[[Request, ExecuteRequest], bool]
 VerifyProductionApproval = Callable[[str, str], bool]
 
 
@@ -31,14 +32,13 @@ def create_reasoning_router(
     engine: BuddyReasoningEngine | None = None,
     *,
     authorize_execute: AuthorizeRequest | None = None,
+    classify_production_mutation: ClassifyProductionMutation | None = None,
     verify_production_approval: VerifyProductionApproval | None = None,
 ) -> APIRouter:
-    """Create a router whose mutating execution endpoint is closed by default.
+    """Create a router requiring host authorization and trusted task classification.
 
-    The host application must supply its real authenticated authorization policy.
-    A request-body boolean is never accepted as proof of human approval. For
-    production mutations, the host must also validate an approval reference
-    against its trusted approval ledger and bind it to the task.
+    Production mutation classification must come from host policy, never request metadata.
+    Approval references must be checked against a trusted ledger and bound to task_id.
     """
     runtime = engine or BuddyReasoningEngine()
     router = APIRouter(prefix="/api/v1/reasoning", tags=["reasoning"])
@@ -48,17 +48,24 @@ def create_reasoning_router(
         rows = list_strategies_by_category(category)
         return {
             "total": len(rows),
-            "strategies": [{**asdict(s), "required_tools": list(s.required_tools)} for s in rows],
+            "strategies": [{**asdict(spec), "required_tools": list(spec.required_tools)} for spec in rows],
             "presets": PIPELINE_PRESETS,
         }
 
     @router.post("/execute")
     def execute(req: ExecuteRequest, request: Request) -> dict[str, Any]:
-        if authorize_execute is None:
-            raise HTTPException(status_code=503, detail="Execution is disabled: host authorization is not configured")
+        if authorize_execute is None or classify_production_mutation is None:
+            raise HTTPException(
+                status_code=503,
+                detail="Execution is disabled: host authorization and production-task classification are required",
+            )
         if authorize_execute(request, req) is not True:
             raise HTTPException(status_code=403, detail="Execution is not authorized")
-        mutates_production = req.metadata.get("mutates_production") is True
+
+        mutates_production = classify_production_mutation(request, req)
+        if type(mutates_production) is not bool:
+            raise HTTPException(status_code=503, detail="Host production-task classification returned an invalid result")
+
         approved = False
         if mutates_production:
             if verify_production_approval is None or not req.approval_ref:
@@ -66,8 +73,13 @@ def create_reasoning_router(
             approved = verify_production_approval(req.task_id, req.approval_ref) is True
             if not approved:
                 raise HTTPException(status_code=403, detail="Production approval is invalid or out of scope")
+
+        # Do not pass caller-controlled mutation flags into the runtime.
+        trusted_metadata = dict(req.metadata)
+        trusted_metadata.pop("mutates_production", None)
+        trusted_metadata["mutates_production"] = mutates_production
         try:
-            ctx = ReasoningContext(
+            context = ReasoningContext(
                 task_id=req.task_id,
                 objective=req.objective,
                 domain=req.domain,
@@ -76,17 +88,18 @@ def create_reasoning_router(
                 token_budget=req.token_budget,
                 require_human_approval_for_writes=True,
                 human_approved=approved,
-                metadata=req.metadata,
+                metadata=trusted_metadata,
             )
-            return runtime.execute(ctx, req.explicit_strategies).to_dict()
+            return runtime.execute(context, req.explicit_strategies).to_dict()
         except (ValueError, KeyError) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @router.get("/leaderboard")
     def leaderboard(request: Request) -> dict[str, Any]:
-        if authorize_execute is None or authorize_execute(request, ExecuteRequest(
-            task_id="telemetry-read", objective="Read reasoning telemetry"
-        )) is not True:
+        if authorize_execute is None:
+            raise HTTPException(status_code=503, detail="Telemetry authorization is not configured")
+        read_request = ExecuteRequest(task_id="telemetry-read", objective="Read reasoning telemetry")
+        if authorize_execute(request, read_request) is not True:
             raise HTTPException(status_code=403, detail="Telemetry access is not authorized")
         return {
             "registered_strategies": len(REASONING_STRATEGIES),
