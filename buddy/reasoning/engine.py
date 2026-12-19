@@ -231,10 +231,18 @@ class BuddyReasoningEngine:
                 and 0.0 <= float(raw_confidence) <= 1.0
             )
             valid_tokens = isinstance(raw_tokens, int) and not isinstance(raw_tokens, bool) and raw_tokens >= 0
-            if not valid_confidence or not valid_tokens or type(result.get("passed")) is not bool:
+            raw_summary = result.get("summary", "")
+            raw_status = result.get("status", "PASSED" if result.get("passed") is True else "FAILED")
+            raw_output_value = result.get("output", {})
+            valid_shape = (
+                isinstance(raw_summary, str)
+                and isinstance(raw_status, str)
+                and isinstance(raw_output_value, dict)
+            )
+            if not valid_confidence or not valid_tokens or type(result.get("passed")) is not bool or not valid_shape:
                 result = {
                     "passed": False, "status": "INVALID_EXECUTOR_RESULT", "confidence": 0.0, "tokens_used": 0,
-                    "summary": "Executor returned invalid pass, confidence, or token accounting; result rejected.",
+                    "summary": "Executor returned invalid result shape or accounting; result rejected.",
                     "output": {},
                 }
 
@@ -251,11 +259,9 @@ class BuddyReasoningEngine:
             passed = result["passed"]
             confidence = float(result["confidence"])
             tokens = result["tokens_used"]
-            summary = str(result.get("summary", ""))[:2000]
+            summary = result.get("summary", "")[:2000]
             output = result.get("output", {})
-            if not isinstance(output, dict):
-                output = {"value": output}
-            step_status = str(result.get("status", "PASSED" if passed else "FAILED"))[:100]
+            step_status = result.get("status", "PASSED" if passed else "FAILED")[:100]
 
             # Record completed work even when it exceeded the budget; never hide actual usage.
             over_budget = used + tokens > context.token_budget
