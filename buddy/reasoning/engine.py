@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import math
@@ -169,6 +170,8 @@ class BuddyReasoningEngine:
                 raise_on_fail_closed: bool = False) -> PipelineReceipt:
         if not isinstance(context.task_id, str) or not context.task_id.strip() or len(context.task_id) > 200:
             raise ValueError("task_id must be a non-empty string of at most 200 characters")
+        if self._secret_hits(context.task_id):
+            raise ValueError("task_id contains credential-like material and cannot be persisted")
         if not isinstance(context.objective, str) or not context.objective.strip() or len(context.objective) > 12000:
             raise ValueError("objective must be a non-empty string of at most 12000 characters")
         if isinstance(context.token_budget, bool) or not isinstance(context.token_budget, int) or not 1 <= context.token_budget <= 500000:
@@ -194,18 +197,17 @@ class BuddyReasoningEngine:
         status, halt_reason = "PASSED", None
 
         for index, spec in enumerate(pipeline):
-            estimate = _TOKEN_ESTIMATE.get(spec.token_tier)
-            if estimate is None:
-                status, halt_reason = "HALTED_FAIL_CLOSED", f"Unknown token tier for {spec.strategy_id}"
-                break
-            if used + estimate > context.token_budget:
-                status, halt_reason = "BUDGET_EXCEEDED", f"Budget would be exceeded before {spec.strategy_id}"
-                break
-
             tick = time.perf_counter()
             try:
                 result = self._preflight(spec, context, steps)
                 if result is None:
+                    estimate = _TOKEN_ESTIMATE.get(spec.token_tier)
+                    if estimate is None:
+                        status, halt_reason = "HALTED_FAIL_CLOSED", f"Unknown token tier for {spec.strategy_id}"
+                        break
+                    if used + estimate > context.token_budget:
+                        status, halt_reason = "BUDGET_EXCEEDED", f"Budget would be exceeded before {spec.strategy_id}"
+                        break
                     if self.executor is None:
                         result = {
                             "passed": False, "status": "NO_EXECUTOR", "confidence": 0.0, "tokens_used": 0,
@@ -213,7 +215,7 @@ class BuddyReasoningEngine:
                             "output": {"requires_executor": True},
                         }
                     else:
-                        result = self.executor(spec, context, list(steps))
+                        result = self.executor(spec, context, copy.deepcopy(steps))
             except Exception as exc:
                 result = {
                     "passed": False, "status": "EXECUTOR_ERROR", "confidence": 0.0, "tokens_used": 0,
@@ -233,10 +235,15 @@ class BuddyReasoningEngine:
             valid_confidence = (
                 isinstance(raw_confidence, (int, float))
                 and not isinstance(raw_confidence, bool)
-                and math.isfinite(float(raw_confidence))
-                and 0.0 <= float(raw_confidence) <= 1.0
+                and 0 <= raw_confidence <= 1
             )
-            valid_tokens = isinstance(raw_tokens, int) and not isinstance(raw_tokens, bool) and raw_tokens >= 0
+            max_sqlite_integer = (1 << 63) - 1
+            valid_tokens = (
+                isinstance(raw_tokens, int) and not isinstance(raw_tokens, bool)
+                and 0 <= raw_tokens <= max_sqlite_integer
+                and used + raw_tokens <= max_sqlite_integer
+            )
+            accounted_tokens = raw_tokens if valid_tokens else 0
             raw_summary = result.get("summary", "")
             raw_status = result.get("status", "PASSED" if result.get("passed") is True else "FAILED")
             raw_output_value = result.get("output", {})
@@ -247,17 +254,21 @@ class BuddyReasoningEngine:
             )
             if not valid_confidence or not valid_tokens or type(result.get("passed")) is not bool or not valid_shape:
                 result = {
-                    "passed": False, "status": "INVALID_EXECUTOR_RESULT", "confidence": 0.0, "tokens_used": 0,
+                    "passed": False, "status": "INVALID_EXECUTOR_RESULT", "confidence": 0.0, "tokens_used": accounted_tokens,
                     "summary": "Executor returned invalid result shape or accounting; result rejected.",
                     "output": {},
                 }
 
             # Scan executor output before it can enter SQLite or a receipt hash.
-            raw_output = {"summary": result.get("summary", ""), "output": result.get("output", {})}
+            raw_output = {
+                "summary": result.get("summary", ""),
+                "status": result.get("status", ""),
+                "output": result.get("output", {}),
+            }
             secret_hits = self._secret_hits(raw_output)
             if secret_hits:
                 result = {
-                    "passed": False, "status": "SECRET_DETECTED", "confidence": 1.0, "tokens_used": 0,
+                    "passed": False, "status": "SECRET_DETECTED", "confidence": 1.0, "tokens_used": accounted_tokens,
                     "summary": "Potential credential material detected in executor output; output discarded.",
                     "output": {"credential_classes": secret_hits},
                 }
@@ -266,7 +277,7 @@ class BuddyReasoningEngine:
             confidence = float(result["confidence"])
             tokens = result["tokens_used"]
             summary = result.get("summary", "")[:2000]
-            output = result.get("output", {})
+            output = copy.deepcopy(result.get("output", {}))
             step_status = result.get("status", "PASSED" if passed else "FAILED")[:100]
 
             # Record completed work even when it exceeded the budget; never hide actual usage.
@@ -298,13 +309,14 @@ class BuddyReasoningEngine:
         conclusion = steps[-1].summary if status == "PASSED" and steps else (
             f"{status}: {halt_reason or 'No strategy executed'}"
         )
-        master = self._hash({
-            "run_id": run_id, "task_id": context.task_id, "status": status,
-            "steps": [step.receipt_hash for step in steps],
-        })
+        selected_ids = [spec.strategy_id for spec in pipeline]
+        run_payload = self._run_integrity_payload(
+            run_id, context.task_id, domain, status, selected_ids, steps,
+            elapsed, used, conclusion, halt_reason,
+        )
+        master = self._hash(run_payload)
         receipt = PipelineReceipt(run_id, context.task_id, domain, status,
-                                  [spec.strategy_id for spec in pipeline], steps,
-                                  elapsed, used, conclusion, halt_reason, master)
+                                  selected_ids, steps, elapsed, used, conclusion, halt_reason, master)
         self._persist(receipt)
         if status in {"HALTED_FAIL_CLOSED", "BUDGET_EXCEEDED"} and raise_on_fail_closed:
             raise FailClosedError(halt_reason or status, receipt)
@@ -322,12 +334,24 @@ class BuddyReasoningEngine:
                 "summary": "Credential preflight passed." if not hits else "Credential material detected before dispatch; execution blocked.",
                 "output": {"credential_classes": hits},
             }
-        if spec.strategy_id == "RS-099" and ctx.metadata.get("mutates_production") is True:
+        if spec.strategy_id == "RS-099":
+            if ctx.metadata.get("mutates_production") is not True:
+                return {
+                    "passed": True, "status": "NOT_APPLICABLE", "confidence": 1.0, "tokens_used": 0,
+                    "summary": "Production approval gate is not applicable to this task.",
+                    "output": {"approval_required": False},
+                }
             if ctx.require_human_approval_for_writes and not ctx.human_approved:
                 return {
                     "passed": False, "status": "APPROVAL_REQUIRED", "confidence": 1.0, "tokens_used": 0,
                     "summary": "Trusted production approval is required before executor dispatch.",
                     "output": {"awaiting_human_approval": True},
+                }
+            if not ctx.require_human_approval_for_writes:
+                return {
+                    "passed": True, "status": "APPROVAL_NOT_REQUIRED", "confidence": 1.0, "tokens_used": 0,
+                    "summary": "Trusted policy explicitly marked approval enforcement as not required.",
+                    "output": {"approval_required": False, "approval_verified": False},
                 }
             return {
                 "passed": True, "status": "APPROVAL_VERIFIED", "confidence": 1.0, "tokens_used": 0,
@@ -372,6 +396,24 @@ class BuddyReasoningEngine:
                  for step in receipt.steps],
             )
 
+    @staticmethod
+    def _run_integrity_payload(run_id: str, task_id: str, domain: str, status: str,
+                               selected_strategies: list[str], steps: list[StepReceipt],
+                               total_latency_ms: float, total_tokens_used: int,
+                               final_conclusion: str, halt_reason: str | None) -> dict[str, Any]:
+        return {
+            "run_id": run_id,
+            "task_id": task_id,
+            "domain": domain,
+            "status": status,
+            "selected_strategies": selected_strategies,
+            "steps": [step.receipt_hash for step in steps],
+            "total_latency_ms": total_latency_ms,
+            "total_tokens_used": total_tokens_used,
+            "final_conclusion": final_conclusion,
+            "halt_reason": halt_reason,
+        }
+
     @classmethod
     def verify_receipt_integrity(cls, receipt: PipelineReceipt) -> bool:
         """Verify content digests; this is not a cryptographic signature."""
@@ -386,10 +428,11 @@ class BuddyReasoningEngine:
             if cls._hash(payload) != step.receipt_hash:
                 return False
             step_hashes.append(step.receipt_hash)
-        master = cls._hash({
-            "run_id": receipt.run_id, "task_id": receipt.task_id,
-            "status": receipt.status, "steps": step_hashes,
-        })
+        master = cls._hash(cls._run_integrity_payload(
+            receipt.run_id, receipt.task_id, receipt.domain, receipt.status,
+            receipt.selected_strategies, receipt.steps, receipt.total_latency_ms,
+            receipt.total_tokens_used, receipt.final_conclusion, receipt.halt_reason,
+        ))
         return master == receipt.master_receipt_hash
 
     def get_strategy_leaderboard(self) -> list[dict[str, Any]]:
