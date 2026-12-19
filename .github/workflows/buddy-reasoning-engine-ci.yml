@@ -1,0 +1,37 @@
+name: Buddy Reasoning Engine CI
+on:
+  pull_request:
+    paths:
+      - 'buddy/reasoning/**'
+      - 'tests/test_buddy_reasoning_engine.py'
+      - '.github/workflows/buddy-reasoning-engine-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'buddy/reasoning/**'
+      - 'tests/test_buddy_reasoning_engine.py'
+      - '.github/workflows/buddy-reasoning-engine-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reasoning-engine-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install test runner
+        run: python -m pip install --upgrade pytest
+      - name: Run reasoning engine tests
+        run: python -m pytest -q tests/test_buddy_reasoning_engine.py
+      - name: Export capability registry
+        run: python -c "from buddy.reasoning import export_registry_json; export_registry_json('BUDDY_REASONING_REGISTRY.json')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: buddy-reasoning-registry
+          path: BUDDY_REASONING_REGISTRY.json
+          if-no-files-found: error
