@@ -62,7 +62,10 @@ def create_reasoning_router(
         if authorize_execute(request, req) is not True:
             raise HTTPException(status_code=403, detail="Execution is not authorized")
 
-        mutates_production = classify_production_mutation(request, req)
+        try:
+            mutates_production = classify_production_mutation(request, req)
+        except Exception:
+            raise HTTPException(status_code=503, detail="Host production-task classification is unavailable") from None
         if type(mutates_production) is not bool:
             raise HTTPException(status_code=503, detail="Host production-task classification returned an invalid result")
 
@@ -70,7 +73,10 @@ def create_reasoning_router(
         if mutates_production:
             if verify_production_approval is None or not req.approval_ref:
                 raise HTTPException(status_code=403, detail="A trusted production approval is required")
-            approved = verify_production_approval(req.task_id, req.approval_ref) is True
+            try:
+                approved = verify_production_approval(req.task_id, req.approval_ref) is True
+            except Exception:
+                raise HTTPException(status_code=503, detail="Trusted production approval verification is unavailable") from None
             if not approved:
                 raise HTTPException(status_code=403, detail="Production approval is invalid or out of scope")
 
