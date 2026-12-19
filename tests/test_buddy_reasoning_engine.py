@@ -189,10 +189,10 @@ def test_registry_does_not_claim_unimplemented_strategy_adapters():
 
 
 def test_provider_executor_requires_verifier():
-    from buddy.reasoning.provider_executor import create_provider_executor
+    import buddy.reasoning.provider_executor as adapter
 
     with pytest.raises(TypeError):
-        create_provider_executor(provider_id="openai", model_id="gpt-5.4-mini",
+        adapter.create_provider_executor(provider_id="openai", model_id="gpt-5.4-mini",
                                  paid_approval_id="approved", verifier=None)
 
 
@@ -373,3 +373,126 @@ def test_provider_executor_dispatches_only_after_verified_paid_approval(monkeypa
     assert "response_text" not in result["output"]
     assert "synthetic model answer" not in str(result)
     assert result["output"]["training_use_authorized"] is False
+
+
+
+def test_credential_bearing_task_id_is_rejected_before_persistence(tmp_path: Path):
+    engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite", passing_executor)
+    with pytest.raises(ValueError, match="credential-like"):
+        engine.execute(ReasoningContext("sk-" + "X" * 32, "Safe task"))
+
+
+def test_rs099_is_local_and_not_dispatched_for_non_production_task(tmp_path: Path):
+    calls = []
+    engine = BuddyReasoningEngine(
+        tmp_path / "telemetry.sqlite",
+        lambda spec, ctx, prior: calls.append(spec.strategy_id) or passing_executor(spec, ctx, prior),
+    )
+    receipt = engine.execute(ReasoningContext("non-prod", "Inspect robotics UI"), ["RS-099"])
+    assert receipt.status == "PASSED"
+    assert receipt.steps[1].status == "NOT_APPLICABLE"
+    assert calls == []
+
+
+def test_local_final_gate_does_not_consume_executor_token_estimate(tmp_path: Path):
+    def executor(spec, ctx, prior):
+        return {"passed": True, "confidence": 0.9, "tokens_used": 900,
+                "summary": "bounded result", "output": {}}
+    engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite", executor)
+    receipt = engine.execute(ReasoningContext("budget-local", "Test", token_budget=950), ["RS-010"])
+    assert receipt.status == "PASSED"
+    assert receipt.total_tokens_used == 900
+    assert receipt.steps[-1].strategy_id == "RS-100"
+
+
+@pytest.mark.parametrize("confidence", [10**309])
+def test_oversized_confidence_is_recorded_as_invalid_result(tmp_path: Path, confidence):
+    engine = BuddyReasoningEngine(
+        tmp_path / "telemetry.sqlite",
+        lambda *_: {"passed": True, "confidence": confidence, "tokens_used": 3,
+                    "summary": "not accepted", "output": {}},
+    )
+    receipt = engine.execute(ReasoningContext("huge-confidence", "Test"), ["RS-010"])
+    assert receipt.status == "FAILED"
+    assert receipt.steps[-1].status == "INVALID_EXECUTOR_RESULT"
+    assert receipt.total_tokens_used == 3
+
+
+def test_executor_status_is_scanned_for_credentials_and_usage_is_retained(tmp_path: Path):
+    secret = "ghp_" + "Q" * 30
+    engine = BuddyReasoningEngine(
+        tmp_path / "telemetry.sqlite",
+        lambda *_: {"passed": True, "confidence": 0.9, "tokens_used": 8,
+                    "summary": "safe summary", "status": secret, "output": {}},
+    )
+    receipt = engine.execute(ReasoningContext("status-secret", "Test"), ["RS-010"])
+    assert receipt.steps[-1].status == "SECRET_DETECTED"
+    assert receipt.total_tokens_used == 8
+    assert secret not in str(receipt.to_dict())
+
+
+@pytest.mark.parametrize("field,value", [
+    ("domain", "tampered-domain"),
+    ("status", "TAMPERED"),
+    ("selected_strategies", ["RS-099"]),
+    ("total_latency_ms", 999.0),
+    ("total_tokens_used", 999),
+    ("final_conclusion", "tampered"),
+    ("halt_reason", "tampered"),
+])
+def test_receipt_integrity_covers_run_level_fields(tmp_path: Path, field, value):
+    engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite", passing_executor)
+    receipt = engine.execute(ReasoningContext("run-fields-" + field, "Fix failing test"))
+    assert engine.verify_receipt_integrity(receipt) is True
+    setattr(receipt, field, value)
+    assert engine.verify_receipt_integrity(receipt) is False
+
+
+def test_reused_executor_output_is_snapshotted_per_step(tmp_path: Path):
+    shared = {"version": 1}
+    calls = 0
+    def executor(spec, ctx, prior):
+        nonlocal calls
+        calls += 1
+        shared["version"] = calls
+        return {"passed": True, "confidence": 0.9, "tokens_used": 1,
+                "summary": "ok", "output": shared}
+    engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite", executor)
+    receipt = engine.execute(ReasoningContext("snapshot", "Test"), ["RS-010", "RS-011"])
+    assert receipt.steps[1].output == {"version": 1}
+    assert receipt.steps[2].output == {"version": 2}
+    assert engine.verify_receipt_integrity(receipt) is True
+
+
+def test_provider_rejects_huge_confidence_but_keeps_paid_usage(monkeypatch):
+    import buddy.reasoning.provider_executor as adapter
+    monkeypatch.setattr(adapter, "chat_completion", lambda *_args, **_kwargs: {
+        "provider_id": "openai", "model": "test", "request_id": "synthetic",
+        "response_text": "answer", "usage": {"total_tokens": 25},
+        "latency_ms": 1.0, "training_use_authorized": False,
+    })
+    executor = adapter.create_provider_executor(
+        provider_id="openai", model_id="test", paid_approval_id="synthetic-approved",
+        verify_paid_approval=lambda *_: True,
+        verifier=lambda *_: {"passed": True, "confidence": 10**309, "evidence_refs": ["test://evidence"]},
+    )
+    result = executor(get_strategy("RS-010"), ReasoningContext("provider-confidence", "test"), [])
+    assert result["status"] == "VERIFIER_INVALID_CONFIDENCE"
+    assert result["tokens_used"] == 25
+
+
+def test_provider_requires_evidence_refs_for_successful_verification(monkeypatch):
+    import buddy.reasoning.provider_executor as adapter
+    monkeypatch.setattr(adapter, "chat_completion", lambda *_args, **_kwargs: {
+        "provider_id": "openai", "model": "test", "request_id": "synthetic",
+        "response_text": "answer", "usage": {"total_tokens": 25},
+        "latency_ms": 1.0, "training_use_authorized": False,
+    })
+    executor = adapter.create_provider_executor(
+        provider_id="openai", model_id="test", paid_approval_id="synthetic-approved",
+        verify_paid_approval=lambda *_: True,
+        verifier=lambda *_: {"passed": True, "confidence": 0.9},
+    )
+    result = executor(get_strategy("RS-010"), ReasoningContext("provider-evidence", "test"), [])
+    assert result["status"] == "VERIFIER_INVALID_EVIDENCE_REFS"
+    assert result["tokens_used"] == 25
