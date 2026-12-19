@@ -1,0 +1,73 @@
+name: Buddy Evidence Priority Queue
+
+on:
+  workflow_run:
+    workflows: ["Benchmark Training Queue"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      queue_path:
+        description: "Path to an existing benchmark training queue JSON file"
+        required: false
+        default: "benchmark-training-queue.json"
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: buddy-evidence-priority-queue
+  cancel-in-progress: false
+
+jobs:
+  prioritize:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download benchmark queue artifact
+        if: github.event_name == 'workflow_run'
+        uses: actions/download-artifact@v4
+        with:
+          github-token: \${{ secrets.GITHUB_TOKEN }}
+          run-id: \${{ github.event.workflow_run.id }}
+          pattern: benchmark-training-queue-*
+          path: artifacts/input
+          merge-multiple: true
+      - name: Build evidence priority queue
+        env:
+          EVENT_NAME: \${{ github.event_name }}
+          MANUAL_QUEUE_PATH: \${{ inputs.queue_path }}
+        run: |
+          mkdir -p artifacts
+          if [ "$EVENT_NAME" = "workflow_run" ]; then
+            INPUT="artifacts/input/benchmark-training-queue.json"
+          else
+            INPUT="$MANUAL_QUEUE_PATH"
+          fi
+          test -f "$INPUT"
+          python tools/buddy_failure_priority_queue.py \
+            --queue "$INPUT" \
+            --out artifacts/buddy-evidence-priority-queue.json
+      - name: Validate output contract
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          result = json.loads(Path("artifacts/buddy-evidence-priority-queue.json").read_text())
+          assert result["schema"] == "dreamco.evidence_priority_queue.v1"
+          assert result["execution_policy"] == "PLAN_ONLY_NO_MODEL_UPDATE_NO_CHECKPOINT_PROMOTION"
+          assert len(result["queue"]) == result["summary"]["items"]
+          assert [row["priority_rank"] for row in result["queue"]] == list(range(1, len(result["queue"]) + 1))
+          PY
+      - name: Run focused tests
+        run: python -m unittest tests.test_buddy_failure_priority_queue
+      - uses: actions/upload-artifact@v4
+        with:
+          name: buddy-evidence-priority-queue-\${{ github.run_id }}
+          path: artifacts/buddy-evidence-priority-queue.json
+          if-no-files-found: error
+          retention-days: 90
