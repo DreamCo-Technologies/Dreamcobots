@@ -141,12 +141,23 @@ def create_provider_executor(
                 "output": {"provider_id": response.get("provider_id"), "request_id": response.get("request_id")},
             }
 
+        verifier_summary = checked.get("summary", "Provider response reviewed by verifier")
+        if not isinstance(verifier_summary, str):
+            return {
+                "passed": False, "status": "VERIFIER_INVALID_SUMMARY",
+                "confidence": 0.0, "tokens_used": tokens,
+                "summary": "Verifier summary was invalid; strategy not accepted.",
+                "output": {"provider_id": response.get("provider_id"), "request_id": response.get("request_id")},
+            }
+        if response["response_text"] and response["response_text"] in verifier_summary:
+            verifier_summary = "Independent verifier returned an accepted result; see evidence references."
+
         return {
             "passed": checked["passed"],
             "status": "VERIFIED" if checked["passed"] else "VERIFICATION_FAILED",
             "confidence": float(confidence),
             "tokens_used": tokens,
-            "summary": str(checked.get("summary", "Provider response reviewed by verifier"))[:2000],
+            "summary": verifier_summary[:2000],
             "output": {
                 "provider_id": response["provider_id"],
                 "model_id": response["model"],
