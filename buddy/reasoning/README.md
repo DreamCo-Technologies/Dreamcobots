@@ -19,16 +19,16 @@ The executor must return verified results and evidence references. Do not set `p
 
 ## Safety
 
-- Production-mutating tasks automatically include RS-099 and require explicit approval.
-- Potential credential material in evidence is rejected before it is persisted.
-- Failed high/critical-risk gates halt the pipeline.
-- Token budgets are enforced before and after executor calls.
+- Production-mutation classification must be supplied by a trusted host policy, never by request metadata. The optional API requires a host classifier and verifies the approval reference before the engine can dispatch any executor-backed strategy. Direct engine callers must set `metadata.mutates_production` and `human_approved` only from trusted policy and approval verification.
+- RS-095 runs first on every pipeline and checks task context for the credential classes listed in the implementation. Executor output is checked again before receipt persistence. Pattern scanning is defense in depth, not a guarantee that every secret format is recognized; callers must still minimize and classify sensitive data.
+- RS-099 is placed immediately after RS-095 for production-mutating tasks. Failed high/critical-risk gates halt the pipeline before further executor dispatch.
+- Token budgets are checked before dispatch and actual reported usage is retained in the receipt if an executor returns after exceeding the budget; no later strategy is dispatched.
 - Receipts are stored in SQLite WAL mode with SHA-256 content-integrity digests. `verify_receipt_integrity` detects changed receipt fields; an unkeyed digest is not a cryptographic signature and does not prove who created a receipt.
 - External documents and model outputs must remain untrusted data at the caller boundary.
 
 ## API
 
-If FastAPI and Pydantic are installed, the optional router is **closed by default**. The execute endpoint returns 503 unless the host injects a real `authorize_execute` callback. Production-mutating requests additionally require a host-supplied `verify_production_approval(task_id, approval_ref)` callback backed by the trusted approval ledger. A client-supplied boolean is never accepted as human approval. The host must still supply identity-aware authorization, rate limits, request-size limits, audit controls and deployment-specific abuse protection before mounting the router.
+If FastAPI and Pydantic are installed, the optional router is **closed by default**. The execute endpoint returns 503 unless the host injects a real `authorize_execute` callback. Production-mutating requests additionally require a host-supplied `verify_production_approval(task_id, approval_ref)` callback backed by the trusted approval ledger. A client-supplied boolean is never accepted as human approval. The host must supply identity-aware authorization, `classify_production_mutation(request, req)` backed by trusted task policy, `verify_production_approval(task_id, approval_ref)` backed by the trusted approval ledger, rate limits, request-size limits, audit controls and deployment-specific abuse protection before mounting the router. If the classifier or authorization callback is absent, execution returns 503.
 
 ## Export and tests
 
