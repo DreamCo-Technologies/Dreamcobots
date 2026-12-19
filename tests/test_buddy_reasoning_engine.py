@@ -248,3 +248,78 @@ def test_provider_executor_blocks_provider_dispatch_without_verified_paid_approv
     result = executor(get_strategy("RS-010"), ReasoningContext("paid-gate", "test"), [])
     assert result["status"] == "PAID_APPROVAL_REJECTED"
     assert result["passed"] is False
+
+
+def test_api_ignores_caller_mutation_flag_and_uses_host_classifier(tmp_path: Path):
+    fastapi = pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+    from buddy.reasoning.api import create_reasoning_router
+
+    engine = BuddyReasoningEngine(tmp_path / "api.sqlite", passing_executor)
+    app = fastapi.FastAPI()
+    app.include_router(create_reasoning_router(
+        engine,
+        authorize_execute=lambda _request, _body: True,
+        classify_production_mutation=lambda _request, _body: False,
+    ))
+    response = TestClient(app).post("/api/v1/reasoning/execute", json={
+        "task_id": "api-spoof",
+        "objective": "Inspect a harmless test",
+        "metadata": {"mutates_production": True},
+        "explicit_strategies": ["RS-010"],
+    })
+    assert response.status_code == 200
+    assert "RS-099" not in response.json()["selected_strategies"]
+
+
+def test_api_requires_verified_production_approval_before_execution(tmp_path: Path):
+    fastapi = pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+    from buddy.reasoning.api import create_reasoning_router
+
+    calls = []
+
+    def executor(spec, ctx, prior):
+        calls.append(spec.strategy_id)
+        return passing_executor(spec, ctx, prior)
+
+    engine = BuddyReasoningEngine(tmp_path / "api.sqlite", executor)
+    app = fastapi.FastAPI()
+    app.include_router(create_reasoning_router(
+        engine,
+        authorize_execute=lambda _request, _body: True,
+        classify_production_mutation=lambda _request, _body: True,
+        verify_production_approval=lambda _task_id, _approval_ref: False,
+    ))
+    response = TestClient(app).post("/api/v1/reasoning/execute", json={
+        "task_id": "api-production",
+        "objective": "Run production mutation",
+        "approval_ref": "synthetic-unapproved-reference",
+        "explicit_strategies": ["RS-010"],
+    })
+    assert response.status_code == 403
+    assert calls == []
+
+
+def test_api_fails_closed_when_host_policy_classification_is_unavailable(tmp_path: Path):
+    fastapi = pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+    from buddy.reasoning.api import create_reasoning_router
+
+    engine = BuddyReasoningEngine(tmp_path / "api.sqlite", passing_executor)
+
+    def unavailable(_request, _body):
+        raise RuntimeError("policy service unavailable")
+
+    app = fastapi.FastAPI()
+    app.include_router(create_reasoning_router(
+        engine,
+        authorize_execute=lambda _request, _body: True,
+        classify_production_mutation=unavailable,
+    ))
+    response = TestClient(app).post("/api/v1/reasoning/execute", json={
+        "task_id": "api-policy-down",
+        "objective": "Do work",
+        "explicit_strategies": ["RS-010"],
+    })
+    assert response.status_code == 503
