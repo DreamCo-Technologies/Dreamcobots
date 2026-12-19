@@ -323,3 +323,14 @@ def test_api_fails_closed_when_host_policy_classification_is_unavailable(tmp_pat
         "explicit_strategies": ["RS-010"],
     })
     assert response.status_code == 503
+
+
+@pytest.mark.parametrize("bad_field", ["summary", "status", "output"])
+def test_executor_receipt_fields_require_safe_types(tmp_path: Path, bad_field: str):
+    result = {"passed": True, "confidence": 0.8, "tokens_used": 2,
+              "summary": "verified", "status": "VERIFIED", "output": {}}
+    result[bad_field] = object()
+    engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite", lambda *_: result)
+    receipt = engine.execute(ReasoningContext("t11", "Test receipt schema"), ["RS-010"])
+    assert receipt.status == "FAILED"
+    assert receipt.steps[-1].status == "INVALID_EXECUTOR_RESULT"
