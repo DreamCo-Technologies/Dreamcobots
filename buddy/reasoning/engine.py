@@ -111,7 +111,7 @@ class BuddyReasoningEngine:
             """)
 
     def classify_domain(self, objective: str, explicit_domain: str | None = None) -> str:
-        if explicit_domain in PIPELINE_PRESETS:
+        if explicit_domain and explicit_domain != "general" and explicit_domain in PIPELINE_PRESETS:
             return explicit_domain
         text = objective.casefold()
         scores = {d: sum(k in text for k in keys) for d, keys in _KEYWORDS.items()}

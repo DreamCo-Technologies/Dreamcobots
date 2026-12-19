@@ -52,3 +52,9 @@ def test_invalid_executor_accounting_fails_closed(tmp_path: Path):
     engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite", invalid)
     receipt = engine.execute(ReasoningContext("t6","Fix test","bug_fix"))
     assert receipt.status == "FAILED"
+
+def test_default_domain_uses_keyword_routing(tmp_path: Path):
+    engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite", passing_executor)
+    ctx = ReasoningContext("t7", "Fix broken authentication traceback")
+    assert engine.classify_domain(ctx.objective, ctx.domain) == "bug_fix"
+    assert [s.strategy_id for s in engine.select_pipeline(ctx)] == PIPELINE_PRESETS["bug_fix"]
