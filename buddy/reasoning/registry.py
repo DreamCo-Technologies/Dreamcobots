@@ -14,7 +14,7 @@ class StrategySpec:
     risk_level: str
     required_tools: tuple[str, ...]
     directive: str
-    implemented: bool = True
+    implemented: bool = False
 
 _GROUPS = {
 "logical_analytical": ["Deductive Reasoning","Inductive Reasoning","Abductive Reasoning","Syllogistic Reasoning","Propositional & First-Order Logic","Contrapositive Reasoning","Proof by Contradiction","Analogical Reasoning","Case-Based Reasoning","First-Principles Decomposition"],
@@ -43,7 +43,7 @@ for _category, _names in _GROUPS.items():
         _tier = "high" if _sid in _HIGH else ("medium" if _category in {"causal_temporal","quantitative_probabilistic","creative_breakthrough","multi_agent","scientific_empirical"} else "low")
         _risk = "critical" if _sid in {"RS-080","RS-091","RS-092","RS-093","RS-094","RS-095","RS-096","RS-097","RS-098","RS-099","RS-100"} else ("high" if _sid in _GATES else "normal")
         _directive = f"Apply {_name.lower()} to the supplied objective and evidence. State assumptions, cite inputs, and distinguish verified results from hypotheses."
-        _STRATEGIES.append(StrategySpec(_sid, _name, _category, _tier, _risk, _TOOLS.get(_category, ()), _directive, True))
+        _STRATEGIES.append(StrategySpec(_sid, _name, _category, _tier, _risk, _TOOLS.get(_category, ()), _directive, False))
 
 REASONING_STRATEGIES = {s.strategy_id: s for s in _STRATEGIES}
 PIPELINE_PRESETS = {
