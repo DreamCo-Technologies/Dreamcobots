@@ -1,71 +1,199 @@
 from pathlib import Path
+
 import pytest
-from buddy.reasoning import BuddyReasoningEngine, FailClosedError, PIPELINE_PRESETS, REASONING_STRATEGIES, ReasoningContext, get_strategy
+
+from buddy.reasoning import (
+    BuddyReasoningEngine,
+    FailClosedError,
+    PIPELINE_PRESETS,
+    REASONING_STRATEGIES,
+    ReasoningContext,
+    get_strategy,
+)
+
 
 def passing_executor(spec, context, prior):
-    return {"passed":True,"confidence":0.91,"tokens_used":12,"summary":f"Verified {spec.strategy_id}","output":{"checked":True}}
+    return {
+        "passed": True,
+        "confidence": 0.91,
+        "tokens_used": 12,
+        "summary": f"Verified {spec.strategy_id}",
+        "output": {"checked": True},
+    }
+
 
 def test_registry_has_exactly_100_unique_ids():
     assert len(REASONING_STRATEGIES) == 100
-    assert list(REASONING_STRATEGIES) == [f"RS-{i:03d}" for i in range(1,101)]
+    assert list(REASONING_STRATEGIES) == [f"RS-{i:03d}" for i in range(1, 101)]
+
 
 def test_presets_end_in_fail_closed_and_reference_valid_ids():
     for ids in PIPELINE_PRESETS.values():
         assert ids[-1] == "RS-100"
-        assert all(get_strategy(i) for i in ids)
+        assert all(get_strategy(strategy_id) for strategy_id in ids)
+
 
 def test_engine_runs_injected_executor_and_persists(tmp_path: Path):
     engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite", passing_executor)
-    receipt = engine.execute(ReasoningContext("t1","Fix failing test","bug_fix"))
+    receipt = engine.execute(ReasoningContext("t1", "Fix failing test", "bug_fix"))
     assert receipt.status == "PASSED"
-    assert len(receipt.steps) == len(PIPELINE_PRESETS["bug_fix"])
-    assert all(len(s.receipt_hash) == 64 for s in receipt.steps)
+    assert len(receipt.steps) == len(PIPELINE_PRESETS["bug_fix"]) + 1
+    assert receipt.steps[0].strategy_id == "RS-095"
+    assert all(len(step.receipt_hash) == 64 for step in receipt.steps)
     assert len(engine.get_strategy_leaderboard()) == len(receipt.steps)
+
 
 def test_no_executor_never_claims_strategy_completed(tmp_path: Path):
     engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite")
-    receipt = engine.execute(ReasoningContext("t2","Investigate architecture","general"), ["RS-010"])
+    receipt = engine.execute(ReasoningContext("t2", "Investigate architecture", "general"), ["RS-010"])
     assert receipt.status == "FAILED"
-    assert receipt.steps[0].status == "NO_EXECUTOR"
+    assert receipt.steps[0].strategy_id == "RS-095"
+    assert receipt.steps[1].status == "NO_EXECUTOR"
 
-def test_production_write_requires_human_approval(tmp_path: Path):
-    engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite", passing_executor)
-    ctx = ReasoningContext("t3","Deploy migration","autonomous_execution",metadata={"mutates_production":True})
-    with pytest.raises(FailClosedError):
-        engine.execute(ctx, raise_on_fail_closed=True)
 
-def test_secret_detection_blocks_evidence(tmp_path: Path):
-    engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite", passing_executor)
-    ctx = ReasoningContext("t4","Security audit","security_audit",evidence={"token":"AKIA1234567890ABCDEF"})
-    with pytest.raises(FailClosedError):
-        engine.execute(ctx, raise_on_fail_closed=True)
+def test_production_write_requires_approval_before_any_executor_dispatch(tmp_path: Path):
+    calls = []
 
-def test_budget_is_enforced_before_strategy(tmp_path: Path):
+    def executor(spec, ctx, prior):
+        calls.append(spec.strategy_id)
+        return passing_executor(spec, ctx, prior)
+
+    engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite", executor)
+    ctx = ReasoningContext("t3", "Deploy migration", "autonomous_execution",
+                          metadata={"mutates_production": True})
+    with pytest.raises(FailClosedError) as caught:
+        engine.execute(ctx, ["RS-010"], raise_on_fail_closed=True)
+    assert calls == []
+    assert [step.strategy_id for step in caught.value.receipt.steps] == ["RS-095", "RS-099"]
+    assert caught.value.receipt.steps[-1].status == "APPROVAL_REQUIRED"
+
+
+def test_approved_production_gate_runs_before_executor(tmp_path: Path):
+    calls = []
+
+    def executor(spec, ctx, prior):
+        calls.append(spec.strategy_id)
+        return passing_executor(spec, ctx, prior)
+
+    engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite", executor)
+    ctx = ReasoningContext("t3a", "Apply approved migration", metadata={
+        "mutates_production": True, "approval_ref": "trusted-test-approval"
+    }, human_approved=True)
+    receipt = engine.execute(ctx, ["RS-010"])
+    assert receipt.steps[0].status == "PASSED"
+    assert receipt.steps[1].status == "APPROVAL_VERIFIED"
+    assert calls == ["RS-010"]
+
+
+@pytest.mark.parametrize("secret", [
+    "AKIA1234567890ABCDEF",
+    "ghp_" + "A" * 30,
+    "github_pat_" + "B" * 30,
+    "Bearer " + "C" * 30,
+    "sk-" + "D" * 30,
+    "-----BEGIN PRIVATE KEY-----",
+])
+def test_secret_detection_blocks_before_executor_dispatch(tmp_path: Path, secret: str):
+    calls = []
+    engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite",
+                                  lambda spec, ctx, prior: calls.append(spec.strategy_id) or passing_executor(spec, ctx, prior))
+    ctx = ReasoningContext("t4", "Security audit", evidence={"credential": secret})
+    with pytest.raises(FailClosedError) as caught:
+        engine.execute(ctx, ["RS-010"], raise_on_fail_closed=True)
+    assert calls == []
+    assert caught.value.receipt.steps[0].status == "SECRET_DETECTED"
+    assert secret not in str(caught.value.receipt.to_dict())
+
+
+def test_executor_output_secrets_are_discarded_before_persistence(tmp_path: Path):
+    secret = "sk-" + "Z" * 32
+
+    def executor(spec, ctx, prior):
+        if spec.strategy_id == "RS-010":
+            return {"passed": True, "confidence": 0.9, "tokens_used": 10,
+                    "summary": "contains no credential", "output": {"token": secret}}
+        return passing_executor(spec, ctx, prior)
+
+    engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite", executor)
+    receipt = engine.execute(ReasoningContext("t4b", "Inspect source"), ["RS-010"])
+    assert receipt.status == "FAILED"
+    assert receipt.steps[-1].status == "SECRET_DETECTED"
+    assert secret not in str(receipt.to_dict())
+
+
+def test_budget_is_enforced_before_first_strategy(tmp_path: Path):
     engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite", passing_executor)
-    receipt = engine.execute(ReasoningContext("t5","Design architecture","architecture_design",token_budget=1))
+    receipt = engine.execute(ReasoningContext("t5", "Design architecture", token_budget=1))
     assert receipt.status == "BUDGET_EXCEEDED"
     assert not receipt.steps
 
-def test_invalid_executor_accounting_fails_closed(tmp_path: Path):
-    def invalid(spec, ctx, prior):
-        return {"passed":True,"confidence":4,"tokens_used":-1}
-    engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite", invalid)
-    receipt = engine.execute(ReasoningContext("t6","Fix test","bug_fix"))
-    assert receipt.status == "FAILED"
 
-def test_default_domain_uses_keyword_routing(tmp_path: Path):
+def test_completed_step_and_actual_tokens_are_recorded_on_budget_overrun(tmp_path: Path):
+    def over_budget(spec, ctx, prior):
+        return {"passed": True, "confidence": 0.8, "tokens_used": 4000,
+                "summary": "Executor completed before budget overrun was observed", "output": {}}
+
+    engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite", over_budget)
+    receipt = engine.execute(ReasoningContext("t5b", "Do a small analysis", token_budget=1000), ["RS-010"])
+    # RS-095 is a local zero-token gate; the next strategy is estimated to fit.
+    assert receipt.status == "BUDGET_EXCEEDED"
+    assert receipt.total_tokens_used == 4000
+    assert receipt.steps[-1].tokens_used == 4000
+    assert receipt.steps[-1].status == "COMPLETED_BUT_BUDGET_EXCEEDED"
+
+
+@pytest.mark.parametrize("result", [
+    {"passed": True, "confidence": 4, "tokens_used": 1},
+    {"passed": True, "confidence": 0.5, "tokens_used": -1},
+    {"passed": True, "confidence": 0.5, "tokens_used": 1.5},
+    {"passed": True, "confidence": True, "tokens_used": 1},
+    {"passed": True, "confidence": float("nan"), "tokens_used": 1},
+    {"passed": True, "confidence": 0.5},
+    {"passed": 1, "confidence": 0.5, "tokens_used": 1},
+    None,
+])
+def test_invalid_executor_results_are_recorded_as_failures(tmp_path: Path, result):
+    engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite", lambda *_: result)
+    receipt = engine.execute(ReasoningContext("t6", "Fix test"), ["RS-010"])
+    assert receipt.status == "FAILED"
+    assert receipt.steps[-1].status == "INVALID_EXECUTOR_RESULT"
+
+
+def test_executor_exception_becomes_durable_failure_receipt(tmp_path: Path):
+    def broken(*_):
+        raise RuntimeError("sensitive provider detail must not be persisted")
+
+    engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite", broken)
+    receipt = engine.execute(ReasoningContext("t6b", "Fix test"), ["RS-010"])
+    assert receipt.status == "FAILED"
+    assert receipt.steps[-1].status == "EXECUTOR_ERROR"
+    assert "sensitive provider detail" not in str(receipt.to_dict())
+
+
+def test_default_domain_uses_keyword_routing_and_mandatory_gates(tmp_path: Path):
     engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite", passing_executor)
     ctx = ReasoningContext("t7", "Fix broken authentication traceback")
     assert engine.classify_domain(ctx.objective, ctx.domain) == "bug_fix"
-    assert [s.strategy_id for s in engine.select_pipeline(ctx)] == PIPELINE_PRESETS["bug_fix"]
+    selected = [spec.strategy_id for spec in engine.select_pipeline(ctx)]
+    assert selected == ["RS-095", *PIPELINE_PRESETS["bug_fix"]]
+
+
+def test_explicit_empty_pipeline_is_rejected(tmp_path: Path):
+    engine = BuddyReasoningEngine(tmp_path / "telemetry.sqlite", passing_executor)
+    with pytest.raises(ValueError, match="cannot be empty"):
+        engine.select_pipeline(ReasoningContext("t7b", "Test"), [])
+
 
 def test_registry_does_not_claim_unimplemented_strategy_adapters():
     assert all(spec.implemented is False for spec in REASONING_STRATEGIES.values())
 
+
 def test_provider_executor_requires_verifier():
     from buddy.reasoning.provider_executor import create_provider_executor
+
     with pytest.raises(TypeError):
-        create_provider_executor(provider_id="openai", model_id="gpt-5.4-mini", paid_approval_id="approved", verifier=None)
+        create_provider_executor(provider_id="openai", model_id="gpt-5.4-mini",
+                                 paid_approval_id="approved", verifier=None)
 
 
 def test_receipt_integrity_detects_tampered_output(tmp_path: Path):
