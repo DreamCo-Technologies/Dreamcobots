@@ -66,9 +66,18 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
+      - name: Regenerate Markdown knowledge-base catalog and indexes
+        run: python3 scripts/build_markdown_knowledge_base.py
+      - name: Upload regenerated Markdown knowledge-base snapshot for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: markdown-knowledge-base-${{ github.run_id }}
+          path: docs/knowledge-base/
+          if-no-files-found: error
+          retention-days: 7
       - name: Validate governed Markdown knowledge base
         run: |
-          python3 -m unittest tests.test_markdown_knowledge_base tests.test_markdown_knowledge_base_validator tests.test_documentation_catalog_workflow -v
+          python3 -m unittest tests.test_markdown_knowledge_base tests.test_markdown_knowledge_base_validator tests.test_markdown_knowledge_base_generator tests.test_documentation_catalog_workflow -v
           python3 scripts/validate_markdown_knowledge_base.py
       - name: Regenerate Markdown requirements audit snapshot
         run: python3 tools/refresh_markdown_requirements_audit.py
