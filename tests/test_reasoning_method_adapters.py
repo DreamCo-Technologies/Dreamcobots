@@ -14,7 +14,7 @@ from buddy_os.intelligence.reasoning_method_adapters import (
     SelfConsistencyAdapter,
     SelfRefineAdapter,
     VerificationFirstAdapter,
-    adapter_status,
+    adapter_status,\n    tactic_adapter_status,
 )
 
 
@@ -144,3 +144,12 @@ def test_adapter_registry_reports_unimplemented_methods_honestly():
     assert set(ADAPTERS) <= set(statuses)
     assert statuses["react"].startswith("not_implemented")
     assert statuses["mcts"].startswith("not_implemented")
+
+
+def test_rsn201_mapping_is_explicit_and_never_uses_implicit_fallback():
+    statuses = tactic_adapter_status()
+    assert len(statuses) == 24
+    assert statuses["RSN-01"] == "reference_adapter:direct"
+    assert statuses["RSN-16"] == "reference_adapter:self_consistency"
+    assert statuses["RSN-24"] == "reference_adapter:verification_first"
+    assert statuses["RSN-06"] == "catalogued_no_runtime_adapter"
