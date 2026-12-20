@@ -131,6 +131,8 @@ test("private integration, governance, and repository APIs require owner guards"
     ["post", "/api/governance/test", "ownerMutationRateLimit", "requireOwnerAction"],
     ["get", "/api/formulas/:id", "ownerReadRateLimit", "requireOwnerRead"],
     ["get", "/api/stripe/subscription-status", "ownerReadRateLimit", "requireOwnerRead"],
+    ["post", "/api/stripe/portal", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["post", "/api/stripe/restore-subscription", "ownerMutationRateLimit", "requireOwnerAction"],
     ["get", "/api/platform-connections", "ownerReadRateLimit", "ownerReadMiddleware"],
     ["post", "/api/platform-connections", "ownerMutationRateLimit", "ownerActionMiddleware"],
     ["post", "/api/connections", "ownerMutationRateLimit", "ownerActionMiddleware"],
