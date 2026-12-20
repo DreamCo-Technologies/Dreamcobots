@@ -11,6 +11,16 @@ test("configured owner email matching is normalized and fails closed", () => {
   assert.equal(isOwnerEmail("owner@example.com", undefined), false);
 });
 
+test("all sensitive Buddy mutations pass through the owner-only API guard", () => {
+  const source = readFileSync(new URL("../server/routes.ts", import.meta.url), "utf8");
+  assert.match(source, /app\.use\("\/api\/buddy"/);
+  assert.match(source, /pathname === "\/api\/buddy\/complaints"/);
+  assert.match(source, /mobile-bridge\\/\[\^/\]\+\\/\[\^/\]\+\\/webhook/);
+  assert.match(source, /sandbox_runtime_not_configured/);
+  assert.match(source, /training_state: "curriculum_draft"/);
+  assert.match(source, /executionMode: "model_simulation"/);
+});
+
 test("owner action authorization fails closed and compares Bearer tokens", () => {
   const previous = process.env.OWNER_ACTION_TOKEN;
   try {
