@@ -12,6 +12,7 @@ test("checkout accepts only active paid recurring prices for published paid tier
   assert.equal(isEligibleSubscriptionPrice(price, product), true);
   assert.equal(isEligibleSubscriptionPrice({ ...price, active: false }, product), false);
   assert.equal(isEligibleSubscriptionPrice({ ...price, recurring: null }, product), false);
+  assert.equal(isEligibleSubscriptionPrice({ ...price, recurring: { interval: "week" } }, product), false);
   assert.equal(isEligibleSubscriptionPrice({ ...price, unit_amount: 0 }, product), false);
   assert.equal(
     isEligibleSubscriptionPrice(price, { active: true, metadata: { tier: "internal" } }),
