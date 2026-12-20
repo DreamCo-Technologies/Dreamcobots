@@ -22,6 +22,7 @@ import { FORMULA_LIBRARY } from "@shared/formula-library";
 import { buildEnhancedSystemPrompt } from "@shared/tool-belt";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
 import { billingOwnerAuthorized } from "./billing-auth";
+import { buildCheckoutReturnUrls, isEligibleSubscriptionPrice } from "./stripe-checkout-policy";
 import {
   createSalesActionPacket,
   assertSalesPacketApproval,
@@ -507,6 +508,12 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express,
 ): Promise<Server> {
+  const stripeCheckoutRateLimit = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 20,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+  });
   const commandCenterRecordSchema = z.object({
     recordType: z.string().min(1).max(80).regex(/^[a-z0-9][a-z0-9._-]*$/),
     recordKey: z.string().min(1).max(180),
@@ -4231,28 +4238,45 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/stripe/checkout", async (req, res) => {
+  app.post("/api/stripe/checkout", stripeCheckoutRateLimit, async (req, res) => {
     try {
-      const { priceId, successUrl, cancelUrl } = req.body;
-      if (!priceId) {
-        return res.status(400).json({ error: "priceId is required" });
+      const input = z.object({
+        priceId: z.string().regex(/^price_[A-Za-z0-9]+$/),
+      }).strict().parse(req.body ?? {});
+      const returnUrls = buildCheckoutReturnUrls(
+        process.env.PUBLIC_APP_URL,
+        process.env.NODE_ENV,
+        `${req.protocol}://${req.get("host")}`,
+      );
+      if (!returnUrls) {
+        return res.status(503).json({
+          error: "Checkout is unavailable until the canonical public application URL is configured.",
+          code: "checkout_origin_not_configured",
+        });
       }
 
       const stripe = await getUncachableStripeClient();
-      const baseUrl = `${req.protocol}://${req.get("host")}`;
+      const price = await stripe.prices.retrieve(input.priceId, { expand: ["product"] });
+      const product = typeof price.product === "string"
+        ? await stripe.products.retrieve(price.product)
+        : price.product;
+      if (!isEligibleSubscriptionPrice(price, product && typeof product === "object" ? product : null)) {
+        return res.status(400).json({ error: "The selected price is not an active published DreamCo subscription tier." });
+      }
 
       const session = await stripe.checkout.sessions.create({
         payment_method_types: ["card"],
-        line_items: [{ price: priceId, quantity: 1 }],
+        line_items: [{ price: input.priceId, quantity: 1 }],
         mode: "subscription",
-        success_url: successUrl ?? `${baseUrl}/pricing?success=true&session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: cancelUrl ?? `${baseUrl}/pricing?canceled=true`,
+        success_url: returnUrls.successUrl,
+        cancel_url: returnUrls.cancelUrl,
       });
 
-      res.json({ url: session.url });
-    } catch (error: any) {
-      console.error("Checkout error:", error.message);
-      res.status(500).json({ error: "Failed to create checkout session" });
+      return res.json({ url: session.url });
+    } catch (error: unknown) {
+      if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
+      console.error("Checkout error:", error instanceof Error ? error.message : "unknown error");
+      return res.status(500).json({ error: "Failed to create checkout session" });
     }
   });
 
