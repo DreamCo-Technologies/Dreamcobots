@@ -349,3 +349,32 @@ def adapter_status() -> dict[str, str]:
         "formal_solver": "not_implemented_requires_domain_solver_integration",
         "multi_agent_debate": "not_implemented_requires_independent_agent_provenance",
     }
+
+
+# Explicit RSN-201 integration map. Unmapped modules remain catalogued but do
+# not silently fall back to an unrelated strategy.
+TACTIC_ADAPTERS = {
+    "RSN-01": "direct",
+    "RSN-02": "direct",
+    "RSN-03": "plan_and_solve",
+    "RSN-13": "plan_and_solve",
+    "RSN-15": "bounded_search",
+    "RSN-16": "self_consistency",
+    "RSN-17": "self_refine",
+    "RSN-18": "verification_first",
+    "RSN-24": "verification_first",
+}
+
+
+def tactic_adapter_status() -> dict[str, str]:
+    """Expose the strongest implemented status for all 24 curriculum tactics."""
+    from bootcamp.courses.buddy_universal_reasoning_course import TACTICS
+
+    status: dict[str, str] = {}
+    for tactic in TACTICS:
+        adapter_name = TACTIC_ADAPTERS.get(tactic.module_id)
+        if adapter_name is None:
+            status[tactic.module_id] = "catalogued_no_runtime_adapter"
+        else:
+            status[tactic.module_id] = f"reference_adapter:{adapter_name}"
+    return status
