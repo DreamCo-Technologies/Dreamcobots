@@ -5,6 +5,7 @@ import io
 import json
 from collections import Counter
 
+
 def kind(v):
     v=str(v).strip()
     if not v:return "null"
