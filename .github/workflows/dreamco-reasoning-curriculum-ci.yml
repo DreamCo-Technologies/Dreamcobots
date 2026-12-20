@@ -55,9 +55,5 @@ jobs:
           tests/test_reasoning_router_feedback.py
           tests/test_reasoning_fusion.py
       - name: Build and validate quarantined curriculum artifacts
-        run: |
-          python -m bootcamp.courses.buddy_universal_reasoning_course \\
-            --curriculum-out "$RUNNER_TEMP/rsn201/course.json" \\
-            --sft-out "$RUNNER_TEMP/rsn201/sft.jsonl" \\
-            --grpo-out "$RUNNER_TEMP/rsn201/grpo.jsonl" \\
-            --validate
+        run: >-
+          python -m bootcamp.courses.buddy_universal_reasoning_course --curriculum-out "$RUNNER_TEMP/rsn201/course.json" --sft-out "$RUNNER_TEMP/rsn201/sft.jsonl" --grpo-out "$RUNNER_TEMP/rsn201/grpo.jsonl" --validate
