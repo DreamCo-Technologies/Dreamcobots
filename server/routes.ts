@@ -539,8 +539,9 @@ export async function registerRoutes(
   };
   const requireOwnerAction = (req: Request, res: Response): boolean => {
     if (!requireOwnerRead(req, res)) return false;
-    if (!isSameOriginRequest(req)) {
-      res.status(403).json({ error: "Same-origin request required." });
+    const origin = req.get("origin");
+    if (origin ? !isSameOriginRequest(req) : !ownerActionAuthorized(req)) {
+      res.status(403).json({ error: "Same-origin owner session or owner service token required." });
       return false;
     }
     return true;
