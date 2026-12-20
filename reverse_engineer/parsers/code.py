@@ -1,4 +1,5 @@
 """Python AST parser. Emits structural facts, never source snippets."""
+
 import ast, hashlib
 def parse_python(source):
     tree=ast.parse(source); functions=[]; classes=[]; imports=[]; flow=[]
