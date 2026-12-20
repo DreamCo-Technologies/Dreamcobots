@@ -13,6 +13,9 @@ export function ownerActionAuthorized(req: Pick<Request, "header">): boolean {
   const expected = process.env.OWNER_ACTION_TOKEN;
   const authorization = req.header("authorization") ?? "";
   const provided = /^Bearer\s+(.+)$/i.exec(authorization)?.[1] ?? "";
-  if (!expected || !provided || expected.length !== provided.length) return false;
-  return timingSafeEqual(Buffer.from(expected), Buffer.from(provided));
+  if (!expected || !provided) return false;
+  const expectedBytes = Buffer.from(expected, "utf8");
+  const providedBytes = Buffer.from(provided, "utf8");
+  if (expectedBytes.length !== providedBytes.length) return false;
+  return timingSafeEqual(expectedBytes, providedBytes);
 }
