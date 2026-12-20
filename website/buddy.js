@@ -108,6 +108,8 @@
   let activeLauncher = null;
   let executionMode = 'now';
   let selectedSetupOptions = new Set();
+  let activeConversationId = null;
+  const conversationStorageKey = 'buddy-active-conversation-v1';
   let scheduledTaskRunning = false;
   const scheduleStorageKey = 'buddy-scheduled-tasks-v2';
   const taskStorageKey = 'buddy-current-tasks-v1';
@@ -339,8 +341,10 @@
 
   async function routePrompt(objective) {
     const fallback = localRoute(objective);
-    const staticPreview = location.hostname.endsWith('github.io') || location.hostname.endsWith('vercel.app') || location.port === '8765';
-    if (!location.protocol.startsWith('http') || staticPreview) return fallback;
+    const staticPreview = location.hostname.endsWith('github.io') || location.port === '8765';
+    if (!location.protocol.startsWith('http') || staticPreview) {
+      return { ...fallback, previewOnly: true, providerCallExecuted: false };
+    }
     try {
       const response = await fetch('/api/buddy/route-capability', {
         method: 'POST',
@@ -472,12 +476,32 @@
     specialistName.textContent = `Buddy with ${selected.name}`;
     heading.append(specialistEmoji, specialistName);
 
+    if (result.previewOnly) {
+      specialistName.textContent = 'Buddy · Pages preview';
+      const previewLead = document.createElement('p');
+      previewLead.textContent = 'I can help you test the interface, specialist matching, and local task packet flow here.';
+      const previewBoundary = document.createElement('p');
+      previewBoundary.className = 'buddy-preview-boundary';
+      previewBoundary.textContent = 'This GitHub Pages preview does not run a language model, call a provider, execute repository work, or access your accounts. The response below is a local routing preview—not an AI-generated answer.';
+      const previewPlan = document.createElement('ol');
+      previewPlan.className = 'buddy-plan-list';
+      planSteps(mode).forEach((step) => {
+        const item = document.createElement('li');
+        item.textContent = step;
+        previewPlan.append(item);
+      });
+      bubble.append(heading, previewLead, previewBoundary, previewPlan);
+      row.append(avatar, bubble);
+      thread.append(row);
+      return;
+    }
+
     const lead = document.createElement('p');
     lead.textContent = responseLead(mode, result.communicationPlan);
     const route = document.createElement('p');
     const directTask = result.interactionMode !== 'plan' && mode !== 'Plan';
     route.textContent = directTask
-      ? `I matched this to ${selected.name} in ${selected.division} and started a repository-controlled task from your exact message. Outside accounts, purchases, signups, messages, publications, and data changes still pause for the required connection and your exact approval.`
+      ? `I matched this to ${selected.name} in ${selected.division} and prepared a repository-controlled task packet from your exact message. No code or external action has executed. Outside accounts, purchases, signups, messages, publications, and data changes still pause for the required connection and your exact approval.`
       : `I matched this to ${selected.name} in ${selected.division}. I will organize the work and pause before any outside account, purchase, signup, message, publication, or data change.`;
     bubble.append(heading, lead, route);
 
@@ -492,11 +516,11 @@
       const workStatus = document.createElement('div');
       workStatus.className = 'buddy-direct-task-status';
       const workTitle = document.createElement('strong');
-      workTitle.textContent = 'Direct task started';
+      workTitle.textContent = 'Task packet prepared';
       const workDetail = document.createElement('p');
       const profileCount = Number(result.coverage?.profilesSearched || result.coverage?.profiles || index.summary.profiles || 0);
       const capabilityCount = Number(result.coverage?.declaredCapabilitiesSearched || result.coverage?.capabilities || index.summary.capabilities || 0);
-      workDetail.textContent = `Buddy checked ${profileCount.toLocaleString()} specialists and ${capabilityCount.toLocaleString()} declared capabilities. Planning buttons are optional; keep chatting to add details, change direction, or start another task.`;
+      workDetail.textContent = `Buddy checked ${profileCount.toLocaleString()} specialist profiles and ${capabilityCount.toLocaleString()} declared capabilities and prepared a task packet. No repository code or external action has executed. Planning buttons are optional; keep chatting to add details or change direction.`;
       workStatus.append(workTitle, workDetail);
       bubble.append(workStatus);
     } else {
@@ -737,9 +761,346 @@
     });
   }
 
+  function appendInlineMarkdown(parent, value) {
+    const pattern = /(\`[^\`]+\`|\*\*[^*]+\*\*|\*[^*]+\*)/g;
+    let offset = 0;
+    for (const match of value.matchAll(pattern)) {
+      const index = match.index || 0;
+      if (index > offset) parent.append(document.createTextNode(value.slice(offset, index)));
+      const token = match[0];
+      let node;
+      if (token.startsWith('\`')) {
+        node = document.createElement('code');
+        node.textContent = token.slice(1, -1);
+      } else if (token.startsWith('**')) {
+        node = document.createElement('strong');
+        node.textContent = token.slice(2, -2);
+      } else {
+        node = document.createElement('em');
+        node.textContent = token.slice(1, -1);
+      }
+      parent.append(node);
+      offset = index + token.length;
+    }
+    if (offset < value.length) parent.append(document.createTextNode(value.slice(offset)));
+  }
+
+  function highlightBuddyCode(codeElement, source, language) {
+    const lang = String(language || '').toLowerCase();
+    const keywords = new Set(
+      lang === 'python' || lang === 'py'
+        ? ['def', 'class', 'return', 'if', 'elif', 'else', 'for', 'while', 'import', 'from', 'as', 'try', 'except', 'with', 'async', 'await', 'yield', 'raise', 'pass', 'True', 'False', 'None']
+        : ['const', 'let', 'var', 'function', 'return', 'if', 'else', 'for', 'while', 'class', 'new', 'import', 'export', 'from', 'async', 'await', 'try', 'catch', 'throw', 'interface', 'type', 'extends', 'implements', 'switch', 'case', 'break']);
+    const pattern = /(\/\/[^\n]*|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_$][\w$]*\b)/g;
+    let offset = 0;
+    for (const match of source.matchAll(pattern)) {
+      const index = match.index || 0;
+      if (index > offset) codeElement.append(document.createTextNode(source.slice(offset, index)));
+      const token = match[0];
+      let kind = '';
+      if ((token.startsWith('//') && !['json', 'python', 'py'].includes(lang))
+        || (token.startsWith('#') && ['python', 'py', 'bash', 'sh', 'shell'].includes(lang))) kind = 'comment';
+      else if (token.startsWith('"') || token.startsWith("'")) kind = 'string';
+      else if (/^\d/.test(token)) kind = 'number';
+      else if (keywords.has(token)) kind = 'keyword';
+      else if (['true', 'false', 'null', 'undefined', 'True', 'False', 'None'].includes(token)) kind = 'literal';
+      if (kind) {
+        const span = document.createElement('span');
+        span.className = 'buddy-code-token-' + kind;
+        span.textContent = token;
+        codeElement.append(span);
+      } else {
+        codeElement.append(document.createTextNode(token));
+      }
+      offset = index + token.length;
+    }
+    if (offset < source.length) codeElement.append(document.createTextNode(source.slice(offset)));
+  }
+
+  function renderSafeMarkdown(container, markdown) {
+    container.replaceChildren();
+    const lines = String(markdown || '').split(/\r?\n/);
+    let paragraph = [];
+    let list = null;
+    let codeLines = null;
+    let codeLanguage = '';
+
+    const flushParagraph = () => {
+      if (!paragraph.length) return;
+      const p = document.createElement('p');
+      appendInlineMarkdown(p, paragraph.join(' '));
+      container.append(p);
+      paragraph = [];
+    };
+    const flushList = () => {
+      if (list) container.append(list);
+      list = null;
+    };
+    const flushCode = () => {
+      if (!codeLines) return;
+      const pre = document.createElement('pre');
+      const code = document.createElement('code');
+      if (codeLanguage) code.className = 'language-' + codeLanguage.replace(/[^a-z0-9_-]/gi, '');
+      highlightBuddyCode(code, codeLines.join('\n'), codeLanguage);
+      pre.append(code);
+      container.append(pre);
+      codeLines = null;
+      codeLanguage = '';
+    };
+
+    for (const line of lines) {
+      const fence = line.match(/^\s*```([a-z0-9_-]*)\s*$/i);
+      if (fence) {
+        flushParagraph();
+        flushList();
+        if (codeLines) flushCode();
+        else { codeLines = []; codeLanguage = fence[1] || ''; }
+        continue;
+      }
+      if (codeLines) { codeLines.push(line); continue; }
+      const heading = line.match(/^(#{1,3})\s+(.+)$/);
+      if (heading) {
+        flushParagraph(); flushList();
+        const h = document.createElement('h' + Math.min(4, heading[1].length + 1));
+        appendInlineMarkdown(h, heading[2]);
+        container.append(h);
+        continue;
+      }
+      const bullet = line.match(/^\s*[-*]\s+(.+)$/);
+      const ordered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+      if (bullet || ordered) {
+        flushParagraph();
+        const tag = bullet ? 'ul' : 'ol';
+        if (!list || list.tagName.toLowerCase() !== tag) { flushList(); list = document.createElement(tag); }
+        const li = document.createElement('li');
+        appendInlineMarkdown(li, (bullet || ordered)[1]);
+        list.append(li);
+        continue;
+      }
+      if (!line.trim()) { flushParagraph(); flushList(); continue; }
+      flushList();
+      paragraph.push(line.trim());
+    }
+    flushParagraph();
+    flushList();
+    if (codeLines) flushCode();
+  }
+
+  function addAssistantMarkdownMessage(markdown) {
+    const row = document.createElement('article');
+    row.className = 'buddy-chat-row assistant';
+    const avatar = document.createElement('img');
+    avatar.className = 'buddy-chat-avatar';
+    avatar.src = 'assets/images/buddy-icon-192.png';
+    avatar.alt = 'Buddy';
+    const bubble = document.createElement('div');
+    bubble.className = 'buddy-chat-bubble';
+    const heading = document.createElement('strong');
+    heading.textContent = 'Buddy';
+    const content = document.createElement('div');
+    content.className = 'buddy-chat-stream-content';
+    renderSafeMarkdown(content, markdown);
+    bubble.append(heading, content);
+    row.append(avatar, bubble);
+    thread.append(row);
+    return row;
+  }
+
+  function addAssistantNotice(message) {
+    const row = document.createElement('article');
+    row.className = 'buddy-chat-row assistant';
+    const avatar = document.createElement('img');
+    avatar.className = 'buddy-chat-avatar';
+    avatar.src = 'assets/images/buddy-icon-192.png';
+    avatar.alt = 'Buddy';
+    const bubble = document.createElement('div');
+    bubble.className = 'buddy-chat-bubble';
+    const heading = document.createElement('strong');
+    heading.textContent = 'Buddy';
+    const content = document.createElement('p');
+    content.className = 'buddy-chat-runtime-notice';
+    content.textContent = message;
+    bubble.append(heading, content);
+    row.append(avatar, bubble);
+    thread.append(row);
+    return row;
+  }
+
+  function createStreamingAssistantMessage() {
+    const row = document.createElement('article');
+    row.className = 'buddy-chat-row assistant';
+    const avatar = document.createElement('img');
+    avatar.className = 'buddy-chat-avatar';
+    avatar.src = 'assets/images/buddy-icon-192.png';
+    avatar.alt = 'Buddy';
+    const bubble = document.createElement('div');
+    bubble.className = 'buddy-chat-bubble';
+    const heading = document.createElement('strong');
+    heading.textContent = 'Buddy';
+    const content = document.createElement('div');
+    content.className = 'buddy-chat-stream-content';
+    content.setAttribute('aria-live', 'polite');
+    bubble.append(heading, content);
+    row.append(avatar, bubble);
+    thread.append(row);
+    return {
+      append(delta) { content.textContent += delta; },
+      getText() { return content.textContent; },
+      finish() { renderSafeMarkdown(content, content.textContent); },
+      remove() { row.remove(); },
+    };
+  }
+
+  async function readBuddyApiError(response) {
+    const payload = await response.json().catch(() => ({}));
+    if (response.status === 401) {
+      showBuddyModelAuthNotice();
+      return new Error('Sign in to Buddy on the authenticated backend before starting a live model conversation. No model was called.');
+    }
+    return new Error(payload.message || payload.error || ('Buddy chat request failed with HTTP ' + response.status + '.'));
+  }
+
+  async function ensureBuddyConversation(title) {
+    if (activeConversationId !== null) return activeConversationId;
+    const forceNew = params.get('new') === '1';
+    if (!forceNew) {
+      const listResponse = await fetch('/api/conversations', {
+        headers: { Accept: 'application/json' },
+        credentials: 'same-origin',
+      });
+      if (!listResponse.ok) throw await readBuddyApiError(listResponse);
+      const conversations = await listResponse.json();
+      if (Array.isArray(conversations) && conversations.length) {
+        const savedId = (() => { try { return localStorage.getItem(conversationStorageKey); } catch (_) { return null; } })();
+        const saved = conversations.find((item) => String(item.id) === String(savedId));
+        activeConversationId = (saved || conversations[0]).id;
+      }
+    }
+    if (activeConversationId === null) {
+      const createResponse = await fetch('/api/conversations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ title: title.slice(0, 140) || 'Buddy conversation' }),
+      });
+      if (!createResponse.ok) throw await readBuddyApiError(createResponse);
+      const conversation = await createResponse.json();
+      if (!conversation || !Number.isSafeInteger(Number(conversation.id))) {
+        throw new Error('Buddy returned an invalid conversation ID. No model was called.');
+      }
+      activeConversationId = conversation.id;
+      if (forceNew) {
+        const cleanUrl = new URL(location.href);
+        cleanUrl.searchParams.delete('new');
+        window.history.replaceState({}, '', cleanUrl.toString());
+      }
+    }
+    try { localStorage.setItem(conversationStorageKey, String(activeConversationId)); } catch (_) {}
+    return activeConversationId;
+  }
+
+  async function sendBuddyConversationStream(content, botSlug) {
+    const conversationId = await ensureBuddyConversation(content);
+    const response = await fetch('/api/conversations/' + encodeURIComponent(String(conversationId)) + '/stream', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+      credentials: 'same-origin',
+      body: JSON.stringify({
+        content,
+        botSlug: botSlug || undefined,
+        mode: mode === 'Plan' ? 'plan' : mode === 'Create' ? 'teach' : mode === 'Fix' ? 'execute' : 'build',
+      }),
+    });
+    if (!response.ok) throw await readBuddyApiError(response);
+    if (!response.body) throw new Error('Buddy streaming is unavailable in this browser.');
+    const message = createStreamingAssistantMessage();
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let receipt = null;
+    let doneEvent = false;
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
+        const events = buffer.split(/\r?\n\r?\n/);
+        buffer = events.pop() || '';
+        for (const event of events) {
+          const line = event.split(/\r?\n/).find((part) => part.startsWith('data:'));
+          if (!line) continue;
+          let payload;
+          try { payload = JSON.parse(line.slice(5).trim()); } catch (_) { continue; }
+          if (payload.type === 'delta' && typeof payload.content === 'string') message.append(payload.content);
+          if (payload.type === 'done') {
+            doneEvent = true;
+            receipt = payload.modelReceipt || null;
+          }
+          if (payload.type === 'error') {
+            if (!message.getText()) message.remove();
+            throw new Error(payload.error || payload.code || 'Buddy model stream failed.');
+          }
+        }
+        if (done) break;
+      }
+    } catch (error) {
+      if (!message.getText()) message.remove();
+      throw error;
+    }
+    if (!doneEvent || !message.getText().trim()) {
+      message.remove();
+      throw new Error('Buddy stream ended without a completed assistant message.');
+    }
+    message.finish();
+    return receipt;
+  }
+
+  async function restoreBuddyConversation() {
+    if (location.hostname.endsWith('github.io') || location.hostname.endsWith('vercel.app') || location.port === '8765') return;
+    if (params.get('new') === '1') {
+      try { localStorage.removeItem(conversationStorageKey); } catch (_) {}
+      return;
+    }
+    try {
+      const response = await fetch('/api/conversations', { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+      if (response.status === 401) { showBuddyModelAuthNotice(); return; }
+      if (!response.ok) return;
+      const conversations = await response.json();
+      if (!Array.isArray(conversations) || !conversations.length) return;
+      const savedId = (() => { try { return localStorage.getItem(conversationStorageKey); } catch (_) { return null; } })();
+      const selected = conversations.find((item) => String(item.id) === String(savedId)) || conversations[0];
+      if (!Number.isSafeInteger(Number(selected.id))) return;
+      activeConversationId = selected.id;
+      try { localStorage.setItem(conversationStorageKey, String(activeConversationId)); } catch (_) {}
+      const detail = await fetch('/api/conversations/' + encodeURIComponent(String(activeConversationId)), {
+        headers: { Accept: 'application/json' }, credentials: 'same-origin',
+      });
+      if (!detail.ok) return;
+      const payload = await detail.json();
+      if (!Array.isArray(payload.messages) || !payload.messages.length) return;
+      welcome.hidden = true;
+      payload.messages.forEach((item) => {
+        if (item.role === 'user') addUserMessage(item.content);
+        else if (item.role === 'assistant') addAssistantMarkdownMessage(item.content);
+      });
+      routeStatus.textContent = 'Conversation restored from your authenticated Buddy account.';
+    } catch (_) {
+      // Conversation restoration is best-effort; it must not block a new chat.
+    }
+  }
+
   async function send(options = {}) {
     const objective = input.value.trim();
     if (!objective) return;
+
+    if (modelMode === 'premium') {
+      welcome.hidden = true;
+      addUserMessage(objective);
+      input.value = '';
+      addAssistantNotice('Frontier provider chat dispatch is not enabled yet. No paid provider was called. Configure and verify a provider adapter, exact model ID, price evidence, and per-request budget before using a paid route.');
+      routeStatus.textContent = 'Frontier chat unavailable · no paid provider call.';
+      return;
+    }
+
     const inferredMode = manualModeForNextMessage ? mode : inferIntent(objective);
     setBuddyMode(inferredMode);
     manualModeForNextMessage = false;
@@ -748,26 +1109,42 @@
       ? loadCurrentTasks().find((task) => task.id === options.taskId)
       : createCurrentTask(objective, mode, 'chat', { intentSource: 'prompt_inference', successProfileAttached: Boolean(profileContext) });
     const currentTaskId = currentTask?.id;
-    if (currentTaskId) updateCurrentTask(currentTaskId, { status: 'working', mode, objective });
+    if (currentTaskId) updateCurrentTask(currentTaskId, { status: 'planned', mode, objective });
     welcome.hidden = true;
     addUserMessage(objective);
     input.value = '';
     sendButton.disabled = true;
     sendButton.textContent = 'Working...';
-    routeStatus.textContent = inferredMode === 'Plan'
-      ? `Planning across ${Number(index.summary.profiles || 0).toLocaleString()} specialists...`
-      : `Starting your task across ${Number(index.summary.profiles || 0).toLocaleString()} specialists...`;
-    const result = await routePrompt(objective);
-    addBuddyMessage(result);
-    const selectedName = result.selected?.name || result.selected?.display_name || 'the best available specialist';
-    if (currentTaskId) updateCurrentTask(currentTaskId, { status: 'ready_for_review', specialist: selectedName });
-    activeSlug = result.selected?.slug || activeSlug;
-    routeStatus.textContent = `Routed through ${selectedName} in ${modelMode === 'free' ? 'free' : 'premium-requested'} mode.`;
-    sendButton.disabled = false;
-    sendButton.textContent = 'Send';
-    premiumApproval.checked = false;
-    input.focus();
-    thread.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    routeStatus.textContent = 'Matching a specialist and checking the configured local chat runtime...';
+
+    try {
+      const route = await routePrompt(objective);
+      if (route.previewOnly) {
+        addBuddyMessage(route);
+        if (currentTaskId) updateCurrentTask(currentTaskId, { status: 'preview_only', specialist: route.selected?.name || 'Local preview' });
+        routeStatus.textContent = 'Pages preview only · no model/provider call · no backend execution.';
+        return;
+      }
+
+      const selectedName = route.selected?.name || route.selected?.display_name || 'Buddy';
+      activeSlug = route.selected?.slug || activeSlug;
+      const receipt = await sendBuddyConversationStream(objective, activeSlug);
+      if (currentTaskId) updateCurrentTask(currentTaskId, { status: 'planned', specialist: selectedName });
+      routeStatus.textContent = receipt
+        ? `Answered by local model ${receipt.modelId || ''} · ~${receipt.estimatedInputTokens ?? 'unknown'} estimated input tokens / ${receipt.maxInputTokens ?? 'unknown'} budget · provider API billing not incurred · local compute cost not measured.`
+        : 'Buddy completed the conversation response.';
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Buddy chat could not complete this request.';
+      addAssistantNotice(message);
+      if (currentTaskId) updateCurrentTask(currentTaskId, { status: 'blocked', blocker: message });
+      routeStatus.textContent = 'Chat blocked safely · no unapproved provider fallback.';
+    } finally {
+      sendButton.disabled = false;
+      sendButton.textContent = 'Send';
+      premiumApproval.checked = false;
+      input.focus();
+      thread.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   }
 
   function setModelMode(nextMode) {
@@ -780,8 +1157,8 @@
     premiumPanel.hidden = free;
     if (free) premiumApproval.checked = false;
     routeStatus.textContent = free
-      ? 'Free mode is on. Buddy will not call a paid model.'
-      : 'Premium mode is ready. Approve each message separately.';
+      ? 'Local-only route. A configured loopback model is required; no paid fallback is available.'
+      : 'Frontier chat is not connected. No paid provider will be called from this chat.';
     input.focus();
   }
 
@@ -1529,11 +1906,14 @@
   if (prompt) input.value = prompt;
   if (params.get('preferences') === '1') boundaryOpen.click();
   if (index.summary.profiles) {
-    routeStatus.textContent = `Ready to route across ${Number(index.summary.profiles).toLocaleString()} verified specialists in free mode.`;
+    routeStatus.textContent = `Ready to route across ${Number(index.summary.profiles).toLocaleString()} verified specialists in local-only mode.`;
   }
+  const pagesPreviewNotice = document.getElementById('buddy-pages-preview-notice');
+  if (pagesPreviewNotice && location.hostname.endsWith('github.io')) pagesPreviewNotice.hidden = false;
   renderBehaviorControls();
   renderCurrentTasks();
   renderSchedules();
+  restoreBuddyConversation();
   window.setInterval(checkDueSchedules, 30_000);
   window.setTimeout(checkDueSchedules, 1_500);
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
