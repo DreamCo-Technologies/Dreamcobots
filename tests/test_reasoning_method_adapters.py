@@ -16,6 +16,8 @@ from buddy_os.intelligence.reasoning_method_adapters import (
     VerificationFirstAdapter,
     adapter_status,
     tactic_adapter_status,
+    execute_tactic,
+    UnsupportedReasoningTactic,
 )
 
 
@@ -155,3 +157,20 @@ def test_rsn201_mapping_is_explicit_and_never_uses_implicit_fallback():
     assert statuses["RSN-16"] == "reference_adapter:self_consistency"
     assert statuses["RSN-24"] == "reference_adapter:verification_first"
     assert statuses["RSN-06"] == "catalogued_no_runtime_adapter"
+
+
+def test_tactic_execution_router_runs_only_explicitly_mapped_methods():
+    backend = FakeBackend([ModelResponse("42")])
+    result = execute_tactic(
+        "RSN-01", "six times seven", backend=backend,
+        tokenizer=CharCounter(), budget=budget(),
+        verifier=lambda answer: answer == "42",
+    )
+    assert result.answer == "42"
+    assert result.verified is True
+
+    with pytest.raises(UnsupportedReasoningTactic, match="no runtime adapter"):
+        execute_tactic(
+            "RSN-06", "diagnose", backend=FakeBackend([]),
+            tokenizer=CharCounter(), budget=budget(),
+        )
