@@ -1047,7 +1047,8 @@ export async function registerRoutes(
   }
 
   // ===== LOCAL-FIRST VOICE AND LIKENESS =====
-  app.post("/api/voice/clone", async (req, res) => {
+  app.post("/api/voice/clone", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const request = mediaRenderPlanRequestSchema.parse(req.body);
       if (request.mediaType !== "voice_replication") {
