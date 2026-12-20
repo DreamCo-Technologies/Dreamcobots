@@ -6,11 +6,11 @@ Static check: scripts, styles and data a page uses exist; controls are wired to 
 
 | Verdict | Pages |
 |---|---:|
-| working | 231 |
-| partial | 2 |
-| stub | 9 |
+| working | 234 |
+| partial | 3 |
+| stub | 8 |
 | broken | 0 |
-| **Total** | **242** |
+| **Total** | **245** |
 
 Pages that load `nav.js` show these findings on the page itself (`page-truth.js` labels dead controls and server-only features as **stub**).
 
@@ -18,11 +18,11 @@ Pages that load `nav.js` show these findings on the page itself (`page-truth.js`
 
 - **app-shop.html** — stub: api `/api/auth/` server-only; api `/api/auth/providers` server-only
 - **buddy-command-center.html** — partial: api `/api/buddy/model-benchmarks/catalog-audit` server-only; api `/api/buddy/models/connections` server-only; api `/api/buddy/models/encyclopedia` server-only; api `/api/buddy/models/progress` server-only; api `/api/buddy/real-estate/buyers` server-only; api `/api/buddy/real-estate/buyers/match` server-only; api `/api/command-center/export` server-only; api `/api/command-center/records` server-only (+6 more)
-- **buddy.html** — stub: api `/api/buddy/route-capability` server-only; api `/api/local/apps/open` server-only; api `/api/local/browser/search` server-only; api `/api/local/health` server-only; api `/api/local/pause` server-only; api `/api/local/workspaces/open` server-only; api `/api/sales/packets/` server-only; api `/api/sales/packets/preview` server-only
-- **command-center.html** — partial: api `/api/bots` server-only; api `/api/bots/` server-only; api `/api/buddy/chat` server-only; api `/api/capabilities` server-only; api `/api/consent` server-only; api `/api/deals/score` server-only; api `/api/export/investor` server-only; api `/api/health` server-only (+5 more)
+- **buddy.html** — partial: api `/api/buddy/route-capability` server-only; api `/api/conversations` server-only; api `/api/conversations/` server-only; api `/api/local/apps/open` server-only; api `/api/local/browser/search` server-only; api `/api/local/health` server-only; api `/api/local/pause` server-only; api `/api/local/workspaces/open` server-only (+2 more)
+- **command-center.html** — partial: api `/api/bots` server-only; api `/api/bots/` server-only; api `/api/buddy/chat` server-only; api `/api/buddy/complaints` server-only; api `/api/capabilities` server-only; api `/api/consent` server-only; api `/api/deals/score` server-only; api `/api/export/investor` server-only (+7 more)
 - **connections.html** — stub: api `/api/local/secrets/store` server-only; api `/api/platform-connections` server-only
 - **hf-unlock.html** — stub: api `/api/auth/` server-only; api `/api/auth/providers` server-only
-- **models.html** — stub: api `/api/buddy/models/connections` server-only
+- **models.html** — stub: api `/api/buddy/models/connections` server-only; api `/api/buddy/models/preferences` server-only; api `/api/buddy/models/select` server-only
 - **payments.html** — stub: api `/api/sales/ledger` server-only
 - **revenue.html** — stub: api `/api/sales/ledger` server-only
 - **search.html** — stub: api `/api/local/browser/search` server-only
