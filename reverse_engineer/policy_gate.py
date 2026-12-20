@@ -3,6 +3,7 @@
 import re
 from dataclasses import dataclass,field
 from typing import Any, ClassVar
+
 SECRET=[re.compile(r"""(?i)(api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|secret)\s*[:=]\s*['\"]?[^\s,'\";}]+"""),re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b"),re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b")]
 PII=[re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b",re.IGNORECASE),re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),re.compile(r"(?<!\d)(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?!\d)")]
 @dataclass
