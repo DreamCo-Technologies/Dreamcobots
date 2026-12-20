@@ -1,7 +1,14 @@
 import type { Request } from "express";
 import { timingSafeEqual } from "node:crypto";
 
-/** Separate high-entropy owner token for privileged repository actions. */
+/** Match the signed-in OAuth identity to the explicitly configured owner account. */
+export function isOwnerEmail(identityEmail: string | undefined, configuredOwnerEmail: string | undefined): boolean {
+  const identity = identityEmail?.trim().toLowerCase();
+  const owner = configuredOwnerEmail?.trim().toLowerCase();
+  return Boolean(identity && owner && identity === owner);
+}
+
+/** Separate high-entropy bearer token for privileged repository actions from trusted service clients. */
 export function ownerActionAuthorized(req: Pick<Request, "header">): boolean {
   const expected = process.env.OWNER_ACTION_TOKEN;
   const authorization = req.header("authorization") ?? "";
