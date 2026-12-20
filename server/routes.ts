@@ -1,4 +1,4 @@
-import type { Express, Request, Response } from "express";
+import type { Express, NextFunction, Request, Response } from "express";
 import type { Server } from "http";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
