@@ -18,6 +18,33 @@ class QualityGateTests(unittest.TestCase):
             self.assertTrue(any(x["code"] == "explicit_not_implemented" for x in findings))
             self.assertTrue(any(x["code"] == "implementation_todo" for x in findings))
 
+
+    def test_python_string_templates_are_not_executable_placeholders(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "generator.py"
+            source.write_text(
+                "SCAFFOLD = 'raise NotImplementedError(\\\"owner implementation required\\\")'\\n",
+                encoding="utf-8",
+            )
+            findings = scan_file(root, "generator.py", [])
+            self.assertFalse(
+                any(item["code"] == "explicit_not_implemented" for item in findings)
+            )
+
+    def test_python_unimplemented_raise_is_detected_structurally(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "service.py"
+            source.write_text(
+                "def execute():\\n    raise NotImplementedError()\\n",
+                encoding="utf-8",
+            )
+            findings = scan_file(root, "service.py", [])
+            self.assertTrue(
+                any(item["code"] == "explicit_not_implemented" for item in findings)
+            )
+
     def test_test_fixtures_are_informational_not_blocking(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
