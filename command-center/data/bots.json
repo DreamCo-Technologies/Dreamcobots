@@ -10137,14 +10137,14 @@
     },
     {
       "capability_ids": [
-        "auction-calendar-tracking",
-        "distressed-property-scoring",
-        "equity-stack-analysis",
-        "owner-contact-data-enrichment",
-        "pre-foreclosure-detection",
-        "public-records-search-automation",
-        "reo-portfolio-identification",
-        "skip-tracing-integration"
+        "auction-calendar-tracking-from-authorized-sources",
+        "authorized-public-property-records-search",
+        "equity-and-conservative-underwriting-analysis",
+        "parcel-identity-and-source-provenance-verification",
+        "pre-foreclosure-property-status-detection-from-authorized-records",
+        "property-level-opportunity-evidence-scoring",
+        "reo-portfolio-identification-from-authorized-feeds",
+        "source-freshness-and-listing-status-verification"
       ],
       "capability_tests_failed": 0,
       "capability_tests_passed": 8,
@@ -30637,7 +30637,7 @@
     "original-bots/systems/youtube-streaming-bot.md"
   ],
   "schema": "dreamco.command_center.bots.v1",
-  "source_sha256": "92d0779e42656a27d979f7f99cfdeb1e33694de422d2bef82a13f9ffe3c623d8",
+  "source_sha256": "e2d75b9f6cd780c4a87f5e05ba679b0a7c016ec1bde76cc13876973128d6aed5",
   "summary": {
     "canonical_bots": 1051,
     "declared_capability_tests": 8555,
