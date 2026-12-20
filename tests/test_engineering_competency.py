@@ -378,12 +378,22 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
             reviewer_policy_path=self.reviewer_policy,
             database=self.database,
         )
-        modified = dict(result)
-        modified["score_percent"] = 100
-        modified["practical_passed"] = True
-        modified["qualified"] = True
-        with self.assertRaisesRegex(ValueError, "does not match the persisted"):
-            record_mastery_attempt("DreamCo-Technologies/Dreamcobots:engineering", modified, database=self.database)
+        tampered_fields = {
+            "score_percent": 99,
+            "practical_passed": False,
+            "qualified": False,
+            "independent_reviewer": "untrusted-reviewer",
+        }
+        for field, value in tampered_fields.items():
+            with self.subTest(field=field):
+                modified = dict(result)
+                modified[field] = value
+                with self.assertRaisesRegex(ValueError, "does not match the persisted"):
+                    record_mastery_attempt(
+                        "DreamCo-Technologies/Dreamcobots:engineering",
+                        modified,
+                        database=self.database,
+                    )
 
     def test_mastery_rejects_reused_question_form(self):
         exam = create_exam("mastery-form-duplicate", self.database)
