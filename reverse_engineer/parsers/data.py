@@ -1,4 +1,5 @@
 """CSV/JSON schema inference; never emits data row values."""
+
 import csv,io,json
 from collections import Counter
 def kind(v):
