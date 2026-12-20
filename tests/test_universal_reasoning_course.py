@@ -1,9 +1,13 @@
 """Structural and data-integrity tests for DREAMCO-RSN-201."""
+
 import json
 from pathlib import Path
 
 from bootcamp.courses.buddy_universal_reasoning_course import (
-    TACTICS, build_course, validate_generated_files, validate_taxonomy,
+    TACTICS,
+    build_course,
+    validate_generated_files,
+    validate_taxonomy,
 )
 
 
@@ -23,7 +27,11 @@ def test_budgets_and_tiers_are_valid():
 
 
 def test_builds_48_sft_examples_and_24_quarantined_grpo_candidates(tmp_path: Path):
-    curriculum, sft, grpo = (tmp_path / "course.json", tmp_path / "sft.jsonl", tmp_path / "grpo.jsonl")
+    curriculum, sft, grpo = (
+        tmp_path / "course.json",
+        tmp_path / "sft.jsonl",
+        tmp_path / "grpo.jsonl",
+    )
     summary = build_course(curriculum, sft, grpo)
     assert summary["tactics"] == 24
     assert summary["sft_examples"] == 48
@@ -47,4 +55,6 @@ def test_grpo_candidate_schema_uses_foundry_test_suite_not_test_code(tmp_path: P
     build_course(c, s, g)
     rows = [json.loads(line) for line in g.read_text().splitlines()]
     assert all("test_suite" in row and "test_code" not in row for row in rows)
-    assert all(row["status"] == "candidate_requires_owner_authored_test_suite" for row in rows)
+    assert all(
+        row["status"] == "candidate_requires_owner_authored_test_suite" for row in rows
+    )
