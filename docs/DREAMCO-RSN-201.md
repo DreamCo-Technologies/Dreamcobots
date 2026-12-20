@@ -35,3 +35,56 @@ The existing \`.github/workflows/foundry_fast_train.yml\` nightly job generates 
 - Reasoning token budgets apply to explicit rationale/trace output and should be measured using the deployed tokenizer.
 - No nightly process may promote a checkpoint, merge a PR, or deploy a service.
 - Preserve source history and prior course evidence; do not relabel DREAMCO-RSN-101 receipts as RSN-201 mastery.
+
+
+## External reasoning-method research coverage
+
+RSN-201 is the 24-module teaching taxonomy, not an exhaustive list of every published method. The following research families are mapped into its modules and should be evaluated as distinct variants when the task and implementation permit:
+
+- **Prompting and decomposition:** direct/zero-shot, few-shot, Chain-of-Thought, zero-shot CoT, Self-Ask, Least-to-Most, Plan-and-Solve, Skeleton-of-Thought, Chain-of-Draft, Program-Aided Language Models, Program-of-Thoughts, MathPrompter, Generated Knowledge, Self-Discover, Algorithm-of-Thoughts, Buffer-of-Thoughts, and recursive decomposition.
+- **Parallel sampling and search:** Self-Consistency, Best-of-N, majority voting, beam search, guided beam search, Tree-of-Thought, Graph-of-Thought, Monte Carlo Tree Search/UCT, Reasoning via Planning, lookahead rollouts, verifier-guided search, reward-guided decoding, and stepwise aggregation.
+- **Reflection and verification:** Self-Verification, Self-Refine, Reflexion, CRITIC/tool-feedback correction, bounded backtracking, execution-guided verification, proof checking, outcome reward models, and process reward models.
+- **Tool, retrieval, and agent workflows:** ReAct, Toolformer-style tool selection, API-grounded generation, Plan-and-Execute, ReWOO, Language Agent Tree Search, Voyager-style skill acquisition, retrieval-augmented generation, graph retrieval, and evidence-linked memory reflection.
+- **Multi-agent methods:** competitive debate, independent specialist opinions, council/ensemble aggregation, mixture-of-agents, role-specialized review, and verifier/critic separation.
+- **Formal and neuro-symbolic methods:** propositional and first-order logic, SAT/SMT, constraint programming, theorem proving, PDDL/classical planning, symbolic algebra, logic programming, program synthesis, and proof-carrying outputs.
+- **Domain-specific reasoning:** Bayesian inference, causal graphs/interventions, counterfactuals, abductive diagnosis, temporal and spatial reasoning, geometric constraints, multimodal grounding, analogical transfer, lateral/SCAMPER ideation, minimax, Nash equilibrium, pre-mortem, and second-order effects.
+
+### Keep unlike things in separate test tracks
+
+The following are important to DreamCo, but are not interchangeable prompt-level reasoning tactics:
+
+- **Training and optimization:** SFT, RLHF/PPO, DPO, GRPO, RL with verifiable rewards, process-reward training, and distillation. These change model behavior through training or preference optimization and require separate authorized training evidence.
+- **Attention and model architectures:** GQA/MQA/MLA, sliding-window and sparse attention, attention sinks, Mamba/state-space models, DeltaNet, MoE, NoPE, mHC, and other sequence-model designs. These require architecture-level controlled experiments.
+- **Memory and retrieval systems:** RAG, vector/lexical retrieval, knowledge graphs, external memory, and Engram-like memory. Evaluate retrieval quality, provenance, freshness, deletion, and downstream answer quality separately.
+- **Generative families:** diffusion and autoregressive generation. Evaluate the modality and output constraints they actually support; do not treat them as general-purpose reasoning algorithms.
+
+### Required evaluation status per method
+
+Use independent status fields rather than one green check:
+
+1. `catalogued` — named, sourced, and classified.
+2. `specified` — task fit, prerequisites, limits, and evaluation contract are defined.
+3. `reference_fixture_tested` — a deterministic reference implementation or fixture tests the method's formal contract.
+4. `runtime_adapter_tested` — the real Buddy runtime/model adapter executes the method.
+5. `benchmark_tested` — repeated, comparable trials have been run against a baseline.
+6. `holdout_verified` — independent unseen tasks confirm the result.
+7. `production_verified` — exact runtime, model, tokenizer, policy, and deployment evidence meet the production gate.
+
+A unit test of a taxonomy record is not a method test. A reference algorithm test is not an LLM behavior test. A prompt that requests a method is not proof that the model used it. Never advance a method beyond the strongest evidence actually recorded.
+
+### Fair test protocol
+
+For each eligible method, use the same task fixtures, model/checkpoint, tokenizer, prompt context, tool permissions, and resource ceiling as its baseline. Change one method variable at a time. Run deterministic tasks with exact or tolerance-based oracles; run stochastic methods across recorded seeds and repetitions. Report correctness, pass@k where relevant, calibration/Brier score, confidence intervals, token count, latency, cost, memory, safety violations, tool success, and categorized failures. Preserve failed trials. Keep private holdouts isolated from prompt construction, retrieval, SFT, reward generation, and tuning.
+
+Do not promote a tactic based only on a language-model judge or on its own self-reported confidence. Prefer executable tests, symbolic solvers, independently authored rubrics, and external evidence appropriate to the task.
+
+### Research references
+
+- [A Survey of Frontiers in LLM Reasoning: Inference Scaling, Learning to Reason, and Agentic Systems](https://arxiv.org/abs/2504.09037)
+- [Reasoning on a Budget: A Survey of Adaptive and Controllable Test-Time Compute in LLMs](https://arxiv.org/abs/2507.02076)
+- [Review of Inference-Time Scaling Strategies: Reasoning, Search and RAG](https://arxiv.org/abs/2510.10787)
+- [Multi-Step Reasoning with Large Language Models: A Survey](https://liacs.leidenuniv.nl/~plaata1/papers/3774896.pdf)
+- [Neuro-Symbolic Artificial Intelligence: Towards Improving the Reasoning Abilities of Large Language Models](https://www.ijcai.org/proceedings/2025/1195.pdf)
+- [Survey on Evaluation of LLM-based Agents](https://arxiv.org/abs/2503.16416)
+- [Multimodal Spatial Reasoning in the Large Model Era: A Survey and Benchmarks](https://arxiv.org/abs/2510.25760)
+- [A Comprehensive Survey on Learning from Rewards for Large Language Models](https://aclanthology.org/2025.findings-emnlp.970/)
