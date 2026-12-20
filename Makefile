@@ -1,6 +1,6 @@
 PYTHON ?= python3
-.PHONY: test-all test-contracts test-stages test-ci-tools test-repair-stage test-watchtower test-media-foundry compile build-sandbox test-sandbox-integration test-report audit-ip audit-ip-offline test-ip install-hooks test-bootcamp-tracks
-test-all: test-contracts test-stages test-ci-tools test-repair-stage test-watchtower test-media-foundry test-bootcamp-tracks compile
+.PHONY: test-all test-contracts test-stages test-ci-tools test-repair-stage test-watchtower test-media-foundry test-reverse-engineer compile build-sandbox test-sandbox-integration test-report audit-ip audit-ip-offline test-ip install-hooks test-bootcamp-tracks
+test-all: test-contracts test-stages test-ci-tools test-repair-stage test-watchtower test-media-foundry test-reverse-engineer test-bootcamp-tracks compile
 test-contracts:
 	$(PYTHON) -m pytest -q tests/test_pipeline_contracts.py
 test-stages:
@@ -13,6 +13,9 @@ test-watchtower:
 	$(PYTHON) -m pytest -q tests/test_watchtower_engine.py
 test-media-foundry:
 	$(PYTHON) -m pytest -q tests/test_media_foundry.py
+
+test-reverse-engineer:
+	$(PYTHON) -m pytest -q tests/test_reverse_engineer.py
 compile:
 	$(PYTHON) -m compileall -q stages reverse_engineer
 build-sandbox:

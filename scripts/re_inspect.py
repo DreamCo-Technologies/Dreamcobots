@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate safe, deterministic Python AST and bytecode inspection evidence.
 
 The tool parses and compiles source text but never imports or executes the inspected
