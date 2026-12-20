@@ -35,6 +35,7 @@ test("production checkout redirects require the configured HTTPS public origin",
     cancelUrl: "https://dreamco.example/pricing?canceled=true",
   });
   assert.equal(buildCheckoutReturnUrls(undefined, "production", "https://attacker.example"), null);
+  assert.equal(buildCheckoutReturnUrls(undefined, undefined, "https://attacker.example"), null);
   assert.equal(buildCheckoutReturnUrls("http://dreamco.example", "production"), null);
   assert.equal(buildCheckoutReturnUrls("https://dreamco.example/evil", "production"), null);
   assert.equal(buildCheckoutReturnUrls("https://user:pass@dreamco.example", "production"), null);
