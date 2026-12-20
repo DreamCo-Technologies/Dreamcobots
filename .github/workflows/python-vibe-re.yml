@@ -28,7 +28,7 @@ jobs:
       - name: Install repository CI and engineering tools
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements-ci-tools.txt pytest ruff
+          python -m pip install -r requirements-ci-tools.txt pytest
       - name: Build, lint, test, and inspect
         run: |
           make build
