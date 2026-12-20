@@ -545,6 +545,20 @@ export async function registerRoutes(
     }
     return true;
   };
+  app.use("/api/buddy", (req, res, next) => {
+    if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
+    const pathname = req.originalUrl.split("?")[0];
+    if (
+      pathname === "/api/buddy/complaints" ||
+      /^\/api\/buddy\/mobile-bridge\/[^/]+\/[^/]+\/webhook$/.test(pathname)
+    ) {
+      return next();
+    }
+    return ownerMutationRateLimit(req, res, () => {
+      if (!requireOwnerAction(req, res)) return;
+      next();
+    });
+  });
   const commandCenterRecordSchema = z.object({
     recordType: z.string().min(1).max(80).regex(/^[a-z0-9][a-z0-9._-]*$/),
     recordKey: z.string().min(1).max(180),
@@ -1033,8 +1047,7 @@ export async function registerRoutes(
   }
 
   // ===== LOCAL-FIRST VOICE AND LIKENESS =====
-  app.post("/api/voice/clone", ownerMutationRateLimit, async (req, res) => {
-    if (!requireOwnerAction(req, res)) return;
+  app.post("/api/voice/clone", async (req, res) => {
     try {
       const request = mediaRenderPlanRequestSchema.parse(req.body);
       if (request.mediaType !== "voice_replication") {
@@ -1449,8 +1462,7 @@ export async function registerRoutes(
   });
 
   // ===== BUDDY SELF-TRAINING / BOOTCAMP =====
-  app.post("/api/buddy/train", ownerMutationRateLimit, async (req, res) => {
-    if (!requireOwnerAction(req, res)) return;
+  app.post("/api/buddy/train", async (req, res) => {
     try {
       const { topic, difficulty = "intermediate", format = "exercise" } = req.body ?? {};
       if (!topic) return res.status(400).json({ error: "Topic required" });
@@ -1465,7 +1477,17 @@ export async function registerRoutes(
         ],
         max_tokens: 1500,
       });
-      res.json({ topic, difficulty, format, content: result.choices[0]?.message?.content ?? "", generatedAt: new Date().toISOString() });
+      res.json({
+        topic,
+        difficulty,
+        format,
+        content: result.choices[0]?.message?.content ?? "",
+        training_state: "curriculum_draft",
+        weights_updated: false,
+        checkpoint_created: false,
+        evaluation_run: false,
+        generatedAt: new Date().toISOString(),
+      });
     } catch (e: any) {
       res.status(500).json({ error: e.message || "Training generation failed" });
     }
@@ -1797,8 +1819,13 @@ export async function registerRoutes(
   });
 
   // ===== REVOLUTIONARY: CODE EXECUTION ENGINE =====
-  app.post("/api/buddy/execute-code", ownerMutationRateLimit, async (req, res) => {
-    if (!requireOwnerAction(req, res)) return;
+  app.post("/api/buddy/execute-code", async (req, res) => {
+    if (process.env.NODE_ENV === "production") {
+      return res.status(503).json({
+        error: "In-process VM execution is disabled in production. Configure a governed external sandbox executor before enabling code execution.",
+        code: "sandbox_runtime_not_configured",
+      });
+    }
     const { code, language = "javascript" } = req.body ?? {};
     if (!code) return res.status(400).json({ error: "code required" });
     const start = Date.now();
@@ -1876,8 +1903,7 @@ export async function registerRoutes(
   });
 
   // ===== REVOLUTIONARY: AUTONOMOUS AGENT PIPELINE =====
-  app.post("/api/buddy/agent-run", ownerMutationRateLimit, async (req, res) => {
-    if (!requireOwnerAction(req, res)) return;
+  app.post("/api/buddy/agent-run", async (req, res) => {
     const { goal, context = "", maxSteps = 5 } = req.body ?? {};
     if (!goal) return res.status(400).json({ error: "goal required" });
     try {
@@ -1900,25 +1926,25 @@ export async function registerRoutes(
         const stepRes = await openai.chat.completions.create({
           model: "gpt-4o-mini",
           messages: [
-            { role: "system", content: "You are Buddy Bot executing one step of an autonomous plan. Execute completely. Show all code, calculations, or content needed. Be thorough and production-ready." },
+            { role: "system", content: "You are Buddy Bot drafting the proposed result for one plan step. Do not claim to execute tools, change files, or cause side effects. Return a reviewable draft and clearly state any assumptions." },
             { role: "user", content: `Goal: ${goal}\nStep ${step.id}: ${step.title}\n${step.description}\nExpected: ${step.expectedOutput}` },
           ],
           max_tokens: 1500,
         });
-        executedSteps.push({ id: step.id, title: step.title, result: stepRes.choices[0]?.message?.content ?? "", status: "completed" });
+        executedSteps.push({ id: step.id, title: step.title, result: stepRes.choices[0]?.message?.content ?? "", status: "drafted" });
       }
 
       // Phase 3: Synthesize final deliverable
       const synthRes = await openai.chat.completions.create({
         model: "gpt-4o-mini",
         messages: [
-          { role: "system", content: "You are Buddy Bot delivering the final result of an autonomous multi-step execution. Synthesize all steps into one complete, polished deliverable. Include all code, skip nothing. End with a SKILL CREATED entry." },
+          { role: "system", content: "You are Buddy Bot synthesizing a reviewable multi-step draft. Do not claim execution or side effects. State that the output is a proposal until an authorized executor verifies it." },
           { role: "user", content: `Goal: ${goal}\n\nCompleted steps:\n${executedSteps.map(s => `## Step ${s.id}: ${s.title}\n${s.result}`).join("\n\n")}` },
         ],
         max_tokens: 3000,
       });
 
-      res.json({ goal, plan: planData.plan, steps: executedSteps, finalDeliverable: synthRes.choices[0]?.message?.content ?? "", completedAt: new Date().toISOString() });
+      res.json({ goal, plan: planData.plan, steps: executedSteps, finalDeliverable: synthRes.choices[0]?.message?.content ?? "", executionMode: "model_simulation", sideEffectsPerformed: false, requiresApproval: true, completedAt: new Date().toISOString() });
     } catch (e: any) {
       res.status(500).json({ error: e.message });
     }
@@ -2024,8 +2050,7 @@ export async function registerRoutes(
   });
 
   // ===== REVOLUTIONARY: PR GENERATOR =====
-  app.post("/api/buddy/generate-pr", ownerMutationRateLimit, async (req, res) => {
-    if (!requireOwnerAction(req, res)) return;
+  app.post("/api/buddy/generate-pr", async (req, res) => {
     const { diff, repoContext = "", ticketId = "" } = req.body ?? {};
     if (!diff) return res.status(400).json({ error: "diff required" });
     const ck = cacheKey("generate-pr", diff, repoContext, ticketId);
@@ -2043,15 +2068,14 @@ export async function registerRoutes(
       });
       const pr = JSON.parse(result.choices[0]?.message?.content ?? "{}") as Record<string, unknown>;
       toCache(ck, pr);
-      res.json({ ...pr, generatedAt: new Date().toISOString() });
+      res.json({ ...pr, pullRequestCreated: false, generatedAt: new Date().toISOString() });
     } catch (e: any) {
       res.status(500).json({ error: e.message });
     }
   });
 
   // ===== REVOLUTIONARY: DEPLOY CONFIG GENERATOR =====
-  app.post("/api/buddy/deploy-config", ownerMutationRateLimit, async (req, res) => {
-    if (!requireOwnerAction(req, res)) return;
+  app.post("/api/buddy/deploy-config", async (req, res) => {
     const { projectDescription, techStack = [], platform = "all", port = 3000 } = req.body ?? {};
     if (!projectDescription) return res.status(400).json({ error: "projectDescription required" });
     const ck = cacheKey("deploy-config", projectDescription, techStack, platform, port);
@@ -2069,15 +2093,14 @@ export async function registerRoutes(
       });
       const config = JSON.parse(result.choices[0]?.message?.content ?? "{}") as Record<string, unknown>;
       toCache(ck, config);
-      res.json({ ...config, generatedAt: new Date().toISOString() });
+      res.json({ ...config, deploymentPerformed: false, generatedAt: new Date().toISOString() });
     } catch (e: any) {
       res.status(500).json({ error: e.message });
     }
   });
 
   // ===== REVOLUTIONARY: DEEP DEBUG ENGINE =====
-  app.post("/api/buddy/debug-deep", ownerMutationRateLimit, async (req, res) => {
-    if (!requireOwnerAction(req, res)) return;
+  app.post("/api/buddy/debug-deep", async (req, res) => {
     const { errorMessage, stackTrace = "", code = "", context = "" } = req.body ?? {};
     if (!errorMessage) return res.status(400).json({ error: "errorMessage required" });
     const ck = cacheKey("debug-deep", errorMessage, stackTrace, code);
@@ -2176,8 +2199,7 @@ export async function registerRoutes(
   });
 
   // ===== REVOLUTIONARY: CODE REFACTOR ENGINE =====
-  app.post("/api/buddy/refactor", ownerMutationRateLimit, async (req, res) => {
-    if (!requireOwnerAction(req, res)) return;
+  app.post("/api/buddy/refactor", async (req, res) => {
     const { code, language = "javascript", goals = ["readability", "performance", "types", "error-handling"] } = req.body ?? {};
     if (!code) return res.status(400).json({ error: "code required" });
     const ck = cacheKey("refactor", code, language, goals);
