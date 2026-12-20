@@ -1,7 +1,10 @@
 """CSV/JSON schema inference; never emits data row values."""
 
-import csv,io,json
+import csv
+import io
+import json
 from collections import Counter
+
 def kind(v):
     v=str(v).strip()
     if not v:return "null"
@@ -12,7 +15,7 @@ def kind(v):
     except ValueError:return "string"
 def column(name,values):
     counts=Counter(kind(v) for v in values); nonnull=sum(n for k,n in counts.items() if k!="null")
-    return {"name":name,"inferred_types":sorted(k for k,n in counts.items() if k!="null") or ["unknown"],"null_count":counts.get("null",0),"non_null_count":nonnull,"unique_count":len(set(v for v in values if str(v).strip()))}
+    return {"name":name,"inferred_types":sorted(k for k,n in counts.items() if k!="null") or ["unknown"],"null_count":counts.get("null",0),"non_null_count":nonnull,"unique_count":len({v for v in values if str(v).strip()})}
 def parse_csv(content):
     reader=csv.DictReader(io.StringIO(content));
     if not reader.fieldnames:raise ValueError("CSV header row required")
