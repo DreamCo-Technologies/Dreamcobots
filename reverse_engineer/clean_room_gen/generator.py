@@ -1,4 +1,5 @@
 """Original scaffold generator. Its only input is an abstract blueprint."""
+
 import json,re
 
 def build_generation_request(blueprint):
