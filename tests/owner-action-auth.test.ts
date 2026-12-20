@@ -164,6 +164,45 @@ test("private integration, governance, and repository APIs require owner guards"
   }
 });
 
+
+test("private GitHub and integration reads are owner-gated", () => {
+  const source = readFileSync(new URL("../server/routes.ts", import.meta.url), "utf8");
+  const routes = [
+    ["get", "/api/github/status", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/github/auto-sync", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/github/contents", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/github/classify", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/github/workflows", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/github/last-dashboard-run", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/github/pulls", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/github/repo-tree", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/platform-connections", "ownerReadRateLimit", "ownerReadMiddleware"],
+    ["get", "/api/plugins", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/bots/:botId/memory", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/stripe/subscription-status", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/council/proposals", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/harness/suites", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/governance/rules", "ownerReadRateLimit", "requireOwnerRead"],
+  ];
+  for (const [method, route, limiter, guard] of routes) {
+    const marker = \`app.\${method}("\${route}",\`;
+    const start = source.indexOf(marker);
+    assert.notEqual(start, -1, \`missing route \${route}\`);
+    const next = source.indexOf("\n  app.", start + marker.length);
+    const block = source.slice(start, next === -1 ? source.length : next);
+    assert.ok(block.includes(limiter), \`missing \${limiter} on \${route}\`);
+    assert.ok(block.includes(guard), \`missing \${guard} on \${route}\`);
+  }
+});
+
+test("anonymous telemetry and signup endpoints are explicitly rate-limited", () => {
+  const source = readFileSync(new URL("../server/routes.ts", import.meta.url), "utf8");
+  assert.ok(source.includes('app.post("/api/metrics", publicTelemetryRateLimit'));
+  assert.ok(source.includes('app.post("/api/errors", publicTelemetryRateLimit'));
+  assert.ok(source.includes('app.post("/api/signup-handoffs", publicSignupRateLimit'));
+  assert.ok(source.includes('app.get("/api/metrics/health", publicReadRateLimit'));
+});
+
 test("every GitHub write endpoint is owner-authenticated, origin-checked, and rate-limited", () => {
   const source = readFileSync(new URL("../server/routes.ts", import.meta.url), "utf8");
   const routes = [
