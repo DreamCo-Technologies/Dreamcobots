@@ -34,6 +34,12 @@ def test_aes_gcm_round_trip_hides_private_payload():
     assert codec.open(envelope, LOCATION_CONTEXT) == payload
 
 
+def test_legacy_unbound_v1_envelopes_are_rejected():
+    codec = AeadPrivateDataCodec({"key-2026": OLD_KEY}, "key-2026")
+    with pytest.raises(PrivateDataCryptoError, match="Unsupported private-data envelope version"):
+        codec.open("enc:v1:key-2026:AAAA", LOCATION_CONTEXT)
+
+
 def test_aes_gcm_binds_ciphertext_to_tenant_and_record_identity():
     codec = AeadPrivateDataCodec({"key-2026": OLD_KEY}, "key-2026")
     envelope = codec.seal({"lat": 42.0, "lon": -89.0}, LOCATION_CONTEXT)
