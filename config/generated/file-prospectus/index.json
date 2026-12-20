@@ -14,12 +14,12 @@
   "tests",
   "readiness"
  ],
- "files": 7234,
+ "files": 7743,
  "purpose_sources": {
-  "auto-summary": 1522,
-  "docstring": 1123,
-  "header": 4287,
-  "readme": 302
+  "auto-summary": 1654,
+  "docstring": 1297,
+  "header": 4480,
+  "readme": 312
  },
  "shards": [
   {
@@ -40,7 +40,7 @@
   {
    "name": "artifacts",
    "url": "artifacts.json",
-   "files": 2
+   "files": 4
   },
   {
    "name": "attached_assets",
@@ -70,12 +70,12 @@
   {
    "name": "buddy",
    "url": "buddy.json",
-   "files": 418
+   "files": 511
   },
   {
    "name": "buddy_os",
    "url": "buddy_os.json",
-   "files": 146
+   "files": 151
   },
   {
    "name": "businesses",
@@ -100,17 +100,17 @@
   {
    "name": "command-center",
    "url": "command-center.json",
-   "files": 16
+   "files": 17
   },
   {
    "name": "config",
    "url": "config.json",
-   "files": 663
+   "files": 687
   },
   {
    "name": "contracts",
    "url": "contracts.json",
-   "files": 8
+   "files": 12
   },
   {
    "name": "core",
@@ -125,7 +125,7 @@
   {
    "name": "data",
    "url": "data.json",
-   "files": 123
+   "files": 125
   },
   {
    "name": "database",
@@ -145,7 +145,7 @@
   {
    "name": "docs",
    "url": "docs.json",
-   "files": 508
+   "files": 604
   },
   {
    "name": "dreamco",
@@ -155,7 +155,7 @@
   {
    "name": "dreamco_platform",
    "url": "dreamco_platform.json",
-   "files": 31
+   "files": 32
   },
   {
    "name": "eval",
@@ -170,7 +170,7 @@
   {
    "name": "evidence",
    "url": "evidence.json",
-   "files": 16
+   "files": 18
   },
   {
    "name": "examples",
@@ -195,7 +195,7 @@
   {
    "name": "github",
    "url": "github.json",
-   "files": 315
+   "files": 346
   },
   {
    "name": "governance",
@@ -230,12 +230,12 @@
   {
    "name": "media_studio",
    "url": "media_studio.json",
-   "files": 60
+   "files": 71
   },
   {
    "name": "migrations",
    "url": "migrations.json",
-   "files": 11
+   "files": 14
   },
   {
    "name": "models",
@@ -250,7 +250,7 @@
   {
    "name": "money_os",
    "url": "money_os.json",
-   "files": 16
+   "files": 17
   },
   {
    "name": "original-bots",
@@ -270,7 +270,7 @@
   {
    "name": "reports",
    "url": "reports.json",
-   "files": 121
+   "files": 130
   },
   {
    "name": "requirements",
@@ -285,7 +285,7 @@
   {
    "name": "root",
    "url": "root.json",
-   "files": 106
+   "files": 112
   },
   {
    "name": "runtime",
@@ -295,7 +295,7 @@
   {
    "name": "schemas",
    "url": "schemas.json",
-   "files": 29
+   "files": 38
   },
   {
    "name": "script",
@@ -305,12 +305,12 @@
   {
    "name": "scripts",
    "url": "scripts.json",
-   "files": 38
+   "files": 72
   },
   {
    "name": "server",
    "url": "server.json",
-   "files": 81
+   "files": 84
   },
   {
    "name": "settings",
@@ -350,12 +350,17 @@
   {
    "name": "tests",
    "url": "tests.json",
-   "files": 821
+   "files": 950
   },
   {
    "name": "tools",
    "url": "tools.json",
-   "files": 463
+   "files": 487
+  },
+  {
+   "name": "training_college",
+   "url": "training_college.json",
+   "files": 10
   },
   {
    "name": "videos",
@@ -370,7 +375,7 @@
   {
    "name": "website",
    "url": "website.json",
-   "files": 685
+   "files": 694
   }
  ],
  "enums": {
@@ -406,7 +411,9 @@
    "manifest/requirements-qlora.txt",
    "manifest/requirements-reverse-engineer.txt",
    "manifest/requirements-tools.txt",
+   "manifest/requirements-training-college.txt",
    "manifest/requirements-vibe-studio.txt",
+   "manifest/requirements-world-hub.txt",
    "manifest/requirements.md",
    "manifest/requirements.txt",
    "manifest/tsconfig.json",
@@ -1681,6 +1688,7 @@
    "stages",
    "study_plans",
    "team",
+   "training_college",
    "videos"
   ],
   "owner_source": [
