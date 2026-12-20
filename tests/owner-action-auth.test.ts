@@ -2,7 +2,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { ownerActionAuthorized } from "../server/owner-action-auth.ts";
+import { isOwnerEmail, ownerActionAuthorized } from "../server/owner-action-auth.ts";
+
+test("configured owner email matching is normalized and fails closed", () => {
+  assert.equal(isOwnerEmail("Owner@Example.com", " owner@example.com "), true);
+  assert.equal(isOwnerEmail("other@example.com", "owner@example.com"), false);
+  assert.equal(isOwnerEmail(undefined, "owner@example.com"), false);
+  assert.equal(isOwnerEmail("owner@example.com", undefined), false);
+});
 
 test("owner action authorization fails closed and compares Bearer tokens", () => {
   const previous = process.env.OWNER_ACTION_TOKEN;
