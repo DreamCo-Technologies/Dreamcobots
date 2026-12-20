@@ -1,12 +1,13 @@
 """High-level permissioned orchestration."""
 
 from .intake.router import route_artifact
-from .policy_gate import PolicyGate
+from .parsers.api import parse_har, parse_openapi_json
 from .parsers.code import parse_python
+from .parsers.data import parse_csv, parse_json_data
 from .parsers.treesitter import parse_tree_sitter
-from .parsers.api import parse_har,parse_openapi_json
-from .parsers.data import parse_csv,parse_json_data
+from .policy_gate import PolicyGate
 from .spec_builder.builder import build_blueprint
+
 
 def analyze(filename,content,permission,system_name,purpose=""):
     gate=PolicyGate().authorize_and_scrub(content,permission)
