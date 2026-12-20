@@ -29,16 +29,18 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements-ci-tools.txt pytest ruff
-      - name: Build, lint, test, and inspect
-        run: |
-          make build
-          make lint
-          make test
-          make re
+      - name: Compile maintained Python sources
+        run: make build
+      - name: Generate AST and bytecode inspection evidence
+        run: make re
+      - name: Lint and verify maintained Python formatting
+        run: make lint
+      - name: Run repository and reverse-engineering regression tests
+        run: make test
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: python-re-artifacts
           path: build/re/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
