@@ -2,6 +2,7 @@
 
 import hashlib
 
+
 def build_blueprint(parsed,system_name,purpose=""):
     facts=parsed["facts"]; typ=parsed["artifact_type"]; inputs=[]; outputs=[]; transitions=[]; rules=[]; edges=list(parsed.get("warnings",[])); deps=facts.get("dependencies",[])
     if typ=="code":
