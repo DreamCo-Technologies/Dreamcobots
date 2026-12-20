@@ -6,7 +6,7 @@ export type CheckoutProduct = {
 
 export type CheckoutPrice = {
   active?: boolean;
-  recurring?: unknown;
+  recurring?: { interval?: string } | null;
   unit_amount?: number | null;
   product?: CheckoutProduct | string | null;
 };
@@ -19,7 +19,7 @@ export function isEligibleSubscriptionPrice(
   const tier = product?.metadata?.tier;
   return (
     price.active === true &&
-    Boolean(price.recurring) &&
+    (price.recurring?.interval === "month" || price.recurring?.interval === "year") &&
     Number.isInteger(price.unit_amount) &&
     Number(price.unit_amount) > 0 &&
     product?.active === true &&
