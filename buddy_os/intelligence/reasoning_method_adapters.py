@@ -195,7 +195,7 @@ class SelfConsistencyAdapter:
         ranked = counts.most_common()
         if len(ranked) > 1 and ranked[0][1] == ranked[1][1]:
             return MethodResult(
-                self.name, None, "", self.samples, 0, False,
+                self.name, None, "", self.samples, 0, None,
                 "unresolved_tie", tuple(answers),
             )
         winner = ranked[0][0]
