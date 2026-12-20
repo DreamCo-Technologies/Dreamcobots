@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.division_reconciliation_policy.v2",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "canonical_division_source": "shared/division-production-contract.ts",
   "core_division_count": 45,
   "total_domain_division_count": 55,
@@ -56,6 +56,14 @@
       "proposed_collaborator_masterbot_id": 28
     }
   },
+  "portfolio_adjacent": {
+    "Dream3D": {
+      "portfolio": "App_bots/Dream3D.json",
+      "status": "adjacent_not_promoted",
+      "related_domain": "GameTitan",
+      "rule": "Keep portfolio; collaborate with GameTitan/DreamArts/DreamCodeLab. Promote to supplemental domain only by explicit owner decision."
+    }
+  },
   "platform_masterbots": {
     "first_id": 46,
     "last_id": 65,
@@ -99,6 +107,7 @@
     "All 55 divisions inherit the same ten discover-to-improve operating stages.",
     "The ten related MasterBot links are proposed collaborators only and require owner review.",
     "MasterBots 46-65 remain shared platform specialists available across all 55 divisions.",
+    "Dream3D remains portfolio-adjacent under GameTitan until explicitly promoted.",
     "Structural inclusion is not evidence of live integrations, training, benchmark mastery, or production readiness."
   ]
 }
