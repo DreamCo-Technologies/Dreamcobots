@@ -50,7 +50,7 @@ def test_taxonomy_rejects_unsupported_tier_and_negative_budget():
 
 
 def test_taxonomy_rejects_duplicate_names():
-    broken = (replace(TACTICS[1], name=TACTICS[0].name),) + TACTICS[1:]
+    broken = TACTICS[:1] + (replace(TACTICS[1], name=TACTICS[0].name),) + TACTICS[2:]
     with pytest.raises(ValueError, match="names must be unique"):
         validate_taxonomy(broken)
 
