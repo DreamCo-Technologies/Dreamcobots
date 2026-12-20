@@ -8,6 +8,7 @@ try {
   process.env.OWNER_BILLING_TOKEN = "owner-secret";
   assert.equal(billingOwnerAuthorized({ header: () => undefined }), false);
   assert.equal(billingOwnerAuthorized({ header: () => "Bearer wrong-secret" }), false);
+  assert.equal(billingOwnerAuthorized({ header: () => "owner-secret" }), false);
   assert.equal(billingOwnerAuthorized({ header: () => "Bearer owner-secret" }), true);
   process.env.OWNER_BILLING_TOKEN = "é";
   assert.equal(billingOwnerAuthorized({ header: () => "Bearer x" }), false);
