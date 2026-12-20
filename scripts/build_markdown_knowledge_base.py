@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Rebuild the governed Markdown knowledge-base catalog and category indexes."""
+
 from __future__ import annotations
 
 import argparse
@@ -21,16 +22,25 @@ FENCE = BT * 3
 
 
 def git(root: Path, *args: str) -> str:
-    result = subprocess.run(["git", *args], cwd=root, text=True, capture_output=True, check=False)
+    result = subprocess.run(
+        ["git", *args], cwd=root, text=True, capture_output=True, check=False
+    )
     if result.returncode:
         raise RuntimeError(f"git {' '.join(args)} failed: {result.stderr.strip()}")
     return result.stdout.strip()
 
 
 def read_tree(root: Path, commit: str) -> tuple[dict[str, dict[str, Any]], int]:
-    raw = subprocess.run(["git", "ls-tree", "-r", "-l", "-z", commit], cwd=root, capture_output=True, check=False)
+    raw = subprocess.run(
+        ["git", "ls-tree", "-r", "-l", "-z", commit],
+        cwd=root,
+        capture_output=True,
+        check=False,
+    )
     if raw.returncode:
-        raise RuntimeError(f"git ls-tree failed: {raw.stderr.decode('utf-8', 'replace')}")
+        raise RuntimeError(
+            f"git ls-tree failed: {raw.stderr.decode('utf-8', 'replace')}"
+        )
     blobs: dict[str, dict[str, Any]] = {}
     for entry in raw.stdout.split(b"\0"):
         if not entry:
@@ -45,9 +55,13 @@ def read_tree(root: Path, commit: str) -> tuple[dict[str, dict[str, Any]], int]:
 
 
 def read_index(root: Path) -> dict[str, str]:
-    raw = subprocess.run(["git", "ls-files", "-s", "-z"], cwd=root, capture_output=True, check=False)
+    raw = subprocess.run(
+        ["git", "ls-files", "-s", "-z"], cwd=root, capture_output=True, check=False
+    )
     if raw.returncode:
-        raise RuntimeError(f"git ls-files failed: {raw.stderr.decode('utf-8', 'replace')}")
+        raise RuntimeError(
+            f"git ls-files failed: {raw.stderr.decode('utf-8', 'replace')}"
+        )
     entries: dict[str, str] = {}
     for entry in raw.stdout.split(b"\0"):
         if not entry:
@@ -65,14 +79,35 @@ def classify_new_document(path: str) -> tuple[str, str, str, list[str]]:
     lower = path.lower()
     if lower.startswith("reports/"):
         category, artifact_type, lifecycle = "reports-evidence", "report", "report"
-    elif any(token in lower for token in ("onet", "training", "bootcamp", "curriculum", "course", "study")):
-        category, artifact_type, lifecycle = "training-education", "implementation-guide", "learn"
-    elif any(token in lower for token in ("workflow", "github_actions", "github-actions", "triage", "concurrency", "ci-")):
+    elif any(
+        token in lower
+        for token in ("onet", "training", "bootcamp", "curriculum", "course", "study")
+    ):
+        category, artifact_type, lifecycle = (
+            "training-education",
+            "implementation-guide",
+            "learn",
+        )
+    elif any(
+        token in lower
+        for token in (
+            "workflow",
+            "github_actions",
+            "github-actions",
+            "triage",
+            "concurrency",
+            "ci-",
+        )
+    ):
         category = "infrastructure-devops"
         artifact_type = "policy" if "policy" in lower else "runbook"
         lifecycle = "govern" if "policy" in lower else "operate"
     else:
-        category, artifact_type, lifecycle = "other-review", "reference-document", "reference"
+        category, artifact_type, lifecycle = (
+            "other-review",
+            "reference-document",
+            "reference",
+        )
     tags = []
     for token in re.findall(r"[a-z0-9]+", lower):
         if token not in {"docs", "reports", "buddy", "md", "mdx"} and token not in tags:
@@ -80,14 +115,22 @@ def classify_new_document(path: str) -> tuple[str, str, str, list[str]]:
     return category, artifact_type, lifecycle, tags[:10]
 
 
-def build_catalog(existing: dict[str, Any], source_entries: dict[str, dict[str, Any]],
-                  source_commit: str, source_tree_sha: str, generated_at: str) -> dict[str, Any]:
+def build_catalog(
+    existing: dict[str, Any],
+    source_entries: dict[str, dict[str, Any]],
+    source_commit: str,
+    source_tree_sha: str,
+    generated_at: str,
+) -> dict[str, Any]:
     categories = [dict(category) for category in existing.get("categories", [])]
     category_by_key = {category["key"]: category for category in categories}
     old_documents = {item["path"]: item for item in existing.get("documents", [])}
     removed = sorted(set(old_documents) - set(source_entries))
     if removed:
-        raise ValueError("source documents disappeared; review removals before regenerating: " + ", ".join(removed[:10]))
+        raise ValueError(
+            "source documents disappeared; review removals before regenerating: "
+            + ", ".join(removed[:10])
+        )
     documents = []
     for path in sorted(source_entries):
         metadata = source_entries[path]
@@ -100,9 +143,6 @@ def build_catalog(existing: dict[str, Any], source_entries: dict[str, dict[str, 
             if category not in category_by_key:
                 category = "other-review"
             document = {
-                "path": path, "category": category, "artifact_type": artifact_type,
-                "documentation_lifecycle_intent": lifecycle, "evidence_status": "not_assessed",
-                "classification_method": CLASSIFICATION_METHOD, "source_blob_sha": metadata["sha"],
                 "size_bytes": metadata["size_bytes"], "tags": tags,
             }
         if document.get("evidence_status") != "not_assessed":
