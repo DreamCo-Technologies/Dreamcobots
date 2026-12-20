@@ -30,12 +30,12 @@ test("every GitHub write endpoint is owner-authenticated, origin-checked, and ra
     "/api/github/trigger-workflow",
   ];
   for (const route of routes) {
-    const pattern = "app\\.post\\(\\\"" + route + "\\\"[\\s\\S]*?\\n  \\\\}\\\\);";
+    const pattern = "app\\.post\\(\"" + route + "\"[\\s\\S]*?\\n  \\}\\);";
     const match = source.match(new RegExp(pattern));
-    assert.ok(match, `missing route ${route}`);
+    assert.ok(match, \`missing route \${route}\`);
     assert.match(match[0], /ownerActionRateLimit/);
-    assert.match(match[0], /requireOwnerAction\\(req, res\\)/);
+    assert.match(match[0], /requireOwnerAction\(req, res\)/);
   }
   assert.match(source, /Only the read-only DreamCo Live Dashboard workflow is allowed/);
-  assert.match(source, /inputs: \\{ module: request\\.module \\}/);
+  assert.match(source, /inputs: \{ module: request\.module \}/);
 });
