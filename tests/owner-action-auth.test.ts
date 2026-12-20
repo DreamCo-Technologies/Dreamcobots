@@ -37,6 +37,76 @@ test("owner action authorization fails closed and compares Bearer tokens", () =>
   }
 });
 
+
+test("sensitive data and execution routes have explicit owner guards", () => {
+  const source = readFileSync(new URL("../server/routes.ts", import.meta.url), "utf8");
+  const routes = [
+    ["post", "/api/voice/clone", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["post", "/api/fleet/runtime/:slug/execute", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["post", "/api/batch/process", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["post", "/api/code/run", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["get", "/api/kill-switch", "ownerReadRateLimit", "requireOwnerRead"],
+    ["post", "/api/kill-switch", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["post", "/api/plugins/:id/install", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["post", "/api/plugins/:id/uninstall", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["delete", "/api/plugins/:id", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["post", "/api/tasks/restart-all", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["post", "/api/tasks/restart-failed", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["post", "/api/tasks/:id/restart", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["post", "/api/bot-builder/generate", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["post", "/api/bot-builder/save", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["get", "/api/financials", "ownerReadRateLimit", "requireOwnerRead"],
+    ["post", "/api/financials", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["get", "/api/alerts", "ownerReadRateLimit", "requireOwnerRead"],
+    ["post", "/api/alerts", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["put", "/api/alerts/:id/toggle", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["get", "/api/deals", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/deals/kpis", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/deals/:id", "ownerReadRateLimit", "requireOwnerRead"],
+    ["post", "/api/deals", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["delete", "/api/deals/:id", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["get", "/api/interactions", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/errors", "ownerReadRateLimit", "requireOwnerRead"],
+    ["put", "/api/errors/:id/resolve", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["get", "/api/debug/overview", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/debug/events", "ownerReadRateLimit", "requireOwnerRead"],
+    ["post", "/api/debug/events", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["patch", "/api/debug/events/:id/resolve", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["get", "/api/debug/auto-fixes", "ownerReadRateLimit", "requireOwnerRead"],
+    ["post", "/api/debug/auto-fixes", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["patch", "/api/debug/auto-fixes/:id/apply", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["patch", "/api/debug/auto-fixes/:id/reject", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["get", "/api/debug/revenue-leaks", "ownerReadRateLimit", "requireOwnerRead"],
+    ["post", "/api/debug/revenue-leaks", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["patch", "/api/debug/revenue-leaks/:id/resolve", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["get", "/api/debug/security-scans", "ownerReadRateLimit", "requireOwnerRead"],
+    ["post", "/api/debug/security-scans", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["patch", "/api/debug/security-scans/:id/remediate", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["post", "/api/debug/seed", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["get", "/api/formulas", "ownerReadRateLimit", "requireOwnerRead"],
+    ["post", "/api/formulas", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["patch", "/api/formulas/:id", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["delete", "/api/formulas/:id", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["get", "/api/bots/:id", "ownerReadRateLimit", "requireOwnerRead"],
+    ["patch", "/api/bots/:id/controls", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["get", "/api/snapshots", "ownerReadRateLimit", "requireOwnerRead"],
+    ["post", "/api/snapshots", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["delete", "/api/snapshots/:id", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["get", "/api/costs", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/costs/summary", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/metrics/bot/:botId", "ownerReadRateLimit", "requireOwnerRead"],
+  ];
+  for (const [method, path, limiter, guard] of routes) {
+    const marker = `app.${method}("${path}",`;
+    const start = source.indexOf(marker);
+    assert.notEqual(start, -1, `missing route ${method.toUpperCase()} ${path}`);
+    const next = source.indexOf("\\n  app.", start + marker.length);
+    const block = source.slice(start, next === -1 ? source.length : next);
+    assert.ok(block.includes(limiter), `missing ${limiter} on ${path}`);
+    assert.ok(block.includes(`${guard}(req, res)`), `missing ${guard} on ${path}`);
+  }
+});
+
 test("every GitHub write endpoint is owner-authenticated, origin-checked, and rate-limited", () => {
   const source = readFileSync(new URL("../server/routes.ts", import.meta.url), "utf8");
   const routes = [
