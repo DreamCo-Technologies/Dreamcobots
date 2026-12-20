@@ -31,6 +31,8 @@ test("owner action authorization fails closed and compares Bearer tokens", () =>
     assert.equal(ownerActionAuthorized({ header: () => "Bearer wrong-secret" }), false);
     assert.equal(ownerActionAuthorized({ header: () => "owner-action-secret" }), false);
     assert.equal(ownerActionAuthorized({ header: () => "Bearer owner-action-secret" }), true);
+    process.env.OWNER_ACTION_TOKEN = "é";
+    assert.equal(ownerActionAuthorized({ header: () => "Bearer x" }), false);
   } finally {
     if (previous === undefined) delete process.env.OWNER_ACTION_TOKEN;
     else process.env.OWNER_ACTION_TOKEN = previous;
