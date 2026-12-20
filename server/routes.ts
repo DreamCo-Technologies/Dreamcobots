@@ -546,7 +546,7 @@ export async function registerRoutes(
   });
   const ownerCredentialAuthorized = (req: Request): boolean => {
     const identity = getAuthenticatedOAuthIdentity(req);
-    return isOwnerEmail(identity?.email, process.env.OWNER_EMAIL) || ownerActionAuthorized(req);
+    return isOwnerEmail(identity?.email, process.env.OWNER_EMAIL) || ownerActionAuthorized(req) || billingOwnerAuthorized(req);
   };
   const requireOwnerRead = (req: Request, res: Response): boolean => {
     if (!ownerCredentialAuthorized(req)) {
@@ -558,7 +558,8 @@ export async function registerRoutes(
   const requireOwnerAction = (req: Request, res: Response): boolean => {
     if (!requireOwnerRead(req, res)) return false;
     const origin = req.get("origin");
-    if (origin ? !isSameOriginRequest(req) : !ownerActionAuthorized(req)) {
+    const serviceTokenAuthorized = ownerActionAuthorized(req) || billingOwnerAuthorized(req);
+    if (origin ? !isSameOriginRequest(req) : !serviceTokenAuthorized) {
       res.status(403).json({ error: "Same-origin owner session or owner service token required." });
       return false;
     }
@@ -4488,11 +4489,9 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/stripe/restore-subscription", async (req, res) => {
+  app.post("/api/stripe/restore-subscription", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
-      if (!billingOwnerAuthorized(req)) {
-        return res.status(401).json({ error: "Owner billing token required" });
-      }
       const { email } = req.body;
       if (!email || typeof email !== "string" || !email.includes("@")) {
         return res.status(400).json({ error: "A valid email address is required" });
@@ -4562,10 +4561,27 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/stripe/portal", async (req, res) => {
+  app.post("/api/stripe/portal", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
-      if (!billingOwnerAuthorized(req)) {
-        return res.status(401).json({ error: "Owner billing token required" });
+      let publicOrigin: string;
+      try {
+        const configured = new URL(process.env.PUBLIC_APP_URL ?? "");
+        if (
+          configured.protocol !== "https:" ||
+          !configured.host ||
+          configured.pathname !== "/" ||
+          configured.search ||
+          configured.hash ||
+          configured.username ||
+          configured.password
+        ) throw new Error("invalid public origin");
+        publicOrigin = configured.origin;
+      } catch {
+        return res.status(503).json({
+          error: "Billing portal is unavailable until PUBLIC_APP_URL is configured as the canonical HTTPS origin.",
+          code: "public_app_url_not_configured",
+        });
       }
       let customerId: string | null = null;
 
@@ -4581,11 +4597,9 @@ export async function registerRoutes(
       }
 
       const stripe = await getUncachableStripeClient();
-      const baseUrl = `${req.protocol}://${req.get("host")}`;
-
       const session = await stripe.billingPortal.sessions.create({
         customer: customerId,
-        return_url: `${baseUrl}/pricing`,
+        return_url: `${publicOrigin}/pricing`,
       });
 
       res.json({ url: session.url });
