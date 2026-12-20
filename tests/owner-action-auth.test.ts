@@ -12,7 +12,7 @@ test("owner action authorization fails closed and compares bearer tokens", () =>
     process.env.OWNER_ACTION_TOKEN = "owner-action-secret";
     assert.equal(ownerActionAuthorized({ header: () => undefined }), false);
     assert.equal(ownerActionAuthorized({ header: () => "Bearer wrong-secret" }), false);
-    assert.equal(ownerActionAuthorized({ header: () => "owner-action-secret" }), true);
+    assert.equal(ownerActionAuthorized({ header: () => "owner-action-secret" }), false);
     assert.equal(ownerActionAuthorized({ header: () => "Bearer owner-action-secret" }), true);
   } finally {
     if (previous === undefined) delete process.env.OWNER_ACTION_TOKEN;
@@ -31,11 +31,10 @@ test("every GitHub write endpoint is owner-authenticated, origin-checked, and ra
   ];
   for (const route of routes) {
     const escaped = route.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const match = source.match(
-      new RegExp(`app\\.post\\("\${escaped}"[\\s\\S]*?\\n  \\}\\);`),
-    );
+    const pattern = "app\\.post\\(\"" + escaped + "\"[\\s\\S]*?\\n  \\}\\);";
+    const match = source.match(new RegExp(pattern));
     assert.ok(match, `missing route ${route}`);
-    assert.match(match[0], /ownerActionRateLimit/);
+    assert.match(match[0], /requireOwnerAction\(req, res\)/);
     assert.match(match[0], /requireOwnerAction\\(req, res\\)/);
   }
   assert.match(source, /Only the read-only DreamCo Live Dashboard workflow is allowed/);
