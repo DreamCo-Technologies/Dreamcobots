@@ -140,6 +140,11 @@ class PlanAndSolveAdapter:
             max_output_tokens=min(96, budget.max_output_tokens),
             temperature=0.0,
         )
+        _checked_response(
+            plan, method=self.name, budget=ReasoningBudget(
+                min(96, budget.max_output_tokens), budget.rationale_token_budget, 1
+            ), tokenizer=tokenizer, calls=1,
+        )
         if not plan.answer.strip():
             raise ValueError("planner returned an empty plan")
         response = backend.generate(
@@ -217,12 +222,21 @@ class SelfRefineAdapter:
             prompt, instruction="Produce a candidate answer. Keep it concise.",
             max_output_tokens=budget.max_output_tokens, temperature=0.0,
         )
+        _checked_response(
+            draft, method=self.name, budget=budget,
+            tokenizer=tokenizer, calls=1,
+        )
         critique = backend.generate(
             prompt + "\n\nCandidate answer:\n" + draft.answer,
             instruction="Critique the candidate for factual, logical, and "
             "instruction-following errors. Return actionable defects only.",
             max_output_tokens=min(96, budget.max_output_tokens),
             temperature=0.0,
+        )
+        _checked_response(
+            critique, method=self.name, budget=ReasoningBudget(
+                min(96, budget.max_output_tokens), budget.rationale_token_budget, 1
+            ), tokenizer=tokenizer, calls=2,
         )
         revised = backend.generate(
             prompt + "\n\nCandidate:\n" + draft.answer
