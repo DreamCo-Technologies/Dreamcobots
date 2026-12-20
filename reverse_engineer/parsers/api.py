@@ -1,26 +1,149 @@
-"""OpenAPI JSON and HAR metadata parsers."""
+"""OpenAPI JSON/YAML and HAR metadata parsers."""
 
 import json
 from urllib.parse import urlsplit
 
 
 def parse_openapi_json(content):
-    doc=json.loads(content)
-    if not isinstance(doc,dict) or not (doc.get("openapi") or doc.get("swagger")): raise ValueError("Not an OpenAPI JSON document")
-    endpoints=[]
-    for path,item in (doc.get("paths") or {}).items():
-        if not isinstance(item,dict): continue
-        for method,op in item.items():
-            if method.lower() not in {"get","post","put","patch","delete","options","head","trace"} or not isinstance(op,dict): continue
-            endpoints.append({"path":path,"method":method.upper(),"operation_id":op.get("operationId"),"parameters":[{"name":p.get("name"),"in":p.get("in"),"required":bool(p.get("required"))} for p in op.get("parameters",[]) if isinstance(p,dict)],"request_body_present":"requestBody" in op,"response_codes":sorted((op.get("responses") or {}).keys())})
-    return {"artifact_type":"api","facts":{"format":"openapi","version":doc.get("openapi") or doc.get("swagger"),"title":(doc.get("info") or {}).get("title","Untitled API"),"endpoints":endpoints,"source_text_retained":False},"warnings":[]}
+    doc = json.loads(content)
+    if not isinstance(doc, dict) or not (doc.get("openapi") or doc.get("swagger")):
+        raise ValueError("Not an OpenAPI JSON document")
+    info = doc.get("info") or {}
+    paths = doc.get("paths") or {}
+    if not isinstance(info, dict) or not isinstance(paths, dict):
+        raise ValueError("OpenAPI info and paths must be mappings")
+
+    endpoints = []
+    for path, item in paths.items():
+        if not isinstance(path, str) or not isinstance(item, dict):
+            continue
+        for method, operation in item.items():
+            if (
+                not isinstance(method, str)
+                or method.lower()
+                not in {"get", "post", "put", "patch", "delete", "options", "head", "trace"}
+                or not isinstance(operation, dict)
+            ):
+                continue
+            parameters = operation.get("parameters") or []
+            responses = operation.get("responses") or {}
+            if not isinstance(parameters, list) or not isinstance(responses, dict):
+                raise ValueError(f"Invalid OpenAPI operation metadata for {method.upper()} {path}")
+            endpoints.append(
+                {
+                    "path": path,
+                    "method": method.upper(),
+                    "operation_id": operation.get("operationId"),
+                    "parameters": [
+                        {
+                            "name": parameter.get("name"),
+                            "in": parameter.get("in"),
+                            "required": bool(parameter.get("required")),
+                        }
+                        for parameter in parameters
+                        if isinstance(parameter, dict)
+                    ],
+                    "request_body_present": "requestBody" in operation,
+                    "response_codes": sorted(responses),
+                }
+            )
+    return {
+        "artifact_type": "api",
+        "facts": {
+            "format": "openapi",
+            "version": doc.get("openapi") or doc.get("swagger"),
+            "title": info.get("title", "Untitled API"),
+            "endpoints": endpoints,
+            "source_text_retained": False,
+        },
+        "warnings": [],
+    }
+
+
+def parse_openapi_yaml(content):
+    """Parse OpenAPI YAML with SafeLoader and reject duplicate/non-string keys."""
+    try:
+        import yaml
+    except ImportError as exc:
+        raise RuntimeError(
+            "Install requirements-reverse-engineer.txt to enable OpenAPI YAML parsing."
+        ) from exc
+
+    class UniqueKeySafeLoader(yaml.SafeLoader):
+        pass
+
+    def construct_unique_mapping(loader, node, deep=False):
+        mapping = {}
+        for key_node, value_node in node.value:
+            key = loader.construct_object(key_node, deep=deep)
+            if not isinstance(key, str):
+                raise ValueError("OpenAPI YAML mapping keys must be strings")
+            if key in mapping:
+                raise ValueError(f"Duplicate OpenAPI YAML mapping key: {key!r}")
+            mapping[key] = loader.construct_object(value_node, deep=deep)
+        return mapping
+
+    UniqueKeySafeLoader.add_constructor(
+        yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,
+        construct_unique_mapping,
+    )
+    try:
+        document = yaml.load(content, Loader=UniqueKeySafeLoader)
+        normalized = json.dumps(document, allow_nan=False)
+    except (yaml.YAMLError, TypeError, ValueError) as exc:
+        raise ValueError(f"Invalid or unsafe OpenAPI YAML: {exc}") from exc
+    return parse_openapi_json(normalized)
+
+
 def parse_har(content):
-    doc=json.loads(content); grouped={}
-    for entry in doc.get("log",{}).get("entries",[]):
-        req=entry.get("request") or {}; resp=entry.get("response") or {}; u=urlsplit(req.get("url",""))
-        key=(req.get("method","GET").upper(),u.scheme,u.netloc,u.path)
-        row=grouped.setdefault(key,{"method":key[0],"scheme":key[1],"host":key[2],"path":key[3],"status_codes":set(),"observations":0})
-        row["status_codes"].add(resp.get("status")); row["observations"]+=1
-    endpoints=[]
-    for row in grouped.values(): row["status_codes"]=sorted(x for x in row["status_codes"] if isinstance(x,int)); endpoints.append(row)
-    return {"artifact_type":"api","facts":{"format":"har","endpoints":endpoints,"source_text_retained":False},"warnings":["HAR headers, cookies, query values, request bodies and response bodies are discarded."]}
+    document = json.loads(content)
+    if not isinstance(document, dict):
+        raise ValueError("HAR document must be an object")
+    log = document.get("log") or {}
+    if not isinstance(log, dict):
+        raise ValueError("HAR log must be an object")
+    entries = log.get("entries") or []
+    if not isinstance(entries, list):
+        raise ValueError("HAR log entries must be a list")
+
+    grouped = {}
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        request = entry.get("request") or {}
+        response = entry.get("response") or {}
+        if not isinstance(request, dict) or not isinstance(response, dict):
+            continue
+        url = urlsplit(request.get("url", ""))
+        key = (request.get("method", "GET").upper(), url.scheme, url.netloc, url.path)
+        row = grouped.setdefault(
+            key,
+            {
+                "method": key[0],
+                "scheme": key[1],
+                "host": key[2],
+                "path": key[3],
+                "status_codes": set(),
+                "observations": 0,
+            },
+        )
+        row["status_codes"].add(response.get("status"))
+        row["observations"] += 1
+
+    endpoints = []
+    for row in grouped.values():
+        row["status_codes"] = sorted(
+            status for status in row["status_codes"] if isinstance(status, int)
+        )
+        endpoints.append(row)
+    return {
+        "artifact_type": "api",
+        "facts": {
+            "format": "har",
+            "endpoints": endpoints,
+            "source_text_retained": False,
+        },
+        "warnings": [
+            "HAR headers, cookies, query values, request bodies and response bodies are discarded."
+        ],
+    }
