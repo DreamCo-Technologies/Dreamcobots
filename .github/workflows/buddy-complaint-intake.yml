@@ -31,6 +31,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install pinned test dependency for complaint regression suite
+        run: python -m pip install --disable-pip-version-check "pytest==8.4.2"
       - name: Fetch all open issues as untrusted data
         env:
           GH_TOKEN: ${{ github.token }}
