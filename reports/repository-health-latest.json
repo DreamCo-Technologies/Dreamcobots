@@ -1,9 +1,9 @@
 {
   "schema": "dreamco.repository_health_audit.v1",
-  "generated_at": "2026-12-20T08:23:28.215765+00:00",
+  "generated_at": "2026-12-20T14:43:17.820535+00:00",
   "repository": "DreamCo-Technologies/Dreamcobots",
   "commit_sha": "37da7cf25f062afb3c1c66ea009c04d5f4e94593",
-  "workflow_run_id": "50601465497",
+  "workflow_run_id": "50639048371",
   "mode": "read_only_static_inventory",
   "counts": {
     "tracked_files": 7809,
@@ -14,10 +14,80 @@
   },
   "pull_requests": {
     "available": true,
-    "count": 96,
-    "draft_count": 44,
-    "ready_count": 52,
+    "count": 100,
+    "draft_count": 50,
+    "ready_count": 50,
     "items": [
+      {
+        "number": 20029,
+        "title": "fix(security): owner-gate privileged DreamCo API surfaces",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20029",
+        "updated_at": "2026-12-20T13:18:54Z",
+        "head_sha": "a3f233c7337d96efb416661e8df0969eaa76b5d1",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 20030,
+        "title": "fix(stripe): restrict public checkout to approved prices and origins",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20030",
+        "updated_at": "2026-12-20T13:18:45Z",
+        "head_sha": "d880344952e4aa7097a1c498cebd80e4740ff96c",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 20025,
+        "title": "fix(docs): regenerate current Markdown knowledge-base snapshots in CI",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20025",
+        "updated_at": "2026-12-20T13:17:53Z",
+        "head_sha": "95a17b20f8ed4db1e87ad4c4df8c366e4d943000",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 20026,
+        "title": "fix(ci): repair Python reverse-engineering lint and artifact sequence",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20026",
+        "updated_at": "2026-12-20T13:16:41Z",
+        "head_sha": "5feca2a382b4c004522a813ce8f26dbe816bf055",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 20031,
+        "title": "test(training): make mastery tamper test exercise real mutations",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20031",
+        "updated_at": "2026-12-20T12:55:41Z",
+        "head_sha": "e8c3fb341aba34c54e669fb117330c293039100c",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 20028,
+        "title": "fix(media): resolve MOSS TTS test module import collision",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20028",
+        "updated_at": "2026-12-20T12:40:26Z",
+        "head_sha": "01af2763d9e98015f4c89d28360a275cfe17ff70",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 20008,
+        "title": "Add governed Buddy 100-strategy reasoning engine",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20008",
+        "updated_at": "2026-12-20T12:39:27Z",
+        "head_sha": "507565a4b2a0a748616205a632a43b7021c1f43b",
+        "mergeable": null,
+        "mergeable_state": null
+      },
       {
         "number": 20024,
         "title": "test(security): preserve PostgreSQL RLS violation through wrapped errors",
@@ -65,16 +135,6 @@
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20019",
         "updated_at": "2026-12-19T18:59:07Z",
         "head_sha": "e734c2ca90a91d003146e71d12b1bec83cce984b",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 20008,
-        "title": "Add governed Buddy 100-strategy reasoning engine",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20008",
-        "updated_at": "2026-12-19T18:16:35Z",
-        "head_sha": "54ec75c63b5ab4497a8157151f7f2185b24df727",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -957,29 +1017,9 @@
         "head_sha": "60a0ee7b9bfd524908c7dfcd8a44e553f867660d",
         "mergeable": null,
         "mergeable_state": null
-      },
-      {
-        "number": 14603,
-        "title": "evidence(hf): SST-2 Day-1 dual runs (acc 0.91055, claimable false)",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/14603",
-        "updated_at": "2026-11-28T21:36:21Z",
-        "head_sha": "b6d585dc51d7a8265188f7ee28065e074407a45a",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 928,
-        "title": "feat: add DreamCo Money OS revenue integration",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/928",
-        "updated_at": "2026-11-28T21:37:26Z",
-        "head_sha": "c8d7fd1cc9d08dd96b739081556f7b6aecc78912",
-        "mergeable": null,
-        "mergeable_state": null
       }
     ],
-    "truncated": false
+    "truncated": true
   },
   "goal_registry": {
     "available": true,
@@ -1130,9 +1170,16 @@
   },
   "finding_counts": {
     "critical": 0,
-    "warning": 0
+    "warning": 1
   },
-  "findings": [],
+  "findings": [
+    {
+      "severity": "warning",
+      "code": "pr_inventory_truncated",
+      "path": "GitHub API",
+      "message": "More than 100 open PRs; API pagination is required for a complete inventory."
+    }
+  ],
   "limitations": [
     "Static checks do not prove runtime integrations work.",
     "This five-minute job does not run the entire expensive test suite by default.",
