@@ -1,4 +1,5 @@
 """Build a source-minimized functional blueprint."""
+
 import hashlib
 
 def build_blueprint(parsed,system_name,purpose=""):
