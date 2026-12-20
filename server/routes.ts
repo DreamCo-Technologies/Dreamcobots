@@ -545,6 +545,12 @@ export async function registerRoutes(
     }
     return true;
   };
+  const ownerReadMiddleware = (req: Request, res: Response, next: NextFunction) => {
+    if (requireOwnerRead(req, res)) next();
+  };
+  const ownerActionMiddleware = (req: Request, res: Response, next: NextFunction) => {
+    if (requireOwnerAction(req, res)) next();
+  };
   app.use("/api/buddy", (req, res, next) => {
     if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
     const pathname = req.originalUrl.split("?")[0];
@@ -1033,7 +1039,8 @@ export async function registerRoutes(
       });
     });
 
-    app.get("/api/stripe/subscription-status", (_req, res) => {
+    app.get("/api/stripe/subscription-status", ownerReadRateLimit, (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
       res.json(localTestEntitlement);
     });
   }
@@ -1241,7 +1248,8 @@ export async function registerRoutes(
   });
 
   // ===== WEB SEARCH =====
-  app.post("/api/search/web", async (req, res) => {
+  app.post("/api/search/web", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const { query, numResults = 5 } = req.body ?? {};
       if (!query || !String(query).trim()) return res.status(400).json({ error: "Query is required" });
@@ -1324,7 +1332,8 @@ export async function registerRoutes(
   });
 
   // Search GitHub for specific tools/code patterns
-  app.post("/api/github-intel/search", async (req, res) => {
+  app.post("/api/github-intel/search", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const { query, type = "repositories" } = req.body ?? {};
       if (!query) return res.status(400).json({ error: "Query required" });
@@ -1355,7 +1364,8 @@ export async function registerRoutes(
     });
   });
 
-  app.post("/api/approval-notifications/plan", (req, res) => {
+  app.post("/api/approval-notifications/plan", ownerMutationRateLimit, (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const request = approvalNotificationRequestSchema.parse(req.body?.request);
       const preferences = notificationPreferencesSchema.parse(req.body?.preferences);
@@ -1404,7 +1414,8 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/fleet/runtime/:slug/test-capability", (req, res) => {
+  app.post("/api/fleet/runtime/:slug/test-capability", ownerMutationRateLimit, (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const runtime = getFleetRuntimeRegistry().get(req.params.slug);
       if (!runtime) return res.status(404).json({ message: "Bot runtime not found" });
@@ -1430,11 +1441,13 @@ export async function registerRoutes(
     { id: "c3", botSlug: "security-compliance-bot", division: "DreamCyber", type: "security", title: "Rotate all API keys every 90 days", description: "Implement automatic key rotation scheduler for all registered platform connections.", priority: "critical", status: "pending", submittedAt: new Date().toISOString() },
   ];
 
-  app.get("/api/council/proposals", async (_req, res) => {
+  app.get("/api/council/proposals", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     res.json({ proposals: councilProposals, total: councilProposals.length });
   });
 
-  app.post("/api/council/report", async (req, res) => {
+  app.post("/api/council/report", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const { botSlug, division, type, title, description, priority = "medium" } = req.body ?? {};
       if (!botSlug || !title || !description) return res.status(400).json({ error: "botSlug, title, description required" });
@@ -1452,7 +1465,8 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/council/proposals/:id", async (req, res) => {
+  app.patch("/api/council/proposals/:id", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const { id } = req.params;
     const { status } = req.body ?? {};
     const idx = councilProposals.findIndex(p => p.id === id);
@@ -1586,7 +1600,8 @@ export async function registerRoutes(
   });
 
   // ===== COMPETITIVE INTELLIGENCE =====
-  app.post("/api/intel/competitive", async (req, res) => {
+  app.post("/api/intel/competitive", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const { competitor, category = "ai-tools" } = req.body ?? {};
       if (!competitor) return res.status(400).json({ error: "Competitor name required" });
@@ -1649,11 +1664,13 @@ export async function registerRoutes(
     createdAt: string;
   }> = [];
 
-  app.get("/api/harness/suites", (_req, res) => {
+  app.get("/api/harness/suites", ownerReadRateLimit, (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     res.json({ suites: harnessSuites });
   });
 
-  app.post("/api/harness/suites", (req, res) => {
+  app.post("/api/harness/suites", ownerMutationRateLimit, (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const { name, botSlug, cases } = req.body ?? {};
     if (!name || !botSlug || !Array.isArray(cases) || cases.length === 0)
       return res.status(400).json({ error: "name, botSlug, and at least one case required" });
@@ -1662,14 +1679,16 @@ export async function registerRoutes(
     res.json({ success: true, suite });
   });
 
-  app.delete("/api/harness/suites/:id", (req, res) => {
+  app.delete("/api/harness/suites/:id", ownerMutationRateLimit, (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const idx = harnessSuites.findIndex(s => s.id === req.params.id);
     if (idx === -1) return res.status(404).json({ error: "Suite not found" });
     harnessSuites.splice(idx, 1);
     res.json({ success: true });
   });
 
-  app.post("/api/harness/run-suite", async (req, res) => {
+  app.post("/api/harness/run-suite", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const { suiteId } = req.body ?? {};
     const suite = harnessSuites.find(s => s.id === suiteId);
     if (!suite) return res.status(404).json({ error: "Suite not found" });
@@ -1749,11 +1768,13 @@ export async function registerRoutes(
     { id: "gr3", name: "Autonomous Action Throttle", description: "Rate limit bots in full autonomy mode", trigger: "Bot initiates external API call", condition: "More than 100 external calls in 60 minutes from one bot", action: "Pause bot, submit council proposal for review, notify admin", severity: "warning", scope: "all-bots", scopeTarget: "", enabled: true, createdAt: new Date().toISOString() },
   ];
 
-  app.get("/api/governance/rules", (_req, res) => {
+  app.get("/api/governance/rules", ownerReadRateLimit, (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     res.json({ rules: governanceRules });
   });
 
-  app.post("/api/governance/rules", (req, res) => {
+  app.post("/api/governance/rules", ownerMutationRateLimit, (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const { name, description, trigger, condition, action, severity = "warning", scope = "all-bots", scopeTarget = "" } = req.body ?? {};
     if (!name || !trigger || !condition || !action)
       return res.status(400).json({ error: "name, trigger, condition, and action are required" });
@@ -1768,7 +1789,8 @@ export async function registerRoutes(
     res.json({ success: true, rule });
   });
 
-  app.patch("/api/governance/rules/:id", (req, res) => {
+  app.patch("/api/governance/rules/:id", ownerMutationRateLimit, (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const idx = governanceRules.findIndex(r => r.id === req.params.id);
     if (idx === -1) return res.status(404).json({ error: "Rule not found" });
     const { enabled } = req.body ?? {};
@@ -1776,14 +1798,16 @@ export async function registerRoutes(
     res.json({ success: true, rule: governanceRules[idx] });
   });
 
-  app.delete("/api/governance/rules/:id", (req, res) => {
+  app.delete("/api/governance/rules/:id", ownerMutationRateLimit, (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const idx = governanceRules.findIndex(r => r.id === req.params.id);
     if (idx === -1) return res.status(404).json({ error: "Rule not found" });
     governanceRules.splice(idx, 1);
     res.json({ success: true });
   });
 
-  app.post("/api/governance/test", async (req, res) => {
+  app.post("/api/governance/test", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const { scenario, ruleId } = req.body ?? {};
       if (!scenario) return res.status(400).json({ error: "scenario required" });
@@ -4016,7 +4040,8 @@ export async function registerRoutes(
     res.json(list);
   });
 
-  app.get("/api/formulas/:id", async (req, res) => {
+  app.get("/api/formulas/:id", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const id = Number(req.params.id);
     if (isNaN(id)) return res.status(400).json({ message: "Invalid formula ID" });
     const formula = await storage.getFormula(id);
@@ -4774,7 +4799,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
   });
 
   // ===== PLATFORM CONNECTIONS =====
-  app.get("/api/platform-connections", async (_req, res) => {
+  app.get("/api/platform-connections", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const connections = await storage.listPlatformConnections();
     res.json(connections.map(toPublicConnection));
   });
@@ -4790,8 +4816,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     return res.status(201).json(toPublicConnection(connection));
   };
 
-  app.post("/api/platform-connections", createConnectionPlan);
-  app.post("/api/connections", createConnectionPlan);
+  app.post("/api/platform-connections", ownerMutationRateLimit, ownerActionMiddleware, createConnectionPlan);
+  app.post("/api/connections", ownerMutationRateLimit, ownerActionMiddleware, createConnectionPlan);
 
   app.post("/api/buddy/device-actions/plan", async (req, res) => {
     const killSwitch = await storage.getSetting("kill_switch");
@@ -5457,7 +5483,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     return res.status(201).json(createGovernmentResourcePlan(parsed.data));
   });
 
-  app.patch("/api/platform-connections/:id", async (req, res) => {
+  app.patch("/api/platform-connections/:id", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const id = parseInt(req.params.id);
     if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: "Invalid connection id" });
     const parsed = connectionStatusUpdateSchema.safeParse(req.body);
@@ -5467,14 +5494,16 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     res.json(toPublicConnection(conn));
   });
 
-  app.delete("/api/platform-connections/:id", async (req, res) => {
+  app.delete("/api/platform-connections/:id", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const id = parseInt(req.params.id);
     if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: "Invalid connection id" });
     await storage.deletePlatformConnection(id);
     res.json({ success: true, providerRevocationRequired: true });
   });
 
-  app.post("/api/platform-connections/disconnect-all", async (_req, res) => {
+  app.post("/api/platform-connections/disconnect-all", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const connections = await storage.listPlatformConnections();
     for (const conn of connections) {
       await storage.deletePlatformConnection(conn.id);
@@ -5496,7 +5525,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     res.status(201).json(createSignupHandoff(parsed.data));
   });
 
-  app.post("/api/token-transfer-plans", async (req, res) => {
+  app.post("/api/token-transfer-plans", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const killSwitch = await storage.getSetting("kill_switch");
     if ((killSwitch?.value as { enabled?: boolean } | undefined)?.enabled) {
       return res.status(423).json({ message: "Token transfers are locked by the kill switch" });
@@ -5522,7 +5552,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
   });
 
   // ===== PLUGINS =====
-  app.get("/api/plugins", async (req, res) => {
+  app.get("/api/plugins", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const allPlugins = await storage.listPlugins();
     const search = (req.query.search as string)?.toLowerCase();
     const category = req.query.category as string;
@@ -5532,21 +5563,24 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     res.json(filtered);
   });
 
-  app.post("/api/plugins", async (req, res) => {
+  app.post("/api/plugins", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const parsed = insertPluginSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json(zodValidationError(parsed.error));
     const plugin = await storage.createPlugin(parsed.data);
     res.json(plugin);
   });
 
-  app.patch("/api/plugins/:id", async (req, res) => {
+  app.patch("/api/plugins/:id", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const id = parseInt(req.params.id);
     const plugin = await storage.updatePlugin(id, req.body);
     if (!plugin) return res.status(404).json({ error: "Plugin not found" });
     res.json(plugin);
   });
 
-  app.post("/api/plugins/:id/download", async (req, res) => {
+  app.post("/api/plugins/:id/download", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const id = parseInt(req.params.id);
     const plugin = await storage.incrementPluginDownloads(id);
     if (!plugin) return res.status(404).json({ error: "Plugin not found" });
@@ -5577,13 +5611,15 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
   });
 
   // ===== BOT MEMORY =====
-  app.get("/api/bots/:botId/memory", async (req, res) => {
+  app.get("/api/bots/:botId/memory", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const botId = parseInt(req.params.botId);
     const memories = await storage.listBotMemory(botId);
     res.json(memories);
   });
 
-  app.post("/api/bots/:botId/memory", async (req, res) => {
+  app.post("/api/bots/:botId/memory", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const botId = parseInt(req.params.botId);
     const parsed = insertBotMemorySchema.safeParse({ ...req.body, botId });
     if (!parsed.success) return res.status(400).json(zodValidationError(parsed.error));
@@ -5591,7 +5627,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     res.json(mem);
   });
 
-  app.delete("/api/bots/:botId/memory/:memId", async (req, res) => {
+  app.delete("/api/bots/:botId/memory/:memId", ownerMutationRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     const memId = parseInt(req.params.memId);
     await storage.deleteBotMemory(memId);
     res.json({ success: true });
@@ -5649,7 +5686,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
   });
 
   // ===== GITHUB SYNC =====
-  app.get("/api/github/status", async (_req, res) => {
+  app.get("/api/github/status", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     try {
       const { getRepoInfo, getPullRequests } = await import("./github-sync");
       const [repo, prs] = await Promise.all([getRepoInfo(), getPullRequests()]);
@@ -5724,7 +5762,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
   });
 
   // Auto-sync status + manual trigger
-  app.get("/api/github/auto-sync", async (_req, res) => {
+  app.get("/api/github/auto-sync", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     try {
       const { getAutoSyncStatus } = await import("./github-sync");
       res.json(getAutoSyncStatus());
@@ -5744,7 +5783,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     }
   });
 
-  app.get("/api/github/contents", async (req, res) => {
+  app.get("/api/github/contents", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     try {
       const { getRepoContents } = await import("./github-sync");
       const path = (req.query.path as string) ?? "";
@@ -5755,7 +5795,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     }
   });
 
-  app.get("/api/github/classify", async (_req, res) => {
+  app.get("/api/github/classify", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     const { classifyBotLanguage } = await import("./github-sync");
     const bots = await storage.listBotProfiles();
     const classified = bots.map(b => ({ id: b.id, slug: b.slug, displayName: b.displayName, division: b.division, language: classifyBotLanguage(b) }));
@@ -5764,7 +5805,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
   });
 
   // List workflows + recent runs for Live Dashboard tab
-  app.get("/api/github/workflows", async (_req, res) => {
+  app.get("/api/github/workflows", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     try {
       const { getToken } = await import("./github-sync");
       const token = getToken();
@@ -5785,7 +5827,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
   });
 
   // Get last completed Live Dashboard run with job results
-  app.get("/api/github/last-dashboard-run", async (_req, res) => {
+  app.get("/api/github/last-dashboard-run", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     try {
       const { getToken } = await import("./github-sync");
       const token = getToken();
@@ -5993,7 +6036,8 @@ Return ONLY valid JSON with this exact shape:
   });
 
   // ===== GITHUB PULLS =====
-  app.get("/api/github/pulls", async (_req, res) => {
+  app.get("/api/github/pulls", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     try {
       const { getPullRequests, getRepoInfo } = await import("./github-sync");
       const [prs, repo] = await Promise.all([getPullRequests(), getRepoInfo()]);
@@ -6025,7 +6069,8 @@ Return ONLY valid JSON with this exact shape:
   });
 
   // ===== GITHUB REPO TREE =====
-  app.get("/api/github/repo-tree", async (_req, res) => {
+  app.get("/api/github/repo-tree", ownerReadRateLimit, async (req, res) => {
+    if (!requireOwnerRead(req, res)) return;
     try {
       const { getToken } = await import("./github-sync");
       const token = getToken();
