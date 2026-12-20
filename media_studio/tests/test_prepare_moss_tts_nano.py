@@ -1,15 +1,11 @@
 from __future__ import annotations
 
 import hashlib
-import sys
 from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
 
 import pytest
 
-from scripts.prepare_moss_tts_nano import inventory
+from media_studio.scripts.prepare_moss_tts_nano import inventory
 
 
 def test_inventory_records_model_kind_and_sha256(tmp_path):
