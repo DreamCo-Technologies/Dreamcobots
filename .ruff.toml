@@ -1,0 +1,4 @@
+[lint]
+# Match the repository's Ruff 0.17 baseline; Ruff 0.14's extra default E4/E7
+# style checks are not part of the maintained CI contract.
+extend-ignore = ["E401", "E701", "E702", "E703", "E731"]
