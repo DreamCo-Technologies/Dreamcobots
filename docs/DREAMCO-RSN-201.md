@@ -88,3 +88,25 @@ Do not promote a tactic based only on a language-model judge or on its own self-
 - [Survey on Evaluation of LLM-based Agents](https://arxiv.org/abs/2503.16416)
 - [Multimodal Spatial Reasoning in the Large Model Era: A Survey and Benchmarks](https://arxiv.org/abs/2510.25760)
 - [A Comprehensive Survey on Learning from Rewards for Large Language Models](https://aclanthology.org/2025.findings-emnlp.970/)
+
+
+## Reference adapter implementation status
+
+The companion module `buddy_os/intelligence/reasoning_method_adapters.py` provides bounded orchestration adapters over an injected `GenerationBackend` and `TokenCounter`. It never calls a provider directly, grants tools, or claims to control hidden model computation.
+
+| Adapter | Execution contract | Verification |
+|---|---|---|
+| Direct | One deterministic generation call | Optional independent verifier |
+| Plan-and-solve | Separate plan and solve calls | Optional independent verifier |
+| Self-consistency | Multiple seeded samples and majority aggregation | Ties remain unresolved; optional independent verifier |
+| Self-refine | Draft, critique, and one bounded revision | Optional independent verifier |
+| Bounded search | Generate a fixed number of alternatives | Requires an independent verifier; no accepted candidate means unresolved |
+| Verification-first | Generate one candidate | Requires an independent verifier before acceptance |
+
+The `TACTIC_ADAPTERS` map connects only the RSN-201 modules that currently have an adapter. All other modules return `catalogued_no_runtime_adapter`; they do not silently route to a different tactic. `adapter_status()` separately names larger research methods that still need tool execution, stateful search, transition/reward oracles, solver integrations, or independent-agent provenance.
+
+### Fixture coverage versus production coverage
+
+`tests/test_reasoning_method_adapters.py` uses fake backends to test call counts, deterministic seeds, tie handling, output and rationale token budgets, verifier requirements, and fail-closed behavior. `tests/test_reasoning_method_benchmark.py` compares direct and plan-and-solve on identical deterministic arithmetic fixtures through the existing benchmark harness.
+
+These are orchestration/reference-fixture tests only. They do not establish live LLM accuracy, real tokenizer performance, model-tier capability, latency/cost, or production readiness. Those require a connected model adapter and separately recorded benchmark runs on the actual 45M, 350M, and 1B checkpoints.
