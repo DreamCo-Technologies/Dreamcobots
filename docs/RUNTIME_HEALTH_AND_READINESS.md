@@ -10,7 +10,7 @@
 
 ## Owner-only GitHub actions
 
-- GitHub write endpoints require a separate `OWNER_ACTION_TOKEN` bearer token and a same-origin request. They are rate-limited and fail closed when the token is absent.
+- GitHub write endpoints require either the signed-in OAuth identity matching the host-configured `OWNER_EMAIL` or a separate `OWNER_ACTION_TOKEN` bearer token from a trusted service client, plus a same-origin request. They are rate-limited and fail closed when neither owner credential is valid.
 - The workflow-dispatch endpoint is restricted to the read-only `dreamco-live-dashboard.yml` workflow and its declared `module` choices. Arbitrary workflow names are rejected.
 - Keep `OWNER_ACTION_TOKEN` separate from `OWNER_BILLING_TOKEN`; store both only as host-side secrets. Never place either value in browser code, logs, source files, or chat.
 - `BUDDY_GITHUB_SYNC_ENABLED` remains false by default. If an owner explicitly enables GitHub synchronization, the sync target must remain a non-default branch; automated writes to `main` and `master` are rejected.
