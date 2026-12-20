@@ -100,7 +100,7 @@ test("sensitive data and execution routes have explicit owner guards", () => {
     const marker = `app.${method}("${path}",`;
     const start = source.indexOf(marker);
     assert.notEqual(start, -1, `missing route ${method.toUpperCase()} ${path}`);
-    const next = source.indexOf("\\n  app.", start + marker.length);
+    const next = source.indexOf("\n  app.", start + marker.length);
     const block = source.slice(start, next === -1 ? source.length : next);
     assert.ok(block.includes(limiter), `missing ${limiter} on ${path}`);
     assert.ok(block.includes(`${guard}(req, res)`), `missing ${guard} on ${path}`);
