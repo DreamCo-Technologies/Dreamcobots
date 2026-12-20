@@ -143,10 +143,13 @@ def build_catalog(
             if category not in category_by_key:
                 category = "other-review"
             document = {
-                "size_bytes": metadata["size_bytes"], "tags": tags,
+                "size_bytes": metadata["size_bytes"],
+                "tags": tags,
             }
         if document.get("evidence_status") != "not_assessed":
-            raise ValueError(f"{path}: evidence_status must remain not_assessed until independently reviewed")
+            raise ValueError(
+                f"{path}: evidence_status must remain not_assessed until independently reviewed"
+            )
         if document.get("category") not in category_by_key:
             raise ValueError(f"{path}: unknown category {document.get('category')!r}")
         document["classification_method"] = CLASSIFICATION_METHOD
@@ -160,7 +163,8 @@ def build_catalog(
         category["count"] = counts[category["key"]]
     duplicates = [
         {"blob_sha": sha, "paths": sorted(paths)}
-        for sha, paths in sorted(blobs.items()) if len(paths) > 1
+        for sha, paths in sorted(blobs.items())
+        if len(paths) > 1
     ]
     catalog = dict(existing)
     catalog["source_branch"] = "main"
@@ -175,13 +179,20 @@ def build_catalog(
     return catalog
 
 
-def render_category_index(category: dict[str, Any], documents: list[dict[str, Any]]) -> str:
+def render_category_index(
+    category: dict[str, Any], documents: list[dict[str, Any]]
+) -> str:
     parent = posixpath.dirname(category["index_path"])
     lines = [
-        f"# {category['name']}", "", category["description"], "",
+        f"# {category['name']}",
+        "",
+        category["description"],
+        "",
         f"**Documents:** {category['count']}  ",
         "**Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.",
-        "", "## Documents", "",
+        "",
+        "## Documents",
+        "",
     ]
     for document in documents:
         relative = posixpath.relpath(document["path"], parent)
@@ -199,71 +210,96 @@ def render_readme(catalog: dict[str, Any], repository_file_count: int) -> str:
     categories = catalog["categories"]
     total = catalog["total_markdown_documents"]
     duplicates = len(catalog["duplicate_blob_groups"])
-    review_count = next((c["count"] for c in categories if c["key"] == "other-review"), 0)
+    review_count = next(
+        (c["count"] for c in categories if c["key"] == "other-review"), 0
+    )
     lines = [
-        "# DreamCo Markdown Knowledge Base", "",
-        "This is the navigational and analytical index for the repository's Markdown corpus.", "",
+        "# DreamCo Markdown Knowledge Base",
+        "",
+        "This is the navigational and analytical index for the repository's Markdown corpus.",
+        "",
         "- [Taxonomy and governance rules](TAXONOMY.md)",
         "- [Machine-readable document catalog](catalog.json)",
-        "- [Classification distribution and data-quality report](QUALITY_REPORT.md)", "",
-        "## Corpus snapshot", "", "| Measure | Value |", "|---|---:|",
+        "- [Classification distribution and data-quality report](QUALITY_REPORT.md)",
+        "",
+        "## Corpus snapshot",
+        "",
+        "| Measure | Value |",
+        "|---|---:|",
         f"| Markdown files indexed | {total:,} |",
         f"| Repository tracked files scanned | {repository_file_count:,} |",
         f"| Primary categories | {len(categories)} |",
         f"| Duplicate-content groups flagged | {duplicates} |",
         f"| Documents awaiting classification review | {review_count} |",
-        f"| Source snapshot | {BT}{catalog['source_commit']}{BT} |", "",
-        "## Browse by domain", "",
+        f"| Source snapshot | {BT}{catalog['source_commit']}{BT} |",
+        "",
+        "## Browse by domain",
+        "",
     ]
     for category in categories:
         relative = posixpath.relpath(category["index_path"], "docs/knowledge-base")
-        lines.append(f"- [{category['name']}]({relative}) — {category['count']:,} documents")
-    lines.extend([
-        "", "## Important interpretation", "",
-        "This is a **path- and filename-derived first-pass classification**. It does not claim that all documents have been semantically read, that their requirements are implemented, or that their evidence is verified. The catalog records each source path and Git blob SHA so later audits can detect changes and preserve provenance. Every document remains " + BT + "not_assessed" + BT + " until independently reviewed.",
-        "", "## Preservation and governance", "",
-        "Original Markdown files remain at their current paths. Category pages link to source documents rather than moving them, preserving relative links, registry paths, workflow references, and automation contracts. Duplicate groups are review candidates only; nothing is deleted or merged automatically.",
-        "", "## Validation", "",
-        "Run the repository-backed provenance and index checks from the repository root:", "",
-        FENCE + "bash", "python scripts/build_markdown_knowledge_base.py",
-        "python -m unittest tests.test_markdown_knowledge_base",
-        "python -m unittest tests.test_markdown_knowledge_base_validator",
-        "python scripts/validate_markdown_knowledge_base.py", FENCE, "",
-        "The validator checks source commit/tree identity, all tracked Markdown paths, blob hashes and sizes, category counts and links, evidence-status defaults, and duplicate groups. The quality report documents class imbalance and where content-based semantic review is still needed.", "",
-    ])
+        lines.append(
+            f"- [{category['name']}]({relative}) — {category['count']:,} documents"
+        )
+    lines.extend(
+        [
+            "",
+            "## Important interpretation",
+            "",
+            "This is a **path- and filename-derived first-pass classification**. It does not claim that all documents have been semantically read, that their requirements are implemented, or that their evidence is verified. The catalog records each source path and Git blob SHA so later audits can detect changes and preserve provenance. Every document remains "
+            + BT
+            + "not_assessed"
+            + BT
+            + " until independently reviewed.",
+            "",
+            "## Preservation and governance",
+            "",
+            "Original Markdown files remain at their current paths. Category pages link to source documents rather than moving them, preserving relative links, registry paths, workflow references, and automation contracts. Duplicate groups are review candidates only; nothing is deleted or merged automatically.",
+            "",
+            "## Validation",
+            "",
+            "Run the repository-backed provenance and index checks from the repository root:",
+            "",
+            FENCE + "bash",
+            "python scripts/build_markdown_knowledge_base.py",
+            "python -m unittest tests.test_markdown_knowledge_base",
+            "python -m unittest tests.test_markdown_knowledge_base_validator",
+            "python scripts/validate_markdown_knowledge_base.py",
+            FENCE,
+            "",
+            "The validator checks source commit/tree identity, all tracked Markdown paths, blob hashes and sizes, category counts and links, evidence-status defaults, and duplicate groups. The quality report documents class imbalance and where content-based semantic review is still needed.",
+            "",
+        ]
+    )
     return "\n".join(lines)
 
 
 def render_taxonomy(catalog: dict[str, Any]) -> str:
     lines = [
-        "# Markdown Knowledge Taxonomy", "", "## Purpose", "",
+        "# Markdown Knowledge Taxonomy",
+        "",
+        "## Purpose",
+        "",
         "This taxonomy organizes the repository's Markdown corpus as a governed knowledge base. It separates subject domain from artifact type, intended lifecycle stage, and evidence status so documentation can support discovery, analytics, engineering traceability, and audits.",
-        "", "## Primary domains", "",
-        "| Category key | Domain | Scope | Documents |", "|---|---|---|---:|",
+        "",
+        "## Primary domains",
+        "",
+        "| Category key | Domain | Scope | Documents |",
+        "|---|---|---|---:|",
     ]
     for category in catalog["categories"]:
         description = category["description"].replace("|", "\\|")
-        lines.append(f"| {BT}{category['key']}{BT} | {category['name']} | {description} | {category['count']:,} |")
-    lines.extend([
-        "", "## Metadata dimensions", "",
-        "- **Primary domain (category):** one controlled category from the table above.",
-        "- **Artifact type (artifact_type):** what the document is, such as bot profile, specification, curriculum, benchmark, report, or runbook.",
-        "- **Documentation lifecycle intent:** the stage the document primarily supports: design, build, validate, operate, govern, learn, report, or reference. This is inferred from location and title; it is not a project status.",
-        "- **Evidence status:** initialized to " + BT + "not_assessed" + BT + ". A document's existence is not proof that an implementation, test, dataset, model, or deployment exists.",
-        "- **Tags:** normalized filename/path tokens for filtering and search.",
-        "- **Provenance:** source path, Git blob SHA, and byte size.",
-        "", "## Classification and governance rules", "",
-        "1. Original Markdown files remain at their current paths in this first pass. Category pages link to source documents rather than moving them, preserving existing relative links, automation paths, bot registries, and external references.",
-        "2. Every tracked Markdown file outside " + BT + "docs/knowledge-base/" + BT + " appears exactly once in " + BT + "catalog.json" + BT + " and exactly once in a primary category index.",
-        "3. Classification is deterministic and based on repository path and filename rules (" + BT + CLASSIFICATION_METHOD + BT + "); it is a first-pass assignment, not semantic review of every document's body.",
-        "4. " + BT + "other-review" + BT + " is an explicit review queue, not a hidden miscellaneous bucket. New documents with insufficient path/title signals are routed there.",
-        "5. Duplicate blob hashes are flagged for review. Do not delete or merge duplicates until canonical ownership, inbound links, and differing context have been checked.",
-        "6. Preserve historical and reference documents. Retire or supersede them with explicit metadata and links; do not silently delete them.",
-        "7. Actionable requirements must be traceable through: source document → requirement → capability → implementation → test → evidence → deployment. Never infer completion from prose alone.",
-        "8. Do not claim live execution, trained weights, production integrations, or passing tests without independently inspectable evidence.",
-        "", "## Updating the catalog", "",
-        "Run " + BT + "python scripts/build_markdown_knowledge_base.py" + BT + " after Markdown additions, deletions, or renames. The generator preserves existing classifications, routes unknown new documents to " + BT + "other-review" + BT + ", and fails closed on source removals until they are reviewed. Run it in " + BT + "--check" + BT + " mode in CI to prove the committed catalog and indexes match the source snapshot.", "",
-    ])
+        lines.append(
+            f"| {BT}{category['key']}{BT} | {category['name']} | {description} | {category['count']:,} |"
+        )
+    lines.extend(
+        [
+            "",
+            "## Metadata dimensions",
+            "",
+            "- **Primary domain (category):** one controlled category from the table above.",
+            "- **Artifact type (artifact_type):** what the document is, such as bot profile, specification, curriculum, benchmark, report, or runbook.",
+            "- **Documentation lifecycle intent:** the stage the document primarily supports: design, build, validate, operate, govern, learn, report, or reference. This is inferred from location and title; it is not a project status.",
     return "\n".join(lines)
 
 
