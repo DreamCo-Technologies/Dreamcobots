@@ -22,7 +22,7 @@ import { FORMULA_LIBRARY } from "@shared/formula-library";
 import { buildEnhancedSystemPrompt } from "@shared/tool-belt";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
 import { billingOwnerAuthorized } from "./billing-auth";
-import { ownerActionAuthorized } from "./owner-action-auth";
+import { isOwnerEmail, ownerActionAuthorized } from "./owner-action-auth";
 import {
   createSalesActionPacket,
   assertSalesPacketApproval,
@@ -515,8 +515,10 @@ export async function registerRoutes(
     legacyHeaders: false,
   });
   const requireOwnerAction = (req: Request, res: Response): boolean => {
-    if (!ownerActionAuthorized(req)) {
-      res.status(401).json({ error: "Owner action token required." });
+    const identity = getAuthenticatedOAuthIdentity(req);
+    const ownerSession = isOwnerEmail(identity?.email, process.env.OWNER_EMAIL);
+    if (!ownerSession && !ownerActionAuthorized(req)) {
+      res.status(401).json({ error: "Configured owner sign-in or owner action token required." });
       return false;
     }
     if (!isSameOriginRequest(req)) {
