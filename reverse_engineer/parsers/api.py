@@ -3,6 +3,7 @@
 import json
 from urllib.parse import urlsplit
 
+
 def parse_openapi_json(content):
     doc=json.loads(content)
     if not isinstance(doc,dict) or not (doc.get("openapi") or doc.get("swagger")): raise ValueError("Not an OpenAPI JSON document")
