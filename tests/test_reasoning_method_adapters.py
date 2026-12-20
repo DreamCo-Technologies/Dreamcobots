@@ -82,6 +82,7 @@ def test_self_consistency_majority_vote_and_tie_are_explicit():
         "choose", backend=tied, tokenizer=CharCounter(), budget=budget(calls=2),
     )
     assert tie_result.answer is None
+    assert tie_result.verified is None
     assert tie_result.status == "unresolved_tie"
 
 
