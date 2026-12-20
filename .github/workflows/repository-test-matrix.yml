@@ -16,6 +16,7 @@ on:
       - "docs/TRAINING_STRATEGY_COLLEGE.md"
       - "config/**"
       - "App_bots/**"
+      - "buddy/**"
       - ".github/agents/**"
       - "package.json"
       - ".github/workflows/repository-test-matrix.yml"
@@ -118,6 +119,10 @@ jobs:
       - name: Install Training College CPU dependencies
         if: steps.training-college-change.outputs.changed == 'true'
         run: python -m pip install -r requirements-training-college.txt && python -m pip check
+      - name: Run Buddy reasoning engine safety and receipt tests
+        run: python -m pytest -q tests/test_buddy_reasoning_engine.py
+      - name: Export canonical Buddy reasoning strategy registry
+        run: python -c "from buddy.reasoning import export_registry_json; export_registry_json('BUDDY_REASONING_REGISTRY.json')"
       - name: Compile DreamCo Model Foundry source and entry points
         run: python -m compileall -q buddy/learning/model_foundry.py tools/build_division_training_matrix.py tools/train_buddy_division_model.py tools/build_model_release_candidate.py
       - name: Verify Training Strategy College and DoRA/AFT contracts
@@ -246,6 +251,7 @@ jobs:
             config/generated/repository_test_registry.json
             website/data/repository-test-registry.json
             reports/BUDDY_SUCCESS_PROGRAM.md
+            BUDDY_REASONING_REGISTRY.json
           if-no-files-found: ignore
           retention-days: 7
 
