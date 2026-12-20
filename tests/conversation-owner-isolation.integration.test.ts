@@ -5,6 +5,21 @@ import test, { after } from "node:test";
 const databaseReady = Boolean(process.env.DATABASE_ADMIN_URL && process.env.BUDDY_APP_DATABASE_URL);
 let closeDatabase: (() => Promise<void>) | undefined;
 
+function isPostgresRlsViolation(error: unknown, seen = new Set<object>()): boolean {
+  if (typeof error !== "object" || error === null || seen.has(error)) return false;
+  seen.add(error);
+  const candidate = error as {
+    code?: unknown;
+    message?: unknown;
+    cause?: unknown;
+    originalError?: unknown;
+  };
+  const message = typeof candidate.message === "string" ? candidate.message : "";
+  if (candidate.code === "42501" && /row-level security/i.test(message)) return true;
+  return isPostgresRlsViolation(candidate.cause, seen)
+    || isPostgresRlsViolation(candidate.originalError, seen);
+}
+
 after(async () => {
   await closeDatabase?.();
 });
@@ -95,8 +110,8 @@ test("conversation storage enforces owner isolation for list, get, messages and 
         ownerId: ownerB, recordType: "integration_test", recordKey: `spoof-${randomUUID()}`,
         source: "test", status: "catalogued", payload: { attemptedOwnerSpoof: true },
       })),
-      /row-level security/i,
-      "RLS WITH CHECK must reject writes that spoof another owner",
+      (error: unknown) => isPostgresRlsViolation(error),
+      "RLS WITH CHECK must reject writes that spoof another owner with PostgreSQL SQLSTATE 42501",
     );
     const commandCenterRowA = commandCenterRowsA.find((row) => row.recordKey === sharedRecordKey);
     const commandCenterRowB = commandCenterRowsB.find((row) => row.recordKey === sharedRecordKey);
