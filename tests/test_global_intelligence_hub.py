@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from urllib.parse import parse_qs
 import sqlite3
 from datetime import datetime, timezone
 
@@ -100,7 +101,7 @@ def test_facility_discovery_supports_overpass_ways_and_cache(hub, monkeypatch):
     assert first["facilities"][0]["name"] == "Public Library"
     assert first["facilities"][0]["lat"] == 42.68
     assert calls[0][0] == "https://overpass-api.de/api/interpreter"
-    assert b"out center tags" in calls[0][1]["data"]
+    assert "out center tags" in parse_qs(calls[0][1]["data"].decode("ascii"))["data"][0]
 
 
 def test_funding_and_cultural_brief_are_careful_about_unverified_claims(hub):
