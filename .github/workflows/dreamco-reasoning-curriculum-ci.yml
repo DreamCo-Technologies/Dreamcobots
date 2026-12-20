@@ -1,0 +1,61 @@
+name: DREAMCO Reasoning Curriculum CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "bootcamp/courses/buddy_universal_reasoning_course.py"
+      - "docs/DREAMCO-RSN-201.md"
+      - "tests/test_universal_reasoning_course.py"
+      - "tests/test_rsn201_contracts.py"
+      - "tests/test_reasoning_*.py"
+      - "buddy_os/intelligence/reasoning_*.py"
+  pull_request:
+    paths:
+      - "bootcamp/courses/buddy_universal_reasoning_course.py"
+      - "docs/DREAMCO-RSN-201.md"
+      - "tests/test_universal_reasoning_course.py"
+      - "tests/test_rsn201_contracts.py"
+      - "tests/test_reasoning_*.py"
+      - "buddy_os/intelligence/reasoning_*.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dreamco-reasoning-curriculum-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reasoning-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: .
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install isolated test runner
+        run: python -m pip install --disable-pip-version-check pytest
+      - name: Compile reasoning curriculum and runtime contracts
+        run: python -m compileall -q bootcamp/courses/buddy_universal_reasoning_course.py buddy_os/intelligence
+      - name: Run RSN-201 and existing reasoning subsystem tests
+        run: >
+          python -m pytest -q
+          tests/test_universal_reasoning_course.py
+          tests/test_rsn201_contracts.py
+          tests/test_reasoning_fabric.py
+          tests/test_reasoning_benchmark.py
+          tests/test_reasoning_evaluation.py
+          tests/test_reasoning_router_feedback.py
+          tests/test_reasoning_fusion.py
+          tests/test_reasoning_method_adapters.py
+          tests/test_reasoning_method_benchmark.py
+      - name: Build and validate quarantined curriculum artifacts
+        run: >-
+          python -m bootcamp.courses.buddy_universal_reasoning_course --curriculum-out "$RUNNER_TEMP/rsn201/course.json" --sft-out "$RUNNER_TEMP/rsn201/sft.jsonl" --grpo-out "$RUNNER_TEMP/rsn201/grpo.jsonl" --validate

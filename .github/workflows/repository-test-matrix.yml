@@ -116,6 +116,10 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements-buddy-os.txt -r requirements-buddy-learning.txt
           python -m pip check
+      - name: Test DREAMCO RSN-201 and existing reasoning subsystem
+        run: |
+          python -m pytest -q tests/test_universal_reasoning_course.py tests/test_rsn201_contracts.py tests/test_reasoning_fabric.py tests/test_reasoning_benchmark.py tests/test_reasoning_evaluation.py tests/test_reasoning_router_feedback.py tests/test_reasoning_fusion.py tests/test_reasoning_method_adapters.py tests/test_reasoning_method_benchmark.py
+          python -m bootcamp.courses.buddy_universal_reasoning_course --curriculum-out "$RUNNER_TEMP/rsn201/course.json" --sft-out "$RUNNER_TEMP/rsn201/sft.jsonl" --grpo-out "$RUNNER_TEMP/rsn201/grpo.jsonl" --validate
       - name: Install Training College CPU dependencies
         if: steps.training-college-change.outputs.changed == 'true'
         run: python -m pip install -r requirements-training-college.txt && python -m pip check
