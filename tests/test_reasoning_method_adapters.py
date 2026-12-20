@@ -14,7 +14,8 @@ from buddy_os.intelligence.reasoning_method_adapters import (
     SelfConsistencyAdapter,
     SelfRefineAdapter,
     VerificationFirstAdapter,
-    adapter_status,\n    tactic_adapter_status,
+    adapter_status,
+    tactic_adapter_status,
 )
 
 
