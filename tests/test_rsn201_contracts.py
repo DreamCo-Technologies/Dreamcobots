@@ -14,7 +14,7 @@ from bootcamp.courses.buddy_universal_reasoning_course import (
 )
 
 
-def test_every_tactic_has_an_executable_lab_contract():
+def test_every_tactic_has_a_complete_lab_contract():
     assert len(TACTICS) == 24
     for tactic in TACTICS:
         assert tactic.module_id
