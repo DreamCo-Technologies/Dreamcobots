@@ -42,14 +42,14 @@ export function buildCheckoutReturnUrls(
   nodeEnv: string | undefined,
   developmentFallbackOrigin?: string,
 ): CheckoutReturnUrls | null {
-  const isProduction = nodeEnv === "production";
-  const candidate = configuredPublicUrl ?? (isProduction ? undefined : developmentFallbackOrigin);
+  const isDevelopment = nodeEnv === "development" || nodeEnv === "test";
+  const candidate = configuredPublicUrl ?? (isDevelopment ? developmentFallbackOrigin : undefined);
   if (!candidate) return null;
 
   try {
     const url = new URL(candidate);
     if (
-      (isProduction && url.protocol !== "https:") ||
+      (!isDevelopment && url.protocol !== "https:") ||
       !url.host ||
       url.username ||
       url.password ||
