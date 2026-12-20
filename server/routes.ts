@@ -4260,7 +4260,16 @@ export async function registerRoutes(
       const product = typeof price.product === "string"
         ? await stripe.products.retrieve(price.product)
         : price.product;
-      if (!isEligibleSubscriptionPrice(price, product && typeof product === "object" ? product : null)) {
+      const productRecord = product && typeof product === "object"
+        ? {
+            active: "active" in product && product.active === true,
+            deleted: "deleted" in product && product.deleted === true,
+            metadata: "metadata" in product
+              ? product.metadata as Record<string, string>
+              : undefined,
+          }
+        : null;
+      if (!isEligibleSubscriptionPrice(price, productRecord)) {
         return res.status(400).json({ error: "The selected price is not an active published DreamCo subscription tier." });
       }
 
