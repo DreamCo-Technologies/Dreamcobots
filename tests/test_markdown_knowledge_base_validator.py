@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.validate_markdown_knowledge_base import validate_catalog
+from scripts.validate_markdown_knowledge_base import validate_catalog
 
 
 def git(root: Path, *args: str) -> str:
