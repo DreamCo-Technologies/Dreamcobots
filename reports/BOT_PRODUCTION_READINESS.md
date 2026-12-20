@@ -1,6 +1,6 @@
 # Bot Production Readiness
 
-Generated: `2026-12-06T15:39:31.138549+00:00`
+Generated: `2026-12-20T12:14:58.828614+00:00`
 Mode: **apply**
 
 ## Summary
@@ -9,7 +9,7 @@ Mode: **apply**
 - Bots scanned: **1120**
 - Fields filled: **0**
 - Markdown profiles created: **0**
-- Markdown profiles updated: **1120**
+- Markdown profiles updated: **1119**
 - Division totals fixed: **0**
 - Bots missing required fields (before fill): **0**
 - Bots marked production_ready=true: **0**
