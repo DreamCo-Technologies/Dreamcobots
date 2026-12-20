@@ -1,4 +1,5 @@
 """OpenAPI JSON and HAR metadata parsers."""
+
 import json
 from urllib.parse import urlsplit
 def parse_openapi_json(content):
