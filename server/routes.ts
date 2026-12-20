@@ -22,6 +22,7 @@ import { FORMULA_LIBRARY } from "@shared/formula-library";
 import { buildEnhancedSystemPrompt } from "@shared/tool-belt";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
 import { billingOwnerAuthorized } from "./billing-auth";
+import { ownerActionAuthorized } from "./owner-action-auth";
 import {
   createSalesActionPacket,
   assertSalesPacketApproval,
@@ -507,6 +508,23 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express,
 ): Promise<Server> {
+  const ownerActionRateLimit = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+  });
+  const requireOwnerAction = (req: Request, res: Response): boolean => {
+    if (!ownerActionAuthorized(req)) {
+      res.status(401).json({ error: "Owner action token required." });
+      return false;
+    }
+    if (!isSameOriginRequest(req)) {
+      res.status(403).json({ error: "Same-origin request required." });
+      return false;
+    }
+    return true;
+  };
   const commandCenterRecordSchema = z.object({
     recordType: z.string().min(1).max(80).regex(/^[a-z0-9][a-z0-9._-]*$/),
     recordKey: z.string().min(1).max(180),
@@ -5556,7 +5574,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     }
   });
 
-  app.post("/api/github/sync", async (_req, res) => {
+  app.post("/api/github/sync", ownerActionRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const { getSyncBranch, runAutoSync } = await import("./github-sync");
       const result = await runAutoSync();
@@ -5574,7 +5593,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     }
   });
 
-  app.post("/api/github/push-all", async (_req, res) => {
+  app.post("/api/github/push-all", ownerActionRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const { pushAllBotsToGitHub, pushFile, buildMasterReadme } = await import("./github-sync");
       const bots = await storage.listBotProfiles();
@@ -5593,7 +5613,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     }
   });
 
-  app.post("/api/github/push-source", async (_req, res) => {
+  app.post("/api/github/push-source", ownerActionRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const { pushSourceCode } = await import("./github-sync");
       const result = await pushSourceCode();
@@ -5613,7 +5634,8 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     }
   });
 
-  app.post("/api/github/auto-sync", async (_req, res) => {
+  app.post("/api/github/auto-sync", ownerActionRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
       const { runAutoSync } = await import("./github-sync");
       const result = await runAutoSync();
@@ -5694,19 +5716,24 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
   });
 
   // Trigger a workflow dispatch (Live Dashboard) — uses numeric ID for reliability
-  app.post("/api/github/trigger-workflow", async (req, res) => {
+  app.post("/api/github/trigger-workflow", ownerActionRateLimit, async (req, res) => {
+    if (!requireOwnerAction(req, res)) return;
     try {
+      const request = z.object({
+        workflow: z.string().optional(),
+        module: z.enum(["all", "buddy", "fleet", "resources", "website", "actions"]).default("all"),
+      }).strict().parse(req.body ?? {});
+      if (request.workflow && request.workflow !== "dreamco-live-dashboard.yml") {
+        return res.status(403).json({ error: "Only the read-only DreamCo Live Dashboard workflow is allowed." });
+      }
       const { getToken } = await import("./github-sync");
       const token = getToken();
       const REPO = "DreamCo-Technologies/Dreamcobots";
       const DASHBOARD_WF_ID = 284581909;
-      const { workflow } = req.body;
-      // Use numeric workflow ID for dreamco-live-dashboard, filename for others
-      const wfRef = (!workflow || workflow === "dreamco-live-dashboard.yml") ? String(DASHBOARD_WF_ID) : workflow;
-      const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${wfRef}/dispatches`, {
+      const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${DASHBOARD_WF_ID}/dispatches`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "Content-Type": "application/json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "DreamCo-Empire-OS" },
-        body: JSON.stringify({ ref: "main", inputs: { era: "all", mode: "all", deep_buddy: "true" } }),
+        body: JSON.stringify({ ref: "main", inputs: { module: request.module } }),
       });
       if (r.status === 204) {
         res.json({ success: true, message: "Workflow triggered — check GitHub Actions in ~2 minutes" });
