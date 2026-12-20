@@ -392,3 +392,29 @@ def tactic_adapter_status() -> dict[str, str]:
         else:
             status[tactic.module_id] = f"reference_adapter:{adapter_name}"
     return status
+
+
+class UnsupportedReasoningTactic(ValueError):
+    """Raised when a catalogued tactic has no runtime adapter yet."""
+
+
+def execute_tactic(
+    tactic_id: str,
+    prompt: str,
+    *,
+    backend: GenerationBackend,
+    tokenizer: TokenCounter,
+    budget: ReasoningBudget,
+    verifier: Verifier | None = None,
+) -> MethodResult:
+    """Execute only an explicitly mapped RSN-201 tactic; never guess a fallback."""
+    adapter_name = TACTIC_ADAPTERS.get(tactic_id)
+    if adapter_name is None:
+        raise UnsupportedReasoningTactic(
+            f"{tactic_id} is catalogued but has no runtime adapter"
+        )
+    adapter = ADAPTERS[adapter_name]
+    return adapter.run(
+        prompt, backend=backend, tokenizer=tokenizer,
+        budget=budget, verifier=verifier,
+    )
