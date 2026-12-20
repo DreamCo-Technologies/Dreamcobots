@@ -1,8 +1,8 @@
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-import subprocess
 from unittest.mock import patch
 
 from tools.implementation_quality_gate import run, scan_file, changed_files, is_generated, QualityGateError
@@ -24,7 +24,7 @@ class QualityGateTests(unittest.TestCase):
             root = Path(tmp)
             source = root / "generator.py"
             source.write_text(
-                "SCAFFOLD = 'raise NotImplementedError(\\\"owner implementation required\\\")'\\n",
+                "SCAFFOLD = 'raise NotImplementedError(\"owner implementation required\")'\n",
                 encoding="utf-8",
             )
             findings = scan_file(root, "generator.py", [])
@@ -37,7 +37,7 @@ class QualityGateTests(unittest.TestCase):
             root = Path(tmp)
             source = root / "service.py"
             source.write_text(
-                "def execute():\\n    raise NotImplementedError()\\n",
+                "def execute():\n    raise NotImplementedError()\n",
                 encoding="utf-8",
             )
             findings = scan_file(root, "service.py", [])
