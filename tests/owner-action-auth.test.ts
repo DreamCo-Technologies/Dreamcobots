@@ -107,6 +107,63 @@ test("sensitive data and execution routes have explicit owner guards", () => {
   }
 });
 
+
+test("private integration, governance, and repository APIs require owner guards", () => {
+  const source = readFileSync(new URL("../server/routes.ts", import.meta.url), "utf8");
+  const routes = [
+    ["post", "/api/search/web", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["post", "/api/github-intel/search", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["post", "/api/approval-notifications/plan", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["post", "/api/fleet/runtime/:slug/test-capability", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["get", "/api/council/proposals", "ownerReadRateLimit", "requireOwnerRead"],
+    ["post", "/api/council/report", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["patch", "/api/council/proposals/:id", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["get", "/api/harness/suites", "ownerReadRateLimit", "requireOwnerRead"],
+    ["post", "/api/harness/suites", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["delete", "/api/harness/suites/:id", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["post", "/api/harness/run-suite", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["get", "/api/governance/rules", "ownerReadRateLimit", "requireOwnerRead"],
+    ["post", "/api/governance/rules", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["patch", "/api/governance/rules/:id", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["delete", "/api/governance/rules/:id", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["post", "/api/governance/test", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["get", "/api/formulas/:id", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/stripe/subscription-status", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/platform-connections", "ownerReadRateLimit", "ownerReadMiddleware"],
+    ["post", "/api/platform-connections", "ownerMutationRateLimit", "ownerActionMiddleware"],
+    ["post", "/api/connections", "ownerMutationRateLimit", "ownerActionMiddleware"],
+    ["patch", "/api/platform-connections/:id", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["delete", "/api/platform-connections/:id", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["post", "/api/platform-connections/disconnect-all", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["get", "/api/plugins", "ownerReadRateLimit", "requireOwnerRead"],
+    ["post", "/api/plugins", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["patch", "/api/plugins/:id", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["post", "/api/plugins/:id/download", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["get", "/api/bots/:botId/memory", "ownerReadRateLimit", "requireOwnerRead"],
+    ["post", "/api/bots/:botId/memory", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["delete", "/api/bots/:botId/memory/:memId", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["post", "/api/token-transfer-plans", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["post", "/api/intel/competitive", "ownerMutationRateLimit", "requireOwnerAction"],
+    ["get", "/api/github/status", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/github/auto-sync", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/github/contents", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/github/classify", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/github/workflows", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/github/last-dashboard-run", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/github/pulls", "ownerReadRateLimit", "requireOwnerRead"],
+    ["get", "/api/github/repo-tree", "ownerReadRateLimit", "requireOwnerRead"],
+  ];
+  for (const [method, route, limiter, guard] of routes) {
+    const marker = \`app.\${method}("\${route}",\`;
+    const start = source.indexOf(marker);
+    assert.notEqual(start, -1, \`missing route \${method.toUpperCase()} \${route}\`);
+    const next = source.indexOf("\n  app.", start + marker.length);
+    const block = source.slice(start, next === -1 ? source.length : next);
+    assert.ok(block.includes(limiter), \`missing \${limiter} on \${route}\`);
+    assert.ok(block.includes(guard), \`missing \${guard} on \${route}\`);
+  }
+});
+
 test("every GitHub write endpoint is owner-authenticated, origin-checked, and rate-limited", () => {
   const source = readFileSync(new URL("../server/routes.ts", import.meta.url), "utf8");
   const routes = [
