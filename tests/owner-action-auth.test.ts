@@ -4,7 +4,7 @@ import { test } from "node:test";
 
 import { ownerActionAuthorized } from "../server/owner-action-auth.ts";
 
-test("owner action authorization fails closed and compares bearer tokens", () => {
+test("owner action authorization fails closed and compares Bearer tokens", () => {
   const previous = process.env.OWNER_ACTION_TOKEN;
   try {
     delete process.env.OWNER_ACTION_TOKEN;
@@ -30,11 +30,10 @@ test("every GitHub write endpoint is owner-authenticated, origin-checked, and ra
     "/api/github/trigger-workflow",
   ];
   for (const route of routes) {
-    const escaped = route.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const pattern = "app\\.post\\(\"" + escaped + "\"[\\s\\S]*?\\n  \\}\\);";
+    const pattern = "app\\.post\\(\\\"" + route + "\\\"[\\s\\S]*?\\n  \\\\}\\\\);";
     const match = source.match(new RegExp(pattern));
     assert.ok(match, `missing route ${route}`);
-    assert.match(match[0], /requireOwnerAction\(req, res\)/);
+    assert.match(match[0], /ownerActionRateLimit/);
     assert.match(match[0], /requireOwnerAction\\(req, res\\)/);
   }
   assert.match(source, /Only the read-only DreamCo Live Dashboard workflow is allowed/);
