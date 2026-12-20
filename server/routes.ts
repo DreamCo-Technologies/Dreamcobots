@@ -526,6 +526,24 @@ export async function registerRoutes(
     standardHeaders: "draft-8",
     legacyHeaders: false,
   });
+  const publicReadRateLimit = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 120,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+  });
+  const publicTelemetryRateLimit = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 60,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+  });
+  const publicSignupRateLimit = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: 5,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+  });
   const ownerCredentialAuthorized = (req: Request): boolean => {
     const identity = getAuthenticatedOAuthIdentity(req);
     return isOwnerEmail(identity?.email, process.env.OWNER_EMAIL) || ownerActionAuthorized(req);
@@ -3585,7 +3603,7 @@ export async function registerRoutes(
   });
 
   // Bot Metrics & Tracking
-  app.get("/api/metrics/health", async (_req, res) => {
+  app.get("/api/metrics/health", publicReadRateLimit, async (_req, res) => {
     const summary = await storage.getBotHealthSummary();
     res.json(summary);
   });
@@ -3597,7 +3615,7 @@ export async function registerRoutes(
     res.json(metrics);
   });
 
-  app.post("/api/metrics", async (req, res) => {
+  app.post("/api/metrics", publicTelemetryRateLimit, async (req, res) => {
     try {
       const input = insertBotMetricSchema.parse(req.body);
       const metric = await storage.createBotMetric(input);
@@ -3615,7 +3633,7 @@ export async function registerRoutes(
     res.json(errors);
   });
 
-  app.post("/api/errors", async (req, res) => {
+  app.post("/api/errors", publicTelemetryRateLimit, async (req, res) => {
     try {
       const input = insertBotErrorSchema.parse(req.body);
       const error = await storage.createBotError(input);
@@ -5516,7 +5534,7 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     });
   });
 
-  app.post("/api/signup-handoffs", async (req, res) => {
+  app.post("/api/signup-handoffs", publicSignupRateLimit, async (req, res) => {
     const killSwitch = await storage.getSetting("kill_switch");
     if ((killSwitch?.value as { enabled?: boolean } | undefined)?.enabled) {
       return res.status(423).json({ message: "Signup handoffs are locked by the kill switch" });
