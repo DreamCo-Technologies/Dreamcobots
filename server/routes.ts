@@ -1945,7 +1945,7 @@ export async function registerRoutes(
         max_tokens: 3000,
       });
 
-      res.json({ goal, plan: planData.plan, steps: executedSteps, finalDeliverable: synthRes.choices[0]?.message?.content ?? "", executionMode: "model_simulation", sideEffectsPerformed: false, requiresApproval: true, completedAt: new Date().toISOString() });
+      res.json({ goal, plan: planData.plan, steps: executedSteps, finalDeliverable: synthRes.choices[0]?.message?.content ?? "", executionMode: "model_simulation", sideEffectsPerformed: false, requiresApproval: true, draftedAt: new Date().toISOString() });
     } catch (e: any) {
       res.status(500).json({ error: e.message });
     }
