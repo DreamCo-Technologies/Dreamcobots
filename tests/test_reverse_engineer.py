@@ -49,10 +49,7 @@ def test_detection():
     from reverse_engineer.intake.router import detect_artifact
 
     assert detect_artifact("a.py", "def f(): pass") == "python_source"
-    assert (
-        detect_artifact("api.json", '{"openapi":"3.0.0","paths":{}}')
-        == "openapi_json"
-    )
+    assert detect_artifact("api.json", '{"openapi":"3.0.0","paths":{}}') == "openapi_json"
     assert detect_artifact("x.csv", "id,name\n1,A") == "csv"
 
 
@@ -178,9 +175,7 @@ def test_fixture_and_similarity():
     gate = PolicyGate()
     assert gate.verify_equivalence([{"ok": True}], [{"ok": True}]).allowed
     assert not gate.verify_equivalence([1], [2]).allowed
-    assert not gate.similarity_audit(
-        "def a(): return 1", "def a(): return 1"
-    ).allowed
+    assert not gate.similarity_audit("def a(): return 1", "def a(): return 1").allowed
 
 
 def test_end_to_end():
@@ -258,9 +253,7 @@ def test_api_parsers_reject_wrong_container_types():
     from reverse_engineer.parsers.api import parse_har, parse_openapi_json
 
     with pytest.raises(TypeError, match="OpenAPI info and paths"):
-        parse_openapi_json(
-            json.dumps({"openapi": "3.1.0", "info": [], "paths": {}})
-        )
+        parse_openapi_json(json.dumps({"openapi": "3.1.0", "info": [], "paths": {}}))
     with pytest.raises(TypeError, match="Invalid OpenAPI operation metadata"):
         parse_openapi_json(
             json.dumps(
@@ -282,11 +275,7 @@ def test_api_parsers_reject_wrong_container_types():
             json.dumps(
                 {
                     "openapi": "3.1.0",
-                    "paths": {
-                        "/items": {
-                            "get": {"parameters": [], "responses": []}
-                        }
-                    },
+                    "paths": {"/items": {"get": {"parameters": [], "responses": []}}},
                 }
             )
         )
