@@ -1,0 +1,43 @@
+name: Whole Repository Production Readiness Registry
+
+on:
+  pull_request:
+    paths:
+      - "tools/production_readiness_registry.py"
+      - "tests/test_production_readiness_registry.py"
+      - "PRODUCTION_READINESS_REGISTRY.md"
+      - "MASTER_SCAN_CATALOG.md"
+      - "SCAN_*.md"
+      - "config/production_readiness_registry.schema.json"
+      - "config/production_readiness_registry.json"
+      - ".github/workflows/production-readiness-registry.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  registry:
+    name: Validate registry and inventory tracked files
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact PR revision
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate registry tests
+        run: python -m unittest tests.test_production_readiness_registry
+      - name: Inventory all tracked files
+        run: python tools/production_readiness_registry.py --repo-root . --output-dir artifacts/production-readiness
+      - name: Upload machine-readable evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-readiness-registry-${{ github.sha }}
+          path: artifacts/production-readiness/
+          if-no-files-found: error
+          retention-days: 30
