@@ -6,7 +6,9 @@ class Response:
  def __init__(self,payload): self.payload=payload;self.status=200
  def __enter__(self): return self
  def __exit__(self,*args): return False
- def read(self): return json.dumps(self.payload).encode()
+ def read(self,size=-1):
+  raw=json.dumps(self.payload).encode()
+  return raw if size<0 else raw[:size]
 
 class NativeProviderTests(unittest.TestCase):
  def test_anthropic_native_protocol_and_evidence(self):
@@ -40,6 +42,25 @@ class NativeProviderTests(unittest.TestCase):
     anthropic_messages("x",[{"role":"user","content":"hi"}],allowed_models=["x"],paid_approval_id="")
    with self.assertRaisesRegex(NativeProviderError,"allowlist"):
     gemini_generate_content("x",[{"role":"user","content":"hi"}],allowed_models=["y"],paid_approval_id="A")
+ def test_gemini_rejects_path_like_model_ids(self):
+  with patch.dict(os.environ,{"GEMINI_API_KEY":"secret"},clear=True):
+   with self.assertRaisesRegex(NativeProviderError,"invalid_gemini_model_id"):
+    gemini_generate_content("gemini-test/../../other", [{"role":"user","content":"hi"}], allowed_models=["gemini-test/../../other"], paid_approval_id="A")
+ def test_gemini_rejects_malformed_candidate_content(self):
+  def opener(req,timeout): return Response({"candidates":[{"content":"not-an-object"}]})
+  with patch.dict(os.environ,{"GEMINI_API_KEY":"secret"},clear=True):
+   with self.assertRaisesRegex(NativeProviderError,"gemini_response_content_invalid"):
+    gemini_generate_content("gemini-test", [{"role":"user","content":"hi"}], allowed_models=["gemini-test"], paid_approval_id="A", opener=opener)
+ def test_provider_response_is_bounded(self):
+  class Oversized:
+   status=200
+   def __enter__(self): return self
+   def __exit__(self,*args): return False
+   def read(self,size=-1): return b"x"*(size+1)
+  def opener(req,timeout): return Oversized()
+  with patch.dict(os.environ,{"GEMINI_API_KEY":"secret"},clear=True):
+   with self.assertRaisesRegex(NativeProviderError,"exceeds_2_mib"):
+    gemini_generate_content("gemini-test", [{"role":"user","content":"hi"}], allowed_models=["gemini-test"], paid_approval_id="A", opener=opener)
  def test_missing_credentials_block_calls(self):
   with patch.dict(os.environ,{},clear=True):
    with self.assertRaisesRegex(NativeProviderError,"credential_not_configured"):
