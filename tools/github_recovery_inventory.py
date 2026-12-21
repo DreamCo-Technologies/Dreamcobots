@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+"""Read-only, paginated GitHub inventory for the DreamCo recovery control plane.
+
+The collector records repository branches, open pull requests, open issues, and
+recent workflow runs. It never mutates GitHub state or attempts repairs.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import pathlib
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from typing import Any
+
+API_VERSION = "2022-11-28"
+
+
+class GitHubApiError(RuntimeError):
+    pass
+
+
+def _next_link(header: str | None) -> str | None:
+    if not header:
+        return None
+    for part in header.split(","):
+        section = part.strip()
+        if 'rel="next"' in section:
+            left = section.find("<")
+            right = section.find(">", left + 1)
+            if left >= 0 and right > left:
+                return section[left + 1:right]
+    return None
+
+
+def _request(url: str, token: str, api_url: str) -> tuple[Any, str | None]:
+    req = urllib.request.Request(
+        url,
+        headers={
+            "Accept": "application/vnd.github+json",
+            "Authorization": f"Bearer {token}",
+            "X-GitHub-Api-Version": API_VERSION,
+            "User-Agent": "DreamCo-Recovery-Inventory",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=45) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+            return payload, _next_link(response.headers.get("Link"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:1000]
+        raise GitHubApiError(f"GitHub API returned HTTP {exc.code}: {detail}") from exc
+    except (urllib.error.URLError, TimeoutError) as exc:
+        raise GitHubApiError(f"GitHub API request failed: {exc}") from exc
+
+
+def _paginate(endpoint: str, token: str, api_url: str) -> tuple[list[dict[str, Any]], bool, int]:
+    url = f"{api_url.rstrip('/')}/{endpoint.lstrip('/')}"
+    records: list[dict[str, Any]] = []
+    pages = 0
+    seen: set[str] = set()
+    while url:
+        if url in seen:
+            raise GitHubApiError(f"Pagination loop detected for {endpoint}")
+        seen.add(url)
+        payload, next_url = _request(url, token, api_url)
+        if isinstance(payload, dict):
+            items = payload.get("workflow_runs", [])
+        elif isinstance(payload, list):
+            items = payload
+        else:
+            raise GitHubApiError(f"Unexpected response shape for {endpoint}")
+        if not isinstance(items, list):
+            raise GitHubApiError(f"Expected list payload for {endpoint}")
+        records.extend(item for item in items if isinstance(item, dict))
+        pages += 1
+        url = next_url
+    return records, True, pages
+
+
+def _compact_branch(item: dict[str, Any]) -> dict[str, Any]:
+    commit = item.get("commit") or {}
+    return {
+        "name": item.get("name"),
+        "head_sha": commit.get("sha"),
+        "protected": item.get("protected"),
+    }
+
+
+def _compact_pr(item: dict[str, Any]) -> dict[str, Any]:
+    head, base = item.get("head") or {}, item.get("base") or {}
+    return {
+        "number": item.get("number"),
+        "title": item.get("title"),
+        "state": item.get("state"),
+        "draft": item.get("draft"),
+        "head_branch": head.get("ref"),
+        "head_sha": (head.get("sha")),
+        "base_branch": base.get("ref"),
+        "base_sha": base.get("sha"),
+        "updated_at": item.get("updated_at"),
+        "html_url": item.get("html_url"),
+    }
+
+
+def _compact_issue(item: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "number": item.get("number"),
+        "title": item.get("title"),
+        "state": item.get("state"),
+        "updated_at": item.get("updated_at"),
+        "labels": [x.get("name") for x in item.get("labels", []) if isinstance(x, dict)],
+        "html_url": item.get("html_url"),
+    }
+
+
+def _compact_run(item: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "id": item.get("id"),
+        "name": item.get("name"),
+        "workflow_id": item.get("workflow_id"),
+        "event": item.get("event"),
+        "status": item.get("status"),
+        "conclusion": item.get("conclusion"),
+        "head_branch": item.get("head_branch"),
+        "head_sha": item.get("head_sha"),
+        "created_at": item.get("created_at"),
+        "html_url": item.get("html_url"),
+    }
+
+
+def collect(repository: str, token: str, api_url: str, since_days: int) -> dict[str, Any]:
+    if "/" not in repository:
+        raise ValueError("repository must be owner/name")
+    cutoff = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=since_days)).date().isoformat()
+    owner, name = repository.split("/", 1)
+    prefix = f"repos/{owner}/{name}"
+    branches, b_complete, b_pages = _paginate(f"{prefix}/branches?per_page=100", token, api_url)
+    prs, p_complete, p_pages = _paginate(f"{prefix}/pulls?state=open&per_page=100", token, api_url)
+    issues_all, i_complete, i_pages = _paginate(f"{prefix}/issues?state=open&per_page=100", token, api_url)
+    runs, r_complete, r_pages = _paginate(
+        f"{prefix}/actions/runs?per_page=100&created=%3E%3D{cutoff}", token, api_url
+    )
+    issues = [item for item in issues_all if "pull_request" not in item]
+    now = dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")
+    return {
+        "schema_version": "1.0.0",
+        "repository": repository,
+        "collected_at": now,
+        "workflow_run_window_days": since_days,
+        "workflow_run_cutoff": cutoff,
+        "collection": {
+            "branches": {"complete": b_complete, "pages": b_pages, "count": len(branches)},
+            "open_pull_requests": {"complete": p_complete, "pages": p_pages, "count": len(prs)},
+            "open_issues": {"complete": i_complete, "pages": i_pages, "count": len(issues)},
+            "workflow_runs_in_window": {"complete": r_complete, "pages": r_pages, "count": len(runs)},
+        },
+        "branches": [_compact_branch(x) for x in branches],
+        "open_pull_requests": [_compact_pr(x) for x in prs],
+        "open_issues": [_compact_issue(x) for x in issues],
+        "workflow_runs": [_compact_run(x) for x in runs],
+        "safety": {
+            "mode": "read_only",
+            "mutations_performed": False,
+            "branch_divergence_source": "PR #20117 branch recovery inventory; this API snapshot does not calculate ahead/behind",
+            "repair_policy": "Triage and propose isolated fixes; never force-push, rebase, delete, merge, deploy, or alter secrets automatically.",
+        },
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repository", default=os.environ.get("GITHUB_REPOSITORY"))
+    parser.add_argument("--api-url", default=os.environ.get("GITHUB_API_URL", "https://api.github.com"))
+    parser.add_argument("--token", default=os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"))
+    parser.add_argument("--since-days", type=int, default=90)
+    parser.add_argument("--output", default="artifacts/production-readiness/github-recovery-inventory.json")
+    args = parser.parse_args(argv)
+    if not args.repository or not args.token:
+        parser.error("--repository and GH_TOKEN/GITHUB_TOKEN are required")
+    if args.since_days < 1:
+        parser.error("--since-days must be positive")
+    try:
+        result = collect(args.repository, args.token, args.api_url, args.since_days)
+    except (GitHubApiError, ValueError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+    target = pathlib.Path(args.output)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(json.dumps(result["collection"], sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
