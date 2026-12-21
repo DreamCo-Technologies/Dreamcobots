@@ -94,3 +94,24 @@ def test_tree_sitter_blueprint_preserves_signature_metadata():
     blueprint=build_blueprint(parsed,"TypeScript service")
     assert blueprint["language"]=="typescript"
     assert blueprint["inputs"][0]["parameter_count"]==3
+
+def test_api_parsers_reject_wrong_container_types():
+    with pytest.raises(TypeError, match="OpenAPI info and paths"):
+        parse_openapi_json(json.dumps({"openapi": "3.1.0", "info": [], "paths": {}}))
+    with pytest.raises(TypeError, match="Invalid OpenAPI operation metadata"):
+        parse_openapi_json(json.dumps({
+            "openapi": "3.1.0",
+            "paths": {"/items": {"get": {"parameters": "not-a-list", "responses": {}}}},
+        }))
+    with pytest.raises(TypeError, match="Invalid OpenAPI operation metadata"):
+        parse_openapi_json(json.dumps({
+            "openapi": "3.1.0",
+            "paths": {"/items": {"get": {"parameters": [], "responses": []}}},
+        }))
+    with pytest.raises(TypeError, match="HAR document"):
+        parse_har("[]")
+    with pytest.raises(TypeError, match="HAR log"):
+        parse_har(json.dumps({"log": []}))
+    with pytest.raises(TypeError, match="HAR log entries"):
+        parse_har(json.dumps({"log": {"entries": {}}}))
+
