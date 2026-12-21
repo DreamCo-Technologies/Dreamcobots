@@ -1,12 +1,19 @@
-import json,pytest
+import json
+
+import pytest
+
+from reverse_engineer.clean_room_gen.generator import (
+    build_generation_request,
+    generate_python_scaffold,
+)
 from reverse_engineer.intake.router import detect_artifact
-from reverse_engineer.policy_gate import PolicyGate
+from reverse_engineer.parsers.api import parse_har, parse_openapi_json, parse_openapi_yaml
 from reverse_engineer.parsers.code import parse_python
-from reverse_engineer.parsers.api import parse_openapi_json,parse_openapi_yaml,parse_har
-from reverse_engineer.parsers.data import parse_csv,parse_json_data
-from reverse_engineer.spec_builder.builder import build_blueprint
-from reverse_engineer.clean_room_gen.generator import build_generation_request,generate_python_scaffold
+from reverse_engineer.parsers.data import parse_csv, parse_json_data
+from reverse_engineer.policy_gate import PolicyGate
 from reverse_engineer.service import analyze
+from reverse_engineer.spec_builder.builder import build_blueprint
+
 OWNER={"authorized":True,"target_kind":"user_owned"}
 def test_permission_and_bypass():
     gate=PolicyGate(); assert not gate.authorize_and_scrub("x",{}).allowed; assert not gate.authorize_and_scrub("x",{**OWNER,"bypass_requested":True}).allowed
@@ -70,8 +77,8 @@ def test_end_to_end():
 
 def test_cpp_parser_and_extension_routing():
     pytest.importorskip("tree_sitter_language_pack")
-    from reverse_engineer.service import analyze
     from reverse_engineer.intake.router import detect_artifact
+    from reverse_engineer.service import analyze
     assert detect_artifact("engine.cpp", "int run() { return 1; }") == "cpp_source"
     blueprint = analyze("engine.cpp", "class Engine { public: int run(int count) { return count; } };", OWNER, "Engine")
     assert blueprint["language"] == "cpp"
