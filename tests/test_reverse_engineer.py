@@ -2,27 +2,13 @@ import json
 
 import pytest
 
-from reverse_engineer.clean_room_gen.generator import (
-    build_generation_request,
-    generate_python_scaffold,
-)
-from reverse_engineer.intake.router import detect_artifact
-from reverse_engineer.parsers.api import (
-    parse_har,
-    parse_openapi_json,
-    parse_openapi_yaml,
-)
-from reverse_engineer.parsers.code import parse_python
-from reverse_engineer.parsers.data import parse_csv, parse_json_data
-from reverse_engineer.policy_gate import PolicyGate
-from reverse_engineer.service import analyze
-from reverse_engineer.spec_builder.builder import build_blueprint
-
 
 OWNER = {"authorized": True, "target_kind": "user_owned"}
 
 
 def test_permission_and_bypass():
+    from reverse_engineer.policy_gate import PolicyGate
+
     gate = PolicyGate()
     assert not gate.authorize_and_scrub("x", {}).allowed
     assert not gate.authorize_and_scrub(
@@ -31,6 +17,8 @@ def test_permission_and_bypass():
 
 
 def test_redaction():
+    from reverse_engineer.policy_gate import PolicyGate
+
     result = PolicyGate().authorize_and_scrub(
         "api_key='TEST_FIXTURE_CREDENTIAL' email a@b.com 123-45-6789",
         OWNER,
@@ -42,6 +30,8 @@ def test_redaction():
 
 
 def test_open_source_license_gate():
+    from reverse_engineer.policy_gate import PolicyGate
+
     gate = PolicyGate()
     assert not gate.authorize_and_scrub(
         "x", {"authorized": True, "target_kind": "open_source"}
@@ -57,6 +47,8 @@ def test_open_source_license_gate():
 
 
 def test_detection():
+    from reverse_engineer.intake.router import detect_artifact
+
     assert detect_artifact("a.py", "def f(): pass") == "python_source"
     assert (
         detect_artifact("api.json", '{"openapi":"3.0.0","paths":{}}')
@@ -66,12 +58,16 @@ def test_detection():
 
 
 def test_python_ast():
+    from reverse_engineer.parsers.code import parse_python
+
     parsed = parse_python("def add(left,right):\\n if left: return right\\n")
     assert parsed["facts"]["functions"][0]["parameters"] == ["left", "right"]
     assert "source_text" not in parsed["facts"]
 
 
 def test_openapi_and_har():
+    from reverse_engineer.parsers.api import parse_har, parse_openapi_json
+
     parsed = parse_openapi_json(
         json.dumps(
             {
@@ -104,6 +100,8 @@ def test_openapi_and_har():
 
 
 def test_openapi_yaml_parser_and_duplicate_key_rejection():
+    from reverse_engineer.parsers.api import parse_openapi_yaml
+
     source = """openapi: 3.1.0
 info:
   title: Inventory API
@@ -128,6 +126,8 @@ paths: {}
 
 
 def test_openapi_yaml_rejects_unsafe_tags_and_non_openapi_documents():
+    from reverse_engineer.parsers.api import parse_openapi_yaml
+
     unsafe = "!!python/object/apply:os.system ['echo unsafe']"
     with pytest.raises(ValueError, match="Invalid or unsafe OpenAPI YAML"):
         parse_openapi_yaml(unsafe)
@@ -136,6 +136,8 @@ def test_openapi_yaml_rejects_unsafe_tags_and_non_openapi_documents():
 
 
 def test_data_metadata_only():
+    from reverse_engineer.parsers.data import parse_csv, parse_json_data
+
     csv_data = parse_csv("id,name\\n1,Alice\\n2,Bob\\n")
     assert "Alice" not in json.dumps(csv_data["facts"])
     assert csv_data["facts"]["columns"][0]["name"] == "id"
@@ -145,6 +147,13 @@ def test_data_metadata_only():
 
 
 def test_blueprint_generator_is_source_free():
+    from reverse_engineer.clean_room_gen.generator import (
+        build_generation_request,
+        generate_python_scaffold,
+    )
+    from reverse_engineer.parsers.code import parse_python
+    from reverse_engineer.spec_builder.builder import build_blueprint
+
     parsed = parse_python("def hello(name): return name")
     blueprint = build_blueprint(parsed, "Greeting")
     prompt = build_generation_request(blueprint)
@@ -156,6 +165,8 @@ def test_blueprint_generator_is_source_free():
 
 
 def test_generator_rejects_source_access():
+    from reverse_engineer.clean_room_gen.generator import build_generation_request
+
     with pytest.raises(ValueError):
         build_generation_request(
             {"clean_room_constraints": {"source_code_available_to_generator": True}}
@@ -163,6 +174,8 @@ def test_generator_rejects_source_access():
 
 
 def test_fixture_and_similarity():
+    from reverse_engineer.policy_gate import PolicyGate
+
     gate = PolicyGate()
     assert gate.verify_equivalence([{"ok": True}], [{"ok": True}]).allowed
     assert not gate.verify_equivalence([1], [2]).allowed
@@ -172,6 +185,8 @@ def test_fixture_and_similarity():
 
 
 def test_end_to_end():
+    from reverse_engineer.service import analyze
+
     blueprint = analyze(
         "service.py",
         "def create_item(name): return name",
@@ -183,6 +198,9 @@ def test_end_to_end():
 
 
 def test_cpp_parser_and_extension_routing():
+    from reverse_engineer.intake.router import detect_artifact
+    from reverse_engineer.service import analyze
+
     pytest.importorskip("tree_sitter_language_pack")
     assert detect_artifact("engine.cpp", "int run() { return 1; }") == "cpp_source"
     blueprint = analyze(
@@ -196,6 +214,9 @@ def test_cpp_parser_and_extension_routing():
 
 
 def test_cuda_parser_and_extension_routing():
+    from reverse_engineer.intake.router import detect_artifact
+    from reverse_engineer.service import analyze
+
     pytest.importorskip("tree_sitter_language_pack")
     source = (
         "__global__ void vector_add(float* a, float* b, float* c, int n) { "
@@ -209,6 +230,8 @@ def test_cuda_parser_and_extension_routing():
 
 
 def test_tree_sitter_blueprint_preserves_signature_metadata():
+    from reverse_engineer.spec_builder.builder import build_blueprint
+
     parsed = {
         "artifact_type": "code",
         "facts": {
@@ -233,6 +256,8 @@ def test_tree_sitter_blueprint_preserves_signature_metadata():
 
 
 def test_api_parsers_reject_wrong_container_types():
+    from reverse_engineer.parsers.api import parse_har, parse_openapi_json
+
     with pytest.raises(TypeError, match="OpenAPI info and paths"):
         parse_openapi_json(
             json.dumps({"openapi": "3.1.0", "info": [], "paths": {}})
