@@ -30,17 +30,17 @@ EXTENSIONS = {
 
 def detect_artifact(filename, content):
     suffix = PurePosixPath(filename).suffix.lower()
-    if suffix in EXTENSIONS:
+    if suffix in EXTENSIONS and suffix != ".json":
         return EXTENSIONS[suffix]
     try:
         value = json.loads(content)
     except (ValueError, TypeError):
-        return "unknown"
+        return EXTENSIONS.get(suffix, "unknown")
     if isinstance(value, dict) and ("openapi" in value or "swagger" in value):
         return "openapi_json"
     if isinstance(value, dict) and "log" in value and "entries" in value:
         return "har"
-    return "json"
+    return EXTENSIONS.get(suffix, "json")
 
 
 def route_artifact(filename, content, permission=None):
