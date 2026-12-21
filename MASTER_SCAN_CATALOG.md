@@ -7,10 +7,10 @@ This is the canonical catalog of repository-wide checks. Every scan execution mu
 | Tracked-file inventory | All Git-tracked paths | Per-file inventory + SHA | Implemented by registry runner; CI test pending |
 | Source/static analysis | Python, JS/TS, HTML, config, shell | Tool reports + exact SHA | UNASSESSED |
 | Test discovery and execution | All test suites and governed commands | JUnit/coverage + exact SHA | UNASSESSED |
-| Workflow health | Every workflow and recent run | Run IDs, conclusions, SHAs | Baseline partial; refresh required |
-| Branch divergence | Every remote branch vs main | Ahead/behind + merge-base + head SHA | UNASSESSED |
-| PR reconciliation | Every open/closed active PR | Head/base SHA, checks, disposition | Baseline search partial |
-| Issue reconciliation | All open issues | Pagination-complete issue snapshot | UNASSESSED |
+| Workflow health | Every workflow and recent run | Run IDs, conclusions, SHAs | Read-only paginated collector added; 90-day run window; CI validation pending |
+| Branch divergence | Every remote branch vs main | Ahead/behind + merge-base + head SHA | Branch recovery inventory is PR #20117; exact-head workflow evidence pending |
+| PR reconciliation | Every open PR | Head/base SHA, checks, disposition | Read-only paginated open-PR collector added; CI validation pending |
+| Issue reconciliation | All open issues | Pagination-complete issue snapshot | Read-only paginated issue collector added; CI validation pending |
 | Dependency and supply chain | Manifests, lockfiles, advisories, provenance | Audit and SBOM evidence | UNASSESSED |
 | Secrets and sensitive-data scan | Tracked source and history where authorized | Redacted findings only | UNASSESSED |
 | API/security audit | Routes, auth, tenancy, permissions, rate limits | Route inventory + negative tests | UNASSESSED |
@@ -23,7 +23,7 @@ This is the canonical catalog of repository-wide checks. Every scan execution mu
 | Operations/resilience | Logs, alerts, backups, DR, incident response | Recovery exercise evidence | UNASSESSED |
 | Licensing/data rights | Dependencies, datasets, media, generated content | Provenance and license register | UNASSESSED |
 
-## Run contract
+## Recovery control plane\n\nSee `REPOSITORY_RECOVERY_CONTROL_PLANE.md` for the coordinated branch, PR, issue, CI-failure, repair, review, and post-merge lifecycle. `tools/github_recovery_inventory.py` writes a sanitized, paginated snapshot of branches, open PRs, open issues, and workflow runs from the most recent 90 days. Branch ahead/behind calculations remain owned by PR #20117.\n\n## Run contract
 
 - Run all applicable scans on every PR and the scheduled mainline cadence.
 - Heavy scans may be scheduled or manually dispatched, but their skipped state must be visible.
