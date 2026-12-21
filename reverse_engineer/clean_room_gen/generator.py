@@ -18,8 +18,7 @@ def build_generation_request(blueprint):
         "Create a wholly original implementation from this abstract blueprint. "
         "Do not imitate or request source code. Include validation, error handling, "
         "pytest contracts and a human-review checklist. Do not claim equivalence "
-        "without evidence.\n"
-        + json.dumps(safe, sort_keys=True)
+        "without evidence.\n" + json.dumps(safe, sort_keys=True)
     )
 
 
