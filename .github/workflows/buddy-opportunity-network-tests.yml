@@ -6,6 +6,7 @@ on:
       - 'buddy/bootcamp/source_adapters.py'
       - 'tests/test_buddy_opportunity_catalog.py'
       - 'tests/test_google_search_adapter_hardening.py'
+      - 'tests/test_buddy_opportunity_feeds.py'
       - 'tools/buddy_opportunity_catalog.py'
       - 'config/buddy-universal-opportunity-network.json'
       - '.github/workflows/buddy-opportunity-network-tests.yml'
@@ -16,6 +17,7 @@ on:
       - 'buddy/bootcamp/source_adapters.py'
       - 'tests/test_buddy_opportunity_catalog.py'
       - 'tests/test_google_search_adapter_hardening.py'
+      - 'tests/test_buddy_opportunity_feeds.py'
       - 'tools/buddy_opportunity_catalog.py'
       - 'config/buddy-universal-opportunity-network.json'
 jobs:
@@ -32,6 +34,7 @@ jobs:
           PYTHONPATH: .
         run: |
           python -m unittest discover -s tests -p 'test_buddy_opportunity_catalog.py' -v
+          python -m unittest discover -s tests -p 'test_buddy_opportunity_feeds.py' -v
           python -m unittest discover -s tests -p 'test_google_search_adapter_hardening.py' -v
           python -m unittest discover -s tests -p 'test_bootcamp_source_adapters.py' -v
       - name: Validate 50-state source registry

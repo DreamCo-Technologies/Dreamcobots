@@ -3,7 +3,7 @@
 The network unifies government and municipal surplus auctions, vehicle/equipment auctions, estate and business liquidations, procurement, Meetup-style communities, event discovery, trade shows, expos, conferences, conventions, convention-center calendars, festivals, workshops, professional association events and online/hybrid events.
 
 ## Implemented local runtime
-The first implementation slice provides a provider-neutral opportunity model, strict HTTPS and timestamp validation, deterministic identities, duplicate-aware SQLite persistence, offline search/filtering, explainable ranking and a 50-state coverage matrix.
+The first implementation slice provides a provider-neutral opportunity model, strict HTTPS and timestamp validation, deterministic identities, duplicate-aware SQLite persistence, offline search/filtering, explainable ranking, a 50-state coverage matrix, and import adapters for authorized JSON and iCalendar feeds. The parsers make no network requests and retain feed provenance.
 
 ## Source and accuracy policy
 - The 50-state matrix is a coverage target, not proof of 50-state live-feed coverage.
@@ -16,7 +16,7 @@ The first implementation slice provides a provider-neutral opportunity model, st
 - Bids, purchases, registrations, payments, publication and outbound messages require explicit authorization.
 
 ## Offline contract
-The local SQLite catalog supports search, filtering and saved records without network access. Live discovery, current bids, event changes and external registrations require connectivity. Approved adapters synchronize records into the same local catalog.
+The local SQLite catalog supports search, filtering and saved records without network access. JSON and iCalendar import adapters parse already-downloaded, authorized feeds offline. Live discovery, current bids, event changes and external registrations require connectivity. Approved adapters synchronize records into the same local catalog.
 
 ## Google boundary
 Google Search remains an optional discovery provider. Google results remain discovery-only; the original publisher and reuse rights must be reviewed independently. Provider quota, deprecation and health must be visible rather than hidden by fabricated results.
@@ -26,4 +26,4 @@ Google Search remains an optional discovery provider. Google results remain disc
     python tools/buddy_opportunity_catalog.py --db ./buddy-opportunities.sqlite3 search --state WI --kind auction
 
 ## Evidence
-Source code and deterministic tests establish implementation. Production verification additionally requires live authorized source integrations, deployment, monitoring and failure/recovery tests.
+Source code and deterministic tests establish implementation. Production verification additionally requires actual authorized source integrations, deployment, monitoring and failure/recovery tests.
