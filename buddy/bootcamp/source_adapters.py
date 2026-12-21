@@ -91,6 +91,81 @@ def google_search_discovery(query: str, *, api_key: str | None = None,
         })
     return output
 
+
+def _post_json(url: str, *, headers: dict[str, str], body: dict[str, Any],
+               timeout: int = DEFAULT_TIMEOUT_SECONDS) -> dict[str, Any]:
+    if not isinstance(url, str) or not url.startswith("https://"):
+        raise SourceAdapterError("Only HTTPS metadata endpoints are allowed")
+    if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not 1 <= timeout <= 60:
+        raise ValueError("timeout must be between 1 and 60 seconds")
+    request = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), method="POST", headers={
+        "User-Agent": "DreamCo-Bootcamp-SourceInspector/1.1",
+        "Accept": "application/json", "Content-Type": "application/json", **headers,
+    })
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            if response.status != 200:
+                raise SourceAdapterError(f"Source returned HTTP {response.status}")
+            raw = response.read(MAX_METADATA_BYTES + 1)
+            if len(raw) > MAX_METADATA_BYTES:
+                raise SourceAdapterError("Source metadata exceeds the 2 MiB response limit")
+            payload = json.loads(raw.decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        raise SourceAdapterError(f"Source returned HTTP {exc.code}") from exc
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise SourceAdapterError("Could not retrieve or parse source metadata") from exc
+    if not isinstance(payload, dict):
+        raise SourceAdapterError("Source metadata must be a JSON object")
+    return payload
+
+
+def google_vertex_ai_search_discovery(query: str, *, project_id: str, location: str,
+                                      data_store_id: str, access_token: str,
+                                      timeout: int = DEFAULT_TIMEOUT_SECONDS) -> list[dict[str, str]]:
+    """Search an owner-configured Vertex AI Search corpus; this is not general web search."""
+    if not isinstance(query, str) or not query.strip() or len(query) > MAX_QUERY_CHARS:
+        raise ValueError(f"query must contain 1 to {MAX_QUERY_CHARS} characters")
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{4,28}[a-z0-9]", project_id or ""):
+        raise ValueError("invalid Google Cloud project ID")
+    if not re.fullmatch(r"(?:global|us|eu|[a-z]+-[a-z]+[0-9])", location or ""):
+        raise ValueError("invalid Vertex AI Search location")
+    if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{2,62}", data_store_id or ""):
+        raise ValueError("invalid Vertex AI Search data store ID")
+    if not isinstance(access_token, str) or not access_token.strip() or len(access_token) > 8192:
+        raise SourceAdapterError("Google Cloud access token is not configured")
+    endpoint = (f"https://discoveryengine.googleapis.com/v1/projects/{project_id}/locations/{location}"
+                f"/collections/default_collection/dataStores/{data_store_id}/servingConfigs/default_search:search")
+    payload = _post_json(endpoint, headers={"Authorization": f"Bearer {access_token}"},
+                         body={"query": query.strip(), "pageSize": 10}, timeout=timeout)
+    if "error" in payload:
+        error = payload.get("error") or {}
+        code = error.get("code", "unknown") if isinstance(error, dict) else "unknown"
+        raise SourceAdapterError(f"Vertex AI Search provider error: {code}")
+    results = payload.get("results", [])
+    if not isinstance(results, list):
+        raise SourceAdapterError("Vertex AI Search results must be a list")
+    output = []
+    for result in results:
+        if not isinstance(result, dict):
+            continue
+        document = result.get("document") or {}
+        if not isinstance(document, dict):
+            continue
+        derived = document.get("derivedStructData") or {}
+        structured = document.get("structData") or {}
+        if not isinstance(derived, dict) or not isinstance(structured, dict):
+            continue
+        uri = str(derived.get("link") or structured.get("url") or "").strip()
+        parsed = urllib.parse.urlparse(uri)
+        if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password:
+            continue
+        title = str(derived.get("title") or structured.get("title") or document.get("id") or "")[:500]
+        output.append({"kind": "google_vertex_ai_search", "title": title, "uri": uri,
+                       "publisher": parsed.netloc[:200], "use": "discovery_only",
+                       "notice": "Search is limited to the owner's configured Vertex AI Search corpus; review original-source rights."})
+    return output
+
+
 def huggingface_dataset_metadata(repo_id: str, *, token: str | None = None) -> dict[str,Any]:
     """Inspect one exact Hub dataset repository; does not download dataset files."""
     if not isinstance(repo_id,str) or not repo_id.strip() or "/" not in repo_id:
