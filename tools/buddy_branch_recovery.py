@@ -2,7 +2,7 @@
 """Read-only inventory and safe recovery classification for every remote Git branch."""
 from __future__ import annotations
 import argparse, json, os, re, subprocess, sys
-from collections import Counter
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
@@ -67,12 +67,32 @@ def inspect_branch(name: str, head_sha: str, main_sha: str) -> dict[str, Any]:
 def build_report(repository: str, main_branch: str, main_sha: str,
                  branches: list[dict[str, Any]], generated_at: str | None = None) -> dict[str, Any]:
     counts = Counter(x.get("status", "INSPECTION_INCOMPLETE") for x in branches)
+    by_head = defaultdict(list)
+    for row in branches:
+        by_head[row["head_sha"]].append(row["branch"])
+    duplicate_head_groups = [
+        {"head_sha": sha, "branch_count": len(names), "branches": sorted(names)}
+        for sha, names in sorted(by_head.items())
+        if len(names) > 1
+    ]
+    recovery_queue = sorted(
+        [row for row in branches if row.get("status") == "DIVERGED_WITH_UNIQUE_WORK"],
+        key=lambda row: (
+            row.get("ahead_by", MAX_BRANCHES + 1),
+            row.get("behind_by", MAX_BRANCHES + 1),
+            row["branch"].casefold(),
+        ),
+    )
     return {
         "schema": "dreamco.buddy.branch_recovery_inventory.v1",
         "repository": repository, "main_branch": main_branch, "main_sha": main_sha,
         "generated_at": generated_at or datetime.now(timezone.utc).isoformat(),
         "branch_count": len(branches), "status_counts": dict(sorted(counts.items())),
         "branches": branches,
+        "duplicate_head_groups": duplicate_head_groups,
+        "duplicate_branch_count": sum(group["branch_count"] for group in duplicate_head_groups),
+        "recovery_queue_count": len(recovery_queue),
+        "recovery_queue": recovery_queue,
         "mutation_policy": {"branches_updated": False, "branches_deleted": False,
             "rebases_performed": False, "cherry_picks_performed": False,
             "pull_requests_created": False, "merges_performed": False, "deployments_performed": False},
@@ -89,6 +109,16 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"- Branches inspected: **{report['branch_count']}**", "",
         "## Status counts", "", "| State | Branches |", "|---|---:|"]
     for state, count in report["status_counts"].items(): lines.append(f"| {state} | {count} |")
+    lines += ["", "## Duplicate branch tips", ""]
+    for group in report.get("duplicate_head_groups", [])[:50]:
+        lines.append(
+            f"- {group['branch_count']} branches share tip {group['head_sha']}: "
+            + ", ".join(group["branches"])
+        )
+    lines += ["", "## Recovery queue (smallest unique changes first)", "",
+              "| Branch | Ahead | Behind |", "|---|---:|---:|"]
+    for row in report.get("recovery_queue", [])[:100]:
+        lines.append(f"| {row['branch']} | {row['ahead_by']} | {row['behind_by']} |")
     lines += ["", "## Branch details", "",
         "| Branch | State | Ahead | Behind | Next step |", "|---|---|---:|---:|---|"]
     for x in report["branches"]:

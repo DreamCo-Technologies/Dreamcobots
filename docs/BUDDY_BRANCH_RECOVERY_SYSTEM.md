@@ -11,6 +11,9 @@ Inventory every remote branch against the exact current `main` commit, distingui
 - Publish JSON and Markdown reports with per-branch evidence.
 - Run nightly or manually from GitHub Actions.
 
+## Duplicate and recovery queues\n
+Branches with the exact same head SHA are grouped as duplicate branch tips. This is strong evidence that the refs currently point to identical commit history, but their associated PRs and ownership still need checking before any archive decision.\n
+The recovery queue prioritizes diverged branches with fewer unique commits first. This is an ordering aid, not a claim that the branch is conflict-free or safe to merge.\n
 ## Recovery rules
 A branch thousands of commits behind with zero unique commits may already be fully represented in main. It is an archive candidate only after associated PRs, tags, and required content are checked.
 
@@ -21,3 +24,8 @@ Store decisions with repository, branch, exact main SHA, branch SHA, ahead/behin
 
 ## Safety
 The inventory is read-only on remote refs. It does not push, rebase, delete, open PRs, merge, or deploy. Reports are evidence and a recovery queue, not proof of merge readiness.
+
+
+## Controlled recovery workflow
+
+The manual recovery executor accepts one explicitly named source branch per run. It rebases only in an isolated local recovery branch, preserves merge structure where possible, stops on conflicts, performs whitespace and Python syntax checks, and packages a Git bundle. Publishing a draft PR requires the separate `create_recovery_pr=true` dispatch input. The publish job does not execute source-branch code, and no merge or source-branch update is performed.
