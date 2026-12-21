@@ -116,10 +116,12 @@ class OpportunityCatalog:
         return db
     def upsert(self, raw: dict[str, Any] | Opportunity) -> dict[str, Any]:
         item = raw if isinstance(raw, Opportunity) else normalize_opportunity(raw)
-        payload = json.dumps(item.to_dict(), sort_keys=True, separators=(",", ":"))
         with self._connect() as db:
             found = db.execute("SELECT opportunity_id FROM opportunities WHERE dedupe_key=? ORDER BY retrieved_at DESC LIMIT 1", (item.dedupe_key,)).fetchone()
             identity = found["opportunity_id"] if found else item.opportunity_id
+            payload_data = item.to_dict()
+            payload_data["opportunity_id"] = identity
+            payload = json.dumps(payload_data, sort_keys=True, separators=(",", ":"))
             db.execute("""INSERT INTO opportunities VALUES(?,?,?,?,?,?,?)
               ON CONFLICT(opportunity_id) DO UPDATE SET dedupe_key=excluded.dedupe_key,
               kind=excluded.kind,state_code=excluded.state_code,title=excluded.title,
