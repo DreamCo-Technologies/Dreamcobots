@@ -26,7 +26,9 @@ class OpportunityCatalogTests(unittest.TestCase):
             updated=db.upsert(self.sample(title="Pickup truck relisted"))
             self.assertTrue(updated["deduplicated"])
             self.assertEqual(db.count(),1)
-            self.assertEqual(len(db.search(query="pickup",state_code="WI",kinds=["auction"])),1)
+            results=db.search(query="pickup",state_code="WI",kinds=["auction"])
+            self.assertEqual(len(results),1)
+            self.assertEqual(results[0]["opportunity_id"],first["opportunity_id"])
     def test_ranking_never_claims_deal_verified(self):
         item=normalize_opportunity(self.sample())
         result=score_opportunity(item,now=datetime(2026,12,21,tzinfo=timezone.utc))
