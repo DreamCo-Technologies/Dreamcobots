@@ -20,7 +20,7 @@ These PRs are separate review units and must be reconciled before merge. The con
 1. **Collect** — inventory tracked files, branches, PRs, issues, workflows, and failure artifacts. Record retrieval time, exact source SHA, API pagination, and completeness.
 2. **Normalize** — create stable finding fingerprints from workflow/job/step, file/line, test, or branch identity. Preserve original run IDs and occurrence history.
 3. **Cluster** — group repeated failures by root cause; distinguish symptom duplicates from independent causes.
-4. **Prioritize** — rank security/privacy and data-loss risks first, then broken mainline checks, release blockers, production defects, and backlog work. Preserve owner decisions and external blockers.
+4. **Prioritize** — `tools/recovery_queue.py` converts the paginated snapshot into stable, prioritized CI-failure, issue, and PR tasks. Rank security/privacy and data-loss risks first, then broken mainline checks, release blockers, production defects, and backlog work. Preserve owner decisions and external blockers.
 5. **Assign** — link every finding to its existing issue/PR or create a single canonical issue only when no matching record exists. Record dependencies and duplicate/superseded relationships.
 6. **Repair** — reproduce on an isolated branch from current main; make the smallest safe correction; add regression coverage. Do not patch main directly.
 7. **Verify** — run the affected tests plus dependent required checks against the exact candidate SHA. Preserve logs, artifacts, tool versions, and test scope.
@@ -61,7 +61,7 @@ Do not bulk-close or merge PRs based on age, title similarity, or behind count.
 
 ## Automation boundaries
 
-The GitHub collector is read-only. It paginates API results and writes a sanitized JSON artifact; it does not include issue bodies, comments, secrets, or credential values. Workflow runs are collected for a configurable recent window (default 90 days); historical failures must remain represented by the durable issue/finding ledger.
+The GitHub collector is read-only. It paginates API results and writes a sanitized JSON artifact; it does not include issue bodies, comments, secrets, or credential values. The deterministic queue builder writes JSON and Markdown task views without closing issues, changing branches, or merging PRs. Workflow runs are collected for a configurable recent window (default 90 days); historical failures must remain represented by the durable issue/finding ledger.
 
 The branch recovery inventory in PR #20117 is the authority for Git graph comparisons. This registry's GitHub snapshot records branch names and heads but does not claim ahead/behind calculations.
 
