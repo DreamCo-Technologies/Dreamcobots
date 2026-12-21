@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""Inventory every Git-tracked file without inventing readiness claims.
+
+Outputs JSONL file records, coverage counts, heuristic review signals, and a
+run manifest. Heuristic signals are triage hints only; they never change status.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import subprocess
+from collections import Counter, defaultdict
+from pathlib import Path
+from typing import Iterable
+
+STATUSES = {
+    "TESTED", "READY_FOR_TESTING", "INCOMPLETE", "FAILING",
+    "BLOCKED_EXTERNAL", "BLOCKED_OWNER_DECISION", "SUPERSEDED", "UNASSESSED",
+}
+TEXT_SUFFIXES = {
+    ".py", ".pyi", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs",
+    ".json", ".jsonl", ".yaml", ".yml", ".toml", ".ini", ".cfg",
+    ".md", ".rst", ".txt", ".html", ".css", ".scss", ".sh", ".bash",
+    ".sql", ".tf", ".xml", ".properties", ".env.example",
+}
+SIGNAL_PATTERNS = {
+    "todo": re.compile(r"\bTODO\b", re.IGNORECASE),
+    "fixme": re.compile(r"\bFIXME\b", re.IGNORECASE),
+    "xxx": re.compile(r"\bXXX\b"),
+    "not_implemented": re.compile(r"NotImplementedError|NotImplemented"),
+    "placeholder": re.compile(r"\bplaceholder\b", re.IGNORECASE),
+}
+MAX_TEXT_BYTES = 2_000_000
+
+
+def run_git(root: Path, *args: str) -> str:
+    proc = subprocess.run(
+        ["git", "-C", str(root), *args],
+        check=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    )
+    return proc.stdout.strip()
+
+
+def classify_path(path: str) -> tuple[str, str]:
+    p = path.replace("\\", "/").lower()
+    name = p.rsplit("/", 1)[-1]
+    if p.startswith((".github/workflows/", ".circleci/", ".buildkite/")):
+        return "ci_release", "workflow"
+    if p.startswith(("tests/", "test/", "__tests__/", "spec/")) or "/tests/" in p:
+        return "quality", "test"
+    if any(x in p for x in ("model", "foundry", "training", "checkpoint", "tokenizer")):
+        return "model_fleet", "model_or_training"
+    if any(x in p for x in ("auth", "security", "consent", "privacy", "secret", "permission", "rls")):
+        return "security_privacy", "security_or_privacy"
+    if any(x in p for x in ("integration", "provider", "oauth", "webhook", "adapter", "connector")):
+        return "integrations", "integration"
+    if p.startswith(("docs/", "documentation/")) or name.endswith((".md", ".rst")):
+        return "requirements_docs", "documentation"
+    if p.startswith(("config/", "schemas/", "migrations/")):
+        return "configuration_data", "configuration_or_schema"
+    if p.startswith(("infra/", "deploy/", "deployment/", "terraform/")):
+        return "infrastructure_ops", "infrastructure"
+    if p.startswith(("scripts/", "script/", "tools/")):
+        return "engineering_tooling", "tooling"
+    if p.startswith(("web/", "website/", "frontend/", "client/", "src/")) or name.endswith((".html", ".tsx", ".jsx", ".css")):
+        return "product_ui", "user_interface_or_source"
+    if p.startswith(("server/", "api/", "backend/", "services/", "workers/")):
+        return "backend_runtime", "backend_or_runtime"
+    if any(x in p for x in ("dataset", "curriculum", "knowledge", "embedding", "retrieval")):
+        return "data_knowledge", "data_or_knowledge"
+    if any(x in p for x in ("license", "copyright", "attribution", "notice")):
+        return "legal_rights", "legal_or_rights"
+    if name in {"package.json", "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "requirements.txt", "pyproject.toml", "poetry.lock"}:
+        return "dependencies_supply_chain", "dependency_manifest"
+    return "repository_other", "other"
+
+
+def tracked_paths(root: Path) -> list[str]:
+    output = run_git(root, "ls-files", "-z")
+    return sorted(x for x in output.split("\0") if x)
+
+
+def inspect_signals(root: Path, relpath: str) -> list[dict]:
+    path = root / relpath
+    if path.suffix.lower() not in TEXT_SUFFIXES:
+        return []
+    try:
+        if path.stat().st_size > MAX_TEXT_BYTES:
+            return []
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except (OSError, UnicodeError):
+        return []
+    found = []
+    for line_no, line in enumerate(text.splitlines(), 1):
+        for signal, pattern in SIGNAL_PATTERNS.items():
+            if pattern.search(line):
+                found.append({
+                    "path": relpath,
+                    "line": line_no,
+                    "signal": signal,
+                    "review_required": True,
+                    "classification": "HEURISTIC_ONLY",
+                })
+    return found
+
+
+def build_inventory(root: Path, paths: Iterable[str], source_sha: str, branch: str) -> tuple[list[dict], list[dict]]:
+    records, signals = [], []
+    for relpath in paths:
+        subsystem, artifact_type = classify_path(relpath)
+        record = {
+            "path": relpath,
+            "subsystem": subsystem,
+            "artifact_type": artifact_type,
+            "status": "UNASSESSED",
+            "production_status": "NOT_READY",
+            "source_sha": source_sha,
+            "branch": branch,
+            "evidence": [],
+            "review_required": True,
+            "note": "Tracked-file presence is not proof of implementation completeness or runtime behavior.",
+        }
+        records.append(record)
+        signals.extend(inspect_signals(root, relpath))
+    return records, signals
+
+
+def write_jsonl(path: Path, rows: Iterable[dict]) -> None:
+    with path.open("w", encoding="utf-8", newline="\n") as handle:
+        for row in rows:
+            handle.write(json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n")
+
+
+def run_scan(root: Path, output_dir: Path) -> dict:
+    root = root.resolve()
+    output_dir.mkdir(parents=True, exist_ok=True)
+    source_sha = run_git(root, "rev-parse", "HEAD")
+    branch = run_git(root, "branch", "--show-current") or "DETACHED"
+    paths = tracked_paths(root)
+    records, signals = build_inventory(root, paths, source_sha, branch)
+
+    by_subsystem = defaultdict(Counter)
+    by_type = Counter()
+    for item in records:
+        by_subsystem[item["subsystem"]][item["status"]] += 1
+        by_type[item["artifact_type"]] += 1
+
+    now = dt.datetime.now(dt.timezone.utc).isoformat()
+    inventory_path = output_dir / "file_inventory.jsonl"
+    signals_path = output_dir / "heuristic_signals.jsonl"
+    write_jsonl(inventory_path, records)
+    write_jsonl(signals_path, signals)
+
+    coverage = {
+        "schema_version": "1.0.0",
+        "generated_at": now,
+        "source_sha": source_sha,
+        "branch": branch,
+        "tracked_file_count": len(records),
+        "unique_path_count": len({x["path"] for x in records}),
+        "all_tracked_paths_accounted_for": len(records) == len(paths) == len({x["path"] for x in records}),
+        "status_counts": dict(Counter(x["status"] for x in records)),
+        "artifact_type_counts": dict(sorted(by_type.items())),
+        "subsystem_counts": {key: dict(value) for key, value in sorted(by_subsystem.items())},
+        "heuristic_signal_count": len(signals),
+        "heuristic_policy": "Signals are review leads only; no signal automatically changes readiness status.",
+    }
+    (output_dir / "coverage.json").write_text(json.dumps(coverage, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    manifest = {
+        "schema_version": "1.0.0",
+        "generated_at": now,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "branch": branch,
+        "source_sha": source_sha,
+        "command": "python3 tools/production_readiness_registry.py --repo-root . --output-dir artifacts/production-readiness",
+        "tracked_file_count": len(records),
+        "all_tracked_paths_accounted_for": coverage["all_tracked_paths_accounted_for"],
+        "outputs": ["file_inventory.jsonl", "coverage.json", "heuristic_signals.jsonl", "run_manifest.json", "scan_history.jsonl"],
+        "completeness": {
+            "tracked_file_inventory_complete": True,
+            "branches_complete": False,
+            "pull_requests_complete": False,
+            "issues_complete": False,
+            "workflow_runs_complete": False,
+            "limitations": [
+                "This command inventories the current Git checkout only.",
+                "Branch, PR, issue, workflow, integration, and production evidence require separate authenticated collectors.",
+                "File classification and marker matches are heuristics and do not establish completeness.",
+            ],
+        },
+    }
+    (output_dir / "run_manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    history_path = output_dir / "scan_history.jsonl"
+    with history_path.open("a", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps({
+            "generated_at": now, "source_sha": source_sha, "branch": branch,
+            "tracked_file_count": len(records), "heuristic_signal_count": len(signals),
+            "all_tracked_paths_accounted_for": coverage["all_tracked_paths_accounted_for"],
+        }, sort_keys=True) + "\n")
+    return manifest
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repo-root", default=".")
+    parser.add_argument("--output-dir", default="artifacts/production-readiness")
+    args = parser.parse_args()
+    try:
+        manifest = run_scan(Path(args.repo_root), Path(args.output_dir))
+    except (OSError, subprocess.CalledProcessError) as exc:
+        parser.error(f"registry scan failed: {exc}")
+    print(json.dumps(manifest, indent=2, sort_keys=True))
+    return 0 if manifest["all_tracked_paths_accounted_for"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
