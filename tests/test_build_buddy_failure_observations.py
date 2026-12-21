@@ -27,6 +27,33 @@ class BuddyFailureObservationTests(unittest.TestCase):
         self.assertNotIn("stdout", observations[0])
         self.assertEqual(observations[0]["signature_source"], "")
 
+    def test_job_logs_are_redacted_and_only_the_digest_is_retained(self):
+        from tools.build_buddy_failure_observations import sanitized_job_log_signature
+        secret = "ghp_" + "A" * 36
+        log = f"FAILED test_checkout.py:123\nAuthorization: Bearer {secret}\nuser@example.com"
+        signature = sanitized_job_log_signature(log)
+        self.assertRegex(signature, r"^[0-9a-f]{64}$")
+        self.assertNotIn(secret, signature)
+        self.assertNotIn("user@example.com", signature)
+        self.assertEqual(signature, sanitized_job_log_signature(log.replace(":123", ":456")))
+
+    def test_report_clusters_matching_sanitized_job_logs(self):
+        log = "FAILED tests/test_checkout.py:123 - assertion mismatch"
+        run = {"id": 11, "name": "CI", "conclusion": "failure", "repository": "DreamCo-Technologies/Dreamcobots",
+               "jobs": [
+                   {"name": "pytest unit", "conclusion": "failure", "log_text": log,
+                    "steps": [{"name": "pytest", "conclusion": "failure"}]},
+                   {"name": "pytest integration", "conclusion": "failure", "log_text": log,
+                    "steps": [{"name": "pytest", "conclusion": "failure"}]},
+               ]}
+        observations = build_observations(run)
+        self.assertEqual(len(observations), 2)
+        self.assertTrue(all(x["signature_source"] == "sanitized_job_log_sha256" for x in observations))
+        self.assertNotIn("log_text", observations[0])
+        report = build_report(run, {"records": []}, {"incidents": []})
+        self.assertEqual(len(report["root_cause_candidates"]["groups"]), 1)
+        self.assertEqual(report["root_cause_candidates"]["groups"][0]["observation_count"], 2)
+
     def test_report_includes_candidates_but_never_marks_them_verified(self):
         run = {"id": 10, "name": "Actions Health", "conclusion": "failure", "jobs": [
             {"name": "contract-tests", "conclusion": "failure", "steps": [
