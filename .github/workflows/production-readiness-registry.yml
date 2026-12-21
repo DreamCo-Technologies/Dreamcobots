@@ -4,25 +4,33 @@ on:
   pull_request:
     paths:
       - "tools/production_readiness_registry.py"
+      - "tools/github_recovery_inventory.py"
       - "tests/test_production_readiness_registry.py"
+      - "tests/test_github_recovery_inventory.py"
       - "PRODUCTION_READINESS_REGISTRY.md"
+      - "REPOSITORY_RECOVERY_CONTROL_PLANE.md"
       - "MASTER_SCAN_CATALOG.md"
       - "SCAN_*.md"
       - "config/production_readiness_registry.schema.json"
       - "config/production_readiness_registry.json"
       - ".github/workflows/production-readiness-registry.yml"
+  schedule:
+    - cron: "17 5 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
+  pull-requests: read
+  issues: read
+  actions: read
 
 jobs:
   registry:
-    name: Validate registry and inventory tracked files
+    name: Validate registry and inventory repository recovery queues
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
-      - name: Checkout exact PR revision
+      - name: Checkout exact revision and repository history
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -30,14 +38,22 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate registry tests
-        run: python -m unittest discover -s tests -p 'test_production_readiness_registry.py'
-      - name: Inventory all tracked files
+      - name: Validate registry and GitHub collector tests
+        run: |
+          python -m unittest discover -s tests -p 'test_production_readiness_registry.py'
+          python -m unittest discover -s tests -p 'test_github_recovery_inventory.py'
+      - name: Inventory every tracked file
         run: python tools/production_readiness_registry.py --repo-root . --output-dir artifacts/production-readiness
+      - name: Collect paginated GitHub recovery inventory (read-only)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python tools/github_recovery_inventory.py --since-days 90 --output artifacts/production-readiness/github-recovery-inventory.json
       - name: Upload machine-readable evidence
         uses: actions/upload-artifact@v4
         with:
           name: production-readiness-registry-${{ github.sha }}
           path: artifacts/production-readiness/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 90
