@@ -30,6 +30,7 @@ def sanitized_job_log_signature(log_text: Any) -> str:
         sanitized = pattern.sub("[REDACTED]", sanitized)
     sanitized = re.sub(r"(?i)(https?://[^\s?]+)\?[^\s]+", r"\1?[REDACTED]", sanitized)
     sanitized = re.sub(r"0x[0-9a-fA-F]+", "0xADDR", sanitized)
+    sanitized = re.sub(r":\d+\b", ":LINE", sanitized)
     sanitized = re.sub(r"\b\d{5,}\b", "N", sanitized)
     sanitized = re.sub(r"\s+", " ", sanitized).strip().lower()
     if not sanitized:
