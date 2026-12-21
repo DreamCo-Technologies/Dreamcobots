@@ -308,7 +308,7 @@ def test_re_inspect_emits_evidence_without_importing_source(tmp_path):
     source_root = tmp_path / "source"
     source_root.mkdir()
     (source_root / "unsafe.py").write_text(
-        'raise RuntimeError("inspected modules must not execute")\\n',
+        'raise RuntimeError("inspected modules must not execute")\n',
         encoding="utf-8",
     )
     output = tmp_path / "evidence"
