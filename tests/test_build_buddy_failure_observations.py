@@ -1,6 +1,11 @@
+import io
 import unittest
+import zipfile
+from unittest.mock import patch
 
-from tools.build_buddy_failure_observations import build_observations, build_report
+from tools.build_buddy_failure_observations import (
+    build_observations, build_report, fetch_failed_job_logs,
+)
 
 
 class BuddyFailureObservationTests(unittest.TestCase):
@@ -53,6 +58,30 @@ class BuddyFailureObservationTests(unittest.TestCase):
         report = build_report(run, {"records": []}, {"incidents": []})
         self.assertEqual(len(report["root_cause_candidates"]["groups"]), 1)
         self.assertEqual(report["root_cause_candidates"]["groups"][0]["observation_count"], 2)
+
+    def test_fetches_failed_job_logs_and_retains_only_a_redacted_digest(self):
+        secret = "ghp_" + "A" * 36
+        payload = io.BytesIO()
+        with zipfile.ZipFile(payload, "w") as archive:
+            archive.writestr("job.txt", f"FAILED test.py:123\\nAuthorization: Bearer {secret}\\nuser@example.com")
+        run = {"id": 12, "name": "CI", "repository": "DreamCo-Technologies/Dreamcobots",
+               "jobs": [{"id": 123, "name": "pytest", "conclusion": "failure",
+                         "steps": [{"name": "pytest", "conclusion": "failure"}]}]}
+        with patch("tools.build_buddy_failure_observations.urlopen", return_value=io.BytesIO(payload.getvalue())):
+            summary = fetch_failed_job_logs(run, run["repository"], "test-token")
+        self.assertEqual(summary["fetched_jobs"], 1)
+        observations = build_observations(run)
+        self.assertEqual(observations[0]["signature_source"], "sanitized_job_log_sha256")
+        self.assertRegex(observations[0]["sanitized_error_signature"], r"^[0-9a-f]{64}$")
+        self.assertNotIn(secret, str(observations))
+        self.assertNotIn("user@example.com", str(observations))
+        self.assertNotIn("log_text", str(observations))
+
+    def test_log_intake_fails_closed_without_repository_or_token(self):
+        with self.assertRaises(ValueError):
+            fetch_failed_job_logs({"jobs": []}, "invalid-repository", "token")
+        with self.assertRaises(ValueError):
+            fetch_failed_job_logs({"jobs": []}, "DreamCo-Technologies/Dreamcobots", "")
 
     def test_report_includes_candidates_but_never_marks_them_verified(self):
         run = {"id": 10, "name": "Actions Health", "conclusion": "failure", "jobs": [

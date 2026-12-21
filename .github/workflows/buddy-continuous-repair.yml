@@ -2,6 +2,21 @@ name: Buddy Continuous Repair
 
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows:
+      - Repository Test Matrix
+      - CodeQL Security Scan
+      - Code Trust Gate
+      - DreamCo PR Quality Gate
+      - Actions Health
+      - Full System Certification
+      - DreamCo Core Health
+      - Buddy Failure Learning Regression
+      - DreamCo Production Closure Audit
+      - Release Supply Chain Evidence
+      - DreamCo Safe Formatter
+      - Master Preflight and Root Cause Gate
+    types: [completed]
   schedule:
     # Continuous health/repair sweep, hourly throughout the day.
     - cron: "17 * * * *"
@@ -12,11 +27,13 @@ permissions:
   actions: read
 
 concurrency:
-  group: buddy-continuous-repair-${{ github.run_id }}
+  # Serialize repair intake to avoid burst API traffic; hourly reconciliation recovers missed events.
+  group: buddy-continuous-repair-${{ github.repository }}
   cancel-in-progress: false
 
 jobs:
   safe-repair:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'failure'
     name: Diagnose, safely repair, and verify
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -50,11 +67,13 @@ jobs:
           FAILED_RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
           mkdir -p reports/continuous-repair
-          gh run view "$FAILED_RUN_ID" --json databaseId,name,conclusion,headSha,url,jobs             > "reports/continuous-repair/failed-run-$FAILED_RUN_ID.json"
+          gh run view "$FAILED_RUN_ID" --repo "$GITHUB_REPOSITORY" --json databaseId,name,conclusion,headSha,url,jobs \
+            > "reports/continuous-repair/failed-run-$FAILED_RUN_ID.json"
 
       - name: Index repair history and diagnose failed jobs
         if: github.event_name == 'workflow_run'
         env:
+          GH_TOKEN: ${{ github.token }}
           FAILED_RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
           set -euo pipefail
@@ -65,6 +84,7 @@ jobs:
             --repository "$GITHUB_REPOSITORY" \
             --historical-index reports/continuous-repair/historical-repair-index.json \
             --memory artifacts/failure-learning-memory.json \
+            --fetch-job-logs --max-log-jobs 20 \
             --output reports/continuous-repair/historical-diagnosis.json
           {
             echo "## Buddy historical repair diagnosis"
