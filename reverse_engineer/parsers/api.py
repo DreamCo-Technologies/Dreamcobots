@@ -8,8 +8,8 @@ def parse_openapi_json(content):
     doc = json.loads(content)
     if not isinstance(doc, dict) or not (doc.get("openapi") or doc.get("swagger")):
         raise ValueError("Not an OpenAPI JSON document")
-    info = doc.get("info") or {}
-    paths = doc.get("paths") or {}
+    info = doc.get("info", {})
+    paths = doc.get("paths", {})
     if not isinstance(info, dict) or not isinstance(paths, dict):
         raise TypeError("OpenAPI info and paths must be mappings")
 
