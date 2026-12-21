@@ -19,7 +19,9 @@ def parse_python(source):
             functions.append(
                 {
                     "name": node.name,
-                    "kind": "async" if isinstance(node, ast.AsyncFunctionDef) else "function",
+                    "kind": "async"
+                    if isinstance(node, ast.AsyncFunctionDef)
+                    else "function",
                     "parameters": params,
                     "line": node.lineno,
                     "returns_annotation_present": node.returns is not None,
