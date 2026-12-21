@@ -2,7 +2,7 @@ import base64
 import json
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -73,7 +73,7 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
             "question_set_sha256": exam.question_set_sha256,
             "practical_checks": checks or self.practical_checks(),
             "practical_evidence": evidence or self.practical_evidence(),
-            "reviewed_at": datetime.now(timezone.utc).isoformat(),
+            "reviewed_at": datetime.now(UTC).isoformat(),
         }
         canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
         return {
