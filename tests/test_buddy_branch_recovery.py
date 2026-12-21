@@ -59,5 +59,27 @@ class BranchRecoveryTests(unittest.TestCase):
             self.assertIn("Branch Recovery Inventory", markdown_path.read_text(encoding="utf-8"))
 
 
+    def test_open_pr_mapping_prioritizes_active_recovery_work(self):
+        rows = [
+            {"branch": "small-change", "head_sha": "a" * 40, "main_sha": "b" * 40,
+             "ahead_by": 1, "behind_by": 5000, "status": "DIVERGED_WITH_UNIQUE_WORK",
+             "recommended_action": "ISOLATED_REBASE_OR_CHERRY_PICK_REVIEW"},
+            {"branch": "active-pr", "head_sha": "c" * 40, "main_sha": "b" * 40,
+             "ahead_by": 12, "behind_by": 9000, "status": "DIVERGED_WITH_UNIQUE_WORK",
+             "recommended_action": "ISOLATED_REBASE_OR_CHERRY_PICK_REVIEW"},
+        ]
+        prs = [{"number": 4321, "title": "Active recovery", "headRefName": "active-pr",
+                "headRefOid": "c" * 40, "baseRefName": "main", "isDraft": False,
+                "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/4321"}]
+        report = build_report(
+            "DreamCo-Technologies/Dreamcobots", "main", "b" * 40, rows,
+            open_prs=prs,
+        )
+        self.assertEqual(report["open_pr_count"], 1)
+        self.assertEqual(report["branches_with_open_pr"], 1)
+        self.assertEqual(report["recovery_queue"][0]["branch"], "active-pr")
+        self.assertEqual(report["recovery_queue"][0]["open_prs"][0]["number"], 4321)
+
+
 if __name__ == "__main__":
     unittest.main()
