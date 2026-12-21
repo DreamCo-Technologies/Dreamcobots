@@ -38,12 +38,11 @@ on:
       max_prs:
         description: "Maximum open PRs to inspect (1-100)"
         required: false
-        default: "100"
+        default: "50"
         type: string
 
 concurrency:
-  # Serialize all inventory runs; newer snapshots supersede stale queued work.
-  group: buddy-pr-read-only-triage-${{ github.repository }}
+  group: buddy-pr-read-only-triage-${{ github.event.pull_request.number || github.event.workflow_run.id || github.run_id }}-${{ github.event_name }}
   cancel-in-progress: true
 
 permissions:
@@ -85,7 +84,7 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
-          LIMIT="${{ inputs.max_prs || '100' }}"
+          LIMIT="${{ inputs.max_prs || '50' }}"
           python tools/buddy_pr_triage.py --limit "$LIMIT" --output-dir artifacts
 
       - name: Upload read-only triage report
