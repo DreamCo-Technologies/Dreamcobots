@@ -107,6 +107,7 @@ def parse_json_opportunity_feed(payload: dict[str, Any], *, source_name: str,
             "status":item.get("status") or "discovered",
             "retrieved_at":item.get("retrieved_at") or datetime.now(timezone.utc).isoformat(),
             "source_record_id":str(item.get("id") or item.get("uid") or index),
+            "dedupe_key":"feed:"+str(item.get("id") or item.get("uid") or hashlib.sha256((kind+"|"+source_url+"|"+str(item.get("title") or item.get("name") or "").casefold()).encode()).hexdigest()),
             "metadata":{"feed_url":source_url,"format":"json"}
         }
         output.append(normalize_opportunity(mapped))
