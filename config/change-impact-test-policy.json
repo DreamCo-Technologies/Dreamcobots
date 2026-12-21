@@ -188,12 +188,20 @@
     {
       "sources": [
         "reverse_engineer/parsers/api.py",
-        "reverse_engineer/clean_room_gen/generator.py"
+        "reverse_engineer/clean_room_gen/generator.py",
+        "reverse_engineer/intake/router.py",
+        "reverse_engineer/parsers/code.py",
+        "reverse_engineer/parsers/data.py",
+        "reverse_engineer/parsers/treesitter.py",
+        "reverse_engineer/policy_gate.py",
+        "reverse_engineer/service.py",
+        "reverse_engineer/spec_builder/builder.py",
+        "scripts/re_inspect.py"
       ],
       "tests": [
         "tests/test_reverse_engineer.py"
       ],
-      "reason": "OpenAPI JSON/YAML and HAR parser validation plus clean-room scaffold generation contracts."
+      "reason": "Reverse-engineering intake, parser, policy, blueprint, clean-room generator, and non-executing inspection evidence contracts."
     },
     {
       "sources": [
