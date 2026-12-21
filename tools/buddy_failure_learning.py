@@ -86,14 +86,15 @@ def group_failure_observations(observations: list[dict[str, Any]]) -> dict[str, 
     ungrouped: list[dict[str, Any]] = []
     for observation in observations:
         repository = _clean(observation.get("repository"))
-        signature = _clean(observation.get("error_signature"))
+        signature = _clean(observation.get("sanitized_error_signature"))
+        signature_source = observation.get("signature_source")
         pr_number = observation.get("pr_number")
         head_sha = str(observation.get("head_sha") or "")
-        if not signature:
+        if signature_source != "sanitized_job_log_sha256" or not re.fullmatch(r"[0-9a-f]{16,64}", signature):
             ungrouped.append({
                 "pr_number": pr_number,
                 "head_sha": head_sha or None,
-                "disposition": "NEEDS_SANITIZED_ERROR_SIGNATURE",
+                "disposition": "NEEDS_TRUSTED_SANITIZED_LOG_SIGNATURE",
             })
             continue
         kind = classify(observation)
