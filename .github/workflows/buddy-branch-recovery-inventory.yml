@@ -1,6 +1,15 @@
 name: Buddy Branch Recovery Inventory
 
 on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - tools/buddy_branch_recovery.py
+      - tools/buddy_branch_recovery_executor.py
+      - tests/test_buddy_branch_recovery*.py
+      - docs/BUDDY_BRANCH_RECOVERY_SYSTEM.md
+      - .github/workflows/buddy-branch-recovery-inventory.yml
+      - .github/workflows/buddy-isolated-branch-recovery.yml
   push:
     branches:
       - feat/buddy-branch-recovery-inventory-20261221
