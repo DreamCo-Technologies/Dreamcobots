@@ -13,10 +13,10 @@ from tools.buddy_failure_learning import group_failure_observations, recommend
 
 
 _SECRET_PATTERNS = (
-    re.compile(r"(?i)\\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})\\b"),
-    re.compile(r"(?i)\\bBearer\\s+[A-Za-z0-9._~+/-]{12,}"),
-    re.compile(r"(?i)\\b(?:api[_-]?key|access[_-]?token|secret|password|authorization)\\s*[:=]\\s*[^\\s,;]+"),
-    re.compile(r"(?i)\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b"),
+    re.compile(r"(?i)\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})\b"),
+    re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/-]{12,}"),
+    re.compile(r"(?i)\b(?:api[_-]?key|access[_-]?token|secret|password|authorization)\s*[:=]\s*[^\s,;]+"),
+    re.compile(r"(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b"),
 )
 
 
@@ -28,10 +28,10 @@ def sanitized_job_log_signature(log_text: Any) -> str:
     sanitized = bounded
     for pattern in _SECRET_PATTERNS:
         sanitized = pattern.sub("[REDACTED]", sanitized)
-    sanitized = re.sub(r"(?i)(https?://[^\\s?]+)\\?[^\\s]+", r"\\1?[REDACTED]", sanitized)
+    sanitized = re.sub(r"(?i)(https?://[^\s?]+)\?[^\s]+", r"\1?[REDACTED]", sanitized)
     sanitized = re.sub(r"0x[0-9a-fA-F]+", "0xADDR", sanitized)
-    sanitized = re.sub(r"\\b\\d{5,}\\b", "N", sanitized)
-    sanitized = re.sub(r"\\s+", " ", sanitized).strip().lower()
+    sanitized = re.sub(r"\b\d{5,}\b", "N", sanitized)
+    sanitized = re.sub(r"\s+", " ", sanitized).strip().lower()
     if not sanitized:
         return ""
     return hashlib.sha256(sanitized.encode("utf-8")).hexdigest()
