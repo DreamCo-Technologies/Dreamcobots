@@ -2,7 +2,6 @@ import json
 
 import pytest
 
-
 OWNER = {"authorized": True, "target_kind": "user_owned"}
 
 
