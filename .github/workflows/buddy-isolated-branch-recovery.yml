@@ -1,0 +1,116 @@
+name: Buddy Isolated Branch Recovery
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_branch:
+        description: "Exact source branch name from the Buddy branch inventory"
+        required: true
+        type: string
+      max_unique_commits:
+        description: "Maximum unique commits allowed for automated rebase (1-500)"
+        required: false
+        default: "100"
+        type: string
+      create_recovery_pr:
+        description: "Publish a draft recovery PR after isolated rebase and checks"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: buddy-isolated-branch-recovery-${{ github.repository }}-${{ inputs.source_branch }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Rebase in isolation and validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      status: ${{ steps.recovery.outputs.status }}
+      recovery_branch: ${{ steps.recovery.outputs.recovery_branch }}
+      recovery_head_sha: ${{ steps.recovery.outputs.recovery_head_sha }}
+    steps:
+      - name: Check out trusted main with full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Prepare isolated recovery branch
+        id: recovery
+        env:
+          SOURCE_BRANCH: ${{ inputs.source_branch }}
+          MAX_UNIQUE_COMMITS: ${{ inputs.max_unique_commits || '100' }}
+        run: |
+          set -euo pipefail
+          python tools/buddy_branch_recovery_executor.py \
+            --source-branch "$SOURCE_BRANCH" \
+            --max-unique-commits "$MAX_UNIQUE_COMMITS" \
+            --output-dir artifacts
+      - name: Upload isolated recovery evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: buddy-branch-recovery-exec-${{ github.run_id }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 30
+
+  publish:
+    name: Publish reviewed recovery candidate as draft PR
+    needs: prepare
+    if: inputs.create_recovery_pr == true && needs.prepare.outputs.status == 'READY_FOR_CI'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: read
+    steps:
+      - name: Check out main only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Download recovery bundle and evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --name "buddy-branch-recovery-exec-$GITHUB_RUN_ID" --dir artifacts
+      - name: Verify and publish isolated recovery branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_BRANCH: ${{ inputs.source_branch }}
+          EXPECTED_RECOVERY_SHA: ${{ needs.prepare.outputs.recovery_head_sha }}
+          RECOVERY_BRANCH: ${{ needs.prepare.outputs.recovery_branch }}
+        run: |
+          set -euo pipefail
+          test -s artifacts/buddy_branch_recovery.bundle
+          git fetch artifacts/buddy_branch_recovery.bundle \
+            "refs/heads/$RECOVERY_BRANCH:refs/heads/$RECOVERY_BRANCH"
+          ACTUAL_SHA="$(git rev-parse "refs/heads/$RECOVERY_BRANCH")"
+          test "$ACTUAL_SHA" = "$EXPECTED_RECOVERY_SHA"
+          git push origin "refs/heads/$RECOVERY_BRANCH:refs/heads/$RECOVERY_BRANCH"
+          EXISTING="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$RECOVERY_BRANCH" \
+            --state open --json number --jq '.[0].number // empty')"
+          if [[ -z "$EXISTING" ]]; then
+            gh pr create --repo "$GITHUB_REPOSITORY" --draft --base main \
+              --head "$RECOVERY_BRANCH" \
+              --title "recovery: $SOURCE_BRANCH onto current main" \
+              --body-file artifacts/buddy_branch_recovery_execution.md
+          else
+            echo "Recovery PR already exists: #$EXISTING"
+          fi
+          echo "Draft PR published; no merge or source-branch update was performed."

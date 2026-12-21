@@ -43,7 +43,7 @@ jobs:
       - name: Verify branch recovery logic
         run: |
           python -m compileall -q tools/buddy_branch_recovery.py
-          python -m unittest tests.test_buddy_branch_recovery -v
+          python -m unittest tests.test_buddy_branch_recovery tests.test_buddy_branch_recovery_executor -v
       - name: Inventory all remote branches against exact main SHA
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
