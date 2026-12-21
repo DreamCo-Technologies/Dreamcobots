@@ -61,7 +61,7 @@ The registry covers:
 - `FALSE_READINESS_AUDIT.md`: unsupported completion claims and evidence gaps.
 - `config/production_readiness_registry.json`: structured workstream and finding registry.
 - `config/production_readiness_registry.schema.json`: record contract.
-- `tools/production_readiness_registry.py`: tracked-file inventory and deterministic scan runner.
+- `tools/production_readiness_registry.py`: tracked-file inventory and deterministic scan runner.\n- `tools/github_recovery_inventory.py`: paginated, read-only GitHub inventory of branches, open PRs, open issues, and recent workflow runs.\n- `REPOSITORY_RECOVERY_CONTROL_PLANE.md`: unified lifecycle for failure clustering, branch catch-up, PR/issue reconciliation, isolated repairs, exact-SHA verification, and post-merge learning.
 - `tests/test_production_readiness_registry.py`: registry contract tests.
 
 Generated run artifacts are written to `artifacts/production-readiness/` and should be retained by CI as build artifacts. Do not commit secrets, raw personal data, or credential-bearing environment values.
@@ -75,7 +75,7 @@ python3 -m unittest tests.test_production_readiness_registry
 
 The scanner requires a Git checkout and inventories `git ls-files` so ignored build output and dependencies do not masquerade as first-party source. It emits one record per tracked file, a coverage summary, heuristic signals, a run manifest, and append-only local scan history. Heuristic signals are review leads, never automatic defect or readiness decisions.
 
-## External evidence ingestion
+## Unified recovery system\n\nThe registry coordinates three linked review streams: PR #20117 owns Git graph branch recovery, PR #20118 addresses shared CI contract failures, and PR #20119 owns this registry and the read-only GitHub evidence collector. Their work must be reconciled on current main before production closure. The daily/manual workflow runs the file inventory and paginated GitHub snapshot. See `REPOSITORY_RECOVERY_CONTROL_PLANE.md` for the end-to-end repair lifecycle and human approval boundaries.\n\n## External evidence ingestion
 
 CI, GitHub, Google, and other reviewers may supply snapshots for PRs, issues, branch comparisons, workflow runs, integration probes, and tests. Store the source URL/ID, retrieval timestamp, exact SHA, pagination completeness, and raw-evidence digest. Paginate to completion. Mark a collection incomplete if the API or permissions prevent full retrieval.
 
