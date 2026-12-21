@@ -43,8 +43,7 @@ def generate_python_scaffold(blueprint):
             or "execute"
         )
         method = (
-            re.sub(r"[^a-zA-Z0-9_]+", "_", str(raw)).strip("_").lower()
-            or "execute"
+            re.sub(r"[^a-zA-Z0-9_]+", "_", str(raw)).strip("_").lower() or "execute"
         )
         methods.append(
             "    def "
