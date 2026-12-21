@@ -1,6 +1,13 @@
 name: Buddy Branch Recovery Inventory
 
 on:
+  push:
+    branches:
+      - feat/buddy-branch-recovery-inventory-20261221
+    paths:
+      - tools/buddy_branch_recovery.py
+      - tests/test_buddy_branch_recovery.py
+      - .github/workflows/buddy-branch-recovery-inventory.yml
   workflow_dispatch:
     inputs:
       max_branches:
@@ -27,14 +34,16 @@ jobs:
       - name: Check out main with full Git history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: main
+          ref: ${{ github.sha }}
           fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
       - name: Verify branch recovery logic
-        run: python -m pytest -q tests/test_buddy_branch_recovery.py
+        run: |
+          python -m compileall -q tools/buddy_branch_recovery.py
+          python -m unittest tests.test_buddy_branch_recovery -v
       - name: Inventory all remote branches against exact main SHA
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
