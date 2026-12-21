@@ -12,7 +12,7 @@ on:
       - 'config/buddy-universal-opportunity-network.json'
       - '.github/workflows/buddy-opportunity-network-tests.yml'
   push:
-    branches: [main]
+    branches: ['**']
     paths:
       - 'buddy/opportunities/**'
       - 'buddy/bootcamp/source_adapters.py'
@@ -21,6 +21,7 @@ on:
       - 'tests/test_buddy_opportunity_feeds.py'
       - 'tools/buddy_opportunity_catalog.py'
       - 'config/buddy-universal-opportunity-network.json'
+      - '.github/workflows/buddy-opportunity-network-tests.yml'
 jobs:
   offline-tests:
     runs-on: ubuntu-latest
