@@ -84,7 +84,13 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
-          LIMIT="${{ inputs.max_prs || '50' }}"
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_run" ]]; then
+            LIMIT=10
+          elif [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            LIMIT=25
+          else
+            LIMIT="${{ inputs.max_prs || '100' }}"
+          fi
           python tools/buddy_pr_triage.py --limit "$LIMIT" --output-dir artifacts
 
       - name: Upload read-only triage report
