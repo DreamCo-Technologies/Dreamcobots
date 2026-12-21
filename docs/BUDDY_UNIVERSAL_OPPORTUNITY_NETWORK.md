@@ -19,7 +19,7 @@ The first implementation slice provides a provider-neutral opportunity model, st
 The local SQLite catalog supports search, filtering and saved records without network access. JSON and iCalendar import adapters parse already-downloaded, authorized feeds offline. Live discovery, current bids, event changes and external registrations require connectivity. Approved adapters synchronize records into the same local catalog.
 
 ## Google boundary
-Google Search remains an optional discovery provider. Google results remain discovery-only; the original publisher and reuse rights must be reviewed independently. Provider quota, deprecation and health must be visible rather than hidden by fabricated results.
+Google Custom Search remains an optional, sunset-sensitive discovery provider. Google results remain discovery-only; the original publisher and reuse rights must be reviewed independently. The optional Vertex AI Search adapter queries only an owner-configured data store/corpus; it is not general web search and requires a short-lived Google Cloud access token. Provider quota, deprecation and health must be visible rather than hidden by fabricated results.
 
 ## Commands
     python tools/buddy_opportunity_catalog.py coverage
