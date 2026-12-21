@@ -1,0 +1,380 @@
+{
+  "schema_version": "1.0.0",
+  "repository": "DreamCo-Technologies/Dreamcobots",
+  "generated_at": "2026-12-21T19:22:50Z",
+  "source_sha": "2e9af65074a015dcd3c126606437e98aff269dd1",
+  "completeness": {
+    "tracked_file_inventory_complete": false,
+    "branches_complete": false,
+    "pull_requests_complete": false,
+    "issues_complete": false,
+    "workflow_runs_complete": false,
+    "limitations": [
+      "Initial evidence snapshot only; not pagination-complete for branches, PRs, issues, or workflow runs.",
+      "The tracked-file scanner has been added on a review branch but has not yet been executed on a full repository checkout.",
+      "Per-file inventory status remains UNASSESSED until reviewed against requirements and exact-SHA evidence.",
+      "Integration and production claims require authenticated probe/deployment evidence."
+    ]
+  },
+  "workstreams": [
+    {
+      "id": "WS-REPO",
+      "name": "Repository inventory and branch recovery",
+      "status": "INCOMPLETE",
+      "severity": "critical",
+      "scope": [],
+      "acceptance_criteria": [
+        "All tracked paths, remote branches, ahead/behind, merge-base, unique commits, branch dispositions"
+      ],
+      "owner": null,
+      "related_prs": [],
+      "related_issues": [],
+      "evidence": []
+    },
+    {
+      "id": "WS-SCAN",
+      "name": "Central scans and regression registry",
+      "status": "READY_FOR_TESTING",
+      "severity": "critical",
+      "scope": [],
+      "acceptance_criteria": [
+        "All scan families have owners, scope, commands, cadence, evidence, and failure policy"
+      ],
+      "owner": null,
+      "related_prs": [],
+      "related_issues": [],
+      "evidence": []
+    },
+    {
+      "id": "WS-CI",
+      "name": "CI, tests, and certification",
+      "status": "FAILING",
+      "severity": "critical",
+      "scope": [],
+      "acceptance_criteria": [
+        "All required workflows pass on exact SHA; complete governed matrix preserved"
+      ],
+      "owner": null,
+      "related_prs": [],
+      "related_issues": [],
+      "evidence": []
+    },
+    {
+      "id": "WS-SEC",
+      "name": "Security, identity, privacy, and tenancy",
+      "status": "INCOMPLETE",
+      "severity": "critical",
+      "scope": [],
+      "acceptance_criteria": [
+        "Route inventory, auth boundaries, RLS, consent, secret handling, abuse and negative tests"
+      ],
+      "owner": null,
+      "related_prs": [],
+      "related_issues": [],
+      "evidence": []
+    },
+    {
+      "id": "WS-PAY",
+      "name": "Payments and revenue",
+      "status": "INCOMPLETE",
+      "severity": "critical",
+      "scope": [],
+      "acceptance_criteria": [
+        "Sandbox checkout, signed webhooks, lifecycle, ledger, refunds, reconciliation"
+      ],
+      "owner": null,
+      "related_prs": [],
+      "related_issues": [],
+      "evidence": []
+    },
+    {
+      "id": "WS-MODEL",
+      "name": "120-target model fleet and training",
+      "status": "INCOMPLETE",
+      "severity": "critical",
+      "scope": [],
+      "acceptance_criteria": [
+        "65 independent MasterBots and 55 independent domain models; architecture migration and per-target receipts"
+      ],
+      "owner": null,
+      "related_prs": [],
+      "related_issues": [],
+      "evidence": []
+    },
+    {
+      "id": "WS-DEVICE",
+      "name": "Cross-device and local-first Buddy",
+      "status": "INCOMPLETE",
+      "severity": "high",
+      "scope": [],
+      "acceptance_criteria": [
+        "Offline, mobile, desktop, device permissions, sync, pairing, revocation"
+      ],
+      "owner": null,
+      "related_prs": [],
+      "related_issues": [],
+      "evidence": []
+    },
+    {
+      "id": "WS-GOOGLE",
+      "name": "Google and Gmail integrations",
+      "status": "BLOCKED_EXTERNAL",
+      "severity": "high",
+      "scope": [],
+      "acceptance_criteria": [
+        "Authorized OAuth, Pub/Sub OIDC, supervised worker, sync and revocation tests"
+      ],
+      "owner": null,
+      "related_prs": [],
+      "related_issues": [],
+      "evidence": []
+    },
+    {
+      "id": "WS-OPP",
+      "name": "Opportunity, events, grants, and procurement discovery",
+      "status": "INCOMPLETE",
+      "severity": "high",
+      "scope": [],
+      "acceptance_criteria": [
+        "Authorized live feeds, freshness, deduplication, ranking, staging evidence"
+      ],
+      "owner": null,
+      "related_prs": [],
+      "related_issues": [],
+      "evidence": []
+    },
+    {
+      "id": "WS-KNOW",
+      "name": "Documentation, knowledge, and retrieval",
+      "status": "INCOMPLETE",
+      "severity": "high",
+      "scope": [],
+      "acceptance_criteria": [
+        "Requirements traceability, index freshness, retrieval provenance, link checks"
+      ],
+      "owner": null,
+      "related_prs": [],
+      "related_issues": [],
+      "evidence": []
+    },
+    {
+      "id": "WS-FLEET",
+      "name": "Specialist bots and division runtimes",
+      "status": "INCOMPLETE",
+      "severity": "high",
+      "scope": [],
+      "acceptance_criteria": [
+        "Canonical identities, routing, runtime, adapters, capability tests"
+      ],
+      "owner": null,
+      "related_prs": [],
+      "related_issues": [],
+      "evidence": []
+    },
+    {
+      "id": "WS-DEPLOY",
+      "name": "Deployment and live infrastructure",
+      "status": "INCOMPLETE",
+      "severity": "critical",
+      "scope": [],
+      "acceptance_criteria": [
+        "Backend, database, workers, monitoring, backup, restore, rollback, smoke tests"
+      ],
+      "owner": null,
+      "related_prs": [],
+      "related_issues": [],
+      "evidence": []
+    },
+    {
+      "id": "WS-DATA",
+      "name": "Data provenance, quality, and rights",
+      "status": "UNASSESSED",
+      "severity": "high",
+      "scope": [],
+      "acceptance_criteria": [
+        "Dataset lineage, consent, schema, freshness, duplication, rights and holdout separation"
+      ],
+      "owner": null,
+      "related_prs": [],
+      "related_issues": [],
+      "evidence": []
+    },
+    {
+      "id": "WS-OPS",
+      "name": "Operations, observability, resilience, and support",
+      "status": "UNASSESSED",
+      "severity": "high",
+      "scope": [],
+      "acceptance_criteria": [
+        "Alerts, SLOs, incident response, backup restore, disaster recovery exercises"
+      ],
+      "owner": null,
+      "related_prs": [],
+      "related_issues": [],
+      "evidence": []
+    },
+    {
+      "id": "WS-LEGAL",
+      "name": "Licensing, accessibility, and compliance",
+      "status": "UNASSESSED",
+      "severity": "medium",
+      "scope": [],
+      "acceptance_criteria": [
+        "Dependency/media/data rights, accessibility, retention and jurisdictional review"
+      ],
+      "owner": null,
+      "related_prs": [],
+      "related_issues": [],
+      "evidence": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "FND-BASELINE-CI-001",
+      "title": "Twelve workflow runs failed on inspected mainline SHA",
+      "status": "FAILING",
+      "severity": "critical",
+      "subsystem": "ci_release",
+      "source_sha": "2e9af65074a015dcd3c126606437e98aff269dd1",
+      "file_path": null,
+      "root_cause": null,
+      "related_prs": [],
+      "related_issues": [],
+      "evidence": [
+        {
+          "kind": "workflow",
+          "reference": "GitHub Actions workflow-run query for commit 2e9af65074a015dcd3c126606437e98aff269dd1",
+          "commit_sha": "2e9af65074a015dcd3c126606437e98aff269dd1",
+          "observed_at": "2026-12-21T19:22:50Z",
+          "result": "27 runs: 12 failure, 4 success, 11 cancelled; exact causes require per-run inspection",
+          "digest": null
+        }
+      ],
+      "next_action": "Fetch each run's jobs, logs, annotations, and artifacts; cluster root causes; repair without weakening governed checks."
+    },
+    {
+      "id": "FND-BASELINE-PR-INVENTORY-001",
+      "title": "Open PR inventory was not pagination-complete",
+      "status": "INCOMPLETE",
+      "severity": "high",
+      "subsystem": "repository_governance",
+      "source_sha": "2e9af65074a015dcd3c126606437e98aff269dd1",
+      "file_path": null,
+      "root_cause": "Initial search snapshot returned 88 open PR results but did not establish full diff, check, review, and disposition coverage.",
+      "related_prs": [],
+      "related_issues": [],
+      "evidence": [
+        {
+          "kind": "pull_request",
+          "reference": "https://github.com/DreamCo-Technologies/Dreamcobots/pulls",
+          "commit_sha": "2e9af65074a015dcd3c126606437e98aff269dd1",
+          "observed_at": "2026-12-21T19:22:50Z",
+          "result": "88 open PR search results observed; individual exact-head review incomplete",
+          "digest": null
+        }
+      ],
+      "next_action": "Paginate all open PRs; record head/base SHA, changed paths, checks, reviews, dependencies, duplicates, and final disposition."
+    },
+    {
+      "id": "FND-BASELINE-BRANCH-INVENTORY-001",
+      "title": "Remote branch inventory and divergence have not been established",
+      "status": "INCOMPLETE",
+      "severity": "critical",
+      "subsystem": "repository_governance",
+      "source_sha": "2e9af65074a015dcd3c126606437e98aff269dd1",
+      "file_path": null,
+      "root_cause": "No pagination-complete remote branch snapshot and compare report was captured in the initial inspection.",
+      "related_prs": [
+        20117
+      ],
+      "related_issues": [],
+      "evidence": [
+        {
+          "kind": "pull_request",
+          "reference": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20117",
+          "commit_sha": "2e9af65074a015dcd3c126606437e98aff269dd1",
+          "observed_at": "2026-12-21T19:22:50Z",
+          "result": "Branch recovery inventory draft exists; exhaustive branch comparisons unverified",
+          "digest": null
+        }
+      ],
+      "next_action": "Enumerate all remote branches and compare each against main; preserve unique work and require human approval for destructive actions."
+    },
+    {
+      "id": "FND-MODEL-ARCH-MIGRATION-001",
+      "title": "Approved MasterBot architecture has not been reconciled across repository implementation",
+      "status": "INCOMPLETE",
+      "severity": "critical",
+      "subsystem": "model_fleet",
+      "source_sha": "2e9af65074a015dcd3c126606437e98aff269dd1",
+      "file_path": "config/model-architecture-decision.json",
+      "root_cause": "Inspected decision file records a 45,038,208 registered target and flags the approved 54,342,144 topology as conflicting.",
+      "related_prs": [
+        20057,
+        19437,
+        19518
+      ],
+      "related_issues": [],
+      "evidence": [
+        {
+          "kind": "manual",
+          "reference": "config/model-architecture-decision.json at main baseline; https://github.com/DreamCo-Technologies/Dreamcobots/pull/20057",
+          "commit_sha": "2e9af65074a015dcd3c126606437e98aff269dd1",
+          "observed_at": "2026-12-21T19:22:50Z",
+          "result": "Runtime migration, generator reconciliation, and measured parameter evidence not established",
+          "digest": null
+        }
+      ],
+      "next_action": "Reconcile decision, registries, generators, runtime factory, tests, and docs; preserve 120 independent targets; keep training blocked until evidence gates pass."
+    },
+    {
+      "id": "FND-RUNTIME-CONNECTIONS-EMPTY-001",
+      "title": "Runtime connection evidence register is empty",
+      "status": "BLOCKED_EXTERNAL",
+      "severity": "high",
+      "subsystem": "integrations",
+      "source_sha": "2e9af65074a015dcd3c126606437e98aff269dd1",
+      "file_path": "config/runtime-connection-evidence.json",
+      "root_cause": "No signed sandbox or production probe receipts were present in the inspected register.",
+      "related_prs": [
+        19692,
+        20114
+      ],
+      "related_issues": [],
+      "evidence": [
+        {
+          "kind": "manual",
+          "reference": "config/runtime-connection-evidence.json at main baseline",
+          "commit_sha": "2e9af65074a015dcd3c126606437e98aff269dd1",
+          "observed_at": "2026-12-21T19:22:50Z",
+          "result": "evidence array empty",
+          "digest": null
+        }
+      ],
+      "next_action": "For each required provider, obtain authorized credentials/configuration, run signed 2xx sandbox probes, and store redacted receipt plus digest."
+    },
+    {
+      "id": "FND-REGISTRY-IMPLEMENTATION-001",
+      "title": "Whole-repository readiness registry and runner introduced; exact-head validation pending",
+      "status": "READY_FOR_TESTING",
+      "severity": "high",
+      "subsystem": "engineering_tooling",
+      "source_sha": "2e9af65074a015dcd3c126606437e98aff269dd1",
+      "file_path": "tools/production_readiness_registry.py",
+      "root_cause": null,
+      "related_prs": [],
+      "related_issues": [],
+      "evidence": [
+        {
+          "kind": "manual",
+          "reference": "feat/whole-repository-production-readiness-registry",
+          "commit_sha": "2e9af65074a015dcd3c126606437e98aff269dd1",
+          "observed_at": "2026-12-21T19:22:50Z",
+          "result": "Registry docs, schema, runner, and tests added on review branch; CI not yet run",
+          "digest": null
+        }
+      ],
+      "next_action": "Run registry unit tests, workflow, and full tracked-file scan; validate one-to-one path coverage on the PR head."
+    }
+  ]
+}
