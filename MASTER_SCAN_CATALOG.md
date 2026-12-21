@@ -23,7 +23,11 @@ This is the canonical catalog of repository-wide checks. Every scan execution mu
 | Operations/resilience | Logs, alerts, backups, DR, incident response | Recovery exercise evidence | UNASSESSED |
 | Licensing/data rights | Dependencies, datasets, media, generated content | Provenance and license register | UNASSESSED |
 
-## Recovery control plane\n\nSee `REPOSITORY_RECOVERY_CONTROL_PLANE.md` for the coordinated branch, PR, issue, CI-failure, repair, review, and post-merge lifecycle. `tools/github_recovery_inventory.py` writes a sanitized, paginated snapshot of branches, open PRs, open issues, and workflow runs from the most recent 90 days. Branch ahead/behind calculations remain owned by PR #20117.\n\n## Run contract
+## Recovery control plane
+
+See `REPOSITORY_RECOVERY_CONTROL_PLANE.md` for the coordinated branch, PR, issue, CI-failure, repair, review, and post-merge lifecycle. `tools/github_recovery_inventory.py` writes a sanitized, paginated snapshot of branches, open PRs, open issues, and workflow runs from the most recent 90 days. Branch ahead/behind calculations remain owned by PR #20117.
+
+## Run contract
 
 - Run all applicable scans on every PR and the scheduled mainline cadence.
 - Heavy scans may be scheduled or manually dispatched, but their skipped state must be visible.
