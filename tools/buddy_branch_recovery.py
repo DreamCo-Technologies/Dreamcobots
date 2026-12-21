@@ -65,40 +65,61 @@ def inspect_branch(name: str, head_sha: str, main_sha: str) -> dict[str, Any]:
     return row
 
 def build_report(repository: str, main_branch: str, main_sha: str,
-                 branches: list[dict[str, Any]], generated_at: str | None = None) -> dict[str, Any]:
+                 branches: list[dict[str, Any]], generated_at: str | None = None,
+                 open_prs: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    pr_by_branch = defaultdict(list)
+    for pr in open_prs or []:
+        branch_name = str(pr.get("headRefName") or pr.get("head_branch") or "")
+        if branch_name:
+            pr_by_branch[branch_name].append({
+                "number": pr.get("number"),
+                "title": str(pr.get("title") or "")[:240],
+                "url": str(pr.get("url") or pr.get("html_url") or ""),
+                "base_branch": str(pr.get("baseRefName") or pr.get("base") or ""),
+                "head_sha": str(pr.get("headRefOid") or pr.get("head_sha") or ""),
+                "draft": bool(pr.get("isDraft", pr.get("draft", False))),
+            })
+    branches = [
+        dict(row, open_prs=sorted(pr_by_branch.get(row["branch"], []),
+             key=lambda pr: pr.get("number") or 0),
+             has_open_pr=bool(pr_by_branch.get(row["branch"])))
+        for row in branches
+    ]
     counts = Counter(x.get("status", "INSPECTION_INCOMPLETE") for x in branches)
     by_head = defaultdict(list)
     for row in branches:
         by_head[row["head_sha"]].append(row["branch"])
     duplicate_head_groups = [
         {"head_sha": sha, "branch_count": len(names), "branches": sorted(names)}
-        for sha, names in sorted(by_head.items())
-        if len(names) > 1
+        for sha, names in sorted(by_head.items()) if len(names) > 1
     ]
     recovery_queue = sorted(
         [row for row in branches if row.get("status") == "DIVERGED_WITH_UNIQUE_WORK"],
-        key=lambda row: (
-            row.get("ahead_by", MAX_BRANCHES + 1),
-            row.get("behind_by", MAX_BRANCHES + 1),
-            row["branch"].casefold(),
-        ),
+        key=lambda row: (0 if row.get("has_open_pr") else 1,
+                         row.get("ahead_by", MAX_BRANCHES + 1),
+                         row.get("behind_by", MAX_BRANCHES + 1),
+                         row["branch"].casefold()),
     )
     return {
         "schema": "dreamco.buddy.branch_recovery_inventory.v1",
         "repository": repository, "main_branch": main_branch, "main_sha": main_sha,
         "generated_at": generated_at or datetime.now(timezone.utc).isoformat(),
         "branch_count": len(branches), "status_counts": dict(sorted(counts.items())),
-        "branches": branches,
-        "duplicate_head_groups": duplicate_head_groups,
+        "open_pr_count": len(open_prs or []),
+        "branches_with_open_pr": sum(1 for row in branches if row.get("has_open_pr")),
+        "branches": branches, "duplicate_head_groups": duplicate_head_groups,
         "duplicate_branch_count": sum(group["branch_count"] for group in duplicate_head_groups),
-        "recovery_queue_count": len(recovery_queue),
-        "recovery_queue": recovery_queue,
-        "mutation_policy": {"branches_updated": False, "branches_deleted": False,
+        "recovery_queue_count": len(recovery_queue), "recovery_queue": recovery_queue,
+        "mutation_policy": {
+            "branches_updated": False, "branches_deleted": False,
             "rebases_performed": False, "cherry_picks_performed": False,
-            "pull_requests_created": False, "merges_performed": False, "deployments_performed": False},
-        "truth_boundary": ("Ahead/behind counts are computed from Git ancestry against this exact main SHA. "
+            "pull_requests_created": False, "merges_performed": False, "deployments_performed": False,
+        },
+        "truth_boundary": (
+            "Ahead/behind counts are computed from Git ancestry against this exact main SHA. "
             "A stale branch may already be integrated; a diverged branch may contain unique work. "
-            "Neither condition authorizes deletion, force-push, wholesale merge, or automatic discard."),
+            "Neither condition authorizes deletion, force-push, wholesale merge, or automatic discard."
+        ),
     }
 
 def render_markdown(report: dict[str, Any]) -> str:
@@ -148,6 +169,7 @@ def main() -> int:
     p.add_argument("--main-branch", default="main")
     p.add_argument("--max-branches", type=int, default=MAX_BRANCHES)
     p.add_argument("--workers", type=int, default=8)
+    p.add_argument("--open-prs-json", type=Path)
     p.add_argument("--output-dir", type=Path, default=Path("artifacts"))
     a=p.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", a.repository): p.error("--repository must be owner/name")
@@ -165,7 +187,9 @@ def main() -> int:
             futures=[pool.submit(inspect_branch,n,s,main_sha) for n,s in refs]
             for future in as_completed(futures): rows.append(future.result())
         rows.sort(key=lambda x:x["branch"].casefold())
-        report=build_report(a.repository,a.main_branch,main_sha,rows)
+        open_prs = (json.loads(a.open_prs_json.read_text(encoding="utf-8"))
+                     if a.open_prs_json and a.open_prs_json.exists() else [])
+        report=build_report(a.repository,a.main_branch,main_sha,rows,open_prs=open_prs)
         jp,mp=write_report(report,a.output_dir)
     except (GitCommandError,OSError,ValueError,subprocess.TimeoutExpired) as exc:
         print(f"Buddy branch inventory failed closed: {str(exc)[:500]}",file=sys.stderr); return 2
