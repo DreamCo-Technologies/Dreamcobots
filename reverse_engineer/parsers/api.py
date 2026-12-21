@@ -11,7 +11,7 @@ def parse_openapi_json(content):
     info = doc.get("info") or {}
     paths = doc.get("paths") or {}
     if not isinstance(info, dict) or not isinstance(paths, dict):
-        raise ValueError("OpenAPI info and paths must be mappings")
+        raise TypeError("OpenAPI info and paths must be mappings")
 
     endpoints = []
     for path, item in paths.items():
@@ -28,7 +28,7 @@ def parse_openapi_json(content):
             parameters = operation.get("parameters") or []
             responses = operation.get("responses") or {}
             if not isinstance(parameters, list) or not isinstance(responses, dict):
-                raise ValueError(f"Invalid OpenAPI operation metadata for {method.upper()} {path}")
+                raise TypeError(f"Invalid OpenAPI operation metadata for {method.upper()} {path}")
             endpoints.append(
                 {
                     "path": path,
@@ -77,7 +77,7 @@ def parse_openapi_yaml(content):
         for key_node, value_node in node.value:
             key = loader.construct_object(key_node, deep=deep)
             if not isinstance(key, str):
-                raise ValueError("OpenAPI YAML mapping keys must be strings")
+                raise TypeError("OpenAPI YAML mapping keys must be strings")
             if key in mapping:
                 raise ValueError(f"Duplicate OpenAPI YAML mapping key: {key!r}")
             mapping[key] = loader.construct_object(value_node, deep=deep)
@@ -98,13 +98,13 @@ def parse_openapi_yaml(content):
 def parse_har(content):
     document = json.loads(content)
     if not isinstance(document, dict):
-        raise ValueError("HAR document must be an object")
+        raise TypeError("HAR document must be an object")
     log = document.get("log") or {}
     if not isinstance(log, dict):
-        raise ValueError("HAR log must be an object")
+        raise TypeError("HAR log must be an object")
     entries = log.get("entries") or []
     if not isinstance(entries, list):
-        raise ValueError("HAR log entries must be a list")
+        raise TypeError("HAR log entries must be a list")
 
     grouped = {}
     for entry in entries:
