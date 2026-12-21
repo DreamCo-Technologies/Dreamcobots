@@ -29,9 +29,7 @@ def column(name, values):
     nonnull = sum(count for key, count in counts.items() if key != "null")
     return {
         "name": name,
-        "inferred_types": sorted(
-            key for key, count in counts.items() if key != "null"
-        )
+        "inferred_types": sorted(key for key, count in counts.items() if key != "null")
         or ["unknown"],
         "null_count": counts.get("null", 0),
         "non_null_count": nonnull,
@@ -51,8 +49,7 @@ def parse_csv(content):
     keys = [
         item["name"]
         for item in columns
-        if item["non_null_count"] == len(rows)
-        and item["unique_count"] == len(rows)
+        if item["non_null_count"] == len(rows) and item["unique_count"] == len(rows)
     ]
     return {
         "artifact_type": "data",
