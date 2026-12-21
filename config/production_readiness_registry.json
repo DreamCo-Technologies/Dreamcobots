@@ -13,7 +13,8 @@
       "Initial evidence snapshot only; not pagination-complete for branches, PRs, issues, or workflow runs.",
       "The tracked-file scanner has been added on a review branch but has not yet been executed on a full repository checkout.",
       "Per-file inventory status remains UNASSESSED until reviewed against requirements and exact-SHA evidence.",
-      "Integration and production claims require authenticated probe/deployment evidence."
+      "Integration and production claims require authenticated probe/deployment evidence.",
+      "The paginated GitHub collector and daily workflow are present on the registry review branch but have not yet executed successfully; completeness flags remain false until exact-SHA artifacts are reviewed."
     ]
   },
   "workstreams": [
@@ -24,10 +25,14 @@
       "severity": "critical",
       "scope": [],
       "acceptance_criteria": [
-        "All tracked paths, remote branches, ahead/behind, merge-base, unique commits, branch dispositions"
+        "All tracked paths, remote branches, ahead/behind, merge-base, unique commits, branch dispositions",
+        "Paginated GitHub inventory of every remote branch, open PR, open issue, and recent workflow run; branch graph comparison supplied by PR #20117."
       ],
       "owner": null,
-      "related_prs": [],
+      "related_prs": [
+        20117,
+        20119
+      ],
       "related_issues": [],
       "evidence": []
     },
@@ -41,7 +46,9 @@
         "All scan families have owners, scope, commands, cadence, evidence, and failure policy"
       ],
       "owner": null,
-      "related_prs": [],
+      "related_prs": [
+        20119
+      ],
       "related_issues": [],
       "evidence": []
     },
@@ -55,7 +62,10 @@
         "All required workflows pass on exact SHA; complete governed matrix preserved"
       ],
       "owner": null,
-      "related_prs": [],
+      "related_prs": [
+        20118,
+        20119
+      ],
       "related_issues": [],
       "evidence": []
     },
@@ -238,7 +248,10 @@
       "source_sha": "2e9af65074a015dcd3c126606437e98aff269dd1",
       "file_path": null,
       "root_cause": null,
-      "related_prs": [],
+      "related_prs": [
+        20118,
+        20119
+      ],
       "related_issues": [],
       "evidence": [
         {
@@ -285,7 +298,8 @@
       "file_path": null,
       "root_cause": "No pagination-complete remote branch snapshot and compare report was captured in the initial inspection.",
       "related_prs": [
-        20117
+        20117,
+        20119
       ],
       "related_issues": [],
       "evidence": [
@@ -375,6 +389,33 @@
         }
       ],
       "next_action": "Run registry unit tests, workflow, and full tracked-file scan; validate one-to-one path coverage on the PR head."
+    },
+    {
+      "id": "FND-RECOVERY-CONTROL-PLANE-001",
+      "title": "Unified recovery control plane and paginated GitHub inventory added; exact-head validation pending",
+      "status": "READY_FOR_TESTING",
+      "severity": "critical",
+      "subsystem": "repository_governance",
+      "source_sha": "2e9af65074a015dcd3c126606437e98aff269dd1",
+      "file_path": "tools/github_recovery_inventory.py",
+      "root_cause": null,
+      "related_prs": [
+        20117,
+        20118,
+        20119
+      ],
+      "related_issues": [],
+      "evidence": [
+        {
+          "kind": "pull_request",
+          "reference": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20119",
+          "commit_sha": "2e9af65074a015dcd3c126606437e98aff269dd1",
+          "observed_at": "2026-12-21T19:22:50Z",
+          "result": "Read-only paginated collector, tests, daily/manual workflow, and unified repair lifecycle documentation added; collector execution and complete inventory not yet verified.",
+          "digest": null
+        }
+      ],
+      "next_action": "Run collector on the exact PR head; verify all API pages are collected, then reconcile its artifact with branch graph evidence from PR #20117 and failure/repair evidence from PR #20118."
     }
   ]
 }
