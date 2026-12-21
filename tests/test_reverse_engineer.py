@@ -297,3 +297,37 @@ def test_api_parsers_reject_wrong_container_types():
         parse_har(json.dumps({"log": []}))
     with pytest.raises(TypeError, match="HAR log entries"):
         parse_har(json.dumps({"log": {"entries": {}}}))
+
+
+def test_re_inspect_emits_evidence_without_importing_source(tmp_path):
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    script = Path(__file__).resolve().parents[1] / "scripts" / "re_inspect.py"
+    source_root = tmp_path / "source"
+    source_root.mkdir()
+    (source_root / "unsafe.py").write_text(
+        'raise RuntimeError("inspected modules must not execute")\\n',
+        encoding="utf-8",
+    )
+    output = tmp_path / "evidence"
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "--root",
+            str(source_root),
+            "--output",
+            str(output),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["file_count"] == 1
+    assert manifest["files"][0]["path"] == "unsafe.py"
+    assert (output / "ast.txt").is_file()
+    assert (output / "bytecode.txt").is_file()
