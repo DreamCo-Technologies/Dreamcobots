@@ -103,7 +103,9 @@ def parse_tree_sitter(source, language):
                     "name": name,
                     "kind": "function",
                     "parameters": [],
-                    "parameter_node_count": len(params.named_children) if params else None,
+                    "parameter_node_count": len(params.named_children)
+                    if params
+                    else None,
                     "line": node.start_point.row + 1,
                     "returns_annotation_present": (
                         node.child_by_field_name("return_type") is not None
