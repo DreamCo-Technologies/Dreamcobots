@@ -19,6 +19,11 @@ class OpportunityFeedTests(unittest.TestCase):
         rows=parse_json_opportunity_feed(payload,source_name="County",source_url="https://example.gov/feed.json",kind="auction")
         self.assertEqual(rows[0].opportunity_id,"auction-7")
         self.assertEqual(rows[0].metadata["feed_url"],"https://example.gov/feed.json")
+    def test_multiple_items_without_individual_urls_remain_distinct(self):
+        payload={"items":[{"id":"one","title":"Truck"},{"id":"two","title":"Tractor"}]}
+        rows=parse_json_opportunity_feed(payload,source_name="County",source_url="https://example.gov/feed.json",kind="auction")
+        self.assertEqual(len(rows),2)
+        self.assertNotEqual(rows[0].dedupe_key,rows[1].dedupe_key)
     def test_rejects_unexpected_json_feed_shape(self):
         with self.assertRaises(ValueError):
             parse_json_opportunity_feed({"results":[]},source_name="x",source_url="https://example.org/feed",kind="event")
