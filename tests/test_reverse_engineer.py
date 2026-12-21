@@ -49,7 +49,9 @@ def test_detection():
     from reverse_engineer.intake.router import detect_artifact
 
     assert detect_artifact("a.py", "def f(): pass") == "python_source"
-    assert detect_artifact("api.json", '{"openapi":"3.0.0","paths":{}}') == "openapi_json"
+    assert (
+        detect_artifact("api.json", '{"openapi":"3.0.0","paths":{}}') == "openapi_json"
+    )
     assert detect_artifact("x.csv", "id,name\n1,A") == "csv"
 
 
