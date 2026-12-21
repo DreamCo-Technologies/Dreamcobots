@@ -55,3 +55,13 @@ def test_manual_auditor_health_job_only_runs_for_workflow_dispatch():
 def test_concurrency_group_is_unique_for_manual_dispatch():
     text = WORKFLOW.read_text(encoding="utf-8")
     assert "github.event.pull_request.number || github.run_id" in text
+
+def test_reporting_failure_does_not_bypass_fail_closed_audit_gate():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    step = text.split(
+        "      - name: Update PR audit comment and deduplicated remediation issue", 1
+    )[1]
+    step = step.split("      - name: Summarize PR audit result", 1)[0]
+    assert "continue-on-error: true" in step
+    assert "      - name: Summarize PR audit result" in text
+    assert "if: steps.audit.outputs.audit_exit_code != '0'" in text
