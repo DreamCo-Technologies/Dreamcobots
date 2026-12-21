@@ -25,6 +25,7 @@ class BuddyFailureObservationTests(unittest.TestCase):
         self.assertEqual(observations[0]["run_id"], "9")
         self.assertNotIn("logs", observations[0])
         self.assertNotIn("stdout", observations[0])
+        self.assertEqual(observations[0]["signature_source"], "")
 
     def test_report_includes_candidates_but_never_marks_them_verified(self):
         run = {"id": 10, "name": "Actions Health", "conclusion": "failure", "jobs": [
@@ -39,6 +40,8 @@ class BuddyFailureObservationTests(unittest.TestCase):
         }]}
         report = build_report(run, history, {"incidents": []})
         self.assertEqual(report["observation_count"], 1)
+        self.assertEqual(report["root_cause_candidates"]["groups"], [])
+        self.assertEqual(report["root_cause_candidates"]["ungrouped"][0]["disposition"], "NEEDS_TRUSTED_SANITIZED_LOG_SIGNATURE")
         candidate = report["recommendations"][0]["recommendation"]["historical_candidates"][0]
         self.assertFalse(candidate["verified_fix"])
         self.assertFalse(candidate["auto_apply_allowed"])
