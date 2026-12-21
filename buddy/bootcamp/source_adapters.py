@@ -4,7 +4,7 @@ All adapters use the Python standard library. Discovery does not imply permissio
 to train. Google Custom Search is an optional, sunset-sensitive discovery provider.
 """
 from __future__ import annotations
-import hashlib, json, os, urllib.error, urllib.parse, urllib.request
+import hashlib, json, os, re, urllib.error, urllib.parse, urllib.request
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
