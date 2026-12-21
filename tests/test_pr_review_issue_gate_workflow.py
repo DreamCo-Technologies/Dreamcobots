@@ -1,5 +1,5 @@
-from pathlib import Path
 import re
+from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -55,6 +55,7 @@ def test_manual_auditor_health_job_only_runs_for_workflow_dispatch():
 def test_concurrency_group_is_unique_for_manual_dispatch():
     text = WORKFLOW.read_text(encoding="utf-8")
     assert "github.event.pull_request.number || github.run_id" in text
+
 
 def test_reporting_failure_does_not_bypass_fail_closed_audit_gate():
     text = WORKFLOW.read_text(encoding="utf-8")
