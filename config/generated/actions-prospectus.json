@@ -5,25 +5,25 @@
     "website/data/actions-health-report.json"
   ],
   "summary": {
-    "workflows": 291,
-    "static_passing_workflows": 291,
+    "workflows": 326,
+    "static_passing_workflows": 326,
     "static_failing_workflows": 0,
     "runtime_passing_workflows": 0,
     "runtime_failing_workflows": 0,
-    "runtime_unknown_workflows": 291,
+    "runtime_unknown_workflows": 326,
     "possible_duplicate_groups": 5,
     "possible_duplicate_workflows": 14,
-    "workflows_with_benchmark_commands": 77,
+    "workflows_with_benchmark_commands": 81,
     "goal_counts": {
-      "Buddy automation": 68,
+      "Buddy automation": 81,
       "benchmarks": 27,
       "build and release": 7,
       "deployment": 4,
-      "evidence data": 24,
+      "evidence data": 26,
       "repository health": 16,
-      "repository operations": 103,
+      "repository operations": 114,
       "security": 3,
-      "verification": 39
+      "verification": 48
     },
     "control_areas": 9,
     "declared_goals": [
@@ -37,7 +37,7 @@
       "security",
       "verification"
     ],
-    "benchmarked_workflows": 77
+    "benchmarked_workflows": 81
   },
   "controls": [
     {
@@ -73,7 +73,7 @@
       "success": "All applicable doctor checks pass with evidence.",
       "fallback": "Leave failed checks visible and produce owner-action guidance.",
       "progress": "configured",
-      "workflow_count": 291
+      "workflow_count": 326
     },
     {
       "id": "test",
@@ -108,7 +108,7 @@
       "success": "Applicable tests pass; blocked tests are explicitly reported.",
       "fallback": "Run focused tests and record blocker.",
       "progress": "configured",
-      "workflow_count": 291
+      "workflow_count": 326
     },
     {
       "id": "lint",
@@ -142,7 +142,7 @@
       "success": "Configured quality gates pass.",
       "fallback": "Identify exact files/rules requiring repair.",
       "progress": "configured",
-      "workflow_count": 291
+      "workflow_count": 326
     },
     {
       "id": "security",
@@ -177,7 +177,7 @@
       "success": "No unreviewed blocking findings.",
       "fallback": "Block promotion and create owner-action item.",
       "progress": "configured",
-      "workflow_count": 291
+      "workflow_count": 326
     },
     {
       "id": "benchmark",
@@ -212,7 +212,7 @@
       "success": "Results meet the registered benchmark threshold with repeat evidence.",
       "fallback": "Mark unverified or blocked; never fabricate a score.",
       "progress": "configured",
-      "workflow_count": 291
+      "workflow_count": 326
     },
     {
       "id": "repair",
@@ -248,7 +248,7 @@
       "success": "Repair is verified by evidence and recurrence falls or remains absent.",
       "fallback": "Escalate genuine owner blocker.",
       "progress": "configured",
-      "workflow_count": 291
+      "workflow_count": 326
     },
     {
       "id": "pages",
@@ -283,7 +283,7 @@
       "success": "Required public datasets exist, validate, and render.",
       "fallback": "Keep stale/missing datasets visibly flagged.",
       "progress": "configured",
-      "workflow_count": 291
+      "workflow_count": 326
     },
     {
       "id": "bundle",
@@ -318,7 +318,7 @@
       "success": "Supported package builds and launches under its documented permissions.",
       "fallback": "Publish exact build blocker; do not claim the package is bug-free.",
       "progress": "configured",
-      "workflow_count": 291
+      "workflow_count": 326
     },
     {
       "id": "refresh",
@@ -354,7 +354,7 @@
       "success": "Current public run evidence is loaded and timestamped.",
       "fallback": "Use static evidence and mark live state unavailable.",
       "progress": "configured",
-      "workflow_count": 291
+      "workflow_count": 326
     }
   ],
   "duplicate_candidate_groups": [
@@ -409,6 +409,52 @@
     }
   ],
   "workflows": [
+    {
+      "workflow": ".github/workflows/120-target-native-training-recipes.yml",
+      "name": "120 Target Native Training Recipe Contract",
+      "goal": "verification",
+      "purpose": "Catch regressions before release",
+      "what_happens": [
+        "Checkout exact revision",
+        "Set up Python",
+        "Install governed tooling",
+        "Validate generated 120-target recipe bundle",
+        "Run target identity and recipe authorization tests"
+      ],
+      "outputs": [
+        "GitHub Actions run log"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "push",
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/120-target-native-training-recipes.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": false
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes."
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_120_target_native_training_recipes",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
     {
       "workflow": ".github/workflows/65-division-45m-recipe-contract.yml",
       "name": "DreamCo 65-Division 45M Recipe Contract",
@@ -935,6 +981,51 @@
       "possible_duplicates": [],
       "progress": "configured",
       "prospectus_card": "data/run-prospectus.json#wf_arena_teacher_distill",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
+      "workflow": ".github/workflows/autonomous-money-course.yml",
+      "name": "Autonomous Revenue Bootcamp Offline Contract",
+      "goal": "repository operations",
+      "purpose": "Operate Autonomous Revenue Bootcamp Offline Contract as a bounded DreamCo repository workflow",
+      "what_happens": [
+        "Compile course and exporter",
+        "Run focused offline tests",
+        "Verify canonical course registry and study-policy integration",
+        "Export and verify deterministic training candidates"
+      ],
+      "outputs": [
+        "GitHub Actions run log"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "push",
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/autonomous-money-course.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": false
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes."
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_autonomous_money_course",
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
@@ -1839,22 +1930,24 @@
     },
     {
       "workflow": ".github/workflows/branch-health-daily.yml",
-      "name": "Daily branch health and conflict team",
+      "name": "Daily branch health inventory",
       "goal": "repository health",
       "purpose": "Keep the repository inspectable and maintainable",
       "what_happens": [
-        "Check out",
-        "Fetch every branch",
-        "Scan every branch",
-        "Conflict team",
-        "Publish report to the original site",
-        "Keep the report even if main is protected"
+        "Check out trusted mainline",
+        "Fetch branch refs for read-only inventory",
+        "Scan every branch without mutating GitHub",
+        "Test PR work-preservation classification",
+        "Audit preservation of all open, merged, and closed PR work",
+        "Upload branch health report"
       ],
       "outputs": [
         "GitHub Actions run log",
         "declared downloadable or deployment artifact"
       ],
-      "benchmark_commands": [],
+      "benchmark_commands": [
+        "tools/pr_continuity_audit.py"
+      ],
       "triggers": [
         "manual",
         "schedule",
@@ -2337,6 +2430,58 @@
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
+      "workflow": ".github/workflows/buddy-autonomous-pr-healer.yml",
+      "name": "Buddy Autonomous PR Healer and Repair Distiller",
+      "goal": "Buddy automation",
+      "purpose": "Operate one governed Buddy capability",
+      "what_happens": [
+        "Require dedicated repair token",
+        "Check out trusted main implementation",
+        "Set up Python",
+        "Install trusted formatter tools",
+        "Build network-isolated test image from trusted main",
+        "Configure Git identity",
+        "Triage and repair isolated PR worktrees",
+        "Upload batch receipt and distilled lesson evidence"
+      ],
+      "outputs": [
+        "GitHub Actions run log",
+        "declared downloadable or deployment artifact"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "schedule"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-autonomous-pr-healer.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": true
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/checkout@v4 -> v7",
+        "upgrade recommendation: actions/setup-python@v5 -> v7",
+        "upgrade recommendation: actions/upload-artifact@v4 -> v6"
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_buddy_autonomous_pr_healer",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
       "workflow": ".github/workflows/buddy-benchmark-evidence-evaluator.yml",
       "name": "Buddy Benchmark Evidence Evaluator",
       "goal": "benchmarks",
@@ -2751,6 +2896,7 @@
       "benchmark_commands": [],
       "triggers": [
         "push",
+        "pull request",
         "schedule"
       ],
       "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-bot-manifest-refresh.yml",
@@ -2778,6 +2924,62 @@
       "possible_duplicates": [],
       "progress": "configured",
       "prospectus_card": "data/run-prospectus.json#wf_buddy_bot_manifest_refresh",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
+      "workflow": ".github/workflows/buddy-bounded-transient-actions-retry.yml",
+      "name": "Buddy Bounded Transient Actions Retry",
+      "goal": "Buddy automation",
+      "purpose": "Operate one governed Buddy capability",
+      "what_happens": [
+        "Check out trusted mainline classifier",
+        "Set up Python",
+        "Validate classifier syntax and regression tests",
+        "Record intentional no-retry decision",
+        "Check out trusted mainline classifier",
+        "Set up Python",
+        "Test transient failure classification",
+        "Retry only known transient failures, once per run",
+        "Upload sanitized retry decision",
+        "Check out trusted mainline classifier",
+        "Set up Python",
+        "Inspect a specific existing run",
+        "Upload sanitized manual decision"
+      ],
+      "outputs": [
+        "GitHub Actions run log",
+        "declared downloadable or deployment artifact"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "push",
+        "pull request",
+        "workflow completion"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-bounded-transient-actions-retry.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 4,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 4,
+        "runner_jobs": 4,
+        "artifacts_declared": true
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes."
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_buddy_bounded_transient_actions_retry",
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
@@ -2925,9 +3127,11 @@
         "Install Node for canonical fleet regeneration",
         "Install locked Node dependencies for fleet regeneration",
         "Install pinned workflow parser dependency",
+        "Validate approved complaint issue for generated-index repair",
         "Normalize failed job into a safe repair observation",
         "Build keyless Stage 06 repair plan from trusted failure observation",
         "Run exact allowlisted repair for a failed default-branch workflow",
+        "Continue only for an explicit no-allowlist block",
         "Regenerate allowlisted deterministic indexes",
         "Regenerate canonical bot fleet catalog after certification drift",
         "Regenerate canonical fleet end-to-end evidence after certification drift",
@@ -2953,6 +3157,7 @@
       "triggers": [
         "manual",
         "push",
+        "issues",
         "workflow completion"
       ],
       "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-ci-safe-repair.yml",
@@ -3025,6 +3230,110 @@
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
+      "workflow": ".github/workflows/buddy-complaint-api-tests.yml",
+      "name": "Buddy Complaint API Tests",
+      "goal": "verification",
+      "purpose": "Catch regressions before release",
+      "what_happens": [
+        "Install locked dependencies",
+        "Run complaint privacy and deduplication tests",
+        "Syntax-check the Command Center complaint panel",
+        "Compile complaint intake and repair modules",
+        "Run complaint intake, repair boundary, and Bootcamp tests",
+        "Type-check the full application"
+      ],
+      "outputs": [
+        "GitHub Actions run log"
+      ],
+      "benchmark_commands": [
+        "npm run check"
+      ],
+      "triggers": [
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-complaint-api-tests.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": false
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/checkout@v4 -> v7",
+        "upgrade recommendation: actions/setup-node@v4 -> v7",
+        "upgrade recommendation: actions/setup-python@v5 -> v7"
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_buddy_complaint_api_tests",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
+      "workflow": ".github/workflows/buddy-complaint-intake.yml",
+      "name": "Buddy Complaint Intake and Triage",
+      "goal": "Buddy automation",
+      "purpose": "Operate one governed Buddy capability",
+      "what_happens": [
+        "Check out trusted main branch",
+        "Install pinned test dependency for complaint regression suite",
+        "Fetch all open issues as untrusted data",
+        "Build privacy-minimized complaint register",
+        "Prepare owner-reviewed Bootcamp learning requests",
+        "Route complaint cases through existing Greenkeeper diagnosis",
+        "Route complaints through existing Buddy failure-learning policy",
+        "Validate complaint register and focused tests",
+        "Publish complaint operations evidence"
+      ],
+      "outputs": [
+        "GitHub Actions run log",
+        "declared downloadable or deployment artifact"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "schedule",
+        "issues"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-complaint-intake.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": true
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/checkout@v4 -> v7",
+        "upgrade recommendation: actions/setup-python@v5 -> v7",
+        "upgrade recommendation: actions/upload-artifact@v4 -> v6"
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_buddy_complaint_intake",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
       "workflow": ".github/workflows/buddy-connection-setup-guides.yml",
       "name": "Buddy Connection Setup Guides",
       "goal": "Buddy automation",
@@ -3065,6 +3374,50 @@
       "possible_duplicates": [],
       "progress": "configured",
       "prospectus_card": "data/run-prospectus.json#wf_buddy_connection_setup_guides",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
+      "workflow": ".github/workflows/buddy-continuous-ingestion-contract.yml",
+      "name": "Buddy Continuous Ingestion Contract",
+      "goal": "Buddy automation",
+      "purpose": "Operate one governed Buddy capability",
+      "what_happens": [
+        "Validate curriculum and source registry",
+        "Compile and test discovery-only ingestion"
+      ],
+      "outputs": [
+        "GitHub Actions run log"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "push",
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-continuous-ingestion-contract.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": false,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": false
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/checkout@v4 -> v7",
+        "upgrade recommendation: actions/setup-python@v5 -> v7"
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_buddy_continuous_ingestion_contract",
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
@@ -3576,6 +3929,103 @@
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
+      "workflow": ".github/workflows/buddy-engineering-action-learning.yml",
+      "name": "Buddy Engineering Action Learning Contract",
+      "goal": "Buddy automation",
+      "purpose": "Operate one governed Buddy capability",
+      "what_happens": [
+        "Install pinned CI cryptography and validation dependencies",
+        "Compile engineering learning modules",
+        "Run privacy, evidence, and engineering exam contracts",
+        "Verify private trace and exam databases stay outside the repository"
+      ],
+      "outputs": [
+        "GitHub Actions run log"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "push",
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-engineering-action-learning.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": false,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": false
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes."
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_buddy_engineering_action_learning",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
+      "workflow": ".github/workflows/buddy-evidence-priority-queue.yml",
+      "name": "Buddy Evidence Priority Queue",
+      "goal": "Buddy automation",
+      "purpose": "Operate one governed Buddy capability",
+      "what_happens": [
+        "Download benchmark queue artifact",
+        "Build evidence priority queue",
+        "Validate output contract",
+        "Run focused tests",
+        "Upload priority artifact",
+        "Install pinned CPU DoRA dependencies",
+        "Verify real DoRA adapter updates, holdout isolation and checkpoint recovery"
+      ],
+      "outputs": [
+        "GitHub Actions run log",
+        "declared downloadable or deployment artifact"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "pull request",
+        "workflow completion"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-evidence-priority-queue.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 2,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 2,
+        "runner_jobs": 2,
+        "artifacts_declared": true
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/checkout@v4 -> v7",
+        "upgrade recommendation: actions/upload-artifact@v4 -> v6",
+        "upgrade recommendation: actions/checkout@v4 -> v7",
+        "upgrade recommendation: actions/setup-python@v5 -> v7"
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_buddy_evidence_priority_queue",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
       "workflow": ".github/workflows/buddy-failure-learning-regression.yml",
       "name": "Buddy Failure Learning Regression",
       "goal": "Buddy automation",
@@ -3825,6 +4275,208 @@
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
+      "workflow": ".github/workflows/buddy-github-cpu-training-proof.yml",
+      "name": "Buddy GitHub CPU Training Proof",
+      "goal": "Buddy automation",
+      "purpose": "Operate one governed Buddy capability",
+      "what_happens": [
+        "Install CPU training runtime",
+        "Run actual CPU optimizer training",
+        "Run deterministic training proof tests",
+        "Upload checkpoint, SQLite ledger, and integrity receipt"
+      ],
+      "outputs": [
+        "GitHub Actions run log",
+        "declared downloadable or deployment artifact"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "push",
+        "pull request",
+        "schedule"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-github-cpu-training-proof.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": true
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/checkout@v4 -> v7",
+        "upgrade recommendation: actions/setup-python@v5 -> v7",
+        "upgrade recommendation: actions/upload-artifact@v4 -> v6"
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_buddy_github_cpu_training_proof",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
+      "workflow": ".github/workflows/buddy-gmail-productivity.yml",
+      "name": "Buddy Gmail Productivity Contracts",
+      "goal": "Buddy automation",
+      "purpose": "Operate one governed Buddy capability",
+      "what_happens": [
+        "Compile Gmail productivity worker",
+        "Run Gmail productivity safety tests",
+        "Run Gmail OAuth contract tests"
+      ],
+      "outputs": [
+        "GitHub Actions run log"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "push",
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-gmail-productivity.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": false
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/checkout@v4 -> v7",
+        "upgrade recommendation: actions/setup-python@v5 -> v7"
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_buddy_gmail_productivity",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
+      "workflow": ".github/workflows/buddy-hourly-fleet-reconciliation.yml",
+      "name": "Buddy Hourly Fleet Reconciliation",
+      "goal": "verification",
+      "purpose": "Catch regressions before release",
+      "what_happens": [
+        "Checkout current main",
+        "Set up Python",
+        "Authenticate read-only GitHub CLI",
+        "Install test runner",
+        "Test reconciliation heuristics",
+        "Audit Actions workflow definitions and command coverage",
+        "Audit every registered builder bot and specialist agent",
+        "Build schema-checked builder-bot and 120-model taxonomy index",
+        "Reconcile open work and recent failures",
+        "Build unified Actions, Issues, and builder-agent incident queue",
+        "Preserve audit outcomes as a failing signal when a source audit is blocked",
+        "Upload reconciliation report"
+      ],
+      "outputs": [
+        "GitHub Actions run log",
+        "declared downloadable or deployment artifact"
+      ],
+      "benchmark_commands": [
+        "tools/audit_actions_health.py",
+        "tools/audit_all_bots_categories_and_agents.py"
+      ],
+      "triggers": [
+        "manual",
+        "schedule",
+        "issues"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-hourly-fleet-reconciliation.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": true
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/checkout@v4 -> v7",
+        "upgrade recommendation: actions/setup-python@v5 -> v7",
+        "upgrade recommendation: actions/upload-artifact@v4 -> v6"
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_buddy_hourly_fleet_reconciliation",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
+      "workflow": ".github/workflows/buddy-hourly-safe-pr-refresh.yml",
+      "name": "Buddy Hourly Safe PR Branch Refresh",
+      "goal": "Buddy automation",
+      "purpose": "Operate one governed Buddy capability",
+      "what_happens": [
+        "Checkout trusted mainline controller code",
+        "Set up Python",
+        "Test branch refresh policy",
+        "Reconcile eligible PR branches",
+        "Upload branch refresh report"
+      ],
+      "outputs": [
+        "GitHub Actions run log",
+        "declared downloadable or deployment artifact"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "schedule"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-hourly-safe-pr-refresh.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": true
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes."
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_buddy_hourly_safe_pr_refresh",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
       "workflow": ".github/workflows/buddy-hub-learning-packages.yml",
       "name": "Buddy Hub Learning Packages",
       "goal": "build and release",
@@ -3873,8 +4525,9 @@
       "goal": "Buddy automation",
       "purpose": "Operate one governed Buddy capability",
       "what_happens": [
-        "Compile the router",
-        "Run offline contract tests"
+        "Compile Watchtower and Hustler/R&D modules",
+        "Validate Hustler/R&D configuration",
+        "Run offline Watchtower and Hustler/R&D contract tests"
       ],
       "outputs": [
         "GitHub Actions run log"
@@ -4004,7 +4657,7 @@
       "warnings": [],
       "runner_jobs": 1,
       "controls": {
-        "permissions_declared": false,
+        "permissions_declared": true,
         "concurrency_declared": false,
         "job_timeouts_declared": 0,
         "runner_jobs": 1,
@@ -4013,9 +4666,7 @@
       "upgrades": [
         "Publish machine-readable evidence for every run.",
         "Keep external writes behind explicit authorization and bounded policy.",
-        "Preserve failures and regressions instead of converting unknown states into passes.",
-        "upgrade recommendation: actions/checkout@v4 -> v7",
-        "upgrade recommendation: actions/setup-python@v5 -> v7"
+        "Preserve failures and regressions instead of converting unknown states into passes."
       ],
       "possible_duplicate": false,
       "duplicate_candidate_group": null,
@@ -4390,6 +5041,56 @@
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
+      "workflow": ".github/workflows/buddy-onet-31-task-snapshot-import.yml",
+      "name": "Buddy O*NET 31.0 Task Snapshot Import",
+      "goal": "Buddy automation",
+      "purpose": "Operate one governed Buddy capability",
+      "what_happens": [
+        "Check out trusted main",
+        "Set up Python",
+        "Download official O*NET 31.0 Task Statements CSV",
+        "Import pinned release with source provenance",
+        "Validate complete source snapshot and blocked mapping state",
+        "Run O*NET import, validation, and course-registry tests",
+        "Upload source-backed review artifact"
+      ],
+      "outputs": [
+        "GitHub Actions run log",
+        "declared downloadable or deployment artifact"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-onet-31-task-snapshot-import.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": true
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/checkout@v4 -> v7",
+        "upgrade recommendation: actions/setup-python@v5 -> v7",
+        "upgrade recommendation: actions/upload-artifact@v4 -> v6"
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_buddy_onet_31_task_snapshot_import",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
       "workflow": ".github/workflows/buddy-onet-task-index-refresh.yml",
       "name": "Buddy O*NET Task Index Refresh",
       "goal": "evidence data",
@@ -4685,6 +5386,57 @@
       "possible_duplicates": [],
       "progress": "configured",
       "prospectus_card": "data/run-prospectus.json#wf_buddy_pages_mastery_evidence",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
+      "workflow": ".github/workflows/buddy-pr-read-only-triage.yml",
+      "name": "Buddy Read-Only Pull Request Triage",
+      "goal": "Buddy automation",
+      "purpose": "Operate one governed Buddy capability",
+      "what_happens": [
+        "Skip successful or self-triggered workflow completion",
+        "Check out trusted main",
+        "Set up Python",
+        "Inspect open PR heads without executing their code",
+        "Upload read-only triage report"
+      ],
+      "outputs": [
+        "GitHub Actions run log",
+        "declared downloadable or deployment artifact"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "pull request",
+        "schedule",
+        "workflow completion"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-pr-read-only-triage.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": true
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/checkout@v4 -> v7",
+        "upgrade recommendation: actions/setup-python@v5 -> v7",
+        "upgrade recommendation: actions/upload-artifact@v4 -> v6"
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_buddy_pr_read_only_triage",
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
@@ -5469,6 +6221,111 @@
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
+      "workflow": ".github/workflows/buddy-trusted-daily-distillation.yml",
+      "name": "Buddy Trusted Daily Distillation Rollup",
+      "goal": "Buddy automation",
+      "purpose": "Operate one governed Buddy capability",
+      "what_happens": [
+        "Install focused test runner",
+        "Validate canonical registries and event inbox",
+        "Run focused daily pipeline tests",
+        "Authenticate read-only organization inventory",
+        "Scan every accessible DreamCo repository",
+        "Scan source files and attach exact source links",
+        "Prepare source-linked repair requests for Buddy Bootcamp",
+        "Audit connector and data-portability capability without reading user data",
+        "Build existing 65-MasterBot plus 55-domain capability and training plan",
+        "Run trusted signed-evidence verifier",
+        "Render per-target training readiness and blockers for all 120 models",
+        "Build 120 independent daily Bootcamp packages and learning images",
+        "Build daily learning, benchmark, and grading queue for every repository and all 120 models",
+        "Build only the selected daily Bootcamp package",
+        "Prepare selected package run request (execution remains separately blocked)",
+        "Publish daily repository, Bootcamp, and four-stream distillation summary",
+        "Upload trusted daily distillation, scan, and Bootcamp reports",
+        "Fail closed when any daily stage is incomplete"
+      ],
+      "outputs": [
+        "GitHub Actions run log",
+        "declared downloadable or deployment artifact"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "schedule",
+        "issues"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-trusted-daily-distillation.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": false,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": true
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/upload-artifact@v4 -> v6"
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_buddy_trusted_daily_distillation",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
+      "workflow": ".github/workflows/buddy-unified-autonomy-runtime.yml",
+      "name": "Buddy Unified Autonomy Runtime",
+      "goal": "Buddy automation",
+      "purpose": "Operate one governed Buddy capability",
+      "what_happens": [
+        "Install declared Buddy OS runtime dependencies",
+        "Compile autonomy modules",
+        "Run autonomy, desktop, swarm and local inference tests"
+      ],
+      "outputs": [
+        "GitHub Actions run log"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "push",
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-unified-autonomy-runtime.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": false
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes."
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_buddy_unified_autonomy_runtime",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
       "workflow": ".github/workflows/buddy-universal-assistance.yml",
       "name": "Buddy Universal Assistance Catalog",
       "goal": "evidence data",
@@ -5563,6 +6420,52 @@
       "possible_duplicates": [],
       "progress": "configured",
       "prospectus_card": "data/run-prospectus.json#wf_buddy_weekly_transcript_evaluation",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
+      "workflow": ".github/workflows/buddy-world-hub-tests.yml",
+      "name": "Buddy Global Intelligence Tests",
+      "goal": "verification",
+      "purpose": "Catch regressions before release",
+      "what_happens": [
+        "Install focused test dependencies",
+        "Compile changed Python modules and tests",
+        "Run offline global-hub, privacy, API and data-quality tests"
+      ],
+      "outputs": [
+        "GitHub Actions run log"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "push",
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-world-hub-tests.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": false
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/checkout@v4 -> v7",
+        "upgrade recommendation: actions/setup-python@v5 -> v7"
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_buddy_world_hub_tests",
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
@@ -6017,6 +6920,8 @@
         "Verify generated data is current",
         "Generate data observability snapshot",
         "Verify data observability snapshot is current",
+        "Regenerate both Markdown status snapshots",
+        "Verify Markdown status catalog is current",
         "Verify command-center route, controls, and JavaScript syntax",
         "Upload generated data observability snapshots",
         "Verify JSON syntax"
@@ -6098,6 +7003,99 @@
       "possible_duplicates": [],
       "progress": "configured",
       "prospectus_card": "data/run-prospectus.json#wf_committed_tree_prepush_validation",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
+      "workflow": ".github/workflows/community-sharing-contract.yml",
+      "name": "Community Sharing Contract",
+      "goal": "repository operations",
+      "purpose": "Operate Community Sharing Contract as a bounded DreamCo repository workflow",
+      "what_happens": [
+        "Validate JSON contracts",
+        "Run contribution privacy and lifecycle tests"
+      ],
+      "outputs": [
+        "GitHub Actions run log"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "push",
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/community-sharing-contract.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": false
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes."
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_community_sharing_contract",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
+      "workflow": ".github/workflows/compile-master-bootcamp.yml",
+      "name": "Validate Buddy Master Bootcamp Dataset",
+      "goal": "evidence data",
+      "purpose": "Keep generated registries and dashboards current",
+      "what_happens": [
+        "Install test dependencies",
+        "Compile-check compiler and adapter",
+        "Run compiler tests",
+        "Compile dataset and review queue",
+        "Verify output digest and ChatML"
+      ],
+      "outputs": [
+        "GitHub Actions run log",
+        "declared downloadable or deployment artifact"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "push",
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/compile-master-bootcamp.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": true
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/checkout@v4 -> v7",
+        "upgrade recommendation: actions/setup-python@v5 -> v7",
+        "upgrade recommendation: actions/upload-artifact@v4 -> v6"
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_compile_master_bootcamp",
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
@@ -6195,17 +7193,21 @@
     },
     {
       "workflow": ".github/workflows/continuous-learning-runner.yml",
-      "name": "Buddy Continuous Learning Runner",
+      "name": "Buddy Continuous Learning Runner and Four-Stream Evidence Check",
       "goal": "Buddy automation",
       "purpose": "Operate one governed Buddy capability",
       "what_happens": [
         "Install focused test-discovery dependency",
         "Connect workflows and benchmarks",
+        "Validate four-stream daily distillation measurement contract",
+        "Validate daily distillation event inbox",
         "Validate learning execution contract",
         "Verify focused pytest test discovery",
-        "Validate learning controller and Bootcamp bridge",
+        "Validate learning controller, Bootcamp bridge, and daily measurements",
+        "Test portfolio intelligence and 120-target package generation",
         "Run registered evidence runner",
-        "Upload evidence"
+        "Emit PR-safe four-stream schema rollup without production signing secret",
+        "Upload learning and distillation evidence"
       ],
       "outputs": [
         "GitHub Actions run log",
@@ -6673,6 +7675,53 @@
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
+      "workflow": ".github/workflows/dataset-family-compiler.yml",
+      "name": "Buddy Dataset Family Compiler Tests",
+      "goal": "verification",
+      "purpose": "Catch regressions before release",
+      "what_happens": [
+        "Check out source",
+        "Set up Python",
+        "Install test runner",
+        "Run dataset family compiler tests",
+        "Check compiler CLI"
+      ],
+      "outputs": [
+        "GitHub Actions run log"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "push",
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/dataset-family-compiler.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": false,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": false
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/checkout@v4 -> v7",
+        "upgrade recommendation: actions/setup-python@v5 -> v7"
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_dataset_family_compiler",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
       "workflow": ".github/workflows/dependency-review.yml",
       "name": "Dependency Review",
       "goal": "security",
@@ -6697,7 +7746,7 @@
       "runner_jobs": 2,
       "controls": {
         "permissions_declared": true,
-        "concurrency_declared": false,
+        "concurrency_declared": true,
         "job_timeouts_declared": 1,
         "runner_jobs": 2,
         "artifacts_declared": false
@@ -6727,6 +7776,7 @@
         "Install dependencies",
         "Refresh Actions health and prospectus data for Pages",
         "Publish Buddy control-plane registry and status for Pages",
+        "Publish machine-readable engineering scan catalog",
         "Run deployment preflight",
         "Build repository connection index and verify workbench",
         "Check generated Actions data contracts",
@@ -6761,6 +7811,7 @@
       "triggers": [
         "manual",
         "push",
+        "pull request",
         "schedule"
       ],
       "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/deploy-buddy-pages.yml",
@@ -7062,6 +8113,65 @@
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
+      "workflow": ".github/workflows/documentation-catalog.yml",
+      "name": "Repository Documentation Catalog",
+      "goal": "evidence data",
+      "purpose": "Keep generated registries and dashboards current",
+      "what_happens": [
+        "Regenerate Markdown knowledge-base catalog and indexes",
+        "Upload regenerated Markdown knowledge-base snapshot for review",
+        "Validate governed Markdown knowledge base",
+        "Regenerate Markdown requirements audit snapshot",
+        "Upload regenerated Markdown requirements audit",
+        "Require committed Markdown requirements audit snapshot",
+        "Test classification and evidence rules",
+        "Verify registered successful Actions evidence",
+        "Regenerate both Markdown status snapshots",
+        "Verify all tracked Markdown files are catalogued",
+        "Validate generated catalog JSON"
+      ],
+      "outputs": [
+        "GitHub Actions run log",
+        "declared downloadable or deployment artifact"
+      ],
+      "benchmark_commands": [
+        "tools/refresh_markdown_requirements_audit.py",
+        "tools/validate_markdown_requirements_audit.py",
+        "tools/verify_documentation_evidence.py"
+      ],
+      "triggers": [
+        "manual",
+        "push",
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/documentation-catalog.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": true
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/upload-artifact@v4 -> v6",
+        "upgrade recommendation: actions/upload-artifact@v4 -> v6"
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_documentation_catalog",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
       "workflow": ".github/workflows/dream-ai-401-course.yml",
       "name": "DREAM-AI-401 Course Validation",
       "goal": "verification",
@@ -7338,6 +8448,48 @@
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
+      "workflow": ".github/workflows/dreamco-ci-incident-triage.yml",
+      "name": "DreamCo CI Incident Auto-Triage",
+      "goal": "verification",
+      "purpose": "Catch regressions before release",
+      "what_happens": [
+        "Capture exact run, jobs, and failed steps"
+      ],
+      "outputs": [
+        "GitHub Actions run log"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "issues",
+        "workflow completion"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/dreamco-ci-incident-triage.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": false
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes."
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_dreamco_ci_incident_triage",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
       "workflow": ".github/workflows/dreamco-control-center.yml",
       "name": "DreamCo Control Center",
       "goal": "repository operations",
@@ -7582,7 +8734,8 @@
       "goal": "evidence data",
       "purpose": "Keep generated registries and dashboards current",
       "what_happens": [
-        "Run ingestion worker tests"
+        "Run ingestion worker tests",
+        "Run clean-room rights tests"
       ],
       "outputs": [
         "GitHub Actions run log"
@@ -7837,7 +8990,10 @@
       "goal": "evidence data",
       "purpose": "Keep generated registries and dashboards current",
       "what_happens": [
-        "Validate all 65 division model identities"
+        "Validate all 65 division model identities",
+        "Validate unified 120-model identity fleet",
+        "Verify 65-division fleet reconciliation snapshots",
+        "Verify 260 MasterBot role assignments"
       ],
       "outputs": [
         "GitHub Actions run log"
@@ -8771,7 +9927,10 @@
         "Run trusted patch auditor",
         "Update PR audit comment and deduplicated remediation issue",
         "Enforce fail-closed result",
-        "Upload audit evidence"
+        "Upload audit evidence",
+        "Check out trusted default branch",
+        "Set up Python",
+        "Validate auditor import and syntax"
       ],
       "outputs": [
         "GitHub Actions run log",
@@ -8781,6 +9940,7 @@
         "scripts/dreamco_pr_and_issue_auditor.py"
       ],
       "triggers": [
+        "manual",
         "pull request",
         "issues"
       ],
@@ -8789,19 +9949,18 @@
       "runtime_status": "unknown_until_run_evidence_loaded",
       "errors": [],
       "warnings": [],
-      "runner_jobs": 1,
+      "runner_jobs": 2,
       "controls": {
         "permissions_declared": true,
         "concurrency_declared": true,
-        "job_timeouts_declared": 1,
-        "runner_jobs": 1,
+        "job_timeouts_declared": 2,
+        "runner_jobs": 2,
         "artifacts_declared": true
       },
       "upgrades": [
         "Publish machine-readable evidence for every run.",
         "Keep external writes behind explicit authorization and bounded policy.",
-        "Preserve failures and regressions instead of converting unknown states into passes.",
-        "upgrade recommendation: actions/setup-python@v5 -> v7"
+        "Preserve failures and regressions instead of converting unknown states into passes."
       ],
       "possible_duplicate": false,
       "duplicate_candidate_group": null,
@@ -8899,6 +10058,152 @@
       "possible_duplicates": [],
       "progress": "configured",
       "prospectus_card": "data/run-prospectus.json#wf_dreamco_production_readiness",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
+      "workflow": ".github/workflows/dreamco-proprietary-bootcamp.yml",
+      "name": "DreamCo Proprietary Bootcamp and Documentation Gates",
+      "goal": "repository operations",
+      "purpose": "Operate DreamCo Proprietary Bootcamp and Documentation Gates as a bounded DreamCo repository workflow",
+      "what_happens": [
+        "Validate the canonical 120-target contract",
+        "Compile and validate seven-college G0-G6 curriculum",
+        "Generate separate original content artifacts",
+        "Run Bootcamp and documentation contract tests",
+        "Generate repository-wide Command Center snapshots",
+        "Validate Python and schema syntax",
+        "Validate browser JavaScript syntax",
+        "Upload reviewable generated curriculum and catalog"
+      ],
+      "outputs": [
+        "GitHub Actions run log",
+        "declared downloadable or deployment artifact"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/dreamco-proprietary-bootcamp.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": true
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes."
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_dreamco_proprietary_bootcamp",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
+      "workflow": ".github/workflows/dreamco-reasoning-curriculum-ci.yml",
+      "name": "DREAMCO Reasoning Curriculum CI",
+      "goal": "verification",
+      "purpose": "Catch regressions before release",
+      "what_happens": [
+        "Install isolated test runner",
+        "Compile reasoning curriculum and runtime contracts",
+        "Run RSN-201 and existing reasoning subsystem tests",
+        "Build and validate quarantined curriculum artifacts"
+      ],
+      "outputs": [
+        "GitHub Actions run log"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "push",
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/dreamco-reasoning-curriculum-ci.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": false
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/checkout@v4 -> v7",
+        "upgrade recommendation: actions/setup-python@v5 -> v7"
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_dreamco_reasoning_curriculum_ci",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
+      "workflow": ".github/workflows/dreamco-safe-formatter.yml",
+      "name": "DreamCo Safe Formatter",
+      "goal": "repository operations",
+      "purpose": "Operate DreamCo Safe Formatter as a bounded DreamCo repository workflow",
+      "what_happens": [
+        "Checkout PR merge ref without write credentials",
+        "Setup Python",
+        "Install pinned formatters",
+        "Check changed Python files",
+        "Validate target PR and resolve exact head",
+        "Checkout exact validated PR head",
+        "Setup Python",
+        "Install pinned formatters",
+        "Format changed Python files only",
+        "Commit and push formatter-only changes"
+      ],
+      "outputs": [
+        "GitHub Actions run log"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/dreamco-safe-formatter.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 2,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 2,
+        "runner_jobs": 2,
+        "artifacts_declared": false
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes."
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_dreamco_safe_formatter",
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
@@ -9467,7 +10772,7 @@
         "File prospectus drift",
         "Pages Run/Customize and Actions page tests",
         "Build bounded public technology radar projection",
-        "Pages size budget (config/buddy-deployment-cost-policy.json)",
+        "Pages size budget (advisory while GitHub Pages deployment is deferred)",
         "Pages feature audit (advertised features must be wired; no new stub/broken pages)",
         "Navigation link check (strict)",
         "All internal Pages links (regression vs baseline)",
@@ -9630,6 +10935,7 @@
         "Pin and validate the selected native 65-lane recipe",
         "Issue operation-specific short-lived tickets",
         "Train tokenizer under its signed ticket",
+        "Verify learned BPE vocabulary, private holdout, and artifact digest",
         "Pack train and validation shards under a separate ticket",
         "Sign token-shard manifest with the protected run-ticket key",
         "Collect ticket evidence with prepared artifacts",
@@ -9678,6 +10984,7 @@
       "purpose": "Operate DreamCo Ticketed Model Weight Training as a bounded DreamCo repository workflow",
       "what_happens": [
         "Require the exact main-branch source commit before checkout",
+        "Require an owner-resolved, parameter-count-consistent architecture before GPU work",
         "Install native worker dependencies without replacing its CUDA PyTorch",
         "Regenerate and validate the exact 65-lane recipe",
         "Verify the protected runner supports offline namespace isolation",
@@ -10197,7 +11504,10 @@
         "Upload certification evidence",
         "Install locked dependencies",
         "Rebuild canonical bot fleet catalog from App_bots and runtime sources",
-        "Rebuild dependent calculator and fleet-quality artifacts",
+        "Execute repository-controlled sandbox capability contracts and refresh evidence",
+        "Rebuild fleet catalog from fresh sandbox evidence",
+        "Rebuild dependent calculator, fleet-quality, and Buddy Success artifacts",
+        "Validate and publish Buddy control-plane registry",
         "Verify generated contracts and regression tests",
         "Commit generated artifacts to this review branch only"
       ],
@@ -10253,6 +11563,108 @@
       "possible_duplicates": [],
       "progress": "configured",
       "prospectus_card": "data/run-prospectus.json#wf_full_system_certification",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
+      "workflow": ".github/workflows/gametitan-spatial-gis.yml",
+      "name": "GameTitan Spatial and GIS Contracts",
+      "goal": "repository operations",
+      "purpose": "Operate GameTitan Spatial and GIS Contracts as a bounded DreamCo repository workflow",
+      "what_happens": [
+        "Compile GameTitan spatial and GIS modules",
+        "Run deterministic contracts",
+        "Check 120-model and distillation truth boundaries",
+        "Verify real OpenStreetMap Overpass fetch",
+        "Install locked dependencies",
+        "Verify readiness fails closed without Stripe secrets"
+      ],
+      "outputs": [
+        "GitHub Actions run log"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "push",
+        "pull request",
+        "schedule"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/gametitan-spatial-gis.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 3,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 3,
+        "runner_jobs": 3,
+        "artifacts_declared": false
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/checkout@v4 -> v7",
+        "upgrade recommendation: actions/setup-python@v5 -> v7",
+        "upgrade recommendation: actions/checkout@v4 -> v7",
+        "upgrade recommendation: actions/setup-python@v5 -> v7",
+        "upgrade recommendation: actions/checkout@v4 -> v7",
+        "upgrade recommendation: actions/setup-node@v4 -> v7"
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_gametitan_spatial_gis",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
+      "workflow": ".github/workflows/gametitan-studio-core.yml",
+      "name": "GameTitan Offline Studio Core",
+      "goal": "repository operations",
+      "purpose": "Operate GameTitan Offline Studio Core as a bounded DreamCo repository workflow",
+      "what_happens": [
+        "Compile offline studio core",
+        "Run scene and project contract tests",
+        "Validate browser editor JavaScript",
+        "Run offline browser contract tests"
+      ],
+      "outputs": [
+        "GitHub Actions run log"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "push",
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/gametitan-studio-core.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": false
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/checkout@v4 -> v7",
+        "upgrade recommendation: actions/setup-python@v5 -> v7",
+        "upgrade recommendation: actions/setup-node@v4 -> v7"
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_gametitan_studio_core",
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
@@ -10841,14 +12253,14 @@
     },
     {
       "workflow": ".github/workflows/issue-catalog.yml",
-      "name": "DreamCo Complete Issue Catalog",
+      "name": "DreamCo Public Issue Catalog and Private Coverage",
       "goal": "evidence data",
       "purpose": "Keep generated registries and dashboards current",
       "what_happens": [
         "Checkout repository",
         "Set up Python",
         "Test catalog pagination, privacy and grouping",
-        "Build complete organization issue catalog",
+        "Build public issue catalog and report private coverage",
         "Publish catalog updates as a reviewable pull request"
       ],
       "outputs": [
@@ -11268,6 +12680,54 @@
       "possible_duplicates": [],
       "progress": "configured",
       "prospectus_card": "data/run-prospectus.json#wf_markdown_capability_compiler",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
+      "workflow": ".github/workflows/master-preflight-gate.yml",
+      "name": "Master Preflight and Root Cause Gate",
+      "goal": "repository operations",
+      "purpose": "Operate Master Preflight and Root Cause Gate as a bounded DreamCo repository workflow",
+      "what_happens": [
+        "Check out exact source revision",
+        "Set up Python",
+        "Regenerate deterministic catalogs and Command Center snapshots",
+        "Test preflight, link-repair, and documentation classification",
+        "Run changed-file preflight without mutating the checkout",
+        "Upload sanitized preflight receipt"
+      ],
+      "outputs": [
+        "GitHub Actions run log",
+        "declared downloadable or deployment artifact"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "push",
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/master-preflight-gate.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": true
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes."
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_master_preflight_gate",
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
@@ -12199,6 +13659,53 @@
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
+      "workflow": ".github/workflows/ownership_curriculum_gate.yml",
+      "name": "Ownership and Clean-Room Curriculum Gate",
+      "goal": "repository operations",
+      "purpose": "Operate Ownership and Clean-Room Curriculum Gate as a bounded DreamCo repository workflow",
+      "what_happens": [
+        "Compile and run deterministic self-tests",
+        "Run focused contract tests",
+        "Validate registry JSON",
+        "Ensure no unverified model is advertised"
+      ],
+      "outputs": [
+        "GitHub Actions run log"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "push",
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/ownership_curriculum_gate.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": false
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/checkout@v4 -> v7",
+        "upgrade recommendation: actions/setup-python@v5 -> v7"
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_ownership_curriculum_gate",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
       "workflow": ".github/workflows/pages.yml",
       "name": "Publish DreamCo AI Research Pages",
       "goal": "deployment",
@@ -12644,7 +14151,7 @@
       "runner_jobs": 1,
       "controls": {
         "permissions_declared": true,
-        "concurrency_declared": false,
+        "concurrency_declared": true,
         "job_timeouts_declared": 1,
         "runner_jobs": 1,
         "artifacts_declared": true
@@ -12652,10 +14159,7 @@
       "upgrades": [
         "Publish machine-readable evidence for every run.",
         "Keep external writes behind explicit authorization and bounded policy.",
-        "Preserve failures and regressions instead of converting unknown states into passes.",
-        "upgrade recommendation: actions/checkout@v4 -> v7",
-        "upgrade recommendation: actions/setup-python@v5 -> v7",
-        "upgrade recommendation: actions/upload-artifact@v4 -> v6"
+        "Preserve failures and regressions instead of converting unknown states into passes."
       ],
       "possible_duplicate": false,
       "duplicate_candidate_group": null,
@@ -12762,12 +14266,67 @@
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
+      "workflow": ".github/workflows/python-vibe-re.yml",
+      "name": "Python Vibe Coding and Reverse Engineering CI",
+      "goal": "verification",
+      "purpose": "Catch regressions before release",
+      "what_happens": [
+        "Install repository CI and engineering tools",
+        "Compile maintained Python sources",
+        "Generate AST and bytecode inspection evidence",
+        "Lint and verify maintained Python formatting",
+        "Run repository and reverse-engineering regression tests"
+      ],
+      "outputs": [
+        "GitHub Actions run log",
+        "declared downloadable or deployment artifact"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "push",
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/python-vibe-re.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": true
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/checkout@v4 -> v7",
+        "upgrade recommendation: actions/setup-python@v5 -> v7",
+        "upgrade recommendation: actions/upload-artifact@v4 -> v6"
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_python_vibe_re",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
       "workflow": ".github/workflows/refresh-generated-data-repair.yml",
       "name": "DreamCo Generated Data Repair PR",
       "goal": "evidence data",
       "purpose": "Keep generated registries and dashboards current",
       "what_happens": [
         "Install locked dependencies",
+        "Refresh canonical bot fleet catalog",
+        "Refresh per-bot calculators",
+        "Refresh Buddy fleet quality program and shards",
+        "Refresh Buddy Success program",
+        "Verify generated outputs are deterministic",
         "Refresh Actions catalog",
         "Refresh command center data",
         "Stage only expected generated artifacts",
@@ -12777,7 +14336,8 @@
         "GitHub Actions run log"
       ],
       "benchmark_commands": [
-        "tools/audit_actions_health.py"
+        "tools/audit_actions_health.py",
+        "tools/generate_buddy_fleet_quality_program.ts"
       ],
       "triggers": [
         "manual"
@@ -12790,7 +14350,7 @@
       "runner_jobs": 1,
       "controls": {
         "permissions_declared": true,
-        "concurrency_declared": false,
+        "concurrency_declared": true,
         "job_timeouts_declared": 1,
         "runner_jobs": 1,
         "artifacts_declared": false
@@ -12818,6 +14378,7 @@
       "what_happens": [
         "Test fail-closed release evidence validator",
         "Install pinned secret scanner and SBOM generator",
+        "Scan current working tree for secrets",
         "Scan repository history for secrets",
         "Generate CycloneDX SBOM",
         "Validate generated supply-chain artifacts",
@@ -13018,6 +14579,11 @@
       "goal": "verification",
       "purpose": "Catch regressions before release",
       "what_happens": [
+        "Install Ed25519 approval verifier",
+        "Test governed-agent spine",
+        "Validate canonical governed-agent schemas",
+        "Test workflow inventory",
+        "Generate read-only GitHub Actions inventory",
         "Repository-wide inventory",
         "Gate changed production code",
         "Upload static quality evidence"
@@ -13042,7 +14608,7 @@
       "runner_jobs": 1,
       "controls": {
         "permissions_declared": true,
-        "concurrency_declared": false,
+        "concurrency_declared": true,
         "job_timeouts_declared": 1,
         "runner_jobs": 1,
         "artifacts_declared": true
@@ -13172,16 +14738,25 @@
       "goal": "verification",
       "purpose": "Catch regressions before release",
       "what_happens": [
+        "Detect Training College changes",
         "Install declared Buddy OS and learning test dependencies",
+        "Test DREAMCO RSN-201 and existing reasoning subsystem",
+        "Install Training College CPU dependencies",
+        "Run Buddy reasoning engine safety and receipt tests",
+        "Export canonical Buddy reasoning strategy registry",
         "Compile DreamCo Model Foundry source and entry points",
+        "Verify Training Strategy College and DoRA/AFT contracts",
         "Verify Buddy tokenizer curriculum and study-guide coverage",
         "Test Model Foundry rights gate and parallel division planner",
         "Validate pretrained model store catalog and publication gates",
         "Test evidence-linked model release candidate gates",
         "Verify real-estate buyer registry API and privacy contracts",
+        "Provision schema and least-privilege RLS test role",
+        "Verify governed RLS workflow contract",
         "Verify Buddy conversation RLS on PostgreSQL",
         "Verify Buddy model progress center",
         "Check Actions health",
+        "Test safe Buddy branch reconciliation and deletion guards",
         "Check builder team readiness",
         "Validate Buddy personality and acting program",
         "Refresh canonical bot fleet catalog",
@@ -13190,7 +14765,13 @@
         "Refresh Buddy success program",
         "Refresh derived fleet quality program for this exact commit",
         "Audit bot division placement",
+        "Test schema-checked builder-bot taxonomy index",
+        "Test hourly issue taxonomy, pagination, and PR traceability",
+        "Test daily portfolio pipeline module entrypoints and workflow dependencies",
+        "Test unified Actions Issues and builder-agent incident orchestration",
+        "Test bounded transient Actions failure classifier",
         "Audit all bots categories divisions and specialist agents",
+        "Build and validate the full builder-bot and 120-model taxonomy index",
         "Regenerate canonical bot runtime manifests before repository inventory",
         "Generate offline fleet E2E evidence after manifests",
         "Refresh Command Center projections from fleet evidence",
@@ -13208,7 +14789,11 @@
         "Install locked dependencies",
         "Provision the Drizzle schema and apply SQL migrations",
         "Provision a least-privilege application role for RLS verification",
-        "Verify real PostgreSQL owner isolation and legacy quarantine"
+        "Verify real PostgreSQL owner isolation and legacy quarantine",
+        "Detect DoRA/AFT contract changes",
+        "Install pinned CPU PyTorch",
+        "Compile training college",
+        "Run DoRA/AFT and College 0 contract tests"
       ],
       "outputs": [
         "GitHub Actions run log",
@@ -13237,20 +14822,18 @@
       "runtime_status": "unknown_until_run_evidence_loaded",
       "errors": [],
       "warnings": [],
-      "runner_jobs": 2,
+      "runner_jobs": 4,
       "controls": {
         "permissions_declared": true,
         "concurrency_declared": true,
-        "job_timeouts_declared": 2,
-        "runner_jobs": 2,
+        "job_timeouts_declared": 3,
+        "runner_jobs": 4,
         "artifacts_declared": true
       },
       "upgrades": [
         "Publish machine-readable evidence for every run.",
         "Keep external writes behind explicit authorization and bounded policy.",
-        "Preserve failures and regressions instead of converting unknown states into passes.",
-        "upgrade recommendation: actions/checkout@v4 -> v7",
-        "upgrade recommendation: actions/setup-node@v4 -> v7"
+        "Preserve failures and regressions instead of converting unknown states into passes."
       ],
       "possible_duplicate": false,
       "duplicate_candidate_group": null,
@@ -13301,6 +14884,52 @@
       "possible_duplicates": [],
       "progress": "configured",
       "prospectus_card": "data/run-prospectus.json#wf_resource_efficiency_tests",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
+      "workflow": ".github/workflows/revenue-engine-paper-tests.yml",
+      "name": "Revenue Engine Paper Trading Tests",
+      "goal": "verification",
+      "purpose": "Catch regressions before release",
+      "what_happens": [
+        "Validate opportunity schema JSON",
+        "Compile day-trading engine",
+        "Run paper-trading safety tests"
+      ],
+      "outputs": [
+        "GitHub Actions run log"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "push",
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/revenue-engine-paper-tests.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": false,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": false
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/checkout@v4 -> v7",
+        "upgrade recommendation: actions/setup-python@v5 -> v7"
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_revenue_engine_paper_tests",
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
@@ -13484,13 +15113,55 @@
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
+      "workflow": ".github/workflows/run-everything-now-repair-issue.yml",
+      "name": "Run Everything Now Repair Issue",
+      "goal": "repository operations",
+      "purpose": "Operate Run Everything Now Repair Issue as a bounded DreamCo repository workflow",
+      "what_happens": [
+        "Download sanitized run summary as data only",
+        "Open or update repair issue from sanitized failure metadata"
+      ],
+      "outputs": [
+        "GitHub Actions run log"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "issues",
+        "workflow completion"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/run-everything-now-repair-issue.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 0,
+        "runner_jobs": 1,
+        "artifacts_declared": false
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes."
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_run_everything_now_repair_issue",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
       "workflow": ".github/workflows/run-everything-now.yml",
       "name": "Run Everything Now",
       "goal": "repository operations",
       "purpose": "Operate Run Everything Now as a bounded DreamCo repository workflow",
       "what_happens": [
         "Install dependencies",
-        "Validate Run Everything mode dependency plans",
+        "Validate Run Everything and engineering scan catalog contracts",
         "Refresh generated verification contracts",
         "Verify architecture and benchmark policies",
         "Build O*NET work and AI specialist catalog",
@@ -13499,7 +15170,7 @@
         "Refresh final fleet E2E evidence",
         "Rebuild final progress status",
         "Summarize run",
-        "Open or update repair issue when failures exist",
+        "Upload sanitized run summary for trusted issue publisher",
         "Upload all evidence",
         "Fail workflow when Run Everything found blockers"
       ],
@@ -13511,7 +15182,8 @@
         "tools/generate_repository_test_registry.py"
       ],
       "triggers": [
-        "manual"
+        "manual",
+        "issues"
       ],
       "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/run-everything-now.yml",
       "static_status": "static_checks_passed",
@@ -14206,6 +15878,95 @@
       "possible_duplicates": [],
       "progress": "configured",
       "prospectus_card": "data/run-prospectus.json#wf_tool_skill_readiness",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
+      "workflow": ".github/workflows/training-readiness-gate.yml",
+      "name": "Training Readiness Gate Contract",
+      "goal": "repository operations",
+      "purpose": "Operate Training Readiness Gate Contract as a bounded DreamCo repository workflow",
+      "what_happens": [
+        "Install cryptographic verifier",
+        "Compile gate and guarded trainer",
+        "Run positive and negative gate contracts"
+      ],
+      "outputs": [
+        "GitHub Actions run log"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "push",
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/training-readiness-gate.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": false,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": false
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes.",
+        "upgrade recommendation: actions/checkout@v4 -> v7",
+        "upgrade recommendation: actions/setup-python@v5 -> v7"
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_training_readiness_gate",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
+      "workflow": ".github/workflows/training-strategy-college.yml",
+      "name": "Training Strategy College Contract",
+      "goal": "repository operations",
+      "purpose": "Operate Training Strategy College Contract as a bounded DreamCo repository workflow",
+      "what_happens": [
+        "Install pinned CPU PyTorch for NumPy-free DoRA/AFT contracts",
+        "Compile strategy framework",
+        "Run contract and Markov baseline tests"
+      ],
+      "outputs": [
+        "GitHub Actions run log"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "push",
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/training-strategy-college.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": false,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": false
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes."
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_training_strategy_college",
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
