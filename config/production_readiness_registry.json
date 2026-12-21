@@ -416,6 +416,74 @@
         }
       ],
       "next_action": "Run collector on the exact PR head; verify all API pages are collected, then reconcile its artifact with branch graph evidence from PR #20117 and failure/repair evidence from PR #20118."
+    },
+    {
+      "id": "FND-CI-CONVERSATION-TIMEOUT-CONTRACT-001",
+      "title": "Conversation timeout tests assert a provider timeout in the route instead of the local adapter contract",
+      "status": "FAILING",
+      "severity": "high",
+      "subsystem": "backend_api_tests",
+      "source_sha": "f668e0a622885b79af58cef1fbc96b43d77318b8",
+      "file_path": "tests/conversation-owner-isolation.test.mjs",
+      "root_cause": "DreamCo Core Health run 50928362125 failed governed regression tests 25 and 26 because the assertions expected timeout: 90_000 in the route handler, while the current timeout is enforced by server/buddy-local-chat-adapter.ts. The SSE assertion also expected an outdated provider error label.",
+      "related_prs": [
+        20118,
+        20119
+      ],
+      "related_issues": [],
+      "evidence": [
+        {
+          "kind": "workflow",
+          "reference": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/runs/50928362125",
+          "commit_sha": "f668e0a622885b79af58cef1fbc96b43d77318b8",
+          "observed_at": "2026-12-21T23:48:10Z",
+          "result": "Governed regression tests: 47 passed, 2 failed; failures were tests 25 and 26 in conversation-owner-isolation.test.mjs.",
+          "digest": null
+        },
+        {
+          "kind": "pull_request",
+          "reference": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20118",
+          "commit_sha": "44c48f1271de8b1df02a6a313f6b1cbdaf630481",
+          "observed_at": "2026-12-21T23:49:53Z",
+          "result": "Candidate patch updates tests to assert the actual local adapter timeout and current SSE error contract; not yet verified on passing exact-head checks.",
+          "digest": null
+        }
+      ],
+      "next_action": "Run the targeted conversation owner-isolation test and the complete governed regression suite on PR #20118's exact head, then rerun all dependent checks."
+    },
+    {
+      "id": "FND-CI-REVERSE-ENGINEER-RUFF-001",
+      "title": "Reverse-engineering CI lint fails on invalid-type exception classes",
+      "status": "FAILING",
+      "severity": "high",
+      "subsystem": "python_reverse_engineering",
+      "source_sha": "f668e0a622885b79af58cef1fbc96b43d77318b8",
+      "file_path": "reverse_engineer/parsers/api.py",
+      "root_cause": "Python Vibe Coding and Reverse Engineering CI run 50928361015 failed make lint because Ruff TRY004 reported six ValueError raises for invalid input types that should raise TypeError.",
+      "related_prs": [
+        20118,
+        20119
+      ],
+      "related_issues": [],
+      "evidence": [
+        {
+          "kind": "workflow",
+          "reference": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/runs/50928361015",
+          "commit_sha": "f668e0a622885b79af58cef1fbc96b43d77318b8",
+          "observed_at": "2026-12-21T23:47:42Z",
+          "result": "make lint failed with six Ruff TRY004 findings in reverse_engineer/parsers/api.py.",
+          "digest": null
+        },
+        {
+          "kind": "pull_request",
+          "reference": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20118",
+          "commit_sha": "44c48f1271de8b1df02a6a313f6b1cbdaf630481",
+          "observed_at": "2026-12-21T23:49:53Z",
+          "result": "Candidate patch changes the invalid-type exceptions to TypeError; exact-head lint/test pass not yet verified.",
+          "digest": null
+        }
+      ],
+      "next_action": "Run Ruff on reverse_engineer/parsers/api.py and the complete make lint / Python Vibe CI workflow on PR #20118's exact head."
     }
   ]
 }
