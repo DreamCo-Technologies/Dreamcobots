@@ -1,0 +1,275 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DreamCo Whole-Repository Production Readiness Registry",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "repository",
+    "generated_at",
+    "source_sha",
+    "completeness",
+    "workstreams",
+    "findings"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "repository": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "completeness": {
+      "type": "object",
+      "required": [
+        "tracked_file_inventory_complete",
+        "branches_complete",
+        "pull_requests_complete",
+        "issues_complete",
+        "workflow_runs_complete"
+      ],
+      "properties": {
+        "tracked_file_inventory_complete": {
+          "type": "boolean"
+        },
+        "branches_complete": {
+          "type": "boolean"
+        },
+        "pull_requests_complete": {
+          "type": "boolean"
+        },
+        "issues_complete": {
+          "type": "boolean"
+        },
+        "workflow_runs_complete": {
+          "type": "boolean"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "workstreams": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/workstream"
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    }
+  },
+  "$defs": {
+    "status": {
+      "enum": [
+        "TESTED",
+        "READY_FOR_TESTING",
+        "INCOMPLETE",
+        "FAILING",
+        "BLOCKED_EXTERNAL",
+        "BLOCKED_OWNER_DECISION",
+        "SUPERSEDED",
+        "UNASSESSED"
+      ]
+    },
+    "workstream": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "status",
+        "scope",
+        "acceptance_criteria"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "severity": {
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low",
+            "info"
+          ]
+        },
+        "scope": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "acceptance_criteria": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "owner": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "related_prs": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "related_issues": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "status",
+        "severity",
+        "source_sha",
+        "evidence"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "severity": {
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low",
+            "info"
+          ]
+        },
+        "subsystem": {
+          "type": "string"
+        },
+        "source_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "file_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "root_cause": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "related_prs": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "related_issues": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "next_action": {
+          "type": "string"
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "kind",
+        "reference",
+        "commit_sha",
+        "observed_at"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "test",
+            "workflow",
+            "probe",
+            "review",
+            "scan",
+            "decision",
+            "issue",
+            "pull_request",
+            "branch_compare",
+            "deployment",
+            "manual"
+          ]
+        },
+        "reference": {
+          "type": "string"
+        },
+        "commit_sha": {
+          "type": "string"
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "result": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}
