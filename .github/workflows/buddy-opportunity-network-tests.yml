@@ -37,6 +37,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_buddy_opportunity_feeds.py' -v
           python -m unittest discover -s tests -p 'test_google_search_adapter_hardening.py' -v
           python -m unittest discover -s tests -p 'test_bootcamp_source_adapters.py' -v
+          python -m unittest discover -s tests -p 'test_buddy_native_provider_runtime.py' -v
       - name: Validate 50-state source registry
         env:
           PYTHONPATH: .
