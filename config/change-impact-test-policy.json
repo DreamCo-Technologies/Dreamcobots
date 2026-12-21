@@ -187,12 +187,13 @@
   "focused_test_mappings": [
     {
       "sources": [
-        "reverse_engineer/parsers/api.py"
+        "reverse_engineer/parsers/api.py",
+        "reverse_engineer/clean_room_gen/generator.py"
       ],
       "tests": [
         "tests/test_reverse_engineer.py"
       ],
-      "reason": "OpenAPI JSON/YAML and HAR parser container-type validation."
+      "reason": "OpenAPI JSON/YAML and HAR parser validation plus clean-room scaffold generation contracts."
     },
     {
       "sources": [
