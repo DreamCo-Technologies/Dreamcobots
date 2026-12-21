@@ -32,7 +32,7 @@ def sanitized_job_log_signature(log_text: Any) -> str:
     lines = bounded.splitlines()
     failure_line = re.compile(
         r"(?i)(traceback|assertionerror|syntaxerror|typeerror|modulenotfounderror|"
-        r"error:|failed|failure|##\\[error\\]|not ok|^E\\s)"
+        r"error:|failed|failure|##\[error\]|not ok|^E\s)"
     )
     selected = []
     for index, line in enumerate(lines):
@@ -40,18 +40,18 @@ def sanitized_job_log_signature(log_text: Any) -> str:
             selected.extend(lines[max(0, index - 1):min(len(lines), index + 2)])
     if not selected:
         selected = lines[-40:]
-    sanitized = "\\n".join(dict.fromkeys(selected))[:262144]
-    sanitized = re.sub(r"\\x1b\\[[0-9;]*m", "", sanitized)
+    sanitized = "\n".join(dict.fromkeys(selected))[:262144]
+    sanitized = re.sub(r"\x1b\[[0-9;]*m", "", sanitized)
     for pattern in _SECRET_PATTERNS:
         sanitized = pattern.sub("[REDACTED]", sanitized)
-    sanitized = re.sub(r"(?i)(https?://[^\\s?]+)\\?[^\\s]+", r"\\1?[REDACTED]", sanitized)
-    sanitized = re.sub(r"\\b20\\d{2}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z\\b", "TIMESTAMP", sanitized)
-    sanitized = re.sub(r"\\b[0-9a-f]{40}\\b", "SHA", sanitized)
+    sanitized = re.sub(r"(?i)(https?://[^\s?]+)\?[^\s]+", r"\1?[REDACTED]", sanitized)
+    sanitized = re.sub(r"\b20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z\b", "TIMESTAMP", sanitized)
+    sanitized = re.sub(r"\b[0-9a-f]{40}\b", "SHA", sanitized)
     sanitized = re.sub(r"0x[0-9a-fA-F]+", "0xADDR", sanitized)
-    sanitized = re.sub(r"(?i)\\bline\\s+\\d+\\b", "line LINE", sanitized)
-    sanitized = re.sub(r":\\d+\\b", ":LINE", sanitized)
-    sanitized = re.sub(r"\\b\\d{5,}\\b", "N", sanitized)
-    sanitized = re.sub(r"\\s+", " ", sanitized).strip().lower()
+    sanitized = re.sub(r"(?i)\bline\s+\d+\b", "line LINE", sanitized)
+    sanitized = re.sub(r":\d+\b", ":LINE", sanitized)
+    sanitized = re.sub(r"\b\d{5,}\b", "N", sanitized)
+    sanitized = re.sub(r"\s+", " ", sanitized).strip().lower()
     if not sanitized:
         return ""
     return hashlib.sha256(sanitized.encode("utf-8")).hexdigest()

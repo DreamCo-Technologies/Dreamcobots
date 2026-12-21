@@ -44,8 +44,8 @@ class BuddyFailureObservationTests(unittest.TestCase):
 
     def test_signatures_ignore_timestamps_and_source_line_numbers(self):
         from tools.build_buddy_failure_observations import sanitized_job_log_signature
-        first = "2026-12-21T23:42:39Z FAILED tests/test_checkout.py:123\\nAssertionError: expected stable result"
-        second = "2026-12-22T04:12:01Z FAILED tests/test_checkout.py:456\\nAssertionError: expected stable result"
+        first = "2026-12-21T23:42:39Z FAILED tests/test_checkout.py:123\nAssertionError: expected stable result"
+        second = "2026-12-22T04:12:01Z FAILED tests/test_checkout.py:456\nAssertionError: expected stable result"
         self.assertEqual(sanitized_job_log_signature(first), sanitized_job_log_signature(second))
 
     def test_report_clusters_matching_sanitized_job_logs(self):
@@ -66,12 +66,17 @@ class BuddyFailureObservationTests(unittest.TestCase):
         report = build_report(run, {"records": []}, {"incidents": []})
         self.assertEqual(len(report["root_cause_candidates"]["groups"]), 1)
         self.assertEqual(report["root_cause_candidates"]["groups"][0]["observation_count"], 2)
+        self.assertEqual(report["root_cause_candidates"]["groups"][0]["failure_class"], "multiple")
+        self.assertEqual(
+            report["root_cause_candidates"]["groups"][0]["failure_classes"],
+            ["formatting", "test"],
+        )
 
     def test_fetches_failed_job_logs_and_retains_only_a_redacted_digest(self):
         secret = "ghp_" + "A" * 36
         payload = io.BytesIO()
         with zipfile.ZipFile(payload, "w") as archive:
-            archive.writestr("job.txt", f"FAILED test.py:123\\nAuthorization: Bearer {secret}\\nuser@example.com")
+            archive.writestr("job.txt", f"FAILED test.py:123\nAuthorization: Bearer {secret}\nuser@example.com")
         run = {"id": 12, "name": "CI", "repository": "DreamCo-Technologies/Dreamcobots",
                "jobs": [{"id": 123, "name": "pytest", "conclusion": "failure",
                          "steps": [{"name": "pytest", "conclusion": "failure"}]}]}
