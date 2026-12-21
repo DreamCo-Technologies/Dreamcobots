@@ -64,14 +64,14 @@ class NativeProviderTests(unittest.TestCase):
  def test_missing_credentials_block_calls(self):
   with patch.dict(os.environ,{},clear=True):
    with self.assertRaisesRegex(NativeProviderError,"credential_not_configured"):
-    anthropic_messages("x",[{"role":"user","content":"hi"}],allowed_models=["x"],paid_approval_id="A")
+    anthropic_messages("claude-test",[{"role":"user","content":"hi"}],allowed_models=["claude-test"],paid_approval_id="A")
    with self.assertRaisesRegex(NativeProviderError,"credential_not_configured"):
-    gemini_generate_content("x",[{"role":"user","content":"hi"}],allowed_models=["x"],paid_approval_id="A")
+    gemini_generate_content("gemini-test",[{"role":"user","content":"hi"}],allowed_models=["gemini-test"],paid_approval_id="A")
  def test_invalid_roles_and_bounds_rejected(self):
   with patch.dict(os.environ,{"GEMINI_API_KEY":"secret"},clear=True):
    with self.assertRaises(NativeProviderError):
-    gemini_generate_content("x",[{"role":"system","content":"blocked"}],allowed_models=["x"],paid_approval_id="A")
+    gemini_generate_content("gemini-test",[{"role":"system","content":"blocked"}],allowed_models=["gemini-test"],paid_approval_id="A")
    with self.assertRaises(NativeProviderError):
-    gemini_generate_content("x",[{"role":"user","content":"hi"}],allowed_models=["x"],paid_approval_id="A",max_tokens=9000)
+    gemini_generate_content("gemini-test",[{"role":"user","content":"hi"}],allowed_models=["gemini-test"],paid_approval_id="A",max_tokens=9000)
 
 if __name__=="__main__": unittest.main()
