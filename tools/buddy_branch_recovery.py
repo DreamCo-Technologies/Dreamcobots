@@ -41,7 +41,8 @@ def list_remote_branches() -> list[tuple[str, str]]:
         if not ref.startswith("origin/") or ref == "origin/HEAD": continue
         if not re.fullmatch(r"[0-9a-f]{40}", sha): continue
         name = ref[len("origin/"):]
-        if name and name != "HEAD": rows.append((name, sha))
+        if name in {"HEAD", "buddy/branch-recovery-ledger"}: continue
+        if name: rows.append((name, sha))
     return sorted(rows, key=lambda x: x[0].casefold())
 
 def inspect_branch(name: str, head_sha: str, main_sha: str) -> dict[str, Any]:
