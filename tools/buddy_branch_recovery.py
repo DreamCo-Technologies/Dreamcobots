@@ -123,31 +123,49 @@ def build_report(repository: str, main_branch: str, main_sha: str,
     }
 
 def render_markdown(report: dict[str, Any]) -> str:
-    lines = ["# Buddy Branch Recovery Inventory", "",
+    lines = [
+        "# Buddy Branch Recovery Inventory", "",
         f"- Repository: {report['repository']}",
         f"- Main: {report['main_branch']} at {report['main_sha']}",
         f"- Generated: {report['generated_at']}",
-        f"- Branches inspected: **{report['branch_count']}**", "",
-        "## Status counts", "", "| State | Branches |", "|---|---:|"]
-    for state, count in report["status_counts"].items(): lines.append(f"| {state} | {count} |")
+        f"- Branches inspected: **{report['branch_count']}**",
+        f"- Open PRs mapped: **{report.get('open_pr_count', 0)}**",
+        f"- Branches with open PRs: **{report.get('branches_with_open_pr', 0)}**",
+        "", "## Status counts", "", "| State | Branches |", "|---|---:|",
+    ]
+    for state, count in report["status_counts"].items():
+        lines.append(f"| {state} | {count} |")
     lines += ["", "## Duplicate branch tips", ""]
     for group in report.get("duplicate_head_groups", [])[:50]:
         lines.append(
             f"- {group['branch_count']} branches share tip {group['head_sha']}: "
             + ", ".join(group["branches"])
         )
-    lines += ["", "## Recovery queue (smallest unique changes first)", "",
-              "| Branch | Ahead | Behind |", "|---|---:|---:|"]
+    lines += [
+        "", "## Recovery queue (open PRs first, then smallest unique changes)", "",
+        "| Branch | Open PRs | Ahead | Behind |", "|---|---:|---:|---:|",
+    ]
     for row in report.get("recovery_queue", [])[:100]:
-        lines.append(f"| {row['branch']} | {row['ahead_by']} | {row['behind_by']} |")
-    lines += ["", "## Branch details", "",
-        "| Branch | State | Ahead | Behind | Next step |", "|---|---|---:|---:|---|"]
-    for x in report["branches"]:
-        lines.append(f"| {x['branch']} | {x['status']} | {x.get('ahead_by', '—')} | "
-                     f"{x.get('behind_by', '—')} | {x['recommended_action']} |")
-    lines += ["", "## Safety", "",
+        lines.append(
+            f"| {row['branch']} | {len(row.get('open_prs', []))} "
+            f"| {row['ahead_by']} | {row['behind_by']} |"
+        )
+    lines += [
+        "", "## Branch details", "",
+        "| Branch | State | Ahead | Behind | Open PRs | Next step |",
+        "|---|---|---:|---:|---:|---|",
+    ]
+    for row in report["branches"]:
+        lines.append(
+            f"| {row['branch']} | {row['status']} | {row.get('ahead_by', '—')} "
+            f"| {row.get('behind_by', '—')} | {len(row.get('open_prs', []))} "
+            f"| {row['recommended_action']} |"
+        )
+    lines += [
+        "", "## Safety", "",
         "Read-only remote inventory. No branch is rebased, pushed, deleted, merged, or discarded. "
-        "Diverged work requires an isolated recovery branch, exact-SHA tests, and human review.", ""]
+        "Diverged work requires an isolated recovery branch, exact-SHA tests, and human review.", "",
+    ]
     return "\n".join(lines)
 
 def write_report(report: dict[str, Any], out: Path) -> tuple[Path, Path]:
