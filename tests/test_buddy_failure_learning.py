@@ -111,9 +111,11 @@ class BuddyFailureLearningTests(unittest.TestCase):
  def test_shared_sanitized_error_signatures_cluster_across_prs_not_commit_shas(self):
   from tools.buddy_failure_learning import group_failure_observations
   observations=[
-   {**self.observation,"pr_number":20001,"head_sha":"a"*40,"job":"unit-tests"},
+   {**self.observation,"pr_number":20001,"head_sha":"a"*40,"job":"unit-tests",
+    "sanitized_error_signature":"a1"*16,"signature_source":"sanitized_job_log_sha256"},
    {**self.observation,"pr_number":20002,"head_sha":"b"*40,"job":"integration-tests",
-    "workflow":"Different Workflow","failed_step":"Different step","error_signature":" INVENTORY   MISMATCH "},
+    "workflow":"Different Workflow","failed_step":"Different step",
+    "sanitized_error_signature":"A1"*16,"signature_source":"sanitized_job_log_sha256"},
   ]
   result=group_failure_observations(observations)
   self.assertEqual(len(result["groups"]),1)
