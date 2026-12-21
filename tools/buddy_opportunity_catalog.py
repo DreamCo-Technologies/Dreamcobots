@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Search Buddy's locally cached opportunities without network access."""
 from __future__ import annotations
-import argparse, json, os
+import argparse, json, os, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from buddy.opportunities import OpportunityCatalog, default_registry, validate_source_registry
 
 def main() -> int:
