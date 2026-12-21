@@ -67,10 +67,21 @@ def test_openapi_and_har():
     )
     assert openapi["facts"]["endpoints"][0]["method"] == "GET"
     har = parse_har(
-        json.dumps({"log": {"entries": [{
-            "request": {"method": "GET", "url": "https://x.test/items?token=secret"},
-            "response": {"status": 200},
-        }]}})
+        json.dumps(
+            {
+                "log": {
+                    "entries": [
+                        {
+                            "request": {
+                                "method": "GET",
+                                "url": "https://x.test/items?token=secret",
+                            },
+                            "response": {"status": 200},
+                        }
+                    ]
+                }
+            }
+        )
     )
     assert "token" not in json.dumps(har["facts"])
     assert har["facts"]["endpoints"][0]["path"] == "/items"
@@ -186,10 +197,15 @@ def test_tree_sitter_blueprint_preserves_signature_metadata():
         "artifact_type": "code",
         "facts": {
             "language": "typescript",
-            "functions": [{
-                "name": "save", "kind": "function", "parameters": [],
-                "parameter_node_count": 3, "returns_annotation_present": True,
-            }],
+            "functions": [
+                {
+                    "name": "save",
+                    "kind": "function",
+                    "parameters": [],
+                    "parameter_node_count": 3,
+                    "returns_annotation_present": True,
+                }
+            ],
             "control_flow": [],
             "dependencies": [],
         },
