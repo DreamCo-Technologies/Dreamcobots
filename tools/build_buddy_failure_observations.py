@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from tools.buddy_failure_learning import recommend
+from tools.buddy_failure_learning import group_failure_observations, recommend
 
 
 def build_observations(run: dict[str, Any]) -> list[dict[str, Any]]:
@@ -31,6 +31,8 @@ def build_observations(run: dict[str, Any]) -> list[dict[str, Any]]:
                 str(step.get("conclusion", "")),
                 str(step.get("name", "")),
             ])),
+            "sanitized_error_signature": str(job.get("sanitized_error_signature") or ""),
+            "signature_source": str(job.get("signature_source") or ""),
             "run_id": str(run.get("id") or run.get("databaseId") or ""),
             "run_url": run.get("url", ""),
             "head_sha": run.get("headSha", ""),
@@ -51,6 +53,7 @@ def build_report(run: dict[str, Any], history: dict[str, Any],
             "headSha": run.get("headSha"),
         },
         "observation_count": len(observations),
+        "root_cause_candidates": group_failure_observations(observations),
         "recommendations": [
             {"observation": obs, "recommendation": recommend(obs, memory, history)}
             for obs in observations
