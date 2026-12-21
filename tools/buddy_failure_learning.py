@@ -75,12 +75,11 @@ def historical_candidates(observation:dict[str,Any],index:dict[str,Any],limit:in
 
 
 def group_failure_observations(observations: list[dict[str, Any]]) -> dict[str, Any]:
-    """Cluster exact sanitized failure signatures across PRs without claiming causality.
+    """Group exact sanitized log signatures across jobs without claiming causality.
 
-    Only a supplied, sanitized error_signature can form a shared-signature group.
-    Check names, workflow names, and failed-step labels alone remain ungrouped
-    because matching symptoms are not sufficient proof of a common root cause.
-    Raw logs and signature text are never copied into the returned report.
+    Workflow, job, failed-step, and classifier labels are context, not identity.
+    Only an exact sanitized error-log digest within the same repository forms a
+    candidate group. Raw logs and digest values are never copied into the report.
     """
     groups: dict[str, dict[str, Any]] = {}
     ungrouped: list[dict[str, Any]] = []
@@ -98,12 +97,13 @@ def group_failure_observations(observations: list[dict[str, Any]]) -> dict[str, 
             })
             continue
         kind = classify(observation)
-        material = "|".join((repository, kind, signature))
+        material = "|".join((repository, signature))
         group_id = "rc-" + hashlib.sha256(material.encode("utf-8")).hexdigest()[:20]
         group = groups.setdefault(group_id, {
             "group_id": group_id,
             "repository": repository,
             "failure_class": kind,
+            "failure_classes": [],
             "match_basis": "EXACT_NORMALIZED_SANITIZED_ERROR_SIGNATURE",
             "root_cause_status": "UNCONFIRMED_SHARED_SIGNATURE_CANDIDATE",
             "observation_count": 0,
@@ -113,6 +113,10 @@ def group_failure_observations(observations: list[dict[str, Any]]) -> dict[str, 
             "automatic_merge_allowed": False,
         })
         group["observation_count"] += 1
+        if kind not in group["failure_classes"]:
+            group["failure_classes"].append(kind)
+        if len(group["failure_classes"]) > 1:
+            group["failure_class"] = "multiple"
         if pr_number is not None and pr_number not in group["pull_requests"]:
             group["pull_requests"].append(pr_number)
         if head_sha and head_sha not in group["head_shas"]:
@@ -126,12 +130,13 @@ def group_failure_observations(observations: list[dict[str, Any]]) -> dict[str, 
             group["checks"].append(check)
     ordered = sorted(groups.values(), key=lambda row: (-row["observation_count"], row["group_id"]))
     for group in ordered:
+        group["failure_classes"].sort()
         group["pull_requests"].sort()
         group["head_shas"].sort()
         group["checks"].sort(key=lambda row: (row["workflow"], row["job"], row["failed_step"]))
     return {
         "schema": "dreamco.buddy_root_cause_candidates.v1",
-        "grouping_policy": "Exact sanitized error-signature matching only; groups are investigation candidates, not confirmed root causes.",
+        "grouping_policy": "Exact normalized sanitized error-signature matching within a repository; groups are investigation candidates, not confirmed root causes.",
         "groups": ordered,
         "ungrouped": ungrouped,
         "automatic_code_change_allowed": False,

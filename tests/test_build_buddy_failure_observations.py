@@ -42,14 +42,22 @@ class BuddyFailureObservationTests(unittest.TestCase):
         self.assertNotIn("user@example.com", signature)
         self.assertEqual(signature, sanitized_job_log_signature(log.replace(":123", ":456")))
 
+    def test_signatures_ignore_timestamps_and_source_line_numbers(self):
+        from tools.build_buddy_failure_observations import sanitized_job_log_signature
+        first = "2026-12-21T23:42:39Z FAILED tests/test_checkout.py:123\\nAssertionError: expected stable result"
+        second = "2026-12-22T04:12:01Z FAILED tests/test_checkout.py:456\\nAssertionError: expected stable result"
+        self.assertEqual(sanitized_job_log_signature(first), sanitized_job_log_signature(second))
+
     def test_report_clusters_matching_sanitized_job_logs(self):
         log = "FAILED tests/test_checkout.py:123 - assertion mismatch"
         run = {"id": 11, "name": "CI", "conclusion": "failure", "repository": "DreamCo-Technologies/Dreamcobots",
                "jobs": [
                    {"name": "pytest unit", "conclusion": "failure", "log_text": log,
+                    "failure_class": "test",
                     "steps": [{"name": "pytest", "conclusion": "failure"}]},
-                   {"name": "pytest integration", "conclusion": "failure", "log_text": log,
-                    "steps": [{"name": "pytest", "conclusion": "failure"}]},
+                   {"name": "release formatter", "conclusion": "failure", "log_text": log,
+                    "failure_class": "formatting",
+                    "steps": [{"name": "formatter", "conclusion": "failure"}]},
                ]}
         observations = build_observations(run)
         self.assertEqual(len(observations), 2)

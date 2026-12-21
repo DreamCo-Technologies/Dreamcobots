@@ -25,22 +25,36 @@ _SECRET_PATTERNS = (
 
 
 def sanitized_job_log_signature(log_text: Any) -> str:
-    """Return a digest of bounded, redacted job-log text; never return/store raw logs."""
+    """Hash bounded failure context after redaction and volatile-field normalization."""
     if not isinstance(log_text, str) or not log_text.strip():
         return ""
     bounded = log_text if len(log_text) <= 262144 else log_text[:131072] + log_text[-131072:]
-    sanitized = bounded
+    lines = bounded.splitlines()
+    failure_line = re.compile(
+        r"(?i)(traceback|assertionerror|syntaxerror|typeerror|modulenotfounderror|"
+        r"error:|failed|failure|##\\[error\\]|not ok|^E\\s)"
+    )
+    selected = []
+    for index, line in enumerate(lines):
+        if failure_line.search(line):
+            selected.extend(lines[max(0, index - 1):min(len(lines), index + 2)])
+    if not selected:
+        selected = lines[-40:]
+    sanitized = "\\n".join(dict.fromkeys(selected))[:262144]
+    sanitized = re.sub(r"\\x1b\\[[0-9;]*m", "", sanitized)
     for pattern in _SECRET_PATTERNS:
         sanitized = pattern.sub("[REDACTED]", sanitized)
-    sanitized = re.sub(r"(?i)(https?://[^\s?]+)\?[^\s]+", r"\1?[REDACTED]", sanitized)
+    sanitized = re.sub(r"(?i)(https?://[^\\s?]+)\\?[^\\s]+", r"\\1?[REDACTED]", sanitized)
+    sanitized = re.sub(r"\\b20\\d{2}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z\\b", "TIMESTAMP", sanitized)
+    sanitized = re.sub(r"\\b[0-9a-f]{40}\\b", "SHA", sanitized)
     sanitized = re.sub(r"0x[0-9a-fA-F]+", "0xADDR", sanitized)
-    sanitized = re.sub(r":\d+\b", ":LINE", sanitized)
-    sanitized = re.sub(r"\b\d{5,}\b", "N", sanitized)
-    sanitized = re.sub(r"\s+", " ", sanitized).strip().lower()
+    sanitized = re.sub(r"(?i)\\bline\\s+\\d+\\b", "line LINE", sanitized)
+    sanitized = re.sub(r":\\d+\\b", ":LINE", sanitized)
+    sanitized = re.sub(r"\\b\\d{5,}\\b", "N", sanitized)
+    sanitized = re.sub(r"\\s+", " ", sanitized).strip().lower()
     if not sanitized:
         return ""
     return hashlib.sha256(sanitized.encode("utf-8")).hexdigest()
-
 
 def fetch_failed_job_logs(run: dict[str, Any], repository: str, token: str,
                            max_jobs: int = 20) -> dict[str, int]:
