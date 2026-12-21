@@ -125,7 +125,7 @@ def google_vertex_ai_search_discovery(query: str, *, project_id: str, location: 
     """Search an owner-configured Vertex AI Search corpus; this is not general web search."""
     if not isinstance(query, str) or not query.strip() or len(query) > MAX_QUERY_CHARS:
         raise ValueError(f"query must contain 1 to {MAX_QUERY_CHARS} characters")
-    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{4,28}[a-z0-9]", project_id or ""):
+    if not re.fullmatch(r"[a-z][a-z0-9-]{4,28}[a-z0-9]", project_id or ""):
         raise ValueError("invalid Google Cloud project ID")
     if not re.fullmatch(r"(?:global|us|eu|[a-z]+-[a-z]+[0-9])", location or ""):
         raise ValueError("invalid Vertex AI Search location")
