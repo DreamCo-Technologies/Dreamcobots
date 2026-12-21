@@ -54,13 +54,13 @@ def test_detection():
         detect_artifact("api.json", '{"openapi":"3.0.0","paths":{}}')
         == "openapi_json"
     )
-    assert detect_artifact("x.csv", "id,name\\n1,A") == "csv"
+    assert detect_artifact("x.csv", "id,name\n1,A") == "csv"
 
 
 def test_python_ast():
     from reverse_engineer.parsers.code import parse_python
 
-    parsed = parse_python("def add(left,right):\\n if left: return right\\n")
+    parsed = parse_python("def add(left,right):\n if left: return right\n")
     assert parsed["facts"]["functions"][0]["parameters"] == ["left", "right"]
     assert "source_text" not in parsed["facts"]
 
@@ -132,13 +132,13 @@ def test_openapi_yaml_rejects_unsafe_tags_and_non_openapi_documents():
     with pytest.raises(ValueError, match="Invalid or unsafe OpenAPI YAML"):
         parse_openapi_yaml(unsafe)
     with pytest.raises(ValueError, match="Not an OpenAPI JSON document"):
-        parse_openapi_yaml("title: not an OpenAPI document\\n")
+        parse_openapi_yaml("title: not an OpenAPI document\n")
 
 
 def test_data_metadata_only():
     from reverse_engineer.parsers.data import parse_csv, parse_json_data
 
-    csv_data = parse_csv("id,name\\n1,Alice\\n2,Bob\\n")
+    csv_data = parse_csv("id,name\n1,Alice\n2,Bob\n")
     assert "Alice" not in json.dumps(csv_data["facts"])
     assert csv_data["facts"]["columns"][0]["name"] == "id"
 
