@@ -131,7 +131,7 @@ jobs:
               f"- MR issues: **{len(report['mr_issues_queue'])}**",
               f"- Report SHA-256: {report['review_sha256']}",
           ]
-          Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text("\\n".join(summary) + "\\n")
+          Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text("\n".join(summary) + "\n")
           PY
 
       - name: Enforce fail-closed result
