@@ -1,0 +1,42 @@
+name: Buddy Opportunity Network Tests
+on:
+  pull_request:
+    paths:
+      - 'buddy/opportunities/**'
+      - 'buddy/bootcamp/source_adapters.py'
+      - 'tests/test_buddy_opportunity_catalog.py'
+      - 'tests/test_google_search_adapter_hardening.py'
+      - 'tools/buddy_opportunity_catalog.py'
+      - 'config/buddy-universal-opportunity-network.json'
+      - '.github/workflows/buddy-opportunity-network-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'buddy/opportunities/**'
+      - 'buddy/bootcamp/source_adapters.py'
+      - 'tests/test_buddy_opportunity_catalog.py'
+      - 'tests/test_google_search_adapter_hardening.py'
+      - 'tools/buddy_opportunity_catalog.py'
+      - 'config/buddy-universal-opportunity-network.json'
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run opportunity and Google adapter unit tests
+        env:
+          PYTHONPATH: .
+        run: |
+          python -m unittest discover -s tests -p 'test_buddy_opportunity_catalog.py' -v
+          python -m unittest discover -s tests -p 'test_google_search_adapter_hardening.py' -v
+          python -m unittest discover -s tests -p 'test_bootcamp_source_adapters.py' -v
+      - name: Validate 50-state source registry
+        env:
+          PYTHONPATH: .
+        run: |
+          python -c "import json; from buddy.opportunities.sources import validate_source_registry; p='config/buddy-universal-opportunity-network.json'; d=json.load(open(p)); e=validate_source_registry(d); assert not e, e; assert len(d['state_coverage']) == 50"
+          python tools/buddy_opportunity_catalog.py coverage
