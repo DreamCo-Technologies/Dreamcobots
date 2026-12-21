@@ -123,13 +123,13 @@ class BuddyFailureLearningTests(unittest.TestCase):
   self.assertEqual(group["root_cause_status"],"UNCONFIRMED_SHARED_SIGNATURE_CANDIDATE")
   self.assertFalse(result["automatic_code_change_allowed"])
   self.assertFalse(result["automatic_merge_allowed"])
-  self.assertNotIn("inventory mismatch",str(result))
+  self.assertNotIn("a1"*16,str(result))
 
  def test_different_error_signatures_do_not_collapse_into_one_group(self):
   from tools.buddy_failure_learning import group_failure_observations
   rows=[
-   {**self.observation,"pr_number":20001,"error_signature":"missing import buddy"},
-   {**self.observation,"pr_number":20002,"error_signature":"assertion mismatch"},
+   {**self.observation,"pr_number":20001,"sanitized_error_signature":"a1"*16,"signature_source":"sanitized_job_log_sha256"},
+   {**self.observation,"pr_number":20002,"sanitized_error_signature":"b2"*16,"signature_source":"sanitized_job_log_sha256"},
   ]
   result=group_failure_observations(rows)
   self.assertEqual(len(result["groups"]),2)
@@ -143,6 +143,6 @@ class BuddyFailureLearningTests(unittest.TestCase):
   result=group_failure_observations(rows)
   self.assertEqual(result["groups"],[])
   self.assertEqual(len(result["ungrouped"]),2)
-  self.assertTrue(all(x["disposition"]=="NEEDS_SANITIZED_ERROR_SIGNATURE" for x in result["ungrouped"]))
+  self.assertTrue(all(x["disposition"]=="NEEDS_TRUSTED_SANITIZED_LOG_SIGNATURE" for x in result["ungrouped"]))
 
 if __name__=="__main__":unittest.main()
