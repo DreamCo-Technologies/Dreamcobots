@@ -187,6 +187,15 @@
   "focused_test_mappings": [
     {
       "sources": [
+        "reverse_engineer/parsers/api.py"
+      ],
+      "tests": [
+        "tests/test_reverse_engineer.py"
+      ],
+      "reason": "OpenAPI JSON/YAML and HAR parser container-type validation."
+    },
+    {
+      "sources": [
         "buddy/bootcamp/professional_training.py",
         "tools/generate_professional_bootcamp.py",
         "website/professional-bootcamp.js"
