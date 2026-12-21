@@ -1,0 +1,54 @@
+name: Buddy Branch Recovery Inventory
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_branches:
+        description: "Maximum branch count safety limit (1-10000)"
+        required: false
+        default: "10000"
+        type: string
+  schedule:
+    - cron: "41 10 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: buddy-branch-recovery-inventory-${{ github.repository }}
+  cancel-in-progress: true
+
+jobs:
+  inventory:
+    if: github.repository == 'DreamCo-Technologies/Dreamcobots'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out main with full Git history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Verify branch recovery logic
+        run: python -m pytest -q tests/test_buddy_branch_recovery.py
+      - name: Inventory all remote branches against exact main SHA
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          MAX_BRANCHES: ${{ inputs.max_branches || '10000' }}
+        run: |
+          set -euo pipefail
+          python tools/buddy_branch_recovery.py --max-branches "$MAX_BRANCHES" --workers 8 --output-dir artifacts
+      - name: Upload branch inventory evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: buddy-branch-recovery-${{ github.run_id }}
+          path: |
+            artifacts/buddy_branch_recovery.json
+            artifacts/buddy_branch_recovery.md
+          if-no-files-found: warn
+          retention-days: 30

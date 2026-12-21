@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Read-only inventory and safe recovery classification for every remote Git branch."""
+from __future__ import annotations
+import argparse, json, os, re, subprocess, sys
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+MAX_BRANCHES = 10000
+class GitCommandError(RuntimeError): pass
+
+def git(*args: str, check: bool = True) -> str:
+    result = subprocess.run(["git", *args], text=True, capture_output=True,
+                            check=False, timeout=180)
+    if check and result.returncode:
+        raise GitCommandError((result.stderr or result.stdout or "git failed").strip()[:600])
+    return result.stdout.strip()
+
+def classify_branch(ahead_by: int | None, behind_by: int | None,
+                    has_merge_base: bool = True) -> tuple[str, str]:
+    if not has_merge_base:
+        return "UNRELATED_HISTORY", "MANUAL_HISTORY_REVIEW"
+    if not isinstance(ahead_by, int) or not isinstance(behind_by, int):
+        return "INSPECTION_INCOMPLETE", "RETRY_INVENTORY"
+    if ahead_by == 0 and behind_by == 0:
+        return "UP_TO_DATE", "NO_ACTION"
+    if ahead_by == 0:
+        return "ALREADY_INTEGRATED_OLD_REF", "VERIFY_PR_AND_CONTENT_THEN_ARCHIVE_CANDIDATE"
+    if behind_by == 0:
+        return "AHEAD_OF_MAIN", "CHECK_LINKED_PR_AND_EXACT_HEAD_TESTS"
+    return "DIVERGED_WITH_UNIQUE_WORK", "ISOLATED_REBASE_OR_CHERRY_PICK_REVIEW"
+
+def list_remote_branches() -> list[tuple[str, str]]:
+    raw = git("for-each-ref", "--format=%(refname:short)%09%(objectname)", "refs/remotes/origin")
+    rows = []
+    for line in raw.splitlines():
+        if "\t" not in line: continue
+        ref, sha = line.split("\t", 1)
+        if not ref.startswith("origin/") or ref == "origin/HEAD": continue
+        if not re.fullmatch(r"[0-9a-f]{40}", sha): continue
+        name = ref[len("origin/"):]
+        if name and name != "HEAD": rows.append((name, sha))
+    return sorted(rows, key=lambda x: x[0].casefold())
+
+def inspect_branch(name: str, head_sha: str, main_sha: str) -> dict[str, Any]:
+    row = {"branch": name, "head_sha": head_sha, "main_sha": main_sha,
+           "ahead_by": None, "behind_by": None}
+    try:
+        merge_base = git("merge-base", main_sha, head_sha, check=False)
+        if not merge_base:
+            state, action = classify_branch(None, None, False)
+        else:
+            counts = git("rev-list", "--left-right", "--count", f"{main_sha}...{head_sha}").split()
+            if len(counts) != 2 or not all(x.isdigit() for x in counts):
+                raise GitCommandError("unexpected rev-list output")
+            behind, ahead = int(counts[0]), int(counts[1])
+            state, action = classify_branch(ahead, behind)
+            row.update(ahead_by=ahead, behind_by=behind)
+        row.update(status=state, recommended_action=action)
+    except (GitCommandError, subprocess.TimeoutExpired) as exc:
+        row.update(status="INSPECTION_INCOMPLETE", recommended_action="RETRY_INVENTORY",
+                   inspection_error=str(exc)[:400])
+    return row
+
+def build_report(repository: str, main_branch: str, main_sha: str,
+                 branches: list[dict[str, Any]], generated_at: str | None = None) -> dict[str, Any]:
+    counts = Counter(x.get("status", "INSPECTION_INCOMPLETE") for x in branches)
+    return {
+        "schema": "dreamco.buddy.branch_recovery_inventory.v1",
+        "repository": repository, "main_branch": main_branch, "main_sha": main_sha,
+        "generated_at": generated_at or datetime.now(timezone.utc).isoformat(),
+        "branch_count": len(branches), "status_counts": dict(sorted(counts.items())),
+        "branches": branches,
+        "mutation_policy": {"branches_updated": False, "branches_deleted": False,
+            "rebases_performed": False, "cherry_picks_performed": False,
+            "pull_requests_created": False, "merges_performed": False, "deployments_performed": False},
+        "truth_boundary": ("Ahead/behind counts are computed from Git ancestry against this exact main SHA. "
+            "A stale branch may already be integrated; a diverged branch may contain unique work. "
+            "Neither condition authorizes deletion, force-push, wholesale merge, or automatic discard."),
+    }
+
+def render_markdown(report: dict[str, Any]) -> str:
+    lines = ["# Buddy Branch Recovery Inventory", "",
+        f"- Repository: {report['repository']}",
+        f"- Main: {report['main_branch']} at {report['main_sha']}",
+        f"- Generated: {report['generated_at']}",
+        f"- Branches inspected: **{report['branch_count']}**", "",
+        "## Status counts", "", "| State | Branches |", "|---|---:|"]
+    for state, count in report["status_counts"].items(): lines.append(f"| {state} | {count} |")
+    lines += ["", "## Branch details", "",
+        "| Branch | State | Ahead | Behind | Next step |", "|---|---|---:|---:|---|"]
+    for x in report["branches"]:
+        lines.append(f"| {x['branch']} | {x['status']} | {x.get('ahead_by', '—')} | "
+                     f"{x.get('behind_by', '—')} | {x['recommended_action']} |")
+    lines += ["", "## Safety", "",
+        "Read-only remote inventory. No branch is rebased, pushed, deleted, merged, or discarded. "
+        "Diverged work requires an isolated recovery branch, exact-SHA tests, and human review.", ""]
+    return "\n".join(lines)
+
+def write_report(report: dict[str, Any], out: Path) -> tuple[Path, Path]:
+    if out.is_symlink(): raise ValueError("refusing symlink output directory")
+    out.mkdir(parents=True, exist_ok=True)
+    paths = (out/"buddy_branch_recovery.json", out/"buddy_branch_recovery.md")
+    contents = (json.dumps(report, sort_keys=True, indent=2)+"\n", render_markdown(report))
+    for path, content in zip(paths, contents):
+        if path.is_symlink(): raise ValueError("refusing symlink report path")
+        tmp = path.with_name(path.name+".tmp")
+        if tmp.is_symlink(): raise ValueError("refusing symlink temporary path")
+        tmp.write_text(content, encoding="utf-8")
+        os.replace(tmp, path)
+    return paths
+
+def main() -> int:
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--repository", default=os.environ.get("GITHUB_REPOSITORY", ""))
+    p.add_argument("--main-branch", default="main")
+    p.add_argument("--max-branches", type=int, default=MAX_BRANCHES)
+    p.add_argument("--workers", type=int, default=8)
+    p.add_argument("--output-dir", type=Path, default=Path("artifacts"))
+    a=p.parse_args()
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", a.repository): p.error("--repository must be owner/name")
+    if not 1 <= a.max_branches <= MAX_BRANCHES: p.error(f"--max-branches must be 1..{MAX_BRANCHES}")
+    if not 1 <= a.workers <= 16: p.error("--workers must be 1..16")
+    try:
+        git("fetch", "--prune", "--no-tags", "origin", "+refs/heads/*:refs/remotes/origin/*")
+        main_sha=git("rev-parse", f"refs/remotes/origin/{a.main_branch}")
+        if not re.fullmatch(r"[0-9a-f]{40}", main_sha): raise GitCommandError("main ref is not a full commit SHA")
+        refs=list_remote_branches()
+        if len(refs)>a.max_branches:
+            raise GitCommandError(f"found {len(refs)} branches, over safety limit {a.max_branches}")
+        rows=[]
+        with ThreadPoolExecutor(max_workers=a.workers) as pool:
+            futures=[pool.submit(inspect_branch,n,s,main_sha) for n,s in refs]
+            for future in as_completed(futures): rows.append(future.result())
+        rows.sort(key=lambda x:x["branch"].casefold())
+        report=build_report(a.repository,a.main_branch,main_sha,rows)
+        jp,mp=write_report(report,a.output_dir)
+    except (GitCommandError,OSError,ValueError,subprocess.TimeoutExpired) as exc:
+        print(f"Buddy branch inventory failed closed: {str(exc)[:500]}",file=sys.stderr); return 2
+    print(json.dumps({"branch_count":report["branch_count"],"main_sha":main_sha,
+        "status_counts":report["status_counts"],"json_report":str(jp),
+        "markdown_report":str(mp),"remote_mutations":False},sort_keys=True))
+    return 0
+
+if __name__=="__main__": raise SystemExit(main())
