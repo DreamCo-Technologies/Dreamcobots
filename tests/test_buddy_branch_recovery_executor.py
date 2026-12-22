@@ -38,16 +38,20 @@ class BuddyBranchRecoveryExecutorTests(unittest.TestCase):
         failure = subprocess.CompletedProcess(
             ["git", "merge-base"], 128, stdout="", stderr="fatal: missing object"
         )
-        with patch("tools.buddy_branch_recovery_executor.run_git", return_value=failure):
-            with self.assertRaisesRegex(RuntimeError, "missing object"):
-                find_merge_base("a" * 40, "b" * 40)
-
-        with patch(
-            "tools.buddy_branch_recovery_executor.subprocess.run",
-            side_effect=subprocess.TimeoutExpired(["git", "merge-base"], 180),
+        with (
+            patch("tools.buddy_branch_recovery_executor.run_git", return_value=failure),
+            self.assertRaisesRegex(RuntimeError, "missing object"),
         ):
-            with self.assertRaisesRegex(RuntimeError, "could not complete"):
-                find_merge_base("a" * 40, "b" * 40)
+            find_merge_base("a" * 40, "b" * 40)
+
+        with (
+            patch(
+                "tools.buddy_branch_recovery_executor.subprocess.run",
+                side_effect=subprocess.TimeoutExpired(["git", "merge-base"], 180),
+            ),
+            self.assertRaisesRegex(RuntimeError, "could not complete"),
+        ):
+            find_merge_base("a" * 40, "b" * 40)
 
     def test_validates_source_branch_names(self):
         self.assertEqual(
