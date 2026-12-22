@@ -12,6 +12,7 @@ on:
       - "tests/test_github_recovery_inventory.py"
       - "tests/test_recovery_queue.py"
       - "tests/test_branch_audit.py"
+      - "tests/test_cleanup_stale_branches.py"
       - "PRODUCTION_READINESS_REGISTRY.md"
       - "REPOSITORY_RECOVERY_CONTROL_PLANE.md"
       - "MASTER_SCAN_CATALOG.md"
@@ -49,6 +50,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_github_recovery_inventory.py'
           python -m unittest discover -s tests -p 'test_recovery_queue.py'
           python -m unittest discover -s tests -p 'test_branch_audit.py'
+          python -m unittest discover -s tests -p 'test_cleanup_stale_branches.py'
       - name: Restore resumable branch audit state
         if: github.event_name != 'pull_request'
         uses: actions/cache/restore@v4
