@@ -120,6 +120,7 @@ def summarize_model_evidence(
         "domain_targets": len(domain_models),
         "total_independent_targets": len(all_models),
         "model_status_counts": dict(status_counts),
+        "specified_not_trained": status_counts.get("SPECIFIED_NOT_TRAINED", 0),
         "masterbot_parameter_targets": dict(masterbot_targets),
         "domain_parameter_targets": dict(domain_targets),
         "planned_artifact_roots_not_created": planned_artifacts,
