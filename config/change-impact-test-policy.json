@@ -1076,6 +1076,15 @@
         "tests/test_markdown_requirements_audit_refresh.py"
       ],
       "reason": "Markdown inventory reconciliation must preserve evidence across case-only path renames and refuse silent record loss."
+    },
+    {
+      "sources": [
+        "migrations/20261222_buddy_profiles_alert_rules.sql"
+      ],
+      "tests": [
+        "tests/test_buddy_platform_schema_migration.py"
+      ],
+      "reason": "The Drizzle platform schema requires idempotent PostgreSQL migrations for bot_profiles and alert_rules."
     }
   ],
   "evidence_rules": {
