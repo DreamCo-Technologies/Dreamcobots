@@ -19,7 +19,7 @@ const safeUrl = value => {
     if (SHORTENERS.has(host) || [...SHORTENERS].some(domain => host.endsWith('.' + domain))) return null;
     if (['localhost', '127.0.0.1', '::1'].includes(host) || host.endsWith('.local')) return null;
     if ([...u.searchParams.keys()].some(key => REDIRECT_KEYS.has(key.toLowerCase()))) return null;
-    if (/^\\/(redirect|out|click|go)(\\/|$)/i.test(u.pathname)) return null;
+    if (/^\/(redirect|out|click|go)(\/|$)/i.test(u.pathname)) return null;
     return u.toString();
   } catch { return null; }
 };
