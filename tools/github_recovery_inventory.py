@@ -223,6 +223,7 @@ def collect(
         f"{prefix}/actions/runs?per_page=100&created=%3E%3D{cutoff}", token, api_url
     )
     issues = [item for item in issues_all if "pull_request" not in item]
+    _validate_records(branches, prs, issues, runs)
     now = dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")
     return {
         "schema_version": "1.1.0",
