@@ -38,7 +38,7 @@ def run_batch(repo, token, state, batch_size, api=API):
     pending=[n for n in names if results.get(n,{}).get("status") in (None,"RETRY_REQUIRED")]
     batch=pending[:batch_size]; attempted=0
     for branch in batch:
-        encoded=urllib.parse.quote(f"main...{branch}",safe=".")
+        encoded=urllib.parse.quote(f"{state.get('default_branch', 'main')}...{branch}",safe=".")
         try:
             data,headers=request(f"{base}/compare/{encoded}",token)
             ahead=data.get("ahead_by"); behind=data.get("behind_by")
