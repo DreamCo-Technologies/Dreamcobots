@@ -41,20 +41,45 @@ def list_remote_branches() -> list[tuple[str, str]]:
     raw = git("for-each-ref", "--format=%(refname:short)%09%(objectname)", "refs/remotes/origin")
     rows = []
     for line in raw.splitlines():
-        if "\t" not in line: continue
+        if "\t" not in line:
+            raise GitCommandError("remote branch inventory row omitted its exact ref/SHA separator")
         ref, sha = line.split("\t", 1)
-        if not ref.startswith("origin/") or ref == "origin/HEAD": continue
-        if not re.fullmatch(r"[0-9a-f]{40}", sha): continue
+        if ref == "origin/HEAD":
+            continue
+        if not ref.startswith("origin/"):
+            raise GitCommandError(f"unexpected remote ref in branch inventory: {ref!r}")
+        if not re.fullmatch(r"[0-9a-f]{40}", sha):
+            raise GitCommandError(f"remote branch {ref!r} omitted an exact commit SHA")
         name = ref[len("origin/"):]
         if name in {"HEAD", "buddy/branch-recovery-ledger"}: continue
         if name: rows.append((name, sha))
     return sorted(rows, key=lambda x: x[0].casefold())
 
+def find_merge_base(main_sha: str, head_sha: str) -> str | None:
+    result = subprocess.run(
+        ["git", "merge-base", main_sha, head_sha],
+        text=True,
+        capture_output=True,
+        check=False,
+        timeout=180,
+    )
+    if result.returncode == 1:
+        return None
+    if result.returncode != 0:
+        raise GitCommandError(
+            (result.stderr or result.stdout or "git merge-base failed").strip()[:600]
+        )
+    merge_base = result.stdout.strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", merge_base):
+        raise GitCommandError("git merge-base did not return an exact commit SHA")
+    return merge_base
+
+
 def inspect_branch(name: str, head_sha: str, main_sha: str) -> dict[str, Any]:
     row = {"branch": name, "head_sha": head_sha, "main_sha": main_sha,
            "ahead_by": None, "behind_by": None}
     try:
-        merge_base = git("merge-base", main_sha, head_sha, check=False)
+        merge_base = find_merge_base(main_sha, head_sha)
         if not merge_base:
             state, action = classify_branch(None, None, False)
         else:
