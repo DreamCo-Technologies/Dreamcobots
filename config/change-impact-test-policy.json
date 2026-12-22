@@ -1037,6 +1037,15 @@
         "tests/test_120_target_training_recipes.py"
       ],
       "reason": "Native scratch execution must accept only the validated full-weight 45M recipe contract and division-owned tokenizer without shared trainable weights."
+    },
+    {
+      "sources": [
+        "config/engineering-recovery-findings.json"
+      ],
+      "tests": [
+        "tests/test_engineering_recovery_findings.py"
+      ],
+      "reason": "Structured recovery findings must preserve exact evidence references, unique IDs, severity/status semantics, redacted secret-scan state, and explicit not-trained boundaries."
     }
   ],
   "evidence_rules": {
