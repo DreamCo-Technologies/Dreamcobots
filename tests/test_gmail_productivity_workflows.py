@@ -1,4 +1,5 @@
 import unittest
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from buddy.comms.gmail_productivity_engine import GmailCapabilities, GmailTriageResult
 from buddy.comms.gmail_productivity_workflows import GmailProductivityWorkflows
@@ -54,4 +55,8 @@ class WorkflowTests(unittest.TestCase):
  def test_archive_batch_bounds_and_duplicates(self):
   w,_=self.setup(archive=True)
   with self.assertRaises(ValueError): w.archive_approved(["x","x"],approval_reference="a")
+ def test_gmail_workflow_does_not_pass_boolean_false_to_setup_python_cache(self):
+  workflow = Path(".github/workflows/buddy-gmail-productivity.yml").read_text(encoding="utf-8")
+  self.assertNotIn("cache: false", workflow)
+
 if __name__=="__main__": unittest.main()
