@@ -95,7 +95,14 @@ test("conversation storage enforces owner isolation for list, get, messages and 
         ownerId: ownerB, recordType: "integration_test", recordKey: `spoof-${randomUUID()}`,
         source: "test", status: "catalogued", payload: { attemptedOwnerSpoof: true },
       })),
-      /row-level security/i,
+      (error: unknown) => {
+        // Drizzle wraps PostgreSQL errors with a query-level message and stores
+        // the server's RLS rejection on the cause. Inspect both layers.
+        const wrapped = error as { message?: string; cause?: { message?: string } };
+        const diagnostic = [wrapped.message, wrapped.cause?.message].filter(Boolean).join("\\n");
+        assert.match(diagnostic, /row-level security/i);
+        return true;
+      },
       "RLS WITH CHECK must reject writes that spoof another owner",
     );
     const commandCenterRowA = commandCenterRowsA.find((row) => row.recordKey === sharedRecordKey);
