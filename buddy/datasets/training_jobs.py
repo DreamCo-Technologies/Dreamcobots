@@ -1,4 +1,4 @@
-"""Create reproducible training job requests for registered division models."""
+"""Create reproducible full-weight training job requests for registered MasterBots."""
 from __future__ import annotations
 import hashlib
 import json
