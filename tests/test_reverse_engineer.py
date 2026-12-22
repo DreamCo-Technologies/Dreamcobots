@@ -24,6 +24,32 @@ def test_openapi_and_har():
     p=parse_openapi_json(json.dumps({"openapi":"3.0.0","paths":{"/x":{"get":{"responses":{"200":{}}}}}})); assert p["facts"]["endpoints"][0]["method"]=="GET"
     h=parse_har(json.dumps({"log":{"entries":[{"request":{"method":"GET","url":"https://x.test/items?token=secret"},"response":{"status":200}}]}})); assert "token" not in json.dumps(h["facts"]); assert h["facts"]["endpoints"][0]["path"]=="/items"
 
+@pytest.mark.parametrize(
+    ("document", "message"),
+    [
+        ({"openapi": "3.0.0", "info": [1], "paths": {}}, "OpenAPI info and paths must be mappings"),
+        ({"openapi": "3.0.0", "paths": {"/x": {"get": {"parameters": {"bad": 1}}}}}, "Invalid OpenAPI operation metadata"),
+        ({"openapi": "3.0.0", "paths": {"/x": {"get": {"responses": []}}}}, "Invalid OpenAPI operation metadata"),
+    ],
+)
+def test_openapi_json_rejects_wrong_container_types(document, message):
+    with pytest.raises(TypeError, match=message):
+        parse_openapi_json(json.dumps(document))
+
+
+@pytest.mark.parametrize(
+    ("document", "message"),
+    [
+        ([], "HAR document must be an object"),
+        ({"log": []}, "HAR log must be an object"),
+        ({"log": {"entries": {}}}, "HAR log entries must be a list"),
+    ],
+)
+def test_har_rejects_wrong_container_types(document, message):
+    with pytest.raises(TypeError, match=message):
+        parse_har(json.dumps(document))
+
+
 def test_openapi_yaml_parser_and_duplicate_key_rejection():
     source = """openapi: 3.1.0
 info:
