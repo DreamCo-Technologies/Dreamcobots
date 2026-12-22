@@ -23,6 +23,8 @@ def write_artifacts(root: Path) -> None:
         },
         "coverage.json": {
             "source_sha": SOURCE_SHA,
+            "tracked_file_count": 1234,
+            "all_tracked_paths_accounted_for": True,
             "heuristic_signal_count": 17,
         },
         "github-recovery-inventory.json": {
@@ -41,10 +43,13 @@ def write_artifacts(root: Path) -> None:
         },
         "recovery_queue.json": {
             "source_commit_sha": SOURCE_SHA,
+            "repository": REPOSITORY,
             "summary": {"task_count": 293, "open_issues": 200, "open_pull_requests": 93},
+            "safety": {"mutations_performed": False},
         },
         "branch_audit_state.json": {
             "repository": REPOSITORY,
+            "schema_version": "1.1",
             "default_branch": "main",
             "default_branch_sha": "c" * 40,
             "branch_count": 3000,
