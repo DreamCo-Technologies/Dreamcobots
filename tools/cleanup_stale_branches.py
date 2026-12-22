@@ -37,9 +37,11 @@ def open_pr_heads(base,token):
                 raise RuntimeError("Open-PR inventory returned malformed page data; refusing cleanup")
             for row in rows:
                 head=(row.get("head") or {}).get("ref")
-                if not isinstance(head,str) or not head:
-                    raise RuntimeError("Open-PR inventory omitted a head branch; refusing cleanup")
+                base=(row.get("base") or {}).get("ref")
+                if not isinstance(head,str) or not head or not isinstance(base,str) or not base:
+                    raise RuntimeError("Open-PR inventory omitted a head or base branch; refusing cleanup")
                 heads.add(head)
+                heads.add(base)
             link=response.headers.get("Link","")
         url=None
         for part in link.split(","):
