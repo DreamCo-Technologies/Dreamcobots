@@ -3,6 +3,7 @@ from __future__ import annotations
 import tempfile
 import unittest
 from pathlib import Path
+
 from tools.build_engineering_scan_catalog import (
     ROOT,
     build_snapshot,
@@ -27,7 +28,10 @@ class EngineeringScanCatalogTests(unittest.TestCase):
     def test_external_connectors_are_not_claimed_as_daily_github_scans(self):
         result = build_snapshot(ROOT, generated_at="2026-12-17T00:00:00+00:00")
         entries = {entry["id"]: entry for entry in result["entries"]}
-        for scan_id in ("gmail_github_notifications", "organizational_context_unblocked"):
+        for scan_id in (
+            "gmail_github_notifications",
+            "organizational_context_unblocked",
+        ):
             self.assertEqual(entries[scan_id]["status"], "external_dependency")
             self.assertFalse(entries[scan_id]["included_in_daily_mode"])
             self.assertTrue(entries[scan_id]["blocker"])
@@ -63,7 +67,8 @@ class EngineeringScanCatalogTests(unittest.TestCase):
     def test_run_step_extraction_reads_only_literal_names(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "runner.py"
-            path.write_text("MAX_STEPS = [('one', ['python']), ('two', ['node'])]\\n", encoding="utf-8")
+            source = "MAX_STEPS = [('one', ['python']), ('two', ['node'])]\n"
+            path.write_text(source, encoding="utf-8")
             self.assertEqual(extract_run_steps(path), {"one", "two"})
 
 
