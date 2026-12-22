@@ -161,6 +161,40 @@ def summarize_model_evidence(
         ),
     }
 
+def summarize_business_evidence(success_program: dict, revenue_readiness: dict) -> dict:
+    summary = success_program.get("summary", {})
+    bots = revenue_readiness.get("bots", [])
+    if not isinstance(bots, list):
+        raise RuntimeError("Live revenue readiness must contain a bot list")
+    state_counts = Counter(
+        str(row.get("state", "unknown"))
+        for row in bots
+        if isinstance(row, dict)
+    )
+    live_enabled = sum(
+        row.get("state") == "live_enabled"
+        and row.get("live_checkout_allowed") is True
+        for row in bots
+        if isinstance(row, dict)
+    )
+    return {
+        "profiles_routed": summary.get("profiles_routed"),
+        "referenced_resource_hosts": summary.get("referenced_resource_hosts"),
+        "verified_live_resource_hosts": summary.get("verified_live_resource_hosts"),
+        "model_benchmark_targets": summary.get("model_benchmark_targets"),
+        "production_ready_divisions": summary.get("production_ready_divisions"),
+        "revenue_readiness_bot_count": len(bots),
+        "revenue_state_counts": dict(state_counts),
+        "live_enabled_revenue_bots": live_enabled,
+        "event_runtime_evidence_records": None,
+        "event_runtime_status": "not_verified_in_repository_inventory",
+        "truth_rule": (
+            "Catalog profiles, resource references, and benchmark targets are not "
+            "live revenue, verified provider connections, or completed benchmarks."
+        ),
+    }
+
+
 def check_state(api: GitHub, repo: str, sha: str) -> tuple[str, dict]:
     """Return fail-closed exact-SHA check state, including legacy statuses."""
     runs = []
@@ -288,6 +322,7 @@ def collect(api: GitHub) -> dict:
             )
 
     model_evidence = None
+    business_evidence = None
     try:
         model_evidence = summarize_model_evidence(
             read_repository_json(
@@ -324,6 +359,24 @@ def collect(api: GitHub) -> dict:
     except RuntimeError as exc:
         errors.append({"repository": "DreamCo-Technologies/Dreamcobots", "model_evidence_error": str(exc)})
 
+    try:
+        business_evidence = summarize_business_evidence(
+            read_repository_json(
+                api,
+                "DreamCo-Technologies/Dreamcobots",
+                "config/generated/buddy_success_program.json",
+                "main",
+            ),
+            read_repository_json(
+                api,
+                "DreamCo-Technologies/Dreamcobots",
+                "config/generated/live-revenue-readiness.json",
+                "main",
+            ),
+        )
+    except RuntimeError as exc:
+        errors.append({"repository": "DreamCo-Technologies/Dreamcobots", "business_evidence_error": str(exc)})
+
     return {
         "schema": "dreamco.buddy.repository_recovery.v1",
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -351,6 +404,7 @@ def collect(api: GitHub) -> dict:
         },
         "coverage_errors": errors,
         "model_evidence": model_evidence,
+        "business_evidence": business_evidence,
         "safety": {
             "mutations_performed": False,
             "automatic_merge": False,
