@@ -107,6 +107,7 @@ class CleanupStaleBranchesTests(unittest.TestCase):
                                 "branch": "feature/old",
                                 "head_sha": "d" * 40,
                                 "main_sha": "a" * 40,
+                                "inventory_complete": True,
                                 "ahead_by": 0,
                                 "behind_by": 600,
                                 "status": "ALREADY_INTEGRATED_OLD_REF",
@@ -161,6 +162,7 @@ class CleanupStaleBranchesTests(unittest.TestCase):
             "repository": "someone/else",
             "main_branch": "main",
             "main_sha": "a" * 40,
+            "inventory_complete": True,
             "branches": [],
         }
         with self.assertRaisesRegex(ValueError, "pinned main SHA"):
@@ -177,11 +179,13 @@ class CleanupStaleBranchesTests(unittest.TestCase):
             "repository": "DreamCo-Technologies/Dreamcobots",
             "main_branch": "main",
             "main_sha": "a" * 40,
+            "inventory_complete": True,
             "branches": [
                 {
                     "branch": "feature/old",
                     "head_sha": "b" * 40,
                     "main_sha": "a" * 40,
+                    "inventory_complete": True,
                     "ahead_by": 0,
                     "behind_by": 600,
                     "status": "ALREADY_INTEGRATED_OLD_REF",
@@ -200,11 +204,13 @@ class CleanupStaleBranchesTests(unittest.TestCase):
             "repository": "DreamCo-Technologies/Dreamcobots",
             "main_branch": "main",
             "main_sha": "a" * 40,
+            "inventory_complete": True,
             "branches": [
                 {
                     "branch": "feature/old",
                     "head_sha": "b" * 40,
                     "main_sha": "a" * 40,
+                    "inventory_complete": True,
                 }
             ],
         }
@@ -292,6 +298,7 @@ class CleanupStaleBranchesTests(unittest.TestCase):
                                 "branch": "feature/old",
                                 "head_sha": "b" * 40,
                                 "main_sha": "a" * 40,
+                                "inventory_complete": True,
                                 "ahead_by": 0,
                                 "behind_by": 600,
                                 "status": "ALREADY_INTEGRATED_OLD_REF",
@@ -331,11 +338,13 @@ class CleanupStaleBranchesTests(unittest.TestCase):
                         "repository": "DreamCo-Technologies/Dreamcobots",
                         "main_branch": "main",
                         "main_sha": "a" * 40,
+                        "inventory_complete": True,
                         "branches": [
                             {
                                 "branch": "feature/old",
                                 "head_sha": "b" * 40,
                                 "main_sha": "a" * 40,
+                                "inventory_complete": True,
                                 "ahead_by": 0,
                                 "behind_by": 601,
                                 "status": "ALREADY_INTEGRATED_OLD_REF",
