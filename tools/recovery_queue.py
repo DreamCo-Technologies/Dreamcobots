@@ -17,27 +17,23 @@ def _task_id(kind: str, identity: str) -> str:
 def build_queue(snapshot: dict[str, Any]) -> dict[str, Any]:
     tasks: list[dict[str, Any]] = []
     runs = snapshot.get("workflow_runs", [])
-    for run in runs:
-        if run.get("conclusion") != "failure":
-            continue
-        run_id = str(run.get("id", "unknown"))
-        branch = run.get("head_branch") or "unknown"
-        tasks.append({
-            "id": _task_id("ci", run_id),
-            "kind": "ci_failure",
-            "priority": "critical" if branch == "main" else "high",
-            "status": "NEEDS_ROOT_CAUSE",
-            "title": f"Investigate failed workflow: {run.get('name') or 'unnamed workflow'}",
-            "source": {
-                "run_id": run.get("id"),
-                "workflow_id": run.get("workflow_id"),
-                "branch": branch,
-                "commit_sha": run.get("head_sha"),
-                "created_at": run.get("created_at"),
-                "url": run.get("html_url"),
-            },
-            "next_action": "Inspect failed jobs and first actionable step; fingerprint the root cause; reproduce and repair on an isolated branch.",
-        })
+    failure_conclusions = {"failure", "startup_failure", "timed_out", "action_required"}
+    failure_occurrences = [
+        run for run in runs if run.get("conclusion") in failure_conclusions
+    ]
+    cancelled_occurrences = [
+        run for run in runs if run.get("conclusion") == "cancelled"
+    ]
+    canonical_incidents = [
+        issue
+        for issue in snapshot.get("open_issues", [])
+        if str(issue.get("title") or "").startswith("[CI-ROOT-CAUSE]")
+        or any("ci-root-cause" in str(label).lower() for label in issue.get("labels", []))
+    ]
+
+    # Workflow/job/step fingerprinting and canonical incident creation belong
+    # to dreamco-ci-incident-triage.yml and buddy_failure_learning.py. This
+    # queue links those existing issues; it never creates a second task per run.
 
     for issue in snapshot.get("open_issues", []):
         number = str(issue.get("number", "unknown"))
@@ -83,9 +79,12 @@ def build_queue(snapshot: dict[str, Any]) -> dict[str, Any]:
         "source_completeness": collection,
         "summary": {
             "task_count": len(tasks),
-            "ci_failures": sum(t["kind"] == "ci_failure" for t in tasks),
             "open_issues": sum(t["kind"] == "existing_issue" for t in tasks),
             "open_pull_requests": sum(t["kind"] == "pull_request_review" for t in tasks),
+            "ci_failure_occurrences_in_window": len(failure_occurrences),
+            "cancelled_run_occurrences_in_window": len(cancelled_occurrences),
+            "canonical_open_ci_incidents": len(canonical_incidents),
+            "ci_incident_authority": ".github/workflows/dreamco-ci-incident-triage.yml + tools/buddy_failure_learning.py",
             "branch_count": collection.get("branches", {}).get("count", 0),
             "branch_graph_analysis": "owned by PR #20117; API branch heads alone are not ahead/behind evidence",
         },
@@ -97,6 +96,8 @@ def build_queue(snapshot: dict[str, Any]) -> dict[str, Any]:
             "no_branch_is_auto_modified": True,
             "no_pull_request_is_auto_merged": True,
             "no_production_deployment_is_triggered": True,
+            "workflow_run_occurrences_are_not_separate_incidents": True,
+            "ci_root_cause_engine_is_not_duplicated": True,
         },
     }
 
@@ -108,7 +109,9 @@ def render_markdown(queue: dict[str, Any]) -> str:
         "",
         f"- Repository: {queue.get('repository')}",
         f"- Source snapshot: {queue.get('source_collected_at')}",
-        f"- Tasks: {summary['task_count']} (CI failures: {summary['ci_failures']}; open issues: {summary['open_issues']}; open PRs: {summary['open_pull_requests']})",
+        f"- Tasks: {summary['task_count']} (open issues: {summary['open_issues']}; open PRs: {summary['open_pull_requests']})",
+        f"- CI occurrences in window: {summary['ci_failure_occurrences_in_window']} failure/startup/timeout/action-required; {summary['cancelled_run_occurrences_in_window']} cancelled",
+        f"- Canonical open CI root-cause incidents: {summary['canonical_open_ci_incidents']} (owned by {summary['ci_incident_authority']})",
         f"- Branches: {summary['branch_count']} (graph analysis: {summary['branch_graph_analysis']})",
         "",
         "| Priority | Kind | Status | Task | Source |",
