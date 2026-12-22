@@ -80,7 +80,8 @@ def read_repository_json(api: GitHub, repo: str, path: str, ref: str) -> dict:
 
 
 def summarize_model_evidence(
-    fleet: dict, domains: dict, architecture: dict, ledger: dict
+    fleet: dict, domains: dict, architecture: dict, ledger: dict,
+    runtime_connections: dict,
 ) -> dict:
     masterbots = fleet.get("masterbot_models", [])
     domain_models = domains.get("domains", [])
@@ -104,6 +105,14 @@ def summarize_model_evidence(
     )
     ledger_summary = ledger.get("summary", {})
     gates = ledger.get("global_gates", [])
+    connections = runtime_connections.get("evidence", [])
+    if not isinstance(connections, list):
+        raise RuntimeError("Runtime connection evidence must be a list")
+    connection_statuses = Counter(
+        str(row.get("status", "unknown"))
+        for row in connections
+        if isinstance(row, dict)
+    )
     architecture_target = architecture.get(
         "parameter_count_target_currently_registered"
     )
@@ -143,6 +152,9 @@ def summarize_model_evidence(
         ),
         "global_gates_passed": sum(gate.get("passed") is True for gate in gates),
         "global_gates_total": len(gates),
+        "connection_evidence_records": len(connections),
+        "runtime_verified_connections": connection_statuses.get("runtime_verified", 0),
+        "sandbox_verified_connections": connection_statuses.get("sandbox_verified", 0),
         "truth_rule": (
             "Registry targets and planned artifact paths are not training evidence. "
             "Only committed, hash-bound training and evaluation receipts count."
@@ -300,6 +312,12 @@ def collect(api: GitHub) -> dict:
                 api,
                 "DreamCo-Technologies/Dreamcobots",
                 "config/generated/production-evidence-ledger.json",
+                "main",
+            ),
+            read_repository_json(
+                api,
+                "DreamCo-Technologies/Dreamcobots",
+                "config/runtime-connection-evidence.json",
                 "main",
             ),
         )
