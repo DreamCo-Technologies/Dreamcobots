@@ -79,6 +79,9 @@ def main():
         state=json.loads(path.read_text())
         if state.get("repository")!=a.repository or state.get("default_branch")!=a.default_branch:
             p.error("Existing state belongs to another repository/default branch; use --new-cycle after archiving it")
+        current_ref,_=request(f"{base}/git/ref/heads/{urllib.parse.quote(a.default_branch,safe='')}",token)
+        if current_ref["object"]["sha"]!=state.get("default_branch_sha"):
+            p.error("Default branch moved during this audit cycle; archive the state file and start a new cycle with --new-cycle")
     else:
         branches=paginate(f"{base}/branches?per_page=100",token)
         names=[x["name"] for x in branches if x.get("name")!=a.default_branch]
