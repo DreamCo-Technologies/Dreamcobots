@@ -5,7 +5,7 @@ an authorized source connector and retain the original feed URL as provenance.
 """
 from __future__ import annotations
 import hashlib, re
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timezone
 from typing import Any
 from .catalog import Opportunity, normalize_opportunity
 
