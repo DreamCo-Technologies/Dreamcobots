@@ -1037,6 +1037,32 @@
         "tests/test_120_target_training_recipes.py"
       ],
       "reason": "Native scratch execution must accept only the validated full-weight 45M recipe contract and division-owned tokenizer without shared trainable weights."
+    },
+    {
+      "sources": [
+        "reverse_engineer/clean_room_gen/generator.py",
+        "reverse_engineer/intake/router.py",
+        "reverse_engineer/parsers/api.py",
+        "reverse_engineer/parsers/code.py",
+        "reverse_engineer/parsers/data.py",
+        "reverse_engineer/parsers/treesitter.py",
+        "reverse_engineer/policy_gate.py",
+        "reverse_engineer/service.py",
+        "reverse_engineer/spec_builder/builder.py"
+      ],
+      "tests": [
+        "tests/test_reverse_engineer.py"
+      ],
+      "reason": "Reverse-engineering parser, authorization, source-redaction, clean-room generation, and blueprint contract regression coverage."
+    },
+    {
+      "sources": [
+        "scripts/re_inspect.py"
+      ],
+      "tests": [
+        "tests/test_re_inspect.py"
+      ],
+      "reason": "AST/bytecode inspection is static-only, deterministic, and must never import or execute inspected source."
     }
   ],
   "evidence_rules": {
