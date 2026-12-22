@@ -91,8 +91,8 @@ def validate_division_model_registry(payload:dict[str,Any])->None:
         tokenizer = model.get("tokenizer") or {}
         if (tokenizer.get("strategy") != "division_owned_native_byte_fallback"
                 or tokenizer.get("implementation") != "DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback"
-                or tokenizer.get("vocab_size") != 512
-                or tokenizer.get("learned_merges") != 244
+                or tokenizer.get("vocab_size") != 32000
+                or tokenizer.get("learned_merges") != 31732
                 or tokenizer.get("requires_corpus_learned_tokenizer") is not True
                 or tokenizer.get("fit_method") != "train_split_only"
                 or tokenizer.get("division_owned") is not True
