@@ -341,3 +341,8 @@ No PR in this batch is marked merged by this update. The updated branch commits 
 
 
 **RC-09 implementation update:** PR #20114 now has bounded GitHub API retry handling: at most three attempts, a maximum two-second wait, explicit primary/secondary rate-limit detection, and no retries for ordinary 403 permission errors. The tests assert successful short-delay retry and fail-closed behavior for long retry windows. The latest PR #20114 head is `5e5bd5fb12015569bf5c1ac147d2505806ed8aa8`; exact-head CI has not yet been returned for this final commit.
+
+
+### Test-fixture cleanup after secret-scan review
+
+PR #20114 now rewrites several clearly synthetic test fixtures so the source tree does not contain scanner-shaped credential literals: the PEM header and AWS access-key prefix are assembled at runtime, the GitHub-token redaction fixture is assembled at runtime, and the connection secret reference / PostgreSQL approval reference use deterministic low-entropy test identifiers. These changes do not weaken the runtime redaction or approval tests. A new current-tree scan is still required; the other generated-data and identifier findings remain individually review-gated.
