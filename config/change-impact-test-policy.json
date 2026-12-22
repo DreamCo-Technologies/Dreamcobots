@@ -1085,6 +1085,16 @@
         "tests/test_buddy_platform_schema_migration.py"
       ],
       "reason": "The Drizzle platform schema requires idempotent PostgreSQL migrations for bot_profiles and alert_rules."
+    },
+    {
+      "sources": [
+        "scripts/build_markdown_knowledge_base.py"
+      ],
+      "tests": [
+        "tests/test_markdown_knowledge_base.py",
+        "tests/test_markdown_knowledge_base_generator.py"
+      ],
+      "reason": "New Markdown catalog entries must retain conservative evidence metadata and generated index provenance."
     }
   ],
   "evidence_rules": {
