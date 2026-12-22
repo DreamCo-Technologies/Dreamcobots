@@ -28,7 +28,10 @@ class EngineeringScanCatalogTests(unittest.TestCase):
     def test_external_connectors_are_not_claimed_as_daily_github_scans(self):
         result = build_snapshot(ROOT, generated_at="2026-12-17T00:00:00+00:00")
         entries = {entry["id"]: entry for entry in result["entries"]}
-        for scan_id in ("gmail_github_notifications", "organizational_context_unblocked"):
+        for scan_id in (
+            "gmail_github_notifications",
+            "organizational_context_unblocked",
+        ):
             self.assertEqual(entries[scan_id]["status"], "external_dependency")
             self.assertFalse(entries[scan_id]["included_in_daily_mode"])
             self.assertTrue(entries[scan_id]["blocker"])
