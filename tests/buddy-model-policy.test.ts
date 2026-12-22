@@ -95,6 +95,7 @@ test("premium candidates remain gated by per-request approval", () => {
     objective: "Analyze and summarize a long legal document",
     requiredCapabilities: ["long context", "document analysis"],
     preferredTier: "premium",
+    maximumCostUsd: 5,
     maxCandidates: 8,
     allowDiscovery: false,
     approvePaidModelForThisRequest: false,
@@ -277,7 +278,7 @@ test("frontier routes require both a positive cost ceiling and per-request appro
     approvePaidModelForThisRequest: true,
     maxCandidates: 20,
   }, { OPENAI_API_KEY: "configured-for-test" }, OWNER);
-  assert.ok(unknownPrice.candidates.every((candidate) => candidate.readiness === "exact_price_evidence_required"));
+  assert.ok(unknownPrice.candidates.every((candidate) => candidate.readiness === "signed_benchmark_evidence_required"));
   assert.ok(unknownPrice.candidates.every((candidate) => candidate.qualityGateStatus === "signed_benchmark_evidence_required"));
   assert.ok(unknownPrice.candidates.every((candidate) => candidate.costEvidenceStatus === "exact_price_evidence_required"));
   assert.equal(unknownPrice.providerCallExecuted, false);
