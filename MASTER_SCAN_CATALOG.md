@@ -25,7 +25,7 @@ This is the canonical catalog of repository-wide checks. Every scan execution mu
 
 ## Recovery control plane
 
-See `REPOSITORY_RECOVERY_CONTROL_PLANE.md` for the coordinated branch, PR, issue, CI-failure, repair, review, and post-merge lifecycle. `tools/github_recovery_inventory.py` writes a sanitized, paginated snapshot of branches, open PRs, open issues, and workflow runs from the most recent 90 days. Branch ahead/behind calculations remain owned by PR #20117.
+See `REPOSITORY_RECOVERY_CONTROL_PLANE.md` for the coordinated branch, PR, issue, CI-failure, repair, review, and post-merge lifecycle. `tools/github_recovery_inventory.py` writes a sanitized, paginated snapshot of branches, open PRs, open issues, and workflow runs from the most recent 90 days. Branch ahead/behind calculations remain owned by PR #20117. The registry coordinates branch, PR, issue, CI-failure, and evidence collection. `tools/production_readiness_ledger.py` persists successful daily scan summaries and artifact SHA-256 digests to the dedicated `buddy/production-readiness-ledger` branch; this is history, not a readiness attestation.
 
 ## Run contract
 
