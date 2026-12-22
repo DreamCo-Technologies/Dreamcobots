@@ -29,13 +29,32 @@ class GitHub:
             page+=1
 
 def check_state(api, repo, sha):
-    payload=api.get(f"/repos/{repo}/commits/{sha}/check-runs?per_page=100")
-    runs=payload.get("check_runs",[])
-    counts=Counter(run.get("status","unknown") if run.get("status")!="completed" else run.get("conclusion","unknown") for run in runs)
-    if not runs: return "no_check_runs",dict(counts)
-    if any(run.get("status")!="completed" for run in runs): return "checks_pending",dict(counts)
-    if any(run.get("conclusion") not in ("success","neutral","skipped") for run in runs): return "checks_failing",dict(counts)
-    return "checks_completed_successfully_review_required",dict(counts)
+    runs = []
+    page = 1
+    while True:
+        payload = api.get(
+            f"/repos/{repo}/commits/{sha}/check-runs?per_page=100&page={page}"
+        )
+        page_runs = payload.get("check_runs", [])
+        runs.extend(page_runs)
+        if len(page_runs) < 100:
+            break
+        page += 1
+    counts = Counter(
+        run.get("status", "unknown")
+        if run.get("status") != "completed"
+        else run.get("conclusion") or "unknown"
+        for run in runs
+    )
+    if not runs:
+        return "no_check_runs", dict(counts)
+    if any(run.get("status") != "completed" for run in runs):
+        return "checks_pending", dict(counts)
+    # Only an explicit success is green. Neutral, skipped, cancelled, timed out,
+    # action_required, stale, and unknown conclusions remain non-passing.
+    if any(run.get("conclusion") != "success" for run in runs):
+        return "checks_failing", dict(counts)
+    return "checks_completed_successfully_review_required", dict(counts)
 
 def collect(api):
     repositories=[]; portfolio=Counter(); errors=[]
@@ -44,8 +63,17 @@ def collect(api):
             metadata=api.get(f"/repos/{name}")
             pulls=list(api.pages(f"/repos/{name}/pulls?state=open"))
             branches=list(api.pages(f"/repos/{name}/branches"))
-            run_payload=api.get(f"/repos/{name}/actions/runs?per_page=100")
-            runs=run_payload.get("workflow_runs",[]) if isinstance(run_payload,dict) else []
+            runs = []
+            page = 1
+            while True:
+                run_payload = api.get(
+                    f"/repos/{name}/actions/runs?per_page=100&page={page}"
+                )
+                page_runs = run_payload.get("workflow_runs", [])
+                runs.extend(page_runs)
+                if len(page_runs) < 100:
+                    break
+                page += 1
             pr_rows=[]
             for pr in pulls:
                 sha=pr["head"]["sha"]
