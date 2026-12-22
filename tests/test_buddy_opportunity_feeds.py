@@ -1,5 +1,9 @@
 import unittest
-from buddy.opportunities.feeds import parse_ics_calendar, parse_json_opportunity_feed
+
+from buddy.opportunities.feeds import (
+    parse_ics_calendar,
+    parse_json_opportunity_feed,
+)
 
 class OpportunityFeedTests(unittest.TestCase):
     def test_parses_utc_ics_events_and_folded_lines(self):
