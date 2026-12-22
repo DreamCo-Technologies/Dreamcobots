@@ -5,7 +5,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.buddy_branch_recovery import build_report, classify_branch, render_markdown, write_report
+from tools.buddy_branch_recovery import (
+    build_report,
+    classify_branch,
+    render_markdown,
+    write_report,
+)
 
 
 class BranchRecoveryTests(unittest.TestCase):
