@@ -133,8 +133,16 @@ def test_openapi_yaml_rejects_unsafe_tags_and_non_openapi_documents():
 def test_invalid_parser_metadata_uses_type_errors():
     with pytest.raises(TypeError, match="OpenAPI info and paths"):
         parse_openapi_json('{"openapi":"3.0.0","info":[],"paths":{}}')
+    with pytest.raises(TypeError, match="OpenAPI operation metadata"):
+        parse_openapi_json(
+            '{"openapi":"3.0.0","paths":{"/items":{"get":{"responses":[]}}}}'
+        )
     with pytest.raises(TypeError, match="HAR document"):
         parse_har("[]")
+    with pytest.raises(TypeError, match="HAR log"):
+        parse_har('{"log":[]}')
+    with pytest.raises(TypeError, match="HAR log entries"):
+        parse_har('{"log":{"entries":"not-a-list"}}')
 
 
 def test_data_metadata_only():
