@@ -4,8 +4,9 @@ These parsers perform no network requests. Callers must fetch feeds only through
 an authorized source connector and retain the original feed URL as provenance.
 """
 from __future__ import annotations
-import hashlib, re
-from datetime import UTC, datetime, timezone
+import hashlib
+import re
+from datetime import UTC, datetime
 from typing import Any
 from .catalog import Opportunity, normalize_opportunity
 
@@ -69,7 +70,7 @@ def parse_ics_calendar(content: str | bytes, *, source_name: str, source_url: st
                     "title":title,"source_name":source_name,"source_url":event_url,
                     "location":_ics_value(current,"LOCATION"),"state_code":state_code,
                     "starts_at":starts,"ends_at":ends,"status":"cancelled" if status=="cancelled" else "discovered",
-                    "retrieved_at":datetime.now(timezone.utc).isoformat(),
+                    "retrieved_at":datetime.now(UTC).isoformat(),
                     "metadata":{"feed_url":source_url,"provider_uid":uid,"format":"ics"}
                 }))
             current=None
@@ -105,7 +106,7 @@ def parse_json_opportunity_feed(payload: dict[str, Any], *, source_name: str,
             "price_cents":item.get("price_cents"),
             "currency":item.get("currency") or "USD",
             "status":item.get("status") or "discovered",
-            "retrieved_at":item.get("retrieved_at") or datetime.now(timezone.utc).isoformat(),
+            "retrieved_at":item.get("retrieved_at") or datetime.now(UTC).isoformat(),
             "source_record_id":str(item.get("id") or item.get("uid") or index),
             "dedupe_key":"feed:"+str(item.get("id") or item.get("uid") or hashlib.sha256((kind+"|"+source_url+"|"+str(item.get("title") or item.get("name") or "").casefold()).encode()).hexdigest()),
             "metadata":{"feed_url":source_url,"format":"json"}
