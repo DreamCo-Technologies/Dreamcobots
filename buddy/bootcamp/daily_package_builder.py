@@ -70,8 +70,11 @@ def load_targets(path):
             name=row.get("masterbot_name") if kind=="masterbot" else row.get("domain_name")
             mid=row.get("model_id")
             if not isinstance(name,str) or not isinstance(mid,str): raise ValueError("invalid target identity")
-            if row.get("parameter_count_target") != 45038208:
-                raise ValueError(f"{mid}: target parameter count must be exactly 45,038,208")
+            expected_parameters = 54342144 if kind == "masterbot" else 45038208
+            if row.get("parameter_count_target") != expected_parameters:
+                raise ValueError(
+                    f"{mid}: target parameter count must be exactly {expected_parameters:,}"
+                )
             if row.get("shared_trainable_weights") is not False or row.get("adapter_only_qualifies") is not False:
                 raise ValueError(f"{mid}: independent full-weight model requirements are not satisfied")
             division_file=division_root/(slug(name)+".json")
