@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+
 def run_git(args: list[str], timeout: int) -> subprocess.CompletedProcess[str]:
     try:
         return subprocess.run(
