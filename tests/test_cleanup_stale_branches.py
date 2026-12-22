@@ -68,7 +68,7 @@ class CleanupStaleBranchesTests(unittest.TestCase):
             "urlopen",
             return_value=FakeResponse(),
         ):
-            refs = cleanup_stale_branches.open_pr_heads(
+            refs = cleanup_stale_branches.open_pr_refs(
                 "https://api.github.com/repos/DreamCo-Technologies/Dreamcobots",
                 "test-token",
             )
@@ -79,7 +79,7 @@ class CleanupStaleBranchesTests(unittest.TestCase):
             path = Path(temp) / "audit.json"
             path.write_text(json.dumps(self.audit()), encoding="utf-8")
             with (
-                patch.object(cleanup_stale_branches, "open_pr_heads", return_value=set()),
+                patch.object(cleanup_stale_branches, "open_pr_refs", return_value=set()),
                 patch.object(
                     cleanup_stale_branches,
                     "request",
@@ -98,7 +98,7 @@ class CleanupStaleBranchesTests(unittest.TestCase):
             with (
                 patch.object(
                     cleanup_stale_branches,
-                    "open_pr_heads",
+                    "open_pr_refs",
                     return_value={"feature/old"},
                 ),
                 patch.object(cleanup_stale_branches, "request") as request,
@@ -111,7 +111,7 @@ class CleanupStaleBranchesTests(unittest.TestCase):
             path = Path(temp) / "audit.json"
             path.write_text(json.dumps(self.audit()), encoding="utf-8")
             with (
-                patch.object(cleanup_stale_branches, "open_pr_heads", return_value=set()),
+                patch.object(cleanup_stale_branches, "open_pr_refs", return_value=set()),
                 patch.object(
                     cleanup_stale_branches,
                     "request",
@@ -129,7 +129,7 @@ class CleanupStaleBranchesTests(unittest.TestCase):
             with (
                 patch.object(
                     cleanup_stale_branches,
-                    "open_pr_heads",
+                    "open_pr_refs",
                     return_value={"feature/old"},
                 ),
                 patch.object(cleanup_stale_branches, "request") as request,
@@ -180,7 +180,7 @@ class CleanupStaleBranchesTests(unittest.TestCase):
                 encoding="utf-8",
             )
             with (
-                patch.object(cleanup_stale_branches, "open_pr_heads", return_value=set()),
+                patch.object(cleanup_stale_branches, "open_pr_refs", return_value=set()),
                 patch.object(cleanup_stale_branches, "request") as request,
             ):
                 self.assertEqual(
@@ -370,7 +370,7 @@ class CleanupStaleBranchesTests(unittest.TestCase):
                 encoding="utf-8",
             )
             with (
-                patch.object(cleanup_stale_branches, "open_pr_heads", return_value=set()),
+                patch.object(cleanup_stale_branches, "open_pr_refs", return_value=set()),
                 patch.object(cleanup_stale_branches, "request") as request,
             ):
                 self.assertEqual(
@@ -417,7 +417,7 @@ class CleanupStaleBranchesTests(unittest.TestCase):
                 encoding="utf-8",
             )
             with (
-                patch.object(cleanup_stale_branches, "open_pr_heads", return_value=set()),
+                patch.object(cleanup_stale_branches, "open_pr_refs", return_value=set()),
                 patch.object(cleanup_stale_branches, "request") as request,
             ):
                 self.assertEqual(
@@ -481,7 +481,7 @@ class CleanupStaleBranchesTests(unittest.TestCase):
         )()
         with patch.object(cleanup_stale_branches.urllib.request, "urlopen", return_value=response):
             with self.assertRaisesRegex(RuntimeError, "different or non-HTTPS"):
-                cleanup_stale_branches.open_pr_heads(
+                cleanup_stale_branches.open_pr_refs(
                     "https://api.github.com/repos/DreamCo-Technologies/Dreamcobots",
                     "token",
                 )
