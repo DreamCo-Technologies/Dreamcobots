@@ -67,7 +67,7 @@ The registry covers:
 - `REPOSITORY_RECOVERY_CONTROL_PLANE.md`: unified lifecycle for failure clustering, branch catch-up, PR/issue reconciliation, isolated repairs, exact-SHA verification, and post-merge learning.
 - `tests/test_production_readiness_registry.py`: registry contract tests.
 
-Generated run artifacts are written to `artifacts/production-readiness/` and should be retained by CI as build artifacts. Do not commit secrets, raw personal data, or credential-bearing environment values.
+Generated run artifacts are written to `artifacts/production-readiness/` and retained by CI for 90 days. Successful scheduled/manual runs on `main` append a provenance-bound summary and artifact SHA-256 digests to `buddy/production-readiness-ledger`; the ledger is history, not a readiness attestation. Do not commit secrets, raw personal data, or credential-bearing environment values.
 
 ## How to run
 
