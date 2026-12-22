@@ -1,6 +1,6 @@
-#!/usr/bin/env python3
 """Resumable, read-only branch divergence audit. Never changes GitHub refs."""
 from __future__ import annotations
+
 import argparse
 import datetime as dt
 import json
