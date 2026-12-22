@@ -997,6 +997,15 @@
         "tests/test_buddy_sovereignty_creator_consent.py"
       ],
       "reason": "Private workflow observer requires canonical Buddy private memory in production; isolated unit tests explicitly select the local in-memory test backend while verifying per-user opt-in and revocation."
+    },
+    {
+      "sources": [
+        "tools/refresh_markdown_requirements_audit.py"
+      ],
+      "tests": [
+        "tests/test_markdown_requirements_audit_refresh.py"
+      ],
+      "reason": "Markdown audit refresh preserves prior evidence, invalidates changed blobs, and refuses silent removal of tracked documents."
     }
   ],
   "evidence_rules": {
