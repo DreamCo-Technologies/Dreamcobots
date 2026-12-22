@@ -1,4 +1,4 @@
-import buddy.opportunities as opportunities
+from buddy import opportunities
 from buddy.opportunities.sources import (
     AUCTION_CATEGORIES,
     EVENT_CATEGORIES,
