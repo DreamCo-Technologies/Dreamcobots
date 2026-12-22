@@ -129,6 +129,8 @@ class ProductionReadinessLedgerTests(unittest.TestCase):
         self.assertIn("name: Persist durable production-readiness history", ledger_job)
         self.assertIn("needs: registry", ledger_job)
         self.assertIn("github.ref == 'refs/heads/main'", ledger_job)
+        self.assertIn("ref: ${{ github.sha }}", ledger_job)
+        self.assertNotIn("ref: main", ledger_job)
         self.assertIn("contents: write", ledger_job)
         self.assertIn("actions: read", ledger_job)
         self.assertIn("Upload machine-readable evidence", registry_job)
