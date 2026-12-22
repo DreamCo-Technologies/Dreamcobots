@@ -42,7 +42,7 @@ test('voice and likeness presets remain preview-only and require explicit consen
   assert.ok(manifest.interfaces.every((item) => item.availability === 'layout_preview'));
 });
 
-test('interface studio supports search, three user filters, persistent selection, and four independent slots', () => {
+test('interface studio supports search, user filters, persistent selection, and provenance attributes', () => {
   for (const id of [
     'buddy-interface-open',
     'buddy-interface-dialog',
