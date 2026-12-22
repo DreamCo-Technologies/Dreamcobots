@@ -33,7 +33,7 @@ permissions:
 
 concurrency:
   group: buddy-branch-recovery-inventory-${{ github.repository }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   inventory:
