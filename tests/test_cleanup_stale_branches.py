@@ -83,12 +83,13 @@ class CleanupStaleBranchesTests(unittest.TestCase):
                 patch.object(
                     cleanup_stale_branches,
                     "request",
-                    return_value={"protected": False},
+                    side_effect=[[], {"protected": False}],
                 ) as request,
             ):
                 self.assertEqual(self.run_cli(path, "--min-behind", "500"), 0)
-            self.assertEqual(request.call_count, 1)
-            self.assertEqual(request.call_args.args[0], "GET")
+            self.assertEqual(request.call_count, 2)
+            self.assertEqual(request.call_args_list[0].args[0], "GET")
+            self.assertIn("/deployments?ref=feature%2Fold", request.call_args_list[0].args[1])
 
     def test_open_pr_base_is_never_a_cleanup_candidate(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -104,6 +105,22 @@ class CleanupStaleBranchesTests(unittest.TestCase):
             ):
                 self.assertEqual(self.run_cli(path), 0)
             request.assert_not_called()
+
+    def test_deployment_referenced_branch_is_never_a_cleanup_candidate(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "audit.json"
+            path.write_text(json.dumps(self.audit()), encoding="utf-8")
+            with (
+                patch.object(cleanup_stale_branches, "open_pr_heads", return_value=set()),
+                patch.object(
+                    cleanup_stale_branches,
+                    "request",
+                    return_value=[{"id": 123, "ref": "feature/old"}],
+                ) as request,
+            ):
+                self.assertEqual(self.run_cli(path), 0)
+            self.assertEqual(request.call_count, 1)
+            self.assertIn("/deployments?ref=feature%2Fold", request.call_args.args[1])
 
     def test_open_pr_head_is_never_a_cleanup_candidate(self):
         with tempfile.TemporaryDirectory() as temp:
