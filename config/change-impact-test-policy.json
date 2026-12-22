@@ -1064,6 +1064,15 @@
         "tests/test_reverse_engineer_parsers_api.py"
       ],
       "reason": "Reverse-engineering API parser input-shape validation and OpenAPI/HAR regression coverage."
+    },
+    {
+      "sources": [
+        "tools/buddy_pr_triage.py"
+      ],
+      "tests": [
+        "tests/test_buddy_pr_triage.py"
+      ],
+      "reason": "Read-only PR triage must classify GitHub rate limits explicitly and retry only within a bounded budget."
     }
   ],
   "evidence_rules": {
