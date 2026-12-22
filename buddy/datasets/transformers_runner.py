@@ -158,11 +158,11 @@ def validate_job(job: dict, approval_id: str) -> tuple[Path,list[dict]]:
     identity=job.get("division_model")
     if identity:
         if int(job.get("masterbot_id",-1))<1 or not re.fullmatch(r"dreamco/[a-z0-9-]+-mini",str(identity.get("model_name",""))):
-            raise TrainingExecutionError("Division model identity is invalid")
+            raise TrainingExecutionError("MasterBot model identity is invalid")
         if not identity.get("model_version") or not identity.get("artifact_root"):
-            raise TrainingExecutionError("Division model version and artifact namespace are required")
+            raise TrainingExecutionError("MasterBot model version and artifact namespace are required")
         if not identity.get("database_schema")==f"dreamco_masterbot_{target_masterbot:03d}":
-            raise TrainingExecutionError("Division database namespace does not match MasterBot ID")
+            raise TrainingExecutionError("MasterBot database namespace does not match its canonical ID")
         if identity.get("target_parameter_count") != 54342144 or identity.get("trainable_weight_scope") != "all_model_parameters":
             raise TrainingExecutionError("MasterBot model must be an independent 54M full-weight model")
         registered=get_division_model_identity(target_masterbot)
@@ -176,7 +176,7 @@ def validate_job(job: dict, approval_id: str) -> tuple[Path,list[dict]]:
         }
         for key, expected_value in canonical_identity.items():
             if identity.get(key) != expected_value:
-                raise TrainingExecutionError(f"Division model identity does not match canonical MasterBot {target_masterbot}: {key}")
+                raise TrainingExecutionError(f"MasterBot identity does not match canonical registry {target_masterbot}: {key}")
     return object_path,lane_rows
 
 def execute_job(job_path: str | Path, approval_id: str, output_root: str | Path,
