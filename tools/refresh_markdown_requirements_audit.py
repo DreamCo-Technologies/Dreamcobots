@@ -85,10 +85,27 @@ def reconcile(manifest: dict[str, Any], actual: dict[str, dict[str, Any]],
     if len(old_by_path) != len(old_items) or None in old_by_path:
         raise ValueError("existing audit contains duplicate or missing paths")
     removed = sorted(set(old_by_path) - set(actual))
-    if removed:
+    for old_path in removed:
+        case_matches = [
+            path for path in actual if path.casefold() == old_path.casefold()
+        ]
+        if len(case_matches) != 1 or case_matches[0] in old_by_path:
+            continue
+        new_path = case_matches[0]
+        migrated = dict(old_by_path.pop(old_path))
+        migrated["path"] = new_path
+        migrated["path_migration"] = {
+            "from": old_path,
+            "to": new_path,
+            "kind": "case_only_path_rename",
+        }
+        old_by_path[new_path] = migrated
+
+    unresolved = sorted(set(old_by_path) - set(actual))
+    if unresolved:
         raise ValueError(
             "refusing to discard prior audit records for paths no longer tracked: "
-            + ", ".join(removed[:20])
+            + ", ".join(unresolved[:20])
         )
 
     items = []
