@@ -1067,6 +1067,15 @@
         "tests/test_reverse_engineer_parsers_api.py"
       ],
       "reason": "Reverse-engineering API parser input-shape validation and OpenAPI/HAR regression coverage."
+    },
+    {
+      "sources": [
+        "tools/refresh_markdown_requirements_audit.py"
+      ],
+      "tests": [
+        "tests/test_markdown_requirements_audit_refresh.py"
+      ],
+      "reason": "Markdown inventory reconciliation must preserve evidence across case-only path renames and refuse silent record loss."
     }
   ],
   "evidence_rules": {
