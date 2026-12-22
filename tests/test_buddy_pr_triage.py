@@ -1,11 +1,23 @@
 from __future__ import annotations
 
 import json
+from email.message import Message
+from io import BytesIO
 from pathlib import Path
+from urllib.error import HTTPError
+
+import pytest
 
 from tools.buddy_pr_triage import (
-    build_report, classify_pull_request, redact_label, render_markdown,
-    summarize_check_runs, uninspected_record, write_report,
+    GitHubApiError,
+    api_get,
+    build_report,
+    classify_pull_request,
+    redact_label,
+    render_markdown,
+    summarize_check_runs,
+    uninspected_record,
+    write_report,
 )
 
 
@@ -176,3 +188,101 @@ def test_workflow_run_successes_do_not_leave_the_workflow_with_zero_jobs():
     assert "github.event.workflow_run.conclusion != 'failure'" in workflow
     assert "Buddy Read-Only Pull Request Triage" in workflow
     assert "DreamCo PR Review and MR Issue Gate" in workflow
+
+def test_api_get_retries_short_github_rate_limit_with_bounded_delay():
+    calls = []
+    delays = []
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self):
+            return b'[{"number": 7}]'
+
+    def opener(request, timeout):
+        calls.append((request.full_url, timeout))
+        if len(calls) == 1:
+            headers = Message()
+            headers["X-RateLimit-Remaining"] = "0"
+            headers["Retry-After"] = "1"
+            raise HTTPError(
+                request.full_url,
+                403,
+                "rate limited",
+                headers,
+                BytesIO(b'{"message":"API rate limit exceeded"}'),
+            )
+        return Response()
+
+    result = api_get(
+        "DreamCo-Technologies/Dreamcobots",
+        "/pulls",
+        "test-token",
+        opener=opener,
+        sleep=delays.append,
+    )
+
+    assert result == [{"number": 7}]
+    assert len(calls) == 2
+    assert delays == [1.0]
+
+
+def test_api_get_fails_closed_when_rate_limit_retry_window_is_too_long():
+    calls = []
+
+    def opener(request, timeout):
+        calls.append(request.full_url)
+        headers = Message()
+        headers["X-RateLimit-Remaining"] = "0"
+        headers["Retry-After"] = "120"
+        raise HTTPError(
+            request.full_url,
+            403,
+            "rate limited",
+            headers,
+            BytesIO(b'{"message":"API rate limit exceeded"}'),
+        )
+
+    with pytest.raises(GitHubApiError, match="2-second bounded budget") as caught:
+        api_get(
+            "DreamCo-Technologies/Dreamcobots",
+            "/pulls",
+            "test-token",
+            opener=opener,
+            sleep=lambda _delay: pytest.fail("long retry must not sleep"),
+        )
+
+    assert caught.value.rate_limited is True
+    assert len(calls) == 1
+
+
+def test_api_get_does_not_retry_ordinary_permission_denial():
+    calls = []
+
+    def opener(request, timeout):
+        calls.append(request.full_url)
+        headers = Message()
+        raise HTTPError(
+            request.full_url,
+            403,
+            "forbidden",
+            headers,
+            BytesIO(b'{"message":"Resource not accessible by integration"}'),
+        )
+
+    with pytest.raises(GitHubApiError) as caught:
+        api_get(
+            "DreamCo-Technologies/Dreamcobots",
+            "/pulls",
+            "test-token",
+            opener=opener,
+            sleep=lambda _delay: pytest.fail("permission errors must not retry"),
+        )
+
+    assert caught.value.rate_limited is False
+    assert len(calls) == 1
+
