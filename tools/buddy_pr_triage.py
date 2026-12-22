@@ -28,7 +28,9 @@ SECRET_PATTERNS = (
 
 
 class GitHubApiError(RuntimeError):
-    pass
+    def __init__(self, message: str, *, rate_limited: bool = False) -> None:
+        super().__init__(message)
+        self.rate_limited = rate_limited
 
 
 def redact_label(value: Any, limit: int = 180) -> str:
@@ -56,7 +58,14 @@ def api_get(repo: str, path: str, token: str) -> dict[str, Any] | list[Any]:
             value = json.loads(response.read().decode("utf-8"))
     except HTTPError as exc:
         detail = redact_label(exc.read().decode("utf-8", "replace"), 400)
-        raise GitHubApiError(f"GitHub API {exc.code}: {detail}") from exc
+        rate_limited = exc.code == 403 and (
+            "rate limit exceeded" in detail.lower()
+            or exc.headers.get("X-RateLimit-Remaining") == "0"
+        )
+        raise GitHubApiError(
+            f"GitHub API {exc.code}: {detail}",
+            rate_limited=rate_limited,
+        ) from exc
     except (URLError, TimeoutError, json.JSONDecodeError) as exc:
         raise GitHubApiError(f"GitHub API request failed: {type(exc).__name__}") from exc
     if not isinstance(value, (dict, list)):
@@ -181,8 +190,32 @@ def inspect_pull_request(pr: dict[str, Any], repo: str, token: str,
             check_summary=summary, comparison=comparison,
         )
     except GitHubApiError as exc:
-        record.update(status="INSPECTION_INCOMPLETE", inspection_error=redact_label(exc, 400))
+        record.update(
+            status="INSPECTION_INCOMPLETE",
+            inspection_error=redact_label(exc, 400),
+            rate_limited=exc.rate_limited,
+        )
     return record
+
+
+def uninspected_record(
+    pr: dict[str, Any], main_sha: str, reason: str
+) -> dict[str, Any]:
+    head = pr.get("head") if isinstance(pr.get("head"), dict) else {}
+    base = pr.get("base") if isinstance(pr.get("base"), dict) else {}
+    return {
+        "number": pr.get("number"),
+        "title": redact_label(pr.get("title")),
+        "url": pr.get("html_url"),
+        "head_ref": redact_label(head.get("ref"), 120),
+        "head_sha": head.get("sha"),
+        "base_ref": base.get("ref"),
+        "base_sha": base.get("sha"),
+        "main_sha": main_sha,
+        "status": "INSPECTION_INCOMPLETE",
+        "inspection_error": reason,
+        "rate_limited": True,
+    }
 
 
 def build_report(prs: list[dict[str, Any]], records: list[dict[str, Any]], *,
@@ -275,8 +308,27 @@ def main() -> int:
         if not isinstance(prs, list):
             raise GitHubApiError("open pull request response was not a list")
         selected = [row for row in prs if isinstance(row, dict)][:args.limit]
-        records = [inspect_pull_request(row, repo, token, main_sha, args.main_branch) for row in selected]
-        report = build_report(selected, records, repository=repo, main_sha=main_sha, main_branch=args.main_branch)
+        records = []
+        for index, row in enumerate(selected):
+            record = inspect_pull_request(
+                row, repo, token, main_sha, args.main_branch
+            )
+            records.append(record)
+            if record.get("rate_limited"):
+                records.extend(
+                    uninspected_record(
+                        remaining, main_sha, "rate_limit_budget_exhausted"
+                    )
+                    for remaining in selected[index + 1 :]
+                )
+                break
+        report = build_report(
+            selected,
+            records,
+            repository=repo,
+            main_sha=main_sha,
+            main_branch=args.main_branch,
+        )
         json_path, md_path = write_report(report, args.output_dir)
     except (GitHubApiError, OSError, ValueError) as exc:
         print(f"Buddy PR triage failed closed: {redact_label(exc, 500)}", file=sys.stderr)
