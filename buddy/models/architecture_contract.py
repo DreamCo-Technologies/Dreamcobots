@@ -62,16 +62,35 @@ def inspect_decision(path: Path = DEFAULT_DECISION) -> dict[str, Any]:
 def require_resolved_architecture(path: Path = DEFAULT_DECISION) -> dict[str, Any]:
     report = inspect_decision(path)
     decision = report["decision"]
-    if decision.get("status") != "RESOLVED" or decision.get("training_execution_allowed") is not True:
-        counts = ", ".join(f"{x['id']}={x['derived_parameter_count']:,}" for x in report["evaluated_alternatives"])
+    if decision.get("status") not in {
+        "RESOLVED",
+        "OWNER_APPROVED_CANONICAL_MASTERBOT_ARCHITECTURE",
+    }:
+        counts = ", ".join(
+            f"{item['id']}={item['derived_parameter_count']:,}"
+            for item in report["evaluated_alternatives"]
+        )
         raise PermissionError(
             "model architecture decision is unresolved; optimizer execution is blocked. "
-            f"Conflicting formula counts: {counts}. Owner resolution is required."
+            f"Formula counts: {counts}. Owner resolution is required."
         )
+
     resolution = decision.get("resolution") or {}
     architecture = resolution.get("architecture") or {}
-    target = resolution.get("parameter_count_target")
-    measured_formula = count_parameters(architecture)
-    if isinstance(target, bool) or not isinstance(target, int) or target != measured_formula:
-        raise PermissionError("resolved architecture parameter target must equal its independently calculated formula count")
-    return {"architecture": architecture, "parameter_count": measured_formula}
+    target = resolution.get(
+        "parameter_count_target", resolution.get("derived_parameter_count")
+    )
+    formula_count = count_parameters(architecture)
+    if isinstance(target, bool) or not isinstance(target, int) or target != formula_count:
+        raise PermissionError(
+            "approved architecture parameter target must equal its independently calculated formula count"
+        )
+    if (
+        decision.get("training_execution_allowed") is not True
+        or resolution.get("training_authorized") is False
+    ):
+        raise PermissionError(
+            "architecture is owner-approved, but optimizer execution is blocked "
+            "until separate per-model training authorization is recorded"
+        )
+    return {"architecture": architecture, "parameter_count": formula_count}
