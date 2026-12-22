@@ -2,7 +2,11 @@ from __future__ import annotations
 
 import unittest
 
-from tools.run_system_speed_accuracy_benchmarks import artifact_diagnostics, summarize_failures
+from tools.run_system_speed_accuracy_benchmarks import (
+    artifact_diagnostics,
+    summarize_failure_diagnostics,
+    summarize_failures,
+)
 
 
 class SystemSpeedAccuracyFailureSummaryTests(unittest.TestCase):
@@ -55,13 +59,31 @@ ERROR: test_revocation (tests.test_persona.PersonaTests)
             ],
         )
 
+    def test_failure_diagnostics_capture_assertions_and_redact_secrets(self) -> None:
+        output = """not ok 1 - governed route
+  error: Expected token=ghp_sensitive_value to be redacted
+  expected: AKIA1234567890ABCDEF
+  actual: private response body
+"""
+        diagnostics = summarize_failure_diagnostics(output, "")
+        self.assertEqual(len(diagnostics), 3)
+        self.assertTrue(all("[REDACTED]" in item for item in diagnostics))
+        self.assertNotIn("ghp_sensitive_value", " ".join(diagnostics))
+        self.assertNotIn("AKIA1234567890ABCDEF", " ".join(diagnostics))
+
     def test_artifact_diagnostics_never_persist_raw_command_output(self) -> None:
         diagnostics = artifact_diagnostics({
             "stdout_tail": "private response body",
             "stderr_tail": "traceback with sensitive context",
             "failure_summary": ["test_expected_failure"],
         })
-        self.assertEqual(diagnostics, {"failure_summary": ["test_expected_failure"]})
+        self.assertEqual(
+            diagnostics,
+            {
+                "failure_summary": ["test_expected_failure"],
+                "failure_diagnostics": [],
+            },
+        )
         self.assertNotIn("stdout_tail", diagnostics)
         self.assertNotIn("stderr_tail", diagnostics)
 
