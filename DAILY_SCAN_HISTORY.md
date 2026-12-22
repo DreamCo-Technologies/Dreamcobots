@@ -36,3 +36,17 @@ Successful scheduled/manual runs on `main` append a provenance-bound summary to 
 - Branch inventory: full pagination-complete branch graph and unique-commit disposition remain unverified.
 - Last-30-chat reconciliation: grouped workstreams are recorded, but an individual transcript-to-requirement map remains incomplete.
 - This checkpoint is inventory evidence only. It must not increment the daily scan passed count or mark any finding FIXED.
+
+## Live repository checkpoint — 2026-12-22 UTC (refresh; not a completed daily scan)
+
+- Open PR inventory refreshed: 89.
+- Main/base SHA observed: `2e9af65074a015dcd3c126606437e98aff269dd1`.
+- Repair PR exact-head check snapshots:
+  - #20116 `9ce373ea2152f1c4e20581f9defc88724da98550`: 34 queued, 5 skipped, 1 success.
+  - #20121 `8340a270ed53cddf8a9a6868c33b8ec18eb004ce`: 21 queued, 3 skipped, 1 success, 1 neutral.
+  - #20125 `03ec13ad1519619475122aedb417a922c69890ff`: 35 queued, 2 in progress, 3 skipped.
+  - #20126 `4462a3641aa8a50bb6ad1db77629e8af3c9e9d5f`: 23 queued, 3 skipped.
+  - #20127 `33043fea831c129f00d0beea1248712c70131dad`: 25 queued, 4 skipped.
+- No merge-qualified PR was established in this refresh. Queued, in-progress, skipped and neutral checks are not passing required checks.
+- Additional first-batch failures were reproduced in #20054, #20113 and #20120. Shared causes and exact log evidence are appended to `SCAN_REGRESSION_TRACKER.md`; baseline repairs are in #20125 and require a fresh exact-head rerun.
+- This is a point-in-time PR/check inventory, not a completed scan run. It does not increment daily passed counts or close findings.
