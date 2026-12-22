@@ -51,40 +51,29 @@ def summarize_failures(stdout: str, stderr: str, *, limit: int = 40) -> list[str
 def summarize_failure_diagnostics(
     stdout: str, stderr: str, *, limit: int = 40
 ) -> list[str]:
-    """Capture bounded assertion diagnostics while redacting credentials and opaque values."""
+    """Persist only safe failure metadata; never copy expected/actual values or response bodies."""
     import re
 
-    markers = (
-        re.compile(r"^\s*(?:error|expected|actual|failuretype|code|location):\s*(.+)$", re.IGNORECASE),
-        re.compile(r"^\s*(?:AssertionError|TypeError|SyntaxError|ReferenceError|RangeError)(?::\s*(.*))?$"),
-    )
-    credential_patterns = (
-        r"\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9_-]{8,}\b",
-        r"\bgh[pousr]_[A-Za-z0-9]{8,}\b",
-        r"\bAIza[0-9A-Za-z_-]{20,}\b",
-        r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b",
-        r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b",
-        r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----",
-        r"(?i)\b(?:api[_-]?key|password|token|secret)\s*[:=]\s*[^,\s]+",
-        r"\b[A-Za-z0-9_+/=-]{32,}\b",
+    patterns = (
+        ("failureType", re.compile(r"^\s*failureType:\s*([A-Za-z0-9_]+)", re.IGNORECASE)),
+        ("code", re.compile(r"^\s*code:\s*([A-Z0-9_]+)")),
+        ("location", re.compile(r"^\s*location:\s*([A-Za-z0-9_./:-]+)")),
+        ("exception", re.compile(r"^\s*(AssertionError|TypeError|SyntaxError|ReferenceError|RangeError)\b")),
     )
     found: list[str] = []
     for line in f"{stdout}\n{stderr}".splitlines():
-        for pattern in markers:
+        for label, pattern in patterns:
             match = pattern.match(line)
             if not match:
                 continue
-            detail = (match.group(1) or line.strip()).strip()
-            for credential_pattern in credential_patterns:
-                detail = re.sub(credential_pattern, "[REDACTED]", detail)
-            detail = re.sub(r"\s+", " ", detail)[:240]
-            if detail and detail not in found:
-                found.append(detail)
+            value = match.group(1).strip()
+            item = f"{label}: {value}"
+            if item not in found:
+                found.append(item)
             break
         if len(found) >= limit:
             break
     return found
-
 
 
 def artifact_diagnostics(result: dict) -> dict:
