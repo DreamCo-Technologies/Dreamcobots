@@ -147,6 +147,3 @@ class PolicyGate:
             findings=["similarity_threshold_passed"],
             reason=f"Token Jaccard {score:.3f}; legal review remains required.",
         )
-
-
-# buddy-format-scope: included in the shared reverse-engineering formatter repair.
