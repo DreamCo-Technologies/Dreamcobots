@@ -1,4 +1,7 @@
 import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
 
 from buddy.games import (
     FortniteIslandMetricsAdapter,
@@ -74,6 +77,28 @@ class FortniteAdapterTests(unittest.TestCase):
     def test_rejects_non_object_metrics(self):
         with self.assertRaises(TypeError):
             self.adapter.validate_observation({"metrics": []})
+
+
+class GameCompanionPageTests(unittest.TestCase):
+    def test_buddy_explore_menu_links_to_game_companion(self):
+        buddy_page = (ROOT / "website" / "buddy.html").read_text(encoding="utf-8")
+        companion_page = ROOT / "website" / "game-companion.html"
+        self.assertTrue(companion_page.is_file())
+        self.assertIn('href="game-companion.html"', buddy_page)
+
+    def test_game_companion_is_in_sitemap(self):
+        sitemap = (ROOT / "website" / "sitemap.xml").read_text(encoding="utf-8")
+        self.assertIn(
+            "https://dreamco-technologies.github.io/Dreamcobots/game-companion.html",
+            sitemap,
+        )
+
+    def test_companion_uses_local_session_storage_without_claiming_console_install(self):
+        page = (ROOT / "website" / "game-companion.html").read_text(encoding="utf-8")
+        self.assertIn("localStorage", page)
+        self.assertIn("second-screen", page.lower())
+        self.assertNotIn("install on xbox", page.lower())
+
 
 
 if __name__ == "__main__":
