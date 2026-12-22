@@ -53,20 +53,30 @@ def main():
     if args.execute and args.confirm_repository!=repository:
         parser.error("--execute requires --confirm-repository exactly equal to "+repository)
     with open(args.audit_json,encoding="utf-8") as stream: audit=json.load(stream)
-    if audit.get("repository")!=repository or not audit.get("completed_full_cycle") or audit.get("pending_count")!=0:
-        parser.error("Audit must be complete, error-free, and for this exact repository")
+    if (
+        audit.get("schema_version") != "1.1"
+        or audit.get("repository") != repository
+        or not audit.get("inventory_complete")
+        or not audit.get("completed_full_cycle")
+        or audit.get("pending_count") != 0
+        or not isinstance(audit.get("default_branch_sha"), str)
+        or len(audit["default_branch_sha"]) != 40
+        or not isinstance(audit.get("branch_heads"), dict)
+    ):
+        parser.error("A complete schema 1.1 exact-SHA branch audit for this repository is required")
     owner,name=repository.split("/",1)
     base=f"https://api.github.com/repos/{owner}/{name}"
     heads=open_pr_heads(base,token)
+    protected = set(PROTECTED)
+    protected.add(audit.get("default_branch", "main"))
     candidates=[]
     for item in audit.get("results",{}).values():
         branch=item.get("name","")
         if item.get("status")!="BEHIND_ONLY_NO_UNIQUE_COMMITS": continue
         if item.get("ahead_by")!=0 or item.get("behind_by",0)<args.min_behind: continue
-        if branch in PROTECTED or branch.startswith(PREFIXES) or branch in heads: continue
+        if branch in protected or branch.startswith(PREFIXES) or branch in heads: continue
         candidates.append(item)
     print(f"[{'EXECUTE' if args.execute else 'DRY-RUN'}] {len(candidates)} candidates; processing {min(len(candidates),args.limit)}")
-    PROTECTED.add(audit.get("default_branch","main"))
     for item in candidates[:args.limit]:
         branch=item["name"]
         encoded=urllib.parse.quote(branch,safe="/")
