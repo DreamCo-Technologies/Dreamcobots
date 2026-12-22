@@ -93,6 +93,7 @@ class BuddyBranchRecoveryExecutorTests(unittest.TestCase):
                 self.assertEqual(report["status"], "READY_FOR_CI")
                 self.assertTrue(report["rebase_performed"])
                 self.assertEqual(report["source_sha"], source_sha)
+                self.assertEqual(report["main_branch"], "main")
                 self.assertEqual(
                     self._run("rev-parse", "refs/remotes/origin/feature/unique", cwd=work),
                     source_sha,
