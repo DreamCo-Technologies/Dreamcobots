@@ -280,7 +280,6 @@ test("frontier routes require both a positive cost ceiling and per-request appro
   }, { OPENAI_API_KEY: "configured-for-test" }, OWNER);
   assert.ok(unknownPrice.candidates.every((candidate) => candidate.costEvidenceStatus === "exact_price_evidence_required"));
   assert.ok(unknownPrice.candidates.every((candidate) => candidate.qualityGateStatus === "signed_benchmark_evidence_required"));
-  assert.ok(unknownPrice.candidates.every((candidate) => candidate.costEvidenceStatus === "exact_price_evidence_required"));
   assert.equal(unknownPrice.providerCallExecuted, false);
 });
 
@@ -295,6 +294,5 @@ test("default quality floor blocks execution without signed task-specific benchm
   }, { OPENAI_API_KEY: "configured-for-test" }, OWNER);
   assert.ok(result.candidates.length > 0);
   assert.ok(result.candidates.every((candidate) => candidate.qualityGateStatus === "signed_benchmark_evidence_required"));
-  assert.equal(result.providerCallExecuted, false);
   assert.equal(result.providerCallExecuted, false);
 });
