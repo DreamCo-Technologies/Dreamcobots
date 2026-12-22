@@ -60,6 +60,7 @@ def validate_git_inventory(git_inventory, repository, audit):
         or git_inventory.get("repository") != repository
         or git_inventory.get("main_branch") != audit.get("default_branch")
         or git_inventory.get("main_sha") != audit.get("default_branch_sha")
+        or git_inventory.get("inventory_complete") is not True
     ):
         raise ValueError("Git-native inventory must be complete and match the exact repository, default branch, and pinned main SHA")
     branches = git_inventory.get("branches")
@@ -79,6 +80,8 @@ def validate_git_inventory(git_inventory, repository, audit):
             raise ValueError(f"Git-native inventory lacks an exact head SHA for {name!r}")
         if row.get("main_sha") != audit.get("default_branch_sha"):
             raise ValueError(f"Git-native branch {name!r} was measured against a different main SHA")
+        if row.get("status") == "INSPECTION_INCOMPLETE":
+            raise ValueError(f"Git-native inventory contains incomplete branch inspection for {name!r}")
         rows[name] = row
     return rows
 
@@ -256,6 +259,10 @@ def main():
         final=request("GET",base+"/git/ref/heads/"+encoded,token)
         if not final or final.get("object",{}).get("sha")!=expected:
             print("    SKIP: branch changed before delete"); continue
+        final_deployments = request("GET", base+"/deployments?ref="+encoded+"&per_page=1", token)
+        if not isinstance(final_deployments, list) or final_deployments:
+            print("    SKIP: deployment reference appeared or could not be verified before deletion")
+            continue
         try:
             delete_branch_with_lease(repository, branch, expected, token)
         except (RuntimeError, OSError, subprocess.TimeoutExpired) as exc:
