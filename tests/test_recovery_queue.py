@@ -58,6 +58,7 @@ class RecoveryQueueTests(unittest.TestCase):
         queue = build_queue(snapshot)
         self.assertEqual(queue["summary"]["ci_failure_occurrences_in_window"], 2)
         self.assertEqual(queue["summary"]["canonical_open_ci_incidents"], 1)
+        self.assertEqual(queue["summary"]["ci_root_cause_status"], "LINKED_TO_CANONICAL_INCIDENT")
         self.assertEqual(queue["summary"]["task_count"], 1)
         self.assertEqual([task["source"]["issue_number"] for task in queue["tasks"]], [20])
         self.assertTrue(queue["safety"]["workflow_run_occurrences_are_not_separate_incidents"])
@@ -72,6 +73,7 @@ class RecoveryQueueTests(unittest.TestCase):
             "open_pull_requests": [],
         })
         rendered = render_markdown(queue)
+        self.assertEqual(queue["summary"]["ci_root_cause_status"], "NEEDS_ROOT_CAUSE")
         self.assertIn("NEEDS_ROOT_CAUSE", str(queue))
         self.assertIn("triage artifact", rendered)
         self.assertIn("CI occurrences in window: 1", rendered)
