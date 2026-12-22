@@ -5,7 +5,9 @@ from pathlib import Path
 class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
     def test_evidence_producers_run_before_production_verification(self):
         root = Path(__file__).resolve().parents[1]
-        workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
+        workflow = (
+            root / ".github/workflows/full-system-certification.yml"
+        ).read_text(encoding="utf-8")
         steps = [
             "Re-verify fleet E2E and inherit canonical sandbox evidence",
             "Run speed and accuracy benchmarks",
@@ -27,12 +29,20 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
     def test_fleet_e2e_generator_precedes_read_only_fleet_check(self):
         root = Path(__file__).resolve().parents[1]
         workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
-        generator_step = workflow.index("- name: Regenerate canonical fleet end-to-end evidence")
-        fleet_check_step = workflow.index("- name: Re-verify fleet E2E and inherit canonical sandbox evidence")
+        generator_step = workflow.index(
+            "- name: Regenerate canonical fleet end-to-end evidence"
+        )
+        fleet_check_step = workflow.index(
+            "- name: Re-verify fleet E2E and inherit canonical sandbox evidence"
+        )
         production_step = workflow.index("- name: Run full production verification")
         generator_block = workflow[generator_step:fleet_check_step]
-        fleet_check_command = workflow.index("npm run buddy:fleet:e2e", fleet_check_step)
-        self.assertIn("run: node --import tsx tools/run_bot_fleet_e2e.ts", generator_block)
+        fleet_check_command = workflow.index(
+            "npm run buddy:fleet:e2e", fleet_check_step
+        )
+        self.assertIn(
+            "run: node --import tsx tools/run_bot_fleet_e2e.ts", generator_block
+        )
         self.assertLess(generator_step, fleet_check_step)
         self.assertLess(fleet_check_command, production_step)
 
@@ -45,26 +55,46 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
         build_block = workflow[build:enforce]
         enforce_block = workflow[enforce:summary]
         self.assertIn("if: always()", build_block)
-        self.assertIn("continue-on-error: ${{ github.event_name == 'pull_request' }}", build_block)
+        self.assertIn(
+            "continue-on-error: ${{ github.event_name == 'pull_request' }}",
+            build_block,
+        )
         self.assertIn('receipt.get("status") == "certified"', enforce_block)
-        self.assertIn('receipt.get("all_declared_runtime_connections_verified") is True', enforce_block)
-        self.assertIn('receipt.get("fully_operational_and_connected_claim_allowed") is True', enforce_block)
+        self.assertIn(
+            'receipt.get("all_declared_runtime_connections_verified") is True',
+            enforce_block,
+        )
+        self.assertIn(
+            'receipt.get("fully_operational_and_connected_claim_allowed") is True',
+            enforce_block,
+        )
         self.assertLess(build, enforce)
         self.assertLess(enforce, summary)
 
     def test_model_foundry_policy_tests_install_pyyaml(self):
         root = Path(__file__).resolve().parents[1]
         workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
-        install = workflow.split("- name: Clean locked dependency install", 1)[1].split("- name: Refresh generated verification contracts", 1)[0]
-        self.assertIn("pip install --disable-pip-version-check -r requirements/ci-model-foundry.txt", install)
-        requirements = (root / "requirements/ci-model-foundry.txt").read_text(encoding="utf-8")
+        install = workflow.split("- name: Clean locked dependency install", 1)[1].split(
+            "- name: Refresh generated verification contracts", 1
+        )[0]
+        self.assertIn(
+            "pip install --disable-pip-version-check -r requirements/ci-model-foundry.txt",
+            install,
+        )
+        requirements = (
+            root / "requirements/ci-model-foundry.txt"
+        ).read_text(encoding="utf-8")
         self.assertIn("PyYAML==6.0.4", requirements)
     def test_fleet_catalog_is_refreshed_after_legacy_recovery(self):
         root = Path(__file__).resolve().parents[1]
         workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
         recovery = workflow.index("- name: Recover and unify legacy bot system")
-        refresh = workflow.index("- name: Refresh fleet catalog after legacy bot recovery")
-        fleet_e2e = workflow.index("- name: Regenerate canonical fleet end-to-end evidence")
+        refresh = workflow.index(
+            "- name: Refresh fleet catalog after legacy bot recovery"
+        )
+        fleet_e2e = workflow.index(
+            "- name: Regenerate canonical fleet end-to-end evidence"
+        )
         production = workflow.index("- name: Run full production verification")
         block = workflow[refresh:fleet_e2e]
         self.assertIn("node --import tsx tools/generate_bot_fleet_catalog.ts", block)
@@ -76,7 +106,9 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
     def test_change_impact_policy_changes_trigger_full_certification(self):
         root = Path(__file__).resolve().parents[1]
         workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
-        pull_request_paths = workflow.split("  pull_request:", 1)[1].split("  workflow_dispatch:", 1)[0]
+        pull_request_paths = workflow.split("  pull_request:", 1)[1].split(
+            "  workflow_dispatch:", 1
+        )[0]
         push_paths = workflow.split("  push:", 1)[1].split("\npermissions:", 1)[0]
         required = (
             "config/change-impact-test-policy.json",
@@ -94,10 +126,15 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
         block = workflow[bootstrap:smoke]
         self.assertIn("npm run db:push", block)
         self.assertIn("POSTGRES_DB: dreamco_ci", workflow)
-        self.assertIn("DATABASE_URL: postgresql://dreamco_ci:dreamco_ci_only@localhost:5432/dreamco_ci", workflow)
+        self.assertIn(
+            "DATABASE_URL: postgresql://dreamco_ci:dreamco_ci_only@localhost:5432/dreamco_ci",
+            workflow,
+        )
         self.assertLess(bootstrap, smoke)
 
-    def test_model_policy_benchmarks_and_trusted_code_changes_trigger_full_certification(self):
+    def test_model_policy_benchmarks_and_trusted_code_changes_trigger_full_certification(
+        self,
+    ):
         root = Path(__file__).resolve().parents[1]
         workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
         pull_request_paths = workflow.split("  pull_request:", 1)[1].split("  workflow_dispatch:", 1)[0]
