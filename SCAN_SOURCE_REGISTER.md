@@ -16,7 +16,7 @@ Every source must have a unique source ID, owner, scope, access mode, freshness 
 | SRC-TRAINING | Signed training/checkpoint/eval receipts | Actual training events and results | Other model targets | Per target/run |
 | SRC-DEPLOYMENT | Deployment platform and smoke tests | Specific deployed revision | Other environments | Every deployment |
 | SRC-OPS | Monitoring, backup, restore, incident systems | Operational evidence | Untested recovery paths | Scheduled exercises |
-| SRC-DOCS | Requirements, ADRs, runbooks | Declared intent and contracts | Implementation | Every change |
+| SRC-DOCS | Requirements, ADRs, runbooks | Declared intent and contracts | Implementation | Every change |\n| SRC-READINESS-LEDGER | `buddy/production-readiness-ledger` | Append-only run history, exact source SHA, artifact digests, coverage and completeness summaries | Passing tests or production readiness | Every successful scheduled/manual mainline scan |
 
 ## Evidence provenance
 
