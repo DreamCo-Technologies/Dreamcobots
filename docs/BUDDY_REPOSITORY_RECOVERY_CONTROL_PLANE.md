@@ -17,7 +17,7 @@ The report exposes repository counts, open PR counts, branch counts, workflow-ru
 5. Merge: only after required checks pass, required reviews are approved, branch protection permits merge, mergeability is confirmed, and expected head SHA still matches. Human approval remains required for protected/high-impact changes.
 
 ## Buddy and Google/GitHub Actions
-GitHub Actions can schedule the inventory and publish the JSON snapshot as a build artifact or Pages data file. Buddy consumes the same versioned contract for failure clustering, repair queues, regression history, and owner approval requests. Google integrations may provide read-only notification intake, but GitHub's exact PR head SHA, check runs, reviews, and merge result remain authoritative.
+GitHub Actions can schedule the inventory and publish the JSON snapshot as a build artifact or Pages data file. Configure the `BUDDY_RECOVERY_TOKEN` repository secret with read access to all three repositories when any are private; the workflow falls back to its repository-scoped `GITHUB_TOKEN` for public/same-repository access. A missing cross-repository permission is reported as a coverage error, never as zero or success. Buddy consumes the same versioned contract for failure clustering, repair queues, regression history, and owner approval requests. Google integrations may provide read-only notification intake, but GitHub's exact PR head SHA, check runs, reviews, and merge result remain authoritative.
 
 ## Safety boundaries
 - Never infer model training from plans, configs, or workflow success.
