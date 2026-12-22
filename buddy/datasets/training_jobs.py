@@ -108,7 +108,7 @@ def create_training_job(dataset_hub: DatasetHub, dataset_id: str, masterbot_id: 
         "model_license_url": model_license_url, "model_license_status": model_license_status,
         "model_license_evidence": model_license_evidence, "compute_approval_id": compute_approval_id,
         "training_method": training_method, "training_config": {"max_steps": int(max_steps),
-            "target_parameter_count": 45038208, "train_all_parameters": True,
+            "target_parameter_count": 54342144, "train_all_parameters": True,
             "adapter_only": False,
             "per_device_train_batch_size": 1, "gradient_accumulation_steps": 4,
             "learning_rate": 0.0002, "max_seq_length": 512, "seed": 42,
