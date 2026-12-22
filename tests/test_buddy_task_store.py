@@ -10,7 +10,7 @@ from buddy.capabilities.task_store import TaskStore, credential_classes
 def _synthetic_private_key() -> str:
     begin = "-" * 5 + "BEGIN " + "RSA " + "PRIVATE KEY" + "-" * 5
     end = "-" * 5 + "END " + "RSA " + "PRIVATE KEY" + "-" * 5
-    return f"{begin}\\n{'A' * 32}\\n{end}"
+    return f"{begin}\n{'A' * 32}\n{end}"
 
 class TaskStoreTests(unittest.TestCase):
     def setUp(self):
