@@ -10,10 +10,25 @@ import sys
 from pathlib import Path
 from typing import Any
 
+def run_git(args: list[str], timeout: int) -> subprocess.CompletedProcess[str]:
+    try:
+        return subprocess.run(
+            ["git", *args],
+            text=True,
+            capture_output=True,
+            check=False,
+            timeout=timeout,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise RuntimeError(f"git command could not complete: {exc}") from exc
+
+
 def git(*args: str, check: bool = True) -> str:
-    result = subprocess.run(["git", *args], text=True, capture_output=True, check=False, timeout=240)
+    result = run_git(list(args), timeout=240)
     if check and result.returncode:
-        raise RuntimeError((result.stderr or result.stdout or "git command failed").strip()[:700])
+        raise RuntimeError(
+            (result.stderr or result.stdout or "git command failed").strip()[:700]
+        )
     return result.stdout.strip()
 
 def validate_source_branch(value: str) -> str:
@@ -27,13 +42,7 @@ def recovery_branch_name(source_branch: str, source_sha: str) -> str:
     return f"buddy/recovery/{slug}-{source_sha[:10]}"
 
 def find_merge_base(main_sha: str, source_sha: str) -> str | None:
-    result = subprocess.run(
-        ["git", "merge-base", main_sha, source_sha],
-        text=True,
-        capture_output=True,
-        check=False,
-        timeout=180,
-    )
+    result = run_git(["merge-base", main_sha, source_sha], timeout=180)
     if result.returncode == 1:
         return None
     if result.returncode != 0:
