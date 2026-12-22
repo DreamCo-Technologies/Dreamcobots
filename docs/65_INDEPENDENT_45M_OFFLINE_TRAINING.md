@@ -1,11 +1,11 @@
 # 65 Independent DreamCo 45M MasterBot Models
 
-> **SUPERSEDED ARCHITECTURE PROPOSAL — NOT CANONICAL OR PRODUCTION-TRAINABLE.** The registered parameter target remains 45,038,208, but the user-specified canonical MasterBot topology (vocabulary 32,000; hidden size 512; 12 layers; 8 heads; FFN 1,376) evaluates to 54,342,144 under the same formula. The 9,303,936 mismatch is unresolved. `config/model-architecture-decision.json` is authoritative and optimizer execution remains blocked. The legacy 512/384/19/1536/512 APR-020 shape is a test fixture only. Do not use the old topology in this document as a production training recipe.
+> **HISTORICAL 45M PROPOSAL — SUPERSEDED BY APR-021.** The owner-approved canonical topology for the 65 independent MasterBots is 54,342,144 parameters (vocabulary 32,000; hidden size 512; 12 layers; 8 heads; FFN 1,376). The 55 domain models remain separate at 45,038,208 parameters and their architecture is not yet approved. No model is trained, runtime parameter counts are not measured, and optimizer execution remains blocked. The old 45M MasterBot topology is retained only as a legacy test fixture. See `docs/architecture/CANONICAL_MASTERBOT_54342144.md` and `config/model-architecture-decision.json`.
 
 
 ## Target
 
-The canonical `config/masterbot-65-registry.json` is the source of truth. The generator creates exactly one uniquely identified scratch-model recipe for each of its 65 MasterBot IDs. Every recipe targets a full, independently initialized 45-million-parameter decoder-only model. Shared training code is allowed; shared trainable model weights are not.
+The canonical `config/masterbot-65-registry.json` is the source of truth. The generator creates exactly one uniquely identified scratch-model recipe for each of its 65 MasterBot IDs. Every MasterBot recipe targets a full, independently initialized 54,342,144-parameter decoder-only model. The separate 55-domain fleet remains at 45,038,208 parameters pending its own architecture approval. Shared training code is allowed; shared trainable model weights are not.
 
 The generated recipes use the v2 contract, which routes scratch training to the native local PyTorch worker and rejects legacy v1 scratch recipes. Each model has its own MasterBot ID, model ID, domain/collaborator mapping where applicable, tokenizer destination, explicit division scope within the signed authorization manifest, artifact directory, seed, and checkpoint identity.
 
