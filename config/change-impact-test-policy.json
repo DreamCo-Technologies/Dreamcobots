@@ -187,6 +187,24 @@
   "focused_test_mappings": [
     {
       "sources": [
+        "reverse_engineer/parsers/api.py",
+        "reverse_engineer/clean_room_gen/generator.py",
+        "reverse_engineer/intake/router.py",
+        "reverse_engineer/parsers/code.py",
+        "reverse_engineer/parsers/data.py",
+        "reverse_engineer/parsers/treesitter.py",
+        "reverse_engineer/policy_gate.py",
+        "reverse_engineer/service.py",
+        "reverse_engineer/spec_builder/builder.py",
+        "scripts/re_inspect.py"
+      ],
+      "tests": [
+        "tests/test_reverse_engineer.py"
+      ],
+      "reason": "Reverse-engineering intake, parser, policy, blueprint, clean-room generator, and non-executing inspection evidence contracts."
+    },
+    {
+      "sources": [
         "buddy/bootcamp/professional_training.py",
         "tools/generate_professional_bootcamp.py",
         "website/professional-bootcamp.js"
@@ -1037,6 +1055,45 @@
         "tests/test_120_target_training_recipes.py"
       ],
       "reason": "Native scratch execution must accept only the validated full-weight 45M recipe contract and division-owned tokenizer without shared trainable weights."
+    },
+    {
+      "sources": [
+        ".github/workflows/dreamco-pr-review-issue-gate.yml"
+      ],
+      "tests": [
+        "tests/test_pr_review_issue_gate_workflow.py"
+      ],
+      "reason": "PR audit reporting may degrade when GitHub comment APIs are unavailable, but the audit result must remain fail-closed; workflow contract tests verify both behaviors."
+    },
+    {
+      "sources": [
+        ".github/workflows/buddy-complaint-api-tests.yml",
+        "tests/test_buddy_complaint_repair_workflow.py"
+      ],
+      "tests": [
+        "tests/test_buddy_complaint_repair_workflow.py",
+        "tests/test_buddy_portfolio_repair_intake.py"
+      ],
+      "reason": "Complaint API workflow dependency and trigger-boundary regression coverage"
+    },
+    {
+      "sources": [
+        "buddy/bootcamp/source_adapters.py",
+        "buddy/models/native_provider_runtime.py",
+        "buddy/opportunities/__init__.py",
+        "buddy/opportunities/catalog.py",
+        "buddy/opportunities/feeds.py",
+        "buddy/opportunities/sources.py",
+        "tools/buddy_opportunity_catalog.py"
+      ],
+      "tests": [
+        "tests/test_bootcamp_source_adapters.py",
+        "tests/test_google_search_adapter_hardening.py",
+        "tests/test_buddy_native_provider_runtime.py",
+        "tests/test_buddy_opportunity_catalog.py",
+        "tests/test_buddy_opportunity_feeds.py"
+      ],
+      "reason": "Buddy opportunity network, authorized source adapters and bounded native provider response contracts"
     }
   ],
   "evidence_rules": {
