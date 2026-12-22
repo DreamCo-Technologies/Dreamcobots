@@ -57,8 +57,11 @@ def test_triage_workflow_uses_unique_latest_head_concurrency():
 def test_triage_workflow_is_read_only_and_checks_out_trusted_main():
     source = WORKFLOW.read_text(encoding="utf-8")
     for permission in (
-        "contents: read", "pull-requests: read", "checks: read",
-        "statuses: read", "actions: read",
+        "contents: read",
+        "pull-requests: read",
+        "checks: read",
+        "statuses: read",
+        "actions: read",
     ):
         assert permission in source
     assert "contents: write" not in source

@@ -32,7 +32,9 @@ def test_write_operations_are_limited_to_same_repository_prs():
         "      - name: Update PR audit comment and deduplicated remediation issue", 1
     )[1]
     step = step.split("      - name: Enforce fail-closed result", 1)[0]
-    assert "if: github.event.pull_request.head.repo.full_name == github.repository" in step
+    assert (
+        "if: github.event.pull_request.head.repo.full_name == github.repository" in step
+    )
 
 
 def test_all_external_actions_are_pinned_to_full_commit_shas():
@@ -58,9 +60,9 @@ def test_reporting_sync_failure_is_visible_without_weakening_audit_gate():
     report_step = text.split(
         "      - name: Update PR audit comment and deduplicated remediation issue", 1
     )[1].split("      - name: Summarize PR audit result", 1)[0]
-    summary_step = text.split(
-        "      - name: Summarize PR audit result", 1
-    )[1].split("      - name: Enforce fail-closed result", 1)[0]
+    summary_step = text.split("      - name: Summarize PR audit result", 1)[1].split(
+        "      - name: Enforce fail-closed result", 1
+    )[0]
     assert "id: report_sync" in report_step
     assert "continue-on-error: true" in report_step
     assert "REPORT_SYNC_OUTCOME: ${{ steps.report_sync.outcome }}" in summary_step

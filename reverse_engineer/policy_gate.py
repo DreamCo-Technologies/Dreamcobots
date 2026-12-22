@@ -13,14 +13,10 @@ SECRET = [
     re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
     re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"),
     re.compile(r"\bAKIA[A-Z0-9]{16}\b"),
-    re.compile(
-        r"""(?i)aws_secret_access_key\s*[:=]\s*['"]?[^\s,'"};]+"""
-    ),
+    re.compile(r"""(?i)aws_secret_access_key\s*[:=]\s*['"]?[^\s,'"};]+"""),
 ]
 PII = [
-    re.compile(
-        r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE
-    ),
+    re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE),
     re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
     re.compile(r"(?<!\d)(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?!\d)"),
 ]
@@ -68,9 +64,10 @@ class PolicyGate:
                 findings=["target_not_allowed"],
                 reason="Target category is not permitted.",
             )
-        if permission.get("bypass_requested") is True or permission.get(
-            "behind_login_without_authorization"
-        ) is True:
+        if (
+            permission.get("bypass_requested") is True
+            or permission.get("behind_login_without_authorization") is True
+        ):
             return PolicyResult(
                 False,
                 findings=["prohibited_access"],
@@ -149,9 +146,7 @@ class PolicyGate:
     def similarity_audit(
         source: str, generated: str, max_jaccard: float = 0.25
     ) -> PolicyResult:
-        tokens = lambda value: set(
-            re.findall(r"[A-Za-z_][A-Za-z0-9_]*|\d+", value)
-        )
+        tokens = lambda value: set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*|\d+", value))
         source_tokens = tokens(source)
         generated_tokens = tokens(generated)
         score = len(source_tokens & generated_tokens) / max(
