@@ -1,13 +1,18 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from tools.buddy_branch_recovery import (
     build_report,
     classify_branch,
+    find_merge_base,
+    inspect_branch,
+    list_remote_branches,
     render_markdown,
     write_report,
 )
@@ -33,6 +38,38 @@ class BranchRecoveryTests(unittest.TestCase):
         self.assertEqual(classify_branch(None, 4), (
             "INSPECTION_INCOMPLETE", "RETRY_INVENTORY"
         ))
+
+
+    def test_merge_base_distinguishes_no_common_ancestor_from_git_error(self):
+        no_base = subprocess.CompletedProcess(
+            ["git", "merge-base"], 1, stdout="", stderr=""
+        )
+        with patch("tools.buddy_branch_recovery.subprocess.run", return_value=no_base):
+            self.assertIsNone(find_merge_base("a" * 40, "b" * 40))
+
+        failure = subprocess.CompletedProcess(
+            ["git", "merge-base"], 128, stdout="", stderr="fatal: missing object"
+        )
+        with patch("tools.buddy_branch_recovery.subprocess.run", return_value=failure):
+            with self.assertRaisesRegex(Exception, "missing object"):
+                find_merge_base("a" * 40, "b" * 40)
+
+    def test_branch_inspection_does_not_mislabel_git_errors_as_unrelated_history(self):
+        with patch(
+            "tools.buddy_branch_recovery.find_merge_base",
+            side_effect=RuntimeError("object database unavailable"),
+        ):
+            row = inspect_branch("feature/broken", "a" * 40, "b" * 40)
+        self.assertEqual(row["status"], "INSPECTION_INCOMPLETE")
+        self.assertEqual(row["recommended_action"], "RETRY_INVENTORY")
+
+    def test_remote_branch_inventory_rejects_missing_exact_sha(self):
+        with patch(
+            "tools.buddy_branch_recovery.git",
+            return_value="origin/feature/broken\tshort",
+        ):
+            with self.assertRaisesRegex(Exception, "exact commit SHA"):
+                list_remote_branches()
 
     def test_report_binds_exact_shas_and_prohibits_mutations(self):
         rows = [
