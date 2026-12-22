@@ -19,3 +19,20 @@ Append one entry per daily run. Do not overwrite prior history. Exact SHA and co
 The first production-readiness registry CI run must create the first complete row and link all machine-readable artifacts. Do not mark this baseline as a successful scan.\n\n## Durable history
 
 Successful scheduled/manual runs on `main` append a provenance-bound summary to the dedicated `buddy/production-readiness-ledger` branch. Each entry records the exact source SHA, tracked-file coverage, GitHub collection completeness, branch-audit progress, recovery-queue summary, run URL, and SHA-256 digests of the machine-readable artifacts. The ledger does not promote readiness statuses. Failed or cancelled runs remain visible in GitHub Actions and must be triaged separately; they are not represented as successful daily entries.
+
+## Live repository checkpoint — 2026-12-22 UTC (not a completed daily scan)
+
+- Repository: `DreamCo-Technologies/Dreamcobots`
+- Observed main/base SHA: `2e9af65074a015dcd3c126606437e98aff269dd1`
+- Open PR inventory: 89 (first-pass inventory complete; deep review and remediation are not complete).
+- Active repair PRs rechecked:
+  - #20116 head `9ce373ea2152f1c4e20581f9defc88724da98550`: 25 queued, 1 success, 3 skipped.
+  - #20121 head `8340a270ed53cddf8a9a6868c33b8ec18eb004ce`: 21 queued, 1 success, 1 neutral, 3 skipped.
+  - #20125 head `866e126ab782b5ff8671a9e5a6f5bc98772e5aa2`: 2 queued.
+  - #20126 head `d87acf35bc4c54fec7516f6a598de9db24496922`: 63 queued, 1 success, 1 neutral, 6 skipped.
+  - #20127 latest head after catalog-reference and scan-family updates: `65e18874fa448bc5df93b63692ecf67d2ece1acf`; checks must be refreshed for this new head.
+- Merge state: no PR merged in this checkpoint. Queued checks are not passing checks.
+- Merge-safety state: branch-protection read returned 403 to the connected integration; the only surfaced repository ruleset (ID `19392992`) reports `enforcement=disabled`. Required-check enforcement remains unverified.
+- Branch inventory: full pagination-complete branch graph and unique-commit disposition remain unverified.
+- Last-30-chat reconciliation: grouped workstreams are recorded, but an individual transcript-to-requirement map remains incomplete.
+- This checkpoint is inventory evidence only. It must not increment the daily scan passed count or mark any finding FIXED.
