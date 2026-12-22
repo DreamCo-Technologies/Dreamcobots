@@ -61,9 +61,11 @@ class BranchRecoveryTests(unittest.TestCase):
         failure = subprocess.CompletedProcess(
             ["git", "merge-base"], 128, stdout="", stderr="fatal: missing object"
         )
-        with patch("tools.buddy_branch_recovery.subprocess.run", return_value=failure):
-            with self.assertRaisesRegex(GitCommandError, "missing object"):
-                find_merge_base("a" * 40, "b" * 40)
+        with (
+            patch("tools.buddy_branch_recovery.subprocess.run", return_value=failure),
+            self.assertRaisesRegex(GitCommandError, "missing object"),
+        ):
+            find_merge_base("a" * 40, "b" * 40)
 
     def test_branch_inspection_does_not_mislabel_git_errors_as_unrelated_history(self):
         with patch(
@@ -75,12 +77,14 @@ class BranchRecoveryTests(unittest.TestCase):
         self.assertEqual(row["recommended_action"], "RETRY_INVENTORY")
 
     def test_remote_branch_inventory_rejects_missing_exact_sha(self):
-        with patch(
-            "tools.buddy_branch_recovery.git",
-            return_value="origin/feature/broken\tshort",
+        with (
+            patch(
+                "tools.buddy_branch_recovery.git",
+                return_value="origin/feature/broken\tshort",
+            ),
+            self.assertRaisesRegex(GitCommandError, "exact commit SHA"),
         ):
-            with self.assertRaisesRegex(GitCommandError, "exact commit SHA"):
-                list_remote_branches()
+            list_remote_branches()
 
     def test_report_binds_exact_shas_and_prohibits_mutations(self):
         rows = [
