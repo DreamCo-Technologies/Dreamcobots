@@ -48,3 +48,5 @@ class PolicyGate:
         a,b=tokens(source),tokens(generated); score=len(a&b)/max(1,len(a|b))
         if score>max_jaccard:return PolicyResult(False,findings=["similarity_threshold_exceeded"],reason=f"Token Jaccard {score:.3f} exceeds {max_jaccard:.3f}.")
         return PolicyResult(True,findings=["similarity_threshold_passed"],reason=f"Token Jaccard {score:.3f}; legal review remains required.")
+
+# buddy-format-scope: included in the shared reverse-engineering formatter repair.

@@ -23,3 +23,5 @@ def build_blueprint(parsed,system_name,purpose=""):
     else:edges.append("Unsupported artifact type.")
     onet=[{"task_family":"software_requirements_analysis","onet_soc_code":None,"match_basis":"functional decomposition","actor":"AI_assisted_human_review","confidence":"low","human_required":True,"review_note":"Resolve exact identifiers against an authorized current O*NET dataset; no official code is asserted."}]
     return {"schema_version":"dreamco.reverse_engineering.blueprint.v1","artifact_type":typ,"language":facts.get("language"),"system_name":system_name,"purpose":purpose,"inputs":inputs,"outputs":outputs,"state_transitions":transitions,"business_rules":rules,"edge_cases":edges,"dependencies":deps,"onet_mapping":onet,"provenance":{"parser":"deterministic","facts_keys_sha256":hashlib.sha256(repr(sorted(facts.keys())).encode()).hexdigest(),"source_content_embedded":False},"clean_room_constraints":{"source_code_available_to_generator":False,"generator_input":"blueprint_only","no_security_bypass":True,"owner_review_required":True}}
+
+# buddy-format-scope: included in the shared reverse-engineering formatter repair.

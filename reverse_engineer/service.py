@@ -24,3 +24,5 @@ def analyze(filename,content,permission,system_name,purpose=""):
     blueprint["policy"]={"authorized":True,"redaction_findings":gate.findings,"source_content_persisted":False}
     blueprint["parser_warnings"]=parsed.get("warnings",[])
     return blueprint
+
+# buddy-format-scope: included in the shared reverse-engineering formatter repair.
