@@ -24,7 +24,7 @@ jobs:
           python-version: "3.12"
       - name: Collect read-only repository recovery metrics
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.BUDDY_RECOVERY_TOKEN || secrets.GITHUB_TOKEN }}
         run: python scripts/dreamco_recovery_metrics.py
       - name: Upload inspectable recovery report
         uses: actions/upload-artifact@v4
