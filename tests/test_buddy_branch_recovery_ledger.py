@@ -38,6 +38,20 @@ class BuddyBranchRecoveryLedgerTests(unittest.TestCase):
             self.assertEqual(rows[0]["run_id"], "run-123")
             self.assertEqual(rows[0]["main_sha"], "a" * 40)
 
+
+    def test_rejects_non_hexadecimal_main_sha_and_empty_run_id(self):
+        snapshot = {
+            "schema": "dreamco.buddy.branch_recovery_inventory.v1",
+            "repository": "DreamCo-Technologies/Dreamcobots",
+            "main_branch": "main",
+            "main_sha": "z" * 40,
+        }
+        with self.assertRaisesRegex(ValueError, "hexadecimal"):
+            build_history_entry(snapshot, "run-1", b"{}")
+        snapshot["main_sha"] = "a" * 40
+        with self.assertRaisesRegex(ValueError, "non-empty"):
+            build_history_entry(snapshot, " ", b"{}")
+
     def test_rejects_unknown_schema_and_missing_main_sha(self):
         with self.assertRaises(ValueError):
             build_history_entry({"schema": "wrong"}, "run", b"{}")
