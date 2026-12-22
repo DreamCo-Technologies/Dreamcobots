@@ -48,7 +48,7 @@ on:
 
 permissions:
   actions: read
-  contents: read
+  contents: write
 
 concurrency:
   group: documentation-catalog-${{ github.event.pull_request.number || github.ref_name }}-${{ github.event_name }}
@@ -62,7 +62,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          persist-credentials: false
+          persist-credentials: true
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
@@ -81,6 +81,36 @@ jobs:
           python3 scripts/validate_markdown_knowledge_base.py
       - name: Regenerate Markdown requirements audit snapshot
         run: python3 tools/refresh_markdown_requirements_audit.py
+      - name: Publish regenerated Markdown audit snapshot to owner PR branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == 'ireanjordan24'
+        env:
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -- config/markdown-requirements-audit.json website/data/markdown-requirements-audit.json
+          if git diff --cached --quiet; then
+            echo "Markdown audit snapshots are already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs: refresh Markdown requirements audit snapshot"
+          for attempt in 1 2 3; do
+            git fetch origin "${HEAD_BRANCH}"
+            if ! git rebase "origin/${HEAD_BRANCH}"; then
+              git rebase --abort || true
+              echo "Generated Markdown audit conflicts with a newer PR head; refusing to force-push." >&2
+              exit 1
+            fi
+            if git push origin "HEAD:refs/heads/${HEAD_BRANCH}"; then
+              exit 0
+            fi
+            echo "PR branch advanced during publication; retrying (attempt ${attempt}/3)." >&2
+          done
+          echo "Could not publish Markdown audit after three non-force attempts." >&2
+          exit 1
+
       - name: Upload regenerated Markdown requirements audit
         if: success()
         uses: actions/upload-artifact@v4
