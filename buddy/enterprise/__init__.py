@@ -1,6 +1,22 @@
 """Enterprise division capability adapters for Buddy."""
 
-from .business_autonomy import (\n    ActionRiskTier,\n    BusinessPlanReceipt,\n    FundingProfile,\n    FundingOffer,\n    Supplier,\n    ContractOpportunity,\n    CapabilityOption,\n    readiness_audit,\n    rank_funding_offers,\n    vet_suppliers,\n    prepare_rfq,\n    match_contract_opportunities,\n    resolve_business_capabilities,\n    make_preparation_receipt,\n)\n\nfrom .division_capabilities import (
+from .business_autonomy import (
+    ActionRiskTier,
+    BusinessPlanReceipt,
+    FundingProfile,
+    FundingOffer,
+    Supplier,
+    ContractOpportunity,
+    CapabilityOption,
+    readiness_audit,
+    rank_funding_offers,
+    vet_suppliers,
+    prepare_rfq,
+    match_contract_opportunities,
+    resolve_business_capabilities,
+    make_preparation_receipt,
+)
+from .division_capabilities import (
     DivisionRequest,
     DivisionRequestError,
     DivisionResult,
@@ -10,7 +26,21 @@ from .business_autonomy import (\n    ActionRiskTier,\n    BusinessPlanReceipt,\
     prepare_governed_invocation,
 )
 
-__all__ = [\n    "ActionRiskTier",\n    "BusinessPlanReceipt",\n    "FundingProfile",\n    "FundingOffer",\n    "Supplier",\n    "ContractOpportunity",\n    "CapabilityOption",\n    "readiness_audit",\n    "rank_funding_offers",\n    "vet_suppliers",\n    "prepare_rfq",\n    "match_contract_opportunities",\n    "resolve_business_capabilities",\n    "make_preparation_receipt",
+__all__ = [
+    "ActionRiskTier",
+    "BusinessPlanReceipt",
+    "FundingProfile",
+    "FundingOffer",
+    "Supplier",
+    "ContractOpportunity",
+    "CapabilityOption",
+    "readiness_audit",
+    "rank_funding_offers",
+    "vet_suppliers",
+    "prepare_rfq",
+    "match_contract_opportunities",
+    "resolve_business_capabilities",
+    "make_preparation_receipt",
     "DivisionRequest",
     "DivisionRequestError",
     "DivisionResult",
