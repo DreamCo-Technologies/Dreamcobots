@@ -70,6 +70,3 @@ def parse_python(source):
             "Static AST analysis does not prove runtime behavior or full semantic equivalence."
         ],
     }
-
-
-# buddy-format-scope: included in the shared reverse-engineering formatter repair.
