@@ -12,6 +12,7 @@ def _synthetic_private_key() -> str:
     end = "-" * 5 + "END " + "RSA " + "PRIVATE KEY" + "-" * 5
     return f"{begin}\n{'A' * 32}\n{end}"
 
+
 class TaskStoreTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
