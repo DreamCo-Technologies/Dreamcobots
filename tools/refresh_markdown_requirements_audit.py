@@ -156,7 +156,9 @@ def reconcile(manifest: dict[str, Any], actual: dict[str, dict[str, Any]],
     )
     result["counts"] = counts
     result["items"] = items
-    result["retired_items"] = [retired_by_path[path] for path in sorted(retired_by_path)]
+    result["retired_items"] = [
+        retired_by_path[path] for path in sorted(retired_by_path)
+    ]
     return result
 
 
