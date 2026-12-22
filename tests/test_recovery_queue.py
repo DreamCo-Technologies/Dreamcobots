@@ -24,16 +24,44 @@ class RecoveryQueueTests(unittest.TestCase):
             ],
         }
         queue = build_queue(snapshot)
-        self.assertEqual(queue["summary"]["ci_failures"], 1)
+        self.assertEqual(queue["summary"]["ci_failure_occurrences_in_window"], 1)
+        self.assertEqual(queue["summary"]["canonical_open_ci_incidents"], 1)
         self.assertEqual(queue["summary"]["open_issues"], 1)
         self.assertEqual(queue["summary"]["open_pull_requests"], 1)
         self.assertEqual(queue["summary"]["branch_count"], 3210)
         self.assertEqual(queue["source_commit_sha"], "a" * 40)
         self.assertEqual(queue["source_head_sha"], "b" * 40)
         self.assertEqual(queue["source_tree_sha"], "c" * 40)
-        self.assertEqual(len({task["id"] for task in queue["tasks"]}), 3)
+        self.assertEqual(len({task["id"] for task in queue["tasks"]}), 2)
+        self.assertEqual(queue["summary"]["task_count"], 2)
         self.assertFalse(queue["safety"]["mutations_performed"])
         self.assertTrue(all(task["status"] != "DONE" for task in queue["tasks"]))
+
+    def test_repeated_failed_runs_are_occurrences_not_duplicate_incident_tasks(self):
+        snapshot = {
+            "repository": "a/b",
+            "collection": {},
+            "workflow_runs": [
+                {"id": 10, "name": "Core Health", "head_branch": "main", "conclusion": "failure"},
+                {"id": 11, "name": "Core Health", "head_branch": "main", "conclusion": "failure"},
+            ],
+            "open_issues": [
+                {
+                    "number": 20,
+                    "title": "[CI-ROOT-CAUSE] Core Health: tests / failing step [abcdef1234567890]",
+                    "labels": ["CI-ROOT-CAUSE"],
+                    "html_url": "https://example.test/issues/20",
+                }
+            ],
+            "open_pull_requests": [],
+        }
+        queue = build_queue(snapshot)
+        self.assertEqual(queue["summary"]["ci_failure_occurrences_in_window"], 2)
+        self.assertEqual(queue["summary"]["canonical_open_ci_incidents"], 1)
+        self.assertEqual(queue["summary"]["task_count"], 1)
+        self.assertEqual([task["source"]["issue_number"] for task in queue["tasks"]], [20])
+        self.assertTrue(queue["safety"]["workflow_run_occurrences_are_not_separate_incidents"])
+        self.assertTrue(queue["safety"]["ci_root_cause_engine_is_not_duplicated"])
 
     def test_markdown_is_an_evidence_queue_not_a_success_report(self):
         queue = build_queue({
@@ -46,7 +74,7 @@ class RecoveryQueueTests(unittest.TestCase):
         rendered = render_markdown(queue)
         self.assertIn("NEEDS_ROOT_CAUSE", str(queue))
         self.assertIn("triage artifact", rendered)
-        self.assertIn("CI failures: 1", rendered)
+        self.assertIn("CI occurrences in window: 1", rendered)
 
 
 if __name__ == "__main__":
