@@ -3,6 +3,8 @@
 from __future__ import annotations
 import argparse, datetime as dt, json, os, pathlib, re, urllib.error, urllib.parse, urllib.request
 
+from tools.github_api_safety import same_origin_open
+
 API="https://api.github.com"
 VALID_TERMINAL_STATUSES = {
     "UP_TO_DATE",
