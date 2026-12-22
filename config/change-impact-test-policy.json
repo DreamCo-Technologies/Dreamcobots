@@ -1047,6 +1047,19 @@
         "tests/test_reverse_engineer.py"
       ],
       "reason": "OpenAPI/HAR content routing and parser container contracts are covered by the focused reverse-engineering parser tests."
+    },
+    {
+      "sources": [
+        "reverse_engineer/parsers/code.py",
+        "reverse_engineer/parsers/data.py",
+        "reverse_engineer/parsers/treesitter.py",
+        "reverse_engineer/spec_builder/builder.py",
+        "scripts/re_inspect.py"
+      ],
+      "tests": [
+        "tests/test_reverse_engineer.py"
+      ],
+      "reason": "Reverse-engineering parser, spec-builder, and inspection behavior is exercised by the focused reverse-engineering integration suite."
     }
   ],
   "evidence_rules": {
