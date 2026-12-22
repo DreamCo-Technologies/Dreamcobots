@@ -6,8 +6,8 @@ class BranchAuditTests(unittest.TestCase):
     def test_batch_progress_and_statuses(self):
         state={"branch_names":["a","b"],"branch_heads":{"a":"a"*40,"b":"b"*40},"default_branch_sha":"c"*40,"results":{}}
         responses=[
-            ({"ahead_by":0,"behind_by":600,"head_commit":{"sha":"aaa"},"merge_base_commit":{"sha":"base"}},{}),
-            ({"ahead_by":3,"behind_by":7,"head_commit":{"sha":"bbb"}},{}),
+            ({"ahead_by":0,"behind_by":600,"head_commit":{"sha":"a"*40},"merge_base_commit":{"sha":"base"}},{}),
+            ({"ahead_by":3,"behind_by":7,"head_commit":{"sha":"b"*40}},{}),
         ]
         with patch.object(branch_audit,"request",side_effect=responses):
             out=branch_audit.run_batch("x/y","token",state,2,api="https://api.test")
