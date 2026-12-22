@@ -53,7 +53,7 @@ def paginate(url, token):
     return rows
 
 def initial_state(repo, base_sha, branches, default_branch="main"):
-    if not isinstance(repo, str) or repo.count("/") != 1:
+    if not isinstance(repo, str) or repo.count("/") != 1 or not all(repo.split("/", 1)):
         raise ValueError("repository must be in owner/name form")
     if not isinstance(default_branch, str) or not default_branch:
         raise ValueError("default branch must be a non-empty string")
@@ -69,6 +69,8 @@ def initial_state(repo, base_sha, branches, default_branch="main"):
             continue
         if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
             raise ValueError(f"Branch inventory omitted an exact head SHA for {name!r}")
+        if name in branch_heads:
+            raise ValueError(f"Branch inventory returned duplicate branch name {name!r}")
         branch_heads[name] = sha
     names = sorted(branch_heads)
     if not names:
