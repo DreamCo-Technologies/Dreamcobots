@@ -8,8 +8,15 @@ on:
       - Repository Test Matrix
       - CodeQL Security Scan
       - Code Trust Gate
-      - DreamCo PR Quality Gate
+      - Master Preflight and Root Cause Gate
       - DreamCo Core Health
+      - Validate Buddy Master Bootcamp Dataset
+      - Buddy Authorized Repository Index
+      - DreamCo Mainline Health Watch
+      - Repository Documentation Catalog
+      - Release Supply Chain Evidence
+      - DreamCo PR Quality Gate
+      - Fleet runtime truth
     types: [completed]
   schedule:
     - cron: "17 */4 * * *"
