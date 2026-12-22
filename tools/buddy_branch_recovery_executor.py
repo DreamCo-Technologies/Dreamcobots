@@ -26,6 +26,25 @@ def recovery_branch_name(source_branch: str, source_sha: str) -> str:
     slug = re.sub(r"[^A-Za-z0-9._-]+", "-", source_branch).strip("-")[:56] or "branch"
     return f"buddy/recovery/{slug}-{source_sha[:10]}"
 
+def find_merge_base(main_sha: str, source_sha: str) -> str | None:
+    result = subprocess.run(
+        ["git", "merge-base", main_sha, source_sha],
+        text=True,
+        capture_output=True,
+        check=False,
+        timeout=180,
+    )
+    if result.returncode == 1:
+        return None
+    if result.returncode != 0:
+        raise RuntimeError(
+            (result.stderr or result.stdout or "git merge-base failed").strip()[:600]
+        )
+    merge_base = result.stdout.strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", merge_base):
+        raise RuntimeError("git merge-base did not return an exact commit SHA")
+    return merge_base
+
 def classify_recovery(ahead_by: int | None, behind_by: int | None,
                       has_merge_base: bool = True, max_unique_commits: int = 100) -> str:
     if not has_merge_base:
@@ -89,7 +108,7 @@ def prepare_recovery(source_branch: str, main_branch: str = "main",
     source_ref = f"refs/remotes/origin/{source_branch}"
     main_sha = git("rev-parse", "--verify", main_ref)
     source_sha = git("rev-parse", "--verify", source_ref)
-    merge_base = git("merge-base", main_sha, source_sha, check=False)
+    merge_base = find_merge_base(main_sha, source_sha)
     if not merge_base:
         status = classify_recovery(None, None, False, max_unique_commits)
         report = {"schema": "dreamco.buddy.branch_recovery_execution.v1",
