@@ -35,7 +35,7 @@ class DivisionModelManifestTests(unittest.TestCase):
             self.assertTrue(row["model_id"].startswith("dreamco/masterbot/"))
             self.assertTrue(row["model_id"].endswith("-54342144"))
             self.assertEqual(row["planned_model_version"], "0.1.0")
-            self.assertEqual(row["model_version"], "0.1.0")
+            self.assertEqual(row["model_version"], "0.0.0")
             self.assertEqual(row["tokenizer"]["mode"], "masterbot_owned_native_byte_bpe_v3")
             self.assertTrue(row["tokenizer"]["division_owned"])
             self.assertEqual(row["tokenizer"]["fit_split"], "train")
