@@ -35,7 +35,7 @@ def request(url, token):
         raise RuntimeError("Refusing to send GitHub token to a different or non-HTTPS API origin")
     req=urllib.request.Request(url, headers={"Accept":"application/vnd.github+json","Authorization":f"Bearer {token}","X-GitHub-Api-Version":"2022-11-28","User-Agent":"DreamCo-Branch-Audit"})
     try:
-        with urllib.request.urlopen(req, timeout=45) as r:
+        with same_origin_open(req, expected.netloc, timeout=45) as r:
             return json.loads(r.read().decode()), dict(r.headers)
     except urllib.error.HTTPError as e:
         detail=e.read().decode(errors="replace")[:500]
