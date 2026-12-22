@@ -44,7 +44,7 @@ class TrainingJobEvidenceTests(unittest.TestCase):
               model_license_evidence="review-1",tested_commit_sha="b"*40,output_dir=Path(temp)/"jobs")
             self.assertEqual(job["tokenizer_revision"],"a"*40)
             self.assertEqual(job["tested_commit_sha"],"b"*40)
-            self.assertEqual(job["division_model"]["database_schema"],"dreamco_division_001")
+            self.assertEqual(job["division_model"]["database_schema"],"dreamco_masterbot_001")
             self.assertEqual(job["status"], "BLOCKED_MISSING_PRIVATE_HOLDOUT_BINDING")
             self.assertFalse(job["ready_for_explicit_run"])
             self.assertEqual(job["readiness_blockers"], ["MISSING_PRIVATE_HOLDOUT_BINDING"])
@@ -90,9 +90,9 @@ class TrainingJobEvidenceTests(unittest.TestCase):
               "division_model":{"model_name":canonical["model_name"],"model_version":canonical["model_version"],
                 "division_slug":canonical["division_slug"],"artifact_root":canonical["artifacts"]["root"],
                 "database_schema":canonical["data"]["database_schema"],"tokenizer_strategy":canonical["tokenizer"]["strategy"],
-                "target_parameter_count":45038208,
+                "target_parameter_count":54342144,
                 "trainable_weight_scope":"all_model_parameters","adapter_only_qualifies":False},
-              "training_config":{"target_parameter_count":45038208,"train_all_parameters":True,"adapter_only":False},
+              "training_config":{"target_parameter_count":54342144,"train_all_parameters":True,"adapter_only":False},
               "independent_evaluation":{"status":"REGISTERED_SEPARATE_HOLDOUT_PENDING_SIGNED_EVALUATION_AUTHORIZATION",
                 "training_worker_receives_holdout_path":False,"evaluator_only":True,
                 "data_plane":"evaluation_only_holdout","dataset_id":"finance.holdout","dataset_version":1,
@@ -111,7 +111,7 @@ class TrainingJobEvidenceTests(unittest.TestCase):
             bad=dict(job);bad["division_model"]=dict(job["division_model"]);bad["division_model"]["target_parameter_count"]=25000000
             with patch("buddy.datasets.transformers_runner.DatasetHub") as hub_cls:
                 hub_cls.return_value.get.side_effect=hub_get
-                with self.assertRaisesRegex(TrainingExecutionError,"independent 45M full-weight"):
+                with self.assertRaisesRegex(TrainingExecutionError,"independent 54M full-weight"):
                     validate_job(bad,"compute-1")
             bad=dict(job);bad["tested_commit_sha"]=""
             with patch("buddy.datasets.transformers_runner.DatasetHub") as hub_cls, patch.dict("os.environ", {"GITHUB_SHA": ""}):
