@@ -20,6 +20,17 @@ from tools.buddy_branch_recovery import (
 
 
 class BranchRecoveryTests(unittest.TestCase):
+    def test_large_inventory_uses_blobless_git_fetch(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (
+            root / ".github" / "workflows" / "buddy-branch-recovery-inventory.yml"
+        ).read_text(encoding="utf-8")
+        source = (root / "tools" / "buddy_branch_recovery.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("filter: blob:none", workflow)
+        self.assertIn('git("fetch", "--filter=blob:none"', source)
+
     def test_branch_states_distinguish_old_refs_from_unique_work(self):
         self.assertEqual(classify_branch(0, 0), ("UP_TO_DATE", "NO_ACTION"))
         self.assertEqual(classify_branch(0, 5001), (
