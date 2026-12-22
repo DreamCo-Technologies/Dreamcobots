@@ -167,6 +167,33 @@ class CleanupStaleBranchesTests(unittest.TestCase):
             )
 
 
+
+    def test_git_inventory_rejects_duplicate_or_malformed_branch_rows(self):
+        audit = self.audit()
+        valid = {
+            "schema": "dreamco.buddy.branch_recovery_inventory.v1",
+            "repository": "DreamCo-Technologies/Dreamcobots",
+            "main_branch": "main",
+            "main_sha": "a" * 40,
+            "branches": [
+                {
+                    "branch": "feature/old",
+                    "head_sha": "b" * 40,
+                    "main_sha": "a" * 40,
+                }
+            ],
+        }
+        rows = cleanup_stale_branches.validate_git_inventory(
+            valid, "DreamCo-Technologies/Dreamcobots", audit
+        )
+        self.assertEqual(rows["feature/old"]["head_sha"], "b" * 40)
+        duplicate = dict(valid)
+        duplicate["branches"] = valid["branches"] * 2
+        with self.assertRaises(ValueError):
+            cleanup_stale_branches.validate_git_inventory(
+                duplicate, "DreamCo-Technologies/Dreamcobots", audit
+            )
+
     def test_delete_uses_exact_remote_and_atomic_sha_lease(self):
         remote = subprocess.CompletedProcess(
             ["git", "remote", "get-url", "origin"],
