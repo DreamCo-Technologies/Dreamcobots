@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Dry-run-first branch cleanup. Requires an exact repository confirmation to mutate refs."""
 from __future__ import annotations
-import argparse, json, os, re, urllib.error, urllib.parse, urllib.request
+import argparse, base64, json, os, re, subprocess, urllib.error, urllib.parse, urllib.request
 
 PROTECTED={"main","master","develop","staging","prod","production"}
 PREFIXES=("release/","hotfix/")
@@ -51,6 +51,51 @@ def validate_git_inventory(git_inventory, repository, audit):
         for row in git_inventory.get("branches", [])
         if isinstance(row, dict)
     }
+
+
+
+def delete_branch_with_lease(repository, branch, expected_sha, token):
+    expected_remote = f"https://github.com/{repository}"
+    remote = subprocess.run(
+        ["git", "remote", "get-url", "origin"],
+        text=True,
+        capture_output=True,
+        check=False,
+        timeout=30,
+    )
+    if remote.returncode:
+        raise RuntimeError("could not verify the local origin remote")
+    if remote.stdout.strip().removesuffix(".git") != expected_remote:
+        raise RuntimeError("origin remote does not match the confirmed repository")
+    basic = base64.b64encode(f"x-access-token:{token}".encode("utf-8")).decode("ascii")
+    env = os.environ.copy()
+    env.update(
+        {
+            "GIT_CONFIG_COUNT": "1",
+            "GIT_CONFIG_KEY_0": "http.https://github.com/.extraheader",
+            "GIT_CONFIG_VALUE_0": f"AUTHORIZATION: basic {basic}",
+            "GIT_TERMINAL_PROMPT": "0",
+        }
+    )
+    result = subprocess.run(
+        [
+            "git",
+            "push",
+            f"--force-with-lease=refs/heads/{branch}:{expected_sha}",
+            "origin",
+            f":refs/heads/{branch}",
+        ],
+        text=True,
+        capture_output=True,
+        check=False,
+        env=env,
+        timeout=180,
+    )
+    if result.returncode:
+        raise RuntimeError(
+            (result.stderr or result.stdout or "lease-protected branch deletion failed").strip()[:700]
+        )
+    return result.stdout.strip()
 
 
 def main():
@@ -151,11 +196,31 @@ def main():
         verified=request("GET",base+"/git/ref/tags/"+urllib.parse.quote(tag,safe="/"),token)
         if not verified or verified.get("object",{}).get("sha")!=expected:
             print("    SKIP: archive tag verification failed"); continue
+        latest_heads = open_pr_heads(base, token)
+        if branch in latest_heads:
+            print("    SKIP: branch became the head of an open PR")
+            continue
+        latest_branch = request("GET", base + "/branches/" + encoded, token)
+        if not latest_branch or latest_branch.get("protected"):
+            print("    SKIP: branch became protected or unavailable")
+            continue
+        latest_base = request(
+            "GET",
+            base + "/git/ref/heads/" + urllib.parse.quote(audit["default_branch"], safe=""),
+            token,
+        )
+        if not latest_base or latest_base.get("object", {}).get("sha") != audit["default_branch_sha"]:
+            print("    SKIP: default branch moved before deletion")
+            continue
         final=request("GET",base+"/git/ref/heads/"+encoded,token)
         if not final or final.get("object",{}).get("sha")!=expected:
             print("    SKIP: branch changed before delete"); continue
-        request("DELETE",base+"/git/refs/heads/"+encoded,token)
-        print("    DELETED after verified archive tag")
+        try:
+            delete_branch_with_lease(repository, branch, expected, token)
+        except (RuntimeError, OSError, subprocess.TimeoutExpired) as exc:
+            print("    SKIP: lease-protected deletion failed: " + str(exc)[:300])
+            continue
+        print("    DELETED after verified archive tag and atomic SHA lease")
     return 0
 
 if __name__=="__main__": raise SystemExit(main())
