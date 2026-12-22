@@ -30,7 +30,11 @@ EXTENSIONS = {
 def _classify_json(value):
     if isinstance(value, dict) and ("openapi" in value or "swagger" in value):
         return "openapi_json"
-    if isinstance(value, dict) and isinstance(value.get("log"), dict) and "entries" in value["log"]:
+    if (
+        isinstance(value, dict)
+        and isinstance(value.get("log"), dict)
+        and "entries" in value["log"]
+    ):
         return "har"
     return "json"
 
