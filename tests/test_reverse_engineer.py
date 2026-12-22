@@ -33,7 +33,7 @@ def test_openapi_and_har():
     [
         ({"openapi": "3.0.0", "info": [1], "paths": {}}, "OpenAPI info and paths must be mappings"),
         ({"openapi": "3.0.0", "paths": {"/x": {"get": {"parameters": {"bad": 1}}}}}, "Invalid OpenAPI operation metadata"),
-        ({"openapi": "3.0.0", "paths": {"/x": {"get": {"responses": [1]}}}}, "Invalid OpenAPI operation metadata"),
+        ({"openapi": "3.0.0", "paths": {"/x": {"get": {"responses": []}}}}, "Invalid OpenAPI operation metadata"),
     ],
 )
 def test_openapi_json_rejects_wrong_container_types(document, message):
@@ -45,8 +45,8 @@ def test_openapi_json_rejects_wrong_container_types(document, message):
     ("document", "message"),
     [
         ([], "HAR document must be an object"),
-        ({"log": [1]}, "HAR log must be an object"),
-        ({"log": {"entries": {"bad": 1}}}, "HAR log entries must be a list"),
+        ({"log": []}, "HAR log must be an object"),
+        ({"log": {"entries": {}}}, "HAR log entries must be a list"),
     ],
 )
 def test_har_rejects_wrong_container_types(document, message):
