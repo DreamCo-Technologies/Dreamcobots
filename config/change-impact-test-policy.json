@@ -1037,6 +1037,16 @@
         "tests/test_120_target_training_recipes.py"
       ],
       "reason": "Native scratch execution must accept only the validated full-weight 45M recipe contract and division-owned tokenizer without shared trainable weights."
+    },
+    {
+      "sources": [
+        "scripts/build_markdown_knowledge_base.py"
+      ],
+      "tests": [
+        "tests/test_markdown_knowledge_base.py",
+        "tests/test_markdown_knowledge_base_generator.py"
+      ],
+      "reason": "New Markdown catalog metadata must remain conservative and generated indexes must retain source provenance."
     }
   ],
   "evidence_rules": {
