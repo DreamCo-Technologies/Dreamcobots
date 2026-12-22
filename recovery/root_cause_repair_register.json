@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "purpose": "Evidence-backed root-cause repair register for open pull requests and the last-30-conversations implementation reconciliation.",
+  "policy": {
+    "source_of_truth": "GitHub exact-head commit, workflow run, job logs, and repository files",
+    "unknown_or_missing_checks_are_passes": false,
+    "planned_or_configured_model_counts_as_trained": false,
+    "merge_policy": "Do not merge until exact current head is conflict-free and all required checks pass; never bypass security, privacy, training, or certification gates.",
+    "production_claim_policy": "No production-ready claim without live verification evidence."
+  },
+  "confirmed_root_causes": [
+    {
+      "id": "RC-001",
+      "category": "python_dependency_resolution",
+      "severity": "critical",
+      "evidence": "Run 50354409831, governed-local-tests: requirements-ci-tools.txt and requirements-buddy-learning.txt require cryptography>=50,<51 while requirements-buddy-os.txt required cryptography>=44,<47.",
+      "affected_prs": [20006],
+      "repair": "Align requirements-buddy-os.txt to cryptography>=50.0.0,<51.",
+      "status": "IMPLEMENTED_NOT_YET_RETESTED",
+      "verification": "Fresh dependency installation and full affected Python test jobs."
+    },
+    {
+      "id": "RC-002",
+      "category": "python_source_syntax",
+      "severity": "critical",
+      "evidence": "Run 50354410015 reports SyntaxError in buddy/enterprise/__init__.py; source contained literal escaped newline sequences in imports and __all__.",
+      "affected_prs": [20006],
+      "repair": "Restore normal multiline Python imports and __all__ list.",
+      "status": "IMPLEMENTED_NOT_YET_RETESTED",
+      "verification": "Python compileall and enterprise unit tests."
+    },
+    {
+      "id": "RC-003",
+      "category": "typescript_database_result_typing",
+      "severity": "high",
+      "evidence": "Run 50354409831 reports Gmail OAuth query rows inferred as {}; QueryResult is also referenced without declaration.",
+      "affected_prs": [20006, 19692],
+      "repair": "Add explicit Gmail connection row types and use typed resultRows<T> for each owner-scoped query; remove undeclared QueryResult cast.",
+      "status": "IMPLEMENTED_NOT_YET_RETESTED",
+      "verification": "TypeScript typecheck and Gmail OAuth contract tests."
+    },
+    {
+      "id": "RC-004",
+      "category": "zod_v4_schema_default",
+      "severity": "high",
+      "evidence": "Run 50354409831 reports TS2769 at server/communication-twin.ts line 35; repository package.json declares Zod 4.6.7 and the record default was supplied as a factory.",
+      "affected_prs": [20006],
+      "repair": "Use the Zod 4 record default object form .default({}).",
+      "status": "IMPLEMENTED_NOT_YET_RETESTED",
+      "verification": "TypeScript typecheck and communication-twin schema tests."
+    },
+    {
+      "id": "RC-005",
+      "category": "postgres_rls_owner_context",
+      "severity": "critical",
+      "evidence": "Run 50354409679 conversation-owner-isolation reports an RLS WITH CHECK test failure; PostgreSQL log records a command_center_records insert rejected by RLS.",
+      "affected_prs": [20006],
+      "repair": "Trace the failing test transaction and compare app.owner_id session context, inserted owner_id, and expected spoof-rejection assertion. Preserve FORCE RLS and fail-closed owner isolation; do not weaken the policy.",
+      "status": "PLANNED_NEEDS_LOG_CONTEXT",
+      "verification": "Real PostgreSQL integration test for same-owner write, cross-owner read/write denial, missing owner context, and BYPASSRLS role rejection."
+    },
+    {
+      "id": "RC-006",
+      "category": "workflow_triage_coverage",
+      "severity": "high",
+      "evidence": "PR 20128 head 65a15ca1e22468dc4a769009d9c14b6f5572e8f7 dropped monitored workflow names and safety regression tests compared with main.",
+      "affected_prs": [20128],
+      "repair": "Restore the monitored failure workflow set and read-only/trusted-main regression tests.",
+      "status": "IMPLEMENTED_NOT_YET_RETESTED",
+      "verification": "Exact-head triage tests and workflow_run trigger validation."
+    }
+  ],
+  "planned_root_cause_families": [
+    {
+      "id": "PLAN-001",
+      "category": "dependency_and_toolchain_drift",
+      "scope": "All open PRs",
+      "actions": ["Inventory all dependency manifests and lockfiles", "Find incompatible transitive and direct version ranges", "Choose one tested compatibility matrix", "Regenerate locks reproducibly", "Run clean installs on supported Python and Node versions"],
+      "exit_criteria": "No resolver conflicts; lockfiles reproducible; test suites pass."
+    },
+    {
+      "id": "PLAN-002",
+      "category": "typecheck_and_build_regressions",
+      "scope": "All open PRs",
+      "actions": ["Group TypeScript failures by shared source file and symbol", "Fix type contracts rather than suppressing diagnostics", "Run typecheck, build, and affected contract tests"],
+      "exit_criteria": "No new type errors on exact PR head."
+    },
+    {
+      "id": "PLAN-003",
+      "category": "postgres_schema_rls_and_migrations",
+      "scope": "All open PRs",
+      "actions": ["Inventory migration order and schema drift", "Test owner context propagation and transaction boundaries", "Test RLS with non-bypass application role", "Verify legacy-row quarantine and rollback safety"],
+      "exit_criteria": "Real PostgreSQL integration suite passes without weakening RLS."
+    },
+    {
+      "id": "PLAN-004",
+      "category": "formatting_lint_and_python_syntax",
+      "scope": "All open PRs",
+      "actions": ["Run syntax compilation and configured formatters", "Repair import ordering and formatting", "Preserve behavior and add regression tests"],
+      "exit_criteria": "Formatter, lint, syntax, and changed-file checks pass."
+    },
+    {
+      "id": "PLAN-005",
+      "category": "code_trust_and_security_evidence",
+      "scope": "All open PRs",
+      "actions": ["Map changed executable files to tests", "Add exact-head test evidence", "Audit secret fixtures and token redaction", "Preserve approval gates and least-privilege permissions"],
+      "exit_criteria": "Code Trust and security scans pass with evidence for changed executable files."
+    },
+    {
+      "id": "PLAN-006",
+      "category": "benchmark_and_model_readiness_truth",
+      "scope": "Foundry and fleet PRs",
+      "actions": ["Separate 120 independent targets from training status", "Verify tokenizer, nonzero loss/gradients, weight SHA changes, evaluation, and signed receipts", "Keep missing receipts and failed benchmarks blocking"],
+      "exit_criteria": "Benchmark and certification evidence is real, current, signed, and tied to exact artifacts."
+    },
+    {
+      "id": "PLAN-007",
+      "category": "workflow_and_certification_dependency_graph",
+      "scope": "All open PRs",
+      "actions": ["Map upstream workflow dependencies", "Fix root failing job before downstream retries", "Remove false-green or no-job workflow paths", "Preserve full failure intake coverage"],
+      "exit_criteria": "Required workflows execute on exact head and complete successfully."
+    },
+    {
+      "id": "PLAN-008",
+      "category": "branch_divergence_and_merge_conflicts",
+      "scope": "All open PRs and stale branches",
+      "actions": ["Record base and head SHA", "Classify clean, conflicting, obsolete, duplicate, or dependent branches", "Rebase or transplant minimal safe commits onto current main", "Never force-push destructive rewrites or merge stale branches blindly"],
+      "exit_criteria": "Each retained PR is current-main compatible and independently reviewable."
+    },
+    {
+      "id": "PLAN-009",
+      "category": "last_30_conversation_reconciliation",
+      "scope": "All user-requested Buddy work",
+      "actions": ["Map each request to files, routes, tests, PRs, and evidence", "Classify implemented, partial, missing, blocked, and verified-live", "Deduplicate overlapping systems", "Build missing capabilities behind consent and approval gates"],
+      "exit_criteria": "Every request has a repository mapping and honest completion status."
+    }
+  ],
+  "current_scope_snapshot": {
+    "dreamcobots_open_prs_reported": 90,
+    "dreamcobots_open_prs_matching_status_failure_at_snapshot": 34,
+    "frontier_trust_open_prs_reported": 3,
+    "swift_platform_open_prs_reported": 0,
+    "snapshot_note": "Counts are from the last live search and must be refreshed before decisions; they are not a final all-branch audit."
+  }
+}
