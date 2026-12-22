@@ -159,8 +159,14 @@ def update_ledger(artifact_dir: Path, ledger_dir: Path, repository: str, run_id:
         for line in history_path.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 item = json.loads(line)
-                if not isinstance(item, dict):
-                    raise ValueError("ledger history contains a malformed entry")
+                if (
+                    not isinstance(item, dict)
+                    or item.get("schema") != "dreamco.production_readiness_history_entry.v1"
+                    or item.get("repository") != repository
+                    or not isinstance(item.get("run_id"), str)
+                    or not item["run_id"].isdigit()
+                ):
+                    raise ValueError("ledger history contains a malformed or cross-repository entry")
                 entries.append(item)
     entries = [item for item in entries if item.get("run_id") != run_id]
     entries.append(entry)
