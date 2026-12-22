@@ -97,8 +97,13 @@ class MarkdownKnowledgeBaseGeneratorTests(unittest.TestCase):
         self.assertEqual(old["category"], "training-education")
         self.assertEqual(old["artifact_type"], "curriculum")
         self.assertEqual(old["source_blob_sha"], "2" * 40)
+        self.assertEqual(new["path"], "reports/new-status.md")
         self.assertEqual(new["category"], "reports-evidence")
+        self.assertEqual(new["artifact_type"], "report")
+        self.assertEqual(new["documentation_lifecycle_intent"], "report")
         self.assertEqual(new["evidence_status"], "not_assessed")
+        self.assertEqual(new["source_blob_sha"], "3" * 40)
+        self.assertEqual(new["size_bytes"], 30)
         self.assertEqual(catalog["categories"][2]["count"], 1)
 
     def test_catalog_refuses_to_drop_existing_source_paths(self):

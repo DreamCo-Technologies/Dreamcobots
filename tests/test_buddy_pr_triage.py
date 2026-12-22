@@ -5,7 +5,7 @@ from pathlib import Path
 
 from tools.buddy_pr_triage import (
     build_report, classify_pull_request, redact_label, render_markdown,
-    summarize_check_runs, write_report,
+    summarize_check_runs, uninspected_record, write_report,
 )
 
 
@@ -120,6 +120,21 @@ def test_redaction_and_report_truth_boundary():
     assert "failed check is not a diagnosed root cause" in report["truth_boundary"]
     assert "FAILED_CHECKS" in markdown
     assert "token=[REDACTED]" in redact_label("token=ghp_123456789012345678901234567890")
+
+
+def test_rate_limit_marks_remaining_prs_incomplete_without_passing_them():
+    rows = [_pr(number=42), _pr(number=43)]
+    record = uninspected_record(rows[1], "d" * 40, "rate_limit_budget_exhausted")
+    report = build_report(
+        rows,
+        [{"number": 42, "status": "INSPECTION_INCOMPLETE"}, record],
+        repository="DreamCo-Technologies/Dreamcobots",
+        main_sha="d" * 40,
+    )
+    assert report["status_counts"] == {"INSPECTION_INCOMPLETE": 2}
+    assert report["pull_requests_inspected"] == 2
+    assert record["rate_limited"] is True
+    assert record["inspection_error"] == "rate_limit_budget_exhausted"
 
 
 def test_reports_are_written_as_json_and_markdown(tmp_path):
