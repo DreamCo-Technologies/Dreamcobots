@@ -98,6 +98,19 @@ jobs:
         run: |
           set -euo pipefail
           test -s artifacts/buddy_branch_recovery.bundle
+          RECORDED_SOURCE_BRANCH="$(jq -r '.source_branch' artifacts/buddy_branch_recovery_execution.json)"
+          RECORDED_MAIN_BRANCH="$(jq -r '.main_branch' artifacts/buddy_branch_recovery_execution.json)"
+          SOURCE_SHA="$(jq -r '.source_sha' artifacts/buddy_branch_recovery_execution.json)"
+          MAIN_SHA="$(jq -r '.main_sha' artifacts/buddy_branch_recovery_execution.json)"
+          test "$RECORDED_SOURCE_BRANCH" = "$SOURCE_BRANCH"
+          test -n "$RECORDED_MAIN_BRANCH"
+          test "$SOURCE_SHA" != "null"
+          test "$MAIN_SHA" != "null"
+          git fetch origin \
+            "+refs/heads/$SOURCE_BRANCH:refs/remotes/origin/$SOURCE_BRANCH" \
+            "+refs/heads/$RECORDED_MAIN_BRANCH:refs/remotes/origin/$RECORDED_MAIN_BRANCH"
+          test "$(git rev-parse "refs/remotes/origin/$SOURCE_BRANCH")" = "$SOURCE_SHA"
+          test "$(git rev-parse "refs/remotes/origin/$RECORDED_MAIN_BRANCH")" = "$MAIN_SHA"
           git fetch artifacts/buddy_branch_recovery.bundle \
             "refs/heads/$RECOVERY_BRANCH:refs/heads/$RECOVERY_BRANCH"
           ACTUAL_SHA="$(git rev-parse "refs/heads/$RECOVERY_BRANCH")"
