@@ -17,7 +17,11 @@ def test_open_source_license_gate():
     assert gate.authorize_and_scrub("x",{"authorized":True,"target_kind":"open_source","license_id":"MIT"}).allowed
     assert not gate.authorize_and_scrub("x",{"authorized":True,"target_kind":"open_source","license_id":"UNKNOWN"}).allowed
 def test_detection():
-    assert detect_artifact("a.py","def f(): pass")=="python_source"; assert detect_artifact("api.json",'{"openapi":"3.0.0","paths":{}}')=="openapi_json"; assert detect_artifact("x.csv","id,name\n1,A")=="csv"
+    assert detect_artifact("a.py", "def f(): pass") == "python_source"
+    assert detect_artifact("api.json", '{"openapi":"3.0.0","paths":{}}') == "openapi_json"
+    assert detect_artifact("plain.json", '{"items":[]}') == "json"
+    assert detect_artifact("trace.json", '{"log":{"entries":[]}}') == "har"
+    assert detect_artifact("x.csv", "id,name\n1,A") == "csv"
 def test_python_ast():
     p=parse_python("def add(left,right):\n if left: return right\n"); assert p["facts"]["functions"][0]["parameters"]==["left","right"]; assert "source_text" not in p["facts"]
 def test_openapi_and_har():
