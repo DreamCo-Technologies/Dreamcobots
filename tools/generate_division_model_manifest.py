@@ -37,7 +37,7 @@ def build_manifest(registry: dict, source_text: str, policy: dict | None = None,
     masterbots = fleet_registry.get("masterbot_models")
     if not isinstance(masterbots, list) or len(masterbots) != len(divisions):
         raise ValueError("model fleet registry must contain one MasterBot per canonical division")
-    masterbots_by_id = {item.get("id"): item for item in masterbots}
+    masterbots_by_id = {item.get("masterbot_id"): item for item in masterbots}
     if set(masterbots_by_id) != set(ids):
         raise ValueError("MasterBot IDs do not match the canonical division registry")
 
