@@ -3,6 +3,8 @@
 from __future__ import annotations
 import argparse, base64, json, os, re, subprocess, urllib.error, urllib.parse, urllib.request
 
+from tools.github_api_safety import same_origin_open
+
 PROTECTED={"main","master","develop","staging","prod","production"}
 PREFIXES=("release/","hotfix/")
 
@@ -12,7 +14,7 @@ def request(method,url,token,payload=None):
     if data is not None: headers["Content-Type"]="application/json"
     req=urllib.request.Request(url,data=data,headers=headers,method=method)
     try:
-        with urllib.request.urlopen(req,timeout=45) as response:
+        with same_origin_open(req, urllib.parse.urlsplit(url).netloc, timeout=45) as response:
             raw=response.read().decode("utf-8")
             return json.loads(raw) if raw else None
     except urllib.error.HTTPError as exc:
@@ -31,7 +33,7 @@ def open_pr_heads(base,token):
         if url in seen: raise RuntimeError("Open-PR pagination loop; refusing cleanup")
         seen.add(url)
         req=urllib.request.Request(url,headers={"Accept":"application/vnd.github+json","Authorization":f"Bearer {token}","User-Agent":"DreamCo-Branch-Cleanup"})
-        with urllib.request.urlopen(req,timeout=45) as response:
+        with same_origin_open(req, expected_origin.netloc, timeout=45) as response:
             rows=json.loads(response.read().decode("utf-8"))
             if not isinstance(rows,list) or any(not isinstance(row,dict) for row in rows):
                 raise RuntimeError("Open-PR inventory returned malformed page data; refusing cleanup")
