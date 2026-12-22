@@ -8,6 +8,9 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: read
+  checks: read
+  statuses: read
 
 concurrency:
   group: buddy-recovery-inventory
@@ -22,6 +25,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Test recovery inventory logic
+        run: python -m unittest discover -s tests -p 'test_dreamco_recovery_metrics.py'
       - name: Collect read-only repository recovery metrics
         env:
           GITHUB_TOKEN: ${{ secrets.BUDDY_RECOVERY_TOKEN || secrets.GITHUB_TOKEN }}
