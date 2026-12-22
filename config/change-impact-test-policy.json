@@ -1064,6 +1064,17 @@
         "tests/test_pr_review_issue_gate_workflow.py"
       ],
       "reason": "PR audit reporting may degrade when GitHub comment APIs are unavailable, but the audit result must remain fail-closed; workflow contract tests verify both behaviors."
+    },
+    {
+      "sources": [
+        ".github/workflows/buddy-complaint-api-tests.yml",
+        "tests/test_buddy_complaint_repair_workflow.py"
+      ],
+      "tests": [
+        "tests/test_buddy_complaint_repair_workflow.py",
+        "tests/test_buddy_portfolio_repair_intake.py"
+      ],
+      "reason": "Complaint API workflow dependency and trigger-boundary regression coverage"
     }
   ],
   "evidence_rules": {
