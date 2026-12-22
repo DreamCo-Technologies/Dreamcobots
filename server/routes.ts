@@ -4319,7 +4319,12 @@ export async function registerRoutes(
               : undefined,
           }
         : null;
-      if (!isEligibleSubscriptionPrice(price, productRecord)) {
+      const priceRecord = {
+        active: price.active,
+        recurring: price.recurring ? { interval: price.recurring.interval } : null,
+        unit_amount: price.unit_amount,
+      };
+      if (!isEligibleSubscriptionPrice(priceRecord, productRecord)) {
         return res.status(400).json({ error: "The selected price is not an active published DreamCo subscription tier." });
       }
 
