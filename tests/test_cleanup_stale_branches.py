@@ -103,7 +103,7 @@ class CleanupStaleBranchesTests(unittest.TestCase):
                         "branches": [
                             {
                                 "branch": "feature/old",
-                                "head_sha": "different" + "0" * 29,
+                                "head_sha": "d" * 40,
                                 "main_sha": "a" * 40,
                                 "ahead_by": 0,
                                 "behind_by": 600,
