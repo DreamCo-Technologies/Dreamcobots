@@ -1,3 +1,4 @@
+import json
 import unittest
 from pathlib import Path
 
@@ -162,6 +163,15 @@ class GameCompanionPageTests(unittest.TestCase):
         self.assertIn("Run with Buddy", control_script)
         self.assertNotIn("GH_TOKEN", control_script)
         self.assertNotIn("github_pat_", control_script)
+        control_plane = json.loads(
+            (ROOT / "website" / "data" / "buddy-control-plane.json").read_text(encoding="utf-8")
+        )
+        run_everything = next(
+            job for job in control_plane["jobs"] if job["id"] == "onet_catalog"
+        )
+        self.assertTrue(run_everything["triggerable"])
+        self.assertEqual(run_everything["workflow"], "run-everything-now.yml")
+        self.assertEqual(run_everything["inputs"]["mode"]["default"], "maximum")
 
     def test_companion_uses_local_session_storage_without_claiming_console_install(self):
         page = (ROOT / "website" / "game-companion.html").read_text(encoding="utf-8")
