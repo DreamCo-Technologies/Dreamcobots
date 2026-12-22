@@ -156,5 +156,3 @@ def parse_tree_sitter(source, language):
         ],
     }
 
-
-# buddy-format-scope: included in the shared reverse-engineering formatter repair.
