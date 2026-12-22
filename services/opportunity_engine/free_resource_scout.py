@@ -6,6 +6,7 @@ cost, freshness, expiry, and eligibility gates can surface a resource.
 """
 from __future__ import annotations
 
+import os
 from copy import deepcopy
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Iterable
@@ -408,22 +409,19 @@ class _StaticResourceAdapter:
 
 
 def scout_free_resources(adapters: Iterable[Any], *, user_eligibility_tags: Iterable[str], now: datetime | None = None, commercial_use_required: bool = False) -> list[dict[str, Any]]:
-    """Collect, validate, and return only eligible, fresh, open/rolling resources."""
-    output: dict[str, dict[str, Any]] = {}
+    """Return only records that pass the full verification gate."""
+    found: list[dict[str, Any]] = []
     for adapter in adapters:
-        discover = getattr(adapter, "discover", None)
-        if not callable(discover):
-            continue
         try:
-            records = discover()
-            if not isinstance(records, (list, tuple)):
-                continue
-            for record in records:
-                if not isinstance(record, dict):
-                    continue
-                evaluated = evaluate_free_resource(record, user_eligibility_tags=user_eligibility_tags, now=now, commercial_use_required=commercial_use_required)
-                if evaluated["visible"]:
-                    output[evaluated["resource_id"]] = evaluated
+            records = adapter.discover()
         except Exception:
             continue
-    return list(output.values())
+        if not isinstance(records, list):
+            continue
+        for record in records:
+            if not isinstance(record, dict):
+                continue
+            evaluated = evaluate_free_resource(record, user_eligibility_tags=user_eligibility_tags, now=now, commercial_use_required=commercial_use_required)
+            if evaluated.get("visible"):
+                found.append(evaluated)
+    return found
