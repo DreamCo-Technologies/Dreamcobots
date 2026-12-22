@@ -8,9 +8,9 @@ One evidence-first operating system coordinates source inventory, CI failures, i
 
 | Workstream | Implementation / owner PR | Required evidence |
 |---|---|---|
-| Whole-repository readiness registry | PR #20119 | Tracked-path inventory, subsystem coverage, exact-SHA test receipts |
-| Remote branch inventory and safe catch-up | PR #20117 | Every branch head, main SHA, merge-base, ahead/behind, unique commits, disposition |
-| Shared CI contract repairs | PR #20118 | Reproduced root cause, regression test, exact-head required checks |
+| Whole-repository readiness registry | PR #20127 | Tracked-path inventory, subsystem coverage, exact-SHA test receipts |
+| Remote branch inventory and safe catch-up | PR #20126 | Every branch head, main SHA, merge-base, ahead/behind, unique commits, disposition |
+| Shared CI contract repairs | PR #20125 | Reproduced root cause, regression test, exact-head required checks |
 | Canonical CI incident fingerprinting and learning | `.github/workflows/dreamco-ci-incident-triage.yml`; `tools/buddy_failure_learning.py` | Stable workflow/job/step fingerprints, one canonical root-cause issue with per-run occurrence comments, and verified lessons only after regression proof; the current workflow allowlist and scheduled reconciliation remain integration gaps |
 | GitHub queue snapshot | `tools/github_recovery_inventory.py`; `tools/recovery_queue.py` | Pagination-complete branches, open PRs/issues, and 90-day workflow-run occurrence snapshot; queues link canonical CI incident issues instead of creating duplicate per-run incident tasks |
 
@@ -64,7 +64,7 @@ Do not bulk-close or merge PRs based on age, title similarity, or behind count.
 
 The GitHub collector is read-only. It paginates API results and writes a sanitized JSON artifact; it does not include issue bodies, comments, secrets, or credential values. The deterministic queue builder writes JSON and Markdown task views for canonical open issues and PRs. Workflow-run records remain occurrence evidence; root-cause grouping stays with the existing CI incident workflow and learning helper. The queue does not create duplicate per-run CI tasks, close issues, change branches, or merge PRs. Workflow runs are collected for a configurable recent window (default 90 days); historical failures must remain represented by the durable issue/finding ledger.
 
-The Git-native branch recovery inventory in PR #20117 is authoritative for branch graph classification. The resumable GitHub compare batch in this PR is a secondary cross-check only: it pins both the default-branch SHA and every branch head SHA at inventory start, and cannot independently authorize a recovery or deletion. Cleanup requires both inventories to be complete, the same exact branch head and main SHA to be classified `ALREADY_INTEGRATED_OLD_REF` by PR #20117, matching Git/API ahead and behind counts, explicit `has_open_pr: false`, plus fresh open-PR, protection, divergence, archive-tag, final-head, and atomic Git `--force-with-lease` checks. Malformed pages, unknown protection/PR state, a Git inspection error, or any disagreement blocks the action.
+The Git-native branch recovery inventory in PR #20126 is authoritative for branch graph classification. The resumable GitHub compare batch in this PR is a secondary cross-check only: it pins both the default-branch SHA and every branch head SHA at inventory start, and cannot independently authorize a recovery or deletion. Cleanup requires both inventories to be complete, the same exact branch head and main SHA to be classified `ALREADY_INTEGRATED_OLD_REF` by PR #20126, matching Git/API ahead and behind counts, explicit `has_open_pr: false`, plus fresh open-PR, protection, divergence, archive-tag, final-head, and atomic Git `--force-with-lease` checks. Malformed pages, unknown protection/PR state, a Git inspection error, or any disagreement blocks the action.
 
 Repair automation may create isolated candidate branches and PRs only under separately reviewed permissions and explicit policy. It must never merge autonomously. A user-authorized assistant may merge only after every safe-merge gate above is independently verified on the exact head SHA. Delete, force-push, history-rewriting rebase, production deployment, external spending, and secret changes remain separately approval-gated; no broad merge authorization extends to those actions.
 
@@ -82,9 +82,9 @@ The system is not complete until:
 
 ## Current live snapshot observed during PR preparation
 
-- PR #20117 is open and draft; it implements the branch-recovery inventory.
-- PR #20118 is open and draft; it targets shared CI contract regressions.
-- PR #20119 is open and draft; it owns this central registry.
+- PR #20126 is open and draft; it implements the branch-recovery inventory.
+- PR #20125 is open and draft; it targets shared CI contract regressions.
+- PR #20127 is open and draft; it owns this central registry.
 - The registry PR's own dedicated inventory workflow completed successfully on its head, but other required workflows were still queued/in progress and the DreamCo Core Health and Python Vibe Coding workflows failed on that same head. Do not treat this PR as merge-ready until those failures are inspected and required checks pass.
 - A paginated branch search had returned at least 200 branch names at the time of inspection; the total branch count was not yet established.
 - GitHub search showed 90 open PR results and at least 100 open issue results in the first page; these are not pagination-complete counts.
