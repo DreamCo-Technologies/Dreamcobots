@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import {
@@ -46,4 +47,15 @@ test("development checkout may use the local request origin only when no public 
   assert.equal(urls?.successUrl, "http://localhost:5000/pricing?success=true&session_id={CHECKOUT_SESSION_ID}");
   assert.equal(buildCheckoutReturnUrls("https://dreamco.example", "development", "http://localhost:5000")?.cancelUrl,
     "https://dreamco.example/pricing?canceled=true");
+});
+
+
+test("public checkout route applies the approved-price policy and server-owned redirect origin", () => {
+  const routes = readFileSync(new URL("../server/routes.ts", import.meta.url), "utf8");
+  assert.match(routes, /stripe\.prices\.retrieve\(input\.priceId, \{ expand: \["product"\] \}\)/);
+  assert.match(routes, /isEligibleSubscriptionPrice\(priceRecord, productRecord\)/);
+  assert.match(routes, /success_url: returnUrls\.successUrl/);
+  assert.match(routes, /cancel_url: returnUrls\.cancelUrl/);
+  assert.doesNotMatch(routes, /success_url:\s*input\./);
+  assert.doesNotMatch(routes, /cancel_url:\s*input\./);
 });
