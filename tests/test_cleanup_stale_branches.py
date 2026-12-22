@@ -61,6 +61,21 @@ class CleanupStaleBranchesTests(unittest.TestCase):
             self.assertEqual(request.call_count, 1)
             self.assertEqual(request.call_args.args[0], "GET")
 
+    def test_open_pr_base_is_never_a_cleanup_candidate(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "audit.json"
+            path.write_text(json.dumps(self.audit()), encoding="utf-8")
+            with (
+                patch.object(
+                    cleanup_stale_branches,
+                    "open_pr_heads",
+                    return_value={"feature/old"},
+                ),
+                patch.object(cleanup_stale_branches, "request") as request,
+            ):
+                self.assertEqual(self.run_cli(path), 0)
+            request.assert_not_called()
+
     def test_open_pr_head_is_never_a_cleanup_candidate(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "audit.json"
