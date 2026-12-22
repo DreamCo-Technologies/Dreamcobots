@@ -33,6 +33,22 @@ class RecoveryCheckStateTests(unittest.TestCase):
         )
         self.assertEqual(state, "checks_failing")
 
+    def test_neutral_is_not_a_pass(self):
+        state, _ = check_state(
+            FakeGitHub({"check_runs": [{"status": "completed", "conclusion": "neutral"}]}),
+            "owner/repo",
+            "abc",
+        )
+        self.assertEqual(state, "checks_failing")
+
+    def test_skipped_is_not_a_pass(self):
+        state, _ = check_state(
+            FakeGitHub({"check_runs": [{"status": "completed", "conclusion": "skipped"}]}),
+            "owner/repo",
+            "abc",
+        )
+        self.assertEqual(state, "checks_failing")
+
     def test_success_still_requires_review(self):
         state, _ = check_state(
             FakeGitHub({"check_runs": [{"status": "completed", "conclusion": "success"}]}),
