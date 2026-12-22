@@ -1066,6 +1066,15 @@
         "tests/test_markdown_knowledge_base_generator.py"
       ],
       "reason": "New Markdown catalog entries must retain conservative evidence metadata and generated index provenance."
+    },
+    {
+      "sources": [
+        "tools/buddy_pr_triage.py"
+      ],
+      "tests": [
+        "tests/test_buddy_pr_triage.py"
+      ],
+      "reason": "Read-only PR triage retries primary/secondary rate limits within a strict bounded budget and does not retry permission errors."
     }
   ],
   "evidence_rules": {
