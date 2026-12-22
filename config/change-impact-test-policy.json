@@ -1073,6 +1073,15 @@
         "tests/test_buddy_pr_triage.py"
       ],
       "reason": "Read-only PR triage must classify GitHub rate limits explicitly and retry only within a bounded budget."
+    },
+    {
+      "sources": [
+        "migrations/20261222_buddy_profiles_alert_rules.sql"
+      ],
+      "tests": [
+        "tests/test_buddy_platform_schema_migration.py"
+      ],
+      "reason": "The Drizzle platform schema requires idempotent PostgreSQL migrations for bot_profiles and alert_rules."
     }
   ],
   "evidence_rules": {
