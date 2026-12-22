@@ -16,6 +16,18 @@ class BranchAuditTests(unittest.TestCase):
         self.assertEqual(out["results"]["b"]["status"],"DIVERGED_WITH_UNIQUE_WORK")
         self.assertEqual(out["pending_count"],0)
 
+
+    def test_rate_limit_pauses_batch_without_marking_unseen_branches_failed(self):
+        state={"branch_names":["a","b","c"],"results":{}}
+        error=branch_audit.GitHubRateLimitError("rate limited",retry_after="60",reset_at="12345")
+        with patch.object(branch_audit,"request",side_effect=error):
+            out=branch_audit.run_batch("x/y","token",state,3,api="https://api.test")
+        self.assertFalse(out["completed_full_cycle"])
+        self.assertEqual(out["pending_count"],3)
+        self.assertEqual(out["processed_this_run"],1)
+        self.assertEqual(out["rate_limit_pause"]["retry_after"],"60")
+        self.assertEqual(out["results"],{})
+
     def test_errors_remain_pending_and_never_complete(self):
         state={"branch_names":["a"],"results":{}}
         with patch.object(branch_audit,"request",side_effect=RuntimeError("rate limited")):
