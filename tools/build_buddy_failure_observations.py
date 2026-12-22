@@ -12,7 +12,10 @@ from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from tools.buddy_failure_learning import group_failure_observations, recommend
+from tools.buddy_failure_learning import (
+    group_failure_observations,
+    recommend,
+)
 
 
 _SECRET_PATTERNS = (
