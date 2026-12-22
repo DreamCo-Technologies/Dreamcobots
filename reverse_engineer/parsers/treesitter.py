@@ -155,4 +155,3 @@ def parse_tree_sitter(source, language):
             "Tree-sitter output is syntax structure only; dynamic behavior and dependency resolution are not inferred."
         ],
     }
-
