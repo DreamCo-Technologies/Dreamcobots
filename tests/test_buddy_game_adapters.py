@@ -34,6 +34,47 @@ class GameContractTests(unittest.TestCase):
         session.add_note("Practice rotations")
         self.assertEqual(session.notes, ["Practice rotations"])
 
+    def test_session_rejects_invalid_platform_and_naive_timestamp(self):
+        with self.assertRaises(ValueError):
+            GameSession(game_id="fortnite", platform="Xbox One X")
+        with self.assertRaises(ValueError):
+            GameSession(
+                game_id="fortnite",
+                platform="xbox_one_x",
+                started_at="2026-12-22T10:00:00",
+            )
+
+    def test_event_rejects_naive_timestamp_and_invalid_source(self):
+        with self.assertRaises(ValueError):
+            GameEvent(
+                game_id="fortnite",
+                event_name="match_end",
+                occurred_at="2026-12-22T10:00:00",
+            )
+        with self.assertRaises(ValueError):
+            GameEvent(game_id="fortnite", event_name="match_end", source="Bad Source")
+
+    def test_event_attributes_are_json_safe_and_deeply_immutable(self):
+        event = GameEvent(
+            game_id="fortnite",
+            event_name="match_end",
+            attributes={"result": {"scores": [1, 2]}},
+        )
+        self.assertEqual(event.attributes["result"]["scores"], (1, 2))
+        with self.assertRaises(TypeError):
+            event.attributes["result"]["scores"] = (3, 4)
+        with self.assertRaises(ValueError):
+            GameEvent(
+                game_id="fortnite",
+                event_name="match_end",
+                attributes={"bad": float("nan")},
+            )
+
+    def test_session_rejects_non_string_notes(self):
+        session = GameSession(game_id="fortnite", platform="xbox_one_x")
+        with self.assertRaises(TypeError):
+            session.add_note(None)
+
     def test_event_rejects_invalid_game_id(self):
         with self.assertRaises(ValueError):
             GameEvent(game_id="Fortnite!", event_name="match_end")
@@ -69,6 +110,24 @@ class FortniteAdapterTests(unittest.TestCase):
     def test_rejects_unknown_period(self):
         with self.assertRaises(ValueError):
             self.adapter.validate_observation({"period": "1m", "metrics": {"plays": 1}})
+
+    def test_rejects_invalid_island_code(self):
+        with self.assertRaises(ValueError):
+            self.adapter.validate_observation(
+                {"island_code": "not-a-code", "metrics": {"plays": 1}}
+            )
+
+    def test_rejects_unknown_top_level_player_fields(self):
+        with self.assertRaises(ValueError):
+            self.adapter.validate_observation(
+                {"player_id": "private-player-id", "metrics": {"plays": 1}}
+            )
+
+    def test_rejects_non_string_period(self):
+        with self.assertRaises(ValueError):
+            self.adapter.validate_observation(
+                {"period": {"unexpected": True}, "metrics": {"plays": 1}}
+            )
 
     def test_rejects_non_object_payload(self):
         with self.assertRaises(TypeError):
