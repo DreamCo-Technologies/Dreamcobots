@@ -40,19 +40,29 @@ def check_state(api, repo, sha):
         if len(page_runs) < 100:
             break
         page += 1
+    status_payload = api.get(f"/repos/{repo}/commits/{sha}/status")
+    statuses = status_payload.get("statuses", [])
+    combined_state = status_payload.get("state", "unknown")
     counts = Counter(
         run.get("status", "unknown")
         if run.get("status") != "completed"
         else run.get("conclusion") or "unknown"
         for run in runs
     )
-    if not runs:
+    counts.update(f"commit_status:{item.get('state', 'unknown')}" for item in statuses)
+    if not runs and not statuses:
         return "no_check_runs", dict(counts)
     if any(run.get("status") != "completed" for run in runs):
+        return "checks_pending", dict(counts)
+    if combined_state == "pending" or any(item.get("state") == "pending" for item in statuses):
         return "checks_pending", dict(counts)
     # Only an explicit success is green. Neutral, skipped, cancelled, timed out,
     # action_required, stale, and unknown conclusions remain non-passing.
     if any(run.get("conclusion") != "success" for run in runs):
+        return "checks_failing", dict(counts)
+    if statuses and any(item.get("state") != "success" for item in statuses):
+        return "checks_failing", dict(counts)
+    if statuses and combined_state != "success":
         return "checks_failing", dict(counts)
     return "checks_completed_successfully_review_required", dict(counts)
 
