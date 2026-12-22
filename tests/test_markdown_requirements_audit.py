@@ -4,6 +4,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from tools.refresh_markdown_requirements_audit import CHECKS, reconcile
+
 ROOT = Path(__file__).resolve().parents[1]
 
 class MarkdownRequirementsAuditTests(unittest.TestCase):
