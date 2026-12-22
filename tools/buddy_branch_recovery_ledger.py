@@ -1,6 +1,6 @@
-#!/usr/bin/env python3
 """Create a durable, machine-readable Buddy branch inventory history snapshot."""
 from __future__ import annotations
+
 import argparse
 import hashlib
 import json
