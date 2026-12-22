@@ -9,7 +9,9 @@ from reverse_engineer.parsers.api import parse_har, parse_openapi_json, parse_op
 
 
 def test_intake_routes_openapi_json_and_har_by_content_without_retaining_unknown_text():
-    openapi = json.dumps({"openapi": "3.1.0", "info": {"title": "Inventory"}, "paths": {}})
+    openapi = json.dumps(
+        {"openapi": "3.1.0", "info": {"title": "Inventory"}, "paths": {}}
+    )
     har = json.dumps({"log": {"entries": []}})
     assert detect_artifact("contract.json", openapi) == "openapi_json"
     assert detect_artifact("capture.json", har) == "json"
@@ -19,21 +21,25 @@ def test_intake_routes_openapi_json_and_har_by_content_without_retaining_unknown
 
 def test_openapi_json_rejects_non_mapping_info_and_paths():
     with pytest.raises(TypeError, match="info and paths must be mappings"):
-        parse_openapi_json(json.dumps({"openapi": "3.1.0", "info": [], "paths": {}}))
+        parse_openapi_json(
+            json.dumps({"openapi": "3.1.0", "info": [], "paths": {}})
+        )
     with pytest.raises(TypeError, match="info and paths must be mappings"):
-        parse_openapi_json(json.dumps({"openapi": "3.1.0", "info": {}, "paths": []}))
+        parse_openapi_json(
+            json.dumps({"openapi": "3.1.0", "info": {}, "paths": []})
+        )
 
 
 @pytest.mark.parametrize(
-    "operation, message",
+    "operation",
     [
-        ({"parameters": {}, "responses": {}}, "operation metadata"),
-        ({"parameters": [], "responses": []}, "operation metadata"),
+        {"parameters": {}, "responses": {}},
+        {"parameters": [], "responses": []},
     ],
 )
-def test_openapi_json_rejects_invalid_operation_metadata(operation, message):
+def test_openapi_json_rejects_invalid_operation_metadata(operation):
     document = {"openapi": "3.1.0", "paths": {"/items": {"get": operation}}}
-    with pytest.raises(TypeError, match=message):
+    with pytest.raises(TypeError, match="operation metadata"):
         parse_openapi_json(json.dumps(document))
 
 
@@ -41,6 +47,7 @@ def test_openapi_yaml_rejects_duplicate_and_non_string_mapping_keys():
     duplicate = "openapi: 3.1.0\nopenapi: 3.0.0\npaths: {}\n"
     with pytest.raises(ValueError, match="Duplicate OpenAPI YAML mapping key"):
         parse_openapi_yaml(duplicate)
+
     non_string_key = "openapi: 3.1.0\npaths:\n  7: {}\n"
     with pytest.raises(ValueError, match="Invalid or unsafe OpenAPI YAML"):
         parse_openapi_yaml(non_string_key)
@@ -60,11 +67,17 @@ def test_har_discards_query_values_and_aggregates_endpoint_metadata():
         "log": {
             "entries": [
                 {
-                    "request": {"method": "GET", "url": "https://api.example.test/items?token=private"},
+                    "request": {
+                        "method": "GET",
+                        "url": "https://api.example.test/items?token=private",
+                    },
                     "response": {"status": 200},
                 },
                 {
-                    "request": {"method": "GET", "url": "https://api.example.test/items?token=other"},
+                    "request": {
+                        "method": "GET",
+                        "url": "https://api.example.test/items?token=other",
+                    },
                     "response": {"status": 304},
                 },
             ]
