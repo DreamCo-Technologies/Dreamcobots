@@ -8,6 +8,7 @@ from tools.build_engineering_scan_catalog import (
     build_snapshot,
     extract_run_steps,
     safe_source,
+    write_outputs,
 )
 
 
@@ -59,6 +60,25 @@ class EngineeringScanCatalogTests(unittest.TestCase):
                     safe_source(root, "linked.txt")
             finally:
                 outside.unlink(missing_ok=True)
+
+    def test_machine_readable_catalog_is_published_at_the_website_link_target(self):
+        result = build_snapshot(ROOT, generated_at="2026-12-17T00:00:00+00:00")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "config").mkdir(parents=True)
+            source_catalog = root / "config" / "engineering-scan-catalog.json"
+            source_catalog.write_text(
+                '{"schema":"dreamco.engineering_scan_catalog.v1","scans":[]}', encoding="utf-8"
+            )
+            write_outputs(root, result)
+            website_catalog = root / "website" / "data" / "engineering-scan-catalog.json"
+            generated = root / "config" / "generated" / "engineering-scan-catalog-latest.json"
+            self.assertTrue(website_catalog.is_file())
+            self.assertTrue(generated.is_file())
+            self.assertEqual(
+                website_catalog.read_text(encoding="utf-8"),
+                source_catalog.read_text(encoding="utf-8"),
+            )
 
     def test_run_step_extraction_reads_only_literal_names(self):
         with tempfile.TemporaryDirectory() as tmp:
