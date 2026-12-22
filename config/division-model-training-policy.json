@@ -11,17 +11,17 @@
     "canonical_domain_registry": "config/domain-55-training-registry.json"
   },
   "student_size": {
-    "initial_parameter_target": 45038208,
+    "initial_parameter_target": 54342144,
     "planning_band": [
-      45038208,
-      45038208
+      54342144,
+      54342144
     ],
-    "selection_rule": "All 65 MasterBot and 55 domain models must instantiate exactly 45,038,208 trainable parameters. Each model requires separate rights-cleared data, a division-owned tokenizer, optimizer state, checkpoint, private holdout and run evidence."
+    "selection_rule": "All 65 MasterBots instantiate exactly 54,342,144 trainable parameters. The 55 Domain Models remain independently registered with their separately specified domain architecture and are not collapsed into the MasterBot topology. Each target requires separate rights-cleared data, tokenizer, optimizer state, checkpoint, private holdout and run evidence."
   },
   "tokenizer": {
-    "default_mode": "division_owned_native_byte_fallback",
-    "reference_rule": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
-    "division_specific_override": "Not applicable to the initial 120-model release: each division owns its tokenizer. Any later tokenizer change requires a versioned migration, compatibility tests, and independent holdout review.",
+    "default_mode": "masterbot_owned_native_byte_bpe_v3",
+    "reference_rule": "Each of the 65 MasterBots owns its tokenizer artifact and hash. The canonical MasterBot architecture requires a 32,000-token native byte-BPE v3 tokenizer with 31,732 learned merges and train-split provenance. No fitted tokenizer state is shared across MasterBots.",
+    "division_specific_override": "Each MasterBot owns a separately versioned tokenizer; any later tokenizer change requires a versioned migration, compatibility tests, and independent holdout review.",
     "required_evidence": [
       "tokenizer_implementation",
       "tokenizer_vocab_size",
@@ -29,15 +29,15 @@
       "tokenizer_file_hashes",
       "special_token_map_hash"
     ],
-    "vocab_size": 512,
+    "vocab_size": 32000,
     "fit_split": "train",
     "shared_across_divisions": false
   },
   "training": {
-    "strategy": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+    "strategy": "From-scratch native PyTorch full-weight training for each of 65 MasterBots at exactly 54,342,144 parameters. The 55 Domain Models remain separately registered and independently governed. Every MasterBot trains and saves all parameters independently; no shared trainable backbone or adapter-only substitute qualifies.",
     "distillation": "Use teacher-generated targets only when teacher license, output-use terms, data classification, provenance, and human review permit it; retain teacher ID/revision and teacher-evaluation evidence",
     "checkpoint_key_template": "divisions/{division_id:03d}/models/{model_id}/v{version}/checkpoints/{run_id}/",
-    "weight_ownership": "Each division owns a separately trained full-weight 45M checkpoint, optimizer state where retained, training config, dataset lineage, tokenizer, and model card. A common approved initialization may seed independent runs, but all 45M parameters must be trainable and each lane must produce its own weights; a shared frozen backbone plus adapters never qualifies.",
+    "weight_ownership": "Each MasterBot owns a separately trained full-weight 54,342,144-parameter checkpoint, optimizer state where retained, training config, dataset lineage, tokenizer, and model card. A common approved initialization may seed independent runs, but all 54,342,144 parameters must be trainable and each lane must produce its own weights; a shared frozen backbone plus adapters never qualifies.",
     "required_lineage": [
       "masterbot_id",
       "model_id",
@@ -59,11 +59,11 @@
       "planner_cron": "*/5 * * * *",
       "full_fleet_sweep_cron": "15 */6 * * *",
       "planner_behavior": "One fair-share division lane per five-minute tick; full fleet preflight every six hours",
-      "actual_weight_training_trigger": "Only when the lane has rights-cleared training data, a pinned native 45M recipe and tokenizer, an available isolated compute slot, and explicit compute approval. If a base initialization is used, its immutable revision and license review must also be approved.",
+      "actual_weight_training_trigger": "Only when the lane has rights-cleared training data, a pinned native 54,342,144-parameter MasterBot recipe and 32,000-token tokenizer, an available isolated compute slot, and explicit compute approval. If a base initialization is used, its immutable revision and license review must also be approved.",
       "unconditional_retraining_every_tick": false,
       "retry_policy": "bounded retries with failure classification, quarantine, and no infinite retry loops"
     },
-    "qualifying_parameter_count": 45038208,
+    "qualifying_parameter_count": 54342144,
     "qualifying_training_scope": "all_model_parameters_full_weight",
     "adapter_methods": {
       "methods": [
@@ -71,7 +71,7 @@
         "QLoRA"
       ],
       "status": "supplemental_research_only",
-      "qualifies_as_independent_45m_model": false
+      "qualifies_as_independent_54m_masterbot": false
     },
     "status": "BLOCKED_UNTIL_PER_MODEL_RIGHTS_CLEARED_DATA_AND_SIGNED_RUN_TICKET"
   },
@@ -173,7 +173,7 @@
     "missing_evidence": "BLOCK",
     "promotion_action": "independent review only; no automatic production traffic change"
   },
-  "truth": "This policy defines a per-division model lifecycle plan. It does not select a base model, provision compute, train weights, prove teacher availability, or certify any division.",
+  "truth": "This policy defines the 65 MasterBot full-weight model lifecycle. The 55 Domain Models remain separately registered under their own architecture and training evidence. It does not select a base model, provision compute, train weights, prove teacher availability, or certify any target.",
   "resource_bundle": {
     "status": "requirements_defined_not_provisioned",
     "id_template": "division-resource-{division_id:03d}",
