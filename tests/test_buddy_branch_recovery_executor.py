@@ -26,9 +26,8 @@ class BuddyBranchRecoveryExecutorTests(unittest.TestCase):
             validate_source_branch("feature/safe-branch"), "feature/safe-branch"
         )
         for value in ("../main", "feature//bad", "feature/..", "-option", "bad branch"):
-            with self.subTest(value=value):
-                with self.assertRaises(ValueError):
-                    validate_source_branch(value)
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                validate_source_branch(value)
 
     def test_recovery_branch_name_is_deterministic_and_safe(self):
         name = recovery_branch_name("feature/my work", "a" * 40)
