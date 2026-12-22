@@ -1,5 +1,17 @@
 import unittest
-from tools.buddy_failure_learning import classify,fingerprint,recommend,update_memory,route_masterbots,build_training_candidate,build_training_event,historical_candidates
+
+from tools.buddy_failure_learning import (
+    build_training_candidate,
+    build_training_event,
+    classify,
+    fingerprint,
+    historical_candidates,
+    recommend,
+    route_masterbots,
+    update_memory,
+)
+
+
 class BuddyFailureLearningTests(unittest.TestCase):
  def setUp(self):
   self.observation={"repository":"DreamCo-Technologies/Dreamcobots","workflow":"Actions Health",
