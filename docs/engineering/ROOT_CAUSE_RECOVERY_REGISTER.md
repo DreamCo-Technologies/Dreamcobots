@@ -242,3 +242,27 @@
 ## Truth boundary
 
 This register is a triage and execution-control artifact. It does not claim any PR is production-ready, any model is trained, any benchmark has passed on current main, or any historical workflow result is current. All final status changes require fresh, exact-commit evidence.
+
+
+## Exact-head CI evidence update — 2026-12-22
+
+The following findings were taken from completed GitHub Actions runs for the then-current PR heads. They are recorded as observed failures, not as current-main certification claims. Later commits to PR #20133 require fresh workflow evidence before status changes.
+
+| Root cause | Observed evidence | Disposition |
+|---|---|---|
+| SSE regression assertion drift | Core Health failed one test because the assertion expected the removed literal `provider stream initialization failed`; the current SSE route emits a structured `local_model_stream_failed` code. | PR #20133 updates the assertion to the actual error contract; retest required. |
+| Formatter drift in newly edited tests | Safe Formatter identified two changed test files with exact formatting diffs. | PR #20133 applies the formatter's two-file diff; retest required. |
+| New Markdown catalog entries lack fail-closed defaults | Knowledge-base generation rejected newly tracked `REPOSITORY_INVENTORY.md` because the new-document path omitted `evidence_status=not_assessed` and complete catalog metadata. | PR #20133 adds complete conservative metadata for new documents and a regression test. Never default new evidence to verified. |
+| Reverse-engineering test-evidence map incomplete | Code Trust reported changed parser/spec-builder/inspection sources without relevant changed-test evidence. | PR #20133 adds focused mappings to `tests/test_reverse_engineer.py` for the uncovered sources. Retest required. |
+| Speed/accuracy benchmark has a real correctness miss | Full System Certification benchmark reported speed 8/8 and accuracy 3/4, with blocker `accuracy:governed_correctness`. | Keep blocked until the failed case is identified and corrected; do not lower the threshold or mark the benchmark passed. |
+| Certification receipts are absent | Exact-head certification reported missing runtime smoke and verification, production runtime smoke and verification, and speed/accuracy evidence. | External/live evidence remains a release blocker. Do not fabricate receipts. |
+| Fleet Pages-link regression | Fleet Runtime Truth reported one broken internal Pages link; the same run's page inventory separately reported 245 pages, 234 working, 3 partial, 8 stubs, 0 broken page classifications. | Identify the exact link and compare with baseline before changing the target. Page classification count is not a substitute for link validation. |
+| PostgreSQL negative-case logs | The RLS integration logs include expected SQLSTATE 42501 denials for cross-owner writes and the explicit rejection of a BYPASSRLS role. | These denials are security assertions, not by themselves evidence of an RLS test failure. Evaluate the test assertion summary separately. |
+
+### PR #20133 follow-up commits
+
+- Applied exact formatter corrections to `tests/test_engineering_scan_catalog.py` and `tests/test_reverse_engineer.py`.
+- Updated the SSE source-contract assertion in `tests/conversation-owner-isolation.test.mjs`.
+- Added fail-closed metadata defaults and a regression test for newly catalogued Markdown sources.
+- Added Code Trust focused-test mappings for reverse-engineering parser, spec-builder, and inspection sources.
+- These commits have not yet been independently verified by a completed workflow run on the final updated head. Keep PR #20133 in **Repository-tested: pending** until then.
