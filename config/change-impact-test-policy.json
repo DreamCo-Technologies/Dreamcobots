@@ -199,7 +199,8 @@
         "scripts/re_inspect.py"
       ],
       "tests": [
-        "tests/test_reverse_engineer.py"
+        "tests/test_reverse_engineer.py",
+        "tests/test_reverse_engineer_recovery_regressions.py"
       ],
       "reason": "Reverse-engineering intake, parser, policy, blueprint, clean-room generator, and non-executing inspection evidence contracts."
     },
