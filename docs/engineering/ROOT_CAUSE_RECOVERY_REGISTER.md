@@ -266,3 +266,15 @@ The following findings were taken from completed GitHub Actions runs for the the
 - Added fail-closed metadata defaults and a regression test for newly catalogued Markdown sources.
 - Added Code Trust focused-test mappings for reverse-engineering parser, spec-builder, and inspection sources.
 - These commits have not yet been independently verified by a completed workflow run on the final updated head. Keep PR #20133 in **Repository-tested: pending** until then.
+
+
+## Duplicate-PR consolidation guard — 2026-12-22
+
+The refreshed open-PR inventory surfaced overlapping repairs that must be reconciled before any merge:
+
+- **#20121** independently carries the new-Markdown metadata fix and reverse-engineering parser type/formatting work. Its latest branch head inspected was `605d0be0e1cff27be6287a2564ae80d6bd65cb69`; no PR workflow runs were returned for that exact head.
+- **#20125** is a broader baseline-gate repair containing overlapping scan-fixture, parser, formatter, and knowledge-base generator changes. Its inspected head `0dd20b9646db42c807c86739245d778722c2defe` returned 41 checks with `action_required`, not passing evidence.
+- **#20133** is the current consolidation branch for the specific current-main test, formatter, dependency, parser, knowledge-base metadata, and Code Trust mapping repairs. Its later commit sequence now has a fresh 32-check run set on head `a5af574251dff5ccc58134d2f5c605173162058a`; all 32 were queued/pending at the last poll.
+- Do not merge #20121 or #20125 wholesale alongside #20133. Compare unique files and tests, retain only non-duplicate changes, and re-run checks on the final exact head. If #20133 becomes green, close or mark the duplicate PRs superseded only after their unique changes are accounted for and reviewed.
+
+This consolidation rule prevents multiple PRs from independently editing the same canonical parser, formatter, catalog, or CI behavior.
