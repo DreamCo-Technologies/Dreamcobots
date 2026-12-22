@@ -30,6 +30,7 @@ def write_artifacts(root: Path) -> None:
         "github-recovery-inventory.json": {
             "repository": REPOSITORY,
             "source_commit_sha": SOURCE_SHA,
+            "source_head_sha": SOURCE_SHA,
             "source_tree_sha": "b" * 40,
             "open_pull_requests": [{"number": 12}],
             "open_issues": [{"number": 34}],
@@ -77,6 +78,7 @@ class ProductionReadinessLedgerTests(unittest.TestCase):
             write_artifacts(artifacts)
             entry = build_entry(artifacts, REPOSITORY, "12345", "https://github.com/example/run")
             self.assertEqual(entry["source_sha"], SOURCE_SHA)
+            self.assertEqual(entry["source_head_sha"], SOURCE_SHA)
             self.assertEqual(entry["tracked_file_count"], 1234)
             self.assertEqual(entry["branch_audit"]["pending_count"], 800)
             self.assertEqual(entry["github_open_pr_count"], 1)
