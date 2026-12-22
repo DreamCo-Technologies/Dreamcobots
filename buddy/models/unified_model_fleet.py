@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[2]
 MASTERBOT_MODULE = ROOT / "buddy" / "models" / "division_model_registry.py"
 DOMAIN_REGISTRY = ROOT / "config" / "domain-55-training-registry.json"
 CROSSWALK = ROOT / "config" / "generated" / "masterbot-55-domain-crosswalk.json"
-TARGET_PARAMETERS = 45_038_208
+MASTERBOT_TARGET_PARAMETERS = 54_342_144
+DOMAIN_TARGET_PARAMETERS = 45_038_208
 
 
 def _load_json(path: Path) -> dict[str, Any]:
@@ -87,7 +88,10 @@ def build_unified_model_fleet() -> dict[str, Any]:
         "fleet_status": "SPECIFIED_NOT_TRAINED",
         "target_model_count": 120,
         "counts": {"masterbot_models": 65, "domain_models": 55},
-        "parameter_count_target_per_model": TARGET_PARAMETERS,
+        "parameter_count_targets": {
+            "masterbot": MASTERBOT_TARGET_PARAMETERS,
+            "domain": DOMAIN_TARGET_PARAMETERS,
+        },
         "crosswalk": {
             "primary_mappings": 45,
             "collaborator_mappings": 10,
@@ -122,15 +126,25 @@ def validate_unified_model_fleet(models: list[dict[str, Any]]) -> None:
     if len(set(roots)) != 120 or any(not isinstance(value, str) or not value for value in roots):
         raise ValueError("all 120 artifact roots must be unique and non-empty")
     for row in models:
-        if row.get("parameter_count_target") != TARGET_PARAMETERS:
-            raise ValueError("every model must target exactly 45,038,208 parameters")
+        model_type = row.get("model_type")
+        expected_parameters = (
+            MASTERBOT_TARGET_PARAMETERS
+            if model_type == "masterbot"
+            else DOMAIN_TARGET_PARAMETERS
+            if model_type == "domain"
+            else None
+        )
+        if expected_parameters is None:
+            raise ValueError("unknown model type")
+        if row.get("parameter_count_target") != expected_parameters:
+            raise ValueError(
+                f"{model_type} model must target exactly {expected_parameters:,} parameters"
+            )
         if row.get("training_scope") != "all_model_parameters_full_weight":
             raise ValueError("all models must require full-weight training")
         if row.get("adapter_only_qualifies") is not False:
             raise ValueError("adapter-only artifacts cannot qualify as independent models")
         if row.get("lifecycle_status") != "SPECIFIED_NOT_TRAINED":
             raise ValueError("registry bridge cannot fabricate model training state")
-        if row.get("model_type") not in {"masterbot", "domain"}:
-            raise ValueError("unknown model type")
         if not re.fullmatch(r"[a-z0-9][a-z0-9._/-]{2,160}", row["model_id"]):
             raise ValueError("model ID format invalid")
