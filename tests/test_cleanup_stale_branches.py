@@ -315,6 +315,51 @@ class CleanupStaleBranchesTests(unittest.TestCase):
                 )
             request.assert_not_called()
 
+
+    def test_execute_skips_when_git_and_api_behind_counts_disagree(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "audit.json"
+            path.write_text(json.dumps(self.audit()), encoding="utf-8")
+            inventory_path = Path(temp) / "git-inventory.json"
+            inventory_path.write_text(
+                json.dumps(
+                    {
+                        "schema": "dreamco.buddy.branch_recovery_inventory.v1",
+                        "repository": "DreamCo-Technologies/Dreamcobots",
+                        "main_branch": "main",
+                        "main_sha": "a" * 40,
+                        "branches": [
+                            {
+                                "branch": "feature/old",
+                                "head_sha": "b" * 40,
+                                "main_sha": "a" * 40,
+                                "ahead_by": 0,
+                                "behind_by": 601,
+                                "status": "ALREADY_INTEGRATED_OLD_REF",
+                                "has_open_pr": False,
+                            }
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with (
+                patch.object(cleanup_stale_branches, "open_pr_heads", return_value=set()),
+                patch.object(cleanup_stale_branches, "request") as request,
+            ):
+                self.assertEqual(
+                    self.run_cli(
+                        path,
+                        "--execute",
+                        "--confirm-repository",
+                        "DreamCo-Technologies/Dreamcobots",
+                        "--git-inventory-json",
+                        str(inventory_path),
+                    ),
+                    0,
+                )
+            request.assert_not_called()
+
     def test_legacy_or_incomplete_audit_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "audit.json"
