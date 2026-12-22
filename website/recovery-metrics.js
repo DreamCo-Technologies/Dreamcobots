@@ -4,6 +4,7 @@ const metrics=document.getElementById("cc-recovery-metrics"); if(!metrics)return
 const status=document.getElementById("cc-recovery-updated"), safety=document.getElementById("cc-recovery-safety");
 const repos=document.getElementById("cc-recovery-repositories");
 const modelMetrics=document.getElementById("cc-recovery-model-metrics"),modelStatus=document.getElementById("cc-recovery-model-status");
+const businessMetrics=document.getElementById("cc-recovery-business-metrics"),businessStatus=document.getElementById("cc-recovery-business-status");
 const labels=[["repository_count","Repositories"],["open_pull_requests","Open pull requests"],["branches","Branches inventoried"],["workflow_runs","Workflow runs"],["checks_failing","Failing checks"],["checks_pending","Pending checks"],["checks_unavailable","Unavailable check data"],["no_check_runs","No check runs"],["checks_completed_successfully_review_required","Checks passed · review required"],["coverage_errors","Inventory errors"],["merge_ready","Merge-ready (not inferred)"]];
 function display(value){return value===null||value===undefined?"Unknown":Number(value).toLocaleString();}
 function card(value,label){const item=document.createElement("article");item.className="cc-metric";const number=document.createElement("strong");number.textContent=display(value);const caption=document.createElement("span");caption.textContent=label;item.append(number,caption);return item;}
@@ -37,6 +38,25 @@ fetch("data/recovery/repository-recovery-status.json",{cache:"no-store"}).then(r
    ? "Architecture: "+(model.architecture_decision_status||"unknown")+" · Architecture decision target: "+display(model.architecture_decision_parameter_target)+" · MasterBot registry target: "+JSON.stringify(model.masterbot_parameter_targets||{})+" · Domain target: "+JSON.stringify(model.domain_parameter_targets||{})+" · Training authorized: "+(model.training_execution_allowed?"yes":"no")+" · Registry conflict: "+(model.architecture_registry_conflict?"yes":"no")+". "+(model.truth_rule||"")
    : "Model evidence unavailable; no training or readiness claims are inferred.";
   modelStatus.className="cc-status "+(model&&model.architecture_registry_conflict?"warn":"");
+ }
+ const business=data.business_evidence;
+ if(businessMetrics){
+  const businessLabels=[
+   ["profiles_routed","Profiles routed"],
+   ["revenue_readiness_bot_count","Revenue readiness bots"],
+   ["live_enabled_revenue_bots","Live-enabled revenue bots"],
+   ["referenced_resource_hosts","Resource hosts referenced"],
+   ["verified_live_resource_hosts","Live resource hosts verified"],
+   ["model_benchmark_targets","Model benchmark targets"],
+   ["production_ready_divisions","Production-ready divisions"]
+  ];
+  businessMetrics.replaceChildren(...businessLabels.map(([key,label])=>card(business?business[key]:null,label)));
+ }
+ if(businessStatus){
+  businessStatus.textContent=business
+   ? "Revenue states: "+JSON.stringify(business.revenue_state_counts||{})+" · Events: "+(business.event_runtime_status||"unknown")+" · "+(business.truth_rule||"")
+   : "Business/revenue evidence unavailable; no live-revenue claims are inferred.";
+  businessStatus.className="cc-status warn";
  }
  repos.replaceChildren();
  for(const item of data.repositories||[]){
