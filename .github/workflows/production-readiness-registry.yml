@@ -69,16 +69,32 @@ jobs:
         run: |
           set -euo pipefail
           STATE="audit_output/branch_audit_state.json"
-          if [[ -f "$STATE" ]] && ! python -c "import json,sys; d=json.load(open('$STATE')); sys.exit(0 if d.get('schema_version') == '1.1' and isinstance(d.get('branch_heads'), dict) else 1)"; then
-            mkdir -p artifacts/production-readiness/archive
-            cp "$STATE" "artifacts/production-readiness/archive/branch_audit_state_legacy.json"
-            echo "Archived legacy branch audit state before starting exact-head schema 1.1 cycle."
-            python tools/branch_audit.py --batch-size 400 --new-cycle
-          else
-            : # Continue the existing exact-SHA audit cycle.
+          DEFAULT_BRANCH="$(gh api "repos/$GITHUB_REPOSITORY" --jq '.default_branch')"
+          START_NEW_CYCLE=0
+          if [[ -f "$STATE" ]]; then
+            if ! python -c "import json,sys; d=json.load(open('$STATE')); sys.exit(0 if d.get('schema_version') == '1.1' and isinstance(d.get('branch_heads'), dict) else 1)"; then
+              mkdir -p artifacts/production-readiness/archive
+              cp "$STATE" "artifacts/production-readiness/archive/branch_audit_state_legacy_$GITHUB_RUN_ID.json"
+              echo "Archived legacy branch audit state before starting exact-head schema 1.1 cycle."
+              START_NEW_CYCLE=1
+            else
+              STORED_MAIN_SHA="$(python -c "import json; print(json.load(open('$STATE')).get('default_branch_sha', ''))")"
+              LIVE_MAIN_SHA="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$DEFAULT_BRANCH" --jq '.object.sha')"
+              if [[ "$STORED_MAIN_SHA" != "$LIVE_MAIN_SHA" ]]; then
+                mkdir -p artifacts/production-readiness/archive
+                cp "$STATE" "artifacts/production-readiness/archive/branch_audit_state_main_moved_$GITHUB_RUN_ID.json"
+                echo "Archived audit cycle because the default branch moved."
+                START_NEW_CYCLE=1
+              fi
+            fi
           fi
           for batch in $(seq 1 "$MAX_BATCHES"); do
-            python tools/branch_audit.py --batch-size "$BATCH_SIZE"
+            if [[ "$START_NEW_CYCLE" == "1" ]]; then
+              python tools/branch_audit.py --default-branch "$DEFAULT_BRANCH" --batch-size "$BATCH_SIZE" --new-cycle
+              START_NEW_CYCLE=0
+            else
+              python tools/branch_audit.py --default-branch "$DEFAULT_BRANCH" --batch-size "$BATCH_SIZE"
+            fi
             if python -c "import json,sys; d=json.load(open('$STATE')); sys.exit(0 if d.get('completed_full_cycle') else 1)"; then
               echo "Complete exact-SHA branch audit finished."
               break
