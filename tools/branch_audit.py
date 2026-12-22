@@ -49,6 +49,12 @@ def paginate(url, token):
     return rows
 
 def initial_state(repo, base_sha, branches, default_branch="main"):
+    if not isinstance(repo, str) or repo.count("/") != 1:
+        raise ValueError("repository must be in owner/name form")
+    if not isinstance(default_branch, str) or not default_branch:
+        raise ValueError("default branch must be a non-empty string")
+    if not isinstance(base_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", base_sha):
+        raise ValueError("default branch must be pinned to an exact 40-character commit SHA")
     branch_heads = {}
     for item in branches:
         name = item.get("name")
