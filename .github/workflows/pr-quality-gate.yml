@@ -37,8 +37,8 @@ jobs:
           python-version: "3.11"
           cache: pip
           cache-dependency-path: requirements-reverse-engineer.txt
-      - name: Install reverse-engineering test dependencies
-        run: python -m pip install --disable-pip-version-check -r requirements-reverse-engineer.txt
+      - name: Install test dependencies
+        run: python -m pip install --disable-pip-version-check "pytest>=8,<10" "jsonschema>=4.22,<5" "pytest-json-report>=1.5,<2" "PyYAML>=6.0.2,<7" "PyYAML>=6.0.2,<7"
       - name: Run Opportunity Watchtower offline contracts
         run: |
           python -m compileall -q stages/09_watchtower tests/test_opportunity_watchtower.py tests/test_hustle_freebie_watchtower.py tests/test_civic_opportunity_navigator.py tests/test_government_opportunity_matcher.py tests/test_211_coverage_registry.py
@@ -83,7 +83,7 @@ jobs:
           exit "$test_status"
       - name: Upload sanitized CI report
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v4
         with:
           name: dreamco-pr-ci-report-${{ github.run_id }}
           path: |
