@@ -213,7 +213,8 @@ test("SSE provider work is bounded and cancelled on client disconnect", () => {
   assert.equal((localChatAdapter.match(/const timeout = setTimeout\(\(\) => controller\.abort\(\), config\.timeoutMs\)/g) ?? []).length, 2);
   assert.match(routes, /res\.off\("close", abortOnDisconnect\)/);
   assert.match(routes, /if \(clientDisconnected \|\| abortController\.signal\.aborted \|\| res\.destroyed\) return/);
-  assert.match(routes, /provider stream initialization failed/);
+  assert.match(routes, /const code = error instanceof BuddyLocalModelError \? error\.code : "local_model_stream_failed"/);
+  assert.match(localChatAdapter, /new BuddyLocalModelError\("local_model_stream_failed"/);
 });
 
 test("storage scopes every conversation read, write and delete to its owner", () => {
