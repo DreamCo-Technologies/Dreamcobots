@@ -101,6 +101,7 @@ class CleanupStaleBranchesTests(unittest.TestCase):
                         "repository": "DreamCo-Technologies/Dreamcobots",
                         "main_branch": "main",
                         "main_sha": "a" * 40,
+                        "inventory_complete": True,
                         "branches": [
                             {
                                 "branch": "feature/old",
@@ -140,6 +141,7 @@ class CleanupStaleBranchesTests(unittest.TestCase):
             "repository": "DreamCo-Technologies/Dreamcobots",
             "main_branch": "main",
             "main_sha": "a" * 40,
+            "inventory_complete": True,
             "branches": [{"branch": "feature/old", "head_sha": "b" * 40}],
         }
         rows = cleanup_stale_branches.validate_git_inventory(
@@ -284,6 +286,7 @@ class CleanupStaleBranchesTests(unittest.TestCase):
                         "repository": "DreamCo-Technologies/Dreamcobots",
                         "main_branch": "main",
                         "main_sha": "a" * 40,
+                        "inventory_complete": True,
                         "branches": [
                             {
                                 "branch": "feature/old",
@@ -359,6 +362,38 @@ class CleanupStaleBranchesTests(unittest.TestCase):
                     0,
                 )
             request.assert_not_called()
+
+
+    def test_git_inventory_without_complete_flag_is_rejected(self):
+        inventory = {
+            "schema": "dreamco.buddy.branch_recovery_inventory.v1",
+            "repository": "DreamCo-Technologies/Dreamcobots",
+            "main_branch": "main",
+            "main_sha": "a" * 40,
+            "branches": [],
+        }
+        with self.assertRaisesRegex(ValueError, "complete"):
+            cleanup_stale_branches.validate_git_inventory(
+                inventory, "DreamCo-Technologies/Dreamcobots", self.audit()
+            )
+
+    def test_open_pr_pagination_rejects_untrusted_next_link(self):
+        response = type(
+            "Response",
+            (),
+            {
+                "__enter__": lambda self: self,
+                "__exit__": lambda self, *args: None,
+                "read": lambda self: b"[]",
+                "headers": {"Link": '<https://attacker.invalid/pulls?page=2>; rel="next"'},
+            },
+        )()
+        with patch.object(cleanup_stale_branches.urllib.request, "urlopen", return_value=response):
+            with self.assertRaisesRegex(RuntimeError, "different or non-HTTPS"):
+                cleanup_stale_branches.open_pr_heads(
+                    "https://api.github.com/repos/DreamCo-Technologies/Dreamcobots",
+                    "token",
+                )
 
     def test_legacy_or_incomplete_audit_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
