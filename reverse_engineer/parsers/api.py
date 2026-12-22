@@ -25,7 +25,16 @@ def parse_openapi_json(content):
             if (
                 not isinstance(method, str)
                 or method.lower()
-                not in {"get", "post", "put", "patch", "delete", "options", "head", "trace"}
+                not in {
+                    "get",
+                    "post",
+                    "put",
+                    "patch",
+                    "delete",
+                    "options",
+                    "head",
+                    "trace",
+                }
                 or not isinstance(operation, dict)
             ):
                 continue
@@ -36,7 +45,9 @@ def parse_openapi_json(content):
             if responses is None:
                 responses = {}
             if not isinstance(parameters, list) or not isinstance(responses, dict):
-                raise TypeError(f"Invalid OpenAPI operation metadata for {method.upper()} {path}")
+                raise TypeError(
+                    f"Invalid OpenAPI operation metadata for {method.upper()} {path}"
+                )
             endpoints.append(
                 {
                     "path": path,
