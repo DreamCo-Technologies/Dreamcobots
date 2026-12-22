@@ -236,6 +236,135 @@
       "related_prs": [],
       "related_issues": [],
       "evidence": []
+    },
+    {
+      "id": "WS-LEARN",
+      "name": "Buddy skill corpus and one-shot mission execution",
+      "status": "INCOMPLETE",
+      "severity": "high",
+      "scope": [],
+      "acceptance_criteria": [
+        "Implement the requested 200 real skills; verify actual count, execution, permissions, documentation and regression tests.",
+        "Mission engine must plan dependencies, checkpoint, execute, verify, recover, retest and report; 92/100 quality threshold and holdouts are required."
+      ],
+      "owner": null,
+      "related_prs": [
+        20116,
+        20119
+      ],
+      "related_issues": [],
+      "evidence": []
+    },
+    {
+      "id": "WS-BENCH",
+      "name": "500-model benchmark and routing evaluation",
+      "status": "INCOMPLETE",
+      "severity": "critical",
+      "scope": [],
+      "acceptance_criteria": [
+        "Execute reproducible benchmarks for the 500-model catalog and its 7,500 planned combinations.",
+        "Record model revision, task suite, holdout, quality, latency, cost and regression evidence; no catalog entry counts as a benchmark pass."
+      ],
+      "owner": null,
+      "related_prs": [
+        18995,
+        18938,
+        20057
+      ],
+      "related_issues": [],
+      "evidence": []
+    },
+    {
+      "id": "WS-MEDIA",
+      "name": "Local media, Voice Studio, consent and creator provenance",
+      "status": "INCOMPLETE",
+      "severity": "high",
+      "scope": [],
+      "acceptance_criteria": [
+        "Verify local media generation, explicit voice/likeness consent, revocation, licensing and provenance.",
+        "Pass server, API, browser and media security tests; do not claim live capabilities from a design or draft PR."
+      ],
+      "owner": null,
+      "related_prs": [
+        18975,
+        18978
+      ],
+      "related_issues": [],
+      "evidence": []
+    },
+    {
+      "id": "WS-CMD",
+      "name": "Command Center and Run All end-to-end behavior",
+      "status": "INCOMPLETE",
+      "severity": "high",
+      "scope": [],
+      "acceptance_criteria": [
+        "Verify Dashboard, Buddy, Bots, Deals, Capabilities, Memory, Schedule, Vibe and Legal views against real APIs and evidence.",
+        "Run All must trigger bounded scans, tests, grading, cleanup and failure tracking while preserving approval gates."
+      ],
+      "owner": null,
+      "related_prs": [
+        19575,
+        19519,
+        20119
+      ],
+      "related_issues": [],
+      "evidence": []
+    },
+    {
+      "id": "WS-STORAGE",
+      "name": "Durable, recoverable model and training storage",
+      "status": "INCOMPLETE",
+      "severity": "critical",
+      "scope": [],
+      "acceptance_criteria": [
+        "Implement owner-authorized, encrypted dataset/checkpoint storage across approved local, cloud, sync and external destinations.",
+        "Verify integrity hashes, resumable writes, retention, restore drills and access revocation before training."
+      ],
+      "owner": null,
+      "related_prs": [
+        19437,
+        19518
+      ],
+      "related_issues": [],
+      "evidence": []
+    },
+    {
+      "id": "WS-SPECIALIST",
+      "name": "Fourteen specialist repository architecture",
+      "status": "INCOMPLETE",
+      "severity": "high",
+      "scope": [],
+      "acceptance_criteria": [
+        "Inventory the 14 proposed repositories and distinguish existing implementation from initial-commit or planning-only state.",
+        "Keep Python canonical and Swift supporting; defer C/Swift competition until the 65-division Python gates pass; require build, security, contract and integration evidence per repo."
+      ],
+      "owner": null,
+      "related_prs": [
+        18916,
+        18917,
+        18937,
+        18938
+      ],
+      "related_issues": [],
+      "evidence": []
+    },
+    {
+      "id": "WS-CHAT30",
+      "name": "Last-30-chat request reconciliation",
+      "status": "INCOMPLETE",
+      "severity": "critical",
+      "scope": [],
+      "acceptance_criteria": [
+        "Map every distinct recent request to one canonical workstream, implementation path, PR, exact SHA, acceptance tests and evidence.",
+        "Keep specified, implemented, tested, merged, live-verified and production-ready states separate; do not count plans or pending checks as completion."
+      ],
+      "owner": null,
+      "related_prs": [
+        20119
+      ],
+      "related_issues": [],
+      "evidence": []
     }
   ],
   "findings": [
