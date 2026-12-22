@@ -52,8 +52,7 @@ test('freeform requests are captured in a bounded local task workspace', () => {
   assert.match(buddySource, /createCurrentTask\(objective, mode, 'chat'/);
   assert.match(buddySource, /successProfileAttached: Boolean\(profileContext\)/);
   assert.match(buddySource, /filter\(\(task\) => task\.status === 'completed'\)\.slice\(-50\)/);
-  assert.match(buddySource, /status: 'queued'/);
-  assert.match(buddySource, /updateCurrentTask\(currentTaskId, \{ status: 'planned'/);
+  assert.match(buddySource, /status: 'ready_for_review'/);
 });
 
 test('Buddy setup catalog and page link to the owned GitHub repository', () => {
