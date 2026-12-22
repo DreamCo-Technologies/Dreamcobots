@@ -5,11 +5,13 @@ on:
     paths:
       - "tools/production_readiness_registry.py"
       - "tools/github_recovery_inventory.py"
+      - "tools/github_api_safety.py"
       - "tools/recovery_queue.py"
       - "tools/branch_audit.py"
       - "tools/cleanup_stale_branches.py"
       - "tests/test_production_readiness_registry.py"
       - "tests/test_github_recovery_inventory.py"
+      - "tests/test_github_api_safety.py"
       - "tests/test_recovery_queue.py"
       - "tests/test_branch_audit.py"
       - "tests/test_cleanup_stale_branches.py"
@@ -52,6 +54,7 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_production_readiness_registry.py'
           python -m unittest discover -s tests -p 'test_github_recovery_inventory.py'
+          python -m unittest discover -s tests -p 'test_github_api_safety.py'
           python -m unittest discover -s tests -p 'test_recovery_queue.py'
           python -m unittest discover -s tests -p 'test_branch_audit.py'
           python -m unittest discover -s tests -p 'test_cleanup_stale_branches.py'
