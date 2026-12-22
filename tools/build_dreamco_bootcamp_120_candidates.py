@@ -209,7 +209,7 @@ def build_all_candidates(
             "owner_assignment_review_required": True,
             "independent_model_target": True,
             "shared_trainable_weights": False,
-            "parameter_count_target": 45038208,
+            "parameter_count_target": expected_parameters,
         })
         manifest["split_manifest"] = {
             f"{split}_sha256": _sha(_canonical([row for row in rows if row["split"] == split]))
