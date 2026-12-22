@@ -92,7 +92,7 @@ def prepare_recovery(source_branch: str, main_branch: str = "main",
     if not merge_base:
         status = classify_recovery(None, None, False, max_unique_commits)
         report = {"schema": "dreamco.buddy.branch_recovery_execution.v1",
-            "source_branch": source_branch, "source_sha": source_sha, "main_sha": main_sha,
+            "source_branch": source_branch, "source_sha": source_sha, "main_branch": main_branch, "main_sha": main_sha,
             "merge_base": None, "ahead_by": None, "behind_by": None, "status": status,
             "recovery_branch": None, "recovery_head_sha": None, "changed_paths": [],
             "conflict_paths": [], "source_branch_mutated": False, "merge_performed": False}
@@ -102,7 +102,7 @@ def prepare_recovery(source_branch: str, main_branch: str = "main",
                                  f"{main_sha}...{source_sha}").split())
     status = classify_recovery(ahead, behind, True, max_unique_commits)
     report = {"schema": "dreamco.buddy.branch_recovery_execution.v1",
-        "source_branch": source_branch, "source_sha": source_sha, "main_sha": main_sha,
+        "source_branch": source_branch, "source_sha": source_sha, "main_branch": main_branch, "main_sha": main_sha,
         "merge_base": merge_base, "ahead_by": ahead, "behind_by": behind, "status": status,
         "recovery_branch": None, "recovery_head_sha": None, "changed_paths": [],
         "conflict_paths": [], "source_branch_mutated": False, "merge_performed": False}
