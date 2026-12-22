@@ -1037,6 +1037,15 @@
         "tests/test_120_target_training_recipes.py"
       ],
       "reason": "Native scratch execution must accept only the validated full-weight 45M recipe contract and division-owned tokenizer without shared trainable weights."
+    },
+    {
+      "sources": [
+        "tools/run_system_speed_accuracy_benchmarks.py"
+      ],
+      "tests": [
+        "tests/test_system_speed_accuracy_benchmarks.py"
+      ],
+      "reason": "Benchmark artifacts retain bounded failure identifiers and allowlisted diagnostics only; raw command output is never persisted."
     }
   ],
   "evidence_rules": {
