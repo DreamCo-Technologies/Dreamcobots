@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-
 from tools.buddy_pr_triage import (
     build_report, classify_pull_request, redact_label, render_markdown,
     summarize_check_runs, uninspected_record, write_report,
