@@ -7,6 +7,37 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 class MarkdownRequirementsAuditTests(unittest.TestCase):
+    def test_removed_paths_are_archived_and_restored_without_losing_evidence(self):
+        path = ".github/PULL_REQUEST_TEMPLATE.md"
+        evidence = [{"kind": "review", "sha": "a" * 40}]
+        manifest = {
+            "schema": "dreamco.markdown_requirements_audit.v1",
+            "criteria": [{"id": key} for key in CHECKS],
+            "items": [{
+                "path": path,
+                "blob_sha": "b" * 40,
+                "size_bytes": 1470,
+                "audit_state": "in_progress",
+                "checklist": {key: "pending" for key in CHECKS},
+                "evidence": evidence,
+            }],
+        }
+        archived = reconcile(manifest, {}, "c" * 40, "d" * 40, "2026-12-22")
+        self.assertEqual(archived["items"], [])
+        self.assertEqual(archived["archived_items"][0]["path"], path)
+        self.assertEqual(archived["archived_items"][0]["evidence"], evidence)
+
+        restored = reconcile(
+            archived,
+            {path: {"blob_sha": "b" * 40, "size_bytes": 1470}},
+            "e" * 40,
+            "f" * 40,
+            "2026-12-22",
+        )
+        self.assertEqual([item["path"] for item in restored["items"]], [path])
+        self.assertEqual(restored["items"][0]["evidence"], evidence)
+        self.assertEqual(restored["archived_items"], [])
+
     def test_manifest_covers_all_tracked_markdown_and_pages_copy(self):
         result = subprocess.run(
             [sys.executable, str(ROOT / "tools/validate_markdown_requirements_audit.py")],
