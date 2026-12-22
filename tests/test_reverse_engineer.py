@@ -7,7 +7,11 @@ from reverse_engineer.clean_room_gen.generator import (
     generate_python_scaffold,
 )
 from reverse_engineer.intake.router import detect_artifact
-from reverse_engineer.parsers.api import parse_har, parse_openapi_json, parse_openapi_yaml
+from reverse_engineer.parsers.api import (
+    parse_har,
+    parse_openapi_json,
+    parse_openapi_yaml,
+)
 from reverse_engineer.parsers.code import parse_python
 from reverse_engineer.parsers.data import parse_csv, parse_json_data
 from reverse_engineer.policy_gate import PolicyGate
