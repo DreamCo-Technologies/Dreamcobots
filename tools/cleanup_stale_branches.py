@@ -66,18 +66,20 @@ def main():
         if branch in PROTECTED or branch.startswith(PREFIXES) or branch in heads: continue
         candidates.append(item)
     print(f"[{'EXECUTE' if args.execute else 'DRY-RUN'}] {len(candidates)} candidates; processing {min(len(candidates),args.limit)}")
+    PROTECTED.add(audit.get("default_branch","main"))
     for item in candidates[:args.limit]:
         branch=item["name"]
-        print(f"  {branch}: 0 ahead, {item['behind_by']} behind")
-        if not args.execute: continue
         encoded=urllib.parse.quote(branch,safe="/")
+        branch_data=request("GET",base+"/branches/"+encoded,token)
+        if not branch_data or branch_data.get("protected"):
+            print("  SKIP "+branch+": protected or unavailable")
+            continue
+        print("  "+branch+": 0 ahead, "+str(item["behind_by"])+" behind")
+        if not args.execute: continue
         current=request("GET",base+"/git/ref/heads/"+encoded,token)
         expected=item.get("head_sha")
         if not current or current.get("object",{}).get("sha")!=expected:
             print("    SKIP: branch SHA differs from audited SHA"); continue
-        branch_data=request("GET",base+"/branches/"+encoded,token)
-        if not branch_data or branch_data.get("protected"):
-            print("    SKIP: protected or unavailable"); continue
         compare=request("GET",base+"/compare/main..."+urllib.parse.quote(branch,safe="."),token)
         if compare.get("ahead_by")!=0 or compare.get("behind_by",0)<args.min_behind:
             print("    SKIP: divergence changed"); continue
