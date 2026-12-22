@@ -96,9 +96,7 @@ class MasterbotArchitectureContractTests(unittest.TestCase):
             "OWNER_APPROVED_CANONICAL_MASTERBOT_ARCHITECTURE",
         )
         self.assertEqual(
-            count_parameters(
-                alternatives["LATER_PROJECT_REQUIREMENT"]["architecture"]
-            ),
+            count_parameters(alternatives["LATER_PROJECT_REQUIREMENT"]["architecture"]),
             CANONICAL_FORMULA_COUNT,
         )
 
