@@ -63,10 +63,20 @@ def build_entry(artifact_dir: Path, repository: str, run_id: str, run_url: str =
         raise ValueError("readiness artifacts belong to a different repository")
     if coverage.get("source_sha") != source_sha:
         raise ValueError("coverage and manifest source SHAs do not match")
-    if github.get("source_commit_sha") != source_sha or queue.get("source_commit_sha") != source_sha:
-        raise ValueError("GitHub inventory and repair queue must bind the same source commit SHA")
-    if branch_audit.get("repository") != repository:
-        raise ValueError("branch audit belongs to a different repository")
+    if (
+        coverage.get("tracked_file_count") != manifest.get("tracked_file_count")
+        or coverage.get("all_tracked_paths_accounted_for") is not True
+        or manifest.get("all_tracked_paths_accounted_for") is not True
+    ):
+        raise ValueError("tracked-file coverage is incomplete or inconsistent")
+    if (
+        github.get("source_commit_sha") != source_sha
+        or queue.get("source_commit_sha") != source_sha
+        or queue.get("repository") != repository
+    ):
+        raise ValueError("GitHub inventory and repair queue must bind the same repository and source commit SHA")
+    if branch_audit.get("repository") != repository or branch_audit.get("schema_version") != "1.1":
+        raise ValueError("branch audit belongs to a different repository or unsupported schema")
     if not isinstance(branch_audit.get("default_branch_sha"), str) or not re.fullmatch(
         r"[0-9a-f]{40}", branch_audit["default_branch_sha"]
     ):
@@ -74,8 +84,11 @@ def build_entry(artifact_dir: Path, repository: str, run_id: str, run_url: str =
     collection = github.get("collection")
     if not isinstance(collection, dict):
         raise ValueError("GitHub inventory omitted collection completeness metadata")
-    if not isinstance(queue.get("summary"), dict):
-        raise ValueError("recovery queue omitted its summary")
+    required_collections = ("branches", "open_pull_requests", "open_issues", "workflow_runs_in_window")
+    if any(not isinstance(collection.get(key), dict) or collection[key].get("complete") is not True for key in required_collections):
+        raise ValueError("GitHub recovery inventory is incomplete")
+    if not isinstance(queue.get("summary"), dict) or queue.get("safety", {}).get("mutations_performed") is not False:
+        raise ValueError("recovery queue omitted its summary or read-only safety contract")
 
     hashes = {name: _sha256(artifact_dir / name) for name in REQUIRED_FILES}
     return {
