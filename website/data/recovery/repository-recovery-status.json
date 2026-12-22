@@ -54,5 +54,30 @@
     "branch_deletion": false,
     "secrets_in_output": false,
     "unknown_is_pass": false
+  },
+  "model_evidence": {
+    "masterbot_targets": 65,
+    "domain_targets": 55,
+    "total_independent_targets": 120,
+    "model_status_counts": {
+      "SPECIFIED_NOT_TRAINED": 120
+    },
+    "masterbot_parameter_targets": {
+      "45038208": 65
+    },
+    "domain_parameter_targets": {
+      "45038208": 55
+    },
+    "planned_artifact_roots_not_created": 120,
+    "training_receipt_paths_declared": 120,
+    "architecture_decision_status": "OWNER_DECISION_REQUIRED",
+    "architecture_decision_parameter_target": 45038208,
+    "training_execution_allowed": false,
+    "architecture_registry_conflict": false,
+    "trained_weight_artifacts": 0,
+    "production_ready_divisions": 0,
+    "global_gates_passed": 0,
+    "global_gates_total": 4,
+    "truth_rule": "Registry targets and planned artifact paths are not training evidence. Only committed, hash-bound training and evaluation receipts count."
   }
 }
