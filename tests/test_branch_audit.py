@@ -1,8 +1,20 @@
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 from tools import branch_audit
 
 class BranchAuditTests(unittest.TestCase):
+    def test_scheduled_workflow_starts_a_fresh_cycle_after_completion(self):
+        workflow = (
+            Path(__file__).resolve().parents[1]
+            / ".github"
+            / "workflows"
+            / "production-readiness-registry.yml"
+        ).read_text(encoding="utf-8")
+        self.assertIn('d.get("completed_full_cycle") is True', workflow)
+        self.assertIn("branch_audit_state_completed_", workflow)
+        self.assertIn("--new-cycle", workflow)
+
     def test_batch_progress_and_statuses(self):
         state={"branch_names":["a","b"],"branch_heads":{"a":"a"*40,"b":"b"*40},"default_branch_sha":"c"*40,"results":{}}
         responses=[
