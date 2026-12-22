@@ -13,7 +13,9 @@ SECRET = [
     re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
     re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"),
     re.compile(r"\bAKIA[A-Z0-9]{16}\b"),
-    re.compile(r"(?i)aws_secret_access_key\s*[:=]\s*['"]?[^\s,'"};]+"),
+    re.compile(
+        r"""(?i)aws_secret_access_key\s*[:=]\s*['"]?[^\s,'"};]+"""
+    ),
 ]
 PII = [
     re.compile(
