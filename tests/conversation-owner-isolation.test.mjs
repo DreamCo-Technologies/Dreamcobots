@@ -198,7 +198,8 @@ test("non-streaming chat provider work is bounded and cancelled on disconnect", 
   assert.match(block, /new AbortController\(\)/);
   assert.match(block, /res\.on\("close", abortOnDisconnect\)/);
   assert.match(block, /signal: abortController\.signal/);
-  assert.ok(localChatAdapter.includes("setTimeout(() => controller.abort(), config.timeoutMs)"));
+  assert.match(localChatAdapter, /timeoutMs: 90_000/);
+  assert.equal((localChatAdapter.match(/const timeout = setTimeout\(\(\) => controller\.abort\(\), config\.timeoutMs\)/g) ?? []).length, 2);
   assert.match(block, /Chat provider unavailable/);
   assert.match(block, /res\.off\("close", abortOnDisconnect\)/);
 });
@@ -208,10 +209,12 @@ test("SSE provider work is bounded and cancelled on client disconnect", () => {
   assert.match(routes, /res\.on\("close", abortOnDisconnect\)/);
   assert.match(routes, /abortController\.abort\(\)/);
   assert.match(routes, /signal: abortController\.signal/);
-  assert.ok(localChatAdapter.includes("setTimeout(() => controller.abort(), config.timeoutMs)"));
+  assert.match(localChatAdapter, /timeoutMs: 90_000/);
+  assert.equal((localChatAdapter.match(/const timeout = setTimeout\(\(\) => controller\.abort\(\), config\.timeoutMs\)/g) ?? []).length, 2);
   assert.match(routes, /res\.off\("close", abortOnDisconnect\)/);
   assert.match(routes, /if \(clientDisconnected \|\| abortController\.signal\.aborted \|\| res\.destroyed\) return/);
-  assert.match(routes, /local_model_stream_failed/);
+  assert.match(routes, /const code = error instanceof BuddyLocalModelError \? error\.code : "local_model_stream_failed"/);
+  assert.match(localChatAdapter, /new BuddyLocalModelError\("local_model_stream_failed"/);
 });
 
 test("storage scopes every conversation read, write and delete to its owner", () => {
