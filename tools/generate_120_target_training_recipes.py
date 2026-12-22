@@ -67,7 +67,7 @@ def architecture(kind: str, target_parameters: int) -> dict[str, Any]:
         "parameter_tolerance_fraction": 0,
         "estimated_parameters": DOMAIN_PARAMETERS,
         "formula_parameter_count": DOMAIN_PARAMETERS,
-        "parameter_count_method": "legacy_formula_not_approved_for_domain_training",
+        "parameter_count_method": "formula_plus_runtime_tensor_count",
         "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + 2*hidden_size) + final_norm*hidden_size",
         "vocab_size": 512,
         "hidden_size": 384,
