@@ -126,6 +126,13 @@ class RecoveryCheckStateTests(unittest.TestCase):
                 "global_gates": [{"passed": False}, {"passed": False}],
             },
             {"evidence": []},
+            {
+                "pr_number": 20057,
+                "pr_state": "open",
+                "resolution_status": "OWNER_APPROVED",
+                "approved_parameter_target": 54342144,
+                "training_authorized": False,
+            },
         )
         self.assertEqual(summary["total_independent_targets"], 2)
         self.assertEqual(summary["specified_not_trained"], 2)
@@ -138,6 +145,8 @@ class RecoveryCheckStateTests(unittest.TestCase):
         self.assertEqual(summary["runtime_verified_connections"], 0)
         self.assertEqual(summary["sandbox_verified_connections"], 0)
         self.assertFalse(summary["architecture_registry_conflict"])
+        self.assertEqual(summary["owner_approved_masterbot_parameter_target"], 54342144)
+        self.assertEqual(summary["architecture_approval_pr_number"], 20057)
 
     def test_business_and_revenue_catalogs_are_not_live_revenue(self):
         summary = summarize_business_evidence(
@@ -161,6 +170,37 @@ class RecoveryCheckStateTests(unittest.TestCase):
         self.assertEqual(summary["live_enabled_revenue_bots"], 0)
         self.assertEqual(summary["verified_live_resource_hosts"], 0)
         self.assertIsNone(summary["event_runtime_evidence_records"])
+
+    def test_owner_approved_architecture_mismatch_is_visible(self):
+        summary = summarize_model_evidence(
+            {
+                "masterbot_models": [
+                    {
+                        "model_status": "SPECIFIED_NOT_TRAINED",
+                        "parameter_count_target": 45038208,
+                        "artifacts": {"status": "PLANNED_PATHS_NOT_CREATED"},
+                    }
+                ]
+            },
+            {"domains": []},
+            {
+                "status": "OWNER_DECISION_REQUIRED",
+                "parameter_count_target_currently_registered": 45038208,
+                "training_execution_allowed": False,
+            },
+            {"summary": {}, "global_gates": []},
+            {"evidence": []},
+            {
+                "pr_number": 20057,
+                "pr_state": "open",
+                "resolution_status": "OWNER_APPROVED",
+                "approved_parameter_target": 54342144,
+                "training_authorized": False,
+            },
+        )
+        self.assertTrue(summary["architecture_registry_conflict"])
+        self.assertEqual(summary["owner_approved_masterbot_parameter_target"], 54342144)
+        self.assertFalse(summary["architecture_approval_training_authorized"])
 
     def test_success_still_requires_review(self):
         state, _ = check_state(
