@@ -1,23 +1,23 @@
 {
-  "schema": "dreamco.division_45m_offline_policy.v1",
-  "status": "ARCHITECTURE_AND_RUN_POLICY_ONLY_NOT_TRAINED",
+  "schema": "dreamco.masterbot_54342144_offline_policy.v1",
+  "status": "OWNER_APPROVED_ARCHITECTURE_POLICY_ONLY_NOT_TRAINED",
   "source_of_truth": "config/masterbot-65-registry.json",
   "expected_division_count": 65,
   "identity": {
-    "model_id_pattern": "dreamco/{model_scope}/{model_slug}-45038208",
+    "model_id_pattern": "dreamco/{model_scope}/{model_slug}-54342144",
     "model_version": "0.1.0",
     "division_id_pattern": "DIV-{division_number:02d}-{division_slug_upper}"
   },
   "architecture": {
     "family": "decoder_only_transformer",
-    "parameter_target": 45038208,
+    "parameter_target": 54342144,
     "parameter_tolerance_fraction": 0,
-    "estimated_parameters": 45038208,
-    "vocab_size": 512,
-    "hidden_size": 384,
-    "layers": 19,
+    "estimated_parameters": 54342144,
+    "vocab_size": 32000,
+    "hidden_size": 512,
+    "layers": 12,
     "attention_heads": 8,
-    "intermediate_size": 1536,
+    "intermediate_size": 1376,
     "tie_word_embeddings": true,
     "attention_bias": false,
     "mlp_bias": false,
@@ -25,9 +25,13 @@
     "norms_per_layer": 2,
     "final_norm": true,
     "positional_embedding": "rotary_parameter_free",
-    "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)",
+    "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + 2*hidden_size) + final_norm*hidden_size",
     "parameter_count_method": "formula_plus_runtime_tensor_count",
-    "sequence_length": 1024
+    "sequence_length": 1024,
+    "formula_parameter_count": 54342144,
+    "key_value_heads": 8,
+    "hidden_activation": "silu",
+    "measured_runtime_parameter_count": null
   },
   "independence": {
     "full_model_weights_per_division": true,
@@ -40,7 +44,6 @@
     "shared_trainable_weights": false,
     "shared_trainer_code_allowed": true,
     "cross_division_raw_corpus_mixing": false,
-    "adapter_only_models_count_as_45m_models": false,
     "full_model_weights_per_masterbot": true,
     "independent_initialization_per_masterbot": true,
     "independent_optimizer_state_per_masterbot": true,
@@ -53,13 +56,14 @@
     "domain_owned_tokenizer": true,
     "domain_owned_training_dataset": true,
     "domain_owned_private_holdout": true,
-    "domain_owned_checkpoint": true
+    "domain_owned_checkpoint": true,
+    "adapter_only_models_count_as_54m_models": false
   },
   "tokenizer": {
     "implementation": "DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback",
     "algorithm": "deterministic_byte_level_bpe_with_byte_fallback",
-    "vocab_size": 512,
-    "learned_merges": 244,
+    "vocab_size": 32000,
+    "learned_merges": 31732,
     "requires_corpus_learned_tokenizer": true,
     "fit_method": "train_split_only",
     "fit_split": "train_only",
@@ -97,8 +101,8 @@
     "authorization": "one signed, short-lived run ticket per division and operation",
     "promotion": "independent evaluator approval required; no automatic production promotion",
     "status": "BLOCKED_UNTIL_120_MODEL_RUNTIME_MIGRATION_AND_PER_MODEL_AUTHORIZATION",
-    "expected_parameter_count": 45038208,
-    "architecture_migration_required": true
+    "expected_parameter_count": 54342144,
+    "architecture_migration_required": false
   },
   "offline_runtime": {
     "network_access_during_optimizer_steps": false,
@@ -133,13 +137,13 @@
     "lane_specific_signed_run_ticket",
     "native_non_huggingface_runtime",
     "network_denied_during_optimizer_steps",
-    "exact_parameter_count_equals_45038208",
+    "exact_parameter_count_equals_54342144",
     "independent_private_holdout_evaluation",
     "checkpoint_and_tokenizer_sha256",
     "cyclonedx_sbom_and_secret_scan",
     "independent_evaluator_attestation"
   ],
-  "truth": "The policy and generated recipes define 65 independent 45.038M model targets, and the native PyTorch scratch runtime is implemented and code-contract tested. They do not prove per-lane dataset authorization, optimizer execution, trained weights, private holdout success, or production release.",
+  "truth": "This policy defines 65 independent 54,342,144-parameter MasterBot targets and a separate 55-domain registry at 45,038,208 parameters. The MasterBot architecture is owner-approved, but all targets remain untrained. The native runtime and generated recipes do not prove optimizer execution, rights-cleared per-lane data, trained weights, private holdout success, or production release.",
   "native_runtime": {
     "backend": "native_pytorch",
     "entrypoint": "stages/05_model_foundry/train_weights.py --backend local_torch",
