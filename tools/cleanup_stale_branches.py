@@ -57,7 +57,7 @@ def validate_git_inventory(git_inventory, repository, audit):
         or git_inventory.get("main_branch") != audit.get("default_branch")
         or git_inventory.get("main_sha") != audit.get("default_branch_sha")
     ):
-        raise ValueError("Git-native inventory must match the exact repository, default branch, and pinned main SHA")
+        raise ValueError("Git-native inventory must be complete and match the exact repository, default branch, and pinned main SHA")
     branches = git_inventory.get("branches")
     if not isinstance(branches, list):
         raise ValueError("Git-native inventory is missing its branch records")
