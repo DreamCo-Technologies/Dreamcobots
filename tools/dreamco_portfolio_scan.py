@@ -99,6 +99,7 @@ def _central_evidence_summary(repo:str,tracked_paths:list[str])->dict[str,Any]:
         and row.get("adapter_only_qualifies") is False
         for row in models
       )
+    )
     return {
       "source_coverage_complete":not missing,
       "model_registry_population_valid":population_valid,
