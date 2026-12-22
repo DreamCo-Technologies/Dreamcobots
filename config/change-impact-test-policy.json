@@ -1037,6 +1037,16 @@
         "tests/test_120_target_training_recipes.py"
       ],
       "reason": "Native scratch execution must accept only the validated full-weight 45M recipe contract and division-owned tokenizer without shared trainable weights."
+    },
+    {
+      "sources": [
+        "server/routes.ts",
+        "server/stripe-checkout-policy.ts"
+      ],
+      "tests": [
+        "tests/stripe-checkout-policy.test.ts"
+      ],
+      "reason": "Public Stripe checkout route enforces server-verified paid subscription prices and canonical return URLs."
     }
   ],
   "evidence_rules": {
