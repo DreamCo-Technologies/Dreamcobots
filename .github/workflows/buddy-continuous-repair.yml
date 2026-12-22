@@ -76,7 +76,7 @@ jobs:
             [ -n "$run_id" ] || continue
             run_file="reports/continuous-repair/failed-run-$run_id.json"
             gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json databaseId,name,conclusion,headSha,url,jobs > "$run_file"
-            python3 -m tools.build_buddy_failure_observations --run "$run_file" --repository "$GITHUB_REPOSITORY" --historical-index reports/continuous-repair/historical-repair-index.json --memory artifacts/failure-learning-memory.json --fetch-job-logs --max-log-jobs 20 --output "reports/continuous-repair/historical-diagnosis-$run_id.json"
+            python3 -m tools.build_buddy_failure_observations --run "$run_file" --repository "$GITHUB_REPOSITORY" --historical-index reports/continuous-repair/historical-repair-index.json --memory artifacts/failure-learning-memory.json --fetch-job-logs --max-log-jobs 5 --output "reports/continuous-repair/historical-diagnosis-$run_id.json"
             {
               echo "## Buddy historical repair diagnosis: $run_id"
               echo "- Historical matches are investigation-only and cannot be applied automatically."
