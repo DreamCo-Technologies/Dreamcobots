@@ -166,6 +166,43 @@
 - Required work: identify the authorized sandbox inputs and runtime owner; do not invent a money map, soak ticks, benchmark outcomes or production receipts. A real 24-hour soak requires the canonical prerequisite data and an authorized sandbox run. Keep release status blocked until exact-SHA-bound evidence exists.
 - Status: **OPEN — genuine sandbox and runtime execution required**.
 
+
+### RC-26 — 120-target Foundry implementation and evidence tests are split across stale PRs
+- Evidence: PR #19437 is the implementation for 120 independent targets; #19518 is a test-only follow-up that explicitly says it should be folded into #19437. Both are stale/non-mergeable (approximately 2,828 and 1,862 commits behind current main respectively). #19518's native training recipe, target independence, and 65-division recipe contract checks passed historically; its generated-artifact refresh check failed. #19437's Code Trust, Repository Test Matrix, and Full System Certification failed; Fleet Runtime Truth and the native local-foundry contract passed on that old head.
+- Spec conflict: these historical PRs describe 45M targets. The current user-approved MasterBot specification is **54,342,144 parameters** (vocab 32,000, hidden 512, 12 layers, 8 heads, FFN 1,376), while preserving exactly 65 MasterBots plus 55 Domain Models. Do not carry the obsolete 45M target size forward.
+- Required work: create one fresh-main implementation branch, port only still-needed trainer/catalog behavior from #19437, fold in the unique regression tests from #19518, update the architecture contract to the approved parameter count, and preserve private holdout, signed compute approval, tokenizer, loss/gradient, pre/post weight SHA, and evaluation receipt gates.
+- Status: **OPEN — consolidate implementation and tests on fresh main; no training evidence implied**.
+
+### RC-27 — Bootcamp curriculum and Command Center readiness are duplicate overlapping deliveries
+- Evidence: draft #19477 adds a 44-file G0–G6 curriculum/Command Center foundation; #19519 adds the Command Center readiness projection and overlaps its workflow, docs, data generator, app, and tests. #19519 passed its proprietary bootcamp/documentation and command-center data-contract gates but failed Repository Implementation Quality Gate; #19477 has no current-head workflow run. Both are stale/non-mergeable.
+- Required work: retain one canonical curriculum foundation and one readiness projection, port them to current main, preserve private-holdout loader isolation and actual evidence-bound readiness statuses, and keep curriculum/recipes distinct from trained model evidence.
+- Status: **OPEN — consolidate #19477/#19519; no duplicate merge**.
+
+### RC-28 — Fleet runtime audit and hand-written evidence overlap with mixed success-program bundle
+- Evidence: #19529 explicitly overlaps `tools/fleet_runtime_audit.py` and `tests/test_fleet_runtime_audit.py` with #19515 and #19530. #19529 has no current-head workflow run. #19515 is a 32-file, ~60k-addition mixed bundle with no current-head run; its own description says to split Media Studio consent/disclosure, generated artifacts, and CI/fleet work.
+- Required work: port the hand-written evidence requirement and the empty-folder false-positive correction together on one current-main branch. Keep TESTED readiness dependent on authored, exact-SHA test evidence; do not let generated receipts or empty folders imply tested status.
+- Status: **OPEN — one fleet audit repair, separate from unrelated Media Studio/generated-content work**.
+
+### RC-29 — Recovery ledger duplication
+- Evidence: #19621 adds a separate repository future plan/recovery ledger, but its historical checks failed in the folder audit, Repository Test Matrix and Code Trust. It overlaps the root-cause recovery register introduced in #20132.
+- Required work: use #20132 as the canonical root-cause-first register; selectively port any unique source links or historical provenance from #19621 after validating them. Do not create parallel competing ledgers.
+- Status: **OPEN — deduplicate into #20132 only where content is unique and verified**.
+
+### RC-30 — Specialist dispatch policy is sound but old integration checks failed
+- Evidence: #19418 adds pinned, production-verified specialist targets, immutable commit SHAs, payload limits and `NOT_EXECUTED` until execution receipts exist. Its Fleet Runtime Truth, fault-tolerant runtime and several quality/review gates passed on the old head; Code Trust and Repository Test Matrix failed, including the conversation owner-isolation integration test in the real-estate buyer storage path. It is approximately 2,828 commits behind current main.
+- Required work: preserve the fail-closed dispatch design, port it to current main, repair the actual owner-context/storage failure, and test wrong-owner, missing-approval, unpinned SHA and no-execution cases. A GitHub dispatch acceptance response must not be called task success.
+- Status: **OPEN — security-sensitive fresh-main port and integration test**.
+
+### RC-31 — Sanitized telemetry preview has useful privacy controls but incomplete readiness
+- Evidence: #19438's privacy/security, implementation quality, production closure, CodeQL and dependency checks passed on its historical head; Repository Test Matrix and Full System Certification failed. It is mergeable according to GitHub metadata but is still approximately 2,828 commits behind current main.
+- Required work: retain the aggregate-only export contract (no raw prompts, customer records, secrets, logs, weights or checkpoints), port only if the feature is still needed, then rerun all current-main tests and certification. Do not treat metadata mergeability as readiness.
+- Status: **OPEN — optional feature port after core recovery work**.
+
+### RC-32 — 65-division bootstrapper is dependent on superseded Golden Division foundation
+- Evidence: draft #18951 depends on #18948 and #18965 and has only historical `action_required` checks. Its base is more than 6,000 commits behind current main.
+- Required work: do not port the bootstrapper independently. Reconcile only if the current 65-division registry still lacks the required non-overwriting bootstrap behavior after checking current main.
+- Status: **HISTORICAL / DEPENDENCY CHECK REQUIRED**.
+
 ## Current-main reconciliation notes
 
 - The root-cause register is intentionally updated when later mainline evidence disproves an old PR-branch failure. Historical failures remain in the record but are not treated as current blockers without reproduction.
@@ -175,9 +212,9 @@
 
 ## PR disposition and review accounting
 
-- The running review count reached approximately **84 distinct PRs inspected** across the three repositories in the rolling inventory. The open-PR inventory shifts when new PRs are created and the same PR can move between result pages; this is a triage/review count, not a claim that every inspected PR received complete forensic review.
+- The running review count reached approximately **94 distinct PRs inspected** across the three repositories in the rolling inventory. The open-PR inventory shifts when new PRs are created and the same PR can move between result pages; this is a triage/review count, not a claim that every inspected PR received complete forensic review.
 - Batches 1–3 surfaced the high-frequency failures in security scanning, RLS, Code Trust, formatting, certification, API limits, and benchmark/runtime truth.
-- Batches 4–9 surfaced old branch divergence, superseded PRs, change-impact policy drift, dependency manifest gaps, generated artifact drift, sandbox-soak evidence gaps, Pages inventory drift, API/model-route authorization gaps, scan lifecycle drift, and privacy-review requirements.
+- Batches 4–10 surfaced old branch divergence, superseded PRs, change-impact policy drift, dependency manifest gaps, generated artifact drift, sandbox-soak evidence gaps, Pages inventory drift, API/model-route authorization gaps, scan lifecycle drift, privacy-review requirements, and overlapping Foundry/Bootcamp/fleet deliveries.
 - No PRs were merged in this recovery pass.
 - Earlier confirmed code commits remain limited to PR #20114, #20115 and #20116; their new-head checks were pending or partially failing in the last recorded verification. Do not infer that they are now green without refreshing their exact current heads.
 
