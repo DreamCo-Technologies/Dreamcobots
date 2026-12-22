@@ -1,0 +1,38 @@
+name: Buddy Game Companion Tests
+
+on:
+  pull_request:
+    paths:
+      - "buddy/games/**"
+      - "tests/test_buddy_game_adapters.py"
+      - ".github/workflows/buddy-game-companion-tests.yml"
+  push:
+    branches:
+      - main
+      - "feat/buddy-universal-game-companion-*"
+    paths:
+      - "buddy/games/**"
+      - "tests/test_buddy_game_adapters.py"
+      - ".github/workflows/buddy-game-companion-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: buddy-game-companion-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  game-adapter-unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out exact commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run game companion contract tests
+        run: python -m unittest discover -s tests -p 'test_buddy_game_adapters.py' -v
