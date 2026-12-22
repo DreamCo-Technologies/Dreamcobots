@@ -1,8 +1,18 @@
-import tempfile, unittest
-from datetime import datetime, timezone
+import tempfile
+import unittest
+from datetime import UTC, datetime
 from pathlib import Path
-from buddy.opportunities.catalog import OpportunityCatalog, normalize_opportunity, score_opportunity
-from buddy.opportunities.sources import STATES, default_registry, validate_source_registry
+
+from buddy.opportunities.catalog import (
+    OpportunityCatalog,
+    normalize_opportunity,
+    score_opportunity,
+)
+from buddy.opportunities.sources import (
+    STATES,
+    default_registry,
+    validate_source_registry,
+)
 
 class OpportunityCatalogTests(unittest.TestCase):
     def sample(self, **extra):
@@ -41,7 +51,7 @@ class OpportunityCatalogTests(unittest.TestCase):
 
     def test_ranking_never_claims_deal_verified(self):
         item=normalize_opportunity(self.sample())
-        result=score_opportunity(item,now=datetime(2026,12,21,tzinfo=timezone.utc))
+        result=score_opportunity(item,now=datetime(2026,12,21,tzinfo=UTC))
         self.assertFalse(result["is_deal_verified"])
         self.assertIn("publisher verification still required",result["reasons"])
 
