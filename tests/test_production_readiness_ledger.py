@@ -136,6 +136,28 @@ class ProductionReadinessLedgerTests(unittest.TestCase):
         self.assertIn("Upload machine-readable evidence", registry_job)
         self.assertNotIn("contents: write", registry_job)
 
+
+    def test_rejects_existing_history_from_another_repository(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            artifacts = root / "artifacts"
+            artifacts.mkdir()
+            write_artifacts(artifacts)
+            ledger = root / "ledger"
+            ledger.mkdir()
+            (ledger / "history.jsonl").write_text(
+                json.dumps(
+                    {
+                        "schema": "dreamco.production_readiness_history_entry.v1",
+                        "run_id": "999",
+                        "repository": "other/repo",
+                    }
+                ) + "\\n",
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "cross-repository"):
+                update_ledger(artifacts, ledger, REPOSITORY, "12345")
+
     def test_rejects_symlink_ledger_directory(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
