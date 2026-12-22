@@ -43,7 +43,7 @@ def extract_run_steps(path: Path) -> set[str]:
                         raise ValueError("MAX_STEPS entries must be (name, command) tuples")
                     name = item.elts[0]
                     if not isinstance(name, ast.Constant) or not isinstance(name.value, str):
-                        raise ValueError("MAX_STEPS step names must be string literals")
+                        raise TypeError("MAX_STEPS step names must be string literals")
                     names.add(name.value)
                 return names
     raise ValueError("MAX_STEPS declaration was not found")
