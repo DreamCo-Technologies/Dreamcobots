@@ -1,7 +1,11 @@
 """Native, approval-gated Anthropic Messages and Gemini GenerateContent adapters."""
 from __future__ import annotations
-import json, os, re, time
-from typing import Any, Callable
+import json
+import os
+import re
+import time
+from collections.abc import Callable
+from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
