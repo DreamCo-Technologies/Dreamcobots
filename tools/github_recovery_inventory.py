@@ -11,6 +11,7 @@ import datetime as dt
 import json
 import os
 import pathlib
+import subprocess
 import sys
 import urllib.error
 import urllib.parse
@@ -199,7 +200,7 @@ def _validate_records(
             raise GitHubApiError("Workflow-run inventory contains incomplete run identity or exact-head evidence")
 
 
-def collect(repository: str, token: str, api_url: str, since_days: int) -> dict[str, Any]:
+def collect(\n    repository: str,\n    token: str,\n    api_url: str,\n    since_days: int,\n    source_commit_sha: str | None = None,\n    source_head_sha: str | None = None,\n    source_tree_sha: str | None = None,\n) -> dict[str, Any]:
     if "/" not in repository:
         raise ValueError("repository must be owner/name")
     cutoff = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=since_days)).date().isoformat()
@@ -214,8 +215,11 @@ def collect(repository: str, token: str, api_url: str, since_days: int) -> dict[
     issues = [item for item in issues_all if "pull_request" not in item]
     now = dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")
     return {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "repository": repository,
+        "source_commit_sha": source_commit_sha,
+        "source_head_sha": source_head_sha or source_commit_sha,
+        "source_tree_sha": source_tree_sha,
         "collected_at": now,
         "workflow_run_window_days": since_days,
         "workflow_run_cutoff": cutoff,
@@ -251,8 +255,39 @@ def main(argv: list[str] | None = None) -> int:
     if args.since_days < 1:
         parser.error("--since-days must be positive")
     try:
-        result = collect(args.repository, args.token, args.api_url, args.since_days)
-    except (GitHubApiError, ValueError) as exc:
+        def git_sha(revision: str) -> str:
+            completed = subprocess.run(
+                ["git", "rev-parse", revision],
+                text=True,
+                capture_output=True,
+                check=False,
+                timeout=30,
+            )
+            value = completed.stdout.strip()
+            if completed.returncode or len(value) != 40 or any(ch not in "0123456789abcdef" for ch in value):
+                raise ValueError(f"could not resolve exact Git SHA for {revision}")
+            return value
+
+        source_commit_sha = os.environ.get("GITHUB_SHA") or git_sha("HEAD")
+        source_head_sha = os.environ.get("GITHUB_SOURCE_HEAD_SHA") or source_commit_sha
+        source_tree_sha = git_sha("HEAD^{tree}")
+        for label, value in (
+            ("source commit", source_commit_sha),
+            ("source head", source_head_sha),
+            ("source tree", source_tree_sha),
+        ):
+            if len(value) != 40 or any(ch not in "0123456789abcdef" for ch in value):
+                raise ValueError(f"{label} is not an exact Git SHA")
+        result = collect(
+            args.repository,
+            args.token,
+            args.api_url,
+            args.since_days,
+            source_commit_sha,
+            source_head_sha,
+            source_tree_sha,
+        )
+    except (GitHubApiError, ValueError, OSError, subprocess.TimeoutExpired) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
     target = pathlib.Path(args.output)
