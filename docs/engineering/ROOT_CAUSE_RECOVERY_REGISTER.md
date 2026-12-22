@@ -36,7 +36,8 @@
 - Evidence: PR #20131 reported 51 scanner findings across 47 fingerprint/location groups.
 - Related earlier findings: PR #20008 contained a secret-like test fixture and incomplete secret-pattern coverage; PR #20125 contained another secret-like fixture.
 - Required work: inspect only fingerprints and file/line metadata in shared reports; do not copy secret values into issues, comments, or logs. Determine whether each item is a synthetic fixture or an actual credential. If real, the credential owner must revoke/rotate it and history cleanup must be reviewed. Add coverage for GitHub tokens, bearer credentials, and standard `sk-` patterns where missing.
-- Status: **OPEN — security triage required**.
+- Current-main check: `buddy/capabilities/task_store.py` defines redacted detection for AWS access keys, GitHub token families, bearer tokens, `sk-` service keys and private keys; the shared classifier is used by the reasoning engine. This suggests the earlier pattern-coverage gap has been addressed in current main. The 51 findings on #20131 still require fingerprint-only triage and cannot be assumed false positives.
+- Status: **PARTIALLY RESOLVED — scanner findings still require triage**.
 
 ### RC-02 — PostgreSQL RLS and tenant/owner isolation
 - Evidence: PRs #20131, #20055 and #19673 showed owner-isolation/RLS failures; #19098 had historical passing owner-isolation checks but is extremely stale.
@@ -61,12 +62,14 @@
 ### RC-06 — Dependency declaration and reproducible environments
 - Evidence: PR #18975's Repository Test Matrix failed because imports `fastapi`, `pydantic`, `services`, and `training` were not recognized as declared environment dependencies/packages.
 - Required work: distinguish third-party dependencies from repository-local packages; update the owning manifest or package-discovery configuration; verify in a clean CI-like environment.
-- Status: **OPEN — manifest/package discovery audit required**.
+- Current-main check: `reports/CAPABILITY_WORKBENCH_VALIDATION.md` records pandas, snowballstemmer and cryptography declared in the optional tools environment manifest, with 36 supervised-suite tests and 45 page/prospectus/runtime regression tests passing. The older failures are resolved for that dependency set on the documented current-main snapshot; other import families still need owner-specific checks.
+- Status: **PARTIALLY RESOLVED — remaining manifest owners require audit**.
 
 ### RC-07 — Generated catalog and Pages evidence drift
 - Evidence: PR #18995 reported search inventory count mismatch (1,120 expected vs 1,101 generated) and a missing supplemental record. PR #18975 reported `revenue.html` regressing from working to stub. PR #18908 described curriculum files incorrectly entering public resource inventory.
 - Required work: establish one canonical generator and source inventory; correct legitimate exclusions; regenerate once; compare deterministic output and regression evidence. Never change expected counts to hide missing records.
-- Status: **OPEN — generator/source reconciliation required**.
+- Current-main check: `reports/CAPABILITY_WORKBENCH_VALIDATION.md` reports a refreshed 224-page audit (216 wired, one partial, seven server-dependent stubs, zero broken) and says shared controls reach every HTML page. This supersedes the historical 205/223 and 226/227 counts for that documented snapshot. Keep server-dependent stubs accurately labeled and rerun the current canonical generator/checks.
+- Status: **HISTORICAL COUNT DRIFT RESOLVED ON DOCUMENTED MAIN SNAPSHOT — ongoing regression guard required**.
 
 ### RC-08 — Certification prerequisite evidence
 - Evidence: PR #19097's Full System Certification output listed missing evidence across manufacturing, maximum sandbox, ontology, repository connections, runtime smoke, sandbox runtime, speed/accuracy, unified bots, value discovery, verification and work benchmarks.
@@ -118,12 +121,14 @@
 ### RC-17 — Actions Control Center and repository audit contract drift
 - Evidence: PR #16913 failed an Actions page assertion (expected 112, actual 111) and Keep Green; PR #13278 failed the Command Center Data Contract. PR #474's historical Repository Test Matrix, Actions Test Lab, and Code Trust checks failed.
 - Required work: compare the page/test contracts with current generated inventories; correct source/test drift in the canonical owner; preserve distinct loading, error, disconnected and empty states, and keep restart actions scoped to failed tasks only.
-- Status: **OPEN — current-main reproduction required**.
+- Current-main check: capability validation reports the canonical dependency and page audit generators were refreshed; no fresh Actions Control Center run was performed as part of this triage. Keep the old assertion mismatch historical until current-main reproduction proves it remains.
+- Status: **UNVERIFIED ON CURRENT MAIN — reproduce before repair**.
 
 ### RC-18 — Shared controls and Pages inventory coverage
 - Evidence: PR #13278's Repository Test Matrix failed because `website/buddy-live-demos.html` lacked the shared repository controls. PRs #13176/#13195 and #14849 showed historical 205-vs-223 Pages audit drift; PR #8925 later showed 226-vs-227 drift in the same audit family.
 - Required work: use the canonical shared-controls injector/validator and page feature audit, ensure every eligible page is covered, and regenerate page metadata from actual source files. Do not hardcode counts.
-- Status: **OPEN — reconcile on current main**.
+- Current-main check: the same capability validation report says shared controls reach every HTML page. Historical #13278/#13176/#13195 failures are not evidence of a current-main failure; rerun current checks before reopening.
+- Status: **HISTORICAL DRIFT RESOLVED ON DOCUMENTED MAIN SNAPSHOT — ongoing regression guard required**.
 
 ### RC-19 — Evidence-based benchmark results must remain explicitly non-claimable
 - Evidence: PR #14603 records two pinned SST-2 evaluation runs at 0.91055 accuracy with identical predictions and explicitly says `claimable false`; its Repository Test Matrix failed despite Code Trust, CodeQL and other checks passing. PR #14849 also failed Frontier Claim Trust because sandbox-soak tick/report files were absent.
@@ -149,6 +154,13 @@
 - Evidence: PR #17173 explicitly warns that conversation-derived checklists must be sanitized before merge. Its branch is more than 11,000 commits behind current main and no current-head workflow runs were returned.
 - Required work: do not merge the historical artifact wholesale. Rebuild only the technical requirement traceability on a fresh branch and verify it contains no personal, family, health, financial, contact, credential, or other private details.
 - Status: **OPEN — mandatory privacy review**.
+
+## Current-main reconciliation notes
+
+- The root-cause register is intentionally updated when later mainline evidence disproves an old PR-branch failure. Historical failures remain in the record but are not treated as current blockers without reproduction.
+- Current-main report `reports/CAPABILITY_WORKBENCH_VALIDATION.md` records: 224 Pages, 216 wired, one partial, seven server-dependent stubs, zero broken; all HTML pages have shared controls; pandas, snowballstemmer and cryptography are declared in the optional tools manifest; 36 supervised tests and 45 regression tests passed. The report also says browser binary installation was unavailable and a build subprocess hit a local tsx IPC socket restriction, so those are not claimed as passed.
+- Current-main `buddy/capabilities/task_store.py` includes GitHub token, bearer, `sk-` service-key and private-key patterns; the earlier missing-pattern finding is therefore not automatically a current blocker. The separate #20131 scanner fingerprints still need triage.
+- Current-main conversation runtime P0 findings still call out owner-scoped schema/storage, verified OAuth identity, transaction-local RLS and cross-owner tests. Treat conversation isolation as P0 until fresh exact-head evidence and a production-role PostgreSQL test demonstrate closure.
 
 ## PR disposition and review accounting
 
