@@ -50,3 +50,16 @@ Successful scheduled/manual runs on `main` append a provenance-bound summary to 
 - No merge-qualified PR was established in this refresh. Queued, in-progress, skipped and neutral checks are not passing required checks.
 - Additional first-batch failures were reproduced in #20054, #20113 and #20120. Shared causes and exact log evidence are appended to `SCAN_REGRESSION_TRACKER.md`; baseline repairs are in #20125 and require a fresh exact-head rerun.
 - This is a point-in-time PR/check inventory, not a completed scan run. It does not increment daily passed counts or close findings.
+
+## Live repair-queue refresh — 2026-12-22 UTC (not a completed daily scan)
+
+- Open PR search: 89 results.
+- Current repair PR heads and exact-head checks:
+  - #20116 `9ce373ea2152f1c4e20581f9defc88724da98550`: 34 queued, 5 skipped, 1 success, 0 failures.
+  - #20121 `8340a270ed53cddf8a9a6868c33b8ec18eb004ce`: 21 queued, 3 skipped, 1 success, 1 neutral, 0 failures.
+  - #20125 `0c1d70d2414ce5fb5b5179d85f046f2fad693e7a`: 35 queued, 1 in progress, 3 skipped, 1 success, 0 failures.
+  - #20126 `4462a3641aa8a50bb6ad1db77629e8af3c9e9d5f`: 23 queued, 3 skipped, 1 success, 0 failures.
+  - #20127 `191c1043d132e0dbc7103e6f10ee4a281aedca34`: 25 queued, 1 in progress, 4 skipped, 0 failures.
+- #20125 now also carries the complaint-workflow trigger-test correction, the missing pytest dependency installation, and Code Trust mappings for opportunity/source-adapter/provider modules. These are repairs committed for review, not verified fixes until their exact-head workflows complete.
+- #20127 now contains 33 explicit scan families across the master scan catalog, six individually recovered historical request threads in the master plan, updated root-cause evidence, corrected canonical PR references, and a valid JSON registry with 23 workstreams.
+- No merges have been performed. The check snapshots above remain incomplete and do not authorize merge.
