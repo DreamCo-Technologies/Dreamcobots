@@ -141,7 +141,7 @@ def build_manifest(registry: dict, source_text: str, policy: dict | None = None,
         "source_blob_sha": hashlib.sha1(git_blob).hexdigest(),
         "model_fleet_source": "config/model-fleet-120-registry.json",
         "model_fleet_blob_sha": hashlib.sha1(
-            f"blob {len((fleet_source_text or '').encode('utf-8'))}\\0".encode("ascii")
+            f"blob {len((fleet_source_text or '').encode('utf-8'))}\0".encode("ascii")
             + (fleet_source_text or "").encode("utf-8")
         ).hexdigest(),
         "training_policy_source": "config/division-model-training-policy.json",
