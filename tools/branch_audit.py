@@ -136,6 +136,8 @@ def main():
     path=pathlib.Path(a.state); path.parent.mkdir(parents=True,exist_ok=True)
     if path.exists() and not a.new_cycle:
         state=json.loads(path.read_text())
+        if state.get("schema_version") != "1.1" or not isinstance(state.get("branch_heads"), dict):
+            p.error("Existing audit state uses an obsolete or incomplete schema; archive it and start a new cycle with --new-cycle")
         if state.get("repository")!=a.repository or state.get("default_branch")!=a.default_branch:
             p.error("Existing state belongs to another repository/default branch; use --new-cycle after archiving it")
         current_ref,_=request(f"{base}/git/ref/heads/{urllib.parse.quote(a.default_branch,safe='')}",token)
@@ -145,7 +147,7 @@ def main():
         branches=paginate(f"{base}/branches?per_page=100",token)
         ref,_=request(f"{base}/git/ref/heads/{urllib.parse.quote(a.default_branch,safe='')}",token)
         base_sha=ref["object"]["sha"]
-        if not isinstance(base_sha,str) or not __import__("re").fullmatch(r"[0-9a-f]{40}",base_sha):
+        if not isinstance(base_sha,str) or not re.fullmatch(r"[0-9a-f]{40}",base_sha):
             p.error("Default branch ref did not return an exact commit SHA")
         state=initial_state(a.repository,base_sha,branches,a.default_branch)
     state=run_batch(a.repository,token,state,a.batch_size)
