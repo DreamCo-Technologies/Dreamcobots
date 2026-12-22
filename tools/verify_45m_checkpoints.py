@@ -110,7 +110,7 @@ def validate_division(directory: Path, division_key: str) -> dict[str, Any]:
         if (tokenizer_data.get("vocab_size") != 32000
                 or tokenizer_data.get("byte_offset") != 12
                 or len(tokenizer_data.get("special_tokens", {})) != 12
-                or len(tokenizer_data.get("reserved_tokens", {})) != 244):
+                or len(tokenizer_data.get("reserved_tokens", {})) != 31732):
             raise ValueError("DreamCo local tokenizer does not satisfy the complete 32,000-token v2 contract")
     elif tokenizer_data.get("schema") == "dreamco.local_byte_tokenizer.v3":
         learned = tokenizer_data.get("learned_tokens", {})
