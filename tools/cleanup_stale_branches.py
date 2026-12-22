@@ -1,7 +1,15 @@
 #!/usr/bin/env python3
 """Dry-run-first branch cleanup. Requires an exact repository confirmation to mutate refs."""
 from __future__ import annotations
-import argparse, base64, json, os, re, subprocess, urllib.error, urllib.parse, urllib.request
+import argparse
+import base64
+import json
+import os
+import re
+import subprocess
+import urllib.error
+import urllib.parse
+import urllib.request
 
 from tools.github_api_safety import same_origin_open
 
