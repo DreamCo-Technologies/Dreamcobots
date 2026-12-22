@@ -15,6 +15,7 @@ test-media-foundry:
 	$(PYTHON) -m pytest -q tests/test_media_foundry.py
 
 test-reverse-engineer:
+	$(PYTHON) -m pip install -r requirements-reverse-engineer.txt
 	$(PYTHON) -m pytest -q tests/test_reverse_engineer.py
 compile:
 	$(PYTHON) -m compileall -q stages reverse_engineer
