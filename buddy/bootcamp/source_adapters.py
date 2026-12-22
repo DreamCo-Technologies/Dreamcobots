@@ -4,12 +4,19 @@ All adapters use the Python standard library. Discovery does not imply permissio
 to train. Google Custom Search is an optional, sunset-sensitive discovery provider.
 """
 from __future__ import annotations
-import hashlib, json, os, re, urllib.error, urllib.parse, urllib.request
+import hashlib
+import json
+import os
+import re
+import urllib.error
+import urllib.parse
+import urllib.request
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
+
 from buddy.bootcamp.source_registry import SourceKind, SourceRecord
 
 MAX_METADATA_BYTES = 2 * 1024 * 1024
@@ -199,7 +206,7 @@ def wikipedia_article(title: str) -> StagedSource:
     revision_id=str(revision.get("revid",""))
     author=str(revision.get("user",""))
     uri="https://en.wikipedia.org/wiki/"+urllib.parse.quote(page_title.replace(" ","_"))
-    now=datetime.now(timezone.utc).isoformat()
+    now=datetime.now(UTC).isoformat()
     record=SourceRecord(source_id="wikipedia-"+hashlib.sha256((page_title+revision_id).encode()).hexdigest()[:16],
         kind=SourceKind.WIKIPEDIA,title=page_title,uri=uri,license_id="CC BY-SA 4.0",
         rights_basis="Wikipedia article text; verify revision and applicable terms",
@@ -229,7 +236,7 @@ def import_local_source(path: str, *, source_id: str, title: str, uri: str,
         license_id=license_id,rights_basis=rights_basis,commercial_use=commercial_use,
         redistribution_allowed=redistribution_allowed,attribution_text=attribution_text,
         permission_evidence=permission_evidence,content_sha256=hashlib.sha256(content).hexdigest(),
-        retrieved_at=datetime.now(timezone.utc).isoformat(),terms_reviewed_at=terms_reviewed_at,
+        retrieved_at=datetime.now(UTC).isoformat(),terms_reviewed_at=terms_reviewed_at,
         owner_or_author=owner_or_author,revision_id=revision_id,access_gated=access_gated,
         gated_access_approved=gated_access_approved,share_alike_required=share_alike_required,
         share_alike_review_evidence=share_alike_review_evidence)
