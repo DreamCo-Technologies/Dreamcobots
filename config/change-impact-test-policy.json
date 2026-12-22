@@ -1075,6 +1075,25 @@
         "tests/test_buddy_portfolio_repair_intake.py"
       ],
       "reason": "Complaint API workflow dependency and trigger-boundary regression coverage"
+    },
+    {
+      "sources": [
+        "buddy/bootcamp/source_adapters.py",
+        "buddy/models/native_provider_runtime.py",
+        "buddy/opportunities/__init__.py",
+        "buddy/opportunities/catalog.py",
+        "buddy/opportunities/feeds.py",
+        "buddy/opportunities/sources.py",
+        "tools/buddy_opportunity_catalog.py"
+      ],
+      "tests": [
+        "tests/test_bootcamp_source_adapters.py",
+        "tests/test_google_search_adapter_hardening.py",
+        "tests/test_buddy_native_provider_runtime.py",
+        "tests/test_buddy_opportunity_catalog.py",
+        "tests/test_buddy_opportunity_feeds.py"
+      ],
+      "reason": "Buddy opportunity network, authorized source adapters and bounded native provider response contracts"
     }
   ],
   "evidence_rules": {
