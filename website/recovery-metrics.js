@@ -19,17 +19,19 @@ fetch("data/recovery/repository-recovery-status.json",{cache:"no-store"}).then(r
    ["masterbot_targets","MasterBots"],
    ["domain_targets","Domain models"],
    ["total_independent_targets","Independent targets"],
+   ["specified_not_trained","Specified, not trained"],
    ["planned_artifact_roots_not_created","Planned artifact roots"],
    ["training_receipt_paths_declared","Receipt paths declared"],
    ["trained_weight_artifacts","Trained weight artifacts"],
    ["production_ready_divisions","Production-ready divisions"],
-   ["global_gates_passed","Passed global gates"]
+   ["global_gates_passed","Passed global gates"],
+   ["global_gates_total","Global gates total"]
   ];
   modelMetrics.replaceChildren(...modelLabels.map(([key,label])=>card(model?model[key]:null,label)));
  }
  if(modelStatus){
   modelStatus.textContent=model
-   ? "Architecture: "+(model.architecture_decision_status||"unknown")+" · MasterBot registry target: "+JSON.stringify(model.masterbot_parameter_targets||{})+" · Domain target: "+JSON.stringify(model.domain_parameter_targets||{})+" · Training authorized: "+(model.training_execution_allowed?"yes":"no")+" · Registry conflict: "+(model.architecture_registry_conflict?"yes":"no")+". "+(model.truth_rule||"")
+   ? "Architecture: "+(model.architecture_decision_status||"unknown")+" · Architecture decision target: "+display(model.architecture_decision_parameter_target)+" · MasterBot registry target: "+JSON.stringify(model.masterbot_parameter_targets||{})+" · Domain target: "+JSON.stringify(model.domain_parameter_targets||{})+" · Training authorized: "+(model.training_execution_allowed?"yes":"no")+" · Registry conflict: "+(model.architecture_registry_conflict?"yes":"no")+". "+(model.truth_rule||"")
    : "Model evidence unavailable; no training or readiness claims are inferred.";
   modelStatus.className="cc-status "+(model&&model.architecture_registry_conflict?"warn":"");
  }
