@@ -258,7 +258,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         manifest = run_scan(Path(args.repo_root), Path(args.output_dir))
-    except (OSError, subprocess.CalledProcessError) as exc:
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         parser.error(f"registry scan failed: {exc}")
     print(json.dumps(manifest, indent=2, sort_keys=True))
     return 0 if manifest["all_tracked_paths_accounted_for"] else 1
