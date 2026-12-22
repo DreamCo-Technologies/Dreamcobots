@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Persist successful daily production-readiness scan summaries on a dedicated ledger branch."""
 from __future__ import annotations
 
