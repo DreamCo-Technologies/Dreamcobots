@@ -18,6 +18,8 @@ import urllib.parse
 import urllib.request
 from typing import Any
 
+from tools.github_api_safety import same_origin_open
+
 API_VERSION = "2022-11-28"
 
 
@@ -58,7 +60,7 @@ def _request(url: str, token: str, api_url: str) -> tuple[Any, str | None]:
         },
     )
     try:
-        with urllib.request.urlopen(req, timeout=45) as response:
+        with same_origin_open(req, expected.netloc, timeout=45) as response:
             payload = json.loads(response.read().decode("utf-8"))
             return payload, _next_link(response.headers.get("Link"))
     except urllib.error.HTTPError as exc:
