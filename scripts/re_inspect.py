@@ -3,6 +3,7 @@
 The tool parses and compiles source text but never imports or executes the inspected
 modules. It is intentionally limited to the selected source root.
 """
+
 from __future__ import annotations
 
 import argparse
