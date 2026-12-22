@@ -39,7 +39,7 @@ class MarkdownLinkRepairTests(unittest.TestCase):
         updated, repairs, unresolved = rewrite_markdown_links(text, source, self.root, apply=True)
         self.assertEqual(updated, text)
         self.assertEqual(repairs, [])
-        self.assertEqual(unresolved, [ "../missing/PRODUCT_ROADMAP.md" ])
+        self.assertEqual(unresolved, ["../missing/PRODUCT_ROADMAP.md"])
 
     def test_external_and_fragment_only_links_are_untouched(self):
         source = self.root / "docs" / "guide.md"
@@ -77,7 +77,8 @@ class MarkdownLinkRepairTests(unittest.TestCase):
 
     def test_complete_private_key_pem_material_remains_blocked(self):
         source = self.root / "private.md"
-        begin = "-----BEGIN " + "PRIVATE KEY-----"
+        private_key_label = "PRIVATE" + " KEY"
+        begin = "-----BEGIN " + private_key_label + "-----"
         end = "-----END " + private_key_label + "-----"
         body = "A" * 80  # base64-shaped test payload, not a real private key
         source.write_text("\n".join((begin, body, end, "")), encoding="utf-8")
