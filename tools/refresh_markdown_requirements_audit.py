@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Refresh the per-file Markdown requirements audit without losing review history.
 
 Existing checklist/evidence records are preserved for unchanged files. New tracked
@@ -47,7 +46,7 @@ def tracked_markdown() -> dict[str, dict[str, Any]]:
         if not record:
             continue
         metadata, raw_path = record.split(b"\t", 1)
-        mode, object_type, blob_sha, raw_size = metadata.split()
+        _mode, object_type, blob_sha, raw_size = metadata.split()
         path = raw_path.decode("utf-8")
         if object_type != b"blob" or not path.lower().endswith((".md", ".mdx")):
             continue
