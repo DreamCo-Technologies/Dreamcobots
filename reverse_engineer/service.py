@@ -46,6 +46,3 @@ def analyze(filename, content, permission, system_name, purpose=""):
     }
     blueprint["parser_warnings"] = parsed.get("warnings", [])
     return blueprint
-
-
-# buddy-format-scope: included in the shared reverse-engineering formatter repair.
