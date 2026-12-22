@@ -114,11 +114,47 @@
 - Required work: separate policy/architecture from live provider execution; require explicit user authorization, identity, permission checks, audit logs, and provider-specific compliance. Never infer live payment, reservation, navigation, or account-control capability from a plan or UI.
 - Status: **OPEN — security/product review and current-head tests required**.
 
+
+### RC-17 — Actions Control Center and repository audit contract drift
+- Evidence: PR #16913 failed an Actions page assertion (expected 112, actual 111) and Keep Green; PR #13278 failed the Command Center Data Contract. PR #474's historical Repository Test Matrix, Actions Test Lab, and Code Trust checks failed.
+- Required work: compare the page/test contracts with current generated inventories; correct source/test drift in the canonical owner; preserve distinct loading, error, disconnected and empty states, and keep restart actions scoped to failed tasks only.
+- Status: **OPEN — current-main reproduction required**.
+
+### RC-18 — Shared controls and Pages inventory coverage
+- Evidence: PR #13278's Repository Test Matrix failed because `website/buddy-live-demos.html` lacked the shared repository controls. PRs #13176/#13195 and #14849 showed historical 205-vs-223 Pages audit drift; PR #8925 later showed 226-vs-227 drift in the same audit family.
+- Required work: use the canonical shared-controls injector/validator and page feature audit, ensure every eligible page is covered, and regenerate page metadata from actual source files. Do not hardcode counts.
+- Status: **OPEN — reconcile on current main**.
+
+### RC-19 — Evidence-based benchmark results must remain explicitly non-claimable
+- Evidence: PR #14603 records two pinned SST-2 evaluation runs at 0.91055 accuracy with identical predictions and explicitly says `claimable false`; its Repository Test Matrix failed despite Code Trust, CodeQL and other checks passing. PR #14849 also failed Frontier Claim Trust because sandbox-soak tick/report files were absent.
+- Required work: retain the evidence as a reproducible experimental result only; do not upgrade it to model mastery or frontier capability. Require independent benchmark criteria, exact model/dataset revisions, and separate sandbox/claim gates.
+- Status: **EVIDENCE PRESENT, CLAIM GATE BLOCKED**.
+
+### RC-20 — Recovery and scan systems must preserve read-only and truthful status boundaries
+- Evidence: PRs #1961, #16913, #8701 and #8702 describe scan/recovery orchestration; PR #1961 had failed benchmark builder, Actions Health, Code Trust and Repository Test Matrix checks. PR #16913's audit checks passed in some runs but its Actions/Keep Green and runtime truth checks failed in others. PR #8701/#8702 had no current-head workflow runs in the retrieved evidence.
+- Required work: consolidate the strongest scan/evidence lifecycle into one canonical system; preserve `found`, `proposed`, `changed`, `verified`, `blocked`, and `unknown` as distinct states; keep scan-only jobs read-only; bind findings and receipts to exact SHAs; never auto-merge, spend, train, or deploy from a scan.
+- Status: **OPEN — design consolidation and current-head validation**.
+
+### RC-21 — API auth and model-route policy need independent integration evidence
+- Evidence: PRs #13176 and #13195 passed Code Trust and CodeQL but failed Repository Test Matrix, Fleet Runtime Truth, Buddy Actions Test Lab, and Frontier Claim Trust. Both branches are over 11,000 commits behind current main in the inspected comparison.
+- Required work: port only still-needed identity/session and allowlist policy changes to a fresh current-main branch, then test every affected route with unauthenticated, wrong-owner, expired-session, free-route and paid-approval cases. Preserve the no-provider-call boundary until authorization succeeds.
+- Status: **OPEN — security-sensitive port required**.
+
+### RC-22 — Large historical bundles require selective porting, not wholesale merge
+- Evidence: PR #14014 changes 1,575 files with very large additions/deletions and had no current-head workflow runs returned; PR #8847 changes 161 files and #830 changes 104 files, both with no current-head runs returned. These and other older branches are more than 11,000 commits behind current main.
+- Required work: decompose by bounded feature and dependency, verify each unique file/behavior against current main, and port only still-needed pieces with focused tests. Keep production, payment, device, clinical, and external integration claims gated.
+- Status: **OPEN — decomposition required**.
+
+### RC-23 — Privacy review for conversation-derived artifacts
+- Evidence: PR #17173 explicitly warns that conversation-derived checklists must be sanitized before merge. Its branch is more than 11,000 commits behind current main and no current-head workflow runs were returned.
+- Required work: do not merge the historical artifact wholesale. Rebuild only the technical requirement traceability on a fresh branch and verify it contains no personal, family, health, financial, contact, credential, or other private details.
+- Status: **OPEN — mandatory privacy review**.
+
 ## PR disposition and review accounting
 
-- The running review count reached approximately **79 distinct PRs inspected** across the three repositories in the rolling inventory. The open-PR inventory shifts when new PRs are created and the same PR can move between result pages; this is a triage/review count, not a claim that every inspected PR received complete forensic review.
+- The running review count reached approximately **84 distinct PRs inspected** across the three repositories in the rolling inventory. The open-PR inventory shifts when new PRs are created and the same PR can move between result pages; this is a triage/review count, not a claim that every inspected PR received complete forensic review.
 - Batches 1–3 surfaced the high-frequency failures in security scanning, RLS, Code Trust, formatting, certification, API limits, and benchmark/runtime truth.
-- Batches 4–8 surfaced old branch divergence, superseded PRs, change-impact policy drift, dependency manifest gaps, generated artifact drift, sandbox-soak evidence gaps, Pages inventory drift, and privacy-review requirements.
+- Batches 4–9 surfaced old branch divergence, superseded PRs, change-impact policy drift, dependency manifest gaps, generated artifact drift, sandbox-soak evidence gaps, Pages inventory drift, API/model-route authorization gaps, scan lifecycle drift, and privacy-review requirements.
 - No PRs were merged in this recovery pass.
 - Earlier confirmed code commits remain limited to PR #20114, #20115 and #20116; their new-head checks were pending or partially failing in the last recorded verification. Do not infer that they are now green without refreshing their exact current heads.
 
