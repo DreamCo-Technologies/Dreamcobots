@@ -103,7 +103,7 @@ def validate_division_model_registry(payload:dict[str,Any])->None:
             raise ValueError("every independent division model must target exactly 54,342,144 parameters")
         tolerance = model.get("parameter_count_tolerance")
         if not isinstance(tolerance, int) or isinstance(tolerance, bool) or tolerance != 0:
-            raise ValueError("45M parameter tolerance must be zero; actual instantiated tensor count must equal 54,342,144")
+            raise ValueError("54.3M parameter tolerance must be zero; actual instantiated tensor count must equal 54,342,144")
         if model["model_status"]!="SPECIFIED_NOT_TRAINED" or model["readiness"]["training"]!="NOT_RUN":
             raise ValueError("registry generation must not fabricate training evidence")
         if model["base_model"]["immutable_revision"] is not None:
