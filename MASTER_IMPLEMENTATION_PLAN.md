@@ -57,7 +57,7 @@ The program is complete only when:
 
 ### Last-30-chat completion reconciliation
 
-The recent conversation backlog is grouped by durable deliverable below. This is a completion register, not a claim that every conversation request has already been implemented. Each item must be tied to a repository path, PR, exact head SHA, tests, and final disposition before it can be marked complete.
+The recent conversation backlog is grouped by durable deliverable below. This is a completion register, not a claim that every conversation request has already been implemented. Each item must be tied to a repository path, PR, exact head SHA, tests, and final disposition before it can be marked complete. The older checklist draft in PR #17173 contains CHAT 01–15 only; it is not evidence that the newer last-30-chat backlog has been reconciled individually.
 
 | Workstream | Consolidated requests from recent conversations | Current evidence / truthful status | Completion requirement |
 |---|---|---|---|
