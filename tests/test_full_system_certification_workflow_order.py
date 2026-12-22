@@ -95,6 +95,27 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
             root / "requirements/ci-model-foundry.txt"
         ).read_text(encoding="utf-8")
         self.assertIn("PyYAML==6.0.4", requirements)
+        self.assertIn(
+            (
+                "pip install --disable-pip-version-check "
+                "-r requirements-reverse-engineer.txt"
+            ),
+            install,
+        )
+        reverse_requirements = (
+            root / "requirements-reverse-engineer.txt"
+        ).read_text(encoding="utf-8")
+        self.assertIn("pytest>=8,<10", reverse_requirements)
+
+        makefile = (root / "Makefile").read_text(encoding="utf-8")
+        reverse_target = makefile.split("test-reverse-engineer:", 1)[1].split(
+            "\ncompile:", 1
+        )[0]
+        self.assertIn(
+            "$(PYTHON) -m pip install -r requirements-reverse-engineer.txt",
+            reverse_target,
+        )
+
     def test_fleet_catalog_is_refreshed_after_legacy_recovery(self):
         root = Path(__file__).resolve().parents[1]
         workflow = (
