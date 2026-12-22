@@ -2,9 +2,10 @@
 from __future__ import annotations
 import hashlib, json, sqlite3
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Iterable
+from collections.abc import Iterable
+from typing import Any
 from urllib.parse import urlparse
 
 KINDS = {"auction", "event", "trade_show", "conference", "convention", "meetup", "community", "venue", "procurement"}
@@ -17,10 +18,10 @@ def _https(value: str) -> bool:
     return parsed.scheme == "https" and bool(parsed.netloc) and not parsed.username and not parsed.password
 
 def _timestamp(value: str) -> str:
-    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    parsed = datetime.fromisoformat(value)
     if parsed.tzinfo is None:
         raise ValueError("timestamps must include a timezone")
-    return parsed.astimezone(timezone.utc).isoformat()
+    return parsed.astimezone(UTC).isoformat()
 
 @dataclass(frozen=True)
 class Opportunity:
@@ -48,7 +49,7 @@ class Opportunity:
 
 def normalize_opportunity(raw: dict[str, Any]) -> Opportunity:
     if not isinstance(raw, dict):
-        raise ValueError("opportunity must be an object")
+        raise TypeError("opportunity must be an object")
     kind, title = _text(raw.get("kind"), 40).lower(), _text(raw.get("title"), 300)
     source_name, source_url = _text(raw.get("source_name"), 160), _text(raw.get("source_url"), 2048)
     if kind not in KINDS:
@@ -63,8 +64,8 @@ def normalize_opportunity(raw: dict[str, Any]) -> Opportunity:
         raise ValueError("state_code must be a two-letter code")
     metadata = raw.get("metadata") or {}
     if not isinstance(metadata, dict):
-        raise ValueError("metadata must be an object")
-    retrieved = _timestamp(_text(raw["retrieved_at"], 64)) if raw.get("retrieved_at") else datetime.now(timezone.utc).isoformat()
+        raise TypeError("metadata must be an object")
+    retrieved = _timestamp(_text(raw["retrieved_at"], 64)) if raw.get("retrieved_at") else datetime.now(UTC).isoformat()
     verified = _timestamp(_text(raw["verified_at"], 64)) if raw.get("verified_at") else ""
     starts = _timestamp(_text(raw["starts_at"], 64)) if raw.get("starts_at") else ""
     ends = _timestamp(_text(raw["ends_at"], 64)) if raw.get("ends_at") else ""
