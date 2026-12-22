@@ -13,6 +13,8 @@ class DivisionModelRegistryTests(unittest.TestCase):
  def test_all_65_divisions_have_independent_model_identities(self):
   payload=load_division_model_registry()
   self.assertEqual(payload["canonical_division_count"],65)
+  self.assertEqual(payload["source_registry"],"config/model-fleet-120-registry.json")
+  self.assertEqual(payload["total_independent_model_count"],120)
   self.assertEqual(len(payload["divisions"]),65)
   self.assertEqual(len({x["model_name"] for x in payload["divisions"]}),65)
   self.assertEqual(len({x["artifacts"]["weights_path"] for x in payload["divisions"]}),65)
@@ -62,7 +64,7 @@ class DivisionModelRegistryTests(unittest.TestCase):
 
  def test_identity_contains_versioned_artifacts_and_runtime_gate(self):
   model=get_division_model_identity(1)
-  self.assertEqual(model["model_name"],"dreamco/dreamfinance-mini")
+  self.assertEqual(model["model_name"],"dreamco/masterbot/001-dreamfinance-54342144")
   self.assertEqual(model["model_version"],"0.1.0")
   self.assertIn("checkpoints",model["artifacts"]["checkpoints_path"])
   self.assertFalse(model["runtime_policy"]["production_serving_enabled"])
@@ -74,7 +76,7 @@ class DivisionModelRegistryTests(unittest.TestCase):
  def test_validator_rejects_shared_tokenizer_runtime(self):
   payload=load_division_model_registry()
   payload["divisions"][0]["tokenizer"]["shared_tokenizer_runtime"]=True
-  with self.assertRaisesRegex(ValueError,"division requires its own native byte-level BPE tokenizer"):
+  with self.assertRaisesRegex(ValueError,"each MasterBot requires its own 32k native byte-level BPE tokenizer"):
    validate_division_model_registry(payload)
  def test_validator_rejects_adapter_only_model_contract(self):
   payload=load_division_model_registry()
@@ -102,8 +104,8 @@ class DivisionModelRegistryTests(unittest.TestCase):
     compute_approval_id="compute-approval-1",model_license="Apache-2.0",
     model_license_url="https://example.org/license",model_license_status="VERIFIED",
     model_license_evidence="model-rights-review-1",output_dir=Path(tmp)/"jobs")
-   self.assertEqual(job["division_model"]["model_name"],"dreamco/dreamfinance-mini")
-   self.assertEqual(job["division_model"]["database_schema"],"dreamco_division_001")
+   self.assertEqual(job["division_model"]["model_name"],"dreamco/masterbot/001-dreamfinance-54342144")
+   self.assertEqual(job["division_model"]["database_schema"],"dreamco_masterbot_001")
    self.assertEqual(job["division_model"]["model_version"],"0.1.0")
    self.assertTrue(job["reproducibility"]["checkpoint_hashes_required"])
  def test_training_job_requires_compute_approval(self):
