@@ -96,7 +96,7 @@ class GameCompanionPageTests(unittest.TestCase):
     def test_companion_uses_local_session_storage_without_claiming_console_install(self):
         page = (ROOT / "website" / "game-companion.html").read_text(encoding="utf-8")
         self.assertIn("localStorage", page)
-        self.assertIn("second-screen", page.lower())
+        self.assertIn("second screen", page.lower().replace("-", " "))
         self.assertNotIn("install on xbox", page.lower())
 
 
