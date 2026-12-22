@@ -13,12 +13,13 @@
   <div><p class="actions-kicker">Authorized execution</p><h2 id="authorized-run-console-heading">Run workflows with Buddy</h2></div>
   <p>Launch registered GitHub Actions workflows from Buddy's governed control plane. Sign in to GitHub with an authorized account before submitting a run. The router verifies the account is on the Buddy operator allowlist and has write, maintain, or admin permission on the target repository. Owner-only jobs require an owner; money and destructive jobs remain blocked.</p>
   <div class="actions-device-grid">
-    <a class="btn btn-primary" href="buddy-control.html">Open Run Console</a>
+    <a class="btn btn-primary" id="buddy-run-from-device" href="buddy-control.html">Run Buddy jobs from this authorized device</a>
     <a class="btn btn-primary" href="buddy-control.html#job-onet_catalog">Run Everything Now</a>
+    <a class="btn btn-outline" href="buddy-control.html">Open Run Console</a>
     <a class="btn btn-outline" href="https://github.com/DreamCo-Technologies/Dreamcobots/issues?q=label%3Abuddy-command" target="_blank" rel="noopener noreferrer">View run requests</a>
     <a class="btn btn-outline" href="https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-command-router.yml" target="_blank" rel="noopener noreferrer">View authorization and dispatch runs</a>
   </div>
-  <p class="actions-review-status">Account access is evaluated by GitHub at request time. A GitHub login alone is not sufficient: it must be listed as a Buddy operator and hold repository write access. No token is stored in this page.</p>
+  <p class="actions-review-status">Use this same Actions page from any phone, tablet, PC, or supported app browser. Sign in to GitHub with an account listed as a Buddy operator and holding repository write access; the router checks authorization when the run request is submitted. The button opens the registered-job console. GitHub-hosted or configured self-hosted runners execute the jobs; this button does not turn the phone, Xbox, or other client into a runner. No token is stored in this page.</p>
 </section>
 <section class="actions-boundary"><strong>Truth boundary</strong><span>Public browser review is read-only evidence. It cannot execute arbitrary shell commands, expose credentials, spend money, deploy production, or claim that a static review is a successful runtime test.</span></section>
 <section class="actions-review" id="cicd-handbook" aria-labelledby="cicd-handbook-heading">
