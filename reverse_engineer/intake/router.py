@@ -20,7 +20,6 @@ EXTENSIONS = {
     ".cu": "cuda_source",
     ".cuda": "cuda_source",
     ".cuh": "cuda_source",
-    ".json": "json",
     ".csv": "csv",
     ".har": "har",
     ".yaml": "openapi_yaml",
@@ -28,22 +27,26 @@ EXTENSIONS = {
 }
 
 
-def detect_artifact(filename, content):
+def detect_artifact(filename: str, content: str) -> str:
     suffix = PurePosixPath(filename).suffix.lower()
-    if suffix in EXTENSIONS and suffix != ".json":
-        return EXTENSIONS[suffix]
-    try:
-        value = json.loads(content)
-    except (ValueError, TypeError):
-        return EXTENSIONS.get(suffix, "unknown")
-    if isinstance(value, dict) and ("openapi" in value or "swagger" in value):
-        return "openapi_json"
-    if isinstance(value, dict) and "log" in value and "entries" in value:
-        return "har"
-    return EXTENSIONS.get(suffix, "json")
+    if suffix == ".json" or suffix not in EXTENSIONS:
+        try:
+            value = json.loads(content)
+        except (ValueError, TypeError):
+            return EXTENSIONS.get(suffix, "unknown")
+        if isinstance(value, dict) and (
+            "openapi" in value or "swagger" in value
+        ):
+            return "openapi_json"
+        if isinstance(value, dict) and "log" in value and "entries" in value:
+            return "har" if suffix != ".json" else "json"
+        return "json"
+    return EXTENSIONS[suffix]
 
 
-def route_artifact(filename, content, permission=None):
+def route_artifact(
+    filename: str, content: str, permission: dict | None = None
+) -> dict:
     return {
         "artifact_type": detect_artifact(filename, content),
         "filename": PurePosixPath(filename).name,
