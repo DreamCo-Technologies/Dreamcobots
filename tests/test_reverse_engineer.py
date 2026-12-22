@@ -219,7 +219,7 @@ def test_safe_inspector_emits_ast_and_bytecode_without_executing_source(tmp_path
     marker = tmp_path / "must-not-exist.txt"
     source = root / "sample.py"
     source.write_text(
-        f"from pathlib import Path\\nPath({str(marker)!r}).write_text('executed')\\ndef add(a, b): return a + b\\n",
+        f"from pathlib import Path\nPath({str(marker)!r}).write_text('executed')\ndef add(a, b): return a + b\n",
         encoding="utf-8",
     )
 
