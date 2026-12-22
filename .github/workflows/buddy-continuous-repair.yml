@@ -2,21 +2,11 @@ name: Buddy Continuous Repair
 
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows:
-      - Repository Test Matrix
-      - CodeQL Security Scan
-      - Code Trust Gate
-      - DreamCo PR Quality Gate
-      - Actions Health
-      - Full System Certification
-      - DreamCo Core Health
-      - Buddy Failure Learning Regression
-      - DreamCo Production Closure Audit
-      - Release Supply Chain Evidence
-      - DreamCo Safe Formatter
-      - Master Preflight and Root Cause Gate
-    types: [completed]
+    inputs:
+      failed_run_id:
+        description: Optional failed GitHub Actions run ID to diagnose
+        required: false
+        type: string
   schedule:
     # Continuous health/repair sweep, hourly throughout the day.
     - cron: "17 * * * *"
@@ -33,7 +23,6 @@ concurrency:
 
 jobs:
   safe-repair:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'failure'
     name: Diagnose, safely repair, and verify
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -60,39 +49,40 @@ jobs:
           python3 -m pip install --quiet pyyaml pytest
           if [ -f package-lock.json ]; then npm ci --ignore-scripts; fi
 
-      - name: Record failed workflow context
-        if: github.event_name == 'workflow_run'
+      - name: Discover recent failed workflow runs
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.failed_run_id != '')
         env:
           GH_TOKEN: ${{ github.token }}
-          FAILED_RUN_ID: ${{ github.event.workflow_run.id }}
+          FAILED_RUN_ID: ${{ inputs.failed_run_id }}
         run: |
+          set -euo pipefail
           mkdir -p reports/continuous-repair
-          gh run view "$FAILED_RUN_ID" --repo "$GITHUB_REPOSITORY" --json databaseId,name,conclusion,headSha,url,jobs \
-            > "reports/continuous-repair/failed-run-$FAILED_RUN_ID.json"
+          if [ -n "$FAILED_RUN_ID" ]; then
+            [[ "$FAILED_RUN_ID" =~ ^[0-9]+$ ]] || { echo "failed_run_id must be numeric" >&2; exit 2; }
+            printf '%s\n' "$FAILED_RUN_ID" > reports/continuous-repair/failed-run-ids.txt
+          else
+            gh run list --repo "$GITHUB_REPOSITORY" --status failure --limit 50 --json databaseId,workflowName --jq '.[] | select(.workflowName != "Buddy Continuous Repair") | .databaseId' | head -n 10 > reports/continuous-repair/failed-run-ids.txt
+          fi
 
       - name: Index repair history and diagnose failed jobs
-        if: github.event_name == 'workflow_run'
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.failed_run_id != '')
         env:
           GH_TOKEN: ${{ github.token }}
-          FAILED_RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
           set -euo pipefail
           mkdir -p reports/continuous-repair
           python3 tools/study_buddy_repair_history.py --limit 500 --output reports/continuous-repair/historical-repair-index.json
-          python3 -m tools.build_buddy_failure_observations \
-            --run "reports/continuous-repair/failed-run-$FAILED_RUN_ID.json" \
-            --repository "$GITHUB_REPOSITORY" \
-            --historical-index reports/continuous-repair/historical-repair-index.json \
-            --memory artifacts/failure-learning-memory.json \
-            --fetch-job-logs --max-log-jobs 20 \
-            --output reports/continuous-repair/historical-diagnosis.json
-          {
-            echo "## Buddy historical repair diagnosis"
-            echo "- Failed run: $FAILED_RUN_ID"
-            echo "- Historical matches are investigation-only and cannot be applied automatically."
-            echo "- No incident memory or training data is written by this step."
-          } >> "$GITHUB_STEP_SUMMARY"
-
+          while IFS= read -r run_id; do
+            [ -n "$run_id" ] || continue
+            run_file="reports/continuous-repair/failed-run-$run_id.json"
+            gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json databaseId,name,conclusion,headSha,url,jobs > "$run_file"
+            python3 -m tools.build_buddy_failure_observations --run "$run_file" --repository "$GITHUB_REPOSITORY" --historical-index reports/continuous-repair/historical-repair-index.json --memory artifacts/failure-learning-memory.json --fetch-job-logs --max-log-jobs 20 --output "reports/continuous-repair/historical-diagnosis-$run_id.json"
+            {
+              echo "## Buddy historical repair diagnosis: $run_id"
+              echo "- Historical matches are investigation-only and cannot be applied automatically."
+              echo "- No incident memory or training data is written by this step."
+            } >> "$GITHUB_STEP_SUMMARY"
+          done < reports/continuous-repair/failed-run-ids.txt
       - name: Capture current Actions state
         env:
           GITHUB_TOKEN: ${{ github.token }}
