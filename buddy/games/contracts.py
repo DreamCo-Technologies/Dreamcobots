@@ -1,18 +1,21 @@
 """Provider-neutral contracts for safe game companion observations."""
+
 from __future__ import annotations
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from typing import Any, Protocol, runtime_checkable
+
 import re
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import Any, Protocol, runtime_checkable
 
 _GAME_ID = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 _EVENT_NAME = re.compile(r"^[a-zA-Z][a-zA-Z0-9_.-]{0,63}$")
+
 
 @dataclass(frozen=True)
 class GameEvent:
     game_id: str
     event_name: str
-    occurred_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    occurred_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
     source: str = "user_note"
     attributes: dict[str, Any] = field(default_factory=dict)
 
@@ -26,11 +29,12 @@ class GameEvent:
         if len(self.attributes) > 32 or len(str(self.attributes)) > 8192:
             raise ValueError("event attributes exceed the allowed size")
 
+
 @dataclass
 class GameSession:
     game_id: str
     platform: str
-    started_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    started_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
     events: list[GameEvent] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
@@ -49,15 +53,19 @@ class GameSession:
             raise ValueError("session note limit reached")
         self.notes.append(clean)
 
+
 @runtime_checkable
 class GameAdapter(Protocol):
     game_id: str
     display_name: str
     capabilities: frozenset[str]
+
     def validate_observation(self, payload: dict[str, Any]) -> dict[str, Any]: ...
+
 
 class GameAdapterRegistry:
     """Explicit registry; never imports adapters from untrusted user input."""
+
     def __init__(self) -> None:
         self._adapters: dict[str, GameAdapter] = {}
 
@@ -75,6 +83,13 @@ class GameAdapterRegistry:
             raise KeyError(f"no game adapter registered for {game_id}") from exc
 
     def list_adapters(self) -> list[dict[str, Any]]:
-        return [{"game_id": a.game_id, "display_name": a.display_name,
-                 "capabilities": sorted(a.capabilities)}
-                for a in sorted(self._adapters.values(), key=lambda item: item.game_id)]
+        return [
+            {
+                "game_id": adapter.game_id,
+                "display_name": adapter.display_name,
+                "capabilities": sorted(adapter.capabilities),
+            }
+            for adapter in sorted(
+                self._adapters.values(), key=lambda item: item.game_id
+            )
+        ]
