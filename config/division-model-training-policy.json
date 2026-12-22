@@ -36,7 +36,7 @@
   "training": {
     "strategy": "From-scratch native PyTorch full-weight training for each of 65 MasterBots at exactly 54,342,144 parameters. The 55 Domain Models remain separately registered and independently governed. Every MasterBot trains and saves all parameters independently; no shared trainable backbone or adapter-only substitute qualifies.",
     "distillation": "Use teacher-generated targets only when teacher license, output-use terms, data classification, provenance, and human review permit it; retain teacher ID/revision and teacher-evaluation evidence",
-    "checkpoint_key_template": "divisions/{division_id:03d}/models/{model_id}/v{version}/checkpoints/{run_id}/",
+    "checkpoint_key_template": "masterbots/{division_id:03d}/models/{model_id}/v{version}/checkpoints/{run_id}/",
     "weight_ownership": "Each MasterBot owns a separately trained full-weight 54,342,144-parameter checkpoint, optimizer state where retained, training config, dataset lineage, tokenizer, and model card. A common approved initialization may seed independent runs, but all 54,342,144 parameters must be trainable and each lane must produce its own weights; a shared frozen backbone plus adapters never qualifies.",
     "required_lineage": [
       "masterbot_id",
