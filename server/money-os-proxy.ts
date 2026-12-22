@@ -114,6 +114,16 @@ async function forwardMoneyOs(request: Request, response: Response, path: string
   }
 }
 
+export function encodeMoneyOsRouteParam(value: string | string[]): string {
+  if (Array.isArray(value)) {
+    if (value.length !== 1) {
+      throw new Error("Money OS route parameter must be singular");
+    }
+    return encodeURIComponent(value[0]);
+  }
+  return encodeURIComponent(value);
+}
+
 export function registerMoneyOsProxyRoutes(app: Express): void {
   app.get("/money-os", (request, response) => {
     if (!getAuthenticatedOAuthIdentity(request)) {
@@ -148,14 +158,14 @@ export function registerMoneyOsProxyRoutes(app: Express): void {
     return "/api/opportunities?limit=" + limit;
   });
   get("/api/money-os/opportunities/evaluated", () => "/api/opportunities/evaluated");
-  get("/api/money-os/opportunities/:ideaId/revenue", request => "/api/opportunities/" + encodeURIComponent(request.params.ideaId) + "/revenue");
+  get("/api/money-os/opportunities/:ideaId/revenue", request => "/api/opportunities/" + encodeMoneyOsRouteParam(request.params.ideaId) + "/revenue");
   get("/api/money-os/resources", () => "/api/resources");
   get("/api/money-os/roles", () => "/api/roles");
-  get("/api/money-os/travel/flights/offers/:offerId/refresh", request => "/api/travel/flights/offers/" + encodeURIComponent(request.params.offerId) + "/refresh", moneyOsTravelRateLimit);
+  get("/api/money-os/travel/flights/offers/:offerId/refresh", request => "/api/travel/flights/offers/" + encodeMoneyOsRouteParam(request.params.offerId) + "/refresh", moneyOsTravelRateLimit);
 
   post("/api/money-os/run", "/api/run", moneyOsScanRateLimit, 90_000);
   post("/api/money-os/opportunities/evaluate", "/api/opportunities/evaluate");
-  post("/api/money-os/opportunities/:ideaId/sales-preview", request => "/api/opportunities/" + encodeURIComponent(request.params.ideaId) + "/sales-preview");
+  post("/api/money-os/opportunities/:ideaId/sales-preview", request => "/api/opportunities/" + encodeMoneyOsRouteParam(request.params.ideaId) + "/sales-preview");
   post("/api/money-os/roles/match", "/api/roles/match");
   post("/api/money-os/travel/flights/search", "/api/travel/flights/search", moneyOsTravelRateLimit);
   post("/api/money-os/travel/compare", "/api/travel/compare");
