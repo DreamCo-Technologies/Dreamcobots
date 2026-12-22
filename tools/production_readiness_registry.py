@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Inventory every Git-tracked file without inventing readiness claims.
 
 Outputs JSONL file records, coverage counts, heuristic review signals, and a
@@ -11,8 +10,8 @@ import datetime as dt
 import json
 import os
 import re
-import subprocess
 import stat as stat_module
+import subprocess
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Iterable
