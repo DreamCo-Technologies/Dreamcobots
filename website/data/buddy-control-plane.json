@@ -229,8 +229,8 @@
     },
     {
       "id": "onet_catalog",
-      "family": "O*NET/data-package build",
-      "title": "Run everything now (includes O*NET work + AI catalog build)",
+      "family": "daily engineering scans and full verification",
+      "title": "Run Everything Now — full scan catalog, daily scans and certification",
       "workflow": "run-everything-now.yml",
       "risk_tier": "writes_reports",
       "requires_owner_approval": false,
@@ -240,13 +240,14 @@
           "type": "choice",
           "options": [
             "quick",
+            "daily",
             "standard",
             "maximum"
           ],
-          "default": "quick"
+          "default": "maximum"
         }
       },
-      "notes": "Opens or updates a repair issue when steps fail. No dedicated data-package build or license/provenance gate workflow exists yet."
+      "notes": "Default is maximum so the Run Everything control launches the broadest verification. Daily scheduled runs use the dedicated daily mode. The workflow is read-only and publishes evidence artifacts; Gmail and Unblocked remain separately authenticated external dependencies."
     },
     {
       "id": "curriculum_bots",
