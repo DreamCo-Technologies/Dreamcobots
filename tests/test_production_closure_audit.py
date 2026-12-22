@@ -20,6 +20,23 @@ class ProductionClosureContractTests(unittest.TestCase):
         self.assertEqual(count, 45_038_208)
         self.assertEqual(arch["formula_parameter_count"], count)
         self.assertIsNone(arch["measured_runtime_parameter_count"])
+        masterbot_arch = fleet["masterbot_architecture"]
+        masterbot_count = (
+            masterbot_arch["vocab_size"] * masterbot_arch["hidden_size"]
+            + masterbot_arch["layers"] * (
+                4 * masterbot_arch["hidden_size"] ** 2
+                + 3 * masterbot_arch["hidden_size"] * masterbot_arch["intermediate_size"]
+                + masterbot_arch["norms_per_layer"] * masterbot_arch["hidden_size"]
+            )
+            + masterbot_arch["hidden_size"]
+        )
+        self.assertEqual(masterbot_count, 54_342_144)
+        self.assertEqual(masterbot_arch["formula_parameter_count"], masterbot_count)
+        self.assertIsNone(masterbot_arch["measured_runtime_parameter_count"])
+        self.assertTrue(all(
+            row["parameter_count_target"] == 54_342_144
+            for row in fleet["masterbot_models"]
+        ))
 
     def test_domain_profiles_are_independent_training_targets(self):
         domains = json.loads((ROOT / "config/domain-55-training-registry.json").read_text(encoding="utf-8"))

@@ -32,12 +32,15 @@ class DivisionModelManifestTests(unittest.TestCase):
         expected_vocab_size = policy["tokenizer"]["vocab_size"]
         for row in manifest["records"]:
             self.assertTrue(row["model_id"].startswith("dreamco/"))
-            self.assertTrue(row["model_id"].endswith("-mini"))
+            self.assertTrue(row["model_id"].startswith("dreamco/masterbot/"))
+            self.assertTrue(row["model_id"].endswith("-54342144"))
             self.assertEqual(row["planned_model_version"], "0.1.0")
-            self.assertEqual(row["tokenizer"]["mode"], "division_owned_native_byte_fallback")
+            self.assertEqual(row["model_version"], "0.0.0")
+            self.assertEqual(row["tokenizer"]["mode"], "masterbot_owned_native_byte_bpe_v3")
             self.assertTrue(row["tokenizer"]["division_owned"])
             self.assertEqual(row["tokenizer"]["fit_split"], "train")
-            self.assertEqual(row["tokenizer"]["vocab_size"], expected_vocab_size)
+            self.assertEqual(row["tokenizer"]["vocab_size"], 32000)
+            self.assertEqual(row["training"]["parameter_count_target"], 54342144)
             self.assertFalse(row["tokenizer"]["shared_across_divisions"])
             self.assertEqual(row["tokenizer"]["status"], "SPECIFIED_NOT_TRAINED")
             self.assertEqual(row["training"]["schedule"]["planner_cron"], "*/5 * * * *")

@@ -90,10 +90,16 @@ def _central_evidence_summary(repo:str,tracked_paths:list[str])->dict[str,Any]:
     unique_ids=len({row.get("model_id") for row in models if row.get("model_id")})
     population_valid=(len(masterbots)==65 and len(domain_models)==55 and len(models)==120
       and unique_ids==120 and fleet.get("canonical_model_count")==120
-      and all(row.get("parameter_count_target")==45038208
-        and row.get("training_scope")=="all_model_parameters_full_weight"
+      and all(
+        row.get("parameter_count_target") == (
+          54342144 if row.get("model_class") == "masterbot" else 45038208
+        )
+        and row.get("training_scope") == "all_model_parameters_full_weight"
         and row.get("shared_trainable_weights") is False
-        and row.get("adapter_only_qualifies") is False for row in models))
+        and row.get("adapter_only_qualifies") is False
+        for row in models
+      )
+    )
     return {
       "source_coverage_complete":not missing,
       "model_registry_population_valid":population_valid,

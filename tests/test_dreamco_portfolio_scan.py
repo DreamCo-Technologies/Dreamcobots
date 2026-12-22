@@ -114,7 +114,7 @@ def _contents(payload):
 def test_canonical_model_and_sandbox_evidence_are_counted_from_source_manifests():
     masterbots = [{
         "model_id": f"masterbot-{i:03d}", "masterbot_name": f"MasterBot {i}",
-        "model_status": "SPECIFIED_NOT_TRAINED", "parameter_count_target": 45038208,
+        "model_status": "SPECIFIED_NOT_TRAINED", "parameter_count_target": 54342144,
         "training_scope": "all_model_parameters_full_weight", "shared_trainable_weights": False, "adapter_only_qualifies": False,
         "artifacts": {"root": f"artifacts/models/masterbot-{i:03d}",
                       "weights": "weights/model.safetensors", "tokenizer": "tokenizer/tokenizer.json",
@@ -132,8 +132,10 @@ def test_canonical_model_and_sandbox_evidence_are_counted_from_source_manifests(
     } for i in range(1, 56)]
     files = {
         "config/model-fleet-120-registry.json": {
-            "canonical_model_count": 120, "status": "OWNER_APPROVED_TARGET_NOT_TRAINED",
-            "architecture_runtime_status": "MIGRATION_REQUIRED_TRAINING_BLOCKED",
+            "canonical_model_count": 120, "status": "OWNER_APPROVED_TARGETS_NOT_TRAINED",
+            "masterbot_parameter_count_target": 54342144,
+            "domain_parameter_count_target": 45038208,
+            "architecture_runtime_status": "MASTERBOT_OWNER_APPROVED_NOT_TRAINED; DOMAIN_ARCHITECTURE_NOT_APPROVED",
             "masterbot_models": masterbots
         },
         "config/domain-55-training-registry.json": {"domains": domains},

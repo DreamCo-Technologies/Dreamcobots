@@ -8,7 +8,8 @@
     "buddy_model": "separate_first_party_model_track",
     "masterbot_count": 65,
     "total_independent_model_targets": 120,
-    "parameter_count_target": 45038208
+    "parameter_count_target": 54342144,
+    "domain_parameter_count_target": 45038208
   },
   "ownership_policy": {
     "first_party_artifacts": [
@@ -146,13 +147,14 @@
       "rollback"
     ],
     "architecture": {
-      "parameter_count_target": 45038208,
+      "parameter_count_target": 54342144,
       "parameter_count_tolerance": 0,
       "model_count": 120,
       "masterbot_model_count": 65,
       "domain_model_count": 55,
       "shared_trainable_weights_allowed": false,
-      "architecture_runtime_status": "MIGRATION_REQUIRED"
+      "architecture_runtime_status": "MASTERBOT_54M_IMPLEMENTED_DOMAIN_45M_NOT_APPROVED_TRAINING_NOT_EXECUTED",
+      "domain_parameter_count_target": 45038208
     }
   },
   "api_contract": {
@@ -282,7 +284,7 @@
     "ref": "config/buddy-daily-distillation-measurement-contract.json",
     "study_learning_completed": "separate_evidence_stream",
     "coding_exercise_completed": "separate_sandbox_execution_and_test_evidence",
-    "full_weight_update_completed": "separate_authorized_45038208_parameter_full_weight_training_evidence",
+    "full_weight_update_completed": "separate_authorized_model_class_specific_full_weight_training_evidence_masterbot_54342144_domain_45038208",
     "cross_category_inference": false,
     "daily_per_target_rollup": true
   }

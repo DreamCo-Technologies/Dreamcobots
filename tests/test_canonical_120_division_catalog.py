@@ -86,6 +86,20 @@ class Canonical120DivisionCatalogTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "model_id must be non-empty and unique across all 120 targets"):
             build_catalog(*docs)
 
+    def test_productization_and_distillation_policies_keep_parameter_targets_by_model_class(self):
+        root = Path(__file__).resolve().parents[1]
+        product = json.loads((root / "config/division-model-productization.json").read_text(encoding="utf-8"))
+        architecture = product["default_architecture"]
+        self.assertEqual(architecture["parameter_count_targets"], {"masterbot": 54342144, "domain": 45038208})
+        self.assertEqual(product["independent_model_acceptance"]["required_per_model_parameters"], 54342144)
+        self.assertEqual(product["independent_model_acceptance"]["required_model_count"], 65)
+        self.assertEqual(product["domain_model_acceptance"]["required_per_model_parameters"], 45038208)
+        self.assertEqual(product["domain_model_acceptance"]["required_model_count"], 55)
+
+        distillation = json.loads((root / "config/buddy-daily-distillation-measurement-contract.json").read_text(encoding="utf-8"))
+        self.assertEqual(distillation["fleet"]["parameter_count_by_model_class"], {"masterbot": 54342144, "domain": 45038208})
+        self.assertNotIn("parameter_count_per_model", distillation["fleet"])
+
     def test_parameter_count_target_is_exactly_45038208(self):
         docs = copy.deepcopy(self.documents)
         docs[0]["parameter_count_target"] = 45038209

@@ -23,7 +23,8 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICY_PATH = ROOT / "config" / "institute-competitive-benchmark-policy.json"
-CANONICAL_PARAMETERS = 45_038_208
+MASTERBOT_PARAMETERS = 54_342_144
+DOMAIN_PARAMETERS = 45_038_208
 ROUTES = {"human_only", "human_ai", "robot", "full_ai"}
 
 
@@ -64,6 +65,21 @@ def load_json(path: Path) -> dict[str, Any]:
     return value
 
 
+def expected_parameter_count(manifest: dict[str, Any], division_id: str) -> int:
+    model_class = manifest.get("division_type") or manifest.get("training_target_kind")
+    model_id = str(manifest.get("model_id") or "")
+    if model_class not in {"masterbot", "domain"}:
+        if division_id.startswith("masterbot-") or "/masterbot/" in model_id:
+            model_class = "masterbot"
+        elif division_id.startswith("domain-") or "/domain/" in model_id:
+            model_class = "domain"
+    if model_class == "masterbot":
+        return MASTERBOT_PARAMETERS
+    if model_class == "domain":
+        return DOMAIN_PARAMETERS
+    raise ValueError("candidate must declare a canonical MasterBot or domain division type")
+
+
 def validate_candidate(manifest_path: Path, checkpoint_path: Path, tokenizer_path: Path, command: list[str], division_id: str) -> dict[str, Any]:
     manifest = load_json(manifest_path)
     if manifest.get("schema") != "dreamco.model_release_candidate.v1":
@@ -73,8 +89,11 @@ def validate_candidate(manifest_path: Path, checkpoint_path: Path, tokenizer_pat
     for key in ("model_id", "version"):
         if not isinstance(manifest.get(key), str) or not manifest[key].strip():
             raise ValueError(f"candidate {key} is required")
-    if manifest.get("parameter_count") != CANONICAL_PARAMETERS:
-        raise ValueError("candidate must match the canonical 45,038,208-parameter blueprint")
+    expected_parameters = expected_parameter_count(manifest, division_id)
+    if manifest.get("parameter_count") != expected_parameters:
+        raise ValueError(
+            f"candidate must match its class-specific {expected_parameters:,}-parameter blueprint"
+        )
     integrity = manifest.get("artifact_integrity", {})
     architecture = manifest.get("architecture", {})
     if not isinstance(integrity.get("config_sha256"), str) or len(integrity["config_sha256"]) != 64:

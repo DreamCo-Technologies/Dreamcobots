@@ -19,9 +19,8 @@ from local_byte_tokenizer import SPECIAL_TOKENS  # noqa: E402
 FLEET_PATH = Path("config/model-fleet-120-registry.json")
 DOMAIN_PATH = Path("config/domain-55-training-registry.json")
 OUTPUT_DIR = Path("config/generated/training-recipes-120")
-PARAMETERS = 45_038_208
-CANONICAL_FORMULA_PARAMETERS = 54_342_144
-PARAMETER_COUNT_CONFLICT = CANONICAL_FORMULA_PARAMETERS - PARAMETERS
+MASTERBOT_PARAMETERS = 54_342_144
+DOMAIN_PARAMETERS = 45_038_208
 
 
 def read_json(root: Path, relative: Path) -> dict[str, Any]:
@@ -31,29 +30,50 @@ def read_json(root: Path, relative: Path) -> dict[str, Any]:
     return value
 
 
-def architecture() -> dict[str, Any]:
+def architecture(kind: str, target_parameters: int) -> dict[str, Any]:
+    if kind == "masterbot":
+        return {
+            "family": "decoder_only_transformer",
+            "canonical": True,
+            "architecture_resolution_status": "OWNER_APPROVED",
+            "training_execution_allowed": False,
+            "parameters_target": target_parameters,
+            "parameter_tolerance_fraction": 0,
+            "estimated_parameters": MASTERBOT_PARAMETERS,
+            "formula_parameter_count": MASTERBOT_PARAMETERS,
+            "parameter_count_method": "formula_plus_runtime_tensor_count",
+            "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + 2*hidden_size) + final_norm*hidden_size",
+            "vocab_size": 32000,
+            "hidden_size": 512,
+            "layers": 12,
+            "attention_heads": 8,
+            "key_value_heads": 8,
+            "intermediate_size": 1376,
+            "norms_per_layer": 2,
+            "tie_word_embeddings": True,
+            "attention_bias": False,
+            "mlp_bias": False,
+            "normalization": "rmsnorm",
+            "final_norm": True,
+            "positional_embedding": "rotary_parameter_free",
+            "hidden_activation": "silu",
+        }
     return {
         "family": "decoder_only_transformer",
-        "canonical": True,
-        "architecture_resolution_status": "OWNER_DECISION_REQUIRED",
+        "canonical": False,
+        "architecture_resolution_status": "DOMAIN_ARCHITECTURE_NOT_APPROVED",
         "training_execution_allowed": False,
-        "parameters_target": PARAMETERS,
+        "parameters_target": target_parameters,
         "parameter_tolerance_fraction": 0,
-        "estimated_parameters": CANONICAL_FORMULA_PARAMETERS,
-        "formula_parameter_count": CANONICAL_FORMULA_PARAMETERS,
+        "estimated_parameters": DOMAIN_PARAMETERS,
+        "formula_parameter_count": DOMAIN_PARAMETERS,
         "parameter_count_method": "formula_plus_runtime_tensor_count",
-        "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)",
-        "parameter_count_conflict": {
-            "registered_target": PARAMETERS,
-            "canonical_topology_formula_count": CANONICAL_FORMULA_PARAMETERS,
-            "absolute_difference": PARAMETER_COUNT_CONFLICT,
-            "status": "OWNER_DECISION_REQUIRED_TRAINING_BLOCKED",
-        },
-        "vocab_size": 32000,
-        "hidden_size": 512,
-        "layers": 12,
+        "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + 2*hidden_size) + final_norm*hidden_size",
+        "vocab_size": 512,
+        "hidden_size": 384,
+        "layers": 19,
         "attention_heads": 8,
-        "intermediate_size": 1376,
+        "intermediate_size": 1536,
         "norms_per_layer": 2,
         "tie_word_embeddings": True,
         "attention_bias": False,
@@ -72,6 +92,14 @@ def make_recipe(
     fleet_version: str,
     domain_version: str,
 ) -> dict[str, Any]:
+    target_parameters = row.get("parameter_count_target")
+    expected_parameters = (
+        MASTERBOT_PARAMETERS if kind == "masterbot" else DOMAIN_PARAMETERS
+    )
+    if target_parameters != expected_parameters:
+        raise ValueError(
+            f"{kind}:{target_id}: parameter target must be {expected_parameters}"
+        )
     artifacts = row.get("artifacts") or {}
     if artifacts.get("status") != "PLANNED_PATHS_NOT_CREATED":
         raise ValueError(f"{kind}:{target_id}: artifacts must remain explicitly uncreated")
@@ -85,7 +113,11 @@ def make_recipe(
     division_id = f"{kind}:{target_id}"
     return {
         "schema": "dreamco.foundry.recipe.v3",
-        "status": "SPECIFICATION_CONFLICT_OWNER_DECISION_REQUIRED",
+        "status": (
+            "OWNER_APPROVED_SPECIFICATION_NOT_TRAINED"
+            if kind == "masterbot"
+            else "DOMAIN_ARCHITECTURE_NOT_APPROVED_NOT_TRAINED"
+        ),
         "run_name": row["model_id"],
         "model_id": row["model_id"],
         "model_version": row["model_version"],
@@ -101,11 +133,11 @@ def make_recipe(
         "mode": "scratch",
         "artifact_dir": artifacts["root"],
         "artifacts": artifacts,
-        "architecture": architecture(),
+        "architecture": architecture(kind, target_parameters),
         "tokenizer": {
             "algorithm": "DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback",
-            "vocab_size": 32000,
-            "learned_merges": 31732,
+            "vocab_size": 32000 if kind == "masterbot" else 512,
+            "learned_merges": 31732 if kind == "masterbot" else 244,
             "requires_corpus_learned_tokenizer": True,
             "tokenizer_fit_method": "deterministic_byte_level_bpe_train_split_only",
             "division_owned": True,
@@ -133,13 +165,20 @@ def make_recipe(
             "huggingface_dependencies_allowed": False,
             "network_access_during_optimizer_steps": False,
             "native_runtime_implementation_required": False,
-            "training_status": "SPECIFICATION_CONFLICT_OWNER_DECISION_REQUIRED_TRAINING_BLOCKED",
+            "training_status": (
+                "OWNER_APPROVED_SPECIFICATION_NOT_TRAINED_TRAINING_BLOCKED"
+                if kind == "masterbot"
+                else "DOMAIN_ARCHITECTURE_NOT_APPROVED_TRAINING_BLOCKED"
+            ),
         },
         "independent_model_contract": {
-            "full_parameter_target": PARAMETERS,
-            "canonical_formula_parameter_count": CANONICAL_FORMULA_PARAMETERS,
-            "parameter_count_conflict": PARAMETER_COUNT_CONFLICT,
-            "architecture_resolution_status": "OWNER_DECISION_REQUIRED",
+            "full_parameter_target": target_parameters,
+            "canonical_formula_parameter_count": target_parameters,
+            "parameter_count_conflict": 0,
+            "architecture_resolution_status": (
+                "OWNER_APPROVED" if kind == "masterbot"
+                else "DOMAIN_ARCHITECTURE_NOT_APPROVED"
+            ),
             "training_execution_allowed": False,
             "parameter_tolerance_fraction": 0,
             "independent_initialization": True,
@@ -180,7 +219,10 @@ def build_recipes(root: Path = ROOT) -> tuple[dict[str, dict[str, Any]], dict[st
         name = row["masterbot_name"]
         kind = "masterbot"
         recipe = make_recipe(row, kind, target_id, name, fleet_version, domain_version)
-        expected_id = f"dreamco/masterbot/{masterbot_id:03d}-{name.lower().replace(' ', '')}-45038208"
+        expected_id = (
+            f"dreamco/masterbot/{masterbot_id:03d}-"
+            f"{name.lower().replace(' ', '')}-{MASTERBOT_PARAMETERS}"
+        )
         if recipe["model_id"] != expected_id:
             raise ValueError(f"{kind}:{target_id}: model ID does not match the canonical MasterBot identity")
         recipes[f"{kind}-{target_id}.json"] = recipe
@@ -214,7 +256,7 @@ def build_recipes(root: Path = ROOT) -> tuple[dict[str, dict[str, Any]], dict[st
         raise ValueError(f"expected 120 independent training recipes, got {len(recipes)}")
     index = {
         "schema": "dreamco.training_recipe_index.v1",
-        "status": "SPECIFICATION_CONFLICT_OWNER_DECISION_REQUIRED_NOT_TRAINED",
+        "status": "OWNER_APPROVED_MASTERBOT_SPECIFICATION_DOMAIN_ARCHITECTURE_UNRESOLVED_NOT_TRAINED",
         "masterbot_count": 65,
         "domain_model_count": 55,
         "total_training_targets": 120,
@@ -222,7 +264,7 @@ def build_recipes(root: Path = ROOT) -> tuple[dict[str, dict[str, Any]], dict[st
         "domain_training_registry_version": domain_version,
         "unique_artifact_roots": len(roots),
         "unique_training_seeds": len(seeds),
-        "execution_policy": "NO_OPTIMIZER_EXECUTION_UNTIL_CANONICAL_TOPOLOGY_AND_PARAMETER_TARGET_CONFLICT_IS_RESOLVED",
+        "execution_policy": "NO_OPTIMIZER_EXECUTION_UNTIL_PER_MODEL_AUTHORIZATION_AND_DOMAIN_ARCHITECTURE_APPROVAL",
         "recipes": [
             {
                 "file": filename,

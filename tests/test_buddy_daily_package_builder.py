@@ -6,7 +6,7 @@ from buddy.bootcamp.daily_package_builder import build, LEVELS
 
 def make_registry(root: Path):
     domains = [{"domain_id": f"d{i}", "domain_name": f"Domain{i}", "model_id": f"domain/{i}", "parameter_count_target": 45038208, "shared_trainable_weights": False, "adapter_only_qualifies": False} for i in range(55)]
-    master = [{"masterbot_id": i, "masterbot_name": f"Master{i}", "model_id": f"master/{i}", "parameter_count_target": 45038208, "shared_trainable_weights": False, "adapter_only_qualifies": False} for i in range(65)]
+    master = [{"masterbot_id": i, "masterbot_name": f"Master{i}", "model_id": f"master/{i}", "parameter_count_target": 54342144, "shared_trainable_weights": False, "adapter_only_qualifies": False} for i in range(65)]
     (root / "domain.json").write_text(json.dumps({"canonical_count":55,"domains": domains}), encoding="utf-8")
     (root / "fleet.json").write_text(json.dumps({"canonical_model_count": 120, "masterbot_models": master, "domain_registry": "domain.json"}), encoding="utf-8")
     return root / "fleet.json"
@@ -37,7 +37,7 @@ def test_daily_builder_creates_120_independent_packages_and_1200_exercises(tmp_p
         assert len(package["exercises"]) == 10
         assert package["image_exercise_count"] == 1
         assert all(
-            any("CANONICAL_120_MODEL_FLEET_45038208.md" in ref for ref in exercise["source_refs"])
+            any("CANONICAL_MASTERBOT_54342144.md" in ref or "CANONICAL_120_MODEL_FLEET_45038208.md" in ref for ref in exercise["source_refs"])
             for exercise in package["exercises"]
         )
         assert sum(item["modality"] == "image" for item in package["exercises"]) == 1

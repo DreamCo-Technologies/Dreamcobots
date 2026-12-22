@@ -5,7 +5,10 @@
     "total_independent_targets": 120,
     "masterbot_targets": 65,
     "domain_model_targets": 55,
-    "parameter_count_per_model": 45038208
+    "parameter_count_by_model_class": {
+      "masterbot": 54342144,
+      "domain": 45038208
+    }
   },
   "invariants": [
     "study_completion_never_implies_coding_exercise_completion",
@@ -59,12 +62,12 @@
     },
     {
       "id": "full_weight_update_completed",
-      "label": "45M model weights actually updated",
+      "label": "Full-weight model weights actually updated",
       "unit": "verified_training_runs",
       "required_evidence": [
         "canonical_model_id",
         "model_class",
-        "parameter_count_exact_45038208",
+        "parameter_count_exact_for_model_class",
         "run_id",
         "dataset_manifest_hash",
         "rights_approval_reference",
@@ -135,14 +138,17 @@
     "no_cross_category_inference": true
   },
   "weight_update_acceptance": {
-    "model_parameter_count": 45038208,
     "exact_count_required": true,
     "optimizer_steps_minimum": 1,
     "full_weight_training_required": true,
     "nonzero_tensor_delta_required": true,
     "checkpoint_reload_required": true,
     "independent_holdout_required": true,
-    "adapter_only_disallowed": true
+    "adapter_only_disallowed": true,
+    "model_parameter_count_by_class": {
+      "masterbot": 54342144,
+      "domain": 45038208
+    }
   },
   "privacy_and_rights": {
     "private_user_data_shared_training_opt_in_required": true,

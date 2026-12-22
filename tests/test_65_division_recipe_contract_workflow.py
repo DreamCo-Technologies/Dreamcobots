@@ -16,14 +16,15 @@ class RecipeContractWorkflowTests(unittest.TestCase):
     def test_all_65_division_assertions_remain_inside_heredoc(self):
         workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
         steps = workflow["jobs"]["recipe-contract"]["steps"]
-        step = next(item for item in steps if item.get("name") == "Verify one recipe per canonical division")
+        step = next(item for item in steps if item.get("name") == "Verify one APR-021 recipe per canonical MasterBot")
         script = step["run"]
         required = (
-            'assert all(row["offline_runtime"]["native_runtime_implementation_required"] is False for row in rows)',
-            'assert all(row["status"] == "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED" for row in rows)',
-            'assert all(row["architecture"]["parameters_target"] == 45_038_208 for row in rows)',
-            'assert all(row["architecture"]["parameter_count_method"] == "formula_plus_runtime_tensor_count" for row in rows)',
-            'assert all(len(row["tokenizer"]["special_tokens"]) == 12 for row in rows)',
+            'assert all(row["training_target_kind"] == "masterbot" for row in rows)',
+            'assert all(row["status"] == "OWNER_APPROVED_SPECIFICATION_NOT_TRAINED" for row in rows)',
+            'assert all(row["architecture"]["parameters_target"] == 54_342_144 for row in rows)',
+            'assert all(row["architecture"]["training_execution_allowed"] is False for row in rows)',
+            'assert all(row["tokenizer"]["vocab_size"] == 32000 for row in rows)',
+            'assert all(row["tokenizer"]["learned_merges"] == 31732 for row in rows)',
         )
         for assertion in required:
             with self.subTest(assertion=assertion):

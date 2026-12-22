@@ -12,7 +12,8 @@ from pathlib import Path
 SCHEMA = "dreamco.buddy.daily_distillation_events.v1"
 REPORT_SCHEMA = "dreamco.buddy.daily_distillation_report.v1"
 CATEGORIES = ("study_learning_completed", "coding_exercise_completed", "full_weight_update_completed", "image_distillation_completed")
-TARGET_PARAMETERS = 45_038_208
+MASTERBOT_PARAMETERS = 54_342_144
+DOMAIN_PARAMETERS = 45_038_208
 
 
 def canonical(value: object) -> bytes:
@@ -167,11 +168,17 @@ def _verify_event(event: dict, root: Path, key: bytes, day: str) -> tuple[str, s
     before = training.get("before_weights_sha256")
     after = training.get("after_weights_sha256")
     metrics = training.get("metrics") if isinstance(training.get("metrics"), dict) else {}
+    model_class = evidence.get("model_class")
+    expected_parameters = (
+        MASTERBOT_PARAMETERS if model_class == "masterbot"
+        else DOMAIN_PARAMETERS if model_class == "domain"
+        else None
+    )
     passed = (
-        evidence.get("model_class") in {"masterbot", "domain"}
-        and evidence.get("model_class") == event.get("model_class")
-        and training.get("parameter_count") == TARGET_PARAMETERS
-        and training.get("trainable_parameter_count") == TARGET_PARAMETERS
+        expected_parameters is not None
+        and model_class == event.get("model_class")
+        and training.get("parameter_count") == expected_parameters
+        and training.get("trainable_parameter_count") == expected_parameters
         and training.get("training_scope") == "all_model_parameters"
         and _positive_int(training.get("optimizer_steps"))
         and _is_sha256(before) and _is_sha256(after) and before != after

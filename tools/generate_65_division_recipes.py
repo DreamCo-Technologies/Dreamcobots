@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Generate one isolated 45M scratch-model recipe for each canonical MasterBot lane.
+"""Project the 65 canonical MasterBot recipes from the authoritative 120-target bundle.
 
-Generated recipes are plans, not training evidence. They use the implemented
-native PyTorch v2 path. Every lane remains blocked until signed, rights-cleared
-data, a division-owned tokenizer, and a matching signed run ticket are present.
+This compatibility command does not define a second architecture or recipe
+contract. The 120-target generator remains the single source of truth.
 """
 from __future__ import annotations
 
@@ -17,6 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_REGISTRY = ROOT / "config" / "masterbot-65-registry.json"
 DEFAULT_POLICY = ROOT / "config" / "division-model-45m-offline-policy.json"
 DEFAULT_OUTPUT = ROOT / "stages" / "05_model_foundry" / "recipes" / "65_divisions"
+FLEET_PATH = ROOT / "config" / "model-fleet-120-registry.json"
+BUNDLE_PATH = ROOT / "config" / "generated" / "training-recipes-120.json"
+TARGET_PARAMETERS = 54_342_144
 
 
 def slugify(value: str) -> str:
@@ -27,28 +29,35 @@ def slugify(value: str) -> str:
 
 
 def estimate_parameter_count(architecture: dict[str, Any]) -> int:
-    """Count the declared bias-free, tied-embedding decoder architecture."""
-    integer_fields = ("vocab_size", "hidden_size", "layers", "attention_heads",
-                      "intermediate_size", "norms_per_layer")
+    """Calculate the approved tied-embedding, bias-free decoder formula."""
+    fields = (
+        "vocab_size",
+        "hidden_size",
+        "layers",
+        "attention_heads",
+        "intermediate_size",
+        "norms_per_layer",
+    )
     values: dict[str, int] = {}
-    for field in integer_fields:
+    for field in fields:
         value = architecture.get(field)
         if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
             raise ValueError(f"architecture {field} must be a positive integer")
         values[field] = value
     hidden = values["hidden_size"]
-    if hidden % values["attention_heads"] != 0:
-        raise ValueError("hidden_size must be divisible by attention_heads")
-    if (hidden // values["attention_heads"]) % 2:
+    if hidden % values["attention_heads"] or (
+        hidden // values["attention_heads"]
+    ) % 2:
         raise ValueError("RoPE attention head dimension must be even")
-    if architecture.get("tie_word_embeddings") is not True:
-        raise ValueError("the exact 45M formula requires tied input/output embeddings")
-    if architecture.get("attention_bias") is not False or architecture.get("mlp_bias") is not False:
-        raise ValueError("the exact 45M formula requires bias-free attention and MLP projections")
-    if architecture.get("normalization") != "rmsnorm" or architecture.get("final_norm") is not True:
-        raise ValueError("the exact 45M formula requires RMSNorm and a final normalization layer")
-    if architecture.get("positional_embedding") != "rotary_parameter_free":
-        raise ValueError("the exact 45M formula requires parameter-free rotary positional encoding")
+    if (
+        architecture.get("tie_word_embeddings") is not True
+        or architecture.get("attention_bias") is not False
+        or architecture.get("mlp_bias") is not False
+        or architecture.get("normalization") != "rmsnorm"
+        or architecture.get("final_norm") is not True
+        or architecture.get("positional_embedding") != "rotary_parameter_free"
+    ):
+        raise ValueError("architecture differs from the APR-021 parameter formula")
     return (
         values["vocab_size"] * hidden
         + values["layers"] * (
@@ -60,172 +69,110 @@ def estimate_parameter_count(architecture: dict[str, Any]) -> int:
     )
 
 
-def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict[str, Any]]:
+def build_recipes(
+    registry: dict[str, Any], policy: dict[str, Any]
+) -> list[dict[str, Any]]:
     divisions = registry.get("divisions")
     expected = policy.get("expected_masterbot_count", policy.get("expected_division_count"))
-    if not isinstance(divisions, list) or len(divisions) != expected:
-        raise ValueError(f"canonical MasterBot registry must contain exactly {expected} models")
-    if registry.get("canonical_count") != expected:
-        raise ValueError("MasterBot registry canonical_count does not match the offline policy")
-    if policy.get("schema") != "dreamco.division_45m_offline_policy.v1":
-        raise ValueError("unsupported 45M offline policy schema")
+    if not isinstance(divisions, list) or len(divisions) != 65 or expected != 65:
+        raise ValueError("canonical MasterBot registry must contain exactly 65 models")
+    if registry.get("canonical_count") != 65:
+        raise ValueError("MasterBot registry canonical_count must equal 65")
+    if policy.get("schema") != "dreamco.masterbot_54342144_offline_policy.v1":
+        raise ValueError("unsupported APR-021 MasterBot offline policy schema")
 
-    native_runtime = policy.get("native_runtime", {})
-    if native_runtime.get("backend") != "native_pytorch" or native_runtime.get("status") != "IMPLEMENTED_CODE_CONTRACT_TESTED_NOT_TRAINED":
-        raise ValueError("the native PyTorch runtime must be implemented and code-contract tested before generating 65-lane recipes")
+    architecture = policy.get("architecture") or {}
+    if architecture.get("parameter_target") != TARGET_PARAMETERS:
+        raise ValueError("MasterBot policy must use the approved 54,342,144 parameter target")
+    if estimate_parameter_count(architecture) != TARGET_PARAMETERS:
+        raise ValueError("APR-021 architecture formula must resolve to 54,342,144")
+    if policy.get("training", {}).get("training_approved") is True:
+        raise ValueError("architecture approval must not be treated as training authorization")
 
-    seen_ids: set[int] = set()
-    seen_slugs: set[str] = set()
-    recipes: list[dict[str, Any]] = []
-    architecture = policy["architecture"]
-    identity = policy["identity"]
-    formula_parameters = estimate_parameter_count(architecture)
-    if architecture.get("parameter_target") != 45038208 or architecture.get("parameter_tolerance_fraction") != 0:
-        raise ValueError("the independent division model contract requires exactly 45,038,208 parameters")
-    if formula_parameters != 45038208 or architecture.get("estimated_parameters") != formula_parameters:
-        raise ValueError(f"architecture formula must resolve to exactly 45,038,208 parameters; got {formula_parameters}")
+    fleet = json.loads(FLEET_PATH.read_text(encoding="utf-8"))
+    models = fleet.get("masterbot_models")
+    if not isinstance(models, list) or len(models) != 65:
+        raise ValueError("authoritative fleet registry must contain 65 MasterBots")
+    by_id = {int(row["masterbot_id"]): row for row in models}
+    if len(by_id) != 65:
+        raise ValueError("MasterBot model IDs must be unique")
 
-    for division in divisions:
-        if not isinstance(division, dict):
-            raise ValueError("every registry division must be an object")
-        # The registry `id` is the stable numeric MasterBot identity; legacy recipe field names remain compatible.\n        # Registry id is the stable numeric MasterBot identity; legacy recipe field names remain compatible.
-        division_number = division.get("id")
-        name = division.get("name")
-        if isinstance(division_number, bool) or not isinstance(division_number, int) or division_number < 1:
-            raise ValueError("division IDs must be positive integers (booleans are not valid IDs)")
-        if not isinstance(name, str) or not name.strip():
-            raise ValueError("division names must be non-empty strings")
-        slug = slugify(name)
-        if division_number in seen_ids or slug in seen_slugs:
-            raise ValueError("division IDs and normalized names must be unique")
-        seen_ids.add(division_number)
-        seen_slugs.add(slug)
+    bundle = json.loads(BUNDLE_PATH.read_text(encoding="utf-8"))
+    if bundle.get("schema") != "dreamco.foundry.recipe_bundle.v1":
+        raise ValueError("authoritative 120-target recipe bundle is missing or unsupported")
+    recipes = [
+        row for row in bundle.get("recipes", [])
+        if row.get("training_target_kind") == "masterbot"
+    ]
+    if len(recipes) != 65:
+        raise ValueError("120-target recipe bundle must contain exactly 65 MasterBot recipes")
 
-        division_id = identity["division_id_pattern"].format(
-            division_number=division_number, division_slug_upper=slug.upper()
-        )
-        model_id = identity["model_id_pattern"].format(
-            division_slug=slug, masterbot_slug=slug, model_scope="masterbot", model_slug=slug
-        )
-        run_name = model_id
-        artifact_dir = f"artifacts/foundry/65_divisions/{division_id}/45m-v1"
-        recipes.append({
-            "schema": "dreamco.foundry.recipe.v2",
-            "status": "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED",
-            "run_name": run_name,
-            "model_id": model_id,
-            "model_version": identity["model_version"],
-            "division_number": division_number,
-            "division_name": name,
-            "division_id": division_id,
-            "artifact_dir": artifact_dir,
-            "mode": "scratch",
-            "independent_model_contract": {
-                "full_parameter_target": architecture["parameter_target"],
-                "parameter_tolerance_fraction": architecture["parameter_tolerance_fraction"],
-                "independent_initialization": True,
-                "independent_full_weights": True,
-                "shared_trainable_weights": False,
-                "adapter_only_is_not_compliant": True
-            },
-            "tokenizer": {
-                "algorithm": policy["tokenizer"]["implementation"],
-                "vocab_size": policy["tokenizer"]["vocab_size"],
-                "learned_merges": policy["tokenizer"]["learned_merges"],
-                "requires_corpus_learned_tokenizer": policy["tokenizer"]["requires_corpus_learned_tokenizer"],
-                "tokenizer_fit_method": policy["tokenizer"]["fit_method"],
-                "division_owned": True,
-                "fit_split": "train",
-                "special_tokens": policy["tokenizer"]["special_tokens"]
-            },
-            "packing": {
-                "sequence_length": architecture["sequence_length"],
-                "dtype": "uint32",
-                "train_split": "train",
-                "validation_split": "validation",
-                "holdout_split": "holdout",
-                "cross_division_mixing": False
-            },
-            "architecture": {
-                "family": architecture["family"],
-                "parameters_target": architecture["parameter_target"],
-                "parameter_tolerance_fraction": architecture["parameter_tolerance_fraction"],
-                "estimated_parameters": formula_parameters,
-                "formula_parameter_count": formula_parameters,
-                "parameter_count_method": architecture["parameter_count_method"],
-                "parameter_count_formula": architecture["parameter_count_formula"],
-                "vocab_size": architecture["vocab_size"],
-                "hidden_size": architecture["hidden_size"],
-                "layers": architecture["layers"],
-                "attention_heads": architecture["attention_heads"],
-                "intermediate_size": architecture["intermediate_size"],
-                "tie_word_embeddings": architecture["tie_word_embeddings"],
-                "attention_bias": architecture["attention_bias"],
-                "mlp_bias": architecture["mlp_bias"],
-                "normalization": architecture["normalization"],
-                "norms_per_layer": architecture["norms_per_layer"],
-                "final_norm": architecture["final_norm"],
-                "positional_embedding": architecture["positional_embedding"]
-            },
-            "pretrain": {"enabled": True, "epochs": 2, "learning_rate": 0.0006},
-            "sft": {"enabled": True, "epochs": 2, "learning_rate": 0.0001},
-            "dpo": {"enabled": False, "requires_separate_preference_data_authorization": True},
-            "dataset": {
-                "manifest_path": "data/clean_room/authorization_manifest.json",
-                "division_scope": division_id,
-                "required_splits": ["train", "validation", "holdout"],
-                "holdout_used_for_training": False,
-                "rights_review_required": True
-            },
-            "native_runtime": native_runtime,
-            "offline_runtime": {
-                "backend": "native_pytorch",
-                "huggingface_dependencies_allowed": False,
-                "network_access_during_optimizer_steps": False,
-                "native_runtime_implementation_required": False,
-                "training_status": "BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET"
-            },
-            "seed": 42000 + division_number,
-            "release": {
-                "checkpoint_format": "safetensors",
-                "checkpoint_sha256_required": True,
-                "tokenizer_sha256_required": True,
-                "independent_holdout_required": True,
-                "independent_attestation_required": True,
-                "automatic_promotion": False
-            }
-        })
+    registry_names = {int(row["id"]): row["name"] for row in divisions}
+    if set(registry_names) != set(range(1, 66)):
+        raise ValueError("MasterBot IDs must be exactly 1..65")
 
-    required_ids = set(range(1, expected + 1))
-    if seen_ids != required_ids:
-        missing = sorted(required_ids - seen_ids)
-        unexpected = sorted(seen_ids - required_ids)
-        raise ValueError(f"division IDs must be exactly 1..{expected}; missing={missing}, unexpected={unexpected}")
-    return recipes
+    for recipe in recipes:
+        target_id = recipe.get("training_target_id")
+        if not isinstance(target_id, str) or not re.fullmatch(r"\d{3}", target_id):
+            raise ValueError("canonical MasterBot recipe must use a three-digit target ID")
+        number = int(target_id)
+        source = by_id.get(number)
+        if not source or source.get("masterbot_name") != registry_names[number]:
+            raise ValueError("65-MasterBot registry and 120-target recipe identities differ")
+        if (
+            recipe.get("model_id") != source.get("model_id")
+            or recipe.get("model_status") != "SPECIFIED_NOT_TRAINED"
+            or recipe.get("status") != "OWNER_APPROVED_SPECIFICATION_NOT_TRAINED"
+            or recipe.get("architecture", {}).get("formula_parameter_count") != TARGET_PARAMETERS
+            or recipe.get("architecture", {}).get("training_execution_allowed") is not False
+            or recipe.get("tokenizer", {}).get("vocab_size") != 32000
+            or recipe.get("tokenizer", {}).get("learned_merges") != 31732
+        ):
+            raise ValueError(f"MasterBot {target_id} does not match the canonical APR-021 recipe")
+    return sorted(recipes, key=lambda row: int(row["training_target_id"]))
 
 
 def render(recipe: dict[str, Any]) -> str:
     return json.dumps(recipe, indent=2, ensure_ascii=False) + "\n"
 
 
-def write_or_check(recipes: list[dict[str, Any]], output_dir: Path, check: bool) -> int:
+def recipe_filename(recipe: dict[str, Any], policy: dict[str, Any]) -> str:
+    number = int(recipe["training_target_id"])
+    slug = slugify(recipe["training_target_name"])
+    pattern = policy["identity"]["division_id_pattern"]
+    return pattern.format(
+        division_number=number,
+        division_slug_upper=slug.upper(),
+    ) + ".json"
+
+
+def write_or_check(
+    recipes: list[dict[str, Any]],
+    output_dir: Path,
+    check: bool,
+    policy: dict[str, Any],
+) -> int:
     expected_files: set[str] = set()
     for recipe in recipes:
-        filename = f"{recipe['division_id']}.json"
+        filename = recipe_filename(recipe, policy)
         expected_files.add(filename)
         path = output_dir / filename
         content = render(recipe)
         if check:
             if not path.is_file() or path.read_text(encoding="utf-8") != content:
-                raise SystemExit(f"missing or stale division recipe: {path}")
+                raise SystemExit(f"missing or stale canonical MasterBot recipe: {path}")
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content, encoding="utf-8")
     if check:
-        actual_files = {path.name for path in output_dir.glob("*.json")} if output_dir.exists() else set()
+        actual_files = (
+            {path.name for path in output_dir.glob("*.json")}
+            if output_dir.exists()
+            else set()
+        )
         extras = sorted(actual_files - expected_files)
         if extras:
-            raise SystemExit(f"unexpected generated division recipes: {', '.join(extras)}")
+            raise SystemExit(f"unexpected generated MasterBot recipes: {', '.join(extras)}")
     return len(recipes)
 
 
@@ -233,15 +180,18 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--registry", type=Path, default=DEFAULT_REGISTRY)
     parser.add_argument("--policy", type=Path, default=DEFAULT_POLICY)
-    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     registry = json.loads(args.registry.read_text(encoding="utf-8"))
     policy = json.loads(args.policy.read_text(encoding="utf-8"))
     recipes = build_recipes(registry, policy)
-    count = write_or_check(recipes, args.output_dir, args.check)
-    print(f"{'verified' if args.check else 'generated'} {count} isolated 45M division recipes")
-    print("Recipes are plans, not training evidence; signed lane authorization and isolated compute are still required.")
+    count = write_or_check(recipes, args.output, args.check, policy)
+    action = "Validated" if args.check else "Projected"
+    print(
+        f"{action} {count} canonical MasterBot recipes from the 120-target bundle; "
+        "no training was started."
+    )
     return 0
 
 

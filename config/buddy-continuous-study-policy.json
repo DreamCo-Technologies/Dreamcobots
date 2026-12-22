@@ -80,7 +80,6 @@
     "unknown_rights": "BLOCKED"
   },
   "model_build": {
-    "target_parameters_per_division": 45038208,
     "architecture_template": "decoder_only_transformer",
     "training_from_scratch_is_experimental": true,
     "shared_tokenizer_and_reusable_training_code": true,
@@ -102,7 +101,9 @@
       "regression_results",
       "model_card",
       "weight_hash"
-    ]
+    ],
+    "target_parameters_per_masterbot": 54342144,
+    "target_parameters_per_domain": 45038208
   },
   "truth_boundary": "This policy schedules work; it does not itself download transcripts, run Buddy inference, train weights, or prove mastery. A lesson slot is not a completed lesson. A dataset/model listing is not permission to train. A 45M-parameter model is not GPT-5-equivalent.",
   "study_assets": {
@@ -141,10 +142,12 @@
     "canonical_model_count": 120,
     "masterbot_models": 65,
     "domain_specialist_models": 55,
-    "parameter_count_target": 45038208,
     "parameter_count_tolerance": 0,
     "full_weight_training_required": true,
     "shared_trainable_weights_allowed": false,
-    "training_status": "BLOCKED_UNTIL_RUNTIME_MIGRATION_AND_PER_MODEL_RIGHTS_APPROVAL"
+    "training_status": "BLOCKED_UNTIL_RUNTIME_MIGRATION_AND_PER_MODEL_RIGHTS_APPROVAL",
+    "masterbot_parameter_count_target": 54342144,
+    "domain_parameter_count_target": 45038208,
+    "parameter_count_scope": "65 independent MasterBots and 55 independent domain models have separate parameter targets"
   }
 }

@@ -109,18 +109,31 @@ def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
         raise ValueError("shared trainable model weights must remain prohibited")
     if domain_doc.get("independent_models") is not True:
         raise ValueError("55-domain registry must declare independent model identities")
-    target_parameters = masterbot_doc.get("parameter_count_target")
-    if target_parameters != 45038208:
-        raise ValueError("120-model fleet must use the canonical 45,038,208-parameter target")
+    masterbot_parameters = masterbot_doc.get("masterbot_parameter_count_target")
+    domain_parameters = domain_doc.get("parameter_count_target")
+    if masterbot_parameters != 54342144:
+        raise ValueError("65 MasterBots must use the owner-approved 54,342,144-parameter target")
+    if domain_parameters != 45038208:
+        raise ValueError("55 domain models must preserve their separate 45,038,208-parameter target")
 
     model_ids_seen: set[str] = set()
     artifact_roots_seen: set[str] = set()
     for row in masterbots:
-        validate_independent_model_row(row, f"MasterBot {row.get('masterbot_id')}",
-                                       target_parameters, model_ids_seen, artifact_roots_seen)
+        validate_independent_model_row(
+            row,
+            f"MasterBot {row.get('masterbot_id')}",
+            masterbot_parameters,
+            model_ids_seen,
+            artifact_roots_seen,
+        )
     for row in domains:
-        validate_independent_model_row(row, f"Domain {row.get('domain_id')}",
-                                       target_parameters, model_ids_seen, artifact_roots_seen)
+        validate_independent_model_row(
+            row,
+            f"Domain {row.get('domain_id')}",
+            domain_parameters,
+            model_ids_seen,
+            artifact_roots_seen,
+        )
 
     domain_link_by_id = {row.get("domain_id"): row for row in domain_links}
     masterbot_link_by_id = {str(row.get("masterbot_id")): row for row in masterbot_links}

@@ -17,17 +17,17 @@ class BenchmarkPlanTests(unittest.TestCase):
             json.dumps({"canonical_count": 65, "divisions": divisions}), encoding="utf-8"
         )
         (root / "config/division-model-training-policy.json").write_text(json.dumps({
-            "student_size": {"initial_parameter_target": 45038208},
-            "tokenizer": {"default_mode": "division_owned_native_byte_fallback", "vocab_size": 512, "fit_split": "train", "shared_across_divisions": False},
+            "student_size": {"initial_parameter_target": 54342144},
+            "tokenizer": {"default_mode": "masterbot_owned_native_byte_bpe_v3", "vocab_size": 32000, "fit_split": "train", "shared_across_divisions": False},
             "training": {
-                "qualifying_parameter_count": 45038208,
+                "qualifying_parameter_count": 54342144,
                 "qualifying_training_scope": "all_model_parameters_full_weight",
                 "strategy": "Full-weight SFT or full-weight continued pretraining only",
-                "adapter_methods": {"qualifies_as_independent_45m_model": False},
+                "adapter_methods": {"qualifies_as_independent_54m_masterbot": False},
             },
         }), encoding="utf-8")
         (root / "config/generated/division-resource-readiness-map.json").write_text(json.dumps({
-            "resource_contract": {"model_strategy": "65 canonical MasterBots each have a 45,038,208-parameter full-weight model. No shared trainable weights or adapter-only substitutes count toward the 65. Each lane owns a division-owned native byte-fallback tokenizer, vocabulary 512."}
+            "resource_contract": {"model_strategy": "65 canonical MasterBots each have a 54,342,144-parameter full-weight model. No shared trainable weights or adapter-only substitutes count toward the 65. Each lane owns a division-owned native byte-fallback tokenizer, vocabulary 512."}
         }), encoding="utf-8")
         (root / "config/benchmark-adapter-map.json").write_text(json.dumps({
             "adapter_status": "planned-until-verified",
@@ -70,7 +70,7 @@ class BenchmarkPlanTests(unittest.TestCase):
             path.write_text(json.dumps(policy), encoding="utf-8")
             result = build_plan(root)
             self.assertFalse(result["model_training_policy_verified"])
-            self.assertIn("model_training_policy_not_65_independent_45m_full_weight", result["lanes"][0]["blockers"])
+            self.assertIn("model_training_policy_not_65_independent_54m_full_weight", result["lanes"][0]["blockers"])
 
     def test_shared_tokenizer_policy_blocks_every_lane(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -82,7 +82,7 @@ class BenchmarkPlanTests(unittest.TestCase):
             path.write_text(json.dumps(policy), encoding="utf-8")
             result = build_plan(root)
             self.assertFalse(result["model_training_policy_verified"])
-            self.assertIn("model_training_policy_not_65_independent_45m_full_weight", result["lanes"][0]["blockers"])
+            self.assertIn("model_training_policy_not_65_independent_54m_full_weight", result["lanes"][0]["blockers"])
 
     def test_resource_map_must_require_native_lane_tokenizer(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -90,11 +90,11 @@ class BenchmarkPlanTests(unittest.TestCase):
             self.fixture_root(root)
             path = root / "config/generated/division-resource-readiness-map.json"
             path.write_text(json.dumps({
-                "resource_contract": {"model_strategy": "65 independent 45M full-weight models, no shared trainable weights"}
+                "resource_contract": {"model_strategy": "65 independent 54M full-weight models, no shared trainable weights"}
             }), encoding="utf-8")
             result = build_plan(root)
             self.assertFalse(result["division_resource_strategy_verified"])
-            self.assertIn("division_resource_strategy_not_65_independent_45m_full_weight", result["lanes"][0]["blockers"])
+            self.assertIn("division_resource_strategy_not_65_independent_54m_full_weight", result["lanes"][0]["blockers"])
 
     def test_shared_adapter_resource_strategy_blocks_every_lane(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -106,7 +106,7 @@ class BenchmarkPlanTests(unittest.TestCase):
             }), encoding="utf-8")
             result = build_plan(root)
             self.assertFalse(result["division_resource_strategy_verified"])
-            self.assertIn("division_resource_strategy_not_65_independent_45m_full_weight", result["lanes"][0]["blockers"])
+            self.assertIn("division_resource_strategy_not_65_independent_54m_full_weight", result["lanes"][0]["blockers"])
 
     def test_frontier_suite_id_mismatch_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -694,14 +694,14 @@
   ],
   "modelTraining": {
     "status": "planned",
-    "modelId": "dreamco/gametitan-mini",
-    "modelVersion": "0.0.0",
-    "parameterTarget": 45038208,
-    "tokenizerMode": "division_owned_native_byte_fallback",
-    "tokenizerVocabSize": 512,
+    "modelId": "dreamco/masterbot/016-gametitan-54342144",
+    "modelVersion": "0.1.0",
+    "parameterTarget": 54342144,
+    "tokenizerMode": "masterbot_owned_native_byte_bpe_v3",
+    "tokenizerVocabSize": 32000,
     "tokenizerDivisionOwned": true,
     "tokenizerFitSplit": "train",
-    "trainingStrategy": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+    "trainingStrategy": "From-scratch native PyTorch full-weight training for each of the 65 MasterBots at exactly 54,342,144 parameters. The 55 Domain Models remain separately registered under their own architecture and training evidence. Each MasterBot trains and saves all parameters independently; no shared trainable backbone or adapter-only substitute qualifies.",
     "trainingScope": "all_model_parameters_full_weight",
     "adapterOnlyQualifies": false,
     "checkpoint": null,
@@ -735,7 +735,7 @@
       "approval_record": null,
       "independent_review_required": true
     },
-    "modelManifestSource": "config/generated/division-model-manifest.json",
+    "modelManifestSource": "config/model-fleet-120-registry.json",
     "policySource": "config/division-model-training-policy.json"
   },
   "commercial": {

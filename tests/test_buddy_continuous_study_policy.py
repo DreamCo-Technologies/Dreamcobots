@@ -43,7 +43,8 @@ def fixture():
             "evaluation_permission_separate_from_training_permission": True,
         },
         "model_build": {
-            "target_parameters_per_division": 45038208,
+            "target_parameters_per_masterbot": 54342144,
+            "target_parameters_per_domain": 45038208,
             "no_claim_of_gpt5_equivalence": True,
             "division_specific_data_and_evaluation": True,
         },
@@ -51,7 +52,8 @@ def fixture():
             "canonical_model_count": 120,
             "masterbot_models": 65,
             "domain_specialist_models": 55,
-            "parameter_count_target": 45038208,
+            "masterbot_parameter_count_target": 54342144,
+            "domain_parameter_count_target": 45038208,
             "parameter_count_tolerance": 0,
             "full_weight_training_required": True,
             "shared_trainable_weights_allowed": False,
@@ -99,10 +101,13 @@ class ContinuousStudyPolicyTests(unittest.TestCase):
         self.assertIn("crosswalk must preserve 45 approved primary mappings", errors)
         self.assertIn("crosswalk must preserve 10 approved collaborator mappings", errors)
 
-    def test_rejects_superseded_45m_parameter_target(self):
+    def test_rejects_wrong_masterbot_and_domain_parameter_targets(self):
         policy = fixture()
-        policy["model_build"]["target_parameters_per_division"] = 45000000
-        self.assertIn("per-division parameter target must be exactly 45,038,208", validate(policy, crosswalk_fixture()))
+        policy["model_build"]["target_parameters_per_masterbot"] = 45038208
+        policy["model_training"]["domain_parameter_count_target"] = 54342144
+        errors = validate(policy, crosswalk_fixture())
+        self.assertIn("MasterBot parameter target must be exactly 54,342,144", errors)
+        self.assertIn("model-training domain target must be exactly 45,038,208", errors)
 
     def test_rejects_missing_holdout_even_when_regression_is_enabled(self):
         policy = fixture()

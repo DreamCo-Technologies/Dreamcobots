@@ -9,7 +9,8 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = ROOT / "config" / "buddy-continuous-study-policy.json"
 CROSSWALK = ROOT / "config" / "generated" / "masterbot-55-domain-crosswalk.json"
-EXPECTED_PARAMETERS = 45_038_208
+EXPECTED_MASTERBOT_PARAMETERS = 54_342_144
+EXPECTED_DOMAIN_PARAMETERS = 45_038_208
 EXPECTED_DOMAINS = 55
 EXPECTED_MASTERBOTS = 65
 EXPECTED_SHARED_MASTERBOTS = 20
@@ -74,10 +75,14 @@ def validate(policy: dict[str, Any], crosswalk: dict[str, Any]) -> list[str]:
 
     model = policy.get("model_build", {})
     model_training = policy.get("model_training", {})
-    if model.get("target_parameters_per_division") != EXPECTED_PARAMETERS:
-        errors.append("per-division parameter target must be exactly 45,038,208")
-    if model_training.get("parameter_count_target") != EXPECTED_PARAMETERS:
-        errors.append("model-training parameter target must be exactly 45,038,208")
+    if model.get("target_parameters_per_masterbot") != EXPECTED_MASTERBOT_PARAMETERS:
+        errors.append("MasterBot parameter target must be exactly 54,342,144")
+    if model.get("target_parameters_per_domain") != EXPECTED_DOMAIN_PARAMETERS:
+        errors.append("domain-model parameter target must be exactly 45,038,208")
+    if model_training.get("masterbot_parameter_count_target") != EXPECTED_MASTERBOT_PARAMETERS:
+        errors.append("model-training MasterBot target must be exactly 54,342,144")
+    if model_training.get("domain_parameter_count_target") != EXPECTED_DOMAIN_PARAMETERS:
+        errors.append("model-training domain target must be exactly 45,038,208")
     if model_training.get("parameter_count_tolerance") != 0:
         errors.append("model-training parameter-count tolerance must be zero")
     if model.get("no_claim_of_gpt5_equivalence") is not True:

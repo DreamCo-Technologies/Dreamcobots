@@ -70,8 +70,11 @@ def load_targets(path):
             name=row.get("masterbot_name") if kind=="masterbot" else row.get("domain_name")
             mid=row.get("model_id")
             if not isinstance(name,str) or not isinstance(mid,str): raise ValueError("invalid target identity")
-            if row.get("parameter_count_target") != 45038208:
-                raise ValueError(f"{mid}: target parameter count must be exactly 45,038,208")
+            expected_parameters = 54342144 if kind == "masterbot" else 45038208
+            if row.get("parameter_count_target") != expected_parameters:
+                raise ValueError(
+                    f"{mid}: target parameter count must be exactly {expected_parameters:,}"
+                )
             if row.get("shared_trainable_weights") is not False or row.get("adapter_only_qualifies") is not False:
                 raise ValueError(f"{mid}: independent full-weight model requirements are not satisfied")
             division_file=division_root/(slug(name)+".json")
@@ -178,10 +181,20 @@ def build(out,registry,day,workflow_url,progress_path,selected_model_id=None,sel
                 prompt += f" Canonical curriculum goal for {level}: {stage['goal']}."
             if stage.get("practice"):
                 prompt += f" Guided practice: {stage['practice']}."
-            source_refs=(
-                [f"https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/{target['source_registry']}",
-                 "https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md"]
-                + [f"https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/{path}" for path in target.get("mission_source_refs",[])]
+            architecture_doc = (
+                "docs/architecture/CANONICAL_MASTERBOT_54342144.md"
+                if target["model_class"] == "masterbot"
+                else "docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md"
+            )
+            source_refs = (
+                [
+                    f"https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/{target['source_registry']}",
+                    f"https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/{architecture_doc}",
+                ]
+                + [
+                    f"https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/{path}"
+                    for path in target.get("mission_source_refs", [])
+                ]
             )
             rubric_criteria=["correctness","source provenance","safety and privacy","reproducibility","independent verification"]
             exercises.append({"exercise_id":f"{pid}-E{n:02d}","package_id":pid,"model_id":target["model_id"],

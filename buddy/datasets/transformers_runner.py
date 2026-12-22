@@ -1,4 +1,4 @@
-"""Explicit full-weight 45M runner with division-isolated checkpoints and tokenizer snapshots.
+"""Explicit full-weight MasterBot runner with independently isolated checkpoints and tokenizer snapshots.
 
 No network download or GPU use occurs unless the operator passes the explicit
 execution flag, a matching compute approval ID, and enables model download.
@@ -93,9 +93,9 @@ def validate_job(job: dict, approval_id: str) -> tuple[Path,list[dict]]:
         raise TrainingExecutionError("Qualifying training must update all model weights; adapter-only methods are not accepted")
     identity=job.get("division_model") or {}
     cfg=job.get("training_config") or {}
-    if identity.get("target_parameter_count") != 45038208 or identity.get("trainable_weight_scope") != "all_model_parameters" or identity.get("adapter_only_qualifies") is not False:
-        raise TrainingExecutionError("Job does not satisfy the independent 45M full-weight (45,038,208-parameter) division contract")
-    if cfg.get("target_parameter_count") != 45038208 or cfg.get("train_all_parameters") is not True or cfg.get("adapter_only") is not False:
+    if identity.get("target_parameter_count") != 54342144 or identity.get("trainable_weight_scope") != "all_model_parameters" or identity.get("adapter_only_qualifies") is not False:
+        raise TrainingExecutionError("Job does not satisfy the independent 54M full-weight (54,342,144-parameter) MasterBot contract")
+    if cfg.get("target_parameter_count") != 54342144 or cfg.get("train_all_parameters") is not True or cfg.get("adapter_only") is not False:
         raise TrainingExecutionError("Training config must require the full 45,038,208-parameter model and prohibit adapter-only training")
     hub=Path(job["dataset_hub_path"]).resolve()
     dataset_card=DatasetHub(hub).get(job["dataset_id"],int(job["dataset_version"]))
@@ -158,13 +158,13 @@ def validate_job(job: dict, approval_id: str) -> tuple[Path,list[dict]]:
     identity=job.get("division_model")
     if identity:
         if int(job.get("masterbot_id",-1))<1 or not re.fullmatch(r"dreamco/[a-z0-9-]+-mini",str(identity.get("model_name",""))):
-            raise TrainingExecutionError("Division model identity is invalid")
+            raise TrainingExecutionError("MasterBot model identity is invalid")
         if not identity.get("model_version") or not identity.get("artifact_root"):
-            raise TrainingExecutionError("Division model version and artifact namespace are required")
-        if not identity.get("database_schema")==f"dreamco_division_{target_masterbot:03d}":
-            raise TrainingExecutionError("Division database namespace does not match MasterBot ID")
-        if identity.get("target_parameter_count") != 45038208 or identity.get("trainable_weight_scope") != "all_model_parameters":
-            raise TrainingExecutionError("Division model must be an independent 45M full-weight model")
+            raise TrainingExecutionError("MasterBot model version and artifact namespace are required")
+        if not identity.get("database_schema")==f"dreamco_masterbot_{target_masterbot:03d}":
+            raise TrainingExecutionError("MasterBot database namespace does not match its canonical ID")
+        if identity.get("target_parameter_count") != 54342144 or identity.get("trainable_weight_scope") != "all_model_parameters":
+            raise TrainingExecutionError("MasterBot model must be an independent 54M full-weight model")
         registered=get_division_model_identity(target_masterbot)
         canonical_identity = {
             "model_name": registered.get("model_name"),
@@ -176,7 +176,7 @@ def validate_job(job: dict, approval_id: str) -> tuple[Path,list[dict]]:
         }
         for key, expected_value in canonical_identity.items():
             if identity.get(key) != expected_value:
-                raise TrainingExecutionError(f"Division model identity does not match canonical MasterBot {target_masterbot}: {key}")
+                raise TrainingExecutionError(f"MasterBot identity does not match canonical registry {target_masterbot}: {key}")
     return object_path,lane_rows
 
 def execute_job(job_path: str | Path, approval_id: str, output_root: str | Path,
@@ -201,8 +201,8 @@ def execute_job(job_path: str | Path, approval_id: str, output_root: str | Path,
     model=AutoModelForCausalLM.from_pretrained(job["model_id"],revision=job["base_model_revision"],local_files_only=local_only)
     measured_parameters=sum(parameter.numel() for parameter in model.parameters())
     trainable_parameters=sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad)
-    if measured_parameters != 45038208:
-        raise TrainingExecutionError(f"Loaded model has {measured_parameters} parameters; exactly 45038208 are required")
+    if measured_parameters != 54342144:
+        raise TrainingExecutionError(f"Loaded model has {measured_parameters} parameters; exactly 54342144 are required")
     if trainable_parameters != measured_parameters:
         raise TrainingExecutionError("Every model parameter must be trainable; frozen/shared-weight or adapter-only training is rejected")
     class Rows(Dataset):

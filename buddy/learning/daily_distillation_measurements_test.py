@@ -109,7 +109,7 @@ class DailyDistillationMeasurementsTest(unittest.TestCase):
         training = {
             "model_id": "masterbot-001", "model_class": "masterbot",
             "training": {
-                "parameter_count": 45038208, "trainable_parameter_count": 45038208,
+                "parameter_count": 54342144, "trainable_parameter_count": 54342144,
                 "training_scope": "all_model_parameters", "optimizer_steps": 5,
                 "before_weights_sha256": "1" * 64, "after_weights_sha256": "2" * 64,
                 "checkpoint_path": checkpoint.name,
@@ -139,6 +139,35 @@ class DailyDistillationMeasurementsTest(unittest.TestCase):
             self.assertEqual(report["fleet"][category]["passed_targets"], 1)
             self.assertEqual(report["fleet"][category]["denominator"], 120)
         self.assertEqual(report["fleet"][CATEGORIES[3]]["unknown_targets"], 120)
+
+    def test_domain_model_full_weight_receipt_uses_separate_domain_parameter_target(self):
+        checkpoint = self.evidence / "domain-checkpoint.bin"
+        checkpoint.write_bytes(b"domain checkpoint bytes")
+        training = {
+            "model_id": "domain-001", "model_class": "domain",
+            "training": {
+                "parameter_count": 45038208, "trainable_parameter_count": 45038208,
+                "training_scope": "all_model_parameters", "optimizer_steps": 5,
+                "before_weights_sha256": "1" * 64, "after_weights_sha256": "2" * 64,
+                "checkpoint_path": checkpoint.name,
+                "checkpoint_sha256": hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
+                "checkpoint_reload_verified": True, "independent_holdout_passed": True,
+                "regression_passed": True, "safety_passed": True,
+                "dataset_manifest_sha256": "3" * 64, "rights_approval_ref": "rights-domain",
+                "train_split_sha256": "5" * 64, "validation_split_sha256": "6" * 64,
+                "holdout_sha256": "7" * 64, "evaluation_receipt_sha256": "8" * 64,
+                "holdout_evaluator_id": "independent-evaluator", "run_id": "domain-training-run-1",
+                "code_revision": "b" * 40, "dependency_lock_sha256": "4" * 64,
+                "seed": 7, "hardware": "cpu-test", "compute_budget": {"max_cost_usd": 0},
+                "optimizer_configuration": {"name": "AdamW"},
+                "metrics": {"train_loss": 1.2, "validation_loss": 1.4},
+            },
+        }
+        report = self.report([
+            self.event("domain-weights-1", "domain-001", CATEGORIES[2], training)
+        ])
+        row = next(item for item in report["models"] if item["model_id"] == "domain-001")
+        self.assertEqual(row["measurements"][CATEGORIES[2]]["status"], "passed")
 
     def test_image_distillation_requires_rights_visual_runtime_and_independent_holdout(self):
         image = self.evidence / "source-image.png"

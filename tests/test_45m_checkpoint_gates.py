@@ -54,9 +54,9 @@ class CheckpointGateTests(unittest.TestCase):
         ]
         merges = []
         learned = {}
-        left = bytes([0])
-        for index in range(244):
-            right = bytes([index + 1])
+        for index in range(31732):
+            left = bytes([index // 256])
+            right = bytes([index % 256])
             merged = left + right
             token_hex = merged.hex()
             merges.append({
@@ -68,7 +68,7 @@ class CheckpointGateTests(unittest.TestCase):
         tokenizer_path = self.directory / "tokenizer.json"
         tokenizer_path.write_text(json.dumps({
             "schema": "dreamco.local_byte_tokenizer.v3",
-            "vocab_size": 512,
+            "vocab_size": 32000,
             "special_tokens": {token: index for index, token in enumerate(special)},
             "byte_offset": 12,
             "byte_fallback": True,
@@ -88,7 +88,7 @@ class CheckpointGateTests(unittest.TestCase):
         tokenizer_path = self.directory / "tokenizer.json"
         tokenizer_path.write_text(json.dumps({
             "schema": "dreamco.local_byte_tokenizer.v3",
-            "vocab_size": 512,
+            "vocab_size": 32000,
             "special_tokens": {f"<|token_{index}|>": index for index in range(12)},
             "byte_offset": 12,
             "byte_fallback": True,
@@ -100,7 +100,7 @@ class CheckpointGateTests(unittest.TestCase):
         evidence = json.loads(evidence_path.read_text())
         evidence["tokenizer_sha256"] = hashlib.sha256(tokenizer_path.read_bytes()).hexdigest()
         evidence_path.write_text(json.dumps(evidence))
-        with self.assertRaisesRegex(ValueError, "learned 512-token v3"):
+        with self.assertRaisesRegex(ValueError, "32,000-token v3"):
             validate_division(self.directory, "dreamcyber")
 
     def test_rejects_fewer_than_100_steps(self) -> None:

@@ -6,7 +6,6 @@
   "training_factory": "config/dreamco-first-party-training-factory.json",
   "default_architecture": {
     "strategy": "120_independent_full_weight_models_65_masterbots_plus_55_domain_profiles",
-    "target_parameter_count": 45038208,
     "parameter_count_tolerance": "exact architecture-defined count; measured from instantiated tensors before any training run is accepted",
     "per_division_requirements": [
       "unique_model_id_and_semantic_version",
@@ -27,9 +26,8 @@
       "hardware pools and storage services"
     ],
     "shared_trainable_weights_allowed": false,
-    "adapter_only_counts_as_independent_45m_model": false,
     "prompts_or_retrieval_or_routing_count_as_model_weights": false,
-    "adapter_exception": "Adapters may be used for experiments or optional downstream specializations, but do not count toward the required 65 independent 45M models unless the division also has its own complete independently trainable 45M full-weight checkpoint.",
+    "adapter_exception": "Adapters may be used for experiments or optional downstream specializations, but do not count toward the required 65 independent 54,342,144-parameter MasterBots or 55 independently registered Domain Models at their separate 45,038,208-parameter target unless the target also has its own complete independently trainable full-weight checkpoint.",
     "model_count": 120,
     "identity_scope": "65 stable MasterBot registry IDs plus all 55 domain profile IDs; distinct model identity for each",
     "parameter_count_tolerance_fraction": 0,
@@ -57,7 +55,15 @@
       "division_specific_tokenizer_snapshot_or_explicitly_pinned_compatible_tokenizer",
       "division_specific_benchmark_suite_and_independent_holdout",
       "independent_model_card_license_manifest_and_release_record"
-    ]
+    ],
+    "parameter_count_targets": {
+      "masterbot": 54342144,
+      "domain": 45038208
+    },
+    "masterbot_parameter_count_target": 54342144,
+    "domain_parameter_count_target": 45038208,
+    "adapter_only_counts_as_independent_54m_masterbot": false,
+    "adapter_only_counts_as_independent_45m_domain_model": false
   },
   "lifecycle": [
     "DISCOVERED",
@@ -170,9 +176,9 @@
   },
   "independent_model_acceptance": {
     "required_model_count": 65,
-    "required_per_model_parameters": 45038208,
-    "total_required_parameters": 2927483520,
-    "acceptance_rule": "Count a division only when its own full model tensors contain the required 45M parameters, have a unique immutable checkpoint digest and training run, and can be loaded and trained independently without another division's trainable weights.",
+    "required_per_model_parameters": 54342144,
+    "total_required_parameters": 3532239360,
+    "acceptance_rule": "Count a MasterBot only when its own full model tensors contain exactly 54,342,144 parameters, have a unique immutable checkpoint digest and training run, and can be loaded and trained independently without another MasterBot's trainable weights.",
     "reject_if": [
       "shared backbone reused as the only trainable weight set",
       "LoRA or other adapter is the only division-specific trainable artifact",
@@ -180,6 +186,21 @@
       "identical checkpoint digest is reused for multiple divisions",
       "parameter count is inferred from a blueprint instead of measured tensors"
     ],
+    "required_evidence": [
+      "canonical division ID and immutable model ID",
+      "measured tensor parameter count",
+      "checkpoint SHA-256 and complete tensor manifest",
+      "training run ID, seed, dataset/split hashes and recipe digest",
+      "optimizer state or documented non-resumable policy",
+      "independent load-and-train smoke test",
+      "division benchmark and private holdout report"
+    ]
+  },
+  "domain_model_acceptance": {
+    "required_model_count": 55,
+    "required_per_model_parameters": 45038208,
+    "total_required_parameters": 2477101440,
+    "acceptance_rule": "Count a Domain Model only when its own full model tensors contain exactly 45,038,208 parameters, have a unique immutable checkpoint digest and training run, and can be loaded and trained independently without another Domain Model's trainable weights.",
     "required_evidence": [
       "canonical division ID and immutable model ID",
       "measured tensor parameter count",

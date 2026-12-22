@@ -56,8 +56,8 @@ class CompetitiveBenchmarkTests(unittest.TestCase):
             tokenizer_digest = hashlib.sha256(tokenizer.read_bytes()).hexdigest()
             manifest = {
                 "schema": "dreamco.model_release_candidate.v1",
-                "model_id": "dreamcyber-45m", "version": "0.1.0", "division_id": "dreamcyber",
-                "parameter_count": 45038208, "architecture": {"width": 512},
+                "model_id": "dreamco/masterbot/001-dreamcyber-54342144", "version": "0.1.0", "division_id": "masterbot-001",
+                "parameter_count": 54342144, "architecture": {"width": 512},
                 "artifact_integrity": {"checkpoint_sha256": digest, "tokenizer_sha256": tokenizer_digest, "config_sha256": "a" * 64},
                 "training": {"training_run_id": "run-1", "initialization": "random"},
                 "permissions": {"training": True, "commercial_model_use": True},
@@ -66,10 +66,10 @@ class CompetitiveBenchmarkTests(unittest.TestCase):
             path = root / "candidate.json"
             path.write_text(json.dumps(manifest), encoding="utf-8")
             adapter = ["python", "-c", "print('{}')"]
-            self.assertEqual(validate_candidate(path, checkpoint, tokenizer, adapter, "dreamcyber")["model_id"], "dreamcyber-45m")
+            self.assertEqual(validate_candidate(path, checkpoint, tokenizer, adapter, "masterbot-001")["model_id"], "dreamco/masterbot/001-dreamcyber-54342144")
             tokenizer.write_bytes(b"tampered-tokenizer")
             with self.assertRaises(ValueError):
-                validate_candidate(path, checkpoint, tokenizer, adapter, "dreamcyber")
+                validate_candidate(path, checkpoint, tokenizer, adapter, "masterbot-001")
             tokenizer.write_bytes(b"tokenizer-v1")
             manifest["parameter_count"] = 45000000
             path.write_text(json.dumps(manifest), encoding="utf-8")
