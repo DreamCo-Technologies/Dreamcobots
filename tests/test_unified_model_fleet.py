@@ -13,7 +13,16 @@ class UnifiedModelFleetTests(unittest.TestCase):
         self.assertEqual(len(fleet["models"]), 120)
         self.assertEqual(len({row["model_id"] for row in fleet["models"]}), 120)
         self.assertEqual(len({row["artifact_root"] for row in fleet["models"]}), 120)
-        self.assertTrue(all(row["parameter_count_target"] == 45_038_208 for row in fleet["models"]))
+        self.assertTrue(all(
+            row["parameter_count_target"] == (
+                54_342_144 if row["model_type"] == "masterbot" else 45_038_208
+            )
+            for row in fleet["models"]
+        ))
+        self.assertEqual(
+            fleet["parameter_count_targets"],
+            {"masterbot": 54_342_144, "domain": 45_038_208},
+        )
         self.assertTrue(all(row["lifecycle_status"] == "SPECIFIED_NOT_TRAINED" for row in fleet["models"]))
 
     def test_validator_rejects_shared_model_identity(self):
