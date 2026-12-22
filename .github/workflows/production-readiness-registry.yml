@@ -182,10 +182,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          mkdir -p /tmp/production-readiness-artifacts
+          DOWNLOAD_ROOT="/tmp/production-readiness-download"
+          mkdir -p "$DOWNLOAD_ROOT"
           gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
             --name "production-readiness-registry-$GITHUB_SHA" \
-            --dir /tmp/production-readiness-artifacts
+            --dir "$DOWNLOAD_ROOT"
+          if [[ -f "$DOWNLOAD_ROOT/run_manifest.json" ]]; then
+            ARTIFACT_DIR="$DOWNLOAD_ROOT"
+          else
+            ARTIFACT_DIR="$(find "$DOWNLOAD_ROOT" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          fi
+          test -n "$ARTIFACT_DIR"
+          test -f "$ARTIFACT_DIR/run_manifest.json"
+          echo "ARTIFACT_DIR=$ARTIFACT_DIR" >> "$GITHUB_ENV"
       - name: Build verified history entry
         env:
           REPOSITORY: ${{ github.repository }}
@@ -194,7 +203,7 @@ jobs:
         run: |
           set -euo pipefail
           python tools/production_readiness_ledger.py \
-            --artifact-dir /tmp/production-readiness-artifacts \
+            --artifact-dir "$ARTIFACT_DIR" \
             --ledger-dir /tmp/production-readiness-ledger \
             --repository "$REPOSITORY" \
             --run-id "$RUN_ID" \
