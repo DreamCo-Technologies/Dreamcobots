@@ -75,6 +75,28 @@ class GitHubRecoveryInventoryTests(unittest.TestCase):
             with self.assertRaisesRegex(inventory.GitHubApiError, "non-exact head SHA"):
                 inventory.collect("a/b", "token", "https://api.test", 90)
 
+
+    def test_collect_records_exact_source_commit_head_and_tree(self):
+        def fake_paginate(endpoint, token, api):
+            if endpoint.endswith("/branches?per_page=100"):
+                return ([{"name": "main", "commit": {"sha": "a" * 40}, "protected": True}], True, 1)
+            return ([], True, 1)
+
+        with patch.object(inventory, "_paginate", side_effect=fake_paginate):
+            result = inventory.collect(
+                "a/b",
+                "token",
+                "https://api.test",
+                90,
+                source_commit_sha="b" * 40,
+                source_head_sha="c" * 40,
+                source_tree_sha="d" * 40,
+            )
+        self.assertEqual(result["schema_version"], "1.1.0")
+        self.assertEqual(result["source_commit_sha"], "b" * 40)
+        self.assertEqual(result["source_head_sha"], "c" * 40)
+        self.assertEqual(result["source_tree_sha"], "d" * 40)
+
     def test_collect_filters_pull_requests_from_issue_endpoint(self):
         def fake_paginate(endpoint, token, api):
             if endpoint.endswith("/branches?per_page=100"):
