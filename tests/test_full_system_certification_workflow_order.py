@@ -1,6 +1,5 @@
-import unittest
-
 from pathlib import Path
+import unittest
 
 
 class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
