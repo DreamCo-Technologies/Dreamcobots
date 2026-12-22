@@ -32,3 +32,13 @@ The inventory is read-only on remote refs. It does not push, rebase, delete, ope
 ## Controlled recovery workflow
 
 The manual recovery executor accepts one explicitly named source branch per run. It rebases only in an isolated local recovery branch, preserves merge structure where possible, stops on conflicts, performs whitespace and Python syntax checks, and packages a Git bundle. Publishing a draft PR requires the separate `create_recovery_pr=true` dispatch input. The publish job does not execute source-branch code, and no merge or source-branch update is performed.
+
+
+## Failure and safety semantics
+
+- A successful Git merge-base query records the exact shared ancestor.
+- Exit code 1 means the histories are genuinely unrelated and routes the branch to manual review.
+- Missing objects, other Git failures, process-launch errors, and command timeouts are inspection failures. They never become an "unrelated history" classification.
+- Recovery runs only in a disposable worktree. The original remote branch is fetched and read but never rebased, force-pushed, deleted, or merged.
+- A recovery artifact records the exact source SHA, main branch name and SHA, merge base, conflict paths, validation results, and whether any mutation occurred.
+- A recovery PR is created only through an explicit workflow dispatch and remains a draft for human review.
