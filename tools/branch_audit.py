@@ -4,6 +4,14 @@ from __future__ import annotations
 import argparse, datetime as dt, json, os, pathlib, time, urllib.error, urllib.parse, urllib.request
 
 API="https://api.github.com"
+
+class GitHubRateLimitError(RuntimeError):
+    """Raised when GitHub asks the audit to stop and retry after its quota resets."""
+    def __init__(self, message, retry_after=None, reset_at=None):
+        super().__init__(message)
+        self.retry_after = retry_after
+        self.reset_at = reset_at
+
 def request(url, token):
     req=urllib.request.Request(url, headers={"Accept":"application/vnd.github+json","Authorization":f"Bearer {token}","X-GitHub-Api-Version":"2022-11-28","User-Agent":"DreamCo-Branch-Audit"})
     try:
@@ -11,7 +19,14 @@ def request(url, token):
             return json.loads(r.read().decode()), dict(r.headers)
     except urllib.error.HTTPError as e:
         detail=e.read().decode(errors="replace")[:500]
-        raise RuntimeError(f"GitHub HTTP {e.code}: {detail}") from e
+        remaining=e.headers.get("X-RateLimit-Remaining")
+        retry_after=e.headers.get("Retry-After")
+        reset_at=e.headers.get("X-RateLimit-Reset")
+        is_rate_limit=(e.code==429 or (e.code==403 and (remaining=="0" or "rate limit" in detail.lower())))
+        message=f"GitHub HTTP {e.code}: {detail}"
+        if is_rate_limit:
+            raise GitHubRateLimitError(message,retry_after=retry_after,reset_at=reset_at) from e
+        raise RuntimeError(message) from e
 
 def paginate(url, token):
     rows=[]; seen=set()
@@ -37,6 +52,7 @@ def run_batch(repo, token, state, batch_size, api=API):
     names=state["branch_names"]; results=state["results"]
     pending=[n for n in names if results.get(n,{}).get("status") in (None,"RETRY_REQUIRED")]
     batch=pending[:batch_size]; attempted=0
+    state.pop("rate_limit_pause",None)
     for branch in batch:
         encoded=urllib.parse.quote(f"{state.get('default_branch', 'main')}...{branch}",safe=".")
         try:
@@ -51,6 +67,12 @@ def run_batch(repo, token, state, batch_size, api=API):
                              "head_sha":(data.get("head_commit") or {}).get("sha"),
                              "merge_base_sha":(data.get("merge_base_commit") or {}).get("sha"),
                              "checked_at":dt.datetime.now(dt.timezone.utc).isoformat()}
+        except GitHubRateLimitError as exc:
+            state["rate_limit_pause"]={"message":str(exc)[:500],"retry_after":exc.retry_after,
+                                       "reset_at":exc.reset_at,
+                                       "paused_at":dt.datetime.now(dt.timezone.utc).isoformat()}
+            attempted+=1
+            break
         except Exception as exc:
             results[branch]={"name":branch,"status":"RETRY_REQUIRED","error":str(exc)[:500],
                              "checked_at":dt.datetime.now(dt.timezone.utc).isoformat()}
