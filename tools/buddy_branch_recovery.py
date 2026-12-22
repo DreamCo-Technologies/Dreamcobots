@@ -1,10 +1,15 @@
-#!/usr/bin/env python3
 """Read-only inventory and safe recovery classification for every remote Git branch."""
 from __future__ import annotations
-import argparse, json, os, re, subprocess, sys
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -104,7 +109,7 @@ def build_report(repository: str, main_branch: str, main_sha: str,
     return {
         "schema": "dreamco.buddy.branch_recovery_inventory.v1",
         "repository": repository, "main_branch": main_branch, "main_sha": main_sha,
-        "generated_at": generated_at or datetime.now(timezone.utc).isoformat(),
+        "generated_at": generated_at or datetime.now(UTC).isoformat(),
         "branch_count": len(branches), "status_counts": dict(sorted(counts.items())),
         "open_pr_count": len(open_prs or []),
         "branches_with_open_pr": sum(1 for row in branches if row.get("has_open_pr")),
@@ -164,8 +169,11 @@ def render_markdown(report: dict[str, Any]) -> str:
         )
     lines += [
         "", "## Safety", "",
-        "Read-only remote inventory. No branch is rebased, pushed, deleted, merged, or discarded. "
-        "Diverged work requires an isolated recovery branch, exact-SHA tests, and human review.", "",
+        (
+            "Read-only remote inventory. No branch is rebased, pushed, deleted, merged, or discarded. "
+            "Diverged work requires an isolated recovery branch, exact-SHA tests, and human review."
+        ),
+        "",
     ]
     return "\n".join(lines)
 
