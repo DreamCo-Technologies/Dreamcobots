@@ -30,12 +30,20 @@ def test_permission_and_bypass():
 
 
 def test_redaction():
-    result = PolicyGate().authorize_and_scrub(
-        "api_key='TEST_FIXTURE_CREDENTIAL' email a@b.com 123-45-6789",
-        OWNER,
-    )
+    secrets = [
+        "api_key='TEST_FIXTURE_CREDENTIAL'",
+        "Authorization: Bearer " + "bearer_token_value_123456789",
+        "ghp_" + "A" * 32,
+        "github_pat_" + "B" * 30,
+        "sk-" + "C" * 30,
+        "AKIA" + "D" * 16,
+        "aws_secret_access_key=" + "E" * 32,
+    ]
+    source = " ".join(secrets) + " email a@b.com 123-45-6789"
+    result = PolicyGate().authorize_and_scrub(source, OWNER)
     assert result.allowed
-    assert ("sk-" + "abcdefghijklmnopqrstuvwxyz") not in result.sanitized_content
+    for secret in secrets:
+        assert secret not in result.sanitized_content
     assert "a@b.com" not in result.sanitized_content
     assert "123-45-6789" not in result.sanitized_content
 
