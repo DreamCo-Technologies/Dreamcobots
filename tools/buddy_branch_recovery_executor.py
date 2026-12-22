@@ -1,6 +1,6 @@
-#!/usr/bin/env python3
 """Prepare an isolated, non-destructive rebase of one stale branch for CI review."""
 from __future__ import annotations
+
 import argparse
 import json
 import os
