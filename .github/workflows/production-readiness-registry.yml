@@ -1,0 +1,238 @@
+name: Whole Repository Production Readiness Registry
+
+on:
+  pull_request:
+    paths:
+      - "tools/production_readiness_registry.py"
+      - "tools/production_readiness_ledger.py"
+      - "tools/github_recovery_inventory.py"
+      - "tools/github_api_safety.py"
+      - "tools/recovery_queue.py"
+      - "tools/branch_audit.py"
+      - "tools/cleanup_stale_branches.py"
+      - "tests/test_production_readiness_registry.py"
+      - "tests/test_production_readiness_ledger.py"
+      - "tests/test_github_recovery_inventory.py"
+      - "tests/test_github_api_safety.py"
+      - "tests/test_recovery_queue.py"
+      - "tests/test_branch_audit.py"
+      - "tests/test_cleanup_stale_branches.py"
+      - "PRODUCTION_READINESS_REGISTRY.md"
+      - "REPOSITORY_RECOVERY_CONTROL_PLANE.md"
+      - "MASTER_SCAN_CATALOG.md"
+      - "SCAN_*.md"
+      - "config/production_readiness_registry.schema.json"
+      - "config/production_readiness_registry.json"
+      - ".github/workflows/production-readiness-registry.yml"
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: production-readiness-registry-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+  actions: read
+
+jobs:
+  registry:
+    name: Validate registry and inventory repository recovery queues
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact revision and repository history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.0.0
+        with:
+          python-version: "3.12"
+      - name: Validate registry and GitHub collector tests
+        run: |
+          python -m unittest discover -s tests -p 'test_production_readiness_registry.py'
+          python -m unittest discover -s tests -p 'test_production_readiness_ledger.py'
+          python -m unittest discover -s tests -p 'test_github_recovery_inventory.py'
+          python -m unittest discover -s tests -p 'test_github_api_safety.py'
+          python -m unittest discover -s tests -p 'test_recovery_queue.py'
+          python -m unittest discover -s tests -p 'test_branch_audit.py'
+          python -m unittest discover -s tests -p 'test_cleanup_stale_branches.py'
+      - name: Restore resumable branch audit state
+        if: github.event_name != 'pull_request'
+        uses: actions/cache/restore@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4.2.0
+        with:
+          path: audit_output/branch_audit_state.json
+          key: branch-audit-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            branch-audit-${{ github.ref_name }}-
+      - name: Run resumable branch-audit batches until complete or rate limited
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SOURCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BATCH_SIZE: "400"
+          MAX_BATCHES: "8"
+        run: |
+          set -euo pipefail
+          STATE="audit_output/branch_audit_state.json"
+          DEFAULT_BRANCH="$(gh api "repos/$GITHUB_REPOSITORY" --jq '.default_branch')"
+          START_NEW_CYCLE=0
+          if [[ -f "$STATE" ]]; then
+            if ! python -c "import json,sys; d=json.load(open('$STATE')); sys.exit(0 if d.get('schema_version') == '1.1' and isinstance(d.get('branch_heads'), dict) else 1)"; then
+              mkdir -p artifacts/production-readiness/archive
+              cp "$STATE" "artifacts/production-readiness/archive/branch_audit_state_legacy_$GITHUB_RUN_ID.json"
+              echo "Archived legacy branch audit state before starting exact-head schema 1.1 cycle."
+              START_NEW_CYCLE=1
+            else
+              if python -c "import json,sys; d=json.load(open('$STATE')); sys.exit(0 if d.get('completed_full_cycle') is True else 1)"; then
+                mkdir -p artifacts/production-readiness/archive
+                cp "$STATE" "artifacts/production-readiness/archive/branch_audit_state_completed_$GITHUB_RUN_ID.json"
+                echo "Archived completed branch audit cycle to refresh branch names and head SHAs."
+                START_NEW_CYCLE=1
+              else
+                STORED_MAIN_SHA="$(python -c "import json; print(json.load(open('$STATE')).get('default_branch_sha', ''))")"
+                LIVE_MAIN_SHA="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$DEFAULT_BRANCH" --jq '.object.sha')"
+                if [[ "$STORED_MAIN_SHA" != "$LIVE_MAIN_SHA" ]]; then
+                  mkdir -p artifacts/production-readiness/archive
+                  cp "$STATE" "artifacts/production-readiness/archive/branch_audit_state_main_moved_$GITHUB_RUN_ID.json"
+                  echo "Archived audit cycle because the default branch moved."
+                  START_NEW_CYCLE=1
+                fi
+              fi
+            fi
+          fi
+          for batch in $(seq 1 "$MAX_BATCHES"); do
+            if [[ "$START_NEW_CYCLE" == "1" ]]; then
+              python tools/branch_audit.py --default-branch "$DEFAULT_BRANCH" --batch-size "$BATCH_SIZE" --new-cycle
+              START_NEW_CYCLE=0
+            else
+              python tools/branch_audit.py --default-branch "$DEFAULT_BRANCH" --batch-size "$BATCH_SIZE"
+            fi
+            if python -c "import json,sys; d=json.load(open('$STATE')); sys.exit(0 if d.get('completed_full_cycle') else 1)"; then
+              echo "Complete exact-SHA branch audit finished."
+              break
+            fi
+            if python -c "import json,sys; d=json.load(open('$STATE')); sys.exit(0 if d.get('rate_limit_pause') else 1)"; then
+              echo "GitHub rate limit reached; saved state will resume on the next scheduled or manual run."
+              break
+            fi
+          done
+          if [[ -f "$STATE" ]]; then
+            mkdir -p artifacts/production-readiness
+            cp "$STATE" artifacts/production-readiness/branch_audit_state.json
+          fi
+      - name: Preview eligible stale branches (read-only)
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/production-readiness
+          if python -c "import json; d=json.load(open('audit_output/branch_audit_state.json')); raise SystemExit(0 if d.get('completed_full_cycle') else 1)"; then
+            python tools/cleanup_stale_branches.py --min-behind 500 --limit 200 | tee artifacts/production-readiness/branch-cleanup-dry-run.txt
+          else
+            echo "Branch audit is incomplete; cleanup preview intentionally deferred." | tee artifacts/production-readiness/branch-cleanup-dry-run.txt
+          fi
+      - name: Save resumable branch audit state
+        if: github.event_name != 'pull_request'
+        uses: actions/cache/save@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4.2.0
+        with:
+          path: audit_output/branch_audit_state.json
+          key: branch-audit-${{ github.ref_name }}-${{ github.run_id }}
+      - name: Inventory every tracked file
+        run: python tools/production_readiness_registry.py --repo-root . --output-dir artifacts/production-readiness
+      - name: Collect paginated GitHub recovery inventory (read-only)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SOURCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python tools/github_recovery_inventory.py --since-days 90 --output artifacts/production-readiness/github-recovery-inventory.json
+      - name: Build prioritized repair queue
+        run: python tools/recovery_queue.py --input artifacts/production-readiness/github-recovery-inventory.json --output-dir artifacts/production-readiness
+
+      - name: Upload machine-readable evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: production-readiness-registry-${{ github.sha }}
+          path: artifacts/production-readiness/
+          if-no-files-found: error
+          retention-days: 90
+
+  persist-ledger:
+    name: Persist durable production-readiness history
+    needs: registry
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: production-readiness-ledger-${{ github.repository }}
+      cancel-in-progress: false
+    steps:
+      - name: Check out the exact source revision that produced this artifact
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Download this run's readiness evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          DOWNLOAD_ROOT="/tmp/production-readiness-download"
+          mkdir -p "$DOWNLOAD_ROOT"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --name "production-readiness-registry-$GITHUB_SHA" \
+            --dir "$DOWNLOAD_ROOT"
+          if [[ -f "$DOWNLOAD_ROOT/run_manifest.json" ]]; then
+            ARTIFACT_DIR="$DOWNLOAD_ROOT"
+          else
+            ARTIFACT_DIR="$(find "$DOWNLOAD_ROOT" -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          fi
+          test -n "$ARTIFACT_DIR"
+          test -f "$ARTIFACT_DIR/run_manifest.json"
+          echo "ARTIFACT_DIR=$ARTIFACT_DIR" >> "$GITHUB_ENV"
+      - name: Build verified history entry
+        env:
+          REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          python tools/production_readiness_ledger.py \
+            --artifact-dir "$ARTIFACT_DIR" \
+            --ledger-dir /tmp/production-readiness-ledger \
+            --repository "$REPOSITORY" \
+            --run-id "$RUN_ID" \
+            --run-url "$RUN_URL"
+      - name: Update dedicated ledger branch
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code origin refs/heads/buddy/production-readiness-ledger >/dev/null 2>&1; then
+            git fetch origin refs/heads/buddy/production-readiness-ledger
+            git switch --force-create buddy/production-readiness-ledger FETCH_HEAD
+          else
+            git switch --orphan buddy/production-readiness-ledger
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+          mkdir -p ledger
+          cp -R /tmp/production-readiness-ledger/. ledger/
+          git add ledger
+          if git diff --cached --quiet; then
+            echo "Readiness ledger already contains this run."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(ledger): record readiness scan $GITHUB_RUN_ID"
+          git push origin HEAD:refs/heads/buddy/production-readiness-ledger

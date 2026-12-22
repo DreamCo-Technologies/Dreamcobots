@@ -1037,6 +1037,15 @@
         "tests/test_120_target_training_recipes.py"
       ],
       "reason": "Native scratch execution must accept only the validated full-weight 45M recipe contract and division-owned tokenizer without shared trainable weights."
+    },
+    {
+      "sources": [
+        "tools/build_engineering_scan_catalog.py"
+      ],
+      "tests": [
+        "tests/test_engineering_scan_catalog.py"
+      ],
+      "reason": "Generated engineering scan catalog is published to the website data path linked from Buddy Control."
     }
   ],
   "evidence_rules": {

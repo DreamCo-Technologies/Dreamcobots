@@ -9,6 +9,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+from scripts.build_markdown_knowledge_base import build_catalog
+
 ROOT = Path(__file__).resolve().parents[1]
 KNOWLEDGE_BASE = ROOT / "docs" / "knowledge-base"
 CATALOG_PATH = KNOWLEDGE_BASE / "catalog.json"
@@ -106,6 +108,46 @@ class MarkdownKnowledgeBaseTests(unittest.TestCase):
                 self.assertEqual(actual, expected, f"category links do not match catalog for {key}")
 
         self.assertEqual(Counter(linked_paths), Counter({path: 1 for path in (item["path"] for item in self.documents)}))
+
+
+    def test_new_documents_receive_complete_fail_closed_metadata(self) -> None:
+        existing = {
+            "categories": [
+                {
+                    "key": "other-review",
+                    "name": "Other review",
+                    "description": "Unclassified documents requiring review.",
+                    "index_path": "docs/knowledge-base/categories/other-review.md",
+                    "count": 0,
+                }
+            ],
+            "documents": [],
+        }
+        source_entries = {
+            "REPOSITORY_INVENTORY.md": {
+                "sha": "a" * 40,
+                "size_bytes": 123,
+            }
+        }
+
+        catalog = build_catalog(
+            existing,
+            source_entries,
+            source_commit="b" * 40,
+            source_tree_sha="c" * 40,
+            generated_at="2026-12-22T00:00:00Z",
+        )
+
+        document = catalog["documents"][0]
+        self.assertEqual(document["path"], "REPOSITORY_INVENTORY.md")
+        self.assertEqual(document["category"], "other-review")
+        self.assertEqual(document["artifact_type"], "reference-document")
+        self.assertEqual(document["documentation_lifecycle_intent"], "reference")
+        self.assertEqual(document["evidence_status"], "not_assessed")
+        self.assertEqual(document["classification_method"], "repository_path_and_filename_rules_v1")
+        self.assertEqual(document["source_blob_sha"], "a" * 40)
+        self.assertEqual(document["size_bytes"], 123)
+        self.assertIsInstance(document["tags"], list)
 
     def test_duplicate_groups_match_recorded_git_blob_hashes(self) -> None:
         by_path = {item["path"]: item["source_blob_sha"] for item in self.documents}
