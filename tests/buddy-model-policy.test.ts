@@ -94,6 +94,8 @@ test("premium candidates remain gated by per-request approval", () => {
     objective: "Analyze and summarize a long legal document",
     requiredCapabilities: ["long context", "document analysis"],
     preferredTier: "premium",
+    minimumQuality: 0,
+    maximumCostUsd: 5,
     maxCandidates: 8,
     allowDiscovery: false,
     approvePaidModelForThisRequest: false,
@@ -285,6 +287,7 @@ test("default quality floor blocks execution without signed task-specific benchm
     routingStrategy: "auto",
     preferredTier: "any",
     minimumQuality: 0.85,
+    maximumCostUsd: 5,
     maxCandidates: 20,
   }, { OPENAI_API_KEY: "configured-for-test" }, OWNER);
   assert.ok(result.candidates.length > 0);
