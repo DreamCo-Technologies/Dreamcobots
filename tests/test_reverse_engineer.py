@@ -208,6 +208,33 @@ def test_fixture_and_similarity():
     assert not gate.similarity_audit("def a(): return 1", "def a(): return 1").allowed
 
 
+
+def test_safe_inspector_emits_ast_and_bytecode_without_executing_source(tmp_path):
+    from io import StringIO
+
+    from scripts.re_inspect import discover_sources, inspect_file
+
+    root = tmp_path / "source"
+    root.mkdir()
+    marker = tmp_path / "must-not-exist.txt"
+    source = root / "sample.py"
+    source.write_text(
+        f"from pathlib import Path\\nPath({str(marker)!r}).write_text('executed')\\ndef add(a, b): return a + b\\n",
+        encoding="utf-8",
+    )
+
+    ast_output = StringIO()
+    bytecode_output = StringIO()
+    manifest = inspect_file(source, root, ast_output, bytecode_output)
+
+    assert manifest["path"] == "sample.py"
+    assert len(manifest["sha256"]) == 64
+    assert "FunctionDef" in ast_output.getvalue()
+    assert "add" in bytecode_output.getvalue()
+    assert not marker.exists()
+    assert discover_sources(root) == [source]
+
+
 def test_end_to_end():
     blueprint = analyze(
         "service.py",
