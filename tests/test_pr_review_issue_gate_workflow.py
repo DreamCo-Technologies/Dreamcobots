@@ -1,6 +1,5 @@
-from pathlib import Path
 import re
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "dreamco-pr-review-issue-gate.yml"
@@ -33,10 +32,7 @@ def test_write_operations_are_limited_to_same_repository_prs():
         "      - name: Update PR audit comment and deduplicated remediation issue", 1
     )[1]
     step = step.split("      - name: Enforce fail-closed result", 1)[0]
-    assert (
-        "if: github.event.pull_request.head.repo.full_name == github.repository"
-        in step
-    )
+    assert "if: github.event.pull_request.head.repo.full_name == github.repository" in step
 
 
 def test_all_external_actions_are_pinned_to_full_commit_shas():
