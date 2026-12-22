@@ -93,6 +93,3 @@ def parse_json_data(content):
         },
         "warnings": ["Type inference does not establish primary or foreign keys."],
     }
-
-
-# buddy-format-scope: included in the shared reverse-engineering formatter repair.
