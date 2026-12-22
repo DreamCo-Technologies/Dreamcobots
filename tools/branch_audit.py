@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Resumable, read-only branch divergence audit. Never changes GitHub refs."""
 from __future__ import annotations
-import argparse, datetime as dt, json, os, pathlib, time, urllib.error, urllib.parse, urllib.request
+import argparse, datetime as dt, json, os, pathlib, re, time, urllib.error, urllib.parse, urllib.request
 
 API="https://api.github.com"
 
@@ -51,7 +51,7 @@ def initial_state(repo, base_sha, branches, default_branch="main"):
             raise ValueError("Branch inventory contains an entry without a valid name")
         if name == default_branch:
             continue
-        if not isinstance(sha, str) or not __import__("re").fullmatch(r"[0-9a-f]{40}", sha):
+        if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
             raise ValueError(f"Branch inventory omitted an exact head SHA for {name!r}")
         branch_heads[name] = sha
     names = sorted(branch_heads)
