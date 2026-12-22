@@ -1,0 +1,410 @@
+{
+  "schema": "dreamco.engineering_recovery_findings.v1",
+  "snapshot_date": "2026-12-22",
+  "repository": "DreamCo-Technologies/Dreamcobots",
+  "baseline_commit": "2e9af65074a015dcd3c126606437e98aff269dd1",
+  "source_precedence": [
+    "Exact-SHA source code, schemas, tests and configuration",
+    "Exact-head GitHub workflow runs, job logs and artifacts",
+    "Approved canonical architecture and policy decisions",
+    "Active implementation PRs with explicit pending status",
+    "Historical reports and conversation plans"
+  ],
+  "status_semantics": {
+    "MANUAL_REVIEW_REQUIRED": "A concrete finding exists but the redacted artifact is insufficient to classify the occurrence.",
+    "BLOCKED_MISSING_EVIDENCE": "Required runtime or verification evidence is absent.",
+    "REPAIR_IN_PROGRESS": "A source repair is staged; exact-head validation is pending.",
+    "PR_OPEN_PENDING_CHECKS": "A focused draft PR exists; required exact-head checks are not yet complete.",
+    "SPECIFIED_NOT_TRAINED": "An architecture or target is specified; no training receipt proves trained weights.",
+    "STAGING_BRANCH_NOT_MERGEABLE_AS_UNIT": "A broad staging branch contains duplicate or unrelated changes; use extracted reviewable PRs."
+  },
+  "findings": [
+    {
+      "id": "SEC-001",
+      "severity": "P1",
+      "category": "secret_scan",
+      "status": "MANUAL_REVIEW_REQUIRED",
+      "summary": "Current-tree secret scan reported 51 redacted detections across 47 occurrence groups and 18 paths. No occurrence has been declared a false positive.",
+      "evidence": [
+        {
+          "workflow": "Release Supply Chain Evidence",
+          "run_id": 50992493591,
+          "artifact_id": 17519444146,
+          "scanned_sha": "620840140b71dfbc88a63a86709718d311763785",
+          "base_sha": "2e9af65074a015dcd3c126606437e98aff269dd1",
+          "finding_count": 51,
+          "occurrence_group_count": 47,
+          "affected_path_count": 18,
+          "rule_counts": {
+            "generic-api-key": 49,
+            "aws-access-token": 1,
+            "private-key": 1
+          }
+        }
+      ],
+      "affected_paths": [
+        "registry/google_bootcamp_track.json",
+        "reports/buddy-study-evidence/2026-11-26/session-45842272031/session-index.json",
+        "reports/buddy-study-evidence/2026-11-26/session-45846724922/session-index.json",
+        "reports/buddy-study-evidence/2026-11-26/session-45843586487/session-index.json",
+        "server/seed-codelabs.ts",
+        "study_packs/career_pathways/evidence/holdout_kit/KEY_COMMITMENT.txt",
+        "study_packs/career_pathways/evidence/gate_summary.txt",
+        "study_packs/career_pathways/evidence/GENERATED_MANIFEST.json",
+        "tests/connection-policy.test.ts",
+        "tests/test_buddy_pr_triage.py",
+        "tests/test_buddy_task_store.py",
+        "config/generated/buddy-technology-radar.json",
+        "tests/test_postgres_training_queue.py",
+        "tests/test_system_speed_accuracy_benchmarks.py",
+        "website/data/dreamco-search-index.js",
+        "website/data/run-prospectus-bots.json",
+        "website/data/bot-fleet/DreamCodeLab.json",
+        "website/data/buddy-technology-radar.json"
+      ],
+      "affected_prs": [
+        20114,
+        20141,
+        20144
+      ],
+      "blockers": [
+        "All 47 groups require controlled manual review.",
+        "Artifact redacts Secret and Match values; do not infer false-positive status.",
+        "Current-tree and full-history scans must pass on the final exact head."
+      ],
+      "safeguards": {
+        "raw_secret_values_in_registry": false,
+        "false_positives_confirmed": 0,
+        "credential_rotation_confirmed": false,
+        "release_blocking": true
+      }
+    },
+    {
+      "id": "CERT-001",
+      "severity": "P1",
+      "category": "governed_correctness",
+      "status": "REPAIR_IN_PROGRESS",
+      "summary": "Full System Certification recorded speed 8/8 and accuracy 3/4; governed_correctness failed in npm run test:governed.",
+      "evidence": [
+        {
+          "workflow": "Full System Certification",
+          "run_id": 51009537699,
+          "head_sha": "a58492849ccac75e55a8cce14c7bf6d358c49e27",
+          "speed_passed": 8,
+          "speed_total": 8,
+          "accuracy_passed": 3,
+          "accuracy_total": 4,
+          "failed_suite": "governed_correctness",
+          "failure_identifier_count": 11
+        }
+      ],
+      "affected_prs": [
+        20133,
+        20140,
+        20141
+      ],
+      "blockers": [
+        "Re-run governed correctness on the final exact head.",
+        "Do not lower the accuracy threshold or weaken model quality, cost, approval, or provider-execution gates."
+      ]
+    },
+    {
+      "id": "CERT-002",
+      "severity": "P1",
+      "category": "runtime_certification",
+      "status": "BLOCKED_MISSING_EVIDENCE",
+      "summary": "The observed certification artifact lacked required sandbox/runtime and production verification receipts.",
+      "evidence": [
+        {
+          "workflow": "Full System Certification",
+          "run_id": 51009537699,
+          "head_sha": "a58492849ccac75e55a8cce14c7bf6d358c49e27",
+          "missing": [
+            "maximum sandbox matrix",
+            "runtime smoke",
+            "runtime verification",
+            "production runtime smoke",
+            "production verification",
+            "24-hour sandbox soak"
+          ]
+        }
+      ],
+      "affected_prs": [
+        20132,
+        20133
+      ],
+      "blockers": [
+        "Live/sandbox evidence must be produced by the real controlled environment.",
+        "No synthetic receipts or plan-only evidence may satisfy this finding."
+      ]
+    },
+    {
+      "id": "RLS-001",
+      "severity": "P1",
+      "category": "postgres_owner_isolation",
+      "status": "PR_OPEN_PENDING_CHECKS",
+      "summary": "The earlier governed-local-test path used admin database credentials for owner-isolation verification. The focused CI repair provisions a non-superuser, non-BYPASSRLS buddy_app role and separates admin and app URLs.",
+      "evidence": [
+        {
+          "workflow": "Repository Test Matrix",
+          "prior_observation": "conversation-owner-isolation integration passed on main; governed-local-tests did not yet prove app-role isolation",
+          "repair": "BUDDY_RLS_TEST_ADMIN_DATABASE_URL plus BUDDY_RLS_TEST_DATABASE_URL; role provisioned NOSUPERUSER NOBYPASSRLS"
+        }
+      ],
+      "affected_prs": [
+        20138
+      ],
+      "blockers": [
+        "Exact-head PostgreSQL integration must pass using the least-privilege app role.",
+        "Production-role verification remains distinct from a disposable CI service role."
+      ]
+    },
+    {
+      "id": "RE-001",
+      "severity": "P1",
+      "category": "reverse_engineering_ci",
+      "status": "PR_OPEN_PENDING_CHECKS",
+      "summary": "Reverse-engineering parser contracts, content-aware OpenAPI/HAR JSON intake, malformed fixtures, dependency installation and focused-test mappings were repaired in a focused branch.",
+      "evidence": [
+        {
+          "repair_pr": 20138,
+          "head_sha": "f7f1c5bc3410603902b731c9ca5f4d3eb017dbe1",
+          "changed_files": 17
+        }
+      ],
+      "affected_prs": [
+        20138
+      ],
+      "blockers": [
+        "Require parser suite, formatter, Code Trust, Repository Test Matrix and clean-room checks on the exact final head."
+      ]
+    },
+    {
+      "id": "DOC-001",
+      "severity": "P2",
+      "category": "knowledge_base_metadata",
+      "status": "PR_OPEN_PENDING_CHECKS",
+      "summary": "New Markdown knowledge-base records now receive complete metadata and default to not_assessed.",
+      "evidence": [
+        {
+          "repair_pr": 20139,
+          "head_sha": "92bd3c01a804aaba03479b2a5a587de319ed0415",
+          "changed_files": 4
+        }
+      ],
+      "affected_prs": [
+        20139
+      ],
+      "blockers": [
+        "Exact-head metadata and documentation-catalog checks pending."
+      ]
+    },
+    {
+      "id": "DOC-002",
+      "severity": "P1",
+      "category": "markdown_audit_history",
+      "status": "PR_OPEN_PENDING_CHECKS",
+      "summary": "Markdown audit refresh now preserves unchanged evidence, invalidates evidence after blob changes, handles case-only renames and refuses to drop removed paths.",
+      "evidence": [
+        {
+          "repair_pr": 20143,
+          "head_sha": "a840b2480f8e6cc374d23ebc189607c470c53cb8",
+          "changed_files": 4
+        }
+      ],
+      "affected_prs": [
+        20143
+      ],
+      "blockers": [
+        "Run history-preservation tests and regenerate the audit against the current tracked Markdown tree."
+      ]
+    },
+    {
+      "id": "BENCH-001",
+      "severity": "P2",
+      "category": "benchmark_diagnostics",
+      "status": "PR_OPEN_PENDING_CHECKS",
+      "summary": "Benchmark runner adds bounded allowlisted failure diagnostics without persisting raw stdout, stderr, expected/actual values or response bodies.",
+      "evidence": [
+        {
+          "repair_pr": 20141,
+          "head_sha": "f431ac5456b66a225afb87806dc204a89e4116a6",
+          "changed_files": 4
+        }
+      ],
+      "affected_prs": [
+        20141
+      ],
+      "blockers": [
+        "Exact-head redaction tests, formatter and Code Trust checks pending."
+      ]
+    },
+    {
+      "id": "DB-001",
+      "severity": "P2",
+      "category": "platform_schema_migration",
+      "status": "PR_OPEN_PENDING_CHECKS",
+      "summary": "An idempotent SQL migration adds bot_profiles and alert_rules matching the Drizzle schema.",
+      "evidence": [
+        {
+          "repair_pr": 20142,
+          "head_sha": "a133aa1db5ce744d5b64acfab24f04edaf164a5e",
+          "changed_files": 4
+        }
+      ],
+      "affected_prs": [
+        20142
+      ],
+      "blockers": [
+        "PostgreSQL migration and schema contract tests must pass; no production database migration has been run."
+      ]
+    },
+    {
+      "id": "GAME-001",
+      "severity": "P2",
+      "category": "game_companion_and_actions_console",
+      "status": "PR_OPEN_PENDING_CHECKS",
+      "summary": "A focused PR adds a provider-neutral second-screen game companion, Fortnite aggregate-only validation, and an Actions-page entry to the allowlisted Run Everything Now control plane.",
+      "evidence": [
+        {
+          "repair_pr": 20137,
+          "head_sha": "8a98dc03064f29a309ae4941f623d76653d1579b",
+          "changed_files": 12
+        }
+      ],
+      "affected_prs": [
+        20137
+      ],
+      "blockers": [
+        "Exact-head tests, Pages checks and manual Xbox One X second-screen validation pending.",
+        "Buddy in-app chat is not yet directly wired to the workflow router."
+      ]
+    },
+    {
+      "id": "SEC-002",
+      "severity": "P2",
+      "category": "synthetic_test_fixtures",
+      "status": "PR_OPEN_PENDING_CHECKS",
+      "summary": "Scanner-like test literals are assembled from safe fragments or replaced with explicit non-secret test references while preserving runtime credential-detection tests.",
+      "evidence": [
+        {
+          "repair_pr": 20144,
+          "head_sha": "930d44ea7ca459937ccbc3bf711a5e6e3ee262e8",
+          "changed_files": 4
+        }
+      ],
+      "affected_prs": [
+        20144
+      ],
+      "blockers": [
+        "Exact-head secret scan and all affected tests must pass.",
+        "This does not classify the historical 51 findings as false positives."
+      ]
+    },
+    {
+      "id": "BRAND-001",
+      "severity": "P2",
+      "category": "buddy_product_branding",
+      "status": "PR_OPEN_PENDING_CHECKS",
+      "summary": "The default IDE co-pilot manifest name and description are Buddy-branded rather than competitor-branded.",
+      "evidence": [
+        {
+          "repair_pr": 20145,
+          "head_sha": "760aabe49387622cfb530fff640192fd2ba24873",
+          "changed_files": 4
+        }
+      ],
+      "affected_prs": [
+        20145
+      ],
+      "blockers": [
+        "Pages and branding regression checks pending."
+      ]
+    },
+    {
+      "id": "SCAN-001",
+      "severity": "P2",
+      "category": "engineering_scan_test_fixture",
+      "status": "PR_OPEN_PENDING_CHECKS",
+      "summary": "The engineering scan AST test now writes a real newline into its temporary Python source fixture.",
+      "evidence": [
+        {
+          "repair_pr": 20146,
+          "head_sha": "d1b4e6b03e37d1b9171af0da74d00bbb2eea30b2",
+          "changed_files": 1
+        }
+      ],
+      "affected_prs": [
+        20146
+      ],
+      "blockers": [
+        "Focused engineering scan test and exact-head CI pending."
+      ]
+    },
+    {
+      "id": "ARCH-001",
+      "severity": "P1",
+      "category": "model_architecture_and_training",
+      "status": "SPECIFIED_NOT_TRAINED",
+      "summary": "Owner-approved 54,342,144-parameter MasterBot architecture applies to 65 MasterBots only; 55 Domain Models remain separately specified.",
+      "evidence": [
+        {
+          "repair_pr": 20134,
+          "head_sha": "bc33130774b7cae9946939f6e5af5c746a98cbf4",
+          "masterbot_target_count": 65,
+          "domain_model_target_count": 55,
+          "training_execution_allowed": false,
+          "measured_runtime_parameter_count": "NOT_MEASURED_NO_VERIFIED_MODEL_INSTANCE"
+        }
+      ],
+      "affected_prs": [
+        20134
+      ],
+      "blockers": [
+        "Follow-on registry/recipe/validator migration remains required.",
+        "No training receipt or trained-weight claim exists."
+      ]
+    },
+    {
+      "id": "SCOPE-001",
+      "severity": "P1",
+      "category": "pull_request_scope_and_duplication",
+      "status": "STAGING_BRANCH_NOT_MERGEABLE_AS_UNIT",
+      "summary": "Broad recovery branches accumulated overlapping parser, knowledge-base, migration, UI, and game work. Focused PRs were extracted to reduce duplicate edits and make exact-head validation reviewable.",
+      "evidence": [
+        {
+          "staging_pr": 20133,
+          "observed_changed_files": 41
+        },
+        {
+          "staging_pr": 20135,
+          "observed_changed_files": 29
+        },
+        {
+          "extracted_prs": [
+            20137,
+            20138,
+            20139,
+            20140,
+            20141,
+            20142,
+            20143,
+            20144,
+            20145,
+            20146
+          ]
+        }
+      ],
+      "affected_prs": [
+        20121,
+        20125,
+        20133,
+        20135
+      ],
+      "blockers": [
+        "Do not merge #20133 or #20135 wholesale.",
+        "Reconcile every remaining unique file before closing or superseding staging PRs."
+      ]
+    }
+  ]
+}
