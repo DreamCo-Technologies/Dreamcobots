@@ -76,12 +76,14 @@ The project owner explicitly corrected the previous target in this conversation:
 DreamHealth (domain division 48) and DreamScience (domain division 47) remain independent 45,038,208-parameter domain model targets already included in the 55-domain/120-model fleet. DreamBiotech (domain division 23) is recorded as a 45M specialist category under the DreamScience collaboration, not as an additional independent full-weight model; this preserves the 120-model count. Its category is not trained, and no model weights or production readiness are claimed.
 
 
-## 7. Conflicting architecture request — training blocked pending owner resolution
+## 7. Supersession by APR-021
 
-The historical APR-020 proposal used vocabulary 512, hidden size 384, 19 layers, 8 heads, and intermediate size 1,536. Its declared formula evaluates to exactly 45,038,208, but this shape is now classified as a legacy noncanonical test fixture.
+APR-021 in `config/model-architecture-decision.json` records the owner's explicit 2026-12-21 approval of the 54,342,144-parameter MasterBot topology. The approval applies to the 65 independent MasterBots only and supersedes the former 45,038,208 MasterBot target.
 
-The user-specified canonical MasterBot topology is vocabulary 32,000, hidden size 512, 12 layers, 8 heads, and intermediate size 1,376, while the registered parameter target remains 45,038,208. Under the same tied-embedding, bias-free formula, that topology evaluates to 54,342,144 parameters, a difference of 9,303,936. The requirements cannot both be true.
+The 55 domain models remain separately registered at 45,038,208 parameters. APR-021 does not approve their topology, so their training remains blocked pending a separate domain-architecture decision.
 
-The machine-readable decision file `config/model-architecture-decision.json` records both alternatives. Until the owner explicitly resolves the target topology and parameter count, canonical 120-target optimizer execution is blocked. Recipe inspection and non-mutating preflight remain available. No topology is silently changed and no training claim is made.
+The fleet registry now records per-class targets instead of claiming one shared parameter count across all 120 models:
+- 65 MasterBots: 54,342,144.
+- 55 domain models: 45,038,208.
 
-The formula counts above are derived architecture counts, not measured runtime tensor counts. The decision record currently sets runtime evidence to `NOT_MEASURED_NO_VERIFIED_MODEL_INSTANCE` with no checkpoint SHA or evidence reference. The existing scratch trainer measures `sum(parameter.numel() for parameter in model.parameters())` and validates it against the recipe target before optimizer steps; that runtime receipt still needs to be captured from an authorized, exact-revision training run after the architecture decision is resolved.
+The formula-derived MasterBot count is not a measured runtime tensor count. The architecture decision explicitly keeps runtime measurement false and training authorization false. All 120 models remain `SPECIFIED_NOT_TRAINED` until each has independent rights-cleared data, authorization, actual optimizer evidence, hash-bound checkpoints and evaluation receipts.
