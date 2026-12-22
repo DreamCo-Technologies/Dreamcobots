@@ -11,9 +11,12 @@ Inventory every remote branch against the exact current `main` commit, distingui
 - Publish JSON and Markdown reports with per-branch evidence.
 - Run nightly or manually from GitHub Actions.
 
-## Duplicate and recovery queues\n
-Branches with the exact same head SHA are grouped as duplicate branch tips. This is strong evidence that the refs currently point to identical commit history, but their associated PRs and ownership still need checking before any archive decision.\n
-The recovery queue prioritizes diverged branches with fewer unique commits first. This is an ordering aid, not a claim that the branch is conflict-free or safe to merge.\n
+## Duplicate and recovery queues
+
+Branches with the exact same head SHA are grouped as duplicate branch tips. This is strong evidence that the refs currently point to identical commit history, but their associated PRs and ownership still need checking before any archive decision.
+
+The recovery queue prioritizes diverged branches with fewer unique commits first. This is an ordering aid, not a claim that the branch is conflict-free or safe to merge.
+
 ## Recovery rules
 A branch thousands of commits behind with zero unique commits may already be fully represented in main. It is an archive candidate only after associated PRs, tags, and required content are checked.
 
