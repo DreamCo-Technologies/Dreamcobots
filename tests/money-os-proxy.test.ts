@@ -13,4 +13,8 @@ test("ambiguous multi-value route parameters are rejected", () => {
     () => encodeSingleRouteParam(["first", "second"]),
     /Route parameter must be singular/,
   );
+  assert.throws(
+    () => encodeSingleRouteParam([]),
+    /Route parameter must be singular/,
+  );
 });
