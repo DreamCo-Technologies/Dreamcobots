@@ -8,10 +8,7 @@ def test_router_detects_supported_source_extensions_and_json_formats():
         detect_artifact("openapi.json", '{"openapi":"3.1.0","paths":{}}')
         == "openapi_json"
     )
-    assert (
-        detect_artifact("capture.json", '{"log":{"entries":[]}}')
-        == "json"
-    )
+    assert detect_artifact("capture.json", '{"log":{"entries":[]}}') == "json"
     assert detect_artifact("capture.har", '{"log":{"entries":[]}}') == "har"
     assert detect_artifact("unknown.bin", "not json") == "unknown"
 

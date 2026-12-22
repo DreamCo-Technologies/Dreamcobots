@@ -14,9 +14,7 @@ def parse_python(source):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             params = [
                 arg.arg
-                for arg in node.args.posonlyargs
-                + node.args.args
-                + node.args.kwonlyargs
+                for arg in node.args.posonlyargs + node.args.args + node.args.kwonlyargs
             ]
             functions.append(
                 {

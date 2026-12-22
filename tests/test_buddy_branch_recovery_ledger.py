@@ -33,12 +33,16 @@ class BuddyBranchRecoveryLedgerTests(unittest.TestCase):
             second = update_ledger(snapshot_path, ledger, "run-123")
             self.assertEqual(first["snapshot_count"], 1)
             self.assertEqual(second["snapshot_count"], 1)
-            self.assertEqual(json.loads((ledger / "latest.json").read_text())["branch_count"], 1281)
-            rows = [json.loads(line) for line in (ledger / "history.jsonl").read_text().splitlines()]
+            self.assertEqual(
+                json.loads((ledger / "latest.json").read_text())["branch_count"], 1281
+            )
+            rows = [
+                json.loads(line)
+                for line in (ledger / "history.jsonl").read_text().splitlines()
+            ]
             self.assertEqual(len(rows), 1)
             self.assertEqual(rows[0]["run_id"], "run-123")
             self.assertEqual(rows[0]["main_sha"], "a" * 40)
-
 
     def test_rejects_non_hexadecimal_main_sha_and_empty_run_id(self):
         snapshot = {
@@ -57,10 +61,15 @@ class BuddyBranchRecoveryLedgerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_history_entry({"schema": "wrong"}, "run", b"{}")
         with self.assertRaises(ValueError):
-            build_history_entry({
-                "schema": "dreamco.buddy.branch_recovery_inventory.v1",
-                "main_sha": "short",
-            }, "run", b"{}")
+            build_history_entry(
+                {
+                    "schema": "dreamco.buddy.branch_recovery_inventory.v1",
+                    "main_sha": "short",
+                },
+                "run",
+                b"{}",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

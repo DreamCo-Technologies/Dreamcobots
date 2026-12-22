@@ -32,7 +32,9 @@ class BuddyBranchRecoveryExecutorTests(unittest.TestCase):
         no_base = subprocess.CompletedProcess(
             ["git", "merge-base"], 1, stdout="", stderr=""
         )
-        with patch("tools.buddy_branch_recovery_executor.subprocess.run", return_value=no_base):
+        with patch(
+            "tools.buddy_branch_recovery_executor.subprocess.run", return_value=no_base
+        ):
             self.assertIsNone(find_merge_base("a" * 40, "b" * 40))
 
         failure = subprocess.CompletedProcess(
@@ -60,7 +62,6 @@ class BuddyBranchRecoveryExecutorTests(unittest.TestCase):
         for value in ("../main", "feature//bad", "feature/..", "-option", "bad branch"):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 validate_source_branch(value)
-
 
     def _run(self, *args, cwd: Path) -> str:
         result = subprocess.run(
@@ -122,10 +123,14 @@ class BuddyBranchRecoveryExecutorTests(unittest.TestCase):
                 self.assertEqual(report["source_sha"], source_sha)
                 self.assertEqual(report["main_branch"], "main")
                 self.assertEqual(
-                    self._run("rev-parse", "refs/remotes/origin/feature/unique", cwd=work),
+                    self._run(
+                        "rev-parse", "refs/remotes/origin/feature/unique", cwd=work
+                    ),
                     source_sha,
                 )
-                self.assertTrue((root / "artifacts" / "buddy_branch_recovery.bundle").is_file())
+                self.assertTrue(
+                    (root / "artifacts" / "buddy_branch_recovery.bundle").is_file()
+                )
                 self.assertNotEqual(report["recovery_head_sha"], source_sha)
             finally:
                 os.chdir(previous)
@@ -144,10 +149,14 @@ class BuddyBranchRecoveryExecutorTests(unittest.TestCase):
                 self.assertEqual(report["status"], "CONFLICTED")
                 self.assertTrue(report["conflict_paths"])
                 self.assertEqual(
-                    self._run("rev-parse", "refs/remotes/origin/feature/unique", cwd=work),
+                    self._run(
+                        "rev-parse", "refs/remotes/origin/feature/unique", cwd=work
+                    ),
                     source_sha,
                 )
-                self.assertFalse((root / "artifacts" / "buddy_branch_recovery.bundle").exists())
+                self.assertFalse(
+                    (root / "artifacts" / "buddy_branch_recovery.bundle").exists()
+                )
             finally:
                 os.chdir(previous)
 

@@ -11,7 +11,9 @@ def parse_tree_sitter(source, language):
     parser = get_parser(language)
     tree = parser.parse(source.encode("utf-8"))
     if tree.root_node.has_error:
-        raise ValueError("Tree-sitter found syntax errors; refusing partial extraction.")
+        raise ValueError(
+            "Tree-sitter found syntax errors; refusing partial extraction."
+        )
     function_types = {
         "function_declaration",
         "function_definition",

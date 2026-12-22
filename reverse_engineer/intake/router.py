@@ -42,9 +42,7 @@ def detect_artifact(filename: str, content: str) -> str:
     return EXTENSIONS[suffix]
 
 
-def route_artifact(
-    filename: str, content: str, permission: dict | None = None
-) -> dict:
+def route_artifact(filename: str, content: str, permission: dict | None = None) -> dict:
     return {
         "artifact_type": detect_artifact(filename, content),
         "filename": PurePosixPath(filename).name,
