@@ -67,7 +67,17 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           BATCH_SIZE: "400"
-        run: python tools/branch_audit.py --batch-size 400
+        run: |
+          set -euo pipefail
+          STATE="audit_output/branch_audit_state.json"
+          if [[ -f "$STATE" ]] && ! python -c "import json,sys; d=json.load(open('$STATE')); sys.exit(0 if d.get('schema_version') == '1.1' and isinstance(d.get('branch_heads'), dict) else 1)"; then
+            mkdir -p artifacts/production-readiness/archive
+            cp "$STATE" "artifacts/production-readiness/archive/branch_audit_state_legacy.json"
+            echo "Archived legacy branch audit state before starting exact-head schema 1.1 cycle."
+            python tools/branch_audit.py --batch-size 400 --new-cycle
+          else
+            python tools/branch_audit.py --batch-size 400
+          fi
       - name: Preview eligible stale branches (read-only)
         if: github.event_name != 'pull_request'
         env:
