@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 from __future__ import annotations
 
 import argparse
@@ -7,7 +6,7 @@ import hashlib
 import json
 import os
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -197,7 +196,7 @@ def build_snapshot(root: Path = ROOT, generated_at: str | None = None) -> dict[s
     scheduled_count = sum(item["scheduled"] for item in entries)
     result = {
         "schema": "dreamco.engineering_scan_catalog_result.v1",
-        "generated_at": generated_at or datetime.now(timezone.utc).isoformat(),
+        "generated_at": generated_at or datetime.now(UTC).isoformat(),
         "repository": repository,
         "commit_sha": commit_sha,
         "workflow_run_id": os.environ.get("GITHUB_RUN_ID"),
