@@ -215,6 +215,15 @@ Immediate actions:
 7. Publish the prioritized PR dependency graph and merge queue.
 8. Begin the next implementation batch only after its prerequisites and acceptance tests are explicit.
 
+
+### Inventory observations from the latest linked GitHub connector pass
+
+- Open PR search returned **90** open PRs. This is a complete search result for the current query, but each PR still needs exact-head checks, review-thread inspection, changed-file classification, dependency mapping, and workflow evidence before it can enter the merge queue.
+- Branch search returned **1,284 distinct branch names across 14 cursor pages**. This is a useful current count, not yet the authoritative branch audit: exact branch head SHAs, protected status, open-PR references, default-branch comparison, unique commits, and API pagination must still be verified by the recovery collector. This differs from the earlier rough estimate of approximately 3,000 branches; do not assume either count without the pinned collector artifact.
+- Open-issue search returned **100 records in the broad query limit**. Date-partitioned queries returned 57 records for 2026-12-21 through 2026-12-22, while two wider historical partitions each reached the 100-result cap. Therefore the open-issue inventory is explicitly **incomplete** until narrower partitions or a pagination-capable collector reconcile all results.
+- The newest incident records repeatedly identify shared workflow failure families (Core Health, Fleet runtime truth, Code Trust, Repository Test Matrix, documentation catalog, branch audit, deployment preflight, and Buddy repair/triage). Treat repeated workflow issues as occurrences linked to stable root-cause fingerprints, not as independent fixes by default.
+- PR #20118 currently has a new CI attempt queued/pending on head `453d04c546bfc2b648dd282617c7c628697132f9`; a cancelled daily capability job is not a pass. PR #20117 currently has no workflow run returned for its latest head. PR #20119 remains mergeability-false and has no workflow run returned for its latest head. All three remain drafts.
+
 ## 11. Explicit non-goals without separate approval
 
 - No blanket branch deletion or mass rebasing.
