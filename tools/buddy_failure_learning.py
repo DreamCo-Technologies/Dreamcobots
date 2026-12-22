@@ -100,7 +100,7 @@ def group_failure_observations(observations: list[dict[str, Any]]) -> dict[str, 
             })
             continue
         kind = classify(observation)
-        material = "|".join((repository, signature))
+        material = f"{repository}|{signature}"
         group_id = "rc-" + hashlib.sha256(material.encode("utf-8")).hexdigest()[:20]
         group = groups.setdefault(group_id, {
             "group_id": group_id,
