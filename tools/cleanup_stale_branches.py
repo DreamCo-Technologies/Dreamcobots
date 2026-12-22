@@ -21,15 +21,25 @@ def request(method,url,token,payload=None):
 
 def open_pr_heads(base,token):
     url=base+"/pulls?state=open&per_page=100"
+    expected_origin=urllib.parse.urlsplit(base)
     heads=set()
     seen=set()
     while url:
+        target_origin=urllib.parse.urlsplit(url)
+        if target_origin.scheme!="https" or target_origin.netloc!=expected_origin.netloc:
+            raise RuntimeError("Refusing to send GitHub token to a different or non-HTTPS open-PR pagination origin")
         if url in seen: raise RuntimeError("Open-PR pagination loop; refusing cleanup")
         seen.add(url)
         req=urllib.request.Request(url,headers={"Accept":"application/vnd.github+json","Authorization":f"Bearer {token}","User-Agent":"DreamCo-Branch-Cleanup"})
         with urllib.request.urlopen(req,timeout=45) as response:
             rows=json.loads(response.read().decode("utf-8"))
-            for row in rows: heads.add((row.get("head") or {}).get("ref"))
+            if not isinstance(rows,list) or any(not isinstance(row,dict) for row in rows):
+                raise RuntimeError("Open-PR inventory returned malformed page data; refusing cleanup")
+            for row in rows:
+                head=(row.get("head") or {}).get("ref")
+                if not isinstance(head,str) or not head:
+                    raise RuntimeError("Open-PR inventory omitted a head branch; refusing cleanup")
+                heads.add(head)
             link=response.headers.get("Link","")
         url=None
         for part in link.split(","):
