@@ -34,9 +34,7 @@ def detect_artifact(filename: str, content: str) -> str:
             value = json.loads(content)
         except (ValueError, TypeError):
             return EXTENSIONS.get(suffix, "unknown")
-        if isinstance(value, dict) and (
-            "openapi" in value or "swagger" in value
-        ):
+        if isinstance(value, dict) and ("openapi" in value or "swagger" in value):
             return "openapi_json"
         if isinstance(value, dict) and "log" in value and "entries" in value:
             return "har" if suffix != ".json" else "json"
