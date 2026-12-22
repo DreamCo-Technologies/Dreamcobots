@@ -132,7 +132,7 @@ def test_redaction_and_report_truth_boundary():
     assert "failed check is not a diagnosed root cause" in report["truth_boundary"]
     assert "FAILED_CHECKS" in markdown
     synthetic_token = "".join(chr(code) for code in (103, 104, 112, 95)) + "A" * 36
-    assert "token=[[REDACTED]]" in redact_label("token=" + synthetic_token)
+    assert redact_label("token=" + synthetic_token) == "token=[REDACTED]"
 
 
 def test_rate_limit_marks_remaining_prs_incomplete_without_passing_them():
