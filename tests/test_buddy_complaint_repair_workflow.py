@@ -12,8 +12,9 @@ class BuddyComplaintRepairWorkflowTests(unittest.TestCase):
         source = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:", source)
         self.assertIn("inputs.complaint_issue_number", source)
-        self.assertNotIn("\n  issues:", source)
-        self.assertNotIn("\n  issue_comment:", source)
+        trigger_section = source.split("\npermissions:", 1)[0]
+        self.assertNotIn("\n  issues:", trigger_section)
+        self.assertNotIn("\n  issue_comment:", trigger_section)
         self.assertIn("environment:", source)
         self.assertIn("buddy-complaint-repair-approval", source)
         self.assertIn("name: buddy-complaint-repair-approval", source)
