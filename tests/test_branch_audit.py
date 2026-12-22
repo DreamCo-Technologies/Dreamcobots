@@ -63,6 +63,51 @@ class BranchAuditTests(unittest.TestCase):
         self.assertIn("c" * 40 + "..." + "b" * 40, mocked.call_args.args[0])
         self.assertEqual(out["results"]["feature/a"]["head_sha"], "b" * 40)
 
+
+    def test_capture_initial_state_requires_two_identical_branch_snapshots(self):
+        branches = [
+            {"name": "main", "commit": {"sha": "a" * 40}},
+            {"name": "feature/a", "commit": {"sha": "b" * 40}},
+        ]
+        ref = {"object": {"sha": "a" * 40}}
+        with (
+            patch.object(branch_audit, "request", return_value=(ref, {})),
+            patch.object(branch_audit, "paginate", side_effect=[branches, branches]),
+        ):
+            state = branch_audit.capture_initial_state(
+                "owner/repo", "main", "token", api="https://api.test"
+            )
+        self.assertEqual(state["branch_heads"], {"feature/a": "b" * 40})
+
+    def test_capture_initial_state_rejects_branch_inventory_drift(self):
+        first = [{"name": "feature/a", "commit": {"sha": "b" * 40}}]
+        second = [{"name": "feature/a", "commit": {"sha": "c" * 40}}]
+        ref = {"object": {"sha": "a" * 40}}
+        with (
+            patch.object(branch_audit, "request", return_value=(ref, {})),
+            patch.object(branch_audit, "paginate", side_effect=[first, second]),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "changed during inventory capture"):
+                branch_audit.capture_initial_state(
+                    "owner/repo", "main", "token", api="https://api.test"
+                )
+
+    def test_capture_initial_state_rejects_default_branch_movement(self):
+        branches = [{"name": "feature/a", "commit": {"sha": "b" * 40}}]
+        refs = [
+            ({"object": {"sha": "a" * 40}}, {}),
+            ({"object": {"sha": "d" * 40}}, {}),
+            ({"object": {"sha": "d" * 40}}, {}),
+        ]
+        with (
+            patch.object(branch_audit, "request", side_effect=refs),
+            patch.object(branch_audit, "paginate", side_effect=[branches, branches]),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "Default branch moved"):
+                branch_audit.capture_initial_state(
+                    "owner/repo", "main", "token", api="https://api.test"
+                )
+
     def test_rate_limit_pauses_batch_without_marking_unseen_branches_failed(self):
         state={"branch_names":["a","b","c"],"branch_heads":{"a":"a"*40,"b":"b"*40,"c":"c"*40},"default_branch_sha":"d"*40,"results":{}}
         error=branch_audit.GitHubRateLimitError("rate limited",retry_after="60",reset_at="12345")
