@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101820">
+  <meta name="description" content="Buddy companion workspace for Fortnite coaching, Creative development, and manual match tracking.">
+  <title>Buddy × Fortnite Companion</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="actions.css">
+  <style>
+    :root{color-scheme:dark;--fn-bg:#101820;--fn-panel:#182632;--fn-line:#344957;--fn-muted:#aab8c2;--fn-accent:#80e0c0}
+    body{background:var(--fn-bg);color:#f4f7f9}.fn-shell{max-width:1120px;margin:auto;padding:24px 16px 64px}.fn-hero{padding:24px;border:1px solid var(--fn-line);border-radius:18px;background:linear-gradient(135deg,#1a3440,#182632 65%)}.fn-kicker{color:var(--fn-accent);font-size:.76rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.fn-hero h1{font-size:clamp(2rem,6vw,3.2rem);margin:.35rem 0}.fn-muted{color:var(--fn-muted);line-height:1.55}.fn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}.fn-card{border:1px solid var(--fn-line);border-radius:14px;padding:18px;background:var(--fn-panel);min-width:0}.fn-card h2{margin-top:0}.fn-card.full{grid-column:1/-1}.fn-field{display:grid;gap:6px;margin:10px 0}.fn-field label{font-size:.85rem;color:#d5e0e6}.fn-field input,.fn-field select,.fn-field textarea{width:100%;box-sizing:border-box;background:#0e1820;color:#f4f7f9;border:1px solid #496071;border-radius:9px;padding:11px;font:inherit}.fn-field textarea{min-height:88px;resize:vertical}.fn-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.fn-btn{border:1px solid #587180;border-radius:9px;padding:10px 14px;background:#203746;color:white;font-weight:700;cursor:pointer}.fn-btn.primary{background:#176a59;border-color:#53b99b}.fn-btn:focus-visible,.fn-field input:focus-visible,.fn-field select:focus-visible,.fn-field textarea:focus-visible{outline:3px solid #80e0c0;outline-offset:2px}.fn-status{min-height:1.5em;color:var(--fn-accent);font-size:.85rem}.fn-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.fn-stat{padding:12px;border:1px solid var(--fn-line);border-radius:10px;background:#12202a}.fn-stat strong{display:block;font-size:1.4rem}.fn-stat span{color:var(--fn-muted);font-size:.76rem}.fn-table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.86rem}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--fn-line);white-space:nowrap}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0c151c;padding:14px;border:1px solid var(--fn-line);border-radius:10px;color:#d5f3e9}.fn-pill{display:inline-block;border:1px solid #527466;border-radius:99px;padding:3px 8px;font-size:.72rem;color:#a8efd6}.fn-list{padding-left:20px;color:var(--fn-muted);line-height:1.7}.fn-disclaimer{border-left:3px solid #d5ad5c;padding:10px 12px;background:#24251f;color:#e8ddc5;font-size:.85rem}
+    @media(max-width:760px){.fn-grid{grid-template-columns:1fr}.fn-card.full{grid-column:auto}.fn-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.fn-shell{padding:14px 12px 48px}}
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder"></div><script src="nav.js"></script>
+  <main class="fn-shell">
+    <header class="fn-hero">
+      <p class="fn-kicker">DreamCo · Xbox companion workspace</p>
+      <h1>Buddy × Fortnite</h1>
+      <p class="fn-muted">Keep Fortnite running on your Xbox One X and use this companion on your phone as a second screen. Coach prompts, Creative/Verse planning, and a private match journal live here.</p>
+      <div class="fn-actions"><a class="fn-btn primary" href="buddy.html">Open Buddy chat</a><a class="fn-btn" href="https://dev.epicgames.com/documentation/en-us/fortnite" target="_blank" rel="noopener">Fortnite docs</a></div>
+    </header>
+
+    <section class="fn-grid" aria-label="Buddy Fortnite tools">
+      <article class="fn-card">
+        <p class="fn-kicker">01 · Companion coach</p><h2>Ask Buddy about your match</h2>
+        <p class="fn-muted">Build a grounded coaching prompt from what you observed. This does not read live gameplay, voice chat, or your Xbox screen.</p>
+        <div class="fn-field"><label for="coach-mode">Mode</label><select id="coach-mode"><option>Battle Royale</option><option>Zero Build</option><option>Ranked</option><option>Reload</option><option>Creative</option></select></div>
+        <div class="fn-field"><label for="coach-question">What do you want help with?</label><textarea id="coach-question" placeholder="Example: I keep losing close-range fights after landing. Help me review my choices."></textarea></div>
+        <div class="fn-actions"><button class="fn-btn primary" id="coach-open" type="button">Prepare Buddy coaching prompt</button><button class="fn-btn" id="coach-copy" type="button">Copy prompt</button></div>
+        <p class="fn-status" id="coach-status" role="status" aria-live="polite"></p>
+      </article>
+
+      <article class="fn-card">
+        <p class="fn-kicker">02 · Creative studio</p><h2>Plan an island and Verse device</h2>
+        <p class="fn-muted">Draft an island brief and a minimal Verse device starter. Use UEFN on a Windows PC for Verse authoring; use your Xbox for console playtests.</p>
+        <div class="fn-field"><label for="island-name">Island idea</label><input id="island-name" maxlength="100" placeholder="Example: DreamCo Aim & Movement Lab"></div>
+        <div class="fn-field"><label for="island-loop">Core gameplay loop</label><textarea id="island-loop" maxlength="500" placeholder="Describe what players do, how they progress, and how a round ends."></textarea></div>
+        <div class="fn-actions"><button class="fn-btn primary" id="creative-prompt" type="button">Prepare Buddy island brief</button><button class="fn-btn" id="verse-download" type="button">Download Verse starter</button></div>
+        <p class="fn-status" id="creative-status" role="status" aria-live="polite"></p>
+        <details><summary>Verse starter preview</summary><pre id="verse-preview">using { /Fortnite.com/Devices }
+using { /Verse.org/Simulation }
+using { /UnrealEngine.com/Temporary/Diagnostics }
+
+buddy_fortnite_device := class(creative_device):
+    OnBegin<override>()<suspends>:void =
+        Print("Buddy Fortnite test device is running.")</pre></details>
+      </article>
+
+      <article class="fn-card full">
+        <p class="fn-kicker">03 · Match tracker</p><h2>Record a match</h2>
+        <p class="fn-muted">Entries are stored only in this browser on this device. They are not pulled from Epic and are not synced to GitHub or other devices.</p>
+        <form id="match-form">
+          <div class="fn-grid">
+            <div class="fn-field"><label for="match-mode">Mode</label><select id="match-mode"><option>Battle Royale</option><option>Zero Build</option><option>Ranked</option><option>Reload</option><option>Creative</option></select></div>
+            <div class="fn-field"><label for="match-date">Date</label><input id="match-date" type="date" required></div>
+            <div class="fn-field"><label for="match-placement">Placement</label><input id="match-placement" type="number" min="1" max="100" placeholder="e.g. 5" required></div>
+            <div class="fn-field"><label for="match-elims">Eliminations</label><input id="match-elims" type="number" min="0" max="100" value="0" required></div>
+            <div class="fn-field"><label for="match-island">Island code (optional)</label><input id="match-island" inputmode="numeric" maxlength="32" placeholder="0000-0000-0000"></div>
+            <div class="fn-field"><label for="match-notes">Notes</label><input id="match-notes" maxlength="300" placeholder="Drop, loadout, rotations, what to improve"></div>
+          </div>
+          <div class="fn-actions"><button class="fn-btn primary" type="submit">Save match on this device</button><button class="fn-btn" id="export-csv" type="button">Export CSV</button><button class="fn-btn" id="clear-matches" type="button">Clear match history</button></div>
+        </form>
+        <p class="fn-status" id="match-status" role="status" aria-live="polite"></p>
+        <div class="fn-stats" aria-label="Match statistics">
+          <div class="fn-stat"><strong id="stat-matches">0</strong><span>Matches logged</span></div>
+          <div class="fn-stat"><strong id="stat-wins">0</strong><span>1st-place finishes</span></div>
+          <div class="fn-stat"><strong id="stat-elims">0</strong><span>Total eliminations</span></div>
+          <div class="fn-stat"><strong id="stat-average">—</strong><span>Average placement</span></div>
+        </div>
+        <div class="fn-table-wrap"><table><thead><tr><th>Date</th><th>Mode</th><th>Place</th><th>Elims</th><th>Island</th><th>Notes</th></tr></thead><tbody id="match-rows"><tr><td colspan="6">No matches logged yet.</td></tr></tbody></table></div>
+      </article>
+
+      <article class="fn-card">
+        <p class="fn-kicker">Console setup</p><h2>Xbox One X test path</h2>
+        <ol class="fn-list">
+          <li>Play Fortnite on the Xbox.</li>
+          <li>Open this companion on your phone for coaching and match notes.</li>
+          <li>After a match, enter the results above.</li>
+          <li>For a Creative island, build with UEFN on a Windows PC and connect the console through UEFN's Connect To Platform playtest flow.</li>
+        </ol>
+      </article>
+      <article class="fn-card">
+        <p class="fn-kicker">Truth and privacy</p><h2>What is and isn't connected</h2>
+        <p><span class="fn-pill">Available in this page</span></p>
+        <ul class="fn-list"><li>Manual match journal and CSV export.</li><li>Coaching and island brief prompt preparation.</li><li>Downloadable Verse starter template.</li></ul>
+        <p class="fn-disclaimer">Not connected yet: live match telemetry, Epic account sign-in, automatic stat imports, voice-chat capture, or in-game Xbox overlays. Do not enter Epic passwords, access tokens, or private account data here.</p>
+      </article>
+    </section>
+  </main>
+  <script src="buddy-fortnite.js" defer></script>
+</body>
+</html>
