@@ -21,7 +21,7 @@ def request(method,url,token,payload=None):
         if exc.code==404 and method=="GET": return None
         raise
 
-def open_pr_heads(base,token):
+def open_pr_refs(base,token):
     url=base+"/pulls?state=open&per_page=100"
     expected_origin=urllib.parse.urlsplit(base)
     heads=set()
@@ -170,7 +170,7 @@ def main():
             parser.error(str(exc))
     owner,name=repository.split("/",1)
     base=f"https://api.github.com/repos/{owner}/{name}"
-    heads=open_pr_heads(base,token)
+    heads=open_pr_refs(base,token)
     protected = set(PROTECTED)
     protected.add(audit.get("default_branch", "main"))
     candidates=[]
@@ -240,7 +240,7 @@ def main():
         verified=request("GET",base+"/git/ref/tags/"+urllib.parse.quote(tag,safe="/"),token)
         if not verified or verified.get("object",{}).get("sha")!=expected:
             print("    SKIP: archive tag verification failed"); continue
-        latest_heads = open_pr_heads(base, token)
+        latest_heads = open_pr_refs(base, token)
         if branch in latest_heads:
             print("    SKIP: branch became the head of an open PR")
             continue
