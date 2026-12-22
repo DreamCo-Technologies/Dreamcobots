@@ -213,7 +213,8 @@ test("SSE provider work is bounded and cancelled on client disconnect", () => {
   assert.match(localChatAdapter, /setTimeout\(\(\) => controller\.abort\(\), config\.timeoutMs\)/);
   assert.match(routes, /res\.off\("close", abortOnDisconnect\)/);
   assert.match(routes, /if \(clientDisconnected \|\| abortController\.signal\.aborted \|\| res\.destroyed\) return/);
-  assert.match(routes, /provider stream initialization failed/);
+  assert.match(routes, /local_model_stream_failed/);
+  assert.match(routes, /type: "error"/);
 });
 
 test("storage scopes every conversation read, write and delete to its owner", () => {
