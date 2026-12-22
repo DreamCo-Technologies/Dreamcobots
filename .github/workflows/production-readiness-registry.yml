@@ -24,6 +24,10 @@ on:
     - cron: "17 5 * * *"
   workflow_dispatch:
 
+concurrency:
+  group: production-readiness-registry-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: read
   pull-requests: read
@@ -104,16 +108,22 @@ jobs:
               break
             fi
           done
+          if [[ -f "$STATE" ]]; then
+            mkdir -p artifacts/production-readiness
+            cp "$STATE" artifacts/production-readiness/branch_audit_state.json
+          fi
       - name: Preview eligible stale branches (read-only)
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
+          set -euo pipefail
+          mkdir -p artifacts/production-readiness
           if python -c "import json; d=json.load(open('audit_output/branch_audit_state.json')); raise SystemExit(0 if d.get('completed_full_cycle') else 1)"; then
-            python tools/cleanup_stale_branches.py --min-behind 500 --limit 200
+            python tools/cleanup_stale_branches.py --min-behind 500 --limit 200 | tee artifacts/production-readiness/branch-cleanup-dry-run.txt
           else
-            echo "Branch audit is incomplete; cleanup preview intentionally deferred."
+            echo "Branch audit is incomplete; cleanup preview intentionally deferred." | tee artifacts/production-readiness/branch-cleanup-dry-run.txt
           fi
       - name: Save resumable branch audit state
         if: github.event_name != 'pull_request'
