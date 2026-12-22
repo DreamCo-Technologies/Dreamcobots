@@ -38,6 +38,21 @@ def open_pr_heads(base,token):
                 break
     return heads
 
+def validate_git_inventory(git_inventory, repository, audit):
+    if (
+        git_inventory.get("schema") != "dreamco.buddy.branch_recovery_inventory.v1"
+        or git_inventory.get("repository") != repository
+        or git_inventory.get("main_branch") != audit.get("default_branch")
+        or git_inventory.get("main_sha") != audit.get("default_branch_sha")
+    ):
+        raise ValueError("Git-native inventory must match the exact repository, default branch, and pinned main SHA")
+    return {
+        row.get("branch"): row
+        for row in git_inventory.get("branches", [])
+        if isinstance(row, dict)
+    }
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--audit-json",default="audit_output/branch_audit_state.json")
@@ -53,26 +68,8 @@ def main():
     if args.min_behind<1 or args.limit<1: parser.error("--min-behind and --limit must be positive")
     if args.execute and args.confirm_repository!=repository:
         parser.error("--execute requires --confirm-repository exactly equal to "+repository)
-    git_inventory = None
-    git_rows = {}
-    if args.execute:
-        if not args.git_inventory_json:
-            parser.error("--execute also requires --git-inventory-json from the PR #20117 Git-native inventory")
-        with open(args.git_inventory_json, encoding="utf-8") as stream:
-            git_inventory = json.load(stream)
-        if (
-            git_inventory.get("schema") != "dreamco.buddy.branch_recovery_inventory.v1"
-            or git_inventory.get("repository") != repository
-            or git_inventory.get("main_branch") != audit.get("default_branch")
-            or git_inventory.get("main_sha") != audit.get("default_branch_sha")
-        ):
-            parser.error("Git-native inventory must match the exact repository, default branch, and pinned main SHA")
-        git_rows = {
-            row.get("branch"): row
-            for row in git_inventory.get("branches", [])
-            if isinstance(row, dict)
-        }
-    with open(args.audit_json,encoding="utf-8") as stream: audit=json.load(stream)
+    with open(args.audit_json, encoding="utf-8") as stream:
+        audit = json.load(stream)
     if (
         audit.get("schema_version") != "1.1"
         or audit.get("repository") != repository
@@ -84,6 +81,16 @@ def main():
         or not isinstance(audit.get("branch_heads"), dict)
     ):
         parser.error("A complete schema 1.1 exact-SHA branch audit for this repository is required")
+    git_rows = {}
+    if args.execute:
+        if not args.git_inventory_json:
+            parser.error("--execute also requires --git-inventory-json from the PR #20117 Git-native inventory")
+        with open(args.git_inventory_json, encoding="utf-8") as stream:
+            git_inventory = json.load(stream)
+        try:
+            git_rows = validate_git_inventory(git_inventory, repository, audit)
+        except ValueError as exc:
+            parser.error(str(exc))
     owner,name=repository.split("/",1)
     base=f"https://api.github.com/repos/{owner}/{name}"
     heads=open_pr_heads(base,token)
@@ -123,9 +130,18 @@ def main():
         expected=item.get("head_sha")
         if not current or current.get("object",{}).get("sha")!=expected:
             print("    SKIP: branch SHA differs from audited SHA"); continue
-        compare=request("GET",base+"/compare/"+urllib.parse.quote(audit.get("default_branch","main"),safe="")+"..."+urllib.parse.quote(branch,safe="."),token)
-        if compare.get("ahead_by")!=0 or compare.get("behind_by",0)<args.min_behind:
-            print("    SKIP: divergence changed"); continue
+        live_base=request("GET",base+"/git/ref/heads/"+urllib.parse.quote(audit["default_branch"],safe=""),token)
+        if not live_base or live_base.get("object",{}).get("sha")!=audit["default_branch_sha"]:
+            print("    SKIP: default branch moved since the pinned audit"); continue
+        compare_spec=audit["default_branch_sha"]+"..."+expected
+        compare=request("GET",base+"/compare/"+urllib.parse.quote(compare_spec,safe="."),token)
+        if (
+            compare.get("ahead_by")!=0
+            or compare.get("behind_by",0)<args.min_behind
+            or ((compare.get("base_commit") or {}).get("sha") not in (None,audit["default_branch_sha"]))
+            or ((compare.get("head_commit") or {}).get("sha") not in (None,expected))
+        ):
+            print("    SKIP: pinned divergence changed"); continue
         tag="archive/branches/"+branch
         tag_ref=request("GET",base+"/git/ref/tags/"+urllib.parse.quote(tag,safe="/"),token)
         if tag_ref and tag_ref.get("object",{}).get("sha")!=expected:
