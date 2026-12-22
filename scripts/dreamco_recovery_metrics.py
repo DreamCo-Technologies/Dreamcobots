@@ -69,7 +69,8 @@ def read_repository_json(api: GitHub, repo: str, path: str, ref: str) -> dict:
     if payload.get("type") != "file" or payload.get("encoding") != "base64":
         raise RuntimeError(f"Expected a base64 repository file: {repo}/{path}")
     try:
-        raw = base64.b64decode(payload.get("content", ""), validate=True)
+        encoded = "".join(payload.get("content", "").split())
+        raw = base64.b64decode(encoded, validate=True)
         value = json.loads(raw.decode("utf-8"))
     except (ValueError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise RuntimeError(f"Could not parse repository JSON: {repo}/{path}") from exc
