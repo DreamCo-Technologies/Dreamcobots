@@ -203,6 +203,14 @@
 - Required work: do not port the bootstrapper independently. Reconcile only if the current 65-division registry still lacks the required non-overwriting bootstrap behavior after checking current main.
 - Status: **HISTORICAL / DEPENDENCY CHECK REQUIRED**.
 
+
+### RC-33 — MasterBot architecture decision and per-model parameter contracts are inconsistent
+- Current-main evidence: `config/model-architecture-decision.json` remains `OWNER_DECISION_REQUIRED`; its later user-specified MasterBot topology (vocab 32,000; hidden 512; 12 layers; 8 heads; FFN 1,376) computes to **54,342,144**, while the registered target remains **45,038,208**. The training gate correctly blocks optimizer execution while these conflict.
+- User-approved requirement: the **65 MasterBots** use the 54,342,144-parameter topology. Preserve exactly 65 MasterBots plus 55 independent Domain Models. Do not silently assume the 55 Domain Models must use the MasterBot topology; the existing 45,038,208 Domain Model contract must remain separately identified until independently changed.
+- Candidate reference: draft PR #20057 contains a broad 92-file/167-commit architecture migration that separates 54,342,144 MasterBots from 45,038,208 Domain Models, including per-target recipe generation, registry changes and tests. It also overlaps reverse-engineering and bootcamp work and is not a safe merge unit.
+- Required work: decompose #20057 into focused current-main PRs: (1) canonical architecture decision + 65 MasterBot registry/runtime contract; (2) class-specific 120-target recipe generation, checkpoint verification and training gate; (3) bootcamp/benchmark projections. Keep optimizer execution blocked until all registry, tokenizer, recipe, runtime tensor-count and tests agree. Runtime parameter count remains `NOT_MEASURED_NO_VERIFIED_MODEL_INSTANCE`; no training is claimed.
+- Status: **P0 — canonical architecture migration required; #20057 must not merge wholesale**.
+
 ## Current-main reconciliation notes
 
 - The root-cause register is intentionally updated when later mainline evidence disproves an old PR-branch failure. Historical failures remain in the record but are not treated as current blockers without reproduction.
