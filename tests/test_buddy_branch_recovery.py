@@ -64,6 +64,22 @@ class BranchRecoveryTests(unittest.TestCase):
             self.assertIn("Branch Recovery Inventory", markdown_path.read_text(encoding="utf-8"))
 
 
+    def test_ahead_only_branches_remain_in_the_recovery_queue(self):
+        rows = [
+            {
+                "branch": "ahead-only",
+                "head_sha": "a" * 40,
+                "main_sha": "b" * 40,
+                "ahead_by": 3,
+                "behind_by": 0,
+                "status": "AHEAD_OF_MAIN",
+                "recommended_action": "CHECK_LINKED_PR_AND_EXACT_HEAD_TESTS",
+            }
+        ]
+        report = build_report("DreamCo-Technologies/Dreamcobots", "main", "b" * 40, rows)
+        self.assertEqual(report["recovery_queue_count"], 1)
+        self.assertEqual(report["recovery_queue"][0]["branch"], "ahead-only")
+
     def test_open_pr_mapping_prioritizes_active_recovery_work(self):
         rows = [
             {"branch": "small-change", "head_sha": "a" * 40, "main_sha": "b" * 40,
