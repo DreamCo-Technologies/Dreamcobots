@@ -4,8 +4,8 @@ import json
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import patch
 from pathlib import Path
+from unittest.mock import patch
 
 from tools.buddy_branch_recovery import (
     GitCommandError,
@@ -39,7 +39,6 @@ class BranchRecoveryTests(unittest.TestCase):
         self.assertEqual(classify_branch(None, 4), (
             "INSPECTION_INCOMPLETE", "RETRY_INVENTORY"
         ))
-
 
     def test_merge_base_distinguishes_no_common_ancestor_from_git_error(self):
         no_base = subprocess.CompletedProcess(
@@ -100,7 +99,6 @@ class BranchRecoveryTests(unittest.TestCase):
             data = json.loads(json_path.read_text(encoding="utf-8"))
             self.assertFalse(data["mutation_policy"]["branches_updated"])
             self.assertIn("Branch Recovery Inventory", markdown_path.read_text(encoding="utf-8"))
-
 
     def test_ahead_only_branches_remain_in_the_recovery_queue(self):
         rows = [
