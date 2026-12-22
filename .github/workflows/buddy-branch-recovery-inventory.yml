@@ -10,16 +10,6 @@ on:
       - docs/BUDDY_BRANCH_RECOVERY_SYSTEM.md
       - .github/workflows/buddy-branch-recovery-inventory.yml
       - .github/workflows/buddy-isolated-branch-recovery.yml
-  push:
-    branches:
-      - feat/buddy-branch-recovery-inventory-20261221
-    paths:
-      - tools/buddy_branch_recovery.py
-      - tools/buddy_branch_recovery_executor.py
-      - tools/buddy_branch_recovery_ledger.py
-      - tests/test_buddy_branch_recovery*.py
-      - docs/BUDDY_BRANCH_RECOVERY_SYSTEM.md
-      - .github/workflows/buddy-branch-recovery-inventory.yml
   workflow_dispatch:
     inputs:
       max_branches:
