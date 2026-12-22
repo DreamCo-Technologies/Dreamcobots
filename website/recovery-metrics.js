@@ -25,7 +25,10 @@ fetch("data/recovery/repository-recovery-status.json",{cache:"no-store"}).then(r
    ["trained_weight_artifacts","Trained weight artifacts"],
    ["production_ready_divisions","Production-ready divisions"],
    ["global_gates_passed","Passed global gates"],
-   ["global_gates_total","Global gates total"]
+   ["global_gates_total","Global gates total"],
+   ["connection_evidence_records","Connection evidence records"],
+   ["runtime_verified_connections","Runtime-verified integrations"],
+   ["sandbox_verified_connections","Sandbox-verified integrations"]
   ];
   modelMetrics.replaceChildren(...modelLabels.map(([key,label])=>card(model?model[key]:null,label)));
  }
