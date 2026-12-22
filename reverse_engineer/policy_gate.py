@@ -13,14 +13,10 @@ SECRET = [
     re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
     re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"),
     re.compile(r"\bAKIA[A-Z0-9]{16}\b"),
-    re.compile(
-        r"""(?i)aws_secret_access_key\s*[:=]\s*['"]?[^\s,'"};]+"""
-    ),
+    re.compile(r"""(?i)aws_secret_access_key\s*[:=]\s*['"]?[^\s,'"};]+"""),
 ]
 PII = [
-    re.compile(
-        r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE
-    ),
+    re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE),
     re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
     re.compile(r"(?<!\d)(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?!\d)"),
 ]
@@ -104,18 +100,26 @@ class PolicyGate:
             return PolicyResult(
                 False,
                 findings=["license_missing"],
-                reason="Open-source intake requires an explicit SPDX license identifier.",
+                reason=(
+                    "Open-source intake requires an explicit SPDX license identifier."
+                ),
             )
         if license_id not in cls.PERMISSIVE_LICENSES:
             return PolicyResult(
                 False,
                 findings=["license_requires_review"],
-                reason="License is not in the configured permissive allowlist; obtain legal review.",
+                reason=(
+                    "License is not in the configured permissive allowlist; "
+                    "obtain legal review."
+                ),
             )
         return PolicyResult(
             True,
             findings=["permissive_license_recorded"],
-            reason="SPDX identifier is on the configured allowlist; preserve all required notices.",
+            reason=(
+                "SPDX identifier is on the configured allowlist; preserve all "
+                "required notices."
+            ),
         )
 
     @staticmethod
