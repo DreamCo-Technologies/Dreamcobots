@@ -81,6 +81,17 @@ def build_entry(artifact_dir: Path, repository: str, run_id: str, run_url: str =
         r"[0-9a-f]{40}", branch_audit["default_branch_sha"]
     ):
         raise ValueError("branch audit must bind an exact default-branch SHA")
+    source_tree_sha = github.get("source_tree_sha")
+    if not isinstance(source_tree_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", source_tree_sha):
+        raise ValueError("GitHub inventory must bind an exact source tree SHA")
+    branch_count = branch_audit.get("branch_count", len(branch_audit.get("branch_names", [])))
+    pending_count = branch_audit.get("pending_count")
+    if not isinstance(branch_count, int) or branch_count < 0:
+        raise ValueError("branch audit branch_count must be a non-negative integer")
+    if not isinstance(pending_count, int) or pending_count < 0:
+        raise ValueError("branch audit pending_count must be a non-negative integer")
+    if not isinstance(manifest.get("tracked_file_count"), int) or manifest["tracked_file_count"] < 0:
+        raise ValueError("manifest tracked_file_count must be a non-negative integer")
     collection = github.get("collection")
     if not isinstance(collection, dict):
         raise ValueError("GitHub inventory omitted collection completeness metadata")
@@ -98,7 +109,7 @@ def build_entry(artifact_dir: Path, repository: str, run_id: str, run_url: str =
         "repository": repository,
         "generated_at": manifest.get("generated_at"),
         "source_sha": source_sha,
-        "source_tree_sha": github.get("source_tree_sha"),
+        "source_tree_sha": source_tree_sha,
         "tracked_file_count": int(manifest.get("tracked_file_count", 0)),
         "all_tracked_paths_accounted_for": bool(manifest.get("all_tracked_paths_accounted_for")),
         "heuristic_signal_count": int(coverage.get("heuristic_signal_count", 0)),
@@ -110,7 +121,7 @@ def build_entry(artifact_dir: Path, repository: str, run_id: str, run_url: str =
         "branch_audit": {
             "default_branch": branch_audit.get("default_branch"),
             "default_branch_sha": branch_audit["default_branch_sha"],
-            "branch_count": branch_audit.get("branch_count", len(branch_audit.get("branch_names", []))),
+            "branch_count": branch_count,
             "completed_full_cycle": branch_audit.get("completed_full_cycle") is True,
             "pending_count": branch_audit.get("pending_count"),
             "status_counts": branch_audit.get("status_counts", {}),
