@@ -105,5 +105,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
-# buddy-format-scope: included in the shared reverse-engineering formatter repair.
