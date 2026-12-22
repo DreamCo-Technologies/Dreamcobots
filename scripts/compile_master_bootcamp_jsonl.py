@@ -337,14 +337,22 @@ def inspect_canonical_targets()->dict[str,Any]:
     all_model_ids=[row.get("model_id") for row in fleet_master+fleet_domains]
     if any(not isinstance(value,str) or not value for value in all_model_ids) or len(set(all_model_ids))!=120:
         raise ValueError("all 120 model IDs must be unique and independently named")
-    for row in fleet_master+fleet_domains:
-        if (row.get("parameter_count_target")!=45038208
-            or row.get("parameter_count_tolerance")!=0
-            or row.get("training_scope")!="all_model_parameters_full_weight"
-            or row.get("independent_initialization") is not True
-            or row.get("shared_trainable_weights") is not False
-            or row.get("adapter_only_qualifies") is not False):
-            raise ValueError("every fleet target must satisfy the exact independent full-weight contract")
+    for model_class, rows, expected_parameters in (
+        ("MasterBot", fleet_master, 54342144),
+        ("Domain Model", fleet_domains, 45038208),
+    ):
+        for row in rows:
+            if (
+                row.get("parameter_count_target") != expected_parameters
+                or row.get("parameter_count_tolerance") != 0
+                or row.get("training_scope") != "all_model_parameters_full_weight"
+                or row.get("independent_initialization") is not True
+                or row.get("shared_trainable_weights") is not False
+                or row.get("adapter_only_qualifies") is not False
+            ):
+                raise ValueError(
+                    f"every {model_class} must satisfy its independent full-weight contract"
+                )
 
     crosswalk_counts=crosswalk.get("counts",{})
     expected_crosswalk={
