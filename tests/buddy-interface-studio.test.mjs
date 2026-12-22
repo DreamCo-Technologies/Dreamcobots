@@ -42,7 +42,7 @@ test('voice and likeness presets remain preview-only and require explicit consen
   assert.ok(manifest.interfaces.every((item) => item.availability === 'layout_preview'));
 });
 
-test('interface studio supports search, three user filters, persistent selection, and four independent slots', () => {
+test('interface studio supports search, user filters, persistent selection, and provenance attributes', () => {
   for (const id of [
     'buddy-interface-open',
     'buddy-interface-dialog',
@@ -57,9 +57,9 @@ test('interface studio supports search, three user filters, persistent selection
   assert.match(script, /buddy-ui-interface-manifest\.json/);
   assert.match(script, /manifest\.interfaces\.length !== 100/);
   assert.match(script, /localStorage\.setItem\(STORAGE_KEY/);
-  assert.match(script, /data-buddy-shell/);
-  assert.match(script, /data-buddy-persona/);
-  assert.match(script, /data-buddy-io/);
+  assert.match(script, /document\.body\.dataset\.buddyShell = item\.shell/);
+  assert.match(script, /document\.body\.dataset\.buddyPersona = item\.persona/);
+  assert.match(script, /document\.body\.dataset\.buddyIo = item\.inputOutput/);
   assert.match(script, /AI Voice \/ Likeness Simulation · locked pending consent/);
   assert.match(script, /textContent = item\.name/);
   assert.match(css, /--buddy-ui-background/);
@@ -69,6 +69,7 @@ test('GitHub Pages preview never claims that a model or repository task executed
   assert.match(html, /GitHub Pages interface preview/);
   assert.match(buddyScript, /previewOnly: true, providerCallExecuted: false/);
   assert.match(buddyScript, /local routing preview—not an AI-generated answer/);
-  assert.match(buddyScript, /status: result\.previewOnly \? 'preview_only' : 'planned'/);
+  assert.match(buddyScript, /previewOnly: true, providerCallExecuted: false/);
+  assert.match(buddyScript, /This GitHub Pages preview does not run a language model/);
   assert.doesNotMatch(buddyScript, /Direct task started/);
 });
