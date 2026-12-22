@@ -5,7 +5,12 @@ import unittest
 from pathlib import Path
 
 from tools.production_readiness_registry import (
-    STATUSES, build_inventory, classify_path, run_scan, tracked_paths,
+    MAX_TEXT_BYTES,
+    STATUSES,
+    build_inventory,
+    classify_path,
+    run_scan,
+    tracked_paths,
 )
 
 
@@ -39,6 +44,7 @@ class ProductionReadinessRegistryTests(unittest.TestCase):
             self.assertEqual(records[0]["status"], "UNASSESSED")
             self.assertEqual(records[0]["production_status"], "NOT_READY")
             self.assertEqual(records[0]["evidence"], [])
+            self.assertEqual(records[0]["heuristic_scan_status"], "SCANNED")
             self.assertEqual(signals, [])
 
     def test_heuristic_markers_are_review_signals_not_status_changes(self):
@@ -50,6 +56,38 @@ class ProductionReadinessRegistryTests(unittest.TestCase):
             self.assertEqual(records[0]["status"], "UNASSESSED")
             self.assertEqual(signals[0]["signal"], "todo")
             self.assertEqual(signals[0]["classification"], "HEURISTIC_ONLY")
+
+
+    def test_symlinked_file_is_never_read_for_heuristic_signals(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "repo"
+            root.mkdir()
+            outside = Path(temp) / "outside.md"
+            outside.write_text("TODO: this is outside the repository\n", encoding="utf-8")
+            (root / "linked.md").symlink_to(outside)
+            records, signals = build_inventory(root, ["linked.md"], "c" * 40, "main")
+            self.assertEqual(records[0]["heuristic_scan_status"], "SKIPPED_SYMLINK")
+            self.assertEqual(signals, [])
+
+    def test_parent_symlink_cannot_escape_repository_root(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "repo"
+            outside = Path(temp) / "outside"
+            root.mkdir()
+            outside.mkdir()
+            (outside / "leak.md").write_text("FIXME: outside content\n", encoding="utf-8")
+            (root / "escape").symlink_to(outside, target_is_directory=True)
+            records, signals = build_inventory(root, ["escape/leak.md"], "d" * 40, "main")
+            self.assertEqual(records[0]["heuristic_scan_status"], "SKIPPED_OUTSIDE_ROOT")
+            self.assertEqual(signals, [])
+
+    def test_oversized_text_file_is_skipped_and_recorded(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "large.md").write_text("TODO " + "x" * MAX_TEXT_BYTES, encoding="utf-8")
+            records, signals = build_inventory(root, ["large.md"], "e" * 40, "main")
+            self.assertEqual(records[0]["heuristic_scan_status"], "SKIPPED_TOO_LARGE")
+            self.assertEqual(signals, [])
 
     def test_runner_accounts_for_every_tracked_path_and_writes_artifacts(self):
         with tempfile.TemporaryDirectory() as temp:
