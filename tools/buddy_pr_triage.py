@@ -7,13 +7,15 @@ import json
 import os
 import re
 import sys
+import time
 from collections import Counter
-from datetime import datetime, timezone
+from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
-from typing import Any
 
 API_ROOT = "https://api.github.com"
 MAX_LIMIT = 100
@@ -40,9 +42,19 @@ def redact_label(value: Any, limit: int = 180) -> str:
     return text[:limit]
 
 
-def api_get(repo: str, path: str, token: str) -> dict[str, Any] | list[Any]:
+def api_get(
+    repo: str,
+    path: str,
+    token: str,
+    *,
+    opener: Callable[..., Any] = urlopen,
+    sleep: Callable[[float], Any] = time.sleep,
+    max_attempts: int = 3,
+) -> dict[str, Any] | list[Any]:
     if not path.startswith("/"):
         raise ValueError("API path must start with /")
+    if isinstance(max_attempts, bool) or not 1 <= max_attempts <= 3:
+        raise ValueError("max_attempts must be between 1 and 3")
     request = Request(
         f"{API_ROOT}/repos/{repo}{path}",
         headers={
@@ -53,25 +65,60 @@ def api_get(repo: str, path: str, token: str) -> dict[str, Any] | list[Any]:
         },
         method="GET",
     )
-    try:
-        with urlopen(request, timeout=30) as response:
-            value = json.loads(response.read().decode("utf-8"))
-    except HTTPError as exc:
-        detail = redact_label(exc.read().decode("utf-8", "replace"), 400)
-        rate_limited = exc.code == 403 and (
-            "rate limit exceeded" in detail.lower()
-            or exc.headers.get("X-RateLimit-Remaining") == "0"
-        )
-        raise GitHubApiError(
-            f"GitHub API {exc.code}: {detail}",
-            rate_limited=rate_limited,
-        ) from exc
-    except (URLError, TimeoutError, json.JSONDecodeError) as exc:
-        raise GitHubApiError(f"GitHub API request failed: {type(exc).__name__}") from exc
+    for attempt in range(max_attempts):
+        try:
+            with opener(request, timeout=30) as response:
+                value = json.loads(response.read().decode("utf-8"))
+            break
+        except HTTPError as exc:
+            headers = exc.headers or {}
+            detail = redact_label(exc.read().decode("utf-8", "replace"), 400)
+            rate_limited = exc.code == 429 or (
+                exc.code == 403
+                and (
+                    "rate limit exceeded" in detail.lower()
+                    or "secondary rate limit" in detail.lower()
+                    or headers.get("X-RateLimit-Remaining") == "0"
+                    or headers.get("Retry-After") is not None
+                )
+            )
+            if not rate_limited:
+                raise GitHubApiError(
+                    f"GitHub API {exc.code}: {detail}",
+                    rate_limited=False,
+                ) from exc
+            if attempt + 1 >= max_attempts:
+                raise GitHubApiError(
+                    f"GitHub API rate limit remained after {max_attempts} attempts: {detail}",
+                    rate_limited=True,
+                ) from exc
+            retry_after = headers.get("Retry-After")
+            reset_at = headers.get("X-RateLimit-Reset")
+            try:
+                if retry_after is not None:
+                    delay = max(0.0, float(retry_after))
+                elif reset_at is not None:
+                    delay = max(0.0, float(reset_at) - time.time())
+                else:
+                    delay = 0.25 * (2**attempt)
+            except (TypeError, ValueError):
+                delay = 0.25 * (2**attempt)
+            if delay > 2.0:
+                raise GitHubApiError(
+                    "GitHub API rate limit retry window exceeds the 2-second bounded budget",
+                    rate_limited=True,
+                ) from exc
+            if delay:
+                sleep(delay)
+        except (URLError, TimeoutError, json.JSONDecodeError) as exc:
+            raise GitHubApiError(
+                f"GitHub API request failed: {type(exc).__name__}"
+            ) from exc
+    else:
+        raise GitHubApiError("GitHub API retry loop exhausted", rate_limited=True)
     if not isinstance(value, (dict, list)):
         raise GitHubApiError("Unexpected GitHub API JSON value")
     return value
-
 
 def summarize_check_runs(check_runs: Any, reported_total: int | None = None,
                          commit_status: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -225,7 +272,7 @@ def build_report(prs: list[dict[str, Any]], records: list[dict[str, Any]], *,
     return {
         "schema": "dreamco.buddy.read_only_pr_triage.v1", "repository": repository,
         "main_branch": main_branch, "main_sha": main_sha,
-        "generated_at": generated_at or datetime.now(timezone.utc).isoformat(),
+        "generated_at": generated_at or datetime.now(UTC).isoformat(),
         "read_only": True, "pr_code_executed": False, "branches_written": False,
         "comments_written": False, "merges_performed": False,
         "pull_requests_considered": len(prs), "pull_requests_inspected": len(records),
