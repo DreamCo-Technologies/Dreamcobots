@@ -37,7 +37,8 @@ def test_write_operations_are_limited_to_same_repository_prs():
         "if: github.event.pull_request.head.repo.full_name == github.repository"
         in step
     )
-    assert "continue-on-error: true" in step
+    assert "set -euo pipefail" in step
+    assert "check=True" in step
 
 
 def test_all_external_actions_are_pinned_to_full_commit_shas():
