@@ -97,5 +97,28 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
         self.assertIn("DATABASE_URL: postgresql://dreamco_ci:dreamco_ci_only@localhost:5432/dreamco_ci", workflow)
         self.assertLess(bootstrap, smoke)
 
+    def test_model_policy_benchmarks_and_trusted_code_changes_trigger_full_certification(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
+        pull_request_paths = workflow.split("  pull_request:", 1)[1].split("  workflow_dispatch:", 1)[0]
+        push_paths = workflow.split("  push:", 1)[1].split("\\npermissions:", 1)[0]
+        required = (
+            "config/system-speed-accuracy-benchmarks.json",
+            "tools/run_system_speed_accuracy_benchmarks.py",
+            "tests/test_system_speed_accuracy_benchmarks.py",
+            "tests/buddy-model-policy.test.ts",
+            "reverse_engineer/**",
+            "scripts/re_inspect.py",
+            "tests/test_reverse_engineer.py",
+            "tests/test_re_inspect.py",
+            "tests/conversation-owner-isolation.test.mjs",
+            "tools/audit_trusted_code_delivery.py",
+            "tests/test_trusted_code_delivery.py",
+        )
+        for path in required:
+            with self.subTest(path=path):
+                self.assertIn(f'"{path}"', pull_request_paths)
+                self.assertIn(f'"{path}"', push_paths)
+
 if __name__ == "__main__":
     unittest.main()
