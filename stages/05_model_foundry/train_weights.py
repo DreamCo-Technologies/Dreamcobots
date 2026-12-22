@@ -330,7 +330,7 @@ def load_recipe(path: Path, training_target_kind: str | None = None, training_ta
             raise PermissionError("recipe BPE tokenizer must use the exact vocabulary and train-split-only merge contract")
         if not recipe.get("model_id") or recipe.get("run_name") != recipe.get("model_id") or not recipe.get("model_version"):
             raise ValueError("recipe requires a canonical model ID, matching run_name, and version")
-        if (contract.get("full_parameter_target") != 45_038_208
+        if (contract.get("full_parameter_target") != expected_formula_count
                 or contract.get("parameter_tolerance_fraction") != 0
                 or contract.get("independent_initialization") is not True
                 or contract.get("shared_trainable_weights") is not False
@@ -347,19 +347,24 @@ def load_recipe(path: Path, training_target_kind: str | None = None, training_ta
                 or packing.get("holdout_split") != "holdout" or packing.get("cross_division_mixing") is not False):
             raise ValueError("recipe must keep target data splits isolated")
         if is_v3:
-            conflict = architecture.get("parameter_count_conflict") or {}
-            if (architecture.get("canonical") is not True
-                    or architecture.get("architecture_resolution_status") != "OWNER_DECISION_REQUIRED"
-                    or architecture.get("training_execution_allowed") is not False
-                    or conflict.get("registered_target") != 45_038_208
-                    or conflict.get("canonical_topology_formula_count") != 54_342_144
-                    or conflict.get("absolute_difference") != 9_303_936
-                    or conflict.get("status") != "OWNER_DECISION_REQUIRED_TRAINING_BLOCKED"
-                    or contract.get("canonical_formula_parameter_count") != 54_342_144
-                    or contract.get("parameter_count_conflict") != 9_303_936
-                    or contract.get("architecture_resolution_status") != "OWNER_DECISION_REQUIRED"
-                    or contract.get("training_execution_allowed") is not False):
-                raise PermissionError("120-target recipe must preserve the canonical topology/parameter-target conflict and block training")
+            expected_resolution = (
+                "OWNER_APPROVED" if is_masterbot
+                else "DOMAIN_ARCHITECTURE_NOT_APPROVED"
+            )
+            if (
+                architecture.get("canonical") is not is_masterbot
+                or architecture.get("architecture_resolution_status") != expected_resolution
+                or architecture.get("training_execution_allowed") is not False
+                or contract.get("full_parameter_target") != expected_formula_count
+                or contract.get("canonical_formula_parameter_count") != expected_formula_count
+                or contract.get("parameter_count_conflict") != 0
+                or contract.get("architecture_resolution_status") != expected_resolution
+                or contract.get("training_execution_allowed") is not False
+            ):
+                raise PermissionError(
+                    "120-target recipe must preserve its per-class architecture decision "
+                    "and keep optimizer execution blocked"
+                )
             validate_120_target_recipe(recipe)
         else:
             if (recipe.get("canonical_masterbot") is not False
