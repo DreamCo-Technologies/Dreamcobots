@@ -278,3 +278,16 @@ The refreshed open-PR inventory surfaced overlapping repairs that must be reconc
 - Do not merge #20121 or #20125 wholesale alongside #20133. Compare unique files and tests, retain only non-duplicate changes, and re-run checks on the final exact head. If #20133 becomes green, close or mark the duplicate PRs superseded only after their unique changes are accounted for and reviewed.
 
 This consolidation rule prevents multiple PRs from independently editing the same canonical parser, formatter, catalog, or CI behavior.
+
+
+## Redacted secret-scan triage — PR #20114 exact head
+
+The Release Supply Chain Evidence artifact for PR #20114 head `57096c883e4506fa964952224eb73399a87165c9` reports **51 current-tree detections across 47 redacted occurrence groups**: 49 `generic-api-key`, one `private-key`, and one `aws-access-token`. The artifact deliberately redacts all secret and match values; none are reproduced here.
+
+- Reviewed contexts show several groups are non-credential metadata: 64-character SHA-256 file/content digests in generated manifests and evidence indexes; commit SHAs and artifact metadata; and `requested_division_key` domain identifiers in the Google Bootcamp registry.
+- The private-key and AWS-token rule hits occur in test files that appear to construct synthetic negative-test fixtures. They should be rewritten as runtime-assembled dummy fixtures where possible, then re-scanned.
+- Other generic-rule hits occur in generated technology-radar/search/fleet/prospectus data and bot seed descriptions. These remain **manual-review-required** until each exact fingerprint is tied to a documented non-secret field or replaced at the generator/source.
+- The current artifact marks all 47 groups `manual_review_required`; no finding is being auto-classified as false positive. Do not add broad path exclusions, disable the generic-api-key rule, or expose the redacted values to make the gate pass.
+- If any finding is confirmed to be a real credential, treat it as exposed: revoke/rotate it, remove it from current files and reachable history as appropriate, then rerun both current-tree and history scans.
+
+**Status:** P0 security review remains open. The 51-count is evidence from #20114's exact head, not a statement that all current-main files or secrets have been verified.
