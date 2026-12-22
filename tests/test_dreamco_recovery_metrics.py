@@ -123,6 +123,7 @@ class RecoveryCheckStateTests(unittest.TestCase):
             },
         )
         self.assertEqual(summary["total_independent_targets"], 2)
+        self.assertEqual(summary["specified_not_trained"], 2)
         self.assertEqual(summary["masterbot_parameter_targets"], {"54342144": 1})
         self.assertEqual(summary["domain_parameter_targets"], {"45038208": 1})
         self.assertEqual(summary["planned_artifact_roots_not_created"], 2)
