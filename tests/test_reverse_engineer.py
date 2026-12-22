@@ -53,8 +53,7 @@ def test_openapi_yaml_rejects_unsafe_tags_and_non_openapi_documents():
     with pytest.raises(ValueError, match="Invalid or unsafe OpenAPI YAML"):
         parse_openapi_yaml(unsafe)
     with pytest.raises(ValueError, match="Not an OpenAPI JSON document"):
-        parse_openapi_yaml("title: not an OpenAPI document
-")
+        parse_openapi_yaml("title: not an OpenAPI document\\n")
 
 def test_data_metadata_only():
     c=parse_csv("id,name\n1,Alice\n2,Bob\n"); assert "Alice" not in json.dumps(c["facts"]); assert c["facts"]["columns"][0]["name"]=="id"
