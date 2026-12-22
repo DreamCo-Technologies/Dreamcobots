@@ -89,7 +89,7 @@ def reconcile(manifest: dict[str, Any], actual: dict[str, dict[str, Any]],
         case_matches = [
             path for path in actual if path.casefold() == old_path.casefold()
         ]
-        if len(case_matches) != 1 or case_matches[0] in old_by_path:
+        if len(case_matches) != 1:
             continue
         new_path = case_matches[0]
         migrated = dict(old_by_path.pop(old_path))
@@ -99,7 +99,21 @@ def reconcile(manifest: dict[str, Any], actual: dict[str, dict[str, Any]],
             "to": new_path,
             "kind": "case_only_path_rename",
         }
-        old_by_path[new_path] = migrated
+        if new_path in old_by_path:
+            current = dict(old_by_path[new_path])
+            migrations = list(current.get("path_migrations", []))
+            migrations.append(
+                {
+                    "from": old_path,
+                    "to": new_path,
+                    "kind": "case_only_path_rename",
+                    "prior_record": migrated,
+                }
+            )
+            current["path_migrations"] = migrations
+            old_by_path[new_path] = current
+        else:
+            old_by_path[new_path] = migrated
 
     unresolved = sorted(set(old_by_path) - set(actual))
     if unresolved:
