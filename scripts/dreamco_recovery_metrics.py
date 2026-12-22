@@ -367,7 +367,13 @@ def main() -> int:
         encoding="utf-8",
     )
     print(json.dumps(report["summary"], sort_keys=True))
-    return 0 if report["summary"]["coverage_errors"] == 0 else 1
+    if report["summary"]["coverage_errors"]:
+        print(
+            "Inventory completed with partial coverage; unknown values and "
+            "coverage errors are recorded in the report.",
+            file=sys.stderr,
+        )
+    return 0 if report["summary"]["repository_count"] > 0 else 1
 
 
 if __name__ == "__main__":
