@@ -16,7 +16,7 @@ class BuddyComplaintRepairWorkflowTests(unittest.TestCase):
         self.assertNotIn("\n  issue_comment:", source)
         self.assertIn("environment:", source)
         self.assertIn("buddy-complaint-repair-approval", source)
-        self.assertIn("environment:\\n      name: ${{", source)
+        self.assertIn("environment:\n      name: ${{", source)
         self.assertIn("&& 'buddy-complaint-repair-approval' || 'buddy-ci-safe-repair'", source)
         self.assertIn("vars.BUDDY_COMPLAINT_REPAIR_ENABLED == 'true'", source)
         self.assertIn("buddy-safe-repair-approved", source)
