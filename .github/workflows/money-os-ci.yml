@@ -51,6 +51,7 @@ jobs:
           cache-dependency-path: money_os/backend/package.json
       - run: npm install --ignore-scripts
       - run: node --check src/server.js
+      - run: node --check src/opportunity-engine.js
       - run: node --check src/runner.js
       - run: node --check src/opportunity-bridge.js
       - run: node --check src/payment-reconciliation.js
@@ -77,4 +78,5 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci --ignore-scripts
       - run: npm run check
+      - run: node --import tsx --test tests/money-os-proxy.test.ts
       - run: npm run test:sales-processing
