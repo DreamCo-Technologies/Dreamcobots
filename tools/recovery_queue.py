@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build a deterministic repair queue from the read-only GitHub inventory."""
 from __future__ import annotations
 
