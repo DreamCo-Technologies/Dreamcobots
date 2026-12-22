@@ -19,7 +19,8 @@ from tools.verify_45m_checkpoints import safetensors_parameter_count
 
 ROOT = Path(__file__).resolve().parents[1]
 FLEET = ROOT / "config" / "model-fleet-120-registry.json"
-TARGET_PARAMETERS = 45_038_208
+MASTERBOT_PARAMETERS = 54_342_144
+DOMAIN_PARAMETERS = 45_038_208
 
 
 def sha256(path: Path) -> str:
@@ -47,29 +48,36 @@ def verify_one(model: dict[str, Any], scope: str) -> dict[str, Any]:
         if not artifact.is_file() or artifact.stat().st_size == 0:
             raise ValueError(f"required artifact missing: {artifact.relative_to(ROOT)}")
 
+    expected_parameters = (
+        MASTERBOT_PARAMETERS if scope == "masterbot" else DOMAIN_PARAMETERS
+    )
+    expected_vocab = 32000 if scope == "masterbot" else 512
+    expected_merges = 31732 if scope == "masterbot" else 244
     parameter_count = safetensors_parameter_count(weights)
-    if parameter_count != TARGET_PARAMETERS:
-        raise ValueError(f"measured parameter count {parameter_count} != {TARGET_PARAMETERS}")
+    if parameter_count != expected_parameters:
+        raise ValueError(
+            f"measured parameter count {parameter_count} != {expected_parameters}"
+        )
 
     tokenizer_data = json.loads(tokenizer.read_text(encoding="utf-8"))
     schema = tokenizer_data.get("schema")
-    if schema == "dreamco.local_byte_tokenizer.v2":
+    if schema == "dreamco.local_byte_tokenizer.v2" and scope == "domain":
         valid_tokenizer = (
-            tokenizer_data.get("vocab_size") == 512
+            tokenizer_data.get("vocab_size") == expected_vocab
             and tokenizer_data.get("byte_offset") == 12
             and len(tokenizer_data.get("special_tokens", {})) == 12
-            and len(tokenizer_data.get("reserved_tokens", {})) == 244
+            and len(tokenizer_data.get("reserved_tokens", {})) == expected_merges
         )
     elif schema == "dreamco.local_byte_tokenizer.v3":
         learned = tokenizer_data.get("learned_tokens", {})
         learned_ids = set(learned.values()) if isinstance(learned, dict) else set()
         valid_tokenizer = (
-            tokenizer_data.get("vocab_size") == 512
+            tokenizer_data.get("vocab_size") == expected_vocab
             and tokenizer_data.get("byte_offset") == 12
             and len(tokenizer_data.get("special_tokens", {})) == 12
-            and len(tokenizer_data.get("merges", [])) == 244
-            and len(learned) == 244
-            and learned_ids == set(range(268, 512))
+            and len(tokenizer_data.get("merges", [])) == expected_merges
+            and len(learned) == expected_merges
+            and learned_ids == set(range(268, expected_vocab))
             and tokenizer_data.get("tokenizer_learned_from_corpus") is True
             and tokenizer_data.get("byte_fallback") is True
         )
@@ -84,14 +92,17 @@ def verify_one(model: dict[str, Any], scope: str) -> dict[str, Any]:
             sys.path.insert(0, native_path)
         from local_byte_tokenizer import LocalByteTokenizer
         loaded_tokenizer = LocalByteTokenizer.from_pretrained(tokenizer.parent)
-        if len(loaded_tokenizer) != 512 or len(loaded_tokenizer.merges) != 244:
+        if (
+            len(loaded_tokenizer) != expected_vocab
+            or len(loaded_tokenizer.merges) != expected_merges
+        ):
             raise ValueError("native byte-BPE tokenizer merge sequence failed runtime validation")
 
     evidence = json.loads(receipt.read_text(encoding="utf-8"))
     if not isinstance(evidence, dict) or evidence.get("model_id") != model_id:
         raise ValueError("training receipt model_id does not match this registry identity")
-    if evidence.get("parameter_count") != TARGET_PARAMETERS:
-        raise ValueError("training receipt parameter_count does not match the canonical target")
+    if evidence.get("parameter_count") != expected_parameters:
+        raise ValueError("training receipt parameter_count does not match the target class")
     steps = evidence.get("steps_completed")
     if type(steps) is not int or steps < 100:
         raise ValueError("steps_completed must be an integer >= 100")
