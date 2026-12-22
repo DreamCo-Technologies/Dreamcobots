@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Read-only GitHub recovery inventory for Buddy and the DreamCo Command Center."""
 
 from __future__ import annotations
@@ -11,7 +10,7 @@ import sys
 import urllib.error
 import urllib.request
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 REPOSITORIES = (
@@ -433,7 +432,7 @@ def collect(api: GitHub) -> dict:
 
     return {
         "schema": "dreamco.buddy.repository_recovery.v1",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "source": "GitHub REST API",
         "mode": "read_only_inventory",
         "repositories": repositories,
