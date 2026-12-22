@@ -29,6 +29,19 @@ class BranchAuditTests(unittest.TestCase):
         self.assertEqual(state["branch_names"], ["feature/a"])
         self.assertEqual(state["branch_heads"], {"feature/a": "b" * 40})
 
+
+    def test_initial_state_rejects_duplicate_branch_names(self):
+        with self.assertRaisesRegex(ValueError, "duplicate branch name"):
+            branch_audit.initial_state(
+                "owner/repo",
+                "a" * 40,
+                [
+                    {"name": "feature/a", "commit": {"sha": "b" * 40}},
+                    {"name": "feature/a", "commit": {"sha": "c" * 40}},
+                ],
+                "main",
+            )
+
     def test_initial_state_rejects_branch_without_exact_head_sha(self):
         with self.assertRaises(ValueError):
             branch_audit.initial_state(
