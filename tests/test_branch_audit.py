@@ -4,7 +4,7 @@ from tools import branch_audit
 
 class BranchAuditTests(unittest.TestCase):
     def test_batch_progress_and_statuses(self):
-        state={"branch_names":["a","b"],"results":{}}
+        state={"branch_names":["a","b"],"branch_heads":{"a":"a"*40,"b":"b"*40},"default_branch_sha":"c"*40,"results":{}}
         responses=[
             ({"ahead_by":0,"behind_by":600,"head_commit":{"sha":"aaa"},"merge_base_commit":{"sha":"base"}},{}),
             ({"ahead_by":3,"behind_by":7,"head_commit":{"sha":"bbb"}},{}),
@@ -17,8 +17,54 @@ class BranchAuditTests(unittest.TestCase):
         self.assertEqual(out["pending_count"],0)
 
 
+
+    def test_initial_state_pins_exact_heads_and_excludes_default_branch(self):
+        branches = [
+            {"name": "main", "commit": {"sha": "a" * 40}},
+            {"name": "feature/a", "commit": {"sha": "b" * 40}},
+        ]
+        state = branch_audit.initial_state("owner/repo", "c" * 40, branches, "main")
+        self.assertEqual(state["schema_version"], "1.1")
+        self.assertEqual(state["default_branch_sha"], "c" * 40)
+        self.assertEqual(state["branch_names"], ["feature/a"])
+        self.assertEqual(state["branch_heads"], {"feature/a": "b" * 40})
+
+    def test_initial_state_rejects_branch_without_exact_head_sha(self):
+        with self.assertRaises(ValueError):
+            branch_audit.initial_state(
+                "owner/repo",
+                "c" * 40,
+                [{"name": "feature/a", "commit": {"sha": "short"}}],
+                "main",
+            )
+
+    def test_compare_uses_pinned_base_and_branch_shas(self):
+        state = {
+            "branch_names": ["feature/a"],
+            "branch_heads": {"feature/a": "b" * 40},
+            "default_branch_sha": "c" * 40,
+            "results": {},
+        }
+        with patch.object(
+            branch_audit,
+            "request",
+            return_value=(
+                {
+                    "ahead_by": 0,
+                    "behind_by": 10,
+                    "base_commit": {"sha": "c" * 40},
+                    "head_commit": {"sha": "b" * 40},
+                    "merge_base_commit": {"sha": "d" * 40},
+                },
+                {},
+            ),
+        ) as mocked:
+            out = branch_audit.run_batch("owner/repo", "token", state, 1, api="https://api.test")
+        self.assertIn("c" * 40 + "..." + "b" * 40, mocked.call_args.args[0])
+        self.assertEqual(out["results"]["feature/a"]["head_sha"], "b" * 40)
+
     def test_rate_limit_pauses_batch_without_marking_unseen_branches_failed(self):
-        state={"branch_names":["a","b","c"],"results":{}}
+        state={"branch_names":["a","b","c"],"branch_heads":{"a":"a"*40,"b":"b"*40,"c":"c"*40},"default_branch_sha":"d"*40,"results":{}}
         error=branch_audit.GitHubRateLimitError("rate limited",retry_after="60",reset_at="12345")
         with patch.object(branch_audit,"request",side_effect=error):
             out=branch_audit.run_batch("x/y","token",state,3,api="https://api.test")
@@ -29,7 +75,7 @@ class BranchAuditTests(unittest.TestCase):
         self.assertEqual(out["results"],{})
 
     def test_errors_remain_pending_and_never_complete(self):
-        state={"branch_names":["a"],"results":{}}
+        state={"branch_names":["a"],"branch_heads":{"a":"a"*40},"default_branch_sha":"b"*40,"results":{}}
         with patch.object(branch_audit,"request",side_effect=RuntimeError("rate limited")):
             out=branch_audit.run_batch("x/y","token",state,1,api="https://api.test")
         self.assertFalse(out["completed_full_cycle"])
