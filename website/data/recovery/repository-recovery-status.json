@@ -83,5 +83,20 @@
     "connection_evidence_records": 0,
     "runtime_verified_connections": 0,
     "sandbox_verified_connections": 0
+  },
+  "business_evidence": {
+    "profiles_routed": 1051,
+    "referenced_resource_hosts": 1188,
+    "verified_live_resource_hosts": 0,
+    "model_benchmark_targets": 500,
+    "production_ready_divisions": 0,
+    "revenue_readiness_bot_count": 1051,
+    "revenue_state_counts": {
+      "tests_in_progress": 1051
+    },
+    "live_enabled_revenue_bots": 0,
+    "event_runtime_evidence_records": null,
+    "event_runtime_status": "not_verified_in_repository_inventory",
+    "truth_rule": "Catalog profiles, resource references, and benchmark targets are not live revenue, verified provider connections, or completed benchmarks."
   }
 }
