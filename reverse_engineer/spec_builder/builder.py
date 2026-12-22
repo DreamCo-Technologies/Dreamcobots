@@ -120,6 +120,3 @@ def build_blueprint(parsed, system_name, purpose=""):
             "owner_review_required": True,
         },
     }
-
-
-# buddy-format-scope: included in the shared reverse-engineering formatter repair.
