@@ -32,7 +32,7 @@ export const communicationTwinSettingsSchema = z.object({
     voiceCueConsent: false,
     retainBehaviorHistory: false,
   }),
-  channelProfiles: z.record(communicationChannelSchema, communicationProfileSchema).default(() => ({})),
+  channelProfiles: z.record(communicationChannelSchema, communicationProfileSchema).default({}),
 }).strict().superRefine((settings, ctx) => {
   const ids = settings.contacts.map((contact) => contact.contactId);
   if (new Set(ids).size !== ids.length) {
