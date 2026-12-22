@@ -4,8 +4,8 @@ These parsers perform no network requests. Callers must fetch feeds only through
 an authorized source connector and retain the original feed URL as provenance.
 """
 from __future__ import annotations
-import hashlib, json, re
-from datetime import datetime, timezone
+import hashlib, re
+from datetime import UTC, datetime
 from typing import Any
 from .catalog import Opportunity, normalize_opportunity
 
@@ -33,7 +33,7 @@ def _ics_datetime(value: str) -> str:
     value=value.strip()
     if not re.fullmatch(r"\d{8}T\d{6}Z",value):
         raise ValueError("iCalendar event timestamps must be UTC with a trailing Z")
-    parsed=datetime.strptime(value,"%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
+    parsed=datetime.strptime(value,"%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)
     return parsed.isoformat()
 
 def parse_ics_calendar(content: str | bytes, *, source_name: str, source_url: str,
@@ -84,10 +84,10 @@ def parse_json_opportunity_feed(payload: dict[str, Any], *, source_name: str,
                                 state_code: str = "") -> list[Opportunity]:
     """Map a documented/authorized JSON feed into the canonical opportunity model."""
     if not isinstance(payload,dict):
-        raise ValueError("JSON feed must be an object")
+        raise TypeError("JSON feed must be an object")
     items=payload.get("items")
     if not isinstance(items,list):
-        raise ValueError("JSON feed must contain an items list")
+        raise TypeError("JSON feed must contain an items list")
     output=[]
     for index,item in enumerate(items):
         if not isinstance(item,dict):
