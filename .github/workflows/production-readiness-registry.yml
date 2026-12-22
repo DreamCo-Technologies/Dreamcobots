@@ -71,6 +71,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SOURCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           BATCH_SIZE: "400"
           MAX_BATCHES: "8"
         run: |
