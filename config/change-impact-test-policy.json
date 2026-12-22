@@ -1057,6 +1057,16 @@
         "tests/test_issue_lifecycle.py"
       ],
       "reason": "Continuous repair remains artifact-only and avoids workflow-completion fanout."
+    },
+    {
+      "sources": [
+        "reverse_engineer/parsers/api.py"
+      ],
+      "tests": [
+        "tests/test_reverse_engineer.py",
+        "tests/test_reverse_engineer_parsers_api.py"
+      ],
+      "reason": "Reverse-engineering API parser input-shape validation and OpenAPI/HAR regression coverage."
     }
   ],
   "evidence_rules": {
