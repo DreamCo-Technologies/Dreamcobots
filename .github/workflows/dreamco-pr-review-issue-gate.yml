@@ -64,6 +64,7 @@ jobs:
           exit 0
 
       - name: Update PR audit comment and deduplicated remediation issue
+        id: report_sync
         if: github.event.pull_request.head.repo.full_name == github.repository
         continue-on-error: true
         env:
@@ -118,6 +119,8 @@ jobs:
 
       - name: Summarize PR audit result
         if: always() && steps.audit.outcome == 'success'
+        env:
+          REPORT_SYNC_OUTCOME: ${{ steps.report_sync.outcome }}
         run: |
           python - <<'PY'
           import json, os
@@ -131,6 +134,11 @@ jobs:
               f"- MR issues: **{len(report['mr_issues_queue'])}**",
               f"- Report SHA-256: {report['review_sha256']}",
           ]
+          if os.environ.get("REPORT_SYNC_OUTCOME") == "failure":
+              summary.extend([
+                  "",
+                  "Warning: PR comment/issue synchronization failed. The audit result above remains authoritative, but the visible PR comment or remediation issue may be stale.",
+              ])
           Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text("\n".join(summary) + "\n")
           PY
 
