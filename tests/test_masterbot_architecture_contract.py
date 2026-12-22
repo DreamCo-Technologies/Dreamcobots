@@ -46,8 +46,14 @@ CANONICAL_FORMULA_COUNT = 54_342_144
 
 class MasterbotArchitectureContractTests(unittest.TestCase):
     def test_noncanonical_45m_fixture_matches_its_declared_formula_only(self):
-        self.assertEqual(count_parameters(NONCANONICAL_45M_TEST_FIXTURE), LEGACY_FIXTURE_PARAMETER_COUNT)
-        self.assertNotEqual(LEGACY_FIXTURE_PARAMETER_COUNT, REGISTERED_PARAMETER_TARGET)
+        self.assertEqual(
+            count_parameters(NONCANONICAL_45M_TEST_FIXTURE),
+            LEGACY_FIXTURE_PARAMETER_COUNT,
+        )
+        self.assertNotEqual(
+            LEGACY_FIXTURE_PARAMETER_COUNT,
+            REGISTERED_PARAMETER_TARGET,
+        )
 
     def test_canonical_masterbot_topology_matches_owner_approved_target(self):
         self.assertEqual(CANONICAL_MASTERBOT["vocab_size"], 32000)
@@ -55,18 +61,31 @@ class MasterbotArchitectureContractTests(unittest.TestCase):
         self.assertEqual(CANONICAL_MASTERBOT["layers"], 12)
         self.assertEqual(CANONICAL_MASTERBOT["attention_heads"], 8)
         self.assertEqual(CANONICAL_MASTERBOT["intermediate_size"], 1376)
-        self.assertEqual(count_parameters(CANONICAL_MASTERBOT), CANONICAL_FORMULA_COUNT)
+        self.assertEqual(
+            count_parameters(CANONICAL_MASTERBOT),
+            CANONICAL_FORMULA_COUNT,
+        )
         self.assertEqual(CANONICAL_FORMULA_COUNT, REGISTERED_PARAMETER_TARGET)
 
     def test_checked_in_owner_approval_is_explicit_and_training_remains_blocked(self):
         report = inspect_decision()
         decision = report["decision"]
-        self.assertEqual(decision["status"], "OWNER_APPROVED_CANONICAL_MASTERBOT_ARCHITECTURE")
+        self.assertEqual(
+            decision["status"],
+            "OWNER_APPROVED_CANONICAL_MASTERBOT_ARCHITECTURE",
+        )
         self.assertFalse(decision["training_execution_allowed"])
-        self.assertEqual(decision["parameter_count_target_currently_registered"], REGISTERED_PARAMETER_TARGET)
+        self.assertEqual(
+            decision["parameter_count_target_currently_registered"],
+            REGISTERED_PARAMETER_TARGET,
+        )
         self.assertEqual(decision["resolution"]["status"], "OWNER_APPROVED")
-        self.assertEqual(decision["resolution"]["derived_parameter_count"], REGISTERED_PARAMETER_TARGET)
+        self.assertEqual(
+            decision["resolution"]["derived_parameter_count"],
+            REGISTERED_PARAMETER_TARGET,
+        )
         self.assertFalse(decision["resolution"]["training_authorized"])
+
         alternatives = {row["id"]: row for row in decision["alternatives"]}
         self.assertEqual(
             alternatives["APR-020"]["status"],
@@ -77,11 +96,17 @@ class MasterbotArchitectureContractTests(unittest.TestCase):
             "OWNER_APPROVED_CANONICAL_MASTERBOT_ARCHITECTURE",
         )
         self.assertEqual(
-            count_parameters(alternatives["LATER_PROJECT_REQUIREMENT"]["architecture"]),
+            count_parameters(
+                alternatives["LATER_PROJECT_REQUIREMENT"]["architecture"]
+            ),
             CANONICAL_FORMULA_COUNT,
         )
+
         evidence = decision["runtime_parameter_count_evidence"]
-        self.assertEqual(evidence["status"], "NOT_MEASURED_NO_VERIFIED_MODEL_INSTANCE")
+        self.assertEqual(
+            evidence["status"],
+            "NOT_MEASURED_NO_VERIFIED_MODEL_INSTANCE",
+        )
         self.assertIsNone(evidence["measured_parameter_count"])
         with self.assertRaisesRegex(PermissionError, "optimizer execution is blocked"):
             require_resolved_architecture()
@@ -114,7 +139,10 @@ class MasterbotArchitectureContractTests(unittest.TestCase):
             path.write_text(json.dumps(decision), encoding="utf-8")
             result = require_resolved_architecture(path)
             self.assertEqual(result["parameter_count"], CANONICAL_FORMULA_COUNT)
-            decision["resolution"]["parameter_count_target"] = LEGACY_FIXTURE_PARAMETER_COUNT
+
+            decision["resolution"]["parameter_count_target"] = (
+                LEGACY_FIXTURE_PARAMETER_COUNT
+            )
             path.write_text(json.dumps(decision), encoding="utf-8")
             with self.assertRaisesRegex(PermissionError, "must equal"):
                 require_resolved_architecture(path)
