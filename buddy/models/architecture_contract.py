@@ -29,7 +29,9 @@ def count_parameters(architecture: dict[str, Any]) -> int:
     hidden = values["hidden_size"]
     heads = values["attention_heads"]
     if hidden % heads or (hidden // heads) % 2:
-        raise ValueError("hidden_size / attention_heads must be an even RoPE head dimension")
+        raise ValueError(
+            "hidden_size / attention_heads must be an even RoPE head dimension"
+        )
     if architecture.get("key_value_heads") != heads:
         raise ValueError(
             "parameter formula requires full multi-head attention with "
@@ -41,18 +43,24 @@ def count_parameters(architecture: dict[str, Any]) -> int:
         architecture.get("attention_bias") is not False
         or architecture.get("mlp_bias") is not False
     ):
-        raise ValueError("parameter formula requires bias-free attention and MLP projections")
+        raise ValueError(
+            "parameter formula requires bias-free attention and MLP projections"
+        )
     if (
         architecture.get("normalization") != "rmsnorm"
         or architecture.get("final_norm") is not True
     ):
-        raise ValueError("parameter formula requires RMSNorm and a final normalization layer")
+        raise ValueError(
+            "parameter formula requires RMSNorm and a final normalization layer"
+        )
     if architecture.get("hidden_activation") != "silu":
         raise ValueError(
             "parameter formula requires the three-projection SiLU/SwiGLU feed-forward block"
         )
     if architecture.get("positional_embedding") != "rotary_parameter_free":
-        raise ValueError("parameter formula requires parameter-free rotary positional encoding")
+        raise ValueError(
+            "parameter formula requires parameter-free rotary positional encoding"
+        )
 
     return (
         values["vocab_size"] * hidden
@@ -73,7 +81,9 @@ def inspect_decision(path: Path = DEFAULT_DECISION) -> dict[str, Any]:
 
     alternatives = decision.get("alternatives")
     if not isinstance(alternatives, list) or len(alternatives) < 2:
-        raise ValueError("architecture decision must retain both conflicting alternatives")
+        raise ValueError(
+            "architecture decision must retain both conflicting alternatives"
+        )
 
     evaluated = []
     for item in alternatives:
@@ -82,9 +92,7 @@ def inspect_decision(path: Path = DEFAULT_DECISION) -> dict[str, Any]:
             raise ValueError(
                 f"declared derived parameter count is wrong for {item.get('id')}"
             )
-        evaluated.append(
-            {"id": item.get("id"), "derived_parameter_count": measured}
-        )
+        evaluated.append({"id": item.get("id"), "derived_parameter_count": measured})
     return {"decision": decision, "evaluated_alternatives": evaluated}
 
 
