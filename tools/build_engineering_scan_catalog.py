@@ -17,6 +17,7 @@ RUN_CONFIG_PATH = Path("config/run-everything-now.json")
 RUNNER_PATH = Path("tools/run_everything_now.py")
 OUTPUT_PATH = Path("config/generated/engineering-scan-catalog-latest.json")
 REPORT_PATH = Path("reports/ENGINEERING_SCAN_CATALOG.md")
+PUBLIC_OUTPUT_PATH = Path("website/data/engineering-scan-catalog.json")
 ID_RE = re.compile(r"^[a-z][a-z0-9_]{2,79}$")
 
 
@@ -222,6 +223,12 @@ def write_outputs(root: Path, result: dict[str, Any]) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     report.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    public_output = root / PUBLIC_OUTPUT_PATH
+    public_output.parent.mkdir(parents=True, exist_ok=True)
+    public_output.write_text(
+        json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
 
     lines = [
         "# Engineering Scan Catalog",
