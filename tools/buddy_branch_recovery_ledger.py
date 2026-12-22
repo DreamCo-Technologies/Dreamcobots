@@ -4,14 +4,18 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
+import re
 from pathlib import Path
 from typing import Any
 
 def build_history_entry(snapshot: dict[str, Any], run_id: str, snapshot_bytes: bytes) -> dict[str, Any]:
     if snapshot.get("schema") != "dreamco.buddy.branch_recovery_inventory.v1":
         raise ValueError("unsupported branch inventory schema")
-    if not isinstance(snapshot.get("main_sha"), str) or len(snapshot["main_sha"]) != 40:
-        raise ValueError("snapshot must include an exact main commit SHA")
+    if not isinstance(snapshot.get("main_sha"), str) or not re.fullmatch(r"[0-9a-f]{40}", snapshot["main_sha"]):
+        raise ValueError("snapshot must include an exact 40-character hexadecimal main commit SHA")
+    if not isinstance(run_id, str) or not run_id.strip():
+        raise ValueError("run_id must be a non-empty string")
     return {
         "run_id": str(run_id),
         "generated_at": snapshot.get("generated_at"),
@@ -31,6 +35,8 @@ def update_ledger(snapshot_path: Path, ledger_dir: Path, run_id: str) -> dict[st
     raw = snapshot_path.read_bytes()
     snapshot = json.loads(raw)
     entry = build_history_entry(snapshot, run_id, raw)
+    if ledger_dir.is_symlink():
+        raise ValueError("refusing symlink ledger directory")
     ledger_dir.mkdir(parents=True, exist_ok=True)
     history_path = ledger_dir / "history.jsonl"
     entries = []
@@ -41,13 +47,18 @@ def update_ledger(snapshot_path: Path, ledger_dir: Path, run_id: str) -> dict[st
     entries = [row for row in entries if row.get("run_id") != str(run_id)]
     entries.append(entry)
     entries = entries[-3650:]
-    (ledger_dir / "latest.json").write_text(
-        json.dumps(snapshot, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
-    history_path.write_text(
-        "".join(json.dumps(row, sort_keys=True) + "\n" for row in entries),
-        encoding="utf-8",
-    )
+    outputs = {
+        ledger_dir / "latest.json": json.dumps(snapshot, indent=2, sort_keys=True) + "\n",
+        history_path: "".join(json.dumps(row, sort_keys=True) + "\n" for row in entries),
+    }
+    for target, content in outputs.items():
+        if target.is_symlink():
+            raise ValueError(f"refusing symlink ledger file: {target.name}")
+        temporary = target.with_name(target.name + ".tmp")
+        if temporary.is_symlink():
+            raise ValueError(f"refusing symlink temporary ledger file: {temporary.name}")
+        temporary.write_text(content, encoding="utf-8")
+        os.replace(temporary, target)
     index = {
         "schema": "dreamco.buddy.branch_recovery_ledger_index.v1",
         "snapshot_count": len(entries),
@@ -55,9 +66,14 @@ def update_ledger(snapshot_path: Path, ledger_dir: Path, run_id: str) -> dict[st
         "latest_main_sha": entry["main_sha"],
         "latest_snapshot_sha256": entry["snapshot_sha256"],
     }
-    (ledger_dir / "index.json").write_text(
-        json.dumps(index, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    index_path = ledger_dir / "index.json"
+    if index_path.is_symlink():
+        raise ValueError("refusing symlink ledger index")
+    index_tmp = index_path.with_name(index_path.name + ".tmp")
+    if index_tmp.is_symlink():
+        raise ValueError("refusing symlink temporary ledger index")
+    index_tmp.write_text(json.dumps(index, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    os.replace(index_tmp, index_path)
     return index
 
 def main() -> int:
