@@ -22,7 +22,7 @@ def valid_job():
         "model_license_evidence": "review-1",
         "training_method": "full_weight_sft",
         "training_config": {
-            "target_parameter_count": 45038208,
+            "target_parameter_count": 54342144,
             "train_all_parameters": True,
             "adapter_only": False,
         },
@@ -31,8 +31,8 @@ def valid_job():
             "model_version": "0.1.0",
             "division_slug": "dreamfinance",
             "artifact_root": "artifacts/division-models/dreamfinance",
-            "database_schema": "dreamco_division_001",
-            "target_parameter_count": 45038208,
+            "database_schema": "dreamco_masterbot_001",
+            "target_parameter_count": 54342144,
             "trainable_weight_scope": "all_model_parameters",
             "adapter_only_qualifies": False,
         },
@@ -66,13 +66,13 @@ class TransformersRunnerContractTests(unittest.TestCase):
     def test_wrong_parameter_count_is_rejected_before_dataset_access(self):
         job = valid_job()
         job["division_model"]["target_parameter_count"] = 25000000
-        with self.assertRaisesRegex(TrainingExecutionError, "independent 45M full-weight"):
+        with self.assertRaisesRegex(TrainingExecutionError, "independent 54M full-weight"):
             validate_job(job, "compute-approval-1")
 
     def test_frozen_or_adapter_only_configuration_is_rejected(self):
         job = valid_job()
         job["training_config"]["train_all_parameters"] = False
-        with self.assertRaisesRegex(TrainingExecutionError, "45,038,208-parameter"):
+        with self.assertRaisesRegex(TrainingExecutionError, "54,342,144-parameter"):
             validate_job(job, "compute-approval-1")
 
 
