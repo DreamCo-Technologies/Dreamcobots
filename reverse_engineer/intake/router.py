@@ -37,7 +37,11 @@ def detect_artifact(filename, content):
             return "json"
         if isinstance(value, dict) and ("openapi" in value or "swagger" in value):
             return "openapi_json"
-        if isinstance(value, dict) and "log" in value and "entries" in value:
+        if (
+            isinstance(value, dict)
+            and isinstance(value.get("log"), dict)
+            and isinstance(value["log"].get("entries"), list)
+        ):
             return "har"
         return "json"
     if suffix in EXTENSIONS:
@@ -48,7 +52,11 @@ def detect_artifact(filename, content):
         return "unknown"
     if isinstance(value, dict) and ("openapi" in value or "swagger" in value):
         return "openapi_json"
-    if isinstance(value, dict) and "log" in value and "entries" in value:
+    if (
+        isinstance(value, dict)
+        and isinstance(value.get("log"), dict)
+        and isinstance(value["log"].get("entries"), list)
+    ):
         return "har"
     return "json"
 
