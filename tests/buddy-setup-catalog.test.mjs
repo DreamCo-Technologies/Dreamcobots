@@ -40,11 +40,12 @@ test('guided setup launchers are visible only in Plan mode', () => {
   assert.match(buddySource, /guidedSetupRequired: false/);
   assert.match(buddySource, /interactionMode: mode === 'Plan' \? 'plan' : 'direct_task'/);
   assert.match(buddySource, /planningControlsOptional: true/);
-  assert.match(buddySource, /Direct task started/);
+  assert.match(buddySource, /Task packet prepared/);
+  assert.match(buddySource, /No repository code or external action has executed/);
   assert.match(buddySource, /if \(directTask\)/);
 });
 
-test('freeform requests are captured in a bounded owner task workspace', () => {
+test('freeform requests are captured in a bounded local task workspace', () => {
   assert.match(html, /id="task-dialog"/);
   assert.match(html, /id="task-create-form"/);
   assert.match(buddySource, /const taskStorageKey = 'buddy-current-tasks-v1'/);
