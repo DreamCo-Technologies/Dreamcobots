@@ -1063,6 +1063,15 @@
         "tests/test_reverse_engineer.py"
       ],
       "reason": "Focused tests cover reverse-engineering parsing, clean-room scaffold generation, policy gates, service composition, spec building, and safe AST/bytecode inspection."
+    },
+    {
+      "sources": [
+        "scripts/build_markdown_knowledge_base.py"
+      ],
+      "tests": [
+        "tests/test_markdown_knowledge_base.py"
+      ],
+      "reason": "New Markdown documents receive conservative category, lifecycle, provenance, tags, and fail-closed evidence metadata."
     }
   ],
   "evidence_rules": {
