@@ -40,7 +40,8 @@ test('guided setup launchers are visible only in Plan mode', () => {
   assert.match(buddySource, /guidedSetupRequired: false/);
   assert.match(buddySource, /interactionMode: mode === 'Plan' \? 'plan' : 'direct_task'/);
   assert.match(buddySource, /planningControlsOptional: true/);
-  assert.match(buddySource, /Direct task started/);
+  assert.match(buddySource, /Task packet prepared/);
+  assert.match(buddySource, /No repository code or external action has executed/);
   assert.match(buddySource, /if \(directTask\)/);
 });
 
