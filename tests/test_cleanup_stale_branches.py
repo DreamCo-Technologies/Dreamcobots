@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -164,6 +165,61 @@ class CleanupStaleBranchesTests(unittest.TestCase):
             cleanup_stale_branches.validate_git_inventory(
                 inventory, "DreamCo-Technologies/Dreamcobots", self.audit()
             )
+
+
+    def test_delete_uses_exact_remote_and_atomic_sha_lease(self):
+        remote = subprocess.CompletedProcess(
+            ["git", "remote", "get-url", "origin"],
+            0,
+            stdout="https://github.com/DreamCo-Technologies/Dreamcobots.git\n",
+            stderr="",
+        )
+        pushed = subprocess.CompletedProcess(
+            ["git", "push"],
+            0,
+            stdout="",
+            stderr="",
+        )
+        with patch.object(
+            cleanup_stale_branches.subprocess,
+            "run",
+            side_effect=[remote, pushed],
+        ) as run:
+            cleanup_stale_branches.delete_branch_with_lease(
+                "DreamCo-Technologies/Dreamcobots",
+                "feature/old",
+                "b" * 40,
+                "test-token",
+            )
+        command = run.call_args_list[1].args[0]
+        self.assertIn(
+            "--force-with-lease=refs/heads/feature/old:" + "b" * 40,
+            command,
+        )
+        self.assertIn(":refs/heads/feature/old", command)
+        self.assertNotIn("test-token", " ".join(command))
+        self.assertIn("AUTHORIZATION: basic ", run.call_args_list[1].kwargs["env"]["GIT_CONFIG_VALUE_0"])
+
+    def test_delete_refuses_an_unrelated_origin_remote(self):
+        remote = subprocess.CompletedProcess(
+            ["git", "remote", "get-url", "origin"],
+            0,
+            stdout="https://github.com/other/repository.git\n",
+            stderr="",
+        )
+        with patch.object(
+            cleanup_stale_branches.subprocess,
+            "run",
+            return_value=remote,
+        ) as run:
+            with self.assertRaises(RuntimeError):
+                cleanup_stale_branches.delete_branch_with_lease(
+                    "DreamCo-Technologies/Dreamcobots",
+                    "feature/old",
+                    "b" * 40,
+                    "test-token",
+                )
+        run.assert_called_once()
 
     def test_legacy_or_incomplete_audit_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
