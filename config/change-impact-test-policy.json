@@ -1047,6 +1047,15 @@
         "tests/test_markdown_knowledge_base_generator.py"
       ],
       "reason": "New Markdown catalog metadata must remain conservative and generated indexes must retain source provenance."
+    },
+    {
+      "sources": [
+        "migrations/20261222_buddy_profiles_alert_rules.sql"
+      ],
+      "tests": [
+        "tests/test_buddy_platform_schema_migration.py"
+      ],
+      "reason": "The Drizzle platform schema requires idempotent PostgreSQL migrations for bot_profiles and alert_rules."
     }
   ],
   "evidence_rules": {
