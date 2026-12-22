@@ -84,6 +84,13 @@ def build_queue(snapshot: dict[str, Any]) -> dict[str, Any]:
             "ci_failure_occurrences_in_window": len(failure_occurrences),
             "cancelled_run_occurrences_in_window": len(cancelled_occurrences),
             "canonical_open_ci_incidents": len(canonical_incidents),
+            "ci_root_cause_status": (
+                "LINKED_TO_CANONICAL_INCIDENT"
+                if canonical_incidents
+                else "NEEDS_ROOT_CAUSE"
+                if failure_occurrences
+                else "NO_FAILURES_IN_WINDOW"
+            ),
             "ci_incident_authority": ".github/workflows/dreamco-ci-incident-triage.yml + tools/buddy_failure_learning.py",
             "branch_count": collection.get("branches", {}).get("count", 0),
             "branch_graph_analysis": "owned by PR #20117; API branch heads alone are not ahead/behind evidence",
@@ -111,7 +118,7 @@ def render_markdown(queue: dict[str, Any]) -> str:
         f"- Source snapshot: {queue.get('source_collected_at')}",
         f"- Tasks: {summary['task_count']} (open issues: {summary['open_issues']}; open PRs: {summary['open_pull_requests']})",
         f"- CI occurrences in window: {summary['ci_failure_occurrences_in_window']} failure/startup/timeout/action-required; {summary['cancelled_run_occurrences_in_window']} cancelled",
-        f"- Canonical open CI root-cause incidents: {summary['canonical_open_ci_incidents']} (owned by {summary['ci_incident_authority']})",
+        f"- Canonical open CI root-cause incidents: {summary['canonical_open_ci_incidents']} ({summary['ci_root_cause_status']}; owned by {summary['ci_incident_authority']})",
         f"- Branches: {summary['branch_count']} (graph analysis: {summary['branch_graph_analysis']})",
         "",
         "| Priority | Kind | Status | Task | Source |",
