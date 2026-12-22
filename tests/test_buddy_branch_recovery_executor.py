@@ -8,6 +8,7 @@ from pathlib import Path
 
 from tools.buddy_branch_recovery_executor import (
     classify_recovery,
+    find_merge_base,
     prepare_recovery,
     recovery_branch_name,
     validate_source_branch,
@@ -25,6 +26,20 @@ class BuddyBranchRecoveryExecutorTests(unittest.TestCase):
             "MANUAL_REVIEW_TOO_MANY_COMMITS",
         )
         self.assertEqual(classify_recovery(None, None, False), "UNRELATED_HISTORY")
+
+    def test_merge_base_distinguishes_unrelated_history_from_git_errors(self):
+        no_base = subprocess.CompletedProcess(
+            ["git", "merge-base"], 1, stdout="", stderr=""
+        )
+        with patch("tools.buddy_branch_recovery_executor.subprocess.run", return_value=no_base):
+            self.assertIsNone(find_merge_base("a" * 40, "b" * 40))
+
+        failure = subprocess.CompletedProcess(
+            ["git", "merge-base"], 128, stdout="", stderr="fatal: missing object"
+        )
+        with patch("tools.buddy_branch_recovery_executor.subprocess.run", return_value=failure):
+            with self.assertRaisesRegex(RuntimeError, "missing object"):
+                find_merge_base("a" * 40, "b" * 40)
 
     def test_validates_source_branch_names(self):
         self.assertEqual(
