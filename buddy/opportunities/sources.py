@@ -1,5 +1,6 @@
 """50-state opportunity coverage matrix; coverage targets are not live-feed claims."""
 from __future__ import annotations
+
 from typing import Any
 
 STATES = {
