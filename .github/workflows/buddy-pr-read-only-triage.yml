@@ -8,28 +8,8 @@ on:
       - Repository Test Matrix
       - CodeQL Security Scan
       - Code Trust Gate
-      - Master Preflight and Root Cause Gate
-      - DreamCo Core Health
-      - Validate Buddy Master Bootcamp Dataset
-      - Buddy Authorized Repository Index
-      - DreamCo Mainline Health Watch
-      - Repository Documentation Catalog
-      - Release Supply Chain Evidence
       - DreamCo PR Quality Gate
-      - Fleet runtime truth
-      - DreamCo PR Review and MR Issue Gate
-      - Full System Certification
-      - DreamCo Production Closure Audit
-      - Buddy Unified Autonomy Runtime
-      - Buddy Continuous Learning Runner and Four-Stream Evidence Check
-      - DreamCo 55-Division Curriculum
-      - Autonomous Revenue Bootcamp Offline Contract
-      - Buddy Bootcamp Curriculum
-      - DREAM-AI-401 Course Validation
-      - Google and freeCodeCamp Bootcamp Readiness
-      - DreamCo Auto-Ingest PR Validation
-      - DreamCo Fast Track Knowledge Index
-      - Buddy Continuous Study Policy
+      - DreamCo Core Health
     types: [completed]
   schedule:
     - cron: "17 */4 * * *"
@@ -38,7 +18,7 @@ on:
       max_prs:
         description: "Maximum open PRs to inspect (1-100)"
         required: false
-        default: "50"
+        default: "10"
         type: string
 
 concurrency:
@@ -84,7 +64,7 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
-          LIMIT="${{ inputs.max_prs || '50' }}"
+          LIMIT="${{ inputs.max_prs || (github.event_name == 'schedule' && '50' || '10') }}"
           python tools/buddy_pr_triage.py --limit "$LIMIT" --output-dir artifacts
 
       - name: Upload read-only triage report
