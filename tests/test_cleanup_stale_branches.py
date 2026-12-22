@@ -132,6 +132,39 @@ class CleanupStaleBranchesTests(unittest.TestCase):
                 )
             request.assert_not_called()
 
+
+    def test_git_inventory_must_match_exact_main_snapshot(self):
+        inventory = {
+            "schema": "dreamco.buddy.branch_recovery_inventory.v1",
+            "repository": "DreamCo-Technologies/Dreamcobots",
+            "main_branch": "main",
+            "main_sha": "a" * 40,
+            "branches": [{"branch": "feature/old", "head_sha": "b" * 40}],
+        }
+        rows = cleanup_stale_branches.validate_git_inventory(
+            inventory, "DreamCo-Technologies/Dreamcobots", self.audit()
+        )
+        self.assertEqual(rows["feature/old"]["head_sha"], "b" * 40)
+
+        inventory["main_sha"] = "c" * 40
+        with self.assertRaisesRegex(ValueError, "pinned main SHA"):
+            cleanup_stale_branches.validate_git_inventory(
+                inventory, "DreamCo-Technologies/Dreamcobots", self.audit()
+            )
+
+    def test_git_inventory_from_another_repository_is_rejected(self):
+        inventory = {
+            "schema": "dreamco.buddy.branch_recovery_inventory.v1",
+            "repository": "someone/else",
+            "main_branch": "main",
+            "main_sha": "a" * 40,
+            "branches": [],
+        }
+        with self.assertRaisesRegex(ValueError, "pinned main SHA"):
+            cleanup_stale_branches.validate_git_inventory(
+                inventory, "DreamCo-Technologies/Dreamcobots", self.audit()
+            )
+
     def test_legacy_or_incomplete_audit_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "audit.json"
