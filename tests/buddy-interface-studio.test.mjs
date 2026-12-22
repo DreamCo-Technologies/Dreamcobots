@@ -69,6 +69,7 @@ test('GitHub Pages preview never claims that a model or repository task executed
   assert.match(html, /GitHub Pages interface preview/);
   assert.match(buddyScript, /previewOnly: true, providerCallExecuted: false/);
   assert.match(buddyScript, /local routing preview—not an AI-generated answer/);
-  assert.match(buddyScript, /status: result\.previewOnly \? 'preview_only' : 'planned'/);
+  assert.match(buddyScript, /previewOnly: true, providerCallExecuted: false/);
+  assert.match(buddyScript, /This GitHub Pages preview does not run a language model/);
   assert.doesNotMatch(buddyScript, /Direct task started/);
 });
