@@ -8,8 +8,8 @@ def parse_openapi_json(content):
     doc = json.loads(content)
     if not isinstance(doc, dict) or not (doc.get("openapi") or doc.get("swagger")):
         raise ValueError("Not an OpenAPI JSON document")
-    info = doc.get("info") or {}
-    paths = doc.get("paths") or {}
+    info = doc.get("info", {})
+    paths = doc.get("paths", {})
     if not isinstance(info, dict) or not isinstance(paths, dict):
         raise TypeError("OpenAPI info and paths must be mappings")
 
@@ -25,8 +25,8 @@ def parse_openapi_json(content):
                 or not isinstance(operation, dict)
             ):
                 continue
-            parameters = operation.get("parameters") or []
-            responses = operation.get("responses") or {}
+            parameters = operation.get("parameters", [])
+            responses = operation.get("responses", {})
             if not isinstance(parameters, list) or not isinstance(responses, dict):
                 raise TypeError(f"Invalid OpenAPI operation metadata for {method.upper()} {path}")
             endpoints.append(
@@ -99,10 +99,10 @@ def parse_har(content):
     document = json.loads(content)
     if not isinstance(document, dict):
         raise TypeError("HAR document must be an object")
-    log = document.get("log") or {}
+    log = document.get("log", {})
     if not isinstance(log, dict):
         raise TypeError("HAR log must be an object")
-    entries = log.get("entries") or []
+    entries = log.get("entries", [])
     if not isinstance(entries, list):
         raise TypeError("HAR log entries must be a list")
 
