@@ -28,7 +28,7 @@ test('unsafe URLs and missing titles are discarded', async () => {
   try {
     const sourcesPath = join(root, 'sources.json'), storePath = join(root, 'store.json');
     await writeFile(sourcesPath, JSON.stringify({ sources: [{ id: 'x', type: 'json', url: 'https://example.test', enabled: true }] }));
-    const fetchImpl = async () => new Response(JSON.stringify({ items: [{ title: 'bad', url: 'javascript:alert(1)' }, { url: 'https://example.test/no-title' }] }), { status: 200 });
+    const fetchImpl = async () => new Response(JSON.stringify({ items: [{ title: 'bad', url: 'javascript:alert(1)' }, { title: 'redirect', url: 'https://example.test/redirect/out' }, { url: 'https://example.test/no-title' }] }), { status: 200 });
     const report = await runDiscovery({ sourcesPath, storePath, fetchImpl, env: {} });
     assert.equal(report.total_opportunities, 0);
   } finally { await rm(root, { recursive: true, force: true }); }
