@@ -69,6 +69,6 @@ test('GitHub Pages preview never claims that a model or repository task executed
   assert.match(html, /GitHub Pages interface preview/);
   assert.match(buddyScript, /previewOnly: true, providerCallExecuted: false/);
   assert.match(buddyScript, /local routing preview—not an AI-generated answer/);
-  assert.match(buddyScript, /updateCurrentTask\\(currentTaskId, \\{ status: 'preview_only'/);
+  assert.match(buddyScript, /updateCurrentTask\(currentTaskId, \{ status: 'preview_only'/);
   assert.doesNotMatch(buddyScript, /Direct task started/);
 });
