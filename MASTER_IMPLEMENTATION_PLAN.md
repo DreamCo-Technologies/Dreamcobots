@@ -216,6 +216,29 @@ Immediate actions:
 8. Begin the next implementation batch only after its prerequisites and acceptance tests are explicit.
 
 
+
+### Initial CI incident cohort to reconcile first
+
+The current open-issue sample contains repeated failures on the same mainline revisions. These are triage inputs, not proof that each title is a separate root cause.
+
+| Priority | Issue(s) | Reported failure family | Required investigation |
+|---|---|---|---|
+| P0 | #20052, #20053, #20051 | Mainline / Fleet runtime truth | Inspect first failing job and annotations; reconcile internal Pages-link regression with folder audit and exact source SHA |
+| P0 | #20106, #19598, #19710 | Core Health / governed regression tests / typecheck | Group by failing command and changed path; run focused tests before full core suite |
+| P0 | #19537, #19712, #20103 | Code Trust / secret-like strings | Separate true secret exposure from fixture/test false positives; keep scanner strict and redact evidence |
+| P0 | #20112, #20095, #20069 | Five-Minute Repository Health Audit / repository test matrix | Repair collector completeness and inventory/test contracts; never mark truncated scans complete |
+| P1 | #20111 | Division Mastery resource readiness | Verify generated resource and owner-review manifests against source registry |
+| P1 | #20109 | Trusted Daily Distillation Rollup | Identify which daily stage is incomplete; preserve fail-closed behavior and source provenance |
+| P1 | #20110, #20107, #20092, #20067 | Buddy Continuous Repair / autonomous PR healer | Verify Actions-page access, dedicated repair-token configuration, and least-privilege permissions; no token bypass |
+| P1 | #20108, #20049 | Repository System Watch / repo and Pages contracts | Reconcile required files, generated evidence, and Pages routing/links |
+| P1 | #20105, #20091 | Deploy Buddy Website | Diagnose deployment preflight; do not deploy as a workaround |
+| P1 | #20104 | Production Readiness Evidence | Diagnose static-site preflight and source evidence; keep production status blocked |
+| P1 | #20102 | Daily Research and Benchmark Control | Verify dependency lock, availability, and reproducible research inputs |
+| P1 | #20101, #20100, #20099, #20098, #20097, #20093, #20078–#20072 | Buddy Complaint Intake and Triage | Deduplicate by failure fingerprint; validate complaint registry and focused tests; keep private payloads out of public issues |
+| P1 | #20090, #20089, #20088, #20087, #20086, #20085, #20084, #20083, #20082, #20081, #20080, #20079 | Release evidence, certification, Core Health, reverse-engineering, trust, Actions, and fleet checks | Retrieve original run/job logs; identify shared primary cause versus downstream blocked jobs; verify exact head after repair |
+
+**Triage rule:** first failure per workflow/run is the primary candidate; downstream skips are dependent symptoms until logs prove otherwise. Multiple issue records that share a stable fingerprint should be linked to one root-cause family while preserving each run occurrence.
+
 ### Inventory observations from the latest linked GitHub connector pass
 
 - Open PR search returned **90** open PRs. This is a complete search result for the current query, but each PR still needs exact-head checks, review-thread inspection, changed-file classification, dependency mapping, and workflow evidence before it can enter the merge queue.
