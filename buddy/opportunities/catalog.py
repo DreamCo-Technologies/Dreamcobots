@@ -6,7 +6,7 @@ import json
 import sqlite3
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass
-from datetime import UTC, datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -81,7 +81,7 @@ def normalize_opportunity(raw: dict[str, Any]) -> Opportunity:
         retrieved, verified, _text(raw.get("source_record_id"), 160), dedupe, metadata)
 
 def score_opportunity(item: Opportunity, *, now: datetime | None = None) -> dict[str, Any]:
-    now = now or datetime.now(timezone.utc)
+    now = now or datetime.now(UTC)
     score, reasons = 0, []
     if item.verified_at:
         score += 30
