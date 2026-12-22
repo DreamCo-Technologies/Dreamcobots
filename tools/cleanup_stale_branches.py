@@ -170,7 +170,7 @@ def main():
                 or git_row.get("ahead_by") != 0
                 or git_row.get("head_sha") != item.get("head_sha")
                 or git_row.get("main_sha") != audit.get("default_branch_sha")
-                or git_row.get("has_open_pr")
+                or git_row.get("has_open_pr") is not False
             ):
                 continue
         candidates.append(item)
