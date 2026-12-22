@@ -89,13 +89,20 @@ jobs:
               echo "Archived legacy branch audit state before starting exact-head schema 1.1 cycle."
               START_NEW_CYCLE=1
             else
-              STORED_MAIN_SHA="$(python -c "import json; print(json.load(open('$STATE')).get('default_branch_sha', ''))")"
-              LIVE_MAIN_SHA="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$DEFAULT_BRANCH" --jq '.object.sha')"
-              if [[ "$STORED_MAIN_SHA" != "$LIVE_MAIN_SHA" ]]; then
+              if python -c "import json,sys; d=json.load(open('$STATE')); sys.exit(0 if d.get('completed_full_cycle') is True else 1)"; then
                 mkdir -p artifacts/production-readiness/archive
-                cp "$STATE" "artifacts/production-readiness/archive/branch_audit_state_main_moved_$GITHUB_RUN_ID.json"
-                echo "Archived audit cycle because the default branch moved."
+                cp "$STATE" "artifacts/production-readiness/archive/branch_audit_state_completed_$GITHUB_RUN_ID.json"
+                echo "Archived completed branch audit cycle to refresh branch names and head SHAs."
                 START_NEW_CYCLE=1
+              else
+                STORED_MAIN_SHA="$(python -c "import json; print(json.load(open('$STATE')).get('default_branch_sha', ''))")"
+                LIVE_MAIN_SHA="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$DEFAULT_BRANCH" --jq '.object.sha')"
+                if [[ "$STORED_MAIN_SHA" != "$LIVE_MAIN_SHA" ]]; then
+                  mkdir -p artifacts/production-readiness/archive
+                  cp "$STATE" "artifacts/production-readiness/archive/branch_audit_state_main_moved_$GITHUB_RUN_ID.json"
+                  echo "Archived audit cycle because the default branch moved."
+                  START_NEW_CYCLE=1
+                fi
               fi
             fi
           fi
