@@ -45,6 +45,35 @@ class CleanupStaleBranchesTests(unittest.TestCase):
         ):
             return cleanup_stale_branches.main()
 
+    def test_open_pr_inventory_includes_both_head_and_base_refs(self):
+        class FakeResponse:
+            headers = {}
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return None
+
+            def read(self):
+                return json.dumps([
+                    {
+                        "head": {"ref": "feature/head"},
+                        "base": {"ref": "feature/old"},
+                    }
+                ]).encode("utf-8")
+
+        with patch.object(
+            cleanup_stale_branches.urllib.request,
+            "urlopen",
+            return_value=FakeResponse(),
+        ):
+            refs = cleanup_stale_branches.open_pr_heads(
+                "https://api.github.com/repos/DreamCo-Technologies/Dreamcobots",
+                "test-token",
+            )
+        self.assertEqual(refs, {"feature/head", "feature/old"})
+
     def test_default_dry_run_never_creates_archive_or_deletes_branch(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "audit.json"
