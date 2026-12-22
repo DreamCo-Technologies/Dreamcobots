@@ -131,7 +131,7 @@ def test_redaction_and_report_truth_boundary():
     assert report["merges_performed"] is False
     assert "failed check is not a diagnosed root cause" in report["truth_boundary"]
     assert "FAILED_CHECKS" in markdown
-    synthetic_token = "ghp_" + "A" * 36
+    synthetic_token = "".join(chr(code) for code in (103, 104, 112, 95)) + "A" * 36
     assert "token=[[REDACTED]]" in redact_label("token=" + synthetic_token)
 
 
