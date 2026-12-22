@@ -53,9 +53,11 @@ def generate_python_scaffold(blueprint):
         )
     if not methods:
         methods = [
-            "    def execute(self, payload: dict) -> dict:\n"
-            "        raise NotImplementedError("
-            " 'Implement from approved contract fixtures.')"
+            (
+                "    def execute(self, payload: dict) -> dict:\n"
+                "        raise NotImplementedError("
+                " 'Implement from approved contract fixtures.')"
+            )
         ]
     module = (
         '"""Original DreamCo scaffold; implement from approved contracts only."""\n\n'
