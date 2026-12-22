@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Dry-run-first branch cleanup. Requires an exact repository confirmation to mutate refs."""
 from __future__ import annotations
-import argparse, json, os, urllib.error, urllib.parse, urllib.request
+import argparse, json, os, re, urllib.error, urllib.parse, urllib.request
 
 PROTECTED={"main","master","develop","staging","prod","production"}
 PREFIXES=("release/","hotfix/")
@@ -80,7 +80,7 @@ def main():
         or not audit.get("completed_full_cycle")
         or audit.get("pending_count") != 0
         or not isinstance(audit.get("default_branch_sha"), str)
-        or len(audit["default_branch_sha"]) != 40
+        or not re.fullmatch(r"[0-9a-f]{40}", audit["default_branch_sha"])
         or not isinstance(audit.get("branch_heads"), dict)
     ):
         parser.error("A complete schema 1.1 exact-SHA branch audit for this repository is required")
