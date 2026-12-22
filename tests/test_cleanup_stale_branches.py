@@ -1,0 +1,89 @@
+from __future__ import annotations
+
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from tools import cleanup_stale_branches
+
+
+class CleanupStaleBranchesTests(unittest.TestCase):
+    def audit(self):
+        return {
+            "schema_version": "1.1",
+            "repository": "DreamCo-Technologies/Dreamcobots",
+            "default_branch": "main",
+            "default_branch_sha": "a" * 40,
+            "inventory_complete": True,
+            "completed_full_cycle": True,
+            "pending_count": 0,
+            "branch_heads": {"feature/old": "b" * 40},
+            "results": {
+                "feature/old": {
+                    "name": "feature/old",
+                    "head_sha": "b" * 40,
+                    "ahead_by": 0,
+                    "behind_by": 600,
+                    "status": "BEHIND_ONLY_NO_UNIQUE_COMMITS",
+                }
+            },
+        }
+
+    def run_cli(self, path: Path, *args: str) -> int:
+        argv = ["cleanup_stale_branches.py", "--audit-json", str(path), *args]
+        with patch.object(sys, "argv", argv), patch.dict(
+            os.environ,
+            {
+                "GH_TOKEN": "test-token",
+                "GITHUB_REPOSITORY": "DreamCo-Technologies/Dreamcobots",
+            },
+        ):
+            return cleanup_stale_branches.main()
+
+    def test_default_dry_run_never_creates_archive_or_deletes_branch(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "audit.json"
+            path.write_text(json.dumps(self.audit()), encoding="utf-8")
+            with (
+                patch.object(cleanup_stale_branches, "open_pr_heads", return_value=set()),
+                patch.object(
+                    cleanup_stale_branches,
+                    "request",
+                    return_value={"protected": False},
+                ) as request,
+            ):
+                self.assertEqual(self.run_cli(path, "--min-behind", "500"), 0)
+            self.assertEqual(request.call_count, 1)
+            self.assertEqual(request.call_args.args[0], "GET")
+
+    def test_open_pr_head_is_never_a_cleanup_candidate(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "audit.json"
+            path.write_text(json.dumps(self.audit()), encoding="utf-8")
+            with (
+                patch.object(
+                    cleanup_stale_branches,
+                    "open_pr_heads",
+                    return_value={"feature/old"},
+                ),
+                patch.object(cleanup_stale_branches, "request") as request,
+            ):
+                self.assertEqual(self.run_cli(path), 0)
+            request.assert_not_called()
+
+    def test_legacy_or_incomplete_audit_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "audit.json"
+            audit = self.audit()
+            audit["schema_version"] = "1.0"
+            path.write_text(json.dumps(audit), encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                self.run_cli(path)
+
+
+if __name__ == "__main__":
+    unittest.main()
