@@ -138,9 +138,9 @@ class MasterbotArchitectureContractTests(unittest.TestCase):
             result = require_resolved_architecture(path)
             self.assertEqual(result["parameter_count"], CANONICAL_FORMULA_COUNT)
 
-            decision["resolution"]["parameter_count_target"] = (
-                LEGACY_FIXTURE_PARAMETER_COUNT
-            )
+            decision["resolution"][
+                "parameter_count_target"
+            ] = LEGACY_FIXTURE_PARAMETER_COUNT
             path.write_text(json.dumps(decision), encoding="utf-8")
             with self.assertRaisesRegex(PermissionError, "must equal"):
                 require_resolved_architecture(path)
