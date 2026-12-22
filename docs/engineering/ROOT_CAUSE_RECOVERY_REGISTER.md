@@ -363,3 +363,10 @@ At the latest polling pass, the four active recovery/product PRs had these GitHu
 | #20135 game companion foundation | 37 | 2 | 6 | 29 |
 
 These counts are a point-in-time snapshot, not a final conclusion that runner capacity is exhausted. Avoid creating additional broad PRs or repeatedly changing these heads while their checks are queued. Continue polling the existing exact-head runs; if queued jobs remain stalled, inspect repository Actions capacity/concurrency before dispatching more work. No check is considered passed while queued, pending, cancelled, or absent.
+
+
+## PostgreSQL RLS and benchmark diagnostics — additional root causes
+
+- The Repository Test Matrix had two RLS jobs. The dedicated `conversation-owner-isolation` job passed after provisioning and using `buddy_app`; the `governed-local-tests` job also provisioned `buddy_app` but ran `npm run test:oauth-login` without overriding `DATABASE_URL`, so it reused the administrative connection and correctly tripped the non-BYPASSRLS guard. PR #20133 now sets that step's `DATABASE_URL` to `BUDDY_RLS_TEST_DATABASE_URL`. This preserves the security assertion and fixes the test harness.
+- The Core Health exact-head log showed 48/49 governed regression tests passing; the only failure was the stale SSE error-string assertion. PR #20133 now asserts the route's structured `local_model_stream_failed` code.
+- Full System Certification's speed/accuracy artifact reported the governed-correctness suite as failed and listed 11 affected test names, but the benchmark wrapper retained no actionable error/location metadata. PR #20133 now stores only safe failure metadata (`failureType`, `code`, `location`, and exception class); it deliberately excludes expected/actual values, response bodies, and raw command output. A fresh certification run is required to identify the remaining test-level root cause without leaking test data.
