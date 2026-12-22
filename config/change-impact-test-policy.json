@@ -1072,6 +1072,15 @@
         "tests/test_markdown_knowledge_base.py"
       ],
       "reason": "New Markdown documents receive conservative category, lifecycle, provenance, tags, and fail-closed evidence metadata."
+    },
+    {
+      "sources": [
+        "migrations/20261222_buddy_profiles_alert_rules.sql"
+      ],
+      "tests": [
+        "tests/test_buddy_platform_schema_migration.py"
+      ],
+      "reason": "The Drizzle platform schema requires idempotent PostgreSQL migrations for bot_profiles and alert_rules."
     }
   ],
   "evidence_rules": {
