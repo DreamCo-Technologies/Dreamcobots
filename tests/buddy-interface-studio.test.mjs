@@ -57,9 +57,9 @@ test('interface studio supports search, user filters, persistent selection, and 
   assert.match(script, /buddy-ui-interface-manifest\.json/);
   assert.match(script, /manifest\.interfaces\.length !== 100/);
   assert.match(script, /localStorage\.setItem\(STORAGE_KEY/);
-  assert.match(script, /data-buddy-shell/);
-  assert.match(script, /data-buddy-persona/);
-  assert.match(script, /data-buddy-io/);
+  assert.match(script, /document\.body\.dataset\.buddyShell = item\.shell/);
+  assert.match(script, /document\.body\.dataset\.buddyPersona = item\.persona/);
+  assert.match(script, /document\.body\.dataset\.buddyIo = item\.inputOutput/);
   assert.match(script, /AI Voice \/ Likeness Simulation · locked pending consent/);
   assert.match(script, /textContent = item\.name/);
   assert.match(css, /--buddy-ui-background/);
