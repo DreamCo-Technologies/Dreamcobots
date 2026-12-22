@@ -7,7 +7,7 @@ import os
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from buddy.opportunities import OpportunityCatalog, default_registry, validate_source_registry
+from buddy.opportunities import OpportunityCatalog, default_registry, validate_source_registry  # isort: skip
 
 def main() -> int:
     parser=argparse.ArgumentParser(description=__doc__)
