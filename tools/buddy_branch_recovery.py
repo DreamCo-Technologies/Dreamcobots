@@ -107,6 +107,7 @@ def build_report(repository: str, main_branch: str, main_sha: str,
                 "title": str(pr.get("title") or "")[:240],
                 "url": str(pr.get("url") or pr.get("html_url") or ""),
                 "base_branch": str(pr.get("baseRefName") or pr.get("base") or ""),
+                "base_sha": str(pr.get("baseRefOid") or pr.get("base_sha") or ""),
                 "head_sha": str(pr.get("headRefOid") or pr.get("head_sha") or ""),
                 "draft": bool(pr.get("isDraft", pr.get("draft", False))),
             })
