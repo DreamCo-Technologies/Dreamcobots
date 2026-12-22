@@ -8,6 +8,7 @@ from pathlib import Path
 
 from tools.buddy_branch_recovery_executor import (
     classify_recovery,
+    prepare_recovery,
     recovery_branch_name,
     validate_source_branch,
 )
