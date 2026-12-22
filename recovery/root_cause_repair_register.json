@@ -55,8 +55,8 @@
       "severity": "critical",
       "evidence": "Run 50354409679 conversation-owner-isolation reports an RLS WITH CHECK test failure; PostgreSQL log records a command_center_records insert rejected by RLS.",
       "affected_prs": [20006],
-      "repair": "Trace the failing test transaction and compare app.owner_id session context, inserted owner_id, and expected spoof-rejection assertion. Preserve FORCE RLS and fail-closed owner isolation; do not weaken the policy.",
-      "status": "PLANNED_NEEDS_LOG_CONTEXT",
+      "repair": "Keep the FORCE RLS policy unchanged and update the integration assertion to inspect the PostgreSQL server rejection through Drizzle error.cause; the prior test matched only the wrapped top-level message.",
+      "status": "IMPLEMENTED_NOT_YET_RETESTED",
       "verification": "Real PostgreSQL integration test for same-owner write, cross-owner read/write denial, missing owner context, and BYPASSRLS role rejection."
     },
     {
