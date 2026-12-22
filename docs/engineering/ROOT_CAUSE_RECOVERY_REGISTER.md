@@ -291,3 +291,10 @@ The Release Supply Chain Evidence artifact for PR #20114 head `57096c883e4506fa9
 - If any finding is confirmed to be a real credential, treat it as exposed: revoke/rotate it, remove it from current files and reachable history as appropriate, then rerun both current-tree and history scans.
 
 **Status:** P0 security review remains open. The 51-count is evidence from #20114's exact head, not a statement that all current-main files or secrets have been verified.
+
+
+## Markdown audit path-migration defect — 2026-12-22
+
+The current documentation-catalog run exposed a second, distinct audit-generator defect after the new-document metadata issue was addressed: the committed inventory still recorded `.github/PULL_REQUEST_TEMPLATE.md`, while the tracked file is `.github/pull_request_template.md`. The refresh tool correctly refused to discard the old audit record but lacked a case-only rename migration.
+
+PR #20133 now migrates a uniquely matching case-folded path, preserves its checklist/evidence, records `path_migration.from/to/kind`, and fails closed if the match is ambiguous. Regression tests cover both the safe migration and ambiguous collision. The generated JSON snapshots still need to be regenerated and committed from the workflow artifact; do not mark the docs catalog green until the exact-head snapshot check passes.
