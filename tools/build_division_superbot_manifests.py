@@ -188,7 +188,7 @@ def build_division_manifest(
         "parameterTarget": (training_policy.get("student_size") or {}).get("initial_parameter_target"),
         "tokenizerMode": (training_policy.get("tokenizer") or {}).get("default_mode"),
         "tokenizerVocabSize": (training_policy.get("tokenizer") or {}).get("vocab_size"),
-        "tokenizerDivisionOwned": (training_policy.get("tokenizer") or {}).get("default_mode") == "division_owned_native_byte_fallback",
+        "tokenizerDivisionOwned": (training_policy.get("tokenizer") or {}).get("division_owned") is True,
         "tokenizerFitSplit": (training_policy.get("tokenizer") or {}).get("fit_split"),
         "trainingStrategy": (training_policy.get("training") or {}).get("strategy"),
         "trainingScope": (training_policy.get("training") or {}).get("qualifying_training_scope"),
