@@ -8,11 +8,19 @@ SECRET = [
     re.compile(
         r"""(?i)(api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|secret)\s*[:=]\s*['"]?[^\s,'"};]+"""
     ),
+    re.compile(r"(?i)\bauthorization\s*:\s*bearer\s+[A-Za-z0-9._~+/-]+=*"),
     re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b"),
+    re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
     re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"),
+    re.compile(r"\bAKIA[A-Z0-9]{16}\b"),
+    re.compile(
+        r"""(?i)aws_secret_access_key\s*[:=]\s*['"]?[^\s,'"};]+"""
+    ),
 ]
 PII = [
-    re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE),
+    re.compile(
+        r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE
+    ),
     re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
     re.compile(r"(?<!\d)(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?!\d)"),
 ]
@@ -60,10 +68,9 @@ class PolicyGate:
                 findings=["target_not_allowed"],
                 reason="Target category is not permitted.",
             )
-        if (
-            permission.get("bypass_requested") is True
-            or permission.get("behind_login_without_authorization") is True
-        ):
+        if permission.get("bypass_requested") is True or permission.get(
+            "behind_login_without_authorization"
+        ) is True:
             return PolicyResult(
                 False,
                 findings=["prohibited_access"],
@@ -92,7 +99,7 @@ class PolicyGate:
         )
 
     @classmethod
-    def license_audit(cls, license_id):
+    def license_audit(cls, license_id: str | None) -> PolicyResult:
         if not license_id:
             return PolicyResult(
                 False,
@@ -112,7 +119,7 @@ class PolicyGate:
         )
 
     @staticmethod
-    def verify_equivalence(expected, observed):
+    def verify_equivalence(expected: list[Any], observed: list[Any]) -> PolicyResult:
         if len(expected) != len(observed):
             return PolicyResult(
                 False,
@@ -121,10 +128,10 @@ class PolicyGate:
             )
         mismatches = [
             index
-            for index, (expected_item, observed_item) in enumerate(
+            for index, (expected_row, observed_row) in enumerate(
                 zip(expected, observed)
             )
-            if expected_item != observed_item
+            if expected_row != observed_row
         ]
         if mismatches:
             return PolicyResult(
@@ -139,8 +146,12 @@ class PolicyGate:
         )
 
     @staticmethod
-    def similarity_audit(source, generated, max_jaccard=0.25):
-        tokens = lambda value: set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*|\d+", value))
+    def similarity_audit(
+        source: str, generated: str, max_jaccard: float = 0.25
+    ) -> PolicyResult:
+        tokens = lambda value: set(
+            re.findall(r"[A-Za-z_][A-Za-z0-9_]*|\d+", value)
+        )
         source_tokens = tokens(source)
         generated_tokens = tokens(generated)
         score = len(source_tokens & generated_tokens) / max(
