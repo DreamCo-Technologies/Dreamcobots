@@ -19,7 +19,9 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
 
     def test_fleet_e2e_generation_precedes_fleet_report_verification(self):
         root = Path(__file__).resolve().parents[1]
-        workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
+        workflow = (
+            root / ".github/workflows/full-system-certification.yml"
+        ).read_text(encoding="utf-8")
         self.assertLess(
             workflow.index("npm run buddy:fleet:e2e"),
             workflow.index("Run full production verification"),
@@ -28,7 +30,9 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
 
     def test_fleet_e2e_generator_precedes_read_only_fleet_check(self):
         root = Path(__file__).resolve().parents[1]
-        workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
+        workflow = (
+            root / ".github/workflows/full-system-certification.yml"
+        ).read_text(encoding="utf-8")
         generator_step = workflow.index(
             "- name: Regenerate canonical fleet end-to-end evidence"
         )
@@ -48,7 +52,9 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
 
     def test_exact_head_receipt_is_enforced_after_receipt_generation(self):
         root = Path(__file__).resolve().parents[1]
-        workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
+        workflow = (
+            root / ".github/workflows/full-system-certification.yml"
+        ).read_text(encoding="utf-8")
         build = workflow.index("- name: Build full certification receipt")
         enforce = workflow.index("- name: Enforce exact-head full system certification")
         summary = workflow.index("- name: Build live-user readiness", enforce)
@@ -73,12 +79,17 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
 
     def test_model_foundry_policy_tests_install_pyyaml(self):
         root = Path(__file__).resolve().parents[1]
-        workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
+        workflow = (
+            root / ".github/workflows/full-system-certification.yml"
+        ).read_text(encoding="utf-8")
         install = workflow.split("- name: Clean locked dependency install", 1)[1].split(
             "- name: Refresh generated verification contracts", 1
         )[0]
         self.assertIn(
-            "pip install --disable-pip-version-check -r requirements/ci-model-foundry.txt",
+            (
+                "pip install --disable-pip-version-check "
+                "-r requirements/ci-model-foundry.txt"
+            ),
             install,
         )
         requirements = (
@@ -87,7 +98,9 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
         self.assertIn("PyYAML==6.0.4", requirements)
     def test_fleet_catalog_is_refreshed_after_legacy_recovery(self):
         root = Path(__file__).resolve().parents[1]
-        workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
+        workflow = (
+            root / ".github/workflows/full-system-certification.yml"
+        ).read_text(encoding="utf-8")
         recovery = workflow.index("- name: Recover and unify legacy bot system")
         refresh = workflow.index(
             "- name: Refresh fleet catalog after legacy bot recovery"
@@ -105,7 +118,9 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
 
     def test_change_impact_policy_changes_trigger_full_certification(self):
         root = Path(__file__).resolve().parents[1]
-        workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
+        workflow = (
+            root / ".github/workflows/full-system-certification.yml"
+        ).read_text(encoding="utf-8")
         pull_request_paths = workflow.split("  pull_request:", 1)[1].split(
             "  workflow_dispatch:", 1
         )[0]
@@ -120,24 +135,33 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
 
     def test_ephemeral_database_schema_bootstrap_precedes_runtime_smoke(self):
         root = Path(__file__).resolve().parents[1]
-        workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
+        workflow = (
+            root / ".github/workflows/full-system-certification.yml"
+        ).read_text(encoding="utf-8")
         bootstrap = workflow.index("- name: Bootstrap ephemeral CI database schema")
         smoke = workflow.index("- name: Smoke-test built production runtime")
         block = workflow[bootstrap:smoke]
         self.assertIn("npm run db:push", block)
         self.assertIn("POSTGRES_DB: dreamco_ci", workflow)
         self.assertIn(
-            "DATABASE_URL: postgresql://dreamco_ci:dreamco_ci_only@localhost:5432/dreamco_ci",
+            (
+                "DATABASE_URL: postgresql://dreamco_ci:dreamco_ci_only@localhost:5432/"
+                "dreamco_ci"
+            ),
             workflow,
         )
         self.assertLess(bootstrap, smoke)
 
-    def test_model_policy_benchmarks_and_trusted_code_changes_trigger_full_certification(
+    def test_certification_paths_cover_model_policy_benchmarks_and_trust(
         self,
     ):
         root = Path(__file__).resolve().parents[1]
-        workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
-        pull_request_paths = workflow.split("  pull_request:", 1)[1].split("  workflow_dispatch:", 1)[0]
+        workflow = (
+            root / ".github/workflows/full-system-certification.yml"
+        ).read_text(encoding="utf-8")
+        pull_request_paths = workflow.split("  pull_request:", 1)[1].split(
+            "  workflow_dispatch:", 1
+        )[0]
         push_paths = workflow.split("  push:", 1)[1].split("\npermissions:", 1)[0]
         required = (
             "config/system-speed-accuracy-benchmarks.json",
