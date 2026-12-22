@@ -48,3 +48,6 @@ The registry and recipe generator must use per-target parameter counts:
 - Domain models: 45,038,208.
 
 All generated catalog and recipe outputs must be regenerated from those source registries. Any test or validator that assumes one shared parameter target across all 120 models must be updated to validate the two independent groups separately.
+## Verification and execution boundary
+
+The architecture contract independently recalculates the declared formula and rejects a mismatched target. The legacy 45,038,208 fixture remains noncanonical. The current branch's test suite covers the owner-approved topology, geometry rejection, grouped-query formula rejection, and the fail-closed training authorization boundary. This documentation and the formula tests do not establish a measured runtime tensor count, trained weights, or an authorized optimizer run.
