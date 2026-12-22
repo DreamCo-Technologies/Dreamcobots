@@ -1037,6 +1037,15 @@
         "tests/test_120_target_training_recipes.py"
       ],
       "reason": "Native scratch execution must accept only the validated full-weight 45M recipe contract and division-owned tokenizer without shared trainable weights."
+    },
+    {
+      "sources": [
+        "migrations/20261222_buddy_profiles_alert_rules.sql"
+      ],
+      "tests": [
+        "tests/test_buddy_platform_schema_migration.py"
+      ],
+      "reason": "The Drizzle platform schema requires idempotent PostgreSQL migrations for bot_profiles and alert_rules."
     }
   ],
   "evidence_rules": {
