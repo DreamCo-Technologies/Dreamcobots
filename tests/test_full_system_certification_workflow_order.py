@@ -195,6 +195,8 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
             "tests/conversation-owner-isolation.test.mjs",
             "tools/audit_trusted_code_delivery.py",
             "tests/test_trusted_code_delivery.py",
+            "Makefile",
+            "requirements-reverse-engineer.txt",
         )
         for path in required:
             with self.subTest(path=path):
