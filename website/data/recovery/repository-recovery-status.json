@@ -1,0 +1,55 @@
+{
+  "schema": "dreamco.buddy.repository_recovery.v1",
+  "generated_at": "2026-12-22T01:45:39Z",
+  "source": "Connected GitHub PR inventory; full Actions/branch collector has not yet run",
+  "mode": "partial_read_only_inventory",
+  "repositories": [
+    {
+      "name": "DreamCo-Technologies/Dreamcobots",
+      "open_pr_count": 89,
+      "branch_count": null,
+      "workflow_run_count": null,
+      "pull_requests": []
+    },
+    {
+      "name": "ireanjordan24/Dreamcobots-frontier-trust",
+      "open_pr_count": 3,
+      "branch_count": null,
+      "workflow_run_count": null,
+      "pull_requests": []
+    },
+    {
+      "name": "DreamCo-Technologies/dreamco-swift-platform",
+      "open_pr_count": 0,
+      "branch_count": null,
+      "workflow_run_count": null,
+      "pull_requests": []
+    }
+  ],
+  "summary": {
+    "repository_count": 3,
+    "open_pull_requests": 92,
+    "branches": null,
+    "workflow_runs": null,
+    "checks_failing": null,
+    "checks_pending": null,
+    "checks_unavailable": null,
+    "no_check_runs": null,
+    "checks_completed_successfully_review_required": null,
+    "coverage_errors": 1,
+    "merge_ready": 0,
+    "merge_ready_note": "No PR is declared merge-ready by this partial inventory."
+  },
+  "coverage_errors": [
+    {
+      "detail": "Initial snapshot includes live open-PR counts only. Branch totals, full workflow-run totals, and per-PR check states require the scheduled authenticated collector."
+    }
+  ],
+  "safety": {
+    "mutations_performed": false,
+    "automatic_merge": false,
+    "branch_deletion": false,
+    "secrets_in_output": false,
+    "unknown_is_pass": false
+  }
+}
