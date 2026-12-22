@@ -63,6 +63,19 @@ class ChangeImpactTestPolicyTests(unittest.TestCase):
         self.assertIn("tests/command-center-page.test.mjs", by_source["website/buddy-command-center.js"])
         for source in ("website/nav.js", "website/desk-chrome.js"):
             self.assertIn("tests/shared-repository-controls.test.mjs", by_source[source])
+        for source in (
+            "reverse_engineer/intake/router.py",
+            "reverse_engineer/parsers/api.py",
+            "reverse_engineer/parsers/code.py",
+            "reverse_engineer/parsers/data.py",
+            "reverse_engineer/parsers/treesitter.py",
+            "reverse_engineer/clean_room_gen/generator.py",
+            "reverse_engineer/policy_gate.py",
+            "reverse_engineer/service.py",
+            "reverse_engineer/spec_builder/builder.py",
+            "scripts/re_inspect.py",
+        ):
+            self.assertIn("tests/test_reverse_engineer.py", by_source[source])
 
     def test_colocated_learning_tests_are_explicitly_recognized(self):
         expected = {
