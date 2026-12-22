@@ -25,7 +25,7 @@ These PRs are separate review units and must be reconciled before merge. The con
 6. **Repair** — reproduce on an isolated branch from current main; make the smallest safe correction; add regression coverage. Do not patch main directly.
 7. **Verify** — run the affected tests plus dependent required checks against the exact candidate SHA. Preserve logs, artifacts, tool versions, and test scope.
 8. **Review** — open/update a reviewable PR with finding IDs, root cause, changed paths, risk, test evidence, and rollback notes.
-9. **Integrate** — a human reviews and merges only after repository branch protection and required checks pass. The automation does not merge, force-push, rebase, delete branches, deploy, or modify secrets.
+9. **Integrate** — merge only when the repository's branch protection permits it, required checks pass on the exact current head SHA, required human review approvals are present, the PR is not a draft, mergeability is true, and no blocking review threads remain. An assistant may execute a merge only under explicit owner authorization and must pass `expected_head_sha` to GitHub so a moved head is rejected. If any gate is missing, stale, failing, or ambiguous, stop and leave the PR open.
 10. **Retest and learn** — rerun affected checks on the merge SHA, close findings only after post-merge evidence, and update Buddy's root-cause playbook with verified patterns.
 
 ## Branch recovery policy
@@ -65,7 +65,7 @@ The GitHub collector is read-only. It paginates API results and writes a sanitiz
 
 The branch recovery inventory in PR #20117 is the authority for Git graph comparisons. This registry's GitHub snapshot records branch names and heads but does not claim ahead/behind calculations.
 
-Repair automation may create isolated candidate branches and PRs only under separately reviewed permissions and explicit policy. Human approval remains mandatory for merge, delete, force-push, rebase, production deployment, external spending, and secret changes.
+Repair automation may create isolated candidate branches and PRs only under separately reviewed permissions and explicit policy. It must never merge autonomously. A user-authorized assistant may merge only after every safe-merge gate above is independently verified on the exact head SHA. Delete, force-push, history-rewriting rebase, production deployment, external spending, and secret changes remain separately approval-gated; no broad merge authorization extends to those actions.
 
 ## Completion definition
 
