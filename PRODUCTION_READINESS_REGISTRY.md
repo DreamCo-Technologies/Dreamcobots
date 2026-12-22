@@ -80,7 +80,7 @@ The scanner requires a Git checkout and inventories `git ls-files` so ignored bu
 
 ## Unified recovery system
 
-The registry coordinates three linked review streams: PR #20117 owns Git graph branch recovery, PR #20118 addresses shared CI contract failures, and PR #20119 owns this registry and the read-only GitHub evidence collector. Their work must be reconciled on current main before production closure. The daily/manual workflow runs the file inventory and paginated GitHub snapshot. See `REPOSITORY_RECOVERY_CONTROL_PLANE.md` for the end-to-end repair lifecycle and human approval boundaries.
+The registry coordinates three linked review streams: PR #20126 owns Git graph branch recovery, PR #20125 addresses shared CI contract failures, and PR #20127 owns this registry and the read-only GitHub evidence collector. Their work must be reconciled on current main before production closure. The daily/manual workflow runs the file inventory and paginated GitHub snapshot. See `REPOSITORY_RECOVERY_CONTROL_PLANE.md` for the end-to-end repair lifecycle and human approval boundaries.
 
 ## External evidence ingestion
 
