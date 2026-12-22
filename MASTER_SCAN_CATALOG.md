@@ -9,7 +9,7 @@ This is the canonical catalog of repository-wide checks. Every scan execution mu
 | Source/static analysis | Python, JS/TS, HTML, config, shell | Tool reports + exact SHA | UNASSESSED |
 | Test discovery and execution | All test suites and governed commands | JUnit/coverage + exact SHA | UNASSESSED |
 | Workflow health | Every workflow and recent run | Run IDs, conclusions, SHAs | Read-only paginated collector added; 90-day run window; CI validation pending |
-| Branch divergence | Every remote branch vs main | Ahead/behind + merge-base + head SHA | Branch recovery inventory is PR #20117; exact-head workflow evidence pending |
+| Branch divergence | Every remote branch vs main | Ahead/behind + merge-base + head SHA | Branch recovery inventory is PR #20126; exact-head workflow evidence pending |
 | PR reconciliation | Every open PR | Head/base SHA, checks, disposition | Read-only paginated open-PR collector added; CI validation pending |
 | Issue reconciliation | All open issues | Pagination-complete issue snapshot | Read-only paginated issue collector added; CI validation pending |
 | Dependency and supply chain | Manifests, lockfiles, advisories, provenance | Audit and SBOM evidence | UNASSESSED |
@@ -26,7 +26,7 @@ This is the canonical catalog of repository-wide checks. Every scan execution mu
 
 ## Recovery control plane
 
-See `REPOSITORY_RECOVERY_CONTROL_PLANE.md` for the coordinated branch, PR, issue, CI-failure, repair, review, and post-merge lifecycle. `tools/github_recovery_inventory.py` writes a sanitized, paginated snapshot of branches, open PRs, open issues, and workflow runs from the most recent 90 days. Branch ahead/behind calculations remain owned by PR #20117. The registry coordinates branch, PR, issue, CI-failure, and evidence collection. `tools/production_readiness_ledger.py` persists successful daily scan summaries and artifact SHA-256 digests to the dedicated `buddy/production-readiness-ledger` branch; this is history, not a readiness attestation.
+See `REPOSITORY_RECOVERY_CONTROL_PLANE.md` for the coordinated branch, PR, issue, CI-failure, repair, review, and post-merge lifecycle. `tools/github_recovery_inventory.py` writes a sanitized, paginated snapshot of branches, open PRs, open issues, and workflow runs from the most recent 90 days. Branch ahead/behind calculations remain owned by PR #20126. The registry coordinates branch, PR, issue, CI-failure, and evidence collection. `tools/production_readiness_ledger.py` persists successful daily scan summaries and artifact SHA-256 digests to the dedicated `buddy/production-readiness-ledger` branch; this is history, not a readiness attestation.
 
 ## Run contract
 
