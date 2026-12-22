@@ -69,29 +69,33 @@ Ollama is a local model runtime and packaging/deployment layer, not a substitute
 
 Official references: [Ollama model import](https://ollama.readthedocs.io/en/import/), [Modelfile reference](https://github.com/ollama/ollama/blob/main/docs/modelfile.mdx) and [Ollama API](https://github.com/ollama/ollama/blob/main/docs/api.md).
 
-## 45-million-parameter division-model track
+## MasterBot 54.342M architecture track and separate domain models
 
-The freeCodeCamp tutorial currently located for small-model construction is titled **Build and Train a 25M Parameter LLM From Scratch on Your CPU** (October 8, 2026), not 45M. Use its educational sequence as the baseline, then scale the configuration to a measured 45,038,208-parameter target. The tutorial describes a compact byte-level vocabulary, modern decoder architecture, pretraining, and a code-execution reward loop. A separate freeCodeCamp course on training an LLM covers data loading, BPE tokenization, transformer architecture, pretraining, supervised fine-tuning and LoRA.
+The owner-approved APR-021 MasterBot topology is exactly 54,342,144 formula-derived parameters: vocabulary 32,000; hidden size 512; 12 layers; 8 attention heads and 8 key/value heads; SwiGLU intermediate size 1,376; tied input/output embeddings; bias-free projections; RMSNorm; and parameter-free RoPE. This applies to the 65 independent MasterBots only.
 
-Per division, the proposed research path is:
+The 55 domain models remain separately registered at 45,038,208 parameters. Their architecture is not approved by APR-021 and remains a separate training gate. The 45,038,208 topology is retained as a legacy fixture only for the MasterBot architecture comparison; it is not the canonical MasterBot topology.
+
+The freeCodeCamp tutorial currently located for small-model construction is titled **Build and Train a 25M Parameter LLM From Scratch on Your CPU** (October 8, 2026), not 54M. Use its educational sequence as a learning reference, not as a production architecture specification. A separate freeCodeCamp course on training an LLM covers data loading, BPE tokenization, transformer architecture, pretraining, supervised fine-tuning and LoRA.
+
+Per model, the research and verification path is:
 
 1. **Define task scope** — capabilities, exclusions, user impact, domain vocabulary and measurable benchmarks.
 2. **Build the data inventory** — only authorized, high-quality and diverse corpora; remove duplicates and contamination; document provenance.
-3. **Train tokenizer** — compare byte-level and BPE approaches; freeze and hash tokenizer before training.
-4. **Specify model** — decoder-only transformer configuration with explicit context length, vocabulary, layers, attention heads, hidden width, normalization, positional encoding and tied/untied embeddings.
-5. **Count parameters** — calculate exact trainable parameter count from the instantiated model; tune architecture until the measured count is near 45M, and record the exact count rather than assuming a label.
+3. **Train tokenizer** — MasterBots use the approved 32,000-token vocabulary; domain tokenizers remain separate and must be approved per domain before training. Freeze and hash every tokenizer.
+4. **Specify model** — use the applicable class-specific architecture record; do not apply the MasterBot topology to domain models without approval.
+5. **Count parameters** — calculate exact trainable parameters from the instantiated model and record runtime tensor counts. A formula-derived target is not a measured runtime count.
 6. **Pretrain** — causal next-token objective, AdamW or justified optimizer, learning-rate schedule, gradient clipping, checkpointing, train/validation loss and reproducible seeds.
 7. **Instruction tune** — use separately authorized instruction-response data; keep a clean evaluation holdout.
 8. **Preference/reward experiments** — begin with deterministic unit-test rewards for code and task completion; only add RL methods after stable supervised baselines and reward-hacking tests exist.
 9. **Evaluate** — domain knowledge, reasoning, coding/task execution, calibration, safety, robustness, latency, memory and cost; compare against fixed baselines and previous Buddy versions.
-10. **Package for Ollama** — export supported weights/adapters, validate conversion, create a Modelfile, run smoke tests and preserve hashes.
-11. **Promote cautiously** — no division model becomes production default without holdout and regression passes, owner approval, model card and rollback checkpoint.
+10. **Package for Ollama** — export supported Safetensors or GGUF weights/adapters, validate conversion, create a Modelfile, run smoke tests and preserve hashes.
+11. **Promote cautiously** — no model becomes a production default without holdout and regression passes, owner approval, model card and rollback checkpoint.
 
-A 45,038,208-parameter model is a useful compact research model, not a frontier GPT-5 system. Reaching similar behavior cannot be inferred from parameter count. It requires independent evidence across capability, reliability, safety and scale.
+A 54,342,144-parameter MasterBot is a compact research target, not a frontier GPT-5 system. Parameter count alone does not establish frontier capability. It requires independent evidence across capability, reliability, safety and scale.
 
 ### One shared engine, 120 independent model targets
 
-Keep one tested training codebase and architecture generator. Generate 65 independent MasterBot model recipes and 55 independent domain-specialist model recipes. The 55 domain profiles are first-class training targets, not curriculum-only entries. Same-name and collaborator crosswalk links preserve routing and collaboration but never merge the models. Every model uses its own tokenizer snapshot, authorized dataset/splits, full-weight checkpoint, training run, private holdout and evaluation. Do not silently share raw training data across models. If compute is constrained, use a staged queue and owner-approved budgets; do not report unstarted models as trained. Adapters do not count as independent models.
+Keep one tested training codebase and one authoritative 120-target recipe registry. Generate 65 independent MasterBot recipes at 54,342,144 parameters and 55 independent domain-specialist recipes at 45,038,208 parameters pending separate domain-architecture approval. The 55 domain profiles are first-class training targets, not curriculum-only entries. Same-name and collaborator crosswalk links preserve routing and collaboration but never merge the models. Every model uses its own tokenizer snapshot, authorized dataset/splits, full-weight checkpoint, training run, private holdout and evaluation. Do not silently share raw training data across models. If compute is constrained, use a staged queue and owner-approved budgets; do not report unstarted models as trained. Adapters do not count as independent models.
 
 ## Original Buddy Bootcamp course factory
 
