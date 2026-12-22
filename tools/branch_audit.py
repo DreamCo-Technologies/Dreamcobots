@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Resumable, read-only branch divergence audit. Never changes GitHub refs."""
+from __future__ import annotations
+import argparse, datetime as dt, json, os, pathlib, time, urllib.error, urllib.parse, urllib.request
+
+API="https://api.github.com"
+def request(url, token):
+    req=urllib.request.Request(url, headers={"Accept":"application/vnd.github+json","Authorization":f"Bearer {token}","X-GitHub-Api-Version":"2022-11-28","User-Agent":"DreamCo-Branch-Audit"})
+    try:
+        with urllib.request.urlopen(req, timeout=45) as r:
+            return json.loads(r.read().decode()), dict(r.headers)
+    except urllib.error.HTTPError as e:
+        detail=e.read().decode(errors="replace")[:500]
+        raise RuntimeError(f"GitHub HTTP {e.code}: {detail}") from e
+
+def paginate(url, token):
+    rows=[]; seen=set()
+    while url:
+        if url in seen: raise RuntimeError("Pagination loop; refusing incomplete branch inventory")
+        seen.add(url); data, headers=request(url,token)
+        if not isinstance(data,list): raise RuntimeError("Unexpected branch-list response")
+        rows.extend(data)
+        link=headers.get("Link",""); url=None
+        for part in link.split(","):
+            if 'rel="next"' in part:
+                url=part[part.find("<")+1:part.find(">")]
+                break
+    return rows
+
+def initial_state(repo, base_sha, branches):
+    return {"schema_version":"1.0","repository":repo,"default_branch":"main","default_branch_sha":base_sha,
+            "cycle_started_at":dt.datetime.now(dt.timezone.utc).isoformat(),"branch_names":branches,
+            "cursor":0,"results":{},"inventory_complete":True}
+
+def run_batch(repo, token, state, batch_size, api=API):
+    owner,name=repo.split("/",1); base=f"{api}/repos/{owner}/{name}"
+    names=state["branch_names"]; results=state["results"]
+    pending=[n for n in names if results.get(n,{}).get("status") in (None,"RETRY_REQUIRED")]
+    batch=pending[:batch_size]; attempted=0
+    for branch in batch:
+        encoded=urllib.parse.quote(f"main...{branch}",safe=".")
+        try:
+            data,headers=request(f"{base}/compare/{encoded}",token)
+            ahead=data.get("ahead_by"); behind=data.get("behind_by")
+            if not isinstance(ahead,int) or not isinstance(behind,int):
+                raise RuntimeError("Compare response omitted ahead_by/behind_by")
+            status=("UP_TO_DATE" if ahead==0 and behind==0 else
+                    "BEHIND_ONLY_NO_UNIQUE_COMMITS" if ahead==0 and behind>0 else
+                    "AHEAD_OF_MAIN" if ahead>0 and behind==0 else "DIVERGED_WITH_UNIQUE_WORK")
+            results[branch]={"name":branch,"ahead_by":ahead,"behind_by":behind,"status":status,
+                             "head_sha":(data.get("head_commit") or {}).get("sha"),
+                             "merge_base_sha":(data.get("merge_base_commit") or {}).get("sha"),
+                             "checked_at":dt.datetime.now(dt.timezone.utc).isoformat()}
+        except Exception as exc:
+            results[branch]={"name":branch,"status":"RETRY_REQUIRED","error":str(exc)[:500],
+                             "checked_at":dt.datetime.now(dt.timezone.utc).isoformat()}
+        attempted+=1
+        state["cursor"]=len([x for x in names if x in results])
+        state["updated_at"]=dt.datetime.now(dt.timezone.utc).isoformat()
+    state["completed_full_cycle"]=(len(results)==len(names) and all(x.get("status")!="RETRY_REQUIRED" for x in results.values()))
+    state["pending_count"]=sum(1 for n in names if results.get(n,{}).get("status") in (None,"RETRY_REQUIRED"))
+    state["processed_this_run"]=attempted
+    return state
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--repository",default=os.getenv("GITHUB_REPOSITORY","DreamCo-Technologies/Dreamcobots"))
+    p.add_argument("--default-branch",default=os.getenv("DEFAULT_BRANCH","main"))
+    p.add_argument("--batch-size",type=int,default=int(os.getenv("BATCH_SIZE","400")))
+    p.add_argument("--state",default="audit_output/branch_audit_state.json")
+    p.add_argument("--new-cycle",action="store_true")
+    a=p.parse_args()
+    token=os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN")
+    if not token: p.error("GH_TOKEN or GITHUB_TOKEN is required")
+    if a.batch_size<1: p.error("--batch-size must be positive")
+    owner,name=a.repository.split("/",1); base=f"{API}/repos/{owner}/{name}"
+    path=pathlib.Path(a.state); path.parent.mkdir(parents=True,exist_ok=True)
+    if path.exists() and not a.new_cycle:
+        state=json.loads(path.read_text())
+        if state.get("repository")!=a.repository or state.get("default_branch")!=a.default_branch:
+            p.error("Existing state belongs to another repository/default branch; use --new-cycle after archiving it")
+    else:
+        branches=paginate(f"{base}/branches?per_page=100",token)
+        names=[x["name"] for x in branches if x.get("name")!=a.default_branch]
+        if not names: p.error("Branch inventory is empty; refusing to mark audit complete")
+        ref,_=request(f"{base}/git/ref/heads/{urllib.parse.quote(a.default_branch,safe='')}",token)
+        state=initial_state(a.repository,ref["object"]["sha"],names)
+        state["default_branch"]=a.default_branch
+    state=run_batch(a.repository,token,state,a.batch_size)
+    path.write_text(json.dumps(state,indent=2)+"\n")
+    print(json.dumps({"total":len(state["branch_names"]),"processed_this_run":state["processed_this_run"],
+                      "pending":state["pending_count"],"completed_full_cycle":state["completed_full_cycle"],
+                      "state_file":str(path)},indent=2))
+if __name__=="__main__": main()
