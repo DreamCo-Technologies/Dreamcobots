@@ -96,6 +96,48 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
         self.assertIn("POSTGRES_DB: dreamco_ci", workflow)
         self.assertIn("DATABASE_URL: postgresql://dreamco_ci:dreamco_ci_only@localhost:5432/dreamco_ci", workflow)
         self.assertLess(bootstrap, smoke)
+    def test_registry_and_branch_recovery_contracts_are_certified(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (
+            root / ".github/workflows/full-system-certification.yml"
+        ).read_text(encoding="utf-8")
+        pull_request_paths = workflow.split("  pull_request:", 1)[1].split(
+            "  workflow_dispatch:", 1
+        )[0]
+        push_paths = workflow.split("  push:", 1)[1].split("\\npermissions:", 1)[0]
+        required_paths = (
+            "tools/production_readiness_registry.py",
+            "tools/branch_audit.py",
+            "tools/cleanup_stale_branches.py",
+            "tests/test_production_readiness_registry.py",
+            "tests/test_branch_audit.py",
+            "tests/test_cleanup_stale_branches.py",
+            "tools/buddy_branch_recovery.py",
+            "tools/buddy_branch_recovery_executor.py",
+            "tools/buddy_branch_recovery_ledger.py",
+            "tests/test_buddy_branch_recovery.py",
+            "tests/test_buddy_branch_recovery_executor.py",
+            "tests/test_buddy_branch_recovery_ledger.py",
+        )
+        for path in required_paths:
+            with self.subTest(path=path):
+                self.assertIn(f'"{path}"', pull_request_paths)
+                self.assertIn(f'"{path}"', push_paths)
+
+        verification_step = workflow.split(
+            "      - name: Verify registry and branch recovery contracts", 1
+        )[1].split("      - name: Recover and unify legacy bot system", 1)[0]
+        for module in (
+            "tests.test_production_readiness_registry",
+            "tests.test_branch_audit",
+            "tests.test_cleanup_stale_branches",
+            "tests.test_buddy_branch_recovery",
+            "tests.test_buddy_branch_recovery_executor",
+            "tests.test_buddy_branch_recovery_ledger",
+        ):
+            with self.subTest(module=module):
+                self.assertIn(module, verification_step)
+
 
 if __name__ == "__main__":
     unittest.main()
