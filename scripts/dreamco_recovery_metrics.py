@@ -44,7 +44,8 @@ def collect(api):
             metadata=api.get(f"/repos/{name}")
             pulls=list(api.pages(f"/repos/{name}/pulls?state=open"))
             branches=list(api.pages(f"/repos/{name}/branches"))
-            runs=list(api.pages(f"/repos/{name}/actions/runs?per_page=100"))
+            run_payload=api.get(f"/repos/{name}/actions/runs?per_page=100")
+            runs=run_payload.get("workflow_runs",[]) if isinstance(run_payload,dict) else []
             pr_rows=[]
             for pr in pulls:
                 sha=pr["head"]["sha"]
