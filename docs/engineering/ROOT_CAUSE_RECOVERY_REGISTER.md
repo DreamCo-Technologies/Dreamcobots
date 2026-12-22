@@ -402,3 +402,22 @@ The report intentionally redacts every `Secret` and `Match` value. Therefore the
 5. Preserve the release blocker until the exact-head scan and the history scan both pass.
 
 No credential was exposed in this report, no value was copied, and no finding was declared a false positive. The finding counts above describe the older scanned merge commit, not the current PR #20114 head.
+
+
+## Xbox / universal game companion extraction — 2026-12-22
+
+The broad PR #20135 contained the game companion plus unrelated parser, knowledge-base, migration, and test repairs. It diverged from the current-main recovery branch; its 43-commit branch is not a clean merge unit. The game companion and Actions-page entry point have been isolated into draft PR #20137 instead.
+
+- **PR #20137:** `feature/buddy-game-companion-actions-console-20261222`, 11 changed files, 12 commits, based directly on main. It contains only the provider-neutral game adapter, Fortnite aggregate-metrics validator, local second-screen page, navigation/sitemap entry, Actions-page link to the existing governed run console, focused tests, and change-impact mapping.
+- The adapter contract now validates stable game/platform identifiers and timezone-aware ISO-8601 timestamps; event attributes are finite JSON values, bounded, and recursively immutable.
+- Fortnite observations reject unknown top-level/player-scoped fields, malformed island codes, unsupported metric names, booleans/non-finite/negative metric values, and invalid period types.
+- The new focused test suite covers the run-console link and verifies the browser control script does not embed a GitHub token.
+- PR #20137 exact-head GitHub checks were observed queued/pending at the last poll; no green result or Xbox hardware validation is claimed.
+
+### Existing governed run console verified on main
+
+The Actions page does not directly execute arbitrary workflow names. It links to the existing Buddy Control Panel, where each Run with Buddy button opens a prefilled GitHub issue. The default-branch router then checks the operator/owner allowlist and live repository write permission, validates the registered job and declared inputs, fixes the dispatch ref to main, and dispatches only registered workflows. The current main registry snapshot contains 28 jobs: 22 runnable and 6 policy-blocked (15 read-only, 8 writes-reports, 3 writes-code, 2 money-tier). Money and destructive jobs are blocked; owner approval is required for designated jobs. The public page holds no token.
+
+This supports browser access from an authorized phone, tablet, or PC. The in-app Buddy chat is not yet directly wired to this router, and Xbox remains a companion display/client rather than a GitHub Actions runner. Keep that distinction explicit.
+
+Do not merge broad PR #20135 as a whole. Reconcile its remaining unique non-game changes separately; do not duplicate the current-main CI repairs from #20133 or the knowledge-base metadata repair from #20121.
