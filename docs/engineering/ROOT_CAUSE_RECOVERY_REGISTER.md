@@ -83,11 +83,42 @@
 - Required work: do not attempt bulk merges or blind rebases. Extract unique still-needed changes, compare against current main, and port them to a clean branch with fresh tests. Close/label duplicates only after confirming all unique behavior and evidence is preserved.
 - Status: **OPEN — reconciliation queue**.
 
+
+### RC-11 — Frontier claim requires measured sandbox-soak evidence
+- Evidence: PRs #14397, #13176 and #13195 failed the strict frontier-claim gate because `config/generated/sandbox-24h-tick.json` and `reports/SANDBOX_24H.md` were missing; the claim remained `incomplete_or_unproven`.
+- Required work: produce real timestamped soak ticks and a reproducible report from the authorized sandbox runner, bind evidence to the exact commit and environment, and keep the claim non-claimable until the full soak is complete. Never create placeholder receipts or weaken the four-gate claim contract.
+- Status: **OPEN — real sandbox evidence required**.
+
+### RC-12 — Pages feature inventory stale against actual HTML sources
+- Evidence: PRs #13176 and #13195 reported `website/data/pages-feature-audit.json` at 205 pages while the checked-out source tree contained 223 HTML pages; the feature-audit regression tests failed.
+- Required work: run the canonical Pages feature audit/generator against the full source tree, reconcile the 18-page difference, and update nav/page truth only from actual source evidence. Verify all generated reports and tests together.
+- Status: **OPEN ON THOSE HISTORICAL HEADS — refresh current-main state before repairing**.
+
+### RC-13 — Dependency audit manifest gaps recur across product areas
+- Evidence: PRs #18975, #476, #13176 and #13195 reported undeclared imports. One repeated group was `cryptography`, `pandas`, and `snowballstemmer`; another was `fastapi`, `pydantic`, `services`, and `training`.
+- Required work: map each import to its actual owning package/environment, declare third-party dependencies in the correct manifest, and register local packages using the supported package-discovery mechanism. Validate clean installs and do not add local module names as pip dependencies.
+- Status: **OPEN — consolidate by manifest owner, not by PR**.
+
+### RC-14 — Security/route changes must not be promoted without runtime and claim evidence
+- Evidence: PRs #13176 and #13195 passed Code Trust and CodeQL but failed Repository Test Matrix, Fleet Runtime Truth, Buddy Actions Test Lab, and Frontier Claim Trust. This is an important example of security scan success not implying full release readiness.
+- Required work: preserve auth/session and allowlist protections, repair test/integration failures independently, and require runtime/claim evidence before promotion. No provider call or paid model route should occur without the approved caller identity and per-request policy.
+- Status: **OPEN — exact-head integration validation required**.
+
+### RC-15 — Conversation-derived governance artifacts need privacy review
+- Evidence: PR #17173 explicitly requires sanitization of conversation-derived checklists before merge.
+- Required work: keep only technical project decisions and evidence requirements; remove personal, family, health, financial, contact, credential, and other private information. Review the full diff before any merge consideration.
+- Status: **OPEN — mandatory privacy review**.
+
+### RC-16 — Frontier claims, payments and external actions need separate authorization
+- Evidence: PR #730 includes merchant processing and revenue-share logic; PR #830 describes navigation, reservation and consequential external action architecture; PR #13195 changes API authentication defaults. These are high-impact surfaces and remain draft/failed/stale on their inspected heads.
+- Required work: separate policy/architecture from live provider execution; require explicit user authorization, identity, permission checks, audit logs, and provider-specific compliance. Never infer live payment, reservation, navigation, or account-control capability from a plan or UI.
+- Status: **OPEN — security/product review and current-head tests required**.
+
 ## PR disposition and review accounting
 
-- The running review count reached **60 of 95 open PRs** across the three repositories in the latest inventory snapshot. This is a triage/review count, not a claim that 60 PRs received complete forensic review.
+- The running review count reached approximately **79 distinct PRs inspected** across the three repositories in the rolling inventory. The open-PR inventory shifts when new PRs are created and the same PR can move between result pages; this is a triage/review count, not a claim that every inspected PR received complete forensic review.
 - Batches 1–3 surfaced the high-frequency failures in security scanning, RLS, Code Trust, formatting, certification, API limits, and benchmark/runtime truth.
-- Batches 4–6 surfaced old branch divergence, superseded PRs, change-impact policy drift, dependency manifest gaps, generated artifact drift, and holdout/runtime evidence failures.
+- Batches 4–8 surfaced old branch divergence, superseded PRs, change-impact policy drift, dependency manifest gaps, generated artifact drift, sandbox-soak evidence gaps, Pages inventory drift, and privacy-review requirements.
 - No PRs were merged in this recovery pass.
 - Earlier confirmed code commits remain limited to PR #20114, #20115 and #20116; their new-head checks were pending or partially failing in the last recorded verification. Do not infer that they are now green without refreshing their exact current heads.
 
