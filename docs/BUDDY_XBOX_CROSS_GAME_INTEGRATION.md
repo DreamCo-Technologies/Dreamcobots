@@ -23,7 +23,7 @@ Implement the GameAdapter protocol in buddy/games/contracts.py. Each adapter mus
 2. On a phone/tablet/PC connected to the same account, open https://dreamco-technologies.github.io/Dreamcobots/website/game-companion.html.
 3. Select Fortnite, start a session, and record a practice goal or post-match note. The first static companion build stores notes only in that browser's local storage.
 4. Use the Buddy page/Command Center separately for assistant conversations and project controls. The static GitHub Pages chat is a UI preview, not a live LLM endpoint.
-5. In a development checkout, run: python -m unittest tests.test_buddy_game_adapters -v
+5. In a development checkout, run: python -m unittest discover -s tests -p 'test_buddy_game_adapters.py' -v
 6. For physical Xbox validation, verify page readability at TV distance, navigation, reconnect behavior, and that Fortnite remains in Retail Mode. No physical console test is claimed by this PR.
 
 ## Run control and evidence
