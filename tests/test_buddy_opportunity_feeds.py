@@ -25,7 +25,7 @@ class OpportunityFeedTests(unittest.TestCase):
         self.assertEqual(len(rows),2)
         self.assertNotEqual(rows[0].dedupe_key,rows[1].dedupe_key)
     def test_rejects_unexpected_json_feed_shape(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             parse_json_opportunity_feed({"results":[]},source_name="x",source_url="https://example.org/feed",kind="event")
 
 if __name__=="__main__": unittest.main()
