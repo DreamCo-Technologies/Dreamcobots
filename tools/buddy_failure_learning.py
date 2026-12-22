@@ -1,10 +1,13 @@
-#!/usr/bin/env python3
 """Failure classification, MasterBot routing, and verified lesson candidates for Buddy."""
 from __future__ import annotations
-import argparse,hashlib,json,re
-from urllib.parse import urlsplit
+
+import argparse
+import hashlib
+import json
+import re
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 ROOT=Path(__file__).resolve().parents[1]
 DEFAULT_MEMORY=ROOT/"artifacts"/"failure-learning-memory.json"
@@ -32,11 +35,11 @@ def classify(observation:dict[str,Any])->str:
   ("dependency-major",("dependency","lockfile","package version","pip resolver")),
   ("generated-index",("prospectus","generated index","inventory mismatch","stale generated","dataset route","route index","division model fleet","generated artifact","verify repaired indexes","stale shard","index drift")),
   ("documentation",("markdown","link check","documentation")),
+  ("formatting",("formatter","format","lint","ruff","black","prettier")),
   ("deployment",("deploy","pages","release")),
   ("database",("database","migration","sql","postgres","sqlite")),
   ("data",("dataset","data pipeline","etl","schema drift")),
   ("benchmark",("benchmark","eval","score regression")),
-  ("formatting",("format","lint","ruff","black","prettier")),
   ("test",("assertion","pytest","unittest","test failed")),
  ]
  for label,needles in rules:
