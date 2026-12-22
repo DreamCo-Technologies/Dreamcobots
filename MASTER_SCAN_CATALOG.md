@@ -42,3 +42,41 @@ See `REPOSITORY_RECOVERY_CONTROL_PLANE.md` for the coordinated branch, PR, issue
 ## Exit criteria
 
 The catalog is fully covered only when every listed scan family has a defined command, scope, owner, cadence, failure policy, and evidence destination. A family may be marked not applicable only with a written rationale and reviewer.
+
+## Expanded scan coverage discovered from repository recovery and prior Buddy work
+
+The families below are mandatory catalog entries. They must be wired into the runner or explicitly reported as blocked/not applicable; listing them does not imply they have run or passed.
+
+| Scan family | Minimum scope | Required evidence | Status |
+|---|---|---|---|
+| Import and dependency graph | Python/JS/TS imports, package manifests, lockfiles, optional/runtime dependencies | Resolved graph, missing/cyclic imports, version conflicts | UNASSESSED |
+| Build and packaging | Every app, package, wheel, container, static bundle, generated distribution | Reproducible build logs, artifact digests, install/launch smoke tests | UNASSESSED |
+| Change-impact and focused-test mapping | Every changed executable/source/workflow/config file | Policy mapping, selected tests, exact SHA and test results | UNASSESSED |
+| Workflow security and permissions | All Actions workflows, reusable workflows, third-party actions, tokens, permissions, triggers | Permission inventory, pinning/provenance checks, trigger/fan-out audit | UNASSESSED |
+| Configuration and environment contract | Env vars, secrets references, feature flags, service config, defaults | Required/optional matrix, validation tests, redacted missing-config report | UNASSESSED |
+| Generated-artifact freshness | Generated JSON, registries, catalogs, code, docs, lockfiles | Deterministic regeneration and zero-diff check | UNASSESSED |
+| Code-trust and executable-file audit | Executable paths, trust policy, focused tests, file modes, shebangs | Trust-policy report and focused-test receipts | UNASSESSED |
+| Static quality and maintainability | Formatting, lint, types, complexity, dead code, TODO/pass/NotImplemented triage | Tool reports; reviewed false-positive dispositions | UNASSESSED |
+| Test health and flakiness | Test discovery, retries, quarantine, runtime, nondeterminism | JUnit history, flake fingerprints, owner and expiry | UNASSESSED |
+| API route and schema inventory | HTTP routes, request/response schemas, auth and error contracts | Route manifest, contract tests, negative tests | UNASSESSED |
+| Frontend route and asset integrity | Pages, links, scripts, styles, static data, navigation targets | Crawl/link report, build and browser evidence | UNASSESSED |
+| Accessibility and browser/device compatibility | Keyboard, screen readers, contrast, responsive layouts, supported browsers/devices | Automated and manual audit results | UNASSESSED |
+| Performance, load and cost | API/UI latency, throughput, resource use, token/model/provider spend | Reproducible benchmark reports and budgets | UNASSESSED |
+| Database and tenant isolation | Schema, migrations, constraints, RLS, roles, ownership boundaries | Non-superuser RLS tests, migration and restore receipts | UNASSESSED |
+| Payments and financial integrity | Checkout, webhooks, idempotency, ledger, refunds, reconciliation | Sandbox transaction and reversal evidence; no live spend | UNASSESSED |
+| OAuth and connector lifecycle | Gmail and other connectors, scopes, refresh/revocation, webhooks, retries | Read-only scope proof, token lifecycle tests, audit trail | UNASSESSED |
+| Privacy, consent and data lifecycle | Camera/media, personal data, retention, deletion, export, sharing | Permission/consent tests, data-flow and retention evidence | UNASSESSED |
+| Local/offline and device capability | Local models, LAN services, pairing, TV/electronics, offline fallbacks | Offline test matrix, permission checks, device compatibility | UNASSESSED |
+| Dataset quality and provenance | Dataset manifests, schema, duplicates, leakage, licensing, lineage | Dataset fingerprints, quality reports, holdout separation | UNASSESSED |
+| Model architecture and training truth | All 120 independent targets, parameter counts, tokenizer, optimizer, checkpoints | Per-target training receipts, nonzero loss/gradients, weight delta, eval | UNASSESSED |
+| Model benchmark and routing quality | 500-model matrix, task coverage, route selection, safety, cost, latency | Reproducible task-level scores and confidence intervals | UNASSESSED |
+| Knowledge and retrieval quality | Corpus coverage, indexing, retrieval, freshness, citations, access control | Retrieval evaluation, source provenance, access-boundary tests | UNASSESSED |
+| Specialist repository and service integration | All named specialist repos, portals, package/API compatibility | Repository inventory, version matrix, integration tests | UNASSESSED |
+| Resilience, backup and disaster recovery | Queues, schedulers, persistence, backups, restore, retries, failover | Failure-injection and restore exercise receipts | UNASSESSED |
+| Incident and operational readiness | Alerts, SLOs, runbooks, escalation, audit log, incident response | Alert delivery and tabletop/drill evidence | UNASSESSED |
+| Legal, licensing and creator-rights enforcement | Dependencies, datasets, media, likeness, commercial use and consent ledger | License/provenance scan and enforcement tests | UNASSESSED |
+| Competitor parity and differentiation | Comparable capability tasks, privacy/offline/control, reliability, latency and cost | Dated source-backed matrix and reproducible benchmark results | UNASSESSED |
+
+### Catalog completeness rule
+
+This expansion consolidates scan needs found in the current recovery work and available prior-conversation context. It is not proof that every historical conversation has been individually reconciled. Keep a separate chat-to-requirement traceability register; add newly discovered scan families through reviewed catalog changes, and never mark the catalog complete while a known scan source or requirement remains unmapped.
