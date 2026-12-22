@@ -106,6 +106,14 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
             root / "requirements-reverse-engineer.txt"
         ).read_text(encoding="utf-8")
         self.assertIn("pytest>=8,<10", reverse_requirements)
+        self.assertIn(
+            "python3 -m pytest -q tests/test_reverse_engineer.py",
+            workflow,
+        )
+        self.assertLess(
+            workflow.index("requirements-reverse-engineer.txt"),
+            workflow.index("python3 -m pytest -q tests/test_reverse_engineer.py"),
+        )
 
         makefile = (root / "Makefile").read_text(encoding="utf-8")
         reverse_target = makefile.split("test-reverse-engineer:", 1)[1].split(
