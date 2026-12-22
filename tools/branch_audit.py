@@ -1,7 +1,15 @@
 #!/usr/bin/env python3
 """Resumable, read-only branch divergence audit. Never changes GitHub refs."""
 from __future__ import annotations
-import argparse, datetime as dt, json, os, pathlib, re, urllib.error, urllib.parse, urllib.request
+import argparse
+import datetime as dt
+import json
+import os
+import pathlib
+import re
+import urllib.error
+import urllib.parse
+import urllib.request
 
 from tools.github_api_safety import same_origin_open
 
