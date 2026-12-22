@@ -76,6 +76,9 @@ def build_queue(snapshot: dict[str, Any]) -> dict[str, Any]:
     return {
         "schema_version": "1.0.0",
         "repository": snapshot.get("repository"),
+        "source_commit_sha": snapshot.get("source_commit_sha"),
+        "source_head_sha": snapshot.get("source_head_sha"),
+        "source_tree_sha": snapshot.get("source_tree_sha"),
         "source_collected_at": snapshot.get("collected_at"),
         "source_completeness": collection,
         "summary": {
