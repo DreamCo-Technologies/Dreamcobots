@@ -370,3 +370,35 @@ These counts are a point-in-time snapshot, not a final conclusion that runner ca
 - The Repository Test Matrix had two RLS jobs. The dedicated `conversation-owner-isolation` job passed after provisioning and using `buddy_app`; the `governed-local-tests` job also provisioned `buddy_app` but ran `npm run test:oauth-login` without overriding `DATABASE_URL`, so it reused the administrative connection and correctly tripped the non-BYPASSRLS guard. PR #20133 now sets that step's `DATABASE_URL` to `BUDDY_RLS_TEST_DATABASE_URL`. This preserves the security assertion and fixes the test harness.
 - The Core Health exact-head log showed 48/49 governed regression tests passing. The failing route contract test expected the 90-second timeout to be declared in the Express route; the implementation correctly places `timeoutMs: 90_000` and its abort timer in `server/buddy-local-chat-adapter.ts`, while the route passes an AbortSignal and handles disconnects. PR #20133 moves the assertion to the adapter boundary and retains route cancellation checks. The SSE error assertion is separately aligned with the route's structured `local_model_stream_failed` code.
 - Full System Certification's speed/accuracy artifact reported the governed-correctness suite as failed and listed 11 affected test names, but the benchmark wrapper retained no actionable error/location metadata. PR #20133 now stores only safe failure metadata (`failureType`, `code`, `location`, and exception class); it deliberately excludes expected/actual values, response bodies, and raw command output. A fresh certification run is required to identify the remaining test-level root cause without leaking test data.
+
+
+## Secret-scan artifact review — exact scanned tree 2026-12-22
+
+Artifact `release-supply-chain-evidence` from the Release Supply Chain Evidence workflow was downloaded and inspected locally. The current-tree scan artifact binds to synthetic PR merge commit `620840140b71dfbc88a63a86709718d311763785` (PR #20114 merged with base `2e9af65074a015dcd3c126606437e98aff269dd1` for CI). It reports:
+
+- 51 findings in 47 redacted occurrence groups.
+- Rule counts: 49 `generic-api-key`, 1 `aws-access-token`, 1 `private-key`.
+- 18 affected paths, all present in the scanned tree.
+- All 47 groups remain `manual_review_required`; no finding was auto-classified.
+- The workflow's release policy remains fail-closed for any unresolved finding.
+
+### Contextual review (no secret values copied)
+
+The affected paths include several classes that appear to be non-credential data by source context and need an explicit safe disposition rather than blanket suppression:
+
+- Generated SHA-256/provenance material: `study_packs/career_pathways/evidence/GENERATED_MANIFEST.json`, tokenizer study-session indexes, and `KEY_COMMITMENT.txt`.
+- Registry identifiers and generated catalog/index content: `registry/google_bootcamp_track.json`, `website/data/dreamco-search-index.js`, `website/data/run-prospectus-bots.json`, `website/data/bot-fleet/DreamCodeLab.json`, and generated technology-radar data.
+- Test-only credential patterns and placeholders: `tests/test_buddy_task_store.py`, `tests/test_system_speed_accuracy_benchmarks.py`, `tests/test_buddy_pr_triage.py`, `tests/connection-policy.test.ts`, and `tests/test_postgres_training_queue.py`.
+- Other source/documentation matches: `server/seed-codelabs.ts` and career-pathway gate summaries.
+
+The report intentionally redacts every `Secret` and `Match` value. Therefore the artifact alone cannot prove that a given finding is a real credential or a false positive. The current PR #20114 branch head has since evolved beyond the scanned merge commit: the task-store and speed/accuracy tests now construct sensitive marker strings from separate fragments, avoiding contiguous scanner signatures while preserving the runtime test input. This later branch state is awaiting fresh CI evidence.
+
+### Required disposition
+
+1. Re-run current-tree and full-history scans on the exact current PR head.
+2. For each remaining occurrence group, inspect the raw finding only in the controlled CI environment; do not export raw values to artifacts, logs, or chat.
+3. Confirm any real credential with its owner and rotate/revoke it; remove exposed material from repository history where required.
+4. For confirmed non-secret values, add narrow, evidence-backed exclusions only where the exact value/context can be constrained. Do not ignore whole files or suppress the generic detector globally.
+5. Preserve the release blocker until the exact-head scan and the history scan both pass.
+
+No credential was exposed in this report, no value was copied, and no finding was declared a false positive. The finding counts above describe the older scanned merge commit, not the current PR #20114 head.
