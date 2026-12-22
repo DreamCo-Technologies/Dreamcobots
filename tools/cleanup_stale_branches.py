@@ -39,6 +39,8 @@ def open_pr_heads(base,token):
     return heads
 
 def validate_git_inventory(git_inventory, repository, audit):
+    if not isinstance(git_inventory, dict):
+        raise ValueError("Git-native inventory must be a JSON object")
     if (
         git_inventory.get("schema") != "dreamco.buddy.branch_recovery_inventory.v1"
         or git_inventory.get("repository") != repository
@@ -46,12 +48,25 @@ def validate_git_inventory(git_inventory, repository, audit):
         or git_inventory.get("main_sha") != audit.get("default_branch_sha")
     ):
         raise ValueError("Git-native inventory must match the exact repository, default branch, and pinned main SHA")
-    return {
-        row.get("branch"): row
-        for row in git_inventory.get("branches", [])
-        if isinstance(row, dict)
-    }
-
+    branches = git_inventory.get("branches")
+    if not isinstance(branches, list):
+        raise ValueError("Git-native inventory is missing its branch records")
+    rows = {}
+    for row in branches:
+        if not isinstance(row, dict):
+            raise ValueError("Git-native inventory contains a malformed branch record")
+        name = row.get("branch")
+        head_sha = row.get("head_sha")
+        if not isinstance(name, str) or not name:
+            raise ValueError("Git-native inventory contains a branch without a name")
+        if name in rows:
+            raise ValueError(f"Git-native inventory contains duplicate branch {name!r}")
+        if not isinstance(head_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", head_sha):
+            raise ValueError(f"Git-native inventory lacks an exact head SHA for {name!r}")
+        if row.get("main_sha") != audit.get("default_branch_sha"):
+            raise ValueError(f"Git-native branch {name!r} was measured against a different main SHA")
+        rows[name] = row
+    return rows
 
 
 def delete_branch_with_lease(repository, branch, expected_sha, token):
