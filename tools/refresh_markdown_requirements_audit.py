@@ -4,7 +4,7 @@
 Existing checklist/evidence records are preserved for unchanged files. New tracked
 Markdown files are added as not_started. If a file's Git blob changes, prior
 evidence is retained as stale_evidence and the review state is reset conservatively.
-Missing formerly tracked paths are archived with their complete audit records; history is never silently dropped.
+Missing formerly tracked paths are a hard error; this tool never silently drops them.
 """
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ def tracked_markdown() -> dict[str, dict[str, Any]]:
         if not record:
             continue
         metadata, raw_path = record.split(b"\t", 1)
-        _mode, object_type, blob_sha, raw_size = metadata.split()
+        mode, object_type, blob_sha, raw_size = metadata.split()
         path = raw_path.decode("utf-8")
         if object_type != b"blob" or not path.lower().endswith((".md", ".mdx")):
             continue
@@ -81,36 +81,55 @@ def reconcile(manifest: dict[str, Any], actual: dict[str, dict[str, Any]],
         raise ValueError("audit criteria do not match the required eight-check contract")
 
     old_items = manifest.get("items", [])
-    archived_items = manifest.get("archived_items", [])
     old_by_path = {item.get("path"): item for item in old_items}
-    archived_by_path = {item.get("path"): item for item in archived_items}
     if len(old_by_path) != len(old_items) or None in old_by_path:
-        raise ValueError("existing audit contains duplicate or missing active paths")
-    if len(archived_by_path) != len(archived_items) or None in archived_by_path:
-        raise ValueError("existing audit contains duplicate or missing archived paths")
-    if set(old_by_path) & set(archived_by_path):
-        raise ValueError("a Markdown audit path cannot be both active and archived")
-
+        raise ValueError("existing audit contains duplicate or missing paths")
     removed = sorted(set(old_by_path) - set(actual))
-    for path in removed:
-        archived = dict(old_by_path[path])
-        archived["archived_at_commit"] = head_sha
-        archived["archive_reason"] = "Source path is no longer tracked; the complete prior audit record is retained."
-        archived_by_path[path] = archived
+    for old_path in removed:
+        case_matches = [
+            path for path in actual if path.casefold() == old_path.casefold()
+        ]
+        if len(case_matches) != 1:
+            continue
+        new_path = case_matches[0]
+        migrated = dict(old_by_path.pop(old_path))
+        migrated["path"] = new_path
+        migrated["path_migration"] = {
+            "from": old_path,
+            "to": new_path,
+            "kind": "case_only_path_rename",
+        }
+        if new_path in old_by_path:
+            current = dict(old_by_path[new_path])
+            migrations = list(current.get("path_migrations", []))
+            migrations.append(
+                {
+                    "from": old_path,
+                    "to": new_path,
+                    "kind": "case_only_path_rename",
+                    "prior_record": migrated,
+                }
+            )
+            current["path_migrations"] = migrations
+            old_by_path[new_path] = current
+        else:
+            old_by_path[new_path] = migrated
+
+    unresolved = sorted(set(old_by_path) - set(actual))
+    if unresolved:
+        raise ValueError(
+            "refusing to discard prior audit records for paths no longer tracked: "
+            + ", ".join(unresolved[:20])
+        )
 
     items = []
     for path in sorted(actual):
         metadata = actual[path]
-        if path in old_by_path:
-            item = dict(old_by_path[path])
-        elif path in archived_by_path:
-            item = dict(archived_by_path.pop(path))
-            item.pop("archived_at_commit", None)
-            item.pop("archive_reason", None)
-            item["restored_at_commit"] = head_sha
-        else:
+        if path not in old_by_path:
             items.append(default_item(path, metadata))
             continue
+
+        item = dict(old_by_path[path])
         old_sha = item.get("blob_sha")
         changed = old_sha != metadata["blob_sha"]
         item["path"] = path
@@ -157,7 +176,6 @@ def reconcile(manifest: dict[str, Any], actual: dict[str, dict[str, Any]],
     )
     result["counts"] = counts
     result["items"] = items
-    result["archived_items"] = [archived_by_path[path] for path in sorted(archived_by_path)]
     return result
 
 
