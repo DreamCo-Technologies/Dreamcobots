@@ -1,9 +1,11 @@
 from __future__ import annotations
+
 import json
 import tempfile
 import unittest
 from pathlib import Path
-from tools.buddy_branch_recovery_ledger import update_ledger, build_history_entry
+from tools.buddy_branch_recovery_ledger import build_history_entry, update_ledger
+
 
 class BuddyBranchRecoveryLedgerTests(unittest.TestCase):
     def test_persists_latest_snapshot_and_idempotent_history(self):
