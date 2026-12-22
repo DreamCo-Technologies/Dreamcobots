@@ -287,6 +287,125 @@
       ],
       "status": "IMPLEMENTED_NOT_YET_RETESTED",
       "repair_branch": "feat/governed-enterprise-division-layer-20261218"
+    },
+    {
+      "id": "RC-19692-001",
+      "family": "github_actions_setup_python_input",
+      "evidence": {
+        "pull_request": 19692,
+        "workflow_run_id": 50011216789,
+        "job_id": 154413685043,
+        "observed_head_sha": "3bd9f2b49786f1daf3d570be4b804f25729f6844"
+      },
+      "finding": "actions/setup-python@v5 received cache: false, but the action accepts supported cache package-manager names rather than a boolean false value.",
+      "affected_paths": [
+        ".github/workflows/buddy-gmail-productivity.yml"
+      ],
+      "repair": [
+        "Removed the unsupported cache input; no cache is requested by default.",
+        "Added a regression test to prevent reintroducing cache: false."
+      ],
+      "repair_commits": [
+        "03c96f4a00b07529079bd09ac1c05899f6485ed5"
+      ],
+      "status": "IMPLEMENTED_NOT_YET_RETESTED",
+      "repair_branch": "feat/buddy-gmail-oauth-pubsub-20261217"
+    },
+    {
+      "id": "RC-19682-001",
+      "family": "money_os_javascript_regex_syntax",
+      "evidence": {
+        "pull_request": 19682,
+        "workflow_run_id": 50015002710,
+        "job_id": 154173805227,
+        "observed_head_sha": "6214902364b1903f24c039d43d2f46d736b01ebc"
+      },
+      "finding": "The opportunity URL safety regex was over-escaped, leaving an unescaped slash in a JavaScript regex literal and preventing the opportunity-engine module from loading.",
+      "affected_paths": [
+        "money_os/backend/src/opportunity-engine.js",
+        "money_os/backend/test/opportunity-engine.test.js"
+      ],
+      "repair": [
+        "Corrected the slash escaping and added a redirect-path rejection case.",
+        "Added node --check for the opportunity engine to Money OS CI."
+      ],
+      "repair_commits": [
+        "f6e778be1e0f1a6d01dd10532aa6aed0ada5e134",
+        "413cc5e040695c959fba05932deccc584c91f94f",
+        "7df952b4cf5179287e3a71c7e1116682dee4cda9"
+      ],
+      "status": "IMPLEMENTED_NOT_YET_RETESTED",
+      "repair_branch": "feat/money-os-live-opportunity-discovery-20261217"
+    },
+    {
+      "id": "RC-19682-002",
+      "family": "express_route_parameter_type_narrowing",
+      "evidence": {
+        "pull_request": 19682,
+        "workflow_run_id": 50015002710,
+        "job_id": 154173805662,
+        "observed_head_sha": "6214902364b1903f24c039d43d2f46d736b01ebc"
+      },
+      "finding": "Express route params were typed as string|string[] and passed directly to encodeURIComponent, which accepts only a scalar.",
+      "affected_paths": [
+        "server/money-os-proxy.ts",
+        "tests/money-os-proxy.test.ts"
+      ],
+      "repair": [
+        "Added a single-value route parameter encoder that rejects ambiguous arrays and safely encodes one path segment.",
+        "Added tests for single values, URL encoding, and ambiguous multi-value rejection."
+      ],
+      "repair_commits": [
+        "47c9ce1da7bd2ed9e4402ff5ff768c1e0000a1de",
+        "c90f4bab982cb1fca64495823baec9a2ea70a1d3",
+        "7df952b4cf5179287e3a71c7e1116682dee4cda9"
+      ],
+      "status": "IMPLEMENTED_NOT_YET_RETESTED",
+      "repair_branch": "feat/money-os-live-opportunity-discovery-20261217"
+    },
+    {
+      "id": "RC-19682-003",
+      "family": "money_os_node_toolchain_drift",
+      "evidence": {
+        "pull_request": 19682,
+        "workflow_run_id": 50015002710,
+        "job_id": 154173805662,
+        "observed_head_sha": "6214902364b1903f24c039d43d2f46d736b01ebc"
+      },
+      "finding": "Money OS CI ran Node 20 while money_os/backend/package.json required Node 22 or newer.",
+      "affected_paths": [
+        ".github/workflows/money-os-ci.yml"
+      ],
+      "repair": [
+        "Aligned both Money OS CI setup-node steps to Node 22."
+      ],
+      "repair_commits": [
+        "d9bd5d44d818147450794369622c92163e448d08"
+      ],
+      "status": "IMPLEMENTED_NOT_YET_RETESTED",
+      "repair_branch": "feat/money-os-live-opportunity-discovery-20261217"
+    },
+    {
+      "id": "RC-20125-001",
+      "family": "truncated_regression_test_source",
+      "evidence": {
+        "pull_request": 20125,
+        "workflow_run_id": 50959344194,
+        "job_id": 157317700691,
+        "observed_head_sha": "86238f9546f3403fa73324f5b4aa3b51ff0d5420"
+      },
+      "finding": "tests/test_buddy_pr_triage_workflow.py ended inside EXPECTED_WORKFLOWS, causing Python syntax failure and blocking Master Preflight.",
+      "affected_paths": [
+        "tests/test_buddy_pr_triage_workflow.py"
+      ],
+      "repair": [
+        "Restored the complete read-only triage regression test file from the current mainline source."
+      ],
+      "repair_commits": [
+        "f7542ae23639a13c5cbfd0c76c246c6274864db6"
+      ],
+      "status": "IMPLEMENTED_NOT_YET_RETESTED",
+      "repair_branch": "fix/baseline-gate-repair-integration-20261222"
     }
   ],
   "planned_root_cause_families": [
@@ -354,8 +473,42 @@
   "latest_candidate": {
     "pull_request": 20128,
     "branch": "feat/buddy-recovery-command-center-metrics-20261222",
-    "last_committed_sha": "362da41defe3e584bbcca5cad94f547cb90a257d",
-    "current_exact_head_ci": "NOT_YET_OBSERVED",
-    "merge_status": "DO_NOT_MERGE_PENDING_EXACT_HEAD_VERIFICATION"
-  }
+    "last_committed_sha": "c0fed4a6c9b8f0cced57b450d83f88e5de10f7ee",
+    "current_exact_head_ci": "QUEUED_OR_PENDING_AT_LAST_READ",
+    "merge_status": "DO_NOT_MERGE_UNTIL_ALL_REQUIRED_EXACT_HEAD_CHECKS_PASS"
+  },
+  "observed_release_blockers": [
+    {
+      "id": "BLOCK-120-TRAINING-ARTIFACTS",
+      "source_prs": [
+        19437,
+        19282
+      ],
+      "evidence": {
+        "workflow_run_id": 148227253790,
+        "job_id": 148227253790,
+        "observed_head_sha": "de215f6338cfa8dbf4aad3a0dd6e22e601d81f47"
+      },
+      "finding": "The release audit reports 120 canonical targets but zero verified weight artifacts and 120 blocked targets. Required safetensors files are missing.",
+      "status": "BLOCKED_NEEDS_REAL_TRAINING",
+      "policy": "Do not fabricate weights, training receipts, tokenizer evidence, gradient/loss evidence, SHA deltas, or benchmark scores."
+    },
+    {
+      "id": "BLOCK-STALE-PR-BRANCHES",
+      "source_prs": [
+        19692,
+        19575,
+        19682,
+        19437,
+        19282,
+        18996,
+        18997,
+        18995,
+        12082
+      ],
+      "finding": "Multiple historical feature branches are non-mergeable or substantially divergent from current main. Their old CI results do not establish current-head readiness.",
+      "status": "PLANNED_REBASE_OR_REPLACEMENT_REVIEW",
+      "policy": "Preserve branch history and unique commits; do not force-update or merge stale branches without a reviewed current-main replacement."
+    }
+  ]
 }
