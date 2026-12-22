@@ -77,6 +77,13 @@ The families below are mandatory catalog entries. They must be wired into the ru
 | Legal, licensing and creator-rights enforcement | Dependencies, datasets, media, likeness, commercial use and consent ledger | License/provenance scan and enforcement tests | UNASSESSED |
 | Competitor parity and differentiation | Comparable capability tasks, privacy/offline/control, reliability, latency and cost | Dated source-backed matrix and reproducible benchmark results | UNASSESSED |
 
+| Coding-style library coverage | All requested style IDs, examples, templates and routing rules | Catalog completeness, duplicate/missing IDs, provenance and policy checks | UNASSESSED |
+| Generator library coverage | All requested generator types and their owning implementations | Generator registry, schema, deterministic output and error-path tests | UNASSESSED |
+| Bootcamp/course lifecycle | Courses, lessons, rights, ingestion, summaries, sandbox, grading, learner accounts and certification | Content/rights provenance, learner isolation, grading integrity and completion receipts | UNASSESSED |
+| System/division identity coverage | Every proposed system and division identity, including the 2,200-system / 220-division historical specification | Unique IDs, ownership, duplicate/missing mappings, implementation state and per-system evidence | UNASSESSED |
+| 500-model benchmark matrix | Every registered model and task/combination in the current benchmark manifest | Manifest count, task coverage, execution receipts, per-lane failures and reproducible scores | UNASSESSED |
+| Runtime telemetry and regression truth | All runtime targets, service probes, model/agent lanes and scheduler heartbeats | Timestamped runtime receipts, pass/fail totals, latency and regression fingerprints | UNASSESSED |
+
 ### Catalog completeness rule
 
 This expansion consolidates scan needs found in the current recovery work and available prior-conversation context. It is not proof that every historical conversation has been individually reconciled. Keep a separate chat-to-requirement traceability register; add newly discovered scan families through reviewed catalog changes, and never mark the catalog complete while a known scan source or requirement remains unmapped.
