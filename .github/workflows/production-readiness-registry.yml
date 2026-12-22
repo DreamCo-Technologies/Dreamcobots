@@ -150,6 +150,14 @@ jobs:
       - name: Build prioritized repair queue
         run: python tools/recovery_queue.py --input artifacts/production-readiness/github-recovery-inventory.json --output-dir artifacts/production-readiness
 
+      - name: Upload machine-readable evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-readiness-registry-${{ github.sha }}
+          path: artifacts/production-readiness/
+          if-no-files-found: error
+          retention-days: 90
+
   persist-ledger:
     name: Persist durable production-readiness history
     needs: registry
@@ -212,11 +220,3 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore(ledger): record readiness scan $GITHUB_RUN_ID"
           git push origin HEAD:refs/heads/buddy/production-readiness-ledger
-
-      - name: Upload machine-readable evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: production-readiness-registry-${{ github.sha }}
-          path: artifacts/production-readiness/
-          if-no-files-found: error
-          retention-days: 90
