@@ -47,9 +47,52 @@ def summarize_failures(stdout: str, stderr: str, *, limit: int = 40) -> list[str
     return found
 
 
+
+def summarize_failure_diagnostics(
+    stdout: str, stderr: str, *, limit: int = 40
+) -> list[str]:
+    """Capture bounded assertion diagnostics while redacting credentials and opaque values."""
+    import re
+
+    markers = (
+        re.compile(r"^\s*(?:error|expected|actual|failuretype|code|location):\s*(.+)$", re.IGNORECASE),
+        re.compile(r"^\s*(?:AssertionError|TypeError|SyntaxError|ReferenceError|RangeError)(?::\s*(.*))?$"),
+    )
+    credential_patterns = (
+        r"\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9_-]{8,}\b",
+        r"\bgh[pousr]_[A-Za-z0-9]{8,}\b",
+        r"\bAIza[0-9A-Za-z_-]{20,}\b",
+        r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b",
+        r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b",
+        r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----",
+        r"(?i)\b(?:api[_-]?key|password|token|secret)\s*[:=]\s*[^,\s]+",
+        r"\b[A-Za-z0-9_+/=-]{32,}\b",
+    )
+    found: list[str] = []
+    for line in f"{stdout}\n{stderr}".splitlines():
+        for pattern in markers:
+            match = pattern.match(line)
+            if not match:
+                continue
+            detail = (match.group(1) or line.strip()).strip()
+            for credential_pattern in credential_patterns:
+                detail = re.sub(credential_pattern, "[REDACTED]", detail)
+            detail = re.sub(r"\s+", " ", detail)[:240]
+            if detail and detail not in found:
+                found.append(detail)
+            break
+        if len(found) >= limit:
+            break
+    return found
+
+
+
 def artifact_diagnostics(result: dict) -> dict:
     """Persist only allowlisted, redacted failure identifiers—not command output."""
-    return {"failure_summary": list(result.get("failure_summary") or [])[:40]}
+    return {
+        "failure_summary": list(result.get("failure_summary") or [])[:40],
+        "failure_diagnostics": list(result.get("failure_diagnostics") or [])[:40],
+    }
 
 
 def run(command: list[str], timeout: int) -> dict:
@@ -64,6 +107,7 @@ def run(command: list[str], timeout: int) -> dict:
             "stdout_tail": proc.stdout[-3000:],
             "stderr_tail": proc.stderr[-3000:],
             "failure_summary": summarize_failures(proc.stdout, proc.stderr),
+            "failure_diagnostics": summarize_failure_diagnostics(proc.stdout, proc.stderr),
             "timed_out": False,
         }
     except subprocess.TimeoutExpired as exc:
@@ -75,6 +119,10 @@ def run(command: list[str], timeout: int) -> dict:
             "stdout_tail": (exc.stdout or "")[-3000:] if isinstance(exc.stdout, str) else "",
             "stderr_tail": (exc.stderr or "")[-3000:] if isinstance(exc.stderr, str) else "",
             "failure_summary": summarize_failures(
+                exc.stdout if isinstance(exc.stdout, str) else "",
+                exc.stderr if isinstance(exc.stderr, str) else "",
+            ),
+            "failure_diagnostics": summarize_failure_diagnostics(
                 exc.stdout if isinstance(exc.stdout, str) else "",
                 exc.stderr if isinstance(exc.stderr, str) else "",
             ),
