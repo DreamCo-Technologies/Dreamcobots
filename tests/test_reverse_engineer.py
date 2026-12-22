@@ -171,6 +171,14 @@ def test_generator_rejects_source_access():
         )
 
 
+def test_similarity_audit_counts_numeric_tokens():
+    from reverse_engineer.policy_gate import PolicyGate
+
+    result = PolicyGate().similarity_audit("1", "1")
+    assert not result.allowed
+    assert result.findings == ["similarity_threshold_exceeded"]
+
+
 def test_fixture_and_similarity():
     from reverse_engineer.policy_gate import PolicyGate
 
