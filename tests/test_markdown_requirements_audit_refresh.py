@@ -66,6 +66,72 @@ class MarkdownRequirementsAuditRefreshTests(unittest.TestCase):
         self.assertEqual(updated["stale_evidence"], evidence)
         self.assertEqual(updated["previous_blob_sha"], "a" * 40)
 
+    def test_case_only_path_rename_preserves_audit_history(self):
+        evidence = [{"type": "full_markdown_read", "blob_sha": "a" * 40}]
+        old = item(".github/PULL_REQUEST_TEMPLATE.md", "a" * 40, "in_progress", evidence)
+        actual = {
+            ".github/pull_request_template.md": {
+                "blob_sha": "a" * 40,
+                "size_bytes": 12,
+            }
+        }
+        result = reconcile(
+            manifest([old]), actual, "c" * 40, "b" * 40, "2026-12-16"
+        )
+        migrated = result["items"][0]
+        self.assertEqual(migrated["path"], ".github/pull_request_template.md")
+        self.assertEqual(
+            migrated["path_migration"],
+            {
+                "from": ".github/PULL_REQUEST_TEMPLATE.md",
+                "to": ".github/pull_request_template.md",
+                "kind": "case_only_path_rename",
+            },
+        )
+        self.assertEqual(migrated["audit_state"], "in_progress")
+        self.assertEqual(migrated["evidence"], evidence)
+
+    def test_case_only_rename_merges_duplicate_records_without_losing_history(self):
+        evidence = [{"type": "full_markdown_read", "blob_sha": "a" * 40}]
+        old_upper = item(".github/PULL_REQUEST_TEMPLATE.md", "a" * 40, "in_progress", evidence)
+        current_lower = item(".github/pull_request_template.md", "a" * 40)
+        actual = {
+            ".github/pull_request_template.md": {
+                "blob_sha": "a" * 40,
+                "size_bytes": 12,
+            }
+        }
+        result = reconcile(
+            manifest([old_upper, current_lower]),
+            actual,
+            "c" * 40,
+            "b" * 40,
+            "2026-12-16",
+        )
+        self.assertEqual(len(result["items"]), 1)
+        migrated = result["items"][0]
+        self.assertEqual(migrated["path"], ".github/pull_request_template.md")
+        self.assertEqual(migrated["audit_state"], "not_started")
+        self.assertEqual(
+            migrated["path_migrations"][0]["prior_record"]["evidence"],
+            evidence,
+        )
+        self.assertEqual(
+            migrated["path_migrations"][0]["prior_record"]["audit_state"],
+            "in_progress",
+        )
+
+    def test_ambiguous_case_only_rename_still_fails_closed(self):
+        old = item(".github/PULL_REQUEST_TEMPLATE.md", "a" * 40)
+        actual = {
+            ".github/pull_request_template.md": {"blob_sha": "a" * 40, "size_bytes": 10},
+            ".github/Pull_Request_Template.md": {"blob_sha": "b" * 40, "size_bytes": 11},
+        }
+        with self.assertRaisesRegex(ValueError, "refusing to discard"):
+            reconcile(
+                manifest([old]), actual, "c" * 40, "b" * 40, "2026-12-16"
+            )
+
     def test_removed_paths_fail_instead_of_silently_dropping_records(self):
         with self.assertRaisesRegex(ValueError, "refusing to discard"):
             reconcile(manifest([item("docs/old.md", "a" * 40)]), {}, "c" * 40, "b" * 40, "2026-12-16")
