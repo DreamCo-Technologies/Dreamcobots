@@ -62,6 +62,16 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           BATCH_SIZE: "400"
         run: python tools/branch_audit.py --batch-size 400
+      - name: Preview eligible stale branches (read-only)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          if python -c "import json; d=json.load(open('audit_output/branch_audit_state.json')); raise SystemExit(0 if d.get('completed_full_cycle') else 1)"; then
+            python tools/cleanup_stale_branches.py --min-behind 500 --limit 200
+          else
+            echo "Branch audit is incomplete; cleanup preview intentionally deferred."
+          fi
       - name: Save resumable branch audit state
         uses: actions/cache/save@v4
         with:
