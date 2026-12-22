@@ -1,0 +1,233 @@
+# Master Implementation Plan — Whole-Repository Recovery and Buddy Production Readiness
+
+**Repository:** `DreamCo-Technologies/Dreamcobots`  
+**Planning baseline:** 2026-12-21  
+**Execution model:** One coordinated program, delivered as dependency-ordered, reviewable pull requests.  
+**Authority:** `main` and exact Git commit / workflow / test evidence. Gmail notifications are read-only intake, not proof of repository state.
+
+## 1. Mission and completion definition
+
+Bring every in-scope repository subsystem to a verifiable, supportable production state; recover valuable work from stale branches; eliminate reproducible failures without weakening gates; and make Buddy able to repeat the maintenance process under explicit owner-controlled permissions.
+
+The program is complete only when:
+1. Every tracked file, branch, open PR, open issue, workflow, integration, service, model target, and deployment dependency has a registry record or an explicit documented exclusion.
+2. Every failure is assigned a stable ID, root-cause family, affected SHA, severity, owner, remediation PR, regression test, and disposition.
+3. All retained branch work is classified by exact head SHA and merge base; unique commits are preserved and either recovered or explicitly dispositioned.
+4. Every merge candidate passes the safe-merge contract in section 7.
+5. Required tests, security checks, integration probes, rollback checks, observability, privacy, and live verification pass at the exact candidate SHA.
+6. Buddy's automation is least-privilege, auditable, resumable, idempotent, local-first where possible, and cannot silently perform destructive or externally consequential actions.
+7. No production, model-training, revenue, or readiness claim exceeds its evidence.
+
+## 2. Non-negotiable engineering rules
+
+- `main` is the integration source of truth. Pin every audit cycle to an exact default-branch SHA and every branch comparison to exact branch-head SHA.
+- Do not merge, rebase, force-push, delete, deploy, spend, send external communications, modify secrets, or mutate customer data without the specific approval required for that action.
+- A user-approved merge is still conditional on exact-head checks, required approvals, resolved blocking threads, and passing required CI.
+- Do not infer readiness from a file name, a plan, a config, a successful lint job, a green unrelated workflow, or a partial/paginated inventory.
+- Do not hide or rewrite historical failures. Link recurring failures to a common root-cause family and preserve original run IDs and SHAs.
+- Never weaken tests, quality thresholds, security checks, branch protections, or certification gates to make a build green.
+- Keep changes small enough to review and revert. Use isolated repair branches and dependency-ordered PRs, not a single giant integration commit.
+- Prefer deterministic local/offline operation; cloud services are optional enhancements unless a feature inherently requires them. Clearly label local, LAN, and cloud-only behavior.
+- Every privileged or externally visible action requires explicit scopes, consent, audit records, and a safe failure mode.
+
+## 3. Program workstreams and deliverables
+
+| ID | Workstream | Required implementation / evidence | Exit gate |
+|---|---|---|---|
+| WS-00 | Program control plane | Canonical registry, machine-readable schema, owner map, dependencies, status transitions, evidence links, change invalidation | Registry validates; no duplicate source of truth |
+| WS-01 | Repository inventory | Complete tracked-file and generated-artifact inventory, path ownership, language/runtime map, secret and license scan | Inventory complete at exact SHA |
+| WS-02 | Branch recovery | Complete remote branch inventory; pinned base/head SHAs; ahead/behind and merge-base; unique-commit manifests; PR/protection/reference checks; archive and recovery ledger | Every branch has a reviewed disposition; no unique work lost |
+| WS-03 | PR and issue reconciliation | Paginated open/closed PR and issue inventory, reviews, threads, checks, dependencies, stale status, duplicate/root-cause links | All in-scope records classified; no partial search treated as complete |
+| WS-04 | CI and test reliability | Workflow/job inventory; reproducible root causes; unit, integration, contract, security, build, packaging, certification suites; flaky-test quarantine with owner and expiry | Required workflows pass on exact candidate SHA |
+| WS-05 | Daily scan and regression system | Scan catalog, source register, history, coverage matrix, false-readiness audit, regression tracker, run-all orchestration, durable machine-readable artifacts | Scheduled run completes, retries safely, and preserves history |
+| WS-06 | Security and privacy | Secret detection, dependency/SBOM/license checks, authn/authz, consent, data minimization, tenant isolation, threat model, incident/audit logs | No unresolved critical/high findings; documented exceptions approved |
+| WS-07 | API and service reliability | API inventory/contracts, schemas, input validation, auth scopes, timeouts/retries, rate limits, idempotency, health/readiness, migrations | Contract and failure-mode tests pass; live probes verified |
+| WS-08 | Runtime and deployment | Reproducible builds, environments, configuration validation, deployment gates, health checks, rollback, backups, disaster recovery, SLO/alerts | Sandbox then integration then live verification; rollback demonstrated |
+| WS-09 | Buddy core and reasoning | Canonical runtime, policy gates, tool routing, strategy registry, deterministic fallbacks, eval harness, provenance and audit | Capability-by-capability tests and adversarial evals pass |
+| WS-10 | Buddy local-first / cross-device | Local runtime and model routing, offline mode, LAN discovery, device pairing, camera/media permissions, TV/electronics control, sync and conflict handling | Device permission tests, offline tests, pairing/security tests, supported-device matrix |
+| WS-11 | Buddy Google/Gmail and connectors | Read-only failure intake by default, source provenance, dedupe, approval queue, connector scopes, reconnect/error handling | No unapproved sends/deletes; connector operations audited |
+| WS-12 | Buddy revenue, commerce, and SMB | Shopify/site builder, customer workflow, payments, subscriptions, bookkeeping hooks, zero-budget paths, funding resources, business division | Sandbox payment tests, refund/webhook/idempotency tests, legal disclosures, owner approval |
+| WS-13 | Events and opportunities | Event creation/discovery/RSVP, organizer tools, calendar integration, safety/moderation, grants/funding/opportunity discovery | End-to-end organizer and attendee tests; privacy and abuse controls |
+| WS-14 | Knowledge and documentation | Markdown catalog, provenance, category/tag rules, duplicate detection, generated index, docs validation, new-document regression tests | New and updated docs build reproducibly; evidence defaults fail closed |
+| WS-15 | Specialist bots and portals | Inventory of specialist repositories/services, API contracts, version compatibility, ownership, deployment and integration map | Every specialist has an explicit supported/unsupported status and integration proof |
+| WS-16 | Model Foundry / 120-target fleet | Preserve 65 MasterBots + 55 Domain Models; architecture/config identity; compute authorization; tokenizer, training, eval and signed receipts | Each target independently proves training and evaluation; no plan-only claims |
+| WS-17 | Legal, consent, and licensing | Consent vault/ledger, rights/likeness flags, commercial licensing, retention/deletion, terms and user disclosures | Consent and rights enforcement tests; legal owner sign-off |
+| WS-18 | Operations and support | On-call/ownership, runbooks, alert routing, incident response, backup restore, support escalation, cost controls | Operational drills and documented service objectives pass |
+| WS-19 | Cross-repository dependencies | Verify named repos and integrations, repository ownership, shared package versions, API compatibility, external blockers | Every dependency is confirmed or labeled unverified/external |
+
+### Model fleet invariants
+
+- Exactly 120 independent targets: 65 MasterBots and 55 Domain Models.
+- Approved MasterBot topology: vocabulary 32,000; hidden size 512; 12 layers; 8 attention heads; FFN 1,376; formula-derived parameter count 54,342,144.
+- The parameter formula is a specification, not evidence that a runtime model was built or trained.
+- A training receipt must bind tokenizer identity, dataset/split identity, optimizer steps, nonzero loss and gradients, pre/post weight SHA delta, checkpoint SHA, evaluation results, and signed provenance.
+- Compute allocation, private holdout, approval tickets, and model readiness are separate gates.
+
+## 4. Dependency-ordered execution waves
+
+### Wave A — Establish complete evidence and protect work
+- Validate the registry schema and all current PR branches.
+- Finish full branch, PR, issue, workflow, and tracked-file inventories with pagination completeness markers.
+- Repair branch-audit pinning and retry semantics; prove that incomplete or changed snapshots cannot be marked complete.
+- Produce unique-commit manifests and branch disposition recommendations.
+- Do not delete or rewrite any branch in this wave.
+
+**Exit:** complete inventories at pinned SHAs; every branch and PR classified; no unknown data silently dropped.
+
+### Wave B — Restore a trustworthy mainline
+- Group failures by root cause, not by notification count.
+- Repair syntax/import/formatting, contract regressions, policy/config errors, test harness defects, and broken workflow dependencies.
+- Add regression tests before or with each repair.
+- Run focused tests, then full required CI, then downstream dependent workflows.
+- Rebase only isolated recovery branches after their unique commits are preserved and a human approves the operation.
+
+**Exit:** mainline required CI passes; failure recurrence is covered by tests; no gate is weakened.
+
+### Wave C — Complete platform and product implementation
+- Audit each product/service workstream against actual source and executable behavior.
+- Implement missing paths, API contracts, permissions, state transitions, observability, and failure handling.
+- Integrate specialist components only through tested contracts.
+- Keep local/offline functionality usable without cloud credentials when technically feasible.
+- Add sandbox integration tests for external services.
+
+**Exit:** feature behavior is demonstrated end-to-end in a controlled environment; all external dependencies are declared.
+
+### Wave D — Security, operations, and live verification
+- Complete threat modeling, secret/dependency/license scans, access review, consent checks, backup/restore and rollback drills.
+- Verify health/readiness and critical user journeys in sandbox and integration environments.
+- Perform live probes only with explicit deployment authorization.
+- Record actual environment, timestamp, exact SHA, test output, operator, and rollback evidence.
+
+**Exit:** security and operational gates pass; live evidence is current and bound to the deployed SHA.
+
+### Wave E — Safe merge and branch disposition
+- Merge dependency foundations before dependent product PRs.
+- Recheck the exact head SHA immediately before every merge.
+- Merge only eligible PRs using the required repository method.
+- Retain archived refs for any branch that is approved for retirement.
+- Close or supersede redundant branches/PRs only with traceable links to preserved work.
+
+**Exit:** all approved changes integrated; no unreviewed unique work discarded; branch ledger reconciles with GitHub.
+
+### Wave F — Buddy learns and operates the recovery process
+- Turn scan and repair workflows into a policy-governed Buddy capability.
+- Buddy can detect, classify, diagnose, propose isolated patches, run tests, collect receipts, and prepare PRs.
+- Buddy cannot autonomously merge, delete, force-push, deploy, spend, or send messages.
+- Add dry-run mode, bounded batches, checkpoints, idempotency keys, cancellation, rate-limit handling, audit logs, and human approval queue.
+- Use historical failure labels as training/evaluation examples only after deduplication, provenance, privacy review, and holdout separation.
+
+**Exit:** repeatable scheduled operation and a supervised recovery drill pass without bypassing approval gates.
+
+## 5. Root-cause repair lifecycle
+
+For each failure:
+1. Capture repository, workflow, run ID, job ID, event, branch, exact head SHA, base SHA, timestamp, failing step, and log excerpt.
+2. Normalize to a stable failure signature; link duplicates without deleting original occurrences.
+3. Identify the earliest causal failure; distinguish primary failures from downstream skipped/blocked jobs.
+4. Reproduce with the same command, dependency lock, runtime, and relevant environment.
+5. Add a regression test or explain why a non-testable operational control is used.
+6. Implement the smallest safe fix in an isolated branch.
+7. Run focused test, affected suite, full required CI, and relevant integration checks.
+8. Recheck security, changed-file scope, review comments, and exact SHA.
+9. Merge only under section 7; then observe mainline and dependent workflows.
+10. Mark fixed only after the post-merge regression check passes; otherwise mark recurring or regressed.
+
+## 6. Evidence record required for every readiness claim
+
+Every evidence object records:
+- stable finding/workstream ID and evidence ID;
+- repository and exact commit SHA;
+- source branch, base SHA, and merge base where applicable;
+- command/workflow/run/job/test name;
+- start/end timestamps and environment/runtime/dependency identity;
+- pass/fail/blocked result and exit code;
+- artifact/log/report reference and content hash;
+- scope, exclusions, and completeness limitations;
+- reviewer/approver and approval timestamp where required;
+- invalidation reason if any source file, policy, environment, or dependency changes.
+
+A changed commit invalidates tests and readiness evidence unless a documented impact analysis proves the evidence remains applicable. Evidence never silently carries forward.
+
+## 7. Safe-merge contract
+
+A PR may be merged only when all applicable conditions are true:
+- It is open and not a draft.
+- The current PR head SHA equals the SHA reviewed and tested.
+- Base branch and merge base are known; no unreviewed base drift exists.
+- GitHub reports mergeability true and no conflict.
+- Required CI checks are present and successful on that exact head SHA.
+- Required human approvals are present and no blocking change request remains.
+- All blocking review threads are resolved.
+- Security, license, generated-file, migration, and scope checks pass.
+- Dependent PR ordering is satisfied.
+- The merge is explicitly authorized by the repository owner for the specific PR.
+- The merge call supplies the exact `expected_head_sha`; a changed head aborts the operation.
+- Post-merge CI and mainline health are checked before dependent merges proceed.
+
+If any condition is unknown, stale, missing, or failed, leave the PR open and report the blocker. A general request to make the repository production-ready is not blanket authorization for branch deletion, history rewriting, deployment, spending, or external communications.
+
+## 8. Branch recovery and retirement policy
+
+Classify each branch as one of:
+- `CURRENT`: no commits behind and no unique commits;
+- `BEHIND_ONLY_NO_UNIQUE_COMMITS`: candidate for fast-forward/recreation only after reference/protection checks;
+- `UNIQUE_COMMITS_RECOVERY_REQUIRED`: preserve and port/review unique commits;
+- `DIVERGED_REVIEW_REQUIRED`: preserve both sides and produce a conflict/recovery plan;
+- `OPEN_PR_HEAD`: do not retire while an open PR references it;
+- `PROTECTED_OR_RELEASE_REFERENCED`: preserve and require owner review;
+- `AUDIT_RETRY_REQUIRED`: no disposition until exact comparison succeeds;
+- `STALE_UNREFERENCED_REVIEW_REQUIRED`: candidate for archive and retirement only after owner approval.
+
+Never infer safe deletion solely from behind count. Archive refs must be verified to point at the exact audited SHA. Re-fetch and re-compare immediately before any owner-approved deletion.
+
+## 9. PR batching strategy
+
+Create PRs in dependency order and keep each PR independently reviewable:
+1. Registry, inventory, branch/PR/issue collectors, schemas, and policy docs.
+2. Shared CI/test harness fixes and regression tests.
+3. Branch recovery tools and isolated recovery PRs.
+4. Security, identity, permissions, and privacy foundations.
+5. Runtime/API reliability and observability.
+6. Buddy core/reasoning/tool routing.
+7. Local-first device and cross-device integrations.
+8. Google/Gmail/connectors and approval queue.
+9. Knowledge/docs and specialist bot contracts.
+10. Revenue, commerce, payments, events, and opportunity workflows.
+11. Model Foundry and the 120-target training/evaluation pipeline.
+12. Deployment, rollback, operations, and live certification.
+
+A PR may be split further when the diff crosses subsystem boundaries, contains unrelated root causes, or cannot be verified independently.
+
+## 10. Current known state and immediate next actions
+
+Known in-progress recovery PRs:
+- PR #20117: branch recovery inventory. Full inventory and all exact-SHA classifications remain unverified.
+- PR #20118: shared CI/contract repairs. Some focused tests have passed in earlier runs, but formatting, code-trust, certification, and subsequent-head checks require fresh verification.
+- PR #20119: readiness registry and recovery control plane. New branch audit and knowledge-catalog fixes are being added; the latest changes require fresh workflow execution and test evidence.
+
+Immediate actions:
+1. Fetch the current head SHA and diff for all three PRs.
+2. Run or inspect required workflows on those exact SHAs; retrieve failed job logs and artifacts.
+3. Validate the new branch-audit code and tests, especially pinned base/head compare semantics, retry cursor handling, and snapshot drift.
+4. Validate the knowledge-base generator fix and its new-document metadata test.
+5. Complete paginated branch/PR/issue/workflow inventory; keep completeness false until every page and batch is accounted for.
+6. Reconcile the failure register against workflow runs and exact SHAs.
+7. Publish the prioritized PR dependency graph and merge queue.
+8. Begin the next implementation batch only after its prerequisites and acceptance tests are explicit.
+
+## 11. Explicit non-goals without separate approval
+
+- No blanket branch deletion or mass rebasing.
+- No automatic merge queue bypass or branch-protection changes.
+- No production deploy, live data migration, payment capture, spending, external email/message, or customer data mutation.
+- No secret creation, disclosure, or rotation without the specific approved workflow.
+- No claim that models are trained, continuously learning, or production-serving without the required runtime and training receipts.
+- No claim that an external repository, provider, device, or integration is connected until verified.
+
+## 12. Definition of done
+
+The program is done when every workstream is either:
+- `PRODUCTION_READY` with current, exact-SHA, reviewed evidence and operational ownership; or
+- explicitly `BLOCKED_EXTERNAL` / `BLOCKED_OWNER_DECISION` with a named dependency, reason, safe fallback, and next action.
+
+There must be no unclassified tracked files, branches, open PRs, open issues, active workflows, critical failure signatures, or production dependencies hidden behind a summary status. The final report must list verified complete, incomplete, blocked, and not-in-scope items separately.
