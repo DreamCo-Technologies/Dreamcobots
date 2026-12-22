@@ -50,6 +50,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_recovery_queue.py'
           python -m unittest discover -s tests -p 'test_branch_audit.py'
       - name: Restore resumable branch audit state
+        if: github.event_name != 'pull_request'
         uses: actions/cache/restore@v4
         with:
           path: audit_output/branch_audit_state.json
@@ -57,12 +58,14 @@ jobs:
           restore-keys: |
             branch-audit-${{ github.ref_name }}-
       - name: Run one resumable branch-audit batch
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           BATCH_SIZE: "400"
         run: python tools/branch_audit.py --batch-size 400
       - name: Preview eligible stale branches (read-only)
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -73,6 +76,7 @@ jobs:
             echo "Branch audit is incomplete; cleanup preview intentionally deferred."
           fi
       - name: Save resumable branch audit state
+        if: github.event_name != 'pull_request'
         uses: actions/cache/save@v4
         with:
           path: audit_output/branch_audit_state.json
