@@ -155,12 +155,23 @@
 - Required work: do not merge the historical artifact wholesale. Rebuild only the technical requirement traceability on a fresh branch and verify it contains no personal, family, health, financial, contact, credential, or other private details.
 - Status: **OPEN — mandatory privacy review**.
 
+
+### RC-24 — Current-main governed test and parser-lint failures
+- Evidence: current-main commit `2e9af65074a015dcd3c126606437e98aff269dd1` had a passing PostgreSQL `conversation-owner-isolation` job, but its Repository Test Matrix failed in `governed-local-tests` because the test expected a 90-second timeout option inside the Express route after the timeout moved into `server/buddy-local-chat-adapter.ts`. The same mainline test suite had an invalid temporary `MAX_STEPS` fixture that wrote a literal backslash-n. Code Trust found one Python syntax failure in `tests/test_reverse_engineer.py` (unterminated OpenAPI YAML fixture string). Python Vibe Coding/Reverse Engineering CI also reported six Ruff TRY004 findings in `reverse_engineer/parsers/api.py`.
+- Repair PR: **#20133** changes tests to assert timeout at the local adapter boundary while retaining route abort/disconnect checks; fixes both malformed Python fixtures; changes invalid parser-container exceptions to `TypeError`; adds tests for invalid OpenAPI/HAR container types.
+- Status: **REPAIR SUBMITTED — awaiting exact-head CI**. Do not call this resolved until focused tests, Code Trust, Repository Test Matrix and lint pass on PR #20133's latest SHA.
+
+### RC-25 — Full System Certification lacks real sandbox/runtime evidence
+- Evidence: current-main Full System Certification on the inspected commit reports `canonical_sandbox_runtime_evidence`, `maximum_sandbox_matrix`, missing `maximum_sandbox`, `runtime_smoke`, `sandbox_runtime`, `speed_accuracy`, `verification`, `production_runtime_smoke`, `production_verification`, and `trusted_code_static_audit`. The canonical `user-money-map.json`, `sandbox-24h-tick.json`, `sandbox-24h-history.json`, `SANDBOX_24H.md`, maximum-sandbox matrix and live-user readiness receipt are absent from current main.
+- Required work: identify the authorized sandbox inputs and runtime owner; do not invent a money map, soak ticks, benchmark outcomes or production receipts. A real 24-hour soak requires the canonical prerequisite data and an authorized sandbox run. Keep release status blocked until exact-SHA-bound evidence exists.
+- Status: **OPEN — genuine sandbox and runtime execution required**.
+
 ## Current-main reconciliation notes
 
 - The root-cause register is intentionally updated when later mainline evidence disproves an old PR-branch failure. Historical failures remain in the record but are not treated as current blockers without reproduction.
 - Current-main report `reports/CAPABILITY_WORKBENCH_VALIDATION.md` records: 224 Pages, 216 wired, one partial, seven server-dependent stubs, zero broken; all HTML pages have shared controls; pandas, snowballstemmer and cryptography are declared in the optional tools manifest; 36 supervised tests and 45 regression tests passed. The report also says browser binary installation was unavailable and a build subprocess hit a local tsx IPC socket restriction, so those are not claimed as passed.
 - Current-main `buddy/capabilities/task_store.py` includes GitHub token, bearer, `sk-` service-key and private-key patterns; the earlier missing-pattern finding is therefore not automatically a current blocker. The separate #20131 scanner fingerprints still need triage.
-- Current-main conversation runtime P0 findings still call out owner-scoped schema/storage, verified OAuth identity, transaction-local RLS and cross-owner tests. Treat conversation isolation as P0 until fresh exact-head evidence and a production-role PostgreSQL test demonstrate closure.
+- Current-main conversation ownership is now implemented in schema, OAuth routes and owner-scoped storage. The mainline `conversation-owner-isolation` PostgreSQL integration job passed on the inspected SHA; the remaining Repository Test Matrix failure was a stale timeout assertion in the governed test suite and is included in PR #20133. Production deployment-role verification, migration application and two-account production smoke remain unverified and are still release gates.
 
 ## PR disposition and review accounting
 
