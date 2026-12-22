@@ -85,7 +85,8 @@ def canonical_catalog():
             divisions.append({
                 "division_id": f"{prefix}-{index:03d}", "division_type": kind,
                 "division_name": f"{kind.title()} {index}", "model_id": f"{prefix}-model-{index:03d}",
-                "model_status": "SPECIFIED_NOT_TRAINED", "parameter_count_target": 45038208,
+                "model_status": "SPECIFIED_NOT_TRAINED",
+                "parameter_count_target": 54342144 if kind == "masterbot" else 45038208,
                 "training_scope": "all_model_parameters_full_weight", "independent_initialization": True,
                 "shared_trainable_weights": False, "adapter_only_qualifies": False,
                 "artifacts": {"status": "PLANNED_PATHS_NOT_CREATED", "root": f"artifacts/models/{prefix}-{index:03d}"}
