@@ -5,7 +5,11 @@ import json
 import pytest
 
 from reverse_engineer.intake.router import detect_artifact, route_artifact
-from reverse_engineer.parsers.api import parse_har, parse_openapi_json, parse_openapi_yaml
+from reverse_engineer.parsers.api import (
+    parse_har,
+    parse_openapi_json,
+    parse_openapi_yaml,
+)
 
 
 def test_intake_routes_openapi_json_and_har_by_content_without_retaining_unknown_text():
