@@ -45,11 +45,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout exact revision and repository history
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.0.0
         with:
           python-version: "3.12"
       - name: Validate registry and GitHub collector tests
@@ -63,7 +63,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_cleanup_stale_branches.py'
       - name: Restore resumable branch audit state
         if: github.event_name != 'pull_request'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4.2.0
         with:
           path: audit_output/branch_audit_state.json
           key: branch-audit-${{ github.ref_name }}-${{ github.run_id }}
@@ -141,7 +141,7 @@ jobs:
           fi
       - name: Save resumable branch audit state
         if: github.event_name != 'pull_request'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4.2.0
         with:
           path: audit_output/branch_audit_state.json
           key: branch-audit-${{ github.ref_name }}-${{ github.run_id }}
@@ -158,7 +158,7 @@ jobs:
         run: python tools/recovery_queue.py --input artifacts/production-readiness/github-recovery-inventory.json --output-dir artifacts/production-readiness
 
       - name: Upload machine-readable evidence
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: production-readiness-registry-${{ github.sha }}
           path: artifacts/production-readiness/
@@ -179,7 +179,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Check out the exact source revision that produced this artifact
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
