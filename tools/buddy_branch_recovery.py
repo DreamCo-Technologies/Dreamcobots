@@ -99,8 +99,9 @@ def build_report(repository: str, main_branch: str, main_sha: str,
         {"head_sha": sha, "branch_count": len(names), "branches": sorted(names)}
         for sha, names in sorted(by_head.items()) if len(names) > 1
     ]
+    unique_work_statuses = {"AHEAD_OF_MAIN", "DIVERGED_WITH_UNIQUE_WORK"}
     recovery_queue = sorted(
-        [row for row in branches if row.get("status") == "DIVERGED_WITH_UNIQUE_WORK"],
+        [row for row in branches if row.get("status") in unique_work_statuses],
         key=lambda row: (0 if row.get("has_open_pr") else 1,
                          row.get("ahead_by", MAX_BRANCHES + 1),
                          row.get("behind_by", MAX_BRANCHES + 1),
