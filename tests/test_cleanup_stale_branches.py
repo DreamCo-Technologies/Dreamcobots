@@ -75,6 +75,63 @@ class CleanupStaleBranchesTests(unittest.TestCase):
                 self.assertEqual(self.run_cli(path), 0)
             request.assert_not_called()
 
+
+    def test_execute_requires_git_native_inventory(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "audit.json"
+            path.write_text(json.dumps(self.audit()), encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                self.run_cli(
+                    path,
+                    "--execute",
+                    "--confirm-repository",
+                    "DreamCo-Technologies/Dreamcobots",
+                )
+
+    def test_execute_rejects_branch_when_git_native_head_disagrees(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "audit.json"
+            path.write_text(json.dumps(self.audit()), encoding="utf-8")
+            git_inventory = Path(temp) / "git-inventory.json"
+            git_inventory.write_text(
+                json.dumps(
+                    {
+                        "schema": "dreamco.buddy.branch_recovery_inventory.v1",
+                        "repository": "DreamCo-Technologies/Dreamcobots",
+                        "main_branch": "main",
+                        "main_sha": "a" * 40,
+                        "branches": [
+                            {
+                                "branch": "feature/old",
+                                "head_sha": "different" + "0" * 29,
+                                "main_sha": "a" * 40,
+                                "ahead_by": 0,
+                                "behind_by": 600,
+                                "status": "ALREADY_INTEGRATED_OLD_REF",
+                                "has_open_pr": False,
+                            }
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with (
+                patch.object(cleanup_stale_branches, "open_pr_heads", return_value=set()),
+                patch.object(cleanup_stale_branches, "request") as request,
+            ):
+                self.assertEqual(
+                    self.run_cli(
+                        path,
+                        "--execute",
+                        "--confirm-repository",
+                        "DreamCo-Technologies/Dreamcobots",
+                        "--git-inventory-json",
+                        str(git_inventory),
+                    ),
+                    0,
+                )
+            request.assert_not_called()
+
     def test_legacy_or_incomplete_audit_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "audit.json"
