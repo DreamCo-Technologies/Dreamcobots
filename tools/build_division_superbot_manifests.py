@@ -184,7 +184,7 @@ def build_division_manifest(
     model_training = {
         "status": model_record.get("lifecycle_state", "unregistered") if model_record else "unregistered",
         "modelId": model_record.get("model_id") if model_record else None,
-        "modelVersion": model_record.get("model_version") if model_record else None,
+        "modelVersion": (model_record.get("planned_model_version") or model_record.get("model_version")) if model_record else None,
         "parameterTarget": (training_policy.get("student_size") or {}).get("initial_parameter_target"),
         "tokenizerMode": (training_policy.get("tokenizer") or {}).get("default_mode"),
         "tokenizerVocabSize": (training_policy.get("tokenizer") or {}).get("vocab_size"),
