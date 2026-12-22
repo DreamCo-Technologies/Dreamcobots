@@ -6,6 +6,7 @@ const schema = fs.readFileSync("shared/schema.ts", "utf8");
 const chatSchemaMirror = fs.readFileSync("shared/models/chat.ts", "utf8");
 const storage = fs.readFileSync("server/storage.ts", "utf8");
 const routes = fs.readFileSync("server/routes.ts", "utf8");
+const localChatAdapter = fs.readFileSync("server/buddy-local-chat-adapter.ts", "utf8");
 const migration = fs.readFileSync("migrations/0004_buddy_conversation_owner.sql", "utf8");
 const rlsMigration = fs.readFileSync("migrations/0005_buddy_conversation_rls.sql", "utf8");
 const commandCenterRlsMigration = fs.readFileSync("migrations/20261207_command_center_records_rls.sql", "utf8");
@@ -198,6 +199,7 @@ test("non-streaming chat provider work is bounded and cancelled on disconnect", 
   assert.match(block, /res\.on\("close", abortOnDisconnect\)/);
   assert.match(block, /signal: abortController\.signal/);
   assert.match(localChatAdapter, /timeoutMs: 90_000/);
+  assert.match(localChatAdapter, /setTimeout\(\(\) => controller\.abort\(\), config\.timeoutMs\)/);
   assert.match(block, /Chat provider unavailable/);
   assert.match(block, /res\.off\("close", abortOnDisconnect\)/);
 });
@@ -208,9 +210,10 @@ test("SSE provider work is bounded and cancelled on client disconnect", () => {
   assert.match(routes, /abortController\.abort\(\)/);
   assert.match(routes, /signal: abortController\.signal/);
   assert.match(localChatAdapter, /timeoutMs: 90_000/);
+  assert.match(localChatAdapter, /setTimeout\(\(\) => controller\.abort\(\), config\.timeoutMs\)/);
   assert.match(routes, /res\.off\("close", abortOnDisconnect\)/);
   assert.match(routes, /if \(clientDisconnected \|\| abortController\.signal\.aborted \|\| res\.destroyed\) return/);
-  assert.match(routes, /provider stream initialization failed/);
+  assert.match(routes, /"local_model_stream_failed"/);
 });
 
 test("storage scopes every conversation read, write and delete to its owner", () => {
