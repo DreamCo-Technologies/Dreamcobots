@@ -53,9 +53,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts
-          gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 1000 \
-            --json number,title,headRefName,headRefOid,baseRefName,isDraft,url \
-            > artifacts/open_prs.json
+          gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" \
+            --paginate --jq '.[] | {number,title,headRefName:.head.ref,headRefOid:.head.sha,baseRefName:.base.ref,isDraft:.draft,url:.html_url}' \
+            | jq -s '.' > artifacts/open_prs.json
       - name: Inventory all remote branches against exact main SHA
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
