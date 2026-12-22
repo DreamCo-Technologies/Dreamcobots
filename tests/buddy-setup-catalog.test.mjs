@@ -45,14 +45,15 @@ test('guided setup launchers are visible only in Plan mode', () => {
   assert.match(buddySource, /if \(directTask\)/);
 });
 
-test('freeform requests are captured in a bounded owner task workspace', () => {
+test('freeform requests are captured in a bounded local task workspace', () => {
   assert.match(html, /id="task-dialog"/);
   assert.match(html, /id="task-create-form"/);
   assert.match(buddySource, /const taskStorageKey = 'buddy-current-tasks-v1'/);
   assert.match(buddySource, /createCurrentTask\(objective, mode, 'chat'/);
   assert.match(buddySource, /successProfileAttached: Boolean\(profileContext\)/);
   assert.match(buddySource, /filter\(\(task\) => task\.status === 'completed'\)\.slice\(-50\)/);
-  assert.match(buddySource, /status: 'ready_for_review'/);
+  assert.match(buddySource, /status: 'queued'/);
+  assert.match(buddySource, /updateCurrentTask\(currentTaskId, \{ status: 'planned'/);
 });
 
 test('Buddy setup catalog and page link to the owned GitHub repository', () => {
