@@ -92,6 +92,22 @@ class BranchRecoveryTests(unittest.TestCase):
         self.assertIn("exact main SHA", report["truth_boundary"])
         self.assertIn("DIVERGED_WITH_UNIQUE_WORK", render_markdown(report))
 
+
+    def test_report_marks_incomplete_git_inspection_as_incomplete_inventory(self):
+        rows = [
+            {
+                "branch": "feature/unavailable",
+                "head_sha": "a" * 40,
+                "main_sha": "b" * 40,
+                "ahead_by": None,
+                "behind_by": None,
+                "status": "INSPECTION_INCOMPLETE",
+                "recommended_action": "RETRY_INVENTORY",
+            }
+        ]
+        report = build_report("DreamCo-Technologies/Dreamcobots", "main", "b" * 40, rows)
+        self.assertFalse(report["inventory_complete"])
+
     def test_report_writer_persists_json_and_markdown_without_ref_changes(self):
         report = build_report("DreamCo-Technologies/Dreamcobots", "main", "b" * 40, [])
         with tempfile.TemporaryDirectory() as directory:
