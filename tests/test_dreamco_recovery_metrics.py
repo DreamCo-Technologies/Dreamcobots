@@ -121,6 +121,7 @@ class RecoveryCheckStateTests(unittest.TestCase):
                 },
                 "global_gates": [{"passed": False}, {"passed": False}],
             },
+            {"evidence": []},
         )
         self.assertEqual(summary["total_independent_targets"], 2)
         self.assertEqual(summary["specified_not_trained"], 2)
@@ -129,6 +130,9 @@ class RecoveryCheckStateTests(unittest.TestCase):
         self.assertEqual(summary["planned_artifact_roots_not_created"], 2)
         self.assertEqual(summary["trained_weight_artifacts"], 0)
         self.assertFalse(summary["training_execution_allowed"])
+        self.assertEqual(summary["connection_evidence_records"], 0)
+        self.assertEqual(summary["runtime_verified_connections"], 0)
+        self.assertEqual(summary["sandbox_verified_connections"], 0)
         self.assertFalse(summary["architecture_registry_conflict"])
 
     def test_success_still_requires_review(self):
