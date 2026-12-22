@@ -11,16 +11,17 @@ One evidence-first operating system coordinates source inventory, CI failures, i
 | Whole-repository readiness registry | PR #20119 | Tracked-path inventory, subsystem coverage, exact-SHA test receipts |
 | Remote branch inventory and safe catch-up | PR #20117 | Every branch head, main SHA, merge-base, ahead/behind, unique commits, disposition |
 | Shared CI contract repairs | PR #20118 | Reproduced root cause, regression test, exact-head required checks |
-| GitHub queue snapshot | `tools/github_recovery_inventory.py` | Pagination-complete branches, open PRs, open issues, and 90-day workflow-run snapshot |
+| Canonical CI incident fingerprinting and learning | `.github/workflows/dreamco-ci-incident-triage.yml`; `tools/buddy_failure_learning.py` | Stable workflow/job/step fingerprints, one canonical root-cause issue with per-run occurrence comments, and verified lessons only after regression proof; the current workflow allowlist and scheduled reconciliation remain integration gaps |
+| GitHub queue snapshot | `tools/github_recovery_inventory.py`; `tools/recovery_queue.py` | Pagination-complete branches, open PRs/issues, and 90-day workflow-run occurrence snapshot; queues link canonical CI incident issues instead of creating duplicate per-run incident tasks |
 
 These PRs are separate review units and must be reconciled before merge. The control plane must not duplicate their engines or create a competing source of truth.
 
 ## End-to-end lifecycle
 
 1. **Collect** — inventory tracked files, branches, PRs, issues, workflows, and failure artifacts. Record retrieval time, exact source SHA, API pagination, and completeness.
-2. **Normalize** — create stable finding fingerprints from workflow/job/step, file/line, test, or branch identity. Preserve original run IDs and occurrence history.
-3. **Cluster** — group repeated failures by root cause; distinguish symptom duplicates from independent causes.
-4. **Prioritize** — `tools/recovery_queue.py` converts the paginated snapshot into stable, prioritized CI-failure, issue, and PR tasks. Rank security/privacy and data-loss risks first, then broken mainline checks, release blockers, production defects, and backlog work. Preserve owner decisions and external blockers.
+2. **Normalize** — the existing `dreamco-ci-incident-triage.yml` and `buddy_failure_learning.py` own CI workflow/job/step fingerprints and canonical incident occurrence history. Other findings use stable file/line, test, or branch identities. Do not create a second CI fingerprint or incident engine.
+3. **Cluster** — reuse the existing CI incident fingerprint and issue ledger; distinguish repeated run occurrences from independent root causes. The recovery queue reports workflow-run counts separately and creates tasks from canonical issues, not one duplicate task per run.
+4. **Prioritize** — `tools/recovery_queue.py` converts canonical open issues and PRs into stable, prioritized tasks. It reports recent CI failure/cancellation occurrence counts separately; the existing incident workflow owns CI root-cause grouping. Rank security/privacy and data-loss risks first, then broken mainline checks, release blockers, production defects, and backlog work. Preserve owner decisions and external blockers.
 5. **Assign** — link every finding to its existing issue/PR or create a single canonical issue only when no matching record exists. Record dependencies and duplicate/superseded relationships.
 6. **Repair** — reproduce on an isolated branch from current main; make the smallest safe correction; add regression coverage. Do not patch main directly.
 7. **Verify** — run the affected tests plus dependent required checks against the exact candidate SHA. Preserve logs, artifacts, tool versions, and test scope.
@@ -61,7 +62,7 @@ Do not bulk-close or merge PRs based on age, title similarity, or behind count.
 
 ## Automation boundaries
 
-The GitHub collector is read-only. It paginates API results and writes a sanitized JSON artifact; it does not include issue bodies, comments, secrets, or credential values. The deterministic queue builder writes JSON and Markdown task views without closing issues, changing branches, or merging PRs. Workflow runs are collected for a configurable recent window (default 90 days); historical failures must remain represented by the durable issue/finding ledger.
+The GitHub collector is read-only. It paginates API results and writes a sanitized JSON artifact; it does not include issue bodies, comments, secrets, or credential values. The deterministic queue builder writes JSON and Markdown task views for canonical open issues and PRs. Workflow-run records remain occurrence evidence; root-cause grouping stays with the existing CI incident workflow and learning helper. The queue does not create duplicate per-run CI tasks, close issues, change branches, or merge PRs. Workflow runs are collected for a configurable recent window (default 90 days); historical failures must remain represented by the durable issue/finding ledger.
 
 The Git-native branch recovery inventory in PR #20117 is authoritative for branch graph classification. The resumable GitHub compare batch in this PR is a secondary cross-check only: it pins both the default-branch SHA and every branch head SHA at inventory start, and cannot independently authorize a recovery or deletion. Cleanup requires both inventories to be complete, the same exact branch head and main SHA to be classified `ALREADY_INTEGRATED_OLD_REF` by PR #20117, matching Git/API ahead and behind counts, explicit `has_open_pr: false`, plus fresh open-PR, protection, divergence, archive-tag, final-head, and atomic Git `--force-with-lease` checks. Malformed pages, unknown protection/PR state, a Git inspection error, or any disagreement blocks the action.
 
