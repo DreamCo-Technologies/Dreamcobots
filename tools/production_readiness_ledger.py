@@ -81,7 +81,10 @@ def build_entry(artifact_dir: Path, repository: str, run_id: str, run_url: str =
         r"[0-9a-f]{40}", branch_audit["default_branch_sha"]
     ):
         raise ValueError("branch audit must bind an exact default-branch SHA")
+    source_head_sha = github.get("source_head_sha")
     source_tree_sha = github.get("source_tree_sha")
+    if not isinstance(source_head_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", source_head_sha):
+        raise ValueError("GitHub inventory must bind an exact source head SHA")
     if not isinstance(source_tree_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", source_tree_sha):
         raise ValueError("GitHub inventory must bind an exact source tree SHA")
     branch_count = branch_audit.get("branch_count", len(branch_audit.get("branch_names", [])))
@@ -109,6 +112,7 @@ def build_entry(artifact_dir: Path, repository: str, run_id: str, run_url: str =
         "repository": repository,
         "generated_at": manifest.get("generated_at"),
         "source_sha": source_sha,
+        "source_head_sha": source_head_sha,
         "source_tree_sha": source_tree_sha,
         "tracked_file_count": int(manifest.get("tracked_file_count", 0)),
         "all_tracked_paths_accounted_for": bool(manifest.get("all_tracked_paths_accounted_for")),
