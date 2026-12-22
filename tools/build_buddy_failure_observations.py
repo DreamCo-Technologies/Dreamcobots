@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Turn a failed GitHub Actions run into safe Buddy diagnosis recommendations."""
 from __future__ import annotations
 
