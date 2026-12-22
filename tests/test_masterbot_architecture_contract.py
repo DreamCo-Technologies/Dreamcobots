@@ -21,7 +21,8 @@ COMMON = {
     "key_value_heads": 8,
     "hidden_activation": "silu",
 }
-REGISTERED_PARAMETER_TARGET = 45_038_208
+REGISTERED_PARAMETER_TARGET = 54_342_144
+LEGACY_FIXTURE_PARAMETER_COUNT = 45_038_208
 NONCANONICAL_45M_TEST_FIXTURE = {
     **COMMON,
     "vocab_size": 512,
@@ -45,24 +46,27 @@ CANONICAL_FORMULA_COUNT = 54_342_144
 
 class MasterbotArchitectureContractTests(unittest.TestCase):
     def test_noncanonical_45m_fixture_matches_its_declared_formula_only(self):
-        self.assertEqual(count_parameters(NONCANONICAL_45M_TEST_FIXTURE), REGISTERED_PARAMETER_TARGET)
+        self.assertEqual(count_parameters(NONCANONICAL_45M_TEST_FIXTURE), LEGACY_FIXTURE_PARAMETER_COUNT)
+        self.assertNotEqual(LEGACY_FIXTURE_PARAMETER_COUNT, REGISTERED_PARAMETER_TARGET)
 
-    def test_canonical_masterbot_topology_preserves_54342144_parameter_conflict(self):
+    def test_canonical_masterbot_topology_matches_owner_approved_target(self):
         self.assertEqual(CANONICAL_MASTERBOT["vocab_size"], 32000)
         self.assertEqual(CANONICAL_MASTERBOT["hidden_size"], 512)
         self.assertEqual(CANONICAL_MASTERBOT["layers"], 12)
         self.assertEqual(CANONICAL_MASTERBOT["attention_heads"], 8)
         self.assertEqual(CANONICAL_MASTERBOT["intermediate_size"], 1376)
         self.assertEqual(count_parameters(CANONICAL_MASTERBOT), CANONICAL_FORMULA_COUNT)
-        self.assertNotEqual(CANONICAL_FORMULA_COUNT, REGISTERED_PARAMETER_TARGET)
-        self.assertEqual(CANONICAL_FORMULA_COUNT - REGISTERED_PARAMETER_TARGET, 9_303_936)
+        self.assertEqual(CANONICAL_FORMULA_COUNT, REGISTERED_PARAMETER_TARGET)
 
-    def test_checked_in_conflict_is_explicit_and_blocks_optimizer_execution(self):
+    def test_checked_in_owner_approval_is_explicit_and_training_remains_blocked(self):
         report = inspect_decision()
         decision = report["decision"]
-        self.assertEqual(decision["status"], "OWNER_DECISION_REQUIRED")
+        self.assertEqual(decision["status"], "OWNER_APPROVED_CANONICAL_MASTERBOT_ARCHITECTURE")
         self.assertFalse(decision["training_execution_allowed"])
         self.assertEqual(decision["parameter_count_target_currently_registered"], REGISTERED_PARAMETER_TARGET)
+        self.assertEqual(decision["resolution"]["status"], "OWNER_APPROVED")
+        self.assertEqual(decision["resolution"]["derived_parameter_count"], REGISTERED_PARAMETER_TARGET)
+        self.assertFalse(decision["resolution"]["training_authorized"])
         alternatives = {row["id"]: row for row in decision["alternatives"]}
         self.assertEqual(
             alternatives["APR-020"]["status"],
@@ -70,7 +74,7 @@ class MasterbotArchitectureContractTests(unittest.TestCase):
         )
         self.assertEqual(
             alternatives["LATER_PROJECT_REQUIREMENT"]["status"],
-            "USER_SPECIFIED_CANONICAL_TOPOLOGY_CONFLICTS_WITH_45M_TARGET",
+            "OWNER_APPROVED_CANONICAL_MASTERBOT_ARCHITECTURE",
         )
         self.assertEqual(
             count_parameters(alternatives["LATER_PROJECT_REQUIREMENT"]["architecture"]),
@@ -102,6 +106,7 @@ class MasterbotArchitectureContractTests(unittest.TestCase):
             "resolution": {
                 "architecture": CANONICAL_MASTERBOT,
                 "parameter_count_target": CANONICAL_FORMULA_COUNT,
+                "training_authorized": True,
             },
         }
         with tempfile.TemporaryDirectory() as tmp:
