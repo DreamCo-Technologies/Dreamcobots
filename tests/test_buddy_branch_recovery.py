@@ -153,7 +153,8 @@ class BranchRecoveryTests(unittest.TestCase):
              "recommended_action": "ISOLATED_REBASE_OR_CHERRY_PICK_REVIEW"},
         ]
         prs = [{"number": 4321, "title": "Active recovery", "headRefName": "active-pr",
-                "headRefOid": "c" * 40, "baseRefName": "main", "isDraft": False,
+                "headRefOid": "c" * 40, "baseRefName": "main",
+                "baseRefOid": "d" * 40, "isDraft": False,
                 "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/4321"}]
         report = build_report(
             "DreamCo-Technologies/Dreamcobots", "main", "b" * 40, rows,
@@ -163,6 +164,8 @@ class BranchRecoveryTests(unittest.TestCase):
         self.assertEqual(report["branches_with_open_pr"], 1)
         self.assertEqual(report["recovery_queue"][0]["branch"], "active-pr")
         self.assertEqual(report["recovery_queue"][0]["open_prs"][0]["number"], 4321)
+        self.assertEqual(report["recovery_queue"][0]["open_prs"][0]["head_sha"], "c" * 40)
+        self.assertEqual(report["recovery_queue"][0]["open_prs"][0]["base_sha"], "d" * 40)
 
 
 if __name__ == "__main__":
