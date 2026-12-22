@@ -8,8 +8,12 @@ def parse_openapi_json(content):
     doc = json.loads(content)
     if not isinstance(doc, dict) or not (doc.get("openapi") or doc.get("swagger")):
         raise ValueError("Not an OpenAPI JSON document")
-    info = doc.get("info") or {}
-    paths = doc.get("paths") or {}
+    info = doc.get("info", {})
+    paths = doc.get("paths", {})
+    if info is None:
+        info = {}
+    if paths is None:
+        paths = {}
     if not isinstance(info, dict) or not isinstance(paths, dict):
         raise TypeError("OpenAPI info and paths must be mappings")
 
@@ -25,8 +29,12 @@ def parse_openapi_json(content):
                 or not isinstance(operation, dict)
             ):
                 continue
-            parameters = operation.get("parameters") or []
-            responses = operation.get("responses") or {}
+            parameters = operation.get("parameters", [])
+            responses = operation.get("responses", {})
+            if parameters is None:
+                parameters = []
+            if responses is None:
+                responses = {}
             if not isinstance(parameters, list) or not isinstance(responses, dict):
                 raise TypeError(f"Invalid OpenAPI operation metadata for {method.upper()} {path}")
             endpoints.append(
