@@ -59,12 +59,13 @@ jobs:
           key: branch-audit-${{ github.ref_name }}-${{ github.run_id }}
           restore-keys: |
             branch-audit-${{ github.ref_name }}-
-      - name: Run one resumable branch-audit batch
+      - name: Run resumable branch-audit batches until complete or rate limited
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           BATCH_SIZE: "400"
+          MAX_BATCHES: "8"
         run: |
           set -euo pipefail
           STATE="audit_output/branch_audit_state.json"
@@ -74,8 +75,19 @@ jobs:
             echo "Archived legacy branch audit state before starting exact-head schema 1.1 cycle."
             python tools/branch_audit.py --batch-size 400 --new-cycle
           else
-            python tools/branch_audit.py --batch-size 400
+            : # Continue the existing exact-SHA audit cycle.
           fi
+          for batch in $(seq 1 "$MAX_BATCHES"); do
+            python tools/branch_audit.py --batch-size "$BATCH_SIZE"
+            if python -c "import json,sys; d=json.load(open('$STATE')); sys.exit(0 if d.get('completed_full_cycle') else 1)"; then
+              echo "Complete exact-SHA branch audit finished."
+              break
+            fi
+            if python -c "import json,sys; d=json.load(open('$STATE')); sys.exit(0 if d.get('rate_limit_pause') else 1)"; then
+              echo "GitHub rate limit reached; saved state will resume on the next scheduled or manual run."
+              break
+            fi
+          done
       - name: Preview eligible stale branches (read-only)
         if: github.event_name != 'pull_request'
         env:
