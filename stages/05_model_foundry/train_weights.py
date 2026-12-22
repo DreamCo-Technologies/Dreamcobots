@@ -139,13 +139,16 @@ def validate_120_target_recipe(recipe: dict[str, Any]) -> None:
         raise PermissionError("recipe v3 target seed does not match its deterministic independent seed")
     if target.get("model_status") != "SPECIFIED_NOT_TRAINED" or recipe.get("model_status") != "SPECIFIED_NOT_TRAINED":
         raise PermissionError("recipe v3 must preserve SPECIFIED_NOT_TRAINED until signed training evidence exists")
-    if (target.get("parameter_count_target") != 45038208
+    expected_target_parameters = 54342144 if kind == "masterbot" else 45038208
+    if (target.get("parameter_count_target") != expected_target_parameters
             or target.get("parameter_count_tolerance") != 0
             or target.get("training_scope") != "all_model_parameters_full_weight"
             or target.get("independent_initialization") is not True
             or target.get("shared_trainable_weights") is not False
             or target.get("adapter_only_qualifies") is not False):
-        raise PermissionError("recipe v3 target does not satisfy the independent full-weight 45M contract")
+        raise PermissionError(
+            "recipe v3 target does not satisfy its independent full-weight parameter contract"
+        )
     # Independent lineage, optimizer state, and checkpoint are represented by
     # explicit per-target artifact paths in the canonical registry. Do not require
     # a second, non-canonical free-form "requirements" field.
@@ -233,16 +236,18 @@ def load_recipe(path: Path, training_target_kind: str | None = None, training_ta
         tokenizer = recipe.get("tokenizer") or {}
         contract = recipe.get("independent_model_contract") or {}
         is_v3 = schema == "dreamco.foundry.recipe.v3"
-        expected_vocab = 32000 if is_v3 else 512
-        expected_merges = 31732 if is_v3 else 244
-        expected_formula_count = 54_342_144 if is_v3 else 45_038_208
+        target_kind = recipe.get("training_target_kind")
+        is_masterbot = target_kind == "masterbot"
+        expected_vocab = 32000 if is_masterbot else 512
+        expected_merges = 31732 if is_masterbot else 244
+        expected_formula_count = 54_342_144 if is_masterbot else 45_038_208
         expected_status = (
-            "SPECIFICATION_CONFLICT_OWNER_DECISION_REQUIRED"
-            if is_v3 else "TEST_FIXTURE_ONLY_NOT_PRODUCTION"
+            "OWNER_APPROVED_SPECIFICATION_NOT_TRAINED"
+            if is_masterbot else "DOMAIN_ARCHITECTURE_NOT_APPROVED_NOT_TRAINED"
         )
         expected_training_status = (
-            "SPECIFICATION_CONFLICT_OWNER_DECISION_REQUIRED_TRAINING_BLOCKED"
-            if is_v3 else "TEST_FIXTURE_ONLY_NOT_PRODUCTION"
+            "OWNER_APPROVED_SPECIFICATION_NOT_TRAINED_TRAINING_BLOCKED"
+            if is_masterbot else "DOMAIN_ARCHITECTURE_NOT_APPROVED_TRAINING_BLOCKED"
         )
         expected_architecture = (
             {
@@ -250,7 +255,7 @@ def load_recipe(path: Path, training_target_kind: str | None = None, training_ta
                 "hidden_size": 512, "layers": 12, "attention_heads": 8,
                 "intermediate_size": 1376, "norms_per_layer": 2,
             }
-            if is_v3 else {
+            if is_masterbot else {
                 "family": "decoder_only_transformer", "vocab_size": 512,
                 "hidden_size": 384, "layers": 19, "attention_heads": 8,
                 "intermediate_size": 1536, "norms_per_layer": 2,
@@ -268,8 +273,13 @@ def load_recipe(path: Path, training_target_kind: str | None = None, training_ta
             raise PermissionError("recipe training status does not match its architecture-resolution classification")
         if runtime.get("huggingface_dependencies_allowed") is not False or runtime.get("network_access_during_optimizer_steps") is not False:
             raise PermissionError(f"recipe {schema} prohibits Hugging Face dependencies and network access during optimizer steps")
-        if architecture.get("parameters_target") != 45_038_208 or architecture.get("parameter_tolerance_fraction") != 0:
-            raise ValueError("all 120 independent target recipes must preserve the registered 45,038,208 parameter target")
+        if (
+            architecture.get("parameters_target") != expected_formula_count
+            or architecture.get("parameter_tolerance_fraction") != 0
+        ):
+            raise ValueError(
+                "recipe parameter target must match its independent MasterBot or domain registry"
+            )
         dimensions = ("vocab_size", "hidden_size", "layers", "attention_heads", "intermediate_size", "norms_per_layer")
         if any(isinstance(architecture.get(key), bool) or not isinstance(architecture.get(key), int) or architecture[key] <= 0 for key in dimensions):
             raise ValueError(f"recipe {schema} architecture dimensions must be positive integers")
@@ -300,7 +310,7 @@ def load_recipe(path: Path, training_target_kind: str | None = None, training_ta
             raise ValueError("recipe architecture does not match its explicitly declared canonical or test-fixture topology")
         if architecture.get("parameter_count_method") != "formula_plus_runtime_tensor_count":
             raise ValueError("recipe must declare formula and runtime tensor-count verification")
-        if architecture.get("parameter_count_formula") != "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)":
+        if architecture.get("parameter_count_formula") != "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + 2*hidden_size) + final_norm*hidden_size":
             raise ValueError("recipe parameter-count formula must match the declared decoder formula")
         if (recipe.get("packing") or {}).get("sequence_length") != 1024:
             raise ValueError("recipe requires the 1,024-token context window")
