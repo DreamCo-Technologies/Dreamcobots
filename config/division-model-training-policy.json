@@ -31,7 +31,8 @@
     ],
     "vocab_size": 32000,
     "fit_split": "train",
-    "shared_across_divisions": false
+    "shared_across_divisions": false,
+    "division_owned": true
   },
   "training": {
     "strategy": "From-scratch native PyTorch full-weight training for each of 65 MasterBots at exactly 54,342,144 parameters. The 55 Domain Models remain separately registered and independently governed. Every MasterBot trains and saves all parameters independently; no shared trainable backbone or adapter-only substitute qualifies.",
