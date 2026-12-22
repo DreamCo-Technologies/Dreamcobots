@@ -59,17 +59,27 @@ ERROR: test_revocation (tests.test_persona.PersonaTests)
             ],
         )
 
-    def test_failure_diagnostics_capture_assertions_and_redact_secrets(self) -> None:
+    def test_failure_diagnostics_capture_only_safe_metadata(self) -> None:
         output = """not ok 1 - governed route
+  failureType: testCodeFailure
+  code: ERR_ASSERTION
+  location: tests/example.test.ts:12:3
   error: Expected token=ghp_sensitive_value to be redacted
   expected: AKIA1234567890ABCDEF
   actual: private response body
 """
         diagnostics = summarize_failure_diagnostics(output, "")
-        self.assertEqual(len(diagnostics), 3)
-        self.assertTrue(all("[REDACTED]" in item for item in diagnostics))
+        self.assertEqual(
+            diagnostics,
+            [
+                "failureType: testCodeFailure",
+                "code: ERR_ASSERTION",
+                "location: tests/example.test.ts:12:3",
+            ],
+        )
         self.assertNotIn("ghp_sensitive_value", " ".join(diagnostics))
         self.assertNotIn("AKIA1234567890ABCDEF", " ".join(diagnostics))
+        self.assertNotIn("private response body", " ".join(diagnostics))
 
     def test_artifact_diagnostics_never_persist_raw_command_output(self) -> None:
         diagnostics = artifact_diagnostics({
