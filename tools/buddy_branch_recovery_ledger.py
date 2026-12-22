@@ -9,6 +9,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+
 def build_history_entry(snapshot: dict[str, Any], run_id: str, snapshot_bytes: bytes) -> dict[str, Any]:
     if snapshot.get("schema") != "dreamco.buddy.branch_recovery_inventory.v1":
         raise ValueError("unsupported branch inventory schema")
