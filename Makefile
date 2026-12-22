@@ -6,7 +6,7 @@ test-contracts:
 test-stages:
 	$(PYTHON) -m pytest -q tests/test_pipeline_stages.py tests/test_pipeline_sandbox.py tests/test_intake_parser_stage.py tests/test_sandbox_verifier_stage.py
 test-ci-tools:
-	$(PYTHON) -m pytest -q tests/test_repair_pr_guard.py tests/test_ci_failure_report.py tests/test_repair_hardening_regressions.py tests/test_buddy_safe_repair.py tests/test_generated_artifact_pr_guard.py tests/test_buddy_fleet_workflow_safety.py
+	$(PYTHON) -m pytest -q tests/test_repair_pr_guard.py tests/test_ci_failure_report.py tests/test_repair_hardening_regressions.py tests/test_buddy_safe_repair.py tests/test_generated_artifact_pr_guard.py tests/test_buddy_fleet_workflow_safety.py tests/test_buddy_pr_read_only_triage_workflow.py tests/test_pr_review_issue_gate_workflow.py
 test-repair-stage:
 	$(PYTHON) -m pytest -q tests/test_repo_repair_stage.py
 test-watchtower:
