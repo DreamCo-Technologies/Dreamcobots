@@ -53,6 +53,20 @@ def test_concurrency_group_is_unique_for_manual_dispatch():
     assert "github.event.pull_request.number || github.run_id" in text
 
 
+def test_reporting_sync_failure_is_visible_without_weakening_audit_gate():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    report_step = text.split(
+        "      - name: Update PR audit comment and deduplicated remediation issue", 1
+    )[1].split("      - name: Summarize PR audit result", 1)[0]
+    summary_step = text.split(
+        "      - name: Summarize PR audit result", 1
+    )[1].split("      - name: Enforce fail-closed result", 1)[0]
+    assert "id: report_sync" in report_step
+    assert "continue-on-error: true" in report_step
+    assert "REPORT_SYNC_OUTCOME: ${{ steps.report_sync.outcome }}" in summary_step
+    assert "visible PR comment or remediation issue may be stale" in summary_step
+
+
 def test_reporting_failure_does_not_bypass_fail_closed_audit_gate():
     text = WORKFLOW.read_text(encoding="utf-8")
     step = text.split(
