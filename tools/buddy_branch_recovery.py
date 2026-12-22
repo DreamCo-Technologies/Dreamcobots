@@ -196,10 +196,9 @@ def render_markdown(report: dict[str, Any]) -> str:
         )
     lines += [
         "", "## Safety", "",
-        (
-            "Read-only remote inventory. No branch is rebased, pushed, deleted, merged, or discarded. "
-            "Diverged work requires an isolated recovery branch, exact-SHA tests, and human review."
-        ),
+        "Read-only remote inventory. No branch is rebased, pushed, deleted, merged, or discarded.",
+        "",
+        "Diverged work requires an isolated recovery branch, exact-SHA tests, and human review.",
         "",
     ]
     return "\n".join(lines)
