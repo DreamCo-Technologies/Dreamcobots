@@ -47,6 +47,7 @@ def render_report(report: dict[str, Any]) -> str:
         "# Buddy Isolated Branch Recovery", "",
         f"- Source branch: `{report['source_branch']}`",
         f"- Source SHA: `{report['source_sha']}`",
+        f"- Main branch: `{report['main_branch']}`",
         f"- Main SHA: `{report['main_sha']}`",
         f"- Status: **{report['status']}**",
         f"- Unique commits: {report.get('ahead_by')}",
