@@ -1054,6 +1054,16 @@
       "tests": [
         "tests/test_re_inspect.py"
       ]
+    },
+    {
+      "sources": [
+        "reverse_engineer/parsers/api.py"
+      ],
+      "tests": [
+        "tests/test_reverse_engineer.py",
+        "tests/test_reverse_engineer_parsers_api.py"
+      ],
+      "reason": "Reverse-engineering API parser input-shape validation and OpenAPI/HAR regression coverage."
     }
   ],
   "evidence_rules": {
