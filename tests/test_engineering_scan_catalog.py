@@ -73,6 +73,9 @@ class EngineeringScanCatalogTests(unittest.TestCase):
             write_outputs(root, result)
             website_catalog = root / "website" / "data" / "engineering-scan-catalog.json"
             generated = root / "config" / "generated" / "engineering-scan-catalog-latest.json"
+            page = (ROOT / "website" / "buddy-control.html").read_text(encoding="utf-8")
+            self.assertIn("data/engineering-scan-catalog.json", page)
+            self.assertTrue((ROOT / "website" / "data" / "engineering-scan-catalog.json").is_file())
             self.assertTrue(website_catalog.is_file())
             self.assertTrue(generated.is_file())
             self.assertEqual(
