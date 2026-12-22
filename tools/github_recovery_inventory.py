@@ -202,7 +202,15 @@ def _validate_records(
             raise GitHubApiError("Workflow-run inventory contains incomplete run identity or exact-head evidence")
 
 
-def collect(\n    repository: str,\n    token: str,\n    api_url: str,\n    since_days: int,\n    source_commit_sha: str | None = None,\n    source_head_sha: str | None = None,\n    source_tree_sha: str | None = None,\n) -> dict[str, Any]:
+def collect(
+    repository: str,
+    token: str,
+    api_url: str,
+    since_days: int,
+    source_commit_sha: str | None = None,
+    source_head_sha: str | None = None,
+    source_tree_sha: str | None = None,
+) -> dict[str, Any]:
     if "/" not in repository:
         raise ValueError("repository must be owner/name")
     cutoff = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=since_days)).date().isoformat()
