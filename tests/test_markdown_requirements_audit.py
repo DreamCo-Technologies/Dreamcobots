@@ -15,7 +15,9 @@ class MarkdownRequirementsAuditTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("Markdown requirements audit: PASS", result.stdout)
 
-    def test_removed_markdown_records_are_archived_without_becoming_current_coverage(self):
+    def test_removed_markdown_records_are_archived_without_becoming_current_coverage(
+        self,
+    ):
         from tools.refresh_markdown_requirements_audit import CHECKS, reconcile
 
         prior = {
