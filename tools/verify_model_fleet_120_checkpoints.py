@@ -84,7 +84,7 @@ def verify_one(model: dict[str, Any], scope: str) -> dict[str, Any]:
     else:
         valid_tokenizer = False
     if not valid_tokenizer:
-        raise ValueError("tokenizer does not satisfy the complete 512-token byte-fallback/BPE contract")
+        raise ValueError("tokenizer does not satisfy the target-class byte-fallback/BPE contract")
     if schema == "dreamco.local_byte_tokenizer.v3":
         import sys
         native_path = str(ROOT / "stages" / "05_model_foundry")
