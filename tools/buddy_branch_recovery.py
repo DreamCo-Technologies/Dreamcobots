@@ -229,7 +229,7 @@ def main() -> int:
     if not 1 <= a.max_branches <= MAX_BRANCHES: p.error(f"--max-branches must be 1..{MAX_BRANCHES}")
     if not 1 <= a.workers <= 16: p.error("--workers must be 1..16")
     try:
-        git("fetch", "--prune", "--no-tags", "origin", "+refs/heads/*:refs/remotes/origin/*")
+        git("fetch", "--filter=blob:none", "--prune", "--no-tags", "origin", "+refs/heads/*:refs/remotes/origin/*")
         main_sha=git("rev-parse", f"refs/remotes/origin/{a.main_branch}")
         if not re.fullmatch(r"[0-9a-f]{40}", main_sha): raise GitCommandError("main ref is not a full commit SHA")
         refs=list_remote_branches()
