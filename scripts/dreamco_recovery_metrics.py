@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
 import sys
@@ -60,6 +61,91 @@ class GitHub:
                 break
             page += 1
 
+
+def read_repository_json(api: GitHub, repo: str, path: str, ref: str) -> dict:
+    payload = api.get(
+        f"/repos/{repo}/contents/{path}?ref={ref}"
+    )
+    if payload.get("type") != "file" or payload.get("encoding") != "base64":
+        raise RuntimeError(f"Expected a base64 repository file: {repo}/{path}")
+    try:
+        raw = base64.b64decode(payload.get("content", ""), validate=True)
+        value = json.loads(raw.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"Could not parse repository JSON: {repo}/{path}") from exc
+    if not isinstance(value, dict):
+        raise RuntimeError(f"Expected a JSON object: {repo}/{path}")
+    return value
+
+
+def summarize_model_evidence(
+    fleet: dict, domains: dict, architecture: dict, ledger: dict
+) -> dict:
+    masterbots = fleet.get("masterbot_models", [])
+    domain_models = domains.get("domains", [])
+    if not isinstance(masterbots, list) or not isinstance(domain_models, list):
+        raise RuntimeError("Model registries must contain model arrays")
+
+    all_models = masterbots + domain_models
+    status_counts = Counter(
+        str(row.get("model_status", "UNKNOWN")) for row in all_models
+    )
+    masterbot_targets = Counter(
+        str(row.get("parameter_count_target", "unknown")) for row in masterbots
+    )
+    domain_targets = Counter(
+        str(row.get("parameter_count_target", "unknown")) for row in domain_models
+    )
+    planned_artifacts = sum(
+        row.get("artifacts", {}).get("status") == "PLANNED_PATHS_NOT_CREATED"
+        for row in all_models
+        if isinstance(row.get("artifacts", {}), dict)
+    )
+    ledger_summary = ledger.get("summary", {})
+    gates = ledger.get("global_gates", [])
+    architecture_target = architecture.get(
+        "parameter_count_target_currently_registered"
+    )
+    registered_masterbot_targets = {
+        int(value) for value in masterbot_targets if value.isdigit()
+    }
+    registry_conflict = bool(
+        architecture_target is not None
+        and registered_masterbot_targets
+        and registered_masterbot_targets != {int(architecture_target)}
+    )
+    return {
+        "masterbot_targets": len(masterbots),
+        "domain_targets": len(domain_models),
+        "total_independent_targets": len(all_models),
+        "model_status_counts": dict(status_counts),
+        "masterbot_parameter_targets": dict(masterbot_targets),
+        "domain_parameter_targets": dict(domain_targets),
+        "planned_artifact_roots_not_created": planned_artifacts,
+        "training_receipt_paths_declared": sum(
+            bool(row.get("artifacts", {}).get("training_receipt"))
+            for row in all_models
+            if isinstance(row.get("artifacts", {}), dict)
+        ),
+        "architecture_decision_status": architecture.get("status", "unknown"),
+        "architecture_decision_parameter_target": architecture_target,
+        "training_execution_allowed": architecture.get(
+            "training_execution_allowed", False
+        ),
+        "architecture_registry_conflict": registry_conflict,
+        "trained_weight_artifacts": ledger_summary.get(
+            "trained_weight_artifacts", 0
+        ),
+        "production_ready_divisions": ledger_summary.get(
+            "production_ready_divisions", 0
+        ),
+        "global_gates_passed": sum(gate.get("passed") is True for gate in gates),
+        "global_gates_total": len(gates),
+        "truth_rule": (
+            "Registry targets and planned artifact paths are not training evidence. "
+            "Only committed, hash-bound training and evaluation receipts count."
+        ),
+    }
 
 def check_state(api: GitHub, repo: str, sha: str) -> tuple[str, dict]:
     """Return fail-closed exact-SHA check state, including legacy statuses."""
@@ -187,6 +273,37 @@ def collect(api: GitHub) -> dict:
                 {"name": name, "error": str(exc), "pull_requests": []}
             )
 
+    model_evidence = None
+    try:
+        model_evidence = summarize_model_evidence(
+            read_repository_json(
+                api,
+                "DreamCo-Technologies/Dreamcobots",
+                "config/model-fleet-120-registry.json",
+                "main",
+            ),
+            read_repository_json(
+                api,
+                "DreamCo-Technologies/Dreamcobots",
+                "config/domain-55-training-registry.json",
+                "main",
+            ),
+            read_repository_json(
+                api,
+                "DreamCo-Technologies/Dreamcobots",
+                "config/model-architecture-decision.json",
+                "main",
+            ),
+            read_repository_json(
+                api,
+                "DreamCo-Technologies/Dreamcobots",
+                "config/generated/production-evidence-ledger.json",
+                "main",
+            ),
+        )
+    except RuntimeError as exc:
+        errors.append({"repository": "DreamCo-Technologies/Dreamcobots", "model_evidence_error": str(exc)})
+
     return {
         "schema": "dreamco.buddy.repository_recovery.v1",
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -213,6 +330,7 @@ def collect(api: GitHub) -> dict:
             ),
         },
         "coverage_errors": errors,
+        "model_evidence": model_evidence,
         "safety": {
             "mutations_performed": False,
             "automatic_merge": False,
