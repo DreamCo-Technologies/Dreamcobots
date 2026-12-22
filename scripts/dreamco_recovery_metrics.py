@@ -82,6 +82,7 @@ def read_repository_json(api: GitHub, repo: str, path: str, ref: str) -> dict:
 def summarize_model_evidence(
     fleet: dict, domains: dict, architecture: dict, ledger: dict,
     runtime_connections: dict,
+    architecture_approval: dict | None = None,
 ) -> dict:
     masterbots = fleet.get("masterbot_models", [])
     domain_models = domains.get("domains", [])
@@ -116,13 +117,16 @@ def summarize_model_evidence(
     architecture_target = architecture.get(
         "parameter_count_target_currently_registered"
     )
+    approval = architecture_approval or {}
+    approved_target = approval.get("approved_parameter_target")
+    comparison_target = approved_target if approved_target is not None else architecture_target
     registered_masterbot_targets = {
         int(value) for value in masterbot_targets if value.isdigit()
     }
     registry_conflict = bool(
-        architecture_target is not None
+        comparison_target is not None
         and registered_masterbot_targets
-        and registered_masterbot_targets != {int(architecture_target)}
+        and registered_masterbot_targets != {int(comparison_target)}
     )
     return {
         "masterbot_targets": len(masterbots),
@@ -144,6 +148,11 @@ def summarize_model_evidence(
             "training_execution_allowed", False
         ),
         "architecture_registry_conflict": registry_conflict,
+        "owner_approved_masterbot_parameter_target": approved_target,
+        "architecture_approval_pr_number": approval.get("pr_number"),
+        "architecture_approval_pr_state": approval.get("pr_state", "unknown"),
+        "architecture_approval_status": approval.get("resolution_status", "unknown"),
+        "architecture_approval_training_authorized": approval.get("training_authorized", False),
         "trained_weight_artifacts": ledger_summary.get(
             "trained_weight_artifacts", 0
         ),
@@ -192,6 +201,27 @@ def summarize_business_evidence(success_program: dict, revenue_readiness: dict) 
             "Catalog profiles, resource references, and benchmark targets are not "
             "live revenue, verified provider connections, or completed benchmarks."
         ),
+    }
+
+
+def read_masterbot_architecture_approval(api: GitHub) -> dict:
+    repo = "DreamCo-Technologies/Dreamcobots"
+    pull = api.get(f"/repos/{repo}/pulls/20057")
+    merged_at = pull.get("merged_at")
+    branch = "main" if merged_at else pull.get("head", {}).get("ref")
+    if not branch:
+        raise RuntimeError("Architecture approval PR has no readable head branch")
+    decision = read_repository_json(
+        api, repo, "config/model-architecture-decision.json", branch
+    )
+    resolution = decision.get("resolution") or {}
+    return {
+        "pr_number": 20057,
+        "pr_state": pull.get("state", "unknown"),
+        "merged": bool(merged_at),
+        "resolution_status": resolution.get("status", "unknown"),
+        "approved_parameter_target": resolution.get("derived_parameter_count"),
+        "training_authorized": resolution.get("training_authorized", False),
     }
 
 
@@ -355,6 +385,7 @@ def collect(api: GitHub) -> dict:
                 "config/runtime-connection-evidence.json",
                 "main",
             ),
+            read_masterbot_architecture_approval(api),
         )
     except RuntimeError as exc:
         errors.append({"repository": "DreamCo-Technologies/Dreamcobots", "model_evidence_error": str(exc)})
