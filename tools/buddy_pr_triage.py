@@ -73,10 +73,14 @@ def api_get(
         except HTTPError as exc:
             headers = exc.headers or {}
             detail = redact_label(exc.read().decode("utf-8", "replace"), 400)
-            rate_limited = exc.code in {403, 429} and (
-                "rate limit exceeded" in detail.lower()
-                or headers.get("X-RateLimit-Remaining") == "0"
-                or headers.get("Retry-After") is not None
+            rate_limited = exc.code == 429 or (
+                exc.code == 403
+                and (
+                    "rate limit exceeded" in detail.lower()
+                    or "secondary rate limit" in detail.lower()
+                    or headers.get("X-RateLimit-Remaining") == "0"
+                    or headers.get("Retry-After") is not None
+                )
             )
             if not rate_limited:
                 raise GitHubApiError(
