@@ -5,6 +5,7 @@ This is the canonical catalog of repository-wide checks. Every scan execution mu
 | Scan family | Minimum scope | Required evidence | Status at registry introduction |
 |---|---|---|---|
 | Tracked-file inventory | All Git-tracked paths | Per-file inventory + SHA | Implemented by registry runner; CI test pending |
+| Durable readiness history | Successful scheduled/manual mainline scans | Run ID, exact source SHA, artifact digests, completeness and branch-audit progress | Implemented by dedicated ledger branch workflow; CI verification pending |
 | Source/static analysis | Python, JS/TS, HTML, config, shell | Tool reports + exact SHA | UNASSESSED |
 | Test discovery and execution | All test suites and governed commands | JUnit/coverage + exact SHA | UNASSESSED |
 | Workflow health | Every workflow and recent run | Run IDs, conclusions, SHAs | Read-only paginated collector added; 90-day run window; CI validation pending |
