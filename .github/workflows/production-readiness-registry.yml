@@ -6,9 +6,12 @@ on:
       - "tools/production_readiness_registry.py"
       - "tools/github_recovery_inventory.py"
       - "tools/recovery_queue.py"
+      - "tools/branch_audit.py"
+      - "tools/cleanup_stale_branches.py"
       - "tests/test_production_readiness_registry.py"
       - "tests/test_github_recovery_inventory.py"
       - "tests/test_recovery_queue.py"
+      - "tests/test_branch_audit.py"
       - "PRODUCTION_READINESS_REGISTRY.md"
       - "REPOSITORY_RECOVERY_CONTROL_PLANE.md"
       - "MASTER_SCAN_CATALOG.md"
@@ -45,6 +48,25 @@ jobs:
           python -m unittest discover -s tests -p 'test_production_readiness_registry.py'
           python -m unittest discover -s tests -p 'test_github_recovery_inventory.py'
           python -m unittest discover -s tests -p 'test_recovery_queue.py'
+          python -m unittest discover -s tests -p 'test_branch_audit.py'
+      - name: Restore resumable branch audit state
+        uses: actions/cache/restore@v4
+        with:
+          path: audit_output/branch_audit_state.json
+          key: branch-audit-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            branch-audit-${{ github.ref_name }}-
+      - name: Run one resumable branch-audit batch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          BATCH_SIZE: "400"
+        run: python tools/branch_audit.py --batch-size 400
+      - name: Save resumable branch audit state
+        uses: actions/cache/save@v4
+        with:
+          path: audit_output/branch_audit_state.json
+          key: branch-audit-${{ github.ref_name }}-${{ github.run_id }}
       - name: Inventory every tracked file
         run: python tools/production_readiness_registry.py --repo-root . --output-dir artifacts/production-readiness
       - name: Collect paginated GitHub recovery inventory (read-only)
