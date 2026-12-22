@@ -6,6 +6,20 @@ import sys
 from pathlib import Path
 
 
+
+def test_reverse_engineering_rejects_missing_source_root(tmp_path: Path) -> None:
+    script = Path(__file__).resolve().parents[1] / "scripts" / "re_inspect.py"
+    missing = tmp_path / "missing"
+    result = subprocess.run(
+        [sys.executable, str(script), "--root", str(missing)],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+    assert "source root does not exist" in result.stderr
+
+
 def test_reverse_engineering_inspects_without_executing_source(tmp_path: Path) -> None:
     root = tmp_path / "source"
     output = tmp_path / "evidence"
