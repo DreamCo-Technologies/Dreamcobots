@@ -171,10 +171,10 @@ jobs:
       group: production-readiness-ledger-${{ github.repository }}
       cancel-in-progress: false
     steps:
-      - name: Check out trusted main
+      - name: Check out the exact source revision that produced this artifact
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: true
       - name: Download this run's readiness evidence
