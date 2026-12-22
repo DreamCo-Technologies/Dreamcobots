@@ -83,6 +83,32 @@ def initial_state(repo, base_sha, branches, default_branch="main"):
         "inventory_complete": True,
     }
 
+def capture_initial_state(repo, default_branch, token, api=API):
+    owner, name = repo.split("/", 1)
+    base = f"{api}/repos/{owner}/{name}"
+    ref_url = f"{base}/git/ref/heads/{urllib.parse.quote(default_branch, safe='')}"
+
+    def read_default_sha():
+        response, _headers = request(ref_url, token)
+        sha = (response.get("object") or {}).get("sha")
+        if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+            raise RuntimeError("Default branch ref did not return an exact commit SHA")
+        return sha
+
+    sha_before = read_default_sha()
+    first_rows = paginate(f"{base}/branches?per_page=100", token)
+    sha_between = read_default_sha()
+    second_rows = paginate(f"{base}/branches?per_page=100", token)
+    sha_after = read_default_sha()
+    if sha_before != sha_between or sha_between != sha_after:
+        raise RuntimeError("Default branch moved while the branch inventory was being captured")
+    first = initial_state(repo, sha_before, first_rows, default_branch)
+    second = initial_state(repo, sha_after, second_rows, default_branch)
+    if first["branch_heads"] != second["branch_heads"]:
+        raise RuntimeError("Branch names or exact head SHAs changed during inventory capture; retry the full inventory")
+    return second
+
+
 def run_batch(repo, token, state, batch_size, api=API):
     owner,name=repo.split("/",1); base=f"{api}/repos/{owner}/{name}"
     names=state["branch_names"]; results=state["results"]
@@ -156,12 +182,10 @@ def main():
         if current_ref["object"]["sha"]!=state.get("default_branch_sha"):
             p.error("Default branch moved during this audit cycle; archive the state file and start a new cycle with --new-cycle")
     else:
-        branches=paginate(f"{base}/branches?per_page=100",token)
-        ref,_=request(f"{base}/git/ref/heads/{urllib.parse.quote(a.default_branch,safe='')}",token)
-        base_sha=ref["object"]["sha"]
-        if not isinstance(base_sha,str) or not re.fullmatch(r"[0-9a-f]{40}",base_sha):
-            p.error("Default branch ref did not return an exact commit SHA")
-        state=initial_state(a.repository,base_sha,branches,a.default_branch)
+        try:
+            state = capture_initial_state(a.repository, a.default_branch, token)
+        except (RuntimeError, ValueError) as exc:
+            p.error(f"Could not capture a consistent exact-SHA branch inventory: {exc}")
     state=run_batch(a.repository,token,state,a.batch_size)
     path.write_text(json.dumps(state,indent=2)+"\n")
     print(json.dumps({"total":len(state["branch_names"]),"processed_this_run":state["processed_this_run"],
