@@ -1053,7 +1053,7 @@
       "tests": [
         "tests/test_reverse_engineer.py"
       ],
-      "reason": "Reverse-engineering parser, authorization, source-redaction, clean-room generation, and blueprint contract regression coverage."
+      "reason": "Reverse-engineering parser, policy, service, and clean-room generator regression contracts."
     },
     {
       "sources": [
@@ -1062,7 +1062,7 @@
       "tests": [
         "tests/test_re_inspect.py"
       ],
-      "reason": "AST/bytecode inspection is static-only, deterministic, and must never import or execute inspected source."
+      "reason": "Safe static AST/bytecode inspection must not execute inspected source or follow escaping symlinks."
     }
   ],
   "evidence_rules": {
