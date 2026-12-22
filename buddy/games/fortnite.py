@@ -5,6 +5,7 @@ per-player match telemetry. This validates metrics received from a documented
 source; it deliberately does not guess an endpoint or scrape player accounts.
 """
 from typing import Any
+import math
 
 class FortniteIslandMetricsAdapter:
     game_id = "fortnite"
@@ -29,7 +30,7 @@ class FortniteIslandMetricsAdapter:
             raise ValueError(f"unsupported Fortnite metric fields: {sorted(unknown)}")
         clean: dict[str, int | float] = {}
         for name, value in metrics.items():
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
                 raise ValueError(f"{name} must be a non-negative number")
             clean[name] = value
         period = payload.get("period")
