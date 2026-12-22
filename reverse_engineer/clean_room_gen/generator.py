@@ -64,6 +64,3 @@ def generate_python_scaffold(blueprint):
         name + "/service.py": module,
         "tests/test_" + name + "_contracts.py": tests,
     }
-
-
-# buddy-format-scope: included in the shared reverse-engineering formatter repair.
