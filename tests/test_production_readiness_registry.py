@@ -89,6 +89,37 @@ class ProductionReadinessRegistryTests(unittest.TestCase):
             self.assertEqual(records[0]["heuristic_scan_status"], "SKIPPED_TOO_LARGE")
             self.assertEqual(signals, [])
 
+
+    def test_runner_rejects_output_directory_symlink_escape(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "repo"
+            root.mkdir()
+            outside = Path(temp) / "outside"
+            outside.mkdir()
+            (root / "artifacts").symlink_to(outside, target_is_directory=True)
+            with self.assertRaisesRegex(ValueError, "symlink output directory"):
+                run_scan(root, root / "artifacts")
+            self.assertEqual(list(outside.iterdir()), [])
+
+    def test_runner_rejects_symlinked_artifact_file_without_overwriting_target(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "repo"
+            root.mkdir()
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            subprocess.run(["git", "-C", str(root), "config", "user.email", "registry-test@example.invalid"], check=True)
+            subprocess.run(["git", "-C", str(root), "config", "user.name", "Registry Test"], check=True)
+            (root / "README.md").write_text("# test\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(root), "add", "."], check=True)
+            subprocess.run(["git", "-C", str(root), "commit", "-qm", "test fixture"], check=True)
+            output = root / "artifacts"
+            output.mkdir()
+            outside = Path(temp) / "outside.jsonl"
+            outside.write_text("keep this file\n", encoding="utf-8")
+            (output / "file_inventory.jsonl").symlink_to(outside)
+            with self.assertRaisesRegex(ValueError, "symlink output file"):
+                run_scan(root, output)
+            self.assertEqual(outside.read_text(encoding="utf-8"), "keep this file\n")
+
     def test_runner_accounts_for_every_tracked_path_and_writes_artifacts(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
