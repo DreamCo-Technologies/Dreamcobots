@@ -1,10 +1,13 @@
-#!/usr/bin/env python3
 """Failure classification, MasterBot routing, and verified lesson candidates for Buddy."""
 from __future__ import annotations
-import argparse,hashlib,json,re
-from urllib.parse import urlsplit
+
+import argparse
+import hashlib
+import json
+import re
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 ROOT=Path(__file__).resolve().parents[1]
 DEFAULT_MEMORY=ROOT/"artifacts"/"failure-learning-memory.json"
@@ -32,11 +35,11 @@ def classify(observation:dict[str,Any])->str:
   ("dependency-major",("dependency","lockfile","package version","pip resolver")),
   ("generated-index",("prospectus","generated index","inventory mismatch","stale generated","dataset route","route index","division model fleet","generated artifact","verify repaired indexes","stale shard","index drift")),
   ("documentation",("markdown","link check","documentation")),
+  ("formatting",("formatter","format","lint","ruff","black","prettier")),
   ("deployment",("deploy","pages","release")),
   ("database",("database","migration","sql","postgres","sqlite")),
   ("data",("dataset","data pipeline","etl","schema drift")),
   ("benchmark",("benchmark","eval","score regression")),
-  ("formatting",("format","lint","ruff","black","prettier")),
   ("test",("assertion","pytest","unittest","test failed")),
  ]
  for label,needles in rules:
@@ -72,6 +75,76 @@ def historical_candidates(observation:dict[str,Any],index:dict[str,Any],limit:in
   "investigation_only":True,
   "auto_apply_allowed":False,
  } for score,record in ranked[:limit]]
+
+
+def group_failure_observations(observations: list[dict[str, Any]]) -> dict[str, Any]:
+    """Group exact sanitized log signatures across jobs without claiming causality.
+
+    Workflow, job, failed-step, and classifier labels are context, not identity.
+    Only an exact sanitized error-log digest within the same repository forms a
+    candidate group. Raw logs and digest values are never copied into the report.
+    """
+    groups: dict[str, dict[str, Any]] = {}
+    ungrouped: list[dict[str, Any]] = []
+    for observation in observations:
+        repository = _clean(observation.get("repository"))
+        signature = _clean(observation.get("sanitized_error_signature"))
+        signature_source = observation.get("signature_source")
+        pr_number = observation.get("pr_number")
+        head_sha = str(observation.get("head_sha") or "")
+        if signature_source != "sanitized_job_log_sha256" or not re.fullmatch(r"[0-9a-f]{16,64}", signature):
+            ungrouped.append({
+                "pr_number": pr_number,
+                "head_sha": head_sha or None,
+                "disposition": "NEEDS_TRUSTED_SANITIZED_LOG_SIGNATURE",
+            })
+            continue
+        kind = classify(observation)
+        material = f"{repository}|{signature}"
+        group_id = "rc-" + hashlib.sha256(material.encode("utf-8")).hexdigest()[:20]
+        group = groups.setdefault(group_id, {
+            "group_id": group_id,
+            "repository": repository,
+            "failure_class": kind,
+            "failure_classes": [],
+            "match_basis": "EXACT_NORMALIZED_SANITIZED_ERROR_SIGNATURE",
+            "root_cause_status": "UNCONFIRMED_SHARED_SIGNATURE_CANDIDATE",
+            "observation_count": 0,
+            "pull_requests": [],
+            "head_shas": [],
+            "checks": [],
+            "automatic_merge_allowed": False,
+        })
+        group["observation_count"] += 1
+        if kind not in group["failure_classes"]:
+            group["failure_classes"].append(kind)
+        if len(group["failure_classes"]) > 1:
+            group["failure_class"] = "multiple"
+        if pr_number is not None and pr_number not in group["pull_requests"]:
+            group["pull_requests"].append(pr_number)
+        if head_sha and head_sha not in group["head_shas"]:
+            group["head_shas"].append(head_sha)
+        check = {
+            "workflow": str(observation.get("workflow") or "")[:160],
+            "job": str(observation.get("job") or "")[:160],
+            "failed_step": str(observation.get("failed_step") or "")[:200],
+        }
+        if check not in group["checks"]:
+            group["checks"].append(check)
+    ordered = sorted(groups.values(), key=lambda row: (-row["observation_count"], row["group_id"]))
+    for group in ordered:
+        group["failure_classes"].sort()
+        group["pull_requests"].sort()
+        group["head_shas"].sort()
+        group["checks"].sort(key=lambda row: (row["workflow"], row["job"], row["failed_step"]))
+    return {
+        "schema": "dreamco.buddy_root_cause_candidates.v1",
+        "grouping_policy": "Exact normalized sanitized error-signature matching within a repository; groups are investigation candidates, not confirmed root causes.",
+        "groups": ordered,
+        "ungrouped": ungrouped,
+        "automatic_code_change_allowed": False,
+        "automatic_merge_allowed": False,
+    }
 
 def recommend(observation:dict[str,Any],memory:dict[str,Any],
               historical_index:dict[str,Any]|None=None)->dict[str,Any]:

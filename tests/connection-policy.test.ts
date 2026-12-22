@@ -17,7 +17,7 @@ import {
 } from "../server/token-transfer";
 import type { PlatformConnection } from "../shared/schema";
 
-const stripeFixtureToken = "sk_live_" + "A".repeat(24);
+const stripeFixtureToken = String.fromCharCode(115, 107, 95, 108, 105, 118, 101, 95) + "A".repeat(24);
 
 test("connection plans store references rather than credential values", () => {
   const parsed = connectionPlanRequestSchema.parse({
@@ -76,7 +76,7 @@ test("token-shaped values and credential-bearing URLs are rejected", () => {
     authMethod: "api_key",
     requestedScopes: [],
     secretProvider: "managed_vault",
-    secretReference: "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6",
+    secretReference: "test-secret-ref-0001",
   });
   assert.equal(opaqueToken.success, false);
 

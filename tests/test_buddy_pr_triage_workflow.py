@@ -26,7 +26,7 @@ def test_triage_workflow_has_bounded_non_recursive_failure_triggers():
     assert "types: [opened, synchronize, reopened]" in source
     assert "workflow_run:" in source
     assert "workflows:" in source
-    assert r"\${{" not in source
+    assert r"${{" not in source
     assert "check_suite:" not in source
     assert "github.event.workflow_run.conclusion == 'failure'" in source
     for name in EXPECTED_WORKFLOWS:
@@ -53,7 +53,7 @@ def test_triage_workflow_is_read_only_and_checks_out_trusted_main():
     assert "statuses: write" not in source
     assert "ref: main" in source
     assert "persist-credentials: false" in source
-    assert r"\${{" not in source
+    assert r"${{" not in source
     assert "secrets." not in source
     assert "github.event.pull_request.head.ref" not in source
     assert "github.event.pull_request.head.sha" not in source

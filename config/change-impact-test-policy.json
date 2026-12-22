@@ -1037,6 +1037,73 @@
         "tests/test_120_target_training_recipes.py"
       ],
       "reason": "Native scratch execution must accept only the validated full-weight 45M recipe contract and division-owned tokenizer without shared trainable weights."
+    },
+    {
+      "sources": [
+        "tools/buddy_failure_learning.py",
+        "tools/build_buddy_failure_observations.py"
+      ],
+      "tests": [
+        "tests/test_buddy_failure_learning.py",
+        "tests/test_build_buddy_failure_observations.py"
+      ],
+      "reason": "Failure classification, sanitized log signatures, and cross-PR grouping."
+    },
+    {
+      "sources": [
+        ".github/workflows/buddy-continuous-repair.yml"
+      ],
+      "tests": [
+        "tests/test_issue_lifecycle.py"
+      ],
+      "reason": "Continuous repair remains artifact-only and avoids workflow-completion fanout."
+    },
+    {
+      "sources": [
+        "reverse_engineer/parsers/api.py"
+      ],
+      "tests": [
+        "tests/test_reverse_engineer.py",
+        "tests/test_reverse_engineer_parsers_api.py"
+      ],
+      "reason": "Reverse-engineering API parser input-shape validation and OpenAPI/HAR regression coverage."
+    },
+    {
+      "sources": [
+        "tools/refresh_markdown_requirements_audit.py"
+      ],
+      "tests": [
+        "tests/test_markdown_requirements_audit_refresh.py"
+      ],
+      "reason": "Markdown inventory reconciliation must preserve evidence across case-only path renames and refuse silent record loss."
+    },
+    {
+      "sources": [
+        "migrations/20261222_buddy_profiles_alert_rules.sql"
+      ],
+      "tests": [
+        "tests/test_buddy_platform_schema_migration.py"
+      ],
+      "reason": "The Drizzle platform schema requires idempotent PostgreSQL migrations for bot_profiles and alert_rules."
+    },
+    {
+      "sources": [
+        "scripts/build_markdown_knowledge_base.py"
+      ],
+      "tests": [
+        "tests/test_markdown_knowledge_base.py",
+        "tests/test_markdown_knowledge_base_generator.py"
+      ],
+      "reason": "New Markdown catalog entries must retain conservative evidence metadata and generated index provenance."
+    },
+    {
+      "sources": [
+        "tools/buddy_pr_triage.py"
+      ],
+      "tests": [
+        "tests/test_buddy_pr_triage.py"
+      ],
+      "reason": "Read-only PR triage retries primary/secondary rate limits within a strict bounded budget and does not retry permission errors."
     }
   ],
   "evidence_rules": {

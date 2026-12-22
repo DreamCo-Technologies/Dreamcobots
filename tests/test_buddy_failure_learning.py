@@ -1,5 +1,17 @@
 import unittest
-from tools.buddy_failure_learning import classify,fingerprint,recommend,update_memory,route_masterbots,build_training_candidate,build_training_event,historical_candidates
+
+from tools.buddy_failure_learning import (
+    build_training_candidate,
+    build_training_event,
+    classify,
+    fingerprint,
+    historical_candidates,
+    recommend,
+    route_masterbots,
+    update_memory,
+)
+
+
 class BuddyFailureLearningTests(unittest.TestCase):
  def setUp(self):
   self.observation={"repository":"DreamCo-Technologies/Dreamcobots","workflow":"Actions Health",
@@ -107,4 +119,44 @@ class BuddyFailureLearningTests(unittest.TestCase):
   event=build_training_event(self.observation,verification)
   self.assertEqual(event["run_id"],"44866516527")
   self.assertRegex(event["source_fingerprint"],r"^[0-9a-f]{24}$")
+
+ def test_shared_sanitized_error_signatures_cluster_across_prs_not_commit_shas(self):
+  from tools.buddy_failure_learning import group_failure_observations
+  observations=[
+   {**self.observation,"pr_number":20001,"head_sha":"a"*40,"job":"unit-tests",
+    "sanitized_error_signature":"a1"*16,"signature_source":"sanitized_job_log_sha256"},
+   {**self.observation,"pr_number":20002,"head_sha":"b"*40,"job":"integration-tests",
+    "workflow":"Different Workflow","failed_step":"Different step",
+    "sanitized_error_signature":"A1"*16,"signature_source":"sanitized_job_log_sha256"},
+  ]
+  result=group_failure_observations(observations)
+  self.assertEqual(len(result["groups"]),1)
+  group=result["groups"][0]
+  self.assertEqual(group["pull_requests"],[20001,20002])
+  self.assertEqual(group["observation_count"],2)
+  self.assertEqual(group["root_cause_status"],"UNCONFIRMED_SHARED_SIGNATURE_CANDIDATE")
+  self.assertFalse(result["automatic_code_change_allowed"])
+  self.assertFalse(result["automatic_merge_allowed"])
+  self.assertNotIn("a1"*16,str(result))
+
+ def test_different_error_signatures_do_not_collapse_into_one_group(self):
+  from tools.buddy_failure_learning import group_failure_observations
+  rows=[
+   {**self.observation,"pr_number":20001,"sanitized_error_signature":"a1"*16,"signature_source":"sanitized_job_log_sha256"},
+   {**self.observation,"pr_number":20002,"sanitized_error_signature":"b2"*16,"signature_source":"sanitized_job_log_sha256"},
+  ]
+  result=group_failure_observations(rows)
+  self.assertEqual(len(result["groups"]),2)
+
+ def test_missing_error_signature_is_not_guessed_from_check_name(self):
+  from tools.buddy_failure_learning import group_failure_observations
+  rows=[
+   {**self.observation,"pr_number":20001,"error_signature":""},
+   {**self.observation,"pr_number":20002,"error_signature":None},
+  ]
+  result=group_failure_observations(rows)
+  self.assertEqual(result["groups"],[])
+  self.assertEqual(len(result["ungrouped"]),2)
+  self.assertTrue(all(x["disposition"]=="NEEDS_TRUSTED_SANITIZED_LOG_SIGNATURE" for x in result["ungrouped"]))
+
 if __name__=="__main__":unittest.main()
