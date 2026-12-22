@@ -4,7 +4,9 @@ import zipfile
 from unittest.mock import patch
 
 from tools.build_buddy_failure_observations import (
-    build_observations, build_report, fetch_failed_job_logs,
+    build_observations,
+    build_report,
+    fetch_failed_job_logs,
 )
 
 
