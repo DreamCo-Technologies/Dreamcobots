@@ -7,8 +7,8 @@ class GoogleSearchHardeningTests(unittest.TestCase):
         with self.assertRaises(ValueError): google_search_discovery(" ",api_key="k",search_engine_id="cx")
         with self.assertRaises(ValueError): google_search_discovery("x"*513,api_key="k",search_engine_id="cx")
     def test_rejects_provider_error_payload(self):
-        with patch("buddy.bootcamp.source_adapters._get_json",return_value={"error":{"code":429}}):
-            with self.assertRaises(SourceAdapterError): google_search_discovery("events",api_key="k",search_engine_id="cx")
+        with patch("buddy.bootcamp.source_adapters._get_json",return_value={"error":{"code":429}}), self.assertRaises(SourceAdapterError):
+            google_search_discovery("events",api_key="k",search_engine_id="cx")
     def test_discards_non_https_and_credential_urls(self):
         payload={"items":[
             {"title":"good","link":"https://events.example.org/show","displayLink":"events.example.org"},
@@ -31,11 +31,10 @@ class GoogleSearchHardeningTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             google_vertex_ai_search_discovery("events",project_id="../bad",location="us-central1",data_store_id="events-store",access_token="token")
     def test_vertex_search_rejects_provider_errors(self):
-        with patch("buddy.bootcamp.source_adapters._post_json",return_value={"error":{"code":403}}):
-            with self.assertRaises(SourceAdapterError):
-                google_vertex_ai_search_discovery("events",project_id="dreamco-prod1",location="us-central1",data_store_id="events-store",access_token="token")
+        with patch("buddy.bootcamp.source_adapters._post_json",return_value={"error":{"code":403}}), self.assertRaises(SourceAdapterError):
+            google_vertex_ai_search_discovery("events",project_id="dreamco-prod1",location="us-central1",data_store_id="events-store",access_token="token")
     def test_rejects_invalid_items_shape(self):
-        with patch("buddy.bootcamp.source_adapters._get_json",return_value={"items":{}}):
-            with self.assertRaises(SourceAdapterError): google_search_discovery("events",api_key="k",search_engine_id="cx")
+        with patch("buddy.bootcamp.source_adapters._get_json",return_value={"items":{}}), self.assertRaises(SourceAdapterError):
+            google_search_discovery("events",api_key="k",search_engine_id="cx")
 
 if __name__=="__main__": unittest.main()
