@@ -1037,6 +1037,17 @@
         "tests/test_120_target_training_recipes.py"
       ],
       "reason": "Native scratch execution must accept only the validated full-weight 45M recipe contract and division-owned tokenizer without shared trainable weights."
+    },
+    {
+      "sources": [
+        "buddy/games/__init__.py",
+        "buddy/games/contracts.py",
+        "buddy/games/fortnite.py"
+      ],
+      "tests": [
+        "tests/test_buddy_game_adapters.py"
+      ],
+      "reason": "Buddy provider-neutral game companion contracts, explicit adapter registration, and Fortnite aggregate-metrics validation."
     }
   ],
   "evidence_rules": {
