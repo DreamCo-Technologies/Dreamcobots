@@ -63,6 +63,7 @@ class ChangeImpactTestPolicyTests(unittest.TestCase):
         self.assertIn("tests/command-center-page.test.mjs", by_source["website/buddy-command-center.js"])
         for source in ("website/nav.js", "website/desk-chrome.js"):
             self.assertIn("tests/shared-repository-controls.test.mjs", by_source[source])
+        self.assertIn("tests/test_buddy_platform_schema_migration.py", by_source["migrations/20261222_buddy_profiles_alert_rules.sql"])
 
     def test_colocated_learning_tests_are_explicitly_recognized(self):
         expected = {
