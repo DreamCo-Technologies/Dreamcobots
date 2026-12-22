@@ -6,7 +6,6 @@ import sys
 from pathlib import Path
 
 
-
 def test_reverse_engineering_rejects_missing_source_root(tmp_path: Path) -> None:
     script = Path(__file__).resolve().parents[1] / "scripts" / "re_inspect.py"
     missing = tmp_path / "missing"
