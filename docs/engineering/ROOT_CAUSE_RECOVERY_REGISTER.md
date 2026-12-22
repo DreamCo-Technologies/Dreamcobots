@@ -298,3 +298,40 @@ The Release Supply Chain Evidence artifact for PR #20114 head `57096c883e4506fa9
 The current documentation-catalog run exposed a second, distinct audit-generator defect after the new-document metadata issue was addressed: the committed inventory still recorded `.github/PULL_REQUEST_TEMPLATE.md`, while the tracked file is `.github/pull_request_template.md`. The refresh tool correctly refused to discard the old audit record but lacked a case-only rename migration.
 
 PR #20133 now migrates a uniquely matching case-folded path, preserves its checklist/evidence, records `path_migration.from/to/kind`, and fails closed if the match is ambiguous. Regression tests cover both the safe migration and ambiguous collision. The generated JSON snapshots still need to be regenerated and committed from the workflow artifact; do not mark the docs catalog green until the exact-head snapshot check passes.
+
+
+## Batch 1 — ten-PR / ten-root-cause implementation update — 2026-12-22
+
+This batch covers PRs #20132, #20134, #20133, #20135, #20131, #20114, #20115, #20116, #20128, and #20126. Code changes below are committed to review branches; a commit is not a test pass. Exact-head CI must complete before any PR is promoted.
+
+### Ten pull requests
+
+| PR | Exact current head at update | Implementation performed in this batch | Verification state |
+|---:|---|---|---|
+| #20132 | Recovery register branch | This register is the canonical batch ledger; no parallel recovery ledger created. | Documentation CI queued/pending. |
+| #20134 | `2060e5bbfba78657673a7da5fe530bee0ae0eb83` | Formatted the architecture contract, retained the approved 54,342,144 formula target, repaired shared parser and owner-isolation test fixtures, added the conservative Markdown metadata generator repair and test mapping. | New exact-head checks pending; prior failures include syntax, formatter, documentation catalog, supply-chain scan, and core tests. |
+| #20133 | `a5af574251dff5ccc58134d2f5c605173162058a` | Current-main consolidation for parser/clean-room validation, declared test dependencies, Markdown catalog metadata, owner-isolation assertions, and Code Trust mappings. | Six successes were visible; most of its 32-check set was still queued/pending at last poll. |
+| #20135 | `47c735e6afae5abe90a6e9158b3679ccc5f38b49` | Implemented provider-neutral game contracts and Fortnite aggregate-metrics validation; repaired reverse-engineering test syntax and local-chat owner/timeout test source binding. | Fresh 34-check set queued/pending; do not claim Xbox execution or live game integration. |
+| #20131 | `ef613515cdf9e3003c2a2f744f691a0e3873919f` | Kept the dependency bump isolated and added shared parser/owner-isolation regression repairs to its branch. | Earlier exact head had 9 failed checks; supply-chain scan found 51 detections / 47 redacted groups, CodeQL analysis failed, and the RLS workflow's SQL denials were expected while two source-contract assertions failed. New head must be rerun. |
+| #20114 | `93c8938f68a90e5866bb455ae65cfc3ea46fbda9` | Fixed native-provider test formatting and nested context managers, restored executable modes for four shebang CLI scripts, repaired shared parser/owner-isolation tests, and added focused mappings for safe inspection and API parser changes. | Fresh 44-check set queued/pending; earlier formatter and Code Trust failures require exact-head retest. |
+| #20115 | `943513088e7e5d6275c304d94af27eeb18975d0b` | Repaired shared parser syntax and owner/timeout assertions; mapped API parser changes to focused tests. | Fresh 35-check set queued/pending. |
+| #20116 | `dea96922f488a888bb26b9e5558bfc0b191ccb29` | Repaired shared parser syntax and owner/timeout assertions; mapped API parser changes to focused tests. | Fresh 38-check set queued/pending. |
+| #20128 | `ec4f62c347218f8c3f7ded1f795ba8ce3c8ec5ec` | No branch write made; preserve the control-plane implementation for review rather than guessing at a gated workflow. | All 39 reported checks were `action_required`; none is a pass. |
+| #20126 | `3bec6c92eec8176a7d903d5e3655bcb1fff70337` | No branch write made; keep isolated branch recovery non-destructive and do not execute a rebase from an unapproved workflow. | All 39 reported checks were `action_required`; none is a pass. |
+
+### Ten highest-impact root causes and implementation disposition
+
+1. **RC-01 — Secret detection / credential hygiene (P0).** The supply-chain run reported 51 detections across 47 redacted occurrence groups. Values remain redacted. Each fingerprint requires manual classification; no broad exclusions, weakened scanner rules, or automatic false-positive labels are permitted. Any confirmed credential must be revoked/rotated by its owner and rescanned in current files and relevant history.
+2. **RC-02 — PostgreSQL RLS / owner isolation (P0).** The integration log showed the RLS isolation test passing and expected SQLSTATE 42501 denials for cross-owner writes and BYPASSRLS roles. The actual two failing Node assertions were source-contract regressions: missing local-chat adapter binding and stale timeout assertion. The corrected test now binds `server/buddy-local-chat-adapter.ts` and checks `timeoutMs: 90_000`; the RLS policies were not weakened.
+3. **RC-03 — Training authorization / private holdout / runtime truth (P0).** PR #20134 keeps the approved 54,342,144 MasterBot formula target for 65 MasterBots and separately preserves 55 domain models. Training remains unauthorized; runtime parameter count is not measured. No optimizer run, training receipt, or production readiness is claimed.
+4. **RC-04 — Code Trust / change-impact mappings (P1).** Added focused source-to-test mappings for `scripts/re_inspect.py`, `reverse_engineer/parsers/api.py`, the Markdown knowledge-base generator, and Buddy game contracts on the affected branches. A generated coverage artifact and exact-head Code Trust pass are still required.
+5. **RC-05 — Formatting / lint / executable file modes (P1).** Corrected the native-provider test's SIM117 nested context managers, formatted MasterBot tests, and restored 100755 mode to the four CLI files whose shebangs require executability. The new exact-head formatter runs remain pending.
+6. **RC-06 — Dependency declaration / reproducible environments (P1).** PR #20133 changes CI installation to use the declared reverse-engineering and Buddy OS/learning requirement files. PR #20131's Transformers major-version bump remains separately blocked until its clean environment, import, compatibility, and security checks pass.
+7. **RC-07 — Generated catalog / Pages evidence drift (P1).** Ported the conservative new-Markdown metadata generator and regression test into #20134; new documents must default to `not_assessed`. Generated catalog/index snapshots still require exact-head regeneration and validation. No evidence status may be upgraded merely because a file exists.
+8. **RC-08 — Certification prerequisite evidence (P1).** Full System Certification remains blocked where runtime smoke, sandbox, verification, benchmark, or production receipts are absent. No placeholder receipts, benchmark threshold reductions, or synthetic readiness evidence are allowed.
+9. **RC-09 — GitHub API / Actions infrastructure (P2).** CodeQL telemetry reported installation API rate limiting. Retry/backoff and re-run only after the service budget recovers; an API warning or missing status is not a successful security scan.
+10. **RC-10 — Stale branches / superseded work (P2).** PRs #20128 and #20126 returned `action_required` for their reported check sets. Do not treat those checks as executed, merge stale branches wholesale, or run destructive branch recovery without an approved, isolated review path.
+
+### Batch 1 merge gate
+
+No PR in this batch is marked merged by this update. The updated branch commits require fresh exact-head CI, focused regression tests, Code Trust, security scanning, and applicable certification. Keep PRs draft/blocked where checks are queued, failed, cancelled, action-required, or missing. Continue the next batch only after recording the final exact-head outcomes for this batch.
