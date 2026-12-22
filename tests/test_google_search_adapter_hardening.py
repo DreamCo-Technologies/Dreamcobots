@@ -1,6 +1,11 @@
 import unittest
 from unittest.mock import patch
-from buddy.bootcamp.source_adapters import SourceAdapterError, google_search_discovery, google_vertex_ai_search_discovery
+
+from buddy.bootcamp.source_adapters import (
+    SourceAdapterError,
+    google_search_discovery,
+    google_vertex_ai_search_discovery,
+)
 
 class GoogleSearchHardeningTests(unittest.TestCase):
     def test_rejects_blank_or_oversized_query_before_network(self):
