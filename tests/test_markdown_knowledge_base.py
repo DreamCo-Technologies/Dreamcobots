@@ -9,6 +9,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+from scripts.build_markdown_knowledge_base import build_catalog
+
 ROOT = Path(__file__).resolve().parents[1]
 KNOWLEDGE_BASE = ROOT / "docs" / "knowledge-base"
 CATALOG_PATH = KNOWLEDGE_BASE / "catalog.json"
@@ -43,6 +45,41 @@ class MarkdownKnowledgeBaseTests(unittest.TestCase):
         cls.catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
         cls.documents = cls.catalog["documents"]
         cls.categories = cls.catalog["categories"]
+
+    def test_new_documents_receive_complete_fail_closed_metadata(self) -> None:
+        source_entries = {
+            item["path"]: {
+                "sha": item["source_blob_sha"],
+                "size_bytes": item["size_bytes"],
+            }
+            for item in self.documents
+        }
+        source_entries["REPOSITORY_INVENTORY.md"] = {
+            "sha": "a" * 40,
+            "size_bytes": 123,
+        }
+
+        generated = build_catalog(
+            self.catalog,
+            source_entries,
+            "b" * 40,
+            "c" * 40,
+            "2026-12-22",
+        )
+        document = next(
+            item
+            for item in generated["documents"]
+            if item["path"] == "REPOSITORY_INVENTORY.md"
+        )
+
+        self.assertEqual(document["category"], "other-review")
+        self.assertEqual(document["artifact_type"], "reference-document")
+        self.assertEqual(document["documentation_lifecycle_intent"], "reference")
+        self.assertEqual(document["evidence_status"], "not_assessed")
+        self.assertEqual(document["classification_method"], "repository_path_and_filename_rules_v1")
+        self.assertEqual(document["source_blob_sha"], "a" * 40)
+        self.assertEqual(document["size_bytes"], 123)
+        self.assertEqual(document["tags"], ["repository", "inventory"])
 
     def test_catalog_covers_every_tracked_source_markdown_exactly_once(self) -> None:
         paths = [item["path"] for item in self.documents]
