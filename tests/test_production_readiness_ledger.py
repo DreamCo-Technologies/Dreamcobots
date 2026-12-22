@@ -120,6 +120,20 @@ class ProductionReadinessLedgerTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "artifact is incomplete"):
                 build_entry(artifacts, REPOSITORY, "12345")
 
+
+    def test_ledger_workflow_only_writes_from_main_after_registry_success(self):
+        workflow = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "production-readiness-registry.yml"
+        text = workflow.read_text(encoding="utf-8")
+        registry_job = text.split("  registry:", 1)[1].split("  persist-ledger:", 1)[0]
+        ledger_job = text.split("  persist-ledger:", 1)[1]
+        self.assertIn("name: Persist durable production-readiness history", ledger_job)
+        self.assertIn("needs: registry", ledger_job)
+        self.assertIn("github.ref == 'refs/heads/main'", ledger_job)
+        self.assertIn("contents: write", ledger_job)
+        self.assertIn("actions: read", ledger_job)
+        self.assertIn("Upload machine-readable evidence", registry_job)
+        self.assertNotIn("contents: write", registry_job)
+
     def test_rejects_symlink_ledger_directory(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
