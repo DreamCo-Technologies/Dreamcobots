@@ -192,7 +192,7 @@ def build_division_manifest(
         "tokenizerFitSplit": (training_policy.get("tokenizer") or {}).get("fit_split"),
         "trainingStrategy": (training_policy.get("training") or {}).get("strategy"),
         "trainingScope": (training_policy.get("training") or {}).get("qualifying_training_scope"),
-        "adapterOnlyQualifies": (training_policy.get("training") or {}).get("adapter_methods", {}).get("qualifies_as_independent_45m_model"),
+        "adapterOnlyQualifies": (training_policy.get("training") or {}).get("adapter_methods", {}).get("qualifies_as_independent_54m_masterbot"),
         "checkpoint": (model_record.get("training") or {}).get("checkpoint") if model_record else None,
         "checkpointSha256": (model_record.get("training") or {}).get("checkpoint_sha256") if model_record else None,
         "evaluation": model_record.get("evaluation") if model_record else None,
