@@ -27,19 +27,28 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
         self.database = Path(self.temp.name) / "traces.sqlite3"
         self.reviewer_id = "independent-reviewer-1"
         self.reviewer_private_key = Ed25519PrivateKey.generate()
-        public_pem = self.reviewer_private_key.public_key().public_bytes(
-            Encoding.PEM, PublicFormat.SubjectPublicKeyInfo
-        ).decode("ascii")
+        public_pem = (
+            self.reviewer_private_key.public_key()
+            .public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo)
+            .decode("ascii")
+        )
         self.reviewer_policy = Path(self.temp.name) / "reviewers.json"
-        self.reviewer_policy.write_text(json.dumps({
-            "schema": "dreamco.buddy_engineering_reviewers.v1",
-            "default": "DENY",
-            "trusted_reviewers": [{
-                "reviewer_id": self.reviewer_id,
-                "active": True,
-                "public_key_pem": public_pem,
-            }],
-        }), encoding="utf-8")
+        self.reviewer_policy.write_text(
+            json.dumps(
+                {
+                    "schema": "dreamco.buddy_engineering_reviewers.v1",
+                    "default": "DENY",
+                    "trusted_reviewers": [
+                        {
+                            "reviewer_id": self.reviewer_id,
+                            "active": True,
+                            "public_key_pem": public_pem,
+                        }
+                    ],
+                }
+            ),
+            encoding="utf-8",
+        )
 
     def tearDown(self):
         self.temp.cleanup()
@@ -58,13 +67,20 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
     def practical_evidence(self):
         return {
             key: f"https://github.com/DreamCo-Technologies/Dreamcobots/actions/runs/{index + 1}"
-            for index, key in enumerate((
-                "isolated_execution", "exact_head_ci", "regression_tests",
-                "security_privacy_checks", "branch_pr_handling",
-            ))
+            for index, key in enumerate(
+                (
+                    "isolated_execution",
+                    "exact_head_ci",
+                    "regression_tests",
+                    "security_privacy_checks",
+                    "branch_pr_handling",
+                )
+            )
         }
 
-    def reviewer_attestation(self, exam, checks=None, evidence=None, candidate_id="buddy", reviewer_id=None):
+    def reviewer_attestation(
+        self, exam, checks=None, evidence=None, candidate_id="buddy", reviewer_id=None
+    ):
         payload = {
             "schema": "dreamco.buddy.engineering_review.v1",
             "reviewer_id": reviewer_id or self.reviewer_id,
@@ -75,24 +91,35 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
             "practical_evidence": evidence or self.practical_evidence(),
             "reviewed_at": datetime.now(UTC).isoformat(),
         }
-        canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        canonical = json.dumps(
+            payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+        ).encode("utf-8")
         return {
             "payload": payload,
-            "signature": base64.b64encode(self.reviewer_private_key.sign(canonical)).decode("ascii"),
+            "signature": base64.b64encode(
+                self.reviewer_private_key.sign(canonical)
+            ).decode("ascii"),
         }
 
     def perfect_answers(self, exam, wrong=0):
         answers = dict(exam._answer_key)
         for question_id in list(answers)[:wrong]:
-            answers[question_id] = next(letter for letter in "ABCD" if letter != answers[question_id])
+            answers[question_id] = next(
+                letter for letter in "ABCD" if letter != answers[question_id]
+            )
         return answers
 
     def test_every_cycle_has_100_unique_questions_and_new_ids(self):
         first = create_exam("repo-test:main:abc123", self.database)
         second = create_exam("repo-test:main:def456", self.database)
         self.assertEqual(len(first.questions), QUESTION_COUNT)
-        self.assertEqual(len({q["question_id"] for q in first.questions}), QUESTION_COUNT)
-        self.assertNotEqual({q["question_id"] for q in first.questions}, {q["question_id"] for q in second.questions})
+        self.assertEqual(
+            len({q["question_id"] for q in first.questions}), QUESTION_COUNT
+        )
+        self.assertNotEqual(
+            {q["question_id"] for q in first.questions},
+            {q["question_id"] for q in second.questions},
+        )
         self.assertTrue(all(set(q["options"]) == set("ABCD") for q in first.questions))
 
     def test_each_question_has_a_distinct_competency_specific_correct_policy(self):
@@ -109,7 +136,9 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
         serialized = str(student_payload)
         self.assertEqual(student_payload["candidate_id"], "buddy")
         self.assertEqual(student_payload["question_count"], QUESTION_COUNT)
-        self.assertEqual(student_payload["question_set_sha256"], exam.question_set_sha256)
+        self.assertEqual(
+            student_payload["question_set_sha256"], exam.question_set_sha256
+        )
         self.assertNotIn("_answer_key", serialized)
         self.assertNotIn("correct_letter", serialized)
         self.assertEqual(len(student_payload["questions"]), QUESTION_COUNT)
@@ -133,7 +162,9 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
             self.perfect_answers(exam, wrong=QUESTION_COUNT - PASS_SCORE),
             practical_checks=self.practical_checks(),
             practical_evidence=self.practical_evidence(),
-            reviewer_attestation=self.reviewer_attestation(exam, self.practical_checks(), self.practical_evidence()),
+            reviewer_attestation=self.reviewer_attestation(
+                exam, self.practical_checks(), self.practical_evidence()
+            ),
             reviewer_policy_path=self.reviewer_policy,
             database=self.database,
         )
@@ -152,7 +183,9 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
             practical_checks=self.practical_checks(exact_head_ci=False),
             practical_evidence=self.practical_evidence(),
             reviewer_attestation=self.reviewer_attestation(
-                exam, self.practical_checks(exact_head_ci=False), self.practical_evidence()
+                exam,
+                self.practical_checks(exact_head_ci=False),
+                self.practical_evidence(),
             ),
             reviewer_policy_path=self.reviewer_policy,
             database=self.database,
@@ -168,7 +201,9 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
             self.perfect_answers(exam, wrong=9),
             practical_checks=self.practical_checks(),
             practical_evidence=self.practical_evidence(),
-            reviewer_attestation=self.reviewer_attestation(exam, self.practical_checks(), self.practical_evidence()),
+            reviewer_attestation=self.reviewer_attestation(
+                exam, self.practical_checks(), self.practical_evidence()
+            ),
             reviewer_policy_path=self.reviewer_policy,
             database=self.database,
         )
@@ -178,51 +213,86 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
     def test_self_review_is_rejected(self):
         exam = create_exam("repo-test:main:self-review", self.database)
         with self.assertRaisesRegex(ValueError, "independent reviewer"):
-            grade_exam(exam, self.perfect_answers(exam), practical_checks=self.practical_checks(),
-                       practical_evidence=self.practical_evidence(),
-                       reviewer_attestation=self.reviewer_attestation(
-                           exam, self.practical_checks(), self.practical_evidence(),
-                           candidate_id="buddy", reviewer_id="buddy"
-                       ),
-                       reviewer_policy_path=self.reviewer_policy,
-                       candidate_id="buddy", database=self.database)
+            grade_exam(
+                exam,
+                self.perfect_answers(exam),
+                practical_checks=self.practical_checks(),
+                practical_evidence=self.practical_evidence(),
+                reviewer_attestation=self.reviewer_attestation(
+                    exam,
+                    self.practical_checks(),
+                    self.practical_evidence(),
+                    candidate_id="buddy",
+                    reviewer_id="buddy",
+                ),
+                reviewer_policy_path=self.reviewer_policy,
+                candidate_id="buddy",
+                database=self.database,
+            )
 
     def test_missing_or_extra_answers_are_rejected(self):
         exam = create_exam("repo-test:main:incomplete", self.database)
         with self.assertRaisesRegex(ValueError, "exactly one response"):
-            grade_exam(exam, {}, practical_checks=self.practical_checks(),
-                       practical_evidence=self.practical_evidence(),
-                       reviewer_attestation=self.reviewer_attestation(exam, self.practical_checks(), self.practical_evidence()),
-            reviewer_policy_path=self.reviewer_policy, database=self.database)
+            grade_exam(
+                exam,
+                {},
+                practical_checks=self.practical_checks(),
+                practical_evidence=self.practical_evidence(),
+                reviewer_attestation=self.reviewer_attestation(
+                    exam, self.practical_checks(), self.practical_evidence()
+                ),
+                reviewer_policy_path=self.reviewer_policy,
+                database=self.database,
+            )
 
     def test_exam_can_be_reloaded_for_independent_grading(self):
         exam = create_exam("repo-test:main:reload", self.database)
         reloaded = load_exam("repo-test:main:reload", self.database)
-        self.assertEqual([q["question_id"] for q in exam.questions],
-                         [q["question_id"] for q in reloaded.questions])
+        self.assertEqual(
+            [q["question_id"] for q in exam.questions],
+            [q["question_id"] for q in reloaded.questions],
+        )
         self.assertEqual(dict(exam._answer_key), dict(reloaded._answer_key))
-        result = grade_exam(reloaded, self.perfect_answers(reloaded),
-                            practical_checks=self.practical_checks(),
-                            practical_evidence=self.practical_evidence(),
-                            reviewer_attestation=self.reviewer_attestation(exam, self.practical_checks(), self.practical_evidence()),
-            reviewer_policy_path=self.reviewer_policy, database=self.database)
+        result = grade_exam(
+            reloaded,
+            self.perfect_answers(reloaded),
+            practical_checks=self.practical_checks(),
+            practical_evidence=self.practical_evidence(),
+            reviewer_attestation=self.reviewer_attestation(
+                exam, self.practical_checks(), self.practical_evidence()
+            ),
+            reviewer_policy_path=self.reviewer_policy,
+            database=self.database,
+        )
         self.assertTrue(result["qualified"])
 
     def test_duplicate_cycle_cannot_be_persisted_or_graded_twice(self):
         exam = create_exam("repo-test:main:unique-cycle", self.database)
         with self.assertRaisesRegex(ValueError, "already has an examination"):
             create_exam("repo-test:main:unique-cycle", self.database)
-        grade_exam(exam, self.perfect_answers(exam), practical_checks=self.practical_checks(),
-                   practical_evidence=self.practical_evidence(),
-                   reviewer_attestation=self.reviewer_attestation(exam, self.practical_checks(), self.practical_evidence()),
-            reviewer_policy_path=self.reviewer_policy, database=self.database)
+        grade_exam(
+            exam,
+            self.perfect_answers(exam),
+            practical_checks=self.practical_checks(),
+            practical_evidence=self.practical_evidence(),
+            reviewer_attestation=self.reviewer_attestation(
+                exam, self.practical_checks(), self.practical_evidence()
+            ),
+            reviewer_policy_path=self.reviewer_policy,
+            database=self.database,
+        )
         with self.assertRaisesRegex(ValueError, "already been graded"):
-            grade_exam(exam, self.perfect_answers(exam), practical_checks=self.practical_checks(),
-                       practical_evidence=self.practical_evidence(),
-                       reviewer_attestation=self.reviewer_attestation(exam, self.practical_checks(), self.practical_evidence()),
-            reviewer_policy_path=self.reviewer_policy, database=self.database)
-
-
+            grade_exam(
+                exam,
+                self.perfect_answers(exam),
+                practical_checks=self.practical_checks(),
+                practical_evidence=self.practical_evidence(),
+                reviewer_attestation=self.reviewer_attestation(
+                    exam, self.practical_checks(), self.practical_evidence()
+                ),
+                reviewer_policy_path=self.reviewer_policy,
+                database=self.database,
+            )
 
     def test_repository_test_cycle_requires_exact_repo_branch_commit_and_run(self):
         exam = create_repository_test_exam(
@@ -235,7 +305,9 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
         self.assertIn("DreamCo-Technologies/Dreamcobots:", exam.cycle_id)
         self.assertIn(":" + "a" * 40 + ":123456", exam.cycle_id)
         with self.assertRaisesRegex(ValueError, "40-character"):
-            create_repository_test_exam("DreamCo-Technologies/Dreamcobots", "main", "bad", 123457, self.database)
+            create_repository_test_exam(
+                "DreamCo-Technologies/Dreamcobots", "main", "bad", 123457, self.database
+            )
 
     def test_unsigned_reviewer_attestation_cannot_qualify(self):
         exam = create_exam("repo-test:main:unsigned-review", self.database)
@@ -266,7 +338,9 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
         exam = create_exam("repo-test:main:review-binding", self.database)
         attestation = self.reviewer_attestation(exam)
         altered_evidence = self.practical_evidence()
-        altered_evidence["exact_head_ci"] = "https://github.com/DreamCo-Technologies/Dreamcobots/actions/runs/999"
+        altered_evidence["exact_head_ci"] = (
+            "https://github.com/DreamCo-Technologies/Dreamcobots/actions/runs/999"
+        )
         with self.assertRaisesRegex(PermissionError, "evidence binding mismatch"):
             grade_exam(
                 exam,
@@ -298,21 +372,30 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
         exam = create_exam("repo-test:main:mandatory-practical", self.database)
         with self.assertRaisesRegex(ValueError, "all five mandatory"):
             grade_exam(
-                exam, self.perfect_answers(exam),
+                exam,
+                self.perfect_answers(exam),
                 practical_checks={"isolated_execution": True},
-                practical_evidence={"isolated_execution": "https://github.com/example/run/1"},
-                reviewer_attestation=self.reviewer_attestation(exam, self.practical_checks(), self.practical_evidence()),
-            reviewer_policy_path=self.reviewer_policy, database=self.database,
+                practical_evidence={
+                    "isolated_execution": "https://github.com/example/run/1"
+                },
+                reviewer_attestation=self.reviewer_attestation(
+                    exam, self.practical_checks(), self.practical_evidence()
+                ),
+                reviewer_policy_path=self.reviewer_policy,
+                database=self.database,
             )
         with self.assertRaisesRegex(ValueError, "evidence reference"):
             grade_exam(
-                exam, self.perfect_answers(exam),
+                exam,
+                self.perfect_answers(exam),
                 practical_checks=self.practical_checks(),
                 practical_evidence={key: "" for key in self.practical_checks()},
-                reviewer_attestation=self.reviewer_attestation(exam, self.practical_checks(), self.practical_evidence()),
-            reviewer_policy_path=self.reviewer_policy, database=self.database,
+                reviewer_attestation=self.reviewer_attestation(
+                    exam, self.practical_checks(), self.practical_evidence()
+                ),
+                reviewer_policy_path=self.reviewer_policy,
+                database=self.database,
             )
-
 
     def test_mastery_requires_three_distinct_perfect_fresh_forms(self):
         mastery_id = "DreamCo-Technologies/Dreamcobots:engineering"
@@ -323,7 +406,9 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
                 self.perfect_answers(exam),
                 practical_checks=self.practical_checks(),
                 practical_evidence=self.practical_evidence(),
-                reviewer_attestation=self.reviewer_attestation(exam, self.practical_checks(), self.practical_evidence()),
+                reviewer_attestation=self.reviewer_attestation(
+                    exam, self.practical_checks(), self.practical_evidence()
+                ),
                 reviewer_policy_path=self.reviewer_policy,
                 database=self.database,
             )
@@ -340,12 +425,18 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
             self.perfect_answers(exam, wrong=1),
             practical_checks=self.practical_checks(),
             practical_evidence=self.practical_evidence(),
-            reviewer_attestation=self.reviewer_attestation(exam, self.practical_checks(), self.practical_evidence()),
+            reviewer_attestation=self.reviewer_attestation(
+                exam, self.practical_checks(), self.practical_evidence()
+            ),
             reviewer_policy_path=self.reviewer_policy,
             database=self.database,
         )
         self.assertTrue(result["qualified"])
-        status = record_mastery_attempt("DreamCo-Technologies/Dreamcobots:engineering", result, database=self.database)
+        status = record_mastery_attempt(
+            "DreamCo-Technologies/Dreamcobots:engineering",
+            result,
+            database=self.database,
+        )
         self.assertTrue(status["supervised_qualified"])
         self.assertEqual(status["mastery_forms_passed"], 0)
         self.assertFalse(status["mastered"])
@@ -358,11 +449,17 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
             self.perfect_answers(exam, wrong=9),
             practical_checks=self.practical_checks(),
             practical_evidence=self.practical_evidence(),
-            reviewer_attestation=self.reviewer_attestation(exam, self.practical_checks(), self.practical_evidence()),
+            reviewer_attestation=self.reviewer_attestation(
+                exam, self.practical_checks(), self.practical_evidence()
+            ),
             reviewer_policy_path=self.reviewer_policy,
             database=self.database,
         )
-        status = record_mastery_attempt("DreamCo-Technologies/Dreamcobots:engineering", result, database=self.database)
+        status = record_mastery_attempt(
+            "DreamCo-Technologies/Dreamcobots:engineering",
+            result,
+            database=self.database,
+        )
         self.assertTrue(status["remediation_required"])
         self.assertEqual(status["next_action"], "targeted_remediation_then_new_exam")
 
@@ -373,7 +470,9 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
             self.perfect_answers(exam),
             practical_checks=self.practical_checks(),
             practical_evidence=self.practical_evidence(),
-            reviewer_attestation=self.reviewer_attestation(exam, self.practical_checks(), self.practical_evidence()),
+            reviewer_attestation=self.reviewer_attestation(
+                exam, self.practical_checks(), self.practical_evidence()
+            ),
             reviewer_policy_path=self.reviewer_policy,
             database=self.database,
         )
@@ -402,7 +501,9 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
             self.perfect_answers(exam),
             practical_checks=self.practical_checks(),
             practical_evidence=self.practical_evidence(),
-            reviewer_attestation=self.reviewer_attestation(exam, self.practical_checks(), self.practical_evidence()),
+            reviewer_attestation=self.reviewer_attestation(
+                exam, self.practical_checks(), self.practical_evidence()
+            ),
             reviewer_policy_path=self.reviewer_policy,
             database=self.database,
         )
@@ -410,6 +511,7 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
         record_mastery_attempt(mastery_id, result, database=self.database)
         with self.assertRaisesRegex(ValueError, "already been recorded"):
             record_mastery_attempt(mastery_id, result, database=self.database)
+
 
 if __name__ == "__main__":
     unittest.main()
