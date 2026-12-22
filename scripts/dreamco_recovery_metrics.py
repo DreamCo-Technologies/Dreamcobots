@@ -358,7 +358,7 @@ def collect(api: GitHub) -> dict:
             portfolio["open_pull_requests"] += len(pulls)
             portfolio["branches"] += len(branches)
             portfolio["workflow_runs"] += len(runs)
-        except RuntimeError as exc:
+        except (RuntimeError, TypeError, ValueError) as exc:
             errors.append({"repository": name, "error": str(exc)})
             repositories.append(
                 {"name": name, "error": str(exc), "pull_requests": []}
@@ -400,7 +400,7 @@ def collect(api: GitHub) -> dict:
             ),
             read_masterbot_architecture_approval(api),
         )
-    except (RuntimeError, TypeError) as exc:
+    except (RuntimeError, TypeError, ValueError) as exc:
         errors.append(
             {
                 "repository": "DreamCo-Technologies/Dreamcobots",
