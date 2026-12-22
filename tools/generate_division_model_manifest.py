@@ -9,10 +9,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "config" / "masterbot-65-registry.json"
 POLICY = ROOT / "config" / "division-model-training-policy.json"
+FLEET_SOURCE = ROOT / "config" / "model-fleet-120-registry.json"
 OUTPUT = ROOT / "config" / "generated" / "division-model-manifest.json"
 
 
-def build_manifest(registry: dict, source_text: str, policy: dict | None = None) -> dict:
+def build_manifest(registry: dict, source_text: str, policy: dict | None = None, fleet_registry: dict | None = None, fleet_source_text: str | None = None) -> dict:
     divisions = registry.get("divisions")
     if not isinstance(divisions, list) or not divisions:
         raise ValueError("canonical registry must contain a non-empty divisions array")
@@ -30,13 +31,26 @@ def build_manifest(registry: dict, source_text: str, policy: dict | None = None)
         policy = json.loads(POLICY.read_text(encoding="utf-8"))
     if policy.get("schema") != "dreamco.division_model_training_policy.v1":
         raise ValueError("unsupported division model training policy schema")
+    if fleet_registry is None:
+        fleet_source_text = FLEET_SOURCE.read_text(encoding="utf-8")
+        fleet_registry = json.loads(fleet_source_text)
+    masterbots = fleet_registry.get("masterbot_models")
+    if not isinstance(masterbots, list) or len(masterbots) != len(divisions):
+        raise ValueError("model fleet registry must contain one MasterBot per canonical division")
+    masterbots_by_id = {item.get("id"): item for item in masterbots}
+    if set(masterbots_by_id) != set(ids):
+        raise ValueError("MasterBot IDs do not match the canonical division registry")
+
 
     records = []
     for division in divisions:
         slug = "".join(ch.lower() if ch.isalnum() else "-" for ch in division["name"]).strip("-")
         while "--" in slug:
             slug = slug.replace("--", "-")
-        model_id = f"dreamco/{slug}-mini"
+        masterbot = masterbots_by_id[division["id"]]
+        if masterbot.get("model_class") != "masterbot" or masterbot.get("parameter_count_target") != 54342144:
+            raise ValueError("each canonical division must map to a 54,342,144-parameter MasterBot")
+        model_id = masterbot["model_id"]
         checkpoint_template = policy["training"]["checkpoint_key_template"]
         checkpoint_template = checkpoint_template.replace("{division_id:03d}", f"{division['id']:03d}").replace("{model_id}", model_id)
         records.append({
@@ -46,7 +60,7 @@ def build_manifest(registry: dict, source_text: str, policy: dict | None = None)
             "resource_bundle_status": policy["resource_bundle"]["status"],
             "required_resource_services": policy["resource_bundle"]["required_services"],
             "model_id": model_id,
-            "model_version": policy["identity"]["current_manifest_version"],
+            "model_version": masterbot.get("model_version", policy["identity"]["current_manifest_version"]),
             "planned_model_version": policy["identity"]["planned_first_release_version"],
             "lifecycle_state": "planned",
             "ownership_class": "dreamco_first_party_candidate",
@@ -125,11 +139,16 @@ def build_manifest(registry: dict, source_text: str, policy: dict | None = None)
         "status": "inventory_and_lifecycle_plan_only_not_trained",
         "source_of_truth": "config/masterbot-65-registry.json",
         "source_blob_sha": hashlib.sha1(git_blob).hexdigest(),
+        "model_fleet_source": "config/model-fleet-120-registry.json",
+        "model_fleet_blob_sha": hashlib.sha1(
+            f"blob {len((fleet_source_text or '').encode('utf-8'))}\\0".encode("ascii")
+            + (fleet_source_text or "").encode("utf-8")
+        ).hexdigest(),
         "training_policy_source": "config/division-model-training-policy.json",
         "training_policy_sha256": hashlib.sha256(policy_text).hexdigest(),
         "division_count": len(records),
         "records": records,
-        "truth": "Generated per-division lifecycle plans only. Planned model versions, tokenizer rules, schedules, training recipes and evaluation suites do not assert selected base models, actual weights, executed training, benchmark passes, or deployment."
+        "truth": "Generated lifecycle plans for the 65 canonical MasterBots only. The 55 Domain Models are separately registered in the 120-target fleet registry. Planned versions, tokenizer rules, schedules, recipes and evaluation suites do not assert selected base models, actual weights, executed training, benchmark passes, or deployment."
     }
 
 
@@ -139,7 +158,11 @@ def main() -> int:
     args = parser.parse_args()
     source_text = SOURCE.read_text(encoding="utf-8")
     policy = json.loads(POLICY.read_text(encoding="utf-8"))
-    manifest = build_manifest(json.loads(source_text), source_text, policy)
+    fleet_source_text = FLEET_SOURCE.read_text(encoding="utf-8")
+    fleet_registry = json.loads(fleet_source_text)
+    manifest = build_manifest(
+        json.loads(source_text), source_text, policy, fleet_registry, fleet_source_text
+    )
     rendered = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
     if args.check:
         if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != rendered:
