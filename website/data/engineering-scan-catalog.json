@@ -69,7 +69,7 @@
     },
     {
       "id": "repository_documentation_catalog",
-      "workflow_path": ".github/workflows/repository-documentation-catalog.yml",
+      "workflow_path": ".github/workflows/documentation-catalog.yml",
       "purpose": "Markdown source inventory, evidence status, path history and generated catalog/index consistency.",
       "status": "PENDING",
       "evidence": [
@@ -79,11 +79,12 @@
           "head": "f6ef1a131ffa6c5465801fff332b233f69a45b7d",
           "observation": "New-document metadata and case-only path migration repairs are committed in PR #20133; generated snapshots still require exact-head verification."
         }
-      ]
+      ],
+      "workflow_name": "Repository Documentation Catalog"
     },
     {
       "id": "buddy_pages_link_check",
-      "workflow_path": ".github/workflows/buddy-pages-link-check.yml",
+      "workflow_path": null,
       "purpose": "Static-site titles, internal links, public secret patterns, Buddy control-plane registry and router contracts.",
       "status": "PENDING",
       "evidence": [
@@ -93,7 +94,8 @@
           "head": "ddc68527233c001e328380b5acad9ed20b470909",
           "observation": "Preflight found Replit branding in the generated UI manifest, a missing engineering-scan-catalog.json target, and a stale buddy-control-plane.json registry. PR #20133 now removes the branding and creates the scan catalog; control-plane registry regeneration remains."
         }
-      ]
+      ],
+      "workflow_name": "Buddy Pages Link Check"
     },
     {
       "id": "actions_health",
@@ -125,7 +127,7 @@
     },
     {
       "id": "safe_formatter",
-      "workflow_path": ".github/workflows/safe-formatter.yml",
+      "workflow_path": null,
       "purpose": "Ruff/formatting and repository-wide formatting contract.",
       "status": "PENDING",
       "evidence": [
@@ -134,11 +136,12 @@
           "head": "afc1e9baf33d9b0018ded5f63eee77ac0b1866d3",
           "observation": "Formatter corrections are committed; final exact-head check is queued."
         }
-      ]
+      ],
+      "workflow_name": "DreamCo Safe Formatter"
     },
     {
       "id": "python_reverse_engineering_ci",
-      "workflow_path": ".github/workflows/reverse-engineer-clean-room.yml",
+      "workflow_path": null,
       "purpose": "Python Vibe Coding and reverse-engineering parser, intake, clean-room and dependency checks.",
       "status": "PENDING",
       "evidence": [
@@ -147,7 +150,8 @@
           "head": "afc1e9baf33d9b0018ded5f63eee77ac0b1866d3",
           "observation": "Parser container-type handling, JSON intake routing, test fixtures, declared dependencies and Ruff formatting were repaired; final exact-head checks are pending."
         }
-      ]
+      ],
+      "workflow_name": "Python Vibe Coding and Reverse Engineering CI"
     },
     {
       "id": "pr_quality_gate",
