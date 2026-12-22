@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Resumable, read-only branch divergence audit. Never changes GitHub refs."""
 from __future__ import annotations
-import argparse, datetime as dt, json, os, pathlib, re, time, urllib.error, urllib.parse, urllib.request
+import argparse, datetime as dt, json, os, pathlib, re, urllib.error, urllib.parse, urllib.request
 
 API="https://api.github.com"
 
@@ -79,7 +79,7 @@ def run_batch(repo, token, state, batch_size, api=API):
     state.pop("rate_limit_pause",None)
     for branch in batch:
         expected_head_sha = state.get("branch_heads", {}).get(branch)
-        if not isinstance(expected_head_sha, str) or len(expected_head_sha) != 40:
+        if not isinstance(expected_head_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", expected_head_sha):
             results[branch] = {"name": branch, "status": "RETRY_REQUIRED",
                                "error": "Pinned branch head SHA is missing or invalid"}
             attempted += 1
@@ -87,7 +87,7 @@ def run_batch(repo, token, state, batch_size, api=API):
         compare_spec = f"{state['default_branch_sha']}...{expected_head_sha}"
         encoded = urllib.parse.quote(compare_spec, safe=".")
         try:
-            data,headers=request(f"{base}/compare/{encoded}",token)
+            data,_headers=request(f"{base}/compare/{encoded}",token)
             ahead=data.get("ahead_by"); behind=data.get("behind_by")
             if not isinstance(ahead,int) or not isinstance(behind,int):
                 raise RuntimeError("Compare response omitted ahead_by/behind_by")
@@ -116,7 +116,7 @@ def run_batch(repo, token, state, batch_size, api=API):
         attempted+=1
         state["cursor"]=len([x for x in names if x in results])
         state["updated_at"]=dt.datetime.now(dt.timezone.utc).isoformat()
-    state["completed_full_cycle"]=(len(results)==len(names) and all(x.get("status")!="RETRY_REQUIRED" for x in results.values()))
+    state["completed_full_cycle"]=(state.get("inventory_complete") is True and len(results)==len(names) and all(x.get("status")!="RETRY_REQUIRED" for x in results.values()))
     state["pending_count"]=sum(1 for n in names if results.get(n,{}).get("status") in (None,"RETRY_REQUIRED"))
     state["processed_this_run"]=attempted
     return state
