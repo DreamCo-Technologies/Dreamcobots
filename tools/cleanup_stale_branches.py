@@ -119,7 +119,7 @@ def main():
         print("Dry-run candidates are API-audit leads only; deletion requires matching PR #20117 Git-native evidence.")
     for item in candidates[:args.limit]:
         branch=item["name"]
-        encoded=urllib.parse.quote(branch,safe="/")
+        encoded=urllib.parse.quote(branch,safe="")
         branch_data=request("GET",base+"/branches/"+encoded,token)
         if not branch_data or branch_data.get("protected"):
             print("  SKIP "+branch+": protected or unavailable")
@@ -143,7 +143,7 @@ def main():
         ):
             print("    SKIP: pinned divergence changed"); continue
         tag="archive/branches/"+branch
-        tag_ref=request("GET",base+"/git/ref/tags/"+urllib.parse.quote(tag,safe="/"),token)
+        tag_ref=request("GET",base+"/git/ref/tags/"+urllib.parse.quote(tag,safe=""),token)
         if tag_ref and tag_ref.get("object",{}).get("sha")!=expected:
             print("    SKIP: archive tag exists at a different SHA"); continue
         if not tag_ref:
@@ -156,4 +156,6 @@ def main():
             print("    SKIP: branch changed before delete"); continue
         request("DELETE",base+"/git/refs/heads/"+encoded,token)
         print("    DELETED after verified archive tag")
-if __name__=="__main__": main()
+    return 0
+
+if __name__=="__main__": raise SystemExit(main())
