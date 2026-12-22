@@ -1,6 +1,6 @@
-#!/usr/bin/env python3
 """Dry-run-first branch cleanup. Requires an exact repository confirmation to mutate refs."""
 from __future__ import annotations
+
 import argparse
 import base64
 import json
