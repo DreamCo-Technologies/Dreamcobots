@@ -35,7 +35,7 @@ fetch("data/recovery/repository-recovery-status.json",{cache:"no-store"}).then(r
  }
  if(modelStatus){
   modelStatus.textContent=model
-   ? "Architecture: "+(model.architecture_decision_status||"unknown")+" · Architecture decision target: "+display(model.architecture_decision_parameter_target)+" · MasterBot registry target: "+JSON.stringify(model.masterbot_parameter_targets||{})+" · Domain target: "+JSON.stringify(model.domain_parameter_targets||{})+" · Training authorized: "+(model.training_execution_allowed?"yes":"no")+" · Registry conflict: "+(model.architecture_registry_conflict?"yes":"no")+". "+(model.truth_rule||"")
+   ? "Architecture: "+(model.architecture_decision_status||"unknown")+" · Owner-approved MasterBot target: "+display(model.owner_approved_masterbot_parameter_target)+" (PR #"+display(model.architecture_approval_pr_number)+" "+(model.architecture_approval_pr_state||"unknown")+") · Main registry target: "+JSON.stringify(model.masterbot_parameter_targets||{})+" · Domain target: "+JSON.stringify(model.domain_parameter_targets||{})+" · Training authorized: "+(model.architecture_approval_training_authorized?"yes":"no")+" · Registry conflict: "+(model.architecture_registry_conflict?"yes":"no")+". "+(model.truth_rule||"")
    : "Model evidence unavailable; no training or readiness claims are inferred.";
   modelStatus.className="cc-status "+(model&&model.architecture_registry_conflict?"warn":"");
  }
