@@ -148,14 +148,34 @@ def build_inventory(root: Path, paths: Iterable[str], source_sha: str, branch: s
     return records, signals
 
 
+def _atomic_write_text(path: Path, content: str) -> None:
+    if path.is_symlink():
+        raise ValueError(f"refusing symlink output file: {path}")
+    temporary = path.with_name(path.name + ".tmp")
+    if temporary.is_symlink():
+        raise ValueError(f"refusing symlink temporary output file: {temporary}")
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
+    descriptor = os.open(temporary, flags, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(content)
+    os.replace(temporary, path)
+
+
 def write_jsonl(path: Path, rows: Iterable[dict]) -> None:
-    with path.open("w", encoding="utf-8", newline="\n") as handle:
-        for row in rows:
-            handle.write(json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n")
+    content = "".join(
+        json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n" for row in rows
+    )
+    _atomic_write_text(path, content)
 
 
 def run_scan(root: Path, output_dir: Path) -> dict:
     root = root.resolve()
+    requested_output = output_dir if output_dir.is_absolute() else root / output_dir
+    if requested_output.is_symlink():
+        raise ValueError("refusing symlink output directory")
+    output_dir = requested_output.resolve(strict=False)
+    if output_dir != root and root not in output_dir.parents:
+        raise ValueError("output directory must remain inside the repository root")
     output_dir.mkdir(parents=True, exist_ok=True)
     source_sha = run_git(root, "rev-parse", "HEAD")
     branch = run_git(root, "branch", "--show-current") or "DETACHED"
@@ -188,7 +208,7 @@ def run_scan(root: Path, output_dir: Path) -> dict:
         "heuristic_signal_count": len(signals),
         "heuristic_policy": "Signals are review leads only; no signal automatically changes readiness status.",
     }
-    (output_dir / "coverage.json").write_text(json.dumps(coverage, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    _atomic_write_text(output_dir / "coverage.json", json.dumps(coverage, indent=2, sort_keys=True) + "\n")
 
     manifest = {
         "schema_version": "1.0.0",
@@ -213,9 +233,16 @@ def run_scan(root: Path, output_dir: Path) -> dict:
             ],
         },
     }
-    (output_dir / "run_manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    _atomic_write_text(output_dir / "run_manifest.json", json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     history_path = output_dir / "scan_history.jsonl"
-    with history_path.open("a", encoding="utf-8", newline="\n") as handle:
+    if history_path.is_symlink():
+        raise ValueError("refusing symlink scan history")
+    flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND | getattr(os, "O_NOFOLLOW", 0)
+    descriptor = os.open(history_path, flags, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:
+        metadata = os.fstat(handle.fileno())
+        if not stat_module.S_ISREG(metadata.st_mode):
+            raise ValueError("scan history must be a regular file")
         handle.write(json.dumps({
             "generated_at": now, "source_sha": source_sha, "branch": branch,
             "tracked_file_count": len(records), "heuristic_signal_count": len(signals),
