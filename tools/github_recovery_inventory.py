@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Read-only, paginated GitHub inventory for the DreamCo recovery control plane.
 
 The collector records repository branches, open pull requests, open issues, and
