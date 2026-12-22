@@ -55,7 +55,7 @@ class GitHub:
                 f"{path}{separator}per_page={per_page}&page={page}"
             )
             if not isinstance(values, list):
-                raise RuntimeError(f"Expected list from {path}")
+                raise TypeError(f"Expected list from {path}")
             yield from values
             if len(values) < per_page:
                 break
@@ -73,21 +73,24 @@ def read_repository_json(api: GitHub, repo: str, path: str, ref: str) -> dict:
         raw = base64.b64decode(encoded, validate=True)
         value = json.loads(raw.decode("utf-8"))
     except (ValueError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise RuntimeError(f"Could not parse repository JSON: {repo}/{path}") from exc
+        raise ValueError(f"Could not parse repository JSON: {repo}/{path}") from exc
     if not isinstance(value, dict):
-        raise RuntimeError(f"Expected a JSON object: {repo}/{path}")
+        raise TypeError(f"Expected a JSON object: {repo}/{path}")
     return value
 
 
 def summarize_model_evidence(
-    fleet: dict, domains: dict, architecture: dict, ledger: dict,
+    fleet: dict,
+    domains: dict,
+    architecture: dict,
+    ledger: dict,
     runtime_connections: dict,
     architecture_approval: dict | None = None,
 ) -> dict:
     masterbots = fleet.get("masterbot_models", [])
     domain_models = domains.get("domains", [])
     if not isinstance(masterbots, list) or not isinstance(domain_models, list):
-        raise RuntimeError("Model registries must contain model arrays")
+        raise TypeError("Model registries must contain model arrays")
 
     all_models = masterbots + domain_models
     status_counts = Counter(
@@ -108,7 +111,7 @@ def summarize_model_evidence(
     gates = ledger.get("global_gates", [])
     connections = runtime_connections.get("evidence", [])
     if not isinstance(connections, list):
-        raise RuntimeError("Runtime connection evidence must be a list")
+        raise TypeError("Runtime connection evidence must be a list")
     connection_statuses = Counter(
         str(row.get("status", "unknown"))
         for row in connections
@@ -119,7 +122,9 @@ def summarize_model_evidence(
     )
     approval = architecture_approval or {}
     approved_target = approval.get("approved_parameter_target")
-    comparison_target = approved_target if approved_target is not None else architecture_target
+    comparison_target = (
+        approved_target if approved_target is not None else architecture_target
+    )
     registered_masterbot_targets = {
         int(value) for value in masterbot_targets if value.isdigit()
     }
@@ -152,7 +157,9 @@ def summarize_model_evidence(
         "architecture_approval_pr_number": approval.get("pr_number"),
         "architecture_approval_pr_state": approval.get("pr_state", "unknown"),
         "architecture_approval_status": approval.get("resolution_status", "unknown"),
-        "architecture_approval_training_authorized": approval.get("training_authorized", False),
+        "architecture_approval_training_authorized": approval.get(
+            "training_authorized", False
+        ),
         "trained_weight_artifacts": ledger_summary.get(
             "trained_weight_artifacts", 0
         ),
@@ -162,19 +169,25 @@ def summarize_model_evidence(
         "global_gates_passed": sum(gate.get("passed") is True for gate in gates),
         "global_gates_total": len(gates),
         "connection_evidence_records": len(connections),
-        "runtime_verified_connections": connection_statuses.get("runtime_verified", 0),
-        "sandbox_verified_connections": connection_statuses.get("sandbox_verified", 0),
+        "runtime_verified_connections": connection_statuses.get(
+            "runtime_verified", 0
+        ),
+        "sandbox_verified_connections": connection_statuses.get(
+            "sandbox_verified", 0
+        ),
         "truth_rule": (
             "Registry targets and planned artifact paths are not training evidence. "
             "Only committed, hash-bound training and evaluation receipts count."
         ),
     }
 
-def summarize_business_evidence(success_program: dict, revenue_readiness: dict) -> dict:
+def summarize_business_evidence(
+    success_program: dict, revenue_readiness: dict
+) -> dict:
     summary = success_program.get("summary", {})
     bots = revenue_readiness.get("bots", [])
     if not isinstance(bots, list):
-        raise RuntimeError("Live revenue readiness must contain a bot list")
+        raise TypeError("Live revenue readiness must contain a bot list")
     state_counts = Counter(
         str(row.get("state", "unknown"))
         for row in bots
@@ -387,8 +400,13 @@ def collect(api: GitHub) -> dict:
             ),
             read_masterbot_architecture_approval(api),
         )
-    except RuntimeError as exc:
-        errors.append({"repository": "DreamCo-Technologies/Dreamcobots", "model_evidence_error": str(exc)})
+    except (RuntimeError, TypeError) as exc:
+        errors.append(
+            {
+                "repository": "DreamCo-Technologies/Dreamcobots",
+                "model_evidence_error": str(exc),
+            }
+        )
 
     try:
         business_evidence = summarize_business_evidence(
@@ -405,8 +423,13 @@ def collect(api: GitHub) -> dict:
                 "main",
             ),
         )
-    except RuntimeError as exc:
-        errors.append({"repository": "DreamCo-Technologies/Dreamcobots", "business_evidence_error": str(exc)})
+    except (RuntimeError, TypeError) as exc:
+        errors.append(
+            {
+                "repository": "DreamCo-Technologies/Dreamcobots",
+                "business_evidence_error": str(exc),
+            }
+        )
 
     return {
         "schema": "dreamco.buddy.repository_recovery.v1",
