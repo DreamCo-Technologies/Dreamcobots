@@ -5,6 +5,8 @@ on:
     paths:
       - "buddy/games/**"
       - "tests/test_buddy_game_adapters.py"
+      - "website/actions.html"
+      - "website/buddy-control.js"
       - ".github/workflows/buddy-game-companion-tests.yml"
   push:
     branches:
