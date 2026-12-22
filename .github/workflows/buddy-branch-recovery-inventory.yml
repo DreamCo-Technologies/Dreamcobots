@@ -15,7 +15,10 @@ on:
       - feat/buddy-branch-recovery-inventory-20261221
     paths:
       - tools/buddy_branch_recovery.py
-      - tests/test_buddy_branch_recovery.py
+      - tools/buddy_branch_recovery_executor.py
+      - tools/buddy_branch_recovery_ledger.py
+      - tests/test_buddy_branch_recovery*.py
+      - docs/BUDDY_BRANCH_RECOVERY_SYSTEM.md
       - .github/workflows/buddy-branch-recovery-inventory.yml
   workflow_dispatch:
     inputs:
@@ -41,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - name: Check out main with full Git history
+      - name: Check out event revision with full Git history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
