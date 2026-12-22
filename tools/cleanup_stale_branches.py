@@ -80,7 +80,7 @@ def main():
         expected=item.get("head_sha")
         if not current or current.get("object",{}).get("sha")!=expected:
             print("    SKIP: branch SHA differs from audited SHA"); continue
-        compare=request("GET",base+"/compare/main..."+urllib.parse.quote(branch,safe="."),token)
+        compare=request("GET",base+"/compare/"+urllib.parse.quote(audit.get("default_branch","main"),safe="")+"..."+urllib.parse.quote(branch,safe="."),token)
         if compare.get("ahead_by")!=0 or compare.get("behind_by",0)<args.min_behind:
             print("    SKIP: divergence changed"); continue
         tag="archive/branches/"+branch
