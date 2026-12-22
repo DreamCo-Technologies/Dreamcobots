@@ -78,6 +78,9 @@ def prepare_recovery(source_branch: str, main_branch: str = "main",
                      max_unique_commits: int = 100,
                      output_dir: Path = Path("artifacts")) -> dict[str, Any]:
     source_branch = validate_source_branch(source_branch)
+    main_branch = validate_source_branch(main_branch)
+    if source_branch == main_branch:
+        raise ValueError("source branch must not be the default branch")
     if not 1 <= max_unique_commits <= 500:
         raise ValueError("max_unique_commits must be between 1 and 500")
     git("fetch", "--prune", "--no-tags", "origin", "+refs/heads/*:refs/remotes/origin/*")
