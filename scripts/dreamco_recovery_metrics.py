@@ -54,7 +54,7 @@ def check_state(api, repo, sha):
         return "no_check_runs", dict(counts)
     if any(run.get("status") != "completed" for run in runs):
         return "checks_pending", dict(counts)
-    if combined_state == "pending" or any(item.get("state") == "pending" for item in statuses):
+    if (statuses and combined_state == "pending") or any(item.get("state") == "pending" for item in statuses):
         return "checks_pending", dict(counts)
     # Only an explicit success is green. Neutral, skipped, cancelled, timed out,
     # action_required, stale, and unknown conclusions remain non-passing.
