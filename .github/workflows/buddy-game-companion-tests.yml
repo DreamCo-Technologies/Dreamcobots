@@ -35,4 +35,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run game companion contract tests
-        run: python -m unittest tests.test_buddy_game_adapters -v
+        run: python -m unittest discover -s tests -p 'test_buddy_game_adapters.py' -v
