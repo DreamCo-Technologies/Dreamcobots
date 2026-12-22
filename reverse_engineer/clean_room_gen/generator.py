@@ -19,3 +19,5 @@ def generate_python_scaffold(blueprint):
     module='"""Original DreamCo scaffold; implement from approved contracts only."""\n\nclass Service:\n'+"\n".join(methods)+"\n"
     tests='"""Owner-approved contract tests."""\ndef test_service_imports():\n    from '+name+'.service import Service\n    assert Service is not None\n'
     return {name+"/__init__.py":'"""Clean-room service package."""\n',name+"/service.py":module,"tests/test_"+name+"_contracts.py":tests}
+
+# buddy-format-scope: included in the shared reverse-engineering formatter repair.

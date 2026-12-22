@@ -28,3 +28,5 @@ def parse_json_data(content):
     if not rows or not all(isinstance(r,dict) for r in rows):return {"artifact_type":"data","facts":{"format":"json","top_level_type":type(value).__name__,"source_values_retained":False},"warnings":["Nested or non-record JSON requires domain-specific schema review."]}
     names=sorted(set().union(*(r.keys() for r in rows))); cols=[column(str(n),["" if r.get(n) is None else str(r.get(n)) for r in rows]) for n in names]
     return {"artifact_type":"data","facts":{"format":"json","row_count":len(rows),"columns":cols,"source_values_retained":False},"warnings":["Type inference does not establish primary or foreign keys."]}
+
+# buddy-format-scope: included in the shared reverse-engineering formatter repair.

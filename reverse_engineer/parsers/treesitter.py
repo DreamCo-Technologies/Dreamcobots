@@ -52,3 +52,5 @@ def parse_tree_sitter(source, language):
         if node.type in control_types:flow.append({"operation":"control_flow","control_constructs":[node.type],"line":node.start_point.row+1})
         nodes.extend(reversed(node.children))
     return {"artifact_type":"code","facts":{"language":language,"functions":functions,"classes":classes,"dependencies":sorted(imports),"control_flow":flow,"source_text_retained":False},"warnings":["Tree-sitter output is syntax structure only; dynamic behavior and dependency resolution are not inferred."]}
+
+# buddy-format-scope: included in the shared reverse-engineering formatter repair.

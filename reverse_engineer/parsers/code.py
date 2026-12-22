@@ -14,3 +14,5 @@ def parse_python(source):
         elif isinstance(node,ast.ClassDef): classes.append({"name":node.name,"line":node.lineno,"bases_count":len(node.bases)})
         elif isinstance(node,(ast.Import,ast.ImportFrom)): imports.extend(a.name for a in node.names)
     return {"artifact_type":"code","facts":{"language":"python","source_sha256":hashlib.sha256(source.encode()).hexdigest(),"functions":functions,"classes":classes,"dependencies":sorted(set(imports)),"control_flow":flow,"source_text_retained":False},"warnings":["Static AST analysis does not prove runtime behavior or full semantic equivalence."]}
+
+# buddy-format-scope: included in the shared reverse-engineering formatter repair.
