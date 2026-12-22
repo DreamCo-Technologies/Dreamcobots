@@ -36,7 +36,9 @@ class RecoveryCheckStateTests(unittest.TestCase):
 
     def test_failed_check_is_failure(self):
         state, _ = check_state(
-            FakeGitHub({"check_runs": [{"status": "completed", "conclusion": "failure"}]}),
+            FakeGitHub(
+                {"check_runs": [{"status": "completed", "conclusion": "failure"}]}
+            ),
             "owner/repo",
             "abc",
         )
@@ -44,7 +46,9 @@ class RecoveryCheckStateTests(unittest.TestCase):
 
     def test_neutral_is_not_a_pass(self):
         state, _ = check_state(
-            FakeGitHub({"check_runs": [{"status": "completed", "conclusion": "neutral"}]}),
+            FakeGitHub(
+                {"check_runs": [{"status": "completed", "conclusion": "neutral"}]}
+            ),
             "owner/repo",
             "abc",
         )
@@ -52,7 +56,9 @@ class RecoveryCheckStateTests(unittest.TestCase):
 
     def test_skipped_is_not_a_pass(self):
         state, _ = check_state(
-            FakeGitHub({"check_runs": [{"status": "completed", "conclusion": "skipped"}]}),
+            FakeGitHub(
+                {"check_runs": [{"status": "completed", "conclusion": "skipped"}]}
+            ),
             "owner/repo",
             "abc",
         )
@@ -204,7 +210,9 @@ class RecoveryCheckStateTests(unittest.TestCase):
 
     def test_success_still_requires_review(self):
         state, _ = check_state(
-            FakeGitHub({"check_runs": [{"status": "completed", "conclusion": "success"}]}),
+            FakeGitHub(
+                {"check_runs": [{"status": "completed", "conclusion": "success"}]}
+            ),
             "owner/repo",
             "abc",
         )

@@ -25,13 +25,9 @@ def test_intake_routes_openapi_json_and_har_by_content_without_retaining_unknown
 
 def test_openapi_json_rejects_non_mapping_info_and_paths():
     with pytest.raises(TypeError, match="info and paths must be mappings"):
-        parse_openapi_json(
-            json.dumps({"openapi": "3.1.0", "info": [], "paths": {}})
-        )
+        parse_openapi_json(json.dumps({"openapi": "3.1.0", "info": [], "paths": {}}))
     with pytest.raises(TypeError, match="info and paths must be mappings"):
-        parse_openapi_json(
-            json.dumps({"openapi": "3.1.0", "info": {}, "paths": []})
-        )
+        parse_openapi_json(json.dumps({"openapi": "3.1.0", "info": {}, "paths": []}))
 
 
 @pytest.mark.parametrize(

@@ -42,17 +42,13 @@ class GitHub:
                 return json.load(response)
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", "replace")[:500]
-            raise RuntimeError(
-                f"GitHub API {exc.code} for {path}: {detail}"
-            ) from exc
+            raise RuntimeError(f"GitHub API {exc.code} for {path}: {detail}") from exc
 
     def pages(self, path: str, per_page: int = 100):
         page = 1
         while True:
             separator = "&" if "?" in path else "?"
-            values = self.get(
-                f"{path}{separator}per_page={per_page}&page={page}"
-            )
+            values = self.get(f"{path}{separator}per_page={per_page}&page={page}")
             if not isinstance(values, list):
                 raise TypeError(f"Expected list from {path}")
             yield from values
@@ -62,9 +58,7 @@ class GitHub:
 
 
 def read_repository_json(api: GitHub, repo: str, path: str, ref: str) -> dict:
-    payload = api.get(
-        f"/repos/{repo}/contents/{path}?ref={ref}"
-    )
+    payload = api.get(f"/repos/{repo}/contents/{path}?ref={ref}")
     if payload.get("type") != "file" or payload.get("encoding") != "base64":
         raise RuntimeError(f"Expected a base64 repository file: {repo}/{path}")
     try:
@@ -159,42 +153,32 @@ def summarize_model_evidence(
         "architecture_approval_training_authorized": approval.get(
             "training_authorized", False
         ),
-        "trained_weight_artifacts": ledger_summary.get(
-            "trained_weight_artifacts", 0
-        ),
+        "trained_weight_artifacts": ledger_summary.get("trained_weight_artifacts", 0),
         "production_ready_divisions": ledger_summary.get(
             "production_ready_divisions", 0
         ),
         "global_gates_passed": sum(gate.get("passed") is True for gate in gates),
         "global_gates_total": len(gates),
         "connection_evidence_records": len(connections),
-        "runtime_verified_connections": connection_statuses.get(
-            "runtime_verified", 0
-        ),
-        "sandbox_verified_connections": connection_statuses.get(
-            "sandbox_verified", 0
-        ),
+        "runtime_verified_connections": connection_statuses.get("runtime_verified", 0),
+        "sandbox_verified_connections": connection_statuses.get("sandbox_verified", 0),
         "truth_rule": (
             "Registry targets and planned artifact paths are not training evidence. "
             "Only committed, hash-bound training and evaluation receipts count."
         ),
     }
 
-def summarize_business_evidence(
-    success_program: dict, revenue_readiness: dict
-) -> dict:
+
+def summarize_business_evidence(success_program: dict, revenue_readiness: dict) -> dict:
     summary = success_program.get("summary", {})
     bots = revenue_readiness.get("bots", [])
     if not isinstance(bots, list):
         raise TypeError("Live revenue readiness must contain a bot list")
     state_counts = Counter(
-        str(row.get("state", "unknown"))
-        for row in bots
-        if isinstance(row, dict)
+        str(row.get("state", "unknown")) for row in bots if isinstance(row, dict)
     )
     live_enabled = sum(
-        row.get("state") == "live_enabled"
-        and row.get("live_checkout_allowed") is True
+        row.get("state") == "live_enabled" and row.get("live_checkout_allowed") is True
         for row in bots
         if isinstance(row, dict)
     )
@@ -255,14 +239,14 @@ def check_state(api: GitHub, repo: str, sha: str) -> tuple[str, dict]:
     statuses = status_payload.get("statuses", [])
     combined_state = status_payload.get("state", "unknown")
     counts = Counter(
-        run.get("status", "unknown")
-        if run.get("status") != "completed"
-        else run.get("conclusion") or "unknown"
+        (
+            run.get("status", "unknown")
+            if run.get("status") != "completed"
+            else run.get("conclusion") or "unknown"
+        )
         for run in runs
     )
-    counts.update(
-        f"commit_status:{item.get('state', 'unknown')}" for item in statuses
-    )
+    counts.update(f"commit_status:{item.get('state', 'unknown')}" for item in statuses)
 
     if not runs and not statuses:
         return "no_check_runs", dict(counts)
@@ -339,8 +323,7 @@ def collect(api: GitHub) -> dict:
                 portfolio[readiness] += 1
 
             workflow_counts = Counter(
-                run.get("conclusion") or run.get("status") or "unknown"
-                for run in runs
+                run.get("conclusion") or run.get("status") or "unknown" for run in runs
             )
             repositories.append(
                 {
@@ -359,9 +342,7 @@ def collect(api: GitHub) -> dict:
             portfolio["workflow_runs"] += len(runs)
         except (RuntimeError, TypeError, ValueError) as exc:
             errors.append({"repository": name, "error": str(exc)})
-            repositories.append(
-                {"name": name, "error": str(exc), "pull_requests": []}
-            )
+            repositories.append({"name": name, "error": str(exc), "pull_requests": []})
 
     model_evidence = None
     business_evidence = None
