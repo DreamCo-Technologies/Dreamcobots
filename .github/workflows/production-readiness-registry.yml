@@ -127,6 +127,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SOURCE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           python tools/github_recovery_inventory.py --since-days 90 --output artifacts/production-readiness/github-recovery-inventory.json
       - name: Build prioritized repair queue
