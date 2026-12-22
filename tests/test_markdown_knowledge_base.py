@@ -76,7 +76,9 @@ class MarkdownKnowledgeBaseTests(unittest.TestCase):
         self.assertEqual(document["artifact_type"], "reference-document")
         self.assertEqual(document["documentation_lifecycle_intent"], "reference")
         self.assertEqual(document["evidence_status"], "not_assessed")
-        self.assertEqual(document["classification_method"], "repository_path_and_filename_rules_v1")
+        self.assertEqual(
+            document["classification_method"], "repository_path_and_filename_rules_v1"
+        )
         self.assertEqual(document["source_blob_sha"], "a" * 40)
         self.assertEqual(document["size_bytes"], 123)
         self.assertEqual(document["tags"], ["repository", "inventory"])
@@ -86,11 +88,16 @@ class MarkdownKnowledgeBaseTests(unittest.TestCase):
         self.assertEqual(len(paths), len(set(paths)), "duplicate catalog source paths")
         self.assertEqual(set(paths), tracked_markdown_paths())
         self.assertEqual(self.catalog["total_markdown_documents"], len(paths))
-        self.assertEqual(self.catalog["classification_method"], "repository_path_and_filename_rules_v1")
+        self.assertEqual(
+            self.catalog["classification_method"],
+            "repository_path_and_filename_rules_v1",
+        )
         self.assertRegex(self.catalog["source_commit"], r"^[0-9a-f]{40}$")
         self.assertRegex(self.catalog["source_tree_sha"], r"^[0-9a-f]{40}$")
 
-    def test_source_provenance_is_current_and_evidence_defaults_fail_closed(self) -> None:
+    def test_source_provenance_is_current_and_evidence_defaults_fail_closed(
+        self,
+    ) -> None:
         for item in self.documents:
             with self.subTest(path=item["path"]):
                 path = Path(item["path"])
@@ -98,16 +105,22 @@ class MarkdownKnowledgeBaseTests(unittest.TestCase):
                 self.assertNotIn("..", path.parts)
                 self.assertFalse(item["path"].startswith("docs/knowledge-base/"))
                 source = ROOT / path
-                self.assertTrue(source.is_file(), f"missing source document: {item['path']}")
+                self.assertTrue(
+                    source.is_file(), f"missing source document: {item['path']}"
+                )
                 content = source.read_bytes()
                 self.assertEqual(item["size_bytes"], len(content))
                 self.assertEqual(item["source_blob_sha"], git_blob_sha(content))
                 self.assertEqual(item["evidence_status"], "not_assessed")
-                self.assertEqual(item["classification_method"], self.catalog["classification_method"])
+                self.assertEqual(
+                    item["classification_method"], self.catalog["classification_method"]
+                )
                 self.assertTrue(item["category"])
                 self.assertIsInstance(item["tags"], list)
 
-    def test_category_indexes_have_exact_counts_and_cover_each_document_once(self) -> None:
+    def test_category_indexes_have_exact_counts_and_cover_each_document_once(
+        self,
+    ) -> None:
         category_keys = [item["key"] for item in self.categories]
         self.assertEqual(len(category_keys), len(set(category_keys)))
         by_category: dict[str, list[dict]] = defaultdict(list)
@@ -119,10 +132,15 @@ class MarkdownKnowledgeBaseTests(unittest.TestCase):
             with self.subTest(category=category["key"]):
                 key = category["key"]
                 index_path = ROOT / category["index_path"]
-                self.assertTrue(index_path.is_file(), f"missing category index: {category['index_path']}")
+                self.assertTrue(
+                    index_path.is_file(),
+                    f"missing category index: {category['index_path']}",
+                )
                 content = index_path.read_text(encoding="utf-8")
                 count_match = COUNT_RE.search(content)
-                self.assertIsNotNone(count_match, f"missing document count in {index_path}")
+                self.assertIsNotNone(
+                    count_match, f"missing document count in {index_path}"
+                )
                 self.assertEqual(int(count_match.group(1)), category["count"])
                 expected = {item["path"] for item in by_category[key]}
                 self.assertEqual(len(expected), category["count"])
@@ -136,13 +154,22 @@ class MarkdownKnowledgeBaseTests(unittest.TestCase):
                     try:
                         relative = resolved.relative_to(ROOT).as_posix()
                     except ValueError:
-                        self.fail(f"category link escapes repository: {index_path} -> {target}")
-                    if relative.lower().endswith(".md") and not relative.startswith("docs/knowledge-base/"):
+                        self.fail(
+                            f"category link escapes repository: {index_path} -> {target}"
+                        )
+                    if relative.lower().endswith(".md") and not relative.startswith(
+                        "docs/knowledge-base/"
+                    ):
                         actual.add(relative)
                         linked_paths.append(relative)
-                self.assertEqual(actual, expected, f"category links do not match catalog for {key}")
+                self.assertEqual(
+                    actual, expected, f"category links do not match catalog for {key}"
+                )
 
-        self.assertEqual(Counter(linked_paths), Counter({path: 1 for path in (item["path"] for item in self.documents)}))
+        self.assertEqual(
+            Counter(linked_paths),
+            Counter({path: 1 for path in (item["path"] for item in self.documents)}),
+        )
 
     def test_duplicate_groups_match_recorded_git_blob_hashes(self) -> None:
         by_path = {item["path"]: item["source_blob_sha"] for item in self.documents}
