@@ -47,9 +47,41 @@ def summarize_failures(stdout: str, stderr: str, *, limit: int = 40) -> list[str
     return found
 
 
+
+def summarize_failure_diagnostics(
+    stdout: str, stderr: str, *, limit: int = 40
+) -> list[str]:
+    """Persist only safe failure metadata; never copy expected/actual values or response bodies."""
+    import re
+
+    patterns = (
+        ("failureType", re.compile(r"^\s*failureType:\s*([A-Za-z0-9_]+)", re.IGNORECASE)),
+        ("code", re.compile(r"^\s*code:\s*([A-Z0-9_]+)")),
+        ("location", re.compile(r"^\s*location:\s*([A-Za-z0-9_./:-]+)")),
+        ("exception", re.compile(r"^\s*(AssertionError|TypeError|SyntaxError|ReferenceError|RangeError)\b")),
+    )
+    found: list[str] = []
+    for line in f"{stdout}\n{stderr}".splitlines():
+        for label, pattern in patterns:
+            match = pattern.match(line)
+            if not match:
+                continue
+            value = match.group(1).strip()
+            item = f"{label}: {value}"
+            if item not in found:
+                found.append(item)
+            break
+        if len(found) >= limit:
+            break
+    return found
+
+
 def artifact_diagnostics(result: dict) -> dict:
     """Persist only allowlisted, redacted failure identifiers—not command output."""
-    return {"failure_summary": list(result.get("failure_summary") or [])[:40]}
+    return {
+        "failure_summary": list(result.get("failure_summary") or [])[:40],
+        "failure_diagnostics": list(result.get("failure_diagnostics") or [])[:40],
+    }
 
 
 def run(command: list[str], timeout: int) -> dict:
@@ -64,6 +96,7 @@ def run(command: list[str], timeout: int) -> dict:
             "stdout_tail": proc.stdout[-3000:],
             "stderr_tail": proc.stderr[-3000:],
             "failure_summary": summarize_failures(proc.stdout, proc.stderr),
+            "failure_diagnostics": summarize_failure_diagnostics(proc.stdout, proc.stderr),
             "timed_out": False,
         }
     except subprocess.TimeoutExpired as exc:
@@ -75,6 +108,10 @@ def run(command: list[str], timeout: int) -> dict:
             "stdout_tail": (exc.stdout or "")[-3000:] if isinstance(exc.stdout, str) else "",
             "stderr_tail": (exc.stderr or "")[-3000:] if isinstance(exc.stderr, str) else "",
             "failure_summary": summarize_failures(
+                exc.stdout if isinstance(exc.stdout, str) else "",
+                exc.stderr if isinstance(exc.stderr, str) else "",
+            ),
+            "failure_diagnostics": summarize_failure_diagnostics(
                 exc.stdout if isinstance(exc.stdout, str) else "",
                 exc.stderr if isinstance(exc.stderr, str) else "",
             ),

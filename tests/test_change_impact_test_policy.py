@@ -54,9 +54,18 @@ class ChangeImpactTestPolicyTests(unittest.TestCase):
         }
         self.assertIn("tests/test_decision_planning.py", by_source["buddy_os/intelligence/planner_arbitration.py"])
         self.assertIn("tests/test_decision_planning.py", by_source["buddy_os/intelligence/prediction_error.py"])
+        self.assertIn("tests/test_markdown_knowledge_base.py", by_source["scripts/build_markdown_knowledge_base.py"])
         self.assertIn("tests/buddy-expert-mode-page.test.mjs", by_source["server/routes.ts"])
         self.assertIn("tests/oauth-login-policy.test.mjs", by_source["website/sign-in.js"])
         self.assertIn("tests/test_repository_browser.py", by_source["tools/generate_command_center_data.py"])
+        for source in (
+            "reverse_engineer/parsers/code.py",
+            "reverse_engineer/parsers/data.py",
+            "reverse_engineer/parsers/treesitter.py",
+            "reverse_engineer/spec_builder/builder.py",
+            "scripts/re_inspect.py",
+        ):
+            self.assertIn("tests/test_reverse_engineer.py", by_source[source])
         self.assertIn("tests/lead-engine-storage-contract.test.mjs", by_source["server/routes.ts"])
         self.assertIn("tests/lead-engine-storage-contract.test.mjs", by_source["shared/schema.ts"])
         self.assertIn("tests/conversation-owner-isolation.integration.test.ts", by_source["server/real-estate-buyer-storage.ts"])

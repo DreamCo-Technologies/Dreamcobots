@@ -1,0 +1,170 @@
+{
+  "schema": "dreamco.engineering-scan-catalog.v1",
+  "snapshot_date": "2026-12-22",
+  "source_ref": "main",
+  "source_commit": "2e9af65074a015dcd3c126606437e98aff269dd1",
+  "inventory_status": "PARTIAL_VERIFIED",
+  "scope": "Verified workflow-backed repository scans and their latest inspected evidence during the 2026-12-22 recovery. This is not a claim that every historical script or workflow has been audited.",
+  "status_semantics": {
+    "BLOCKED": "A concrete failure or missing required evidence was observed.",
+    "PENDING": "A repair is committed or checks are queued; no final exact-head pass is available.",
+    "PASS": "A completed exact-head check passed."
+  },
+  "scans": [
+    {
+      "id": "repository_test_matrix",
+      "workflow_path": ".github/workflows/repository-test-matrix.yml",
+      "purpose": "Governed Python/Node tests, PostgreSQL owner isolation, training and repository contract checks.",
+      "status": "PENDING",
+      "evidence": [
+        {
+          "pr": 20133,
+          "run_id": 51009537448,
+          "head": "a58492849ccac75e55a8cce14c7bf6d358c49e27",
+          "observation": "Dedicated conversation-owner-isolation job passed; governed-local-tests RLS step used the admin DATABASE_URL. PR #20133 now supplies the least-privilege BUDDY_RLS_TEST_DATABASE_URL."
+        }
+      ]
+    },
+    {
+      "id": "full_system_certification",
+      "workflow_path": ".github/workflows/full-system-certification.yml",
+      "purpose": "Sandbox/runtime/production verification, governed correctness, speed/accuracy and soak evidence.",
+      "status": "BLOCKED",
+      "evidence": [
+        {
+          "pr": 20133,
+          "run_id": 51009537699,
+          "head": "a58492849ccac75e55a8cce14c7bf6d358c49e27",
+          "observation": "Speed/accuracy was 3/4; governed-correctness failed. Runtime smoke, verification, production runtime smoke/verification and 24-hour sandbox soak receipts were absent."
+        }
+      ]
+    },
+    {
+      "id": "release_supply_chain_evidence",
+      "workflow_path": ".github/workflows/release-supply-chain-evidence.yml",
+      "purpose": "Current-tree and history secret scanning plus release provenance evidence.",
+      "status": "BLOCKED",
+      "evidence": [
+        {
+          "pr": 20114,
+          "run_id": 50992493591,
+          "head": "57096c883e4506fa964952224eb73399a87165c9",
+          "observation": "51 redacted current-tree detections across 47 occurrence groups: 49 generic-api-key, one private-key, one aws-access-token. Findings remain manual-review-required; no values are included here."
+        }
+      ]
+    },
+    {
+      "id": "code_trust",
+      "workflow_path": ".github/workflows/code-trust-gate.yml",
+      "purpose": "Static syntax/type audit, changed-source focused-test evidence and release trust checks.",
+      "status": "PENDING",
+      "evidence": [
+        {
+          "pr": 20134,
+          "run_id": 51022297041,
+          "head": "afd5ffba9fdee0c6bf4957c00b995fbe69ab1a35",
+          "observation": "Static audit found one Python syntax failure in the inherited reverse-engineering test fixture. PR #20133 repairs that fixture and adds focused-test mappings; exact-head retest pending."
+        }
+      ]
+    },
+    {
+      "id": "repository_documentation_catalog",
+      "workflow_path": ".github/workflows/documentation-catalog.yml",
+      "purpose": "Markdown source inventory, evidence status, path history and generated catalog/index consistency.",
+      "status": "PENDING",
+      "evidence": [
+        {
+          "pr": 20133,
+          "run_id": 51023867580,
+          "head": "f6ef1a131ffa6c5465801fff332b233f69a45b7d",
+          "observation": "New-document metadata and case-only path migration repairs are committed in PR #20133; generated snapshots still require exact-head verification."
+        }
+      ],
+      "workflow_name": "Repository Documentation Catalog"
+    },
+    {
+      "id": "buddy_pages_link_check",
+      "workflow_path": null,
+      "purpose": "Static-site titles, internal links, public secret patterns, Buddy control-plane registry and router contracts.",
+      "status": "PENDING",
+      "evidence": [
+        {
+          "pr": 20135,
+          "run_id": 51022189627,
+          "head": "ddc68527233c001e328380b5acad9ed20b470909",
+          "observation": "Preflight found Replit branding in the generated UI manifest, a missing engineering-scan-catalog.json target, and a stale buddy-control-plane.json registry. PR #20133 now removes the branding and creates the scan catalog; control-plane registry regeneration remains."
+        }
+      ],
+      "workflow_name": "Buddy Pages Link Check"
+    },
+    {
+      "id": "actions_health",
+      "workflow_path": ".github/workflows/actions-health.yml",
+      "purpose": "Actions-page contract, workflow health and governed operational checks.",
+      "status": "PENDING",
+      "evidence": [
+        {
+          "pr": 20135,
+          "run_id": 51022189578,
+          "head": "ddc68527233c001e328380b5acad9ed20b470909",
+          "observation": "Two conversation route tests expected the timeout in server/routes.ts instead of the local chat adapter; PR #20133 moves the timeout assertions to the adapter boundary and retains disconnect checks."
+        }
+      ]
+    },
+    {
+      "id": "fleet_runtime_truth",
+      "workflow_path": ".github/workflows/fleet-runtime-truth.yml",
+      "purpose": "Fleet runtime truth, generated evidence freshness and internal Pages link regression.",
+      "status": "BLOCKED",
+      "evidence": [
+        {
+          "pr": 20133,
+          "run_id": 51009537802,
+          "head": "a58492849ccac75e55a8cce14c7bf6d358c49e27",
+          "observation": "One internal Pages link regression was reported. Current page classification counts are not a substitute for link validation."
+        }
+      ]
+    },
+    {
+      "id": "safe_formatter",
+      "workflow_path": null,
+      "purpose": "Ruff/formatting and repository-wide formatting contract.",
+      "status": "PENDING",
+      "evidence": [
+        {
+          "pr": 20133,
+          "head": "afc1e9baf33d9b0018ded5f63eee77ac0b1866d3",
+          "observation": "Formatter corrections are committed; final exact-head check is queued."
+        }
+      ],
+      "workflow_name": "DreamCo Safe Formatter"
+    },
+    {
+      "id": "python_reverse_engineering_ci",
+      "workflow_path": null,
+      "purpose": "Python Vibe Coding and reverse-engineering parser, intake, clean-room and dependency checks.",
+      "status": "PENDING",
+      "evidence": [
+        {
+          "pr": 20133,
+          "head": "afc1e9baf33d9b0018ded5f63eee77ac0b1866d3",
+          "observation": "Parser container-type handling, JSON intake routing, test fixtures, declared dependencies and Ruff formatting were repaired; final exact-head checks are pending."
+        }
+      ],
+      "workflow_name": "Python Vibe Coding and Reverse Engineering CI"
+    },
+    {
+      "id": "pr_quality_gate",
+      "workflow_path": ".github/workflows/pr-quality-gate.yml",
+      "purpose": "Pull-request quality gate across declared tests, formatting and policy checks.",
+      "status": "PENDING",
+      "evidence": [
+        {
+          "pr": 20133,
+          "head": "afc1e9baf33d9b0018ded5f63eee77ac0b1866d3",
+          "observation": "Dependency installation and focused-test mappings were repaired; final exact-head result is pending."
+        }
+      ]
+    }
+  ]
+}
