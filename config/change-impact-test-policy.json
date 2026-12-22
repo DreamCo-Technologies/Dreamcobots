@@ -1037,6 +1037,15 @@
         "tests/test_120_target_training_recipes.py"
       ],
       "reason": "Native scratch execution must accept only the validated full-weight 45M recipe contract and division-owned tokenizer without shared trainable weights."
+    },
+    {
+      "sources": [
+        "tools/refresh_markdown_requirements_audit.py"
+      ],
+      "tests": [
+        "tests/test_markdown_requirements_audit_refresh.py"
+      ],
+      "reason": "The Markdown audit refresh preserves unchanged evidence, invalidates evidence after blob changes, handles case-only path renames, and refuses to drop removed paths."
     }
   ],
   "evidence_rules": {
