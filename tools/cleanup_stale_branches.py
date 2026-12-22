@@ -195,6 +195,17 @@ def main():
     for item in candidates[:args.limit]:
         branch=item["name"]
         encoded=urllib.parse.quote(branch,safe="")
+        deployments=request(
+            "GET",
+            base+"/deployments?ref="+encoded+"&per_page=1",
+            token,
+        )
+        if not isinstance(deployments, list):
+            print("  SKIP "+branch+": deployment references could not be verified")
+            continue
+        if deployments:
+            print("  SKIP "+branch+": branch has a deployment reference")
+            continue
         branch_data=request("GET",base+"/branches/"+encoded,token)
         if not branch_data or branch_data.get("protected"):
             print("  SKIP "+branch+": protected or unavailable")
