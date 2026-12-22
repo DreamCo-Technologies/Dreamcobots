@@ -42,7 +42,6 @@ def _post(url: str, headers: dict[str, str], body: dict[str, Any], timeout: int,
     except HTTPError as exc: raise NativeProviderError(f"provider_http_status_{int(exc.code)}") from None
     except (URLError,TimeoutError,OSError,ValueError,json.JSONDecodeError) as exc:
         raise NativeProviderError(f"provider_request_failed_{type(exc).__name__}") from None
-    except Exception as exc: raise NativeProviderError(f"provider_request_failed_{type(exc).__name__}") from None
     if not isinstance(payload,dict): raise NativeProviderError("provider_response_not_an_object")
     return payload,round((time.monotonic()-started)*1000,2)
 
