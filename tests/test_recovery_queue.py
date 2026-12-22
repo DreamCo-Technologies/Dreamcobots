@@ -7,6 +7,9 @@ class RecoveryQueueTests(unittest.TestCase):
     def test_builds_tasks_for_failures_issues_and_pull_requests(self):
         snapshot = {
             "repository": "DreamCo-Technologies/Dreamcobots",
+            "source_commit_sha": "a" * 40,
+            "source_head_sha": "b" * 40,
+            "source_tree_sha": "c" * 40,
             "collected_at": "2026-12-21T00:00:00Z",
             "collection": {"branches": {"count": 3210, "complete": True}},
             "workflow_runs": [
@@ -25,6 +28,9 @@ class RecoveryQueueTests(unittest.TestCase):
         self.assertEqual(queue["summary"]["open_issues"], 1)
         self.assertEqual(queue["summary"]["open_pull_requests"], 1)
         self.assertEqual(queue["summary"]["branch_count"], 3210)
+        self.assertEqual(queue["source_commit_sha"], "a" * 40)
+        self.assertEqual(queue["source_head_sha"], "b" * 40)
+        self.assertEqual(queue["source_tree_sha"], "c" * 40)
         self.assertEqual(len({task["id"] for task in queue["tasks"]}), 3)
         self.assertFalse(queue["safety"]["mutations_performed"])
         self.assertTrue(all(task["status"] != "DONE" for task in queue["tasks"]))
