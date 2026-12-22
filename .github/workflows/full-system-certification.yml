@@ -251,8 +251,18 @@ jobs:
       - name: Validate certification policies
         run: |
           python3 -m unittest tests.test_smoke_production_runtime tests.test_full_system_operational_certification tests.test_trusted_code_delivery tests.test_change_impact_test_policy tests.test_recovery_ontology_workforce_runtime tests.test_unified_bot_cohorts tests.test_model_foundry tests.test_train_buddy_division_model_cli tests.test_full_system_certification_workflow_order tests.test_foundry_training_pipeline tests.test_buddy_private_holdout_benchmark tests.test_model_foundry_ci_dependencies tests.test_runtime_connection_probe_evidence
-          python3 -m unittest tests.test_production_readiness_registry tests.test_branch_audit tests.test_cleanup_stale_branches tests.test_buddy_branch_recovery tests.test_buddy_branch_recovery_executor tests.test_buddy_branch_recovery_ledger -v
           node --import tsx --test tests/server-health-runtime-policy.test.ts
+
+      - name: Verify registry and branch recovery contracts
+        run: |
+          python3 -m unittest \
+            tests.test_production_readiness_registry \
+            tests.test_branch_audit \
+            tests.test_cleanup_stale_branches \
+            tests.test_buddy_branch_recovery \
+            tests.test_buddy_branch_recovery_executor \
+            tests.test_buddy_branch_recovery_ledger \
+            -v
 
       - name: Recover and unify legacy bot system
         run: |
