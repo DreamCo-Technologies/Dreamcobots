@@ -1056,6 +1056,25 @@
         "tests/test_buddy_platform_schema_migration.py"
       ],
       "reason": "The Drizzle platform schema requires idempotent PostgreSQL migrations for bot_profiles and alert_rules."
+    },
+    {
+      "sources": [
+        "tools/refresh_markdown_requirements_audit.py"
+      ],
+      "tests": [
+        "tests/test_markdown_requirements_audit_refresh.py"
+      ],
+      "reason": "Markdown inventory reconciliation must merge case-only duplicate paths without losing review history."
+    },
+    {
+      "sources": [
+        "reverse_engineer/parsers/api.py",
+        "reverse_engineer/intake/router.py"
+      ],
+      "tests": [
+        "tests/test_reverse_engineer.py"
+      ],
+      "reason": "API artifact detection and strict parser shape validation must remain covered by reverse-engineering contract tests."
     }
   ],
   "evidence_rules": {
