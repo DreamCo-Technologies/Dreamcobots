@@ -45,6 +45,7 @@ def main():
     parser.add_argument("--limit",type=int,default=200)
     parser.add_argument("--execute",action="store_true")
     parser.add_argument("--confirm-repository",default="")
+    parser.add_argument("--git-inventory-json",default="")
     args=parser.parse_args()
     repository=os.getenv("GITHUB_REPOSITORY","DreamCo-Technologies/Dreamcobots")
     token=os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN")
@@ -52,6 +53,25 @@ def main():
     if args.min_behind<1 or args.limit<1: parser.error("--min-behind and --limit must be positive")
     if args.execute and args.confirm_repository!=repository:
         parser.error("--execute requires --confirm-repository exactly equal to "+repository)
+    git_inventory = None
+    git_rows = {}
+    if args.execute:
+        if not args.git_inventory_json:
+            parser.error("--execute also requires --git-inventory-json from the PR #20117 Git-native inventory")
+        with open(args.git_inventory_json, encoding="utf-8") as stream:
+            git_inventory = json.load(stream)
+        if (
+            git_inventory.get("schema") != "dreamco.buddy.branch_recovery_inventory.v1"
+            or git_inventory.get("repository") != repository
+            or git_inventory.get("main_branch") != audit.get("default_branch")
+            or git_inventory.get("main_sha") != audit.get("default_branch_sha")
+        ):
+            parser.error("Git-native inventory must match the exact repository, default branch, and pinned main SHA")
+        git_rows = {
+            row.get("branch"): row
+            for row in git_inventory.get("branches", [])
+            if isinstance(row, dict)
+        }
     with open(args.audit_json,encoding="utf-8") as stream: audit=json.load(stream)
     if (
         audit.get("schema_version") != "1.1"
@@ -75,8 +95,21 @@ def main():
         if item.get("status")!="BEHIND_ONLY_NO_UNIQUE_COMMITS": continue
         if item.get("ahead_by")!=0 or item.get("behind_by",0)<args.min_behind: continue
         if branch in protected or branch.startswith(PREFIXES) or branch in heads: continue
+        if args.execute:
+            git_row = git_rows.get(branch)
+            if (
+                not git_row
+                or git_row.get("status") != "ALREADY_INTEGRATED_OLD_REF"
+                or git_row.get("ahead_by") != 0
+                or git_row.get("head_sha") != item.get("head_sha")
+                or git_row.get("main_sha") != audit.get("default_branch_sha")
+                or git_row.get("has_open_pr")
+            ):
+                continue
         candidates.append(item)
     print(f"[{'EXECUTE' if args.execute else 'DRY-RUN'}] {len(candidates)} candidates; processing {min(len(candidates),args.limit)}")
+    if not args.execute:
+        print("Dry-run candidates are API-audit leads only; deletion requires matching PR #20117 Git-native evidence.")
     for item in candidates[:args.limit]:
         branch=item["name"]
         encoded=urllib.parse.quote(branch,safe="/")
