@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.dreamco_recovery_metrics import check_state
+from scripts.dreamco_recovery_metrics import check_state, summarize_model_evidence
 
 
 class FakeGitHub:
@@ -82,6 +82,53 @@ class RecoveryCheckStateTests(unittest.TestCase):
         )
         self.assertEqual(state, "checks_completed_successfully_review_required")
         self.assertEqual(counts["commit_status:success"], 1)
+
+    def test_model_evidence_keeps_specs_separate_from_training(self):
+        summary = summarize_model_evidence(
+            {
+                "masterbot_models": [
+                    {
+                        "model_status": "SPECIFIED_NOT_TRAINED",
+                        "parameter_count_target": 54342144,
+                        "artifacts": {
+                            "status": "PLANNED_PATHS_NOT_CREATED",
+                            "training_receipt": "training/training_receipt.json",
+                        },
+                    }
+                ]
+            },
+            {
+                "domains": [
+                    {
+                        "model_status": "SPECIFIED_NOT_TRAINED",
+                        "parameter_count_target": 45038208,
+                        "artifacts": {
+                            "status": "PLANNED_PATHS_NOT_CREATED",
+                            "training_receipt": "training/training_receipt.json",
+                        },
+                    }
+                ]
+            },
+            {
+                "status": "OWNER_APPROVED_CANONICAL_MASTERBOT_ARCHITECTURE",
+                "parameter_count_target_currently_registered": 54342144,
+                "training_execution_allowed": False,
+            },
+            {
+                "summary": {
+                    "trained_weight_artifacts": 0,
+                    "production_ready_divisions": 0,
+                },
+                "global_gates": [{"passed": False}, {"passed": False}],
+            },
+        )
+        self.assertEqual(summary["total_independent_targets"], 2)
+        self.assertEqual(summary["masterbot_parameter_targets"], {"54342144": 1})
+        self.assertEqual(summary["domain_parameter_targets"], {"45038208": 1})
+        self.assertEqual(summary["planned_artifact_roots_not_created"], 2)
+        self.assertEqual(summary["trained_weight_artifacts"], 0)
+        self.assertFalse(summary["training_execution_allowed"])
+        self.assertFalse(summary["architecture_registry_conflict"])
 
     def test_success_still_requires_review(self):
         state, _ = check_state(
