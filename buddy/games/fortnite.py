@@ -6,7 +6,11 @@ source; it deliberately does not guess an endpoint or scrape player accounts.
 """
 
 import math
+import re
 from typing import Any
+
+_ISLAND_CODE = re.compile(r"^\d{4}-\d{4}-\d{4}$")
+_ALLOWED_FIELDS = frozenset({"island_code", "period", "metrics"})
 
 
 class FortniteIslandMetricsAdapter:
@@ -32,18 +36,26 @@ class FortniteIslandMetricsAdapter:
             "retention_d7",
         }
     )
+    _periods = frozenset({"10m", "1h", "24h", "7d"})
 
     def validate_observation(self, payload: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(payload, dict):
             raise TypeError("Fortnite metrics payload must be an object")
+        unknown_top_level = set(payload) - _ALLOWED_FIELDS
+        if unknown_top_level:
+            raise ValueError(
+                f"unsupported Fortnite observation fields: {sorted(map(str, unknown_top_level))}"
+            )
         island_code = payload.get("island_code")
         if island_code is not None and (
-            not isinstance(island_code, str) or len(island_code) > 64
+            not isinstance(island_code, str) or not _ISLAND_CODE.fullmatch(island_code)
         ):
-            raise ValueError("island_code must be a string of at most 64 characters")
+            raise ValueError("island_code must use the 0000-0000-0000 format")
         metrics = payload.get("metrics")
         if not isinstance(metrics, dict):
             raise TypeError("metrics must be an object")
+        if any(not isinstance(name, str) for name in metrics):
+            raise ValueError("metric names must be strings")
         unknown = set(metrics) - self._numeric_fields
         if unknown:
             raise ValueError(f"unsupported Fortnite metric fields: {sorted(unknown)}")
@@ -58,7 +70,9 @@ class FortniteIslandMetricsAdapter:
                 raise ValueError(f"{name} must be a non-negative number")
             clean[name] = value
         period = payload.get("period")
-        if period is not None and period not in {"10m", "1h", "24h", "7d"}:
+        if period is not None and (
+            not isinstance(period, str) or period not in self._periods
+        ):
             raise ValueError("period must be one of 10m, 1h, 24h, or 7d")
         return {
             "game_id": self.game_id,
