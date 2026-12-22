@@ -20,7 +20,8 @@
     "buddy/bootcamp/live_learning_bridge_test.py",
     "tests/test_canonical_120_division_catalog.py",
     "tests/test_native_local_scratch_trainer.py",
-    "tests/test_120_target_training_recipes.py"
+    "tests/test_120_target_training_recipes.py",
+    "tests/test_re_inspect.py"
   ],
   "high_risk_path_keywords": [
     "stripe",
@@ -1037,6 +1038,22 @@
         "tests/test_120_target_training_recipes.py"
       ],
       "reason": "Native scratch execution must accept only the validated full-weight 45M recipe contract and division-owned tokenizer without shared trainable weights."
+    },
+    {
+      "sources": [
+        "reverse_engineer/spec_builder/builder.py"
+      ],
+      "tests": [
+        "tests/test_reverse_engineer.py"
+      ]
+    },
+    {
+      "sources": [
+        "scripts/re_inspect.py"
+      ],
+      "tests": [
+        "tests/test_re_inspect.py"
+      ]
     }
   ],
   "evidence_rules": {
