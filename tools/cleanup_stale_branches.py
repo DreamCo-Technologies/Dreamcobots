@@ -168,6 +168,7 @@ def main():
                 not git_row
                 or git_row.get("status") != "ALREADY_INTEGRATED_OLD_REF"
                 or git_row.get("ahead_by") != 0
+                or git_row.get("behind_by") != item.get("behind_by")
                 or git_row.get("head_sha") != item.get("head_sha")
                 or git_row.get("main_sha") != audit.get("default_branch_sha")
                 or git_row.get("has_open_pr") is not False
