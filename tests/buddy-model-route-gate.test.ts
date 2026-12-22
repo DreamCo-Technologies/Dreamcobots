@@ -225,7 +225,8 @@ test("premium selection still requires per-request approval through the gated ro
   assert.equal(unapproved.headers.get("x-buddy-model-plan-status"), "paid_approval_required");
   const paid = unapproved.json.candidates.filter((candidate: any) => ["paid", "freemium"].includes(candidate.tier));
   assert.ok(paid.length > 0);
-  assert.ok(paid.every((candidate: any) => candidate.readiness === "paid_approval_required"));
+  assert.ok(paid.every((candidate: any) => candidate.costEvidenceStatus === "per_request_paid_approval_required"));
+  assert.ok(paid.every((candidate: any) => candidate.qualityGateStatus === "signed_benchmark_evidence_required"));
   assert.equal(unapproved.json.automaticPaidUpgrade, false);
   assert.equal(unapproved.json.providerCallExecuted, false);
 
