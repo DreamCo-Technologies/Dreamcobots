@@ -1,6 +1,10 @@
 import unittest
 
-from scripts.dreamco_recovery_metrics import check_state, summarize_model_evidence
+from scripts.dreamco_recovery_metrics import (
+    check_state,
+    summarize_business_evidence,
+    summarize_model_evidence,
+)
 
 
 class FakeGitHub:
@@ -134,6 +138,29 @@ class RecoveryCheckStateTests(unittest.TestCase):
         self.assertEqual(summary["runtime_verified_connections"], 0)
         self.assertEqual(summary["sandbox_verified_connections"], 0)
         self.assertFalse(summary["architecture_registry_conflict"])
+
+    def test_business_and_revenue_catalogs_are_not_live_revenue(self):
+        summary = summarize_business_evidence(
+            {
+                "summary": {
+                    "profiles_routed": 1051,
+                    "referenced_resource_hosts": 1188,
+                    "verified_live_resource_hosts": 0,
+                    "model_benchmark_targets": 500,
+                    "production_ready_divisions": 0,
+                }
+            },
+            {
+                "bots": [
+                    {"state": "tests_in_progress", "live_checkout_allowed": False},
+                    {"state": "tests_in_progress", "live_checkout_allowed": False},
+                ]
+            },
+        )
+        self.assertEqual(summary["revenue_readiness_bot_count"], 2)
+        self.assertEqual(summary["live_enabled_revenue_bots"], 0)
+        self.assertEqual(summary["verified_live_resource_hosts"], 0)
+        self.assertIsNone(summary["event_runtime_evidence_records"])
 
     def test_success_still_requires_review(self):
         state, _ = check_state(
