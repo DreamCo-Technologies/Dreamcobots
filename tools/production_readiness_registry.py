@@ -12,6 +12,7 @@ import json
 import os
 import re
 import subprocess
+import stat as stat_module
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Iterable
@@ -83,16 +84,33 @@ def tracked_paths(root: Path) -> list[str]:
     return sorted(x for x in output.split("\0") if x)
 
 
-def inspect_signals(root: Path, relpath: str) -> list[dict]:
+def inspect_signals(root: Path, relpath: str) -> tuple[list[dict], str]:
+    root = root.resolve()
     path = root / relpath
     if path.suffix.lower() not in TEXT_SUFFIXES:
-        return []
+        return [], "NOT_TEXT"
     try:
-        if path.stat().st_size > MAX_TEXT_BYTES:
-            return []
-        text = path.read_text(encoding="utf-8", errors="replace")
-    except (OSError, UnicodeError):
-        return []
+        if path.is_symlink():
+            return [], "SKIPPED_SYMLINK"
+        resolved = path.resolve(strict=True)
+        if resolved != root and root not in resolved.parents:
+            return [], "SKIPPED_OUTSIDE_ROOT"
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+        descriptor = os.open(path, flags)
+        with os.fdopen(descriptor, "rb") as handle:
+            metadata = os.fstat(handle.fileno())
+            if not stat_module.S_ISREG(metadata.st_mode):
+                return [], "SKIPPED_NON_REGULAR_FILE"
+            if metadata.st_size > MAX_TEXT_BYTES:
+                return [], "SKIPPED_TOO_LARGE"
+            raw = handle.read(MAX_TEXT_BYTES + 1)
+            if len(raw) > MAX_TEXT_BYTES:
+                return [], "SKIPPED_TOO_LARGE"
+            text = raw.decode("utf-8", errors="replace")
+    except FileNotFoundError:
+        return [], "SKIPPED_MISSING"
+    except OSError:
+        return [], "SKIPPED_READ_ERROR"
     found = []
     for line_no, line in enumerate(text.splitlines(), 1):
         for signal, pattern in SIGNAL_PATTERNS.items():
@@ -104,7 +122,7 @@ def inspect_signals(root: Path, relpath: str) -> list[dict]:
                     "review_required": True,
                     "classification": "HEURISTIC_ONLY",
                 })
-    return found
+    return found, "SCANNED"
 
 
 def build_inventory(root: Path, paths: Iterable[str], source_sha: str, branch: str) -> tuple[list[dict], list[dict]]:
@@ -123,8 +141,10 @@ def build_inventory(root: Path, paths: Iterable[str], source_sha: str, branch: s
             "review_required": True,
             "note": "Tracked-file presence is not proof of implementation completeness or runtime behavior.",
         }
+        file_signals, scan_status = inspect_signals(root, relpath)
+        record["heuristic_scan_status"] = scan_status
         records.append(record)
-        signals.extend(inspect_signals(root, relpath))
+        signals.extend(file_signals)
     return records, signals
 
 
