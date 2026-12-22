@@ -4,6 +4,12 @@ from __future__ import annotations
 import argparse, datetime as dt, json, os, pathlib, re, urllib.error, urllib.parse, urllib.request
 
 API="https://api.github.com"
+VALID_TERMINAL_STATUSES = {
+    "UP_TO_DATE",
+    "BEHIND_ONLY_NO_UNIQUE_COMMITS",
+    "AHEAD_OF_MAIN",
+    "DIVERGED_WITH_UNIQUE_WORK",
+}
 
 class GitHubRateLimitError(RuntimeError):
     """Raised when GitHub asks the audit to stop and retry after its quota resets."""
@@ -74,7 +80,7 @@ def initial_state(repo, base_sha, branches, default_branch="main"):
 def run_batch(repo, token, state, batch_size, api=API):
     owner,name=repo.split("/",1); base=f"{api}/repos/{owner}/{name}"
     names=state["branch_names"]; results=state["results"]
-    pending=[n for n in names if results.get(n,{}).get("status") in (None,"RETRY_REQUIRED")]
+    pending=[n for n in names if results.get(n,{}).get("status") not in VALID_TERMINAL_STATUSES]
     batch=pending[:batch_size]; attempted=0
     state.pop("rate_limit_pause",None)
     for branch in batch:
@@ -116,8 +122,8 @@ def run_batch(repo, token, state, batch_size, api=API):
         attempted+=1
         state["cursor"]=len([x for x in names if x in results])
         state["updated_at"]=dt.datetime.now(dt.timezone.utc).isoformat()
-    state["completed_full_cycle"]=(state.get("inventory_complete") is True and len(results)==len(names) and all(x.get("status")!="RETRY_REQUIRED" for x in results.values()))
-    state["pending_count"]=sum(1 for n in names if results.get(n,{}).get("status") in (None,"RETRY_REQUIRED"))
+    state["completed_full_cycle"]=(state.get("inventory_complete") is True and len(results)==len(names) and all(results.get(name,{}).get("status") in VALID_TERMINAL_STATUSES for name in names))
+    state["pending_count"]=sum(1 for n in names if results.get(n,{}).get("status") not in VALID_TERMINAL_STATUSES)
     state["processed_this_run"]=attempted
     return state
 
