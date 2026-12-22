@@ -1,0 +1,133 @@
+name: Buddy Branch Recovery Inventory
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - tools/buddy_branch_recovery.py
+      - tools/buddy_branch_recovery_executor.py
+      - tests/test_buddy_branch_recovery*.py
+      - docs/BUDDY_BRANCH_RECOVERY_SYSTEM.md
+      - .github/workflows/buddy-branch-recovery-inventory.yml
+      - .github/workflows/buddy-isolated-branch-recovery.yml
+  workflow_dispatch:
+    inputs:
+      max_branches:
+        description: "Maximum branch count safety limit (1-10000)"
+        required: false
+        default: "10000"
+        type: string
+  schedule:
+    - cron: "41 10 * * *"
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: buddy-branch-recovery-inventory-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  inventory:
+    if: github.repository == 'DreamCo-Technologies/Dreamcobots'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out event revision with full Git history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          filter: blob:none
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Verify branch recovery logic
+        run: |
+          python -m compileall -q tools/buddy_branch_recovery.py
+          python -m unittest tests.test_buddy_branch_recovery tests.test_buddy_branch_recovery_executor tests.test_buddy_branch_recovery_ledger -v
+      - name: Snapshot open PR heads for branch mapping
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" \
+            --paginate --jq '.[] | {number,title,headRefName:.head.ref,headRefOid:.head.sha,baseRefName:.base.ref,baseRefOid:.base.sha,isDraft:.draft,url:.html_url}' \
+            | jq -s '.' > artifacts/open_prs.json
+      - name: Inventory all remote branches against exact main SHA
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          MAX_BRANCHES: ${{ inputs.max_branches || '10000' }}
+        run: |
+          set -euo pipefail
+          python tools/buddy_branch_recovery.py --max-branches "$MAX_BRANCHES" --open-prs-json artifacts/open_prs.json --workers 8 --output-dir artifacts
+      - name: Upload branch inventory evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: buddy-branch-recovery-${{ github.run_id }}
+          path: |
+            artifacts/buddy_branch_recovery.json
+            artifacts/buddy_branch_recovery.md
+            artifacts/open_prs.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  persist-ledger:
+    name: Persist durable branch recovery history
+    needs: inventory
+    if: github.repository == 'DreamCo-Technologies/Dreamcobots' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Download inventory snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --name "buddy-branch-recovery-$GITHUB_RUN_ID" --dir artifacts
+      - name: Build durable ledger files
+        run: |
+          set -euo pipefail
+          python tools/buddy_branch_recovery_ledger.py \
+            --snapshot artifacts/buddy_branch_recovery.json \
+            --ledger-dir /tmp/buddy-branch-ledger --run-id "$GITHUB_RUN_ID"
+      - name: Update dedicated ledger branch
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code origin refs/heads/buddy/branch-recovery-ledger >/dev/null 2>&1; then
+            git fetch origin refs/heads/buddy/branch-recovery-ledger:refs/remotes/origin/buddy/branch-recovery-ledger
+            git switch --create buddy/branch-recovery-ledger --track origin/buddy/branch-recovery-ledger
+          else
+            git switch --orphan buddy/branch-recovery-ledger
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+          mkdir -p ledger
+          cp -R /tmp/buddy-branch-ledger/. ledger/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ledger
+          if git diff --cached --quiet; then
+            echo "Branch recovery ledger already contains this snapshot."
+            exit 0
+          fi
+          git commit -m "chore(buddy): record branch recovery inventory $GITHUB_RUN_ID"
+          git push origin HEAD:refs/heads/buddy/branch-recovery-ledger

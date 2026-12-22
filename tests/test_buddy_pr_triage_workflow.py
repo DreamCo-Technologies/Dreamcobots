@@ -16,6 +16,19 @@ EXPECTED_WORKFLOWS = (
     "Release Supply Chain Evidence",
     "DreamCo PR Quality Gate",
     "Fleet runtime truth",
+    "DreamCo PR Review and MR Issue Gate",
+    "Full System Certification",
+    "DreamCo Production Closure Audit",
+    "Buddy Unified Autonomy Runtime",
+    "Buddy Continuous Learning Runner and Four-Stream Evidence Check",
+    "DreamCo 55-Division Curriculum",
+    "Autonomous Revenue Bootcamp Offline Contract",
+    "Buddy Bootcamp Curriculum",
+    "DREAM-AI-401 Course Validation",
+    "Google and freeCodeCamp Bootcamp Readiness",
+    "DreamCo Auto-Ingest PR Validation",
+    "DreamCo Fast Track Knowledge Index",
+    "Buddy Continuous Study Policy",
 )
 
 
@@ -44,8 +57,11 @@ def test_triage_workflow_uses_unique_latest_head_concurrency():
 def test_triage_workflow_is_read_only_and_checks_out_trusted_main():
     source = WORKFLOW.read_text(encoding="utf-8")
     for permission in (
-        "contents: read", "pull-requests: read", "checks: read",
-        "statuses: read", "actions: read",
+        "contents: read",
+        "pull-requests: read",
+        "checks: read",
+        "statuses: read",
+        "actions: read",
     ):
         assert permission in source
     assert "contents: write" not in source
