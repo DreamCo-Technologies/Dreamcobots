@@ -4,12 +4,14 @@ on:
   pull_request:
     paths:
       - "tools/production_readiness_registry.py"
+      - "tools/production_readiness_ledger.py"
       - "tools/github_recovery_inventory.py"
       - "tools/github_api_safety.py"
       - "tools/recovery_queue.py"
       - "tools/branch_audit.py"
       - "tools/cleanup_stale_branches.py"
       - "tests/test_production_readiness_registry.py"
+      - "tests/test_production_readiness_ledger.py"
       - "tests/test_github_recovery_inventory.py"
       - "tests/test_github_api_safety.py"
       - "tests/test_recovery_queue.py"
@@ -53,6 +55,7 @@ jobs:
       - name: Validate registry and GitHub collector tests
         run: |
           python -m unittest discover -s tests -p 'test_production_readiness_registry.py'
+          python -m unittest discover -s tests -p 'test_production_readiness_ledger.py'
           python -m unittest discover -s tests -p 'test_github_recovery_inventory.py'
           python -m unittest discover -s tests -p 'test_github_api_safety.py'
           python -m unittest discover -s tests -p 'test_recovery_queue.py'
@@ -146,6 +149,70 @@ jobs:
           python tools/github_recovery_inventory.py --since-days 90 --output artifacts/production-readiness/github-recovery-inventory.json
       - name: Build prioritized repair queue
         run: python tools/recovery_queue.py --input artifacts/production-readiness/github-recovery-inventory.json --output-dir artifacts/production-readiness
+
+  persist-ledger:
+    name: Persist durable production-readiness history
+    needs: registry
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: production-readiness-ledger-${{ github.repository }}
+      cancel-in-progress: false
+    steps:
+      - name: Check out trusted main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Download this run's readiness evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/production-readiness-artifacts
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --name "production-readiness-registry-$GITHUB_SHA" \
+            --dir /tmp/production-readiness-artifacts
+      - name: Build verified history entry
+        env:
+          REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          python tools/production_readiness_ledger.py \
+            --artifact-dir /tmp/production-readiness-artifacts \
+            --ledger-dir /tmp/production-readiness-ledger \
+            --repository "$REPOSITORY" \
+            --run-id "$RUN_ID" \
+            --run-url "$RUN_URL"
+      - name: Update dedicated ledger branch
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code origin refs/heads/buddy/production-readiness-ledger >/dev/null 2>&1; then
+            git fetch origin refs/heads/buddy/production-readiness-ledger
+            git switch --force-create buddy/production-readiness-ledger FETCH_HEAD
+          else
+            git switch --orphan buddy/production-readiness-ledger
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+          mkdir -p ledger
+          cp -R /tmp/production-readiness-ledger/. ledger/
+          git add ledger
+          if git diff --cached --quiet; then
+            echo "Readiness ledger already contains this run."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(ledger): record readiness scan $GITHUB_RUN_ID"
+          git push origin HEAD:refs/heads/buddy/production-readiness-ledger
+
       - name: Upload machine-readable evidence
         uses: actions/upload-artifact@v4
         with:
