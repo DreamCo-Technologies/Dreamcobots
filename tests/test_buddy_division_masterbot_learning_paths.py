@@ -188,7 +188,8 @@ class DivisionMasterbotLearningPathTests(unittest.TestCase):
         all_targets = masterbots + domains
         self.assertTrue(all(row["shared_trainable_weights"] is False for row in all_targets))
         self.assertTrue(all(row["adapter_only_qualifies"] is False for row in all_targets))
-        self.assertTrue(all(row["parameter_count_target"] == 45038208 for row in all_targets))
+        self.assertTrue(all(row["parameter_count_target"] == 54342144 for row in masterbots))
+        self.assertTrue(all(row["parameter_count_target"] == 45038208 for row in domains))
         self.assertTrue(all(row["parameter_count_tolerance"] == 0 for row in all_targets))
         self.assertTrue(all(row["independent_initialization"] is True for row in all_targets))
         self.assertTrue(all(row["training_scope"] == "all_model_parameters_full_weight" for row in all_targets))
