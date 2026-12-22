@@ -421,3 +421,19 @@ The Actions page does not directly execute arbitrary workflow names. It links to
 This supports browser access from an authorized phone, tablet, or PC. The in-app Buddy chat is not yet directly wired to this router, and Xbox remains a companion display/client rather than a GitHub Actions runner. Keep that distinction explicit.
 
 Do not merge broad PR #20135 as a whole. Reconcile its remaining unique non-game changes separately; do not duplicate the current-main CI repairs from #20133 or the knowledge-base metadata repair from #20121.
+
+
+## Governed correctness benchmark failure — evidence and test repairs
+
+The Full System Certification run `51009537699` (head `a58492849ccac75e55a8cce14c7bf6d358c49e27`) produced a downloadable artifact. It reports speed **8/8**, accuracy **3/4**, with the only failing accuracy suite `governed_correctness` (`npm run test:governed`, exit 1). The artifact contains 11 bounded failure identifiers; no raw command output or credentials were persisted.
+
+The failures exposed stale test contracts and mixed gate assertions:
+
+- Safe Markdown test searched for `document.createTextNode` only inside `renderSafeMarkdown`, while the implementation correctly creates text nodes in the separate `highlightBuddyCode` helper. The test now inspects that helper and the renderer call boundary.
+- Interface-studio test searched for literal `data-buddy-*` attributes in the script, while the implementation uses `document.body.dataset.buddyShell/persona/io`, which creates the corresponding DOM attributes. The test now asserts the actual dataset assignments.
+- Model-routing tests conflated independent quality, cost, and per-request approval gates. They now assert the corresponding `qualityGateStatus` and `costEvidenceStatus` independently, and isolate approval cases with a positive cost ceiling and `minimumQuality: 0`. No quality floor, budget requirement, approval requirement, or provider-call guard was removed.
+- The local task workspace initializes tasks as `queued` and then `planned`; it does not claim `ready_for_review` before work is done. The test now checks those truthful states and describes the workspace as local.
+- The setup test now expects `Task packet prepared`, not the stale phrase `Direct task started`; the implementation explicitly says repository code/external actions have not executed.
+- The SSE test's stale provider-error text was replaced with the structured `local_model_stream_failed` code, and the 90-second timeout assertion remains at the adapter boundary.
+
+These changes are test-contract corrections, not benchmark threshold changes. PR #20133 contains the updates; its latest exact head at this note is `8f2cb0b0bb2080271ca4463daee91e40b0227a9e`. A fresh full certification result on that exact head has not yet been observed, so governed correctness remains **retest pending**, not passed.
