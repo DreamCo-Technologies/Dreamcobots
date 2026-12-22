@@ -19,6 +19,10 @@ class GitHubRateLimitError(RuntimeError):
         self.reset_at = reset_at
 
 def request(url, token):
+    expected = urllib.parse.urlsplit(API)
+    target = urllib.parse.urlsplit(url)
+    if target.scheme != "https" or target.netloc != expected.netloc:
+        raise RuntimeError("Refusing to send GitHub token to a different or non-HTTPS API origin")
     req=urllib.request.Request(url, headers={"Accept":"application/vnd.github+json","Authorization":f"Bearer {token}","X-GitHub-Api-Version":"2022-11-28","User-Agent":"DreamCo-Branch-Audit"})
     try:
         with urllib.request.urlopen(req, timeout=45) as r:
