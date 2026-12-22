@@ -140,7 +140,7 @@ class PolicyGate:
 
     @staticmethod
     def similarity_audit(source, generated, max_jaccard=0.25):
-        tokens = lambda value: set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*|\\d+", value))
+        tokens = lambda value: set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*|\d+", value))
         source_tokens = tokens(source)
         generated_tokens = tokens(generated)
         score = len(source_tokens & generated_tokens) / max(
