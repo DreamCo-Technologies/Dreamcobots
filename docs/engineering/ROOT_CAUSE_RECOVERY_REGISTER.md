@@ -349,3 +349,17 @@ PR #20114 now rewrites several clearly synthetic test fixtures so the source tre
 
 
 **Final PR #20114 head refresh:** `caf84426debd063842b1a1b943fcbdc86a84a828` preserves the executable bit on the rate-limit-aware PR triage CLI after the API retry implementation. The latest exact-head workflow result has not yet been returned.
+
+
+## CI queue and exact-head polling
+
+At the latest polling pass, the four active recovery/product PRs had these GitHub Actions counts on their exact current heads:
+
+| PR | Checks | Completed | Queued | Running/pending |
+|---|---:|---:|---:|---:|
+| #20132 root-cause register | 20 | 2 | 1 | 17 |
+| #20133 current-main CI repairs | 32 | 3 | 27 | 2 |
+| #20134 MasterBot architecture decision | 31 | 0 | 22 | 9 |
+| #20135 game companion foundation | 37 | 2 | 6 | 29 |
+
+These counts are a point-in-time snapshot, not a final conclusion that runner capacity is exhausted. Avoid creating additional broad PRs or repeatedly changing these heads while their checks are queued. Continue polling the existing exact-head runs; if queued jobs remain stalled, inspect repository Actions capacity/concurrency before dispatching more work. No check is considered passed while queued, pending, cancelled, or absent.
