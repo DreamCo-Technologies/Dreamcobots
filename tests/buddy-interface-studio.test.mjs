@@ -23,7 +23,7 @@ test('the five anchor templates are present in the shared manifest', () => {
   const names = new Set(manifest.interfaces.map((item) => item.name));
   for (const name of [
     'Clean Thread (Classic)',
-    'IDE Co-Pilot (Replit Style)',
+    'IDE Co-Pilot',
     'JARVIS Holographic HUD',
     'FaceTime Video Call',
     'Unified Omnichannel Inbox',
