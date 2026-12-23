@@ -26,7 +26,7 @@ class GitleaksTriageTests(unittest.TestCase):
         config = (root / ".gitleaks.toml").read_text(encoding="utf-8")
         self.assertIn("useDefault = true", config)
         self.assertIn('regexTarget = "secret"', config)
-        self.assertIn(r"^\\[REDACTED\\]$", config)
+        self.assertIn(r"^\[REDACTED\]$", config)
         self.assertNotIn("paths =", config)
 
     def finding(self, **overrides):
