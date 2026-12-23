@@ -537,3 +537,10 @@ The architecture record is a specification, not training evidence. No training r
 ## Game companion contract review — 2026-12-23
 
 The game-adapter protocol's no-effect ellipsis body was replaced with an explicit `NotImplementedError` contract, and the focused game-adapter test is now mapped to the protocol source. PR #20135 remains a staging/integration branch; this review fix does not authorize a merge or establish live Xbox/game integration.
+
+
+## Game companion integration branch repair port — 2026-12-23
+
+PR #20137 received a consolidated repair commit set covering the shared parser/credential policy, RLS role bootstrap, Markdown metadata and audit history, public scan catalog and control-plane registry, formatter verification, triage, benchmark diagnostics, migration discovery, branding, and the local-chat timeout assertion. Its current head is `f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c`. The exact-head workflow set has 41 queued/in-progress checks and no completed successes yet; it is not merge-ready.
+
+The same branch still has non-code evidence blockers: sandbox soak receipts, a genuine independent learning demonstration with weight-mutation and holdout evidence, and live authenticated deployment/device validation. Those cannot be satisfied by synthetic receipts or documentation edits.
