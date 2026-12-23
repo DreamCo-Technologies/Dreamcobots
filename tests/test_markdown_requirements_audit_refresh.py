@@ -66,6 +66,27 @@ class MarkdownRequirementsAuditRefreshTests(unittest.TestCase):
         self.assertEqual(updated["stale_evidence"], evidence)
         self.assertEqual(updated["previous_blob_sha"], "a" * 40)
 
+    def test_restoring_changed_blob_accumulates_existing_stale_evidence(self):
+        earlier = [{"type": "prior_review", "blob_sha": "0" * 40}]
+        latest = [{"type": "full_markdown_read", "blob_sha": "a" * 40}]
+        archived = item("docs/restored.md", "a" * 40, "completed", latest)
+        archived["stale_evidence"] = earlier
+        archived["archived_at_commit"] = "b" * 40
+        archived["archive_reason"] = "temporarily removed"
+        source = manifest([])
+        source["archived_items"] = [archived]
+        result = reconcile(
+            source,
+            {"docs/restored.md": {"blob_sha": "d" * 40, "size_bytes": 30}},
+            "c" * 40,
+            "e" * 40,
+            "2026-12-16",
+        )
+        restored = result["items"][0]
+        self.assertEqual(restored["evidence"], [])
+        self.assertEqual(restored["stale_evidence"], earlier + latest)
+
+
     def test_removed_paths_are_archived_with_prior_evidence(self):
         evidence = [{"type": "full_markdown_read", "blob_sha": "a" * 40}]
         result = reconcile(
