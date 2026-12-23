@@ -51,22 +51,49 @@ def summarize_failures(stdout: str, stderr: str, *, limit: int = 40) -> list[str
 def summarize_failure_diagnostics(
     stdout: str, stderr: str, *, limit: int = 40
 ) -> list[str]:
-    """Persist only safe failure metadata; never copy expected/actual values or response bodies."""
+    """Persist allowlisted failure metadata outside multiline payload blocks only."""
     import re
 
     patterns = (
-        ("failureType", re.compile(r"^\s*failureType:\s*([A-Za-z0-9_]+)", re.IGNORECASE)),
-        ("code", re.compile(r"^\s*code:\s*([A-Z0-9_]+)")),
-        ("location", re.compile(r"^\s*location:\s*([A-Za-z0-9_./:-]+)")),
-        ("exception", re.compile(r"^\s*(AssertionError|TypeError|SyntaxError|ReferenceError|RangeError)\b")),
+        ("failureType", re.compile(r"^\\s*failureType:\\s*([A-Za-z0-9_]+)", re.IGNORECASE)),
+        ("code", re.compile(r"^\\s*code:\\s*([A-Za-z0-9_]+)", re.IGNORECASE)),
+        ("location", re.compile(r"^\\s*location:\\s*([A-Za-z0-9_./:-]+)", re.IGNORECASE)),
+        ("exception", re.compile(r"^\\s*(AssertionError|TypeError|SyntaxError|ReferenceError|RangeError)\\b")),
+    )
+    credential_patterns = (
+        r"\\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9_-]{8,}\\b",
+        r"\\bgh[pousr]_[A-Za-z0-9]{8,}\\b",
+        r"\\bgithub_pat_[A-Za-z0-9_]{12,}\\b",
+        r"\\bAIza[0-9A-Za-z_-]{20,}\\b",
+        r"\\b(?:AKIA|ASIA)[A-Z0-9]{16}\\b",
+        r"\\bxox[baprs]-[A-Za-z0-9-]{10,}\\b",
+        r"(?i)\\b(?:api[_-]?key|password|token|secret)\\s*[:=]\\s*[^,\\s]+",
+        r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----",
     )
     found: list[str] = []
-    for line in f"{stdout}\n{stderr}".splitlines():
+    payload_indent: int | None = None
+    payload_start = re.compile(
+        r"^\\s*(?:actual|expected|error|stack|stdout|stderr|response|diff):\\s*[|>][+-]?\\s*$",
+        re.IGNORECASE,
+    )
+    for line in f"{stdout}\\n{stderr}".splitlines():
+        indent = len(line) - len(line.lstrip())
+        if payload_indent is not None:
+            if not line.strip() or indent > payload_indent:
+                continue
+            payload_indent = None
+        if payload_start.match(line):
+            payload_indent = indent
+            continue
         for label, pattern in patterns:
             match = pattern.match(line)
             if not match:
                 continue
             value = match.group(1).strip()
+            for credential_pattern in credential_patterns:
+                value = re.sub(credential_pattern, "[REDACTED_CREDENTIAL]", value)
+            if not value or len(value) > 240:
+                continue
             item = f"{label}: {value}"
             if item not in found:
                 found.append(item)
@@ -74,7 +101,6 @@ def summarize_failure_diagnostics(
         if len(found) >= limit:
             break
     return found
-
 
 def artifact_diagnostics(result: dict) -> dict:
     """Persist only allowlisted, redacted failure identifiers—not command output."""
