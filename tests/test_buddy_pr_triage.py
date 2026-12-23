@@ -5,6 +5,7 @@ from pathlib import Path
 
 from tools.buddy_pr_triage import (
     build_report,
+    is_rate_limited_http_error,
     classify_pull_request,
     redact_label,
     render_markdown,
@@ -182,6 +183,19 @@ def test_redaction_and_report_truth_boundary():
     assert "failed check is not a diagnosed root cause" in report["truth_boundary"]
     assert "FAILED_CHECKS" in markdown
     assert "token=[REDACTED]" in redact_label("token=" + ("ghp_" + "A" * 36))
+
+
+def test_rate_limit_classifier_handles_primary_secondary_and_429_responses():
+    assert is_rate_limited_http_error(429, {}, "Too many requests")
+    assert is_rate_limited_http_error(
+        403, {"X-RateLimit-Remaining": "10"}, "You have exceeded a secondary rate limit"
+    )
+    assert is_rate_limited_http_error(
+        403, {"X-RateLimit-Remaining": "0"}, "API rate limit exceeded"
+    )
+    assert not is_rate_limited_http_error(
+        403, {"X-RateLimit-Remaining": "10"}, "Resource not accessible by integration"
+    )
 
 
 def test_rate_limit_marks_remaining_prs_incomplete_without_passing_them():
