@@ -27,11 +27,29 @@ class GoogleSearchHardeningTests(unittest.TestCase):
     def test_vertex_search_is_scoped_to_configured_corpus_and_discovery_only(self):
         payload={"results":[{"document":{"id":"doc-1","derivedStructData":{"title":"Expo","link":"https://events.example.org/expo"}}}]}
         with patch("buddy.bootcamp.source_adapters._post_json",return_value=payload) as post:
-            rows=google_vertex_ai_search_discovery("trade shows",project_id="dreamco-prod1",location="us-central1",data_store_id="events-store",access_token="short-lived-token")
+            rows=google_vertex_ai_search_discovery("trade shows",project_id="dreamco-prod1",location="us",data_store_id="events-store",access_token="short-lived-token")
         self.assertEqual(rows[0]["use"],"discovery_only")
         self.assertIn("configured Vertex AI Search corpus",rows[0]["notice"])
         self.assertIn("/dataStores/events-store/",post.call_args.args[0])
+        self.assertTrue(post.call_args.args[0].startswith("https://us-discoveryengine.googleapis.com/"))
         self.assertEqual(post.call_args.kwargs["headers"]["Authorization"],"Bearer short-lived-token")
+    def test_vertex_search_uses_only_documented_global_us_and_eu_hosts(self):
+        payload = {"results": []}
+        expected = {
+            "global": "https://discoveryengine.googleapis.com/",
+            "us": "https://us-discoveryengine.googleapis.com/",
+            "eu": "https://eu-discoveryengine.googleapis.com/",
+        }
+        for location, prefix in expected.items():
+            with self.subTest(location=location), patch(
+                "buddy.bootcamp.source_adapters._post_json", return_value=payload
+            ) as post:
+                google_vertex_ai_search_discovery(
+                    "events", project_id="dreamco-prod1", location=location,
+                    data_store_id="events-store", access_token="token"
+                )
+                self.assertTrue(post.call_args.args[0].startswith(prefix))
+
     def test_vertex_search_rejects_invalid_resource_ids_before_network(self):
         with self.assertRaises(ValueError):
             google_vertex_ai_search_discovery("events",project_id="../bad",location="us-central1",data_store_id="events-store",access_token="token")
