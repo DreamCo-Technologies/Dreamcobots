@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import re
 import unittest
 from pathlib import Path
 
@@ -62,7 +61,7 @@ class BuddyPlatformSchemaMigrationTests(unittest.TestCase):
         self.assertIn('pgTable("alert_rules"', schema)
 
     def test_migration_is_discovered_by_runtime_sql_migration_runner(self):
-        self.assertRegex(MIGRATION.name, r"^\\d+_[a-z0-9_-]+\\.sql$")
+        self.assertRegex(MIGRATION.name, r"^\d+_[a-z0-9_-]+\.sql$")
         runner = (ROOT / "tools/apply-sql-migrations.mjs").read_text(encoding="utf-8")
         package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
         self.assertIn("migrationsDir", runner)
