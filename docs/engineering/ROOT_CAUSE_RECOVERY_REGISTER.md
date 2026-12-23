@@ -532,3 +532,8 @@ The latest exact-head status check found **no successful required-check set yet*
 | Stale model-architecture provenance | Marked 45,038,208 as a historical fixture/domain-model target, preserved 120 independent identities, and asserted the approved 54,342,144 MasterBot target for the 65 MasterBots. | #20134 | Pending exact-head CI |
 
 The architecture record is a specification, not training evidence. No training receipt, nonzero loss/gradient evidence, pre/post weight mutation receipt, private-holdout evaluation, or live fleet verification is inferred from this documentation change.
+
+
+## Game companion contract review — 2026-12-23
+
+The game-adapter protocol's no-effect ellipsis body was replaced with an explicit `NotImplementedError` contract, and the focused game-adapter test is now mapped to the protocol source. PR #20135 remains a staging/integration branch; this review fix does not authorize a merge or establish live Xbox/game integration.
