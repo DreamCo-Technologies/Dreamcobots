@@ -94,6 +94,35 @@ ERROR: test_revocation (tests.test_persona.PersonaTests)
         self.assertNotIn(aws_key, " ".join(diagnostics))
         self.assertNotIn("private response body", " ".join(diagnostics))
 
+    def test_diagnostics_ignore_multiline_payloads_and_redact_every_metadata_field(self) -> None:
+        stripe_token = "sk" + "_live_" + "A" * 16
+        aws_key = "A" + "K" + "I" + "A" + "B" * 16
+        output = "\\n".join(
+            [
+                f"  failureType: {stripe_token}",
+                f"  code: {aws_key}",
+                "  location: tests/safe.test.ts:12:3",
+                "  actual: |-",
+                "    location: private-token-value",
+                "    failureType: private-response",
+                "  expected: >-",
+                "    code: ERR_SECRET_PRIVATE_VALUE",
+            ]
+        )
+        diagnostics = summarize_failure_diagnostics(output, "")
+        self.assertEqual(
+            diagnostics,
+            [
+                "failureType: [REDACTED_CREDENTIAL]",
+                "code: [REDACTED_CREDENTIAL]",
+                "location: tests/safe.test.ts:12:3",
+            ],
+        )
+        self.assertNotIn(stripe_token, " ".join(diagnostics))
+        self.assertNotIn(aws_key, " ".join(diagnostics))
+        self.assertNotIn("private-token-value", " ".join(diagnostics))
+        self.assertNotIn("ERR_SECRET_PRIVATE_VALUE", " ".join(diagnostics))
+
     def test_artifact_diagnostics_never_persist_raw_command_output(self) -> None:
         diagnostics = artifact_diagnostics({
             "stdout_tail": "private response body",
