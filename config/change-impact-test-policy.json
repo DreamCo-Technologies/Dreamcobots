@@ -1112,6 +1112,15 @@
         "tests/test_buddy_ui_branding.py"
       ],
       "reason": "The interface manifest is a Buddy-owned product surface and must not ship competitor branding in its default IDE co-pilot name or description."
+    },
+    {
+      "sources": [
+        ".github/workflows/dreamco-safe-formatter.yml"
+      ],
+      "tests": [
+        "tests/test_dreamco_safe_formatter_workflow.py"
+      ],
+      "reason": "Formatter pushes must trigger a separate exact-head formatting verification run."
     }
   ],
   "evidence_rules": {
