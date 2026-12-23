@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.engineering_recovery_findings.v1",
-  "snapshot_date": "2026-12-22",
+  "snapshot_date": "2026-12-23",
   "repository": "DreamCo-Technologies/Dreamcobots",
   "baseline_commit": "2e9af65074a015dcd3c126606437e98aff269dd1",
   "source_precedence": [
@@ -404,6 +404,425 @@
       "blockers": [
         "Do not merge #20133 or #20135 wholesale.",
         "Reconcile every remaining unique file before closing or superseding staging PRs."
+      ]
+    },
+    {
+      "id": "CI-001",
+      "severity": "P1",
+      "category": "test_execution",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Portfolio-repair intake test module now runs under pytest instead of unittest, preventing a zero-tests success.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/baseline-gate-repair-integration-20261222",
+          "head_sha": "04adee7aad2ba29bb627366574697291cead8d9e",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20125
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "CI-002",
+      "severity": "P1",
+      "category": "audit_reporting",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "PR audit comment and remediation-issue synchronization now fails closed instead of succeeding with stale reporting.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/baseline-gate-repair-integration-20261222",
+          "head_sha": "04adee7aad2ba29bb627366574697291cead8d9e",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20125
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "CHAT-001",
+      "severity": "P2",
+      "category": "chat_timeout_contract",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Local chat timeout regression assertions now inspect the shared resolver where the 90-second bound is configured.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/baseline-gate-repair-integration-20261222",
+          "head_sha": "04adee7aad2ba29bb627366574697291cead8d9e",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20125
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "SEC-003",
+      "severity": "P1",
+      "category": "secret_redaction",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "AWS secret assignment redaction preserves the assignment name and quotes so sanitized Python remains parseable; AST regression coverage added.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/baseline-gate-repair-integration-20261222",
+          "head_sha": "04adee7aad2ba29bb627366574697291cead8d9e",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20125
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "SEC-004",
+      "severity": "P1",
+      "category": "approval_environment",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Complaint-repair workflow regression test now asserts that approved manual dispatch selects the dedicated approval environment.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/baseline-gate-repair-integration-20261222",
+          "head_sha": "04adee7aad2ba29bb627366574697291cead8d9e",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20125
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "TRIAGE-001",
+      "severity": "P2",
+      "category": "github_rate_limits",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "PR triage recognizes HTTP 429 and GitHub secondary-rate-limit 403 responses while keeping ordinary permission denials separate.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/baseline-gate-repair-integration-20261222",
+          "head_sha": "04adee7aad2ba29bb627366574697291cead8d9e",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20125
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "TRIAGE-002",
+      "severity": "P2",
+      "category": "inspection_accounting",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "PR triage separates attempted inspections from incomplete placeholder rows so rate-limited PRs are not counted as inspected.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/baseline-gate-repair-integration-20261222",
+          "head_sha": "04adee7aad2ba29bb627366574697291cead8d9e",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20125
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "DOC-003",
+      "severity": "P1",
+      "category": "markdown_audit_history",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Markdown audit removal tests now assert archival, and restored changed blobs accumulate prior stale evidence rather than overwriting history.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/baseline-gate-repair-integration-20261222",
+          "head_sha": "04adee7aad2ba29bb627366574697291cead8d9e",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20125
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "SCAN-002",
+      "severity": "P2",
+      "category": "engineering_scan_public_output",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Engineering scan catalog generation now writes the public JSON output as well as the private snapshot and report.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/baseline-gate-repair-integration-20261222",
+          "head_sha": "04adee7aad2ba29bb627366574697291cead8d9e",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20125
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "BENCH-002",
+      "severity": "P1",
+      "category": "benchmark_diagnostic_redaction",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Benchmark diagnostics ignore multiline assertion payload blocks and redact credentials in every retained metadata field.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/baseline-gate-repair-integration-20261222",
+          "head_sha": "04adee7aad2ba29bb627366574697291cead8d9e",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20125
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "FMT-001",
+      "severity": "P1",
+      "category": "formatter_exact_head",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Formatter commits dispatch a separate exact-head verification workflow against the updated PR branch; no unverified formatter head is treated as green.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/baseline-gate-repair-integration-20261222",
+          "head_sha": "04adee7aad2ba29bb627366574697291cead8d9e",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20125,
+        20114
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "BRAND-002",
+      "severity": "P2",
+      "category": "buddy_branding_regression",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Interface-studio anchor test now expects the Buddy-owned IDE Co-Pilot name instead of the removed competitor-style label.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/baseline-gate-repair-integration-20261222",
+          "head_sha": "04adee7aad2ba29bb627366574697291cead8d9e",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20125
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "OPP-001",
+      "severity": "P1",
+      "category": "opportunity_catalog_identity",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "OpportunityCatalog normalizes Opportunity objects before dedupe lookup and derives a stable object-specific dedupe key when none is supplied.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feat/buddy-universal-opportunity-network-google-hardening",
+          "head_sha": "12d85e6a47c8667b2950622768075366be72a62d",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20114
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "OPP-002",
+      "severity": "P1",
+      "category": "opportunity_recurrence_identity",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "iCalendar occurrence identity includes UID and RECURRENCE-ID, preserving recurring siblings across repeated imports.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feat/buddy-universal-opportunity-network-google-hardening",
+          "head_sha": "12d85e6a47c8667b2950622768075366be72a62d",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20114
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "OPP-003",
+      "severity": "P1",
+      "category": "opportunity_source_namespace",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "JSON and iCalendar identifiers are namespaced by feed source and format while preserving provider IDs separately.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feat/buddy-universal-opportunity-network-google-hardening",
+          "head_sha": "12d85e6a47c8667b2950622768075366be72a62d",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20114
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "OPP-004",
+      "severity": "P1",
+      "category": "opportunity_fallback_identity",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Feed fallback identity uses record URL and occurrence metadata so same-named records with different dates persist independently.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feat/buddy-universal-opportunity-network-google-hardening",
+          "head_sha": "12d85e6a47c8667b2950622768075366be72a62d",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20114
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "GCP-001",
+      "severity": "P1",
+      "category": "vertex_regional_endpoint",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Vertex AI Search accepts documented global/us/eu locations only and selects the matching Discovery Engine regional host.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feat/buddy-universal-opportunity-network-google-hardening",
+          "head_sha": "12d85e6a47c8667b2950622768075366be72a62d",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20114
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "SEC-005",
+      "severity": "P1",
+      "category": "authenticated_redirect_boundary",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Authenticated Vertex metadata requests reject redirects to prevent bearer credentials being forwarded to an unintended endpoint.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feat/buddy-universal-opportunity-network-google-hardening",
+          "head_sha": "12d85e6a47c8667b2950622768075366be72a62d",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20114
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "TEST-001",
+      "severity": "P2",
+      "category": "ambient_credential_isolation",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Missing-Google-credential tests clear ambient environment variables before asserting that configuration is absent.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feat/buddy-universal-opportunity-network-google-hardening",
+          "head_sha": "12d85e6a47c8667b2950622768075366be72a62d",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20114
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
       ]
     }
   ]
