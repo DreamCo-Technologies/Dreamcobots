@@ -1110,6 +1110,28 @@
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
       ]
+    },
+    {
+      "id": "GAME-002",
+      "severity": "P2",
+      "category": "game_adapter_protocol",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "GameAdapter.validate_observation now raises NotImplementedError explicitly in the Protocol contract rather than using a no-effect ellipsis statement; the game-adapter test is mapped to the contract file.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feat/buddy-universal-game-companion-20261222",
+          "head_sha": "4650081ebcf68a6d63107667789ff0050381579d",
+          "verification_state": "pending",
+          "commit_scope": "review comment repair committed; focused test pending"
+        }
+      ],
+      "affected_prs": [
+        20135
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
     }
   ]
 }
