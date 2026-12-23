@@ -522,3 +522,13 @@ The 47 generic API-key detections in the separate secret-scan finding remain **m
 | Opportunity identity | Preserve source-path case and include record kind in stable feed identities. | #20114 | Pending exact-head CI |
 
 The latest exact-head status check found **no successful required-check set yet** across the ten tracked PRs: all have queued/in-progress checks and some skipped/neutral checks. A zero-failure list at this stage does not mean green; every repair remains pending until its exact-head workflow runs complete.
+
+
+## Platform and architecture verification guards — 2026-12-23
+
+| Root cause / risk | Repair recorded | PRs | Evidence state |
+|---|---|---|---|
+| Migration not proven to be discovered at runtime | Added a focused test for the SQL filename contract, migration ledger, and `db:migrate` package command. | #20115, #20134, #20135, #20142 | Pending exact-head CI |
+| Stale model-architecture provenance | Marked 45,038,208 as a historical fixture/domain-model target, preserved 120 independent identities, and asserted the approved 54,342,144 MasterBot target for the 65 MasterBots. | #20134 | Pending exact-head CI |
+
+The architecture record is a specification, not training evidence. No training receipt, nonzero loss/gradient evidence, pre/post weight mutation receipt, private-holdout evaluation, or live fleet verification is inferred from this documentation change.
