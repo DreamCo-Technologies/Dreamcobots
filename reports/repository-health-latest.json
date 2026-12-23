@@ -1,9 +1,9 @@
 {
   "schema": "dreamco.repository_health_audit.v1",
-  "generated_at": "2026-12-22T23:17:09.433859+00:00",
+  "generated_at": "2026-12-23T03:25:19.470161+00:00",
   "repository": "DreamCo-Technologies/Dreamcobots",
   "commit_sha": "2e9af65074a015dcd3c126606437e98aff269dd1",
-  "workflow_run_id": "51195692008",
+  "workflow_run_id": "51237367184",
   "mode": "read_only_static_inventory",
   "counts": {
     "tracked_files": 7870,
@@ -15,9 +15,19 @@
   "pull_requests": {
     "available": true,
     "count": 100,
-    "draft_count": 56,
-    "ready_count": 44,
+    "draft_count": 55,
+    "ready_count": 45,
     "items": [
+      {
+        "number": 20359,
+        "title": "deps: bump es-toolkit from 1.50.0 to 1.54.0 in the npm-security group across 1 directory",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20359",
+        "updated_at": "2026-12-23T02:30:21Z",
+        "head_sha": "8b98e10d5872ed9f3f1df86684cfc4f1bcdd6599",
+        "mergeable": null,
+        "mergeable_state": null
+      },
       {
         "number": 20114,
         "title": "Add Buddy local-first nationwide opportunity catalog and harden Google discovery",
@@ -1005,16 +1015,6 @@
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/17173",
         "updated_at": "2026-11-28T21:32:37Z",
         "head_sha": "ceeb0317bfe141edb07b91988e93fcc8499528d4",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 14668,
-        "title": "fix(ci): Evidence gate runs the existing Buddy OS unittest",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/14668",
-        "updated_at": "2026-11-28T21:32:35Z",
-        "head_sha": "af9cd0fc96a456cdc707f995b25da0ab81bd6df5",
         "mergeable": null,
         "mergeable_state": null
       }
