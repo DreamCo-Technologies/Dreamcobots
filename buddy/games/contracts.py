@@ -60,7 +60,9 @@ class GameAdapter(Protocol):
     display_name: str
     capabilities: frozenset[str]
 
-    def validate_observation(self, payload: dict[str, Any]) -> dict[str, Any]: ...
+    def validate_observation(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Validate and normalize one game observation."""
+        raise NotImplementedError
 
 
 class GameAdapterRegistry:
