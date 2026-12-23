@@ -122,11 +122,11 @@ class NativeProviderTests(unittest.TestCase):
             )
 
     def test_gemini_rejects_path_like_model_ids(self):
-        with patch.dict(os.environ, {"GEMINI_API_KEY": "secret"}, clear=True):
-            with self.assertRaisesRegex(
-                NativeProviderError, "invalid_gemini_model_id"
-            ):
-                gemini_generate_content(
+        with (
+            patch.dict(os.environ, {"GEMINI_API_KEY": "secret"}, clear=True),
+            self.assertRaisesRegex(NativeProviderError, "invalid_gemini_model_id"),
+        ):
+            gemini_generate_content(
                     "gemini-test/../../other",
                     [{"role": "user", "content": "hi"}],
                     allowed_models=["gemini-test/../../other"],
@@ -137,11 +137,13 @@ class NativeProviderTests(unittest.TestCase):
         def opener(req, timeout):
             return Response({"candidates": [{"content": "not-an-object"}]})
 
-        with patch.dict(os.environ, {"GEMINI_API_KEY": "secret"}, clear=True):
-            with self.assertRaisesRegex(
+        with (
+            patch.dict(os.environ, {"GEMINI_API_KEY": "secret"}, clear=True),
+            self.assertRaisesRegex(
                 NativeProviderError, "gemini_response_content_invalid"
-            ):
-                gemini_generate_content(
+            ),
+        ):
+            gemini_generate_content(
                     "gemini-test",
                     [{"role": "user", "content": "hi"}],
                     allowed_models=["gemini-test"],
@@ -165,9 +167,11 @@ class NativeProviderTests(unittest.TestCase):
         def opener(req, timeout):
             return Oversized()
 
-        with patch.dict(os.environ, {"GEMINI_API_KEY": "secret"}, clear=True):
-            with self.assertRaisesRegex(NativeProviderError, "exceeds_2_mib"):
-                gemini_generate_content(
+        with (
+            patch.dict(os.environ, {"GEMINI_API_KEY": "secret"}, clear=True),
+            self.assertRaisesRegex(NativeProviderError, "exceeds_2_mib"),
+        ):
+            gemini_generate_content(
                     "gemini-test",
                     [{"role": "user", "content": "hi"}],
                     allowed_models=["gemini-test"],
