@@ -52,7 +52,7 @@ jobs:
           black --check --diff "${files[@]}"
 
   format-check-dispatched-head:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && inputs.pr_number != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -192,4 +192,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ steps.target.outputs.pr_number }}
-        run: gh workflow run dreamco-safe-formatter.yml --repo "$GITHUB_REPOSITORY" --ref main -f pr_number="$PR_NUMBER"
+          HEAD_REF: ${{ steps.target.outputs.head_ref }}
+        run: gh workflow run dreamco-safe-formatter.yml --repo "$GITHUB_REPOSITORY" --ref "$HEAD_REF" -f pr_number="$PR_NUMBER"
