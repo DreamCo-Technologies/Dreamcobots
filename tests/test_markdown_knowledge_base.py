@@ -9,6 +9,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+from scripts.build_markdown_knowledge_base import build_catalog
+
 ROOT = Path(__file__).resolve().parents[1]
 KNOWLEDGE_BASE = ROOT / "docs" / "knowledge-base"
 CATALOG_PATH = KNOWLEDGE_BASE / "catalog.json"
@@ -106,6 +108,34 @@ class MarkdownKnowledgeBaseTests(unittest.TestCase):
                 self.assertEqual(actual, expected, f"category links do not match catalog for {key}")
 
         self.assertEqual(Counter(linked_paths), Counter({path: 1 for path in (item["path"] for item in self.documents)}))
+
+    def test_new_documents_default_to_unassessed_and_receive_complete_metadata(self) -> None:
+        source_entries = {
+            item["path"]: {
+                "sha": item["source_blob_sha"],
+                "size_bytes": item["size_bytes"],
+            }
+            for item in self.documents
+        }
+        source_entries["REPOSITORY_INVENTORY.md"] = {
+            "sha": "a" * 40,
+            "size_bytes": 123,
+        }
+        catalog = build_catalog(
+            self.catalog,
+            source_entries,
+            source_commit="b" * 40,
+            source_tree_sha="c" * 40,
+            generated_at="2026-12-22T00:00:00+00:00",
+        )
+        added = next(
+            item for item in catalog["documents"]
+            if item["path"] == "REPOSITORY_INVENTORY.md"
+        )
+        self.assertEqual(added["evidence_status"], "not_assessed")
+        self.assertEqual(added["category"], "other-review")
+        self.assertEqual(added["documentation_lifecycle_intent"], "reference")
+        self.assertEqual(added["source_blob_sha"], "a" * 40)
 
     def test_duplicate_groups_match_recorded_git_blob_hashes(self) -> None:
         by_path = {item["path"]: item["source_blob_sha"] for item in self.documents}
