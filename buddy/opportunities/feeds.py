@@ -109,7 +109,7 @@ def parse_json_opportunity_feed(payload: dict[str, Any], *, source_name: str,
     if not isinstance(items,list):
         raise TypeError("JSON feed must contain an items list")
     output=[]
-    for index,item in enumerate(items):
+    for item in items:
         if not isinstance(item,dict):
             continue
         provider_id = str(item.get("id") or item.get("uid") or "").strip()
