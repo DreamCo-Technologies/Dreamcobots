@@ -504,3 +504,21 @@ The following repairs have been committed to focused PR branches. They are **not
 | Buddy branding regression | Update interface-studio anchor expectation to the Buddy-owned IDE Co-Pilot label. | #20125 | `04adee7aad2ba29bb627366574697291cead8d9e` | Pending exact-head CI |
 
 The 47 generic API-key detections in the separate secret-scan finding remain **manual-review-required**. Their redacted artifact does not establish that they are false positives. No credential is cleared or allowlisted based only on placeholder-like length or entropy.
+
+
+## Additional cross-PR root causes — 2026-12-23
+
+| Root cause | Fix now recorded | Affected PRs | Current evidence state |
+|---|---|---|---|
+| Shared Python syntax defect | Escaped the OpenAPI YAML fixture newline on all four affected branches. | #20143, #20146, #20145, #20139 | Pending exact-head CI |
+| RLS role bootstrap | Unconditionally ALTER the existing `buddy_app` role to `NOSUPERUSER` and `NOBYPASSRLS`. | #20138, #20146 | Pending exact-head CI |
+| Parser exception contract | Use `TypeError` for wrong OpenAPI/HAR input types and add malformed-input tests. | #20138, #20146 | Pending exact-head CI |
+| Knowledge-base metadata | Populate all metadata for newly discovered Markdown files and keep evidence status `not_assessed`. | #20143, #20139 | Pending exact-head CI |
+| Markdown audit archive | Archive removed records; restore history and accumulate stale evidence safely. | #20143, #20139 | Pending exact-head CI |
+| Formatter lint | Correct non-executable shebangs, unused mode variables, import formatting, and unordered set iteration. | #20143, #20139, #20145 | Pending exact-head CI |
+| Public control-plane registry | Synchronize the public curated job registry from canonical config. | #20145 | Pending exact-head CI |
+| Scan-catalog fixture | Write an actual newline in generated Python fixture content. | #20146 | Pending exact-head CI |
+| Credential redaction | Add AWS temporary-session-key coverage and syntax-preserving redaction tests. | #20125, #20138 | Pending exact-head CI |
+| Opportunity identity | Preserve source-path case and include record kind in stable feed identities. | #20114 | Pending exact-head CI |
+
+The latest exact-head status check found **no successful required-check set yet** across the ten tracked PRs: all have queued/in-progress checks and some skipped/neutral checks. A zero-failure list at this stage does not mean green; every repair remains pending until its exact-head workflow runs complete.
