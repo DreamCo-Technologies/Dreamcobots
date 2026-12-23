@@ -23,6 +23,7 @@ class RepositoryTestMatrixRlsTests(unittest.TestCase):
         self.assertIn("npm run db:push", job)
         self.assertIn("CREATE ROLE buddy_app", job)
         self.assertIn("NOBYPASSRLS", job)
+        self.assertIn("ALTER ROLE buddy_app WITH LOGIN PASSWORD", job)
         self.assertIn("GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO buddy_app", job)
 
     def test_static_workflow_contract_is_executed_in_ci(self):
