@@ -226,6 +226,7 @@ def inspect_pull_request(
     base = pr.get("base") if isinstance(pr.get("base"), dict) else {}
     sha = head.get("sha")
     record = {
+        "inspection_attempted": True,
         "number": pr.get("number"),
         "title": redact_label(pr.get("title")),
         "url": pr.get("html_url"),
@@ -295,6 +296,7 @@ def uninspected_record(
         "main_sha": main_sha,
         "status": "INSPECTION_INCOMPLETE",
         "inspection_error": reason,
+        "inspection_attempted": False,
         "rate_limited": True,
     }
 
@@ -321,7 +323,9 @@ def build_report(
         "comments_written": False,
         "merges_performed": False,
         "pull_requests_considered": len(prs),
-        "pull_requests_inspected": len(records),
+        "pull_requests_inspected": sum(
+            row.get("inspection_attempted", True) is True for row in records
+        ),
         "status_counts": dict(sorted(counts.items())),
         "pull_requests": records,
         "truth_boundary": (
