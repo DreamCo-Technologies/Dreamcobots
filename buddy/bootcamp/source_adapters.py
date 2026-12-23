@@ -23,6 +23,13 @@ MAX_METADATA_BYTES = 2 * 1024 * 1024
 MAX_QUERY_CHARS = 512
 DEFAULT_TIMEOUT_SECONDS = 15
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Prevent authenticated metadata requests from forwarding credentials on redirects."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 class SourceAdapterError(RuntimeError):
     """Raised when a selected source cannot be inspected safely."""
 
@@ -110,7 +117,7 @@ def _post_json(url: str, *, headers: dict[str, str], body: dict[str, Any],
         "Accept": "application/json", "Content-Type": "application/json", **headers,
     })
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        with urllib.request.build_opener(_NoRedirectHandler()).open(request, timeout=timeout) as response:
             if response.status != 200:
                 raise SourceAdapterError(f"Source returned HTTP {response.status}")
             raw = response.read(MAX_METADATA_BYTES + 1)
