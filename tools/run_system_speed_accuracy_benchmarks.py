@@ -172,16 +172,17 @@ def main() -> int:
         "release_blockers": blockers,
         "ok": not blockers,
         "truth_boundary": cfg["truth_rule"],
+        "correctness_gate_semantics": "Binary pass/fail of deterministic repository commands; not a model or task accuracy measurement.",
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
     lines = [
-        "# System Speed & Accuracy Benchmarks",
+        "# System Speed & Correctness Gate Benchmarks",
         "",
         f"- Speed passed: **{payload['speed_passed']}/{payload['speed_total']}**",
-        f"- Accuracy passed: **{payload['accuracy_passed']}/{payload['accuracy_total']}**",
+        f"- Correctness gates passed: **{payload['accuracy_passed']}/{payload['accuracy_total']}**",
         f"- Release blockers: **{len(blockers)}**",
         "",
         "## Speed",
@@ -191,9 +192,10 @@ def main() -> int:
     ]
     for row in speed_rows:
         lines.append(f"| {row['id']} | {row['duration_seconds']} | {row['budget_seconds']} | {'PASS' if row['passed'] else 'FAIL'} |")
-    lines += ["", "## Accuracy", "", "| Check | Score | Minimum | Result |", "| --- | ---: | ---: | --- |"]
+    lines += ["", "## Correctness gates", "", "| Gate | Metric | Minimum | Result | Duration (s) |", "| --- | --- | ---: | --- | ---: |"]
     for row in accuracy_rows:
-        lines.append(f"| {row['id']} | {row['score']:.3f} | {row['minimum']:.3f} | {'PASS' if row['passed'] else 'FAIL'} |")
+        lines.append(f"| {row['id']} | {row['metric']} | {row['minimum']:.3f} | {'PASS' if row['passed'] else 'FAIL'} | {row['duration_seconds']} |")
+    lines += ["", "**Interpretation:** These are deterministic repository-command pass/fail gates, not model accuracy measurements.", "", f"**Boundary:** {cfg['truth_rule']}"]
     REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     print(json.dumps({"ok": not blockers, "speed": f"{payload['speed_passed']}/{payload['speed_total']}", "accuracy": f"{payload['accuracy_passed']}/{payload['accuracy_total']}", "blockers": blockers}, indent=2))
