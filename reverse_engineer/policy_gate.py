@@ -6,11 +6,16 @@ from typing import Any, ClassVar
 
 SECRET = [
     re.compile(
-        r"""(?i)(api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|secret)\s*[:=]\s*['\"]?[^\s,'\";}]+"""
+        r"""(?i)(api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|secret)\s*[:=]\s*['"]?[^\s,'"};]+"""
     ),
+    re.compile(r"(?i)\bauthorization\s*:\s*bearer\s+[A-Za-z0-9._~+/-]+=*"),
     re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b"),
+    re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
     re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"),
+    re.compile(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"),
 ]
+AWS_SECRET_ASSIGNMENT = re.compile(r"""(?i)(\baws_secret_access_key\s*[:=]\s*)(['"]?)([^\s,'"};]+)""")
+
 PII = [
     re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE),
     re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
@@ -73,15 +78,22 @@ class PolicyGate:
             result = self.license_audit(permission.get("license_id"))
             if not result.allowed:
                 return result
+
         clean = content
         findings = []
         for pattern in SECRET:
-            clean, n = pattern.subn("[REDACTED_SECRET]", clean)
-            if n:
+            clean, count = pattern.subn("[REDACTED_SECRET]", clean)
+            if count:
                 findings.append("secrets_redacted")
+        clean, count = AWS_SECRET_ASSIGNMENT.subn(
+            lambda match: f"{match.group(1)}{match.group(2)}[REDACTED_SECRET]",
+            clean,
+        )
+        if count:
+            findings.append("secrets_redacted")
         for pattern in PII:
-            clean, n = pattern.subn("[REDACTED_PII]", clean)
-            if n:
+            clean, count = pattern.subn("[REDACTED_PII]", clean)
+            if count:
                 findings.append("pii_redacted")
         return PolicyResult(
             True,
@@ -91,7 +103,7 @@ class PolicyGate:
         )
 
     @classmethod
-    def license_audit(cls, license_id):
+    def license_audit(cls, license_id: str | None) -> PolicyResult:
         if not license_id:
             return PolicyResult(
                 False,
@@ -111,14 +123,20 @@ class PolicyGate:
         )
 
     @staticmethod
-    def verify_equivalence(expected, observed):
+    def verify_equivalence(expected: list[Any], observed: list[Any]) -> PolicyResult:
         if len(expected) != len(observed):
             return PolicyResult(
                 False,
                 findings=["fixture_count_mismatch"],
                 reason="Fixture counts differ.",
             )
-        mismatches = [i for i, (a, b) in enumerate(zip(expected, observed)) if a != b]
+        mismatches = [
+            index
+            for index, (expected_row, observed_row) in enumerate(
+                zip(expected, observed)
+            )
+            if expected_row != observed_row
+        ]
         if mismatches:
             return PolicyResult(
                 False,
@@ -132,10 +150,15 @@ class PolicyGate:
         )
 
     @staticmethod
-    def similarity_audit(source, generated, max_jaccard=0.25):
-        tokens = lambda s: set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*|\d+", s))
-        a, b = tokens(source), tokens(generated)
-        score = len(a & b) / max(1, len(a | b))
+    def similarity_audit(
+        source: str, generated: str, max_jaccard: float = 0.25
+    ) -> PolicyResult:
+        tokens = lambda value: set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*|\d+", value))
+        source_tokens = tokens(source)
+        generated_tokens = tokens(generated)
+        score = len(source_tokens & generated_tokens) / max(
+            1, len(source_tokens | generated_tokens)
+        )
         if score > max_jaccard:
             return PolicyResult(
                 False,
