@@ -58,6 +58,10 @@ class OpportunityFeedTests(unittest.TestCase):
         )
         self.assertNotEqual(first[0].opportunity_id, second[0].opportunity_id)
         self.assertEqual(first[0].source_record_id, second[0].source_record_id)
+        different_kind = parse_json_opportunity_feed(
+            payload, source_name="County A", source_url="https://a.example.gov/feed.json", kind="auction"
+        )
+        self.assertNotEqual(first[0].opportunity_id, different_kind[0].opportunity_id)
 
     def test_same_named_fallback_records_with_different_dates_persist(self):
         payload = {
