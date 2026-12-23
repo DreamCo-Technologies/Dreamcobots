@@ -1,5 +1,5 @@
-import re
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "dreamco-pr-review-issue-gate.yml"
