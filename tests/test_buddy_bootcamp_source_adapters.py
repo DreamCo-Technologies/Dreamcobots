@@ -1,12 +1,14 @@
 import hashlib
 import tempfile
 from pathlib import Path
-from unittest.mock import patch
+from urllib.error import HTTPError
+from unittest.mock import Mock, patch
 
 import pytest
 
 from buddy.bootcamp.source_adapters import (
     SourceAdapterError,
+    _post_json,
     google_search_discovery,
     google_vertex_ai_search_discovery,
     huggingface_dataset_metadata,
@@ -45,7 +47,9 @@ def test_google_search_discovery_returns_validated_metadata_only():
     assert "training data" in rows[0]["notice"]
 
 
-def test_google_search_discovery_fails_closed_on_invalid_query_or_missing_credentials():
+def test_google_search_discovery_fails_closed_on_invalid_query_or_missing_credentials(monkeypatch):
+    monkeypatch.delenv("GOOGLE_CUSTOM_SEARCH_API_KEY", raising=False)
+    monkeypatch.delenv("GOOGLE_CUSTOM_SEARCH_ENGINE_ID", raising=False)
     with pytest.raises(ValueError, match="query must contain"):
         google_search_discovery("")
     with pytest.raises(SourceAdapterError, match="credentials are not configured"):
@@ -85,6 +89,26 @@ def test_vertex_search_uses_only_valid_https_documents_from_configured_corpus():
     assert len(rows) == 1
     assert rows[0]["kind"] == "google_vertex_ai_search"
     assert rows[0]["use"] == "discovery_only"
+
+
+def test_authenticated_vertex_metadata_rejects_redirects():
+    fake_opener = Mock()
+    fake_opener.open.side_effect = HTTPError(
+        "https://discoveryengine.googleapis.com/", 302, "redirect", {}, None
+    )
+    with patch(
+        "buddy.bootcamp.source_adapters.urllib.request.build_opener",
+        return_value=fake_opener,
+    ) as build_opener:
+        with pytest.raises(SourceAdapterError, match="HTTP 302"):
+            _post_json(
+                "https://discoveryengine.googleapis.com/v1/search",
+                headers={"Authorization": "Bearer synthetic-token"},
+                body={"query": "events"},
+            )
+    handler = build_opener.call_args.args[0]
+    assert handler.__class__.__name__ == "_NoRedirectHandler"
+    assert handler.redirect_request(None, None, 302, "redirect", {}, "http://attacker.test") is None
 
 
 def test_huggingface_metadata_is_revision_and_license_metadata_only():
