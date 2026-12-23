@@ -192,10 +192,10 @@ jobs:
           npm ci
           python3 -m pip install --disable-pip-version-check openpyxl
           python3 -m pip install --disable-pip-version-check -r requirements/ci-model-foundry.txt
+          python3 -m pip install --disable-pip-version-check -r requirements-reverse-engineer.txt
 
       - name: Bootstrap ephemeral CI database schema before database-backed verification
         run: npm run db:push
-          python3 -m pip install --disable-pip-version-check -r requirements-reverse-engineer.txt
 
       - name: Refresh generated verification contracts
         run: |
