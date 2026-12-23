@@ -1,4 +1,5 @@
 import os
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -43,7 +44,7 @@ class TaskStoreTests(unittest.TestCase):
             self.store.transition("subject-bob", "task1", expected="proposed", target="approved")
         with self.assertRaises(ValueError):
             self.store.transition("subject-alice", "task1", expected="proposed", target="verified")
-        with self.assertRaises(Exception):
+        with self.assertRaises(sqlite3.IntegrityError):
             self.store.put("subject-alice", {"task_id": "task1"})
 
     def test_rejects_credentials_and_secret_values(self):
@@ -74,9 +75,11 @@ class TaskStoreTests(unittest.TestCase):
             _synthetic_private_key(),
         ]
         for index, secret in enumerate(secrets):
-            with self.subTest(index=index):
-                with self.assertRaisesRegex(ValueError, "credential-like value"):
-                    self.store.put(
+            with (
+                self.subTest(index=index),
+                self.assertRaisesRegex(ValueError, "credential-like value"),
+            ):
+                self.store.put(
                         "subject-alice",
                         {"task_id": f"secret-{index}", "note": secret},
                     )
