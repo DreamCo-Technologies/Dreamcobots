@@ -192,6 +192,9 @@ jobs:
           npm ci
           python3 -m pip install --disable-pip-version-check openpyxl
           python3 -m pip install --disable-pip-version-check -r requirements/ci-model-foundry.txt
+
+      - name: Bootstrap ephemeral CI database schema before database-backed verification
+        run: npm run db:push
           python3 -m pip install --disable-pip-version-check -r requirements-reverse-engineer.txt
 
       - name: Refresh generated verification contracts
@@ -280,9 +283,6 @@ jobs:
 
       - name: Supply-chain vulnerability gate
         run: npm audit --audit-level=high
-
-      - name: Bootstrap ephemeral CI database schema
-        run: npm run db:push
 
       - name: Smoke-test built production runtime
         run: python3 tools/smoke_production_runtime.py
