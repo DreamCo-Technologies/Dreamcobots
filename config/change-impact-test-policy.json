@@ -1046,6 +1046,15 @@
         "tests/test_markdown_requirements_audit_refresh.py"
       ],
       "reason": "The Markdown audit refresh preserves unchanged evidence, invalidates evidence after blob changes, handles case-only path renames, and refuses to drop removed paths."
+    },
+    {
+      "sources": [
+        "scripts/build_markdown_knowledge_base.py"
+      ],
+      "tests": [
+        "tests/test_markdown_knowledge_base.py"
+      ],
+      "reason": "Markdown catalog/audit generator changes require focused regression coverage for evidence integrity."
     }
   ],
   "evidence_rules": {
