@@ -208,7 +208,7 @@ def test_rate_limit_marks_remaining_prs_incomplete_without_passing_them():
         main_sha="d" * 40,
     )
     assert report["status_counts"] == {"INSPECTION_INCOMPLETE": 2}
-    assert report["pull_requests_inspected"] == 2
+    assert report["pull_requests_inspected"] == 1
     assert record["rate_limited"] is True
     assert record["inspection_error"] == "rate_limit_budget_exhausted"
 
