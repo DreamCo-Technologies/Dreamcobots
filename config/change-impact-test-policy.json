@@ -1046,6 +1046,15 @@
         "tests/test_engineering_recovery_findings.py"
       ],
       "reason": "Structured recovery findings must preserve exact evidence references, unique IDs, severity/status semantics, redacted secret-scan state, and explicit not-trained boundaries."
+    },
+    {
+      "sources": [
+        "website/data/buddy-ui-interface-manifest.json"
+      ],
+      "tests": [
+        "tests/test_buddy_ui_branding.py"
+      ],
+      "reason": "Buddy interface manifests must not expose legacy competitor branding."
     }
   ],
   "evidence_rules": {
