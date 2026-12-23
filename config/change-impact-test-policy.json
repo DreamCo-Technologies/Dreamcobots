@@ -1120,6 +1120,30 @@
         "tests/test_buddy_ui_branding.py"
       ],
       "reason": "The interface manifest is a Buddy-owned product surface and must not ship competitor branding in its default IDE co-pilot name or description."
+    },
+    {
+      "sources": [
+        "buddy/opportunities/catalog.py",
+        "buddy/opportunities/feeds.py",
+        "buddy/bootcamp/source_adapters.py",
+        "tools/buddy_opportunity_catalog.py"
+      ],
+      "tests": [
+        "tests/test_buddy_opportunity_catalog.py",
+        "tests/test_buddy_opportunity_feeds.py",
+        "tests/test_buddy_bootcamp_source_adapters.py",
+        "tests/test_google_search_adapter_hardening.py"
+      ],
+      "reason": "Opportunity identity, feed normalization, regional provider endpoints, and authenticated metadata transport must be covered by focused regression tests."
+    },
+    {
+      "sources": [
+        ".github/workflows/dreamco-safe-formatter.yml"
+      ],
+      "tests": [
+        "tests/test_dreamco_safe_formatter_workflow.py"
+      ],
+      "reason": "Formatter-generated commits must receive a separate exact-head verification run."
     }
   ],
   "evidence_rules": {
