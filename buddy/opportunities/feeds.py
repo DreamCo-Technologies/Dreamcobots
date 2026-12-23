@@ -5,6 +5,7 @@ an authorized source connector and retain the original feed URL as provenance.
 """
 from __future__ import annotations
 import hashlib
+import json
 import re
 from datetime import UTC, datetime
 from typing import Any
@@ -37,6 +38,13 @@ def _ics_datetime(value: str) -> str:
     parsed=datetime.strptime(value,"%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)
     return parsed.isoformat()
 
+def _record_identity(namespace: str, source_url: str, provider_identity: str) -> str:
+    digest = hashlib.sha256(
+        (namespace + "|" + source_url.rstrip("/").lower() + "|" + provider_identity).encode()
+    ).hexdigest()
+    return namespace + ":" + digest
+
+
 def parse_ics_calendar(content: str | bytes, *, source_name: str, source_url: str,
                        state_code: str = "") -> list[Opportunity]:
     """Parse VEVENT records; reject floating/local timestamps rather than guessing zones."""
@@ -64,14 +72,25 @@ def parse_ics_calendar(content: str | bytes, *, source_name: str, source_url: st
                 end_value=_ics_value(current,"DTEND")
                 ends=_ics_datetime(end_value) if end_value else ""
                 status=_ics_value(current,"STATUS").lower()
-                identity=uid or hashlib.sha256((source_url+"|"+title+"|"+starts).encode()).hexdigest()
+                recurrence_value = _ics_value(current, "RECURRENCE-ID")
+                recurrence_id = _ics_datetime(recurrence_value) if recurrence_value else ""
+                provider_identity = (
+                    "uid:" + uid + "|recurrence:" + recurrence_id
+                    if uid
+                    else "fallback:" + json.dumps(
+                        {"title": title, "starts_at": starts, "ends_at": ends, "recurrence_id": recurrence_id},
+                        sort_keys=True,
+                        separators=(",", ":"),
+                    )
+                )
+                identity = _record_identity("ics", source_url, provider_identity)
                 output.append(normalize_opportunity({
-                    "opportunity_id":identity,"dedupe_key":"ics:"+identity,"kind":"event",
+                    "opportunity_id":identity,"dedupe_key":identity,"kind":"event",
                     "title":title,"source_name":source_name,"source_url":event_url,
                     "location":_ics_value(current,"LOCATION"),"state_code":state_code,
                     "starts_at":starts,"ends_at":ends,"status":"cancelled" if status=="cancelled" else "discovered",
-                    "retrieved_at":datetime.now(UTC).isoformat(),
-                    "metadata":{"feed_url":source_url,"provider_uid":uid,"format":"ics"}
+                    "retrieved_at":datetime.now(UTC).isoformat(),"source_record_id":uid,
+                    "metadata":{"feed_url":source_url,"provider_uid":uid,"recurrence_id":recurrence_id,"format":"ics"}
                 }))
             current=None
         elif current is not None:
@@ -93,22 +112,45 @@ def parse_json_opportunity_feed(payload: dict[str, Any], *, source_name: str,
     for index,item in enumerate(items):
         if not isinstance(item,dict):
             continue
+        provider_id = str(item.get("id") or item.get("uid") or "").strip()
+        record_url = str(item.get("url") or item.get("link") or "").strip()
+        title = str(item.get("title") or item.get("name") or "").strip()
+        starts_at = item.get("starts_at") or item.get("start") or ""
+        ends_at = item.get("ends_at") or item.get("end") or ""
+        closes_at = item.get("closes_at") or ""
+        if provider_id:
+            provider_identity = "provider:" + provider_id
+        else:
+            provider_identity = "fallback:" + json.dumps(
+                {
+                    "record_url": record_url,
+                    "title": title.casefold(),
+                    "starts_at": starts_at,
+                    "ends_at": ends_at,
+                    "closes_at": closes_at,
+                    "location": item.get("location") or "",
+                    "state_code": item.get("state_code") or state_code,
+                },
+                sort_keys=True,
+                separators=(",", ":"),
+            )
+        identity = _record_identity("json", source_url, provider_identity)
         mapped={
-            "opportunity_id":item.get("id") or item.get("uid") or "",
-            "kind":kind,"title":item.get("title") or item.get("name"),
-            "source_name":source_name,"source_url":item.get("url") or item.get("link") or source_url,
+            "opportunity_id":identity,
+            "kind":kind,"title":title,
+            "source_name":source_name,"source_url":record_url or source_url,
             "summary":item.get("summary") or item.get("description") or "",
             "location":item.get("location") or "",
             "state_code":item.get("state_code") or state_code,
-            "starts_at":item.get("starts_at") or item.get("start") or "",
-            "ends_at":item.get("ends_at") or item.get("end") or "",
-            "closes_at":item.get("closes_at") or "",
+            "starts_at":starts_at,
+            "ends_at":ends_at,
+            "closes_at":closes_at,
             "price_cents":item.get("price_cents"),
             "currency":item.get("currency") or "USD",
             "status":item.get("status") or "discovered",
             "retrieved_at":item.get("retrieved_at") or datetime.now(UTC).isoformat(),
-            "source_record_id":str(item.get("id") or item.get("uid") or index),
-            "dedupe_key":"feed:"+str(item.get("id") or item.get("uid") or hashlib.sha256((kind+"|"+source_url+"|"+str(item.get("title") or item.get("name") or "").casefold()).encode()).hexdigest()),
+            "source_record_id":provider_id,
+            "dedupe_key":identity,
             "metadata":{"feed_url":source_url,"format":"json"}
         }
         output.append(normalize_opportunity(mapped))
