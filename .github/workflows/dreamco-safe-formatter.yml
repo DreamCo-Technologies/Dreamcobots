@@ -51,12 +51,67 @@ jobs:
           ruff format --check "${files[@]}"
           black --check --diff "${files[@]}"
 
+  format-check-dispatched-head:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Resolve exact target PR head
+        id: target
+        uses: actions/github-script@v7
+        env:
+          PR_NUMBER: ${{ inputs.pr_number }}
+        with:
+          script: |
+            const number = Number(process.env.PR_NUMBER);
+            if (!Number.isSafeInteger(number) || number <= 0) {
+              core.setFailed("pr_number must be a positive integer."); return;
+            }
+            const { data: pr } = await github.rest.pulls.get({
+              owner: context.repo.owner, repo: context.repo.repo, pull_number: number
+            });
+            if (pr.state !== "open" || pr.head.repo?.full_name !== `${context.repo.owner}/${context.repo.repo}` || pr.base.ref !== "main") {
+              core.setFailed("Exact-head formatter verification requires an open same-repository PR targeting main."); return;
+            }
+            core.setOutput("head_sha", pr.head.sha);
+            core.setOutput("base_sha", pr.base.sha);
+      - name: Checkout exact current PR head
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.target.outputs.head_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install pinned formatters
+        run: python -m pip install --disable-pip-version-check ruff==0.17.8 black==25.11.0
+      - name: Verify exact-head formatting
+        env:
+          BASE_SHA: ${{ steps.target.outputs.base_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(git diff --name-only "$BASE_SHA"...HEAD -- '*.py')
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No changed Python files."
+            exit 0
+          fi
+          ruff check "${files[@]}"
+          ruff format --check "${files[@]}"
+          black --check --diff "${files[@]}"
+
   format-fix:
     # The write-capable workflow must execute only from the trusted default branch.
     if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == 'ireanjordan24')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
+      actions: write
       contents: write
       pull-requests: read
     steps:
@@ -133,3 +188,8 @@ jobs:
           git add -- '*.py'
           git commit -m "style: apply safe Python formatting to PR #$PR_NUMBER"
           git push origin "HEAD:refs/heads/$HEAD_REF"
+      - name: Dispatch exact-head formatter verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.target.outputs.pr_number }}
+        run: gh workflow run dreamco-safe-formatter.yml --repo "$GITHUB_REPOSITORY" --ref main -f pr_number="$PR_NUMBER"
