@@ -1,3 +1,4 @@
+import ast
 import json
 
 import pytest
@@ -37,6 +38,13 @@ def test_redaction():
         assert secret not in result.sanitized_content
     assert "a@b.com" not in result.sanitized_content
     assert "123-45-6789" not in result.sanitized_content
+
+    python_source = "aws_secret_access_key = " + repr("E" * 32) + "\nvalue = 1\n"
+    sanitized_python = PolicyGate().authorize_and_scrub(python_source, OWNER)
+    assert sanitized_python.allowed
+    ast.parse(sanitized_python.sanitized_content)
+    assert "E" * 32 not in sanitized_python.sanitized_content
+    assert 'aws_secret_access_key = "[REDACTED_SECRET]"' in sanitized_python.sanitized_content
 
 
 def test_open_source_license_gate():
