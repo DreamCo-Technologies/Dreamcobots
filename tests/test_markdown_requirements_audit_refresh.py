@@ -66,9 +66,19 @@ class MarkdownRequirementsAuditRefreshTests(unittest.TestCase):
         self.assertEqual(updated["stale_evidence"], evidence)
         self.assertEqual(updated["previous_blob_sha"], "a" * 40)
 
-    def test_removed_paths_fail_instead_of_silently_dropping_records(self):
-        with self.assertRaisesRegex(ValueError, "refusing to discard"):
-            reconcile(manifest([item("docs/old.md", "a" * 40)]), {}, "c" * 40, "b" * 40, "2026-12-16")
+    def test_removed_paths_are_archived_with_prior_evidence(self):
+        evidence = [{"type": "full_markdown_read", "blob_sha": "a" * 40}]
+        result = reconcile(
+            manifest([item("docs/old.md", "a" * 40, "completed", evidence)]),
+            {},
+            "c" * 40,
+            "b" * 40,
+            "2026-12-16",
+        )
+        self.assertEqual(result["items"], [])
+        self.assertEqual(len(result["archived_items"]), 1)
+        self.assertEqual(result["archived_items"][0]["path"], "docs/old.md")
+        self.assertEqual(result["archived_items"][0]["evidence"], evidence)
 
     def test_counts_and_source_revision_are_refreshed(self):
         result = reconcile(manifest([]), {
