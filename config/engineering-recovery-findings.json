@@ -24,7 +24,7 @@
       "severity": "P1",
       "category": "secret_scan",
       "status": "MANUAL_REVIEW_REQUIRED",
-      "summary": "Current-tree secret scan reported 51 redacted detections across 47 occurrence groups and 18 paths. No occurrence has been declared a false positive.",
+      "summary": "Secret scanning remains blocked for manual review: the earlier scan reported 51 detections across 47 groups and 18 paths; a later scan at 3bb7ba9913e2 found 47 generic-api-key detections across 43 groups and 14 paths. No occurrence has been declared a false positive.",
       "evidence": [
         {
           "workflow": "Release Supply Chain Evidence",
@@ -40,6 +40,20 @@
             "aws-access-token": 1,
             "private-key": 1
           }
+        },
+        {
+          "workflow": "Release Supply Chain Evidence",
+          "run_id": 51390400784,
+          "artifact_id": 17687652334,
+          "scanned_sha": "3bb7ba9913e2eb9e5e05252e6e1d0557a588e0f9",
+          "finding_count": 47,
+          "occurrence_group_count": 43,
+          "affected_path_count": 14,
+          "rule_counts": {
+            "generic-api-key": 47
+          },
+          "triage_artifact": "gitleaks-current-triage.json",
+          "raw_values_stored": false
         }
       ],
       "affected_paths": [
@@ -70,7 +84,8 @@
       "blockers": [
         "All 47 groups require controlled manual review.",
         "Artifact redacts Secret and Match values; do not infer false-positive status.",
-        "Current-tree and full-history scans must pass on the final exact head."
+        "Current-tree and full-history scans must pass on the final exact head.",
+        "The later 51390400784 scan is from a historical commit, not the final PR head; repeat current-tree and full-history scans after the repair batch."
       ],
       "safeguards": {
         "raw_secret_values_in_registry": false,
