@@ -120,7 +120,7 @@ class OpportunityCatalog:
         return db
     def upsert(self, raw: dict[str, Any] | Opportunity) -> dict[str, Any]:
         source = raw.to_dict() if isinstance(raw, Opportunity) else raw
-        if isinstance(raw, Opportunity) and not source.get("dedupe_key"):
+        if isinstance(raw, Opportunity) and not source.get("dedupe_key") and source.get("opportunity_id"):
             source["dedupe_key"] = "object:" + source["opportunity_id"]
         item = normalize_opportunity(source)
         with self._connect() as db:
