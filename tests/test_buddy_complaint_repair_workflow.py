@@ -15,6 +15,10 @@ class BuddyComplaintRepairWorkflowTests(unittest.TestCase):
         self.assertNotIn("\n  issues:", trigger_section)
         self.assertNotIn("\n  issue_comment:", trigger_section)
         self.assertIn("environment:", source)
+        self.assertIn(
+            "name: ${{ github.event_name == 'workflow_dispatch' && inputs.complaint_issue_number != '' && 'buddy-complaint-repair-approval' || 'buddy-ci-safe-repair' }}",
+            source,
+        )
         self.assertIn("buddy-complaint-repair-approval", source)
         self.assertIn("'buddy-complaint-repair-approval'", source)
         self.assertIn("vars.BUDDY_COMPLAINT_REPAIR_ENABLED == 'true'", source)
