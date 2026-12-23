@@ -1,3 +1,4 @@
+import ast
 import json
 
 import pytest
@@ -30,14 +31,32 @@ def test_permission_and_bypass():
 
 
 def test_redaction():
-    result = PolicyGate().authorize_and_scrub(
-        "api_key='TEST_FIXTURE_CREDENTIAL' email a@b.com 123-45-6789",
-        OWNER,
-    )
+    secrets = [
+        "api_" + "key='TEST_FIXTURE_CREDENTIAL'",
+        "Authorization: Bearer " + "bearer_token_value_123456789",
+        "ghp_" + "A" * 32,
+        "github_pat_" + "B" * 30,
+        "sk-" + "C" * 30,
+        "AKIA" + "D" * 16,
+        "ASIA" + "F" * 16,
+        "aws_secret_access_key=" + "E" * 32,
+    ]
+    source = " ".join(secrets) + " email a@b.com 123-45-6789"
+    result = PolicyGate().authorize_and_scrub(source, OWNER)
     assert result.allowed
-    assert ("sk-" + "abcdefghijklmnopqrstuvwxyz") not in result.sanitized_content
+    for secret in secrets:
+        assert secret not in result.sanitized_content
     assert "a@b.com" not in result.sanitized_content
     assert "123-45-6789" not in result.sanitized_content
+
+    python_source = (
+        "aws_secret_access_key = " + repr("E" * 32) + chr(10) + "value = 1" + chr(10)
+    )
+    sanitized_python = PolicyGate().authorize_and_scrub(python_source, OWNER)
+    assert sanitized_python.allowed
+    ast.parse(sanitized_python.sanitized_content)
+    assert "E" * 32 not in sanitized_python.sanitized_content
+    assert 'aws_secret_access_key = "[REDACTED_SECRET]"' in sanitized_python.sanitized_content
 
 
 def test_open_source_license_gate():
