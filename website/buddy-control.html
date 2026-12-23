@@ -57,7 +57,7 @@
     <div class="bcp-warn" role="note">
       <strong>Runs require an authorized operator.</strong> This page is public and static: it holds no tokens and cannot run anything by itself. The router only acts for GitHub users listed as Buddy operators who also have write access. Owner-approval jobs need an owner. Money/Stripe jobs and anything that deletes or bulk-closes are never runnable from here.
     </div>
-    <p class="desk-note">Run Everything Now defaults to maximum verification. The daily scheduled run uses the daily scan mode. <a href="data/engineering-scan-catalog.json" target="_blank" rel="noopener">Open the machine-readable engineering scan catalog</a> to inspect scan sources, execution wiring and external dependencies.</p>
+    <p class="desk-note">Run Everything Now defaults to maximum verification. The daily scheduled run uses the daily scan mode. Scan sources, execution wiring, and external dependencies are defined in the control-plane registry at <code>config/buddy/control-plane.json</code> (published to <code>data/buddy-control-plane.json</code>).</p>
     <div class="desk-grid" id="bcp-summary" aria-live="polite"></div>
     <div class="bcp-toolbar">
       <label for="bcp-filter" class="bcp-meta">Show</label>
@@ -81,7 +81,7 @@
       <p class="desk-note" id="bcp-generated-note">One job per workflow not covered above, plus the fleet bot and division jobs. Every Run button has a generated prospectus; jobs without a complete one show no button.</p>
       <div id="bcp-generated-list" class="desk-grid"></div>
     </section>
-    <p class="desk-note">Commands you can also type in any issue comment: <code>/buddy list</code>, <code>/buddy status [job_id]</code>, <code>/buddy run &lt;job_id&gt; key=value</code>, <code>/buddy customize &lt;bot-id|division:Name|file:path&gt;</code> with one fenced <code>yaml</code> patch (validated against the editable-field allowlist and opened as a PR). Registry: <code>config/buddy/control-plane.json</code>. How it works: <code>docs/BUDDY_CONTROL_PLANE.md</code>.</p>
+    <p class="desk-note">Commands you can also type in any issue comment: <code>/buddy list</code>, <code>/buddy status [job_id]</code>, <code>/buddy run <job_id> key=value</code>, <code>/buddy customize <bot-id|division:Name|file:path></code> with one fenced <code>yaml</code> patch (validated against the editable-field allowlist and opened as a PR). Registry: <code>config/buddy/control-plane.json</code>. How it works: <code>docs/BUDDY_CONTROL_PLANE.md</code>.</p>
   </main>
   <script src="buddy-control.js"></script>
 <script src="repository-actions.js" data-repository-actions="true" defer></script>
