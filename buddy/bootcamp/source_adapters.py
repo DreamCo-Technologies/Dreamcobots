@@ -134,13 +134,14 @@ def google_vertex_ai_search_discovery(query: str, *, project_id: str, location: 
         raise ValueError(f"query must contain 1 to {MAX_QUERY_CHARS} characters")
     if not re.fullmatch(r"[a-z][a-z0-9-]{4,28}[a-z0-9]", project_id or ""):
         raise ValueError("invalid Google Cloud project ID")
-    if not re.fullmatch(r"(?:global|us|eu|[a-z]+-[a-z]+[0-9])", location or ""):
-        raise ValueError("invalid Vertex AI Search location")
+    if location not in {"global", "us", "eu"}:
+        raise ValueError("Vertex AI Search location must be global, us, or eu")
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{2,62}", data_store_id or ""):
         raise ValueError("invalid Vertex AI Search data store ID")
     if not isinstance(access_token, str) or not access_token.strip() or len(access_token) > 8192:
         raise SourceAdapterError("Google Cloud access token is not configured")
-    endpoint = (f"https://discoveryengine.googleapis.com/v1/projects/{project_id}/locations/{location}"
+    host = "discoveryengine.googleapis.com" if location == "global" else f"{location}-discoveryengine.googleapis.com"
+    endpoint = (f"https://{host}/v1/projects/{project_id}/locations/{location}"
                 f"/collections/default_collection/dataStores/{data_store_id}/servingConfigs/default_search:search")
     payload = _post_json(endpoint, headers={"Authorization": f"Bearer {access_token}"},
                          body={"query": query.strip(), "pageSize": 10}, timeout=timeout)
