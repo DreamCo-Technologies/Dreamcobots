@@ -81,9 +81,10 @@ def main() -> int:
 
     output.mkdir(parents=True, exist_ok=True)
     manifest = []
-    with (output / "ast.txt").open("w", encoding="utf-8") as ast_out, (
-        output / "bytecode.txt"
-    ).open("w", encoding="utf-8") as bytecode_out:
+    with (
+        (output / "ast.txt").open("w", encoding="utf-8") as ast_out,
+        (output / "bytecode.txt").open("w", encoding="utf-8") as bytecode_out,
+    ):
         for path in files:
             manifest.append(inspect_file(path, root, ast_out, bytecode_out))
 

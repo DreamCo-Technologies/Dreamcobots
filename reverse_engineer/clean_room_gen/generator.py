@@ -29,7 +29,9 @@ def generate_python_scaffold(blueprint):
             r"[^a-zA-Z0-9_]+",
             "_",
             str(blueprint.get("system_name", "dreamco_service")),
-        ).strip("_").lower()
+        )
+        .strip("_")
+        .lower()
         or "dreamco_service"
     )
     methods = []
@@ -41,8 +43,7 @@ def generate_python_scaffold(blueprint):
             or "execute"
         )
         method = (
-            re.sub(r"[^a-zA-Z0-9_]+", "_", str(raw)).strip("_").lower()
-            or "execute"
+            re.sub(r"[^a-zA-Z0-9_]+", "_", str(raw)).strip("_").lower() or "execute"
         )
         methods.append(
             "    def "
@@ -61,9 +62,7 @@ def generate_python_scaffold(blueprint):
         ]
     module = (
         '"""Original DreamCo scaffold; implement from approved contracts only."""\n\n'
-        "class Service:\n"
-        + "\n".join(methods)
-        + "\n"
+        "class Service:\n" + "\n".join(methods) + "\n"
     )
     tests = (
         '"""Owner-approved contract tests."""\n'
