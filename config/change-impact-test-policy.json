@@ -1075,6 +1075,15 @@
         "tests/test_buddy_pr_triage.py"
       ],
       "reason": "Read-only PR triage retries primary/secondary rate limits within a strict bounded budget and does not retry permission errors."
+    },
+    {
+      "sources": [
+        "website/data/buddy-ui-interface-manifest.json"
+      ],
+      "tests": [
+        "tests/test_buddy_ui_branding.py"
+      ],
+      "reason": "Buddy interface manifests must not expose legacy competitor branding."
     }
   ],
   "evidence_rules": {
