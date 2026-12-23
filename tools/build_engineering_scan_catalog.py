@@ -16,6 +16,7 @@ CATALOG_PATH = Path("config/engineering-scan-catalog.json")
 RUN_CONFIG_PATH = Path("config/run-everything-now.json")
 RUNNER_PATH = Path("tools/run_everything_now.py")
 OUTPUT_PATH = Path("config/generated/engineering-scan-catalog-latest.json")
+PUBLIC_OUTPUT_PATH = Path("website/data/engineering-scan-catalog.json")
 REPORT_PATH = Path("reports/ENGINEERING_SCAN_CATALOG.md")
 ID_RE = re.compile(r"^[a-z][a-z0-9_]{2,79}$")
 
