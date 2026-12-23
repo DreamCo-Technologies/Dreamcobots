@@ -119,7 +119,10 @@ class OpportunityCatalog:
         db.row_factory = sqlite3.Row
         return db
     def upsert(self, raw: dict[str, Any] | Opportunity) -> dict[str, Any]:
-        item = raw if isinstance(raw, Opportunity) else normalize_opportunity(raw)
+        source = raw.to_dict() if isinstance(raw, Opportunity) else raw
+        if isinstance(raw, Opportunity) and not source.get("dedupe_key"):
+            source["dedupe_key"] = "object:" + source["opportunity_id"]
+        item = normalize_opportunity(source)
         with self._connect() as db:
             found = db.execute("SELECT opportunity_id FROM opportunities WHERE dedupe_key=? ORDER BY retrieved_at DESC LIMIT 1", (item.dedupe_key,)).fetchone()
             identity = found["opportunity_id"] if found else item.opportunity_id
