@@ -13,8 +13,9 @@ SECRET = [
     re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
     re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"),
     re.compile(r"\bAKIA[A-Z0-9]{16}\b"),
-    re.compile(r"""(?i)aws_secret_access_key\s*[:=]\s*['"]?[^\s,'"};]+"""),
 ]
+AWS_SECRET_ASSIGNMENT = re.compile(r"""(?i)(\baws_secret_access_key\s*[:=]\s*)(['"]?)([^\s,'"};]+)""")
+
 PII = [
     re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE),
     re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
@@ -84,6 +85,12 @@ class PolicyGate:
             clean, count = pattern.subn("[REDACTED_SECRET]", clean)
             if count:
                 findings.append("secrets_redacted")
+        clean, count = AWS_SECRET_ASSIGNMENT.subn(
+            lambda match: f"{match.group(1)}{match.group(2)}[REDACTED_SECRET]",
+            clean,
+        )
+        if count:
+            findings.append("secrets_redacted")
         for pattern in PII:
             clean, count = pattern.subn("[REDACTED_PII]", clean)
             if count:
