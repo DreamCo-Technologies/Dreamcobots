@@ -40,7 +40,7 @@ def _ics_datetime(value: str) -> str:
 
 def _record_identity(namespace: str, source_url: str, provider_identity: str) -> str:
     digest = hashlib.sha256(
-        (namespace + "|" + source_url.rstrip("/").lower() + "|" + provider_identity).encode()
+        (namespace + "|" + source_url.rstrip("/") + "|" + provider_identity).encode()
     ).hexdigest()
     return namespace + ":" + digest
 
@@ -119,10 +119,11 @@ def parse_json_opportunity_feed(payload: dict[str, Any], *, source_name: str,
         ends_at = item.get("ends_at") or item.get("end") or ""
         closes_at = item.get("closes_at") or ""
         if provider_id:
-            provider_identity = "provider:" + provider_id
+            provider_identity = "provider:" + kind + ":" + provider_id
         else:
             provider_identity = "fallback:" + json.dumps(
                 {
+                    "kind": kind,
                     "record_url": record_url,
                     "title": title.casefold(),
                     "starts_at": starts_at,
