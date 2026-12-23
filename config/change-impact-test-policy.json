@@ -1037,6 +1037,64 @@
         "tests/test_120_target_training_recipes.py"
       ],
       "reason": "Native scratch execution must accept only the validated full-weight 45M recipe contract and division-owned tokenizer without shared trainable weights."
+    },
+    {
+      "sources": [
+        "buddy/games/__init__.py",
+        "buddy/games/contracts.py",
+        "buddy/games/fortnite.py"
+      ],
+      "tests": [
+        "tests/test_buddy_game_adapters.py"
+      ],
+      "reason": "Buddy provider-neutral game companion contracts, explicit adapter registration, and Fortnite aggregate-metrics validation."
+    },
+    {
+      "sources": [
+        "migrations/20261222_buddy_profiles_alert_rules.sql"
+      ],
+      "tests": [
+        "tests/test_buddy_platform_schema_migration.py"
+      ],
+      "reason": "The Drizzle platform schema requires idempotent PostgreSQL migrations for bot_profiles and alert_rules."
+    },
+    {
+      "sources": [
+        "scripts/build_markdown_knowledge_base.py"
+      ],
+      "tests": [
+        "tests/test_markdown_knowledge_base.py",
+        "tests/test_markdown_knowledge_base_generator.py"
+      ],
+      "reason": "New Markdown catalog entries must retain conservative evidence metadata and generated index provenance."
+    },
+    {
+      "sources": [
+        "tools/refresh_markdown_requirements_audit.py"
+      ],
+      "tests": [
+        "tests/test_markdown_requirements_audit_refresh.py"
+      ],
+      "reason": "Markdown inventory reconciliation must merge case-only duplicate paths without losing review history."
+    },
+    {
+      "sources": [
+        "reverse_engineer/parsers/api.py",
+        "reverse_engineer/intake/router.py"
+      ],
+      "tests": [
+        "tests/test_reverse_engineer.py"
+      ],
+      "reason": "API artifact detection and strict parser shape validation must remain covered by reverse-engineering contract tests."
+    },
+    {
+      "sources": [
+        "website/data/buddy-ui-interface-manifest.json"
+      ],
+      "tests": [
+        "tests/test_buddy_ui_branding.py"
+      ],
+      "reason": "Buddy interface manifests must not expose legacy competitor branding."
     }
   ],
   "evidence_rules": {
