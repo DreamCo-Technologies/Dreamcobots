@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from buddy.opportunities.catalog import (
+    Opportunity,
     OpportunityCatalog,
     normalize_opportunity,
     score_opportunity,
@@ -48,6 +49,23 @@ class OpportunityCatalogTests(unittest.TestCase):
             results=db.search(query="pickup",state_code="WI",kinds=["auction"])
             self.assertEqual(len(results),1)
             self.assertEqual(results[0]["opportunity_id"],first["opportunity_id"])
+
+    def test_opportunity_instances_with_empty_dedupe_keys_are_normalized(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db = OpportunityCatalog(Path(tmp) / "opportunities.sqlite3")
+            first = normalize_opportunity(self.sample(opportunity_id="record-one"))
+            second = normalize_opportunity(
+                self.sample(
+                    opportunity_id="record-two",
+                    source_url="https://example.gov/auction/2",
+                    title="Municipal tractor",
+                )
+            )
+            first = Opportunity(**{**first.to_dict(), "dedupe_key": ""})
+            second = Opportunity(**{**second.to_dict(), "dedupe_key": ""})
+            db.upsert(first)
+            db.upsert(second)
+            self.assertEqual(db.count(), 2)
 
     def test_ranking_never_claims_deal_verified(self):
         item=normalize_opportunity(self.sample())
