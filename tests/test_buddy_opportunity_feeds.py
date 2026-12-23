@@ -1,5 +1,8 @@
+import tempfile
 import unittest
+from pathlib import Path
 
+from buddy.opportunities.catalog import OpportunityCatalog
 from buddy.opportunities.feeds import (
     parse_ics_calendar,
     parse_json_opportunity_feed,
@@ -28,6 +31,52 @@ class OpportunityFeedTests(unittest.TestCase):
         rows=parse_json_opportunity_feed(payload,source_name="County",source_url="https://example.gov/feed.json",kind="auction")
         self.assertEqual(len(rows),2)
         self.assertNotEqual(rows[0].dedupe_key,rows[1].dedupe_key)
+    def test_ics_recurring_occurrences_with_same_uid_remain_distinct(self):
+        ics = (
+            "BEGIN:VCALENDAR\n"
+            "BEGIN:VEVENT\nUID:series-1\nSUMMARY:Weekly workshop\n"
+            "RECURRENCE-ID:20270110T150000Z\nDTSTART:20270110T150000Z\nEND:VEVENT\n"
+            "BEGIN:VEVENT\nUID:series-1\nSUMMARY:Weekly workshop\n"
+            "RECURRENCE-ID:20270117T150000Z\nDTSTART:20270117T150000Z\nEND:VEVENT\n"
+            "END:VCALENDAR\n"
+        )
+        rows = parse_ics_calendar(
+            ics, source_name="Organizer", source_url="https://example.org/series.ics"
+        )
+        self.assertEqual(len(rows), 2)
+        self.assertNotEqual(rows[0].opportunity_id, rows[1].opportunity_id)
+        self.assertNotEqual(rows[0].dedupe_key, rows[1].dedupe_key)
+        self.assertEqual(rows[0].source_record_id, rows[1].source_record_id)
+
+    def test_json_provider_ids_are_namespaced_by_source_and_format(self):
+        payload = {"items": [{"id": "shared-1", "title": "Workshop"}]}
+        first = parse_json_opportunity_feed(
+            payload, source_name="County A", source_url="https://a.example.gov/feed.json", kind="event"
+        )
+        second = parse_json_opportunity_feed(
+            payload, source_name="County B", source_url="https://b.example.gov/feed.json", kind="event"
+        )
+        self.assertNotEqual(first[0].opportunity_id, second[0].opportunity_id)
+        self.assertEqual(first[0].source_record_id, second[0].source_record_id)
+
+    def test_same_named_fallback_records_with_different_dates_persist(self):
+        payload = {
+            "items": [
+                {"title": "Workshop", "start": "2027-01-10T15:00:00Z"},
+                {"title": "Workshop", "start": "2027-01-17T15:00:00Z"},
+            ]
+        }
+        rows = parse_json_opportunity_feed(
+            payload, source_name="Organizer", source_url="https://example.org/feed.json", kind="event"
+        )
+        self.assertEqual(len(rows), 2)
+        self.assertNotEqual(rows[0].opportunity_id, rows[1].opportunity_id)
+        with tempfile.TemporaryDirectory() as tmp:
+            db = OpportunityCatalog(Path(tmp) / "opportunities.sqlite3")
+            for row in rows:
+                db.upsert(row)
+            self.assertEqual(db.count(), 2)
+
     def test_rejects_unexpected_json_feed_shape(self):
         with self.assertRaises(TypeError):
             parse_json_opportunity_feed({"results":[]},source_name="x",source_url="https://example.org/feed",kind="event")
