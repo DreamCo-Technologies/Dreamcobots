@@ -42,6 +42,20 @@ def redact_label(value: Any, limit: int = 180) -> str:
     return text[:limit]
 
 
+def is_rate_limited_http_error(status: int, headers: Any, detail: str) -> bool:
+    normalized = {str(key).lower(): str(value) for key, value in (headers or {}).items()}
+    message = detail.lower()
+    return status == 429 or (
+        status == 403
+        and (
+            "rate limit exceeded" in message
+            or "secondary rate limit" in message
+            or "abuse detection mechanism" in message
+            or normalized.get("x-ratelimit-remaining") == "0"
+        )
+    )
+
+
 def api_get(repo: str, path: str, token: str) -> dict[str, Any] | list[Any]:
     if not path.startswith("/"):
         raise ValueError("API path must start with /")
@@ -60,10 +74,7 @@ def api_get(repo: str, path: str, token: str) -> dict[str, Any] | list[Any]:
             value = json.loads(response.read().decode("utf-8"))
     except HTTPError as exc:
         detail = redact_label(exc.read().decode("utf-8", "replace"), 400)
-        rate_limited = exc.code == 403 and (
-            "rate limit exceeded" in detail.lower()
-            or exc.headers.get("X-RateLimit-Remaining") == "0"
-        )
+        rate_limited = is_rate_limited_http_error(exc.code, exc.headers, detail)
         raise GitHubApiError(
             f"GitHub API {exc.code}: {detail}",
             rate_limited=rate_limited,
