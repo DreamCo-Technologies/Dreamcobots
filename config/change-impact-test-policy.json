@@ -1046,6 +1046,15 @@
         "tests/test_system_speed_accuracy_benchmarks.py"
       ],
       "reason": "Benchmark artifacts retain bounded failure identifiers and allowlisted diagnostics only; raw command output is never persisted."
+    },
+    {
+      "sources": [
+        "website/data/buddy-ui-interface-manifest.json"
+      ],
+      "tests": [
+        "tests/test_buddy_ui_branding.py"
+      ],
+      "reason": "Buddy interface manifests must not expose legacy competitor branding."
     }
   ],
   "evidence_rules": {
