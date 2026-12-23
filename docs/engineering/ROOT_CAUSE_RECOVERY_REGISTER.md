@@ -493,14 +493,14 @@ The following repairs have been committed to focused PR branches. They are **not
 | Markdown audit history | Archive removed records and accumulate stale evidence across restored, changed blobs. | #20125 | `04adee7aad2ba29bb627366574697291cead8d9e` | Pending exact-head CI |
 | Scan catalog output | Write the public engineering scan catalog alongside private generated evidence. | #20125 | `04adee7aad2ba29bb627366574697291cead8d9e` | Pending exact-head CI |
 | Benchmark privacy | Ignore multiline payload blocks and redact retained diagnostic metadata. | #20125 | `04adee7aad2ba29bb627366574697291cead8d9e` | Pending exact-head CI |
-| Formatter evidence | Dispatch a formatter verification run against the updated PR head after a formatter commit. | #20125, #20114 | `04adee7aad2ba29bb627366574697291cead8d9e` / `12d85e6a47c8667b2950622768075366be72a62d` | Pending exact-head CI |
-| Opportunity identity | Normalize Opportunity instances and prevent empty dedupe keys from overwriting unrelated records. | #20114 | `12d85e6a47c8667b2950622768075366be72a62d` | Pending exact-head CI |
-| Feed occurrence identity | Include iCalendar recurrence identity in stable event keys. | #20114 | `12d85e6a47c8667b2950622768075366be72a62d` | Pending exact-head CI |
-| Feed source isolation | Namespace JSON/ICS identifiers by source and format; retain original provider IDs. | #20114 | `12d85e6a47c8667b2950622768075366be72a62d` | Pending exact-head CI |
-| Feed fallback identity | Distinguish same-named records by URL and occurrence metadata. | #20114 | `12d85e6a47c8667b2950622768075366be72a62d` | Pending exact-head CI |
-| Vertex regional routing | Match documented global/us/eu locations to the corresponding Discovery Engine host. | #20114 | `12d85e6a47c8667b2950622768075366be72a62d` | Pending exact-head CI |
-| Authenticated redirect safety | Reject redirects for bearer-authenticated metadata requests. | #20114 | `12d85e6a47c8667b2950622768075366be72a62d` | Pending exact-head CI |
-| Test environment isolation | Clear ambient Google credentials before missing-credential tests. | #20114 | `12d85e6a47c8667b2950622768075366be72a62d` | Pending exact-head CI |
+| Formatter evidence | Dispatch a formatter verification run against the updated PR head after a formatter commit. | #20125, #20114 | `04adee7aad2ba29bb627366574697291cead8d9e` / `5145797cb18149c34908b8e7d8164dcd6ec13b84` | Pending exact-head CI |
+| Opportunity identity | Normalize Opportunity instances and prevent empty dedupe keys from overwriting unrelated records. | #20114 | `5145797cb18149c34908b8e7d8164dcd6ec13b84` | Pending exact-head CI |
+| Feed occurrence identity | Include iCalendar recurrence identity in stable event keys. | #20114 | `5145797cb18149c34908b8e7d8164dcd6ec13b84` | Pending exact-head CI |
+| Feed source isolation | Namespace JSON/ICS identifiers by source and format; retain original provider IDs. | #20114 | `5145797cb18149c34908b8e7d8164dcd6ec13b84` | Pending exact-head CI |
+| Feed fallback identity | Distinguish same-named records by URL and occurrence metadata. | #20114 | `5145797cb18149c34908b8e7d8164dcd6ec13b84` | Pending exact-head CI |
+| Vertex regional routing | Match documented global/us/eu locations to the corresponding Discovery Engine host. | #20114 | `5145797cb18149c34908b8e7d8164dcd6ec13b84` | Pending exact-head CI |
+| Authenticated redirect safety | Reject redirects for bearer-authenticated metadata requests. | #20114 | `5145797cb18149c34908b8e7d8164dcd6ec13b84` | Pending exact-head CI |
+| Test environment isolation | Clear ambient Google credentials before missing-credential tests. | #20114 | `5145797cb18149c34908b8e7d8164dcd6ec13b84` | Pending exact-head CI |
 | Buddy branding regression | Update interface-studio anchor expectation to the Buddy-owned IDE Co-Pilot label. | #20125 | `04adee7aad2ba29bb627366574697291cead8d9e` | Pending exact-head CI |
 
 The 47 generic API-key detections in the separate secret-scan finding remain **manual-review-required**. Their redacted artifact does not establish that they are false positives. No credential is cleared or allowlisted based only on placeholder-like length or entropy.
