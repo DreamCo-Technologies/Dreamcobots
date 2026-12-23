@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Search Buddy's locally cached opportunities without network access."""
 from __future__ import annotations
 import argparse
