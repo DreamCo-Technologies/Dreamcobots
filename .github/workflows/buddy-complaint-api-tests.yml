@@ -55,7 +55,9 @@ jobs:
         run: python -m py_compile tools/buddy_complaint_intake.py buddy/bootcamp/portfolio_repair_intake.py tools/buddy_safe_repair.py tools/buddy_failure_learning.py
       - name: Install declared pytest test dependency
         run: python -m pip install --disable-pip-version-check pytest
-      - name: Run complaint intake, repair boundary, and Bootcamp tests
-        run: python -m unittest tests.test_buddy_complaint_intake tests.test_buddy_complaint_repair_workflow tests.test_buddy_portfolio_repair_intake tests.test_buddy_safe_repair tests.test_buddy_failure_learning
+      - name: Run complaint intake and repair boundary unittest suites
+        run: python -m unittest tests.test_buddy_complaint_intake tests.test_buddy_complaint_repair_workflow tests.test_buddy_safe_repair tests.test_buddy_failure_learning
+      - name: Run portfolio repair intake pytest suite
+        run: python -m pytest -q tests/test_buddy_portfolio_repair_intake.py
       - name: Type-check the full application
         run: npm run check
