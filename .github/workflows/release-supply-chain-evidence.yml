@@ -40,6 +40,7 @@ on:
       - "tests/test_verify_capability_release_attestation.py"
       - "schemas/capability-release-request.schema.json"
       - "docs/CAPABILITY_RELEASE_VALIDATION.md"
+      - ".gitleaks.toml"
       - "tools/triage_gitleaks_findings.py"
       - ".github/workflows/release-supply-chain-evidence.yml"
       - "tests/test_gitleaks_triage.py"
