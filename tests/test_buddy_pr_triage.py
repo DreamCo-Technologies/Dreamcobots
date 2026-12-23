@@ -182,7 +182,7 @@ def test_redaction_and_report_truth_boundary():
     assert "failed check is not a diagnosed root cause" in report["truth_boundary"]
     assert "FAILED_CHECKS" in markdown
     assert "token=[REDACTED]" in redact_label(
-        "token=ghp_123456789012345678901234567890"
+        "token=" + ("ghp_" + "A" * 36)
     )
 
 
