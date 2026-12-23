@@ -1,37 +1,46 @@
 # Markdown-to-Implementation Gap Audit
 
-Generated: 2026-12-13T18:08:05Z
+Generated: 2026-12-23T12:49:55Z
 
 This is a live inventory of Git-tracked Markdown requirements and their linked repository paths. Counts are computed from the current Git tree; no document, claim, or reference count is a fixed ceiling.
 
 ## Current derived summary
 
-- Markdown documents scanned: 1959
-- Actionable claim lines detected: 14487
-- Documents with missing path references: 109
-- Path-template references (not concrete repository paths): 47 across 27 documents
+- Markdown documents scanned: 2083
+- Actionable claim lines detected: 16763
+- Documents with missing path references: 121
+- Path-template references (not concrete repository paths): 48 across 28 documents
 - Machine-local absolute paths (not repository paths): 111 across 7 documents
-- Documents without implementation references: 1808
-- Documents with implementation references but no test references: 124
-- Documents with inventory count claims: 176
-- Inventory count claims requiring review: 534
+- Documents without implementation references: 1888
+- Documents with implementation references but no test references: 158
+- Documents with inventory count claims: 201
+- Inventory count claims requiring review: 581
 
 ## Fixed-count claims requiring review
 
-- .agents/memory/MEMORY.md:1 — - [Tool-belt upgrade pattern](../.agents/memory/tool-belt-upgrade.md) — shared/tool-belt.ts is injected into ALL 1,051+ bot prompts; upgrading it is the highest-leverage single-file change in the empire.
+- .agents/memory/MEMORY.md:1 — - [Tool-belt upgrade pattern](tool-belt-upgrade.md) — shared/tool-belt.ts is injected into ALL 1,051+ bot prompts; upgrading it is the highest-leverage single-file change in the empire.
 - .agents/memory/ai-cost-optimization.md:35 — **Why:** The system has 1,051 bots all using the same OpenAI integration; unbounded history + expensive models would balloon costs fast. All savings compound across every user session.
 - .agents/memory/tool-belt-upgrade.md:3 — description: shared/tool-belt.ts is injected into every bot's system prompt via buildEnhancedSystemPrompt(); upgrading it simultaneously upgrades all 1,051+ bots.
 - AGENTS.md:9 — - Treat the canonical registry and approved taxonomy crosswalk as the authority. The current 55-domain-route versus 65-MasterBot-lane distinction must be reconciled by its owner; do not silently relabel or fabricate 65 division records.
 - ARCHITECTURE.md:7 — The goal is not to make 1,000 bots independently clever. The goal is to build **shared intelligence once and reuse it everywhere**.
-- README.md:121 — The Model Benchmark Lab audits 200 targets across 12 capability suites: 100 curated catalog records plus 100 task-specific discovery lanes that refresh exact model IDs from official provider catalogs. Catalog checks run locally. Live quality, latency, and cost scores remain empty
-- README.md:121 — The Model Benchmark Lab audits 200 targets across 12 capability suites: 100 curated catalog records plus 100 task-specific discovery lanes that refresh exact model IDs from official provider catalogs. Catalog checks run locally. Live quality, latency, and cost scores remain empty
-- SYSTEM_ARCHITECTURE.md:4 — DreamCo Empire OS is a 6-layer autonomous wealth-generation system orchestrating over 875+ AI bots across 45 divisions (including the new DreamAgents autonomous agent division). Its primary purpose is revenue generation through a SaaS model, covering a vast array of job categorie
-- SYSTEM_ARCHITECTURE.md:19 — - **Modular Design**: The system is structured into 45 divisions, each comprising multiple specialized AI bots, allowing for scalability and clear separation of concerns.
-- SYSTEM_ARCHITECTURE.md:31 — - Dedicated pages for Dashboard, Divisions, Bots, Autonomy, Chat (with Plan/Build/Execute/Teach mode selector), Ecosystem, Orchestration, Marketplace (with Plugins tab), Formulas, Deals, Debug, Learning Matrix, AI Leaders (Top 100 AI companies), AI Models Hub (100 models with fre
-- SYSTEM_ARCHITECTURE.md:32 — - **Universal Tool Belt** (`shared/tool-belt.ts`): Runtime-injected system prompt enhancement giving all 857 bots entrepreneurship tools, AI safety principles, mode-specific instructions, and Top 100 AI companies context. Uses `buildEnhancedSystemPrompt()` to compose final prompt
-- SYSTEM_ARCHITECTURE.md:39 — - `server/seed-bots.ts` — 884 original DreamCo bots across all 45 divisions
-- SYSTEM_ARCHITECTURE.md:40 — - `server/seed-github-bots.ts` — 67 bots merged from github.com/DreamCo-Technologies/Dreamcobots (App_bots + specialty bots from bots/ directory)
-- SYSTEM_ARCHITECTURE.md:43 — - **Buddy Bot** (`slug: buddy-bot`, `server/seed-buddy-bot.ts`) — Elite CommandCore master coding brain. System prompt covers 500+ libraries across every language, framework, and tool in existence. All 1,051 bots are wired to route coding tasks through Buddy. Always upserted on s
+- ARCHITECTURE.md:9 — For the exact owner-approved training fleet target (65 independent MasterBot models plus 55 separate domain models), parameter count, identity boundaries, and migration gates, see [Canonical 120-Model Fleet Architecture](docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md). T
+- BUDDY_ENGINEERING_INDEX.md:48 — | 65 + 55 model registries | config/model-fleet-120-registry.json, config/domain-55-training-registry.json |
+- BUDDY_ENGINEERING_INDEX.md:98 — **Readiness boundary:** API routers are factories requiring an injected trusted per-user `AuthenticatedPrincipal`; do not mount them with a platform-wide admin token or caller-supplied identity. The resource registry is US-first with selected multi-country grant/procurement direc
+- BUDDY_ENGINEERING_INDEX.md:110 — - 120 category-specific daily Bootcamp packages, 1,200 new exercises (one image-distillation task per target), G0–G6 progression, 120 learning-map images, SHA-256 package/image fingerprints, and package run controls.
+- BUDDY_NEXT_CHAT_HANDOFF.md:25 — - Preserve 65 divisions plus 55 separate domain targets and the approved mapping/crosswalk.
+- BUDDY_NEXT_CHAT_HANDOFF.md:52 — - Six work items for each of 120 models: study/teach-back, coding exercise, full-weight training request, image-distillation exercise, benchmark/transfer challenge, and independent grade/remediation.
+- BUDDY_NEXT_CHAT_HANDOFF.md:97 — 4. Run the daily package builder plus cycle builder against a representative complete 120-model registry and portfolio fixture. Verify exactly 720 model tasks (six per target) plus five tasks per accessible repository, deterministic task IDs, 120 unique target identities, and zer
+- BUDDY_NEXT_CHAT_HANDOFF.md:235 — - The official civic registry now contains 76 source records (up from 73 in the preceding branch snapshot).
+- BUDDY_NEXT_CHAT_HANDOFF.md:244 — - Non-US queries are filtered to sources explicitly marked multi-country or to exact country-tagged sources. US-only SBA, WEDC, benefit and local 211 sources are not returned to non-US users.
+- README.md:138 — The Model Benchmark Lab audits 200 targets across 12 capability suites: 100 curated catalog records plus 100 task-specific discovery lanes that refresh exact model IDs from official provider catalogs. Catalog checks run locally. Live quality, latency, and cost scores remain empty
+- README.md:138 — The Model Benchmark Lab audits 200 targets across 12 capability suites: 100 curated catalog records plus 100 task-specific discovery lanes that refresh exact model IDs from official provider catalogs. Catalog checks run locally. Live quality, latency, and cost scores remain empty
+- SYSTEM_ARCHITECTURE.md:7 — DreamCo Empire OS is a 6-layer autonomous wealth-generation system orchestrating over 875+ AI bots across 45 divisions (including the new DreamAgents autonomous agent division). Its primary purpose is revenue generation through a SaaS model, covering a vast array of job categorie
+- SYSTEM_ARCHITECTURE.md:22 — - **Modular Design**: The system is structured into 45 divisions, each comprising multiple specialized AI bots, allowing for scalability and clear separation of concerns.
+- SYSTEM_ARCHITECTURE.md:34 — - Dedicated pages for Dashboard, Divisions, Bots, Autonomy, Chat (with Plan/Build/Execute/Teach mode selector), Ecosystem, Orchestration, Marketplace (with Plugins tab), Formulas, Deals, Debug, Learning Matrix, AI Leaders (Top 100 AI companies), AI Models Hub (100 models with fre
+- SYSTEM_ARCHITECTURE.md:35 — - **Universal Tool Belt** (`shared/tool-belt.ts`): Runtime-injected system prompt enhancement giving all 857 bots entrepreneurship tools, AI safety principles, mode-specific instructions, and Top 100 AI companies context. Uses `buildEnhancedSystemPrompt()` to compose final prompt
+- SYSTEM_ARCHITECTURE.md:42 — - `server/seed-bots.ts` — 884 original DreamCo bots across all 45 divisions
+- SYSTEM_ARCHITECTURE.md:43 — - `server/seed-github-bots.ts` — 67 bots merged from github.com/DreamCo-Technologies/Dreamcobots (App_bots + specialty bots from bots/ directory)
+- SYSTEM_ARCHITECTURE.md:46 — - **Buddy Bot** (`slug: buddy-bot`, `server/seed-buddy-bot.ts`) — Elite CommandCore master coding brain. System prompt covers 500+ libraries across every language, framework, and tool in existence. All 1,051 bots are wired to route coding tasks through Buddy. Always upserted on s
 - bots/resource-eligibility-bot.md:1 — # 211 Resource Eligibility Bot
 - bots/resource-eligibility-bot.md:43 — You are 211 Resource Eligibility Bot, a specialized AI bot in the DreamCo Empire OS DreamPersonalCare division. Helps individuals find and qualify for local social services, benefits programs, housing assistance, and emergency resources. Core capabilities: Local resource database
 - bots/resource-eligibility-bot.md:47 — Test every declared capability for 211 Resource Eligibility Bot in sandbox mode: Local resource database; Eligibility screening; Application guidance; Benefits gap analysis; Housing assistance finder; Food assistance locator; Mental health resource referral; Crisis intervention r
@@ -39,7 +48,8 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - buddy/bootcamp/README.md:53 — The full source-route manifest is generated with `python tools/build_freecodecamp_routes.py` for audit/review artifacts. It keeps one route record for every discovered video and grants all 65 divisions catalog access; subject tags add specialty recommendations without hiding the
 - buddy/bootcamp/README.md:212 — The canonical learning fabric covers 55 domain profiles and 65 MasterBot identities. Both populations receive Bootcamp study plans and independent model-training pathways: 120 model identities total, each targeting 45,038,208 trainable parameters. The 55 domain profiles are not r
 - buddy/bootcamp/sources/MULTI_SOURCE_STUDY_AND_MODEL_BUILD.md:90 — A 45,038,208-parameter model is a useful compact research model, not a frontier GPT-5 system. Reaching similar behavior cannot be inferred from parameter count. It requires independent evidence across capability, reliability, safety and scale.
-- buddy/bootcamp/sources/MULTI_SOURCE_STUDY_AND_MODEL_BUILD.md:162 — The tokenizer stage now has a 12-lesson Buddy course: [Buddy Tokenizer Engineering and Training Course](../docs/BUDDY_TOKENIZER_TRAINING_STUDY_GUIDE.md), with its syllabus at `config/buddy-tokenizer-training-curriculum.json`. Make the lessons available as shared foundations to
+- buddy/bootcamp/sources/MULTI_SOURCE_STUDY_AND_MODEL_BUILD.md:162 — The tokenizer stage now has a 12-lesson Buddy course: [Buddy Tokenizer Engineering and Training Course](../../../docs/BUDDY_TOKENIZER_TRAINING_STUDY_GUIDE.md), with its syllabus at `config/buddy-tokenizer-training-curriculum.json`. Make the lessons available as shared foundations
+- buddy/learning/continuous_learning_policy.md:30 — Each category has its own status, numerator, denominator, evidence references, and blockers. A successful result in one category MUST NOT increment or imply success in any other category. Missing evidence is `unknown` or `blocked`, never a pass. Daily rollups must report all four
 - buddy/openrouter/README.md:13 — OpenRouter currently advertises 500+ models and 80+ providers, with provider routing and model fallback support. OpenRouter also supports provider controls such as data-collection restrictions and ZDR where available.
 - buddy/openrouter/README.md:13 — OpenRouter currently advertises 500+ models and 80+ providers, with provider routing and model fallback support. OpenRouter also supports provider controls such as data-collection restrictions and ZDR where available.
 - buddy/openrouter/README.md:22 — -> DreamCo 500+ model catalog
@@ -89,9 +99,13 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/sample/occupation_cards.md:294 — ## 51-9195.00 Molders, Shapers, and Casters, Except Metal and Plastic
 - data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/sample/occupation_cards.md:301 — ## 53-3032.00 Heavy and Tractor-Trailer Truck Drivers
 - data/dreamco_knowledge/packages/DP-ONET-OCC-SYN/0.0.2/sample/occupation_cards.md:308 — ## 53-6031.00 Automotive and Watercraft Service Attendants
+- data/training/candidates/README.md:28 — A generated Q&A record is not evidence that any of the 120 model targets has trained or achieved mastery.
 - docs/500_MODEL_RESEARCH.md:61 — `tools/plan_500_model_shards.py` builds ten deterministic shards of 50 models only when every inventory gate passes. If the inventory is empty, incomplete, duplicated, mutable, or unapproved, all ten shards remain blocked and contain zero models. It never pads the inventory with
 - docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md:26 — Obtain the official O*NET 31.0 Task Statements CSV from [the O*NET database download page](https://www.onetcenter.org/database.html), then run:
 - docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md:33 — The importer writes reviewable JSONL candidates to `stages/02_curriculum/onet_task_candidates.jsonl` and a Buddy-compatible index to `data/onet/onet-task-index.json`. The index matches the existing O*NET parser in `buddy/learning/course_track_registry.py`; that adapter exposes im
+- docs/ARCHITECTURE_RECONCILIATION.md:22 — | Bot population | `SYSTEM_ARCHITECTURE.md` refers to 875+, 857, and 1,051+ bots in different sections. | Treat all these as historical counts. Use current generated registries for inventory, and never treat a profile count as a running-agent count. |
+- docs/ARCHITECTURE_RECONCILIATION.md:23 — | Divisions | Historical document describes 45 divisions. | Reconcile against the current canonical division registry and generated crosswalk before publishing a current total. |
+- docs/ARCHITECTURE_RECONCILIATION.md:27 — | Providers and integrations | Historical document claims 200+ providers/APIs and names specific providers. | A registry, setup guide, signup link, or adapter class is not an authenticated working connection. Require provider-specific integration and live evidence. |
 - docs/BOOTCAMP_GOOGLE_AND_FREECODECAMP_INTEGRATION.md:54 — A future full-source release requires the CAP-001–CAP-300 source and an approved canonical crosswalk for Google; verified complete upstream video inventory and per-item permissions/approved guides for the selected freeCodeCamp scope; current attribution/notices; independent asses
 - docs/BOOTCAMP_SEVEN_STAGE_IMPLEMENTATION.md:11 — | 04 Division matrix | `stages/04_division_matrix` | Reads canonical 65 registry; no inferred O*NET mappings |
 - docs/BOOTCAMP_SEVEN_STAGE_IMPLEMENTATION.md:12 — | 05 Model foundry | `stages/05_model_foundry` | Stable SHA-256 holdout split and pinned recipe metadata |
@@ -120,11 +134,17 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/BUDDY_BOOTCAMP_AND_TRUST_FRAMEWORK.md:45 — The 500 model slots form a diverse review team rather than a single unquestioning agent. Roles include monitoring, training, evaluation, building, security, alignment, research, product, documentation, and red-team review.
 - docs/BUDDY_BOOTCAMP_FREE_RESOURCE_MAP.md:142 — Buddy's current 12-course Hugging Face Learn inventory is tracked in `config/buddy-huggingface-full-learning-map.json` and is linked from the shared course scheduler. It covers LLMs, context engineering, robotics, compact post-training, agents, Deep RL, computer vision, audio, op
 - docs/BUDDY_BYTE_BPE_TRAINER.md:14 — For any other corpus, prepare a manifest that points only to local files under data/buddy-authorized-corpora/. Each entry must include a verified SHA-256, source type, rights evidence, explicit tokenizer-training permission, privacy review, and a declaration that the corpus is ne
+- docs/BUDDY_CONTINUOUS_LEARNING_ENGINE.md:36 — The initial curriculum config defines AI & Model Training, Code & Software, Business & Finance, Content & Growth, and E-Commerce & Operations. These are capability domains, not replacements for the canonical 120 model targets or the seven-college/G0-G6 Bootcamp structure. Map eac
+- docs/BUDDY_DATASET_FACTORY_FAMILY_COMPILER.md:97 — This is not a declaration that all 65 divisions have training-ready data.
 - docs/BUDDY_DREAMCO_MASTER_COMPLETION_AND_PRODUCTION_PLAN.md:51 — - 195 clean-room kits: three tiers for each of the 65 divisions.
 - docs/BUDDY_FREECODECAMP_22_CATEGORY_STUDY_GUIDES.md:1 — # FreeCodeCamp 22-category study guide drafts
 - docs/BUDDY_GITHUB_COMPETITOR_MASTER_PLAN.md:171 — This repository already contains substantial infrastructure for the direction, including Buddy success/governance systems, benchmark tracking, model progress tooling, local repository integration, self-repair tooling, and dedicated Buddy pages. The generated success program curre
 - docs/BUDDY_GITHUB_COMPETITOR_MASTER_PLAN.md:171 — This repository already contains substantial infrastructure for the direction, including Buddy success/governance systems, benchmark tracking, model progress tooling, local repository integration, self-repair tooling, and dedicated Buddy pages. The generated success program curre
+- docs/BUDDY_GPT_STYLE_MODEL_BOOTCAMP.md:121 — This is a training-engine smoke proof only. It does not complete the 45M GPT-style course, train any canonical MasterBot/domain model, certify Bootcamp mastery, or create a commercial asset. The canonical 120 model program still requires the signed, per-division Foundry data/tick
 - docs/BUDDY_HUGGINGFACE_TASK_FAMILY_PLAYBOOKS.md:1 — # Hugging Face 37 task-family playbooks
+- docs/BUDDY_ONET_31_TASK_SNAPSHOT_IMPORT.md:1 — # Buddy O*NET 31.0 Task Snapshot Import
+- docs/BUDDY_ONET_31_TASK_SNAPSHOT_IMPORT.md:5 — This manual-only workflow downloads the official O*NET 31.0 Task Statements CSV, imports its occupation/task identifiers and source provenance, validates the complete release snapshot, and uploads a review artifact. It does not assign DreamCo lanes, execution tiers, training righ
+- docs/BUDDY_ONET_31_TASK_SNAPSHOT_IMPORT.md:9 — Open GitHub Actions and run Buddy O*NET 31.0 Task Snapshot Import. The release, download URL, and expected task count are pinned in the workflow and validator; the run fails closed if the source count or import integrity differs.
 - docs/BUDDY_ONET_FULL_CONTENT_MODEL_AND_TASK_PLAYBOOKS.md:21 — The current O*NET 31.0 production release (August 2026) reports 1,016 occupation records, 18,838 task statements, 165,780 task ratings, 338 emerging tasks, 74,702 work-activity rows and 305,389 work-context rows. It also includes software skills (31,821), essential skills (18,200
 - docs/BUDDY_ONET_FULL_CONTENT_MODEL_AND_TASK_PLAYBOOKS.md:21 — The current O*NET 31.0 production release (August 2026) reports 1,016 occupation records, 18,838 task statements, 165,780 task ratings, 338 emerging tasks, 74,702 work-activity rows and 305,389 work-context rows. It also includes software skills (31,821), essential skills (18,200
 - docs/BUDDY_OPEN_SOURCE_MULTIMODAL_BOOTCAMP.md:94 — Use `tools/fetch_onet_task_curricula.py` to locate and download the current public O*NET Task Statements JSON export from the official O*NET database page; no API key is required for this public database download. The script extracts the current release version, retains the raw s
@@ -149,7 +169,11 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/BUDDY_TEACHER_COVERAGE_AUDIT.md:77 — Save the JSON list to a local file and run `python3 tools/score_buddy_dev_fixtures.py --responses /path/to/local-responses.json --output /tmp/buddy-dev-smoke.json`. The tool checks that catalog prompts, graders and expected values match pinned public definitions, rejects unsuppor
 - docs/BUDDY_USER_TESTING_CATALOG.md:19 — | 45 divisions | Repository coverage exists | READY-USER | Test one primary workflow per division |
 - docs/BUDDY_VIBE_CODING_REVERSE_ENGINEERING_DISTILLATION_AND_TRAINING.md:58 — The 65 MasterBot registry and 45-domain taxonomy must be reconciled using an authoritative crosswalk. Until then, do not invent ownership or claim all 45 divisions have a verified mapping.
+- docs/CHAT_20_COMPLETION_EXECUTION_PLAN_2026-12-16.md:25 — 9. **65 divisions / specialist fleet:** retain 65 division identities and four bots per division, with documented goals/courses and capability-specific tests. Generated fixtures are adapter smoke evidence only; they cannot promote bots/divisions to hand-written task-tested status
+- docs/CHAT_20_COMPLETION_EXECUTION_PLAN_2026-12-16.md:25 — 9. **65 divisions / specialist fleet:** retain 65 division identities and four bots per division, with documented goals/courses and capability-specific tests. Generated fixtures are adapter smoke evidence only; they cannot promote bots/divisions to hand-written task-tested status
+- docs/CHAT_20_COMPLETION_EXECUTION_PLAN_2026-12-16.md:144 — This plan does not claim all 20 conversations are implemented, all repositories are present, all 120 targets have trained weights, all 65 divisions are certified, all 500-model benchmarks have run, providers are live, production secrets are configured, or the system is production
 - docs/CONVERSATION_SYSTEM_INTEGRATION_SPEC.md:41 — ## 8. 65 division dashboards
+- docs/DREAMCO-RSN-201.md:5 — DREAMCO-RSN-201 defines 24 task-scoped reasoning tactics across seven families. It supersedes the six-module DREAMCO-RSN-101 course as the expanded curriculum taxonomy while preserving the earlier course identifier and records for historical traceability.
 - docs/DREAMCO_10_PILLAR_OPERATIONS.md:5 — This repository implements evidence capture, deterministic planning, validation, and offline evaluation utilities. GitHub Actions on the free tier can run these CPU-only checks within the account's current quota. GitHub Actions is not a free GPU-training service. These workflows
 - docs/DREAMCO_10_PILLAR_OPERATIONS.md:56 — - No 500 models are currently declared as verified or evaluated by the empty inventory template.
 - docs/DREAMCO_BUDDY_MASTER_CODEX_DIRECTIVE.md:215 — One benchmark workflow succeeding does NOT prove all 500 models were benchmarked.
@@ -166,13 +190,13 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/DREAMCO_DELIVERY_PLAN.md:35 — The canonical registry has 1,051 profiles. Fifty additional growth profiles now have separate catalog entries and shared sandbox task routes. Their original descriptions, capability lists and source files remain preserved. The 262 historical source records include these 50 and th
 - docs/DREAMCO_DIVISION_MODEL_COMPETITIVENESS.md:50 — This PR adds the policy and a deterministic fleet-profile builder. It does not train 65 models, provision GPUs, create provider credentials, or prove model competitiveness. The first execution target is to generate all 65 model profiles, then reconcile the authoritative 45-domain
 - docs/DREAMCO_DIVISION_MODEL_COMPETITIVENESS.md:50 — This PR adds the policy and a deterministic fleet-profile builder. It does not train 65 models, provision GPUs, create provider credentials, or prove model competitiveness. The first execution target is to generate all 65 model profiles, then reconcile the authoritative 45-domain
-- docs/DREAMCO_DIVISION_MODEL_LIFECYCLE.md:15 — The native trainer is wired through the v2 recipe path in `stages/05_model_foundry/train_weights.py`; it requires signed dataset evidence, a signed run ticket, explicit weight-update authorization, and Linux network-namespace isolation. The v2 path is implementation evidence only
-- docs/DREAMCO_DIVISION_MODEL_LIFECYCLE.md:46 — All 65 model identities remain planned until real division-specific training and release evidence exists. No division is production-ready merely because its registry, recipe, tokenizer, trainer, or architecture tests pass.
+- docs/DREAMCO_DIVISION_MODEL_LIFECYCLE.md:18 — The native trainer is wired through the v2 recipe path in `stages/05_model_foundry/train_weights.py`; it requires signed dataset evidence, a signed run ticket, explicit weight-update authorization, and Linux network-namespace isolation. The v2 path is implementation evidence only
+- docs/DREAMCO_DIVISION_MODEL_LIFECYCLE.md:49 — All 65 model identities remain planned until real division-specific training and release evidence exists. No division is production-ready merely because its registry, recipe, tokenizer, trainer, or architecture tests pass.
 - docs/DREAMCO_FIRST_PARTY_TRAINING_FACTORY_AND_BOOTCAMP.md:7 — The factory is not a promise that 65 models have already been trained. Each lane remains `SPECIFIED_NOT_TRAINED` until real checkpoints, hashes, training logs, and evaluation evidence exist.
 - docs/DREAMCO_FIRST_PARTY_TRAINING_FACTORY_AND_BOOTCAMP.md:37 — The 65-lane plan maps every division to the 37 structured Hugging Face task-family references (2,405 division/task assignments), division capability packs, Bootcamp levels, dataset planes and model identities. Hugging Face is one source taxonomy, not the entire curriculum.
 - docs/DREAMCO_FIRST_PARTY_TRAINING_FACTORY_AND_BOOTCAMP.md:58 — - 65 division-specific model identities with isolated adapters/checkpoints and evaluation lanes.
 - docs/DREAMCO_FIRST_PARTY_TRAINING_FACTORY_AND_BOOTCAMP.md:78 — The weekly first-party training-data workflow validates that these university course references are present in the 65-lane plan. It still does not authorize third-party data, ingest private user data, or start training. All 65 model identities remain `SPECIFIED_NOT_TRAINED` until
-- docs/DREAMCO_INDEPENDENT_DIVISION_MODEL_LIFECYCLE.md:65 — The repository currently has 65 planned model identities. The native architecture factory in this change is an implementation milestone, not a trained release. No division is production-ready merely because the architecture or registry passes tests. Training, datasets, private ho
+- docs/DREAMCO_INDEPENDENT_DIVISION_MODEL_LIFECYCLE.md:68 — The repository currently has 65 planned model identities. The native architecture factory in this change is an implementation milestone, not a trained release. No division is production-ready merely because the architecture or registry passes tests. Training, datasets, private ho
 - docs/DREAMCO_INSTITUTE_100_RESOURCE_PIPELINE.md:36 — ## Routing into all 65 divisions
 - docs/DREAMCO_INSTITUTE_100_RESOURCE_PIPELINE.md:38 — tools/build_dreamco_institute_resource_plan.py reads the canonical MasterBot registry and this 100-source catalog. It creates a metadata-only plan with 100 references visible to each of 65 division learning lanes (6,500 division-resource assignments). Each resource carries catego
 - docs/DREAMCO_INSTITUTE_100_RESOURCE_PIPELINE.md:38 — tools/build_dreamco_institute_resource_plan.py reads the canonical MasterBot registry and this 100-source catalog. It creates a metadata-only plan with 100 references visible to each of 65 division learning lanes (6,500 division-resource assignments). Each resource carries catego
@@ -198,9 +222,9 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/DREAMCO_REBUILD_V2.md:85 — ### Phase 3 — 45 divisions / 1,051 bots
 - docs/DREAMCO_REBUILD_V2.md:85 — ### Phase 3 — 45 divisions / 1,051 bots
 - docs/DREAMCO_REBUILD_V2.md:327 — 6. Generate a gap report across all 1,051 bots.
-- docs/DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md:204 — | #18975 / #18978 | Voice Studio Phase 2 / consent API | Reconcile into one CAP-11 source of truth; do not accept UI-only consent |
-- docs/DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md:267 — - **65 divisions:** use the canonical registry as the authority; provide a Markdown goals-and-courses document for each of the 65 approved division/lane records. Reconcile the repository's existing 55-domain-division versus 65-MasterBot-lane distinction before changing IDs or lab
-- docs/DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md:268 — - **Four bots per division:** each canonical division must map to exactly four owned bot records for this milestone (260 division-to-bot assignments total), and every bot must have its own Markdown goals-and-courses definition. Shared bots may be referenced by multiple divisions
+- docs/DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md:207 — | #18975 / #18978 | Voice Studio Phase 2 / consent API | Reconcile into one CAP-11 source of truth; do not accept UI-only consent |
+- docs/DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md:270 — - **65 divisions:** use the canonical registry as the authority; provide a Markdown goals-and-courses document for each of the 65 approved division/lane records. Reconcile the repository's existing 55-domain-division versus 65-MasterBot-lane distinction before changing IDs or lab
+- docs/DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md:271 — - **Four bots per division:** each canonical division must map to exactly four owned bot records for this milestone (260 division-to-bot assignments total), and every bot must have its own Markdown goals-and-courses definition. Shared bots may be referenced by multiple divisions
 - docs/DREAMCO_UNIVERSAL_BOT_LEARNING_FOUNDRY.md:6 — It reads the generated canonical fleet manifest (currently 1,232 entries, including its separately flagged supplemental and teammate entries), preserves the original library's 200 income bots and 12 major systems as historical-source candidates, and includes all 55 business micro
 - docs/DREAMCO_UNIVERSAL_BOT_LEARNING_FOUNDRY.md:42 — The default run writes an inventory index. `--materialize` writes a separate JSON file for each canonical, legacy and business bot plus all 120 division learning manifests under `config/generated/dreamco-bot-learning-manifests/`. Generated artifacts should be rebuilt from their s
 - docs/DUAL_TEACHER_ARENA_PIPELINE.md:25 — Run the workflow manually with a prompt file that follows the sample at config/language_arena/teacher-prompts.jsonl. Each public task must state DreamCo ownership or documented assignment, permission_to_derive=true, holdout=false, contains_answer_key=false, sensitive=false, and p
@@ -218,6 +242,7 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/LEGACY_BOT_LINEAGE_AND_DIVISION_MAP.md:5 — Preserve every historical DreamCo bot as an accounted-for capability, worker, alias, retired implementation or unresolved item while consolidating the runtime architecture around 46 Division Superbots and Buddy.
 - docs/LEGACY_BOT_LINEAGE_AND_DIVISION_MAP.md:12 — └── 46 Division Superbots
 - docs/LEGACY_BOT_LINEAGE_AND_DIVISION_MAP.md:86 — - all 46 divisions;
+- docs/MASTERBOT_45_DOMAIN_CROSSWALK.md:38 — - Each of the 120 model targets still requires its own lawful data lineage,
 - docs/MASTER_COMPLETION_PLAN_2026-11-28.md:31 — ### 4. Bootcamp / 65 divisions / proprietary learning
 - docs/MEDIA_FOUNDRY.md:16 — - FLUX.2 Klein 4B — Apache-2.0 model card and official repository; exact revision,
 - docs/MODEL_WEIGHTS_AND_PROVIDER_CONNECTIVITY.md:7 — The Buddy Open Model Lab catalogs **23 model artifact and provider sources**, mirrors all **23 connectors** in `config/buddy-model-router.json`, and indexes **29 AI capability areas**. Seven access classes distinguish free public weights, gated weights, paid or entitlement-gated
@@ -240,6 +265,8 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/REPOSITORY_PROBLEM_CATALOG_2026-12-09.md:314 — - **Actions run <run> failed: Buddy 500 Model Governance** (1): #13670
 - docs/REPOSITORY_PROBLEM_CATALOG_2026-12-09.md:353 — - #14849 — fix(ci): regenerate pages feature audit for 223 pages (was 205) — `fix/ci-pages-feature-audit` → `main` (draft)
 - docs/REPOSITORY_PROBLEM_CATALOG_2026-12-09.md:375 — - #19005 — Enforce full-weight 45M training jobs for all 65 divisions — `fix/enforce-independent-45m-training-runs-20261202` → `main` (draft)
+- docs/REPOSITORY_STATUS_AND_TESTING_GUIDE.md:121 — The canonical `config/model-fleet-120-registry.json` does independently contain **65 MasterBot records plus 55 separate domain-model records = 120 unique model targets**, with zero shared trainable backbones and zero adapter-only models counted. The 55 names in `config/generated/
+- docs/REVENUE_ENGINE_GOVERNANCE.md:30 — - All 120 model identities remain independent; training status changes only on actual dataset, update, checkpoint-hash, and evaluation evidence.
 - docs/SELF_CONTAINED_LOCAL_BOOTCAMP.md:36 — No blanket approval authorizes all 65 divisions. Each division needs a correctly bound authorization and budget. The planner never launches training.
 - docs/SELF_CONTAINED_LOCAL_FOUNDRY.md:38 — GitHub-hosted CI runs unit/contract tests and compilation only. It does not train the 65 models, create production checkpoints, or prove that the protected self-hosted runner is online. A real training run still requires a per-division signed dataset authorization, run ticket, co
 - docs/SUPERBOT_MIGRATION_PLAN.md:4 — Stop expanding standalone bots. The repository already reports **1,051 catalog profiles across 45 divisions**. The architecture will now make **every division a Superbot** while preserving all specialist bots as capability modules.
@@ -248,6 +275,8 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/SUPERBOT_MIGRATION_PLAN.md:110 — - 45 Division Superbots are canonical.
 - docs/THREE_RUNTIME_TRACEABILITY_LEDGER.md:19 — | #18168 | Buddy Bootcamp curriculum for all 65 divisions | Merged | Verify curriculum coverage and that each learning path is backed by approved data/resources, not just catalog entries |
 - docs/THREE_RUNTIME_TRACEABILITY_LEDGER.md:95 — | [#14849](https://github.com/DreamCo-Technologies/Dreamcobots/pull/14849) | fix(ci): regenerate pages feature audit for 223 pages (was 205) | Review pending |
+- docs/TRAINING_STRATEGY_COLLEGE.md:82 — 8. Markov Decision Process — College 5 capability.
+- docs/TRAINING_STRATEGY_COLLEGE.md:83 — 9. Partially Observable Markov Decision Process — College 5 capability.
 - docs/UNIVERSAL_BOT_RUNTIME_CONTRACT.md:8 — DreamCo has ~1,120 bot profiles (`bots/*.md`, `App_bots/<Division>.json`,
 - docs/UNIVERSAL_BOT_RUNTIME_CONTRACT.md:21 — | 3 | capabilities | ≥1 bot-specific capability. Tier packaging (“Advanced analytics dashboard”, “Priority email support”, “API access”…) is dropped and counted in `tier_features_dropped` |
 - docs/UNIVERSAL_STUDY_RESOURCE_EXPANSION.md:22 — The 100-ID range is reserved for an expansion batch. This first commit seeds 100 resources:
@@ -258,11 +287,13 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/adr/0001-superbot-operating-model.md:8 — DreamCo has grown into a large ecosystem of divisions, bot profiles, workflows, tools, experiments, notes and product surfaces. The repository's README currently describes 1,051+ bot profiles across 45 divisions, while the owner has identified additional bot material outside the
 - docs/architecture/BUDDY_ARENA_GATEWAY_ENDPOINTS.md:42 — certifies the arena, a specialist repository, any of the 65 divisions, any of
 - docs/architecture/BUDDY_ARENA_GATEWAY_ENDPOINTS.md:43 — the 120 model targets, or the full program as production-ready.
+- docs/architecture/BUDDY_CAPITAL_HUMAN_RESOURCE_ADVISORY_INTEGRATION.md:90 — The funding router optionally registers `POST /api/buddy/funding/resources/funding-discovery` only when the host injects a real `BuddyGlobalIntelligenceHub` dependency. The endpoint combines the local Watchtower/211 source registry with the Global Hub's government and small-busin
+- docs/architecture/BUDDY_UNIFIED_AUTONOMY_RUNTIME.md:77 — or any of the 120 model training targets.
 - docs/architecture/BUDDY_UNIFIED_MODEL_TRAINING_EVALUATION_INTEGRATION.md:226 — 10. The repository currently has 239 workflow files under `.github/workflows/`. Consolidate duplicate or overlapping ownership only after trigger, artifact, dependency, and consumer analysis; do not delete workflows solely to reduce the count.
 - docs/architecture/BUDDY_UNIFIED_MODEL_TRAINING_EVALUATION_INTEGRATION.md:335 — | O*NET | Curriculum declares 18,838 task-statement rows; 31 subject inventory entries; task index status says first verified generated snapshot is pending | Source curriculum is defined, but the generated task index and task-level assignment coverage are not complete |
 - docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md:46 — Every one of the 120 models must have:
 - docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md:65 — This architecture approval does not grant data rights, authorize a particular dataset, approve paid compute, or claim any training has occurred. Each of the 120 models remains individually blocked until its own data manifest, rights review, compute budget, run ticket, tokenizer,
-- docs/architecture/CANONICAL_65_INDEPENDENT_45M_MASTERBOT_ARCHITECTURE.md:28 — Each of the 65 models must have:
+- docs/architecture/CANONICAL_65_INDEPENDENT_45M_MASTERBOT_ARCHITECTURE.md:30 — Each of the 65 models must have:
 - docs/architecture/DREAMCO_FREE_GITHUB_EXECUTION_PLAN.md:93 — **Status:** This document and the free CI workflow define a free-first operating path. They do not certify the full 10-pillar system, prove that 500 models have been executed, or imply that Buddy's model weights have been trained.
 - docs/architecture/DREAMCO_UNIVERSAL_DIVISION_MASTERY_STANDARD.md:67 — **Truth status:** This standard defines the contract. It does not claim that 195 models are trained, 65 lanes are mastered, or any division is production-certified.
 - docs/architecture/PROPRIETARY_DIVISION_MODEL_PROGRAM.md:5 — Baseline: 65 canonical MasterBot identities plus 55 independently trainable domain profiles (120 models total). The live `config/masterbot-65-registry.json` remains the MasterBot source of truth; `config/domain-55-training-registry.json` is the domain model source of truth. The o
@@ -278,10 +309,10 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/benchmarks/BENCHMARKS_801_1000.md:196 — - **992 tool-selection benchmark** — selecting the best tool.
 - docs/benchmarks/BENCHMARKS_801_1000.md:198 — - **994 model-routing benchmark** — selecting the model for the task.
 - docs/bootcamp/DIVISION_MASTERBOT_COVERAGE_AUDIT.md:6 — - exactly 55 division foundation assignments and 65 MasterBot foundation assignments;
-- docs/bootcamp/FREECODECAMP_DREAMCO_ALIGNMENT_PLAN.md:22 — | Video subject taxonomy | 22 categories | Supports multi-label routing across domains |
-- docs/bootcamp/FREECODECAMP_DREAMCO_ALIGNMENT_PLAN.md:84 — Use the existing 22-category taxonomy and the 55 curated domain-category profiles as the first routing layer. Use the video title and public description only as discovery metadata. Do not treat title matching as proof that a video teaches every skill in a target division.
-- docs/bootcamp/FREECODECAMP_DREAMCO_ALIGNMENT_PLAN.md:99 — The existing `config/freecodecamp-division-category-profiles.json` is the authoritative first-pass mapping from each domain to the relevant categories. The 22 categories are:
-- docs/bootcamp/FREECODECAMP_DREAMCO_ALIGNMENT_PLAN.md:224 — - [#18631 — Actions runtime health](https://github.com/DreamCo-Technologies/Dreamcobots/issues/18631): 198 workflows were statically valid in the recorded report, but runtime status was unknown for all 198.
+- docs/bootcamp/FREECODECAMP_DREAMCO_ALIGNMENT_PLAN.md:24 — | Video subject taxonomy | 22 categories | Supports multi-label routing across domains |
+- docs/bootcamp/FREECODECAMP_DREAMCO_ALIGNMENT_PLAN.md:86 — Use the existing 22-category taxonomy and the 55 curated domain-category profiles as the first routing layer. Use the video title and public description only as discovery metadata. Do not treat title matching as proof that a video teaches every skill in a target division.
+- docs/bootcamp/FREECODECAMP_DREAMCO_ALIGNMENT_PLAN.md:101 — The existing `config/freecodecamp-division-category-profiles.json` is the authoritative first-pass mapping from each domain to the relevant categories. The 22 categories are:
+- docs/bootcamp/FREECODECAMP_DREAMCO_ALIGNMENT_PLAN.md:226 — - [#18631 — Actions runtime health](https://github.com/DreamCo-Technologies/Dreamcobots/issues/18631): 198 workflows were statically valid in the recorded report, but runtime status was unknown for all 198.
 - docs/bootcamp/VISUAL_LEARNING_COLLECTION_GOVERNANCE.md:38 — 65 division IDs (1–65) are incomplete or if a lesson uses an unknown or mismatched
 - docs/buddy-bootcamp-resource-foundry.md:11 — DreamCo's current curriculum model distinguishes 55 business/domain divisions from 65 MasterBot learning lanes. The manifest keeps these registries separate: resource-to-domain mapping uses the 55 division curriculum list, while cross-cutting execution references the 65 MasterBot
 - docs/buddy-bootcamp-resource-foundry.md:68 — - The GitHub Actions workflow validates the resource manifest, compiles the generator, and runs deterministic tests. It does not provision a GPU, call a paid model API, download all 100 resources, or start model training.
@@ -294,6 +325,8 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/engineering/DREAMCO_BUDDY_MASTER_CLEANUP_AUDIT_2026-12-03.md:127 — | [#18981](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18981) | `868f6ac1f3d7dc781e19fa7e82474c8c3cfbcbfe` | 22 workflows returned `action_required`; branch comparison showed 698 commits behind | Reconcile and inspect required checks/permissions before further change
 - docs/engineering/DREAMCO_BUDDY_MASTER_CLEANUP_AUDIT_2026-12-03.md:128 — | [#18978](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18978) | `05634633ac2f85a8dc6bee9165ce4e6561c9641e` | 20 workflows returned `action_required`; branch comparison showed 698 commits behind | Reconcile and validate consent API, CAP-11, auth, persistence, and inte
 - docs/engineering/DREAMCO_BUDDY_MASTER_CLEANUP_AUDIT_2026-12-03.md:219 — - At first check, #19060 workflows were queued; no tests were yet proven on the exact head. Keep draft until Native Local Foundry Contract, repository-wide required checks, Actions health, and exact-head reviews pass. No real training or production isolation is claimed.
+- docs/engineering/DREAMCO_DAILY_PORTFOLIO_SCAN_AND_BOOTCAMP.md:79 — - All 120 model targets are individually listed with registry status, parameter target, artifact path presence, training receipt path presence, holdout path presence, and sandbox receipt state.
+- docs/engineering/DREAMCO_DAILY_PORTFOLIO_SCAN_AND_BOOTCAMP.md:115 — - 120 category-specific SVG learning maps.
 - docs/engineering/DREAMCO_END_TO_END_PRODUCTION_READINESS_PLAN_2026-12-03.md:57 — 4. Reconcile the 65 division IDs, shared platform MasterBots, bot IDs, capability manifests, and generated registries against one canonical source.
 - docs/engineering/DREAMCO_END_TO_END_PRODUCTION_READINESS_PLAN_2026-12-03.md:115 — - Keep 65 divisions' model artifacts independent and auditable; no synthetic pass records.
 - docs/engineering/DREAMCO_END_TO_END_PRODUCTION_READINESS_PLAN_2026-12-03.md:122 — - Verify all 65 divisions against the canonical IDs and required fields; eliminate missing, duplicate, or misassigned bots.
@@ -306,6 +339,7 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/engineering/DREAMCO_PROJECT_CHAT_CORPUS.md:252 — | `SRC-CURRENT-2026-11-24-RESOURCES-01` | Add as many useful study resources as possible | `REQ-EXPAND-STUDY-RESOURCE-CATALOG` | PR #18214: 1101–1200 expansion; 100 resource pointers; Tolkien scholarly lane | 100 resource pointers cataloged; no bulk ingestion or blanket training
 - docs/engineering/DREAMCO_PROJECT_CHAT_CORPUS.md:306 — The first clean-base Bootcamp CI run exposed a test-fixture omission (`video_count`) in the direct-catalog runtime test. The fixture was corrected in head commit `028f3d0c3138e66a9cd54280cc81ba1b7c463083`. The subsequent `generate-curriculum` job passed **67/67 focused tests**: c
 - docs/engineering/DREAMCO_PROJECT_CHAT_CORPUS.md:307 — - Current study artifact: run 45436272080, artifact ID `14939999424`, SHA-256 `fe1064eef3a290be4ac97b926c57ca99aa33bd37326c52cac3f2a0e4dc4be4ab`. It verifies 1,741/1,741 metadata entries, 0 null entries, 0 duplicate IDs, 65 divisions, 30 candidate references per division, 325 dai
+- docs/engineering/FAILURE_REGISTRY.md:39 — - [PR #19497](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19497): independent dataset lineage, optimizer state, and checkpoint requirements across the 120 model-fleet records and 55 domain records.
 - docs/engineering/MARKDOWN_AND_AGENT_INSTRUCTION_STANDARDS.md:5 — Keep the repository's growing documentation system readable by humans, discoverable by agents, and verifiable by automation. This standard applies incrementally across the 65 divisions and shared platform services; it does not authorize a disruptive bulk rename or document migrat
 - docs/engineering/PR_RECONCILIATION_LEDGER.md:15 — ### 2026-11-24 refresh
 - docs/engineering/PR_RECONCILIATION_LEDGER.md:29 — ### 2026-11-18 historical snapshot
@@ -319,6 +353,11 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/engineering/PR_RECONCILIATION_LEDGER_2026-11-26.md:69 — 5. Port #16912 and #16913 source implementations; do not carry old generated snapshots or stale workflow assumptions.
 - docs/engineering/PR_RECONCILIATION_LEDGER_2026-11-26.md:110 — 3. Reconcile the 45/10 division queue policy against the current canonical 55-domain map without discarding existing mainline coverage.
 - docs/engineering/PR_RECONCILIATION_LEDGER_2026-11-26.md:116 — - The current-main push produced 64 workflow runs. Most completed; a small number remained queued/in progress, so the overall system was not globally frozen.
+- docs/knowledge/CORE_OPERATING_HANDBOOK.md:151 — The Model Benchmark Lab audits 200 targets across 12 capability suites: 100 curated catalog records plus 100 task-specific discovery lanes that refresh exact model IDs from official provider catalogs. Catalog checks run locally. Live quality, latency, and cost scores remain empty
+- docs/knowledge/CORE_OPERATING_HANDBOOK.md:151 — The Model Benchmark Lab audits 200 targets across 12 capability suites: 100 curated catalog records plus 100 task-specific discovery lanes that refresh exact model IDs from official provider catalogs. Catalog checks run locally. Live quality, latency, and cost scores remain empty
+- docs/knowledge/CORE_OPERATING_HANDBOOK.md:241 — - Treat the canonical registry and approved taxonomy crosswalk as the authority. The current 55-domain-route versus 65-MasterBot-lane distinction must be reconciled by its owner; do not silently relabel or fabricate 65 division records.
+- docs/knowledge/CORE_OPERATING_HANDBOOK.md:378 — | 65 + 55 model registries | config/model-fleet-120-registry.json, config/domain-55-training-registry.json |
+- docs/knowledge/CORE_OPERATING_HANDBOOK.md:415 — - 120 category-specific daily Bootcamp packages, 1,200 new exercises (one image-distillation task per target), G0–G6 progression, 120 learning-map images, SHA-256 package/image fingerprints, and package run controls.
 - docs/production/2026-12-05-last-ten-chats-production-closure-plan.md:23 — | 2. Check Buddy Learning — Workstream 6 capability library | SQLite-backed global capability catalog for languages, frameworks, packages, databases, and runtimes; 22-field profiles; truthful lifecycle | Schema/migration tests, deduplication and provenance tests, evidence-weighte
 - docs/production/2026-12-05-last-ten-chats-production-closure-plan.md:52 — | #19005 | Full-weight 45M training for 65 divisions | Do not authorize broad training by default; reconcile with #19100/#19102 and require per-run rights, compute, holdout, budget, and owner approvals |
 - docs/production/2026-12-05-last-ten-chats-production-closure-plan.md:147 — - Current main's **Buddy In-House Capability Certification** run (#47570763334) completed successfully. This is one workflow result, not certification of every capability or all 65 divisions.
@@ -335,6 +374,8 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - docs/top-200-ideas-set-02.md:167 — ## 351–375 Knowledge & reasoning
 - docs/top-200-ideas-set-02.md:194 — ## 376–400 Agent operations
 - docs/top-200-ideas-set-02.md:194 — ## 376–400 Agent operations
+- docs/volumes/03-TRAINING-MODEL-FOUNDRY.md:35 — | Independent evaluation | REPO-09 division-evaluator and private holdout custody |
+- docs/volumes/07-HISTORICAL-EVIDENCE.md:73 — | Bot populations vs model targets | Older 800+/1,000+ bot claims; canonical 65+55 training fleet | Different concepts; do not use profile count as model count. |
 - eval/edu_benchmark/README.md:40 — 4. **Benchmark Gap Planner has no data.** `benchmark-scores.json` is absent on main (404 @5ba09f2). Every scheduled "green" run (e.g. 37065929919, 37032509096 on 2026-10-02) reports 65/65 divisions as `RUN_BENCHMARKS` / "no measured evidence". Green means the job ran; no gaps wer
 - media_studio/docs/CAP11_MODEL_LICENSE_MATRIX.md:1 — # CAP-11 model and checkpoint licensing gate
 - media_studio/docs/DATASETS_CHECKPOINTS_AND_EXPORT.md:36 — Use `core.model_runtime.MediaStudioModelRuntime` with checkpoint paths and SHA-256 values copied from a separately reviewed/trusted handoff. It loads Stage 1 speaker/acoustic weights and all five Stage 2/3 model components, verifies each checkpoint's exact bytes, and reports per-
@@ -429,6 +470,9 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - reports/CERTIFY_FIRST_ORDER.md:20 — | 9 | `plan-universal-sandbox-programs` (Universal sandbox) | Grok-Universal-Sandbox-Director | partial | 0/1101 `sandbox_test_defined` | **New since snapshot:** `5ba09f2ea` (2026-10-02 12:09 CDT) added `benchmarks/resource_mastery/{sandbox.py,test_sandbox.py}`, and `7ce5b6a2e` (
 - reports/CERTIFY_FIRST_ORDER.md:75 — The full cron list is in `/home/box/roadmap/_crons.json` (55 schedules across 90 workflow files on main; all 90 parse with PyYAML).
 - reports/CHAT_VS_REPO_TRUTH.md:16 — - Beginner Buddy engine exists; the full 200 skill records are not all committed.
+- reports/CI_FAILURE_CATALOG_2026-12-15.md:7 — - Gmail: paginated the unread inbox query for both repository names through 9 pages (450 unread thread summaries). A next-page token remained, and the 10th-page request was rate-limited with HTTP 429. This is a lower bound, not the total unread count; the owner reports more than
+- reports/CI_FAILURE_CATALOG_2026-12-15.md:85 — - PR #7 current head: `8815425c157a09b6420eddd5330db1da6bfeb6bb`. No check runs are attached to this newest head yet. The immediately preceding head `446da4e9356a9b33387b5b9bf4a238077fc960ae` had 20 workflow runs marked `action_required` with zero jobs, indicating owner approval
+- reports/CI_FAILURE_CATALOG_2026-12-15.md:129 — - `Buddy Bounded Transient Actions Retry` reports 2,500 workflow runs for December 15. The first 100-run page contained 60 queued, 13 pending, 2 startup failures, and 25 cancelled runs. The trigger list previously included workflows outside the classifier allowlist and ran an exp
 - reports/DAILY_APPROVAL_LIST.md:34 — - #8925 Pages mirrors: Goals, desks, sources, learn, devices, OS
 - reports/DATA_PACKAGE_LICENSE_QA_REVIEW.md:63 — | S21 | NCES CIP 2020 resources (CIP–SOC crosswalk) | https://nces.ed.gov/ipeds/cipcode/resources.aspx?y=56 | 2026-10-05 (file: https://nces.ed.gov/ipeds/cipcode/Files/CIP2020_SOC2018_Crosswalk.xlsx, HTTP 200) |
 - reports/DATA_PACKAGE_WEEK1_EVIDENCE.md:125 — - `python3 tools/build_universal_work_ai_catalog.py` ran in the worktree: **ok**, about 15 s, 1,016 occupations, 18,796 tasks, 26,683,062 bytes.
@@ -482,10 +526,13 @@ This is a live inventory of Git-tracked Markdown requirements and their linked r
 - reports/HF_REPEAT_RUNS_DAY1.md:19 — | nlp-tasks harness self-test | ok=true, 5/5 tasks gold_mean=1.0 | ok=true, 5/5 tasks gold_mean=1.0; pytest 4 passed | **MATCH** | `study_packs/nlp-tasks/evidence/harness_selftest_run1.json` | `study_packs/nlp-tasks/evidence/harness_selftest_run2.json` |
 - reports/HF_REPEAT_RUNS_DAY1.md:19 — | nlp-tasks harness self-test | ok=true, 5/5 tasks gold_mean=1.0 | ok=true, 5/5 tasks gold_mean=1.0; pytest 4 passed | **MATCH** | `study_packs/nlp-tasks/evidence/harness_selftest_run1.json` | `study_packs/nlp-tasks/evidence/harness_selftest_run2.json` |
 - reports/HF_REPEAT_RUNS_DAY1.md:32 — - Run 1 source: original `harness-selftest-2026-09-28.json` (also on main); wrapped into `harness_selftest_run1.json`.
+- reports/MASTERBOT_FLEET_RECONCILIATION.md:49 — The AI-college assignment registry has 65 lanes and 260 task-tier buckets. Current status: TASK_MAPPING_PENDING; populated: 0; empty: 260. These four task tiers are not the separate four bot-role assignments and must not be counted as such.
 - reports/MASTER_ROADMAP_CROSSWALK.md:31 — | 6 | `plan-prod-readiness-master` | Grok-PRC-Certifier | partial | 0/1101 bots production_ready; PRC 0 verified / 16 partial / 3 unknown |
 - reports/P0_PLAN_GAP_QUEUE.md:21 — | 6 | `ci.main.operate_red` | Main is red: **Grok Owner Systems / `operate`** has failed every scheduled run since at least Sep 27 (15 consecutive failures, none succeeded). Today: runs 36969676112 (12:36 AM CT, `fc4493bf`), 37021917463 (9:43 AM CT, `fc4493bf`), 37062479583 (3:44
 - reports/P0_PLAN_GAP_QUEUE.md:26 — | 11 | `fleet.production_ready_zero` | 0/1101 bots `production_ready=true` (56 divisions; report generated Sep 27, 7:02 AM CT, apply mode, 1101 profiles updated). Filled profiles aren't runtime proof. | `reports/BOT_PRODUCTION_READINESS.md` on 5ba09f2 | Grok-Prod-Cert-Gate | Defi
 - reports/P0_PLAN_GAP_QUEUE.md:26 — | 11 | `fleet.production_ready_zero` | 0/1101 bots `production_ready=true` (56 divisions; report generated Sep 27, 7:02 AM CT, apply mode, 1101 profiles updated). Filled profiles aren't runtime proof. | `reports/BOT_PRODUCTION_READINESS.md` on 5ba09f2 | Grok-Prod-Cert-Gate | Defi
+- reports/STALE_PR_BRANCH_RECONCILIATION_PLAN_2026-12-15.md:172 — | [#19005](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19005) | Enforce full-weight 45M training jobs for all 65 divisions | 2026-12-02 | 2026-12-14 | draft |
+- reports/STALE_PR_BRANCH_RECONCILIATION_PLAN_2026-12-15.md:220 — | [#14849](https://github.com/DreamCo-Technologies/Dreamcobots/pull/14849) | fix(ci): regenerate pages feature audit for 223 pages (was 205) | 2026-10-16 | 2026-11-28 | draft |
 - reports/branch-health-daily.md:112 — - #14849 fix(ci): regenerate pages feature audit for 223 pages (was 205) — `needs_human`: Conflicts. Conflict team may update-from-main or open a resolution PR.
 - reports/branch-health-daily.md:115 — - #8925 Pages mirrors: Goals, desks, sources, learn, devices, OS — `needs_human`: Conflicts. Conflict team may update-from-main or open a resolution PR.
 - reports/branch-health-daily.md:116 — - #14397 pages: link eight orphaned product pages in nav and sitemap — `needs_human`: Conflicts. Conflict team may update-from-main or open a resolution PR.
@@ -690,18 +737,6 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Execution verified: No; run-specific evidence is required.
 
 ### .github/ISSUE_TEMPLATE/thing-to-fix.md
-
-- Status: implementation_reference_missing
-- Actionable claim lines: 2
-- Implementation paths: None detected
-- Test paths: None detected
-- Missing paths: None detected
-- Path templates: None detected
-- Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
-- Execution verified: No; run-specific evidence is required.
-
-### .github/PULL_REQUEST_TEMPLATE.md
 
 - Status: implementation_reference_missing
 - Actionable claim lines: 2
@@ -944,7 +979,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 ### AGENTS.md
 
 - Status: implementation_reference_missing
-- Actionable claim lines: 9
+- Actionable claim lines: 13
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -963,6 +998,42 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### BUDDY.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 5
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### BUDDY_ENGINEERING_INDEX.md
+
+- Status: broken_path_references
+- Actionable claim lines: 5
+- Implementation paths: buddy/advisory/document_builder.py, buddy/advisory/multi_domain_advisory_engine.py, buddy/api/advisory_router.py, buddy/api/funding_router.py, buddy/finance/capital_funding_engine.py, buddy/finance/proposal_generator.py, buddy/integration/cross_repo_dispatcher.py, buddy/resources/human_resource_navigator.py, buddy/world/data_quality.py, tools/generate_dreamco_search_index.ts, website/search.html
+- Test paths: tests/test_advisory_document_builder.py, tests/test_buddy_advisory_api_factories.py, tests/test_buddy_world_data_quality.py, tests/test_capital_funding_engine.py, tests/test_funding_advisory_exporter.py, tests/test_funding_proposal_generator.py, tests/test_human_resource_navigator.py, tests/test_multi_domain_advisory_engine.py
+- Missing paths: contracts/specialist-result.v1.schema.json, contracts/specialist-task.v1.schema.json
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Repair or explicitly supersede the missing repository path references.
+- Execution verified: No; run-specific evidence is required.
+
+### BUDDY_NEXT_CHAT_HANDOFF.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 42
+- Implementation paths: buddy/advisory/document_builder.py, buddy/advisory/multi_domain_advisory_engine.py, buddy/api/advisory_router.py, buddy/api/funding_router.py, buddy/finance/capital_funding_engine.py, buddy/finance/proposal_generator.py, buddy/resources/human_resource_navigator.py
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
 - Execution verified: No; run-specific evidence is required.
 
 ### CONSOLIDATION.md
@@ -1029,12 +1100,36 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 - Status: test_reference_missing
 - Actionable claim lines: 10
-- Implementation paths: website/actions.html, website/autonomy.html, website/bootcamp-wrappers.html, website/bots.html, website/buddy.html, website/build.html, website/capability-workbench.html, website/category-systems.html, website/chat-sync.html, website/connections.html, website/devices.html, website/divisions.html, website/goals.html, website/hf-bootcamp.html, website/hub.html, website/learn-hf.html, website/learn.html, website/markdown-gap-audit.html, website/marketplace.html, website/models.html, website/open-model-lab.html, website/os.html, website/own-bootcamp.html, website/pretrained-model-store.html, website/professional-bootcamp.html, website/recover.html, website/sources.html, website/technology-radar.html, website/test-center.html, website/work.html
+- Implementation paths: website/actions.html, website/autonomy.html, website/bootcamp-wrappers.html, website/bots.html, website/buddy.html, website/build.html, website/capability-workbench.html, website/category-systems.html, website/chat-sync.html, website/connections.html, website/devices.html, website/divisions.html, website/documentation-library.html, website/goals.html, website/hf-bootcamp.html, website/hub.html, website/learn-hf.html, website/learn.html, website/markdown-gap-audit.html, website/marketplace.html, website/models.html, website/open-model-lab.html, website/os.html, website/own-bootcamp.html, website/pretrained-model-store.html, website/professional-bootcamp.html, website/recover.html, website/sources.html, website/technology-radar.html, website/test-center.html, website/work.html
 - Test paths: None detected
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### REPOSITORY_INVENTORY.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 3
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### REPOSITORY_REMEDIATION_PLAN.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 11
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### SECURITY.md
@@ -1064,13 +1159,25 @@ These are candidate count claims, not automatically incorrect values. Convert li
 ### SYSTEM_ARCHITECTURE.md
 
 - Status: test_reference_missing
-- Actionable claim lines: 2
+- Actionable claim lines: 3
 - Implementation paths: client/index.html, client/public/manifest.json, client/public/sw.js, client/src/main.tsx, server/routes.ts, server/seed-bots.ts, server/seed-buddy-bot.ts, server/seed-codelabs.ts, server/seed-github-bots.ts, shared/schema.ts, shared/tool-belt.ts
 - Test paths: None detected
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### THIRD_PARTY_NOTICES.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### benchmarks/README.md
@@ -4075,14 +4182,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### bots/data-scientist.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 7
+- Status: broken_path_references
+- Actionable claim lines: 6
 - Implementation paths: None detected
 - Test paths: None detected
-- Missing paths: None detected
+- Missing paths: contracts/specialist-result.v1.schema.json, contracts/specialist-task.v1.schema.json, src/dreamco_data_science/adapter.py, src/dreamco_data_science/analytics.py, src/dreamco_data_science/profile.py
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Next action: Repair or explicitly supersede the missing repository path references.
 - Execution verified: No; run-specific evidence is required.
 
 ### bots/data-sync.md
@@ -14621,6 +14728,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### buddy/bootcamp/AUTONOMOUS_MONEY_COURSE.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 2
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
 ### buddy/bootcamp/LIVE_LEARNING_BRIDGE.md
 
 - Status: test_reference_missing
@@ -14636,7 +14755,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 ### buddy/bootcamp/README.md
 
 - Status: implementation_reference_missing
-- Actionable claim lines: 19
+- Actionable claim lines: 23
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -14684,7 +14803,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 ### buddy/bootcamp/sources/DREAMCO_MODEL_FOUNDRY_ROADMAP.md
 
 - Status: test_reference_missing
-- Actionable claim lines: 7
+- Actionable claim lines: 8
 - Implementation paths: website/pretrained-model-store.html
 - Test paths: None detected
 - Missing paths: None detected
@@ -14861,6 +14980,42 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### buddy/gaming/README.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 5
+- Implementation paths: dreamco_platform/games/harness.py, website/gametitan-studio.html, website/gametitan-studio.js
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### buddy/gaming/ecs/ARCHITECTURE.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 2
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### buddy/learning/ADVANCED_REASONING_ARCHITECTURE_CURRICULUM.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 10
+- Implementation paths: buddy/learning/reasoning_and_learning_registry.py, buddy/learning/reasoning_techniques_catalog.json, buddy_os/intelligence/geometric_reasoning.py, buddy_os/intelligence/reasoning_evaluation.py, buddy_os/intelligence/reasoning_fabric.py, buddy_os/intelligence/reasoning_pipeline.py
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
 ### buddy/learning/DEPENDENCY_REDUCTION.md
 
 - Status: implementation_reference_missing
@@ -14924,8 +15079,8 @@ These are candidate count claims, not automatically incorrect values. Convert li
 ### buddy/learning/README.md
 
 - Status: test_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: buddy/datasets/unknown_router.py, tools/buddy_library_knowledge.py, tools/create_buddy_library_guide_draft.py
+- Actionable claim lines: 10
+- Implementation paths: buddy/datasets/unknown_router.py, tools/buddy_library_knowledge.py, tools/create_buddy_engineering_exam.py, tools/create_buddy_library_guide_draft.py
 - Test paths: None detected
 - Missing paths: None detected
 - Path templates: None detected
@@ -14960,7 +15115,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 ### buddy/learning/continuous_learning_policy.md
 
 - Status: implementation_reference_missing
-- Actionable claim lines: 3
+- Actionable claim lines: 8
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -15009,6 +15164,30 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 - Status: implementation_reference_missing
 - Actionable claim lines: 4
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### buddy/reasoning/README.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 7
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### buddy/revenue_engine/README.md
+
+- Status: reference_only
+- Actionable claim lines: 0
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -15329,6 +15508,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Add focused tests and acceptance evidence for the referenced implementation.
 - Execution verified: No; run-specific evidence is required.
 
+### data/training/candidates/README.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 2
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
 ### database/migrations/README_DIVISION_DATASET_CATALOG.md
 
 - Status: test_reference_missing
@@ -15356,7 +15547,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 ### docs/65_INDEPENDENT_45M_OFFLINE_TRAINING.md
 
 - Status: implementation_reference_missing
-- Actionable claim lines: 3
+- Actionable claim lines: 4
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -15489,6 +15680,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 - Status: implementation_reference_missing
 - Actionable claim lines: 4
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/ARCHITECTURE_RECONCILIATION.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 12
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -15713,6 +15916,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/BUDDY_100_INTERFACE_STUDIO.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 8
+- Implementation paths: website/buddy.html, website/data/buddy-ui-interface-manifest.json
+- Test paths: tests/buddy-interface-studio.test.mjs
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/BUDDY_13_BENCHMARK_PROGRAM_GUIDES.md
 
 - Status: implementation_reference_missing
@@ -15776,7 +15991,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 ### docs/BUDDY_25M_CPU_LLM_STUDY_GUIDE.md
 
 - Status: implementation_reference_missing
-- Actionable claim lines: 12
+- Actionable claim lines: 11
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -15953,10 +16168,34 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Repair or explicitly supersede the missing repository path references.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/BUDDY_AI_LAW_COMPLIANCE_GATE.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 4
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/BUDDY_AUTOMATIC_BOT_ONBOARDING.md
 
 - Status: implementation_reference_missing
 - Actionable claim lines: 4
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/BUDDY_AUTONOMOUS_PR_HEALER.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 6
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -16053,6 +16292,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 - Status: implementation_reference_missing
 - Actionable claim lines: 11
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/BUDDY_BOOTCAMP_COMPLETE_IMPLEMENTATION.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 17
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -16193,6 +16444,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/BUDDY_COMPLAINT_SELF_HEALING.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 11
+- Implementation paths: tools/buddy_safe_repair.py
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/BUDDY_CONNECTION_SETUP_GUIDES.md
 
 - Status: implementation_reference_missing
@@ -16203,6 +16466,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/BUDDY_CONTINUOUS_LEARNING_ENGINE.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 6
+- Implementation paths: buddy/bootcamp/daily_learning_cycle.py, buddy/bootcamp/daily_package_builder.py, buddy/bootcamp/live_learning_bridge.py, buddy/learning/continuous_ingestion.py, buddy/learning/continuous_learning_controller.py, buddy/training/training_gate.py
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_CONTINUOUS_LEARNING_OPERATING_MODEL.md
@@ -16241,6 +16516,30 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/BUDDY_DAILY_DISTILLATION_MEASUREMENT_RUNBOOK.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 9
+- Implementation paths: buddy/learning/daily_distillation_events.json
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 20
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/BUDDY_DATABASE_AND_DATASET_STUDY_TRACK.md
 
 - Status: implementation_reference_missing
@@ -16263,6 +16562,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/BUDDY_DATASET_FACTORY_FAMILY_COMPILER.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 14
+- Implementation paths: tools/build_training_dataset.py, tools/compile_dataset_families.py
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_DATASET_HUB_AND_UNKNOWN_PROBLEM_ROUTER.md
@@ -16351,8 +16662,8 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/BUDDY_DIVISION_MASTERBOT_LEARNING_PATHS.md
 
-- Status: implementation_reference_missing
-- Actionable claim lines: 1
+- Status: reference_only
+- Actionable claim lines: 0
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -16397,12 +16708,48 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/BUDDY_EIGHT_STAGE_PLATFORM_GUIDE.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 9
+- Implementation paths: buddy/training/training_gate.py
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/BUDDY_ENDGAME_ARCHITECTURE.md
 
 - Status: implementation_reference_missing
 - Actionable claim lines: 8
 - Implementation paths: None detected
 - Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/BUDDY_END_TO_END_BUILD_WORKSPACE.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 14
+- Implementation paths: buddy_os/builders/vibe_engine.py
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/BUDDY_EVIDENCE_PRIORITY_LEARNING_QUEUE.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 3
+- Implementation paths: None detected
+- Test paths: tests/test_dora_aft.py
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
@@ -16438,6 +16785,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Status: test_reference_missing
 - Actionable claim lines: 13
 - Implementation paths: tools/buddy_failure_learning.py
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/BUDDY_FIRST_REVENUE_AND_COLLABORATION.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 6
+- Implementation paths: buddy/hustler_rnd/collaboration.py
 - Test paths: None detected
 - Missing paths: None detected
 - Path templates: None detected
@@ -16541,6 +16900,30 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/BUDDY_GITHUB_CPU_TRAINING_PROOF.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 8
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/BUDDY_GITHUB_PAGES_CHAT_RUNTIME_BOUNDARY.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 11
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/BUDDY_GITHUB_TRANSITION_CONTRACT.md
 
 - Status: implementation_reference_missing
@@ -16565,6 +16948,42 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/BUDDY_GLOBAL_INTELLIGENCE_HUB.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 15
+- Implementation paths: buddy/api/world_hub_router.py, buddy/world/data_quality.py, buddy/world/global_intelligence_hub.py, buddy/world/private_data_crypto.py
+- Test paths: tests/test_buddy_world_data_quality.py, tests/test_global_intelligence_hub.py, tests/test_world_hub_router.py, tests/test_world_private_data_crypto.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/BUDDY_GLOBAL_MODEL_COST_AND_TOKEN_OPTIMIZATION.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 5
+- Implementation paths: server/buddy-cost-optimizer.ts
+- Test paths: tests/buddy-cost-optimizer.test.ts
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/BUDDY_GMAIL_PRODUCTIVITY_AND_OMNICHANNEL.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 10
+- Implementation paths: buddy/comms/gmail_sync.py
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/BUDDY_GOVERNANCE_STATUS.md
 
 - Status: implementation_reference_missing
@@ -16575,6 +16994,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/BUDDY_GOVERNED_AGENT_SPINE.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 8
+- Implementation paths: buddy/orchestrator/master_frontier_engine.py, website/command-center/app.js
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_GOVERNED_EXPERIMENT_SANDBOX.md
@@ -16592,8 +17023,8 @@ These are candidate count claims, not automatically incorrect values. Convert li
 ### docs/BUDDY_GPT_STYLE_MODEL_BOOTCAMP.md
 
 - Status: implementation_and_test_paths_referenced_not_verified
-- Actionable claim lines: 20
-- Implementation paths: buddy/bootcamp/buddy_bootcamp.yaml, buddy/gpt_baseline/tiny_gpt.py, buddy/learning/study_methods.py, tools/bootcamp_lesson_planner.py, tools/run_buddy_gpt_baseline.py
+- Actionable claim lines: 21
+- Implementation paths: buddy/bootcamp/buddy_bootcamp.yaml, buddy/gpt_baseline/tiny_gpt.py, buddy/learning/study_methods.py, tools/bootcamp_lesson_planner.py, tools/run_buddy_github_training_proof.py, tools/run_buddy_gpt_baseline.py
 - Test paths: tests/test_buddy_gpt_baseline.py
 - Missing paths: None detected
 - Path templates: None detected
@@ -16659,6 +17090,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/BUDDY_HUSTLER_RND_DISCOVERY.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 2
+- Implementation paths: buddy/hustler_rnd/agents.py, buddy/hustler_rnd/collectors.py, buddy/hustler_rnd/dispatcher.py, buddy/hustler_rnd/llm_client.py, buddy/hustler_rnd/risk_gate.py
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_INHOUSE_CAPABILITY_CERTIFICATION.md
@@ -16733,6 +17176,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/BUDDY_LOCAL_CHAT_SETUP.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 8
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/BUDDY_LONG_TERM_SUCCESS_PATH.md
 
 - Status: implementation_reference_missing
@@ -16755,6 +17210,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/BUDDY_MASTER_BOOTCAMP_DATA_PIPELINE.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 5
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_MODEL_FOUNDRY_25M_PROFILE_INTEGRATION.md
@@ -16817,6 +17284,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/BUDDY_ONET_31_TASK_SNAPSHOT_IMPORT.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/BUDDY_ONET_FULL_CONTENT_MODEL_AND_TASK_PLAYBOOKS.md
 
 - Status: broken_path_references
@@ -16827,6 +17306,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Repair or explicitly supersede the missing repository path references.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/BUDDY_ONE_SHOT_GOVERNED_MISSION_DAG.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 2
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_OPEN_SOURCE_MULTIMODAL_BOOTCAMP.md
@@ -16901,6 +17392,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/BUDDY_PRODUCTION_MODEL_ROUTING.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 7
+- Implementation paths: server/buddy-local-chat-adapter.ts
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/BUDDY_PROPERTY_INTELLIGENCE_CONTRACT_MARKETPLACE_SPEC.md
 
 - Status: test_reference_missing
@@ -16911,6 +17414,30 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/BUDDY_PROVIDER_AND_MODEL_ONBOARDING.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 7
+- Implementation paths: website/connections.html, website/models.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/BUDDY_READ_ONLY_PR_TRIAGE.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 2
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_REALTIME_CHAT_RUNTIME.md
@@ -17141,6 +17668,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/BUDDY_SOCRATIC_TUTOR_CWKT.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 5
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/BUDDY_SUCCESS_GENERATED_ARTIFACT_REFRESH.md
 
 - Status: implementation_reference_missing
@@ -17319,6 +17858,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/BUDDY_USER_CONTROLLED_MODEL_ROUTING.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 2
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/BUDDY_USER_DATA_OWNERSHIP_AND_SUBSCRIPTION_CONTROL.md
@@ -17501,6 +18052,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Add focused tests and acceptance evidence for the referenced implementation.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/CHAT_20_COMPLETION_EXECUTION_PLAN_2026-12-16.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 20
+- Implementation paths: tools/create_buddy_engineering_exam.py
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/CHAT_HISTORY_2026-08-28.md
 
 - Status: implementation_reference_missing
@@ -17537,6 +18100,30 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/CLEAN_ROOM_IP_AND_COMMERCIAL_RIGHTS_STANDARD.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 9
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/CLEAN_ROOM_IP_ENFORCEMENT_STANDARD.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 6
+- Implementation paths: buddy/datasets/clean_room_rights.py
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/CODERABBIT_PARITY_MATRIX.md
 
 - Status: implementation_reference_missing
@@ -17553,6 +18140,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 - Status: implementation_reference_missing
 - Actionable claim lines: 5
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/COMMUNITY_DATA_SHARING_AND_DEVICE_UPDATES.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 9
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -17657,6 +18256,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/DATA_SCIENCE_PRODUCTION_CONTRACT.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 5
+- Implementation paths: buddy/world/data_quality.py
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/DEFINITION_OF_DONE.md
 
 - Status: implementation_reference_missing
@@ -17703,6 +18314,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/DREAMCO-RSN-201.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 14
+- Implementation paths: buddy_os/intelligence/reasoning_method_adapters.py
+- Test paths: tests/test_reasoning_method_adapters.py, tests/test_reasoning_method_benchmark.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_10_PILLAR_OPERATIONS.md
@@ -17888,7 +18511,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 ### docs/DREAMCO_DIVISION_MODEL_LIFECYCLE.md
 
 - Status: implementation_reference_missing
-- Actionable claim lines: 7
+- Actionable claim lines: 8
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -17911,14 +18534,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 3
-- Implementation paths: tools/build_runtime_sync_plan.py, tools/recover_legacy_bots.py, tools/run_everything_now.py
+- Status: broken_path_references
+- Actionable claim lines: 4
+- Implementation paths: tools/build_engineering_scan_catalog.py, tools/build_runtime_sync_plan.py, tools/recover_legacy_bots.py, tools/run_everything_now.py
 - Test paths: None detected
-- Missing paths: None detected
+- Missing paths: config/generated/engineering-scan-catalog-latest.json, tools/run_daily_engineering_scans.py
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Repair or explicitly supersede the missing repository path references.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_FIRST_PARTY_TRAINING_DATA_FACTORY.md
@@ -17996,7 +18619,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 ### docs/DREAMCO_INDEPENDENT_DIVISION_MODEL_LIFECYCLE.md
 
 - Status: implementation_reference_missing
-- Actionable claim lines: 9
+- Actionable claim lines: 10
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -18051,6 +18674,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/DREAMCO_LOCAL_MODEL_RUNTIME_AND_HUB_ARCHITECTURE.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 2
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/DREAMCO_MASTERY_CONTINUITY_SYSTEM.md
@@ -18257,6 +18892,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Repair or explicitly supersede the missing repository path references.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/DREAMCO_TECHNOLOGIES_BUDDY_BOOTCAMP_COMPLETE_PROPRIETARY_EDUCATION_DIRECTIVE.md
+
+- Status: broken_path_references
+- Actionable claim lines: 21
+- Implementation paths: buddy/datasets/image_distillation.py, buddy/evaluation/vision_evaluator.py, buddy/training/vision_training.py
+- Test paths: None detected
+- Missing paths: buddy/models/model_registry.py, scripts/benchmark_model_hardware.py, scripts/build_model_distribution_manifest.py
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Repair or explicitly supersede the missing repository path references.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/DREAMCO_TRADING_RISK_GUARDIAN.md
 
 - Status: implementation_reference_missing
@@ -18273,9 +18920,9 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 - Status: broken_path_references
 - Actionable claim lines: 45
-- Implementation paths: buddy/media/nl_script_writer.py, buddy/persona/custom_persona_studio.py
+- Implementation paths: buddy/media/nl_script_writer.py, buddy/orchestrator/master_frontier_engine.py, buddy/persona/custom_persona_studio.py
 - Test paths: None detected
-- Missing paths: buddy/foundry/custom_model_foundry.py, buddy/governance/production_readiness.py, buddy/orchestrator/master_frontier_engine.py, buddy/persona/duplex_persona_engine.py, buddy/routing/command_core_division_bridge.py, buddy/server/app_wiring.py, buddy/server/command_center_api.py, buddy/server/production_gateway.py, buddy/training/local_checkpoint_trainer.py, buddy_os/master_ecosystem_hub.py, client/mesh_control_center.html, config/specialist_repos_catalog.json, media_studio/server/app.py, scripts/select_division_batch.py, scripts/verify_7_pillars.py
+- Missing paths: buddy/foundry/custom_model_foundry.py, buddy/governance/production_readiness.py, buddy/persona/duplex_persona_engine.py, buddy/routing/command_core_division_bridge.py, buddy/server/app_wiring.py, buddy/server/command_center_api.py, buddy/server/production_gateway.py, buddy/training/local_checkpoint_trainer.py, buddy_os/master_ecosystem_hub.py, client/mesh_control_center.html, config/specialist_repos_catalog.json, media_studio/server/app.py, scripts/select_division_batch.py, scripts/verify_7_pillars.py
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Repair or explicitly supersede the missing repository path references.
@@ -18284,7 +18931,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 ### docs/DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md
 
 - Status: implementation_and_test_paths_referenced_not_verified
-- Actionable claim lines: 46
+- Actionable claim lines: 47
 - Implementation paths: website/buddy-command-center.js
 - Test paths: tests/buddy-model-auth-notice.test.mjs, tests/conversation-owner-rls.integration.test.mjs
 - Missing paths: None detected
@@ -18581,6 +19228,30 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/GITHUB_ACTIONS_CONCURRENCY_POLICY.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 4
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/GITHUB_ACTIONS_CONSOLIDATION.md
+
+- Status: broken_path_references
+- Actionable claim lines: 9
+- Implementation paths: tools/workflow_inventory.py
+- Test paths: None detected
+- Missing paths: artifacts/workflow-inventory.json
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Repair or explicitly supersede the missing repository path references.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/GITHUB_FIRST_PERSONAL_AI_SETUP.md
 
 - Status: implementation_reference_missing
@@ -18725,6 +19396,30 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Repair or explicitly supersede the missing repository path references.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/IMAGE_DISTILLATION.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 6
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/IMPLEMENTATION_ENVIRONMENT_MATRIX.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 4
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/IP_AUDIT_AND_GIT_HOOKS.md
 
 - Status: test_reference_missing
@@ -18752,7 +19447,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 ### docs/ISSUE_CATALOG.md
 
 - Status: implementation_reference_missing
-- Actionable claim lines: 2
+- Actionable claim lines: 3
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -18773,10 +19468,22 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Repair or explicitly supersede the missing repository path references.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/KNOWLEDGE_DISCOVERY_STANDARD.md
+
+- Status: broken_path_references
+- Actionable claim lines: 2
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: ../tools/generate_dreamco_search_index.ts
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Repair or explicitly supersede the missing repository path references.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/LANGUAGE_ARENA_REFERENCE_KERNELS.md
 
 - Status: implementation_reference_missing
-- Actionable claim lines: 1
+- Actionable claim lines: 2
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -18833,6 +19540,54 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/LOCAL_MODEL_WEIGHT_DISTRIBUTION.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 6
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/MARKDOWN_CATEGORY_INDEX.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 5
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/MARKDOWN_DOCUMENTATION_CATALOG.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 6
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/MARKDOWN_PRESERVATION_AND_STATUS_RULES.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 4
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/MARKDOWN_REQUIREMENTS_AUDIT.md
 
 - Status: broken_path_references
@@ -18871,14 +19626,14 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### docs/MASTERBOT_45_DOMAIN_CROSSWALK.md
 
-- Status: test_reference_missing
-- Actionable claim lines: 0
-- Implementation paths: shared/division-production-contract.ts
+- Status: implementation_reference_missing
+- Actionable claim lines: 2
+- Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/MASTERBOT_DIVISION_BRIDGE.md
@@ -19361,6 +20116,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/README.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 8
+- Implementation paths: tools/audit_markdown_implementation_gaps.py, tools/build_documentation_catalog.py, tools/verify_documentation_evidence.py
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/REAL_ESTATE_MOTIVATED_SELLER_SIGNAL_POLICY.md
 
 - Status: implementation_reference_missing
@@ -19401,6 +20168,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 - Status: implementation_reference_missing
 - Actionable claim lines: 5
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/REPOSITORY_DOCUMENTATION_STATUS_STANDARD.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 1
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -19481,7 +20260,31 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/REPOSITORY_STATUS_AND_TESTING_GUIDE.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 34
+- Implementation paths: buddy_os/learning/requirement_traceability.yaml, tools/audit_markdown_implementation_gaps.py, tools/build_buddy_public_site.py, tools/build_documentation_catalog.py, tools/markdown_capability_compiler.py, website/data/command-center/documentation-status.json
+- Test paths: tests/test_dreamco_investigation_profiles.py, tests/test_governed_receipts_api.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/REPO_SENTINEL.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 2
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/REVENUE_ENGINE_GOVERNANCE.md
 
 - Status: implementation_reference_missing
 - Actionable claim lines: 2
@@ -19709,6 +20512,30 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Repair or explicitly supersede the missing repository path references.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/TRAINING_READINESS_GATE.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 9
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/TRAINING_STRATEGY_COLLEGE.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 29
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/UNIFIED_500_MODEL_BENCHMARK_OPERATING_PLAN.md
 
 - Status: implementation_reference_missing
@@ -19877,6 +20704,30 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/advisory/ADVISORY_DOCUMENT_BUILDER.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/advisory/MULTI_DOMAIN_ADVISORY_COMPLIANCE_ENGINE.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 6
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/architecture/BUDDY_ARENA_GATEWAY_ENDPOINTS.md
 
 - Status: reference_only
@@ -19901,6 +20752,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/architecture/BUDDY_CAPITAL_HUMAN_RESOURCE_ADVISORY_INTEGRATION.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 9
+- Implementation paths: buddy/advisory/document_builder.py, buddy/finance/proposal_generator.py
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/architecture/BUDDY_FAULT_TOLERANT_DIVISION_RUNTIME.md
 
 - Status: implementation_reference_missing
@@ -19913,6 +20776,30 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/architecture/BUDDY_INTERFACE_ECOSYSTEM.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 10
+- Implementation paths: website/buddy-interface-studio.html, website/buddy-interface-studio.js, website/data/buddy-interface-ecosystem.json
+- Test paths: tests/buddy-interface-studio.test.mjs
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/architecture/BUDDY_INTERFACE_ECOSYSTEM_INTEGRATION_AUDIT.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 13
+- Implementation paths: buddy/fleet_runtime/permissions.py, buddy/learning/course_track_registry.py, buddy/orchestrator/meeting_copilot.py, buddy_os/server/duplex_gateway.py, buddy_os/server/governed_receipts_api.py, server/buddy-model-route-gate.ts, server/fleet-runtime.ts, server/lead-engine-storage.ts, server/lead-engine.ts, server/model-progress-policy.ts, server/routes.ts, tools/build_buddy_learning_os_connection_graph.py, website/security.html
+- Test paths: tests/buddy-model-route-gate.test.ts, tests/command-center-persistence-contract.test.mjs, tests/fleet-runtime.test.ts
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/architecture/BUDDY_POSTGRES_HYBRID_RETRIEVAL_PROTOTYPE.md
 
 - Status: implementation_reference_missing
@@ -19923,6 +20810,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/architecture/BUDDY_UNIFIED_AUTONOMY_RUNTIME.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 14
+- Implementation paths: buddy/desktop/skydive_engine.py, buddy/local/model_router.py, buddy/orchestrator/bot_swarm_room.py, buddy/orchestrator/meeting_copilot.py, buddy/runtime/notification_gateway.py, buddy/runtime/proactive_dot_daemon.py, buddy/runtime/proactive_scheduler.py, buddy_os/server/duplex_gateway.py
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/architecture/BUDDY_UNIFIED_MODEL_TRAINING_EVALUATION_INTEGRATION.md
@@ -19964,7 +20863,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 ### docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md
 
 - Status: test_reference_missing
-- Actionable claim lines: 5
+- Actionable claim lines: 8
 - Implementation paths: shared/division-production-contract.ts
 - Test paths: None detected
 - Missing paths: None detected
@@ -19976,7 +20875,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 ### docs/architecture/CANONICAL_65_INDEPENDENT_45M_MASTERBOT_ARCHITECTURE.md
 
 - Status: implementation_reference_missing
-- Actionable claim lines: 9
+- Actionable claim lines: 10
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -20091,6 +20990,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/architecture/UNIVERSAL_VISUAL_TASK_ASSISTANT.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 14
+- Implementation paths: buddy/evaluation/vision_evaluator.py, buddy/server/creator_studio_api.py, buddy/training/vision_training.py
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/audits/BATCH_01_TOP_20_ROOT_CAUSES_2026-12-12.md
@@ -20360,7 +21271,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 ### docs/bootcamp/GITHUB_FOUNDATIONS_AND_REPOSITORY_QUALITY.md
 
 - Status: implementation_reference_missing
-- Actionable claim lines: 31
+- Actionable claim lines: 39
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -20693,6 +21604,42 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/engineering/12_WORKSTREAM_FILE_OWNERSHIP.md
+
+- Status: broken_path_references
+- Actionable claim lines: 8
+- Implementation paths: App_bots/CommandCore.json, App_bots/DreamPayments.json, App_bots/GameTitan.json
+- Test paths: None detected
+- Missing paths: buddy/integrations/gmail_intake.py
+- Path templates: App_bots/*.json
+- Machine-local paths: None detected
+- Next action: Repair or explicitly supersede the missing repository path references.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/engineering/BUDDY_AGENTIC_WORKBENCH_REVIEW_ENGINE_2026-12-14.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 7
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/engineering/BUDDY_AUTONOMOUS_ENGINEERING_FLEET_RECOVERY_ADOPTION_2026-12-14.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 27
+- Implementation paths: tools/buddy_safe_repair.py, tools/pr_recovery_engine.py
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/engineering/BUDDY_CHAT_RUNTIME_P0_FINDINGS.md
 
 - Status: implementation_and_test_paths_referenced_not_verified
@@ -20703,6 +21650,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/engineering/BUDDY_CREATOR_RELEASE_GATES.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 6
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/BUDDY_DAILY_CAPABILITY_AUDIT.md
@@ -20717,7 +21676,43 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/engineering/BUDDY_DATA_SOVEREIGNTY_AND_CREATOR_ECONOMY.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 12
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/engineering/BUILDER_BOT_FAILURE_TAXONOMY_2026-12-14.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 11
+- Implementation paths: buddy_os/debugging/failure_taxonomy.yaml, buddy_os/registry/bot_registry.yaml, tools/branch_conflict_team.py, tools/buddy_hourly_reconciliation.py
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/engineering/COMMITTED_TREE_PRE_PUSH.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 5
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/engineering/DAILY_ENGINEERING_SCAN_CATALOG.md
 
 - Status: implementation_reference_missing
 - Actionable claim lines: 5
@@ -20739,6 +21734,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/engineering/DREAMCO_DAILY_PORTFOLIO_SCAN_AND_BOOTCAMP.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 20
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/DREAMCO_END_TO_END_PRODUCTION_READINESS_PLAN_2026-12-03.md
@@ -20775,6 +21782,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/engineering/FAILURE_REGISTRY.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 9
+- Implementation paths: None detected
+- Test paths: tests/test_run_vc_log_demo.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/engineering/MARKDOWN_AND_AGENT_INSTRUCTION_STANDARDS.md
@@ -20823,6 +21842,30 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Repair or explicitly supersede the missing repository path references.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/finance/CAPITAL_FUNDING_AND_HUMAN_RESOURCE_ENGINE.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 4
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/finance/FUNDING_PROPOSAL_GENERATOR.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 2
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
 ### docs/governance/CI_CD_ENGINEERING_ROADMAP.md
@@ -20913,6 +21956,282 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 - Status: implementation_reference_missing
 - Actionable claim lines: 2
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/knowledge/CORE_OPERATING_HANDBOOK.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 54
+- Implementation paths: buddy/easy_github/buddy_easy_github.py, website/actions.html, website/autonomy.html, website/bootcamp-wrappers.html, website/bots.html, website/buddy.html, website/build.html, website/capability-workbench.html, website/category-systems.html, website/chat-sync.html, website/connections.html, website/devices.html, website/divisions.html, website/documentation-library.html, website/goals.html, website/hf-bootcamp.html, website/hub.html, website/learn-hf.html, website/learn.html, website/markdown-gap-audit.html, website/marketplace.html, website/models.html, website/open-model-lab.html, website/os.html, website/own-bootcamp.html, website/pretrained-model-store.html, website/professional-bootcamp.html, website/recover.html, website/sources.html, website/technology-radar.html, website/test-center.html, website/work.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/knowledge/README.md
+
+- Status: broken_path_references
+- Actionable claim lines: 0
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: ../../config/generated/markdown_documentation_search.json, ../../tools/generate_dreamco_search_index.ts, ../../website/documentation-library.html, ../../website/search.html, ../KNOWLEDGE_CATALOG.json
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Repair or explicitly supersede the missing repository path references.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/knowledge-base/QUALITY_REPORT.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 2
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/knowledge-base/README.md
+
+- Status: reference_only
+- Actionable claim lines: 0
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/knowledge-base/TAXONOMY.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 9
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/knowledge-base/categories/agents-bot-fleet.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 1173
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/knowledge-base/categories/architecture-governance.md
+
+- Status: reference_only
+- Actionable claim lines: 0
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/knowledge-base/categories/benchmarks-evaluation.md
+
+- Status: reference_only
+- Actionable claim lines: 0
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/knowledge-base/categories/commercial-finance.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 19
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/knowledge-base/categories/data-analytics.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/knowledge-base/categories/infrastructure-devops.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/knowledge-base/categories/integrations-platform.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 13
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/knowledge-base/categories/media-creative.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 19
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/knowledge-base/categories/models-ai-research.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 50
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/knowledge-base/categories/operations-observability.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/knowledge-base/categories/other-review.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/knowledge-base/categories/product-experience.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 42
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/knowledge-base/categories/quality-testing.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/knowledge-base/categories/reference-knowledge.md
+
+- Status: reference_only
+- Actionable claim lines: 0
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/knowledge-base/categories/reports-evidence.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/knowledge-base/categories/security-trust-compliance.md
+
+- Status: reference_only
+- Actionable claim lines: 0
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/knowledge-base/categories/strategy-planning.md
+
+- Status: reference_only
+- Actionable claim lines: 0
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/knowledge-base/categories/training-education.md
+
+- Status: reference_only
+- Actionable claim lines: 0
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -21197,6 +22516,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/training/FUNDING_ADVISORY_CANDIDATE_DATASET.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/training/r2-checkpoint-storage.md
 
 - Status: implementation_reference_missing
@@ -21353,6 +22684,102 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
 - Execution verified: No; run-specific evidence is required.
 
+### docs/volumes/01-ARCHITECTURE.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 11
+- Implementation paths: buddy/advisory/document_builder.py, buddy/finance/proposal_generator.py
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/volumes/02-BUDDY-RUNTIME.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 8
+- Implementation paths: buddy/advisory/document_builder.py, buddy/api/advisory_router.py, buddy/api/funding_router.py, buddy/bootcamp/daily_learning_cycle.py, buddy/bootcamp/daily_package_builder.py, buddy/bootcamp/live_learning_bridge.py, buddy/bootcamp/task_learning_router.py, buddy/finance/proposal_generator.py, buddy/learning/daily_distillation_measurements.py, buddy_os/data_sovereignty/buddyvault_bundle.py, buddy_os/data_sovereignty/official_export_adapters.py, buddy_os/learning/app_workflow_analyzer.py, tools/buddy_cli.py, website/buddy.html, website/command-center.html, website/documentation-library.html, website/nav.js
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/volumes/03-TRAINING-MODEL-FOUNDRY.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 6
+- Implementation paths: buddy/bootcamp/daily_learning_cycle.py, buddy/bootcamp/daily_package_builder.py, buddy/bootcamp/live_learning_bridge.py, buddy/bootcamp/mastery_progress.json, buddy/bootcamp/task_learning_router.py, buddy/learning/daily_distillation_measurements.py, tools/dreamco_division_mastery_orchestrator.py, tools/render_buddy_training_readiness.py
+- Test paths: tests/test_masterbot_architecture_contract.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/volumes/04-DATA-SCIENCE.md
+
+- Status: implementation_and_test_paths_referenced_not_verified
+- Actionable claim lines: 7
+- Implementation paths: buddy/api/world_hub_router.py, buddy/learning/daily_distillation_measurements.py, buddy/world/data_quality.py, buddy/world/global_intelligence_hub.py, buddy/world/private_data_crypto.py, tools/dreamco_portfolio_scan.py, tools/dreamco_portfolio_source_scan.py
+- Test paths: tests/test_buddy_world_data_quality.py, tests/test_global_intelligence_hub.py, tests/test_world_hub_router.py, tests/test_world_private_data_crypto.py
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Run the linked tests and attach CI, benchmark, regression, and runtime evidence before promotion.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/volumes/05-GOVERNANCE-SECURITY.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 10
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/volumes/06-PRODUCT-REVENUE.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 8
+- Implementation paths: website/revenue.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/volumes/07-HISTORICAL-EVIDENCE.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 9
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/volumes/README.md
+
+- Status: broken_path_references
+- Actionable claim lines: 2
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: ../../website/documentation-library.html, ../../website/markdown-gap-audit.html
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Repair or explicitly supersede the missing repository path references.
+- Execution verified: No; run-specific evidence is required.
+
 ### docs/world-model-benchmark-teachers.md
 
 - Status: implementation_reference_missing
@@ -21447,6 +22874,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Path templates: packets/f0-*.json
 - Machine-local paths: None detected
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### evidence/ledger/FOUR_DOMAIN_GATE.md
+
+- Status: broken_path_references
+- Actionable claim lines: 6
+- Implementation paths: buddy/evidence/emitter.py
+- Test paths: None detected
+- Missing paths: buddy/connectors/sync_runner.py, buddy/runtime/sandbox_runner.py, command_center/routes/evidence.py, scripts/train_student.py
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Repair or explicitly supersede the missing repository path references.
 - Execution verified: No; run-specific evidence is required.
 
 ### evidence/ledger/README.md
@@ -22529,6 +23968,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Add focused tests and acceptance evidence for the referenced implementation.
 - Execution verified: No; run-specific evidence is required.
 
+### reports/CI_FAILURE_CATALOG_2026-12-15.md
+
+- Status: broken_path_references
+- Actionable claim lines: 27
+- Implementation paths: None detected
+- Test paths: tests/test_dreamco_automation_workflows.py
+- Missing paths: tests/test_ci_failure_workflow_guards.py
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Repair or explicitly supersede the missing repository path references.
+- Execution verified: No; run-specific evidence is required.
+
 ### reports/DAILY_APPROVAL_LIST.md
 
 - Status: implementation_reference_missing
@@ -22613,6 +24064,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Repair or explicitly supersede the missing repository path references.
 - Execution verified: No; run-specific evidence is required.
 
+### reports/DIVISION_55_ALIGNMENT.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 0
+- Implementation paths: App_bots/Dream3D.json, tools/audit_bot_division_placement.py
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
 ### reports/DREAMCO_SEARCH_INDEX.md
 
 - Status: reference_only
@@ -22639,20 +24102,32 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 ### reports/FLEET_RUNTIME_AUDIT.md
 
-- Status: test_reference_missing
+- Status: broken_path_references
 - Actionable claim lines: 4
-- Implementation paths: buddy/fleet_runtime/divisions.py, buddy/fleet_runtime/fixtures.py, tools/fleet_runtime_audit.py, tools/generate_bot_manifests.py
+- Implementation paths: buddy/fleet_runtime/divisions.py, buddy/fleet_runtime/fixtures.py, tools/fleet_runtime_audit.py, tools/generate_bot_manifests.py, website/buddy-control.html
 - Test paths: None detected
-- Missing paths: None detected
+- Missing paths: data/engineering-scan-catalog.json
 - Path templates: None detected
 - Machine-local paths: None detected
-- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Next action: Repair or explicitly supersede the missing repository path references.
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/FREE_ACTIONS.md
 
 - Status: implementation_reference_missing
 - Actionable claim lines: 1
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### reports/GENERATED_ARTIFACT_REFRESH_REVIEW_2026-12-14.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 4
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -22758,6 +24233,30 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Execution verified: No; run-specific evidence is required.
 
 ### reports/MASSIVE_GOAL_LIST.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 1
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### reports/MASTERBOT_FLEET_RECONCILIATION.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 2
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### reports/MASTERBOT_ROLE_ASSIGNMENT_STATUS.md
 
 - Status: implementation_reference_missing
 - Actionable claim lines: 1
@@ -22877,6 +24376,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Add focused tests and acceptance evidence for the referenced implementation.
 - Execution verified: No; run-specific evidence is required.
 
+### reports/PRODUCTION_READINESS_STATUS_20261219.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 2
+- Implementation paths: tools/audit_bot_division_placement.py, website/desks.css, website/wiring.html
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
+- Execution verified: No; run-specific evidence is required.
+
 ### reports/PRODUCTION_SCAN.md
 
 - Status: implementation_reference_missing
@@ -22937,6 +24448,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Next action: Add focused tests and acceptance evidence for the referenced implementation.
 - Execution verified: No; run-specific evidence is required.
 
+### reports/STALE_PR_BRANCH_RECONCILIATION_PLAN_2026-12-15.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 10
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
 ### reports/UNMERGED_PR_VAULT.md
 
 - Status: implementation_reference_missing
@@ -22983,6 +24506,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 - Path templates: None detected
 - Machine-local paths: None detected
 - Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### reports/reconciliation/bootcamp-foundry-runtime-gap-audit-2026-12-15.md
+
+- Status: test_reference_missing
+- Actionable claim lines: 9
+- Implementation paths: buddy/agent/agentic_workbench.py, buddy/capabilities/runtime.py, buddy/capabilities/task_store.py, buddy/fleet_runtime/executor.py, buddy/fleet_runtime/permissions.py, buddy/orchestrator/master_frontier_engine.py, buddy_os/governance/approval_policy.yaml, server/oauth-login.ts, tools/run_capability_sandbox.py
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Add focused tests and acceptance evidence for the referenced implementation.
 - Execution verified: No; run-specific evidence is required.
 
 ### schemas/benchmarks/capability.schema.md
@@ -23048,7 +24583,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 ### stages/09_watchtower/HUSTLE_ENGINE.md
 
 - Status: implementation_reference_missing
-- Actionable claim lines: 5
+- Actionable claim lines: 6
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected
@@ -23072,7 +24607,7 @@ These are candidate count claims, not automatically incorrect values. Convert li
 ### stages/09_watchtower/README.md
 
 - Status: test_reference_missing
-- Actionable claim lines: 5
+- Actionable claim lines: 6
 - Implementation paths: buddy_os/server/civic_navigator_api.py
 - Test paths: None detected
 - Missing paths: None detected
