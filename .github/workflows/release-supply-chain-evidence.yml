@@ -26,6 +26,7 @@ on:
       - "tests/test_validate_capability_release.py"
       - "schemas/capability-release-request.schema.json"
       - "docs/CAPABILITY_RELEASE_VALIDATION.md"
+      - ".gitleaks.toml"
       - "tools/triage_gitleaks_findings.py"
       - "tests/test_gitleaks_triage.py"
       - "requirements*.txt"
@@ -70,7 +71,7 @@ jobs:
         run: |
           mkdir -p artifacts/release
           set +e
-          gitleaks detect --source . --no-git --report-format json --report-path "$RUNNER_TEMP/gitleaks.current.raw.json" --no-banner > /dev/null 2>&1
+          gitleaks detect --source . --no-git --config .gitleaks.toml --report-format json --report-path "$RUNNER_TEMP/gitleaks.current.raw.json" --no-banner > /dev/null 2>&1
           current_scan_status=$?
           set -e
           python tools/triage_gitleaks_findings.py "$RUNNER_TEMP/gitleaks.current.raw.json" --repository-root . --redacted-report-output artifacts/release/gitleaks-current.json --triage-output artifacts/release/gitleaks-current-triage.json --scanned-commit-sha "$(git rev-parse HEAD)" --tool-version "v8.24.2"
@@ -83,7 +84,7 @@ jobs:
         run: |
           mkdir -p artifacts/release
           set +e
-          gitleaks detect --source . --report-format json --report-path "$RUNNER_TEMP/gitleaks.raw.json" --no-banner > /dev/null 2>&1
+          gitleaks detect --source . --config .gitleaks.toml --report-format json --report-path "$RUNNER_TEMP/gitleaks.raw.json" --no-banner > /dev/null 2>&1
           scan_status=$?
           set -e
           python tools/triage_gitleaks_findings.py "$RUNNER_TEMP/gitleaks.raw.json" --repository-root . --redacted-report-output artifacts/release/gitleaks.json --triage-output artifacts/release/gitleaks-triage.json --scanned-commit-sha "$(git rev-parse HEAD)" --tool-version "v8.24.2"
