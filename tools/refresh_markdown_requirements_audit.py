@@ -138,8 +138,12 @@ def reconcile(
             )
             item["review_invalidated_at_commit"] = head_sha
             prior_evidence = item.get("evidence", [])
-            if prior_evidence:
-                item["stale_evidence"] = prior_evidence
+            stale_evidence = list(item.get("stale_evidence", []))
+            for evidence_item in prior_evidence:
+                if evidence_item not in stale_evidence:
+                    stale_evidence.append(evidence_item)
+            if stale_evidence:
+                item["stale_evidence"] = stale_evidence
             item["evidence"] = []
             item["audit_state"] = "not_started"
             item["checklist"] = {key: "pending" for key in CHECKS}
