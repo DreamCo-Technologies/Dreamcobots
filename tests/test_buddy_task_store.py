@@ -6,6 +6,13 @@ from pathlib import Path
 from buddy.capabilities.task_store import TaskStore, credential_classes
 
 
+
+def _synthetic_private_key() -> str:
+    begin = "-" * 5 + "BEGIN " + "RSA " + "PRIVATE KEY" + "-" * 5
+    end = "-" * 5 + "END " + "RSA " + "PRIVATE KEY" + "-" * 5
+    return f"{begin}\n{'A' * 32}\n{end}"
+
+
 class TaskStoreTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -64,7 +71,7 @@ class TaskStoreTests(unittest.TestCase):
             "github_pat_" + "B" * 30,
             "Bearer " + "C" * 30,
             "sk-" + "D" * 30,
-            "-----BEGIN PRIVATE KEY-----",
+            _synthetic_private_key(),
         ]
         for index, secret in enumerate(secrets):
             with self.subTest(index=index):
@@ -80,7 +87,7 @@ class TaskStoreTests(unittest.TestCase):
             "github": "ghp_" + "A" * 30,
             "authorization": "Bearer " + "B" * 30,
             "service": "sk-" + "C" * 30,
-            "private": "-----BEGIN PRIVATE KEY-----",
+            "private": _synthetic_private_key(),
             "api_key": "caller supplied field",
         }
         classes = credential_classes(value)
