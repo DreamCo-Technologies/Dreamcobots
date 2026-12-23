@@ -79,7 +79,8 @@
       "affected_prs": [
         20114,
         20141,
-        20144
+        20144,
+        20137
       ],
       "blockers": [
         "All 47 groups require controlled manual review.",
@@ -164,10 +165,18 @@
           "workflow": "Repository Test Matrix",
           "prior_observation": "conversation-owner-isolation integration passed on main; governed-local-tests did not yet prove app-role isolation",
           "repair": "BUDDY_RLS_TEST_ADMIN_DATABASE_URL plus BUDDY_RLS_TEST_DATABASE_URL; role provisioned NOSUPERUSER NOBYPASSRLS"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
         }
       ],
       "affected_prs": [
-        20138
+        20138,
+        20137
       ],
       "blockers": [
         "Exact-head PostgreSQL integration must pass using the least-privilege app role.",
@@ -265,10 +274,18 @@
           "repair_pr": 20142,
           "head_sha": "a133aa1db5ce744d5b64acfab24f04edaf164a5e",
           "changed_files": 4
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
         }
       ],
       "affected_prs": [
-        20142
+        20142,
+        20137
       ],
       "blockers": [
         "PostgreSQL migration and schema contract tests must pass; no production database migration has been run."
@@ -285,6 +302,13 @@
           "repair_pr": 20137,
           "head_sha": "8a98dc03064f29a309ae4941f623d76653d1579b",
           "changed_files": 12
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "game companion contract and cross-PR repairs ported; live device validation not performed"
         }
       ],
       "affected_prs": [
@@ -434,10 +458,18 @@
           "head_sha": "73e9b678c5049aca05345d1df0978c0db027eb9f",
           "verification_state": "pending",
           "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
         }
       ],
       "affected_prs": [
-        20125
+        20125,
+        20137
       ],
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
@@ -456,10 +488,18 @@
           "head_sha": "73e9b678c5049aca05345d1df0978c0db027eb9f",
           "verification_state": "pending",
           "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
         }
       ],
       "affected_prs": [
-        20125
+        20125,
+        20137
       ],
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
@@ -478,10 +518,18 @@
           "head_sha": "73e9b678c5049aca05345d1df0978c0db027eb9f",
           "verification_state": "pending",
           "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
         }
       ],
       "affected_prs": [
-        20125
+        20125,
+        20137
       ],
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
@@ -500,10 +548,18 @@
           "head_sha": "73e9b678c5049aca05345d1df0978c0db027eb9f",
           "verification_state": "pending",
           "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
         }
       ],
       "affected_prs": [
-        20125
+        20125,
+        20137
       ],
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
@@ -522,10 +578,18 @@
           "head_sha": "73e9b678c5049aca05345d1df0978c0db027eb9f",
           "verification_state": "pending",
           "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
         }
       ],
       "affected_prs": [
-        20125
+        20125,
+        20137
       ],
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
@@ -544,10 +608,18 @@
           "head_sha": "73e9b678c5049aca05345d1df0978c0db027eb9f",
           "verification_state": "pending",
           "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
         }
       ],
       "affected_prs": [
-        20125
+        20125,
+        20137
       ],
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
@@ -566,10 +638,18 @@
           "head_sha": "73e9b678c5049aca05345d1df0978c0db027eb9f",
           "verification_state": "pending",
           "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
         }
       ],
       "affected_prs": [
-        20125
+        20125,
+        20137
       ],
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
@@ -588,10 +668,18 @@
           "head_sha": "73e9b678c5049aca05345d1df0978c0db027eb9f",
           "verification_state": "pending",
           "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
         }
       ],
       "affected_prs": [
-        20125
+        20125,
+        20137
       ],
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
@@ -610,10 +698,18 @@
           "head_sha": "73e9b678c5049aca05345d1df0978c0db027eb9f",
           "verification_state": "pending",
           "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
         }
       ],
       "affected_prs": [
-        20125
+        20125,
+        20137
       ],
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
@@ -632,11 +728,19 @@
           "head_sha": "73e9b678c5049aca05345d1df0978c0db027eb9f",
           "verification_state": "pending",
           "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
         }
       ],
       "affected_prs": [
         20125,
-        20141
+        20141,
+        20137
       ],
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
@@ -655,11 +759,19 @@
           "head_sha": "73e9b678c5049aca05345d1df0978c0db027eb9f",
           "verification_state": "pending",
           "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
         }
       ],
       "affected_prs": [
         20125,
-        20114
+        20114,
+        20137
       ],
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
@@ -678,10 +790,18 @@
           "head_sha": "73e9b678c5049aca05345d1df0978c0db027eb9f",
           "verification_state": "pending",
           "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
         }
       ],
       "affected_prs": [
-        20125
+        20125,
+        20137
       ],
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
@@ -875,13 +995,21 @@
           "head_sha": "58b647b35067285494378cb8a2b535f1e29b6a14",
           "verification_state": "pending",
           "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
         }
       ],
       "affected_prs": [
         20143,
         20146,
         20145,
-        20139
+        20139,
+        20137
       ],
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
@@ -907,11 +1035,19 @@
           "head_sha": "28fd6cd21848efd2ec905f75644058fb4d184dd8",
           "verification_state": "pending",
           "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
         }
       ],
       "affected_prs": [
         20138,
-        20146
+        20146,
+        20137
       ],
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
@@ -937,11 +1073,19 @@
           "head_sha": "58b647b35067285494378cb8a2b535f1e29b6a14",
           "verification_state": "pending",
           "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
         }
       ],
       "affected_prs": [
         20143,
-        20139
+        20139,
+        20137
       ],
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
@@ -967,11 +1111,19 @@
           "head_sha": "58b647b35067285494378cb8a2b535f1e29b6a14",
           "verification_state": "pending",
           "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
         }
       ],
       "affected_prs": [
         20143,
-        20139
+        20139,
+        20137
       ],
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
@@ -1004,12 +1156,20 @@
           "head_sha": "8626db93dd9ba3710bf878d5bf45e2066628d78a",
           "verification_state": "pending",
           "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
         }
       ],
       "affected_prs": [
         20143,
         20139,
-        20145
+        20145,
+        20137
       ],
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
@@ -1028,10 +1188,18 @@
           "head_sha": "8626db93dd9ba3710bf878d5bf45e2066628d78a",
           "verification_state": "pending",
           "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
         }
       ],
       "affected_prs": [
-        20145
+        20145,
+        20137
       ],
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
@@ -1050,10 +1218,18 @@
           "head_sha": "28fd6cd21848efd2ec905f75644058fb4d184dd8",
           "verification_state": "pending",
           "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
         }
       ],
       "affected_prs": [
-        20146
+        20146,
+        20137
       ],
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
@@ -1079,11 +1255,19 @@
           "head_sha": "f571b28cf102c28a1a7ca04554e7dbee85dd5afe",
           "verification_state": "pending",
           "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
         }
       ],
       "affected_prs": [
         20125,
-        20138
+        20138,
+        20137
       ],
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
@@ -1124,10 +1308,18 @@
           "head_sha": "4650081ebcf68a6d63107667789ff0050381579d",
           "verification_state": "pending",
           "commit_scope": "review comment repair committed; focused test pending"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
         }
       ],
       "affected_prs": [
-        20135
+        20135,
+        20137
       ],
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
