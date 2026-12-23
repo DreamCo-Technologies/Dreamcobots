@@ -3233,6 +3233,7 @@ export async function registerRoutes(
       try {
         const completion = await completeBuddyLocalChat(messagesForModel, routingPreferences, {
           signal: abortController.signal,
+          timeout: 90_000,
         });
 
         if (abortController.signal.aborted || res.destroyed) return;
@@ -3380,7 +3381,7 @@ export async function registerRoutes(
           if (abortController.signal.aborted || res.destroyed) return;
           res.write(`data: ${JSON.stringify({ type: "delta", content: delta, messageId: userMsg.id, conversationId })}\n\n`);
         },
-        { signal: abortController.signal },
+        { signal: abortController.signal, timeout: 90_000 },
       );
 
       if (clientDisconnected || abortController.signal.aborted || res.destroyed) return;
