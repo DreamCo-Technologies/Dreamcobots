@@ -219,10 +219,14 @@ def build_snapshot(root: Path = ROOT, generated_at: str | None = None) -> dict[s
 
 def write_outputs(root: Path, result: dict[str, Any]) -> None:
     output = root / OUTPUT_PATH
+    public_output = root / PUBLIC_OUTPUT_PATH
     report = root / REPORT_PATH
     output.parent.mkdir(parents=True, exist_ok=True)
+    public_output.parent.mkdir(parents=True, exist_ok=True)
     report.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    snapshot = json.dumps(result, indent=2, sort_keys=True) + "\n"
+    output.write_text(snapshot, encoding="utf-8")
+    public_output.write_text(snapshot, encoding="utf-8")
 
     lines = [
         "# Engineering Scan Catalog",
