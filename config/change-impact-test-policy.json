@@ -1094,6 +1094,15 @@
         "tests/test_buddy_opportunity_feeds.py"
       ],
       "reason": "Buddy opportunity network, authorized source adapters and bounded native provider response contracts"
+    },
+    {
+      "sources": [
+        "tools/run_system_speed_accuracy_benchmarks.py"
+      ],
+      "tests": [
+        "tests/test_system_speed_accuracy_benchmarks.py"
+      ],
+      "reason": "Benchmark artifacts retain bounded failure identifiers and allowlisted diagnostics only; raw command output is never persisted."
     }
   ],
   "evidence_rules": {
