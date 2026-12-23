@@ -67,6 +67,18 @@ class MasterbotArchitectureContractTests(unittest.TestCase):
         )
         self.assertEqual(CANONICAL_FORMULA_COUNT, REGISTERED_PARAMETER_TARGET)
 
+    def test_legacy_architecture_document_does_not_claim_a_fleet_wide_45m_target(self):
+        legacy_doc = (
+            Path(__file__).resolve().parents[1]
+            / "docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("APR-021 supersedes it for the 65 MasterBots", legacy_doc)
+        self.assertNotIn(
+            "registered parameter target remains **45,038,208**",
+            legacy_doc,
+        )
+        self.assertNotIn("The per-model target is **45,038,208**", legacy_doc)
+
     def test_checked_in_owner_approval_is_explicit_and_training_remains_blocked(self):
         report = inspect_decision()
         decision = report["decision"]
