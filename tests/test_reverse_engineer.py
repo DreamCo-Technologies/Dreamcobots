@@ -28,6 +28,7 @@ def test_redaction():
         "github_pat_" + "B" * 30,
         "sk-" + "C" * 30,
         "AKIA" + "D" * 16,
+        "ASIA" + "F" * 16,
         "aws_secret_access_key=" + "E" * 32,
     ]
     source = " ".join(secrets) + " email a@b.com 123-45-6789"
