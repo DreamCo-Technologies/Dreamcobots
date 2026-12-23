@@ -14,12 +14,20 @@ from tools.triage_gitleaks_findings import build_triage, main
 class GitleaksTriageTests(unittest.TestCase):
     def test_supply_chain_workflow_scans_current_tree_and_full_history(self):
         workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "release-supply-chain-evidence.yml").read_text(encoding="utf-8")
-        self.assertIn("gitleaks detect --source . --no-git", workflow)
+        self.assertIn("gitleaks detect --source . --no-git --config .gitleaks.toml", workflow)
         self.assertIn("gitleaks-current-triage.json", workflow)
-        self.assertIn("gitleaks detect --source . --report-format json", workflow)
+        self.assertIn("gitleaks detect --source . --config .gitleaks.toml --report-format json", workflow)
         self.assertIn("Gitleaks found unresolved history findings", workflow)
         self.assertIn(".github/workflows/release-supply-chain-evidence.yml", workflow)
 
+
+    def test_gitleaks_allowlist_is_limited_to_exact_redaction_marker(self):
+        root = Path(__file__).resolve().parents[1]
+        config = (root / ".gitleaks.toml").read_text(encoding="utf-8")
+        self.assertIn("useDefault = true", config)
+        self.assertIn('regexTarget = "secret"', config)
+        self.assertIn(r"^\\[REDACTED\\]$", config)
+        self.assertNotIn("paths =", config)
 
     def finding(self, **overrides):
         value = {
