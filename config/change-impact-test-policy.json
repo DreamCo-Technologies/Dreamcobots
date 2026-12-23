@@ -1110,6 +1110,15 @@
         "tests/test_reverse_engineer.py"
       ],
       "reason": "API artifact detection and strict parser shape validation must remain covered by reverse-engineering contract tests."
+    },
+    {
+      "sources": [
+        "website/data/buddy-ui-interface-manifest.json"
+      ],
+      "tests": [
+        "tests/test_buddy_ui_branding.py"
+      ],
+      "reason": "The interface manifest is a Buddy-owned product surface and must not ship competitor branding in its default IDE co-pilot name or description."
     }
   ],
   "evidence_rules": {
