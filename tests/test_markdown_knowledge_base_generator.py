@@ -105,6 +105,16 @@ class MarkdownKnowledgeBaseGeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "source documents disappeared"):
             build_catalog(base_catalog(), {}, "c" * 40, "d" * 40, "2026-12-17")
 
+    def test_builder_is_deterministic_for_the_same_source_snapshot(self):
+        entries = {
+            "buddy/bootcamp/course.md": {"sha": "2" * 40, "size_bytes": 20},
+            "reports/new-status.md": {"sha": "3" * 40, "size_bytes": 30},
+        }
+        first = build_catalog(base_catalog(), entries, "c" * 40, "d" * 40, "2026-12-17")
+        second = build_catalog(base_catalog(), entries, "c" * 40, "d" * 40, "2026-12-17")
+        self.assertEqual(first, second)
+        self.assertEqual(first["source_tree_sha"], "d" * 40)
+
     def test_duplicate_groups_are_recomputed_from_source_blob_hashes(self):
         entries = {
             "buddy/bootcamp/course.md": {"sha": "1" * 40, "size_bytes": 10},
