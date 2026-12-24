@@ -55,7 +55,56 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  publish-markdown-audit-snapshots:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == 'ireanjordan24'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Regenerate Markdown inventory and requirements audit
+        run: |
+          python3 scripts/build_markdown_knowledge_base.py
+          python3 tools/refresh_markdown_requirements_audit.py
+      - name: Publish generated snapshots to the owner PR branch without force push
+        env:
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          git add -f docs/knowledge-base/ config/markdown-requirements-audit.json website/data/markdown-requirements-audit.json
+          if git diff --cached --quiet; then
+            echo "Markdown inventory and audit snapshots are already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: refresh generated Markdown audit snapshots"
+          for attempt in 1 2 3; do
+            git fetch origin "${HEAD_BRANCH}"
+            if ! git rebase "origin/${HEAD_BRANCH}"; then
+              git rebase --abort || true
+              echo "Generated Markdown snapshots conflict with a newer PR head; refusing to force-push." >&2
+              exit 1
+            fi
+            if git push origin "HEAD:${HEAD_BRANCH}"; then
+              exit 0
+            fi
+            echo "PR branch advanced during publication; retrying (attempt ${attempt}/3)." >&2
+          done
+          echo "Could not publish Markdown snapshots after three non-force attempts." >&2
+          exit 1
+
   documentation-catalog:
+    needs: publish-markdown-audit-snapshots
+    if: ${{ always() && (needs.publish-markdown-audit-snapshots.result == 'success' || needs.publish-markdown-audit-snapshots.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -63,6 +112,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Refresh owner PR checkout after generated snapshot publication
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == 'ireanjordan24'
+        env:
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          git fetch origin "${HEAD_BRANCH}"
+          git checkout -B "${HEAD_BRANCH}" "origin/${HEAD_BRANCH}"
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
