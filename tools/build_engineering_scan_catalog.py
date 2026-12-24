@@ -33,16 +33,23 @@ def extract_run_steps(path: Path) -> set[str]:
     for node in ast.walk(tree):
         if isinstance(node, (ast.Assign, ast.AnnAssign)):
             targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-            if any(isinstance(target, ast.Name) and target.id == "MAX_STEPS" for target in targets):
+            if any(
+                isinstance(target, ast.Name) and target.id == "MAX_STEPS"
+                for target in targets
+            ):
                 value = node.value
                 if not isinstance(value, (ast.List, ast.Tuple)):
                     raise TypeError("MAX_STEPS must be a literal list or tuple")
                 names: set[str] = set()
                 for item in value.elts:
                     if not isinstance(item, (ast.Tuple, ast.List)) or not item.elts:
-                        raise TypeError("MAX_STEPS entries must be (name, command) tuples")
+                        raise TypeError(
+                            "MAX_STEPS entries must be (name, command) tuples"
+                        )
                     name = item.elts[0]
-                    if not isinstance(name, ast.Constant) or not isinstance(name.value, str):
+                    if not isinstance(name, ast.Constant) or not isinstance(
+                        name.value, str
+                    ):
                         raise TypeError("MAX_STEPS step names must be string literals")
                     names.add(name.value)
                 return names
@@ -64,7 +71,9 @@ def safe_source(root: Path, relative: str) -> Path:
     return resolved
 
 
-def build_snapshot(root: Path = ROOT, generated_at: str | None = None) -> dict[str, Any]:
+def build_snapshot(
+    root: Path = ROOT, generated_at: str | None = None
+) -> dict[str, Any]:
     catalog_path = root / CATALOG_PATH
     run_config_path = root / RUN_CONFIG_PATH
     runner_path = root / RUNNER_PATH
@@ -128,9 +137,13 @@ def build_snapshot(root: Path = ROOT, generated_at: str | None = None) -> dict[s
                 errors.append(f"{scan_id}: Run Everything step is missing: {target!r}")
             if execution.get("daily") and target not in daily_steps:
                 status = "not_wired"
-                errors.append(f"{scan_id}: marked daily but absent from daily_steps: {target!r}")
+                errors.append(
+                    f"{scan_id}: marked daily but absent from daily_steps: {target!r}"
+                )
             included_in_daily_mode = bool(
-                execution.get("daily") and wired_to_run_everything and target in daily_steps
+                execution.get("daily")
+                and wired_to_run_everything
+                and target in daily_steps
             )
         elif kind == "reusable_workflow":
             target = execution.get("target")
@@ -138,25 +151,38 @@ def build_snapshot(root: Path = ROOT, generated_at: str | None = None) -> dict[s
             modes = execution.get("modes", [])
             try:
                 safe_source(root, target)
-                runner_workflow = safe_source(root, ".github/workflows/run-everything-now.yml")
+                runner_workflow = safe_source(
+                    root, ".github/workflows/run-everything-now.yml"
+                )
                 runner_text = runner_workflow.read_text(encoding="utf-8")
                 uses_target = f"uses: ./{target}" in runner_text
-                job_declared = isinstance(job_id, str) and re.search(
-                    rf"(?m)^  {re.escape(job_id)}:", runner_text
-                ) is not None
+                job_declared = (
+                    isinstance(job_id, str)
+                    and re.search(rf"(?m)^  {re.escape(job_id)}:", runner_text)
+                    is not None
+                )
                 modes_wired = (
                     isinstance(modes, list)
                     and bool(modes)
-                    and all(f"github.event.inputs.mode == '{mode}'" in runner_text for mode in modes)
+                    and all(
+                        f"github.event.inputs.mode == '{mode}'" in runner_text
+                        for mode in modes
+                    )
                 )
                 wired_to_run_everything = uses_target and job_declared and modes_wired
                 if not wired_to_run_everything:
                     status = "not_wired"
-                    errors.append(f"{scan_id}: reusable workflow/job is not connected to Run Everything")
+                    errors.append(
+                        f"{scan_id}: reusable workflow/job is not connected to Run Everything"
+                    )
                 if execution.get("daily") and "daily" not in modes:
                     status = "not_wired"
-                    errors.append(f"{scan_id}: reusable workflow is marked daily but has no daily mode")
-                included_in_daily_mode = bool(wired_to_run_everything and "daily" in modes)
+                    errors.append(
+                        f"{scan_id}: reusable workflow is marked daily but has no daily mode"
+                    )
+                included_in_daily_mode = bool(
+                    wired_to_run_everything and "daily" in modes
+                )
             except (OSError, ValueError) as exc:
                 status = "invalid"
                 errors.append(f"{scan_id}: reusable workflow target: {exc}")
@@ -168,7 +194,9 @@ def build_snapshot(root: Path = ROOT, generated_at: str | None = None) -> dict[s
                 scheduled = "schedule:" in workflow_text and "cron:" in workflow_text
                 if not scheduled:
                     status = "invalid"
-                    errors.append(f"{scan_id}: workflow has no verified schedule trigger")
+                    errors.append(
+                        f"{scan_id}: workflow has no verified schedule trigger"
+                    )
                 else:
                     status = "scheduled"
             except (OSError, ValueError) as exc:
@@ -177,7 +205,9 @@ def build_snapshot(root: Path = ROOT, generated_at: str | None = None) -> dict[s
         elif kind == "external_connector":
             status = "external_dependency"
             if not scan.get("blocker"):
-                errors.append(f"{scan_id}: external connector must document its blocker")
+                errors.append(
+                    f"{scan_id}: external connector must document its blocker"
+                )
         else:
             status = "not_wired"
             errors.append(f"{scan_id}: unsupported execution kind: {kind!r}")
@@ -217,7 +247,11 @@ def build_snapshot(root: Path = ROOT, generated_at: str | None = None) -> dict[s
         "scheduled_count": scheduled_count,
         "external_dependency_count": external_count,
         "invalid_count": len(errors),
-        "status": "invalid" if errors else ("valid_with_external_dependencies" if external_count else "valid"),
+        "status": (
+            "invalid"
+            if errors
+            else ("valid_with_external_dependencies" if external_count else "valid")
+        ),
         "errors": errors,
         "entries": entries,
         "truth_boundary": (

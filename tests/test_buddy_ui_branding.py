@@ -14,7 +14,9 @@ class BuddyUiBrandingTests(unittest.TestCase):
         manifest = json.loads(raw)
         legacy_brand = "re" + "plit"
         self.assertNotIn(legacy_brand, raw.casefold())
-        ide = next(item for item in manifest["interfaces"] if item["id"] == "buddy-ui-011")
+        ide = next(
+            item for item in manifest["interfaces"] if item["id"] == "buddy-ui-011"
+        )
         self.assertEqual(ide["name"], "IDE Co-Pilot (Buddy Style)")
         self.assertIn("Buddy", ide["description"])
 

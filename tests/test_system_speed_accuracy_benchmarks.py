@@ -94,7 +94,9 @@ ERROR: test_revocation (tests.test_persona.PersonaTests)
         self.assertNotIn(aws_key, " ".join(diagnostics))
         self.assertNotIn("private response body", " ".join(diagnostics))
 
-    def test_diagnostics_ignore_multiline_payloads_and_redact_every_metadata_field(self) -> None:
+    def test_diagnostics_ignore_multiline_payloads_and_redact_every_metadata_field(
+        self,
+    ) -> None:
         stripe_token = "sk" + "_live_" + "A" * 16
         aws_key = "A" + "K" + "I" + "A" + "B" * 16
         output = "\\n".join(
@@ -124,11 +126,13 @@ ERROR: test_revocation (tests.test_persona.PersonaTests)
         self.assertNotIn("ERR_SECRET_PRIVATE_VALUE", " ".join(diagnostics))
 
     def test_artifact_diagnostics_never_persist_raw_command_output(self) -> None:
-        diagnostics = artifact_diagnostics({
-            "stdout_tail": "private response body",
-            "stderr_tail": "traceback with sensitive context",
-            "failure_summary": ["test_expected_failure"],
-        })
+        diagnostics = artifact_diagnostics(
+            {
+                "stdout_tail": "private response body",
+                "stderr_tail": "traceback with sensitive context",
+                "failure_summary": ["test_expected_failure"],
+            }
+        )
         self.assertEqual(
             diagnostics,
             {

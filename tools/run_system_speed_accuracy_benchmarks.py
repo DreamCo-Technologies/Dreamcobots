@@ -36,7 +36,9 @@ def summarize_failures(stdout: str, stderr: str, *, limit: int = 40) -> list[str
                     r"(?i)\b(?:api[_-]?key|password|token|secret)\s*[:=]\s*[^,\s]+",
                 )
                 for credential_pattern in credential_patterns:
-                    identifier = re.sub(credential_pattern, "[REDACTED_CREDENTIAL]", identifier)
+                    identifier = re.sub(
+                        credential_pattern, "[REDACTED_CREDENTIAL]", identifier
+                    )
                 if identifier and identifier not in found:
                     found.append(identifier[:240])
                 break
@@ -52,7 +54,10 @@ def summarize_failure_diagnostics(
     import re
 
     patterns = (
-        ("failureType", re.compile(r"^\s*failureType:\s*([A-Za-z0-9_]+)", re.IGNORECASE)),
+        (
+            "failureType",
+            re.compile(r"^\s*failureType:\s*([A-Za-z0-9_]+)", re.IGNORECASE),
+        ),
         ("code", re.compile(r"^\s*code:\s*([A-Za-z0-9_]+)", re.IGNORECASE)),
         ("location", re.compile(r"^\s*location:\s*([A-Za-z0-9_./:-]+)", re.IGNORECASE)),
         (
@@ -132,7 +137,9 @@ def run(command: list[str], timeout: int) -> dict:
             "stdout_tail": proc.stdout[-3000:],
             "stderr_tail": proc.stderr[-3000:],
             "failure_summary": summarize_failures(proc.stdout, proc.stderr),
-            "failure_diagnostics": summarize_failure_diagnostics(proc.stdout, proc.stderr),
+            "failure_diagnostics": summarize_failure_diagnostics(
+                proc.stdout, proc.stderr
+            ),
             "timed_out": False,
         }
     except subprocess.TimeoutExpired as exc:
@@ -141,8 +148,12 @@ def run(command: list[str], timeout: int) -> dict:
             "command": command,
             "exit_code": None,
             "duration_seconds": round(elapsed, 3),
-            "stdout_tail": (exc.stdout or "")[-3000:] if isinstance(exc.stdout, str) else "",
-            "stderr_tail": (exc.stderr or "")[-3000:] if isinstance(exc.stderr, str) else "",
+            "stdout_tail": (
+                (exc.stdout or "")[-3000:] if isinstance(exc.stdout, str) else ""
+            ),
+            "stderr_tail": (
+                (exc.stderr or "")[-3000:] if isinstance(exc.stderr, str) else ""
+            ),
             "failure_summary": summarize_failures(
                 exc.stdout if isinstance(exc.stdout, str) else "",
                 exc.stderr if isinstance(exc.stderr, str) else "",
@@ -252,8 +263,10 @@ def main() -> int:
         )
     lines += [
         "",
-        ("**Interpretation:** These are deterministic repository-command pass/fail gates, "
-         "not model accuracy measurements."),
+        (
+            "**Interpretation:** These are deterministic repository-command pass/fail gates, "
+            "not model accuracy measurements."
+        ),
         "",
         f"**Boundary:** {cfg['truth_rule']}",
     ]

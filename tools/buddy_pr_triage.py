@@ -43,7 +43,9 @@ def redact_label(value: Any, limit: int = 180) -> str:
 
 
 def is_rate_limited_http_error(status: int, headers: Any, detail: str) -> bool:
-    normalized = {str(key).lower(): str(value) for key, value in (headers or {}).items()}
+    normalized = {
+        str(key).lower(): str(value) for key, value in (headers or {}).items()
+    }
     message = detail.lower()
     return status == 429 or (
         status == 403

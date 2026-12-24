@@ -5,8 +5,8 @@ from pathlib import Path
 
 from tools.buddy_pr_triage import (
     build_report,
-    is_rate_limited_http_error,
     classify_pull_request,
+    is_rate_limited_http_error,
     redact_label,
     render_markdown,
     summarize_check_runs,
