@@ -37,7 +37,7 @@ class PostgresTrainingQueueTests(unittest.TestCase):
   job=training_job()
   with self.assertRaisesRegex(TrainingQueueError,"approval_reference"):
    self.queue.enqueue(1,job,approval_ref="wrong-approval",idempotency_key="idempotency-001")
-  result=self.queue.enqueue(1,job,approval_ref="test-approval-reference-001",idempotency_key="idempotency-001")
+  result=self.queue.enqueue(1,job,approval_ref="compute-approval-001",idempotency_key="idempotency-001")
   self.assertEqual(result["status"],"QUEUED")
   sql="\n".join(q for q,_p in self.connection.cursor_obj.executed)
   self.assertIn("ON CONFLICT (idempotency_key) DO NOTHING",sql)
