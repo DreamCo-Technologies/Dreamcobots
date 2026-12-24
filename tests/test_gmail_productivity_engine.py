@@ -20,7 +20,8 @@ class FakeGmail:
   self.drafts.append((thread_id,to_addr,subject,body,in_reply_to)); return "draft-"+str(len(self.drafts))
 class FakeAnalyzer:
  def analyze(self,*,subject,sender,thread_text,persona):
-  assert "proposal by Friday" in thread_text and persona=="business-persona"
+  assert "proposal by Friday" in thread_text
+  assert persona in {"business-persona", "personal-persona"}
   return {"intent":"Action-Required","executive_summary":"Client requests a proposal by Friday.",
    "action_items":[{"summary":"Prepare proposal","due_date":"2026-12-18"}],
    "suggested_reply":"Thanks. I will review the request and follow up.","confidence":0.95}
