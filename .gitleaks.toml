@@ -5,3 +5,16 @@ useDefault = true
 description = "The exact [REDACTED] marker is a non-secret placeholder emitted by sanitized evidence artifacts."
 regexTarget = "secret"
 regexes = ['^\[REDACTED\]$']
+
+[[allowlists]]
+description = "Exact SHA-256 evidence digests in generated evidence manifests are integrity checksums, not credentials."
+regexTarget = "secret"
+regexes = ['^[a-fA-F0-9]{64}$']
+paths = [
+  '^reports/buddy-study-evidence/.*/session-index\\.json$',
+  '^study_packs/career_pathways/evidence/holdout_kit/KEY_COMMITMENT\\.txt$',
+  '^study_packs/career_pathways/evidence/gate_summary\\.txt$',
+  '^study_packs/career_pathways/evidence/GENERATED_MANIFEST\\.json$',
+  '^config/generated/buddy-technology-radar\\.json$',
+  '^website/data/buddy-technology-radar\\.json$'
+]
