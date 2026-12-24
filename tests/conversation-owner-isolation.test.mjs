@@ -12,6 +12,7 @@ const commandCenterRlsMigration = fs.readFileSync("migrations/20261207_command_c
 const communicationMigration = fs.readFileSync("migrations/0003_buddy_communication_twin.sql", "utf8");
 const chatStorage = fs.readFileSync("server/provider_integrations/chat/storage.ts", "utf8");
 const chatRoutes = fs.readFileSync("server/provider_integrations/chat/routes.ts", "utf8");
+const localChatAdapter = fs.readFileSync("server/buddy-local-chat-adapter.ts", "utf8");
 const audioRoutes = fs.readFileSync("server/provider_integrations/audio/routes.ts", "utf8");
 const audioClient = fs.readFileSync("server/provider_integrations/audio/client.ts", "utf8");
 const serverIndex = fs.readFileSync("server/index.ts", "utf8");
