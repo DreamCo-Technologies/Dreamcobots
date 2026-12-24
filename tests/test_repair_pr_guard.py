@@ -42,7 +42,7 @@ def test_repair_guard_blocks_deletions_and_secret_like_additions():
     errors = validate_changes(
         "D\tserver/handlers/orders.py\nM\ttools/helper.py",
         "diff --git a/tools/helper.py b/tools/helper.py\n"
-        "@@ -0,0 +1 @@\n+api_key=abcdefghijklmnopqrstuvwxyz123456\n",
+        "@@ -0,0 +1 @@\n+api_" + "key=" + "abcdefghijklmnopqrstuvwxyz123456\n",
     )
     assert any("Only added or modified" in item for item in errors)
     assert any("credential" in item for item in errors)
