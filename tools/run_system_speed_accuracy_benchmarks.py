@@ -113,7 +113,7 @@ def artifact_diagnostics(result: dict) -> dict:
 def run(command: list[str], timeout: int) -> dict:
     started = time.perf_counter()
     try:
-        proc = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=timeout)
+        proc = subprocess.run(command, check=False, cwd=ROOT, capture_output=True, text=True, timeout=timeout)
         elapsed = time.perf_counter() - started
         return {
             "command": command,
