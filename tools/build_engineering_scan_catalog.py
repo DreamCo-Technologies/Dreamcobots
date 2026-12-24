@@ -7,7 +7,7 @@ import hashlib
 import json
 import os
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -37,14 +37,14 @@ def extract_run_steps(path: Path) -> set[str]:
             if any(isinstance(target, ast.Name) and target.id == "MAX_STEPS" for target in targets):
                 value = node.value
                 if not isinstance(value, (ast.List, ast.Tuple)):
-                    raise ValueError("MAX_STEPS must be a literal list or tuple")
+                    raise TypeError("MAX_STEPS must be a literal list or tuple")
                 names: set[str] = set()
                 for item in value.elts:
                     if not isinstance(item, (ast.Tuple, ast.List)) or not item.elts:
-                        raise ValueError("MAX_STEPS entries must be (name, command) tuples")
+                        raise TypeError("MAX_STEPS entries must be (name, command) tuples")
                     name = item.elts[0]
                     if not isinstance(name, ast.Constant) or not isinstance(name.value, str):
-                        raise ValueError("MAX_STEPS step names must be string literals")
+                        raise TypeError("MAX_STEPS step names must be string literals")
                     names.add(name.value)
                 return names
     raise ValueError("MAX_STEPS declaration was not found")
@@ -106,7 +106,8 @@ def build_snapshot(root: Path = ROOT, generated_at: str | None = None) -> dict[s
                     "sha256": sha256_file(path),
                     "url": (
                         f"https://github.com/{repository}/blob/{commit_sha}/{source}"
-                        if repository and commit_sha else None
+                        if repository and commit_sha
+                        else None
                     ),
                 }
                 source_evidence.append(item)
@@ -129,7 +130,9 @@ def build_snapshot(root: Path = ROOT, generated_at: str | None = None) -> dict[s
             if execution.get("daily") and target not in daily_steps:
                 status = "not_wired"
                 errors.append(f"{scan_id}: marked daily but absent from daily_steps: {target!r}")
-            included_in_daily_mode = bool(execution.get("daily") and wired_to_run_everything and target in daily_steps)
+            included_in_daily_mode = bool(
+                execution.get("daily") and wired_to_run_everything and target in daily_steps
+            )
         elif kind == "reusable_workflow":
             target = execution.get("target")
             job_id = execution.get("job_id")
@@ -139,9 +142,13 @@ def build_snapshot(root: Path = ROOT, generated_at: str | None = None) -> dict[s
                 runner_workflow = safe_source(root, ".github/workflows/run-everything-now.yml")
                 runner_text = runner_workflow.read_text(encoding="utf-8")
                 uses_target = f"uses: ./{target}" in runner_text
-                job_declared = isinstance(job_id, str) and re.search(rf"(?m)^  {re.escape(job_id)}:", runner_text) is not None
-                modes_wired = isinstance(modes, list) and bool(modes) and all(
-                    f"github.event.inputs.mode == '{mode}'" in runner_text for mode in modes
+                job_declared = isinstance(job_id, str) and re.search(
+                    rf"(?m)^  {re.escape(job_id)}:", runner_text
+                ) is not None
+                modes_wired = (
+                    isinstance(modes, list)
+                    and bool(modes)
+                    and all(f"github.event.inputs.mode == '{mode}'" in runner_text for mode in modes)
                 )
                 wired_to_run_everything = uses_target and job_declared and modes_wired
                 if not wired_to_run_everything:
@@ -176,20 +183,22 @@ def build_snapshot(root: Path = ROOT, generated_at: str | None = None) -> dict[s
             status = "not_wired"
             errors.append(f"{scan_id}: unsupported execution kind: {kind!r}")
 
-        entries.append({
-            "id": scan_id,
-            "domain": scan.get("domain"),
-            "title": scan.get("title"),
-            "purpose": scan.get("purpose"),
-            "source_evidence": source_evidence,
-            "execution": execution,
-            "status": status,
-            "wired_to_run_everything": wired_to_run_everything,
-            "included_in_daily_mode": included_in_daily_mode,
-            "scheduled": scheduled,
-            "cadence": cadence,
-            "blocker": scan.get("blocker"),
-        })
+        entries.append(
+            {
+                "id": scan_id,
+                "domain": scan.get("domain"),
+                "title": scan.get("title"),
+                "purpose": scan.get("purpose"),
+                "source_evidence": source_evidence,
+                "execution": execution,
+                "status": status,
+                "wired_to_run_everything": wired_to_run_everything,
+                "included_in_daily_mode": included_in_daily_mode,
+                "scheduled": scheduled,
+                "cadence": cadence,
+                "blocker": scan.get("blocker"),
+            }
+        )
 
     external_count = sum(item["status"] == "external_dependency" for item in entries)
     wired_count = sum(item["wired_to_run_everything"] for item in entries)
@@ -197,7 +206,7 @@ def build_snapshot(root: Path = ROOT, generated_at: str | None = None) -> dict[s
     scheduled_count = sum(item["scheduled"] for item in entries)
     result = {
         "schema": "dreamco.engineering_scan_catalog_result.v1",
-        "generated_at": generated_at or datetime.now(timezone.utc).isoformat(),
+        "generated_at": generated_at or datetime.now(UTC).isoformat(),
         "repository": repository,
         "commit_sha": commit_sha,
         "workflow_run_id": os.environ.get("GITHUB_RUN_ID"),
@@ -212,7 +221,10 @@ def build_snapshot(root: Path = ROOT, generated_at: str | None = None) -> dict[s
         "status": "invalid" if errors else ("valid_with_external_dependencies" if external_count else "valid"),
         "errors": errors,
         "entries": entries,
-        "truth_boundary": "Catalog presence and source hashes prove traceability only; they do not prove that a scan passed, an integration is connected, a model is trained, or a system is production-ready.",
+        "truth_boundary": (
+            "Catalog presence and source hashes prove traceability only; they do not prove that a "
+            "scan passed, an integration is connected, a model is trained, or a system is production-ready."
+        ),
     }
     return result
 
@@ -252,7 +264,8 @@ def write_outputs(root: Path, result: dict[str, Any]) -> None:
         lines.append(
             f"| {item['id']} | {item.get('domain') or ''} | {execution.get('kind')}:{target} | "
             f"{'yes' if item['wired_to_run_everything'] else 'no'} | "
-            f"{'yes' if item['included_in_daily_mode'] else 'no'} | {'yes' if item['scheduled'] else 'no'} | {item['status']} |"
+            f"{'yes' if item['included_in_daily_mode'] else 'no'} | "
+            f"{'yes' if item['scheduled'] else 'no'} | {item['status']} |"
         )
     if result["errors"]:
         lines.extend(["", "## Catalog validation errors", ""])
@@ -261,18 +274,22 @@ def write_outputs(root: Path, result: dict[str, Any]) -> None:
     for item in result["entries"]:
         if item["status"] == "external_dependency":
             lines.append(f"- **{item['title']}**: {item.get('blocker')}")
-    lines.extend([
-        "",
-        "## Evidence boundary",
-        "",
-        result["truth_boundary"],
-        "",
-    ])
+    lines.extend(
+        [
+            "",
+            "## Evidence boundary",
+            "",
+            result["truth_boundary"],
+            "",
+        ]
+    )
     report.write_text("\n".join(lines), encoding="utf-8")
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate and publish the machine-readable DreamCo scan catalog.")
+    parser = argparse.ArgumentParser(
+        description="Validate and publish the machine-readable DreamCo scan catalog."
+    )
     parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args()
     try:
@@ -281,16 +298,21 @@ def main() -> int:
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"engineering scan catalog invalid: {exc}")
         return 1
-    print(json.dumps({
-        "status": result["status"],
-        "scan_count": result["scan_count"],
-        "wired_count": result["wired_count"],
-        "daily_count": result["daily_count"],
-        "scheduled_count": result["scheduled_count"],
-        "external_dependency_count": result["external_dependency_count"],
-        "invalid_count": result["invalid_count"],
-        "output": str(OUTPUT_PATH),
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                "status": result["status"],
+                "scan_count": result["scan_count"],
+                "wired_count": result["wired_count"],
+                "daily_count": result["daily_count"],
+                "scheduled_count": result["scheduled_count"],
+                "external_dependency_count": result["external_dependency_count"],
+                "invalid_count": result["invalid_count"],
+                "output": str(OUTPUT_PATH),
+            },
+            indent=2,
+        )
+    )
     return 1 if result["invalid_count"] else 0
 
 
