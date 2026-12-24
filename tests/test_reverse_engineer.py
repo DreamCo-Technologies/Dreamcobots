@@ -45,7 +45,9 @@ def test_redaction():
     assert sanitized_python.allowed
     ast.parse(sanitized_python.sanitized_content)
     assert "E" * 32 not in sanitized_python.sanitized_content
-    assert 'aws_secret_access_key = "[REDACTED_SECRET]"' in sanitized_python.sanitized_content
+    assignment = ast.parse(sanitized_python.sanitized_content).body[0]
+    assert isinstance(assignment, ast.Assign)
+    assert ast.literal_eval(assignment.value) == "[REDACTED_SECRET]"
 
 
 def test_open_source_license_gate():
