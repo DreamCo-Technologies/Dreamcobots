@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
   BuddyLocalModelError,
@@ -6,6 +7,19 @@ import {
   resolveBuddyLocalModel,
   streamBuddyLocalChat,
 } from "../server/buddy-local-chat-adapter.ts";
+
+const routesSource = readFileSync(new URL("../server/routes.ts", import.meta.url), "utf8");
+
+test("server routes bind local chat to authenticated owner-scoped conversations", () => {
+  assert.match(routesSource, /app\.post\(api\.conversations\.createMessage\.path/);
+  assert.match(routesSource, /app\.post\(api\.conversations\.stream\.path/);
+  assert.match(routesSource, /getAuthenticatedOAuthIdentity\(req\)/);
+  assert.match(routesSource, /isSameOriginRequest\(req\)/);
+  assert.match(routesSource, /storage\.getConversation\(conversationId, identity\.ownerId\)/);
+  assert.match(routesSource, /completeBuddyLocalChat/);
+  assert.match(routesSource, /streamBuddyLocalChat/);
+  assert.match(routesSource, /providerCallExecuted: false/);
+});
 
 const preferences = {
   strategy: "auto" as const,
