@@ -119,6 +119,7 @@ class GmailSyncTests(unittest.TestCase):
     def test_gmail_rest_history_404_is_explicitly_expired(self):
         class ErrorResponse:
             def read(self, _limit): return b'{"error":"historyId expired"}'
+            def close(self): pass
         def fail(_request, timeout):
             raise urllib.error.HTTPError("https://gmail.googleapis.com", 404, "Not Found", {}, ErrorResponse())
         client = GmailRESTClient(lambda: "token", {GMAIL_READONLY}, opener=fail)
