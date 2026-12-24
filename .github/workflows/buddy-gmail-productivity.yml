@@ -53,6 +53,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install cryptographic dependency for foundry liveness contracts
+        run: python -m pip install --disable-pip-version-check "cryptography>=50.0.0,<51"
       - name: Compile Gmail productivity worker
         run: python -m compileall -q buddy/comms buddy/foundry buddy/training
       - name: Run Gmail productivity safety tests
