@@ -14,7 +14,9 @@ SECRET = [
     re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"),
     re.compile(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"),
 ]
-AWS_SECRET_ASSIGNMENT = re.compile(r"""(?i)(\baws_secret_access_key\s*[:=]\s*)(['"]?)([^\s,'"};]+)""")
+AWS_SECRET_ASSIGNMENT = re.compile(
+    r"""(?i)(\baws_secret_access_key\s*[:=]\s*)(['"]?)([^\s,'"};]+)"""
+)
 
 PII = [
     re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE),
