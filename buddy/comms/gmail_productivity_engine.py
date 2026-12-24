@@ -407,7 +407,7 @@ class GmailProductivityEngine:
         messages = thread.get("messages", [])
         if not isinstance(messages, list) or not messages:
             raise ValueError("Gmail thread is empty")
-        messages = messages[-min(max(self.max_thread_messages, 1), MAX_THREAD_MESSAGES):]
+        messages = messages[-min(max(self.max_thread_messages, 1), MAX_MESSAGES_PER_THREAD):]
         latest = messages[-1]
         latest_id = str(latest.get("id", ""))
         if not latest_id:
