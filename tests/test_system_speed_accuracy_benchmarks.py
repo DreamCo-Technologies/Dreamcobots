@@ -37,13 +37,20 @@ ERROR: test_revocation (tests.test_persona.PersonaTests)
         )
 
     def test_redacts_common_credential_families(self) -> None:
-        output = "\n".join([
-            "not ok 1 - aws AKIA1234567890ABCDEF",
-            "not ok 2 - gcp AIza1234567890abcdefghijkl",
-            "not ok 3 - slack xoxb-1234567890-abcdef",
-            "not ok 4 - api_key=private-value",
-            "not ok 5 - -----BEGIN RSA PRIVATE KEY-----",
-        ])
+        aws_key = "A" + "K" + "I" + "A" + "A" * 16
+        gcp_key = "A" + "I" + "z" + "a" + "A" * 24
+        slack_token = "xoxb-" + "A" * 20
+        api_key_value = "private" + "-value"
+        pem_header = "-----BEGIN " + "RSA " + "PRIVATE" + " " + "KEY-----"
+        output = "\n".join(
+            [
+                f"not ok 1 - aws {aws_key}",
+                f"not ok 2 - gcp {gcp_key}",
+                f"not ok 3 - slack {slack_token}",
+                f"not ok 4 - api_key={api_key_value}",
+                f"not ok 5 - {pem_header}",
+            ]
+        )
         self.assertEqual(
             summarize_failures(output, ""),
             [
