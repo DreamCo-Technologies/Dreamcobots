@@ -2,41 +2,50 @@ from __future__ import annotations
 
 import json
 import tempfile
+import tomllib
 import unittest
 from contextlib import redirect_stdout
 from io import StringIO
-from pathlib import Path
 from unittest.mock import patch
+from pathlib import Path
 
 from tools.triage_gitleaks_findings import build_triage, main
 
 
 class GitleaksTriageTests(unittest.TestCase):
     def test_supply_chain_workflow_scans_current_tree_and_full_history(self):
-        workflow = (
-            Path(__file__).resolve().parents[1]
-            / ".github"
-            / "workflows"
-            / "release-supply-chain-evidence.yml"
-        ).read_text(encoding="utf-8")
-        self.assertIn(
-            "gitleaks detect --source . --no-git --config .gitleaks.toml", workflow
-        )
+        workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "release-supply-chain-evidence.yml").read_text(encoding="utf-8")
+        self.assertIn("gitleaks detect --source . --no-git --config .gitleaks.toml", workflow)
         self.assertIn("gitleaks-current-triage.json", workflow)
-        self.assertIn(
-            "gitleaks detect --source . --config .gitleaks.toml --report-format json",
-            workflow,
-        )
+        self.assertIn("gitleaks detect --source . --config .gitleaks.toml --report-format json", workflow)
         self.assertIn("Gitleaks found unresolved history findings", workflow)
         self.assertIn(".github/workflows/release-supply-chain-evidence.yml", workflow)
 
-    def test_gitleaks_allowlist_is_limited_to_exact_redaction_marker(self):
+
+    def test_gitleaks_allowlists_are_narrow_and_scoped_to_known_safe_values(self):
         root = Path(__file__).resolve().parents[1]
-        config = (root / ".gitleaks.toml").read_text(encoding="utf-8")
-        self.assertIn("useDefault = true", config)
-        self.assertIn('regexTarget = "secret"', config)
-        self.assertIn(r"^\[REDACTED\]$", config)
-        self.assertNotIn("paths =", config)
+        config = tomllib.loads((root / ".gitleaks.toml").read_text(encoding="utf-8"))
+        self.assertTrue(config["extend"]["useDefault"])
+        allowlists = config["allowlists"]
+        self.assertEqual(len(allowlists), 2)
+        redaction = allowlists[0]
+        self.assertEqual(redaction["regexTarget"], "secret")
+        self.assertEqual(redaction["regexes"], [r"^\[REDACTED\]$"])
+        self.assertNotIn("paths", redaction)
+        digests = allowlists[1]
+        self.assertEqual(digests["regexTarget"], "secret")
+        self.assertEqual(digests["regexes"], ["^[a-fA-F0-9]{64}$"])
+        self.assertEqual(
+            set(digests["paths"]),
+            {
+                r"^reports/buddy-study-evidence/.*/session-index\.json$",
+                r"^study_packs/career_pathways/evidence/holdout_kit/KEY_COMMITMENT\.txt$",
+                r"^study_packs/career_pathways/evidence/gate_summary\.txt$",
+                r"^study_packs/career_pathways/evidence/GENERATED_MANIFEST\.json$",
+                r"^config/generated/buddy-technology-radar\.json$",
+                r"^website/data/buddy-technology-radar\.json$",
+            },
+        )
 
     def finding(self, **overrides):
         value = {
@@ -93,25 +102,21 @@ class GitleaksTriageTests(unittest.TestCase):
             self.assertNotIn("must not be copied", serialized)
 
     def test_identical_secret_values_at_distinct_fingerprints_are_not_correlated(self):
-        _, triage = build_triage(
-            [
-                self.finding(),
-                self.finding(
-                    Fingerprint="tests/other.py:bbbbbbbb:7", File="tests/other.py"
-                ),
-            ]
-        )
+        _, triage = build_triage([
+            self.finding(),
+            self.finding(
+                Fingerprint="tests/other.py:bbbbbbbb:7", File="tests/other.py"
+            ),
+        ])
         self.assertEqual(triage["finding_count"], 2)
         self.assertEqual(triage["redacted_occurrence_group_count"], 2)
         self.assertEqual(len({group["group_id"] for group in triage["groups"]}), 2)
         self.assertTrue(all("secret_sha256" not in group for group in triage["groups"]))
 
     def test_redacted_input_does_not_claim_secret_identity(self):
-        redacted, triage = build_triage(
-            [
-                self.finding(Secret="[REDACTED]", Match="[REDACTED]"),
-            ]
-        )
+        redacted, triage = build_triage([
+            self.finding(Secret="[REDACTED]", Match="[REDACTED]"),
+        ])
         self.assertEqual(triage["redacted_occurrence_group_count"], 1)
         self.assertEqual(triage["groups"][0]["identity"], "redacted_occurrence_only")
         self.assertRegex(triage["groups"][0]["group_id"], r"^occurrence:[0-9a-f]{64}$")
@@ -124,13 +129,10 @@ class GitleaksTriageTests(unittest.TestCase):
         _, triage = build_triage(
             [self.finding(), self.finding(RuleID="stripe-access-token")]
         )
-        self.assertEqual(
-            triage["findings_by_rule"],
-            {
-                "generic-api-key": 1,
-                "stripe-access-token": 1,
-            },
-        )
+        self.assertEqual(triage["findings_by_rule"], {
+            "generic-api-key": 1,
+            "stripe-access-token": 1,
+        })
         self.assertTrue(
             all(
                 group["review_status"] == "manual_review_required"
@@ -150,16 +152,11 @@ class GitleaksTriageTests(unittest.TestCase):
             args = [
                 "triage_gitleaks_findings.py",
                 str(raw),
-                "--repository-root",
-                str(root),
-                "--redacted-report-output",
-                str(redacted_path),
-                "--triage-output",
-                str(triage_path),
-                "--scanned-commit-sha",
-                "d" * 40,
-                "--tool-version",
-                "v8.24.2",
+                "--repository-root", str(root),
+                "--redacted-report-output", str(redacted_path),
+                "--triage-output", str(triage_path),
+                "--scanned-commit-sha", "d" * 40,
+                "--tool-version", "v8.24.2",
             ]
             with patch("sys.argv", args), redirect_stdout(stdout):
                 self.assertEqual(main(), 0)
