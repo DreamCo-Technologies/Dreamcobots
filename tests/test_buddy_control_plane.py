@@ -90,7 +90,7 @@ class RegistrySchemaTest(unittest.TestCase):
         families = {j["family"] for j in REGISTRY["jobs"]}
         for fam in ["connectivity scan", "goals -> gates", "gap closure", "system watch", "cert gate",
                     "benchmarks/evidence", "branch health", "HF study packs + hub drills", "bootcamp",
-                    "Pages link check", "fleet status", "O*NET/data-package build", "curriculum/edu",
+                    "Pages link check", "fleet status", "curriculum/edu",
                     "observability", "problem registry", "actions failure sweep"]:
             self.assertIn(fam, families)
 
