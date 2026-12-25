@@ -6672,8 +6672,8 @@
       "evidence_refs": [
         "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder"
       ],
-      "id": "auction-calendar-tracking",
-      "name": "Auction calendar tracking",
+      "id": "auction-calendar-tracking-from-authorized-sources",
+      "name": "Auction calendar tracking from authorized sources",
       "source_refs": [
         "App_bots/DreamLoans.json"
       ],
@@ -7060,6 +7060,20 @@
       "name": "Authorization rate optimization",
       "source_refs": [
         "App_bots/DreamPayments.json"
+      ],
+      "status": "catalogued"
+    },
+    {
+      "bot_ids": [
+        "foreclosure-finder"
+      ],
+      "evidence_refs": [
+        "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder"
+      ],
+      "id": "authorized-public-property-records-search",
+      "name": "Authorized public property records search",
+      "source_refs": [
+        "App_bots/DreamLoans.json"
       ],
       "status": "catalogued"
     },
@@ -26904,20 +26918,6 @@
     },
     {
       "bot_ids": [
-        "foreclosure-finder"
-      ],
-      "evidence_refs": [
-        "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder"
-      ],
-      "id": "distressed-property-scoring",
-      "name": "Distressed property scoring",
-      "source_refs": [
-        "App_bots/DreamLoans.json"
-      ],
-      "status": "catalogued"
-    },
-    {
-      "bot_ids": [
         "lib-pytorch"
       ],
       "evidence_refs": [
@@ -30512,8 +30512,8 @@
       "evidence_refs": [
         "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder"
       ],
-      "id": "equity-stack-analysis",
-      "name": "Equity stack analysis",
+      "id": "equity-and-conservative-underwriting-analysis",
+      "name": "Equity and conservative underwriting analysis",
       "source_refs": [
         "App_bots/DreamLoans.json"
       ],
@@ -54763,20 +54763,6 @@
     },
     {
       "bot_ids": [
-        "foreclosure-finder"
-      ],
-      "evidence_refs": [
-        "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder"
-      ],
-      "id": "owner-contact-data-enrichment",
-      "name": "Owner contact data enrichment",
-      "source_refs": [
-        "App_bots/DreamLoans.json"
-      ],
-      "status": "catalogued"
-    },
-    {
-      "bot_ids": [
         "ai-self-learner"
       ],
       "evidence_refs": [
@@ -55139,6 +55125,20 @@
       "name": "Parcel growth scoring",
       "source_refs": [
         "App_bots/DreamRealEstate.json"
+      ],
+      "status": "catalogued"
+    },
+    {
+      "bot_ids": [
+        "foreclosure-finder"
+      ],
+      "evidence_refs": [
+        "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder"
+      ],
+      "id": "parcel-identity-and-source-provenance-verification",
+      "name": "Parcel identity and source provenance verification",
+      "source_refs": [
+        "App_bots/DreamLoans.json"
       ],
       "status": "catalogued"
     },
@@ -59594,20 +59594,6 @@
     },
     {
       "bot_ids": [
-        "foreclosure-finder"
-      ],
-      "evidence_refs": [
-        "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder"
-      ],
-      "id": "pre-foreclosure-detection",
-      "name": "Pre-foreclosure detection",
-      "source_refs": [
-        "App_bots/DreamLoans.json"
-      ],
-      "status": "catalogued"
-    },
-    {
-      "bot_ids": [
         "distressed-asset"
       ],
       "evidence_refs": [
@@ -59617,6 +59603,20 @@
       "name": "Pre-foreclosure outreach",
       "source_refs": [
         "App_bots/DreamRealEstate.json"
+      ],
+      "status": "catalogued"
+    },
+    {
+      "bot_ids": [
+        "foreclosure-finder"
+      ],
+      "evidence_refs": [
+        "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder"
+      ],
+      "id": "pre-foreclosure-property-status-detection-from-authorized-records",
+      "name": "Pre-foreclosure property-status detection from authorized records",
+      "source_refs": [
+        "App_bots/DreamLoans.json"
       ],
       "status": "catalogued"
     },
@@ -63810,6 +63810,20 @@
     },
     {
       "bot_ids": [
+        "foreclosure-finder"
+      ],
+      "evidence_refs": [
+        "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder"
+      ],
+      "id": "property-level-opportunity-evidence-scoring",
+      "name": "Property-level opportunity evidence scoring",
+      "source_refs": [
+        "App_bots/DreamLoans.json"
+      ],
+      "status": "catalogued"
+    },
+    {
+      "bot_ids": [
         "home-buyer-bot"
       ],
       "evidence_refs": [
@@ -64187,20 +64201,6 @@
       "name": "Public data aggregation",
       "source_refs": [
         "App_bots/DreamInfluence.json"
-      ],
-      "status": "catalogued"
-    },
-    {
-      "bot_ids": [
-        "foreclosure-finder"
-      ],
-      "evidence_refs": [
-        "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder"
-      ],
-      "id": "public-records-search-automation",
-      "name": "Public records search automation",
-      "source_refs": [
-        "App_bots/DreamLoans.json"
       ],
       "status": "catalogued"
     },
@@ -68630,8 +68630,8 @@
       "evidence_refs": [
         "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder"
       ],
-      "id": "reo-portfolio-identification",
-      "name": "REO portfolio identification",
+      "id": "reo-portfolio-identification-from-authorized-feeds",
+      "name": "REO portfolio identification from authorized feeds",
       "source_refs": [
         "App_bots/DreamLoans.json"
       ],
@@ -77193,20 +77193,6 @@
     },
     {
       "bot_ids": [
-        "foreclosure-finder"
-      ],
-      "evidence_refs": [
-        "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder"
-      ],
-      "id": "skip-tracing-integration",
-      "name": "Skip tracing integration",
-      "source_refs": [
-        "App_bots/DreamLoans.json"
-      ],
-      "status": "catalogued"
-    },
-    {
-      "bot_ids": [
         "discount-dominator"
       ],
       "evidence_refs": [
@@ -78120,6 +78106,20 @@
       "name": "Source discovery planning",
       "source_refs": [
         "App_bots/CommandCore.json"
+      ],
+      "status": "catalogued"
+    },
+    {
+      "bot_ids": [
+        "foreclosure-finder"
+      ],
+      "evidence_refs": [
+        "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder"
+      ],
+      "id": "source-freshness-and-listing-status-verification",
+      "name": "Source freshness and listing-status verification",
+      "source_refs": [
+        "App_bots/DreamLoans.json"
       ],
       "status": "catalogued"
     },
@@ -91203,7 +91203,7 @@
     }
   ],
   "schema": "dreamco.command_center.capabilities.v1",
-  "source_sha256": "2357fa17dfbaf4e556eb2e83ea0fc20a34bcffefea9c9e855651d9303de87d07",
+  "source_sha256": "25aa35b09a2995c476d6472c7e853d94a82c745df5612b5a30c3a1068802cfee",
   "summary": {
     "bot_capability_edges": 8408,
     "declared_capability_tests": 8555,
