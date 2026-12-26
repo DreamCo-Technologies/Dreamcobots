@@ -1,8 +1,8 @@
 from __future__ import annotations
 
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 from tools.build_engineering_scan_catalog import (
     ROOT,
     build_snapshot,
