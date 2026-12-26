@@ -61,6 +61,6 @@ At the last check inventory, the following focused PRs had been created as draft
 
 - #20125 `0db57f747411be066483b64134c4ebdeee7a564f`: 56 workflow runs; 47 pending, 9 queued.
 - #20134 `b6bd4256c2387afc410fc8f152fef0c80ffe3e2b`: 67 workflow runs; 14 pending, 49 queued, 4 cancelled.
-- #20132 `82d281a861df992ccf0538648364979f5497e920`: 41 workflow runs; 3 pending, 38 queued.
+- #20132 `0796652f906bfe9a828f66df5e7790d2f3ebb67b`: 41 workflow runs; 3 pending, 38 queued.
 
 No exact-head check set is green yet. Historical `action_required` conclusions on superseded #20125 head `dbfe2276261ae6b54274fc6fea113cd74eca2c6d` are not current-head evidence.
