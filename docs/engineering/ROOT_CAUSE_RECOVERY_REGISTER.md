@@ -674,3 +674,11 @@ At head `9de8bb07197ddc18c562174982c40ad1ffb693e3`, GitHub reported 44 workflow 
 ### Verification rule
 
 Keep findings in `REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI` or `PR_OPEN_PENDING_CHECKS` until the exact final head passes the applicable required checks. Do not merge, deploy, dispatch production work, modify secrets, or change repository settings as part of this recovery run.
+
+ 
+## Swift Platform — 2026-12-26 exact-head follow-up
+
+- PR #25 prior head `6bd3aa88235e5d367b8f52fd28ef6abca4b8fe0b` failed workflow run `51686236690`, job `160777095544`, after the Swift build and tests passed but the SIL inspection command failed with `error: no input files`.
+- Root cause: the Makefile recipe used `$(cat .build/re/source-files.txt)`. Make expanded this as a make-variable reference before the shell ran, leaving `swiftc -emit-sil` without source files.
+- Repair: PR #25 commit `5ca87c5e8710894a5cd0cea1cfd3b2b3d0978d26` escapes the command substitution as `$$(cat .build/re/source-files.txt)`. The existing source-list non-empty check remains intact.
+- Current PR #25 head is `5ca87c5e8710894a5cd0cea1cfd3b2b3d0978d26`; three check runs are queued. Keep the finding pending until the full Swift build/lint/test/inspection workflow passes on this exact head.
