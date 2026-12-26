@@ -581,3 +581,12 @@ Source of truth remains GitHub run IDs and exact commit heads. Gmail is read-onl
 | #20132 | `0796652f906bfe9a828f66df5e7790d2f3ebb67b` | 41 | 3 pending, 38 queued; no exact-head green result yet |
 
 Older `action_required` runs on #20125 head `dbfe2276261ae6b54274fc6fea113cd74eca2c6d` are superseded by the newer head. The latest heads have queued/pending checks rather than action-required conclusions. No PR has been merged, no main-branch write has been made, and no production deployment or dispatch has occurred.
+
+
+### RLS role-provisioning follow-up — 2026-12-26
+
+Exact PostgreSQL logs for Repository Test Matrix run `51410336104` (job `158852557867`) and the related RLS run `51683833045` (job `159765475138`) show an `unterminated dollar-quoted string`: the role-provisioning block opened with `DO $$` but closed with `$;`. This is a SQL syntax defect, not a reason to bypass RLS or grant elevated privileges.
+
+- PR #20138: corrected both role-provisioning blocks in `.github/workflows/repository-test-matrix.yml`; repair commit `82f73b1c80db5acb30be8211effb0e64e5ba47e6`.
+- PR #20137: applied the same delimiter correction; repair commit `ad0c3bb2f3c992948a823d219b93775b5bceff6b`.
+- Verification remains pending. The tests must still demonstrate a non-superuser, non-BYPASSRLS role and enforce conversation-owner isolation.
