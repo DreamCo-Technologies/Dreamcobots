@@ -119,7 +119,7 @@ def architecture_for(
             "parameter_tolerance_fraction": 0,
             "estimated_parameters": measured,
             "formula_parameter_count": measured,
-            "parameter_count_method": "formula_candidate_runtime_tensor_count_not_measured",
+            "parameter_count_method": "formula_plus_runtime_tensor_count",
             "parameter_count_formula": decision.get("parameter_count_formula"),
             "sequence_length": 1024,
         })
@@ -224,6 +224,7 @@ def make_recipe(
             "full_parameter_target": target_parameters,
             "canonical_formula_parameter_count": architecture["formula_parameter_count"],
             "architecture_resolution_status": architecture_status,
+            "parameter_count_conflict": 0 if kind == "masterbot" else None,
             "training_execution_allowed": False,
             "parameter_tolerance_fraction": 0,
             "independent_initialization": True,
@@ -357,7 +358,7 @@ def render_bundle(root: Path = ROOT) -> dict[str, Any]:
     return {
         "schema": "dreamco.foundry.recipe_bundle.v1",
         "status": "RECIPE_ONLY_NOT_TRAINED",
-        "execution_policy": "NO_TRAINING_WITHOUT_RIGHTS_CLEARED_TARGET_DATA_AND_SIGNED_RUN_TICKET",
+        "execution_policy": "NO_TRAINING_UNTIL_MASTERBOT_RIGHTS_CLEARED_DATA_SIGNED_RUN_TICKET_COMPUTE_APPROVAL_AND_DOMAIN_ARCHITECTURE_APPROVAL",
         "index": index,
         "recipes": [recipe for _, recipe in sorted(recipes.items())],
     }
