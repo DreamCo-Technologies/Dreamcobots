@@ -734,3 +734,10 @@ PR #20142 now fixes the source-of-truth flow:
 - The guarded Full System Certification refresh job runs the generator, tests it, and stages the generated mirror plus result/report outputs to the review branch only.
 
 Current #20142 head: `e4acf2b45d2dbf16405afee94daad9a3c6a27b07`. Mirror matches source; exact-head checks remain pending.
+
+ 
+## PR #20768 — governed-local-tests failure classification
+
+The prior PR #20768 run had two failing tests in `tests/conversation-owner-isolation.test.mjs`: non-streaming and SSE timeout assertions. The PostgreSQL subtest `PostgreSQL RLS isolates Buddy conversations and messages for non-bypass OAuth owners` passed. Database log entries showing the non-bypass-role guard and row-level-security denials are expected negative probes and must remain fail-closed; they are not the failure cause.
+
+PR #20142 now asserts the 90-second timeout at the adapter timer/config boundary, while retaining route-level abort-signal assertions. Do not weaken RLS enforcement to address these test failures.
