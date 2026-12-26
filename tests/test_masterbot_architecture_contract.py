@@ -167,6 +167,16 @@ class MasterbotArchitectureContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "full multi-head attention"):
             count_parameters(bad)
 
+    def test_adapter_only_entries_do_not_count_as_independent_masterbots(self):
+        policy_path = (
+            Path(__file__).resolve().parents[1]
+            / "config"
+            / "masterbot-65-offline-policy.json"
+        )
+        policy = json.loads(policy_path.read_text(encoding="utf-8"))
+        self.assertFalse(policy["adapter_only_models_count_as_independent_masterbots"])
+        self.assertNotIn("adapter_only_models_count_as_45m_models", policy)
+
 
 if __name__ == "__main__":
     unittest.main()
