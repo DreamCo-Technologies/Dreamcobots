@@ -38,3 +38,29 @@ At the last check inventory, the following focused PRs had been created as draft
 - Record the exact commit SHA and run ID for every pass/fail.
 - A PR check pass does not close a root cause until the final exact head and required integration/runtime evidence pass.
 - Do not convert missing, queued, cancelled, expired, or rate-limited evidence into PASS.
+
+
+## 2026-12-26 — exact-head follow-up
+
+| Run ID | Workflow | Head / branch context | Observed result | Repair / next action |
+|---|---|---|---|---|
+| `51688558892` | Repository Test Matrix | #20125, `dbfe2276261ae6b54274fc6fea113cd74eca2c6d` | 429/430; connection-policy test 165 failed because a valid managed-vault locator was treated as an opaque credential. | Fixed in #20125 commit `ec877550aedd794d95dbf265485470f99584ce23`; rerun pending. |
+| `51688559274` | Full System Certification | #20125, same head | Speed 8/8; accuracy 3/4; governed correctness inherited the same test failure. | Same repair; exact-head certification pending. |
+| `51993513179` | Full System Certification | #20125, pre-repair head `b25957189ad0ca25f14a84eb1d8d4257a9ab8b58` | Syft v1.58.0 install failed because runner Go was 1.24.3, below required 1.26.8. | Go pin corrected in commit `c7259963ce9657cec36188558e1e625ff7e4114e`; SBOM/Grype rerun pending. |
+| `51993512456` | Buddy Gmail Productivity Contracts | #20125, same pre-repair head | Gmail OAuth registration contract failed; route module was not attached to canonical Express initialization. | Registered route in commit `f037c2b4cccd98384c8055b539e7a3897b35bd8f`; rerun pending. |
+| `51993513108` | Release Supply Chain Evidence | #20125, same pre-repair head | 42 generic-api-key findings, 38 groups, 13 paths; artifact redacted raw values. | Added exact path-scoped metadata exceptions and stricter policy tests; full-history scan still pending. |
+| `51993517084` | DreamCo Core Health | #20134, architecture branch | npm audit flagged vulnerable `es-toolkit` 1.50.0. | #20125 integration branch carries patched 1.54.0; #20134 must be updated from verified shared base before final retest. |
+| `51993517102` | Release Supply Chain Evidence | #20134, architecture branch | Gitleaks regression test rejected all path-scoped allowlists. | Test now validates anchored, path-scoped exceptions; rerun pending. |
+| `51993516790` | Division Lifecycle Migration Contract | #20134, architecture branch | Fixture `idem-1` violated the minimum idempotency-key length. | Corrected fixture and added explicit short-key rejection test; rerun pending. |
+| `51994439251` | Code Trust Gate | #20768, stale Dependabot/automation branch | Python syntax error in `tests/test_reverse_engineer.py`. | Corrected file is on #20125 integration branch; update #20768 after integration. |
+| `51994439202` | PR Quality Gate | #20768, same head | Same Python syntax error; downstream test failure. | Same shared repair; no duplicate patch. |
+| `51994439260` | Five-Minute Repository Health Audit | #20768, same head | Critical Python syntax failure; remaining inventory findings were separate warnings. | Same shared repair; rerun after branch update. |
+| `51992984143` | Full Folder Audit | #20125, earlier integration head | Local model lab provider status disagreed with router; production smoke also returned `/api/ready=503`. | Provider matrix corrected in #20125 commit `0db57f747411be066483b64134c4ebdeee7a564f`; 503 remains blocked on missing Stripe readiness configuration. |
+
+### Latest exact-head queue snapshot
+
+- #20125 `0db57f747411be066483b64134c4ebdeee7a564f`: 56 workflow runs; 47 pending, 9 queued.
+- #20134 `b6bd4256c2387afc410fc8f152fef0c80ffe3e2b`: 67 workflow runs; 14 pending, 49 queued, 4 cancelled.
+- #20132 `82d281a861df992ccf0538648364979f5497e920`: 41 workflow runs; 3 pending, 38 queued.
+
+No exact-head check set is green yet. Historical `action_required` conclusions on superseded #20125 head `dbfe2276261ae6b54274fc6fea113cd74eca2c6d` are not current-head evidence.
