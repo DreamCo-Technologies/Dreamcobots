@@ -34,7 +34,7 @@ class EngineeringScanCatalogTests(unittest.TestCase):
             source = root / CATALOG_PATH
             source.parent.mkdir(parents=True)
             source.write_text(
-                '{"schema":"dreamco.engineering_scan_catalog.v1","scans":[]}\\n',
+                '{"schema":"dreamco.engineering_scan_catalog.v1","scans":[]}\n',
                 encoding="utf-8",
             )
             result = {
