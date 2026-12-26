@@ -198,8 +198,16 @@ test("non-streaming chat provider work is bounded and cancelled on disconnect", 
   assert.match(block, /new AbortController\(\)/);
   assert.match(block, /res\.on\("close", abortOnDisconnect\)/);
   assert.match(block, /signal: abortController\.signal/);
-  assert.match(localChatAdapter, /timeoutMs: 90_000/);
-  assert.match(localChatAdapter, /setTimeout\(\(\) => controller\.abort\(\), config\.timeoutMs\)/);
+  const completionStart = localChatAdapter.indexOf("export async function completeBuddyLocalChat(");
+  const streamingStart = localChatAdapter.indexOf("export async function streamBuddyLocalChat(");
+  assert.ok(completionStart >= 0 && streamingStart > completionStart);
+  const completionAdapter = localChatAdapter.slice(completionStart, streamingStart);
+  const resolverStart = localChatAdapter.indexOf("export function resolveBuddyLocalModel(");
+  const estimateStart = localChatAdapter.indexOf("export function estimateBuddyLocalInputTokens(", resolverStart);
+  assert.ok(resolverStart >= 0 && estimateStart > resolverStart);
+  const resolver = localChatAdapter.slice(resolverStart, estimateStart);
+  assert.match(resolver, /timeoutMs: 90_000/);
+  assert.match(completionAdapter, /setTimeout\(\(\) => controller\.abort\(\), timeoutMs\)/);
   assert.match(block, /Chat provider unavailable/);
   assert.match(block, /res\.off\("close", abortOnDisconnect\)/);
 });
