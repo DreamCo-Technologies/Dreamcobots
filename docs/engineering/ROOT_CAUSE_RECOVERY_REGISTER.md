@@ -689,3 +689,10 @@ Keep findings in `REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI` or `PR_OPEN_PENDING_CH
 PR #20146's exact-head Ruff check failed on `tests/test_repository_test_matrix_rls.py` because imports were ordered `pathlib.Path` before `unittest`. Commit `c0373858a80dab85e179000ca2ce53e356fbb087` sorts the imports without behavior changes. The new exact-head check set is not green (24 queued, 3 skipped, 1 external Workers Builds failure); keep SCAN-003 pending.
 
 The same scan confirms the current main test module `tests/test_reverse_engineer.py` contains a malformed physical newline inside a quoted string (line 56, blob `cda8ae3a4a8e37d3901f5043ad9ac40ef36672fe`). PR #20138's current branch corrects it with an escaped newline. Parser TRY004 findings are also corrected on #20138. PR #20142 carries the missing `bot_profiles` / `alert_rules` migration; full DB verification depends on migration application in the integration environment.
+
+ 
+## 2026-12-26 — focused repair consolidation
+
+PR #20138 is now at `405cb659b572f9d44c66dc17f9cb9a19101c6162`. Its branch incorporates the exact scan-catalog fixture fix and RLS import/role-contract fixes previously present in #20146. It already contains the richer reverse-engineering parser tests, explicit least-privilege RLS app URL, dependency installation, and related portfolio/conversation test corrections. PR #20146 is an overlapping superseded candidate; keep it draft/open until #20138 passes and final diff reconciliation confirms no unique change was lost.
+
+Full open-PR inventory: Dreamcobots 107, Frontier Trust 5, Swift Platform 1. Frontier Trust #15/#14/#13 workflow runs are `action_required` and produced no jobs, so they are not code failures or passes. Swift #25 has 2 successful checks and 1 queued; full verification remains pending.
