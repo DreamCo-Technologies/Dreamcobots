@@ -23,24 +23,24 @@ def fixture_registry():
 
 def fixture_policy():
     return {
-        "schema": "dreamco.division_45m_offline_policy.v1",
+        "schema": "dreamco.masterbot_65_offline_policy.v1",
         "expected_division_count": 65,
         "expected_masterbot_count": 65,
         "identity": {
-            "model_id_pattern": "dreamco/{masterbot_slug}-mini",
+            "model_id_pattern": "dreamco/{model_scope}/{model_slug}-54342144",
             "model_version": "0.1.0",
             "division_id_pattern": "DIV-{division_number:02d}-{division_slug_upper}"
         },
         "architecture": {
             "family": "decoder_only_transformer",
-            "parameter_target": 45038208,
+            "parameter_target": 54342144,
             "parameter_tolerance_fraction": 0.0,
-            "estimated_parameters": 45038208,
-            "vocab_size": 512,
-            "hidden_size": 384,
-            "layers": 19,
+            "estimated_parameters": 54342144,
+            "vocab_size": 32000,
+            "hidden_size": 512,
+            "layers": 12,
             "attention_heads": 8,
-            "intermediate_size": 1536,
+            "intermediate_size": 1376,
             "sequence_length": 1024,
             "tie_word_embeddings": True,
             "attention_bias": False,
@@ -54,8 +54,8 @@ def fixture_policy():
         },
         "tokenizer": {
             "implementation": "DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback",
-            "vocab_size": 512,
-            "learned_merges": 244,
+            "vocab_size": 32000,
+            "learned_merges": 31732,
             "requires_corpus_learned_tokenizer": True,
             "fit_method": "train_split_only",
             "special_tokens": ["<|pad|>", "<|bos|>", "<|eos|>", "<|unk|>", "<|system|>", "<|user|>", "<|assistant|>", "<|tool_call|>", "<|division_id|>", "<|sandbox_stdout|>", "<|teach_back|>", "<|rubric_pass|>"]
@@ -70,11 +70,11 @@ def fixture_policy():
 
 
 class DivisionRecipeTests(unittest.TestCase):
-    def test_architecture_formula_resolves_to_exactly_45m(self):
+    def test_architecture_formula_resolves_to_exactly_54m(self):
         architecture = fixture_policy()["architecture"]
-        self.assertEqual(estimate_parameter_count(architecture), 45_038_208)
+        self.assertEqual(estimate_parameter_count(architecture), 54_342_144)
         architecture["intermediate_size"] += 1
-        self.assertNotEqual(estimate_parameter_count(architecture), 45_038_208)
+        self.assertNotEqual(estimate_parameter_count(architecture), 54_342_144)
 
     def test_rejects_odd_rope_head_dimension(self):
         architecture = fixture_policy()["architecture"]
@@ -82,7 +82,7 @@ class DivisionRecipeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "RoPE attention head dimension must be even"):
             estimate_parameter_count(architecture)
 
-    def test_generates_65_unique_independent_45m_recipes(self):
+    def test_generates_65_unique_independent_54m_recipes(self):
         recipes = build_recipes(fixture_registry(), fixture_policy())
         self.assertEqual(len(recipes), 65)
         self.assertEqual(len({row["division_id"] for row in recipes}), 65)
@@ -94,9 +94,9 @@ class DivisionRecipeTests(unittest.TestCase):
             self.assertEqual(recipe["run_name"], recipe["model_id"])
             self.assertEqual(recipe["dataset"]["manifest_path"], "data/clean_room/authorization_manifest.json")
             self.assertEqual(recipe["dataset"]["division_scope"], recipe["division_id"])
-            self.assertEqual(recipe["architecture"]["parameters_target"], 45_038_208)
-            self.assertEqual(recipe["architecture"]["estimated_parameters"], 45_038_208)
-            self.assertEqual(recipe["architecture"]["formula_parameter_count"], 45_038_208)
+            self.assertEqual(recipe["architecture"]["parameters_target"], 54_342_144)
+            self.assertEqual(recipe["architecture"]["estimated_parameters"], 54_342_144)
+            self.assertEqual(recipe["architecture"]["formula_parameter_count"], 54_342_144)
             self.assertEqual(recipe["architecture"]["vocab_size"], recipe["tokenizer"]["vocab_size"])
             self.assertEqual(recipe["architecture"]["parameter_count_method"],
                              fixture_policy()["architecture"]["parameter_count_method"])
@@ -114,17 +114,17 @@ class DivisionRecipeTests(unittest.TestCase):
 
     def test_all_65_canonical_recipes_pass_native_execution_gate(self):
         registry = json.loads((ROOT / "config/masterbot-65-registry.json").read_text(encoding="utf-8"))
-        policy = json.loads((ROOT / "config/division-model-45m-offline-policy.json").read_text(encoding="utf-8"))
+        policy = json.loads((ROOT / "config/division-model-54m-offline-policy.json").read_text(encoding="utf-8"))
         recipes = build_recipes(registry, policy)
         self.assertEqual(len(recipes), 65)
-        self.assertTrue(all(row["model_id"].startswith("dreamco/masterbot/") and row["model_id"].endswith("-45038208") for row in recipes))
+        self.assertTrue(all(row["model_id"].startswith("dreamco/masterbot/") and row["model_id"].endswith("-54342144") for row in recipes))
         with tempfile.TemporaryDirectory() as temp:
             for recipe in recipes:
                 path = Path(temp) / f"{recipe['division_id']}.json"
                 path.write_text(json.dumps(recipe), encoding="utf-8")
                 loaded = weights_module.load_recipe(path)
                 self.assertEqual(loaded["division_id"], recipe["division_id"])
-                self.assertEqual(loaded["architecture"]["parameters_target"], 45_038_208)
+                self.assertEqual(loaded["architecture"]["parameters_target"], 54_342_144)
                 self.assertEqual(
                     loaded["tokenizer"]["tokenizer_fit_method"],
                     policy["tokenizer"]["fit_method"],
