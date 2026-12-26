@@ -326,19 +326,37 @@
       "severity": "P1",
       "category": "reverse_engineering_ci",
       "status": "PR_OPEN_PENDING_CHECKS",
-      "summary": "Reverse-engineering parser contracts, content-aware OpenAPI/HAR JSON intake, malformed fixtures, dependency installation and focused-test mappings were repaired in a focused branch.",
+      "summary": "Reverse-engineering parser contracts, content-aware OpenAPI/HAR JSON intake, malformed fixtures, dependency installation and focused-test mappings are repaired in the focused branch. A follow-up exact-head repair also corrected clean-room generator formatting and the quote-preserving redaction assertion.",
       "evidence": [
         {
           "repair_pr": 20138,
           "head_sha": "f7f1c5bc3410603902b731c9ca5f4d3eb017dbe1",
           "changed_files": 17
+        },
+        {
+          "source": "GitHub PR exact-head follow-up",
+          "repair_pr": 20138,
+          "head_sha": "ebf8e41a2639556fcde00d142ae3926994c862b8",
+          "repair_commit_shas": [
+            "d57563e4655c2019b847fecc8774230175741e52",
+            "ebf8e41a2639556fcde00d142ae3926994c862b8"
+          ],
+          "changed_files": 29,
+          "check_run_count": 37,
+          "validation_state": "REQUIRED_CHECKS_PENDING",
+          "observed_at": "2026-12-26T20:32:45Z",
+          "notes": [
+            "Ruff formatting correction in reverse_engineer/clean_room_gen/generator.py; generation behavior preserved.",
+            "Redaction regression now expects the original single-quote style emitted by the sanitizer; AST parseability assertion remains."
+          ]
         }
       ],
       "affected_prs": [
         20138
       ],
       "blockers": [
-        "Require parser suite, formatter, Code Trust, Repository Test Matrix and clean-room checks on the exact final head."
+        "Require parser suite, formatter, Code Trust, Repository Test Matrix and clean-room checks on the exact final head.",
+        "Reconcile shared workflow, secret-scan, database and generated-site blockers through their existing focused PRs; do not treat cross-PR pending checks as passes."
       ]
     },
     {
