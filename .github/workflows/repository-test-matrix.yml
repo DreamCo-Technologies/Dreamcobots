@@ -157,6 +157,8 @@ jobs:
             END IF;
           END
           $$;
+          ALTER ROLE buddy_app WITH LOGIN PASSWORD 'buddy_app'
+            NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
           GRANT CONNECT ON DATABASE dreamco_test TO buddy_app;
           GRANT USAGE ON SCHEMA public TO buddy_app;
           GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO buddy_app;
@@ -304,6 +306,8 @@ jobs:
             END IF;
           END
           $$;
+          ALTER ROLE buddy_app WITH LOGIN PASSWORD 'buddy_app'
+            NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
           GRANT CONNECT ON DATABASE dreamco_test TO buddy_app;
           GRANT USAGE ON SCHEMA public TO buddy_app;
           GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO buddy_app;
