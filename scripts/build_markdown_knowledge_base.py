@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Rebuild the governed Markdown knowledge-base catalog and category indexes."""
 
 from __future__ import annotations
@@ -143,6 +142,12 @@ def build_catalog(
             if category not in category_by_key:
                 category = "other-review"
             document = {
+                "path": path,
+                "category": category,
+                "artifact_type": artifact_type,
+                "documentation_lifecycle_intent": lifecycle,
+                "evidence_status": "not_assessed",
+                "source_blob_sha": metadata["sha"],
                 "size_bytes": metadata["size_bytes"],
                 "tags": tags,
             }
