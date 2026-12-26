@@ -204,8 +204,8 @@
       "id": "RLS-001",
       "severity": "P1",
       "category": "postgres_owner_isolation",
-      "status": "PR_OPEN_PENDING_CHECKS",
-      "summary": "The earlier governed-local-test path used admin database credentials for owner-isolation verification. The focused CI repair provisions a non-superuser, non-BYPASSRLS buddy_app role and separates admin and app URLs.",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "RLS integration tests must provision and connect as the intended non-superuser, non-BYPASSRLS application role. The provisioning SQL itself had a dollar-quote delimiter typo (DO $$ ... END $;), so PostgreSQL rejected the role-creation block before the least-privilege role could be used. Both affected review branches now close the DO block with $$;.",
       "evidence": [
         {
           "workflow": "Repository Test Matrix",
@@ -218,6 +218,27 @@
           "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
           "verification_state": "pending",
           "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        },
+        {
+          "source": "GitHub Actions / Repository Test Matrix",
+          "run_id": 51410336104,
+          "head_sha": "f571b28cf102c28a1a7ca04554e7dbee85dd5afe",
+          "job_id": 158852557867,
+          "failure": "PostgreSQL reported unterminated dollar-quoted string for the buddy_app role provisioning DO block; closing delimiter was $; instead of $$;.",
+          "repair_pr": 20138,
+          "repair_commit": "82f73b1c80db5acb30be8211effb0e64e5ba47e6",
+          "repair_head_sha": "82f73b1c80db5acb30be8211effb0e64e5ba47e6",
+          "verification": "Exact-head RLS provisioning and conversation-owner isolation tests pending."
+        },
+        {
+          "source": "GitHub Actions / RLS role provisioning",
+          "run_id": 51683833045,
+          "job_id": 159765475138,
+          "failure": "Same malformed PostgreSQL DO-block closing delimiter prevented role creation.",
+          "repair_pr": 20137,
+          "repair_commit": "ad0c3bb2f3c992948a823d219b93775b5bceff6b",
+          "repair_head_sha": "ad0c3bb2f3c992948a823d219b93775b5bceff6b",
+          "verification": "Exact-head RLS provisioning rerun pending."
         }
       ],
       "affected_prs": [
@@ -226,7 +247,8 @@
       ],
       "blockers": [
         "Exact-head PostgreSQL integration must pass using the least-privilege app role.",
-        "Production-role verification remains distinct from a disposable CI service role."
+        "Production-role verification remains distinct from a disposable CI service role.",
+        "RLS policy tests must pass using the provisioned non-superuser, non-BYPASSRLS role; do not skip or weaken owner-isolation checks."
       ]
     },
     {
