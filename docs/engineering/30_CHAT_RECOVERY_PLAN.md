@@ -61,17 +61,18 @@
 
 ## Current merge gate
 
-**Live snapshot:** 2026-12-26 21:05 UTC. GitHub exact-head checks are authoritative.
+**Live snapshot:** 2026-12-26 21:10 UTC. GitHub exact-head checks are authoritative.
 
 - Dreamcobots main SHA: `2e9af65074a015dcd3c126606437e98aff269dd1`; branch API reports main unprotected. No repository settings changed; owner review required.
-- Complete open PR inventory: Dreamcobots 107 (57 drafts, 50 non-drafts; 67 not updated since Dec 20), Frontier Trust 5, Swift Platform 1. PR #18975 is stacked on `feat/cap11-consent-vault-phase1-20261201`; review dependency before retargeting or closing.
-- PR #20142 consolidated database/parser/supply-chain branch is now at `7db90e234fc1c897e7ee4c9f1158b149b933fd0a`. It contains the platform migration, parser/router/redaction/dependency fixes, Gitleaks allowlist contract, patched `es-toolkit@1.54.0`, corrected local-chat timeout assertions, and scan fixture/import formatting. Exact-head checks: 42 queued, 1 skipped, 1 external status failure; not green.
-- PR #20142's guarded review-branch refresh job is configured to regenerate Markdown audit/catalog and related Buddy artifacts on the PR branch only. Wait for the job to complete and inspect the generated commit.
-- PR #20142 PR-audit comment synchronization failed on the prior head while listing issue comments; HTTP cause not exposed. Keep fail-closed and investigate token/API permissions or rate limiting, not a bypass.
-- PR #20138 head `405cb659b572f9d44c66dc17f9cb9a19101c6162` and #20146 head `c0373858a80dab85e179000ca2ce53e356fbb087` overlap the consolidated fixes. Keep draft/open until #20142 passes and diff reconciliation confirms no unique work is lost; then resolve duplicates safely.
-- PR #20125 head `0425875ed325c7d8d1a756fd2e46a2a16c621b00` baseline integration checks incomplete.
-- PR #20139's generated Markdown snapshot is addressed by #20142's guarded refresh job; do not manually edit generated outputs.
-- PR #20140's local-chat test contract changes are consolidated in #20142; re-run after exact-head checks.
+- Complete open PR inventory: Dreamcobots 107 (57 drafts, 50 non-drafts; 67 not updated since Dec 20), Frontier Trust 5, Swift Platform 1. PR #18975 remains stacked on `feat/cap11-consent-vault-phase1-20261201`.
+- PR #20142 consolidated database/parser/supply-chain branch is at `e4acf2b45d2dbf16405afee94daad9a3c6a27b07`. It contains the platform migration, parser/router/redaction/dependency fixes, path-scoped Gitleaks contract, patched `es-toolkit@1.54.0`, local-chat timeout test correction, scan fixture formatting, and the canonical Buddy scan-catalog website mirror generator/test.
+- PR #20142 exact-head checks: 42 queued, 1 skipped, 1 external status failure at the latest snapshot. No required pass certified.
+- Buddy Control Center's missing `website/data/engineering-scan-catalog.json` mirror is now added and generator-maintained on #20142; content matches `config/engineering-scan-catalog.json`. Buddy Pages Link Check and the mirror unit test must pass.
+- PR #20142's guarded review-branch refresh job is configured to regenerate Markdown audit/catalog and Buddy artifacts on the PR branch only. Its run is pending.
+- PR-audit comment synchronization failed on an earlier head while listing issue comments; HTTP cause not exposed. Keep fail-closed and investigate token/API permissions or rate limiting.
+- PR #20138 and #20146 overlap consolidated parser/scan/RLS fixes. Keep open/draft until #20142 passes and diff reconciliation confirms no unique work is lost; then resolve duplicates safely.
+- PR #20125 baseline integration checks incomplete. PR #20139 generated Markdown snapshots are addressed through #20142's guarded refresh job. PR #20140's local-chat test contracts are consolidated in #20142.
+- PR #20768 and #20359 remain blocked by shared baseline failures; #20142 now addresses their parser syntax/type, local-chat timeout, migration, scan-link and dependency-audit causes. Re-run them against the updated base after integration.
 - PR #20134 remains specified, not trained. 65 MasterBots and 55 Domain Models stay independent; no training or parameter-count evidence is inferred.
 - Frontier Trust PR #15/#14/#13 workflows are `action_required` with no jobs created; PR #12/#10 have partial successes but required suites remain action-required.
 - Swift Platform PR #25 head `5ca87c5e8710894a5cd0cea1cfd3b2b3d0978d26`: 2 checks passed, 1 queued.
