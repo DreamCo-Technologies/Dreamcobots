@@ -122,6 +122,26 @@ test("local adapter returns bounded assistant text and token usage without provi
 });
 
 
+test("local adapter enforces a stricter caller timeout", async () => {
+  await assert.rejects(
+    completeBuddyLocalChat([{ role: "user", content: "Hello" }], preferences, {
+      environment,
+      timeout: 15,
+      fetchImpl: async (url, init) => {
+        if (String(url) === "http://127.0.0.1:11434/api/tags") {
+          return new Response(JSON.stringify({ models: [{ name: environment.LOCAL_MODEL_ID, digest: environment.LOCAL_MODEL_REVISION }] }), { status: 200 });
+        }
+        return await new Promise<Response>((_resolve, reject) => {
+          const signal = init?.signal;
+          if (signal?.aborted) reject(new Error("aborted"));
+          else signal?.addEventListener("abort", () => reject(new Error("aborted")), { once: true });
+        });
+      },
+    }),
+    (error: unknown) => error instanceof BuddyLocalModelError && error.code === "local_model_timeout",
+  );
+});
+
 test("local adapter rejects an Ollama model whose loaded digest differs from the allowlisted revision", async () => {
   await assert.rejects(
     completeBuddyLocalChat([{ role: "user", content: "Hello" }], preferences, {

@@ -23,7 +23,7 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-reverse-engineer.txt
       - name: Install deterministic test dependencies
-        run: python -m pip install "pytest>=8,<10" "jsonschema>=4.22,<5"
+        run: python -m pip install -r requirements-reverse-engineer.txt "pytest>=8,<10" "jsonschema>=4.22,<5"
       - name: Run all five-stage contract and boundary tests
         run: make test-all
       - name: Confirm no accidental tracked bytecode

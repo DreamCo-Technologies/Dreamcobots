@@ -1,6 +1,6 @@
 """Repository Test Matrix provisions the non-bypass role before PostgreSQL RLS tests."""
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/repository-test-matrix.yml"
@@ -23,6 +23,7 @@ class RepositoryTestMatrixRlsTests(unittest.TestCase):
         self.assertIn("npm run db:push", job)
         self.assertIn("CREATE ROLE buddy_app", job)
         self.assertIn("NOBYPASSRLS", job)
+        self.assertIn("ALTER ROLE buddy_app WITH LOGIN PASSWORD", job)
         self.assertIn("GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO buddy_app", job)
 
     def test_static_workflow_contract_is_executed_in_ci(self):
