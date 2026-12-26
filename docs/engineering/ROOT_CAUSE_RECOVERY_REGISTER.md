@@ -682,3 +682,10 @@ Keep findings in `REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI` or `PR_OPEN_PENDING_CH
 - Root cause: the Makefile recipe used `$(cat .build/re/source-files.txt)`. Make expanded this as a make-variable reference before the shell ran, leaving `swiftc -emit-sil` without source files.
 - Repair: PR #25 commit `5ca87c5e8710894a5cd0cea1cfd3b2b3d0978d26` escapes the command substitution as `$$(cat .build/re/source-files.txt)`. The existing source-list non-empty check remains intact.
 - Current PR #25 head is `5ca87c5e8710894a5cd0cea1cfd3b2b3d0978d26`; three check runs are queued. Keep the finding pending until the full Swift build/lint/test/inspection workflow passes on this exact head.
+
+ 
+## 2026-12-26 — scan catalog formatter follow-up
+
+PR #20146's exact-head Ruff check failed on `tests/test_repository_test_matrix_rls.py` because imports were ordered `pathlib.Path` before `unittest`. Commit `c0373858a80dab85e179000ca2ce53e356fbb087` sorts the imports without behavior changes. The new exact-head check set is not green (24 queued, 3 skipped, 1 external Workers Builds failure); keep SCAN-003 pending.
+
+The same scan confirms the current main test module `tests/test_reverse_engineer.py` contains a malformed physical newline inside a quoted string (line 56, blob `cda8ae3a4a8e37d3901f5043ad9ac40ef36672fe`). PR #20138's current branch corrects it with an escaped newline. Parser TRY004 findings are also corrected on #20138. PR #20142 carries the missing `bot_profiles` / `alert_rules` migration; full DB verification depends on migration application in the integration environment.
