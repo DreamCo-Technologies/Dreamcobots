@@ -32,6 +32,9 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
             "- name: Scan exact-checkout SBOM with Grype", 1
         )[1].split("- name: Smoke-test built production runtime", 1)[0]
         upload = workflow.split("- name: Upload certification evidence", 1)[1]
+        self.assertIn("if: always()", install)
+        self.assertIn("if: always()", sbom)
+        self.assertIn("if: always()", grype)
         self.assertIn("syft@v1.58.0", install)
         self.assertIn("grype@v0.124.0", install)
         self.assertIn("dreamco:tested_commit_sha", sbom)
