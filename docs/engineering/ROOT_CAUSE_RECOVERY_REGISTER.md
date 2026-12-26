@@ -640,3 +640,37 @@ The RLS integration job emitted expected policy-denial logs for spoofed cross-ow
 ### Latest PR #20142 verification snapshot
 
 At head `9de8bb07197ddc18c562174982c40ad1ffb693e3`, GitHub reported 44 workflow runs: 23 pending and 21 queued. No completed exact-head check set was available. All new repairs remain `REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI`; no merge is authorized by this evidence.
+
+ 
+## 2026-12-26 exact-head follow-up — 20:35 UTC
+
+### Current authoritative baseline
+
+- Dreamcobots main: `2e9af65074a015dcd3c126606437e98aff269dd1`.
+- Dreamcobots open PR search reached its 100-result limit; do not report the inventory as complete.
+- Frontier Trust: 5 open PRs. Swift Platform: 1 open PR.
+- GitHub branch metadata reports `main.protected=false`; this was not changed. Treat branch protection as an owner-review security item.
+- No PR is certified merge-ready from the observed exact-head evidence.
+
+### Focused repair progress
+
+- **#20138 — reverse engineering:** new exact head `ebf8e41a2639556fcde00d142ae3926994c862b8`. Commits `d57563e4655c2019b847fecc8774230175741e52` and `ebf8e41a2639556fcde00d142ae3926994c862b8` correct Ruff formatting in `reverse_engineer/clean_room_gen/generator.py` and align the redaction test with quote-preserving sanitizer output. Required exact-head checks are pending.
+- **#20132 — recovery records:** new exact head `94f88e89b81418cfa45bd2614deef05456a46922`. Updated the 30-chat plan, structured findings DB, and daily scan history. Check runs remain queued; no green certification.
+- **#20125 — baseline integration:** head `dc599e7f108d80ae049a70973106b907a2b3e1a6`; required checks remain incomplete. It contains fixes for unsupported setup-python cache configuration, complaint-repair workflow test contracts, reverse-engineering contracts, and other shared baseline issues.
+- **#20142 — database/schema integration:** head `974c114133befe799379dc1b4e5f98e1f076db10`; migration and related repairs remain pending exact-head verification.
+- **#20144 — secret fixture cleanup:** fixture changes do not establish that all current-tree or historical findings are false positives. Manual fingerprint-level review and full-history scan remain required.
+
+### Confirmed shared failure families
+
+1. **Formatting and parser contracts:** #20138 earlier head failed Ruff on the clean-room generator and had a redaction assertion inconsistent with quote-preserving output. Two targeted fixes are committed on its current branch; validation pending.
+2. **Environment reproducibility:** an earlier reverse-engineering workflow lacked PyYAML and failed OpenAPI JSON detection. Dependency installation and content-aware routing changes are present in #20138; exact-head retest required.
+3. **Safe-repair workflow contract:** an earlier test incorrectly prohibited read-only `issues: read` permission needed to validate owner-approved issues. #20125 carries the corrected test contract; do not grant issue-write permission.
+4. **Buddy public-site integrity:** an earlier UVE site check found legacy/third-party branding and a missing scan-catalog data reference. #20145 and #20132 contain related focused work; integration remains pending.
+5. **Supply-chain findings:** an observed scan found 54 redacted current-tree findings across 20 paths. All remain manual-review-required until each occurrence is classified and full-history scanning is complete.
+6. **PostgreSQL owner isolation:** preserve a non-superuser, non-BYPASSRLS application role and negative cross-owner tests. Individual RLS denial log entries may be expected assertions; rely on test outcomes, not raw log lines.
+7. **GitHub API throttling:** CodeQL status publication encountered an API rate-limit/configuration error. This is an infrastructure/status-reporting failure, not a reason to weaken CodeQL or declare it passed.
+8. **Certification evidence:** missing runtime, sandbox, speed/accuracy, and live-provider receipts remain blocked. No plan, catalog, or workflow configuration can substitute for them.
+
+### Verification rule
+
+Keep findings in `REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI` or `PR_OPEN_PENDING_CHECKS` until the exact final head passes the applicable required checks. Do not merge, deploy, dispatch production work, modify secrets, or change repository settings as part of this recovery run.
