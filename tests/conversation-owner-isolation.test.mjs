@@ -210,7 +210,7 @@ test("SSE provider work is bounded and cancelled on client disconnect", () => {
   assert.match(routes, /timeout: 90_000/);
   assert.match(routes, /res\.off\("close", abortOnDisconnect\)/);
   assert.match(routes, /if \(clientDisconnected \|\| abortController\.signal\.aborted \|\| res\.destroyed\) return/);
-  assert.match(routes, /provider stream initialization failed/);
+  assert.match(routes, /type: "error", code, error:/);\n  assert.match(routes, /local_model_stream_failed/);
 });
 
 test("storage scopes every conversation read, write and delete to its owner", () => {

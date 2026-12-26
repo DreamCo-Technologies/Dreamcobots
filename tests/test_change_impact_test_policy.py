@@ -15,12 +15,27 @@ class ChangeImpactTestPolicyTests(unittest.TestCase):
 
     def test_executable_extensions_cover_repo_languages(self):
         extensions = set(self.policy["executable_extensions"])
-        for ext in {".py", ".ts", ".tsx", ".js", ".mjs", ".cjs"}:
+        for ext in (".py", ".ts", ".tsx", ".js", ".mjs", ".cjs"):
             self.assertIn(ext, extensions)
 
     def test_high_risk_paths_cover_money_auth_security_and_data(self):
         words = set(self.policy["high_risk_path_keywords"])
-        for word in {"stripe", "payment", "billing", "auth", "security", "secret", "privacy", "webhook", "migration", "database", "deploy", "permission", "tenant", "delete"}:
+        for word in (
+            "stripe",
+            "payment",
+            "billing",
+            "auth",
+            "security",
+            "secret",
+            "privacy",
+            "webhook",
+            "migration",
+            "database",
+            "deploy",
+            "permission",
+            "tenant",
+            "delete",
+        ):
             self.assertIn(word, words)
         aliases = self.policy["high_risk_test_aliases"]
         self.assertIn("stripe", aliases)
@@ -31,7 +46,9 @@ class ChangeImpactTestPolicyTests(unittest.TestCase):
         blockers = " ".join(self.policy["release_blockers"]).lower()
         self.assertIn("no relevant verification evidence", blockers)
         self.assertIn("domain-relevant stronger evidence", blockers)
-        self.assertIn("shared-core change lacks dependent-system regression evidence", blockers)
+        self.assertIn(
+            "shared-core change lacks dependent-system regression evidence", blockers
+        )
 
     def test_focused_mappings_reference_owned_sources_and_changed_test_paths(self):
         mappings = self.policy["focused_test_mappings"]
@@ -52,17 +69,46 @@ class ChangeImpactTestPolicyTests(unittest.TestCase):
             for mapping in self.policy["focused_test_mappings"]
             for source in mapping["sources"]
         }
-        self.assertIn("tests/test_decision_planning.py", by_source["buddy_os/intelligence/planner_arbitration.py"])
-        self.assertIn("tests/test_decision_planning.py", by_source["buddy_os/intelligence/prediction_error.py"])
-        self.assertIn("tests/buddy-expert-mode-page.test.mjs", by_source["server/routes.ts"])
-        self.assertIn("tests/oauth-login-policy.test.mjs", by_source["website/sign-in.js"])
-        self.assertIn("tests/test_repository_browser.py", by_source["tools/generate_command_center_data.py"])
-        self.assertIn("tests/lead-engine-storage-contract.test.mjs", by_source["server/routes.ts"])
-        self.assertIn("tests/lead-engine-storage-contract.test.mjs", by_source["shared/schema.ts"])
-        self.assertIn("tests/conversation-owner-isolation.integration.test.ts", by_source["server/real-estate-buyer-storage.ts"])
-        self.assertIn("tests/command-center-page.test.mjs", by_source["website/buddy-command-center.js"])
+        self.assertIn(
+            "tests/test_decision_planning.py",
+            by_source["buddy_os/intelligence/planner_arbitration.py"],
+        )
+        self.assertIn(
+            "tests/test_decision_planning.py",
+            by_source["buddy_os/intelligence/prediction_error.py"],
+        )
+        self.assertIn(
+            "tests/buddy-expert-mode-page.test.mjs", by_source["server/routes.ts"]
+        )
+        self.assertIn(
+            "tests/oauth-login-policy.test.mjs", by_source["website/sign-in.js"]
+        )
+        self.assertIn(
+            "tests/test_repository_browser.py",
+            by_source["tools/generate_command_center_data.py"],
+        )
+        self.assertIn(
+            "tests/lead-engine-storage-contract.test.mjs", by_source["server/routes.ts"]
+        )
+        self.assertIn(
+            "tests/lead-engine-storage-contract.test.mjs", by_source["shared/schema.ts"]
+        )
+        self.assertIn(
+            "tests/conversation-owner-isolation.integration.test.ts",
+            by_source["server/real-estate-buyer-storage.ts"],
+        )
+        self.assertIn(
+            "tests/command-center-page.test.mjs",
+            by_source["website/buddy-command-center.js"],
+        )
         for source in ("website/nav.js", "website/desk-chrome.js"):
-            self.assertIn("tests/shared-repository-controls.test.mjs", by_source[source])
+            self.assertIn(
+                "tests/shared-repository-controls.test.mjs", by_source[source]
+            )
+        self.assertIn(
+            "tests/test_system_speed_accuracy_benchmarks.py",
+            by_source["tools/run_system_speed_accuracy_benchmarks.py"],
+        )
 
     def test_colocated_learning_tests_are_explicitly_recognized(self):
         expected = {
@@ -73,11 +119,13 @@ class ChangeImpactTestPolicyTests(unittest.TestCase):
         }
         self.assertTrue(expected.issubset(set(self.policy["test_paths"])))
         mappings = self.policy["focused_test_mappings"]
-        self.assertTrue(any(
-            "tools/audit_change_test_coverage.py" in row["sources"]
-            and "tests/test_change_impact_test_policy.py" in row["tests"]
-            for row in mappings
-        ))
+        self.assertTrue(
+            any(
+                "tools/audit_change_test_coverage.py" in row["sources"]
+                and "tests/test_change_impact_test_policy.py" in row["tests"]
+                for row in mappings
+            )
+        )
 
     def test_silent_test_bypasses_are_explicit_blockers(self):
         blockers = " ".join(self.policy["release_blockers"]).lower()
@@ -93,11 +141,15 @@ class ChangeImpactTestPolicyTests(unittest.TestCase):
         required = set(self.policy["exemptions"]["required_fields"])
         self.assertEqual(required, {"path", "reason", "owner", "expires"})
         self.assertIn("temporary", self.policy["exemptions"]["rule"].lower())
-        self.assertIn("cannot be used for critical", self.policy["exemptions"]["rule"].lower())
+        self.assertIn(
+            "cannot be used for critical", self.policy["exemptions"]["rule"].lower()
+        )
         self.assertIsInstance(self.exemptions["exemptions"], list)
 
     def test_policy_does_not_claim_bug_free_proof(self):
-        self.assertIn("cannot prove absence of every defect", self.policy["truth_rule"].lower())
+        self.assertIn(
+            "cannot prove absence of every defect", self.policy["truth_rule"].lower()
+        )
 
 
 if __name__ == "__main__":
