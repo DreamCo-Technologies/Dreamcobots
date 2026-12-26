@@ -1534,6 +1534,19 @@
           ],
           "validation": "34 workflow checks queued, 2 skipped, 1 external status failure at snapshot; no required-check pass certified",
           "observed_at": "2026-12-26T20:55:00Z"
+        },
+        {
+          "source": "PR #20142 scan fixture formatting follow-up",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "repair_commit": "7db90e234fc1c897e7ee4c9f1158b149b933fd0a",
+          "file": "tests/test_engineering_scan_catalog.py",
+          "blob_sha": "a12977c5086bf28e4f8aba1617991aa71e3dc3b4",
+          "changes": [
+            "Sorted standard-library imports.",
+            "Separated repository imports from standard library imports.",
+            "Extracted long runner fixture into a named source string with a real newline escape."
+          ],
+          "validation": "Exact-head CI queued"
         }
       ],
       "affected_prs": [
@@ -1972,6 +1985,17 @@
           "repair_commit": "b421480525c1c900bc6c84b5f504f7b633e7345e",
           "additional_regression_commit": "9de8bb07197ddc18c562174982c40ad1ffb693e3",
           "verification": "Pending exact-head Actions Health and Repository Test Matrix."
+        },
+        {
+          "source": "PR #20142 exact-head shared local chat regression",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "prior_pr_head": "fcf6b1e40df79d004972601e4aa36d1784c11a84",
+          "repair_commit": "67a98417ead6698a312c51c28f455f9b8380b3e7",
+          "file": "tests/conversation-owner-isolation.test.mjs",
+          "blob_sha": "60148008dc8a4cffc61902a0ab66f557a7c7f222",
+          "root_cause": "Two regression assertions expected timeoutMs, while the adapter schedules cancellation with config.timeoutMs.",
+          "repair": "Updated both assertions to match the configured timeout source without changing runtime behavior.",
+          "validation": "Exact-head CI queued"
         }
       ],
       "affected_prs": [
@@ -2221,6 +2245,14 @@
           "repair_commit": "3a6f2bc62b8b91e7740aa8a520680813342b44d9",
           "scan_fixture_commit": "405cb659b572f9d44c66dc17f9cb9a19101c6162",
           "observed_at": "2026-12-26T20:55:00Z"
+        },
+        {
+          "source": "PR #20142 scan fixture formatter follow-up",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "repair_commit": "7db90e234fc1c897e7ee4c9f1158b149b933fd0a",
+          "file": "tests/test_engineering_scan_catalog.py",
+          "blob_sha": "a12977c5086bf28e4f8aba1617991aa71e3dc3b4",
+          "validation": "Exact-head formatter queued"
         }
       ],
       "affected_prs": [
