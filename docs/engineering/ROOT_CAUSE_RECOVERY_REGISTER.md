@@ -748,3 +748,10 @@ PR #20142 now asserts the 90-second timeout at the adapter timer/config boundary
 The original workflow used `GITHUB_TOKEN` to query `/branches/main/protection`, which requires repository administration-read access; it also did not constrain the PR to the same repository and `main` base or pin the current head to the event SHA.
 
 The updated workflow is disabled unless repository variable `DREAMCO_DEPENDABOT_AUTOMERGE_ENABLED=true`; requires a same-repository Dependabot PR targeting main; uses a separate `DREAMCO_REPO_ADMIN_TOKEN` with `administration:read` only for protection inspection; compares current `headRefOid` with the event SHA; and still requires strict checks and at least one approval. It only enables auto-merge for patch updates or security-labeled minor updates. Added four static contract tests and a focused test mapping. No variable, secret, or branch setting was changed. Exact-head CI pending.
+
+ 
+## GitHub API/CodeQL publication blockers
+
+PR #20114 and #20131 `Analyze (python)` jobs failed while publishing analysis status due GitHub API rate-limit responses; no source-code vulnerability was reported in these failed jobs. Rerun attempts were rejected with HTTP 403 because the current GitHub connection could not rerun those workflow jobs. Keep CodeQL required and fail-closed; an authorized Actions-write connection or a fresh run after the rate limit clears is required.
+
+PR #20142's PR Trust/MR Issue Gate also failed during issue-comment listing. Its subprocess suppressed the HTTP body, so the exact cause remains unknown. Add sanitized diagnostics or retry after rate limits clear; do not weaken the reporting gate.
