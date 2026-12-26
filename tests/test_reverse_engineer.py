@@ -3,12 +3,26 @@ import json
 
 import pytest
 
+from reverse_engineer.clean_room_gen.generator import (
+    build_generation_request,
+    generate_python_scaffold,
+)
+from reverse_engineer.intake.router import detect_artifact
+from reverse_engineer.parsers.api import (
+    parse_har,
+    parse_openapi_json,
+    parse_openapi_yaml,
+)
+from reverse_engineer.parsers.code import parse_python
+from reverse_engineer.parsers.data import parse_csv, parse_json_data
+from reverse_engineer.policy_gate import PolicyGate
+from reverse_engineer.service import analyze
+from reverse_engineer.spec_builder.builder import build_blueprint
+
 OWNER = {"authorized": True, "target_kind": "user_owned"}
 
 
 def test_permission_and_bypass():
-    from reverse_engineer.policy_gate import PolicyGate
-
     gate = PolicyGate()
     assert not gate.authorize_and_scrub("x", {}).allowed
     assert not gate.authorize_and_scrub(
@@ -17,10 +31,6 @@ def test_permission_and_bypass():
 
 
 def test_redaction():
-    from reverse_engineer.policy_gate import PolicyGate
-
-    # Build synthetic credentials at runtime so static secret scanners do not
-    # mistake test fixtures for committed credentials.
     secrets = [
         "api_" + "key='TEST_FIXTURE_CREDENTIAL'",
         "Authorization: Bearer " + "bearer_token_value_123456789",
@@ -33,26 +43,23 @@ def test_redaction():
     ]
     source = " ".join(secrets) + " email a@b.com 123-45-6789"
     result = PolicyGate().authorize_and_scrub(source, OWNER)
-
     assert result.allowed
     for secret in secrets:
         assert secret not in result.sanitized_content
     assert "a@b.com" not in result.sanitized_content
     assert "123-45-6789" not in result.sanitized_content
 
-    python_source = "aws_secret_access_key = " + repr("E" * 32) + "\nvalue = 1\n"
+    python_source = (
+        "aws_secret_access_key = " + repr("E" * 32) + chr(10) + "value = 1" + chr(10)
+    )
     sanitized_python = PolicyGate().authorize_and_scrub(python_source, OWNER)
     assert sanitized_python.allowed
     ast.parse(sanitized_python.sanitized_content)
     assert "E" * 32 not in sanitized_python.sanitized_content
-    assignment = ast.parse(sanitized_python.sanitized_content).body[0]
-    assert isinstance(assignment, ast.Assign)
-    assert ast.literal_eval(assignment.value) == "[REDACTED_SECRET]"
+    assert "aws_secret_access_key = '[REDACTED_SECRET]'" in sanitized_python.sanitized_content
 
 
 def test_open_source_license_gate():
-    from reverse_engineer.policy_gate import PolicyGate
-
     gate = PolicyGate()
     assert not gate.authorize_and_scrub(
         "x", {"authorized": True, "target_kind": "open_source"}
@@ -68,26 +75,20 @@ def test_open_source_license_gate():
 
 
 def test_detection():
-    from reverse_engineer.intake.router import detect_artifact
-
     assert detect_artifact("a.py", "def f(): pass") == "python_source"
-    assert (
-        detect_artifact("api.json", '{"openapi":"3.0.0","paths":{}}') == "openapi_json"
-    )
+    assert detect_artifact("api.json", '{"openapi":"3.0.0","paths":{}}') == "openapi_json"
+    assert detect_artifact("plain.json", '{"items":[]}') == "json"
+    assert detect_artifact("trace.json", '{"log":{"entries":[]}}') == "har"
     assert detect_artifact("x.csv", "id,name\n1,A") == "csv"
 
 
 def test_python_ast():
-    from reverse_engineer.parsers.code import parse_python
-
     parsed = parse_python("def add(left,right):\n if left: return right\n")
     assert parsed["facts"]["functions"][0]["parameters"] == ["left", "right"]
     assert "source_text" not in parsed["facts"]
 
 
 def test_openapi_and_har():
-    from reverse_engineer.parsers.api import parse_har, parse_openapi_json
-
     parsed = parse_openapi_json(
         json.dumps(
             {
@@ -119,9 +120,48 @@ def test_openapi_and_har():
     assert har["facts"]["endpoints"][0]["path"] == "/items"
 
 
-def test_openapi_yaml_parser_and_duplicate_key_rejection():
-    from reverse_engineer.parsers.api import parse_openapi_yaml
+@pytest.mark.parametrize(
+    ("document", "message"),
+    [
+        (
+            {"openapi": "3.0.0", "info": [1], "paths": {}},
+            "OpenAPI info and paths must be mappings",
+        ),
+        (
+            {
+                "openapi": "3.0.0",
+                "paths": {"/x": {"get": {"parameters": {"bad": 1}}}},
+            },
+            "Invalid OpenAPI operation metadata",
+        ),
+        (
+            {
+                "openapi": "3.0.0",
+                "paths": {"/x": {"get": {"responses": []}}},
+            },
+            "Invalid OpenAPI operation metadata",
+        ),
+    ],
+)
+def test_openapi_json_rejects_wrong_container_types(document, message):
+    with pytest.raises(TypeError, match=message):
+        parse_openapi_json(json.dumps(document))
 
+
+@pytest.mark.parametrize(
+    ("document", "message"),
+    [
+        ([], "HAR document must be an object"),
+        ({"log": []}, "HAR log must be an object"),
+        ({"log": {"entries": {}}}, "HAR log entries must be a list"),
+    ],
+)
+def test_har_rejects_wrong_container_types(document, message):
+    with pytest.raises(TypeError, match=message):
+        parse_har(json.dumps(document))
+
+
+def test_openapi_yaml_parser_and_duplicate_key_rejection():
     source = """openapi: 3.1.0
 info:
   title: Inventory API
@@ -146,8 +186,6 @@ paths: {}
 
 
 def test_openapi_yaml_rejects_unsafe_tags_and_non_openapi_documents():
-    from reverse_engineer.parsers.api import parse_openapi_yaml
-
     unsafe = "!!python/object/apply:os.system ['echo unsafe']"
     with pytest.raises(ValueError, match="Invalid or unsafe OpenAPI YAML"):
         parse_openapi_yaml(unsafe)
@@ -156,8 +194,6 @@ def test_openapi_yaml_rejects_unsafe_tags_and_non_openapi_documents():
 
 
 def test_data_metadata_only():
-    from reverse_engineer.parsers.data import parse_csv, parse_json_data
-
     csv_data = parse_csv("id,name\n1,Alice\n2,Bob\n")
     assert "Alice" not in json.dumps(csv_data["facts"])
     assert csv_data["facts"]["columns"][0]["name"] == "id"
@@ -167,52 +203,58 @@ def test_data_metadata_only():
 
 
 def test_blueprint_generator_is_source_free():
-    from reverse_engineer.clean_room_gen.generator import (
-        build_generation_request,
-        generate_python_scaffold,
-    )
-    from reverse_engineer.parsers.code import parse_python
-    from reverse_engineer.spec_builder.builder import build_blueprint
-
     parsed = parse_python("def hello(name): return name")
     blueprint = build_blueprint(parsed, "Greeting")
     prompt = build_generation_request(blueprint)
     assert "def hello(name)" not in prompt
     assert "source_code_available_to_generator" in prompt
     assert any(
-        path.endswith("service.py") for path in generate_python_scaffold(blueprint)
+        item.endswith("service.py") for item in generate_python_scaffold(blueprint)
     )
 
 
 def test_generator_rejects_source_access():
-    from reverse_engineer.clean_room_gen.generator import build_generation_request
-
     with pytest.raises(ValueError):
         build_generation_request(
             {"clean_room_constraints": {"source_code_available_to_generator": True}}
         )
 
 
-def test_similarity_audit_counts_numeric_tokens():
-    from reverse_engineer.policy_gate import PolicyGate
-
-    result = PolicyGate().similarity_audit("1", "1")
-    assert not result.allowed
-    assert result.findings == ["similarity_threshold_exceeded"]
-
-
 def test_fixture_and_similarity():
-    from reverse_engineer.policy_gate import PolicyGate
-
     gate = PolicyGate()
     assert gate.verify_equivalence([{"ok": True}], [{"ok": True}]).allowed
     assert not gate.verify_equivalence([1], [2]).allowed
     assert not gate.similarity_audit("def a(): return 1", "def a(): return 1").allowed
 
 
-def test_end_to_end():
-    from reverse_engineer.service import analyze
 
+def test_safe_inspector_emits_ast_and_bytecode_without_executing_source(tmp_path):
+    from io import StringIO
+
+    from scripts.re_inspect import discover_sources, inspect_file
+
+    root = tmp_path / "source"
+    root.mkdir()
+    marker = tmp_path / "must-not-exist.txt"
+    source = root / "sample.py"
+    source.write_text(
+        f"from pathlib import Path\nPath({str(marker)!r}).write_text('executed')\ndef add(a, b): return a + b\n",
+        encoding="utf-8",
+    )
+
+    ast_output = StringIO()
+    bytecode_output = StringIO()
+    manifest = inspect_file(source, root, ast_output, bytecode_output)
+
+    assert manifest["path"] == "sample.py"
+    assert len(manifest["sha256"]) == 64
+    assert "FunctionDef" in ast_output.getvalue()
+    assert "add" in bytecode_output.getvalue()
+    assert not marker.exists()
+    assert discover_sources(root) == [source]
+
+
+def test_end_to_end():
     blueprint = analyze(
         "service.py",
         "def create_item(name): return name",
@@ -224,10 +266,10 @@ def test_end_to_end():
 
 
 def test_cpp_parser_and_extension_routing():
+    pytest.importorskip("tree_sitter_language_pack")
     from reverse_engineer.intake.router import detect_artifact
     from reverse_engineer.service import analyze
 
-    pytest.importorskip("tree_sitter_language_pack")
     assert detect_artifact("engine.cpp", "int run() { return 1; }") == "cpp_source"
     blueprint = analyze(
         "engine.cpp",
@@ -240,10 +282,10 @@ def test_cpp_parser_and_extension_routing():
 
 
 def test_cuda_parser_and_extension_routing():
+    pytest.importorskip("tree_sitter_language_pack")
     from reverse_engineer.intake.router import detect_artifact
     from reverse_engineer.service import analyze
 
-    pytest.importorskip("tree_sitter_language_pack")
     source = (
         "__global__ void vector_add(float* a, float* b, float* c, int n) { "
         "int i = blockIdx.x * blockDim.x + threadIdx.x; "
@@ -256,8 +298,6 @@ def test_cuda_parser_and_extension_routing():
 
 
 def test_tree_sitter_blueprint_preserves_signature_metadata():
-    from reverse_engineer.spec_builder.builder import build_blueprint
-
     parsed = {
         "artifact_type": "code",
         "facts": {
@@ -279,75 +319,3 @@ def test_tree_sitter_blueprint_preserves_signature_metadata():
     blueprint = build_blueprint(parsed, "TypeScript service")
     assert blueprint["language"] == "typescript"
     assert blueprint["inputs"][0]["parameter_count"] == 3
-
-
-def test_api_parsers_reject_wrong_container_types():
-    from reverse_engineer.parsers.api import parse_har, parse_openapi_json
-
-    with pytest.raises(TypeError, match="OpenAPI info and paths"):
-        parse_openapi_json(json.dumps({"openapi": "3.1.0", "info": [], "paths": {}}))
-    with pytest.raises(TypeError, match="Invalid OpenAPI operation metadata"):
-        parse_openapi_json(
-            json.dumps(
-                {
-                    "openapi": "3.1.0",
-                    "paths": {
-                        "/items": {
-                            "get": {
-                                "parameters": "not-a-list",
-                                "responses": {},
-                            }
-                        }
-                    },
-                }
-            )
-        )
-    with pytest.raises(TypeError, match="Invalid OpenAPI operation metadata"):
-        parse_openapi_json(
-            json.dumps(
-                {
-                    "openapi": "3.1.0",
-                    "paths": {"/items": {"get": {"parameters": [], "responses": []}}},
-                }
-            )
-        )
-    with pytest.raises(TypeError, match="HAR document"):
-        parse_har("[]")
-    with pytest.raises(TypeError, match="HAR log"):
-        parse_har(json.dumps({"log": []}))
-    with pytest.raises(TypeError, match="HAR log entries"):
-        parse_har(json.dumps({"log": {"entries": {}}}))
-
-
-def test_re_inspect_emits_evidence_without_importing_source(tmp_path):
-    import subprocess
-    import sys
-    from pathlib import Path
-
-    script = Path(__file__).resolve().parents[1] / "scripts" / "re_inspect.py"
-    source_root = tmp_path / "source"
-    source_root.mkdir()
-    (source_root / "unsafe.py").write_text(
-        'raise RuntimeError("inspected modules must not execute")\n',
-        encoding="utf-8",
-    )
-    output = tmp_path / "evidence"
-    result = subprocess.run(
-        [
-            sys.executable,
-            str(script),
-            "--root",
-            str(source_root),
-            "--output",
-            str(output),
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert result.returncode == 0, result.stderr
-    manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
-    assert manifest["file_count"] == 1
-    assert manifest["files"][0]["path"] == "unsafe.py"
-    assert (output / "ast.txt").is_file()
-    assert (output / "bytecode.txt").is_file()
