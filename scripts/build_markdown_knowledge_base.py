@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Rebuild the governed Markdown knowledge-base catalog and category indexes."""
 
 from __future__ import annotations
