@@ -760,3 +760,10 @@ PR #20142's PR Trust/MR Issue Gate also failed during issue-comment listing. Its
 ## PR Trust/MR Issue Gate — bounded GitHub API retry
 
 The issue-comment synchronization workflow previously used `subprocess.run(check=True)` directly, suppressing the underlying HTTP response and failing immediately on rate limits. PR #20142 adds `scripts/github_api_retry.py` with at most four attempts and exponential backoff only for explicit primary/secondary rate-limit or HTTP 429 responses. Permission errors and all other failures still fail closed immediately; error text is bounded and token-like values are redacted. The workflow now uses the helper, and tests cover retry/backoff, permission-denial behavior, token redaction, invalid retry budgets and workflow integration. Focused test mapping added. Current exact head `1e89c8f3ab610e289e45d1cfec71d5e20bde9403`; CI pending.
+
+ 
+## Integration branch dependency graph and owner approval
+
+The six major Dreamcobots branches compared against main are all based on the same main SHA but diverge from one another: #20125 (252 commits/106 files), #20142 (82/47), #20132 (155/32), #20138 (45/30), #20146 (11/8), and #20768 (5/4). Several share the same parser, workflow, local-chat, scan and security files. Treat #20125 as broad baseline integration; #20142 as database/parser/supply-chain integration; #20132 as recovery/scan registry; #20138/#20146 as overlapping focused repair branches; #20768 as the separate Dependabot policy change. No branch-to-branch merge or duplicate closure until file-by-file reconciliation proves no unique change is lost.
+
+PR #20125 currently has 57 GitHub workflow runs in `action_required` and no jobs created. Frontier Trust PRs #15/#14/#13 also have action-required runs with no jobs. This is a maintainer approval gate, not a source failure or pass. The current connection cannot approve pending runs; an authorized repository owner must approve and run the workflows.
