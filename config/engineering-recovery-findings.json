@@ -24,7 +24,7 @@
       "severity": "P1",
       "category": "secret_scan",
       "status": "MANUAL_REVIEW_REQUIRED",
-      "summary": "Secret scanning remains release-blocking and manually reviewed. The latest observed current-tree scan reported 42 generic-api-key detections across 13 paths; triage artifacts redact raw values. Exact path-scoped exceptions for public digests, metadata labels, URLs, and taxonomy strings are now committed, but the final current-tree and full-history scans must pass before the finding can close.",
+      "summary": "Secret scanning remains release-blocking and manually reviewed. A current-tree scan on the PR #20142 merge commit reported 54 findings across 20 paths: 50 generic-api-key, 2 GitHub PAT, 1 AWS access token, and 1 private-key finding. The raw values are redacted. Exact 64-hex digest exceptions are now restricted to named evidence paths and scanner-sensitive synthetic fixtures have been rewritten, but all remaining findings still require manual classification plus passing current-tree and full-history scans.",
       "evidence": [
         {
           "workflow": "Release Supply Chain Evidence",
@@ -73,6 +73,43 @@
           "repair_head_sha": "0db57f747411be066483b64134c4ebdeee7a564f",
           "repair": "Exact path-scoped metadata allowlists and anchored-policy regression tests committed; test idempotency literals replaced with generated non-secret values.",
           "verification": "Pending exact-head current-tree and full-history scans."
+        },
+        {
+          "source": "GitHub Actions / Release Supply Chain Evidence",
+          "run_id": 51411486350,
+          "merge_commit_sha": "a526af8601bb4da217e534c45dbd49d47fec4542",
+          "scan_type": "current_tree",
+          "finding_count": 54,
+          "redacted_occurrence_group_count": 50,
+          "secret_values_redacted_count": 54,
+          "findings_by_rule": {
+            "generic-api-key": 50,
+            "github-pat": 2,
+            "aws-access-token": 1,
+            "private-key": 1
+          },
+          "affected_path_count": 20,
+          "artifact_id": 17700934014,
+          "artifact": "release-supply-chain-evidence",
+          "raw_values_stored": false,
+          "follow_up_pr": 20142,
+          "repairs": [
+            "Exact 64-hex digest allowlist scoped to six named evidence paths.",
+            "Synthetic test credentials and private-key fixtures are assembled at runtime rather than stored as scanner-like literals.",
+            "Google bootcamp division-key field renamed to division slug."
+          ],
+          "repair_commits": [
+            "33c05e4ca1910e7ad8fde28f976e86e25ce65132",
+            "f55a184767a46011499c4f971ecf9e01edb0fc83",
+            "305246e7db314654b14417a842e42bf4b344dfc1",
+            "325a654a88b02abf2bce46fb781da218173f6fe4",
+            "4761bd011e7306b1bb243cc27831bc793b39db21",
+            "4d40f7d7cb5ccf35770ee61dce0e39a23719e513",
+            "769ec2b8eb8368e64db2ef820879e381656fd04b",
+            "15697627da3ff21703552db1b522a942e41887ba",
+            "8f5a59e255555ca6ef334bfb86cc7245fb2e3daf"
+          ],
+          "verification": "All remaining findings require individual review; exact-head current-tree and full-history scans pending."
         }
       ],
       "affected_paths": [
@@ -101,14 +138,16 @@
         20144,
         20137,
         20125,
-        20134
+        20134,
+        20142
       ],
       "blockers": [
         "All 47 groups require controlled manual review.",
         "Artifact redacts Secret and Match values; do not infer false-positive status.",
         "Current-tree and full-history scans must pass on the final exact head.",
         "The later 51390400784 scan is from a historical commit, not the final PR head; repeat current-tree and full-history scans after the repair batch.",
-        "Latest exact-head current-tree scan and full-history scan must pass; do not infer credential rotation or declare historical findings false positives."
+        "Latest exact-head current-tree scan and full-history scan must pass; do not infer credential rotation or declare historical findings false positives.",
+        "PR #20142 latest head must pass current-tree and full-history scans; remaining findings are not assumed false positives."
       ],
       "safeguards": {
         "raw_secret_values_in_registry": false,
@@ -188,11 +227,27 @@
           "failure": "Production runtime smoke returned /api/ready=503 because required Stripe readiness configuration was absent.",
           "classification": "External configuration blocker; no code bypass, secret mutation, production dispatch, or live-flow completion is authorized.",
           "status": "BLOCKED_EXTERNAL_READINESS"
+        },
+        {
+          "source": "GitHub Actions / Full System Certification",
+          "run_id": 51411486504,
+          "merge_commit_sha": "a526af8601bb4da217e534c45dbd49d47fec4542",
+          "status": "blocked",
+          "missing_evidence": [
+            "maximum_sandbox",
+            "runtime_smoke",
+            "sandbox_runtime",
+            "speed_accuracy",
+            "verification"
+          ],
+          "repair": "No receipt fabrication. Run controlled sandbox, runtime smoke, speed/accuracy and verification only when their real prerequisites are available.",
+          "verification": "Still blocked; no production readiness claim."
         }
       ],
       "affected_prs": [
         20132,
-        20133
+        20133,
+        20142
       ],
       "blockers": [
         "Live/sandbox evidence must be produced by the real controlled environment.",
@@ -1299,6 +1354,42 @@
           "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
           "verification_state": "pending",
           "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        },
+        {
+          "source": "GitHub Actions / DreamCo Safe Formatter and Python Vibe Coding CI",
+          "run_ids": [
+            51411486141,
+            51411486164
+          ],
+          "merge_commit_sha": "a526af8601bb4da217e534c45dbd49d47fec4542",
+          "failures": [
+            "EXE001: non-executable Python file retained a shebang.",
+            "Ruff TRY004: six invalid-type branches raised ValueError.",
+            "Ruff I001: unsorted import blocks in scan and Gitleaks tests."
+          ],
+          "repairs": [
+            {
+              "commit": "62d7efae7e893a66c62ca0523d010a2d0b27d37b",
+              "change": "Use reviewed Python-invoked Markdown builder without a misleading shebang."
+            },
+            {
+              "commit": "05f0370cd874fb935d43dc8675ffbe3d2d555387",
+              "change": "Use TypeError for invalid parser container types."
+            },
+            {
+              "commit": "5af25558cf1716cde480e188cfb7ffa76bab64fe",
+              "change": "Add invalid-container regression tests."
+            },
+            {
+              "commit": "02eab8b41cc46833ff87d6331431561765048a0e",
+              "change": "Sort scan test imports."
+            },
+            {
+              "commit": "85340f2a12b4d2bf1c388bdac49b13bec09d9dc3",
+              "change": "Sort Gitleaks test imports."
+            }
+          ],
+          "verification": "Pending exact-head formatter and lint checks."
         }
       ],
       "affected_prs": [
@@ -1528,10 +1619,24 @@
           "repair_commit": "0db57f747411be066483b64134c4ebdeee7a564f",
           "repair_head_sha": "0db57f747411be066483b64134c4ebdeee7a564f",
           "verification": "Pending generator and exact-head certification checks."
+        },
+        {
+          "source": "GitHub Actions / Deploy Buddy Website and Fleet runtime truth",
+          "run_ids": [
+            51411486101,
+            51411486056
+          ],
+          "merge_commit_sha": "a526af8601bb4da217e534c45dbd49d47fec4542",
+          "failure": "Inference provider matrix was stale against router: local_open_model.",
+          "repair_pr": 20142,
+          "repair_commit": "9de8bb07197ddc18c562174982c40ad1ffb693e3",
+          "repair": "Copied router-aligned adapter_implemented state while retaining credentials_unverified connection truth.",
+          "verification": "Pending exact-head generator and runtime checks."
         }
       ],
       "affected_prs": [
-        20125
+        20125,
+        20142
       ],
       "blockers": [
         "Generator check must pass; do not report local runtime as live-connected without runtime evidence."
@@ -1661,11 +1766,22 @@
           "repair_pr": 20125,
           "repair_head_sha": "0db57f747411be066483b64134c4ebdeee7a564f",
           "verification": "Pending #20125 exact-head checks and #20768 branch update."
+        },
+        {
+          "source": "GitHub Actions / DreamCo PR Quality Gate",
+          "run_id": 51411486529,
+          "merge_commit_sha": "a526af8601bb4da217e534c45dbd49d47fec4542",
+          "failure": "SyntaxError: unterminated string literal in tests/test_reverse_engineer.py line 56 prevented pytest collection.",
+          "repair_pr": 20142,
+          "repair_commit": "25539ba3c30f2b49ab4032af5c055482569ad699",
+          "repair": "Replaced malformed test module with formatted regression suite; parser type regressions are covered in tests/test_reverse_engineer_parser_types.py.",
+          "verification": "Pending exact-head PR Quality Gate and reverse-engineering tests."
         }
       ],
       "affected_prs": [
         20768,
-        20125
+        20125,
+        20142
       ],
       "blockers": [
         "Update #20768 to include the corrected test file after #20125 is verified; rerun all three checks."
@@ -1722,6 +1838,19 @@
             }
           ],
           "verification": "Exact-head Repository Test Matrix reruns pending across affected PRs."
+        },
+        {
+          "source": "GitHub Actions / Actions Health and Repository Test Matrix",
+          "run_ids": [
+            51411486180,
+            51411486322
+          ],
+          "merge_commit_sha": "a526af8601bb4da217e534c45dbd49d47fec4542",
+          "failure": "Owner-isolation test expected obsolete provider stream initialization error text; implementation uses local_model_stream_failed and bounded cancellation behavior.",
+          "repair_pr": 20142,
+          "repair_commit": "b421480525c1c900bc6c84b5f504f7b633e7345e",
+          "additional_regression_commit": "9de8bb07197ddc18c562174982c40ad1ffb693e3",
+          "verification": "Pending exact-head Actions Health and Repository Test Matrix."
         }
       ],
       "affected_prs": [
@@ -1779,6 +1908,108 @@
       ],
       "blockers": [
         "Buddy Complaint API Tests must pass on the exact final heads; preserve sandbox-only and explicit-approval requirements."
+      ]
+    },
+    {
+      "id": "CI-003",
+      "severity": "P2",
+      "category": "github_action_setup",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "The Buddy Gmail productivity workflow passed cache: false to actions/setup-python@v5, which rejects that value and stopped the job before compilation. The unsupported input has been removed; the workflow uses supported setup-python behavior.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Buddy Gmail Productivity Contracts",
+          "run_id": 51411486029,
+          "merge_commit_sha": "a526af8601bb4da217e534c45dbd49d47fec4542",
+          "failure": "Caching for 'false' is not supported.",
+          "repair_pr": 20142,
+          "repair_commit": "117b461b767c20cb45d148b44a677bd8fc430d28",
+          "verification": "Pending exact-head Gmail productivity workflow."
+        }
+      ],
+      "affected_prs": [
+        20142,
+        20144
+      ],
+      "blockers": [
+        "Exact-head Gmail productivity contract and compile checks must pass."
+      ]
+    },
+    {
+      "id": "DOC-006",
+      "severity": "P2",
+      "category": "markdown_audit_history",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "The Markdown requirements audit refresh failed closed when a formerly tracked file disappeared, because the tool refused to discard its previous audit record. The repair archives removed-path records with their review history instead of deleting them.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Full System Certification generated-artifact refresh",
+          "run_id": 51411486504,
+          "job_id": 158856528977,
+          "merge_commit_sha": "a526af8601bb4da217e534c45dbd49d47fec4542",
+          "failure": "ValueError: refusing to discard prior audit records for paths no longer tracked: .github/PULL_REQUEST_TEMPLATE.md",
+          "repair_pr": 20142,
+          "repair_commit": "7f203a61e6d883572c0d7bec54fd992e2adb2be0",
+          "test_commit": "17de1190e176cc7b5fd27989aa27c6b3a83f7399",
+          "verification": "Pending exact-head Markdown audit refresh and generated-artifact checks."
+        }
+      ],
+      "affected_prs": [
+        20142,
+        20144
+      ],
+      "blockers": [
+        "Verify deleted-path audit records remain archived and unchanged-file review history is preserved."
+      ]
+    },
+    {
+      "id": "LINT-001",
+      "severity": "P2",
+      "category": "python_parser_types",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Ruff TRY004 identified six parser branches that raised ValueError for invalid container types. These now raise TypeError, with explicit regression tests for OpenAPI and HAR input containers.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Python Vibe Coding and Reverse Engineering CI",
+          "run_id": 51411486164,
+          "job_id": 158856524675,
+          "merge_commit_sha": "a526af8601bb4da217e534c45dbd49d47fec4542",
+          "failure": "Six TRY004 findings in reverse_engineer/parsers/api.py.",
+          "repair_pr": 20142,
+          "repair_commit": "05f0370cd874fb935d43dc8675ffbe3d2d555387",
+          "test_commit": "5af25558cf1716cde480e188cfb7ffa76bab64fe",
+          "verification": "Pending exact-head Ruff and reverse-engineering tests."
+        }
+      ],
+      "affected_prs": [
+        20142
+      ],
+      "blockers": [
+        "Ruff and focused parser tests must pass on exact final head."
+      ]
+    },
+    {
+      "id": "TEST-006",
+      "severity": "P2",
+      "category": "workflow_permission_contract",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "The safe-repair workflow correctly requires issues: read to validate an owner-approved open issue, but the regression test prohibited the permission entirely. The test now permits read-only issue access and explicitly rejects issues: write.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Buddy Complaint API Tests",
+          "run_id": 51411486299,
+          "merge_commit_sha": "a526af8601bb4da217e534c45dbd49d47fec4542",
+          "failure": "Test expected issues permission to be absent even though workflow only needs read access for explicit issue validation.",
+          "repair_pr": 20142,
+          "verification": "Committed on PR #20142 before head 9de8bb07197ddc18c562174982c40ad1ffb693e3; exact commit SHA to be resolved from branch history.",
+          "verification_status": "pending"
+        }
+      ],
+      "affected_prs": [
+        20142
+      ],
+      "blockers": [
+        "Confirm issues: read only and no issue-write permission in exact-head workflow tests."
       ]
     }
   ],
