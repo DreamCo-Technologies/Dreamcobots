@@ -80,6 +80,26 @@ test("token-shaped values and credential-bearing URLs are rejected", () => {
   });
   assert.equal(opaqueToken.success, false);
 
+  const credentialLikeReferences = [
+    "ghp_" + "A".repeat(24),
+    "github_pat_" + "A".repeat(24),
+    "xoxb-" + "A".repeat(20),
+    "AIza" + "A".repeat(24),
+    "AKIA" + "A".repeat(16),
+  ];
+  for (const secretReference of credentialLikeReferences) {
+    const parsed = connectionPlanRequestSchema.safeParse({
+      platform: "custom-api",
+      name: "Client API",
+      officialUrl: "https://api.example.com",
+      authMethod: "api_key",
+      requestedScopes: [],
+      secretProvider: "managed_vault",
+      secretReference,
+    });
+    assert.equal(parsed.success, false, `credential-like reference must be rejected: ${secretReference.slice(0, 8)}`);
+  }
+
   const embedded = connectionPlanRequestSchema.safeParse({
     platform: "custom-api",
     name: "Client API",
@@ -141,6 +161,18 @@ test("token handoff accepts references only and blocks cross-app audiences", () 
     token: stripeFixtureToken,
   });
   assert.equal(rawToken.success, false);
+
+  const credentialReference = tokenTransferPlanRequestSchema.safeParse({
+    connectorId: "client-app",
+    tokenKind: "api_token",
+    source: { provider: "managed_vault", locator: "test-secret-ref-0001" },
+    destination: { provider: "os_keychain", locator: "CLIENT_API_TOKEN" },
+    sourceAudience: "https://app.example.com",
+    destinationAudience: "https://app.example.com",
+    reason: "Move the approved token into managed storage.",
+    explicitUserApproval: true,
+  });
+  assert.equal(credentialReference.success, false);
 
   const crossApp = tokenTransferPlanRequestSchema.safeParse({
     connectorId: "client-app",
