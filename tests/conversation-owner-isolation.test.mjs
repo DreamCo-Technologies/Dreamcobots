@@ -207,7 +207,7 @@ test("non-streaming chat provider work is bounded and cancelled on disconnect", 
   assert.ok(resolverStart >= 0 && estimateStart > resolverStart);
   const resolver = localChatAdapter.slice(resolverStart, estimateStart);
   assert.match(resolver, /timeoutMs: 90_000/);
-  assert.match(completionAdapter, /setTimeout\(\(\) => controller\.abort\(\), timeoutMs\)/);
+  assert.match(completionAdapter, /setTimeout\(\(\) => controller\.abort\(\), config\.timeoutMs\)/);
   assert.match(block, /Chat provider unavailable/);
   assert.match(block, /res\.off\("close", abortOnDisconnect\)/);
 });
@@ -226,7 +226,7 @@ test("SSE provider work is bounded and cancelled on client disconnect", () => {
   assert.ok(resolverStart >= 0 && estimateStart > resolverStart);
   const resolver = localChatAdapter.slice(resolverStart, estimateStart);
   assert.match(resolver, /timeoutMs: 90_000/);
-  assert.match(streamingAdapter, /setTimeout\(\(\) => controller\.abort\(\), timeoutMs\)/);
+  assert.match(streamingAdapter, /setTimeout\(\(\) => controller\.abort\(\), config\.timeoutMs\)/);
   assert.match(routes, /res\.off\("close", abortOnDisconnect\)/);
   assert.match(routes, /if \(clientDisconnected \|\| abortController\.signal\.aborted \|\| res\.destroyed\) return/);
   assert.match(routes, /const completion = await streamBuddyLocalChat\(/);
