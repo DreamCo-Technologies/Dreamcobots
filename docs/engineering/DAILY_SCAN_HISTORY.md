@@ -183,3 +183,12 @@ Latest observed #20142 head `9de8bb07197ddc18c562174982c40ad1ffb693e3`: 44 check
 - **Generated Markdown audit:** Documentation Catalog produced artifact `17934668289` for the exact prior #20142 head. It contains both generated audit JSON files with source tree SHA `2096f145025612425d4e7501d4f0439081f50acf`. The guarded review-branch refresh job in the workflow is enabled for this PR branch and will regenerate/commit the snapshots to the review branch; no manual/generated snapshot was fabricated.
 - **Remaining non-source failure:** PR audit comment synchronization could not read issue comments using the workflow token. The failure output suppressed the underlying HTTP detail; preserve fail-closed behavior and investigate token/API permissions or rate limiting rather than marking the audit passed.
 - **New exact-head check set:** 43 queued, 1 skipped and 1 external status failure at the initial post-repair snapshot. Required checks are not green.
+
+ 
+## 2026-12-26 — full open-PR inventory reconciliation
+
+- Dreamcobots: **107 open PRs**, 57 drafts and 50 non-drafts. **67** have not been updated since December 20.
+- 106 target `main`; one targets `feat/cap11-consent-vault-phase1-20261201`: PR #18975 (Voice Studio Phase 2), last updated December 3. Treat it as a stacked dependency until its base branch is reviewed; do not blindly retarget or close.
+- Frontier Trust: 5 open PRs (1 draft, 4 non-drafts), all targeting main.
+- Swift Platform: 1 open PR (#25), targeting main.
+- Triage rule: preserve drafts and historical work; group duplicates and dependencies; verify base SHA and exact-head CI before any disposition. Do not mass-close stale PRs.
