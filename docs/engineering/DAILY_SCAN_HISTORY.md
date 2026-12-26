@@ -64,3 +64,7 @@ At the last check inventory, the following focused PRs had been created as draft
 - #20132 `0796652f906bfe9a828f66df5e7790d2f3ebb67b`: 41 workflow runs; 3 pending, 38 queued.
 
 No exact-head check set is green yet. Historical `action_required` conclusions on superseded #20125 head `dbfe2276261ae6b54274fc6fea113cd74eca2c6d` are not current-head evidence.
+
+
+| `51410336104` | Repository Test Matrix / RLS provisioning | PR #20138, pre-repair head `f571b28cf102c28a1a7ca04554e7dbee85dd5afe` | PostgreSQL rejected the `buddy_app` role-provisioning block: `DO $$` was closed with `$;`, producing an unterminated dollar-quoted string. | Corrected both DO-block delimiters in PR #20138 commit `82f73b1c80db5acb30be8211effb0e64e5ba47e6`; exact-head RLS tests pending. |
+| `51683833045` | RLS role provisioning | Related RLS review branch | Same malformed DO-block delimiter prevented creation of the non-superuser test role. | Corrected in PR #20137 commit `ad0c3bb2f3c992948a823d219b93775b5bceff6b`; exact-head owner-isolation tests pending. |
