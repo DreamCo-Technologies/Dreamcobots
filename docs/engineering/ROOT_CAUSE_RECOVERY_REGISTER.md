@@ -616,3 +616,27 @@ Repository Test Matrix run `51411486322` on #20142 head `c68316017cd1374a18691ec
 ### Complaint-intake Python test-runner correction — 2026-12-26
 
 Buddy Complaint API Tests run `tests/test_buddy_portfolio_repair_intake.py` through `python -m unittest`, but the module imported `pytest` and defined bare pytest functions. Run `51411486299`, job `158856525823`, failed with `ModuleNotFoundError: No module named pytest`; unittest would also not discover the bare functions. The suite is now a `unittest.TestCase` with equivalent source-URL validation, duplicate-ID rejection, no-self-authorization, sandbox-only and no-training assertions. No new dependency was added. The repair is on #20125 and #20142 and propagated to the affected review branches. Exact-head Buddy Complaint API checks remain pending.
+
+
+## 2026-12-26 PR #20142 CI triage and follow-up repairs
+
+The observed PR #20142 run set was triggered against merge commit `a526af8601bb4da217e534c45dbd49d47fec4542` (head `c68316017cd1374a18691ec8f7c6d9387755c9a7`). It produced 14 failed workflow runs. These failures were grouped by root cause; expected RLS denial logs were not misclassified as a test failure.
+
+| Root cause | Exact run / job | Repair on PR #20142 | State |
+|---|---|---|---|
+| Unsupported `cache: false` passed to setup-python | Run `51411486029`, job `158856523453`: “Caching for 'false' is not supported.” | Removed the unsupported input in commit `117b461b767c20cb45d148b44a677bd8fc430d28`. | Pending exact-head Gmail checks. |
+| Owner-isolation regression expected obsolete provider error text | Runs `51411486180` and `51411486322`; job `158867333679` failed the obsolete text assertion. | Updated route contract and added explicit bounded timeout coverage in commit `b421480525c1c900bc6c84b5f504f7b633e7345e`. | Pending exact-head Actions Health and Repository Test Matrix. |
+| Complaint repair test rejected required read-only issue validation | Run `51411486299`, job `158856525823`. | Test now requires `issues: read` and rejects `issues: write`; repair committed on #20142. | Pending exact-head complaint API tests. |
+| Reverse-engineering test file had an unterminated string literal | Run `51411486529`, job `158856526929`: pytest collection failed at `tests/test_reverse_engineer.py:56`. | Replaced malformed module with the reviewed formatted regression suite in commit `25539ba3c30f2b49ab4032af5c055482569ad699`; parser type tests added in `5af25558cf1716cde480e188cfb7ffa76bab64fe`. | Pending exact-head PR Quality and reverse-engineering tests. |
+| Ruff rejected invalid-type exceptions | Run `51411486164`, job `158856524675`: six TRY004 findings in `reverse_engineer/parsers/api.py`. | Use TypeError for invalid container types; commit `05f0370cd874fb935d43dc8675ffbe3d2d555387`. | Pending exact-head Ruff. |
+| Safe formatter found a non-executable shebang and import ordering issues | Run `51411486141`, jobs `158856527813` and `158856529168`. | Remove the invalid shebang from Python-invoked script; sort import blocks in commits `62d7efae7e893a66c62ca0523d010a2d0b27d37b`, `02eab8b41cc46833ff87d6331431561765048a0e`, and `85340f2a12b4d2bf1c388bdac49b13bec09d9dc3`. | Pending exact-head formatter checks. |
+| Markdown audit refresh refused to retain history for a removed tracked file | Run `51411486504`, job `158856528977`: `.github/PULL_REQUEST_TEMPLATE.md` was no longer tracked. | Archive prior audit records for removed paths instead of discarding them; commits `7f203a61e6d883572c0d7bec54fd992e2adb2be0` and regression tests `17de1190e176cc7b5fd27989aa27c6b3a83f7399`. | Pending exact-head generated-artifact checks. |
+| Local model lab provider matrix disagreed with canonical router | Runs `51411486101` and `51411486056`. | Copied router-aligned `adapter_implemented` state while retaining `credentials_unverified` in commit `9de8bb07197ddc18c562174982c40ad1ffb693e3`. | Pending generator/runtime verification. |
+| Current-tree secret scan still found credential-shaped content | Run `51411486350`, artifact `17700934014`: 54 findings across 20 paths (50 generic API-key, 2 GitHub PAT, 1 AWS token, 1 private-key). | Added exact 64-hex digest allowlist scoped to six named evidence paths; rewrote scanner-sensitive test fixtures and corrected Google division-key metadata. Commits recorded in `config/engineering-recovery-findings.json`. | Still release-blocking; remaining findings require individual manual review and full-history scan. |
+| Certification receipts were absent | Run `51411486504`, job `158856527912`. Missing `maximum_sandbox`, `runtime_smoke`, `sandbox_runtime`, `speed_accuracy`, and `verification`. | No fabricated receipts or lowered gates. | Blocked until real controlled evidence exists. |
+
+The RLS integration job emitted expected policy-denial logs for spoofed cross-owner writes. Its only failing test in this run was the obsolete provider error-text assertion; do not weaken owner-isolation policies.
+
+### Latest PR #20142 verification snapshot
+
+At head `9de8bb07197ddc18c562174982c40ad1ffb693e3`, GitHub reported 44 workflow runs: 23 pending and 21 queued. No completed exact-head check set was available. All new repairs remain `REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI`; no merge is authorized by this evidence.
