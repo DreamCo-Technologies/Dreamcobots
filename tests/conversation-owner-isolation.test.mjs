@@ -217,8 +217,15 @@ test("SSE provider work is bounded and cancelled on client disconnect", () => {
   assert.match(routes, /res\.on\("close", abortOnDisconnect\)/);
   assert.match(routes, /abortController\.abort\(\)/);
   assert.match(routes, /signal: abortController\.signal/);
-  assert.match(localChatAdapter, /timeoutMs: 90_000/);
-  assert.match(localChatAdapter, /setTimeout\(\(\) => controller\.abort\(\), config\.timeoutMs\)/);
+  const streamingStart = localChatAdapter.indexOf("export async function streamBuddyLocalChat(");
+  assert.ok(streamingStart >= 0);
+  const streamingAdapter = localChatAdapter.slice(streamingStart);
+  const resolverStart = localChatAdapter.indexOf("export function resolveBuddyLocalModel(");
+  const estimateStart = localChatAdapter.indexOf("export function estimateBuddyLocalInputTokens(", resolverStart);
+  assert.ok(resolverStart >= 0 && estimateStart > resolverStart);
+  const resolver = localChatAdapter.slice(resolverStart, estimateStart);
+  assert.match(resolver, /timeoutMs: 90_000/);
+  assert.match(streamingAdapter, /setTimeout\(\(\) => controller\.abort\(\), timeoutMs\)/);
   assert.match(routes, /res\.off\("close", abortOnDisconnect\)/);
   assert.match(routes, /if \(clientDisconnected \|\| abortController\.signal\.aborted \|\| res\.destroyed\) return/);
   assert.match(routes, /"local_model_stream_failed"/);
