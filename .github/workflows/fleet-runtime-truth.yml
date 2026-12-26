@@ -57,6 +57,8 @@ on:
       - "tools/audit_pages_features.py"
       - "tools/refresh_repository_evidence.py"
       - "tools/build_pages_connection_index.py"
+      - "tools/build_engineering_scan_catalog.py"
+      - "config/engineering-scan-catalog.json"
       - "tools/sync_freecodecamp_learning_inventory.py"
       - "tools/run_bot_fleet_e2e.ts"
       - "tools/generate_command_center_data.py"
@@ -144,6 +146,8 @@ jobs:
           python3 tools/refresh_buddy_technology_radar.py --project
           python3 tools/refresh_buddy_technology_radar.py --check
           python3 -m unittest tests.test_buddy_technology_radar
+      - name: Generate machine-readable engineering scan catalog for Buddy Control
+        run: python3 tools/build_engineering_scan_catalog.py
       - name: Pages size budget (advisory while GitHub Pages deployment is deferred)
         continue-on-error: true
         run: python3 tools/check_deployment_cost_policy.py
@@ -213,6 +217,7 @@ jobs:
           python3 tools/generate_command_center_data.py
           python3 tools/refresh_repository_evidence.py
           python3 tools/build_pages_connection_index.py
+          python3 tools/build_engineering_scan_catalog.py
       - name: Refresh generated evidence in isolated full-audit checkout
         run: |
           python3 tools/generate_bot_manifests.py
@@ -229,6 +234,7 @@ jobs:
           python3 tools/build_actions_prospectus.py
           python3 tools/refresh_repository_evidence.py
           python3 tools/build_pages_connection_index.py
+          python3 tools/build_engineering_scan_catalog.py
       - name: Full audit (compile, import, typecheck, folder tests, links)
         run: python3 tools/fleet_runtime_audit.py --check-regressions --summary-json tmp/fleet-summary.json
       - name: Rebuild generated catalogs after full-audit status is written
@@ -246,6 +252,7 @@ jobs:
           python3 tools/audit_actions_health.py
           python3 tools/refresh_repository_evidence.py
           python3 tools/build_pages_connection_index.py
+          python3 tools/build_engineering_scan_catalog.py
           python3 tools/build_actions_prospectus.py
           python3 tools/build_file_prospectus.py
           python3 -m pytest -q -p no:cacheprovider tests/test_run_prospectus.py tests/test_file_prospectus.py tests/test_buddy_learning_os_connections.py
