@@ -2050,6 +2050,31 @@
       "blockers": [
         "Owner approval is required before changing branch-protection settings. Do not treat the current branch as protected."
       ]
+    },
+    {
+      "id": "SWIFT-001",
+      "severity": "P2",
+      "category": "swift_build_inspection",
+      "status": "PR_OPEN_PENDING_CHECKS",
+      "summary": "The Swift Makefile SIL inspection command used $(cat ...) in a recipe, so GNU make treated it as a make-variable reference and expanded the source-file list to empty. The recipe now escapes the shell substitution as $$(cat ...), preserving the discovered Swift source list.",
+      "evidence": [
+        {
+          "source": "GitHub Actions workflow job log",
+          "repository": "DreamCo-Technologies/dreamco-swift-platform",
+          "pr": 25,
+          "run_id": 51686236690,
+          "job_id": 160777095544,
+          "failed_command": "swiftc -emit-sil -module-name DreamCoSwiftPlatform -o .build/re/module.sil",
+          "failure": "error: no input files",
+          "repair_commit": "5ca87c5e8710894a5cd0cea1cfd3b2b3d0978d26",
+          "current_head": "5ca87c5e8710894a5cd0cea1cfd3b2b3d0978d26",
+          "observed_at": "2026-12-26T20:36:47Z"
+        }
+      ],
+      "affected_prs": [],
+      "blockers": [
+        "Require the Swift build, lint, test, and inspection workflow to pass on exact head 5ca87c5e8710894a5cd0cea1cfd3b2b3d0978d26."
+      ]
     }
   ],
   "updated_at": "2026-12-26"
