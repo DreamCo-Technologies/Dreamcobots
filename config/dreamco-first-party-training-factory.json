@@ -70,11 +70,12 @@
     "contributor_rights_verification",
     "internal_owner_approval_id",
     "rights_evidence_reference",
-    "exact_45038208_measured_parameter_count",
     "independent_full_weight_training_per_model",
     "domain_owned_dataset_and_holdout",
     "masterbot_owned_dataset_and_holdout",
-    "120_model_runtime_migration_passed"
+    "120_model_runtime_migration_passed",
+    "exact_54342144_masterbot_measured_parameter_count",
+    "exact_45038208_domain_model_measured_parameter_count"
   ],
   "training_methods": [
     "retrieval_and_tool_use_first",
@@ -153,5 +154,13 @@
   "domain_model_registry": "config/domain-55-training-registry.json",
   "masterbot_registry": "config/masterbot-65-registry.json",
   "model_fleet_registry": "config/model-fleet-120-registry.json",
-  "architecture_runtime_status": "MIGRATION_REQUIRED_TRAINING_BLOCKED"
+  "architecture_runtime_status": "OWNER_APPROVED_MASTERBOT_ARCHITECTURE_TRAINING_BLOCKED_DOMAIN_ARCHITECTURE_SEPARATE",
+  "parameters_per_model_scope": "domain_models_only_legacy_compatibility",
+  "parameters_per_model_by_family": {
+    "masterbot": 54342144,
+    "domain_model": 45038208
+  },
+  "masterbot_architecture_source": "config/model-architecture-decision.json",
+  "masterbot_architecture_decision_id": "APR-021",
+  "domain_architecture_status": "SEPARATE_SPECIFICATION_OWNER_APPROVAL_REQUIRED"
 }
