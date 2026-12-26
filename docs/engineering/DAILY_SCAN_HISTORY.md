@@ -145,3 +145,15 @@ Latest observed #20142 head `9de8bb07197ddc18c562174982c40ad1ffb693e3`: 44 check
 - **Repair:** commit `5ca87c5e8710894a5cd0cea1cfd3b2b3d0978d26` changes the recipe to `$$(cat .build/re/source-files.txt)`, so the shell performs the command substitution after make expansion. The existing non-empty source-list guard remains in place.
 - **Current exact head:** `5ca87c5e8710894a5cd0cea1cfd3b2b3d0978d26`; the Swift check set has 3 queued checks. No verification pass is claimed yet.
 - **Status:** repair committed; exact-head validation pending. No merge or deployment performed.
+
+ 
+## 2026-12-26 — scan-catalog fixture and Ruff import repair
+
+- **PR:** #20146, `fix/engineering-scan-catalog-newline-fixture-20261222`
+- **Prior head:** `e1445b9a95482848a6a66aee88581ae9ab683dd3`
+- **Failure:** DreamCo Safe Formatter rejected `tests/test_repository_test_matrix_rls.py` with Ruff `I001`: `pathlib.Path` preceded `unittest`.
+- **Repair committed:** `c0373858a80dab85e179000ca2ce53e356fbb087` sorts standard-library imports. No behavior changed.
+- **Current head:** `c0373858a80dab85e179000ca2ce53e356fbb087`. GitHub shows 24 checks queued, 3 skipped, and one failed external Workers Builds check; no workflow runs are currently listed for the head. Exact-head validation remains pending.
+- **Additional exact failure evidence:** main's `tests/test_reverse_engineer.py` blob `cda8ae3a4a8e37d3901f5043ad9ac40ef36672fe` has a physical newline inside a quoted string at line 56, causing collection/Code Trust failure. PR #20138 head `ebf8e41a2639556fcde00d142ae3926994c862b8` contains the corrected escaped-newline fixture.
+- **Parser lint:** PR #20138's `reverse_engineer/parsers/api.py` blob `154d30f8e0fb031685d9275ea7a5626b6954cfbb` uses TypeError for wrong container types; duplicate-key and malformed-document ValueErrors remain.
+- **Dependency ordering:** PR #20142's SQL migration is required for tests querying `bot_profiles` and `alert_rules`; do not classify the missing-table errors as a schema design defect until migration integration is verified.
