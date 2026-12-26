@@ -38,5 +38,5 @@
 | Gitleaks public metadata exceptions not path-scoped | #20125 run `51993513108` | #20125 current head `0db57f747411be066483b64134c4ebdeee7a564f`; #20134 current head `b6bd4256c2387afc410fc8f152fef0c80ffe3e2b` | Exact allowlists and policy tests committed; current-tree and history scans pending. |
 | Idempotency fixture below minimum length | #20134 run `51993516790` | #20134 current head `b6bd4256c2387afc410fc8f152fef0c80ffe3e2b` | Test corrected; migration contract pending. |
 | Reverse-engineering test syntax error | #20768 runs `51994439251`, `51994439202`, `51994439260` | Corrected file present on #20125 current head `0db57f747411be066483b64134c4ebdeee7a564f` | Shared fix; #20768 rebase and exact-head checks pending. |
-| Public scan catalog link target missing | #20132 Pages link check | #20132 current head `82d281a861df992ccf0538648364979f5497e920` | Generated public JSON added; link check pending. |
+| Public scan catalog link target missing | #20132 Pages link check | #20132 current head `0796652f906bfe9a828f66df5e7790d2f3ebb67b` | Generated public JSON added; link check pending. |
 | Production readiness unavailable | #20125 full folder audit run `51992984143` | No code bypass authorized | Still blocked: `/api/ready=503` due missing Stripe readiness configuration. |
