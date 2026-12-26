@@ -562,7 +562,7 @@ Source of truth remains GitHub run IDs and exact commit heads. Gmail is read-onl
 | Idempotency test used a key shorter than the production minimum | Division Lifecycle Migration Contract run `51993516790`: `idempotency_key_invalid` from fixture `idem-1`. | PR #20134: use a valid generated fixture value and add an explicit short-key rejection regression. | Pending exact-head migration-contract checks. |
 | Gitleaks test incorrectly prohibited every path-scoped allowlist | Release Supply Chain Evidence run `51993517102`: test rejected legitimate path-scoped metadata exceptions. | PR #20134: assert one exact global redaction marker and require every other exception to be secret-targeted, anchored and path-scoped. | Pending exact-head supply-chain checks. |
 | Python syntax error in reverse-engineering test file caused three downstream failures | PR #20768 runs `51994439251` (Code Trust), `51994439202` (PR Quality), and `51994439260` (Five-Minute Repository Health Audit). | Corrected `tests/test_reverse_engineer.py` is present on the PR #20125 integration branch. | Update/rebase #20768 after #20125 is verified; do not duplicate the fix. |
-| Public engineering scan catalog link targeted a file absent from the recovery branch | PR #20132 internal Pages link check identified `website/buddy-control.html` → `data/engineering-scan-catalog.json`. | PR #20132 commit `82d281a861df992ccf0538648364979f5497e920` adds `website/data/engineering-scan-catalog.json`, byte-identical to the canonical config. | Pending exact-head link check. |
+| Public engineering scan catalog link targeted a file absent from the recovery branch | PR #20132 internal Pages link check identified `website/buddy-control.html` → `data/engineering-scan-catalog.json`. | PR #20132 commit `0796652f906bfe9a828f66df5e7790d2f3ebb67b` adds `website/data/engineering-scan-catalog.json`, byte-identical to the canonical config. | Pending exact-head link check. |
 
 ### Non-bypassable blockers and evidence boundaries
 
@@ -578,6 +578,6 @@ Source of truth remains GitHub run IDs and exact commit heads. Gmail is read-onl
 |---|---|---:|---|
 | #20125 | `0db57f747411be066483b64134c4ebdeee7a564f` | 56 | 47 pending, 9 queued; no exact-head green result yet |
 | #20134 | `b6bd4256c2387afc410fc8f152fef0c80ffe3e2b` | 67 | 14 pending, 49 queued, 4 cancelled; still requires shared-base integration |
-| #20132 | `82d281a861df992ccf0538648364979f5497e920` | 41 | 3 pending, 38 queued; no exact-head green result yet |
+| #20132 | `0796652f906bfe9a828f66df5e7790d2f3ebb67b` | 41 | 3 pending, 38 queued; no exact-head green result yet |
 
 Older `action_required` runs on #20125 head `dbfe2276261ae6b54274fc6fea113cd74eca2c6d` are superseded by the newer head. The latest heads have queued/pending checks rather than action-required conclusions. No PR has been merged, no main-branch write has been made, and no production deployment or dispatch has occurred.
