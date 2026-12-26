@@ -442,7 +442,7 @@ jobs:
       - name: Verify generated contracts and regression tests
         run: |
           python3 tools/refresh_markdown_requirements_audit.py --check
-          python3 -m unittest tests.test_engineering_scan_catalog
+          python3 -m unittest discover -s tests -p 'test_engineering_scan_catalog.py'
           npm run buddy:fleet
           npm run buddy:fleet:e2e
           npm run buddy:calculators
