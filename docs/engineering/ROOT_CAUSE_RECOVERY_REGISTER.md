@@ -696,3 +696,16 @@ The same scan confirms the current main test module `tests/test_reverse_engineer
 PR #20138 is now at `405cb659b572f9d44c66dc17f9cb9a19101c6162`. Its branch incorporates the exact scan-catalog fixture fix and RLS import/role-contract fixes previously present in #20146. It already contains the richer reverse-engineering parser tests, explicit least-privilege RLS app URL, dependency installation, and related portfolio/conversation test corrections. PR #20146 is an overlapping superseded candidate; keep it draft/open until #20138 passes and final diff reconciliation confirms no unique change was lost.
 
 Full open-PR inventory: Dreamcobots 107, Frontier Trust 5, Swift Platform 1. Frontier Trust #15/#14/#13 workflow runs are `action_required` and produced no jobs, so they are not code failures or passes. Swift #25 has 2 successful checks and 1 queued; full verification remains pending.
+
+ 
+## 2026-12-26 — migration PR CI repair batch
+
+PR #20142 advanced from `974c114133befe799379dc1b4e5f98e1f076db10` to `fcf6b1e40df79d004972601e4aa36d1784c11a84` with three focused root-cause repairs:
+
+1. Replaced the Gitleaks test's brittle `len(allowlists) == 2` assertion with validation that all additional exceptions are exact, secret-targeted and path-scoped.
+2. Updated the locked `es-toolkit` package from vulnerable 1.50.0 to patched 1.54.0, retaining the rest of the lockfile.
+3. Consolidated the verified reverse-engineering parser, content-aware intake router, redaction policy, regression tests and dependency installation in PR Quality Gate.
+
+The prior Documentation Catalog run produced exact generated Markdown audit artifacts (ID `17934668289`, source tree SHA `2096f145025612425d4e7501d4f0439081f50acf`). The PR's guarded review-branch refresh job is set to regenerate and commit those outputs to the review branch only.
+
+PR audit comment synchronization failed when the workflow token attempted to list issue comments. The failure output did not expose the HTTP reason; keep this fail-closed and investigate permissions/rate limits. The new exact-head checks are pending; no pass is claimed.
