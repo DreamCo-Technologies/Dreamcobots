@@ -67,6 +67,12 @@ class GitHubApiRetryTests(unittest.TestCase):
         self.assertNotIn(token, str(raised.exception))
         self.assertIn("[REDACTED]", str(raised.exception))
 
+    def test_pr_audit_workflow_uses_shared_retry_helper(self):
+        workflow = PR_AUDIT_WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("from scripts.github_api_retry import gh", workflow)
+        self.assertIn("--paginate", workflow)
+        self.assertNotIn("check=True, capture_output=True", workflow)
+
     def test_rejects_empty_retry_budget(self):
         with self.assertRaisesRegex(ValueError, "at least one"):
             gh(["api", "repos/example/repo"], max_attempts=0)
