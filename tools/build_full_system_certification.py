@@ -128,6 +128,62 @@ def work_platform_benchmarks_ready(document):
     )
 
 
+
+GIT_SHA = re.compile(r"^[0-9a-f]{40}$")
+SHA256 = re.compile(r"^[0-9a-f]{64}$")
+
+
+def supply_chain_sbom_valid(document, checkout_sha, pr_head_sha):
+    validation = document.get("validation") if isinstance(document, dict) else None
+    return (
+        isinstance(document, dict)
+        and document.get("schema") == "dreamco.ops_supply_chain_sbom_receipt.v1"
+        and GIT_SHA.fullmatch(str(checkout_sha)) is not None
+        and GIT_SHA.fullmatch(str(pr_head_sha)) is not None
+        and document.get("tested_commit_sha") == checkout_sha
+        and document.get("pr_head_sha") == pr_head_sha
+        and isinstance(document.get("syft_version"), str)
+        and bool(document.get("syft_version", "").strip())
+        and SHA256.fullmatch(str(document.get("sbom_sha256", ""))) is not None
+        and isinstance(validation, dict)
+        and validation.get("status") == "passed"
+        and validation.get("format") == "CycloneDX"
+        and type(validation.get("component_count")) is int
+        and validation.get("component_count", 0) > 0
+        and validation.get("tested_commit_sha") == checkout_sha
+    )
+
+
+def grype_scan_valid(document, sbom_document, checkout_sha, pr_head_sha):
+    if not isinstance(document, dict) or not supply_chain_sbom_valid(
+        sbom_document, checkout_sha, pr_head_sha
+    ):
+        return False
+    severities = document.get("severity_counts")
+    if not isinstance(severities, dict):
+        return False
+    if any(type(count) is not int or count < 0 for count in severities.values()):
+        return False
+    match_count = document.get("match_count")
+    return (
+        document.get("schema") == "dreamco.ops_supply_chain_grype_receipt.v1"
+        and document.get("tested_commit_sha") == checkout_sha
+        and document.get("pr_head_sha") == pr_head_sha
+        and document.get("sbom_sha256") == sbom_document.get("sbom_sha256")
+        and isinstance(document.get("grype_version"), str)
+        and bool(document.get("grype_version", "").strip())
+        and document.get("scan_threshold") == "high"
+        and document.get("grype_exit_code") == 0
+        and document.get("result") == "passed"
+        and type(match_count) is int
+        and match_count >= 0
+        and sum(severities.values()) == match_count
+        and severities.get("HIGH", 0) == 0
+        and severities.get("CRITICAL", 0) == 0
+        and SHA256.fullmatch(str(document.get("grype_report_sha256", ""))) is not None
+    )
+
+
 def main()->int:
     program=json.loads(PROGRAM.read_text()); docs={n:load(p) for n,p in SOURCES.items()}; blockers=[f'missing evidence:{n}' for n,p in SOURCES.items() if not p.exists()]
     checkout_sha=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
