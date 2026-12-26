@@ -741,3 +741,10 @@ Current #20142 head: `e4acf2b45d2dbf16405afee94daad9a3c6a27b07`. Mirror matches 
 The prior PR #20768 run had two failing tests in `tests/conversation-owner-isolation.test.mjs`: non-streaming and SSE timeout assertions. The PostgreSQL subtest `PostgreSQL RLS isolates Buddy conversations and messages for non-bypass OAuth owners` passed. Database log entries showing the non-bypass-role guard and row-level-security denials are expected negative probes and must remain fail-closed; they are not the failure cause.
 
 PR #20142 now asserts the 90-second timeout at the adapter timer/config boundary, while retaining route-level abort-signal assertions. Do not weaken RLS enforcement to address these test failures.
+
+ 
+## PR #20768 — Dependabot auto-merge safety
+
+The original workflow used `GITHUB_TOKEN` to query `/branches/main/protection`, which requires repository administration-read access; it also did not constrain the PR to the same repository and `main` base or pin the current head to the event SHA.
+
+The updated workflow is disabled unless repository variable `DREAMCO_DEPENDABOT_AUTOMERGE_ENABLED=true`; requires a same-repository Dependabot PR targeting main; uses a separate `DREAMCO_REPO_ADMIN_TOKEN` with `administration:read` only for protection inspection; compares current `headRefOid` with the event SHA; and still requires strict checks and at least one approval. It only enables auto-merge for patch updates or security-labeled minor updates. Added four static contract tests and a focused test mapping. No variable, secret, or branch setting was changed. Exact-head CI pending.
