@@ -16,11 +16,16 @@
       45038208,
       45038208
     ],
-    "selection_rule": "All 65 MasterBot and 55 domain models must instantiate exactly 45,038,208 trainable parameters. Each model requires separate rights-cleared data, a division-owned tokenizer, optimizer state, checkpoint, private holdout and run evidence."
+    "selection_rule": "This policy's 45,038,208 parameter target and 512-token tokenizer apply only to the 55 separately registered domain models. The 65 MasterBots use APR-021's owner-approved 54,342,144-parameter, 32,000-token architecture. Never apply the domain policy to MasterBots.",
+    "scope": "55_domain_models_only",
+    "parameter_targets_by_family": {
+      "masterbot": 54342144,
+      "domain_model": 45038208
+    }
   },
   "tokenizer": {
     "default_mode": "division_owned_native_byte_fallback",
-    "reference_rule": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
+    "reference_rule": "Each domain model owns its own tokenizer; the 55 domain models retain this separately registered 512-token recipe candidate. The 65 MasterBots use the APR-021 32,000-token tokenizer specification. No tokenizer is shared across model identities.",
     "division_specific_override": "Not applicable to the initial 120-model release: each division owns its tokenizer. Any later tokenizer change requires a versioned migration, compatibility tests, and independent holdout review.",
     "required_evidence": [
       "tokenizer_implementation",
@@ -31,13 +36,14 @@
     ],
     "vocab_size": 512,
     "fit_split": "train",
-    "shared_across_divisions": false
+    "shared_across_divisions": false,
+    "scope": "55_domain_models_only"
   },
   "training": {
-    "strategy": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+    "strategy": "Full-weight from-scratch training is required for all 120 independent targets. The 65 MasterBots use APR-021 at 54,342,144 parameters; the 55 domain models retain their separate 45,038,208 parameter target and require their own architecture approval. No training executes without rights-cleared data, private holdouts, compute authorization, and signed per-model tickets.",
     "distillation": "Use teacher-generated targets only when teacher license, output-use terms, data classification, provenance, and human review permit it; retain teacher ID/revision and teacher-evaluation evidence",
     "checkpoint_key_template": "divisions/{division_id:03d}/models/{model_id}/v{version}/checkpoints/{run_id}/",
-    "weight_ownership": "Each division owns a separately trained full-weight 45M checkpoint, optimizer state where retained, training config, dataset lineage, tokenizer, and model card. A common approved initialization may seed independent runs, but all 45M parameters must be trainable and each lane must produce its own weights; a shared frozen backbone plus adapters never qualifies.",
+    "weight_ownership": "Each of the 65 MasterBots owns a separately initialized 54,342,144-parameter checkpoint; each of the 55 domain models owns a separately initialized checkpoint under its separately approved domain architecture and 45,038,208 target. Shared trainable weights and adapter-only substitutes do not qualify.",
     "required_lineage": [
       "masterbot_id",
       "model_id",
@@ -73,7 +79,18 @@
       "status": "supplemental_research_only",
       "qualifies_as_independent_45m_model": false
     },
-    "status": "BLOCKED_UNTIL_PER_MODEL_RIGHTS_CLEARED_DATA_AND_SIGNED_RUN_TICKET"
+    "status": "BLOCKED_UNTIL_PER_MODEL_RIGHTS_CLEARED_DATA_AND_SIGNED_RUN_TICKET",
+    "qualifying_parameter_count_scope": "domain_models_only",
+    "qualifying_parameter_counts_by_family": {
+      "masterbot": 54342144,
+      "domain_model": 45038208
+    },
+    "expected_parameter_count_scope": "domain_models_only",
+    "masterbot_architecture_source": "config/model-architecture-decision.json",
+    "masterbot_architecture_decision_id": "APR-021",
+    "masterbot_architecture_target": 54342144,
+    "domain_architecture_approval_required": true,
+    "training_execution_allowed": false
   },
   "teacher_policy": {
     "coordinator": "Buddy Bootcamp curriculum and teacher orchestration",
