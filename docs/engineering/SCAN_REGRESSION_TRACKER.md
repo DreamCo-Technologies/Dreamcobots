@@ -49,3 +49,6 @@
 
 
 | Shared RLS role-provisioning delimiter | #20146 run `51409637709`, jobs `158850137196` and `158850137600` | #20146 `1358c8fc19c9d16456d716236526c74aacf8c14d` | Both role-provisioning blocks corrected; exact-head non-superuser and owner-isolation tests pending. |
+
+
+| Stale SSE cancellation assertion | #20142 run `51411486322`, job `158856532447` | #20132/#20137/#20138/#20139/#20142/#20143/#20145/#20146 review branches | Replaced obsolete error-text assertion with bounded adapter timeout, abort-on-disconnect, and actual `local_model_stream_failed` checks; exact-head reruns pending. |
