@@ -1121,6 +1121,15 @@
         "tests/test_dreamco_safe_formatter_workflow.py"
       ],
       "reason": "Formatter pushes must trigger a separate exact-head formatting verification run."
+    },
+    {
+      "sources": [
+        "server/token-transfer.ts"
+      ],
+      "tests": [
+        "tests/connection-policy.test.ts"
+      ],
+      "reason": "Token-transfer reference validation, same-audience restrictions, one-time execution, and raw-token non-disclosure contracts."
     }
   ],
   "evidence_rules": {
