@@ -192,3 +192,11 @@ Latest observed #20142 head `9de8bb07197ddc18c562174982c40ad1ffb693e3`: 44 check
 - Frontier Trust: 5 open PRs (1 draft, 4 non-drafts), all targeting main.
 - Swift Platform: 1 open PR (#25), targeting main.
 - Triage rule: preserve drafts and historical work; group duplicates and dependencies; verify base SHA and exact-head CI before any disposition. Do not mass-close stale PRs.
+
+ 
+## 2026-12-26 — PR #20142 follow-up test repairs
+
+- **PR #20142 new exact head:** `7db90e234fc1c897e7ee4c9f1158b149b933fd0a`.
+- Fixed two stale local-chat timeout assertions in `tests/conversation-owner-isolation.test.mjs`: they expected `timeoutMs` while the adapter correctly uses `config.timeoutMs`. Commit `67a98417ead6698a312c51c28f455f9b8380b3e7`.
+- Fixed scan fixture Ruff/import formatting in `tests/test_engineering_scan_catalog.py`: standard-library order, separation from repository imports, and a named source fixture. Commit `7db90e234fc1c897e7ee4c9f1158b149b933fd0a`.
+- New exact-head check snapshot: 42 queued, 1 skipped, 1 external status failure. No required checks are green yet.
