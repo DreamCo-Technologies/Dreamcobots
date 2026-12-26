@@ -1738,6 +1738,48 @@
         "Rerun Repository Test Matrix on every affected exact PR head.",
         "Keep owner isolation, bounded provider work, and abort-on-disconnect assertions intact."
       ]
+    },
+    {
+      "id": "TEST-005",
+      "severity": "P1",
+      "category": "python_test_runner_mismatch",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Buddy Complaint API Tests runs the portfolio repair intake module with unittest, but the module imported pytest and exposed plain pytest functions. This caused ModuleNotFoundError in CI and meant unittest could not discover the test functions. The module is now a unittest.TestCase suite with equivalent validation and approval-boundary assertions; no new dependency was added.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Buddy Complaint API Tests",
+          "run_id": 51411486299,
+          "head_sha": "c68316017cd1374a18691ec8f7c6d9387755c9a7",
+          "job_id": 158856525823,
+          "failure": "ModuleNotFoundError: No module named pytest while unittest imported tests/test_buddy_portfolio_repair_intake.py.",
+          "repair_pr": 20125,
+          "repair_commit": "b5530647574e6f34225b5a09fe5afffc4ff3fc74",
+          "repair_head_sha": "b5530647574e6f34225b5a09fe5afffc4ff3fc74",
+          "additional_repair_pr": 20142,
+          "additional_repair_commit": "66d18d8e030db031e254ea0c9da63679292cbe02",
+          "verification": "Exact-head Buddy Complaint API Tests pending across affected review branches."
+        }
+      ],
+      "affected_prs": [
+        20125,
+        20132,
+        20134,
+        20137,
+        20138,
+        20139,
+        20140,
+        20141,
+        20142,
+        20143,
+        20144,
+        20145,
+        20146,
+        20114,
+        20128
+      ],
+      "blockers": [
+        "Buddy Complaint API Tests must pass on the exact final heads; preserve sandbox-only and explicit-approval requirements."
+      ]
     }
   ],
   "updated_at": "2026-12-26"
