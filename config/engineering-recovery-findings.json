@@ -308,6 +308,20 @@
           "repair_commit": "1358c8fc19c9d16456d716236526c74aacf8c14d",
           "repair_head_sha": "1358c8fc19c9d16456d716236526c74aacf8c14d",
           "verification": "Exact-head RLS and owner-isolation checks pending."
+        },
+        {
+          "source": "PR overlap reconciliation and RLS workflow contract",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "consolidation_pr": 20138,
+          "head": "405cb659b572f9d44c66dc17f9cb9a19101c6162",
+          "workflow_blob_sha": "19a0a60abd60d3e4aa94d29e12e861bd9647c5fa",
+          "test_blob_sha": "d755a35731ba1a218ceaa7997b29cf56db97a2cb",
+          "changes": [
+            "Explicitly set DATABASE_URL to BUDDY_RLS_TEST_DATABASE_URL for the governed-local-tests RLS command.",
+            "ALTER ROLE buddy_app resets LOGIN and NOSUPERUSER/NOBYPASSRLS flags even when the role pre-exists.",
+            "Contract test now asserts the ALTER ROLE statement."
+          ],
+          "validation": "Exact-head workflow checks pending"
         }
       ],
       "affected_prs": [
@@ -1482,6 +1496,21 @@
           "repair": "Sorted imports to unittest then pathlib.Path.",
           "validation": "Exact-head CI restarted; 24 checks queued, 3 skipped, one external Workers Builds failure; workflow run listing currently empty.",
           "observed_at": "2026-12-26T20:43:00Z"
+        },
+        {
+          "source": "PR overlap reconciliation",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "consolidation_pr": 20138,
+          "consolidation_head": "405cb659b572f9d44c66dc17f9cb9a19101c6162",
+          "superseded_pr": 20146,
+          "integrated_fixes": [
+            "scan fixture uses a named source string containing an actual newline escape",
+            "RLS workflow contract asserts ALTER ROLE hardening",
+            "RLS test imports are sorted",
+            "parser and conversation-owner tests match the more complete PR #20138 branch"
+          ],
+          "validation": "34 workflow checks queued, 2 skipped, 1 external status failure at snapshot; no required-check pass certified",
+          "observed_at": "2026-12-26T20:55:00Z"
         }
       ],
       "affected_prs": [
@@ -2107,6 +2136,34 @@
       "affected_prs": [],
       "blockers": [
         "Require the Swift build, lint, test, and inspection workflow to pass on exact head 5ca87c5e8710894a5cd0cea1cfd3b2b3d0978d26."
+      ]
+    },
+    {
+      "id": "FMT-003",
+      "severity": "P2",
+      "category": "python_import_formatting",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Ruff I001 rejected tests/test_repository_test_matrix_rls.py because standard-library imports were not sorted. The import order and related contract assertion have been consolidated into PR #20138; the scan fixture was also reformatted there.",
+      "evidence": [
+        {
+          "source": "GitHub DreamCo Safe Formatter log",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "prior_pr": 20146,
+          "prior_head": "e1445b9a95482848a6a66aee88581ae9ab683dd3",
+          "failing_job_id": 160774988824,
+          "repair_pr": 20138,
+          "repair_head": "405cb659b572f9d44c66dc17f9cb9a19101c6162",
+          "repair_commit": "3a6f2bc62b8b91e7740aa8a520680813342b44d9",
+          "scan_fixture_commit": "405cb659b572f9d44c66dc17f9cb9a19101c6162",
+          "observed_at": "2026-12-26T20:55:00Z"
+        }
+      ],
+      "affected_prs": [
+        20138,
+        20146
+      ],
+      "blockers": [
+        "Run Ruff formatter and all required checks on PR #20138 exact final head."
       ]
     }
   ],
