@@ -1,0 +1,63 @@
+name: Dependabot auto-merge (exact-head, protected-branch only)
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.repository == 'DreamCo-Technologies/Dreamcobots' &&
+      github.event.pull_request.base.ref == 'main' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.draft == false &&
+      vars.DREAMCO_DEPENDABOT_AUTOMERGE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch Dependabot metadata
+        id: meta
+        uses: dependabot/fetch-metadata@d7267f607e9d3fb96fc2fbe83e0af444713e90b7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Require protected main and unchanged PR head
+        env:
+          GH_TOKEN: ${{ secrets.DREAMCO_REPO_ADMIN_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${GH_TOKEN:-}" ]]; then
+            echo "Refusing auto-merge: DREAMCO_REPO_ADMIN_TOKEN with administration:read is required."
+            exit 1
+          fi
+          current_head="$(gh pr view "$PR_URL" --json headRefOid --jq .headRefOid)"
+          if [[ "$current_head" != "$PR_HEAD_SHA" ]]; then
+            echo "Refusing auto-merge: the PR head changed after this workflow event."
+            exit 1
+          fi
+          protection="$(gh api "repos/$GH_REPO/branches/main/protection")"
+          jq -e '
+            .required_status_checks.strict == true and
+            ((.required_status_checks.contexts // []) | length > 0) and
+            ((.required_pull_request_reviews.required_approving_review_count // 0) >= 1)
+          ' <<< "$protection" >/dev/null || {
+            echo "Refusing auto-merge: main must require strict status checks and at least one approval."
+            exit 1
+          }
+
+      - name: Enable auto-merge for patch or reviewed security updates only
+        if: >-
+          steps.meta.outputs.update-type == 'version-update:semver-patch' ||
+          (contains(github.event.pull_request.labels.*.name, 'security') &&
+          steps.meta.outputs.update-type == 'version-update:semver-minor')
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

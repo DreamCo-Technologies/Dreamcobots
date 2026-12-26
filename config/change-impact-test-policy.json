@@ -1037,6 +1037,14 @@
         "tests/test_120_target_training_recipes.py"
       ],
       "reason": "Native scratch execution must accept only the validated full-weight 45M recipe contract and division-owned tokenizer without shared trainable weights."
+    },
+    {
+      "sources": [
+        ".github/workflows/dependabot-auto-merge.yml"
+      ],
+      "tests": [
+        "tests/test_dependabot_auto_merge_policy.py"
+      ]
     }
   ],
   "evidence_rules": {
