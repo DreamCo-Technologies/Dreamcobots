@@ -36,12 +36,15 @@ class PostgresTrainingQueueTests(unittest.TestCase):
  def test_enqueue_requires_matching_approval_and_idempotency(self):
   job=training_job()
   with self.assertRaisesRegex(TrainingQueueError,"approval_reference"):
-   self.queue.enqueue(1,job,approval_ref="wrong",idempotency_key="idem-1")
-  result=self.queue.enqueue(1,job,approval_ref="approve-1",idempotency_key="idem-1")
+   self.queue.enqueue(1,job,approval_ref="wrong",idempotency_key="idem-0001")
+  result=self.queue.enqueue(1,job,approval_ref="approve-1",idempotency_key="idem-0001")
   self.assertEqual(result["status"],"QUEUED")
   sql="\n".join(q for q,_p in self.connection.cursor_obj.executed)
   self.assertIn("ON CONFLICT (idempotency_key) DO NOTHING",sql)
   self.assertIn("dreamco_division_001",sql)
+ def test_enqueue_rejects_idempotency_keys_below_minimum_length(self):
+  with self.assertRaisesRegex(TrainingQueueError,"idempotency_key_invalid"):
+   self.queue.enqueue(1,training_job(),approval_ref="approve-1",idempotency_key="idem-1")
  def test_lease_uses_skip_locked_and_returns_hash_verified_manifest(self):
   leased=self.queue.lease_next(1,"worker-gpu-01",lease_seconds=300)
   self.assertEqual(leased["job_id"],"train-0123456789abcdef")
