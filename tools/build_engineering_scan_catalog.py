@@ -16,6 +16,7 @@ CATALOG_PATH = Path("config/engineering-scan-catalog.json")
 RUN_CONFIG_PATH = Path("config/run-everything-now.json")
 RUNNER_PATH = Path("tools/run_everything_now.py")
 OUTPUT_PATH = Path("config/generated/engineering-scan-catalog-latest.json")
+PUBLIC_OUTPUT_PATH = Path("website/data/engineering-scan-catalog.json")
 REPORT_PATH = Path("reports/ENGINEERING_SCAN_CATALOG.md")
 ID_RE = re.compile(r"^[a-z][a-z0-9_]{2,79}$")
 
@@ -218,10 +219,14 @@ def build_snapshot(root: Path = ROOT, generated_at: str | None = None) -> dict[s
 
 def write_outputs(root: Path, result: dict[str, Any]) -> None:
     output = root / OUTPUT_PATH
+    public_output = root / PUBLIC_OUTPUT_PATH
     report = root / REPORT_PATH
     output.parent.mkdir(parents=True, exist_ok=True)
+    public_output.parent.mkdir(parents=True, exist_ok=True)
     report.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    serialized = json.dumps(result, indent=2, sort_keys=True) + "\n"
+    output.write_text(serialized, encoding="utf-8")
+    public_output.write_text(serialized, encoding="utf-8")
 
     lines = [
         "# Engineering Scan Catalog",
