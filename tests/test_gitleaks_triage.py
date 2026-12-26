@@ -50,7 +50,7 @@ class GitleaksTriageTests(unittest.TestCase):
                 if ".*" in pattern:
                     self.assertIn(
                         pattern,
-                        {"^https://github\\.com/.*$", "^https://api\\\\.github\\.com/.*$"},
+                        {"^https://github\.com/.*$", "^https://api\\\\.github\\.com/.*$"},
                     )
 
     def finding(self, **overrides):
