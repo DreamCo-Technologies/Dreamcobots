@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import tempfile
+import tomllib
 import unittest
 from contextlib import redirect_stdout
 from io import StringIO
@@ -14,12 +15,37 @@ from tools.triage_gitleaks_findings import build_triage, main
 class GitleaksTriageTests(unittest.TestCase):
     def test_supply_chain_workflow_scans_current_tree_and_full_history(self):
         workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "release-supply-chain-evidence.yml").read_text(encoding="utf-8")
-        self.assertIn("gitleaks detect --source . --no-git", workflow)
+        self.assertIn("gitleaks detect --source . --no-git --config .gitleaks.toml", workflow)
         self.assertIn("gitleaks-current-triage.json", workflow)
-        self.assertIn("gitleaks detect --source . --report-format json", workflow)
+        self.assertIn("gitleaks detect --source . --config .gitleaks.toml --report-format json", workflow)
         self.assertIn("Gitleaks found unresolved history findings", workflow)
         self.assertIn(".github/workflows/release-supply-chain-evidence.yml", workflow)
 
+
+    def test_gitleaks_allowlists_are_narrow_and_scoped_to_known_safe_values(self):
+        root = Path(__file__).resolve().parents[1]
+        config = tomllib.loads((root / ".gitleaks.toml").read_text(encoding="utf-8"))
+        self.assertTrue(config["extend"]["useDefault"])
+        allowlists = config["allowlists"]
+        self.assertEqual(len(allowlists), 2)
+        redaction = allowlists[0]
+        self.assertEqual(redaction["regexTarget"], "secret")
+        self.assertEqual(redaction["regexes"], [r"^\[REDACTED\]$"])
+        self.assertNotIn("paths", redaction)
+        digests = allowlists[1]
+        self.assertEqual(digests["regexTarget"], "secret")
+        self.assertEqual(digests["regexes"], ["^[a-fA-F0-9]{64}$"])
+        self.assertEqual(
+            set(digests["paths"]),
+            {
+                r"^reports/buddy-study-evidence/.*/session-index\.json$",
+                r"^study_packs/career_pathways/evidence/holdout_kit/KEY_COMMITMENT\.txt$",
+                r"^study_packs/career_pathways/evidence/gate_summary\.txt$",
+                r"^study_packs/career_pathways/evidence/GENERATED_MANIFEST\.json$",
+                r"^config/generated/buddy-technology-radar\.json$",
+                r"^website/data/buddy-technology-radar\.json$",
+            },
+        )
 
     def finding(self, **overrides):
         value = {

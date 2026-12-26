@@ -17,7 +17,7 @@ class GoogleBootcampTrackTests(unittest.TestCase):
         expected = [f"GCAP-{i:03d}" for i in range(1, 16)]
         self.assertEqual([m["id"] for m in modules], expected)
         self.assertEqual([m["capability_id"] for m in modules], expected)
-        self.assertEqual(len({m["requested_division_key"] for m in modules}), 11)
+        self.assertEqual(len({m["requested_division_slug"] for m in modules}), 11)
 
     def test_dreamco_taxonomy_and_no_external_category_dependency(self):
         ownership = self.data["curriculum_ownership"]

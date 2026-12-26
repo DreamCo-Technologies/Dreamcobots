@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
   BuddyLocalModelError,
@@ -6,6 +7,19 @@ import {
   resolveBuddyLocalModel,
   streamBuddyLocalChat,
 } from "../server/buddy-local-chat-adapter.ts";
+
+const routesSource = readFileSync(new URL("../server/routes.ts", import.meta.url), "utf8");
+
+test("server routes bind local chat to authenticated owner-scoped conversations", () => {
+  assert.match(routesSource, /app\.post\(api\.conversations\.createMessage\.path/);
+  assert.match(routesSource, /app\.post\(api\.conversations\.stream\.path/);
+  assert.match(routesSource, /getAuthenticatedOAuthIdentity\(req\)/);
+  assert.match(routesSource, /isSameOriginRequest\(req\)/);
+  assert.match(routesSource, /storage\.getConversation\(conversationId, identity\.ownerId\)/);
+  assert.match(routesSource, /completeBuddyLocalChat/);
+  assert.match(routesSource, /streamBuddyLocalChat/);
+  assert.match(routesSource, /providerCallExecuted: false/);
+});
 
 const preferences = {
   strategy: "auto" as const,
@@ -121,6 +135,26 @@ test("local adapter returns bounded assistant text and token usage without provi
   assert.equal(result.credentialsEmitted, false);
 });
 
+
+test("local adapter enforces a stricter caller timeout", async () => {
+  await assert.rejects(
+    completeBuddyLocalChat([{ role: "user", content: "Hello" }], preferences, {
+      environment,
+      timeout: 15,
+      fetchImpl: async (url, init) => {
+        if (String(url) === "http://127.0.0.1:11434/api/tags") {
+          return new Response(JSON.stringify({ models: [{ name: environment.LOCAL_MODEL_ID, digest: environment.LOCAL_MODEL_REVISION }] }), { status: 200 });
+        }
+        return await new Promise<Response>((_resolve, reject) => {
+          const signal = init?.signal;
+          if (signal?.aborted) reject(new Error("aborted"));
+          else signal?.addEventListener("abort", () => reject(new Error("aborted")), { once: true });
+        });
+      },
+    }),
+    (error: unknown) => error instanceof BuddyLocalModelError && error.code === "local_model_timeout",
+  );
+});
 
 test("local adapter rejects an Ollama model whose loaded digest differs from the allowlisted revision", async () => {
   await assert.rejects(
