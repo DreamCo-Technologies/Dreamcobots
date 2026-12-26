@@ -590,3 +590,16 @@ Exact PostgreSQL logs for Repository Test Matrix run `51410336104` (job `1588525
 - PR #20138: corrected both role-provisioning blocks in `.github/workflows/repository-test-matrix.yml`; repair commit `82f73b1c80db5acb30be8211effb0e64e5ba47e6`.
 - PR #20137: applied the same delimiter correction; repair commit `ad0c3bb2f3c992948a823d219b93775b5bceff6b`.
 - Verification remains pending. The tests must still demonstrate a non-superuser, non-BYPASSRLS role and enforce conversation-owner isolation.
+
+
+### APR-021 recipe-contract correction — 2026-12-26
+
+The 65-Division Recipe Contract run `51995883364` (job `160764510385`, prior #20134 head `b6bd4256c2387afc410fc8f152fef0c80ffe3e2b`) found that `tools/generate_65_division_recipes.py` still hardcoded 45,038,208 even though the approved MasterBot policy declares 54,342,144. The test also loaded a nonexistent `config/division-model-54m-offline-policy.json`.
+
+PR #20134 now:
+- enforces 54,342,144 in the 65-MasterBot recipe generator;
+- loads the canonical `config/masterbot-65-offline-policy.json`;
+- renames the adapter-only guard so it describes independent MasterBot counting rather than the obsolete 45M label;
+- explicitly tests that adapter-only entries do not count as independent MasterBot targets.
+
+The 55 Domain Models remain a separate 45,038,208 proposal and are not approved by APR-021. The architecture status remains `SPECIFIED_NOT_TRAINED`; no runtime parameter count, trained weights, optimizer run, or evaluation receipt is claimed. Exact-head CI remains pending on #20134 head `ceaa04001a724f37cc708aa877fd8470e57519b4`.
