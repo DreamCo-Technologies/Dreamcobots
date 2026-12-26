@@ -474,7 +474,7 @@
       "severity": "P1",
       "category": "model_architecture_and_training",
       "status": "SPECIFIED_NOT_TRAINED",
-      "summary": "Owner-approved 54,342,144-parameter MasterBot architecture applies to 65 MasterBots only; 55 Domain Models remain separately specified.",
+      "summary": "Owner-approved 54,342,144-parameter MasterBot architecture applies to 65 MasterBots only; 55 Domain Models remain separately specified and independently gated. The 65-lane recipe generator now enforces the approved 54,342,144 formula and loads the canonical MasterBot offline policy. This remains SPECIFIED_NOT_TRAINED.",
       "evidence": [
         {
           "repair_pr": 20134,
@@ -483,13 +483,35 @@
           "domain_model_target_count": 55,
           "training_execution_allowed": false,
           "measured_runtime_parameter_count": "NOT_MEASURED_NO_VERIFIED_MODEL_INSTANCE"
+        },
+        {
+          "source": "GitHub Actions / 65-Division Recipe Contract",
+          "run_id": 51995883364,
+          "head_sha": "b6bd4256c2387afc410fc8f152fef0c80ffe3e2b",
+          "job_id": 160764510385,
+          "failure": "Recipe generator still hardcoded 45,038,208 while APR-021 policy declared 54,342,144; test also referenced missing config/division-model-54m-offline-policy.json.",
+          "repair_pr": 20134,
+          "repair_commits": [
+            "380f196b319491f58a47ea286969f9aea6e12401",
+            "eed8fd1be1b20967b4a76338ad34a8fd8818eec3",
+            "ceaa04001a724f37cc708aa877fd8470e57519b4"
+          ],
+          "repair_head_sha": "ceaa04001a724f37cc708aa877fd8470e57519b4",
+          "masterbot_target_count": 65,
+          "masterbot_parameter_target": 54342144,
+          "domain_model_target_count": 55,
+          "domain_model_parameter_proposal": 45038208,
+          "training_execution_allowed": false,
+          "measured_runtime_parameter_count": "NOT_MEASURED_NO_VERIFIED_MODEL_INSTANCE",
+          "verification": "Exact-head architecture and 65-lane recipe checks pending."
         }
       ],
       "affected_prs": [
         20134
       ],
       "blockers": [
-        "Follow-on registry/recipe/validator migration remains required.",
+        "Exact-head architecture and 65-lane recipe tests must pass.",
+        "Follow-on registry/validator migration remains required.",
         "No training receipt or trained-weight claim exists."
       ]
     },
