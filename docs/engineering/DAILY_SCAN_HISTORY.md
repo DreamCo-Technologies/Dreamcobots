@@ -240,3 +240,26 @@ PR #20768's `governed-local-tests` job had two failures: the non-streaming and S
 - Updated `.github/workflows/dreamco-pr-review-issue-gate.yml` to use the shared helper for comment and issue listing/updating.
 - Added five helper tests (rate-limit retry, secondary-rate-limit backoff, no retry on permission errors, token redaction, invalid retry budget) plus workflow integration coverage; added focused test mapping.
 - New exact-head checks: 43 queued, 1 skipped, 1 external status failure. No required pass claimed.
+
+ 
+## 2026-12-26 — branch dependency map and workflow approval gate
+
+### Open integration branches compared with main
+
+| PR | Commits ahead | Changed files | Current workflow state |
+|---|---:|---:|---|
+| #20125 baseline integration | 252 | 106 | 57 `action_required`; no jobs created |
+| #20142 database/parser/supply-chain integration | 82 | 47 | 30 pending, 14 queued, 3 cancelled |
+| #20132 recovery/scan registry | 155 | 32 | 3 queued, 39 cancelled |
+| #20138 reverse-engineering integration | 45 | 30 | 30 queued, 4 pending, 3 cancelled |
+| #20146 scan/RLS follow-up | 11 | 8 | Overlapping with #20138/#20142 |
+| #20768 Dependabot safety | 5 | 4 | 20 queued, 1 in progress, 3 skipped |
+
+All six branches are based on the same current main SHA and have no base-behind count, but they diverge from one another and contain overlapping files. Do not merge branch-to-branch or close duplicates until a file-by-file reconciliation and exact-head tests establish which branch owns each unique change.
+
+### Owner approval required
+
+- Dreamcobots PR #20125: 57 workflow runs report `action_required`; no jobs were created.
+- Frontier Trust PRs #15/#14/#13: workflows also report `action_required`; no jobs were created.
+- These are approval gates, not code failures or passing tests. The current GitHub connection cannot approve the pending workflow runs. A repository owner/maintainer must approve them in GitHub before their code can be validated.
+- Swift Platform PR #25's cancelled build/lint/test/inspection job was re-queued; two other checks remain successful.
