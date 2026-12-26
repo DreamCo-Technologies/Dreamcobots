@@ -61,22 +61,22 @@
 
 ## Current merge gate
 
-**Live snapshot:** 2026-12-26 21:20 UTC. GitHub exact-head checks are authoritative.
+**Live snapshot:** 2026-12-26 21:22 UTC. GitHub exact-head checks are authoritative.
 
 - Dreamcobots main SHA: `2e9af65074a015dcd3c126606437e98aff269dd1`; branch API reports main unprotected. No repository settings changed; owner review required.
 - Complete open PR inventory: Dreamcobots 107 (57 drafts, 50 non-drafts; 67 not updated since Dec 20), Frontier Trust 5, Swift Platform 1. PR #18975 remains stacked on `feat/cap11-consent-vault-phase1-20261201`.
-- PR #20142 consolidated integration branch is at `1e89c8f3ab610e289e45d1cfec71d5e20bde9403`. It contains the platform migration, parser/router/redaction/dependency fixes, path-scoped Gitleaks contract, patched `es-toolkit@1.54.0`, local-chat timeout correction, scan fixture formatting, generator-maintained Buddy scan-catalog mirror, and bounded fail-closed GitHub API retry for PR audit synchronization.
-- PR #20142 exact-head checks: 43 queued, 1 skipped, 1 external status failure. No required pass certified.
-- Buddy Control Center scan-catalog mirror is generator-maintained and byte-identical to canonical config; link and generator tests pending.
-- PR-audit API helper retries only explicit rate limits (4 attempts max); permission and other errors remain immediate failures. Helper/workflow tests are queued.
-- PR #20768 is at `7cc0017b540edfaf3d94af4ee3510e1972cc7387`: Dependabot auto-merge disabled by default, scoped to same-repo PRs targeting main, gated by owner opt-in/admin-read secret, and exact-head checked. Four static policy tests added; checks 20 queued, 3 skipped, 1 external status failure. No setting or secret changed.
-- PR #20768's shared baseline failures are addressed on #20142; re-run after integration. Do not enable auto-merge until main protection and required checks are verified.
-- PR #20138 and #20146 overlap consolidated parser/scan/RLS fixes. Keep open/draft until #20142 passes and diff reconciliation confirms no unique work is lost; then resolve duplicates safely.
-- PR #20125 baseline integration checks incomplete. PR #20139 generated Markdown snapshots are addressed through #20142's guarded refresh job. PR #20140's local-chat test contracts are consolidated in #20142.
+- Integration branch graph: #20125 (252 commits/106 files), #20142 (82/47), #20132 (155/32), #20138 (45/30), #20146 (11/8), #20768 (5/4). They are based on the same main SHA but diverge and overlap. No branch-to-branch merge or duplicate closure until file-by-file reconciliation and exact-head CI.
+- PR #20125 has 57 workflow runs in `action_required` and no jobs created. A repository owner/maintainer must approve the pending workflows in GitHub; these are not source failures or passes. Frontier Trust PRs #15/#14/#13 have the same approval gate.
+- PR #20142 current head `1e89c8f3ab610e289e45d1cfec71d5e20bde9403`: database migration, parser/router/redaction/dependency fixes, path-scoped Gitleaks contract, `es-toolkit@1.54.0`, local-chat timeout correction, scan-catalog mirror, and bounded GitHub API retry. Exact-head checks 43 queued, 1 skipped, 1 external status failure.
+- PR #20142's guarded review-branch refresh job is queued to regenerate Markdown audit/catalog and Buddy artifacts on the PR branch only. Link, generator and audit checks remain pending.
+- PR #20768 current head `7cc0017b540edfaf3d94af4ee3510e1972cc7387`: Dependabot auto-merge disabled by default, same-repo/main scoped, admin-read token gated, exact-head checked; four static policy tests. Checks 20 queued, 1 in progress, 3 skipped, 1 external status failure.
+- PR #20132 current head `4ba64f85a0dc2dbfdee108f3373cec7cdece177e`: 3 workflow runs queued and 39 cancelled after successive head updates; current check set is not green.
+- PR #20138 current head `405cb659b572f9d44c66dc17f9cb9a19101c6162`: 30 workflow runs queued, 4 pending, 3 cancelled; overlapping changes are represented in #20142.
+- PR #20146 current head `c0373858a80dab85e179000ca2ce53e356fbb087`: overlapping scan/RLS/parser work represented in #20142; keep draft until exact-head reconciliation.
+- PR #20125 remains the broad baseline branch; do not treat its 57 action-required runs as green.
 - PR #20359's dependency update is included in #20142's patched lockfile; re-evaluate after base integration.
 - PR #20134 remains specified, not trained. 65 MasterBots and 55 Domain Models stay independent; no training or parameter-count evidence is inferred.
-- Frontier Trust PR #15/#14/#13 workflows are `action_required` with no jobs created; PR #12/#10 have partial successes but required suites remain action-required.
-- Swift Platform PR #25's cancelled build/lint/test/inspection job has been re-queued; 2 other checks passed.
+- Swift Platform PR #25's cancelled build/lint/test/inspection job was re-queued; two other checks remain successful.
 - CodeQL API rate-limit failures on PR #20114/#20131 could not be rerun through the current connection (GitHub 403); keep CodeQL required and fail-closed.
 - Secret findings remain manual-review-required. Runtime smoke, sandbox and production receipts remain outstanding.
 
