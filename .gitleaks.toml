@@ -40,3 +40,59 @@ condition = "AND"
 paths = ['^website/data/bot-fleet/DreamCodeLab\.json$']
 regexTarget = "secret"
 regexes = ['^api_candidates$', '^api_tests$']
+
+[[allowlists]]
+description = "Exact public metadata identifiers in generated study-evidence session indexes."
+condition = "AND"
+paths = ['^reports/buddy-study-evidence/2026-11-26/session-[0-9]+/session-index\.json$']
+regexTarget = "secret"
+regexes = ['^dreamco\.buddy_study_session_index\.v1$', '^buddy-study-45842272031-20261126T144609Z$', '^completed_with_boundaries$', '^2026-11-26T14:46:09\.172576\+00:00$', '^2026-11-26T08:46:09\.172576-06:00$', '^f325db2ca614d2a17a86d9d960a4f43076043ad6$', '^d948be453e791a5f176699eb8ab102554014c246$', '^https://github\.com/DreamCo-Technologies/Dreamcobots/pull/18637$', '^https://github\.com/DreamCo-Technologies/Dreamcobots/actions/runs/45842272031$', '^https://github\.com/DreamCo-Technologies/Dreamcobots/actions/runs/45842272031/artifacts/15129366177$', '^54dcf089393f16c31c4a5ba2c3e6c2916acfbdd9b3381cb1a354fa58b0d11013$', '^division-hashes\.json$', '^ba9d1b9596b6c5170da44033d4fb6a13c15dd44462d1fdbf26befdaac134dbc9$', '^first_party_reference_answer_fixture$', '^dreamco-synthetic-tokenizer-ci-v1$', '^753baa52be7b8636670283550ff8f28c190159b1825327711f7835c72af8ceff$', '^8a81744f145294343b3091292d6f4a11d2a05e317cf8ee15a6825129ebaf278e$', '^original-synthetic-ci-fixture-no-third-party-content$', '^7bbce2f0fe513893d94dd285b7f89898e1db9f6046c8c0068edf79be9700d809$', '^buddy-study-45843586487-20261126T145418Z$', '^2026-11-26T14:54:18\.014808\+00:00$', '^2026-11-26T08:54:18\.014808-06:00$', '^8f1e8710b20cdbf164be9d53fa67bbedd55db76b$', '^72565c04a00c9588f0513a5a85de7622dca8b089$', '^https://github\.com/DreamCo-Technologies/Dreamcobots/actions/runs/45843586487$', '^https://github\.com/DreamCo-Technologies/Dreamcobots/actions/runs/45843586487/artifacts/15128383868$', '^9d7e4b5fd366c95145e55cd309a932faa8f99fb7968ad8dee7fe38303d34fbe0$', '^49cc31efd99acde514480c3d1d7269d8c02a77acc9c914d9c90631834d2010a9$', '^dreamco\.study_session_index\.v1$', '^buddy-study-45846724922-20261126T151234Z$', '^2026-11-26T15:12:34\.221241\+00:00$', '^2026-11-26T09:12:34\.221241-06:00$', '^bd3a788c5fd246dd6d757e7f994ee5138a2c9027$', '^86151797d967ae2b7633117b09094c2ab6150cd7$', '^c1abafe8991e175df9330502ac9381652246675b$', '^https://github\.com/DreamCo-Technologies/Dreamcobots/pull/18651$', '^https://github\.com/DreamCo-Technologies/Dreamcobots/actions/runs/45846724922$', '^https://github\.com/DreamCo-Technologies/Dreamcobots/actions/runs/45846724922/artifacts/15131217738$', '^buddy-study-evidence-45846724922$', '^250b310ad70137ce12ae189ddfdd957e8339aa452d8946ae0796d3ae69b1a43e$', '^a6da8dd9184d9f7aa6c9ef3d583d3a4728d62f2718ab6a266d6857f73e250186$', '^blocked_no_learner_responses$']
+
+[[allowlists]]
+description = "Exact non-secret status and evidence labels in generated career-pathway gate summaries."
+condition = "AND"
+paths = ['^study_packs/career_pathways/evidence/gate_summary\.txt$']
+regexTarget = "secret"
+regexes = ['^01\.0310_apiculture$', '^outcome=approved_for_private_use$', '^ceiling=approved_for_sale$', '^scorecard_threshold$', '^synthesis_asset_record$', '^51\.0908_respiratory_care_therapy_therapist$', '^51\.1511_medical_family_therapy_therapist$', '^51\.2301_art_therapy_therapist$', '^51\.2302_dance_therapy_therapist$', '^51\.2305_music_therapy_therapist$', '^51\.2311_kinesiotherapy_kinesiotherapist$', '^51\.2315_drama_therapy_therapist$', '^51\.2316_horticulture_therapy_therapist$', '^51\.2317_play_therapy_therapist$', '^51\.3799_energy_and_biologically_based_therapies_other$', '^52\.0499_business_operations_support_and_secretarial_servic$']
+
+[[allowlists]]
+description = "Exact codelab technology taxonomy terms duplicated in generated prospectus data."
+condition = "AND"
+paths = ['^server/seed-codelabs\.ts$']
+regexTarget = "secret"
+regexes = ['^auto-configuration$']
+
+[[allowlists]]
+description = "Exact generated prospectus technology taxonomy terms."
+condition = "AND"
+paths = ['^website/data/run-prospectus-bots\.json$']
+regexTarget = "secret"
+regexes = ['^auto-configuration$']
+
+[[allowlists]]
+description = "Exact source-run identifiers and status messages in the generated technology radar."
+condition = "AND"
+paths = ['^config/generated/buddy-technology-radar\.json$']
+regexTarget = "secret"
+regexes = ['^dreamco\.buddy\.technology_radar\.v1$', '^open_vocabulary_append_only_versioned_observations$', '^aws-machine-learning$', '^arxiv-machine-learning$', '^arxiv-software-engineering$', '^arxiv-human-computer-interaction$', '^github-vibe-coding$', '^huggingface-models$', '^huggingface-spaces$', '^producthunt-vibe-coding$', '^HTTPError: HTTP Error 403: Forbidden$', '^producthunt-ai-coding-agents$', '^shipstack-vibe-stack$', '^small-business-ai-cases$', '^getaiwork-remote-ai-jobs$', '^agent-economy-frameworks$', '^langfuse-agent-framework-comparison$']
+
+[[allowlists]]
+description = "Exact public source-run identifiers and status messages in the website technology radar."
+condition = "AND"
+paths = ['^website/data/buddy-technology-radar\.json$']
+regexTarget = "secret"
+regexes = ['^dreamco\.buddy\.technology_radar\.v1$', '^open_vocabulary_append_only_versioned_observations$', '^aws-machine-learning$', '^arxiv-machine-learning$', '^arxiv-software-engineering$', '^arxiv-human-computer-interaction$', '^github-vibe-coding$', '^huggingface-models$', '^huggingface-spaces$', '^producthunt-vibe-coding$', '^HTTPError: HTTP Error 403: Forbidden$', '^producthunt-ai-coding-agents$', '^shipstack-vibe-stack$', '^small-business-ai-cases$', '^getaiwork-remote-ai-jobs$', '^agent-economy-frameworks$', '^langfuse-agent-framework-comparison$']
+
+[[allowlists]]
+description = "Search index token field names are metadata labels, not authentication tokens."
+condition = "AND"
+paths = ['^website/data/dreamco-search-index\.js$']
+regexTarget = "secret"
+regexes = ['^title_token$', '^keyword_token$', '^summary_token$', '^category_token$']
+
+[[allowlists]]
+description = "Bot-fleet API inventory fields and their public catalog values are metadata, not credentials."
+condition = "AND"
+paths = ['^website/data/bot-fleet/DreamCodeLab\.json$']
+regexTarget = "secret"
+regexes = ['^api_candidates$', '^api_tests$']
