@@ -611,3 +611,8 @@ The same malformed DO-block delimiter was confirmed in PR #20146 Repository Test
 ### Shared SSE cancellation-test correction — 2026-12-26
 
 Repository Test Matrix run `51411486322` on #20142 head `c68316017cd1374a18691ec8f7c6d9387755c9a7` failed at `tests/conversation-owner-isolation.test.mjs:205-214`. The test expected the obsolete phrase `provider stream initialization failed`; the implementation returns `local_model_stream_failed`. The integration branch's stronger test was propagated to #20132, #20137, #20138, #20139, #20142, #20143, #20145 and #20146. It checks the local adapter's bounded timeout, abort-on-disconnect behavior and actual error code. No owner-isolation or cancellation assertions were removed. All affected exact-head Repository Test Matrix runs remain pending.
+
+
+### Complaint-intake Python test-runner correction — 2026-12-26
+
+Buddy Complaint API Tests run `tests/test_buddy_portfolio_repair_intake.py` through `python -m unittest`, but the module imported `pytest` and defined bare pytest functions. Run `51411486299`, job `158856525823`, failed with `ModuleNotFoundError: No module named pytest`; unittest would also not discover the bare functions. The suite is now a `unittest.TestCase` with equivalent source-URL validation, duplicate-ID rejection, no-self-authorization, sandbox-only and no-training assertions. No new dependency was added. The repair is on #20125 and #20142 and propagated to the affected review branches. Exact-head Buddy Complaint API checks remain pending.
