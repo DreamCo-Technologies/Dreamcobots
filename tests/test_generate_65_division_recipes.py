@@ -114,7 +114,7 @@ class DivisionRecipeTests(unittest.TestCase):
 
     def test_all_65_canonical_recipes_pass_native_execution_gate(self):
         registry = json.loads((ROOT / "config/masterbot-65-registry.json").read_text(encoding="utf-8"))
-        policy = json.loads((ROOT / "config/division-model-54m-offline-policy.json").read_text(encoding="utf-8"))
+        policy = json.loads((ROOT / "config/masterbot-65-offline-policy.json").read_text(encoding="utf-8"))
         recipes = build_recipes(registry, policy)
         self.assertEqual(len(recipes), 65)
         self.assertTrue(all(row["model_id"].startswith("dreamco/masterbot/") and row["model_id"].endswith("-54342144") for row in recipes))
