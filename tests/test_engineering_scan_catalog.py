@@ -63,7 +63,7 @@ class EngineeringScanCatalogTests(unittest.TestCase):
     def test_run_step_extraction_reads_only_literal_names(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "runner.py"
-            source = "MAX_STEPS = [('one', ['python']), ('two', ['node'])]\\n"
+            source = "MAX_STEPS = [('one', ['python']), ('two', ['node'])]\n"
             path.write_text(source, encoding="utf-8")
             self.assertEqual(extract_run_steps(path), {"one", "two"})
 
