@@ -1055,6 +1055,15 @@
         "tests/test_buddy_ui_branding.py"
       ],
       "reason": "Buddy interface manifests must not expose legacy competitor branding."
+    },
+    {
+      "sources": [
+        "scripts/build_markdown_knowledge_base.py"
+      ],
+      "tests": [
+        "tests/test_markdown_knowledge_base.py"
+      ],
+      "reason": "Markdown catalog generation preserves per-document source provenance and keeps evidence status fail-closed."
     }
   ],
   "evidence_rules": {
