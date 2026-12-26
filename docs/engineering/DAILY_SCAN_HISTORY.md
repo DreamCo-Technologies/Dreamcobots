@@ -133,3 +133,15 @@ Latest observed #20142 head `9de8bb07197ddc18c562174982c40ad1ffb693e3`: 44 check
 - **Recurring/open:** secret scan manual review, exact-head CI, migration integration, RLS role validation, public-site generated references, full repository PR inventory, and runtime certification.
 - **Fixed:** only the two #20138 source/test changes are recorded as committed; neither is marked verified until required exact-head checks pass.
 - **Merge/deploy:** none performed.
+
+ 
+## 2026-12-26 — Swift Platform exact-head repair (20:37 UTC)
+
+- **Repository:** `DreamCo-Technologies/dreamco-swift-platform`
+- **PR:** #25, branch `fix/swift-sil-output-path-20261224`
+- **Prior head:** `6bd3aa88235e5d367b8f52fd28ef6abca4b8fe0b`
+- **Failure evidence:** workflow run `51686236690`, job `160777095544`, “Swift build, lint, tests, and inspection”.
+- **Root cause:** the Makefile recipe used `$(cat .build/re/source-files.txt)`; GNU make interpreted it as a make-variable reference and expanded the Swift source-file list to empty. The SIL compiler then failed with `error: no input files`.
+- **Repair:** commit `5ca87c5e8710894a5cd0cea1cfd3b2b3d0978d26` changes the recipe to `$$(cat .build/re/source-files.txt)`, so the shell performs the command substitution after make expansion. The existing non-empty source-list guard remains in place.
+- **Current exact head:** `5ca87c5e8710894a5cd0cea1cfd3b2b3d0978d26`; the Swift check set has 3 queued checks. No verification pass is claimed yet.
+- **Status:** repair committed; exact-head validation pending. No merge or deployment performed.
