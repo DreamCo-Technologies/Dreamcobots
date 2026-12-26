@@ -44,6 +44,13 @@ class GitleaksTriageTests(unittest.TestCase):
             self.assertTrue(rule.get("regexes"))
             for path in rule["paths"]:
                 self.assertTrue(path.startswith("^") and path.endswith("$"), path)
+            for pattern in rule["regexes"]:
+                self.assertTrue(pattern.startswith("^") and pattern.endswith("$"), pattern)
+                if ".*" in pattern:
+                    self.assertIn(
+                        pattern,
+                        {"^https://github\\.com/.*$", "^https://api\\.github\\.com/.*$"},
+                    )
 
     def finding(self, **overrides):
         value = {
