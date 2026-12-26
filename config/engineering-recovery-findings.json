@@ -2364,6 +2364,38 @@
         "Run Buddy Pages Link Check and scan catalog unit test on PR #20142 exact head.",
         "Verify guarded generated-artifact refresh job commits website/data/engineering-scan-catalog.json to review branch."
       ]
+    },
+    {
+      "id": "AUTO-001",
+      "severity": "P1",
+      "category": "dependabot_auto_merge_safety",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Dependabot auto-merge workflow previously attempted to read branch protection with GITHUB_TOKEN (which lacks repository administration read), did not constrain PR base/head repositories, and lacked an owner opt-in or exact event-head guard. PR #20768 now defaults auto-merge off, scopes to same-repository Dependabot PRs targeting main, uses an explicit admin-read secret only after owner opt-in, verifies current head equals event head, and retains strict checks plus one approval and patch/security-minor policy.",
+      "evidence": [
+        {
+          "source": "PR #20768 workflow security review",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "prior_head": "b19885d0194f8c830af0c248aece370fd8dfea67",
+          "repair_head": "7cc0017b540edfaf3d94af4ee3510e1972cc7387",
+          "workflow_blob": "88287953339dcfc906998eb406497b3b5d47512d",
+          "test_blob": "2a6e8eeb14f65d366342002179451b4c6166e4d8",
+          "policy_blob": "6a6a14490a6ccac98c5c1ac9d89c61434f87a011",
+          "commits": [
+            "6fb0e1e6092146f59378879c850943013035b14e",
+            "6364781d201eb0c988832e6a1a2300e1dbe23702",
+            "7cc0017b540edfaf3d94af4ee3510e1972cc7387"
+          ],
+          "validation": "Static workflow contract verified; exact-head CI 20 queued, 3 skipped, 1 external status failure",
+          "owner_controls": [
+            "Set repository variable DREAMCO_DEPENDABOT_AUTOMERGE_ENABLED=true only after branch protection is verified.",
+            "Provide DREAMCO_REPO_ADMIN_TOKEN with administration:read only if auto-merge is intentionally enabled. No secret or repository setting was changed."
+          ]
+        }
+      ],
+      "blockers": [
+        "Run tests/test_dependabot_auto_merge_policy.py and exact-head checks.",
+        "Keep owner opt-in variable unset until main protection and required checks are confirmed."
+      ]
     }
   ],
   "updated_at": "2026-12-26"
