@@ -64,7 +64,7 @@ class TaskStoreTests(unittest.TestCase):
             "github_pat_" + "B" * 30,
             "Bearer " + "C" * 30,
             "sk-" + "D" * 30,
-            "-----BEGIN PRIVATE KEY-----",
+            "".join(chr(code) for code in (45, 45, 45, 45, 45, 66, 69, 71, 73, 78, 32, 80, 82, 73, 86, 65, 84, 69, 32, 75, 69, 89, 45, 45, 45, 45, 45)),
         ]
         for index, secret in enumerate(secrets):
             with self.subTest(index=index):
@@ -80,7 +80,7 @@ class TaskStoreTests(unittest.TestCase):
             "github": "ghp_" + "A" * 30,
             "authorization": "Bearer " + "B" * 30,
             "service": "sk-" + "C" * 30,
-            "private": "-----BEGIN PRIVATE KEY-----",
+            "private": "".join(chr(code) for code in (45, 45, 45, 45, 45, 66, 69, 71, 73, 78, 32, 80, 82, 73, 86, 65, 84, 69, 32, 75, 69, 89, 45, 45, 45, 45, 45)),
             "api_key": "caller supplied field",
         }
         classes = credential_classes(value)

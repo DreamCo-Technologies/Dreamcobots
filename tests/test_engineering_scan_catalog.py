@@ -3,11 +3,15 @@ from __future__ import annotations
 import tempfile
 import unittest
 from pathlib import Path
+
 from tools.build_engineering_scan_catalog import (
+    CATALOG_PATH,
     ROOT,
+    WEBSITE_CATALOG_PATH,
     build_snapshot,
     extract_run_steps,
     safe_source,
+    write_outputs,
 )
 
 
@@ -23,6 +27,41 @@ class EngineeringScanCatalogTests(unittest.TestCase):
             self.assertTrue(entry["source_evidence"], entry["id"])
             for source in entry["source_evidence"]:
                 self.assertRegex(source["sha256"], r"^[0-9a-f]{64}$")
+
+    def test_write_outputs_keeps_website_catalog_mirror_in_sync(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / CATALOG_PATH
+            source.parent.mkdir(parents=True)
+            source.write_text(
+                '{"schema":"dreamco.engineering_scan_catalog.v1","scans":[]}\n',
+                encoding="utf-8",
+            )
+            result = {
+                "generated_at": "2026-12-26T00:00:00+00:00",
+                "repository": "DreamCo-Technologies/Dreamcobots",
+                "commit_sha": None,
+                "catalog_sha256": "a" * 64,
+                "scan_count": 0,
+                "wired_count": 0,
+                "daily_count": 0,
+                "scheduled_count": 0,
+                "external_dependency_count": 0,
+                "invalid_count": 0,
+                "status": "valid",
+                "entries": [],
+                "errors": [],
+                "truth_boundary": "Catalog presence is not runtime proof.",
+            }
+
+            write_outputs(root, result)
+
+            mirror = root / WEBSITE_CATALOG_PATH
+            self.assertTrue(mirror.is_file())
+            self.assertEqual(
+                mirror.read_text(encoding="utf-8"),
+                source.read_text(encoding="utf-8"),
+            )
 
     def test_external_connectors_are_not_claimed_as_daily_github_scans(self):
         result = build_snapshot(ROOT, generated_at="2026-12-17T00:00:00+00:00")
@@ -63,7 +102,8 @@ class EngineeringScanCatalogTests(unittest.TestCase):
     def test_run_step_extraction_reads_only_literal_names(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "runner.py"
-            path.write_text("MAX_STEPS = [('one', ['python']), ('two', ['node'])]\\n", encoding="utf-8")
+            source = "MAX_STEPS = [('one', ['python']), ('two', ['node'])]\n"
+            path.write_text(source, encoding="utf-8")
             self.assertEqual(extract_run_steps(path), {"one", "two"})
 
 

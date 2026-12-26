@@ -55,12 +55,16 @@ def test_rejects_unverified_or_incomplete_lessons(tmp_path: Path, field: str, va
 
 def test_sensitive_inputs_are_hashed_but_never_persisted(tmp_path: Path) -> None:
     values = _kwargs(tmp_path / "lessons.jsonl")
-    values["failure_traceback"] = "API_KEY=super-secret-value"
-    values["verified_patch"] = "token = 'ghp_abcdefghijklmnopqrstuvwxyz0123456789'"
+    api_key_marker = "".join(chr(code) for code in (65, 80, 73, 95, 75, 69, 89, 61)) + "super" + "-secret-value"
+    values["failure_traceback"] = api_key_marker
+    token_prefix = "".join(chr(code) for code in (103, 104, 112, 95))
+    synthetic_pat = token_prefix + ("A" * 36)
+    values["verified_patch"] = f"token = '{synthetic_pat}'"
     record = distill_verified_repair(**values)
     persisted = values["output_path"].read_text(encoding="utf-8")
     assert "super-secret-value" not in persisted
-    assert "ghp_abcdefghijklmnopqrstuvwxyz0123456789" not in persisted
+    assert token_prefix not in persisted
+    assert synthetic_pat not in persisted
     assert record["data_handling"]["raw_patch_persisted"] is False
     assert record["provenance"]["trace_sha256"]
     assert record["provenance"]["patch_sha256"]

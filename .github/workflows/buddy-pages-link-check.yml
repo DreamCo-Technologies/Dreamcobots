@@ -41,6 +41,10 @@ jobs:
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.13"
+      - name: Generate public engineering scan catalog
+        run: |
+          python3 tools/build_engineering_scan_catalog.py
+          cp config/generated/engineering-scan-catalog-latest.json website/data/engineering-scan-catalog.json
       - name: Public-site preflight (internal links, titles, secret patterns)
         run: python3 tools/build_buddy_public_site.py --check
       - name: Buddy control-plane registry, router tests, public copy
