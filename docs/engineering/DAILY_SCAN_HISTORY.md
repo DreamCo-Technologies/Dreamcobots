@@ -80,3 +80,19 @@ No exact-head check set is green yet. Historical `action_required` conclusions o
 
 
 | `51411486299` | Buddy Complaint API Tests | #20142, head `c68316017cd1374a18691ec8f7c6d9387755c9a7` | `unittest` imported a pytest-style module but pytest was not installed; bare pytest functions were not discoverable by unittest. | Converted the module to `unittest.TestCase` without adding dependencies; repair commits #20125 `b5530647574e6f34225b5a09fe5afffc4ff3fc74` and #20142 `66d18d8e030db031e254ea0c9da63679292cbe02`; exact-head check pending. |
+
+
+## 2026-12-26 — PR #20142 failure set and repair commits
+
+- PR #20142 failure baseline: merge commit `a526af8601bb4da217e534c45dbd49d47fec4542`, originating PR head `c68316017cd1374a18691ec8f7c6d9387755c9a7`.
+- `51411486029`: setup-python rejected `cache: false`; removed in #20142 commit `117b461b767c20cb45d148b44a677bd8fc430d28`.
+- `51411486164`: six Ruff TRY004 findings in reverse-engineering API parser; fixed in `05f0370cd874fb935d43dc8675ffbe3d2d555387`, regression coverage in `5af25558cf1716cde480e188cfb7ffa76bab64fe`.
+- `51411486141`: Safe Formatter found non-executable shebang/import-order errors; repaired in `62d7efae7e893a66c62ca0523d010a2d0b27d37b`, `02eab8b41cc46833ff87d6331431561765048a0e`, and `85340f2a12b4d2bf1c388bdac49b13bec09d9dc3`.
+- `51411486180` and `51411486322`: owner-isolation test asserted obsolete provider error text; test/timeout regression updated in `b421480525c1c900bc6c84b5f504f7b633e7345e`.
+- `51411486299`: complaint repair workflow test incorrectly prohibited `issues: read`; test now permits read-only validation and rejects write permission.
+- `51411486529`: pytest collection blocked by malformed string literal in `tests/test_reverse_engineer.py`; repaired in `25539ba3c30f2b49ab4032af5c055482569ad699`.
+- `51411486504`: Markdown audit refresh refused removed tracked path; fixed by archiving historical audit records in `7f203a61e6d883572c0d7bec54fd992e2adb2be0` and tests `17de1190e176cc7b5fd27989aa27c6b3a83f7399`. The same run also lacked five required certification receipts; still blocked.
+- `51411486101` and `51411486056`: local model lab provider matrix stale against router; fixed in `9de8bb07197ddc18c562174982c40ad1ffb693e3`, connection remains explicitly unverified.
+- `51411486350`: 54 current-tree secret findings across 20 paths; exact digest exceptions and synthetic test-fixture repairs committed, but manual review and full-history scan remain required.
+
+Latest observed #20142 head `9de8bb07197ddc18c562174982c40ad1ffb693e3`: 44 checks, 23 pending and 21 queued. No exact-head green result yet.
