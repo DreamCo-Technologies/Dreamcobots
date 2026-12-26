@@ -37,6 +37,14 @@ def git(*args: str) -> str:
     ).stdout.strip()
 
 
+def is_regular_markdown_blob(mode: bytes, object_type: bytes, path: str) -> bool:
+    return (
+        mode in {b"100644", b"100755"}
+        and object_type == b"blob"
+        and path.lower().endswith((".md", ".mdx"))
+    )
+
+
 def tracked_markdown() -> dict[str, dict[str, Any]]:
     raw_tree = subprocess.run(
         ["git", "ls-tree", "-r", "-l", "-z", "HEAD"],
@@ -49,7 +57,7 @@ def tracked_markdown() -> dict[str, dict[str, Any]]:
         metadata, raw_path = record.split(b"\t", 1)
         mode, object_type, blob_sha, raw_size = metadata.split()
         path = raw_path.decode("utf-8")
-        if object_type != b"blob" or not path.lower().endswith((".md", ".mdx")):
+        if not is_regular_markdown_blob(mode, object_type, path):
             continue
         if raw_size == b"-":
             raise ValueError(f"tracked Markdown blob has no reported size: {path}")
