@@ -714,3 +714,10 @@ PR audit comment synchronization failed when the workflow token attempted to lis
 ## 2026-12-26 — full open-PR inventory
 
 A complete paginated GitHub REST inventory found 107 open Dreamcobots PRs (57 drafts, 50 non-drafts); 67 were last updated before 2026-12-20. 106 target `main`; PR #18975 (Voice Studio Phase 2) targets `feat/cap11-consent-vault-phase1-20261201` and was last updated 2026-12-03. Preserve it as a potentially stacked dependency until its base branch and dependent work are reconciled. Frontier Trust has 5 open PRs (1 draft); Swift Platform has 1. Do not mass-close stale PRs or flatten stacked dependencies without a reviewed diff.
+
+ 
+## 2026-12-26 — PR #20142 follow-up test repairs
+
+- Updated `tests/conversation-owner-isolation.test.mjs` in commit `67a98417ead6698a312c51c28f455f9b8380b3e7` so both local-chat timeout assertions match the actual `config.timeoutMs` timer source.
+- Updated `tests/test_engineering_scan_catalog.py` in commit `7db90e234fc1c897e7ee4c9f1158b149b933fd0a` to sort imports, separate standard-library and repository imports, and keep the fixture's actual newline escape while avoiding a long line.
+- Current PR #20142 exact head `7db90e234fc1c897e7ee4c9f1158b149b933fd0a`: 42 checks queued, 1 skipped, 1 external status failure. Keep all findings pending exact-head CI.
