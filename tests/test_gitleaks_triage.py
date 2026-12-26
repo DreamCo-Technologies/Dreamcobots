@@ -6,8 +6,8 @@ import tomllib
 import unittest
 from contextlib import redirect_stdout
 from io import StringIO
-from unittest.mock import patch
 from pathlib import Path
+from unittest.mock import patch
 
 from tools.triage_gitleaks_findings import build_triage, main
 
