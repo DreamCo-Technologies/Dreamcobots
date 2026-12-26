@@ -45,7 +45,7 @@
 | 26 | Business opportunity network | Local-first resource discovery, provenance, eligibility, freshness, and safe Google discovery. | #20114; large PR, requires complete test/review verification. |
 | 27 | Revenue and SMB workflows | Build plans, customer intake, campaign drafts, and revenue workflows with explicit approval; no guaranteed earnings claims. | Related Buddy business workflows; planned/partial until integration receipts exist. |
 | 28 | Consent, identity, media and legal | Consent vault, likeness licensing, retention, deletion/export, and human approval for sending or publishing. | Legal/media workstreams; each capability needs implementation and consent evidence. |
-| 29 | Buddy product identity and creator UX | Buddy-owned UI/IDE branding, accessible product flows, and competitive local-first execution. | #20145; draft, exact-head verification pending. |
+| 29 | Buddy product identity, creator UX and competitive parity | Benchmark leading companion, agent, coding-assistant and computer-use products; close measured capability gaps while delivering Buddy-owned UX, persistent memory, warm proactive assistance, local-first execution, browser/computer use and explicit approval gates. | #20115, #20128, #20145; competitive parity matrix and end-to-end proof still required. |
 | 30 | Production certification and release | Exact-head test matrix, runtime smoke, sandbox soak, security scans, SBOM/Grype, Stripe readiness, Pages links, and live-provider evidence. | #20125, #20132, #20134, #20142; blocked until real evidence and required checks complete. |
 
 ## Dependency-ordered execution and merge sequence
