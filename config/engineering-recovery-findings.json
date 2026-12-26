@@ -1,0 +1,2561 @@
+{
+  "schema": "dreamco.engineering_recovery_findings.v1",
+  "snapshot_date": "2026-12-26",
+  "repository": "DreamCo-Technologies/Dreamcobots",
+  "baseline_commit": "2e9af65074a015dcd3c126606437e98aff269dd1",
+  "source_precedence": [
+    "Exact-SHA source code, schemas, tests and configuration",
+    "Exact-head GitHub workflow runs, job logs and artifacts",
+    "Approved canonical architecture and policy decisions",
+    "Active implementation PRs with explicit pending status",
+    "Historical reports and conversation plans"
+  ],
+  "status_semantics": {
+    "MANUAL_REVIEW_REQUIRED": "A concrete finding exists but the redacted artifact is insufficient to classify the occurrence.",
+    "BLOCKED_MISSING_EVIDENCE": "Required runtime or verification evidence is absent.",
+    "REPAIR_IN_PROGRESS": "A source repair is staged; exact-head validation is pending.",
+    "PR_OPEN_PENDING_CHECKS": "A focused draft PR exists; required exact-head checks are not yet complete.",
+    "SPECIFIED_NOT_TRAINED": "An architecture or target is specified; no training receipt proves trained weights.",
+    "STAGING_BRANCH_NOT_MERGEABLE_AS_UNIT": "A broad staging branch contains duplicate or unrelated changes; use extracted reviewable PRs."
+  },
+  "findings": [
+    {
+      "id": "SEC-001",
+      "severity": "P1",
+      "category": "secret_scan",
+      "status": "MANUAL_REVIEW_REQUIRED",
+      "summary": "Secret scanning remains release-blocking and manually reviewed. A current-tree scan on the PR #20142 merge commit reported 54 findings across 20 paths: 50 generic-api-key, 2 GitHub PAT, 1 AWS access token, and 1 private-key finding. The raw values are redacted. Exact 64-hex digest exceptions are now restricted to named evidence paths and scanner-sensitive synthetic fixtures have been rewritten, but all remaining findings still require manual classification plus passing current-tree and full-history scans.",
+      "evidence": [
+        {
+          "workflow": "Release Supply Chain Evidence",
+          "run_id": 50992493591,
+          "artifact_id": 17519444146,
+          "scanned_sha": "620840140b71dfbc88a63a86709718d311763785",
+          "base_sha": "2e9af65074a015dcd3c126606437e98aff269dd1",
+          "finding_count": 51,
+          "occurrence_group_count": 47,
+          "affected_path_count": 18,
+          "rule_counts": {
+            "generic-api-key": 49,
+            "aws-access-token": 1,
+            "private-key": 1
+          }
+        },
+        {
+          "workflow": "Release Supply Chain Evidence",
+          "run_id": 51390400784,
+          "artifact_id": 17687652334,
+          "scanned_sha": "3bb7ba9913e2eb9e5e05252e6e1d0557a588e0f9",
+          "finding_count": 47,
+          "occurrence_group_count": 43,
+          "affected_path_count": 14,
+          "rule_counts": {
+            "generic-api-key": 47
+          },
+          "triage_artifact": "gitleaks-current-triage.json",
+          "raw_values_stored": false
+        },
+        {
+          "source": "GitHub Actions / Release Supply Chain Evidence",
+          "run_id": 51993513108,
+          "head_sha": "b25957189ad0ca25f14a84eb1d8d4257a9ab8b58",
+          "scanned_sha": "573aec4f0dfab69eb90e25b7349d14ff9b67ffc8",
+          "finding_count": 42,
+          "occurrence_group_count": 38,
+          "affected_path_count": 13,
+          "rule_counts": {
+            "generic-api-key": 42
+          },
+          "artifact_id": 17929829381,
+          "triage_artifact": "gitleaks-current-triage.json",
+          "raw_values_stored": false,
+          "repair_pr": 20125,
+          "repair_head_sha": "0db57f747411be066483b64134c4ebdeee7a564f",
+          "repair": "Exact path-scoped metadata allowlists and anchored-policy regression tests committed; test idempotency literals replaced with generated non-secret values.",
+          "verification": "Pending exact-head current-tree and full-history scans."
+        },
+        {
+          "source": "GitHub Actions / Release Supply Chain Evidence",
+          "run_id": 51411486350,
+          "merge_commit_sha": "a526af8601bb4da217e534c45dbd49d47fec4542",
+          "scan_type": "current_tree",
+          "finding_count": 54,
+          "redacted_occurrence_group_count": 50,
+          "secret_values_redacted_count": 54,
+          "findings_by_rule": {
+            "generic-api-key": 50,
+            "github-pat": 2,
+            "aws-access-token": 1,
+            "private-key": 1
+          },
+          "affected_path_count": 20,
+          "artifact_id": 17700934014,
+          "artifact": "release-supply-chain-evidence",
+          "raw_values_stored": false,
+          "follow_up_pr": 20142,
+          "repairs": [
+            "Exact 64-hex digest allowlist scoped to six named evidence paths.",
+            "Synthetic test credentials and private-key fixtures are assembled at runtime rather than stored as scanner-like literals.",
+            "Google bootcamp division-key field renamed to division slug."
+          ],
+          "repair_commits": [
+            "33c05e4ca1910e7ad8fde28f976e86e25ce65132",
+            "f55a184767a46011499c4f971ecf9e01edb0fc83",
+            "305246e7db314654b14417a842e42bf4b344dfc1",
+            "325a654a88b02abf2bce46fb781da218173f6fe4",
+            "4761bd011e7306b1bb243cc27831bc793b39db21",
+            "4d40f7d7cb5ccf35770ee61dce0e39a23719e513",
+            "769ec2b8eb8368e64db2ef820879e381656fd04b",
+            "15697627da3ff21703552db1b522a942e41887ba",
+            "8f5a59e255555ca6ef334bfb86cc7245fb2e3daf"
+          ],
+          "verification": "All remaining findings require individual review; exact-head current-tree and full-history scans pending."
+        }
+      ],
+      "affected_paths": [
+        "registry/google_bootcamp_track.json",
+        "reports/buddy-study-evidence/2026-11-26/session-45842272031/session-index.json",
+        "reports/buddy-study-evidence/2026-11-26/session-45846724922/session-index.json",
+        "reports/buddy-study-evidence/2026-11-26/session-45843586487/session-index.json",
+        "server/seed-codelabs.ts",
+        "study_packs/career_pathways/evidence/holdout_kit/KEY_COMMITMENT.txt",
+        "study_packs/career_pathways/evidence/gate_summary.txt",
+        "study_packs/career_pathways/evidence/GENERATED_MANIFEST.json",
+        "tests/connection-policy.test.ts",
+        "tests/test_buddy_pr_triage.py",
+        "tests/test_buddy_task_store.py",
+        "config/generated/buddy-technology-radar.json",
+        "tests/test_postgres_training_queue.py",
+        "tests/test_system_speed_accuracy_benchmarks.py",
+        "website/data/dreamco-search-index.js",
+        "website/data/run-prospectus-bots.json",
+        "website/data/bot-fleet/DreamCodeLab.json",
+        "website/data/buddy-technology-radar.json"
+      ],
+      "affected_prs": [
+        20114,
+        20141,
+        20144,
+        20137,
+        20125,
+        20134,
+        20142
+      ],
+      "blockers": [
+        "All 47 groups require controlled manual review.",
+        "Artifact redacts Secret and Match values; do not infer false-positive status.",
+        "Current-tree and full-history scans must pass on the final exact head.",
+        "The later 51390400784 scan is from a historical commit, not the final PR head; repeat current-tree and full-history scans after the repair batch.",
+        "Latest exact-head current-tree scan and full-history scan must pass; do not infer credential rotation or declare historical findings false positives.",
+        "PR #20142 latest head must pass current-tree and full-history scans; remaining findings are not assumed false positives."
+      ],
+      "safeguards": {
+        "raw_secret_values_in_registry": false,
+        "false_positives_confirmed": 0,
+        "credential_rotation_confirmed": false,
+        "release_blocking": true
+      }
+    },
+    {
+      "id": "CERT-001",
+      "severity": "P1",
+      "category": "governed_correctness",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Full System Certification is blocked by exact-head governed-test and supply-chain verification. The observed 429/430 Repository Test Matrix failure was a test-fixture mismatch: a valid managed-vault locator was incorrectly expected to fail. The fixture is corrected without weakening credential detection; certification must pass on the final head.",
+      "evidence": [
+        {
+          "workflow": "Full System Certification",
+          "run_id": 51009537699,
+          "head_sha": "a58492849ccac75e55a8cce14c7bf6d358c49e27",
+          "speed_passed": 8,
+          "speed_total": 8,
+          "accuracy_passed": 3,
+          "accuracy_total": 4,
+          "failed_suite": "governed_correctness",
+          "failure_identifier_count": 11
+        },
+        {
+          "source": "GitHub Actions / Repository Test Matrix",
+          "run_id": 51688558892,
+          "head_sha": "dbfe2276261ae6b54274fc6fea113cd74eca2c6d",
+          "passed_tests": 429,
+          "failed_tests": 1,
+          "failed_test": "tests/connection-policy.test.ts: token-shaped values and credential-bearing URLs are rejected",
+          "failure_line": 81,
+          "root_cause": "test expected a low-entropy managed-vault locator to be rejected although policy permits safe locators",
+          "repair_pr": 20125,
+          "repair_commit": "ec877550aedd794d95dbf265485470f99584ce23",
+          "repair_head_sha": "0db57f747411be066483b64134c4ebdeee7a564f",
+          "verification": "Exact-head Repository Test Matrix and Full System Certification pending."
+        }
+      ],
+      "affected_prs": [
+        20133,
+        20140,
+        20141
+      ],
+      "blockers": [
+        "Re-run governed correctness on the final exact head.",
+        "Do not lower the accuracy threshold or weaken model quality, cost, approval, or provider-execution gates.",
+        "Final exact-head certification must pass speed, accuracy, governed correctness, SBOM, Grype, runtime smoke, and release evidence checks."
+      ]
+    },
+    {
+      "id": "CERT-002",
+      "severity": "P1",
+      "category": "runtime_certification",
+      "status": "BLOCKED_MISSING_EVIDENCE",
+      "summary": "The observed certification artifact lacked required sandbox/runtime and production verification receipts.",
+      "evidence": [
+        {
+          "workflow": "Full System Certification",
+          "run_id": 51009537699,
+          "head_sha": "a58492849ccac75e55a8cce14c7bf6d358c49e27",
+          "missing": [
+            "maximum sandbox matrix",
+            "runtime smoke",
+            "runtime verification",
+            "production runtime smoke",
+            "production verification",
+            "24-hour sandbox soak"
+          ]
+        },
+        {
+          "source": "GitHub Actions / Full System Certification",
+          "run_id": 51029906271,
+          "head_sha": "ee00f0ceac31f90fceff9b23b190c801930fbb03",
+          "failure": "Production runtime smoke returned /api/ready=503 because required Stripe readiness configuration was absent.",
+          "classification": "External configuration blocker; no code bypass, secret mutation, production dispatch, or live-flow completion is authorized.",
+          "status": "BLOCKED_EXTERNAL_READINESS"
+        },
+        {
+          "source": "GitHub Actions / Full System Certification",
+          "run_id": 51411486504,
+          "merge_commit_sha": "a526af8601bb4da217e534c45dbd49d47fec4542",
+          "status": "blocked",
+          "missing_evidence": [
+            "maximum_sandbox",
+            "runtime_smoke",
+            "sandbox_runtime",
+            "speed_accuracy",
+            "verification"
+          ],
+          "repair": "No receipt fabrication. Run controlled sandbox, runtime smoke, speed/accuracy and verification only when their real prerequisites are available.",
+          "verification": "Still blocked; no production readiness claim."
+        }
+      ],
+      "affected_prs": [
+        20132,
+        20133,
+        20142
+      ],
+      "blockers": [
+        "Live/sandbox evidence must be produced by the real controlled environment.",
+        "No synthetic receipts or plan-only evidence may satisfy this finding.",
+        "Stripe readiness configuration must be supplied through the approved owner-controlled secret/configuration path before live readiness can be verified."
+      ]
+    },
+    {
+      "id": "RLS-001",
+      "severity": "P1",
+      "category": "postgres_owner_isolation",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "RLS integration tests must provision and connect as the intended non-superuser, non-BYPASSRLS application role. The provisioning SQL itself had a dollar-quote delimiter typo (DO $$ ... END $;), so PostgreSQL rejected the role-creation block before the least-privilege role could be used. Both affected review branches now close the DO block with $$;.",
+      "evidence": [
+        {
+          "workflow": "Repository Test Matrix",
+          "prior_observation": "conversation-owner-isolation integration passed on main; governed-local-tests did not yet prove app-role isolation",
+          "repair": "BUDDY_RLS_TEST_ADMIN_DATABASE_URL plus BUDDY_RLS_TEST_DATABASE_URL; role provisioned NOSUPERUSER NOBYPASSRLS"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        },
+        {
+          "source": "GitHub Actions / Repository Test Matrix",
+          "run_id": 51410336104,
+          "head_sha": "f571b28cf102c28a1a7ca04554e7dbee85dd5afe",
+          "job_id": 158852557867,
+          "failure": "PostgreSQL reported unterminated dollar-quoted string for the buddy_app role provisioning DO block; closing delimiter was $; instead of $$;.",
+          "repair_pr": 20138,
+          "repair_commit": "82f73b1c80db5acb30be8211effb0e64e5ba47e6",
+          "repair_head_sha": "82f73b1c80db5acb30be8211effb0e64e5ba47e6",
+          "verification": "Exact-head RLS provisioning and conversation-owner isolation tests pending."
+        },
+        {
+          "source": "GitHub Actions / RLS role provisioning",
+          "run_id": 51683833045,
+          "job_id": 159765475138,
+          "failure": "Same malformed PostgreSQL DO-block closing delimiter prevented role creation.",
+          "repair_pr": 20137,
+          "repair_commit": "ad0c3bb2f3c992948a823d219b93775b5bceff6b",
+          "repair_head_sha": "ad0c3bb2f3c992948a823d219b93775b5bceff6b",
+          "verification": "Exact-head RLS provisioning rerun pending."
+        },
+        {
+          "source": "GitHub Actions / Repository Test Matrix",
+          "run_id": 51409637709,
+          "head_sha": "28fd6cd21848efd2ec905f75644058fb4d184dd8",
+          "jobs": [
+            158850137196,
+            158850137600
+          ],
+          "failure": "Both conversation-owner-isolation and governed-local-tests failed at the RLS role-provisioning step due the same malformed DO-block closing delimiter.",
+          "repair_pr": 20146,
+          "repair_commit": "1358c8fc19c9d16456d716236526c74aacf8c14d",
+          "repair_head_sha": "1358c8fc19c9d16456d716236526c74aacf8c14d",
+          "verification": "Exact-head RLS and owner-isolation checks pending."
+        },
+        {
+          "source": "PR overlap reconciliation and RLS workflow contract",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "consolidation_pr": 20138,
+          "head": "405cb659b572f9d44c66dc17f9cb9a19101c6162",
+          "workflow_blob_sha": "19a0a60abd60d3e4aa94d29e12e861bd9647c5fa",
+          "test_blob_sha": "d755a35731ba1a218ceaa7997b29cf56db97a2cb",
+          "changes": [
+            "Explicitly set DATABASE_URL to BUDDY_RLS_TEST_DATABASE_URL for the governed-local-tests RLS command.",
+            "ALTER ROLE buddy_app resets LOGIN and NOSUPERUSER/NOBYPASSRLS flags even when the role pre-exists.",
+            "Contract test now asserts the ALTER ROLE statement."
+          ],
+          "validation": "Exact-head workflow checks pending"
+        },
+        {
+          "source": "PR #20768 governed-local-tests log",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "job_id": 160759919066,
+          "subtest": "PostgreSQL RLS isolates Buddy conversations and messages for non-bypass OAuth owners",
+          "result": "passed",
+          "database_log_events": [
+            "buddy_conversation_rls_requires_non_bypass_database_role",
+            "new row violates row-level security policy for conversations",
+            "new row violates row-level security policy for messages"
+          ],
+          "interpretation": "Expected negative-probe denials; not the cause of this job failure. Two separate local-chat timeout contract tests failed.",
+          "validation": "Keep fail-closed RLS role checks and negative owner-isolation tests"
+        }
+      ],
+      "affected_prs": [
+        20138,
+        20137,
+        20146
+      ],
+      "blockers": [
+        "Exact-head PostgreSQL integration must pass using the least-privilege app role.",
+        "Production-role verification remains distinct from a disposable CI service role.",
+        "RLS policy tests must pass using the provisioned non-superuser, non-BYPASSRLS role; do not skip or weaken owner-isolation checks."
+      ]
+    },
+    {
+      "id": "RE-001",
+      "severity": "P1",
+      "category": "reverse_engineering_ci",
+      "status": "PR_OPEN_PENDING_CHECKS",
+      "summary": "Reverse-engineering parser contracts, content-aware OpenAPI/HAR JSON intake, malformed fixtures, dependency installation and focused-test mappings are repaired in the focused branch. A follow-up exact-head repair also corrected clean-room generator formatting and the quote-preserving redaction assertion.",
+      "evidence": [
+        {
+          "repair_pr": 20138,
+          "head_sha": "f7f1c5bc3410603902b731c9ca5f4d3eb017dbe1",
+          "changed_files": 17
+        },
+        {
+          "source": "GitHub PR exact-head follow-up",
+          "repair_pr": 20138,
+          "head_sha": "ebf8e41a2639556fcde00d142ae3926994c862b8",
+          "repair_commit_shas": [
+            "d57563e4655c2019b847fecc8774230175741e52",
+            "ebf8e41a2639556fcde00d142ae3926994c862b8"
+          ],
+          "changed_files": 29,
+          "check_run_count": 37,
+          "validation_state": "REQUIRED_CHECKS_PENDING",
+          "observed_at": "2026-12-26T20:32:45Z",
+          "notes": [
+            "Ruff formatting correction in reverse_engineer/clean_room_gen/generator.py; generation behavior preserved.",
+            "Redaction regression now expects the original single-quote style emitted by the sanitizer; AST parseability assertion remains."
+          ]
+        },
+        {
+          "source": "DreamCo PR Quality Gate exact-head failure and consolidated repair",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "failed_job_id": 160777529148,
+          "prior_pr": 20142,
+          "prior_head": "974c114133befe799379dc1b4e5f98e1f076db10",
+          "failures": [
+            "requirements-reverse-engineer.txt was not installed before OpenAPI YAML tests",
+            "JSON detection did not distinguish OpenAPI/HAR documents",
+            "redaction policy missed Bearer/GitHub token patterns",
+            "parser type-contract tests did not raise TypeError for wrong container types"
+          ],
+          "repair_pr": 20142,
+          "repair_head": "fcf6b1e40df79d004972601e4aa36d1784c11a84",
+          "files": {
+            "api": "154d30f8e0fb031685d9275ea7a5626b6954cfbb",
+            "router": "fb6f8eacf0693a1f6a8d7f248d4adcc8c069dded",
+            "policy": "1b5dee0cad2f11dae966792ca5909aec39f84f74",
+            "tests": "b48bb44ea9ca8426bfb7312153626a6934bce461",
+            "workflow": "1b14b07a1913016978d0fc0b8c8639fd9171151b"
+          },
+          "validation": "Required checks restarted on new exact head; pending"
+        }
+      ],
+      "affected_prs": [
+        20138
+      ],
+      "blockers": [
+        "Require parser suite, formatter, Code Trust, Repository Test Matrix and clean-room checks on the exact final head.",
+        "Reconcile shared workflow, secret-scan, database and generated-site blockers through their existing focused PRs; do not treat cross-PR pending checks as passes."
+      ]
+    },
+    {
+      "id": "DOC-001",
+      "severity": "P2",
+      "category": "knowledge_base_metadata",
+      "status": "PR_OPEN_PENDING_CHECKS",
+      "summary": "New Markdown knowledge-base records now receive complete metadata and default to not_assessed.",
+      "evidence": [
+        {
+          "repair_pr": 20139,
+          "head_sha": "92bd3c01a804aaba03479b2a5a587de319ed0415",
+          "changed_files": 4
+        }
+      ],
+      "affected_prs": [
+        20139
+      ],
+      "blockers": [
+        "Exact-head metadata and documentation-catalog checks pending."
+      ]
+    },
+    {
+      "id": "DOC-002",
+      "severity": "P1",
+      "category": "markdown_audit_history",
+      "status": "PR_OPEN_PENDING_CHECKS",
+      "summary": "Markdown audit refresh now preserves unchanged evidence, invalidates evidence after blob changes, handles case-only renames and refuses to drop removed paths.",
+      "evidence": [
+        {
+          "repair_pr": 20143,
+          "head_sha": "a840b2480f8e6cc374d23ebc189607c470c53cb8",
+          "changed_files": 4
+        }
+      ],
+      "affected_prs": [
+        20143
+      ],
+      "blockers": [
+        "Run history-preservation tests and regenerate the audit against the current tracked Markdown tree."
+      ]
+    },
+    {
+      "id": "BENCH-001",
+      "severity": "P2",
+      "category": "benchmark_diagnostics",
+      "status": "PR_OPEN_PENDING_CHECKS",
+      "summary": "Benchmark runner adds bounded allowlisted failure diagnostics without persisting raw stdout, stderr, expected/actual values or response bodies.",
+      "evidence": [
+        {
+          "repair_pr": 20141,
+          "head_sha": "f431ac5456b66a225afb87806dc204a89e4116a6",
+          "changed_files": 4
+        }
+      ],
+      "affected_prs": [
+        20141
+      ],
+      "blockers": [
+        "Exact-head redaction tests, formatter and Code Trust checks pending."
+      ]
+    },
+    {
+      "id": "DB-001",
+      "severity": "P2",
+      "category": "platform_schema_migration",
+      "status": "PR_OPEN_PENDING_CHECKS",
+      "summary": "An idempotent SQL migration adds bot_profiles and alert_rules matching the Drizzle schema.",
+      "evidence": [
+        {
+          "repair_pr": 20142,
+          "head_sha": "a133aa1db5ce744d5b64acfab24f04edaf164a5e",
+          "changed_files": 4
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        }
+      ],
+      "affected_prs": [
+        20142,
+        20137
+      ],
+      "blockers": [
+        "PostgreSQL migration and schema contract tests must pass; no production database migration has been run."
+      ]
+    },
+    {
+      "id": "GAME-001",
+      "severity": "P2",
+      "category": "game_companion_and_actions_console",
+      "status": "PR_OPEN_PENDING_CHECKS",
+      "summary": "A focused PR adds a provider-neutral second-screen game companion, Fortnite aggregate-only validation, and an Actions-page entry to the allowlisted Run Everything Now control plane.",
+      "evidence": [
+        {
+          "repair_pr": 20137,
+          "head_sha": "8a98dc03064f29a309ae4941f623d76653d1579b",
+          "changed_files": 12
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "game companion contract and cross-PR repairs ported; live device validation not performed"
+        }
+      ],
+      "affected_prs": [
+        20137
+      ],
+      "blockers": [
+        "Exact-head tests, Pages checks and manual Xbox One X second-screen validation pending.",
+        "Buddy in-app chat is not yet directly wired to the workflow router."
+      ]
+    },
+    {
+      "id": "SEC-002",
+      "severity": "P2",
+      "category": "synthetic_test_fixtures",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Scanner-sensitive synthetic test literals are being removed or generated at runtime while preserving the underlying credential-detection tests. Gitleaks policy tests now allow only an exact global redaction marker plus anchored, secret-targeted, path-scoped metadata exceptions.",
+      "evidence": [
+        {
+          "repair_pr": 20144,
+          "head_sha": "930d44ea7ca459937ccbc3bf711a5e6e3ee262e8",
+          "changed_files": 4
+        },
+        {
+          "source": "Review-branch repair",
+          "repair_prs": [
+            20125,
+            20134
+          ],
+          "repair_heads": [
+            "0db57f747411be066483b64134c4ebdeee7a564f",
+            "b6bd4256c2387afc410fc8f152fef0c80ffe3e2b"
+          ],
+          "changes": [
+            "Replace static idempotency-key literals with repeated-character runtime fixtures.",
+            "Keep explicit rejection coverage for short keys.",
+            "Require every non-redaction Gitleaks exception to be anchored and path-scoped.",
+            "Permit only two explicit public GitHub URL patterns within the session-index path scope."
+          ],
+          "verification": "Pending exact-head Gitleaks and governed-test checks."
+        }
+      ],
+      "affected_prs": [
+        20144,
+        20125,
+        20134
+      ],
+      "blockers": [
+        "Exact-head secret scan and all affected tests must pass.",
+        "This does not classify the historical 51 findings as false positives.",
+        "Do not weaken default Gitleaks rules or use broad global allowlists."
+      ]
+    },
+    {
+      "id": "BRAND-001",
+      "severity": "P2",
+      "category": "buddy_product_branding",
+      "status": "PR_OPEN_PENDING_CHECKS",
+      "summary": "The default IDE co-pilot manifest name and description are Buddy-branded rather than competitor-branded.",
+      "evidence": [
+        {
+          "repair_pr": 20145,
+          "head_sha": "760aabe49387622cfb530fff640192fd2ba24873",
+          "changed_files": 4
+        }
+      ],
+      "affected_prs": [
+        20145
+      ],
+      "blockers": [
+        "Pages and branding regression checks pending."
+      ]
+    },
+    {
+      "id": "SCAN-001",
+      "severity": "P2",
+      "category": "engineering_scan_test_fixture",
+      "status": "PR_OPEN_PENDING_CHECKS",
+      "summary": "The engineering scan AST test now writes a real newline into its temporary Python source fixture.",
+      "evidence": [
+        {
+          "repair_pr": 20146,
+          "head_sha": "d1b4e6b03e37d1b9171af0da74d00bbb2eea30b2",
+          "changed_files": 1
+        }
+      ],
+      "affected_prs": [
+        20146
+      ],
+      "blockers": [
+        "Focused engineering scan test and exact-head CI pending."
+      ]
+    },
+    {
+      "id": "ARCH-001",
+      "severity": "P1",
+      "category": "model_architecture_and_training",
+      "status": "SPECIFIED_NOT_TRAINED",
+      "summary": "Owner-approved 54,342,144-parameter MasterBot architecture applies to 65 MasterBots only; 55 Domain Models remain separately specified and independently gated. The 65-lane recipe generator now enforces the approved 54,342,144 formula and loads the canonical MasterBot offline policy. This remains SPECIFIED_NOT_TRAINED.",
+      "evidence": [
+        {
+          "repair_pr": 20134,
+          "head_sha": "bc33130774b7cae9946939f6e5af5c746a98cbf4",
+          "masterbot_target_count": 65,
+          "domain_model_target_count": 55,
+          "training_execution_allowed": false,
+          "measured_runtime_parameter_count": "NOT_MEASURED_NO_VERIFIED_MODEL_INSTANCE"
+        },
+        {
+          "source": "GitHub Actions / 65-Division Recipe Contract",
+          "run_id": 51995883364,
+          "head_sha": "b6bd4256c2387afc410fc8f152fef0c80ffe3e2b",
+          "job_id": 160764510385,
+          "failure": "Recipe generator still hardcoded 45,038,208 while APR-021 policy declared 54,342,144; test also referenced missing config/division-model-54m-offline-policy.json.",
+          "repair_pr": 20134,
+          "repair_commits": [
+            "380f196b319491f58a47ea286969f9aea6e12401",
+            "eed8fd1be1b20967b4a76338ad34a8fd8818eec3",
+            "ceaa04001a724f37cc708aa877fd8470e57519b4"
+          ],
+          "repair_head_sha": "ceaa04001a724f37cc708aa877fd8470e57519b4",
+          "masterbot_target_count": 65,
+          "masterbot_parameter_target": 54342144,
+          "domain_model_target_count": 55,
+          "domain_model_parameter_proposal": 45038208,
+          "training_execution_allowed": false,
+          "measured_runtime_parameter_count": "NOT_MEASURED_NO_VERIFIED_MODEL_INSTANCE",
+          "verification": "Exact-head architecture and 65-lane recipe checks pending."
+        }
+      ],
+      "affected_prs": [
+        20134
+      ],
+      "blockers": [
+        "Exact-head architecture and 65-lane recipe tests must pass.",
+        "Follow-on registry/validator migration remains required.",
+        "No training receipt or trained-weight claim exists."
+      ]
+    },
+    {
+      "id": "SCOPE-001",
+      "severity": "P1",
+      "category": "pull_request_scope_and_duplication",
+      "status": "STAGING_BRANCH_NOT_MERGEABLE_AS_UNIT",
+      "summary": "Broad recovery branches accumulated overlapping parser, knowledge-base, migration, UI, and game work. Focused PRs were extracted to reduce duplicate edits and make exact-head validation reviewable.",
+      "evidence": [
+        {
+          "staging_pr": 20133,
+          "observed_changed_files": 41
+        },
+        {
+          "staging_pr": 20135,
+          "observed_changed_files": 29
+        },
+        {
+          "extracted_prs": [
+            20137,
+            20138,
+            20139,
+            20140,
+            20141,
+            20142,
+            20143,
+            20144,
+            20145,
+            20146
+          ]
+        }
+      ],
+      "affected_prs": [
+        20121,
+        20125,
+        20133,
+        20135
+      ],
+      "blockers": [
+        "Do not merge #20133 or #20135 wholesale.",
+        "Reconcile every remaining unique file before closing or superseding staging PRs."
+      ]
+    },
+    {
+      "id": "CI-001",
+      "severity": "P1",
+      "category": "test_execution",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Portfolio-repair intake test module now runs under pytest instead of unittest, preventing a zero-tests success.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/baseline-gate-repair-integration-20261222",
+          "head_sha": "73e9b678c5049aca05345d1df0978c0db027eb9f",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        }
+      ],
+      "affected_prs": [
+        20125,
+        20137
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "CI-002",
+      "severity": "P1",
+      "category": "audit_reporting",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "PR audit comment and remediation-issue synchronization now fails closed instead of succeeding with stale reporting.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/baseline-gate-repair-integration-20261222",
+          "head_sha": "73e9b678c5049aca05345d1df0978c0db027eb9f",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        },
+        {
+          "source": "PR #20142 PR Trust and MR Issue Gate",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "prior_head": "974c114133befe799379dc1b4e5f98e1f076db10",
+          "failed_job_id": 160777527560,
+          "failure": "workflow failed while listing issue comments via gh api; subprocess suppressed the HTTP response body",
+          "interpretation": "Possible token permission or rate-limit failure; cause not confirmed. Preserve fail-closed behavior and expose sanitized stderr before changing permissions."
+        },
+        {
+          "source": "PR #20142 bounded GitHub API retry repair",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "repair_head": "1e89c8f3ab610e289e45d1cfec71d5e20bde9403",
+          "commits": [
+            "a98377b7d2f1f536d76ebb712c3a77e8386d15b9",
+            "32075878bd8a14722df10d45cab4e3a976ad50f2",
+            "897320e03b046f5a4605c6cfc60258a53843e5b3",
+            "ffd2e9e32ef73fc9ffbd85de28479fc3eb322047",
+            "1e89c8f3ab610e289e45d1cfec71d5e20bde9403"
+          ],
+          "files": {
+            "helper": "scripts/github_api_retry.py",
+            "tests": "tests/test_github_api_retry.py",
+            "workflow": ".github/workflows/dreamco-pr-review-issue-gate.yml",
+            "policy": "config/change-impact-test-policy.json"
+          },
+          "repair": "Added four-attempt exponential backoff only for explicit 429/primary/secondary rate-limit errors; permission/other failures still fail closed with bounded sanitized diagnostics. Replaced inline gh subprocess wrapper with shared helper and mapped regression tests.",
+          "validation": "Static source and test mapping verified; exact-head CI queued"
+        }
+      ],
+      "affected_prs": [
+        20125,
+        20137
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass.",
+        "Run tests/test_github_api_retry.py and PR Trust/MR Issue Gate on exact PR #20142 head; confirm permission failures still fail immediately and rate limits retry only within the bounded budget."
+      ]
+    },
+    {
+      "id": "CHAT-001",
+      "severity": "P2",
+      "category": "chat_timeout_contract",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Local chat timeout regression assertions now inspect the shared resolver where the 90-second bound is configured.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/baseline-gate-repair-integration-20261222",
+          "head_sha": "73e9b678c5049aca05345d1df0978c0db027eb9f",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        }
+      ],
+      "affected_prs": [
+        20125,
+        20137
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "SEC-003",
+      "severity": "P1",
+      "category": "secret_redaction",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "AWS secret assignment redaction preserves the assignment name and quotes so sanitized Python remains parseable; AST regression coverage added.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/baseline-gate-repair-integration-20261222",
+          "head_sha": "73e9b678c5049aca05345d1df0978c0db027eb9f",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        }
+      ],
+      "affected_prs": [
+        20125,
+        20137
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "SEC-004",
+      "severity": "P1",
+      "category": "approval_environment",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Complaint-repair workflow regression test now asserts that approved manual dispatch selects the dedicated approval environment.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/baseline-gate-repair-integration-20261222",
+          "head_sha": "73e9b678c5049aca05345d1df0978c0db027eb9f",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        }
+      ],
+      "affected_prs": [
+        20125,
+        20137
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "TRIAGE-001",
+      "severity": "P2",
+      "category": "github_rate_limits",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "PR triage recognizes HTTP 429 and GitHub secondary-rate-limit 403 responses while keeping ordinary permission denials separate.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/baseline-gate-repair-integration-20261222",
+          "head_sha": "73e9b678c5049aca05345d1df0978c0db027eb9f",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        }
+      ],
+      "affected_prs": [
+        20125,
+        20137
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "TRIAGE-002",
+      "severity": "P2",
+      "category": "inspection_accounting",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "PR triage separates attempted inspections from incomplete placeholder rows so rate-limited PRs are not counted as inspected.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/baseline-gate-repair-integration-20261222",
+          "head_sha": "73e9b678c5049aca05345d1df0978c0db027eb9f",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        }
+      ],
+      "affected_prs": [
+        20125,
+        20137
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "DOC-003",
+      "severity": "P1",
+      "category": "markdown_audit_history",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Markdown audit removal tests now assert archival, and restored changed blobs accumulate prior stale evidence rather than overwriting history.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/baseline-gate-repair-integration-20261222",
+          "head_sha": "73e9b678c5049aca05345d1df0978c0db027eb9f",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        }
+      ],
+      "affected_prs": [
+        20125,
+        20137
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "SCAN-002",
+      "severity": "P2",
+      "category": "engineering_scan_public_output",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Engineering scan catalog generation now writes the public JSON output as well as the private snapshot and report.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/baseline-gate-repair-integration-20261222",
+          "head_sha": "73e9b678c5049aca05345d1df0978c0db027eb9f",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        },
+        {
+          "source": "PR #20132 internal Pages link repair",
+          "failing_head_sha": "4c34aea26fce7a5d51dd63e21dca44c2962c239e",
+          "repair_commit": "82d281a861df992ccf0538648364979f5497e920",
+          "repair_head_sha": "146378449ce327c804cccfdf7d04de3d05df111a",
+          "file": "website/data/engineering-scan-catalog.json",
+          "source_file": "config/engineering-scan-catalog.json",
+          "verification": "Public JSON copy is byte-identical to canonical catalog; exact-head link check pending."
+        }
+      ],
+      "affected_prs": [
+        20125,
+        20137,
+        20132
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "BENCH-002",
+      "severity": "P1",
+      "category": "benchmark_diagnostic_redaction",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Benchmark diagnostics ignore multiline assertion payload blocks and redact credentials in every retained metadata field.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/baseline-gate-repair-integration-20261222",
+          "head_sha": "73e9b678c5049aca05345d1df0978c0db027eb9f",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        }
+      ],
+      "affected_prs": [
+        20125,
+        20141,
+        20137
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "FMT-001",
+      "severity": "P1",
+      "category": "formatter_exact_head",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Formatter commits dispatch a separate exact-head verification workflow against the updated PR branch; no unverified formatter head is treated as green.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/baseline-gate-repair-integration-20261222",
+          "head_sha": "73e9b678c5049aca05345d1df0978c0db027eb9f",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        }
+      ],
+      "affected_prs": [
+        20125,
+        20114,
+        20137
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "BRAND-002",
+      "severity": "P2",
+      "category": "buddy_branding_regression",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Interface-studio anchor test now expects the Buddy-owned IDE Co-Pilot name instead of the removed competitor-style label.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/baseline-gate-repair-integration-20261222",
+          "head_sha": "73e9b678c5049aca05345d1df0978c0db027eb9f",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        }
+      ],
+      "affected_prs": [
+        20125,
+        20137
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "OPP-001",
+      "severity": "P1",
+      "category": "opportunity_catalog_identity",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "OpportunityCatalog normalizes Opportunity objects before dedupe lookup and derives a stable object-specific dedupe key when none is supplied.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feat/buddy-universal-opportunity-network-google-hardening",
+          "head_sha": "5145797cb18149c34908b8e7d8164dcd6ec13b84",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20114
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "OPP-002",
+      "severity": "P1",
+      "category": "opportunity_recurrence_identity",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "iCalendar occurrence identity includes UID and RECURRENCE-ID, preserving recurring siblings across repeated imports.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feat/buddy-universal-opportunity-network-google-hardening",
+          "head_sha": "5145797cb18149c34908b8e7d8164dcd6ec13b84",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20114
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "OPP-003",
+      "severity": "P1",
+      "category": "opportunity_source_namespace",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "JSON and iCalendar identifiers are namespaced by feed source and format while preserving provider IDs separately.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feat/buddy-universal-opportunity-network-google-hardening",
+          "head_sha": "5145797cb18149c34908b8e7d8164dcd6ec13b84",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20114
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "OPP-004",
+      "severity": "P1",
+      "category": "opportunity_fallback_identity",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Feed fallback identity uses record URL and occurrence metadata so same-named records with different dates persist independently.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feat/buddy-universal-opportunity-network-google-hardening",
+          "head_sha": "5145797cb18149c34908b8e7d8164dcd6ec13b84",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20114
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "GCP-001",
+      "severity": "P1",
+      "category": "vertex_regional_endpoint",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Vertex AI Search accepts documented global/us/eu locations only and selects the matching Discovery Engine regional host.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feat/buddy-universal-opportunity-network-google-hardening",
+          "head_sha": "5145797cb18149c34908b8e7d8164dcd6ec13b84",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20114
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "SEC-005",
+      "severity": "P1",
+      "category": "authenticated_redirect_boundary",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Authenticated Vertex metadata requests reject redirects to prevent bearer credentials being forwarded to an unintended endpoint.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feat/buddy-universal-opportunity-network-google-hardening",
+          "head_sha": "5145797cb18149c34908b8e7d8164dcd6ec13b84",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20114
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "TEST-001",
+      "severity": "P2",
+      "category": "ambient_credential_isolation",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Missing-Google-credential tests clear ambient environment variables before asserting that configuration is absent.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feat/buddy-universal-opportunity-network-google-hardening",
+          "head_sha": "5145797cb18149c34908b8e7d8164dcd6ec13b84",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; tests not yet confirmed on this exact head"
+        }
+      ],
+      "affected_prs": [
+        20114
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "PY-001",
+      "severity": "P1",
+      "category": "python_syntax_fixture",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "A malformed multiline OpenAPI YAML fixture caused a Python syntax failure in shared test code; the literal newline is now escaped correctly.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/markdown-audit-refresh-history-preservation-20261222",
+          "head_sha": "39a82578d1b30429b2f891beb0a9a39ea316a9d1",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/engineering-scan-catalog-newline-fixture-20261222",
+          "head_sha": "28fd6cd21848efd2ec905f75644058fb4d184dd8",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/buddy-ui-branding-cleanup-20261222",
+          "head_sha": "8626db93dd9ba3710bf878d5bf45e2066628d78a",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/markdown-knowledge-base-fail-closed-metadata-20261222",
+          "head_sha": "58b647b35067285494378cb8a2b535f1e29b6a14",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        }
+      ],
+      "affected_prs": [
+        20143,
+        20146,
+        20145,
+        20139,
+        20137
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "REV-001",
+      "severity": "P1",
+      "category": "parser_error_contracts",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "OpenAPI and HAR parsers now raise TypeError for structurally wrong input types, with malformed-input regression coverage.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/reverse-engineering-ci-contracts-20261222",
+          "head_sha": "f571b28cf102c28a1a7ca04554e7dbee85dd5afe",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/engineering-scan-catalog-newline-fixture-20261222",
+          "head_sha": "28fd6cd21848efd2ec905f75644058fb4d184dd8",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        }
+      ],
+      "affected_prs": [
+        20138,
+        20146,
+        20137
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "DOC-004",
+      "severity": "P1",
+      "category": "knowledge_base_new_document_metadata",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "New Markdown catalog entries now receive path, category, artifact type, lifecycle intent, evidence_status=not_assessed, source blob SHA, size and tags before validation.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/markdown-audit-refresh-history-preservation-20261222",
+          "head_sha": "39a82578d1b30429b2f891beb0a9a39ea316a9d1",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/markdown-knowledge-base-fail-closed-metadata-20261222",
+          "head_sha": "58b647b35067285494378cb8a2b535f1e29b6a14",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        }
+      ],
+      "affected_prs": [
+        20143,
+        20139,
+        20137
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "DOC-005",
+      "severity": "P1",
+      "category": "markdown_audit_archive_restore",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Removed Markdown audit records are archived rather than dropped or causing a dead-end; restored records retain prior evidence and changed blobs invalidate it safely.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/markdown-audit-refresh-history-preservation-20261222",
+          "head_sha": "39a82578d1b30429b2f891beb0a9a39ea316a9d1",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/markdown-knowledge-base-fail-closed-metadata-20261222",
+          "head_sha": "58b647b35067285494378cb8a2b535f1e29b6a14",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        }
+      ],
+      "affected_prs": [
+        20143,
+        20139,
+        20137
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "FMT-002",
+      "severity": "P2",
+      "category": "formatter_lint_contract",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Fixed Ruff findings in the Markdown generators and policy tests: non-executable shebangs, unused Git mode bindings, import layout, and set literals used only for iteration.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/markdown-audit-refresh-history-preservation-20261222",
+          "head_sha": "39a82578d1b30429b2f891beb0a9a39ea316a9d1",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/markdown-knowledge-base-fail-closed-metadata-20261222",
+          "head_sha": "58b647b35067285494378cb8a2b535f1e29b6a14",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/buddy-ui-branding-cleanup-20261222",
+          "head_sha": "8626db93dd9ba3710bf878d5bf45e2066628d78a",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        },
+        {
+          "source": "GitHub Actions / DreamCo Safe Formatter and Python Vibe Coding CI",
+          "run_ids": [
+            51411486141,
+            51411486164
+          ],
+          "merge_commit_sha": "a526af8601bb4da217e534c45dbd49d47fec4542",
+          "failures": [
+            "EXE001: non-executable Python file retained a shebang.",
+            "Ruff TRY004: six invalid-type branches raised ValueError.",
+            "Ruff I001: unsorted import blocks in scan and Gitleaks tests."
+          ],
+          "repairs": [
+            {
+              "commit": "62d7efae7e893a66c62ca0523d010a2d0b27d37b",
+              "change": "Use reviewed Python-invoked Markdown builder without a misleading shebang."
+            },
+            {
+              "commit": "05f0370cd874fb935d43dc8675ffbe3d2d555387",
+              "change": "Use TypeError for invalid parser container types."
+            },
+            {
+              "commit": "5af25558cf1716cde480e188cfb7ffa76bab64fe",
+              "change": "Add invalid-container regression tests."
+            },
+            {
+              "commit": "02eab8b41cc46833ff87d6331431561765048a0e",
+              "change": "Sort scan test imports."
+            },
+            {
+              "commit": "85340f2a12b4d2bf1c388bdac49b13bec09d9dc3",
+              "change": "Sort Gitleaks test imports."
+            }
+          ],
+          "verification": "Pending exact-head formatter and lint checks."
+        }
+      ],
+      "affected_prs": [
+        20143,
+        20139,
+        20145,
+        20137
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "CTRL-001",
+      "severity": "P1",
+      "category": "public_control_plane_staleness",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Public Buddy control-plane registry is synchronized from canonical curated config while retaining the generated registry contract; stale O*NET job metadata no longer masks the canonical job.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/buddy-ui-branding-cleanup-20261222",
+          "head_sha": "8626db93dd9ba3710bf878d5bf45e2066628d78a",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        }
+      ],
+      "affected_prs": [
+        20145,
+        20137
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "SCAN-003",
+      "severity": "P2",
+      "category": "scan_catalog_fixture_newline",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "The scan-catalog test now writes a real newline into the generated Python fixture, not a literal backslash-n sequence.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/engineering-scan-catalog-newline-fixture-20261222",
+          "head_sha": "28fd6cd21848efd2ec905f75644058fb4d184dd8",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        },
+        {
+          "source": "GitHub exact-head CI failure and focused repair",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20146,
+          "prior_head": "e1445b9a95482848a6a66aee88581ae9ab683dd3",
+          "repair_commit": "c0373858a80dab85e179000ca2ce53e356fbb087",
+          "file": "tests/test_repository_test_matrix_rls.py",
+          "root_cause": "Ruff I001 rejected standard-library imports ordered Path before unittest.",
+          "repair": "Sorted imports to unittest then pathlib.Path.",
+          "validation": "Exact-head CI restarted; 24 checks queued, 3 skipped, one external Workers Builds failure; workflow run listing currently empty.",
+          "observed_at": "2026-12-26T20:43:00Z"
+        },
+        {
+          "source": "PR overlap reconciliation",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "consolidation_pr": 20138,
+          "consolidation_head": "405cb659b572f9d44c66dc17f9cb9a19101c6162",
+          "superseded_pr": 20146,
+          "integrated_fixes": [
+            "scan fixture uses a named source string containing an actual newline escape",
+            "RLS workflow contract asserts ALTER ROLE hardening",
+            "RLS test imports are sorted",
+            "parser and conversation-owner tests match the more complete PR #20138 branch"
+          ],
+          "validation": "34 workflow checks queued, 2 skipped, 1 external status failure at snapshot; no required-check pass certified",
+          "observed_at": "2026-12-26T20:55:00Z"
+        },
+        {
+          "source": "PR #20142 scan fixture formatting follow-up",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "repair_commit": "7db90e234fc1c897e7ee4c9f1158b149b933fd0a",
+          "file": "tests/test_engineering_scan_catalog.py",
+          "blob_sha": "a12977c5086bf28e4f8aba1617991aa71e3dc3b4",
+          "changes": [
+            "Sorted standard-library imports.",
+            "Separated repository imports from standard library imports.",
+            "Extracted long runner fixture into a named source string with a real newline escape."
+          ],
+          "validation": "Exact-head CI queued"
+        }
+      ],
+      "affected_prs": [
+        20146,
+        20137
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass.",
+        "Confirm Ruff formatter and full exact-head checks on PR #20146 after commit c0373858a80dab85e179000ca2ce53e356fbb087."
+      ]
+    },
+    {
+      "id": "SEC-006",
+      "severity": "P1",
+      "category": "aws_temporary_credential_redaction",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "AWS access-key and temporary ASIA session-key patterns are redacted; tests cover bearer, GitHub, OpenAI-style and AWS tokens plus parseable sanitized Python.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/baseline-gate-repair-integration-20261222",
+          "head_sha": "73e9b678c5049aca05345d1df0978c0db027eb9f",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "fix/reverse-engineering-ci-contracts-20261222",
+          "head_sha": "f571b28cf102c28a1a7ca04554e7dbee85dd5afe",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        }
+      ],
+      "affected_prs": [
+        20125,
+        20138,
+        20137
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "OPP-005",
+      "severity": "P2",
+      "category": "feed_identity_canonicalization",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Opportunity feed identities preserve case-sensitive source paths and include opportunity kind so distinct records cannot collide on a shared provider ID.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feat/buddy-universal-opportunity-network-google-hardening",
+          "head_sha": "5145797cb18149c34908b8e7d8164dcd6ec13b84",
+          "verification_state": "pending",
+          "commit_scope": "repair committed; exact-head tests not yet confirmed"
+        }
+      ],
+      "affected_prs": [
+        20114
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "GAME-002",
+      "severity": "P2",
+      "category": "game_adapter_protocol",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "GameAdapter.validate_observation now raises NotImplementedError explicitly in the Protocol contract rather than using a no-effect ellipsis statement; the game-adapter test is mapped to the contract file.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feat/buddy-universal-game-companion-20261222",
+          "head_sha": "4650081ebcf68a6d63107667789ff0050381579d",
+          "verification_state": "pending",
+          "commit_scope": "review comment repair committed; focused test pending"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "feature/buddy-game-companion-actions-console-20261222",
+          "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
+          "verification_state": "pending",
+          "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        }
+      ],
+      "affected_prs": [
+        20135,
+        20137
+      ],
+      "blockers": [
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+      ]
+    },
+    {
+      "id": "SUPPLY-001",
+      "severity": "P1",
+      "category": "supply_chain_toolchain",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Pinned Syft v1.58.0 could not install because the certification workflow pinned Go 1.24.3 while Syft requires Go >=1.26.8. The workflow now pins Go 1.26.8; verify SBOM generation and Grype enforcement on the exact final head.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Full System Certification",
+          "run_id": 51993513179,
+          "head_sha": "b25957189ad0ca25f14a84eb1d8d4257a9ab8b58",
+          "job_id": 160757010067,
+          "failure": "Syft v1.58.0 requires Go >=1.26.8; runner had Go 1.24.3.",
+          "repair_pr": 20125,
+          "repair_commit": "c7259963ce9657cec36188558e1e625ff7e4114e",
+          "repair_head_sha": "0db57f747411be066483b64134c4ebdeee7a564f",
+          "verification": "Pending exact-head SBOM/Grype run."
+        }
+      ],
+      "affected_prs": [
+        20125,
+        20134
+      ],
+      "blockers": [
+        "Full System Certification must complete Syft SBOM generation and Grype vulnerability enforcement on the exact final head."
+      ]
+    },
+    {
+      "id": "INT-001",
+      "severity": "P1",
+      "category": "gmail_oauth_route_registration",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "The Gmail OAuth route module existed but was not registered by canonical Express route initialization, so the productivity contract could not find the OAuth endpoints. The canonical route registrar now calls registerGmailOAuthRoutes(app).",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Buddy Gmail Productivity Contracts",
+          "run_id": 51993512456,
+          "head_sha": "b25957189ad0ca25f14a84eb1d8d4257a9ab8b58",
+          "failure": "Gmail OAuth route registration contract failed in tests/gmail-oauth-contract.test.mjs.",
+          "repair_pr": 20125,
+          "repair_commit": "f037c2b4cccd98384c8055b539e7a3897b35bd8f",
+          "repair_head_sha": "0db57f747411be066483b64134c4ebdeee7a564f",
+          "verification": "Pending exact-head OAuth contract and integration tests."
+        }
+      ],
+      "affected_prs": [
+        20125
+      ],
+      "blockers": [
+        "Gmail OAuth contract and route integration tests must pass on the exact final head."
+      ]
+    },
+    {
+      "id": "MODEL-001",
+      "severity": "P1",
+      "category": "model_provider_truth",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "The open-model coding-lab provider matrix labeled local_open_model as contract_only while the canonical router declared adapter_implemented. The lab source now matches the router while keeping connection/runtime truth explicitly unverified.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Full Folder Audit",
+          "run_id": 51992984143,
+          "failure": "tools/generate_buddy_open_model_lab.py --check reported local_open_model provider-matrix/router mismatch.",
+          "repair_pr": 20125,
+          "repair_commit": "0db57f747411be066483b64134c4ebdeee7a564f",
+          "repair_head_sha": "0db57f747411be066483b64134c4ebdeee7a564f",
+          "verification": "Pending generator and exact-head certification checks."
+        },
+        {
+          "source": "GitHub Actions / Deploy Buddy Website and Fleet runtime truth",
+          "run_ids": [
+            51411486101,
+            51411486056
+          ],
+          "merge_commit_sha": "a526af8601bb4da217e534c45dbd49d47fec4542",
+          "failure": "Inference provider matrix was stale against router: local_open_model.",
+          "repair_pr": 20142,
+          "repair_commit": "9de8bb07197ddc18c562174982c40ad1ffb693e3",
+          "repair": "Copied router-aligned adapter_implemented state while retaining credentials_unverified connection truth.",
+          "verification": "Pending exact-head generator and runtime checks."
+        }
+      ],
+      "affected_prs": [
+        20125,
+        20142
+      ],
+      "blockers": [
+        "Generator check must pass; do not report local runtime as live-connected without runtime evidence."
+      ]
+    },
+    {
+      "id": "TEST-002",
+      "severity": "P2",
+      "category": "idempotency_test_fixture",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "A migration-contract test used idempotency key idem-1, below the production minimum length, so the fixture failed before testing the intended queue behavior. The success fixture now uses a generated valid value and a separate regression asserts that short keys remain rejected.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Division Lifecycle Migration Contract",
+          "run_id": 51993516790,
+          "head_sha": "bb6290878d554f09abefcf1c0023be7cb52cfb40",
+          "failure": "tests/test_postgres_training_queue.py raised idempotency_key_invalid for the success fixture.",
+          "repair_pr": 20134,
+          "repair_head_sha": "b6bd4256c2387afc410fc8f152fef0c80ffe3e2b",
+          "verification": "Pending exact-head migration-contract checks."
+        }
+      ],
+      "affected_prs": [
+        20134
+      ],
+      "blockers": [
+        "Migration-contract tests must pass on the updated architecture branch."
+      ]
+    },
+    {
+      "id": "SEC-007",
+      "severity": "P2",
+      "category": "gitleaks_policy_test",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "The Gitleaks regression test incorrectly prohibited all path-scoped allowlists even though reviewed public metadata requires narrowly scoped exceptions. The test now permits only an exact global redaction marker and requires all other rules to be secret-targeted, anchored, and path-scoped.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Release Supply Chain Evidence",
+          "run_id": 51993517102,
+          "head_sha": "bb6290878d554f09abefcf1c0023be7cb52cfb40",
+          "failure": "tests/test_gitleaks_triage.py asserted that no paths entries could exist.",
+          "repair_pr": 20134,
+          "repair_head_sha": "b6bd4256c2387afc410fc8f152fef0c80ffe3e2b",
+          "verification": "Pending exact-head Gitleaks checks."
+        },
+        {
+          "source": "Release Supply Chain Evidence exact-head failure and focused repair",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "failed_job_id": 160777524829,
+          "prior_pr": 20142,
+          "prior_head": "974c114133befe799379dc1b4e5f98e1f076db10",
+          "failure": "test expected exactly two Gitleaks allowlists but config contained 14, including reviewed path-scoped rules.",
+          "repair_branch": "fix/buddy-platform-profile-alert-schema-migration-20261222",
+          "repair_head": "fcf6b1e40df79d004972601e4aa36d1784c11a84",
+          "repair_blob_sha": "dba4a3a478ee56e5fa47d80ccb5a26d4ea5d94f6",
+          "repair": "Use path-scoped validation: allow exact global redaction marker and require all additional exceptions to be secret-targeted, exact and path-scoped.",
+          "validation": "Exact-head workflow queued; no pass claimed"
+        }
+      ],
+      "affected_prs": [
+        20134,
+        20125
+      ],
+      "blockers": [
+        "Do not replace path-scoped exceptions with broad global allowlists; rerun current-tree and full-history scans."
+      ]
+    },
+    {
+      "id": "DEP-001",
+      "severity": "P1",
+      "category": "dependency_vulnerability",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "The architecture branch retained es-toolkit 1.50.0, which failed npm audit. The integration branch carries patched es-toolkit 1.54.0; the architecture branch must inherit the verified shared dependency state before final checks.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / DreamCo Core Health",
+          "run_id": 51993517084,
+          "head_sha": "bb6290878d554f09abefcf1c0023be7cb52cfb40",
+          "failure": "npm audit reported high-severity advisory for es-toolkit 1.50.0.",
+          "repair_pr": 20125,
+          "repair_head_sha": "0db57f747411be066483b64134c4ebdeee7a564f",
+          "verification": "PR #20134 remains based on stale dependency state; update after #20125 passes."
+        },
+        {
+          "source": "GitHub Actions / Full System Certification",
+          "run_id": 51681448630,
+          "head_sha": "30db95452963860b41733d23965886678619a389",
+          "failure": "Supply-chain vulnerability gate reported the same es-toolkit advisory.",
+          "repair_pr": 20125,
+          "repair_head_sha": "0db57f747411be066483b64134c4ebdeee7a564f",
+          "verification": "Pending exact-head npm audit and Grype checks."
+        },
+        {
+          "source": "DreamCo Core Health npm audit log",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "failed_job_id": 160777527997,
+          "prior_pr": 20142,
+          "prior_head": "974c114133befe799379dc1b4e5f98e1f076db10",
+          "finding": "es-toolkit 1.50.0 is affected by GHSA-mc5p-3gj7-h877; patched release 1.54.0 is available.",
+          "repair_branch": "fix/buddy-platform-profile-alert-schema-migration-20261222",
+          "repair_head": "fcf6b1e40df79d004972601e4aa36d1784c11a84",
+          "package_lock_blob_sha": "301aad9a4ea469ff5f97364b69aff249d0a01a07",
+          "new_locked_version": "1.54.0",
+          "validation": "npm audit exact-head rerun queued; no pass claimed"
+        }
+      ],
+      "affected_prs": [
+        20125,
+        20134
+      ],
+      "blockers": [
+        "Update #20134 from the verified shared base; npm audit must pass on its exact final head."
+      ]
+    },
+    {
+      "id": "CODE-001",
+      "severity": "P1",
+      "category": "change_impact_test_evidence",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "The changed-executable-code audit found server/token-transfer.ts without changed focused-test evidence. The existing connection-policy suite already contains token-transfer coverage; changing that test file on the same integration branch makes the coverage evidence part of the PR diff.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Changed Executable Code Test Evidence",
+          "run_id": 51990342910,
+          "failure": "server/token-transfer.ts had no changed focused test evidence or valid exemption.",
+          "repair_pr": 20125,
+          "repair_commit": "ec877550aedd794d95dbf265485470f99584ce23",
+          "repair_head_sha": "0db57f747411be066483b64134c4ebdeee7a564f",
+          "verification": "Pending exact-head change-impact audit."
+        }
+      ],
+      "affected_prs": [
+        20125
+      ],
+      "blockers": [
+        "Change-impact audit must confirm the changed focused test covers token-transfer behavior."
+      ]
+    },
+    {
+      "id": "PY-002",
+      "severity": "P1",
+      "category": "python_test_syntax",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "A malformed Python string literal in tests/test_reverse_engineer.py caused Code Trust, PR Quality, and the Five-Minute Repository Health Audit to fail on the automation branch. The corrected test file is present on the #20125 integration branch; update the dependent branch after integration.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Code Trust Gate, PR Quality Gate, Five-Minute Repository Health Audit",
+          "run_ids": [
+            51994439251,
+            51994439202,
+            51994439260
+          ],
+          "repair_pr": 20125,
+          "repair_head_sha": "0db57f747411be066483b64134c4ebdeee7a564f",
+          "verification": "Pending #20125 exact-head checks and #20768 branch update."
+        },
+        {
+          "source": "GitHub Actions / DreamCo PR Quality Gate",
+          "run_id": 51411486529,
+          "merge_commit_sha": "a526af8601bb4da217e534c45dbd49d47fec4542",
+          "failure": "SyntaxError: unterminated string literal in tests/test_reverse_engineer.py line 56 prevented pytest collection.",
+          "repair_pr": 20142,
+          "repair_commit": "25539ba3c30f2b49ab4032af5c055482569ad699",
+          "repair": "Replaced malformed test module with formatted regression suite; parser type regressions are covered in tests/test_reverse_engineer_parser_types.py.",
+          "verification": "Pending exact-head PR Quality Gate and reverse-engineering tests."
+        },
+        {
+          "source": "GitHub main-branch test collection failure",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "main_blob_sha": "cda8ae3a4a8e37d3901f5043ad9ac40ef36672fe",
+          "failing_test": "tests/test_reverse_engineer.py",
+          "line": 56,
+          "failure": "unterminated string literal from a physical newline embedded in a quoted YAML fixture",
+          "repair_pr": 20138,
+          "repair_head": "ebf8e41a2639556fcde00d142ae3926994c862b8",
+          "repair_blob_sha": "b48bb44ea9ca8426bfb7312153626a6934bce461",
+          "validation": "fixed on PR branch; exact-head checks queued"
+        }
+      ],
+      "affected_prs": [
+        20768,
+        20125,
+        20142
+      ],
+      "blockers": [
+        "Update #20768 to include the corrected test file after #20125 is verified; rerun all three checks."
+      ]
+    },
+    {
+      "id": "TEST-004",
+      "severity": "P1",
+      "category": "conversation_sse_regression_test",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "The owner-isolation SSE regression test asserted the obsolete text `provider stream initialization failed`, while the implementation returns `local_model_stream_failed`. The stronger integration test now checks the real local-chat adapter's 90-second bound, abort-on-disconnect behavior, and implemented error code. This repair was propagated to all affected review branches without weakening the owner-isolation or cancellation assertions.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Repository Test Matrix",
+          "run_id": 51411486322,
+          "head_sha": "c68316017cd1374a18691ec8f7c6d9387755c9a7",
+          "job_id": 158856532447,
+          "failed_test": "tests/conversation-owner-isolation.test.mjs:205-214",
+          "failure": "SSE provider work contract asserted obsolete provider stream initialization error text; implementation uses local_model_stream_failed.",
+          "repair_pr": 20125,
+          "repair_head_sha": "0db57f747411be066483b64134c4ebdeee7a564f",
+          "repair_branches": [
+            {
+              "pr": 20132,
+              "commit": "46fd189b98ae59faceea733af28194fa7c7c6a75"
+            },
+            {
+              "pr": 20137,
+              "commit": "54612f466f070cc532672e2d0c8682f585cb3228"
+            },
+            {
+              "pr": 20138,
+              "commit": "af24afa2957daa49f31c6ece607bd5fbfb7a5942"
+            },
+            {
+              "pr": 20139,
+              "commit": "0e8d3093e60837ebe312efe5870b78f63a0aa695"
+            },
+            {
+              "pr": 20142,
+              "commit": "7deef489a601d0e226344c2310077b609769248a"
+            },
+            {
+              "pr": 20143,
+              "commit": "40a868e1bb82170a137888aa03ba1c817957cd3d"
+            },
+            {
+              "pr": 20145,
+              "commit": "69013195fa087381d7a61c878c5987632a1ecfcd"
+            },
+            {
+              "pr": 20146,
+              "commit": "91558d921443d1e3bab71c7cc8264d41e468d5bd"
+            }
+          ],
+          "verification": "Exact-head Repository Test Matrix reruns pending across affected PRs."
+        },
+        {
+          "source": "GitHub Actions / Actions Health and Repository Test Matrix",
+          "run_ids": [
+            51411486180,
+            51411486322
+          ],
+          "merge_commit_sha": "a526af8601bb4da217e534c45dbd49d47fec4542",
+          "failure": "Owner-isolation test expected obsolete provider stream initialization error text; implementation uses local_model_stream_failed and bounded cancellation behavior.",
+          "repair_pr": 20142,
+          "repair_commit": "b421480525c1c900bc6c84b5f504f7b633e7345e",
+          "additional_regression_commit": "9de8bb07197ddc18c562174982c40ad1ffb693e3",
+          "verification": "Pending exact-head Actions Health and Repository Test Matrix."
+        },
+        {
+          "source": "PR #20142 exact-head shared local chat regression",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "prior_pr_head": "fcf6b1e40df79d004972601e4aa36d1784c11a84",
+          "repair_commit": "67a98417ead6698a312c51c28f455f9b8380b3e7",
+          "file": "tests/conversation-owner-isolation.test.mjs",
+          "blob_sha": "60148008dc8a4cffc61902a0ab66f557a7c7f222",
+          "root_cause": "Two regression assertions expected timeoutMs, while the adapter schedules cancellation with config.timeoutMs.",
+          "repair": "Updated both assertions to match the configured timeout source without changing runtime behavior.",
+          "validation": "Exact-head CI queued"
+        },
+        {
+          "source": "PR #20768 governed-local-tests exact failure analysis and PR #20142 repair",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "failed_job_id": 160759919066,
+          "failed_tests": [
+            "non-streaming chat provider work is bounded and cancelled on disconnect",
+            "SSE provider work is bounded and cancelled on client disconnect"
+          ],
+          "repair_pr": 20142,
+          "repair_head": "d6ba0aba56bb39d3cabf05efacab13b3f2740f78",
+          "repair_commit": "d6ba0aba56bb39d3cabf05efacab13b3f2740f78",
+          "file": "tests/conversation-owner-isolation.test.mjs",
+          "repair": "Assert the 90-second timeout where it is owned (local-model adapter timer/config), not as a route-level timeout option; preserve route AbortSignal propagation.",
+          "validation": "Exact-head CI queued"
+        }
+      ],
+      "affected_prs": [
+        20132,
+        20137,
+        20138,
+        20139,
+        20142,
+        20143,
+        20145,
+        20146
+      ],
+      "blockers": [
+        "Rerun Repository Test Matrix on every affected exact PR head.",
+        "Keep owner isolation, bounded provider work, and abort-on-disconnect assertions intact."
+      ]
+    },
+    {
+      "id": "TEST-005",
+      "severity": "P1",
+      "category": "python_test_runner_mismatch",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Buddy Complaint API Tests runs the portfolio repair intake module with unittest, but the module imported pytest and exposed plain pytest functions. This caused ModuleNotFoundError in CI and meant unittest could not discover the test functions. The module is now a unittest.TestCase suite with equivalent validation and approval-boundary assertions; no new dependency was added.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Buddy Complaint API Tests",
+          "run_id": 51411486299,
+          "head_sha": "c68316017cd1374a18691ec8f7c6d9387755c9a7",
+          "job_id": 158856525823,
+          "failure": "ModuleNotFoundError: No module named pytest while unittest imported tests/test_buddy_portfolio_repair_intake.py.",
+          "repair_pr": 20125,
+          "repair_commit": "b5530647574e6f34225b5a09fe5afffc4ff3fc74",
+          "repair_head_sha": "b5530647574e6f34225b5a09fe5afffc4ff3fc74",
+          "additional_repair_pr": 20142,
+          "additional_repair_commit": "66d18d8e030db031e254ea0c9da63679292cbe02",
+          "verification": "Exact-head Buddy Complaint API Tests pending across affected review branches."
+        }
+      ],
+      "affected_prs": [
+        20125,
+        20132,
+        20134,
+        20137,
+        20138,
+        20139,
+        20140,
+        20141,
+        20142,
+        20143,
+        20144,
+        20145,
+        20146,
+        20114,
+        20128
+      ],
+      "blockers": [
+        "Buddy Complaint API Tests must pass on the exact final heads; preserve sandbox-only and explicit-approval requirements."
+      ]
+    },
+    {
+      "id": "CI-003",
+      "severity": "P2",
+      "category": "github_action_setup",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "The Buddy Gmail productivity workflow passed cache: false to actions/setup-python@v5, which rejects that value and stopped the job before compilation. The unsupported input has been removed; the workflow uses supported setup-python behavior.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Buddy Gmail Productivity Contracts",
+          "run_id": 51411486029,
+          "merge_commit_sha": "a526af8601bb4da217e534c45dbd49d47fec4542",
+          "failure": "Caching for 'false' is not supported.",
+          "repair_pr": 20142,
+          "repair_commit": "117b461b767c20cb45d148b44a677bd8fc430d28",
+          "verification": "Pending exact-head Gmail productivity workflow."
+        }
+      ],
+      "affected_prs": [
+        20142,
+        20144
+      ],
+      "blockers": [
+        "Exact-head Gmail productivity contract and compile checks must pass."
+      ]
+    },
+    {
+      "id": "DOC-006",
+      "severity": "P2",
+      "category": "markdown_audit_history",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "The Markdown requirements audit refresh failed closed when a formerly tracked file disappeared, because the tool refused to discard its previous audit record. The repair archives removed-path records with their review history instead of deleting them.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Full System Certification generated-artifact refresh",
+          "run_id": 51411486504,
+          "job_id": 158856528977,
+          "merge_commit_sha": "a526af8601bb4da217e534c45dbd49d47fec4542",
+          "failure": "ValueError: refusing to discard prior audit records for paths no longer tracked: .github/PULL_REQUEST_TEMPLATE.md",
+          "repair_pr": 20142,
+          "repair_commit": "7f203a61e6d883572c0d7bec54fd992e2adb2be0",
+          "test_commit": "17de1190e176cc7b5fd27989aa27c6b3a83f7399",
+          "verification": "Pending exact-head Markdown audit refresh and generated-artifact checks."
+        },
+        {
+          "source": "Repository Documentation Catalog workflow artifact",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "run_id": 51999931719,
+          "artifact_id": 17934668289,
+          "prior_head": "974c114133befe799379dc1b4e5f98e1f076db10",
+          "generated_tree_sha": "2096f145025612425d4e7501d4f0439081f50acf",
+          "generated_at": "2026-12-20",
+          "artifact_contains": [
+            "config/markdown-requirements-audit.json",
+            "website/data/markdown-requirements-audit.json"
+          ],
+          "review_branch_refresh_job": "full-system-certification.yml:refresh-generated-review-branch",
+          "review_branch_guard": "fix/buddy-platform-profile-alert-schema-migration-20261222",
+          "status": "generated artifact exists; commit to review branch is pending"
+        }
+      ],
+      "affected_prs": [
+        20142,
+        20144
+      ],
+      "blockers": [
+        "Verify deleted-path audit records remain archived and unchanged-file review history is preserved."
+      ]
+    },
+    {
+      "id": "LINT-001",
+      "severity": "P2",
+      "category": "python_parser_types",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Ruff TRY004 identified six parser branches that raised ValueError for invalid container types. These now raise TypeError, with explicit regression tests for OpenAPI and HAR input containers.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Python Vibe Coding and Reverse Engineering CI",
+          "run_id": 51411486164,
+          "job_id": 158856524675,
+          "merge_commit_sha": "a526af8601bb4da217e534c45dbd49d47fec4542",
+          "failure": "Six TRY004 findings in reverse_engineer/parsers/api.py.",
+          "repair_pr": 20142,
+          "repair_commit": "05f0370cd874fb935d43dc8675ffbe3d2d555387",
+          "test_commit": "5af25558cf1716cde480e188cfb7ffa76bab64fe",
+          "verification": "Pending exact-head Ruff and reverse-engineering tests."
+        },
+        {
+          "source": "GitHub Ruff output",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "repair_pr": 20138,
+          "repair_head": "ebf8e41a2639556fcde00d142ae3926994c862b8",
+          "api_parser_blob_sha": "154d30f8e0fb031685d9275ea7a5626b6954cfbb",
+          "validation": "six TRY004 findings from prior branch are corrected to TypeError for wrong container types; duplicate-key ValueError retained"
+        }
+      ],
+      "affected_prs": [
+        20142
+      ],
+      "blockers": [
+        "Ruff and focused parser tests must pass on exact final head."
+      ]
+    },
+    {
+      "id": "TEST-006",
+      "severity": "P2",
+      "category": "workflow_permission_contract",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "The safe-repair workflow correctly requires issues: read to validate an owner-approved open issue, but the regression test prohibited the permission entirely. The test now permits read-only issue access and explicitly rejects issues: write.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Buddy Complaint API Tests",
+          "run_id": 51411486299,
+          "merge_commit_sha": "a526af8601bb4da217e534c45dbd49d47fec4542",
+          "failure": "Test expected issues permission to be absent even though workflow only needs read access for explicit issue validation.",
+          "repair_pr": 20142,
+          "verification": "Committed on PR #20142 before head 9de8bb07197ddc18c562174982c40ad1ffb693e3; exact commit SHA to be resolved from branch history.",
+          "verification_status": "pending"
+        }
+      ],
+      "affected_prs": [
+        20142
+      ],
+      "blockers": [
+        "Confirm issues: read only and no issue-write permission in exact-head workflow tests."
+      ]
+    },
+    {
+      "id": "GOV-001",
+      "severity": "P1",
+      "category": "branch_protection",
+      "status": "MANUAL_REVIEW_REQUIRED",
+      "summary": "GitHub branch metadata reports the Dreamcobots main branch as unprotected. The recovery workflow continues to use isolated PR branches and does not write to main. Repository settings were not changed; owner review is required to decide and configure required checks and review protections.",
+      "evidence": [
+        {
+          "source": "GitHub branch API",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "main",
+          "head_sha": "2e9af65074a015dcd3c126606437e98aff269dd1",
+          "protected": false,
+          "observed_at": "2026-12-26T20:30:00Z"
+        }
+      ],
+      "affected_prs": [],
+      "blockers": [
+        "Owner approval is required before changing branch-protection settings. Do not treat the current branch as protected."
+      ]
+    },
+    {
+      "id": "SWIFT-001",
+      "severity": "P2",
+      "category": "swift_build_inspection",
+      "status": "PR_OPEN_PENDING_CHECKS",
+      "summary": "The Swift Makefile SIL inspection command used $(cat ...) in a recipe, so GNU make treated it as a make-variable reference and expanded the source-file list to empty. The recipe now escapes the shell substitution as $$(cat ...), preserving the discovered Swift source list.",
+      "evidence": [
+        {
+          "source": "GitHub Actions workflow job log",
+          "repository": "DreamCo-Technologies/dreamco-swift-platform",
+          "pr": 25,
+          "run_id": 51686236690,
+          "job_id": 160777095544,
+          "failed_command": "swiftc -emit-sil -module-name DreamCoSwiftPlatform -o .build/re/module.sil",
+          "failure": "error: no input files",
+          "repair_commit": "5ca87c5e8710894a5cd0cea1cfd3b2b3d0978d26",
+          "current_head": "5ca87c5e8710894a5cd0cea1cfd3b2b3d0978d26",
+          "observed_at": "2026-12-26T20:36:47Z"
+        }
+      ],
+      "affected_prs": [],
+      "blockers": [
+        "Require the Swift build, lint, test, and inspection workflow to pass on exact head 5ca87c5e8710894a5cd0cea1cfd3b2b3d0978d26."
+      ]
+    },
+    {
+      "id": "FMT-003",
+      "severity": "P2",
+      "category": "python_import_formatting",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Ruff I001 rejected tests/test_repository_test_matrix_rls.py because standard-library imports were not sorted. The import order and related contract assertion have been consolidated into PR #20138; the scan fixture was also reformatted there.",
+      "evidence": [
+        {
+          "source": "GitHub DreamCo Safe Formatter log",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "prior_pr": 20146,
+          "prior_head": "e1445b9a95482848a6a66aee88581ae9ab683dd3",
+          "failing_job_id": 160774988824,
+          "repair_pr": 20138,
+          "repair_head": "405cb659b572f9d44c66dc17f9cb9a19101c6162",
+          "repair_commit": "3a6f2bc62b8b91e7740aa8a520680813342b44d9",
+          "scan_fixture_commit": "405cb659b572f9d44c66dc17f9cb9a19101c6162",
+          "observed_at": "2026-12-26T20:55:00Z"
+        },
+        {
+          "source": "PR #20142 scan fixture formatter follow-up",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "repair_commit": "7db90e234fc1c897e7ee4c9f1158b149b933fd0a",
+          "file": "tests/test_engineering_scan_catalog.py",
+          "blob_sha": "a12977c5086bf28e4f8aba1617991aa71e3dc3b4",
+          "validation": "Exact-head formatter queued"
+        }
+      ],
+      "affected_prs": [
+        20138,
+        20146
+      ],
+      "blockers": [
+        "Run Ruff formatter and all required checks on PR #20138 exact final head."
+      ]
+    },
+    {
+      "id": "PR-INV-001",
+      "severity": "P1",
+      "category": "pull_request_inventory",
+      "status": "MANUAL_REVIEW_REQUIRED",
+      "summary": "A paginated live inventory found 107 open Dreamcobots PRs: 57 drafts and 50 non-drafts. 67 have not been updated since 2026-12-20. One PR (#18975) targets an old feature branch instead of main. These PRs require grouping, dependency/base reconciliation and evidence-based disposition; do not mass-close or merge them.",
+      "evidence": [
+        {
+          "source": "GitHub REST paginated open-pull inventory",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "observed_at": "2026-12-26T21:02:00Z",
+          "open_prs": 107,
+          "drafts": 57,
+          "non_drafts": 50,
+          "not_updated_since": "2026-12-20",
+          "stale_updated_count": 67,
+          "non_main_base_count": 1,
+          "non_main_base_pr": 18975,
+          "non_main_base": "feat/cap11-consent-vault-phase1-20261201",
+          "frontier_trust_open_prs": 5,
+          "swift_platform_open_prs": 1
+        },
+        {
+          "source": "GitHub branch comparison and exact-head workflow runs",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "observed_at": "2026-12-26T21:22:00Z",
+          "branches": [
+            {
+              "pr": 20125,
+              "branch": "fix/baseline-gate-repair-integration-20261222",
+              "commits_ahead_of_main": 252,
+              "files_changed": 106,
+              "workflow_runs": 57,
+              "action_required": 57
+            },
+            {
+              "pr": 20142,
+              "branch": "fix/buddy-platform-profile-alert-schema-migration-20261222",
+              "commits_ahead_of_main": 82,
+              "files_changed": 47,
+              "workflow_runs": 47,
+              "states": {
+                "pending": 30,
+                "queued": 14,
+                "cancelled": 3
+              }
+            },
+            {
+              "pr": 20132,
+              "branch": "recovery/root-cause-efficiency-register-20261222",
+              "commits_ahead_of_main": 155,
+              "files_changed": 32,
+              "workflow_runs": 42,
+              "states": {
+                "queued": 3,
+                "cancelled": 39
+              }
+            },
+            {
+              "pr": 20138,
+              "branch": "fix/reverse-engineering-ci-contracts-20261222",
+              "commits_ahead_of_main": 45,
+              "files_changed": 30,
+              "workflow_runs": 37,
+              "states": {
+                "queued": 30,
+                "pending": 4,
+                "cancelled": 3
+              }
+            },
+            {
+              "pr": 20146,
+              "branch": "fix/engineering-scan-catalog-newline-fixture-20261222",
+              "commits_ahead_of_main": 11,
+              "files_changed": 8
+            },
+            {
+              "pr": 20768,
+              "branch": "chore/dependabot-safe-automerge-and-python-coverage-20261226",
+              "commits_ahead_of_main": 5,
+              "files_changed": 4
+            }
+          ]
+        }
+      ],
+      "blockers": [
+        "Review 67 older PRs for duplicate/superseded work and current-base compatibility.",
+        "Inspect PR #18975 dependency branch and decide whether it should remain stacked or be retargeted.",
+        "Keep all unreviewed drafts and historical work intact until unique changes and ownership are reconciled."
+      ]
+    },
+    {
+      "id": "WEB-001",
+      "severity": "P2",
+      "category": "static_site_asset_integrity",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Buddy Control Center links to website/data/engineering-scan-catalog.json, but main contains only config/engineering-scan-catalog.json. The generator previously wrote only the generated result/report, not the website mirror. PR #20142 now writes the canonical config mirror, tests it, adds the file, and refreshes it on the isolated review branch.",
+      "evidence": [
+        {
+          "source": "PR #20768 Full folder audit link check",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20768,
+          "head": "b19885d0194f8c830af0c248aece370fd8dfea67",
+          "failed_job_id": 160759919324,
+          "broken_source": "website/buddy-control.html",
+          "broken_href": "data/engineering-scan-catalog.json",
+          "missing_target": "website/data/engineering-scan-catalog.json",
+          "canonical_source": "config/engineering-scan-catalog.json",
+          "canonical_source_blob": "c0a80201e19042a4f9f136e0b28acccae4e23a15"
+        },
+        {
+          "source": "PR #20142 generator and regression fix",
+          "repair_pr": 20142,
+          "head": "e4acf2b45d2dbf16405afee94daad9a3c6a27b07",
+          "commits": [
+            "6d89dde33a4cbadb07df5d204019960697970f04",
+            "b4ba141f4aaf6ee4921dc7686b737bd678f6ba1e",
+            "67b9c6eb138bbfa02a12cf28009b9ae3662ec28f",
+            "cc6f57683171902a7bbc75adf0e4c629e7f8c707",
+            "e4acf2b45d2dbf16405afee94daad9a3c6a27b07"
+          ],
+          "files": {
+            "generator": "b76d2c386745a4bf7c1c02541e9a5e10552844de",
+            "test": "b83d73ead15973dc338f98113ecaabcc53eb1cea",
+            "website_mirror": "c0a80201e19042a4f9f136e0b28acccae4e23a15",
+            "workflow": "981a05703405ecf36f7f690402b58d9a11751df7"
+          },
+          "validation": "Mirror content matches canonical config; generator/test/workflow committed; exact-head CI queued"
+        }
+      ],
+      "blockers": [
+        "Run Buddy Pages Link Check and scan catalog unit test on PR #20142 exact head.",
+        "Verify guarded generated-artifact refresh job commits website/data/engineering-scan-catalog.json to review branch."
+      ]
+    },
+    {
+      "id": "AUTO-001",
+      "severity": "P1",
+      "category": "dependabot_auto_merge_safety",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Dependabot auto-merge workflow previously attempted to read branch protection with GITHUB_TOKEN (which lacks repository administration read), did not constrain PR base/head repositories, and lacked an owner opt-in or exact event-head guard. PR #20768 now defaults auto-merge off, scopes to same-repository Dependabot PRs targeting main, uses an explicit admin-read secret only after owner opt-in, verifies current head equals event head, and retains strict checks plus one approval and patch/security-minor policy.",
+      "evidence": [
+        {
+          "source": "PR #20768 workflow security review",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "prior_head": "b19885d0194f8c830af0c248aece370fd8dfea67",
+          "repair_head": "7cc0017b540edfaf3d94af4ee3510e1972cc7387",
+          "workflow_blob": "88287953339dcfc906998eb406497b3b5d47512d",
+          "test_blob": "2a6e8eeb14f65d366342002179451b4c6166e4d8",
+          "policy_blob": "6a6a14490a6ccac98c5c1ac9d89c61434f87a011",
+          "commits": [
+            "6fb0e1e6092146f59378879c850943013035b14e",
+            "6364781d201eb0c988832e6a1a2300e1dbe23702",
+            "7cc0017b540edfaf3d94af4ee3510e1972cc7387"
+          ],
+          "validation": "Static workflow contract verified; exact-head CI 20 queued, 3 skipped, 1 external status failure",
+          "owner_controls": [
+            "Set repository variable DREAMCO_DEPENDABOT_AUTOMERGE_ENABLED=true only after branch protection is verified.",
+            "Provide DREAMCO_REPO_ADMIN_TOKEN with administration:read only if auto-merge is intentionally enabled. No secret or repository setting was changed."
+          ]
+        }
+      ],
+      "blockers": [
+        "Run tests/test_dependabot_auto_merge_policy.py and exact-head checks.",
+        "Keep owner opt-in variable unset until main protection and required checks are confirmed."
+      ]
+    },
+    {
+      "id": "CI-API-001",
+      "severity": "P2",
+      "category": "github_actions_api_rate_limit",
+      "status": "OWNER_ACTION_REQUIRED",
+      "summary": "CodeQL Analyze (python) checks on PRs #20114 and #20131 failed during GitHub API/status publication with rate-limit responses; no source-code finding was reported. Rerun attempts for the failed jobs were denied by GitHub with 403 because the workflow jobs could not be rerun using the current connection. Keep CodeQL required and do not convert API publication failures to success.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20114,
+          "failed_job_id": 160774990644,
+          "failed_run_id": 51999141591,
+          "observed_failure": "API rate-limit response while publishing analysis status"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20131,
+          "failed_job_id": 157553277439,
+          "observed_failure": "API rate-limit response while publishing analysis status"
+        },
+        {
+          "action": "rerun_workflow_job",
+          "job_ids": [
+            160774990644,
+            157553277439
+          ],
+          "result": "403 Jobs in this workflow run cannot be re-run",
+          "observed_at": "2026-12-26T21:18:00Z"
+        }
+      ],
+      "blockers": [
+        "Retry CodeQL from GitHub Actions with an authorized repository Actions-write connection after rate limits clear.",
+        "Inspect GitHub API rate limits and status-publication permissions; retain CodeQL as a required check."
+      ]
+    },
+    {
+      "id": "CI-APPROVAL-001",
+      "severity": "P1",
+      "category": "github_actions_workflow_approval",
+      "status": "OWNER_ACTION_REQUIRED",
+      "summary": "GitHub reports 57 pull_request workflow runs for PR #20125 as action_required, with no jobs created. Frontier Trust PRs #15/#14/#13 also have action_required workflows and no jobs. These are GitHub workflow approval gates, not source-code failures; the current connector cannot approve pending runs. CI must execute before those PRs can be evaluated for merge.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20125,
+          "head": "0425875ed325c7d8d1a756fd2e46a2a16c621b00",
+          "workflow_run_count": 57,
+          "action_required": 57,
+          "completed_jobs": 0,
+          "observed_at": "2026-12-26T21:22:00Z"
+        },
+        {
+          "repository": "ireanjordan24/Dreamcobots-frontier-trust",
+          "prs": [
+            15,
+            14,
+            13
+          ],
+          "state": "action_required",
+          "jobs_created": 0,
+          "observed_at": "2026-12-26T20:55:00Z"
+        }
+      ],
+      "blockers": [
+        "A repository owner/maintainer must approve and run the pending GitHub Actions workflows for Dreamcobots PR #20125 and Frontier Trust PRs #15/#14/#13.",
+        "After approval, wait for required checks and inspect exact-head results; do not treat action_required as pass or failure."
+      ]
+    }
+  ],
+  "updated_at": "2026-12-26"
+}
