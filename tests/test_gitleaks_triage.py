@@ -34,7 +34,7 @@ class GitleaksTriageTests(unittest.TestCase):
         # The only global exception is the exact sanitized redaction marker.
         redaction = allowlists[0]
         self.assertEqual(redaction["regexTarget"], "secret")
-        self.assertEqual(redaction["regexes"], [r"^\\[REDACTED\\]$"])
+        self.assertEqual(redaction["regexes"], [r"^\[REDACTED\]$"])
         self.assertNotIn("paths", redaction)
 
         # Every additional exception is secret-targeted, exact, and path-scoped.
@@ -50,7 +50,7 @@ class GitleaksTriageTests(unittest.TestCase):
                 if ".*" in pattern:
                     self.assertIn(
                         pattern,
-                        {"^https://github\.com/.*$", "^https://api\\\\.github\\.com/.*$"},
+                        {r"^https://github\.com/.*$", r"^https://api\.github\.com/.*$"},
                     )
 
     def finding(self, **overrides):
