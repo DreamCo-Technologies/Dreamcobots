@@ -8,8 +8,9 @@ def parse_openapi_json(content):
     doc = json.loads(content)
     if not isinstance(doc, dict) or not (doc.get("openapi") or doc.get("swagger")):
         raise ValueError("Not an OpenAPI JSON document")
-    info = doc.get("info") or {}
-    paths = doc.get("paths") or {}
+
+    info = doc.get("info", {})
+    paths = doc.get("paths", {})
     if not isinstance(info, dict) or not isinstance(paths, dict):
         raise TypeError("OpenAPI info and paths must be mappings")
 
@@ -21,14 +22,26 @@ def parse_openapi_json(content):
             if (
                 not isinstance(method, str)
                 or method.lower()
-                not in {"get", "post", "put", "patch", "delete", "options", "head", "trace"}
+                not in {
+                    "get",
+                    "post",
+                    "put",
+                    "patch",
+                    "delete",
+                    "options",
+                    "head",
+                    "trace",
+                }
                 or not isinstance(operation, dict)
             ):
                 continue
-            parameters = operation.get("parameters") or []
-            responses = operation.get("responses") or {}
+
+            parameters = operation.get("parameters", [])
+            responses = operation.get("responses", {})
             if not isinstance(parameters, list) or not isinstance(responses, dict):
-                raise TypeError(f"Invalid OpenAPI operation metadata for {method.upper()} {path}")
+                raise TypeError(
+                    f"Invalid OpenAPI operation metadata for {method.upper()} {path}"
+                )
             endpoints.append(
                 {
                     "path": path,
@@ -47,6 +60,7 @@ def parse_openapi_json(content):
                     "response_codes": sorted(responses),
                 }
             )
+
     return {
         "artifact_type": "api",
         "facts": {
@@ -99,10 +113,11 @@ def parse_har(content):
     document = json.loads(content)
     if not isinstance(document, dict):
         raise TypeError("HAR document must be an object")
-    log = document.get("log") or {}
+
+    log = document.get("log", {})
     if not isinstance(log, dict):
         raise TypeError("HAR log must be an object")
-    entries = log.get("entries") or []
+    entries = log.get("entries", [])
     if not isinstance(entries, list):
         raise TypeError("HAR log entries must be a list")
 
@@ -110,8 +125,8 @@ def parse_har(content):
     for entry in entries:
         if not isinstance(entry, dict):
             continue
-        request = entry.get("request") or {}
-        response = entry.get("response") or {}
+        request = entry.get("request", {})
+        response = entry.get("response", {})
         if not isinstance(request, dict) or not isinstance(response, dict):
             continue
         url = urlsplit(request.get("url", ""))
@@ -136,6 +151,7 @@ def parse_har(content):
             status for status in row["status_codes"] if isinstance(status, int)
         )
         endpoints.append(row)
+
     return {
         "artifact_type": "api",
         "facts": {
