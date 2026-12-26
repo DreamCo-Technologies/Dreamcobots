@@ -222,3 +222,12 @@ PR #20768's `governed-local-tests` job had two failures: the non-streaming and S
 - Repaired the workflow to default auto-merge off unless `DREAMCO_DEPENDABOT_AUTOMERGE_ENABLED=true`, require same-repository Dependabot PRs targeting main, require a separate `DREAMCO_REPO_ADMIN_TOKEN` with `administration:read` for protection inspection, verify the exact event head, and retain strict checks plus at least one approval. Merge eligibility remains patch updates or explicitly security-labeled minor updates.
 - Added `tests/test_dependabot_auto_merge_policy.py` and a focused test mapping. No repository variable, secret, or branch setting was changed.
 - Exact-head checks: 20 queued, 3 skipped, 1 external status failure. Auto-merge remains disabled by default.
+
+ 
+## 2026-12-26 — GitHub API/CodeQL retry limitation
+
+- PR #20114 `Analyze (python)` failed during GitHub API/status publication with a rate-limit response; failed job `160774990644`.
+- PR #20131 had the same status-publication failure; failed job `157553277439`.
+- Attempts to rerun both failed jobs were rejected with HTTP 403: GitHub reported that the jobs in those workflow runs could not be re-run through the current connection. No source-code vulnerability was reported by these failed checks.
+- Keep CodeQL required and fail-closed. An authorized repository Actions-write connection or a fresh GitHub Actions run after rate limits clear is required; no code bypass was added.
+- PR #20142's PR Trust/MR Issue Gate also failed while listing issue comments; its subprocess suppressed the underlying HTTP response. Treat as unresolved token/API permission or rate-limit diagnosis, not a reason to bypass reporting.
