@@ -42,7 +42,7 @@ ERROR: test_revocation (tests.test_persona.PersonaTests)
         slack_token = "xoxb-" + ("C" * 30)
         stripe_key = "sk_live_" + ("D" * 24)
         private_key_header = "-----BEGIN RSA " + "PRIVATE KEY-----"
-        output = "\\n".join([
+        output = "\n".join([
             f"not ok 1 - aws {aws_key}",
             f"not ok 2 - gcp {gcp_key}",
             f"not ok 3 - slack {slack_token}",
