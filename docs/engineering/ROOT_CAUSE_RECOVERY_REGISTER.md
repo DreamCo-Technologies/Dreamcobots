@@ -709,3 +709,8 @@ PR #20142 advanced from `974c114133befe799379dc1b4e5f98e1f076db10` to `fcf6b1e40
 The prior Documentation Catalog run produced exact generated Markdown audit artifacts (ID `17934668289`, source tree SHA `2096f145025612425d4e7501d4f0439081f50acf`). The PR's guarded review-branch refresh job is set to regenerate and commit those outputs to the review branch only.
 
 PR audit comment synchronization failed when the workflow token attempted to list issue comments. The failure output did not expose the HTTP reason; keep this fail-closed and investigate permissions/rate limits. The new exact-head checks are pending; no pass is claimed.
+
+ 
+## 2026-12-26 — full open-PR inventory
+
+A complete paginated GitHub REST inventory found 107 open Dreamcobots PRs (57 drafts, 50 non-drafts); 67 were last updated before 2026-12-20. 106 target `main`; PR #18975 (Voice Studio Phase 2) targets `feat/cap11-consent-vault-phase1-20261201` and was last updated 2026-12-03. Preserve it as a potentially stacked dependency until its base branch and dependent work are reconciled. Frontier Trust has 5 open PRs (1 draft); Swift Platform has 1. Do not mass-close stale PRs or flatten stacked dependencies without a reviewed diff.
