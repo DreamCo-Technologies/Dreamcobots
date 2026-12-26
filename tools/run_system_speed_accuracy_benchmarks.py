@@ -263,10 +263,7 @@ def main() -> int:
         )
     lines += [
         "",
-        (
-            "**Interpretation:** These are deterministic repository-command pass/fail gates, "
-            "not model accuracy measurements."
-        ),
+        "**Interpretation:** These are deterministic repository-command pass/fail gates, not model accuracy measurements.",
         "",
         f"**Boundary:** {cfg['truth_rule']}",
     ]
