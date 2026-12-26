@@ -1,9 +1,9 @@
 {
   "schema": "dreamco.repository_health_audit.v1",
-  "generated_at": "2026-12-26T14:21:44.617557+00:00",
+  "generated_at": "2026-12-26T19:06:30.303409+00:00",
   "repository": "DreamCo-Technologies/Dreamcobots",
   "commit_sha": "2e9af65074a015dcd3c126606437e98aff269dd1",
-  "workflow_run_id": "51960445974",
+  "workflow_run_id": "51993538800",
   "mode": "read_only_static_inventory",
   "counts": {
     "tracked_files": 7870,
@@ -15,16 +15,36 @@
   "pull_requests": {
     "available": true,
     "count": 100,
-    "draft_count": 55,
-    "ready_count": 45,
+    "draft_count": 54,
+    "ready_count": 46,
     "items": [
+      {
+        "number": 20768,
+        "title": "chore(dependabot): add guarded auto-merge and Python manifest coverage",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20768",
+        "updated_at": "2026-12-26T19:06:06Z",
+        "head_sha": "b19885d0194f8c830af0c248aece370fd8dfea67",
+        "mergeable": null,
+        "mergeable_state": null
+      },
       {
         "number": 20125,
         "title": "fix(ci): repair baseline gates and reverse-engineering contracts",
         "draft": false,
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20125",
-        "updated_at": "2026-12-24T23:45:20Z",
-        "head_sha": "dbfe2276261ae6b54274fc6fea113cd74eca2c6d",
+        "updated_at": "2026-12-26T19:04:47Z",
+        "head_sha": "f9400a4385090d105a17d812fcc2374eca67af04",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 20134,
+        "title": "architecture: resolve approved 54.342M MasterBot specification",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20134",
+        "updated_at": "2026-12-26T18:58:37Z",
+        "head_sha": "bb6290878d554f09abefcf1c0023be7cb52cfb40",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -65,16 +85,6 @@
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20135",
         "updated_at": "2026-12-23T19:56:31Z",
         "head_sha": "4650081ebcf68a6d63107667789ff0050381579d",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 20134,
-        "title": "architecture: resolve approved 54.342M MasterBot specification",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20134",
-        "updated_at": "2026-12-23T19:53:17Z",
-        "head_sha": "d4f0cc2fc69904652d1302f0ae73a466e317bac9",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -1005,16 +1015,6 @@
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/13889",
         "updated_at": "2026-11-28T21:36:00Z",
         "head_sha": "a544b2379c55a93d5c835270fa67848562ec4eba",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 17173,
-        "title": "docs: add independent DreamCo conversation checklists and master registry",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/17173",
-        "updated_at": "2026-11-28T21:32:37Z",
-        "head_sha": "ceeb0317bfe141edb07b91988e93fcc8499528d4",
         "mergeable": null,
         "mergeable_state": null
       }
