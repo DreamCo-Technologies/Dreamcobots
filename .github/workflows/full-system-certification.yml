@@ -434,6 +434,8 @@ jobs:
         run: python3 tools/refresh_markdown_requirements_audit.py
       - name: Refresh Markdown knowledge-base catalog and indexes
         run: python3 scripts/build_markdown_knowledge_base.py
+      - name: Generate machine-readable engineering scan catalog for Buddy Control
+        run: python3 tools/build_engineering_scan_catalog.py
       - name: Verify generated contracts and regression tests
         run: |
           python3 tools/refresh_markdown_requirements_audit.py --check
@@ -441,7 +443,7 @@ jobs:
           npm run buddy:fleet:e2e
           npm run buddy:calculators
           npm run buddy:fleet-quality
-          python3 -m unittest tests.test_buddy_bot_calculators
+          python3 -m unittest tests.test_buddy_bot_calculators tests.test_engineering_scan_catalog
           node --import tsx --test tests/bot-fleet-catalog.test.ts tests/fleet-quality-program.test.ts tests/generate_buddy_success_program.test.ts tests/buddy-success-policy.test.ts tests/buddy-success-page.test.mjs
       - name: Commit generated artifacts to this review branch only
         env:
@@ -472,6 +474,9 @@ jobs:
             config/generated/buddy_fleet_quality_program/ \
             website/data/buddy-fleet-quality-program.js \
             reports/BUDDY_FLEET_QUALITY_PROGRAM.md \
+            config/generated/engineering-scan-catalog-latest.json \
+            website/data/engineering-scan-catalog.json \
+            reports/ENGINEERING_SCAN_CATALOG.md \
             config/generated/buddy_success_program.json \
             website/data/buddy-success-program.js \
             reports/BUDDY_SUCCESS_PROGRAM.md \
