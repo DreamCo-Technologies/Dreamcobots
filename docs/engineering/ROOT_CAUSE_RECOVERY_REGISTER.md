@@ -544,3 +544,40 @@ The game-adapter protocol's no-effect ellipsis body was replaced with an explici
 PR #20137 received a consolidated repair commit set covering the shared parser/credential policy, RLS role bootstrap, Markdown metadata and audit history, public scan catalog and control-plane registry, formatter verification, triage, benchmark diagnostics, migration discovery, branding, and the local-chat timeout assertion. Its current head is `f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c`. The exact-head workflow set has 41 queued/in-progress checks and no completed successes yet; it is not merge-ready.
 
 The same branch still has non-code evidence blockers: sandbox soak receipts, a genuine independent learning demonstration with weight-mutation and holdout evidence, and live authenticated deployment/device validation. Those cannot be satisfied by synthetic receipts or documentation edits.
+
+
+## 2026-12-26 exact-head follow-up — repairs committed, verification pending
+
+Source of truth remains GitHub run IDs and exact commit heads. Gmail is read-only intake; notifications are deduplicated against GitHub runs.
+
+### Confirmed failures and review-branch repairs
+
+| Root cause | Exact evidence | Repair committed | Current disposition |
+|---|---|---|---|
+| Connection-policy test treated a valid managed-vault locator as an opaque credential | Repository Test Matrix run `51688558892`, head `dbfe2276261ae6b54274fc6fea113cd74eca2c6d`: 429/430; test 165 failed at `tests/connection-policy.test.ts`. Full System Certification run `51688559274`: speed 8/8, accuracy 3/4. | PR #20125 commit `ec877550aedd794d95dbf265485470f99584ce23`: valid locator accepted; high-entropy opaque value remains rejected. Also makes the connection-policy test a changed test for the token-transfer change-impact audit. | Pending exact-head Repository Test Matrix and certification reruns. |
+| Syft v1.58.0 could not install with the pinned Go 1.24.3 toolchain | Full System Certification run `51993513179`, job `160757010067`: Syft requires Go >=1.26.8. | PR #20125 commit `c7259963ce9657cec36188558e1e625ff7e4114e`: pin Go 1.26.8. | Pending exact-head SBOM/Grype and certification checks. |
+| Gmail OAuth module existed but canonical Express route initialization never registered it | Buddy Gmail Productivity Contracts run `51993512456`: route-registration contract failed. | PR #20125 commit `f037c2b4cccd98384c8055b539e7a3897b35bd8f`: call `registerGmailOAuthRoutes(app)` from `server/routes.ts`. | Pending exact-head OAuth contract and integration tests. |
+| Local model lab provider matrix contradicted the canonical router | Full Folder Audit run `51992984143`: `local_open_model` was `contract_only` in the lab but `adapter_implemented` in the router. | PR #20125 commit `0db57f747411be066483b64134c4ebdeee7a564f`: align the lab status and keep connection truth explicitly unverified. | Pending generator/check rerun. |
+| Current-tree Gitleaks findings included public digests, exact metadata labels, generated taxonomy and test literals | Release Supply Chain Evidence run `51993513108`: 42 generic-api-key detections, 38 groups, 13 paths. Raw secret values were redacted in the artifact. | PR #20125: path-scoped exact metadata allowlists; Gitleaks policy test now requires anchored paths and regexes; idempotency fixtures use generated non-secret values. PR #20134 receives the same test-policy repair. | Do not mark secret scanning clear until the latest current-tree and full-history scans pass. No false-positive or credential-rotation claim is made. |
+| Idempotency test used a key shorter than the production minimum | Division Lifecycle Migration Contract run `51993516790`: `idempotency_key_invalid` from fixture `idem-1`. | PR #20134: use a valid generated fixture value and add an explicit short-key rejection regression. | Pending exact-head migration-contract checks. |
+| Gitleaks test incorrectly prohibited every path-scoped allowlist | Release Supply Chain Evidence run `51993517102`: test rejected legitimate path-scoped metadata exceptions. | PR #20134: assert one exact global redaction marker and require every other exception to be secret-targeted, anchored and path-scoped. | Pending exact-head supply-chain checks. |
+| Python syntax error in reverse-engineering test file caused three downstream failures | PR #20768 runs `51994439251` (Code Trust), `51994439202` (PR Quality), and `51994439260` (Five-Minute Repository Health Audit). | Corrected `tests/test_reverse_engineer.py` is present on the PR #20125 integration branch. | Update/rebase #20768 after #20125 is verified; do not duplicate the fix. |
+| Public engineering scan catalog link targeted a file absent from the recovery branch | PR #20132 internal Pages link check identified `website/buddy-control.html` → `data/engineering-scan-catalog.json`. | PR #20132 commit `82d281a861df992ccf0538648364979f5497e920` adds `website/data/engineering-scan-catalog.json`, byte-identical to the canonical config. | Pending exact-head link check. |
+
+### Non-bypassable blockers and evidence boundaries
+
+- Full production verification returned `/api/ready=503` because Stripe readiness configuration is missing. This remains blocked; do not weaken readiness checks, alter secrets, or claim live external-flow completion.
+- The migration PR for `bot_profiles` and `alert_rules` remains a separate dependency; verify the SQL migration against a real PostgreSQL service before merging.
+- RLS tests must execute under the intended non-superuser, non-BYPASSRLS application role. A superuser test connection is not valid RLS evidence.
+- Preflight artifact upload `ECONNRESET` is a transient GitHub artifact-service failure, not proof of a code defect; rerun after code gates are stable.
+- No model-training receipt, nonzero training loss/gradients, weight delta, private-holdout evaluation, or live-provider receipt is inferred from configuration or CI success.
+
+### Latest branch verification state
+
+| PR | Latest reviewed head | Workflow runs observed | State |
+|---|---|---:|---|
+| #20125 | `0db57f747411be066483b64134c4ebdeee7a564f` | 56 | 47 pending, 9 queued; no exact-head green result yet |
+| #20134 | `b6bd4256c2387afc410fc8f152fef0c80ffe3e2b` | 67 | 14 pending, 49 queued, 4 cancelled; still requires shared-base integration |
+| #20132 | `82d281a861df992ccf0538648364979f5497e920` | 41 | 3 pending, 38 queued; no exact-head green result yet |
+
+Older `action_required` runs on #20125 head `dbfe2276261ae6b54274fc6fea113cd74eca2c6d` are superseded by the newer head. The latest heads have queued/pending checks rather than action-required conclusions. No PR has been merged, no main-branch write has been made, and no production deployment or dispatch has occurred.
