@@ -43,3 +43,6 @@
 
 
 | RLS test role provisioning | #20138 run `51410336104`, job `158852557867` | #20138 `82f73b1c80db5acb30be8211effb0e64e5ba47e6`; #20137 `ad0c3bb2f3c992948a823d219b93775b5bceff6b` | PostgreSQL DO-block delimiter corrected; exact-head non-superuser and owner-isolation tests pending. |
+
+
+| 65-MasterBot recipe parameter target mismatch | #20134 run `51995883364`, job `160764510385` | #20134 head `ceaa04001a724f37cc708aa877fd8470e57519b4` | Generator now enforces 54,342,144 and test loads canonical MasterBot offline policy; 55 Domain Models remain separate; exact-head checks pending. |
