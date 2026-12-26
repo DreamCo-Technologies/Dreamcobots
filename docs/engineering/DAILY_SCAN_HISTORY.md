@@ -213,3 +213,12 @@ Latest observed #20142 head `9de8bb07197ddc18c562174982c40ad1ffb693e3`: 44 check
 ## 2026-12-26 — PR #20768 shared baseline failure disambiguation
 
 PR #20768's `governed-local-tests` job had two failures: the non-streaming and SSE local-chat timeout contract tests. The PostgreSQL RLS isolation subtest itself passed. The database log entries for non-bypass role enforcement and cross-owner row denials are expected negative-probe outcomes, not the job's failure cause. PR #20142 now asserts timeout ownership at the local-model adapter and retains route AbortSignal propagation; current head `d6ba0aba56bb39d3cabf05efacab13b3f2740f78`, checks queued.
+
+ 
+## 2026-12-26 — Dependabot auto-merge safety repair
+
+- **PR #20768:** `chore/dependabot-safe-automerge-and-python-coverage-20261226`, new head `7cc0017b540edfaf3d94af4ee3510e1972cc7387`.
+- The original workflow queried branch protection using `GITHUB_TOKEN`, which does not provide repository administration-read access; it also did not constrain the PR base to main or verify the current PR head still matched the triggering event.
+- Repaired the workflow to default auto-merge off unless `DREAMCO_DEPENDABOT_AUTOMERGE_ENABLED=true`, require same-repository Dependabot PRs targeting main, require a separate `DREAMCO_REPO_ADMIN_TOKEN` with `administration:read` for protection inspection, verify the exact event head, and retain strict checks plus at least one approval. Merge eligibility remains patch updates or explicitly security-labeled minor updates.
+- Added `tests/test_dependabot_auto_merge_policy.py` and a focused test mapping. No repository variable, secret, or branch setting was changed.
+- Exact-head checks: 20 queued, 3 skipped, 1 external status failure. Auto-merge remains disabled by default.
