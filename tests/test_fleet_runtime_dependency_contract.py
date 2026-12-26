@@ -120,6 +120,36 @@ def test_all_declared_cryptography_install_paths_exclude_vulnerable_versions():
     assert governed.index("npx tsx tools/generate_bot_fleet_catalog.ts") < governed.index("node --import tsx --test")
 
 
+def test_fleet_runtime_workflow_generates_public_engineering_catalog_before_link_checks():
+    workflow = yaml.safe_load(
+        (ROOT / ".github/workflows/fleet-runtime-truth.yml").read_text(encoding="utf-8")
+    )
+    gate_steps = workflow["jobs"]["gate"]["steps"]
+    generator_index = next(
+        index for index, step in enumerate(gate_steps)
+        if "python3 tools/build_engineering_scan_catalog.py" in str(step.get("run", ""))
+    )
+    link_index = next(
+        index for index, step in enumerate(gate_steps)
+        if step.get("name") == "All internal Pages links (regression vs baseline)"
+    )
+    assert generator_index < link_index
+
+    full_steps = workflow["jobs"]["full-audit"]["steps"]
+    refresh_names = {
+        "Refresh generated evidence before the full folder audit",
+        "Refresh generated evidence in isolated full-audit checkout",
+        "Rebuild generated catalogs after full-audit status is written",
+    }
+    refresh_runs = [
+        str(step.get("run", ""))
+        for step in full_steps
+        if step.get("name") in refresh_names
+    ]
+    assert len(refresh_runs) == len(refresh_names)
+    assert all("python3 tools/build_engineering_scan_catalog.py" in run for run in refresh_runs)
+
+
 def test_repository_test_matrix_keeps_generated_registry_read_only_on_prs():
     workflow = yaml.safe_load(
         (ROOT / ".github/workflows/repository-test-matrix.yml").read_text(encoding="utf-8")
