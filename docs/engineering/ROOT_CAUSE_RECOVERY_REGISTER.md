@@ -606,3 +606,8 @@ The 55 Domain Models remain a separate 45,038,208 proposal and are not approved 
 
 
 The same malformed DO-block delimiter was confirmed in PR #20146 Repository Test Matrix run `51409637709` (jobs `158850137196` and `158850137600`). Both blocks were corrected in PR #20146 commit `1358c8fc19c9d16456d716236526c74aacf8c14d`. The shared RLS fix is now present on #20137, #20138, and #20146; all three exact-head test sets remain pending.
+
+
+### Shared SSE cancellation-test correction — 2026-12-26
+
+Repository Test Matrix run `51411486322` on #20142 head `c68316017cd1374a18691ec8f7c6d9387755c9a7` failed at `tests/conversation-owner-isolation.test.mjs:205-214`. The test expected the obsolete phrase `provider stream initialization failed`; the implementation returns `local_model_stream_failed`. The integration branch's stronger test was propagated to #20132, #20137, #20138, #20139, #20142, #20143, #20145 and #20146. It checks the local adapter's bounded timeout, abort-on-disconnect behavior and actual error code. No owner-isolation or cancellation assertions were removed. All affected exact-head Repository Test Matrix runs remain pending.
