@@ -363,6 +363,29 @@
             "Ruff formatting correction in reverse_engineer/clean_room_gen/generator.py; generation behavior preserved.",
             "Redaction regression now expects the original single-quote style emitted by the sanitizer; AST parseability assertion remains."
           ]
+        },
+        {
+          "source": "DreamCo PR Quality Gate exact-head failure and consolidated repair",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "failed_job_id": 160777529148,
+          "prior_pr": 20142,
+          "prior_head": "974c114133befe799379dc1b4e5f98e1f076db10",
+          "failures": [
+            "requirements-reverse-engineer.txt was not installed before OpenAPI YAML tests",
+            "JSON detection did not distinguish OpenAPI/HAR documents",
+            "redaction policy missed Bearer/GitHub token patterns",
+            "parser type-contract tests did not raise TypeError for wrong container types"
+          ],
+          "repair_pr": 20142,
+          "repair_head": "fcf6b1e40df79d004972601e4aa36d1784c11a84",
+          "files": {
+            "api": "154d30f8e0fb031685d9275ea7a5626b6954cfbb",
+            "router": "fb6f8eacf0693a1f6a8d7f248d4adcc8c069dded",
+            "policy": "1b5dee0cad2f11dae966792ca5909aec39f84f74",
+            "tests": "b48bb44ea9ca8426bfb7312153626a6934bce461",
+            "workflow": "1b14b07a1913016978d0fc0b8c8639fd9171151b"
+          },
+          "validation": "Required checks restarted on new exact head; pending"
         }
       ],
       "affected_prs": [
@@ -1741,6 +1764,19 @@
           "repair_pr": 20134,
           "repair_head_sha": "b6bd4256c2387afc410fc8f152fef0c80ffe3e2b",
           "verification": "Pending exact-head Gitleaks checks."
+        },
+        {
+          "source": "Release Supply Chain Evidence exact-head failure and focused repair",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "failed_job_id": 160777524829,
+          "prior_pr": 20142,
+          "prior_head": "974c114133befe799379dc1b4e5f98e1f076db10",
+          "failure": "test expected exactly two Gitleaks allowlists but config contained 14, including reviewed path-scoped rules.",
+          "repair_branch": "fix/buddy-platform-profile-alert-schema-migration-20261222",
+          "repair_head": "fcf6b1e40df79d004972601e4aa36d1784c11a84",
+          "repair_blob_sha": "dba4a3a478ee56e5fa47d80ccb5a26d4ea5d94f6",
+          "repair": "Use path-scoped validation: allow exact global redaction marker and require all additional exceptions to be secret-targeted, exact and path-scoped.",
+          "validation": "Exact-head workflow queued; no pass claimed"
         }
       ],
       "affected_prs": [
@@ -1775,6 +1811,19 @@
           "repair_pr": 20125,
           "repair_head_sha": "0db57f747411be066483b64134c4ebdeee7a564f",
           "verification": "Pending exact-head npm audit and Grype checks."
+        },
+        {
+          "source": "DreamCo Core Health npm audit log",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "failed_job_id": 160777527997,
+          "prior_pr": 20142,
+          "prior_head": "974c114133befe799379dc1b4e5f98e1f076db10",
+          "finding": "es-toolkit 1.50.0 is affected by GHSA-mc5p-3gj7-h877; patched release 1.54.0 is available.",
+          "repair_branch": "fix/buddy-platform-profile-alert-schema-migration-20261222",
+          "repair_head": "fcf6b1e40df79d004972601e4aa36d1784c11a84",
+          "package_lock_blob_sha": "301aad9a4ea469ff5f97364b69aff249d0a01a07",
+          "new_locked_version": "1.54.0",
+          "validation": "npm audit exact-head rerun queued; no pass claimed"
         }
       ],
       "affected_prs": [
@@ -2024,6 +2073,22 @@
           "repair_commit": "7f203a61e6d883572c0d7bec54fd992e2adb2be0",
           "test_commit": "17de1190e176cc7b5fd27989aa27c6b3a83f7399",
           "verification": "Pending exact-head Markdown audit refresh and generated-artifact checks."
+        },
+        {
+          "source": "Repository Documentation Catalog workflow artifact",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "run_id": 51999931719,
+          "artifact_id": 17934668289,
+          "prior_head": "974c114133befe799379dc1b4e5f98e1f076db10",
+          "generated_tree_sha": "2096f145025612425d4e7501d4f0439081f50acf",
+          "generated_at": "2026-12-20",
+          "artifact_contains": [
+            "config/markdown-requirements-audit.json",
+            "website/data/markdown-requirements-audit.json"
+          ],
+          "review_branch_refresh_job": "full-system-certification.yml:refresh-generated-review-branch",
+          "review_branch_guard": "fix/buddy-platform-profile-alert-schema-migration-20261222",
+          "status": "generated artifact exists; commit to review branch is pending"
         }
       ],
       "affected_prs": [
