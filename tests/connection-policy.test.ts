@@ -76,9 +76,20 @@ test("token-shaped values and credential-bearing URLs are rejected", () => {
     authMethod: "api_key",
     requestedScopes: [],
     secretProvider: "managed_vault",
-    secretReference: "test-secret-ref-0001",
+    secretReference: "test-secret-ref-" + "A".repeat(32),
   });
   assert.equal(opaqueToken.success, false);
+
+  const validVaultLocator = connectionPlanRequestSchema.safeParse({
+    platform: "custom-api",
+    name: "Client API",
+    officialUrl: "https://api.example.com",
+    authMethod: "api_key",
+    requestedScopes: [],
+    secretProvider: "managed_vault",
+    secretReference: "test-secret-ref-0001",
+  });
+  assert.equal(validVaultLocator.success, true);
 
   const credentialLikeReferences = [
     "ghp_" + "A".repeat(24),
