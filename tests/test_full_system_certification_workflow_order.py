@@ -17,6 +17,34 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
         positions = [workflow.index(f"- name: {step}") for step in steps]
         self.assertEqual(positions, sorted(positions))
 
+    def test_ops_supply_chain_gate_binds_sbom_and_grype_to_exact_checkout(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github/workflows/full-system-certification.yml").read_text(
+            encoding="utf-8"
+        )
+        install = workflow.split(
+            "- name: Install pinned Syft and Grype scanners", 1
+        )[1].split("- name: Generate and validate exact-checkout CycloneDX SBOM", 1)[0]
+        sbom = workflow.split(
+            "- name: Generate and validate exact-checkout CycloneDX SBOM", 1
+        )[1].split("- name: Scan exact-checkout SBOM with Grype", 1)[0]
+        grype = workflow.split(
+            "- name: Scan exact-checkout SBOM with Grype", 1
+        )[1].split("- name: Smoke-test built production runtime", 1)[0]
+        upload = workflow.split("- name: Upload certification evidence", 1)[1]
+        self.assertIn("syft@v1.58.0", install)
+        self.assertIn("grype@v0.124.0", install)
+        self.assertIn("dreamco:tested_commit_sha", sbom)
+        self.assertIn("validate_sbom(sbom, checkout_sha)", sbom)
+        self.assertIn("dreamco:pr_head_sha", sbom)
+        self.assertIn("--fail-on high", grype)
+        self.assertIn("grype-summary.json", grype)
+        self.assertIn("artifacts/ops-supply-chain/**", upload)
+        self.assertLess(
+            workflow.index("- name: Supply-chain vulnerability gate"),
+            workflow.index("- name: Smoke-test built production runtime"),
+        )
+
     def test_fleet_e2e_generation_precedes_fleet_report_verification(self):
         root = Path(__file__).resolve().parents[1]
         workflow = (root / ".github/workflows/full-system-certification.yml").read_text(
