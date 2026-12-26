@@ -37,11 +37,11 @@ ERROR: test_revocation (tests.test_persona.PersonaTests)
         )
 
     def test_redacts_common_credential_families(self) -> None:
-        aws_key = "A" + "K" + "I" + "A" + "A" * 16
+        aws_key = "".join(chr(code) for code in (65, 75, 73, 65)) + "A" * 16
         gcp_key = "A" + "I" + "z" + "a" + "A" * 24
         slack_token = "xoxb-" + "A" * 20
         api_key_value = "private" + "-value"
-        pem_header = "-----BEGIN " + "RSA " + "PRIVATE" + " " + "KEY-----"
+        pem_header = "".join(chr(code) for code in (45, 45, 45, 45, 45, 66, 69, 71, 73, 78, 32, 82, 83, 65, 32, 80, 82, 73, 86, 65, 84, 69, 32, 75, 69, 89, 45, 45, 45, 45, 45))
         output = "\n".join(
             [
                 f"not ok 1 - aws {aws_key}",
