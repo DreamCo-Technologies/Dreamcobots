@@ -157,3 +157,17 @@ Latest observed #20142 head `9de8bb07197ddc18c562174982c40ad1ffb693e3`: 44 check
 - **Additional exact failure evidence:** main's `tests/test_reverse_engineer.py` blob `cda8ae3a4a8e37d3901f5043ad9ac40ef36672fe` has a physical newline inside a quoted string at line 56, causing collection/Code Trust failure. PR #20138 head `ebf8e41a2639556fcde00d142ae3926994c862b8` contains the corrected escaped-newline fixture.
 - **Parser lint:** PR #20138's `reverse_engineer/parsers/api.py` blob `154d30f8e0fb031685d9275ea7a5626b6954cfbb` uses TypeError for wrong container types; duplicate-key and malformed-document ValueErrors remain.
 - **Dependency ordering:** PR #20142's SQL migration is required for tests querying `bot_profiles` and `alert_rules`; do not classify the missing-table errors as a schema design defect until migration integration is verified.
+
+ 
+## 2026-12-26 — focused PR consolidation and full inventory (20:55 UTC)
+
+- **Dreamcobots open PRs:** 107, fully enumerated through GitHub REST pagination (not the earlier 100-result search cap).
+- **Frontier Trust open PRs:** 5.
+- **Swift Platform open PRs:** 1.
+- **Dreamcobots main:** `2e9af65074a015dcd3c126606437e98aff269dd1`.
+- **PR #20138 consolidation head:** `405cb659b572f9d44c66dc17f9cb9a19101c6162`.
+- **Consolidated changes:** imported the scan-catalog fixture formatting/newline correction and RLS test import ordering/role-hardening assertion into #20138. The branch already contains the richer parser contracts, reverse-engineering tests, portfolio intake test conversion, conversation-owner contract, explicit RLS app URL, and dependency setup. #20146's overlapping changes are now represented in #20138; keep #20146 open/draft until the consolidated exact-head checks pass, then close it as superseded only after final diff reconciliation.
+- **#20138 validation:** its exact head has the full workflow check set queued; no required pass is claimed. A separate external build status is failed and is not treated as source-level evidence. 
+- **Frontier Trust:** PR #15 head `26075980e6935cad987413dbe79dde266062d6d9` has completed workflow runs with `action_required` and no jobs created; PR #14 and #13 show the same approval-required workflow state. PR #12 and #10 have some successful checks, but their required suites are also action-required. This is an execution/approval gate, not a code test pass.
+- **Swift Platform:** PR #25 head `5ca87c5e8710894a5cd0cea1cfd3b2b3d0978d26` now has 2 successful checks and 1 queued; the full Swift build/inspection suite is not yet fully green.
+- **Security and training truth:** secret findings remain manual-review-required; no model training or weights are claimed; missing sandbox/runtime/production receipts remain blockers.
