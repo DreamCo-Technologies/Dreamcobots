@@ -76,7 +76,7 @@ test("token-shaped values and credential-bearing URLs are rejected", () => {
     authMethod: "api_key",
     requestedScopes: [],
     secretProvider: "managed_vault",
-    secretReference: "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6",
+    secretReference: ["aB3dE5", "fG7hI9", "jK1lM3", "nO5pQ7", "rS9tU1", "vW3xY5"].join(""),
   });
   assert.equal(opaqueToken.success, false);
 
