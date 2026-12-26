@@ -1,0 +1,107 @@
+{
+  "schema": "dreamco.buddy.repository_recovery.v1",
+  "generated_at": "2026-12-22",
+  "source": "GitHub connector live searches; open PR and branch counts verified in this session; workflow and per-head check totals remain pending authenticated collector run",
+  "mode": "partial_live_inventory",
+  "repositories": [
+    {
+      "name": "DreamCo-Technologies/Dreamcobots",
+      "open_pr_count": 90,
+      "branch_count": 1292,
+      "workflow_run_count": null,
+      "pull_requests": [],
+      "inventory_source": "GitHub branch search, paginated to completion"
+    },
+    {
+      "name": "ireanjordan24/Dreamcobots-frontier-trust",
+      "open_pr_count": 3,
+      "branch_count": 416,
+      "workflow_run_count": null,
+      "pull_requests": [],
+      "inventory_source": "GitHub branch search, paginated to completion"
+    },
+    {
+      "name": "DreamCo-Technologies/dreamco-swift-platform",
+      "open_pr_count": 0,
+      "branch_count": 27,
+      "workflow_run_count": null,
+      "pull_requests": [],
+      "inventory_source": "GitHub branch search, paginated to completion"
+    }
+  ],
+  "summary": {
+    "repository_count": 3,
+    "open_pull_requests": 93,
+    "branches": 1735,
+    "workflow_runs": null,
+    "checks_failing": null,
+    "checks_pending": null,
+    "checks_unavailable": null,
+    "no_check_runs": null,
+    "checks_completed_successfully_review_required": null,
+    "coverage_errors": 1,
+    "merge_ready": 0,
+    "merge_ready_note": "No PR is declared merge-ready by this partial inventory."
+  },
+  "coverage_errors": [
+    {
+      "detail": "Open PR and branch counts are verified. Workflow-run totals and complete per-PR exact-head check coverage have not yet been collected by the authenticated Actions inventory."
+    }
+  ],
+  "safety": {
+    "mutations_performed": false,
+    "automatic_merge": false,
+    "branch_deletion": false,
+    "secrets_in_output": false,
+    "unknown_is_pass": false
+  },
+  "model_evidence": {
+    "masterbot_targets": 65,
+    "domain_targets": 55,
+    "total_independent_targets": 120,
+    "model_status_counts": {
+      "SPECIFIED_NOT_TRAINED": 120
+    },
+    "masterbot_parameter_targets": {
+      "45038208": 65
+    },
+    "domain_parameter_targets": {
+      "45038208": 55
+    },
+    "planned_artifact_roots_not_created": 120,
+    "training_receipt_paths_declared": 120,
+    "architecture_decision_status": "OWNER_DECISION_REQUIRED",
+    "architecture_decision_parameter_target": 45038208,
+    "training_execution_allowed": false,
+    "architecture_registry_conflict": true,
+    "trained_weight_artifacts": 0,
+    "production_ready_divisions": 0,
+    "global_gates_passed": 0,
+    "global_gates_total": 4,
+    "truth_rule": "Registry targets and planned artifact paths are not training evidence. Only committed, hash-bound training and evaluation receipts count.",
+    "specified_not_trained": 120,
+    "connection_evidence_records": 0,
+    "runtime_verified_connections": 0,
+    "sandbox_verified_connections": 0,
+    "owner_approved_masterbot_parameter_target": 54342144,
+    "architecture_approval_pr_number": 20057,
+    "architecture_approval_pr_state": "open",
+    "architecture_approval_status": "OWNER_APPROVED",
+    "architecture_approval_training_authorized": false
+  },
+  "business_evidence": {
+    "profiles_routed": 1051,
+    "referenced_resource_hosts": 1188,
+    "verified_live_resource_hosts": 0,
+    "model_benchmark_targets": 500,
+    "production_ready_divisions": 0,
+    "revenue_readiness_bot_count": 1051,
+    "revenue_state_counts": {
+      "tests_in_progress": 1051
+    },
+    "live_enabled_revenue_bots": 0,
+    "event_runtime_evidence_records": null,
+    "event_runtime_status": "not_verified_in_repository_inventory",
+    "truth_rule": "Catalog profiles, resource references, and benchmark targets are not live revenue, verified provider connections, or completed benchmarks."
+  }
+}

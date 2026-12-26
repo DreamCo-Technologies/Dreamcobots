@@ -1,0 +1,56 @@
+name: Buddy Repository Recovery Inventory
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 * * * *"
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: read
+  checks: read
+  statuses: read
+
+concurrency:
+  group: buddy-recovery-inventory
+  cancel-in-progress: false
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test recovery inventory logic
+        run: python -m unittest discover -s tests -p 'test_dreamco_recovery_metrics.py'
+      - name: Collect read-only repository recovery metrics
+        env:
+          GITHUB_TOKEN: ${{ secrets.BUDDY_RECOVERY_TOKEN || secrets.GITHUB_TOKEN }}
+        run: python scripts/dreamco_recovery_metrics.py
+      - name: Upload inspectable recovery report
+        uses: actions/upload-artifact@v4
+        with:
+          name: buddy-repository-recovery-${{ github.run_id }}
+          path: website/data/recovery/repository-recovery-status.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Propose snapshot update for Command Center
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: automation/buddy-recovery-snapshot
+          delete-branch: false
+          commit-message: "chore: refresh Buddy repository recovery snapshot"
+          title: "chore: refresh Buddy repository recovery snapshot"
+          body: |
+            Automated read-only recovery inventory snapshot.
+
+            - No PRs were merged or closed.
+            - No branches were deleted or updated.
+            - Missing check data remains unknown, not passing.
+            - Review the generated JSON and exact workflow run before merging.
+          add-paths: website/data/recovery/repository-recovery-status.json

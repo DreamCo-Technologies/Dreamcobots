@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Refresh the per-file Markdown requirements audit without losing review history.
 
 Existing checklist/evidence records are preserved for unchanged files. New tracked
@@ -6,6 +5,7 @@ Markdown files are added as not_started. If a file's Git blob changes, prior
 evidence is retained as stale_evidence and the review state is reset conservatively.
 Missing formerly tracked paths are a hard error; this tool never silently drops them.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -40,20 +40,25 @@ def git(*args: str) -> str:
 def tracked_markdown() -> dict[str, dict[str, Any]]:
     raw_tree = subprocess.run(
         ["git", "ls-tree", "-r", "-l", "-z", "HEAD"],
-        cwd=ROOT, check=True, capture_output=True,
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
     ).stdout
     result: dict[str, dict[str, Any]] = {}
     for record in raw_tree.split(b"\0"):
         if not record:
             continue
         metadata, raw_path = record.split(b"\t", 1)
-        mode, object_type, blob_sha, raw_size = metadata.split()
+        _mode, object_type, blob_sha, raw_size = metadata.split()
         path = raw_path.decode("utf-8")
         if object_type != b"blob" or not path.lower().endswith((".md", ".mdx")):
             continue
         if raw_size == b"-":
             raise ValueError(f"tracked Markdown blob has no reported size: {path}")
-        result[path] = {"size_bytes": int(raw_size), "blob_sha": blob_sha.decode("ascii")}
+        result[path] = {
+            "size_bytes": int(raw_size),
+            "blob_sha": blob_sha.decode("ascii"),
+        }
     return result
 
 
@@ -72,24 +77,42 @@ def default_item(path: str, metadata: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def reconcile(manifest: dict[str, Any], actual: dict[str, dict[str, Any]],
-              source_tree_sha: str, head_sha: str, generated_at: str) -> dict[str, Any]:
+def reconcile(
+    manifest: dict[str, Any],
+    actual: dict[str, dict[str, Any]],
+    source_tree_sha: str,
+    head_sha: str,
+    generated_at: str,
+) -> dict[str, Any]:
     if manifest.get("schema") != "dreamco.markdown_requirements_audit.v1":
         raise ValueError("unexpected Markdown requirements audit schema")
     criteria_ids = [item.get("id") for item in manifest.get("criteria", [])]
     if set(criteria_ids) != set(CHECKS) or len(criteria_ids) != len(CHECKS):
-        raise ValueError("audit criteria do not match the required eight-check contract")
+        raise ValueError(
+            "audit criteria do not match the required eight-check contract"
+        )
 
     old_items = manifest.get("items", [])
     old_by_path = {item.get("path"): item for item in old_items}
     if len(old_by_path) != len(old_items) or None in old_by_path:
         raise ValueError("existing audit contains duplicate or missing paths")
     removed = sorted(set(old_by_path) - set(actual))
-    if removed:
-        raise ValueError(
-            "refusing to discard prior audit records for paths no longer tracked: "
-            + ", ".join(removed[:20])
+    retired_by_path = {
+        item.get("path"): dict(item)
+        for item in manifest.get("retired_items", [])
+        if isinstance(item, dict) and isinstance(item.get("path"), str)
+    }
+    for path in removed:
+        retired = dict(old_by_path[path])
+        retired["tracking_status"] = "archived_removed_from_tracked_tree"
+        retired["removed_from_tree_at_commit"] = head_sha
+        retired["removal_note"] = (
+            "The source path is no longer tracked. Prior review state and evidence "
+            "are retained here and are not counted as current tracked-file coverage."
         )
+        retired_by_path[path] = retired
+    for path in actual:
+        retired_by_path.pop(path, None)
 
     items = []
     for path in sorted(actual):
@@ -136,7 +159,9 @@ def reconcile(manifest: dict[str, Any], actual: dict[str, dict[str, Any]],
     result = dict(manifest)
     result["generated_from"] = "tracked-markdown-reconciliation"
     result["source_tree_sha"] = source_tree_sha
-    result["source_tree_sha_kind"] = "sha1_of_sorted_tracked_markdown_path_blob_sha_and_size_records"
+    result["source_tree_sha_kind"] = (
+        "sha1_of_sorted_tracked_markdown_path_blob_sha_and_size_records"
+    )
     result["generated_at"] = generated_at
     result["scope"] = (
         "All tracked .md and .mdx files in this repository. source_tree_sha is a stable "
@@ -145,6 +170,9 @@ def reconcile(manifest: dict[str, Any], actual: dict[str, dict[str, Any]],
     )
     result["counts"] = counts
     result["items"] = items
+    result["retired_items"] = [
+        retired_by_path[path] for path in sorted(retired_by_path)
+    ]
     return result
 
 
@@ -167,7 +195,11 @@ def serialize(payload: dict[str, Any]) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="fail if either committed snapshot is stale")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="fail if either committed snapshot is stale",
+    )
     args = parser.parse_args(argv)
     manifest = json.loads(SOURCE.read_text(encoding="utf-8"))
     head = git("rev-parse", "HEAD")
@@ -176,10 +208,18 @@ def main(argv: list[str] | None = None) -> int:
     # Snapshot commits themselves must not invalidate their own review receipts.
     # Anchor invalidation metadata to the latest commit that changed tracked
     # Markdown, not the current HEAD that contains the generated JSON snapshots.
-    source_revision = git("log", "-1", "--format=%H", "HEAD", "--", "*.md", "*.mdx") or head
+    source_revision = (
+        git("log", "-1", "--format=%H", "HEAD", "--", "*.md", "*.mdx") or head
+    )
     commit_date = git("show", "-s", "--format=%cs", source_revision)
-    generated_at = commit_date if manifest.get("source_tree_sha") != fingerprint else manifest.get("generated_at", commit_date)
-    payload = serialize(reconcile(manifest, actual, fingerprint, source_revision, generated_at))
+    generated_at = (
+        commit_date
+        if manifest.get("source_tree_sha") != fingerprint
+        else manifest.get("generated_at", commit_date)
+    )
+    payload = serialize(
+        reconcile(manifest, actual, fingerprint, source_revision, generated_at)
+    )
     stale = []
     for output in (SOURCE, PAGES):
         if args.check:
@@ -188,7 +228,12 @@ def main(argv: list[str] | None = None) -> int:
         else:
             output.write_text(payload, encoding="utf-8")
     if stale:
-        print("Markdown requirements audit snapshots are stale:", *stale, sep="\n- ", file=sys.stderr)
+        print(
+            "Markdown requirements audit snapshots are stale:",
+            *stale,
+            sep="\n- ",
+            file=sys.stderr,
+        )
         return 1
     print(
         f"Markdown requirements audit {'validated' if args.check else 'refreshed'}: "

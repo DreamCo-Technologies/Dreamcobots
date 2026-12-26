@@ -1,0 +1,514 @@
+{
+  "schema": "dreamco.root_cause_repair_register.v1",
+  "updated_at": "2026-12-22",
+  "authoritative_repository": "DreamCo-Technologies/Dreamcobots",
+  "policy": {
+    "exact_head_evidence_required": true,
+    "missing_or_pending_checks_are_not_passes": true,
+    "no_security_gate_weakening": true,
+    "no_production_ready_claim_without_live_evidence": true,
+    "preserve_original_failure_history": true,
+    "merge_requires_exact_head_checks_reviews_and_mergeability": true
+  },
+  "confirmed_root_causes": [
+    {
+      "id": "RC-20128-001",
+      "family": "code_trust_test_coverage",
+      "evidence": {
+        "workflow_run_id": 50959517403,
+        "job_id": 157320759343,
+        "observed_merge_sha": "c34e2eddeefc538acb001a809414e11b335c0c80"
+      },
+      "finding": "Changed reverse_engineer/intake/router.py and reverse_engineer/parsers/api.py had no relevant changed test evidence under the configured impact policy.",
+      "affected_paths": [
+        "reverse_engineer/intake/router.py",
+        "reverse_engineer/parsers/api.py",
+        "config/change-impact-test-policy.json"
+      ],
+      "repair": [
+        "Added focused parser regression tests.",
+        "Mapped the parser source files to the new focused test module in the change-impact policy."
+      ],
+      "repair_commits": [
+        "3120b796df3575a395cfed8a36bd443af6d2b7d8",
+        "edf0edce73771d359bdefafcc5b96a33cbc1f77d"
+      ],
+      "status": "IMPLEMENTED_NOT_YET_RETESTED"
+    },
+    {
+      "id": "RC-20128-002",
+      "family": "conversation_stream_test_contract",
+      "evidence": {
+        "workflow_run_id": 50959517517,
+        "job_id": 157318264922,
+        "observed_merge_sha": "c34e2eddeefc538acb001a809414e11b335c0c80"
+      },
+      "finding": "SSE regression test expected a stale provider-stream initialization message that the route no longer emits; the runtime adapter uses the typed local_model_stream_failed error.",
+      "affected_paths": [
+        "tests/conversation-owner-isolation.test.mjs"
+      ],
+      "repair": [
+        "Aligned the assertion with the actual typed local-model stream failure and route error mapping."
+      ],
+      "repair_commits": [
+        "e7c950134a282e9db306f8b0ad5658c27b4248fe"
+      ],
+      "status": "IMPLEMENTED_NOT_YET_RETESTED"
+    },
+    {
+      "id": "RC-20128-003",
+      "family": "python_formatting_and_file_mode",
+      "evidence": {
+        "workflow_run_id": 50959517408,
+        "job_id": 157318266673,
+        "observed_merge_sha": "c34e2eddeefc538acb001a809414e11b335c0c80"
+      },
+      "finding": "Safe Formatter reported non-executable shebangs, unsorted imports, and datetime timezone alias violations. Reverse Engineering CI also found nine unformatted Python files.",
+      "affected_paths": [
+        "scripts/build_markdown_knowledge_base.py",
+        "scripts/dreamco_recovery_metrics.py",
+        "tools/buddy_pr_triage.py",
+        "tests/test_buddy_pr_triage.py",
+        "tests/test_engineering_scan_catalog.py",
+        "reverse_engineer/clean_room_gen/generator.py",
+        "reverse_engineer/intake/router.py",
+        "reverse_engineer/parsers/code.py",
+        "reverse_engineer/parsers/data.py",
+        "reverse_engineer/parsers/treesitter.py",
+        "reverse_engineer/policy_gate.py",
+        "reverse_engineer/service.py",
+        "reverse_engineer/spec_builder/builder.py",
+        "scripts/re_inspect.py"
+      ],
+      "repair": [
+        "Removed shebangs from Python files invoked explicitly through python/python3 rather than executable mode.",
+        "Sorted imports and used datetime.UTC.",
+        "Applied the formatter-normalized reverse-engineering files from the consolidated CI repair branch."
+      ],
+      "repair_commits": [
+        "40cecf806e4f3990f7223690f3a0a169012a2167",
+        "4d4a288e7ee0b96a635957b28093dd06f5f73249",
+        "fa291463fbbbd28917091ff0a95c90d65434ea08",
+        "4a76b7347cd32f22a48501c2d52629539890ea88"
+      ],
+      "status": "IMPLEMENTED_NOT_YET_RETESTED"
+    },
+    {
+      "id": "RC-20128-004",
+      "family": "model_provider_registry_drift",
+      "evidence": {
+        "workflow_run_id": 50959517414,
+        "job_id": 157321053871,
+        "observed_merge_sha": "c34e2eddeefc538acb001a809414e11b335c0c80"
+      },
+      "finding": "The open-model lab matrix described local_open_model as contract_only while the canonical router declared adapter_implemented.",
+      "affected_paths": [
+        "config/buddy-open-model-coding-lab.json",
+        "config/buddy-model-router.json"
+      ],
+      "repair": [
+        "Aligned the matrix implementation status with the router while preserving configuration-required and not-verified connection truth."
+      ],
+      "repair_commits": [
+        "86a52e89ae35bea765290f7f26a8d018f7b5f64d"
+      ],
+      "status": "IMPLEMENTED_NOT_YET_RETESTED"
+    },
+    {
+      "id": "RC-20128-005",
+      "family": "public_site_branding_and_navigation",
+      "evidence": {
+        "workflow_run_id": 50959517458,
+        "job_id": 157318263140,
+        "observed_merge_sha": "c34e2eddeefc538acb001a809414e11b335c0c80"
+      },
+      "finding": "Public-site preflight found an obsolete outside-builder brand in the interface manifest and a link to an engineering scan JSON file that the generator did not publish.",
+      "affected_paths": [
+        "website/data/buddy-ui-interface-manifest.json",
+        "website/buddy-control.html",
+        "tools/build_engineering_scan_catalog.py"
+      ],
+      "repair": [
+        "Replaced the obsolete external-builder label with a neutral three-pane IDE description.",
+        "Added a public-safe engineering scan JSON output at the path linked by Buddy Control."
+      ],
+      "repair_commits": [
+        "6ebbe49fb12914057ce9bc260156aea1c6f940da",
+        "29dc34e751518dce73bfd652d34e51f8dc9a9783"
+      ],
+      "status": "IMPLEMENTED_NOT_YET_RETESTED"
+    },
+    {
+      "id": "RC-20128-006",
+      "family": "markdown_audit_history_reconciliation",
+      "evidence": {
+        "workflow_run_id": 50959517451,
+        "job_id": 157318263570,
+        "observed_merge_sha": "c34e2eddeefc538acb001a809414e11b335c0c80"
+      },
+      "finding": "The Markdown audit generator failed when a previously tracked file was removed, preventing snapshot regeneration even though silently dropping historical evidence would be unsafe.",
+      "affected_paths": [
+        "tools/refresh_markdown_requirements_audit.py",
+        "tests/test_markdown_requirements_audit.py"
+      ],
+      "repair": [
+        "Archived removed-path audit records in retired_items with removal commit metadata and retained evidence, while excluding them from current tracked-file coverage."
+      ],
+      "repair_commits": [
+        "5a278c48f5167f25248a1b8e292781e09debf03b",
+        "362da41defe3e584bbcca5cad94f547cb90a257d"
+      ],
+      "status": "IMPLEMENTED_NOT_YET_RETESTED"
+    },
+    {
+      "id": "RC-20128-007",
+      "family": "pr_audit_comment_transport",
+      "evidence": {
+        "workflow_run_id": 50959517379,
+        "job_id": 157318260286,
+        "observed_merge_sha": "c34e2eddeefc538acb001a809414e11b335c0c80"
+      },
+      "finding": "The trusted PR audit completed with zero findings, but the follow-up GitHub comment/issue synchronization failed while reading PR comments through the GitHub CLI.",
+      "affected_paths": [
+        ".github/workflows/dreamco-pr-review-issue-gate.yml",
+        "tests/test_pr_review_issue_gate_workflow.py"
+      ],
+      "repair": [
+        "Made comment/issue synchronization continue-on-error and added a workflow summary warning; the trusted audit result and fail-closed enforcement remain authoritative."
+      ],
+      "repair_commits": [
+        "c22564f90571e60b30344af3630c09663abb8ec3"
+      ],
+      "status": "IMPLEMENTED_NOT_YET_RETESTED"
+    },
+    {
+      "id": "RC-20128-008",
+      "family": "certification_path_coverage",
+      "evidence": {
+        "workflow_run_id": 50959517403,
+        "job_id": 157320759343,
+        "observed_merge_sha": "c34e2eddeefc538acb001a809414e11b335c0c80"
+      },
+      "finding": "Full System Certification path filters did not include the reverse-engineering package and its focused tests, so some source changes could fail to trigger the certification workflow.",
+      "affected_paths": [
+        ".github/workflows/full-system-certification.yml",
+        "tests/test_full_system_certification_workflow_order.py"
+      ],
+      "repair": [
+        "Added reverse-engineering, static inspector, conversation-isolation, trusted-code, change-impact policy, and test dependency paths to certification triggers."
+      ],
+      "repair_commits": [
+        "c22564f90571e60b30344af3630c09663abb8ec3",
+        "9e5d0c99d3f2e362974e9101d6707b78caa1b215"
+      ],
+      "status": "IMPLEMENTED_NOT_YET_RETESTED"
+    },
+    {
+      "id": "RC-20006-001",
+      "family": "dependency_resolution",
+      "evidence": {
+        "pull_request": 20006,
+        "observed_head_sha": "c686152ae1a186a8ac3aa994eeef128130b6106f"
+      },
+      "finding": "Buddy OS requirements constrained cryptography below the version required by CI tools and Buddy learning requirements.",
+      "affected_paths": [
+        "requirements-buddy-os.txt"
+      ],
+      "repair": [
+        "Aligned the cryptography constraint to the shared >=50,<51 range."
+      ],
+      "status": "IMPLEMENTED_NOT_YET_RETESTED",
+      "repair_branch": "feat/governed-enterprise-division-layer-20261218"
+    },
+    {
+      "id": "RC-20006-002",
+      "family": "python_syntax",
+      "evidence": {
+        "pull_request": 20006,
+        "observed_head_sha": "c686152ae1a186a8ac3aa994eeef128130b6106f"
+      },
+      "finding": "buddy/enterprise/__init__.py contained literal escaped newline sequences instead of valid multiline Python source.",
+      "affected_paths": [
+        "buddy/enterprise/__init__.py"
+      ],
+      "repair": [
+        "Replaced escaped sequences with valid imports and __all__ declarations."
+      ],
+      "status": "IMPLEMENTED_NOT_YET_RETESTED",
+      "repair_branch": "feat/governed-enterprise-division-layer-20261218"
+    },
+    {
+      "id": "RC-20006-003",
+      "family": "typescript_query_result_typing",
+      "evidence": {
+        "pull_request": 20006,
+        "observed_head_sha": "c686152ae1a186a8ac3aa994eeef128130b6106f"
+      },
+      "finding": "Gmail OAuth query results were inferred as empty objects and used an undeclared QueryResult cast.",
+      "affected_paths": [
+        "server/gmail-oauth.ts"
+      ],
+      "repair": [
+        "Added a typed Gmail connection row and explicit resultRows generic types."
+      ],
+      "status": "IMPLEMENTED_NOT_YET_RETESTED",
+      "repair_branch": "feat/governed-enterprise-division-layer-20261218"
+    },
+    {
+      "id": "RC-20006-004",
+      "family": "zod4_schema_default",
+      "evidence": {
+        "pull_request": 20006,
+        "observed_head_sha": "c686152ae1a186a8ac3aa994eeef128130b6106f"
+      },
+      "finding": "A Zod record schema used a callback default incompatible with the repository's installed Zod 4 API.",
+      "affected_paths": [
+        "server/communication-twin.ts"
+      ],
+      "repair": [
+        "Changed the record schema default to an object default compatible with the installed Zod 4 version."
+      ],
+      "status": "IMPLEMENTED_NOT_YET_RETESTED",
+      "repair_branch": "feat/governed-enterprise-division-layer-20261218"
+    },
+    {
+      "id": "RC-20006-005",
+      "family": "postgres_rls_error_assertion",
+      "evidence": {
+        "pull_request": 20006,
+        "observed_head_sha": "c686152ae1a186a8ac3aa994eeef128130b6106f"
+      },
+      "finding": "The owner-isolation test checked only the top-level Drizzle error string although PostgreSQL's RLS denial was present in error.cause.message.",
+      "affected_paths": [
+        "tests/conversation-owner-isolation.integration.test.ts"
+      ],
+      "repair": [
+        "Updated the assertion to inspect both wrapper and cause messages without changing the RLS policy."
+      ],
+      "status": "IMPLEMENTED_NOT_YET_RETESTED",
+      "repair_branch": "feat/governed-enterprise-division-layer-20261218"
+    },
+    {
+      "id": "RC-19692-001",
+      "family": "github_actions_setup_python_input",
+      "evidence": {
+        "pull_request": 19692,
+        "workflow_run_id": 50011216789,
+        "job_id": 154413685043,
+        "observed_head_sha": "3bd9f2b49786f1daf3d570be4b804f25729f6844"
+      },
+      "finding": "actions/setup-python@v5 received cache: false, but the action accepts supported cache package-manager names rather than a boolean false value.",
+      "affected_paths": [
+        ".github/workflows/buddy-gmail-productivity.yml"
+      ],
+      "repair": [
+        "Removed the unsupported cache input; no cache is requested by default.",
+        "Added a regression test to prevent reintroducing cache: false."
+      ],
+      "repair_commits": [
+        "03c96f4a00b07529079bd09ac1c05899f6485ed5"
+      ],
+      "status": "IMPLEMENTED_NOT_YET_RETESTED",
+      "repair_branch": "feat/buddy-gmail-oauth-pubsub-20261217"
+    },
+    {
+      "id": "RC-19682-001",
+      "family": "money_os_javascript_regex_syntax",
+      "evidence": {
+        "pull_request": 19682,
+        "workflow_run_id": 50015002710,
+        "job_id": 154173805227,
+        "observed_head_sha": "6214902364b1903f24c039d43d2f46d736b01ebc"
+      },
+      "finding": "The opportunity URL safety regex was over-escaped, leaving an unescaped slash in a JavaScript regex literal and preventing the opportunity-engine module from loading.",
+      "affected_paths": [
+        "money_os/backend/src/opportunity-engine.js",
+        "money_os/backend/test/opportunity-engine.test.js"
+      ],
+      "repair": [
+        "Corrected the slash escaping and added a redirect-path rejection case.",
+        "Added node --check for the opportunity engine to Money OS CI."
+      ],
+      "repair_commits": [
+        "f6e778be1e0f1a6d01dd10532aa6aed0ada5e134",
+        "413cc5e040695c959fba05932deccc584c91f94f",
+        "7df952b4cf5179287e3a71c7e1116682dee4cda9"
+      ],
+      "status": "IMPLEMENTED_NOT_YET_RETESTED",
+      "repair_branch": "feat/money-os-live-opportunity-discovery-20261217"
+    },
+    {
+      "id": "RC-19682-002",
+      "family": "express_route_parameter_type_narrowing",
+      "evidence": {
+        "pull_request": 19682,
+        "workflow_run_id": 50015002710,
+        "job_id": 154173805662,
+        "observed_head_sha": "6214902364b1903f24c039d43d2f46d736b01ebc"
+      },
+      "finding": "Express route params were typed as string|string[] and passed directly to encodeURIComponent, which accepts only a scalar.",
+      "affected_paths": [
+        "server/money-os-proxy.ts",
+        "tests/money-os-proxy.test.ts"
+      ],
+      "repair": [
+        "Added a single-value route parameter encoder that rejects ambiguous arrays and safely encodes one path segment.",
+        "Added tests for single values, URL encoding, and ambiguous multi-value rejection."
+      ],
+      "repair_commits": [
+        "47c9ce1da7bd2ed9e4402ff5ff768c1e0000a1de",
+        "c90f4bab982cb1fca64495823baec9a2ea70a1d3",
+        "7df952b4cf5179287e3a71c7e1116682dee4cda9"
+      ],
+      "status": "IMPLEMENTED_NOT_YET_RETESTED",
+      "repair_branch": "feat/money-os-live-opportunity-discovery-20261217"
+    },
+    {
+      "id": "RC-19682-003",
+      "family": "money_os_node_toolchain_drift",
+      "evidence": {
+        "pull_request": 19682,
+        "workflow_run_id": 50015002710,
+        "job_id": 154173805662,
+        "observed_head_sha": "6214902364b1903f24c039d43d2f46d736b01ebc"
+      },
+      "finding": "Money OS CI ran Node 20 while money_os/backend/package.json required Node 22 or newer.",
+      "affected_paths": [
+        ".github/workflows/money-os-ci.yml"
+      ],
+      "repair": [
+        "Aligned both Money OS CI setup-node steps to Node 22."
+      ],
+      "repair_commits": [
+        "d9bd5d44d818147450794369622c92163e448d08"
+      ],
+      "status": "IMPLEMENTED_NOT_YET_RETESTED",
+      "repair_branch": "feat/money-os-live-opportunity-discovery-20261217"
+    },
+    {
+      "id": "RC-20125-001",
+      "family": "truncated_regression_test_source",
+      "evidence": {
+        "pull_request": 20125,
+        "workflow_run_id": 50959344194,
+        "job_id": 157317700691,
+        "observed_head_sha": "86238f9546f3403fa73324f5b4aa3b51ff0d5420"
+      },
+      "finding": "tests/test_buddy_pr_triage_workflow.py ended inside EXPECTED_WORKFLOWS, causing Python syntax failure and blocking Master Preflight.",
+      "affected_paths": [
+        "tests/test_buddy_pr_triage_workflow.py"
+      ],
+      "repair": [
+        "Restored the complete read-only triage regression test file from the current mainline source."
+      ],
+      "repair_commits": [
+        "f7542ae23639a13c5cbfd0c76c246c6274864db6"
+      ],
+      "status": "IMPLEMENTED_NOT_YET_RETESTED",
+      "repair_branch": "fix/baseline-gate-repair-integration-20261222"
+    }
+  ],
+  "planned_root_cause_families": [
+    {
+      "id": "PLAN-001",
+      "family": "remaining_pr_failure_clustering",
+      "scope": "Refresh all open PRs across Dreamcobots, Frontier Trust, and Swift Platform; cluster by workflow, job, signature, file, and exact SHA.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "PLAN-002",
+      "family": "postgresql_schema_rls_and_readiness",
+      "scope": "Verify schema migrations, least-privilege roles, tenant isolation, connection readiness, and live database probes across all affected routes.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "PLAN-003",
+      "family": "stripe_readiness_configuration",
+      "scope": "Resolve the /api/ready=503 Stripe readiness configuration blocker without claiming payment capability or exposing secrets.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "PLAN-004",
+      "family": "code_trust_and_security_evidence",
+      "scope": "Resolve all changed-executable coverage, secret-pattern, credential-fixture, approval-order, CodeQL, and supply-chain findings without exemptions that mask real defects.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "PLAN-005",
+      "family": "benchmark_and_certification_evidence",
+      "scope": "Run blocked benchmark and certification stages after prerequisite repairs; preserve skipped/missing evidence as blockers.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "PLAN-006",
+      "family": "120_independent_model_targets",
+      "scope": "Maintain 65 MasterBots plus 55 Domain Models as independent targets; verify actual tokenizer, gradients, loss, weight SHA delta, holdout, safety, and evaluation receipts.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "PLAN-007",
+      "family": "branch_divergence_and_reconciliation",
+      "scope": "Inventory thousands of stale branches, preserve unique commits, classify conflicts and dependencies, and produce reviewable catch-up PRs without deleting or force-updating branches.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "PLAN-008",
+      "family": "last_30_conversation_reconciliation",
+      "scope": "Map each of the last 30 conversations to requirements, existing files, missing implementations, tests, PRs, and verified completion state.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "PLAN-009",
+      "family": "local_offline_buddy_and_integrations",
+      "scope": "Complete local/offline runtime, consent and permission gates, Gmail intake, device integrations, event creation, and provider fallback with honest live-connection evidence.",
+      "status": "PLANNED"
+    },
+    {
+      "id": "PLAN-010",
+      "family": "production_runtime_and_external_connection_verification",
+      "scope": "Run authenticated sandbox and live runtime probes for PostgreSQL, Stripe, Gmail, events, and every claimed external integration; no catalog-only connection counts.",
+      "status": "PLANNED"
+    }
+  ],
+  "latest_candidate": {
+    "pull_request": 20128,
+    "branch": "feat/buddy-recovery-command-center-metrics-20261222",
+    "last_committed_sha": "c0fed4a6c9b8f0cced57b450d83f88e5de10f7ee",
+    "current_exact_head_ci": "QUEUED_OR_PENDING_AT_LAST_READ",
+    "merge_status": "DO_NOT_MERGE_UNTIL_ALL_REQUIRED_EXACT_HEAD_CHECKS_PASS"
+  },
+  "observed_release_blockers": [
+    {
+      "id": "BLOCK-120-TRAINING-ARTIFACTS",
+      "source_prs": [
+        19437,
+        19282
+      ],
+      "evidence": {
+        "workflow_run_id": 148227253790,
+        "job_id": 148227253790,
+        "observed_head_sha": "de215f6338cfa8dbf4aad3a0dd6e22e601d81f47"
+      },
+      "finding": "The release audit reports 120 canonical targets but zero verified weight artifacts and 120 blocked targets. Required safetensors files are missing.",
+      "status": "BLOCKED_NEEDS_REAL_TRAINING",
+      "policy": "Do not fabricate weights, training receipts, tokenizer evidence, gradient/loss evidence, SHA deltas, or benchmark scores."
+    },
+    {
+      "id": "BLOCK-STALE-PR-BRANCHES",
+      "source_prs": [
+        19692,
+        19575,
+        19682,
+        19437,
+        19282,
+        18996,
+        18997,
+        18995,
+        12082
+      ],
+      "finding": "Multiple historical feature branches are non-mergeable or substantially divergent from current main. Their old CI results do not establish current-head readiness.",
+      "status": "PLANNED_REBASE_OR_REPLACEMENT_REVIEW",
+      "policy": "Preserve branch history and unique commits; do not force-update or merge stale branches without a reviewed current-main replacement."
+    }
+  ]
+}
