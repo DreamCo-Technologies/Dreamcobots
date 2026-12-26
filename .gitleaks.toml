@@ -5,3 +5,38 @@ useDefault = true
 description = "The exact [REDACTED] marker is a non-secret placeholder emitted by sanitized evidence artifacts."
 regexTarget = "secret"
 regexes = ['^\[REDACTED\]$']
+
+[[allowlists]]
+description = "Public SHA-256 integrity commitments in generated evidence and technology-radar records."
+condition = "AND"
+paths = ['^study_packs/career_pathways/evidence/holdout_kit/KEY_COMMITMENT\.txt$', '^study_packs/career_pathways/evidence/GENERATED_MANIFEST\.json$', '^config/generated/buddy-technology-radar\.json$', '^website/data/buddy-technology-radar\.json$']
+regexTarget = "secret"
+regexes = ['^[a-f0-9]{64}$']
+
+[[allowlists]]
+description = "Public commit identifiers, content hashes, and repository URLs in study evidence session indexes."
+condition = "AND"
+paths = ['^reports/buddy-study-evidence/2026-11-26/session-[0-9]+/session-index\.json$']
+regexTarget = "secret"
+regexes = ['^[a-f0-9]{40}$', '^[a-f0-9]{64}$', '^https://github\.com/.*$', '^https://api\.github\.com/.*$']
+
+[[allowlists]]
+description = "Non-secret division identifiers in the Google bootcamp registry schema."
+condition = "AND"
+paths = ['^registry/google_bootcamp_track\.json$']
+regexTarget = "secret"
+regexes = ['^requested_division_key$', '^06_dream_reasoning$', '^08_dream_inference_ops$', '^12_dream_distributed$', '^03_dream_alignment$']
+
+[[allowlists]]
+description = "Search-index token field names are metadata labels, not authentication tokens."
+condition = "AND"
+paths = ['^website/data/dreamco-search-index\.js$']
+regexTarget = "secret"
+regexes = ['^title_token$', '^keyword_token$', '^summary_token$', '^category_token$']
+
+[[allowlists]]
+description = "Bot-fleet API inventory field names are schema metadata, not API credentials."
+condition = "AND"
+paths = ['^website/data/bot-fleet/DreamCodeLab\.json$']
+regexTarget = "secret"
+regexes = ['^api_candidates$', '^api_tests$']
