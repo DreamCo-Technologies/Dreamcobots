@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.engineering_recovery_findings.v1",
-  "snapshot_date": "2026-12-23",
+  "snapshot_date": "2026-12-26",
   "repository": "DreamCo-Technologies/Dreamcobots",
   "baseline_commit": "2e9af65074a015dcd3c126606437e98aff269dd1",
   "source_precedence": [
@@ -2028,6 +2028,27 @@
       ],
       "blockers": [
         "Confirm issues: read only and no issue-write permission in exact-head workflow tests."
+      ]
+    },
+    {
+      "id": "GOV-001",
+      "severity": "P1",
+      "category": "branch_protection",
+      "status": "MANUAL_REVIEW_REQUIRED",
+      "summary": "GitHub branch metadata reports the Dreamcobots main branch as unprotected. The recovery workflow continues to use isolated PR branches and does not write to main. Repository settings were not changed; owner review is required to decide and configure required checks and review protections.",
+      "evidence": [
+        {
+          "source": "GitHub branch API",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "branch": "main",
+          "head_sha": "2e9af65074a015dcd3c126606437e98aff269dd1",
+          "protected": false,
+          "observed_at": "2026-12-26T20:30:00Z"
+        }
+      ],
+      "affected_prs": [],
+      "blockers": [
+        "Owner approval is required before changing branch-protection settings. Do not treat the current branch as protected."
       ]
     }
   ],
