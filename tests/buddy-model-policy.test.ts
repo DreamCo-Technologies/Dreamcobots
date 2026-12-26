@@ -80,6 +80,7 @@ test("privacy-first free routing prefers the governed local Buddy route", () => 
     objective: "Privately plan and code a local app without sending my repository to a provider",
     requiredCapabilities: ["coding"],
     preferredTier: "free",
+    minimumQuality: 0,
     priorities: { quality: 0.4, cost: 1, latency: 0.8, privacy: 1 },
     maxCandidates: 5,
     allowDiscovery: false,
@@ -94,6 +95,8 @@ test("premium candidates remain gated by per-request approval", () => {
     objective: "Analyze and summarize a long legal document",
     requiredCapabilities: ["long context", "document analysis"],
     preferredTier: "premium",
+    minimumQuality: 0,
+    maximumCostUsd: 5,
     maxCandidates: 8,
     allowDiscovery: false,
     approvePaidModelForThisRequest: false,
@@ -259,6 +262,7 @@ test("frontier routes require both a positive cost ceiling and per-request appro
     routingStrategy: "frontier",
     preferredTier: "any",
     maximumCostUsd: 5,
+    minimumQuality: 0,
     approvePaidModelForThisRequest: false,
     maxCandidates: 20,
   }, { OPENAI_API_KEY: "configured-for-test" }, OWNER);
@@ -272,7 +276,7 @@ test("frontier routes require both a positive cost ceiling and per-request appro
     approvePaidModelForThisRequest: true,
     maxCandidates: 20,
   }, { OPENAI_API_KEY: "configured-for-test" }, OWNER);
-  assert.ok(unknownPrice.candidates.every((candidate) => candidate.readiness === "exact_price_evidence_required"));
+  assert.ok(unknownPrice.candidates.every((candidate) => candidate.readiness === "signed_benchmark_evidence_required"));
   assert.ok(unknownPrice.candidates.every((candidate) => candidate.qualityGateStatus === "signed_benchmark_evidence_required"));
   assert.ok(unknownPrice.candidates.every((candidate) => candidate.costEvidenceStatus === "exact_price_evidence_required"));
   assert.equal(unknownPrice.providerCallExecuted, false);
@@ -285,6 +289,7 @@ test("default quality floor blocks execution without signed task-specific benchm
     routingStrategy: "auto",
     preferredTier: "any",
     minimumQuality: 0.85,
+    maximumCostUsd: 5,
     maxCandidates: 20,
   }, { OPENAI_API_KEY: "configured-for-test" }, OWNER);
   assert.ok(result.candidates.length > 0);

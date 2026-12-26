@@ -17,3 +17,7 @@ def test_documentation_catalog_workflow_is_scoped_to_documentation_inputs():
     assert text.count('"tools/verify_documentation_evidence.py"') == 2
     assert text.count('"tests/test_documentation_catalog_workflow.py"') == 2
     assert "workflow_dispatch:" in text
+    assert "publish-markdown-audit-snapshots" in text
+    assert "contents: write" in text
+    assert 'git push origin "HEAD:${HEAD_BRANCH}"' in text
+    assert "git push --force" not in text

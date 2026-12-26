@@ -1,6 +1,5 @@
-from pathlib import Path
 import re
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "dreamco-pr-review-issue-gate.yml"
@@ -34,8 +33,7 @@ def test_write_operations_are_limited_to_same_repository_prs():
     )[1]
     step = step.split("      - name: Enforce fail-closed result", 1)[0]
     assert (
-        "if: github.event.pull_request.head.repo.full_name == github.repository"
-        in step
+        "if: github.event.pull_request.head.repo.full_name == github.repository" in step
     )
 
 
@@ -55,3 +53,28 @@ def test_manual_auditor_health_job_only_runs_for_workflow_dispatch():
 def test_concurrency_group_is_unique_for_manual_dispatch():
     text = WORKFLOW.read_text(encoding="utf-8")
     assert "github.event.pull_request.number || github.run_id" in text
+
+
+def test_reporting_sync_failure_is_visible_without_weakening_audit_gate():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    report_step = text.split(
+        "      - name: Update PR audit comment and deduplicated remediation issue", 1
+    )[1].split("      - name: Summarize PR audit result", 1)[0]
+    summary_step = text.split("      - name: Summarize PR audit result", 1)[1].split(
+        "      - name: Enforce fail-closed result", 1
+    )[0]
+    assert "id: report_sync" in report_step
+    assert "continue-on-error: true" not in report_step
+    assert "REPORT_SYNC_OUTCOME: ${{ steps.report_sync.outcome }}" in summary_step
+    assert "visible PR comment or remediation issue may be stale" in summary_step
+
+
+def test_reporting_failure_does_not_bypass_fail_closed_audit_gate():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    step = text.split(
+        "      - name: Update PR audit comment and deduplicated remediation issue", 1
+    )[1]
+    step = step.split("      - name: Summarize PR audit result", 1)[0]
+    assert "continue-on-error: true" not in step
+    assert "      - name: Summarize PR audit result" in text
+    assert "if: steps.audit.outputs.audit_exit_code != '0'" in text

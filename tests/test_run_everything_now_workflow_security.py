@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,7 +21,7 @@ class RunEverythingNowWorkflowSecurityTests(unittest.TestCase):
         self.assertNotIn("actions: write", text)
         self.assertNotIn("issues: write", text)
         self.assertNotIn("pull-requests: write", text)
-        self.assertIn("GH_TOKEN: ${{ github.token }}", text)
+        self.assertIn('GH_TOKEN: "${{ github.token }}"', text)
         self.assertIn("persist-credentials: false", text)
         self.assertIn('default: "maximum"', text)
         self.assertIn("uses: ./.github/workflows/buddy-trusted-daily-distillation.yml", text)
@@ -54,7 +54,7 @@ class RunEverythingNowWorkflowSecurityTests(unittest.TestCase):
 
     def test_issue_publisher_only_parses_failure_metadata_and_never_executes_artifacts(self):
         text = PUBLISHER.read_text(encoding="utf-8")
-        self.assertIn("json.loads(result_path.read_text", text)
+        self.assertIn("json.loads(candidates[0].read_text", text)
         self.assertIn('re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", name)', text)
         self.assertIn("Detailed stdout/stderr is intentionally not copied", text)
         self.assertNotIn("subprocess.run([sys.executable", text)

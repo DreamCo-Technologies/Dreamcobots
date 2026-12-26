@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { createOpenAIProviderClient } from "./openaiConfig";
+import { registerGmailOAuthRoutes } from "./gmail-oauth";
 import { z } from "zod";
 import { sql } from "drizzle-orm";
 import multer from "multer";
@@ -501,6 +502,8 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express,
 ): Promise<Server> {
+  registerGmailOAuthRoutes(app);
+
   const commandCenterRecordSchema = z.object({
     recordType: z.string().min(1).max(80).regex(/^[a-z0-9][a-z0-9._-]*$/),
     recordKey: z.string().min(1).max(180),
@@ -3233,6 +3236,7 @@ export async function registerRoutes(
       try {
         const completion = await completeBuddyLocalChat(messagesForModel, routingPreferences, {
           signal: abortController.signal,
+          timeout: 90_000,
         });
 
         if (abortController.signal.aborted || res.destroyed) return;
@@ -3380,7 +3384,7 @@ export async function registerRoutes(
           if (abortController.signal.aborted || res.destroyed) return;
           res.write(`data: ${JSON.stringify({ type: "delta", content: delta, messageId: userMsg.id, conversationId })}\n\n`);
         },
-        { signal: abortController.signal },
+        { signal: abortController.signal, timeout: 90_000 },
       );
 
       if (clientDisconnected || abortController.signal.aborted || res.destroyed) return;

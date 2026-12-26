@@ -36,12 +36,16 @@ class PostgresTrainingQueueTests(unittest.TestCase):
  def test_enqueue_requires_matching_approval_and_idempotency(self):
   job=training_job()
   with self.assertRaisesRegex(TrainingQueueError,"approval_reference"):
-   self.queue.enqueue(1,job,approval_ref="wrong-approval",idempotency_key="idempotency-001")
-  result=self.queue.enqueue(1,job,approval_ref="compute-approval-001",idempotency_key="idempotency-001")
+   self.queue.enqueue(1,job,approval_ref="wrong-approval",idempotency_key="i" * 16)
+  result=self.queue.enqueue(1,job,approval_ref="compute-approval-001",idempotency_key="i" * 16)
   self.assertEqual(result["status"],"QUEUED")
   sql="\n".join(q for q,_p in self.connection.cursor_obj.executed)
   self.assertIn("ON CONFLICT (idempotency_key) DO NOTHING",sql)
   self.assertIn("dreamco_division_001",sql)
+ def test_enqueue_rejects_short_idempotency_key(self):
+  job=training_job()
+  with self.assertRaisesRegex(TrainingQueueError,"idempotency_key_invalid"):
+   self.queue.enqueue(1,job,approval_ref=job["compute_approval_id"],idempotency_key="i" * 6)
  def test_lease_uses_skip_locked_and_returns_hash_verified_manifest(self):
   leased=self.queue.lease_next(1,"worker-gpu-01",lease_seconds=300)
   self.assertEqual(leased["job_id"],"train-0123456789abcdef")

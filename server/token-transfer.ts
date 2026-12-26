@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import { z } from "zod";
 
 const SECRET_REFERENCE = /^[A-Za-z][A-Za-z0-9_.:/-]{2,127}$/;
-const TOKEN_LIKE = /(?:github_pat_|ghs_|(?:sk|rk)_(?:live|test)_|BEGIN .*PRIVATE KEY)/i;
+const TOKEN_LIKE = /(?:github_pat_[A-Za-z0-9_]{12,}|gh[pousr]_[A-Za-z0-9]{8,}|(?:sk|rk)_(?:live|test)_[A-Za-z0-9_-]{8,}|AIza[0-9A-Za-z_-]{20,}|(?:AKIA|ASIA)[A-Z0-9]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|Bearer\s+[A-Za-z0-9._~+/-]{16,}=*|(?:test|example)[_-](?:secret|token|key)[_-](?:ref|value)[_-][A-Za-z0-9_-]{3,}|BEGIN .*PRIVATE KEY)/i;
 const SCOPE = /^[A-Za-z0-9._:/-]{1,80}$/;
 
 const referenceName = z.string().min(3).max(128).refine(

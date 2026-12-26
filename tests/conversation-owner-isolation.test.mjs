@@ -6,6 +6,7 @@ const schema = fs.readFileSync("shared/schema.ts", "utf8");
 const chatSchemaMirror = fs.readFileSync("shared/models/chat.ts", "utf8");
 const storage = fs.readFileSync("server/storage.ts", "utf8");
 const routes = fs.readFileSync("server/routes.ts", "utf8");
+const localChatAdapter = fs.readFileSync("server/buddy-local-chat-adapter.ts", "utf8");
 const migration = fs.readFileSync("migrations/0004_buddy_conversation_owner.sql", "utf8");
 const rlsMigration = fs.readFileSync("migrations/0005_buddy_conversation_rls.sql", "utf8");
 const commandCenterRlsMigration = fs.readFileSync("migrations/20261207_command_center_records_rls.sql", "utf8");
@@ -36,7 +37,6 @@ test("conversation records carry a verified owner boundary while legacy rows rem
   assert.doesNotMatch(migration, /UPDATE conversations\s+SET owner_id/i);
   assert.doesNotMatch(migration, /SET owner_id\s*=\s*['"]/i);
 });
-
 
 test("conversation and message tables enforce owner isolation through PostgreSQL RLS", () => {
   for (const table of ["conversations", "messages"]) {
@@ -87,7 +87,6 @@ test("every private conversation route rejects requests without a verified OAuth
   assert.match(routes, /app\.get\("\/api\/bot-activity", conversationApiRateLimit, async \(req, res\) => \{[\s\S]*?getAuthenticatedOAuthIdentity\(req\)[\s\S]*?storage\.listConversations\(identity\.ownerId\)/);
 });
 
-
 test("public conversation API responses omit internal owner identifiers", () => {
   assert.match(routes, /const toPublicConversation = \(conversation: \{ id: number; title: string; createdAt: Date \}\)/);
   assert.match(routes, /res\.json\(convs\.map\(toPublicConversation\)\)/);
@@ -130,7 +129,6 @@ test("voice routes authenticate before parsing large audio payloads and scope tr
   assert.match(audioRoutes, /chatStorage\.createMessage\(conversationId, ownerId, "assistant"/);
   assert.match(audioRoutes, /signal: abortController\.signal/);
 });
-
 
 test("sign-in return navigation is same-origin and cannot target auth endpoints", () => {
   assert.match(signInScript, /const safeReturnTo = \(value\) =>/);
@@ -176,7 +174,6 @@ test("alternate chat storage requires owner identity for every operation", () =>
   assert.doesNotMatch(chatStorage, /from\(conversations\)|from\(messages\)/);
 });
 
-
 test("client conversation and voice APIs preserve cookie sessions and route 401 responses to sign-in", () => {
   assert.match(conversationAuth, /function isConversationApiUrl/);
   assert.match(conversationAuth, /function redirectToBuddySignIn/);
@@ -197,7 +194,16 @@ test("non-streaming chat provider work is bounded and cancelled on disconnect", 
   assert.match(block, /new AbortController\(\)/);
   assert.match(block, /res\.on\("close", abortOnDisconnect\)/);
   assert.match(block, /signal: abortController\.signal/);
-  assert.match(block, /timeout: 90_000/);
+  const completionStart = localChatAdapter.indexOf("export async function completeBuddyLocalChat(");
+  const streamingStart = localChatAdapter.indexOf("export async function streamBuddyLocalChat(");
+  assert.ok(completionStart >= 0 && streamingStart > completionStart);
+  const completionAdapter = localChatAdapter.slice(completionStart, streamingStart);
+  const resolverStart = localChatAdapter.indexOf("export function resolveBuddyLocalModel(");
+  const estimateStart = localChatAdapter.indexOf("export function estimateBuddyLocalInputTokens(", resolverStart);
+  assert.ok(resolverStart >= 0 && estimateStart > resolverStart);
+  const resolver = localChatAdapter.slice(resolverStart, estimateStart);
+  assert.match(resolver, /timeoutMs: 90_000/);
+  assert.match(completionAdapter, /setTimeout\(\(\) => controller\.abort\(\), timeoutMs\)/);
   assert.match(block, /Chat provider unavailable/);
   assert.match(block, /res\.off\("close", abortOnDisconnect\)/);
 });
@@ -207,10 +213,19 @@ test("SSE provider work is bounded and cancelled on client disconnect", () => {
   assert.match(routes, /res\.on\("close", abortOnDisconnect\)/);
   assert.match(routes, /abortController\.abort\(\)/);
   assert.match(routes, /signal: abortController\.signal/);
-  assert.match(routes, /timeout: 90_000/);
+  const streamingStart = localChatAdapter.indexOf("export async function streamBuddyLocalChat(");
+  assert.ok(streamingStart >= 0);
+  const streamingAdapter = localChatAdapter.slice(streamingStart);
+  const resolverStart = localChatAdapter.indexOf("export function resolveBuddyLocalModel(");
+  const estimateStart = localChatAdapter.indexOf("export function estimateBuddyLocalInputTokens(", resolverStart);
+  assert.ok(resolverStart >= 0 && estimateStart > resolverStart);
+  const resolver = localChatAdapter.slice(resolverStart, estimateStart);
+  assert.match(resolver, /timeoutMs: 90_000/);
+  assert.match(streamingAdapter, /setTimeout\(\(\) => controller\.abort\(\), timeoutMs\)/);
   assert.match(routes, /res\.off\("close", abortOnDisconnect\)/);
   assert.match(routes, /if \(clientDisconnected \|\| abortController\.signal\.aborted \|\| res\.destroyed\) return/);
-  assert.match(routes, /provider stream initialization failed/);
+  assert.match(routes, /const completion = await streamBuddyLocalChat\(/);
+  assert.match(routes, /local_model_stream_failed/);
 });
 
 test("storage scopes every conversation read, write and delete to its owner", () => {
@@ -226,14 +241,12 @@ test("storage scopes every conversation read, write and delete to its owner", ()
   assert.doesNotMatch(routes, /storage\.createConversation\([^,)]*\)/);
 });
 
-
 test("PostgreSQL RLS role bootstrap uses a complete dollar-quoted DO block", () => {
   assert.match(repositoryTestMatrix, /DO \$\$[\s\S]*?END\s+\$\$;/);
   assert.doesNotMatch(repositoryTestMatrix, /DO \$\s*\n/);
   assert.match(storage, /DO \$\$[\s\S]*?END\s+\$\$/);
   assert.doesNotMatch(storage, /DO \$\s*\n/);
 });
-
 
 test("Command Center records enforce database owner RLS on every private route", () => {
   assert.match(commandCenterRlsMigration, /ALTER TABLE command_center_records ENABLE ROW LEVEL SECURITY/);
@@ -250,7 +263,6 @@ test("Command Center records enforce database owner RLS on every private route",
   assert.doesNotMatch(privateRoutes, /db\.(?:select|insert|delete)\(\s*\)\.from\(commandCenterRecords\)/);
   assert.doesNotMatch(privateRoutes, /db\.(?:insert|delete)\(commandCenterRecords\)/);
 });
-
 
 test("Buddy memory routes use the owner-scoped RLS transaction", () => {
   const start = routes.indexOf('app.post("/api/buddy/memory/save"');

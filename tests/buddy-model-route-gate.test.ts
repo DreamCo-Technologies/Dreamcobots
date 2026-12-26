@@ -219,6 +219,7 @@ test("premium selection still requires per-request approval through the gated ro
     requiredCapabilities: ["coding"],
     preferredTier: "premium",
     maximumCostUsd: 5,
+    minimumQuality: 0,
     approvePaidModelForThisRequest: false,
   });
   assert.equal(unapproved.status, 201);
@@ -234,6 +235,7 @@ test("premium selection still requires per-request approval through the gated ro
     requiredCapabilities: ["coding"],
     preferredTier: "premium",
     maximumCostUsd: 5,
+    minimumQuality: 0,
     approvePaidModelForThisRequest: true,
   });
   assert.equal(approved.status, 201);

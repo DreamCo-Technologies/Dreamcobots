@@ -6,6 +6,8 @@ from tools.build_full_system_certification import (
     runtime_connection_evidence_valid,
     production_runtime_smoke_ready,
     work_platform_benchmarks_ready,
+    supply_chain_sbom_valid,
+    grype_scan_valid,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -150,6 +152,67 @@ class FullSystemOperationalCertificationTests(unittest.TestCase):
         self.assertFalse(production_runtime_smoke_ready(missing_external_evidence))
         unreachable_readiness = dict(ready, readiness_status=None)
         self.assertFalse(production_runtime_smoke_ready(unreachable_readiness))
+
+    def test_supply_chain_sbom_is_bound_to_exact_checkout_and_pr_head(self):
+        checkout = "a" * 40
+        pr_head = "b" * 40
+        digest = "c" * 64
+        receipt = {
+            "schema": "dreamco.ops_supply_chain_sbom_receipt.v1",
+            "tested_commit_sha": checkout,
+            "pr_head_sha": pr_head,
+            "syft_version": "syft 1.58.0",
+            "sbom_sha256": digest,
+            "validation": {
+                "status": "passed",
+                "format": "CycloneDX",
+                "component_count": 12,
+                "tested_commit_sha": checkout,
+            },
+        }
+        self.assertTrue(supply_chain_sbom_valid(receipt, checkout, pr_head))
+        self.assertFalse(supply_chain_sbom_valid(receipt, "d" * 40, pr_head))
+        self.assertFalse(supply_chain_sbom_valid(receipt, checkout, "e" * 40))
+        invalid = dict(receipt, sbom_sha256="not-a-sha")
+        self.assertFalse(supply_chain_sbom_valid(invalid, checkout, pr_head))
+
+    def test_grype_scan_must_cover_the_same_sbom_and_block_high_severity(self):
+        checkout = "a" * 40
+        pr_head = "b" * 40
+        digest = "c" * 64
+        sbom = {
+            "schema": "dreamco.ops_supply_chain_sbom_receipt.v1",
+            "tested_commit_sha": checkout,
+            "pr_head_sha": pr_head,
+            "syft_version": "syft 1.58.0",
+            "sbom_sha256": digest,
+            "validation": {
+                "status": "passed",
+                "format": "CycloneDX",
+                "component_count": 12,
+                "tested_commit_sha": checkout,
+            },
+        }
+        grype = {
+            "schema": "dreamco.ops_supply_chain_grype_receipt.v1",
+            "tested_commit_sha": checkout,
+            "pr_head_sha": pr_head,
+            "sbom_sha256": digest,
+            "grype_version": "grype 0.124.0",
+            "scan_threshold": "high",
+            "grype_exit_code": 0,
+            "result": "passed",
+            "match_count": 1,
+            "severity_counts": {"LOW": 1},
+            "grype_report_sha256": "d" * 64,
+        }
+        self.assertTrue(grype_scan_valid(grype, sbom, checkout, pr_head))
+        mismatched = dict(grype, sbom_sha256="e" * 64)
+        self.assertFalse(grype_scan_valid(mismatched, sbom, checkout, pr_head))
+        high = dict(grype, severity_counts={"HIGH": 1}, match_count=1)
+        self.assertFalse(grype_scan_valid(high, sbom, checkout, pr_head))
+        blocked = dict(grype, grype_exit_code=1, result="blocked")
+        self.assertFalse(grype_scan_valid(blocked, sbom, checkout, pr_head))
 
     def test_work_platform_catalog_missing_or_empty_backlog_blocks_certification(self):
         self.assertFalse(work_platform_benchmarks_ready({
