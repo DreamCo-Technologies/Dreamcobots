@@ -322,6 +322,20 @@
             "Contract test now asserts the ALTER ROLE statement."
           ],
           "validation": "Exact-head workflow checks pending"
+        },
+        {
+          "source": "PR #20768 governed-local-tests log",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "job_id": 160759919066,
+          "subtest": "PostgreSQL RLS isolates Buddy conversations and messages for non-bypass OAuth owners",
+          "result": "passed",
+          "database_log_events": [
+            "buddy_conversation_rls_requires_non_bypass_database_role",
+            "new row violates row-level security policy for conversations",
+            "new row violates row-level security policy for messages"
+          ],
+          "interpretation": "Expected negative-probe denials; not the cause of this job failure. Two separate local-chat timeout contract tests failed.",
+          "validation": "Keep fail-closed RLS role checks and negative owner-isolation tests"
         }
       ],
       "affected_prs": [
@@ -1995,6 +2009,21 @@
           "blob_sha": "60148008dc8a4cffc61902a0ab66f557a7c7f222",
           "root_cause": "Two regression assertions expected timeoutMs, while the adapter schedules cancellation with config.timeoutMs.",
           "repair": "Updated both assertions to match the configured timeout source without changing runtime behavior.",
+          "validation": "Exact-head CI queued"
+        },
+        {
+          "source": "PR #20768 governed-local-tests exact failure analysis and PR #20142 repair",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "failed_job_id": 160759919066,
+          "failed_tests": [
+            "non-streaming chat provider work is bounded and cancelled on disconnect",
+            "SSE provider work is bounded and cancelled on client disconnect"
+          ],
+          "repair_pr": 20142,
+          "repair_head": "d6ba0aba56bb39d3cabf05efacab13b3f2740f78",
+          "repair_commit": "d6ba0aba56bb39d3cabf05efacab13b3f2740f78",
+          "file": "tests/conversation-owner-isolation.test.mjs",
+          "repair": "Assert the 90-second timeout where it is owned (local-model adapter timer/config), not as a route-level timeout option; preserve route AbortSignal propagation.",
           "validation": "Exact-head CI queued"
         }
       ],
