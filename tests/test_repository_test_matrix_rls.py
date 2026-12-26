@@ -1,6 +1,6 @@
 """Repository Test Matrix provisions the non-bypass role before PostgreSQL RLS tests."""
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/repository-test-matrix.yml"
