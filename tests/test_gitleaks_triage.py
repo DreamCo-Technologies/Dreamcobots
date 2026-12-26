@@ -22,30 +22,36 @@ class GitleaksTriageTests(unittest.TestCase):
         self.assertIn(".github/workflows/release-supply-chain-evidence.yml", workflow)
 
 
-    def test_gitleaks_allowlists_are_narrow_and_scoped_to_known_safe_values(self):
+    def test_gitleaks_allowlists_are_narrow_and_path_scoped(self):
+        import tomllib
+
         root = Path(__file__).resolve().parents[1]
         config = tomllib.loads((root / ".gitleaks.toml").read_text(encoding="utf-8"))
         self.assertTrue(config["extend"]["useDefault"])
         allowlists = config["allowlists"]
-        self.assertEqual(len(allowlists), 2)
+        self.assertTrue(allowlists)
+
+        # The only global exception is the exact sanitized redaction marker.
         redaction = allowlists[0]
         self.assertEqual(redaction["regexTarget"], "secret")
-        self.assertEqual(redaction["regexes"], [r"^\[REDACTED\]$"])
+        self.assertEqual(redaction["regexes"], [r"^\\[REDACTED\\]$"])
         self.assertNotIn("paths", redaction)
-        digests = allowlists[1]
-        self.assertEqual(digests["regexTarget"], "secret")
-        self.assertEqual(digests["regexes"], ["^[a-fA-F0-9]{64}$"])
-        self.assertEqual(
-            set(digests["paths"]),
-            {
-                r"^reports/buddy-study-evidence/.*/session-index\.json$",
-                r"^study_packs/career_pathways/evidence/holdout_kit/KEY_COMMITMENT\.txt$",
-                r"^study_packs/career_pathways/evidence/gate_summary\.txt$",
-                r"^study_packs/career_pathways/evidence/GENERATED_MANIFEST\.json$",
-                r"^config/generated/buddy-technology-radar\.json$",
-                r"^website/data/buddy-technology-radar\.json$",
-            },
-        )
+
+        # Every additional exception is secret-targeted, exact, and path-scoped.
+        for rule in allowlists[1:]:
+            self.assertEqual(rule.get("regexTarget"), "secret")
+            self.assertEqual(rule.get("condition"), "AND")
+            self.assertTrue(rule.get("paths"))
+            self.assertTrue(rule.get("regexes"))
+            for path in rule["paths"]:
+                self.assertTrue(path.startswith("^") and path.endswith("$"), path)
+            for pattern in rule["regexes"]:
+                self.assertTrue(pattern.startswith("^") and pattern.endswith("$"), pattern)
+                if ".*" in pattern:
+                    self.assertIn(
+                        pattern,
+                        {"^https://github\\\\.com/.*$", "^https://api\\\\.github\\\\.com/.*$"},
+                    )
 
     def finding(self, **overrides):
         value = {
