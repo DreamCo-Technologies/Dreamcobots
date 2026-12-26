@@ -77,3 +77,6 @@ No exact-head check set is green yet. Historical `action_required` conclusions o
 
 
 | `51411486322` | Repository Test Matrix | #20142, head `c68316017cd1374a18691ec8f7c6d9387755c9a7` | `tests/conversation-owner-isolation.test.mjs:205-214` expected obsolete provider-initialization text instead of implemented `local_model_stream_failed`. | Stronger adapter-level timeout and abort assertions from #20125 propagated to #20132/#20137/#20138/#20139/#20142/#20143/#20145/#20146; exact-head reruns pending. |
+
+
+| `51411486299` | Buddy Complaint API Tests | #20142, head `c68316017cd1374a18691ec8f7c6d9387755c9a7` | `unittest` imported a pytest-style module but pytest was not installed; bare pytest functions were not discoverable by unittest. | Converted the module to `unittest.TestCase` without adding dependencies; repair commits #20125 `b5530647574e6f34225b5a09fe5afffc4ff3fc74` and #20142 `66d18d8e030db031e254ea0c9da63679292cbe02`; exact-head check pending. |
