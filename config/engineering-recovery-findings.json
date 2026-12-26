@@ -1470,6 +1470,18 @@
           "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
           "verification_state": "pending",
           "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        },
+        {
+          "source": "GitHub exact-head CI failure and focused repair",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20146,
+          "prior_head": "e1445b9a95482848a6a66aee88581ae9ab683dd3",
+          "repair_commit": "c0373858a80dab85e179000ca2ce53e356fbb087",
+          "file": "tests/test_repository_test_matrix_rls.py",
+          "root_cause": "Ruff I001 rejected standard-library imports ordered Path before unittest.",
+          "repair": "Sorted imports to unittest then pathlib.Path.",
+          "validation": "Exact-head CI restarted; 24 checks queued, 3 skipped, one external Workers Builds failure; workflow run listing currently empty.",
+          "observed_at": "2026-12-26T20:43:00Z"
         }
       ],
       "affected_prs": [
@@ -1477,7 +1489,8 @@
         20137
       ],
       "blockers": [
-        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass.",
+        "Confirm Ruff formatter and full exact-head checks on PR #20146 after commit c0373858a80dab85e179000ca2ce53e356fbb087."
       ]
     },
     {
@@ -1794,6 +1807,18 @@
           "repair_commit": "25539ba3c30f2b49ab4032af5c055482569ad699",
           "repair": "Replaced malformed test module with formatted regression suite; parser type regressions are covered in tests/test_reverse_engineer_parser_types.py.",
           "verification": "Pending exact-head PR Quality Gate and reverse-engineering tests."
+        },
+        {
+          "source": "GitHub main-branch test collection failure",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "main_blob_sha": "cda8ae3a4a8e37d3901f5043ad9ac40ef36672fe",
+          "failing_test": "tests/test_reverse_engineer.py",
+          "line": 56,
+          "failure": "unterminated string literal from a physical newline embedded in a quoted YAML fixture",
+          "repair_pr": 20138,
+          "repair_head": "ebf8e41a2639556fcde00d142ae3926994c862b8",
+          "repair_blob_sha": "b48bb44ea9ca8426bfb7312153626a6934bce461",
+          "validation": "fixed on PR branch; exact-head checks queued"
         }
       ],
       "affected_prs": [
@@ -1997,6 +2022,14 @@
           "repair_commit": "05f0370cd874fb935d43dc8675ffbe3d2d555387",
           "test_commit": "5af25558cf1716cde480e188cfb7ffa76bab64fe",
           "verification": "Pending exact-head Ruff and reverse-engineering tests."
+        },
+        {
+          "source": "GitHub Ruff output",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "repair_pr": 20138,
+          "repair_head": "ebf8e41a2639556fcde00d142ae3926994c862b8",
+          "api_parser_blob_sha": "154d30f8e0fb031685d9275ea7a5626b6954cfbb",
+          "validation": "six TRY004 findings from prior branch are corrected to TypeError for wrong container types; duplicate-key ValueError retained"
         }
       ],
       "affected_prs": [
