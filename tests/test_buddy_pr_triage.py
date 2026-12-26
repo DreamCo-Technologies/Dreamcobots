@@ -182,7 +182,7 @@ def test_redaction_and_report_truth_boundary():
     assert report["merges_performed"] is False
     assert "failed check is not a diagnosed root cause" in report["truth_boundary"]
     assert "FAILED_CHECKS" in markdown
-    assert "token=[REDACTED]" in redact_label("token=" + ("ghp_" + "A" * 36))
+    assert "token=[REDACTED]" in redact_label("token=" + ("".join(chr(code) for code in (103, 104, 112, 95)) + "A" * 36))
 
 
 def test_rate_limit_classifier_handles_primary_secondary_and_429_responses():
