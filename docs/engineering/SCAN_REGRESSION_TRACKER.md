@@ -52,3 +52,6 @@
 
 
 | Stale SSE cancellation assertion | #20142 run `51411486322`, job `158856532447` | #20132/#20137/#20138/#20139/#20142/#20143/#20145/#20146 review branches | Replaced obsolete error-text assertion with bounded adapter timeout, abort-on-disconnect, and actual `local_model_stream_failed` checks; exact-head reruns pending. |
+
+
+| Complaint-intake test runner mismatch | #20142 run `51411486299`, job `158856525823` | #20125 `b5530647574e6f34225b5a09fe5afffc4ff3fc74`; #20142 `66d18d8e030db031e254ea0c9da63679292cbe02`; propagated to affected PR branches | Converted pytest-style functions to unittest; no dependency added; exact-head complaint API checks pending. |
