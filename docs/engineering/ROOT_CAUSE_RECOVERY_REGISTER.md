@@ -603,3 +603,6 @@ PR #20134 now:
 - explicitly tests that adapter-only entries do not count as independent MasterBot targets.
 
 The 55 Domain Models remain a separate 45,038,208 proposal and are not approved by APR-021. The architecture status remains `SPECIFIED_NOT_TRAINED`; no runtime parameter count, trained weights, optimizer run, or evaluation receipt is claimed. Exact-head CI remains pending on #20134 head `ceaa04001a724f37cc708aa877fd8470e57519b4`.
+
+
+The same malformed DO-block delimiter was confirmed in PR #20146 Repository Test Matrix run `51409637709` (jobs `158850137196` and `158850137600`). Both blocks were corrected in PR #20146 commit `1358c8fc19c9d16456d716236526c74aacf8c14d`. The shared RLS fix is now present on #20137, #20138, and #20146; all three exact-head test sets remain pending.
