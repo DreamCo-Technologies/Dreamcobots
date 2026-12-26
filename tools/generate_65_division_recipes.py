@@ -48,7 +48,7 @@ def estimate_parameter_count(architecture: dict[str, Any]) -> int:
     if architecture.get("normalization") != "rmsnorm" or architecture.get("final_norm") is not True:
         raise ValueError("the exact APR-021 formula requires RMSNorm and a final normalization layer")
     if architecture.get("positional_embedding") != "rotary_parameter_free":
-        raise ValueError("the exact 45M formula requires parameter-free rotary positional encoding")
+        raise ValueError("the APR-021 54M MasterBot formula requires parameter-free rotary positional encoding")
     return (
         values["vocab_size"] * hidden
         + values["layers"] * (
@@ -82,8 +82,8 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
     formula_parameters = estimate_parameter_count(architecture)
     if architecture.get("parameter_target") != 54342144 or architecture.get("parameter_tolerance_fraction") != 0:
         raise ValueError("the independent division model contract requires exactly 54,342,144 parameters")
-    if formula_parameters != 45038208 or architecture.get("estimated_parameters") != formula_parameters:
-        raise ValueError(f"architecture formula must resolve to exactly 45,038,208 parameters; got {formula_parameters}")
+    if formula_parameters != 54342144 or architecture.get("estimated_parameters") != formula_parameters:
+        raise ValueError(f"APR-021 architecture formula must resolve to exactly 54,342,144 parameters; got {formula_parameters}")
 
     for division in divisions:
         if not isinstance(division, dict):
