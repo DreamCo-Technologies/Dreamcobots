@@ -73,14 +73,13 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import json, os, subprocess
+          import json, os
           from pathlib import Path
+          from scripts.github_api_retry import gh
           report = json.loads(Path("artifacts/pr-audit/report.json").read_text())
           body = "<!-- dreamco-pr-audit -->\n" + Path("artifacts/pr-audit/comment.md").read_text()
           repo = os.environ["REPOSITORY"]
           pr = os.environ["PR_NUMBER"]
-          def gh(args):
-              return subprocess.run(["gh", *args], text=True, check=True, capture_output=True).stdout
           comment_pages = json.loads(gh(["api", f"repos/{repo}/issues/{pr}/comments", "--paginate", "--slurp"]))
           comments = [item for page in comment_pages for item in page]
           existing = next((x for x in reversed(comments) if "<!-- dreamco-pr-audit -->" in x.get("body", "")), None)
