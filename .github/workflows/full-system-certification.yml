@@ -247,14 +247,14 @@ jobs:
           npm run buddy:fleet:e2e
           python3 tools/audit_maximum_sandbox_runtime.py
 
+      - name: Bootstrap ephemeral CI database schema
+        run: npm run db:push
+
       - name: Run speed and accuracy benchmarks
         run: python3 tools/run_system_speed_accuracy_benchmarks.py
 
       - name: Supply-chain vulnerability gate
         run: npm audit --audit-level=high
-
-      - name: Bootstrap ephemeral CI database schema
-        run: npm run db:push
 
       - name: Smoke-test built production runtime
         run: python3 tools/smoke_production_runtime.py
@@ -385,6 +385,8 @@ jobs:
             config/generated/repository_test_registry.json
             website/data/repository-test-registry.json
             reports/BUDDY_SUCCESS_PROGRAM.md \
+            config/markdown-requirements-audit.json \
+            website/data/markdown-requirements-audit.json \
             website/data/buddy-control-plane.json
             website/data/bot-capability-tests/
           if-no-files-found: warn
@@ -393,7 +395,7 @@ jobs:
   # Review-only generated artifact refresh: the guarded job writes only to its authorized PR branch.
   refresh-generated-review-branch:
     name: Refresh generated Buddy artifacts on review branch
-    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'automation/generated-artifact-refresh-') && github.event.pull_request.user.login == 'ireanjordan24'
+    if: github.event_name == 'pull_request' && (startsWith(github.head_ref, 'automation/generated-artifact-refresh-') || github.head_ref == 'feat/buddy-universal-opportunity-network-google-hardening') && github.event.pull_request.user.login == 'ireanjordan24'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -430,8 +432,11 @@ jobs:
           python3 tools/buddy_control_plane.py check
           python3 tools/buddy_control_plane.py publish-registry
           python3 -m unittest tests.test_buddy_control_plane
+      - name: Refresh Markdown requirements audit snapshots
+        run: python3 tools/refresh_markdown_requirements_audit.py
       - name: Verify generated contracts and regression tests
         run: |
+          python3 tools/refresh_markdown_requirements_audit.py --check
           npm run buddy:fleet
           npm run buddy:fleet:e2e
           npm run buddy:calculators

@@ -1,9 +1,17 @@
 import os
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
 
 from buddy.capabilities.task_store import TaskStore, credential_classes
+
+
+
+def _synthetic_private_key() -> str:
+    begin = "-" * 5 + "BEGIN " + "RSA " + "PRIVATE KEY" + "-" * 5
+    end = "-" * 5 + "END " + "RSA " + "PRIVATE KEY" + "-" * 5
+    return f"{begin}\n{'A' * 32}\n{end}"
 
 
 class TaskStoreTests(unittest.TestCase):
@@ -36,7 +44,7 @@ class TaskStoreTests(unittest.TestCase):
             self.store.transition("subject-bob", "task1", expected="proposed", target="approved")
         with self.assertRaises(ValueError):
             self.store.transition("subject-alice", "task1", expected="proposed", target="verified")
-        with self.assertRaises(Exception):
+        with self.assertRaises(sqlite3.IntegrityError):
             self.store.put("subject-alice", {"task_id": "task1"})
 
     def test_rejects_credentials_and_secret_values(self):
@@ -64,12 +72,14 @@ class TaskStoreTests(unittest.TestCase):
             "github_pat_" + "B" * 30,
             "Bearer " + "C" * 30,
             "sk-" + "D" * 30,
-            "-----BEGIN PRIVATE KEY-----",
+            _synthetic_private_key(),
         ]
         for index, secret in enumerate(secrets):
-            with self.subTest(index=index):
-                with self.assertRaisesRegex(ValueError, "credential-like value"):
-                    self.store.put(
+            with (
+                self.subTest(index=index),
+                self.assertRaisesRegex(ValueError, "credential-like value"),
+            ):
+                self.store.put(
                         "subject-alice",
                         {"task_id": f"secret-{index}", "note": secret},
                     )
@@ -80,7 +90,7 @@ class TaskStoreTests(unittest.TestCase):
             "github": "ghp_" + "A" * 30,
             "authorization": "Bearer " + "B" * 30,
             "service": "sk-" + "C" * 30,
-            "private": "-----BEGIN PRIVATE KEY-----",
+            "private": _synthetic_private_key(),
             "api_key": "caller supplied field",
         }
         classes = credential_classes(value)

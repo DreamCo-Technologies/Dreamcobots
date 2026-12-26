@@ -1,7 +1,11 @@
 """Native, approval-gated Anthropic Messages and Gemini GenerateContent adapters."""
 from __future__ import annotations
-import json, os, re, time
-from typing import Any, Callable
+import json
+import os
+import re
+import time
+from collections.abc import Callable
+from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -9,6 +13,8 @@ class NativeProviderError(RuntimeError):
     """A native provider request failed a policy or transport check."""
 
 MODEL_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,180}$")
+GEMINI_MODEL_ID = re.compile(r"^gemini-[A-Za-z0-9._-]{1,160}$")
+MAX_PROVIDER_RESPONSE_BYTES = 2 * 1024 * 1024
 
 def _validate(model: str, allowed_models: list[str] | tuple[str, ...], approval_id: str,
               max_tokens: int, timeout_seconds: int) -> None:
@@ -31,13 +37,15 @@ def _post(url: str, headers: dict[str, str], body: dict[str, Any], timeout: int,
     try:
         with (opener or urlopen)(request,timeout=timeout) as response:
             status=int(response.status)
-            payload=json.loads(response.read().decode("utf-8"))
+            raw=response.read(MAX_PROVIDER_RESPONSE_BYTES + 1)
+            if len(raw) > MAX_PROVIDER_RESPONSE_BYTES:
+                raise NativeProviderError("provider_response_exceeds_2_mib_limit")
+            payload=json.loads(raw.decode("utf-8"))
         if status<200 or status>=300: raise NativeProviderError(f"provider_http_status_{status}")
     except NativeProviderError: raise
     except HTTPError as exc: raise NativeProviderError(f"provider_http_status_{int(exc.code)}") from None
     except (URLError,TimeoutError,OSError,ValueError,json.JSONDecodeError) as exc:
         raise NativeProviderError(f"provider_request_failed_{type(exc).__name__}") from None
-    except Exception as exc: raise NativeProviderError(f"provider_request_failed_{type(exc).__name__}") from None
     if not isinstance(payload,dict): raise NativeProviderError("provider_response_not_an_object")
     return payload,round((time.monotonic()-started)*1000,2)
 
@@ -80,6 +88,8 @@ def gemini_generate_content(model: str, messages: list[dict[str,str]], *,
         max_tokens: int=1024, system: str="", timeout_seconds: int=30,
         opener: Callable[...,Any] | None=None) -> dict[str,Any]:
     _validate(model,allowed_models,paid_approval_id,max_tokens,timeout_seconds)
+    if not GEMINI_MODEL_ID.fullmatch(model):
+        raise NativeProviderError("invalid_gemini_model_id")
     key=os.environ.get("GEMINI_API_KEY","").strip()
     if not key: raise NativeProviderError("gemini_credential_not_configured")
     if not isinstance(messages,list) or not messages or len(messages)>100:
@@ -101,8 +111,14 @@ def gemini_generate_content(model: str, messages: list[dict[str,str]], *,
     candidates=payload.get("candidates")
     if not isinstance(candidates,list) or not candidates:
         raise NativeProviderError("gemini_response_missing_candidates")
-    parts=(candidates[0].get("content") or {}).get("parts",[])
-    answer="".join(p.get("text","") for p in parts if isinstance(p,dict))
+    candidate=candidates[0]
+    if not isinstance(candidate,dict):
+        raise NativeProviderError("gemini_response_candidate_invalid")
+    response_content=candidate.get("content") or {}
+    if not isinstance(response_content,dict) or not isinstance(response_content.get("parts",[]),list):
+        raise NativeProviderError("gemini_response_content_invalid")
+    parts=response_content.get("parts",[])
+    answer="".join(p.get("text","") for p in parts if isinstance(p,dict) and isinstance(p.get("text",""),str))
     if not answer: raise NativeProviderError("gemini_response_missing_text")
     usage=payload.get("usageMetadata") or {}
     return {"status":"COMPLETED","provider_id":"gemini","model":model,"response_text":answer,

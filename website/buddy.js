@@ -679,7 +679,7 @@
       objective: objective.trim(),
       mode: taskModeValue,
       source,
-      status: 'queued',
+      status: 'ready_for_review',
       specialist: null,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),

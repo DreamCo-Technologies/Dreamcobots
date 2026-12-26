@@ -20,7 +20,8 @@
     "buddy/bootcamp/live_learning_bridge_test.py",
     "tests/test_canonical_120_division_catalog.py",
     "tests/test_native_local_scratch_trainer.py",
-    "tests/test_120_target_training_recipes.py"
+    "tests/test_120_target_training_recipes.py",
+    "tests/test_re_inspect.py"
   ],
   "high_risk_path_keywords": [
     "stripe",
@@ -1037,6 +1038,112 @@
         "tests/test_120_target_training_recipes.py"
       ],
       "reason": "Native scratch execution must accept only the validated full-weight 45M recipe contract and division-owned tokenizer without shared trainable weights."
+    },
+    {
+      "sources": [
+        "reverse_engineer/spec_builder/builder.py"
+      ],
+      "tests": [
+        "tests/test_reverse_engineer.py"
+      ]
+    },
+    {
+      "sources": [
+        "scripts/re_inspect.py"
+      ],
+      "tests": [
+        "tests/test_re_inspect.py",
+        "tests/test_reverse_engineer.py"
+      ]
+    },
+    {
+      "sources": [
+        "reverse_engineer/parsers/api.py"
+      ],
+      "tests": [
+        "tests/test_reverse_engineer.py",
+        "tests/test_reverse_engineer_parsers_api.py"
+      ],
+      "reason": "Reverse-engineering API parser input-shape validation and OpenAPI/HAR regression coverage."
+    },
+    {
+      "sources": [
+        "tools/buddy_pr_triage.py"
+      ],
+      "tests": [
+        "tests/test_buddy_pr_triage.py"
+      ],
+      "reason": "Read-only PR triage must classify GitHub rate limits explicitly and retry only within a bounded budget."
+    },
+    {
+      "sources": [
+        "migrations/20261222_buddy_profiles_alert_rules.sql"
+      ],
+      "tests": [
+        "tests/test_buddy_platform_schema_migration.py"
+      ],
+      "reason": "The Drizzle platform schema requires idempotent PostgreSQL migrations for bot_profiles and alert_rules."
+    },
+    {
+      "sources": [
+        "scripts/build_markdown_knowledge_base.py"
+      ],
+      "tests": [
+        "tests/test_markdown_knowledge_base.py",
+        "tests/test_markdown_knowledge_base_generator.py"
+      ],
+      "reason": "New Markdown catalog entries must retain conservative evidence metadata and generated index provenance."
+    },
+    {
+      "sources": [
+        "tools/refresh_markdown_requirements_audit.py"
+      ],
+      "tests": [
+        "tests/test_markdown_requirements_audit_refresh.py"
+      ],
+      "reason": "Markdown inventory reconciliation must merge case-only duplicate paths without losing review history."
+    },
+    {
+      "sources": [
+        "reverse_engineer/intake/router.py"
+      ],
+      "tests": [
+        "tests/test_reverse_engineer.py"
+      ],
+      "reason": "API artifact detection and strict parser shape validation must remain covered by reverse-engineering contract tests."
+    },
+    {
+      "sources": [
+        "website/data/buddy-ui-interface-manifest.json"
+      ],
+      "tests": [
+        "tests/test_buddy_ui_branding.py"
+      ],
+      "reason": "The interface manifest is a Buddy-owned product surface and must not ship competitor branding in its default IDE co-pilot name or description."
+    },
+    {
+      "sources": [
+        "buddy/opportunities/catalog.py",
+        "buddy/opportunities/feeds.py",
+        "buddy/bootcamp/source_adapters.py",
+        "tools/buddy_opportunity_catalog.py"
+      ],
+      "tests": [
+        "tests/test_buddy_opportunity_catalog.py",
+        "tests/test_buddy_opportunity_feeds.py",
+        "tests/test_buddy_bootcamp_source_adapters.py",
+        "tests/test_google_search_adapter_hardening.py"
+      ],
+      "reason": "Opportunity identity, feed normalization, regional provider endpoints, and authenticated metadata transport must be covered by focused regression tests."
+    },
+    {
+      "sources": [
+        ".github/workflows/dreamco-safe-formatter.yml"
+      ],
+      "tests": [
+        "tests/test_dreamco_safe_formatter_workflow.py"
+      ],
+      "reason": "Formatter-generated commits must receive a separate exact-head verification run."
     }
   ],
   "evidence_rules": {
