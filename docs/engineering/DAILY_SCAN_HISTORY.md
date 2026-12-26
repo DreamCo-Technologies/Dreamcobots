@@ -231,3 +231,12 @@ PR #20768's `governed-local-tests` job had two failures: the non-streaming and S
 - Attempts to rerun both failed jobs were rejected with HTTP 403: GitHub reported that the jobs in those workflow runs could not be re-run through the current connection. No source-code vulnerability was reported by these failed checks.
 - Keep CodeQL required and fail-closed. An authorized repository Actions-write connection or a fresh GitHub Actions run after rate limits clear is required; no code bypass was added.
 - PR #20142's PR Trust/MR Issue Gate also failed while listing issue comments; its subprocess suppressed the underlying HTTP response. Treat as unresolved token/API permission or rate-limit diagnosis, not a reason to bypass reporting.
+
+ 
+## 2026-12-26 — PR audit API retry and diagnostics repair
+
+- **PR #20142 current head:** `1e89c8f3ab610e289e45d1cfec71d5e20bde9403`.
+- Added `scripts/github_api_retry.py`: up to four attempts with exponential backoff only for explicit primary/secondary rate-limit and HTTP 429 responses; other API errors fail immediately with bounded token-redacted diagnostics.
+- Updated `.github/workflows/dreamco-pr-review-issue-gate.yml` to use the shared helper for comment and issue listing/updating.
+- Added five helper tests (rate-limit retry, secondary-rate-limit backoff, no retry on permission errors, token redaction, invalid retry budget) plus workflow integration coverage; added focused test mapping.
+- New exact-head checks: 43 queued, 1 skipped, 1 external status failure. No required pass claimed.
