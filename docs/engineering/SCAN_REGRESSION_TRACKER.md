@@ -40,3 +40,6 @@
 | Reverse-engineering test syntax error | #20768 runs `51994439251`, `51994439202`, `51994439260` | Corrected file present on #20125 current head `0db57f747411be066483b64134c4ebdeee7a564f` | Shared fix; #20768 rebase and exact-head checks pending. |
 | Public scan catalog link target missing | #20132 Pages link check | #20132 current head `0796652f906bfe9a828f66df5e7790d2f3ebb67b` | Generated public JSON added; link check pending. |
 | Production readiness unavailable | #20125 full folder audit run `51992984143` | No code bypass authorized | Still blocked: `/api/ready=503` due missing Stripe readiness configuration. |
+
+
+| RLS test role provisioning | #20138 run `51410336104`, job `158852557867` | #20138 `82f73b1c80db5acb30be8211effb0e64e5ba47e6`; #20137 `ad0c3bb2f3c992948a823d219b93775b5bceff6b` | PostgreSQL DO-block delimiter corrected; exact-head non-superuser and owner-isolation tests pending. |
