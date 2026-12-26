@@ -36,7 +36,7 @@ class GitleaksTriageTests(unittest.TestCase):
         self.assertEqual(redaction["regexes"], [r"^\[REDACTED\]$"])
         self.assertNotIn("paths", redaction)
 
-        # Every additional exception must be constrained to anchored repository paths.
+        # Every additional exception is secret-targeted, exact, and path-scoped.
         for rule in allowlists[1:]:
             self.assertEqual(rule.get("regexTarget"), "secret")
             self.assertEqual(rule.get("condition"), "AND")
@@ -49,7 +49,7 @@ class GitleaksTriageTests(unittest.TestCase):
                 if ".*" in pattern:
                     self.assertIn(
                         pattern,
-                        {"^https://github\\.com/.*$", "^https://api\\.github\\.com/.*$"},
+                        {r"^https://github\.com/.*$", r"^https://api\.github\.com/.*$"},
                     )
 
     def finding(self, **overrides):
