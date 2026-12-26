@@ -96,3 +96,40 @@ No exact-head check set is green yet. Historical `action_required` conclusions o
 - `51411486350`: 54 current-tree secret findings across 20 paths; exact digest exceptions and synthetic test-fixture repairs committed, but manual review and full-history scan remain required.
 
 Latest observed #20142 head `9de8bb07197ddc18c562174982c40ad1ffb693e3`: 44 checks, 23 pending and 21 queued. No exact-head green result yet.
+
+ 
+## 2026-12-26 — live repository recovery snapshot (20:35 UTC)
+
+- **Primary repository:** `DreamCo-Technologies/Dreamcobots`
+- **Exact main SHA:** `2e9af65074a015dcd3c126606437e98aff269dd1`
+- **Supporting repositories:** `ireanjordan24/Dreamcobots-frontier-trust` (5 open PRs), `DreamCo-Technologies/dreamco-swift-platform` (1 open PR).
+- **Dreamcobots open PR search:** returned the 100-result limit; inventory is therefore at least 100 and not yet fully enumerated.
+- **Branch safety:** GitHub branch metadata reports `main.protected=false`; no settings were changed. Record for owner review.
+- **Sources:** GitHub repository/branch/PR/check-run APIs and workflow job logs. Gmail used only to identify recent notification threads; GitHub exact-head run and job evidence remains authoritative.
+
+### Exact-head repairs and validation state
+
+| PR | Exact head | Change / observation | Validation |
+|---|---|---|---|
+| #20138 | `ebf8e41a2639556fcde00d142ae3926994c862b8` | Follow-up commits `d57563e4655c2019b847fecc8774230175741e52` and `ebf8e41a2639556fcde00d142ae3926994c862b8` format the clean-room generator and correct the redaction assertion to preserve original quote style. | New check set started; required checks pending. |
+| #20132 | `94f88e89b81418cfa45bd2614deef05456a46922` | Refreshed the 30-chat plan and structured findings record with this snapshot and RE-001 follow-up evidence. | 42 check runs observed; 39 queued, 2 skipped; no exact-head green certification. |
+| #20125 | `dc599e7f108d80ae049a70973106b907a2b3e1a6` | Baseline integration contains setup-python, complaint-workflow, governed-test, parser and shared CI repairs. | 63 check runs observed; required verification remains incomplete. |
+| #20142 | `974c114133befe799379dc1b4e5f98e1f076db10` | Adds idempotent bot_profiles/alert_rules migration and related repair work. | 57 check runs observed; required verification remains incomplete. |
+
+### Newly confirmed failure evidence
+
+- PR #20138 prior head `3d7ad98bf9b128f91c64b34bd50c0f72e9a7e863`: Ruff formatting rejected `reverse_engineer/clean_room_gen/generator.py`; the redaction test expected double quotes although the sanitizer correctly preserved the input's single quotes. Both have focused follow-up commits on #20138.
+- PR #20138 reverse-engineering suite also showed missing PyYAML in a separate workflow environment and OpenAPI JSON detection mismatch on the earlier head. #20138 includes dependency/workflow and parser routing changes; exact-head retest remains required.
+- PR #20138 supply-chain job reported 54 current-tree findings (50 generic API-key, 2 GitHub PAT, 1 AWS token, 1 private-key). Values were redacted. All occurrences remain manual-review-required; do not assume fixture changes resolve the full scan or history.
+- PR #20138 public-site verification reported a disallowed outside-builder name and legacy provider branding in the Buddy interface manifest, plus a broken `buddy-control.html -> data/engineering-scan-catalog.json` reference. Existing focused work includes #20145 branding and #20132 scan-catalog evidence; integration and exact-head checks remain pending.
+- PR #20138 governed verification reported two failed UVE sections: governed-tests and site. The site failures above are explicit; the governed-tests root cause is not classified from the truncated summary and requires the complete failure artifact.
+- PR #20138 CodeQL logs reported GitHub API rate-limit/configuration errors during status publication. This is not evidence of a source vulnerability and must not be converted to success.
+- PR #20146's earlier head showed formatter, parser/dependency, complaint-workflow contract, governed UI/SSE, and certification failures. Related focused repairs exist in #20125, #20138, #20142, #20145 and #20132; do not duplicate them without diff reconciliation.
+- PostgreSQL logs included expected RLS denials for spoofed cross-owner operations. Do not treat those individual denial messages as failures; use the actual test summary and preserve non-bypass role enforcement.
+
+### Status
+
+- **New:** two focused #20138 repairs committed; recovery plan and findings DB refreshed on #20132.
+- **Recurring/open:** secret scan manual review, exact-head CI, migration integration, RLS role validation, public-site generated references, full repository PR inventory, and runtime certification.
+- **Fixed:** only the two #20138 source/test changes are recorded as committed; neither is marked verified until required exact-head checks pass.
+- **Merge/deploy:** none performed.
