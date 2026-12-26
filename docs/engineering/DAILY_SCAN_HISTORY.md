@@ -208,3 +208,8 @@ Latest observed #20142 head `9de8bb07197ddc18c562174982c40ad1ffb693e3`: 44 check
 - **Repair:** PR #20142 now adds `WEBSITE_CATALOG_PATH` and makes `tools/build_engineering_scan_catalog.py` mirror the canonical config into `website/data/engineering-scan-catalog.json` whenever outputs are written. It adds a unit test for the mirror, adds the source-mirror file, and refreshes/checks it in the guarded review-branch job.
 - **Commits:** `6d89dde33a4cbadb07df5d204019960697970f04` (generator), `b4ba141f4aaf6ee4921dc7686b737bd678f6ba1e` (mirror test), `67b9c6eb138bbfa02a12cf28009b9ae3662ec28f` (valid newline test fixture), `cc6f57683171902a7bbc75adf0e4c629e7f8c707` (website mirror), `e4acf2b45d2dbf16405afee94daad9a3c6a27b07` (workflow refresh + staging).
 - **Verification:** website mirror currently matches the canonical config byte-for-byte. Exact-head Buddy Pages Link Check and catalog unit tests are queued; no pass claimed.
+
+ 
+## 2026-12-26 — PR #20768 shared baseline failure disambiguation
+
+PR #20768's `governed-local-tests` job had two failures: the non-streaming and SSE local-chat timeout contract tests. The PostgreSQL RLS isolation subtest itself passed. The database log entries for non-bypass role enforcement and cross-owner row denials are expected negative-probe outcomes, not the job's failure cause. PR #20142 now asserts timeout ownership at the local-model adapter and retains route AbortSignal propagation; current head `d6ba0aba56bb39d3cabf05efacab13b3f2740f78`, checks queued.
