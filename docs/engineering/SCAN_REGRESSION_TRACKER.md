@@ -46,3 +46,6 @@
 
 
 | 65-MasterBot recipe parameter target mismatch | #20134 run `51995883364`, job `160764510385` | #20134 head `ceaa04001a724f37cc708aa877fd8470e57519b4` | Generator now enforces 54,342,144 and test loads canonical MasterBot offline policy; 55 Domain Models remain separate; exact-head checks pending. |
+
+
+| Shared RLS role-provisioning delimiter | #20146 run `51409637709`, jobs `158850137196` and `158850137600` | #20146 `1358c8fc19c9d16456d716236526c74aacf8c14d` | Both role-provisioning blocks corrected; exact-head non-superuser and owner-isolation tests pending. |
