@@ -745,6 +745,14 @@
           "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
           "verification_state": "pending",
           "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        },
+        {
+          "source": "PR #20142 PR Trust and MR Issue Gate",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "prior_head": "974c114133befe799379dc1b4e5f98e1f076db10",
+          "failed_job_id": 160777527560,
+          "failure": "workflow failed while listing issue comments via gh api; subprocess suppressed the HTTP response body",
+          "interpretation": "Possible token permission or rate-limit failure; cause not confirmed. Preserve fail-closed behavior and expose sanitized stderr before changing permissions."
         }
       ],
       "affected_prs": [
@@ -2395,6 +2403,41 @@
       "blockers": [
         "Run tests/test_dependabot_auto_merge_policy.py and exact-head checks.",
         "Keep owner opt-in variable unset until main protection and required checks are confirmed."
+      ]
+    },
+    {
+      "id": "CI-API-001",
+      "severity": "P2",
+      "category": "github_actions_api_rate_limit",
+      "status": "OWNER_ACTION_REQUIRED",
+      "summary": "CodeQL Analyze (python) checks on PRs #20114 and #20131 failed during GitHub API/status publication with rate-limit responses; no source-code finding was reported. Rerun attempts for the failed jobs were denied by GitHub with 403 because the workflow jobs could not be rerun using the current connection. Keep CodeQL required and do not convert API publication failures to success.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20114,
+          "failed_job_id": 160774990644,
+          "failed_run_id": 51999141591,
+          "observed_failure": "API rate-limit response while publishing analysis status"
+        },
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20131,
+          "failed_job_id": 157553277439,
+          "observed_failure": "API rate-limit response while publishing analysis status"
+        },
+        {
+          "action": "rerun_workflow_job",
+          "job_ids": [
+            160774990644,
+            157553277439
+          ],
+          "result": "403 Jobs in this workflow run cannot be re-run",
+          "observed_at": "2026-12-26T21:18:00Z"
+        }
+      ],
+      "blockers": [
+        "Retry CodeQL from GitHub Actions with an authorized repository Actions-write connection after rate limits clear.",
+        "Inspect GitHub API rate limits and status-publication permissions; retain CodeQL as a required check."
       ]
     }
   ],
