@@ -323,7 +323,7 @@ jobs:
               {"name": "dreamco:pr_head_sha", "value": pr_head_sha},
           ])
           metadata["properties"] = properties
-          path.write_text(json.dumps(sbom, indent=2) + "\\n", encoding="utf-8")
+          path.write_text(json.dumps(sbom, indent=2) + "\n", encoding="utf-8")
           validation = validate_sbom(sbom, checkout_sha)
           receipt = {
               "schema": "dreamco.ops_supply_chain_sbom_receipt.v1",
@@ -334,7 +334,7 @@ jobs:
               "validation": validation,
           }
           Path("artifacts/ops-supply-chain/sbom-validation.json").write_text(
-              json.dumps(receipt, indent=2) + "\\n", encoding="utf-8"
+              json.dumps(receipt, indent=2) + "\n", encoding="utf-8"
           )
           PY
 
@@ -388,7 +388,7 @@ jobs:
               result["result"] = "error"
               result["report_error"] = str(exc)
           Path("artifacts/ops-supply-chain/grype-summary.json").write_text(
-              json.dumps(result, indent=2) + "\\n", encoding="utf-8"
+              json.dumps(result, indent=2) + "\n", encoding="utf-8"
           )
           PY
           exit "$grype_status"
