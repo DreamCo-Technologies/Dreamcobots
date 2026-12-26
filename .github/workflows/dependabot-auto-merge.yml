@@ -1,0 +1,34 @@
+name: Dependabot auto-merge (exact-head only)
+
+# Enables GitHub auto-merge for Dependabot PRs that are safe by policy:
+# semver-patch version updates only. Security updates that arrive as patch
+# bumps are included. Minor and major updates stay manual.
+#
+# Branch protection must still require exact-head status checks to pass
+# before the merge completes. This workflow does not bypass required checks.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    if: github.actor == 'dependabot[bot]' && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch Dependabot metadata
+        id: meta
+        uses: dependabot/fetch-metadata@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Enable auto-merge for patch updates only
+        if: steps.meta.outputs.update-type == 'version-update:semver-patch'
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

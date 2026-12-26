@@ -1,5 +1,7 @@
 version: 2
 # Efficient Dependabot: few grouped PRs, weekly, no major-version surprise bumps.
+# Auto-merge (patch only) is handled by .github/workflows/dependabot-auto-merge.yml
+# after exact-head required checks pass.
 updates:
   - package-ecosystem: npm
     directory: /
@@ -56,6 +58,33 @@ updates:
       - github-actions
     commit-message:
       prefix: actions
+
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "11:00"
+      timezone: America/Chicago
+    open-pull-requests-limit: 1
+    rebase-strategy: disabled
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+    groups:
+      pip-root:
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
+    labels:
+      - dependencies
+    commit-message:
+      prefix: deps
 
   - package-ecosystem: pip
     directory: /huggingface/dreamco-router
