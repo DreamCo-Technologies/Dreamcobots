@@ -32,6 +32,8 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
             "- name: Scan exact-checkout SBOM with Grype", 1
         )[1].split("- name: Smoke-test built production runtime", 1)[0]
         upload = workflow.split("- name: Upload certification evidence", 1)[1]
+        job_environment = workflow.split("jobs:", 1)[1].split("steps:", 1)[0]
+        self.assertIn("PR_HEAD_SHA:", job_environment)
         self.assertIn("if: always()", install)
         self.assertIn("if: always()", sbom)
         self.assertIn("if: always()", grype)
@@ -42,6 +44,7 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
         self.assertIn("dreamco:pr_head_sha", sbom)
         self.assertIn("--fail-on high", grype)
         self.assertIn("grype-summary.json", grype)
+        self.assertIn('"sbom_sha256": sha256_file(sbom_path)', grype)
         self.assertIn("artifacts/ops-supply-chain/**", upload)
         self.assertLess(
             workflow.index("- name: Supply-chain vulnerability gate"),
