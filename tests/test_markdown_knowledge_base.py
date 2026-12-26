@@ -9,6 +9,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+from scripts.build_markdown_knowledge_base import build_catalog
+
 ROOT = Path(__file__).resolve().parents[1]
 KNOWLEDGE_BASE = ROOT / "docs" / "knowledge-base"
 CATALOG_PATH = KNOWLEDGE_BASE / "catalog.json"
@@ -114,6 +116,34 @@ class MarkdownKnowledgeBaseTests(unittest.TestCase):
             for path in group["paths"]:
                 self.assertIn(path, by_path)
                 self.assertEqual(by_path[path], group["blob_sha"])
+
+
+    def test_catalog_builder_adds_source_provenance_and_never_promotes_evidence(self) -> None:
+        existing = {
+            "categories": [dict(category) for category in self.categories],
+            "documents": [],
+            "duplicate_blob_groups": [],
+        }
+        source_entries = {
+            "newly-discovered-review-note.md": {
+                "sha": "a" * 40,
+                "size_bytes": 123,
+            }
+        }
+        catalog = build_catalog(
+            existing,
+            source_entries,
+            "b" * 40,
+            "c" * 40,
+            "2026-12-26",
+        )
+        self.assertEqual(catalog["total_markdown_documents"], 1)
+        document = catalog["documents"][0]
+        self.assertEqual(document["path"], "newly-discovered-review-note.md")
+        self.assertEqual(document["source_blob_sha"], "a" * 40)
+        self.assertEqual(document["size_bytes"], 123)
+        self.assertEqual(document["evidence_status"], "not_assessed")
+        self.assertEqual(document["classification_method"], catalog["classification_method"])
 
 
 if __name__ == "__main__":
