@@ -755,3 +755,8 @@ The updated workflow is disabled unless repository variable `DREAMCO_DEPENDABOT_
 PR #20114 and #20131 `Analyze (python)` jobs failed while publishing analysis status due GitHub API rate-limit responses; no source-code vulnerability was reported in these failed jobs. Rerun attempts were rejected with HTTP 403 because the current GitHub connection could not rerun those workflow jobs. Keep CodeQL required and fail-closed; an authorized Actions-write connection or a fresh run after the rate limit clears is required.
 
 PR #20142's PR Trust/MR Issue Gate also failed during issue-comment listing. Its subprocess suppressed the HTTP body, so the exact cause remains unknown. Add sanitized diagnostics or retry after rate limits clear; do not weaken the reporting gate.
+
+ 
+## PR Trust/MR Issue Gate — bounded GitHub API retry
+
+The issue-comment synchronization workflow previously used `subprocess.run(check=True)` directly, suppressing the underlying HTTP response and failing immediately on rate limits. PR #20142 adds `scripts/github_api_retry.py` with at most four attempts and exponential backoff only for explicit primary/secondary rate-limit or HTTP 429 responses. Permission errors and all other failures still fail closed immediately; error text is bounded and token-like values are redacted. The workflow now uses the helper, and tests cover retry/backoff, permission-denial behavior, token redaction, invalid retry budgets and workflow integration. Focused test mapping added. Current exact head `1e89c8f3ab610e289e45d1cfec71d5e20bde9403`; CI pending.
