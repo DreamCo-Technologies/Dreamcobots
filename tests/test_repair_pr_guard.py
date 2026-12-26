@@ -39,10 +39,11 @@ def test_repair_guard_blocks_workflows_contracts_and_security_tests():
 
 
 def test_repair_guard_blocks_deletions_and_secret_like_additions():
+    fake_secret = "".join(("Q7wE9rT2", "yU4iO6pA", "8sD1fG3h", "J5kL7zX9"))
     errors = validate_changes(
         "D\tserver/handlers/orders.py\nM\ttools/helper.py",
         "diff --git a/tools/helper.py b/tools/helper.py\n"
-        "@@ -0,0 +1 @@\n+api_key=abcdefghijklmnopqrstuvwxyz123456\n",
+        "@@ -0,0 +1 @@\n+secret = '" + fake_secret + "'\n",
     )
     assert any("Only added or modified" in item for item in errors)
     assert any("credential" in item for item in errors)

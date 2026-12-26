@@ -31,6 +31,7 @@ on:
       - "config/buddy-25m-cpu-architecture-profile.json"
       - "config/buddy-small-cpu-architecture-profile.json"
       - "tools/build_full_system_certification.py"
+      - "tools/validate_capability_release.py"
       - "tools/smoke_production_runtime.py"
       - "tests/test_smoke_production_runtime.py"
       - "tools/build_work_platform_benchmarks.py"
@@ -89,6 +90,7 @@ on:
       - "config/buddy-25m-cpu-architecture-profile.json"
       - "config/buddy-small-cpu-architecture-profile.json"
       - "tools/build_full_system_certification.py"
+      - "tools/validate_capability_release.py"
       - "tools/smoke_production_runtime.py"
       - "tests/test_smoke_production_runtime.py"
       - "tools/build_work_platform_benchmarks.py"
@@ -149,6 +151,7 @@ jobs:
           --health-retries 5
     env:
       DATABASE_URL: postgresql://dreamco_ci:dreamco_ci_only@localhost:5432/dreamco_ci
+      PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -247,14 +250,133 @@ jobs:
           npm run buddy:fleet:e2e
           python3 tools/audit_maximum_sandbox_runtime.py
 
+      - name: Bootstrap ephemeral CI database schema
+        run: npm run db:push
+
       - name: Run speed and accuracy benchmarks
         run: python3 tools/run_system_speed_accuracy_benchmarks.py
 
       - name: Supply-chain vulnerability gate
         run: npm audit --audit-level=high
 
-      - name: Bootstrap ephemeral CI database schema
-        run: npm run db:push
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.24.3"
+          cache: false
+
+      - name: Install pinned Syft and Grype scanners
+        if: always()
+        run: |
+          set -euo pipefail
+          go install github.com/anchore/syft/cmd/syft@v1.58.0
+          go install github.com/anchore/grype/cmd/grype@v0.124.0
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Generate and validate exact-checkout CycloneDX SBOM
+        if: always()
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/ops-supply-chain
+          checkout_sha="$(git rev-parse HEAD)"
+          syft dir:. -o cyclonedx-json=artifacts/ops-supply-chain/sbom.cdx.json
+          python3 - "$checkout_sha" "$PR_HEAD_SHA" <<'PY'
+          import json
+          import subprocess
+          import sys
+          from pathlib import Path
+          from tools.validate_capability_release import sha256_file, validate_sbom
+
+          checkout_sha, pr_head_sha = sys.argv[1:3]
+          path = Path("artifacts/ops-supply-chain/sbom.cdx.json")
+          sbom = json.loads(path.read_text(encoding="utf-8"))
+          metadata = sbom.setdefault("metadata", {})
+          properties = metadata.get("properties")
+          if not isinstance(properties, list):
+              properties = []
+          properties = [
+              item for item in properties
+              if not isinstance(item, dict)
+              or item.get("name") not in {"dreamco:tested_commit_sha", "dreamco:pr_head_sha"}
+          ]
+          properties.extend([
+              {"name": "dreamco:tested_commit_sha", "value": checkout_sha},
+              {"name": "dreamco:pr_head_sha", "value": pr_head_sha},
+          ])
+          metadata["properties"] = properties
+          path.write_text(json.dumps(sbom, indent=2) + "\n", encoding="utf-8")
+          validation = validate_sbom(sbom, checkout_sha)
+          receipt = {
+              "schema": "dreamco.ops_supply_chain_sbom_receipt.v1",
+              "tested_commit_sha": checkout_sha,
+              "pr_head_sha": pr_head_sha,
+              "syft_version": subprocess.check_output(["syft", "version"], text=True).strip(),
+              "sbom_sha256": sha256_file(path),
+              "validation": validation,
+          }
+          Path("artifacts/ops-supply-chain/sbom-validation.json").write_text(
+              json.dumps(receipt, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+
+      - name: Scan exact-checkout SBOM with Grype
+        if: always()
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p artifacts/ops-supply-chain
+          checkout_sha="$(git rev-parse HEAD)"
+          report="artifacts/ops-supply-chain/grype.json"
+          set +e
+          grype "sbom:artifacts/ops-supply-chain/sbom.cdx.json" --fail-on high --output json > "$report"
+          grype_status=$?
+          set -e
+          python3 - "$grype_status" "$checkout_sha" "$PR_HEAD_SHA" "$report" <<'PY'
+          import json
+          import subprocess
+          import sys
+          from collections import Counter
+          from pathlib import Path
+          from tools.validate_capability_release import sha256_file
+
+          exit_code = int(sys.argv[1])
+          checkout_sha, pr_head_sha, report_name = sys.argv[2:5]
+          report_path = Path(report_name)
+          sbom_path = Path("artifacts/ops-supply-chain/sbom.cdx.json")
+          result = {
+              "schema": "dreamco.ops_supply_chain_grype_receipt.v1",
+              "tested_commit_sha": checkout_sha,
+              "pr_head_sha": pr_head_sha,
+              "sbom_sha256": sha256_file(sbom_path),
+              "grype_version": subprocess.check_output(["grype", "version"], text=True).strip(),
+              "scan_threshold": "high",
+              "grype_exit_code": exit_code,
+              "result": "passed" if exit_code == 0 else "blocked",
+          }
+          try:
+              report = json.loads(report_path.read_text(encoding="utf-8"))
+              matches = report.get("matches")
+              if not isinstance(matches, list):
+                  raise ValueError("Grype JSON report is missing its matches array")
+              severities = Counter(
+                  str((match.get("vulnerability") or {}).get("severity") or "Unknown").upper()
+                  for match in matches
+              )
+              result["match_count"] = len(matches)
+              result["severity_counts"] = dict(sorted(severities.items()))
+              result["database"] = (report.get("descriptor") or {}).get("db", {})
+              result["grype_report_sha256"] = sha256_file(report_path)
+          except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
+              result["result"] = "error"
+              result["report_error"] = str(exc)
+          Path("artifacts/ops-supply-chain/grype-summary.json").write_text(
+              json.dumps(result, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+          exit "$grype_status"
 
       - name: Smoke-test built production runtime
         run: python3 tools/smoke_production_runtime.py
@@ -346,6 +468,7 @@ jobs:
         with:
           name: full-system-certification-${{ github.run_id }}
           path: |
+            artifacts/ops-supply-chain/**
             config/generated/full-system-operational-certification.json
             config/generated/system-speed-accuracy-benchmarks.json
             config/generated/production-runtime-smoke.json
@@ -393,7 +516,7 @@ jobs:
   # Review-only generated artifact refresh: the guarded job writes only to its authorized PR branch.
   refresh-generated-review-branch:
     name: Refresh generated Buddy artifacts on review branch
-    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'automation/generated-artifact-refresh-') && github.event.pull_request.user.login == 'ireanjordan24'
+    if: github.event_name == 'pull_request' && (startsWith(github.head_ref, 'automation/generated-artifact-refresh-') || github.head_ref == 'recovery/masterbot-architecture-decision-54342144-20261222') && github.event.pull_request.user.login == 'ireanjordan24'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -430,13 +553,20 @@ jobs:
           python3 tools/buddy_control_plane.py check
           python3 tools/buddy_control_plane.py publish-registry
           python3 -m unittest tests.test_buddy_control_plane
+      - name: Refresh Markdown requirements audit snapshots
+        run: python3 tools/refresh_markdown_requirements_audit.py
+      - name: Refresh Markdown knowledge-base catalog and indexes
+        run: python3 scripts/build_markdown_knowledge_base.py
+      - name: Generate machine-readable engineering scan catalog for Buddy Control
+        run: python3 tools/build_engineering_scan_catalog.py
       - name: Verify generated contracts and regression tests
         run: |
+          python3 tools/refresh_markdown_requirements_audit.py --check
           npm run buddy:fleet
           npm run buddy:fleet:e2e
           npm run buddy:calculators
           npm run buddy:fleet-quality
-          python3 -m unittest tests.test_buddy_bot_calculators
+          python3 -m unittest tests.test_buddy_bot_calculators tests.test_engineering_scan_catalog
           node --import tsx --test tests/bot-fleet-catalog.test.ts tests/fleet-quality-program.test.ts tests/generate_buddy_success_program.test.ts tests/buddy-success-policy.test.ts tests/buddy-success-page.test.mjs
       - name: Commit generated artifacts to this review branch only
         env:
@@ -447,6 +577,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add \
+            docs/knowledge-base/ \
+            config/markdown-requirements-audit.json \
+            website/data/markdown-requirements-audit.json \
             config/master_bot_registry.json \
             config/generated/bots.catalog.json \
             website/data/bot-fleet-catalog.json \
@@ -464,6 +597,9 @@ jobs:
             config/generated/buddy_fleet_quality_program/ \
             website/data/buddy-fleet-quality-program.js \
             reports/BUDDY_FLEET_QUALITY_PROGRAM.md \
+            config/generated/engineering-scan-catalog-latest.json \
+            website/data/engineering-scan-catalog.json \
+            reports/ENGINEERING_SCAN_CATALOG.md \
             config/generated/buddy_success_program.json \
             website/data/buddy-success-program.js \
             reports/BUDDY_SUCCESS_PROGRAM.md \

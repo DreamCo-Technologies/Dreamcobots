@@ -48,9 +48,11 @@ jobs:
         run: node --import tsx --test tests/buddy-complaints.test.ts tests/routes-buddy-complaints.test.mjs tests/command-center-complaints.test.mjs
       - name: Syntax-check the Command Center complaint panel
         run: node --check website/command-center/app.js
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - name: Install pinned pytest dependency
+        run: python -m pip install --disable-pip-version-check "pytest==8.4.2"
       - name: Compile complaint intake and repair modules
         run: python -m py_compile tools/buddy_complaint_intake.py buddy/bootcamp/portfolio_repair_intake.py tools/buddy_safe_repair.py tools/buddy_failure_learning.py
       - name: Run complaint intake, repair boundary, and Bootcamp tests

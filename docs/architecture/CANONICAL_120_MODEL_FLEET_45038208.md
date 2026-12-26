@@ -4,9 +4,9 @@
 **Approved:** 2026-12-07 by the DreamCo project owner in this conversation  
 **Status:** LEGACY NONCANONICAL 45M PROPOSAL; SUPERSEDED BY LATER USER-SPECIFIED TOPOLOGY; TRAINING BLOCKED
 
-## 1. Binding fleet target
+## 1. Historical proposal and current architecture boundary
 
-DreamCo's fleet still contains **120 independent model identities** (65 MasterBots + 55 domain models), and the registered parameter target remains **45,038,208**. The architecture that once accompanied APR-020 is now retained only as a historical test fixture; it is not the canonical MasterBot topology and is not production-training eligible.
+DreamCo's fleet contains **120 independent model identities** (65 MasterBots + 55 domain models). This historical APR-020 proposal is retained only as a formula/test fixture. APR-021 supersedes it for the 65 MasterBots, whose approved formula target is **54,342,144**. The 55 domain models remain separate full-weight identities with a separately registered **45,038,208** target, but their topology still requires an independent domain-architecture decision. This document does not authorize training or establish runtime parameter-count evidence.
 
 - **65 MasterBot models** — one independently trainable model for every stable ID in `config/masterbot-65-registry.json`.
 - **55 domain-specialist models** — one independently trainable model for every domain profile in `shared/division-production-contract.ts` (excluding non-domain utility objects).
@@ -17,7 +17,7 @@ Where a domain profile maps to a same-named or collaborator MasterBot, the two m
 
 ## 2. Parameter target and architecture blueprint
 
-The per-model target is **45,038,208**, not 45,000,000. The legacy APR-020 decoder-only test-fixture configuration is:
+The legacy APR-020 fixture count is **45,038,208**, not 45,000,000. It is not the current MasterBot target and must not be applied fleet-wide. The decoder-only test-fixture configuration is:
 
 | Parameter | Value |
 |---|---:|
@@ -37,7 +37,7 @@ Under the declared tied-embedding, bias-free decoder formula:
 
 `vocab × hidden + layers × (4 × hidden² + 3 × hidden × intermediate + 2 × hidden) + hidden`
 
-the configuration evaluates to exactly **45,038,208 parameters**. The instantiated model and serialized checkpoint must independently confirm this exact count; a formula or metadata label alone is insufficient.
+the fixture configuration evaluates to exactly **45,038,208 parameters**. This arithmetic result is retained for historical test coverage only; it is not a runtime model measurement or a production checkpoint requirement.
 
 **Historical fixture boundary:** this 512/384/19/1536/512 configuration is retained solely to test formula arithmetic and native model tensor construction. It is marked noncanonical, test-fixture-only and not production eligible. The production loader rejects it unless an explicit test-only flag is passed.
 
@@ -68,7 +68,7 @@ A model is not trained because a recipe, registry row, course, synthetic fixture
 
 ## 6. Approval provenance
 
-The project owner explicitly corrected the previous target in this conversation: “45,038,208 is a better target” and clarified that “The 55 domain names should be training like the masterbots.” This supersedes APR-019's 65-model / 45,000,000-parameter decision. Approval is conversational provenance, not a cryptographic signature.
+Historical note: the project owner previously approved the 45,038,208 proposal on 2026-12-07 and required all 120 identities to remain independently trainable. APR-021 later superseded that parameter target for the 65 MasterBots. The earlier approval remains relevant to independent full-weight identity, not to the current MasterBot topology. Approval is conversational provenance, not a cryptographic signature.
 
 
 ## Biomedical category extension
@@ -76,12 +76,14 @@ The project owner explicitly corrected the previous target in this conversation:
 DreamHealth (domain division 48) and DreamScience (domain division 47) remain independent 45,038,208-parameter domain model targets already included in the 55-domain/120-model fleet. DreamBiotech (domain division 23) is recorded as a 45M specialist category under the DreamScience collaboration, not as an additional independent full-weight model; this preserves the 120-model count. Its category is not trained, and no model weights or production readiness are claimed.
 
 
-## 7. Conflicting architecture request — training blocked pending owner resolution
+## 7. Supersession by APR-021
 
-The historical APR-020 proposal used vocabulary 512, hidden size 384, 19 layers, 8 heads, and intermediate size 1,536. Its declared formula evaluates to exactly 45,038,208, but this shape is now classified as a legacy noncanonical test fixture.
+APR-021 in `config/model-architecture-decision.json` records the owner's explicit 2026-12-21 approval of the 54,342,144-parameter MasterBot topology. The approval applies to the 65 independent MasterBots only and supersedes the former 45,038,208 MasterBot target.
 
-The user-specified canonical MasterBot topology is vocabulary 32,000, hidden size 512, 12 layers, 8 heads, and intermediate size 1,376, while the registered parameter target remains 45,038,208. Under the same tied-embedding, bias-free formula, that topology evaluates to 54,342,144 parameters, a difference of 9,303,936. The requirements cannot both be true.
+The 55 domain models remain separately registered at 45,038,208 parameters. APR-021 does not approve their topology, so their training remains blocked pending a separate domain-architecture decision.
 
-The machine-readable decision file `config/model-architecture-decision.json` records both alternatives. Until the owner explicitly resolves the target topology and parameter count, canonical 120-target optimizer execution is blocked. Recipe inspection and non-mutating preflight remain available. No topology is silently changed and no training claim is made.
+The fleet registry now records per-class targets instead of claiming one shared parameter count across all 120 models:
+- 65 MasterBots: 54,342,144.
+- 55 domain models: 45,038,208.
 
-The formula counts above are derived architecture counts, not measured runtime tensor counts. The decision record currently sets runtime evidence to `NOT_MEASURED_NO_VERIFIED_MODEL_INSTANCE` with no checkpoint SHA or evidence reference. The existing scratch trainer measures `sum(parameter.numel() for parameter in model.parameters())` and validates it against the recipe target before optimizer steps; that runtime receipt still needs to be captured from an authorized, exact-revision training run after the architecture decision is resolved.
+The formula-derived MasterBot count is not a measured runtime tensor count. The architecture decision explicitly keeps runtime measurement false and training authorization false. All 120 models remain `SPECIFIED_NOT_TRAINED` until each has independent rights-cleared data, authorization, actual optimizer evidence, hash-bound checkpoints and evaluation receipts.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate one isolated 45M scratch-model recipe for each canonical MasterBot lane.
+"""Generate one isolated 54.342M scratch-model recipe for each canonical MasterBot lane.
 
 Generated recipes are plans, not training evidence. They use the implemented
 native PyTorch v2 path. Every lane remains blocked until signed, rights-cleared
@@ -15,7 +15,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_REGISTRY = ROOT / "config" / "masterbot-65-registry.json"
-DEFAULT_POLICY = ROOT / "config" / "division-model-45m-offline-policy.json"
+DEFAULT_POLICY = ROOT / "config" / "masterbot-65-offline-policy.json"
 DEFAULT_OUTPUT = ROOT / "stages" / "05_model_foundry" / "recipes" / "65_divisions"
 
 
@@ -42,13 +42,13 @@ def estimate_parameter_count(architecture: dict[str, Any]) -> int:
     if (hidden // values["attention_heads"]) % 2:
         raise ValueError("RoPE attention head dimension must be even")
     if architecture.get("tie_word_embeddings") is not True:
-        raise ValueError("the exact 45M formula requires tied input/output embeddings")
+        raise ValueError("the exact APR-021 MasterBot formula requires tied input/output embeddings")
     if architecture.get("attention_bias") is not False or architecture.get("mlp_bias") is not False:
-        raise ValueError("the exact 45M formula requires bias-free attention and MLP projections")
+        raise ValueError("the exact APR-021 formula requires bias-free attention and MLP projections")
     if architecture.get("normalization") != "rmsnorm" or architecture.get("final_norm") is not True:
-        raise ValueError("the exact 45M formula requires RMSNorm and a final normalization layer")
+        raise ValueError("the exact APR-021 formula requires RMSNorm and a final normalization layer")
     if architecture.get("positional_embedding") != "rotary_parameter_free":
-        raise ValueError("the exact 45M formula requires parameter-free rotary positional encoding")
+        raise ValueError("the APR-021 54M MasterBot formula requires parameter-free rotary positional encoding")
     return (
         values["vocab_size"] * hidden
         + values["layers"] * (
@@ -67,8 +67,8 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
         raise ValueError(f"canonical MasterBot registry must contain exactly {expected} models")
     if registry.get("canonical_count") != expected:
         raise ValueError("MasterBot registry canonical_count does not match the offline policy")
-    if policy.get("schema") != "dreamco.division_45m_offline_policy.v1":
-        raise ValueError("unsupported 45M offline policy schema")
+    if policy.get("schema") != "dreamco.masterbot_65_offline_policy.v1":
+        raise ValueError("unsupported MasterBot APR-021 offline policy schema")
 
     native_runtime = policy.get("native_runtime", {})
     if native_runtime.get("backend") != "native_pytorch" or native_runtime.get("status") != "IMPLEMENTED_CODE_CONTRACT_TESTED_NOT_TRAINED":
@@ -80,10 +80,10 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
     architecture = policy["architecture"]
     identity = policy["identity"]
     formula_parameters = estimate_parameter_count(architecture)
-    if architecture.get("parameter_target") != 45038208 or architecture.get("parameter_tolerance_fraction") != 0:
-        raise ValueError("the independent division model contract requires exactly 45,038,208 parameters")
-    if formula_parameters != 45038208 or architecture.get("estimated_parameters") != formula_parameters:
-        raise ValueError(f"architecture formula must resolve to exactly 45,038,208 parameters; got {formula_parameters}")
+    if architecture.get("parameter_target") != 54342144 or architecture.get("parameter_tolerance_fraction") != 0:
+        raise ValueError("the independent division model contract requires exactly 54,342,144 parameters")
+    if formula_parameters != 54342144 or architecture.get("estimated_parameters") != formula_parameters:
+        raise ValueError(f"APR-021 architecture formula must resolve to exactly 54,342,144 parameters; got {formula_parameters}")
 
     for division in divisions:
         if not isinstance(division, dict):
@@ -108,7 +108,7 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
             division_slug=slug, masterbot_slug=slug, model_scope="masterbot", model_slug=slug
         )
         run_name = model_id
-        artifact_dir = f"artifacts/foundry/65_divisions/{division_id}/45m-v1"
+        artifact_dir = f"artifacts/foundry/65_divisions/{division_id}/54m-v1"
         recipes.append({
             "schema": "dreamco.foundry.recipe.v2",
             "status": "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED",
@@ -165,7 +165,9 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
                 "normalization": architecture["normalization"],
                 "norms_per_layer": architecture["norms_per_layer"],
                 "final_norm": architecture["final_norm"],
-                "positional_embedding": architecture["positional_embedding"]
+                "positional_embedding": architecture["positional_embedding"],
+                "key_value_heads": architecture["key_value_heads"],
+                "hidden_activation": architecture["hidden_activation"]
             },
             "pretrain": {"enabled": True, "epochs": 2, "learning_rate": 0.0006},
             "sft": {"enabled": True, "epochs": 2, "learning_rate": 0.0001},
@@ -240,7 +242,7 @@ def main() -> int:
     policy = json.loads(args.policy.read_text(encoding="utf-8"))
     recipes = build_recipes(registry, policy)
     count = write_or_check(recipes, args.output_dir, args.check)
-    print(f"{'verified' if args.check else 'generated'} {count} isolated 45M division recipes")
+    print(f"{'verified' if args.check else 'generated'} {count} isolated 54.342M MasterBot recipes")
     print("Recipes are plans, not training evidence; signed lane authorization and isolated compute are still required.")
     return 0
 

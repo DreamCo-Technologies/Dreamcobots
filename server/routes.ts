@@ -32,6 +32,7 @@ import { batchProcessWithSSE } from "./provider_integrations/batch";
 import { registerAudioRoutes } from "./provider_integrations/audio";
 import { registerImageRoutes } from "./provider_integrations/image";
 import { getAuthenticatedOAuthIdentity, isSameOriginRequest, registerOAuthLoginRoutes } from "./oauth-login";
+import { registerGmailOAuthRoutes } from "./gmail-oauth";
 import { getPersonaStudioProfile, getPersonaStudioSystemPrompt, savePersonaStudioProfile } from "./persona-studio";
 import {
   connectionPlanRequestSchema,
@@ -3233,6 +3234,7 @@ export async function registerRoutes(
       try {
         const completion = await completeBuddyLocalChat(messagesForModel, routingPreferences, {
           signal: abortController.signal,
+          timeout: 90_000,
         });
 
         if (abortController.signal.aborted || res.destroyed) return;
@@ -3380,7 +3382,7 @@ export async function registerRoutes(
           if (abortController.signal.aborted || res.destroyed) return;
           res.write(`data: ${JSON.stringify({ type: "delta", content: delta, messageId: userMsg.id, conversationId })}\n\n`);
         },
-        { signal: abortController.signal },
+        { signal: abortController.signal, timeout: 90_000 },
       );
 
       if (clientDisconnected || abortController.signal.aborted || res.destroyed) return;
@@ -6087,6 +6089,7 @@ Return ONLY valid JSON with this exact shape:
 
   // Register media provider routes after core policies are installed.
   registerOAuthLoginRoutes(app);
+  registerGmailOAuthRoutes(app);
   registerImageRoutes(app);
   registerAudioRoutes(app);
 

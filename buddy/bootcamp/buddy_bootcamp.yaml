@@ -231,16 +231,31 @@ learning_sources:
     paid_compute_default: false
     model_training: external_training_pipeline_only
     runtime_evidence_required: [model_digest, modelfile_hash, runtime_version, hardware, latency, memory, benchmark]
-  - id: division_45m_model_research
-    name: Division-specific 45M parameter model research
-    policy: config/buddy-continuous-study-policy.json
-    applies_to: all_65_divisions
+  - id: masterbot_54342144_model_research
+    name: APR-021 MasterBot 54,342,144-parameter architecture research
+    policy: config/model-architecture-decision.json
+    applies_to: all_65_masterbot_lanes
+    parameter_target: 54342144
+    architecture_decision_id: APR-021
+    recipe_generator: tools/generate_65_division_recipes.py
+    recipe_policy: config/masterbot-65-offline-policy.json
+    recipe_path: stages/05_model_foundry/recipes/65_divisions
+    training_status: owner_approved_architecture_recipe_only_not_trained
+    training_status_truth: formula_count_is_not_measured_runtime_count_and_no_weights_or_training_receipts_exist
+    training_execution_allowed: false
+    training_from_scratch_requires: [authorized_corpus, private_holdout, compute_budget_approval, division_owned_32000_tokenizer, reproducible_run, signed_run_ticket, independent_evaluation, model_card]
+  - id: domain_45038208_model_research
+    name: Separately specified 55-domain-model 45,038,208-parameter research
+    policy: config/division-model-training-policy.json
+    applies_to: all_55_domain_models
     parameter_target: 45038208
-    training_status: design_blueprints_generated_by_tools_build_division_45m_model_blueprints
-    blueprint_path: config/generated/division-45m-model-blueprints.json
-    blueprint_generator: tools/build_division_45m_model_blueprints.py
-    training_status_truth: design_only_not_trained_until_weight_hash_and_run_evidence_exist
-    training_from_scratch_requires: [authorized_corpus, compute_budget_approval, tokenizer, architecture_config, reproducible_run, holdout, regression, model_card]
+    architecture_status: separate_domain_architecture_owner_approval_required
+    recipe_generator: tools/generate_55_domain_model_recipes.py
+    recipe_path: stages/05_model_foundry/recipes/55_domains
+    training_status: design_only_not_trained
+    training_status_truth: domain_parameter_target_is_registered_but_no_owner_approved_domain_topology_or_training_evidence_is_established
+    training_execution_allowed: false
+    training_from_scratch_requires: [authorized_corpus, private_holdout, compute_budget_approval, division_owned_tokenizer, approved_architecture_config, reproducible_run, signed_run_ticket, independent_evaluation, model_card]
   - id: dreamco_model_foundry
     name: DreamCo owner-controlled Model Foundry
     purpose: train division-specific experimental weights from random initialization using approved local datasets
@@ -304,8 +319,14 @@ model_fleet:
   total_independent_models: 120
   domain_specialist_models: 55
   masterbot_models: 65
-  parameters_per_model: 45038208
+  parameter_count_targets_by_family:
+    masterbot: 54342144
+    domain_model: 45038208
+  parameter_count_target_scope: family_specific
+  masterbot_architecture_source: config/model-architecture-decision.json
+  masterbot_architecture_decision_id: APR-021
+  domain_architecture_status: separate_specification_owner_approval_required
   training_requires_independent_rights_and_run_ticket: true
   shared_trainable_weights_allowed: false
   adapter_only_models_count: false
-  status: BLOCKED_UNTIL_RUNTIME_MIGRATION_AND_PER_MODEL_AUTHORIZATION
+  status: OWNER_APPROVED_MASTERBOT_ARCHITECTURE_TRAINING_BLOCKED_DOMAIN_ARCHITECTURE_REVIEW_AND_PER_MODEL_AUTHORIZATION_REQUIRED

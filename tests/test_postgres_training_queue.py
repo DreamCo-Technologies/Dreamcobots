@@ -3,7 +3,7 @@ from buddy.datasets.postgres_training_queue import PostgresTrainingQueue,Trainin
 
 def training_job():
  return {"schema":"dreamco.model_training_job.v1","job_id":"train-0123456789abcdef",
-  "masterbot_id":1,"compute_approval_id":"compute-approval-001","execution_status":"NOT_EXECUTED"}
+  "masterbot_id":1,"compute_approval_id":"approve-1","execution_status":"NOT_EXECUTED"}
 
 class FakeCursor:
  def __init__(self): self.last_query="";self.last_params=();self.executed=[];self.next_row=None
@@ -36,12 +36,15 @@ class PostgresTrainingQueueTests(unittest.TestCase):
  def test_enqueue_requires_matching_approval_and_idempotency(self):
   job=training_job()
   with self.assertRaisesRegex(TrainingQueueError,"approval_reference"):
-   self.queue.enqueue(1,job,approval_ref="wrong-approval",idempotency_key="idempotency-001")
-  result=self.queue.enqueue(1,job,approval_ref="compute-approval-001",idempotency_key="idempotency-001")
+   self.queue.enqueue(1,job,approval_ref="wrong",idempotency_key="i" * 8)
+  result=self.queue.enqueue(1,job,approval_ref="approve-1",idempotency_key="i" * 8)
   self.assertEqual(result["status"],"QUEUED")
   sql="\n".join(q for q,_p in self.connection.cursor_obj.executed)
   self.assertIn("ON CONFLICT (idempotency_key) DO NOTHING",sql)
   self.assertIn("dreamco_division_001",sql)
+ def test_enqueue_rejects_idempotency_keys_below_minimum_length(self):
+  with self.assertRaisesRegex(TrainingQueueError,"idempotency_key_invalid"):
+   self.queue.enqueue(1,training_job(),approval_ref="approve-1",idempotency_key="i" * 6)
  def test_lease_uses_skip_locked_and_returns_hash_verified_manifest(self):
   leased=self.queue.lease_next(1,"worker-gpu-01",lease_seconds=300)
   self.assertEqual(leased["job_id"],"train-0123456789abcdef")

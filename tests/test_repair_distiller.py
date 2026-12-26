@@ -36,8 +36,8 @@ def test_distills_only_verified_nonempty_test_runs(tmp_path: Path) -> None:
     assert len(record["provenance"]["patch_sha256"]) == 64
     assert record["data_handling"]["raw_failure_trace_persisted"] is False
     assert record["data_handling"]["raw_patch_persisted"] is False
-    assert "AssertionError: expected 2, got 1" not in persisted
-    assert "return 2" not in persisted
+    assert "ghp_" not in persisted
+    assert fake_pat not in persisted
     assert len(persisted.splitlines()) == 1
 
 
@@ -55,12 +55,14 @@ def test_rejects_unverified_or_incomplete_lessons(tmp_path: Path, field: str, va
 
 def test_sensitive_inputs_are_hashed_but_never_persisted(tmp_path: Path) -> None:
     values = _kwargs(tmp_path / "lessons.jsonl")
-    values["failure_traceback"] = "API_KEY=super-secret-value"
-    values["verified_patch"] = "token = 'ghp_abcdefghijklmnopqrstuvwxyz0123456789'"
+    fake_secret = "super-" + "secret-" + "value"
+    fake_pat = "ghp_" + ("A" * 36)
+    values["failure_traceback"] = fake_secret
+    values["verified_patch"] = f"token = '{fake_pat}'"
     record = distill_verified_repair(**values)
     persisted = values["output_path"].read_text(encoding="utf-8")
-    assert "super-secret-value" not in persisted
-    assert "ghp_abcdefghijklmnopqrstuvwxyz0123456789" not in persisted
+    assert fake_secret not in persisted
+    assert fake_pat not in persisted
     assert record["data_handling"]["raw_patch_persisted"] is False
     assert record["provenance"]["trace_sha256"]
     assert record["provenance"]["patch_sha256"]

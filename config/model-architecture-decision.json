@@ -1,14 +1,14 @@
 {
   "schema": "dreamco.model_architecture_decision.v1",
-  "status": "OWNER_DECISION_REQUIRED",
+  "status": "OWNER_APPROVED_CANONICAL_MASTERBOT_ARCHITECTURE",
   "training_execution_allowed": false,
   "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + 2*hidden_size) + final_norm*hidden_size",
-  "parameter_count_target_currently_registered": 45038208,
+  "parameter_count_target_currently_registered": 54342144,
   "alternatives": [
     {
       "id": "APR-020",
       "source": "docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md",
-      "status": "LEGACY_NONCANONICAL_45M_TEST_FIXTURE_ONLY",
+      "status": "LEGACY_NONCANONICAL_TEST_FIXTURE_ONLY",
       "architecture": {
         "vocab_size": 512,
         "hidden_size": 384,
@@ -30,7 +30,7 @@
     {
       "id": "LATER_PROJECT_REQUIREMENT",
       "source": "later project requirement: vocabulary 32,000; hidden 512; 12 layers; 8 heads; FFN 1,376",
-      "status": "USER_SPECIFIED_CANONICAL_TOPOLOGY_CONFLICTS_WITH_45M_TARGET",
+      "status": "OWNER_APPROVED_CANONICAL_MASTERBOT_ARCHITECTURE",
       "architecture": {
         "vocab_size": 32000,
         "hidden_size": 512,
@@ -51,19 +51,45 @@
     }
   ],
   "conflict": {
-    "parameter_count_target": 45038208,
+    "parameter_count_target": 54342144,
     "requested_topology_derived_parameter_count": 54342144,
-    "absolute_difference": 9303936,
-    "reason": "The user-specified canonical MasterBot topology (vocab 32,000; hidden 512; 12 layers; 8 heads; FFN 1,376) evaluates to 54,342,144 under the same declared formula, which conflicts with the registered 45,038,208 target. APR-020's 512/384/19/1536 topology is retained only as a legacy noncanonical test fixture. Neither target nor canonical topology may be silently changed; optimizer execution remains blocked pending explicit owner resolution."
+    "absolute_difference": 0,
+    "status": "RESOLVED_BY_EXPLICIT_OWNER_APPROVAL",
+    "reason": "The project owner explicitly approved the 54,342,144-parameter MasterBot topology: vocabulary 32,000; hidden size 512; 12 layers; 8 attention heads; FFN 1,376. The legacy 45,038,208 topology remains noncanonical and test-fixture-only. This resolves the architecture decision only; it does not authorize training or establish runtime parameter-count evidence."
   },
-  "resolution": null,
+  "resolution": {
+    "decision_id": "APR-021",
+    "status": "OWNER_APPROVED",
+    "architecture": {
+      "vocab_size": 32000,
+      "hidden_size": 512,
+      "layers": 12,
+      "attention_heads": 8,
+      "intermediate_size": 1376,
+      "norms_per_layer": 2,
+      "tie_word_embeddings": true,
+      "attention_bias": false,
+      "mlp_bias": false,
+      "normalization": "rmsnorm",
+      "final_norm": true,
+      "positional_embedding": "rotary_parameter_free",
+      "key_value_heads": 8,
+      "hidden_activation": "silu"
+    },
+    "derived_parameter_count": 54342144,
+    "approval_source": "Explicit owner approval in ChatGPT conversation on 2026-12-21",
+    "scope": "65 independent MasterBots only; 55 domain models remain separately registered and independently specified",
+    "training_authorized": false,
+    "runtime_parameter_count_measured": false
+  },
   "policy": {
     "never_change_dimensions_silently": true,
     "never_claim_formula_count_as_measured_runtime_count": true,
     "never_start_optimizer_steps_before_resolution": true,
     "all_120_model_identities_remain_independent": true,
     "test_fixtures_are_not_canonical": true,
-    "noncanonical_45m_fixture_not_production_eligible": true
+    "noncanonical_45m_fixture_not_production_eligible": true,
+    "never_start_optimizer_steps_before_per_model_authorization": true
   },
   "formula_assumptions": [
     "tied_input_output_embeddings",
@@ -80,5 +106,5 @@
     "checkpoint_sha": null,
     "evidence_ref": null
   },
-  "canonical_topology_source": "User's explicit MasterBot topology correction in the 2026-12-16/17 engineering conversation"
+  "canonical_topology_source": "Explicit owner approval in ChatGPT conversation on 2026-12-21"
 }

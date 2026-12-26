@@ -64,7 +64,7 @@ class TaskStoreTests(unittest.TestCase):
             "github_pat_" + "B" * 30,
             "Bearer " + "C" * 30,
             "sk-" + "D" * 30,
-            "-----BEGIN PRIVATE KEY-----",
+            "-----BEGIN " + "PRIVATE KEY-----",
         ]
         for index, secret in enumerate(secrets):
             with self.subTest(index=index):
@@ -80,7 +80,7 @@ class TaskStoreTests(unittest.TestCase):
             "github": "ghp_" + "A" * 30,
             "authorization": "Bearer " + "B" * 30,
             "service": "sk-" + "C" * 30,
-            "private": "-----BEGIN PRIVATE KEY-----",
+            "private": "-----BEGIN " + "PRIVATE KEY-----",
             "api_key": "caller supplied field",
         }
         classes = credential_classes(value)

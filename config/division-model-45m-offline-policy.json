@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.division_45m_offline_policy.v1",
-  "status": "ARCHITECTURE_AND_RUN_POLICY_ONLY_NOT_TRAINED",
+  "status": "SUPERSEDED_BY_APR_021_OWNER_APPROVED_MASTERBOT_ARCHITECTURE",
   "source_of_truth": "config/masterbot-65-registry.json",
   "expected_division_count": 65,
   "identity": {
@@ -150,5 +150,8 @@
   "model_identity_scope": "one_independent_full_weight_model_per_masterbot_registry_id_including_shared_platform_masterbots",
   "expected_masterbot_model_count": 65,
   "expected_domain_model_count": 55,
-  "expected_total_model_count": 120
+  "expected_total_model_count": 120,
+  "canonical_for_masterbots": false,
+  "superseded_by": "config/masterbot-65-offline-policy.json",
+  "superseded_reason": "The 45,038,208-parameter recipe is noncanonical for the 65 MasterBots. APR-021 approves 54,342,144 parameters for MasterBots only; the 55 domain models remain separately specified."
 }
