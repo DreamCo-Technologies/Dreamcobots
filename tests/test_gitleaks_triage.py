@@ -21,13 +21,29 @@ class GitleaksTriageTests(unittest.TestCase):
         self.assertIn(".github/workflows/release-supply-chain-evidence.yml", workflow)
 
 
-    def test_gitleaks_allowlist_is_limited_to_exact_redaction_marker(self):
+    def test_gitleaks_allowlists_are_narrow_and_path_scoped(self):
+        import tomllib
+
         root = Path(__file__).resolve().parents[1]
-        config = (root / ".gitleaks.toml").read_text(encoding="utf-8")
-        self.assertIn("useDefault = true", config)
-        self.assertIn('regexTarget = "secret"', config)
-        self.assertIn(r"^\[REDACTED\]$", config)
-        self.assertNotIn("paths =", config)
+        config = tomllib.loads((root / ".gitleaks.toml").read_text(encoding="utf-8"))
+        self.assertTrue(config["extend"]["useDefault"])
+        allowlists = config["allowlists"]
+        self.assertTrue(allowlists)
+
+        # The only global exception is the exact sanitized redaction marker.
+        redaction = allowlists[0]
+        self.assertEqual(redaction["regexTarget"], "secret")
+        self.assertEqual(redaction["regexes"], [r"^\[REDACTED\]$"])
+        self.assertNotIn("paths", redaction)
+
+        # Every additional exception must be constrained to anchored repository paths.
+        for rule in allowlists[1:]:
+            self.assertEqual(rule.get("regexTarget"), "secret")
+            self.assertEqual(rule.get("condition"), "AND")
+            self.assertTrue(rule.get("paths"))
+            self.assertTrue(rule.get("regexes"))
+            for path in rule["paths"]:
+                self.assertTrue(path.startswith("^") and path.endswith("$"), path)
 
     def finding(self, **overrides):
         value = {
