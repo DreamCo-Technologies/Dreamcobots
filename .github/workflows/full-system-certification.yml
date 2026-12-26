@@ -175,6 +175,7 @@ jobs:
           --health-retries 5
     env:
       DATABASE_URL: postgresql://dreamco_ci:dreamco_ci_only@localhost:5432/dreamco_ci
+      PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -365,10 +366,12 @@ jobs:
           exit_code = int(sys.argv[1])
           checkout_sha, pr_head_sha, report_name = sys.argv[2:5]
           report_path = Path(report_name)
+          sbom_path = Path("artifacts/ops-supply-chain/sbom.cdx.json")
           result = {
               "schema": "dreamco.ops_supply_chain_grype_receipt.v1",
               "tested_commit_sha": checkout_sha,
               "pr_head_sha": pr_head_sha,
+              "sbom_sha256": sha256_file(sbom_path),
               "grype_version": subprocess.check_output(["grype", "version"], text=True).strip(),
               "scan_threshold": "high",
               "grype_exit_code": exit_code,
@@ -385,7 +388,7 @@ jobs:
               )
               result["match_count"] = len(matches)
               result["severity_counts"] = dict(sorted(severities.items()))
-              result["database"] = report.get("descriptor", {}).get("db", {})
+              result["database"] = (report.get("descriptor") or {}).get("db", {})
               result["grype_report_sha256"] = sha256_file(report_path)
           except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
               result["result"] = "error"
