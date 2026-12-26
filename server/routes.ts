@@ -32,6 +32,7 @@ import { batchProcessWithSSE } from "./provider_integrations/batch";
 import { registerAudioRoutes } from "./provider_integrations/audio";
 import { registerImageRoutes } from "./provider_integrations/image";
 import { getAuthenticatedOAuthIdentity, isSameOriginRequest, registerOAuthLoginRoutes } from "./oauth-login";
+import { registerGmailOAuthRoutes } from "./gmail-oauth";
 import { getPersonaStudioProfile, getPersonaStudioSystemPrompt, savePersonaStudioProfile } from "./persona-studio";
 import {
   connectionPlanRequestSchema,
@@ -6088,6 +6089,7 @@ Return ONLY valid JSON with this exact shape:
 
   // Register media provider routes after core policies are installed.
   registerOAuthLoginRoutes(app);
+  registerGmailOAuthRoutes(app);
   registerImageRoutes(app);
   registerAudioRoutes(app);
 
