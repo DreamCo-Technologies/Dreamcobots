@@ -1670,6 +1670,74 @@
       "blockers": [
         "Update #20768 to include the corrected test file after #20125 is verified; rerun all three checks."
       ]
+    },
+    {
+      "id": "TEST-004",
+      "severity": "P1",
+      "category": "conversation_sse_regression_test",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "The owner-isolation SSE regression test asserted the obsolete text `provider stream initialization failed`, while the implementation returns `local_model_stream_failed`. The stronger integration test now checks the real local-chat adapter's 90-second bound, abort-on-disconnect behavior, and implemented error code. This repair was propagated to all affected review branches without weakening the owner-isolation or cancellation assertions.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Repository Test Matrix",
+          "run_id": 51411486322,
+          "head_sha": "c68316017cd1374a18691ec8f7c6d9387755c9a7",
+          "job_id": 158856532447,
+          "failed_test": "tests/conversation-owner-isolation.test.mjs:205-214",
+          "failure": "SSE provider work contract asserted obsolete provider stream initialization error text; implementation uses local_model_stream_failed.",
+          "repair_pr": 20125,
+          "repair_head_sha": "0db57f747411be066483b64134c4ebdeee7a564f",
+          "repair_branches": [
+            {
+              "pr": 20132,
+              "commit": "46fd189b98ae59faceea733af28194fa7c7c6a75"
+            },
+            {
+              "pr": 20137,
+              "commit": "54612f466f070cc532672e2d0c8682f585cb3228"
+            },
+            {
+              "pr": 20138,
+              "commit": "af24afa2957daa49f31c6ece607bd5fbfb7a5942"
+            },
+            {
+              "pr": 20139,
+              "commit": "0e8d3093e60837ebe312efe5870b78f63a0aa695"
+            },
+            {
+              "pr": 20142,
+              "commit": "7deef489a601d0e226344c2310077b609769248a"
+            },
+            {
+              "pr": 20143,
+              "commit": "40a868e1bb82170a137888aa03ba1c817957cd3d"
+            },
+            {
+              "pr": 20145,
+              "commit": "69013195fa087381d7a61c878c5987632a1ecfcd"
+            },
+            {
+              "pr": 20146,
+              "commit": "91558d921443d1e3bab71c7cc8264d41e468d5bd"
+            }
+          ],
+          "verification": "Exact-head Repository Test Matrix reruns pending across affected PRs."
+        }
+      ],
+      "affected_prs": [
+        20132,
+        20137,
+        20138,
+        20139,
+        20142,
+        20143,
+        20145,
+        20146
+      ],
+      "blockers": [
+        "Rerun Repository Test Matrix on every affected exact PR head.",
+        "Keep owner isolation, bounded provider work, and abort-on-disconnect assertions intact."
+      ]
     }
   ],
   "updated_at": "2026-12-26"
