@@ -2291,6 +2291,50 @@
         "Inspect PR #18975 dependency branch and decide whether it should remain stacked or be retargeted.",
         "Keep all unreviewed drafts and historical work intact until unique changes and ownership are reconciled."
       ]
+    },
+    {
+      "id": "WEB-001",
+      "severity": "P2",
+      "category": "static_site_asset_integrity",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Buddy Control Center links to website/data/engineering-scan-catalog.json, but main contains only config/engineering-scan-catalog.json. The generator previously wrote only the generated result/report, not the website mirror. PR #20142 now writes the canonical config mirror, tests it, adds the file, and refreshes it on the isolated review branch.",
+      "evidence": [
+        {
+          "source": "PR #20768 Full folder audit link check",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20768,
+          "head": "b19885d0194f8c830af0c248aece370fd8dfea67",
+          "failed_job_id": 160759919324,
+          "broken_source": "website/buddy-control.html",
+          "broken_href": "data/engineering-scan-catalog.json",
+          "missing_target": "website/data/engineering-scan-catalog.json",
+          "canonical_source": "config/engineering-scan-catalog.json",
+          "canonical_source_blob": "c0a80201e19042a4f9f136e0b28acccae4e23a15"
+        },
+        {
+          "source": "PR #20142 generator and regression fix",
+          "repair_pr": 20142,
+          "head": "e4acf2b45d2dbf16405afee94daad9a3c6a27b07",
+          "commits": [
+            "6d89dde33a4cbadb07df5d204019960697970f04",
+            "b4ba141f4aaf6ee4921dc7686b737bd678f6ba1e",
+            "67b9c6eb138bbfa02a12cf28009b9ae3662ec28f",
+            "cc6f57683171902a7bbc75adf0e4c629e7f8c707",
+            "e4acf2b45d2dbf16405afee94daad9a3c6a27b07"
+          ],
+          "files": {
+            "generator": "b76d2c386745a4bf7c1c02541e9a5e10552844de",
+            "test": "b83d73ead15973dc338f98113ecaabcc53eb1cea",
+            "website_mirror": "c0a80201e19042a4f9f136e0b28acccae4e23a15",
+            "workflow": "981a05703405ecf36f7f690402b58d9a11751df7"
+          },
+          "validation": "Mirror content matches canonical config; generator/test/workflow committed; exact-head CI queued"
+        }
+      ],
+      "blockers": [
+        "Run Buddy Pages Link Check and scan catalog unit test on PR #20142 exact head.",
+        "Verify guarded generated-artifact refresh job commits website/data/engineering-scan-catalog.json to review branch."
+      ]
     }
   ],
   "updated_at": "2026-12-26"
