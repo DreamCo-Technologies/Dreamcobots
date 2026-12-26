@@ -2230,6 +2230,35 @@
       "blockers": [
         "Run Ruff formatter and all required checks on PR #20138 exact final head."
       ]
+    },
+    {
+      "id": "PR-INV-001",
+      "severity": "P1",
+      "category": "pull_request_inventory",
+      "status": "MANUAL_REVIEW_REQUIRED",
+      "summary": "A paginated live inventory found 107 open Dreamcobots PRs: 57 drafts and 50 non-drafts. 67 have not been updated since 2026-12-20. One PR (#18975) targets an old feature branch instead of main. These PRs require grouping, dependency/base reconciliation and evidence-based disposition; do not mass-close or merge them.",
+      "evidence": [
+        {
+          "source": "GitHub REST paginated open-pull inventory",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "observed_at": "2026-12-26T21:02:00Z",
+          "open_prs": 107,
+          "drafts": 57,
+          "non_drafts": 50,
+          "not_updated_since": "2026-12-20",
+          "stale_updated_count": 67,
+          "non_main_base_count": 1,
+          "non_main_base_pr": 18975,
+          "non_main_base": "feat/cap11-consent-vault-phase1-20261201",
+          "frontier_trust_open_prs": 5,
+          "swift_platform_open_prs": 1
+        }
+      ],
+      "blockers": [
+        "Review 67 older PRs for duplicate/superseded work and current-base compatibility.",
+        "Inspect PR #18975 dependency branch and decide whether it should remain stacked or be retargeted.",
+        "Keep all unreviewed drafts and historical work intact until unique changes and ownership are reconciled."
+      ]
     }
   ],
   "updated_at": "2026-12-26"
