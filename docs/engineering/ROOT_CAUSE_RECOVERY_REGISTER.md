@@ -721,3 +721,16 @@ A complete paginated GitHub REST inventory found 107 open Dreamcobots PRs (57 dr
 - Updated `tests/conversation-owner-isolation.test.mjs` in commit `67a98417ead6698a312c51c28f455f9b8380b3e7` so both local-chat timeout assertions match the actual `config.timeoutMs` timer source.
 - Updated `tests/test_engineering_scan_catalog.py` in commit `7db90e234fc1c897e7ee4c9f1158b149b933fd0a` to sort imports, separate standard-library and repository imports, and keep the fixture's actual newline escape while avoiding a long line.
 - Current PR #20142 exact head `7db90e234fc1c897e7ee4c9f1158b149b933fd0a`: 42 checks queued, 1 skipped, 1 external status failure. Keep all findings pending exact-head CI.
+
+ 
+## 2026-12-26 — Buddy Control Center scan-catalog link
+
+The full folder audit on PR #20768 failed because `website/buddy-control.html` links to `data/engineering-scan-catalog.json`, resolving to missing `website/data/engineering-scan-catalog.json`. The canonical input existed at `config/engineering-scan-catalog.json`.
+
+PR #20142 now fixes the source-of-truth flow:
+- `tools/build_engineering_scan_catalog.py` writes the canonical config mirror to `website/data/engineering-scan-catalog.json`.
+- `tests/test_engineering_scan_catalog.py` verifies the mirror is created and byte-identical to the canonical source.
+- The file is included in the review branch.
+- The guarded Full System Certification refresh job runs the generator, tests it, and stages the generated mirror plus result/report outputs to the review branch only.
+
+Current #20142 head: `e4acf2b45d2dbf16405afee94daad9a3c6a27b07`. Mirror matches source; exact-head checks remain pending.
