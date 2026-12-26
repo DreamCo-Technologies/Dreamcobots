@@ -25,3 +25,18 @@
 - A source change is not repository-tested until the final exact head has passing required checks.
 - A passing unit suite is not sandbox, integration, live, or production verification.
 - Preserve previous failures and add a new row/event when a regression recurs.
+
+
+## 2026-12-26 follow-up
+
+| Finding | First observed | Repair branch / commit | Regression status |
+|---|---|---|---|
+| Connection-policy managed-vault fixture mismatch | #20125 run `51688558892`, test 165 | #20125 `ec877550aedd794d95dbf265485470f99584ce23` | Repair committed; exact-head test pending. |
+| Syft/Grype Go toolchain mismatch | #20125 run `51993513179` | #20125 `c7259963ce9657cec36188558e1e625ff7e4114e` | Repair committed; exact-head scanner rerun pending. |
+| Gmail OAuth routes absent from canonical server | #20125 run `51993512456` | #20125 `f037c2b4cccd98384c8055b539e7a3897b35bd8f` | Repair committed; exact-head route contract pending. |
+| Local open-model provider matrix stale | #20125 run `51992984143` | #20125 `0db57f747411be066483b64134c4ebdeee7a564f` | Repair committed; generator check pending. |
+| Gitleaks public metadata exceptions not path-scoped | #20125 run `51993513108` | #20125 current head `0db57f747411be066483b64134c4ebdeee7a564f`; #20134 current head `b6bd4256c2387afc410fc8f152fef0c80ffe3e2b` | Exact allowlists and policy tests committed; current-tree and history scans pending. |
+| Idempotency fixture below minimum length | #20134 run `51993516790` | #20134 current head `b6bd4256c2387afc410fc8f152fef0c80ffe3e2b` | Test corrected; migration contract pending. |
+| Reverse-engineering test syntax error | #20768 runs `51994439251`, `51994439202`, `51994439260` | Corrected file present on #20125 current head `0db57f747411be066483b64134c4ebdeee7a564f` | Shared fix; #20768 rebase and exact-head checks pending. |
+| Public scan catalog link target missing | #20132 Pages link check | #20132 current head `82d281a861df992ccf0538648364979f5497e920` | Generated public JSON added; link check pending. |
+| Production readiness unavailable | #20125 full folder audit run `51992984143` | No code bypass authorized | Still blocked: `/api/ready=503` due missing Stripe readiness configuration. |
