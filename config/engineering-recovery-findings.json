@@ -2342,6 +2342,68 @@
           "non_main_base": "feat/cap11-consent-vault-phase1-20261201",
           "frontier_trust_open_prs": 5,
           "swift_platform_open_prs": 1
+        },
+        {
+          "source": "GitHub branch comparison and exact-head workflow runs",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "observed_at": "2026-12-26T21:22:00Z",
+          "branches": [
+            {
+              "pr": 20125,
+              "branch": "fix/baseline-gate-repair-integration-20261222",
+              "commits_ahead_of_main": 252,
+              "files_changed": 106,
+              "workflow_runs": 57,
+              "action_required": 57
+            },
+            {
+              "pr": 20142,
+              "branch": "fix/buddy-platform-profile-alert-schema-migration-20261222",
+              "commits_ahead_of_main": 82,
+              "files_changed": 47,
+              "workflow_runs": 47,
+              "states": {
+                "pending": 30,
+                "queued": 14,
+                "cancelled": 3
+              }
+            },
+            {
+              "pr": 20132,
+              "branch": "recovery/root-cause-efficiency-register-20261222",
+              "commits_ahead_of_main": 155,
+              "files_changed": 32,
+              "workflow_runs": 42,
+              "states": {
+                "queued": 3,
+                "cancelled": 39
+              }
+            },
+            {
+              "pr": 20138,
+              "branch": "fix/reverse-engineering-ci-contracts-20261222",
+              "commits_ahead_of_main": 45,
+              "files_changed": 30,
+              "workflow_runs": 37,
+              "states": {
+                "queued": 30,
+                "pending": 4,
+                "cancelled": 3
+              }
+            },
+            {
+              "pr": 20146,
+              "branch": "fix/engineering-scan-catalog-newline-fixture-20261222",
+              "commits_ahead_of_main": 11,
+              "files_changed": 8
+            },
+            {
+              "pr": 20768,
+              "branch": "chore/dependabot-safe-automerge-and-python-coverage-20261226",
+              "commits_ahead_of_main": 5,
+              "files_changed": 4
+            }
+          ]
         }
       ],
       "blockers": [
@@ -2459,6 +2521,39 @@
       "blockers": [
         "Retry CodeQL from GitHub Actions with an authorized repository Actions-write connection after rate limits clear.",
         "Inspect GitHub API rate limits and status-publication permissions; retain CodeQL as a required check."
+      ]
+    },
+    {
+      "id": "CI-APPROVAL-001",
+      "severity": "P1",
+      "category": "github_actions_workflow_approval",
+      "status": "OWNER_ACTION_REQUIRED",
+      "summary": "GitHub reports 57 pull_request workflow runs for PR #20125 as action_required, with no jobs created. Frontier Trust PRs #15/#14/#13 also have action_required workflows and no jobs. These are GitHub workflow approval gates, not source-code failures; the current connector cannot approve pending runs. CI must execute before those PRs can be evaluated for merge.",
+      "evidence": [
+        {
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20125,
+          "head": "0425875ed325c7d8d1a756fd2e46a2a16c621b00",
+          "workflow_run_count": 57,
+          "action_required": 57,
+          "completed_jobs": 0,
+          "observed_at": "2026-12-26T21:22:00Z"
+        },
+        {
+          "repository": "ireanjordan24/Dreamcobots-frontier-trust",
+          "prs": [
+            15,
+            14,
+            13
+          ],
+          "state": "action_required",
+          "jobs_created": 0,
+          "observed_at": "2026-12-26T20:55:00Z"
+        }
+      ],
+      "blockers": [
+        "A repository owner/maintainer must approve and run the pending GitHub Actions workflows for Dreamcobots PR #20125 and Frontier Trust PRs #15/#14/#13.",
+        "After approval, wait for required checks and inspect exact-head results; do not treat action_required as pass or failure."
       ]
     }
   ],
