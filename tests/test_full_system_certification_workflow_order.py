@@ -37,6 +37,10 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
         self.assertIn("if: always()", install)
         self.assertIn("if: always()", sbom)
         self.assertIn("if: always()", grype)
+        go_setup = workflow.split(
+            "- uses: actions/setup-go@v6", 1
+        )[1].split("- name: Install pinned Syft and Grype scanners", 1)[0]
+        self.assertIn('go-version: "1.24.3"', go_setup)
         self.assertIn("syft@v1.58.0", install)
         self.assertIn("grype@v0.124.0", install)
         self.assertIn("dreamco:tested_commit_sha", sbom)
