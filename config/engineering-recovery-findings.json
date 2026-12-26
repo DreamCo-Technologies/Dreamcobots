@@ -239,11 +239,26 @@
           "repair_commit": "ad0c3bb2f3c992948a823d219b93775b5bceff6b",
           "repair_head_sha": "ad0c3bb2f3c992948a823d219b93775b5bceff6b",
           "verification": "Exact-head RLS provisioning rerun pending."
+        },
+        {
+          "source": "GitHub Actions / Repository Test Matrix",
+          "run_id": 51409637709,
+          "head_sha": "28fd6cd21848efd2ec905f75644058fb4d184dd8",
+          "jobs": [
+            158850137196,
+            158850137600
+          ],
+          "failure": "Both conversation-owner-isolation and governed-local-tests failed at the RLS role-provisioning step due the same malformed DO-block closing delimiter.",
+          "repair_pr": 20146,
+          "repair_commit": "1358c8fc19c9d16456d716236526c74aacf8c14d",
+          "repair_head_sha": "1358c8fc19c9d16456d716236526c74aacf8c14d",
+          "verification": "Exact-head RLS and owner-isolation checks pending."
         }
       ],
       "affected_prs": [
         20138,
-        20137
+        20137,
+        20146
       ],
       "blockers": [
         "Exact-head PostgreSQL integration must pass using the least-privilege app role.",
