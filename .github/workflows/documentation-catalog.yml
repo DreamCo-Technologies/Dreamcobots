@@ -109,3 +109,41 @@ jobs:
         run: |
           python3 -m json.tool command-center/data/documentation-status.json >/dev/null
           python3 -m json.tool website/data/command-center/documentation-status.json >/dev/null
+
+  refresh-markdown-audit-review-branch:
+    if: >-
+      ${{ github.event_name == 'pull_request' &&
+          github.event.pull_request.user.login == 'ireanjordan24' &&
+          github.head_ref == 'fix/markdown-audit-refresh-history-preservation-20261222' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Regenerate and preserve Markdown audit history
+        run: python3 tools/refresh_markdown_requirements_audit.py
+      - name: Commit refreshed review-branch snapshots and dispatch verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH_NAME: ${{ github.head_ref }}
+        run: |
+          git diff --check
+          git add config/markdown-requirements-audit.json website/data/markdown-requirements-audit.json
+          if git diff --cached --quiet; then
+            echo "Markdown audit snapshots already match the branch tree."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(docs): refresh markdown requirements audit snapshot"
+          git push origin "HEAD:${BRANCH_NAME}"
+          gh workflow run documentation-catalog.yml --ref "${BRANCH_NAME}"
