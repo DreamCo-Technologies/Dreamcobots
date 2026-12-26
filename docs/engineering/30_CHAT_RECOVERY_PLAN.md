@@ -61,17 +61,20 @@
 
 ## Current merge gate
 
-**Live snapshot:** 2026-12-26 20:33 UTC. GitHub is authoritative.
+**Live snapshot:** 2026-12-26 20:43 UTC. GitHub exact-head checks are authoritative.
 
-- Dreamcobots `main` is at `2e9af65074a015dcd3c126606437e98aff269dd1`. The branch API currently reports `protected=false`; do not change repository settings from this recovery workflow, but treat missing branch protection as an owner-review security item.
-- Open PR inventory: Dreamcobots search returned its 100-result limit (at least 100 open PRs); Frontier Trust has 5 open PRs; Swift Platform has 1 open PR.
-- PR #20138 is now at exact head `ebf8e41a2639556fcde00d142ae3926994c862b8`. Two focused commits repaired clean-room generator formatting and corrected the redaction test to assert the original single-quote style. Its new check set has started; required checks remain pending.
-- PR #20125 remains at `dc599e7f108d80ae049a70973106b907a2b3e1a6`; PR #20142 remains at `974c114133befe799379dc1b4e5f98e1f076db10`. PR #20132 is the active recovery-record PR and now contains refreshed plan, findings DB, daily scan history, and root-cause register commits; use its current GitHub head for exact-head verification. These branches contain overlapping fixes for setup-python cache configuration, complaint-repair workflow test contracts, reverse-engineering dependencies, migrations, and evidence registers; reconcile rather than duplicate them.
-- PR #20128's observed run set was `action_required`, not passing. PR #20146's earlier exact head showed formatting, parser/dependency, complaint-workflow contract, governed UI/SSE, and certification failures. Several have corresponding focused repair PRs; each must be retested after integration.
-- Swift Platform PR #25 is now at `5ca87c5e8710894a5cd0cea1cfd3b2b3d0978d26`; its Makefile SIL invocation now correctly passes the discovered Swift source files. Three exact-head checks are queued; no pass is claimed.
-- Current secret-scan findings remain manual-review-required. Do not classify the 54 observed current-tree findings as false positives based on fixture changes alone; retain redacted fingerprint-level triage and full-history review.
-- PostgreSQL owner isolation remains fail-closed. Preserve non-superuser/non-BYPASSRLS test roles and negative cross-owner tests; expected denial probes are not themselves evidence of a passing full integration run.
-- The latest approved MasterBot specification remains 54,342,144 parameters for 65 MasterBots, with 55 Domain Models independently registered. Catalogued targets and architecture decisions do not prove trained weights; runtime parameter count remains unmeasured absent a verified model instance.
-- Production certification remains blocked by missing runtime/live-provider evidence and the previously observed Stripe `/api/ready=503`. Do not infer production readiness from queued workflows, configuration, generated catalogs, or a passing subset of tests.
+- Dreamcobots main SHA: `2e9af65074a015dcd3c126606437e98aff269dd1`; branch API reports `protected=false`. No repository settings were changed; owner review remains required.
+- Open PR search reached 100 results; inventory is at least 100, not complete.
+- PR #20138 current head `ebf8e41a2639556fcde00d142ae3926994c862b8`: fixes the malformed reverse-engineering test string, Ruff parser type errors, and dependency coverage; its 34 non-skipped checks were queued at last exact-head run observation. Do not count as green.
+- PR #20146 current head `c0373858a80dab85e179000ca2ce53e356fbb087`: repairs scan-catalog fixture newline and Ruff import order. 24 checks queued, 3 skipped, 1 external Workers Builds failure; no workflow run results currently listed for this head.
+- PR #20125 current head `dc599e7f108d80ae049a70973106b907a2b3e1a6`: 62 checks queued, 3 skipped, 1 external Workers Builds failure at last observation.
+- PR #20142 current head `974c114133befe799379dc1b4e5f98e1f076db10`: 53 checks queued, 3 skipped, 1 external Workers Builds failure. It includes the idempotent `bot_profiles` and `alert_rules` migration needed by database tests; missing-table log lines are consistent with the migration not yet being integrated/applied.
+- PR #20139 prior exact head failed on stale Markdown audit snapshot, reverse-engineering dependency/parser errors, and shared test/format failures. These overlap #20138, #20125 and #20142; do not duplicate those repairs. Audit snapshot must be regenerated from the exact changed tree, not manually edited.
+- PR #20140 prior exact head failed governed test contracts, complaint-workflow test assumptions, parser lint, and site preflight. Complaint workflow contract changes are in #20125; parser/dependency repairs are in #20138. Re-run after those shared changes are integrated.
+- PR #20134 prior exact head has broad failures and remains draft; its architecture decision is specified, not trained. No training or runtime parameter-count claim.
+- PR #20128 recovery control-plane PR has failed external Workers Builds and queued analysis; inventory reports 106 open PRs in its prior run, which is a more recent count than the 100-result search limit, but the current full inventory remains incomplete.
+- Production certification still lacks runtime smoke/verification and 24-hour sandbox receipts. Do not fabricate these artifacts or upgrade readiness labels.
+- Secret scan findings remain manual-review-required; CodeQL API rate-limit errors are infrastructure failures, not successful scans.
+- Swift Platform PR #25 current head `5ca87c5e8710894a5cd0cea1cfd3b2b3d0978d26` fixes Makefile command substitution; exact-head checks pending.
 
-**Merge rule:** No PR is certified merge-ready from the currently observed evidence. Do not merge, deploy, dispatch production work, weaken a gate, or change secrets/settings. Continue isolated repairs, then require every applicable check to pass on the final exact head, a current base, required human reviews, and resolved blocking review threads.
+**Merge rule:** No PR is certified merge-ready from the observed evidence. Continue isolated changes and exact-head verification. No main pushes, force-pushes, merges, deployments, production dispatches, secret changes, or branch-protection changes.
