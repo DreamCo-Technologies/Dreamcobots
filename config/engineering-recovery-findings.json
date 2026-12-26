@@ -24,7 +24,7 @@
       "severity": "P1",
       "category": "secret_scan",
       "status": "MANUAL_REVIEW_REQUIRED",
-      "summary": "Secret scanning remains blocked for manual review: the earlier scan reported 51 detections across 47 groups and 18 paths; a later scan at 3bb7ba9913e2 found 47 generic-api-key detections across 43 groups and 14 paths. No occurrence has been declared a false positive.",
+      "summary": "Secret scanning remains release-blocking and manually reviewed. The latest observed current-tree scan reported 42 generic-api-key detections across 13 paths; triage artifacts redact raw values. Exact path-scoped exceptions for public digests, metadata labels, URLs, and taxonomy strings are now committed, but the final current-tree and full-history scans must pass before the finding can close.",
       "evidence": [
         {
           "workflow": "Release Supply Chain Evidence",
@@ -54,6 +54,25 @@
           },
           "triage_artifact": "gitleaks-current-triage.json",
           "raw_values_stored": false
+        },
+        {
+          "source": "GitHub Actions / Release Supply Chain Evidence",
+          "run_id": 51993513108,
+          "head_sha": "b25957189ad0ca25f14a84eb1d8d4257a9ab8b58",
+          "scanned_sha": "573aec4f0dfab69eb90e25b7349d14ff9b67ffc8",
+          "finding_count": 42,
+          "occurrence_group_count": 38,
+          "affected_path_count": 13,
+          "rule_counts": {
+            "generic-api-key": 42
+          },
+          "artifact_id": 17929829381,
+          "triage_artifact": "gitleaks-current-triage.json",
+          "raw_values_stored": false,
+          "repair_pr": 20125,
+          "repair_head_sha": "0db57f747411be066483b64134c4ebdeee7a564f",
+          "repair": "Exact path-scoped metadata allowlists and anchored-policy regression tests committed; test idempotency literals replaced with generated non-secret values.",
+          "verification": "Pending exact-head current-tree and full-history scans."
         }
       ],
       "affected_paths": [
@@ -80,13 +99,16 @@
         20114,
         20141,
         20144,
-        20137
+        20137,
+        20125,
+        20134
       ],
       "blockers": [
         "All 47 groups require controlled manual review.",
         "Artifact redacts Secret and Match values; do not infer false-positive status.",
         "Current-tree and full-history scans must pass on the final exact head.",
-        "The later 51390400784 scan is from a historical commit, not the final PR head; repeat current-tree and full-history scans after the repair batch."
+        "The later 51390400784 scan is from a historical commit, not the final PR head; repeat current-tree and full-history scans after the repair batch.",
+        "Latest exact-head current-tree scan and full-history scan must pass; do not infer credential rotation or declare historical findings false positives."
       ],
       "safeguards": {
         "raw_secret_values_in_registry": false,
@@ -99,8 +121,8 @@
       "id": "CERT-001",
       "severity": "P1",
       "category": "governed_correctness",
-      "status": "REPAIR_IN_PROGRESS",
-      "summary": "Full System Certification recorded speed 8/8 and accuracy 3/4; governed_correctness failed in npm run test:governed.",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Full System Certification is blocked by exact-head governed-test and supply-chain verification. The observed 429/430 Repository Test Matrix failure was a test-fixture mismatch: a valid managed-vault locator was incorrectly expected to fail. The fixture is corrected without weakening credential detection; certification must pass on the final head.",
       "evidence": [
         {
           "workflow": "Full System Certification",
@@ -112,6 +134,20 @@
           "accuracy_total": 4,
           "failed_suite": "governed_correctness",
           "failure_identifier_count": 11
+        },
+        {
+          "source": "GitHub Actions / Repository Test Matrix",
+          "run_id": 51688558892,
+          "head_sha": "dbfe2276261ae6b54274fc6fea113cd74eca2c6d",
+          "passed_tests": 429,
+          "failed_tests": 1,
+          "failed_test": "tests/connection-policy.test.ts: token-shaped values and credential-bearing URLs are rejected",
+          "failure_line": 81,
+          "root_cause": "test expected a low-entropy managed-vault locator to be rejected although policy permits safe locators",
+          "repair_pr": 20125,
+          "repair_commit": "ec877550aedd794d95dbf265485470f99584ce23",
+          "repair_head_sha": "0db57f747411be066483b64134c4ebdeee7a564f",
+          "verification": "Exact-head Repository Test Matrix and Full System Certification pending."
         }
       ],
       "affected_prs": [
@@ -121,7 +157,8 @@
       ],
       "blockers": [
         "Re-run governed correctness on the final exact head.",
-        "Do not lower the accuracy threshold or weaken model quality, cost, approval, or provider-execution gates."
+        "Do not lower the accuracy threshold or weaken model quality, cost, approval, or provider-execution gates.",
+        "Final exact-head certification must pass speed, accuracy, governed correctness, SBOM, Grype, runtime smoke, and release evidence checks."
       ]
     },
     {
@@ -143,6 +180,14 @@
             "production verification",
             "24-hour sandbox soak"
           ]
+        },
+        {
+          "source": "GitHub Actions / Full System Certification",
+          "run_id": 51029906271,
+          "head_sha": "ee00f0ceac31f90fceff9b23b190c801930fbb03",
+          "failure": "Production runtime smoke returned /api/ready=503 because required Stripe readiness configuration was absent.",
+          "classification": "External configuration blocker; no code bypass, secret mutation, production dispatch, or live-flow completion is authorized.",
+          "status": "BLOCKED_EXTERNAL_READINESS"
         }
       ],
       "affected_prs": [
@@ -151,7 +196,8 @@
       ],
       "blockers": [
         "Live/sandbox evidence must be produced by the real controlled environment.",
-        "No synthetic receipts or plan-only evidence may satisfy this finding."
+        "No synthetic receipts or plan-only evidence may satisfy this finding.",
+        "Stripe readiness configuration must be supplied through the approved owner-controlled secret/configuration path before live readiness can be verified."
       ]
     },
     {
@@ -323,21 +369,42 @@
       "id": "SEC-002",
       "severity": "P2",
       "category": "synthetic_test_fixtures",
-      "status": "PR_OPEN_PENDING_CHECKS",
-      "summary": "Scanner-like test literals are assembled from safe fragments or replaced with explicit non-secret test references while preserving runtime credential-detection tests.",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Scanner-sensitive synthetic test literals are being removed or generated at runtime while preserving the underlying credential-detection tests. Gitleaks policy tests now allow only an exact global redaction marker plus anchored, secret-targeted, path-scoped metadata exceptions.",
       "evidence": [
         {
           "repair_pr": 20144,
           "head_sha": "930d44ea7ca459937ccbc3bf711a5e6e3ee262e8",
           "changed_files": 4
+        },
+        {
+          "source": "Review-branch repair",
+          "repair_prs": [
+            20125,
+            20134
+          ],
+          "repair_heads": [
+            "0db57f747411be066483b64134c4ebdeee7a564f",
+            "b6bd4256c2387afc410fc8f152fef0c80ffe3e2b"
+          ],
+          "changes": [
+            "Replace static idempotency-key literals with repeated-character runtime fixtures.",
+            "Keep explicit rejection coverage for short keys.",
+            "Require every non-redaction Gitleaks exception to be anchored and path-scoped.",
+            "Permit only two explicit public GitHub URL patterns within the session-index path scope."
+          ],
+          "verification": "Pending exact-head Gitleaks and governed-test checks."
         }
       ],
       "affected_prs": [
-        20144
+        20144,
+        20125,
+        20134
       ],
       "blockers": [
         "Exact-head secret scan and all affected tests must pass.",
-        "This does not classify the historical 51 findings as false positives."
+        "This does not classify the historical 51 findings as false positives.",
+        "Do not weaken default Gitleaks rules or use broad global allowlists."
       ]
     },
     {
@@ -705,11 +772,21 @@
           "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
           "verification_state": "pending",
           "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        },
+        {
+          "source": "PR #20132 internal Pages link repair",
+          "failing_head_sha": "4c34aea26fce7a5d51dd63e21dca44c2962c239e",
+          "repair_commit": "82d281a861df992ccf0538648364979f5497e920",
+          "repair_head_sha": "146378449ce327c804cccfdf7d04de3d05df111a",
+          "file": "website/data/engineering-scan-catalog.json",
+          "source_file": "config/engineering-scan-catalog.json",
+          "verification": "Public JSON copy is byte-identical to canonical catalog; exact-head link check pending."
         }
       ],
       "affected_prs": [
         20125,
-        20137
+        20137,
+        20132
       ],
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
@@ -1324,6 +1401,218 @@
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
       ]
+    },
+    {
+      "id": "SUPPLY-001",
+      "severity": "P1",
+      "category": "supply_chain_toolchain",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Pinned Syft v1.58.0 could not install because the certification workflow pinned Go 1.24.3 while Syft requires Go >=1.26.8. The workflow now pins Go 1.26.8; verify SBOM generation and Grype enforcement on the exact final head.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Full System Certification",
+          "run_id": 51993513179,
+          "head_sha": "b25957189ad0ca25f14a84eb1d8d4257a9ab8b58",
+          "job_id": 160757010067,
+          "failure": "Syft v1.58.0 requires Go >=1.26.8; runner had Go 1.24.3.",
+          "repair_pr": 20125,
+          "repair_commit": "c7259963ce9657cec36188558e1e625ff7e4114e",
+          "repair_head_sha": "0db57f747411be066483b64134c4ebdeee7a564f",
+          "verification": "Pending exact-head SBOM/Grype run."
+        }
+      ],
+      "affected_prs": [
+        20125,
+        20134
+      ],
+      "blockers": [
+        "Full System Certification must complete Syft SBOM generation and Grype vulnerability enforcement on the exact final head."
+      ]
+    },
+    {
+      "id": "INT-001",
+      "severity": "P1",
+      "category": "gmail_oauth_route_registration",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "The Gmail OAuth route module existed but was not registered by canonical Express route initialization, so the productivity contract could not find the OAuth endpoints. The canonical route registrar now calls registerGmailOAuthRoutes(app).",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Buddy Gmail Productivity Contracts",
+          "run_id": 51993512456,
+          "head_sha": "b25957189ad0ca25f14a84eb1d8d4257a9ab8b58",
+          "failure": "Gmail OAuth route registration contract failed in tests/gmail-oauth-contract.test.mjs.",
+          "repair_pr": 20125,
+          "repair_commit": "f037c2b4cccd98384c8055b539e7a3897b35bd8f",
+          "repair_head_sha": "0db57f747411be066483b64134c4ebdeee7a564f",
+          "verification": "Pending exact-head OAuth contract and integration tests."
+        }
+      ],
+      "affected_prs": [
+        20125
+      ],
+      "blockers": [
+        "Gmail OAuth contract and route integration tests must pass on the exact final head."
+      ]
+    },
+    {
+      "id": "MODEL-001",
+      "severity": "P1",
+      "category": "model_provider_truth",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "The open-model coding-lab provider matrix labeled local_open_model as contract_only while the canonical router declared adapter_implemented. The lab source now matches the router while keeping connection/runtime truth explicitly unverified.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Full Folder Audit",
+          "run_id": 51992984143,
+          "failure": "tools/generate_buddy_open_model_lab.py --check reported local_open_model provider-matrix/router mismatch.",
+          "repair_pr": 20125,
+          "repair_commit": "0db57f747411be066483b64134c4ebdeee7a564f",
+          "repair_head_sha": "0db57f747411be066483b64134c4ebdeee7a564f",
+          "verification": "Pending generator and exact-head certification checks."
+        }
+      ],
+      "affected_prs": [
+        20125
+      ],
+      "blockers": [
+        "Generator check must pass; do not report local runtime as live-connected without runtime evidence."
+      ]
+    },
+    {
+      "id": "TEST-002",
+      "severity": "P2",
+      "category": "idempotency_test_fixture",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "A migration-contract test used idempotency key idem-1, below the production minimum length, so the fixture failed before testing the intended queue behavior. The success fixture now uses a generated valid value and a separate regression asserts that short keys remain rejected.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Division Lifecycle Migration Contract",
+          "run_id": 51993516790,
+          "head_sha": "bb6290878d554f09abefcf1c0023be7cb52cfb40",
+          "failure": "tests/test_postgres_training_queue.py raised idempotency_key_invalid for the success fixture.",
+          "repair_pr": 20134,
+          "repair_head_sha": "b6bd4256c2387afc410fc8f152fef0c80ffe3e2b",
+          "verification": "Pending exact-head migration-contract checks."
+        }
+      ],
+      "affected_prs": [
+        20134
+      ],
+      "blockers": [
+        "Migration-contract tests must pass on the updated architecture branch."
+      ]
+    },
+    {
+      "id": "SEC-007",
+      "severity": "P2",
+      "category": "gitleaks_policy_test",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "The Gitleaks regression test incorrectly prohibited all path-scoped allowlists even though reviewed public metadata requires narrowly scoped exceptions. The test now permits only an exact global redaction marker and requires all other rules to be secret-targeted, anchored, and path-scoped.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Release Supply Chain Evidence",
+          "run_id": 51993517102,
+          "head_sha": "bb6290878d554f09abefcf1c0023be7cb52cfb40",
+          "failure": "tests/test_gitleaks_triage.py asserted that no paths entries could exist.",
+          "repair_pr": 20134,
+          "repair_head_sha": "b6bd4256c2387afc410fc8f152fef0c80ffe3e2b",
+          "verification": "Pending exact-head Gitleaks checks."
+        }
+      ],
+      "affected_prs": [
+        20134,
+        20125
+      ],
+      "blockers": [
+        "Do not replace path-scoped exceptions with broad global allowlists; rerun current-tree and full-history scans."
+      ]
+    },
+    {
+      "id": "DEP-001",
+      "severity": "P1",
+      "category": "dependency_vulnerability",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "The architecture branch retained es-toolkit 1.50.0, which failed npm audit. The integration branch carries patched es-toolkit 1.54.0; the architecture branch must inherit the verified shared dependency state before final checks.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / DreamCo Core Health",
+          "run_id": 51993517084,
+          "head_sha": "bb6290878d554f09abefcf1c0023be7cb52cfb40",
+          "failure": "npm audit reported high-severity advisory for es-toolkit 1.50.0.",
+          "repair_pr": 20125,
+          "repair_head_sha": "0db57f747411be066483b64134c4ebdeee7a564f",
+          "verification": "PR #20134 remains based on stale dependency state; update after #20125 passes."
+        },
+        {
+          "source": "GitHub Actions / Full System Certification",
+          "run_id": 51681448630,
+          "head_sha": "30db95452963860b41733d23965886678619a389",
+          "failure": "Supply-chain vulnerability gate reported the same es-toolkit advisory.",
+          "repair_pr": 20125,
+          "repair_head_sha": "0db57f747411be066483b64134c4ebdeee7a564f",
+          "verification": "Pending exact-head npm audit and Grype checks."
+        }
+      ],
+      "affected_prs": [
+        20125,
+        20134
+      ],
+      "blockers": [
+        "Update #20134 from the verified shared base; npm audit must pass on its exact final head."
+      ]
+    },
+    {
+      "id": "CODE-001",
+      "severity": "P1",
+      "category": "change_impact_test_evidence",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "The changed-executable-code audit found server/token-transfer.ts without changed focused-test evidence. The existing connection-policy suite already contains token-transfer coverage; changing that test file on the same integration branch makes the coverage evidence part of the PR diff.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Changed Executable Code Test Evidence",
+          "run_id": 51990342910,
+          "failure": "server/token-transfer.ts had no changed focused test evidence or valid exemption.",
+          "repair_pr": 20125,
+          "repair_commit": "ec877550aedd794d95dbf265485470f99584ce23",
+          "repair_head_sha": "0db57f747411be066483b64134c4ebdeee7a564f",
+          "verification": "Pending exact-head change-impact audit."
+        }
+      ],
+      "affected_prs": [
+        20125
+      ],
+      "blockers": [
+        "Change-impact audit must confirm the changed focused test covers token-transfer behavior."
+      ]
+    },
+    {
+      "id": "PY-002",
+      "severity": "P1",
+      "category": "python_test_syntax",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "A malformed Python string literal in tests/test_reverse_engineer.py caused Code Trust, PR Quality, and the Five-Minute Repository Health Audit to fail on the automation branch. The corrected test file is present on the #20125 integration branch; update the dependent branch after integration.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Code Trust Gate, PR Quality Gate, Five-Minute Repository Health Audit",
+          "run_ids": [
+            51994439251,
+            51994439202,
+            51994439260
+          ],
+          "branch": "chore/guarded-pr-auto-merge-20261226",
+          "repair_pr": 20125,
+          "repair_head_sha": "0db57f747411be066483b64134c4ebdeee7a564f",
+          "verification": "Pending #20125 exact-head checks and #20768 branch update."
+        }
+      ],
+      "affected_prs": [
+        20768,
+        20125
+      ],
+      "blockers": [
+        "Update #20768 to include the corrected test file after #20125 is verified; rerun all three checks."
+      ]
     }
-  ]
+  ],
+  "updated_at": "2026-12-26"
 }
