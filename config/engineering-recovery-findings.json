@@ -753,6 +753,26 @@
           "failed_job_id": 160777527560,
           "failure": "workflow failed while listing issue comments via gh api; subprocess suppressed the HTTP response body",
           "interpretation": "Possible token permission or rate-limit failure; cause not confirmed. Preserve fail-closed behavior and expose sanitized stderr before changing permissions."
+        },
+        {
+          "source": "PR #20142 bounded GitHub API retry repair",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "repair_head": "1e89c8f3ab610e289e45d1cfec71d5e20bde9403",
+          "commits": [
+            "a98377b7d2f1f536d76ebb712c3a77e8386d15b9",
+            "32075878bd8a14722df10d45cab4e3a976ad50f2",
+            "897320e03b046f5a4605c6cfc60258a53843e5b3",
+            "ffd2e9e32ef73fc9ffbd85de28479fc3eb322047",
+            "1e89c8f3ab610e289e45d1cfec71d5e20bde9403"
+          ],
+          "files": {
+            "helper": "scripts/github_api_retry.py",
+            "tests": "tests/test_github_api_retry.py",
+            "workflow": ".github/workflows/dreamco-pr-review-issue-gate.yml",
+            "policy": "config/change-impact-test-policy.json"
+          },
+          "repair": "Added four-attempt exponential backoff only for explicit 429/primary/secondary rate-limit errors; permission/other failures still fail closed with bounded sanitized diagnostics. Replaced inline gh subprocess wrapper with shared helper and mapped regression tests.",
+          "validation": "Static source and test mapping verified; exact-head CI queued"
         }
       ],
       "affected_prs": [
@@ -760,7 +780,8 @@
         20137
       ],
       "blockers": [
-        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
+        "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass.",
+        "Run tests/test_github_api_retry.py and PR Trust/MR Issue Gate on exact PR #20142 head; confirm permission failures still fail immediately and rate limits retry only within the bounded budget."
       ]
     },
     {
