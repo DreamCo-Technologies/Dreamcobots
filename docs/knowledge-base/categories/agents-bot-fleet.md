@@ -1143,7 +1143,8 @@ Bot profiles, agent instructions, specialist roles, division identities, and orc
 - [`bots/youth-program.md`](../../../bots/youth-program.md) — `bot-profile`; lifecycle intent: `build`; 2460 bytes
 - [`bots/zero-day-alert.md`](../../../bots/zero-day-alert.md) — `bot-profile`; lifecycle intent: `build`; 2465 bytes
 - [`bots/zoning-compliance.md`](../../../bots/zoning-compliance.md) — `bot-profile`; lifecycle intent: `build`; 2343 bytes
-- [`docs/volumes/02-BUDDY-RUNTIME.md`](../../../docs/volumes/02-BUDDY-RUNTIME.md) — `guide`; lifecycle intent: `operate`; 11136 bytes
+- [`docs/volumes/02-BUDDY-RUNTIME.md`](../../volumes/02-BUDDY-RUNTIME.md) — `guide`; lifecycle intent: `operate`; 11136 bytes
+- [`masterbots/README.md`](../../../masterbots/README.md) — `bot-profile`; lifecycle intent: `build`; 1131 bytes
 - [`masterbots/command-core/README.md`](../../../masterbots/command-core/README.md) — `bot-profile`; lifecycle intent: `build`; 2465 bytes
 - [`masterbots/dream-agents/README.md`](../../../masterbots/dream-agents/README.md) — `bot-profile`; lifecycle intent: `build`; 2476 bytes
 - [`masterbots/dream-aiinfra/README.md`](../../../masterbots/dream-aiinfra/README.md) — `bot-profile`; lifecycle intent: `build`; 2513 bytes
@@ -1159,7 +1160,7 @@ Bot profiles, agent instructions, specialist roles, division identities, and orc
 - [`masterbots/dream-product/README.md`](../../../masterbots/dream-product/README.md) — `bot-profile`; lifecycle intent: `build`; 2479 bytes
 - [`masterbots/dream-research/README.md`](../../../masterbots/dream-research/README.md) — `bot-profile`; lifecycle intent: `build`; 2480 bytes
 - [`masterbots/dream-security/README.md`](../../../masterbots/dream-security/README.md) — `bot-profile`; lifecycle intent: `build`; 2501 bytes
-- [`masterbots/README.md`](../../../masterbots/README.md) — `bot-profile`; lifecycle intent: `build`; 1131 bytes
+- [`original-bots/README.md`](../../../original-bots/README.md) — `bot-profile`; lifecycle intent: `build`; 2613 bytes
 - [`original-bots/autonomous-income-network/category-1-digital-saas.md`](../../../original-bots/autonomous-income-network/category-1-digital-saas.md) — `bot-profile`; lifecycle intent: `build`; 2399 bytes
 - [`original-bots/autonomous-income-network/category-2-finance-trading.md`](../../../original-bots/autonomous-income-network/category-2-finance-trading.md) — `bot-profile`; lifecycle intent: `build`; 2213 bytes
 - [`original-bots/autonomous-income-network/category-3-ecommerce-retail.md`](../../../original-bots/autonomous-income-network/category-3-ecommerce-retail.md) — `bot-profile`; lifecycle intent: `build`; 2048 bytes
@@ -1168,7 +1169,6 @@ Bot profiles, agent instructions, specialist roles, division identities, and orc
 - [`original-bots/autonomous-income-network/category-6-franchising-licensing.md`](../../../original-bots/autonomous-income-network/category-6-franchising-licensing.md) — `bot-profile`; lifecycle intent: `build`; 2189 bytes
 - [`original-bots/autonomous-income-network/category-7-ecommerce-automation.md`](../../../original-bots/autonomous-income-network/category-7-ecommerce-automation.md) — `bot-profile`; lifecycle intent: `build`; 2118 bytes
 - [`original-bots/autonomous-income-network/category-8-services-global.md`](../../../original-bots/autonomous-income-network/category-8-services-global.md) — `bot-profile`; lifecycle intent: `build`; 2679 bytes
-- [`original-bots/README.md`](../../../original-bots/README.md) — `bot-profile`; lifecycle intent: `build`; 2613 bytes
 - [`original-bots/systems/ai-leaps-robot-bot.md`](../../../original-bots/systems/ai-leaps-robot-bot.md) — `bot-profile`; lifecycle intent: `build`; 1756 bytes
 - [`original-bots/systems/api-automation-bot.md`](../../../original-bots/systems/api-automation-bot.md) — `bot-profile`; lifecycle intent: `build`; 1900 bytes
 - [`original-bots/systems/consulting-agency-bot.md`](../../../original-bots/systems/consulting-agency-bot.md) — `bot-profile`; lifecycle intent: `build`; 1811 bytes

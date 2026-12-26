@@ -16,6 +16,7 @@ CATALOG_PATH = Path("config/engineering-scan-catalog.json")
 RUN_CONFIG_PATH = Path("config/run-everything-now.json")
 RUNNER_PATH = Path("tools/run_everything_now.py")
 OUTPUT_PATH = Path("config/generated/engineering-scan-catalog-latest.json")
+PUBLIC_OUTPUT_PATH = Path("website/data/engineering-scan-catalog.json")
 REPORT_PATH = Path("reports/ENGINEERING_SCAN_CATALOG.md")
 ID_RE = re.compile(r"^[a-z][a-z0-9_]{2,79}$")
 
@@ -43,7 +44,7 @@ def extract_run_steps(path: Path) -> set[str]:
                         raise ValueError("MAX_STEPS entries must be (name, command) tuples")
                     name = item.elts[0]
                     if not isinstance(name, ast.Constant) or not isinstance(name.value, str):
-                        raise ValueError("MAX_STEPS step names must be string literals")
+                        raise TypeError("MAX_STEPS step names must be string literals")
                     names.add(name.value)
                 return names
     raise ValueError("MAX_STEPS declaration was not found")
@@ -218,10 +219,14 @@ def build_snapshot(root: Path = ROOT, generated_at: str | None = None) -> dict[s
 
 def write_outputs(root: Path, result: dict[str, Any]) -> None:
     output = root / OUTPUT_PATH
+    public_output = root / PUBLIC_OUTPUT_PATH
     report = root / REPORT_PATH
+    serialized = json.dumps(result, indent=2, sort_keys=True) + "\n"
     output.parent.mkdir(parents=True, exist_ok=True)
+    public_output.parent.mkdir(parents=True, exist_ok=True)
     report.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    output.write_text(serialized, encoding="utf-8")
+    public_output.write_text(serialized, encoding="utf-8")
 
     lines = [
         "# Engineering Scan Catalog",

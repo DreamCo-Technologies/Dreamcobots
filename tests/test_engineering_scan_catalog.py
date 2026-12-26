@@ -5,9 +5,12 @@ import unittest
 from pathlib import Path
 from tools.build_engineering_scan_catalog import (
     ROOT,
+    OUTPUT_PATH,
+    PUBLIC_OUTPUT_PATH,
     build_snapshot,
     extract_run_steps,
     safe_source,
+    write_outputs,
 )
 
 
@@ -23,6 +26,16 @@ class EngineeringScanCatalogTests(unittest.TestCase):
             self.assertTrue(entry["source_evidence"], entry["id"])
             for source in entry["source_evidence"]:
                 self.assertRegex(source["sha256"], r"^[0-9a-f]{64}$")
+
+    def test_public_catalog_output_is_written_for_control_page(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            result = build_snapshot(ROOT, generated_at="2026-12-17T00:00:00+00:00")
+            write_outputs(root, result)
+            private_snapshot = (root / OUTPUT_PATH).read_text(encoding="utf-8")
+            public_snapshot = (root / PUBLIC_OUTPUT_PATH).read_text(encoding="utf-8")
+            self.assertEqual(public_snapshot, private_snapshot)
+            self.assertIn("truth_boundary", public_snapshot)
 
     def test_external_connectors_are_not_claimed_as_daily_github_scans(self):
         result = build_snapshot(ROOT, generated_at="2026-12-17T00:00:00+00:00")
@@ -63,7 +76,7 @@ class EngineeringScanCatalogTests(unittest.TestCase):
     def test_run_step_extraction_reads_only_literal_names(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "runner.py"
-            path.write_text("MAX_STEPS = [('one', ['python']), ('two', ['node'])]\\n", encoding="utf-8")
+            path.write_text("MAX_STEPS = [('one', ['python']), ('two', ['node'])]\n", encoding="utf-8")
             self.assertEqual(extract_run_steps(path), {"one", "two"})
 
 

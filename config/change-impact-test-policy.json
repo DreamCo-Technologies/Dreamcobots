@@ -1037,6 +1037,116 @@
         "tests/test_120_target_training_recipes.py"
       ],
       "reason": "Native scratch execution must accept only the validated full-weight 45M recipe contract and division-owned tokenizer without shared trainable weights."
+    },
+    {
+      "sources": [
+        "buddy/games/__init__.py",
+        "buddy/games/contracts.py",
+        "buddy/games/fortnite.py"
+      ],
+      "tests": [
+        "tests/test_buddy_game_adapters.py"
+      ],
+      "reason": "Buddy provider-neutral game companion contracts, explicit adapter registration, and Fortnite aggregate-metrics validation."
+    },
+    {
+      "sources": [
+        ".github/workflows/repository-test-matrix.yml"
+      ],
+      "tests": [
+        "tests/test_repository_test_matrix_rls.py"
+      ],
+      "reason": "RLS workflow role bootstrap"
+    },
+    {
+      "sources": [
+        "reverse_engineer/parsers/api.py"
+      ],
+      "tests": [
+        "tests/test_reverse_engineer.py"
+      ],
+      "reason": "OpenAPI/HAR parser type contracts"
+    },
+    {
+      "sources": [
+        "reverse_engineer/policy_gate.py"
+      ],
+      "tests": [
+        "tests/test_reverse_engineer.py"
+      ],
+      "reason": "Credential redaction and syntax-preserving scrub"
+    },
+    {
+      "sources": [
+        "scripts/build_markdown_knowledge_base.py"
+      ],
+      "tests": [
+        "tests/test_markdown_knowledge_base.py"
+      ],
+      "reason": "New Markdown catalog metadata"
+    },
+    {
+      "sources": [
+        "tools/refresh_markdown_requirements_audit.py"
+      ],
+      "tests": [
+        "tests/test_markdown_requirements_audit_refresh.py"
+      ],
+      "reason": "Markdown audit archive and restoration"
+    },
+    {
+      "sources": [
+        "tools/build_engineering_scan_catalog.py"
+      ],
+      "tests": [
+        "tests/test_engineering_scan_catalog.py"
+      ],
+      "reason": "Public scan catalog output"
+    },
+    {
+      "sources": [
+        ".github/workflows/dreamco-safe-formatter.yml"
+      ],
+      "tests": [
+        "tests/test_dreamco_safe_formatter_workflow.py"
+      ],
+      "reason": "Exact-head formatter verification"
+    },
+    {
+      "sources": [
+        "tools/buddy_pr_triage.py"
+      ],
+      "tests": [
+        "tests/test_buddy_pr_triage.py"
+      ],
+      "reason": "Rate-limit and inspection accounting"
+    },
+    {
+      "sources": [
+        "tools/run_system_speed_accuracy_benchmarks.py"
+      ],
+      "tests": [
+        "tests/test_system_speed_accuracy_benchmarks.py"
+      ],
+      "reason": "Benchmark diagnostic redaction and semantics"
+    },
+    {
+      "sources": [
+        "website/data/buddy-ui-interface-manifest.json"
+      ],
+      "tests": [
+        "tests/test_buddy_ui_branding.py"
+      ],
+      "reason": "Buddy interface branding"
+    },
+    {
+      "sources": [
+        "migrations/20261222_buddy_profiles_alert_rules.sql"
+      ],
+      "tests": [
+        "tests/test_buddy_platform_schema_migration.py"
+      ],
+      "reason": "Migration runner discovery and idempotence"
     }
   ],
   "evidence_rules": {

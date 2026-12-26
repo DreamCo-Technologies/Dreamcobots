@@ -1,5 +1,5 @@
-#!/usr/bin/env python3
 """Read-only exact-head triage for open Dreamcobots pull requests."""
+
 from __future__ import annotations
 
 import argparse
@@ -8,12 +8,12 @@ import os
 import re
 import sys
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
-from typing import Any
 
 API_ROOT = "https://api.github.com"
 MAX_LIMIT = 100
@@ -22,13 +22,17 @@ PENDING = {"queued", "in_progress", "pending", "requested", "waiting"}
 SKIPPED = {"skipped", "cancelled", "neutral"}
 SECRET_PATTERNS = (
     re.compile(r"(?i)\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})\b"),
-    re.compile(r"(?i)\b(?:api[_-]?key|access[_-]?token|secret|password)\s*[:=]\s*[^\s,;]+"),
+    re.compile(
+        r"(?i)\b(?:api[_-]?key|access[_-]?token|secret|password)\s*[:=]\s*[^\s,;]+"
+    ),
     re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE),
 )
 
 
 class GitHubApiError(RuntimeError):
-    pass
+    def __init__(self, message: str, *, rate_limited: bool = False) -> None:
+        super().__init__(message)
+        self.rate_limited = rate_limited
 
 
 def redact_label(value: Any, limit: int = 180) -> str:
@@ -36,6 +40,20 @@ def redact_label(value: Any, limit: int = 180) -> str:
     for pattern in SECRET_PATTERNS:
         text = pattern.sub("[REDACTED]", text)
     return text[:limit]
+
+
+def is_rate_limited_http_error(status: int, headers: Any, detail: str) -> bool:
+    normalized = {str(key).lower(): str(value) for key, value in (headers or {}).items()}
+    message = detail.lower()
+    return status == 429 or (
+        status == 403
+        and (
+            "rate limit exceeded" in message
+            or "secondary rate limit" in message
+            or "abuse detection mechanism" in message
+            or normalized.get("x-ratelimit-remaining") == "0"
+        )
+    )
 
 
 def api_get(repo: str, path: str, token: str) -> dict[str, Any] | list[Any]:
@@ -56,16 +74,25 @@ def api_get(repo: str, path: str, token: str) -> dict[str, Any] | list[Any]:
             value = json.loads(response.read().decode("utf-8"))
     except HTTPError as exc:
         detail = redact_label(exc.read().decode("utf-8", "replace"), 400)
-        raise GitHubApiError(f"GitHub API {exc.code}: {detail}") from exc
+        rate_limited = is_rate_limited_http_error(exc.code, exc.headers, detail)
+        raise GitHubApiError(
+            f"GitHub API {exc.code}: {detail}",
+            rate_limited=rate_limited,
+        ) from exc
     except (URLError, TimeoutError, json.JSONDecodeError) as exc:
-        raise GitHubApiError(f"GitHub API request failed: {type(exc).__name__}") from exc
+        raise GitHubApiError(
+            f"GitHub API request failed: {type(exc).__name__}"
+        ) from exc
     if not isinstance(value, (dict, list)):
         raise GitHubApiError("Unexpected GitHub API JSON value")
     return value
 
 
-def summarize_check_runs(check_runs: Any, reported_total: int | None = None,
-                         commit_status: dict[str, Any] | None = None) -> dict[str, Any]:
+def summarize_check_runs(
+    check_runs: Any,
+    reported_total: int | None = None,
+    commit_status: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     rows = check_runs if isinstance(check_runs, list) else []
     failed, pending, skipped, successful = [], [], [], []
     for item in rows:
@@ -86,8 +113,14 @@ def summarize_check_runs(check_runs: Any, reported_total: int | None = None,
             successful.append(entry)
         else:
             skipped.append(entry)
-    total = reported_total if isinstance(reported_total, int) and reported_total >= 0 else len(rows)
-    statuses = commit_status.get("statuses", []) if isinstance(commit_status, dict) else []
+    total = (
+        reported_total
+        if isinstance(reported_total, int) and reported_total >= 0
+        else len(rows)
+    )
+    statuses = (
+        commit_status.get("statuses", []) if isinstance(commit_status, dict) else []
+    )
     if not isinstance(statuses, list):
         statuses = []
     legacy_failed, legacy_pending, legacy_successful = [], [], []
@@ -95,40 +128,76 @@ def summarize_check_runs(check_runs: Any, reported_total: int | None = None,
         if not isinstance(item, dict):
             continue
         state = str(item.get("state") or "unknown").lower()
-        entry = {"name": redact_label(item.get("context") or "unnamed-status"),
-                 "status": "completed" if state in {"success", "failure", "error"} else state,
-                 "conclusion": state}
+        entry = {
+            "name": redact_label(item.get("context") or "unnamed-status"),
+            "status": (
+                "completed" if state in {"success", "failure", "error"} else state
+            ),
+            "conclusion": state,
+        }
         if state in {"failure", "error"}:
             legacy_failed.append(entry)
         elif state == "pending":
             legacy_pending.append(entry)
         elif state == "success":
             legacy_successful.append(entry)
-    legacy_total = commit_status.get("total_count") if isinstance(commit_status, dict) else None
-    legacy_total = legacy_total if isinstance(legacy_total, int) and legacy_total >= 0 else len(statuses)
-    legacy_state = str(commit_status.get("state") or "").lower() if isinstance(commit_status, dict) else ""
+    legacy_total = (
+        commit_status.get("total_count") if isinstance(commit_status, dict) else None
+    )
+    legacy_total = (
+        legacy_total
+        if isinstance(legacy_total, int) and legacy_total >= 0
+        else len(statuses)
+    )
+    legacy_state = (
+        str(commit_status.get("state") or "").lower()
+        if isinstance(commit_status, dict)
+        else ""
+    )
     if legacy_state in {"failure", "error"} and not legacy_failed:
-        legacy_failed.append({"name": "combined-commit-status", "status": "completed", "conclusion": legacy_state})
+        legacy_failed.append(
+            {
+                "name": "combined-commit-status",
+                "status": "completed",
+                "conclusion": legacy_state,
+            }
+        )
     if legacy_state == "pending" and statuses and not legacy_pending:
-        legacy_pending.append({"name": "combined-commit-status", "status": "pending", "conclusion": "pending"})
+        legacy_pending.append(
+            {
+                "name": "combined-commit-status",
+                "status": "pending",
+                "conclusion": "pending",
+            }
+        )
     return {
-        "total": max(total, legacy_total), "returned": len(rows),
+        "total": max(total, legacy_total),
+        "returned": len(rows),
         "truncated": total > len(rows) or legacy_total > len(statuses),
-        "successful_count": len(successful) + len(legacy_successful), "failed_count": len(failed) + len(legacy_failed),
+        "successful_count": len(successful) + len(legacy_successful),
+        "failed_count": len(failed) + len(legacy_failed),
         "pending_count": len(pending) + len(legacy_pending),
         "skipped_or_neutral_count": len(skipped),
-        "failed": failed + legacy_failed, "pending": pending + legacy_pending,
-        "skipped_or_neutral": skipped, "legacy_status_state": legacy_state,
+        "failed": failed + legacy_failed,
+        "pending": pending + legacy_pending,
+        "skipped_or_neutral": skipped,
+        "legacy_status_state": legacy_state,
         "legacy_status_total": legacy_total,
     }
 
 
-def classify_pull_request(pr: dict[str, Any], checks: dict[str, Any],
-                          comparison: dict[str, Any] | None, main_branch: str = "main",
-                          inspection_error: str | None = None) -> str:
+def classify_pull_request(
+    pr: dict[str, Any],
+    checks: dict[str, Any],
+    comparison: dict[str, Any] | None,
+    main_branch: str = "main",
+    inspection_error: str | None = None,
+) -> str:
     if inspection_error or comparison is None or checks.get("truncated"):
         return "INSPECTION_INCOMPLETE"
-    if not isinstance(comparison.get("behind_by"), int) or not isinstance(comparison.get("ahead_by"), int):
+    if not isinstance(comparison.get("behind_by"), int) or not isinstance(
+        comparison.get("ahead_by"), int
+    ):
         return "INSPECTION_INCOMPLETE"
     base = pr.get("base") if isinstance(pr.get("base"), dict) else {}
     if base.get("ref") != main_branch:
@@ -150,53 +219,115 @@ def classify_pull_request(pr: dict[str, Any], checks: dict[str, Any],
     return "CHECKS_COMPLETE_REVIEW_REQUIRED"
 
 
-def inspect_pull_request(pr: dict[str, Any], repo: str, token: str,
-                         main_sha: str, main_branch: str = "main") -> dict[str, Any]:
+def inspect_pull_request(
+    pr: dict[str, Any], repo: str, token: str, main_sha: str, main_branch: str = "main"
+) -> dict[str, Any]:
     head = pr.get("head") if isinstance(pr.get("head"), dict) else {}
     base = pr.get("base") if isinstance(pr.get("base"), dict) else {}
     sha = head.get("sha")
     record = {
-        "number": pr.get("number"), "title": redact_label(pr.get("title")),
-        "url": pr.get("html_url"), "head_ref": redact_label(head.get("ref"), 120),
-        "head_sha": sha, "base_ref": base.get("ref"), "base_sha": base.get("sha"),
-        "main_sha": main_sha, "mergeable_state": pr.get("mergeable_state"),
+        "inspection_attempted": True,
+        "number": pr.get("number"),
+        "title": redact_label(pr.get("title")),
+        "url": pr.get("html_url"),
+        "head_ref": redact_label(head.get("ref"), 120),
+        "head_sha": sha,
+        "base_ref": base.get("ref"),
+        "base_sha": base.get("sha"),
+        "main_sha": main_sha,
+        "mergeable_state": pr.get("mergeable_state"),
         "updated_at": pr.get("updated_at"),
     }
     if not isinstance(sha, str) or not re.fullmatch(r"[a-f0-9]{40}", sha):
-        record.update(status="INSPECTION_INCOMPLETE", inspection_error="invalid_head_sha")
+        record.update(
+            status="INSPECTION_INCOMPLETE", inspection_error="invalid_head_sha"
+        )
         return record
     try:
         check_data = api_get(repo, f"/commits/{sha}/check-runs?per_page=100", token)
         status_data = api_get(repo, f"/commits/{sha}/status?per_page=100", token)
-        compare = api_get(repo, f"/compare/{quote(main_branch, safe='')}...{sha}", token)
+        compare = api_get(
+            repo, f"/compare/{quote(main_branch, safe='')}...{sha}", token
+        )
         rows = check_data.get("check_runs", []) if isinstance(check_data, dict) else []
-        reported = check_data.get("total_count") if isinstance(check_data, dict) else None
-        summary = summarize_check_runs(rows, reported, status_data if isinstance(status_data, dict) else None)
-        comparison = {
-            "status": compare.get("status"), "ahead_by": compare.get("ahead_by"),
-            "behind_by": compare.get("behind_by"), "total_commits": compare.get("total_commits"),
-        } if isinstance(compare, dict) else None
+        reported = (
+            check_data.get("total_count") if isinstance(check_data, dict) else None
+        )
+        summary = summarize_check_runs(
+            rows, reported, status_data if isinstance(status_data, dict) else None
+        )
+        comparison = (
+            {
+                "status": compare.get("status"),
+                "ahead_by": compare.get("ahead_by"),
+                "behind_by": compare.get("behind_by"),
+                "total_commits": compare.get("total_commits"),
+            }
+            if isinstance(compare, dict)
+            else None
+        )
         record.update(
             status=classify_pull_request(pr, summary, comparison, main_branch),
-            check_summary=summary, comparison=comparison,
+            check_summary=summary,
+            comparison=comparison,
         )
     except GitHubApiError as exc:
-        record.update(status="INSPECTION_INCOMPLETE", inspection_error=redact_label(exc, 400))
+        record.update(
+            status="INSPECTION_INCOMPLETE",
+            inspection_error=redact_label(exc, 400),
+            rate_limited=exc.rate_limited,
+        )
     return record
 
 
-def build_report(prs: list[dict[str, Any]], records: list[dict[str, Any]], *,
-                 repository: str, main_sha: str, main_branch: str = "main",
-                 generated_at: str | None = None) -> dict[str, Any]:
+def uninspected_record(
+    pr: dict[str, Any], main_sha: str, reason: str
+) -> dict[str, Any]:
+    head = pr.get("head") if isinstance(pr.get("head"), dict) else {}
+    base = pr.get("base") if isinstance(pr.get("base"), dict) else {}
+    return {
+        "number": pr.get("number"),
+        "title": redact_label(pr.get("title")),
+        "url": pr.get("html_url"),
+        "head_ref": redact_label(head.get("ref"), 120),
+        "head_sha": head.get("sha"),
+        "base_ref": base.get("ref"),
+        "base_sha": base.get("sha"),
+        "main_sha": main_sha,
+        "status": "INSPECTION_INCOMPLETE",
+        "inspection_error": reason,
+        "inspection_attempted": False,
+        "rate_limited": True,
+    }
+
+
+def build_report(
+    prs: list[dict[str, Any]],
+    records: list[dict[str, Any]],
+    *,
+    repository: str,
+    main_sha: str,
+    main_branch: str = "main",
+    generated_at: str | None = None,
+) -> dict[str, Any]:
     counts = Counter(row.get("status", "INSPECTION_INCOMPLETE") for row in records)
     return {
-        "schema": "dreamco.buddy.read_only_pr_triage.v1", "repository": repository,
-        "main_branch": main_branch, "main_sha": main_sha,
-        "generated_at": generated_at or datetime.now(timezone.utc).isoformat(),
-        "read_only": True, "pr_code_executed": False, "branches_written": False,
-        "comments_written": False, "merges_performed": False,
-        "pull_requests_considered": len(prs), "pull_requests_inspected": len(records),
-        "status_counts": dict(sorted(counts.items())), "pull_requests": records,
+        "schema": "dreamco.buddy.read_only_pr_triage.v1",
+        "repository": repository,
+        "main_branch": main_branch,
+        "main_sha": main_sha,
+        "generated_at": generated_at or datetime.now(UTC).isoformat(),
+        "read_only": True,
+        "pr_code_executed": False,
+        "branches_written": False,
+        "comments_written": False,
+        "merges_performed": False,
+        "pull_requests_considered": len(prs),
+        "pull_requests_inspected": sum(
+            row.get("inspection_attempted", True) is True for row in records
+        ),
+        "status_counts": dict(sorted(counts.items())),
+        "pull_requests": records,
         "truth_boundary": (
             "Metadata triage only: a failed check is not a diagnosed root cause; "
             "a complete check set is not merge approval; no PR code was executed."
@@ -206,11 +337,13 @@ def build_report(prs: list[dict[str, Any]], records: list[dict[str, Any]], *,
 
 def render_markdown(report: dict[str, Any]) -> str:
     lines = [
-        "# Buddy Read-Only Pull Request Triage", "",
+        "# Buddy Read-Only Pull Request Triage",
+        "",
         f"- Repository: {report['repository']}",
         f"- Main: {report['main_sha']}",
         f"- Generated: {report['generated_at']}",
-        f"- Inspected: {report['pull_requests_inspected']} / {report['pull_requests_considered']}", "",
+        f"- Inspected: {report['pull_requests_inspected']} / {report['pull_requests_considered']}",
+        "",
         "| PR | Status | Base | Behind main | Failed | Pending | Skipped/neutral |",
         "|---:|---|---|---:|---:|---:|---:|",
     ]
@@ -223,13 +356,18 @@ def render_markdown(report: dict[str, Any]) -> str:
             f"| {checks.get('failed_count', '—')} | {checks.get('pending_count', '—')} "
             f"| {checks.get('skipped_or_neutral_count', '—')} |"
         )
-    lines.extend([
-        "", "## Safety boundary", "",
-        "This report reads GitHub metadata only. It does not execute pull-request code,",
-        "modify branches, create comments, merge, or deploy. Failed checks require",
-        "workflow/job/log inspection before root cause is asserted. Pending, skipped,",
-        "cancelled, and incomplete checks are not passes.", "",
-    ])
+    lines.extend(
+        [
+            "",
+            "## Safety boundary",
+            "",
+            "This report reads GitHub metadata only. It does not execute pull-request code,",
+            "modify branches, create comments, merge, or deploy. Failed checks require",
+            "workflow/job/log inspection before root cause is asserted. Pending, skipped,",
+            "cancelled, and incomplete checks are not passes.",
+            "",
+        ]
+    )
     return "\n".join(lines)
 
 
@@ -261,31 +399,71 @@ def main() -> int:
     args = parser.parse_args()
     if not 1 <= args.limit <= MAX_LIMIT:
         parser.error(f"--limit must be between 1 and {MAX_LIMIT}")
-    repo, token = os.environ.get("GITHUB_REPOSITORY", ""), os.environ.get("GH_TOKEN", "")
+    repo, token = (
+        os.environ.get("GITHUB_REPOSITORY", ""),
+        os.environ.get("GH_TOKEN", ""),
+    )
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
         parser.error("GITHUB_REPOSITORY must be an owner/name slug")
     if not token:
         parser.error("GH_TOKEN is required")
     try:
-        main_data = api_get(repo, f"/branches/{quote(args.main_branch, safe='')}", token)
-        main_sha = main_data.get("commit", {}).get("sha") if isinstance(main_data, dict) else None
+        main_data = api_get(
+            repo, f"/branches/{quote(args.main_branch, safe='')}", token
+        )
+        main_sha = (
+            main_data.get("commit", {}).get("sha")
+            if isinstance(main_data, dict)
+            else None
+        )
         if not isinstance(main_sha, str) or not re.fullmatch(r"[a-f0-9]{40}", main_sha):
-            raise GitHubApiError("default branch response did not include a full commit SHA")
-        prs = api_get(repo, "/pulls?state=open&per_page=100&sort=updated&direction=desc", token)
+            raise GitHubApiError(
+                "default branch response did not include a full commit SHA"
+            )
+        prs = api_get(
+            repo, "/pulls?state=open&per_page=100&sort=updated&direction=desc", token
+        )
         if not isinstance(prs, list):
             raise GitHubApiError("open pull request response was not a list")
-        selected = [row for row in prs if isinstance(row, dict)][:args.limit]
-        records = [inspect_pull_request(row, repo, token, main_sha, args.main_branch) for row in selected]
-        report = build_report(selected, records, repository=repo, main_sha=main_sha, main_branch=args.main_branch)
+        selected = [row for row in prs if isinstance(row, dict)][: args.limit]
+        records = []
+        for index, row in enumerate(selected):
+            record = inspect_pull_request(row, repo, token, main_sha, args.main_branch)
+            records.append(record)
+            if record.get("rate_limited"):
+                records.extend(
+                    uninspected_record(
+                        remaining, main_sha, "rate_limit_budget_exhausted"
+                    )
+                    for remaining in selected[index + 1 :]
+                )
+                break
+        report = build_report(
+            selected,
+            records,
+            repository=repo,
+            main_sha=main_sha,
+            main_branch=args.main_branch,
+        )
         json_path, md_path = write_report(report, args.output_dir)
     except (GitHubApiError, OSError, ValueError) as exc:
-        print(f"Buddy PR triage failed closed: {redact_label(exc, 500)}", file=sys.stderr)
+        print(
+            f"Buddy PR triage failed closed: {redact_label(exc, 500)}", file=sys.stderr
+        )
         return 2
-    print(json.dumps({
-        "inspected": report["pull_requests_inspected"], "status_counts": report["status_counts"],
-        "json_report": str(json_path), "markdown_report": str(md_path),
-        "read_only": True, "pr_code_executed": False,
-    }, sort_keys=True))
+    print(
+        json.dumps(
+            {
+                "inspected": report["pull_requests_inspected"],
+                "status_counts": report["status_counts"],
+                "json_report": str(json_path),
+                "markdown_report": str(md_path),
+                "read_only": True,
+                "pr_code_executed": False,
+            },
+            sort_keys=True,
+        )
+    )
     return 0
 
 

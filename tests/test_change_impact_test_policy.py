@@ -15,12 +15,12 @@ class ChangeImpactTestPolicyTests(unittest.TestCase):
 
     def test_executable_extensions_cover_repo_languages(self):
         extensions = set(self.policy["executable_extensions"])
-        for ext in {".py", ".ts", ".tsx", ".js", ".mjs", ".cjs"}:
+        for ext in (".py", ".ts", ".tsx", ".js", ".mjs", ".cjs"):
             self.assertIn(ext, extensions)
 
     def test_high_risk_paths_cover_money_auth_security_and_data(self):
         words = set(self.policy["high_risk_path_keywords"])
-        for word in {"stripe", "payment", "billing", "auth", "security", "secret", "privacy", "webhook", "migration", "database", "deploy", "permission", "tenant", "delete"}:
+        for word in ("stripe", "payment", "billing", "auth", "security", "secret", "privacy", "webhook", "migration", "database", "deploy", "permission", "tenant", "delete"):
             self.assertIn(word, words)
         aliases = self.policy["high_risk_test_aliases"]
         self.assertIn("stripe", aliases)
@@ -63,6 +63,7 @@ class ChangeImpactTestPolicyTests(unittest.TestCase):
         self.assertIn("tests/command-center-page.test.mjs", by_source["website/buddy-command-center.js"])
         for source in ("website/nav.js", "website/desk-chrome.js"):
             self.assertIn("tests/shared-repository-controls.test.mjs", by_source[source])
+        self.assertIn("tests/test_buddy_ui_branding.py", by_source["website/data/buddy-ui-interface-manifest.json"])
 
     def test_colocated_learning_tests_are_explicitly_recognized(self):
         expected = {
