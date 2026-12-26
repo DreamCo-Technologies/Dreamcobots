@@ -55,3 +55,18 @@
 
 
 | Complaint-intake test runner mismatch | #20142 run `51411486299`, job `158856525823` | #20125 `b5530647574e6f34225b5a09fe5afffc4ff3fc74`; #20142 `66d18d8e030db031e254ea0c9da63679292cbe02`; propagated to affected PR branches | Converted pytest-style functions to unittest; no dependency added; exact-head complaint API checks pending. |
+
+
+## 2026-12-26 PR #20142 regressions
+
+| Failure | First observed | Repair | Regression status |
+|---|---|---|---|
+| setup-python rejected `cache: false` | Run `51411486029` | #20142 `117b461b767c20cb45d148b44a677bd8fc430d28` | Pending exact-head Gmail checks. |
+| Reverse-engineering parser invalid-type lint | Run `51411486164` | #20142 `05f0370cd874fb935d43dc8675ffbe3d2d555387` + tests `5af25558cf1716cde480e188cfb7ffa76bab64fe` | Pending exact-head Ruff and parser tests. |
+| Safe Formatter shebang/import ordering | Run `51411486141` | #20142 `62d7efae7e893a66c62ca0523d010a2d0b27d37b`, `02eab8b41cc46833ff87d6331431561765048a0e`, `85340f2a12b4d2bf1c388bdac49b13bec09d9dc3` | Pending exact-head formatter. |
+| Conversation SSE test asserted obsolete error message | Runs `51411486180`, `51411486322` | #20142 `b421480525c1c900bc6c84b5f504f7b633e7345e` | Pending exact-head test matrix. |
+| Complaint workflow test prohibited read-only issue permission | Run `51411486299` | #20142 test repair committed before head `9de8bb07197ddc18c562174982c40ad1ffb693e3` | Pending exact-head complaint tests. |
+| Reverse-engineering pytest syntax error | Run `51411486529` | #20142 `25539ba3c30f2b49ab4032af5c055482569ad699` | Pending exact-head PR Quality Gate. |
+| Markdown audit history loss on deleted path | Run `51411486504` | #20142 `7f203a61e6d883572c0d7bec54fd992e2adb2be0` + `17de1190e176cc7b5fd27989aa27c6b3a83f7399` | Pending exact-head generated-artifact checks. |
+| Local model lab/router mismatch | Runs `51411486101`, `51411486056` | #20142 `9de8bb07197ddc18c562174982c40ad1ffb693e3` | Pending exact-head generator/runtime checks. |
+| Current-tree secret findings | Run `51411486350` | #20142 exact digest allowlists and synthetic fixture rewrites | Manual review + current-tree/full-history rescans pending; not closed. |
