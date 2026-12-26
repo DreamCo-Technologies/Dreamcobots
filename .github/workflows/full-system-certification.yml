@@ -259,6 +259,11 @@ jobs:
       - name: Supply-chain vulnerability gate
         run: npm audit --audit-level=high
 
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.24.3"
+          cache: false
+
       - name: Install pinned Syft and Grype scanners
         if: always()
         run: |
