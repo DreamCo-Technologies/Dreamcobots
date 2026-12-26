@@ -11,7 +11,6 @@ OUT = ROOT / "config" / "generated" / "system-speed-accuracy-benchmarks.json"
 REPORT = ROOT / "reports" / "SYSTEM_SPEED_ACCURACY_BENCHMARKS.md"
 
 
-
 def summarize_failures(stdout: str, stderr: str, *, limit: int = 40) -> list[str]:
     """Return bounded test identifiers only; never copy arbitrary failure output into artifacts."""
     import re
@@ -37,14 +36,15 @@ def summarize_failures(stdout: str, stderr: str, *, limit: int = 40) -> list[str
                     r"(?i)\b(?:api[_-]?key|password|token|secret)\s*[:=]\s*[^,\s]+",
                 )
                 for credential_pattern in credential_patterns:
-                    identifier = re.sub(credential_pattern, "[REDACTED_CREDENTIAL]", identifier)
+                    identifier = re.sub(
+                        credential_pattern, "[REDACTED_CREDENTIAL]", identifier
+                    )
                 if identifier and identifier not in found:
                     found.append(identifier[:240])
                 break
         if len(found) >= limit:
             break
     return found
-
 
 
 def summarize_failure_diagnostics(
@@ -54,10 +54,21 @@ def summarize_failure_diagnostics(
     import re
 
     patterns = (
-        ("failureType", re.compile(r"^\\s*failureType:\\s*([A-Za-z0-9_]+)", re.IGNORECASE)),
+        (
+            "failureType",
+            re.compile(r"^\\s*failureType:\\s*([A-Za-z0-9_]+)", re.IGNORECASE),
+        ),
         ("code", re.compile(r"^\\s*code:\\s*([A-Za-z0-9_]+)", re.IGNORECASE)),
-        ("location", re.compile(r"^\\s*location:\\s*([A-Za-z0-9_./:-]+)", re.IGNORECASE)),
-        ("exception", re.compile(r"^\\s*(AssertionError|TypeError|SyntaxError|ReferenceError|RangeError)\\b")),
+        (
+            "location",
+            re.compile(r"^\\s*location:\\s*([A-Za-z0-9_./:-]+)", re.IGNORECASE),
+        ),
+        (
+            "exception",
+            re.compile(
+                r"^\\s*(AssertionError|TypeError|SyntaxError|ReferenceError|RangeError)\\b"
+            ),
+        ),
     )
     credential_patterns = (
         r"\\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9_-]{8,}\\b",
@@ -101,6 +112,7 @@ def summarize_failure_diagnostics(
             break
     return found
 
+
 def artifact_diagnostics(result: dict) -> dict:
     """Persist only allowlisted, redacted failure identifiers—not command output."""
     return {
@@ -112,7 +124,14 @@ def artifact_diagnostics(result: dict) -> dict:
 def run(command: list[str], timeout: int) -> dict:
     started = time.perf_counter()
     try:
-        proc = subprocess.run(command, check=False, cwd=ROOT, capture_output=True, text=True, timeout=timeout)
+        proc = subprocess.run(
+            command,
+            check=False,
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
         elapsed = time.perf_counter() - started
         return {
             "command": command,
@@ -121,7 +140,9 @@ def run(command: list[str], timeout: int) -> dict:
             "stdout_tail": proc.stdout[-3000:],
             "stderr_tail": proc.stderr[-3000:],
             "failure_summary": summarize_failures(proc.stdout, proc.stderr),
-            "failure_diagnostics": summarize_failure_diagnostics(proc.stdout, proc.stderr),
+            "failure_diagnostics": summarize_failure_diagnostics(
+                proc.stdout, proc.stderr
+            ),
             "timed_out": False,
         }
     except subprocess.TimeoutExpired as exc:
@@ -130,8 +151,12 @@ def run(command: list[str], timeout: int) -> dict:
             "command": command,
             "exit_code": None,
             "duration_seconds": round(elapsed, 3),
-            "stdout_tail": (exc.stdout or "")[-3000:] if isinstance(exc.stdout, str) else "",
-            "stderr_tail": (exc.stderr or "")[-3000:] if isinstance(exc.stderr, str) else "",
+            "stdout_tail": (
+                (exc.stdout or "")[-3000:] if isinstance(exc.stdout, str) else ""
+            ),
+            "stderr_tail": (
+                (exc.stderr or "")[-3000:] if isinstance(exc.stderr, str) else ""
+            ),
             "failure_summary": summarize_failures(
                 exc.stdout if isinstance(exc.stdout, str) else "",
                 exc.stderr if isinstance(exc.stderr, str) else "",
@@ -153,7 +178,11 @@ def main() -> int:
     for bench in cfg["speed_benchmarks"]:
         budget = int(bench["hard_budget_seconds"])
         result = run(list(bench["command"]), budget + 30)
-        passed = result["exit_code"] == 0 and not result["timed_out"] and result["duration_seconds"] <= budget
+        passed = (
+            result["exit_code"] == 0
+            and not result["timed_out"]
+            and result["duration_seconds"] <= budget
+        )
         row = {
             "id": bench["id"],
             "budget_seconds": budget,
@@ -216,14 +245,39 @@ def main() -> int:
         "| --- | ---: | ---: | --- |",
     ]
     for row in speed_rows:
-        lines.append(f"| {row['id']} | {row['duration_seconds']} | {row['budget_seconds']} | {'PASS' if row['passed'] else 'FAIL'} |")
-    lines += ["", "## Correctness gates", "", "| Gate | Metric | Minimum | Result | Duration (s) |", "| --- | --- | ---: | --- | ---: |"]
+        lines.append(
+            f"| {row['id']} | {row['duration_seconds']} | {row['budget_seconds']} | {'PASS' if row['passed'] else 'FAIL'} |"
+        )
+    lines += [
+        "",
+        "## Correctness gates",
+        "",
+        "| Gate | Metric | Minimum | Result | Duration (s) |",
+        "| --- | --- | ---: | --- | ---: |",
+    ]
     for row in accuracy_rows:
-        lines.append(f"| {row['id']} | {row['metric']} | {row['minimum']:.3f} | {'PASS' if row['passed'] else 'FAIL'} | {row['duration_seconds']} |")
-    lines += ["", "**Interpretation:** These are deterministic repository-command pass/fail gates, not model accuracy measurements.", "", f"**Boundary:** {cfg['truth_rule']}"]
+        lines.append(
+            f"| {row['id']} | {row['metric']} | {row['minimum']:.3f} | {'PASS' if row['passed'] else 'FAIL'} | {row['duration_seconds']} |"
+        )
+    lines += [
+        "",
+        "**Interpretation:** These are deterministic repository-command pass/fail gates, not model accuracy measurements.",
+        "",
+        f"**Boundary:** {cfg['truth_rule']}",
+    ]
     REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    print(json.dumps({"ok": not blockers, "speed": f"{payload['speed_passed']}/{payload['speed_total']}", "accuracy": f"{payload['accuracy_passed']}/{payload['accuracy_total']}", "blockers": blockers}, indent=2))
+    print(
+        json.dumps(
+            {
+                "ok": not blockers,
+                "speed": f"{payload['speed_passed']}/{payload['speed_total']}",
+                "accuracy": f"{payload['accuracy_passed']}/{payload['accuracy_total']}",
+                "blockers": blockers,
+            },
+            indent=2,
+        )
+    )
     return 0 if not blockers else 1
 
 
