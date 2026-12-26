@@ -3,7 +3,12 @@ from __future__ import annotations
 import hashlib
 import unittest
 
-from tools.refresh_markdown_requirements_audit import CHECKS, inventory_fingerprint, reconcile
+from tools.refresh_markdown_requirements_audit import (
+    CHECKS,
+    inventory_fingerprint,
+    is_regular_markdown_blob,
+    reconcile,
+)
 
 
 def manifest(items):
@@ -29,6 +34,13 @@ def item(path, sha, state="not_started", evidence=None):
 
 
 class MarkdownRequirementsAuditRefreshTests(unittest.TestCase):
+    def test_inventory_accepts_only_regular_markdown_blobs(self):
+        self.assertTrue(is_regular_markdown_blob(b"100644", b"blob", "docs/guide.md"))
+        self.assertTrue(is_regular_markdown_blob(b"100755", b"blob", "scripts/guide.mdx"))
+        self.assertFalse(is_regular_markdown_blob(b"120000", b"blob", "docs/linked.md"))
+        self.assertFalse(is_regular_markdown_blob(b"160000", b"commit", "docs/submodule.md"))
+        self.assertFalse(is_regular_markdown_blob(b"100644", b"blob", "docs/guide.txt"))
+
     def test_inventory_fingerprint_uses_null_and_newline_delimiters(self):
         actual = {
             "docs/b.md": {"blob_sha": "b" * 40, "size_bytes": 20},
