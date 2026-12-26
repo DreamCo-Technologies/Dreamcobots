@@ -71,3 +71,6 @@ No exact-head check set is green yet. Historical `action_required` conclusions o
 
 
 | `51995883364` | 65-Division Recipe Contract | #20134, prior head `b6bd4256c2387afc410fc8f152fef0c80ffe3e2b` | Generator still enforced 45,038,208 although the approved 65-MasterBot policy declared 54,342,144; test referenced a nonexistent policy path. | Generator and test corrected; canonical policy is now used. Latest repair head `ceaa04001a724f37cc708aa877fd8470e57519b4`; exact-head architecture/recipe checks pending. |
+
+
+| `51409637709` | Repository Test Matrix / RLS | PR #20146, pre-repair head `28fd6cd21848efd2ec905f75644058fb4d184dd8` | Both `conversation-owner-isolation` and `governed-local-tests` failed while provisioning the non-superuser role because the DO block closed with the wrong dollar delimiter. | Corrected both blocks in PR #20146 commit `1358c8fc19c9d16456d716236526c74aacf8c14d`; exact-head RLS checks pending. |
