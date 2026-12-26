@@ -74,3 +74,6 @@ No exact-head check set is green yet. Historical `action_required` conclusions o
 
 
 | `51409637709` | Repository Test Matrix / RLS | PR #20146, pre-repair head `28fd6cd21848efd2ec905f75644058fb4d184dd8` | Both `conversation-owner-isolation` and `governed-local-tests` failed while provisioning the non-superuser role because the DO block closed with the wrong dollar delimiter. | Corrected both blocks in PR #20146 commit `1358c8fc19c9d16456d716236526c74aacf8c14d`; exact-head RLS checks pending. |
+
+
+| `51411486322` | Repository Test Matrix | #20142, head `c68316017cd1374a18691ec8f7c6d9387755c9a7` | `tests/conversation-owner-isolation.test.mjs:205-214` expected obsolete provider-initialization text instead of implemented `local_model_stream_failed`. | Stronger adapter-level timeout and abort assertions from #20125 propagated to #20132/#20137/#20138/#20139/#20142/#20143/#20145/#20146; exact-head reruns pending. |
