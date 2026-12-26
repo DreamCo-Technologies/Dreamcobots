@@ -171,3 +171,15 @@ Latest observed #20142 head `9de8bb07197ddc18c562174982c40ad1ffb693e3`: 44 check
 - **Frontier Trust:** PR #15 head `26075980e6935cad987413dbe79dde266062d6d9` has completed workflow runs with `action_required` and no jobs created; PR #14 and #13 show the same approval-required workflow state. PR #12 and #10 have some successful checks, but their required suites are also action-required. This is an execution/approval gate, not a code test pass.
 - **Swift Platform:** PR #25 head `5ca87c5e8710894a5cd0cea1cfd3b2b3d0978d26` now has 2 successful checks and 1 queued; the full Swift build/inspection suite is not yet fully green.
 - **Security and training truth:** secret findings remain manual-review-required; no model training or weights are claimed; missing sandbox/runtime/production receipts remain blockers.
+
+ 
+## 2026-12-26 — migration PR CI root-cause repair batch
+
+- **PR #20142 previous head:** `974c114133befe799379dc1b4e5f98e1f076db10`.
+- **New consolidated head:** `fcf6b1e40df79d004972601e4aa36d1784c11a84`.
+- **Gitleaks regression:** previous test asserted exactly 2 allowlists although the reviewed config contains 14 narrow path-scoped exceptions. Replaced the count assertion with checks that the global redaction marker is exact and each additional rule is secret-targeted, exact and path-scoped. Source test blob `dba4a3a478ee56e5fa47d80ccb5a26d4ea5d94f6`.
+- **Dependency audit:** `npm audit --audit-level=high` identified vulnerable `es-toolkit@1.50.0` (GHSA-mc5p-3gj7). Updated only the lockfile package entry to patched `1.54.0`; lock blob `301aad9a4ea469ff5f97364b69aff249d0a01a07`.
+- **Reverse-engineering contracts:** copied the verified parser/router/redaction/test implementations from #20138 into #20142 and updated the PR Quality Gate to install `requirements-reverse-engineer.txt`. This resolves the observed wrong JSON artifact classification, missing YAML dependency, missed Bearer/GitHub redaction, and incorrect parser container-type assertions. Validation pending.
+- **Generated Markdown audit:** Documentation Catalog produced artifact `17934668289` for the exact prior #20142 head. It contains both generated audit JSON files with source tree SHA `2096f145025612425d4e7501d4f0439081f50acf`. The guarded review-branch refresh job in the workflow is enabled for this PR branch and will regenerate/commit the snapshots to the review branch; no manual/generated snapshot was fabricated.
+- **Remaining non-source failure:** PR audit comment synchronization could not read issue comments using the workflow token. The failure output suppressed the underlying HTTP detail; preserve fail-closed behavior and investigate token/API permissions or rate limiting rather than marking the audit passed.
+- **New exact-head check set:** 43 queued, 1 skipped and 1 external status failure at the initial post-repair snapshot. Required checks are not green.
