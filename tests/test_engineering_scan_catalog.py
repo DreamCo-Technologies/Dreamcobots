@@ -1,13 +1,16 @@
 from __future__ import annotations
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
 from tools.build_engineering_scan_catalog import (
     ROOT,
+    PUBLIC_OUTPUT_PATH,
     build_snapshot,
     extract_run_steps,
     safe_source,
+    write_outputs,
 )
 
 
@@ -23,6 +26,30 @@ class EngineeringScanCatalogTests(unittest.TestCase):
             self.assertTrue(entry["source_evidence"], entry["id"])
             for source in entry["source_evidence"]:
                 self.assertRegex(source["sha256"], r"^[0-9a-f]{64}$")
+
+    def test_write_outputs_publishes_the_machine_readable_public_catalog(self):
+        result = {
+            "generated_at": "2026-12-26T00:00:00+00:00",
+            "repository": "DreamCo-Technologies/Dreamcobots",
+            "commit_sha": "a" * 40,
+            "catalog_sha256": "b" * 64,
+            "scan_count": 0,
+            "wired_count": 0,
+            "daily_count": 0,
+            "scheduled_count": 0,
+            "external_dependency_count": 0,
+            "invalid_count": 0,
+            "status": "valid",
+            "errors": [],
+            "entries": [],
+            "truth_boundary": "Catalog presence is not proof of execution.",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_outputs(root, result)
+            public_path = root / PUBLIC_OUTPUT_PATH
+            self.assertTrue(public_path.is_file())
+            self.assertEqual(json.loads(public_path.read_text(encoding="utf-8")), result)
 
     def test_external_connectors_are_not_claimed_as_daily_github_scans(self):
         result = build_snapshot(ROOT, generated_at="2026-12-17T00:00:00+00:00")
