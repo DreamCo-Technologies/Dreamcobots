@@ -113,9 +113,9 @@ Historical Gmail productivity run `52062940915` / job `160979980334` executed 42
 The current #20780 patch now adds a valid From header to all synthetic thread messages and allows both explicit test personas. It also fixes the production NameError by using the declared `MAX_MESSAGES_PER_THREAD` constant. The Gmail workflow test itself now guards against invalid `setup-python cache: false` configuration and is included in both PR and push path filters. These are source-level candidate repairs only: the current #20780 head has no returned workflow run/status yet, so all fixes remain unverified until exact-head CI executes.
 
 
-## Root-cause batch 1 — 20 verified findings / blockers
+## Root-cause batch 1 — 20 evidence-backed findings / blockers
 
-The following are distinct causes or evidence blockers observed in historical exact-run logs. Some source-level candidate fixes have since been committed to their owning review branches; none is marked verified until fresh exact-head checks complete.
+The following are distinct causes or evidence blockers observed in historical exact-run logs. Some source-level candidate fixes have since been committed to their owning review branches; none is certified as fixed until fresh exact-head checks complete.
 
 | # | Root cause / blocker | Evidence | Owning PR / action |
 |---:|---|---|---|
