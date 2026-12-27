@@ -125,7 +125,8 @@ def test_redaction_and_report_truth_boundary():
     assert report["merges_performed"] is False
     assert "failed check is not a diagnosed root cause" in report["truth_boundary"]
     assert "FAILED_CHECKS" in markdown
-    assert "token=[REDACTED]" in redact_label("token=ghp_123456789012345678901234567890")
+    fake_token = "ghp_" + "123456789012345678901234567890"
+    assert "token=[REDACTED]" in redact_label(f"token={fake_token}")
 
 
 def test_reports_are_written_as_json_and_markdown(tmp_path):
