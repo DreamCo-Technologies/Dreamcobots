@@ -58,9 +58,7 @@ class CheckpointGateTests(unittest.TestCase):
         self.directory = self.root / "buddy-dreamcyber-54m"
         self.directory.mkdir()
         write_safetensors(self.directory / "model.safetensors")
-        (self.directory / "tokenizer.json").write_text(json.dumps({
-            "version": "1.0", "model": {"type": "WordLevel", "vocab": {"[UNK]": 0, "hello": 1}}
-        }))
+        write_tokenizer(self.directory / "tokenizer.json")
         checkpoint_hash = hashlib.sha256((self.directory / "model.safetensors").read_bytes()).hexdigest()
         tokenizer_hash = hashlib.sha256((self.directory / "tokenizer.json").read_bytes()).hexdigest()
         (self.directory / "evidence_stamp.json").write_text(json.dumps({
@@ -82,36 +80,8 @@ class CheckpointGateTests(unittest.TestCase):
         self.assertTrue(result["status"].startswith("STRUCTURALLY_VERIFIED"))
 
     def test_accepts_corpus_trained_native_byte_bpe_v3(self) -> None:
-        special = [
-            "<|pad|>", "<|bos|>", "<|eos|>", "<|unk|>", "<|system|>", "<|user|>",
-            "<|assistant|>", "<|tool_call|>", "<|division_id|>", "<|sandbox_stdout|>",
-            "<|teach_back|>", "<|rubric_pass|>",
-        ]
-        merges = []
-        learned = {}
-        left = bytes([0])
-        for index in range(244):
-            right = bytes([index + 1])
-            merged = left + right
-            token_hex = merged.hex()
-            merges.append({
-                "left_hex": left.hex(), "right_hex": right.hex(),
-                "token_hex": token_hex, "frequency": 2,
-            })
-            learned[token_hex] = 268 + index
-            left = merged
         tokenizer_path = self.directory / "tokenizer.json"
-        tokenizer_path.write_text(json.dumps({
-            "schema": "dreamco.local_byte_tokenizer.v3",
-            "vocab_size": 512,
-            "special_tokens": {token: index for index, token in enumerate(special)},
-            "byte_offset": 12,
-            "byte_fallback": True,
-            "algorithm": "deterministic_byte_level_bpe",
-            "merges": merges,
-            "learned_tokens": learned,
-            "tokenizer_learned_from_corpus": True,
-        }))
+        write_tokenizer(tokenizer_path)
         evidence_path = self.directory / "evidence_stamp.json"
         evidence = json.loads(evidence_path.read_text())
         evidence["tokenizer_sha256"] = hashlib.sha256(tokenizer_path.read_bytes()).hexdigest()
@@ -123,7 +93,7 @@ class CheckpointGateTests(unittest.TestCase):
         tokenizer_path = self.directory / "tokenizer.json"
         tokenizer_path.write_text(json.dumps({
             "schema": "dreamco.local_byte_tokenizer.v3",
-            "vocab_size": 512,
+            "vocab_size": 32000,
             "special_tokens": {f"<|token_{index}|>": index for index in range(12)},
             "byte_offset": 12,
             "byte_fallback": True,
@@ -135,7 +105,7 @@ class CheckpointGateTests(unittest.TestCase):
         evidence = json.loads(evidence_path.read_text())
         evidence["tokenizer_sha256"] = hashlib.sha256(tokenizer_path.read_bytes()).hexdigest()
         evidence_path.write_text(json.dumps(evidence))
-        with self.assertRaisesRegex(ValueError, "learned 512-token v3"):
+        with self.assertRaisesRegex(ValueError, "32,000-token train-split BPE"):
             validate_division(self.directory, "dreamcyber")
 
     def test_rejects_fewer_than_100_steps(self) -> None:
