@@ -1,6 +1,14 @@
-import unittest,sys,subprocess
+import subprocess
+import sys
+import unittest
 from pathlib import Path
-from tools.buddy_safe_repair import repair_plan,run_safe_repair,safe_observation_path,safe_output_path
+
+from tools.buddy_safe_repair import (
+    repair_plan,
+    run_safe_repair,
+    safe_observation_path,
+    safe_output_path,
+)
 class BuddySafeRepairTests(unittest.TestCase):
  def test_repair_module_imports_from_repository_root(self):
   root=Path(__file__).resolve().parents[1]
@@ -117,8 +125,8 @@ class BuddySafeRepairTests(unittest.TestCase):
 
 
  def test_safe_repair_blocks_symlinked_generated_outputs(self):
-  from unittest.mock import patch
   import tempfile
+  from unittest.mock import patch
   with tempfile.TemporaryDirectory() as directory:
    root=Path(directory)
    link=root/"website/data/generated-link"
