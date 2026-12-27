@@ -46,7 +46,7 @@ ProtectFn = Callable[[bytes], bytes]
 class IntelligentTokenCache:
     """Private entries require caller-supplied authenticated encryption callbacks."""
     VOLATILE = re.compile(r"\b(today|tonight|now|currently|current|latest|live|price|weather|stock|exchange rate|status|commit|sha|log|recent|this week)\b", re.I)
-    CODE_MATH = re.compile(r"\b(def|class|function|const|let|var|SELECT|INSERT|UPDATE|DELETE)\b|[=<>]{2,}|\\frac|\\sum", re.I)
+    CODE_MATH = re.compile(r"\b(def|class|function|const|let|var|SELECT|INSERT|UPDATE|DELETE)\b|(?:\d+(?:\.\d+)?\s*[-+*/^]\s*\d+(?:\.\d+)?)|(?:\b[A-Za-z_]\w*\s*=\s*(?:[-+]?\d|[A-Za-z_(]))|[=<>]{2,}|\\(?:frac|sum|int|sqrt|cdot|times)\b", re.I)
 
     def __init__(self, db_path="buddy_token_cache.sqlite3", embed_fn=None,
                  similarity_threshold=0.94, default_ttl_seconds=604800,
