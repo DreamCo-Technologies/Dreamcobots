@@ -156,7 +156,13 @@ async def configure_distributed_cache_backend():
                     AND tablename='buddy_semantic_cache'
                     AND policyname='buddy_semantic_cache_actor_scope') AS actor_policy_roles,
                 (SELECT COUNT(*) FROM pg_policies WHERE schemaname=current_schema()
-                    AND tablename='buddy_semantic_cache') AS policy_count
+                    AND tablename='buddy_semantic_cache') AS policy_count,
+                has_table_privilege(current_user,'buddy_semantic_cache','SELECT') AS can_select,
+                has_table_privilege(current_user,'buddy_semantic_cache','INSERT') AS can_insert,
+                has_table_privilege(current_user,'buddy_semantic_cache','UPDATE') AS can_update,
+                has_table_privilege(current_user,'buddy_semantic_cache','DELETE') AS can_delete,
+                has_sequence_privilege(current_user,
+                    pg_get_serial_sequence('buddy_semantic_cache','id'),'USAGE') AS can_use_id_sequence
                 FROM pg_class AS relation
                 WHERE relation.oid=to_regclass('buddy_semantic_cache')""")
         required_policy_terms = (
@@ -171,7 +177,10 @@ async def configure_distributed_cache_backend():
                 or "public" not in schema_state["actor_policy_roles"]
                 or any(term not in schema_state["actor_policy_qual"] for term in required_policy_terms)
                 or any(term not in schema_state["actor_policy_check"] for term in required_policy_terms)
-                or schema_state["policy_count"] != 1):
+                or schema_state["policy_count"] != 1
+                or not schema_state["can_select"] or not schema_state["can_insert"]
+                or not schema_state["can_update"] or not schema_state["can_delete"]
+                or not schema_state["can_use_id_sequence"]):
             raise RuntimeError(
                 "Apply migrations/20261226_buddy_semantic_cache_pgvector.sql and verify pgvector RLS before enabling distributed cache"
             )
