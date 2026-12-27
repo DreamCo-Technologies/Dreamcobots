@@ -60,7 +60,8 @@ def test_github_open_prs_deduplicates_items_returned_on_adjacent_pages():
     first_page = [make_pr(number) for number in range(1, 101)]
     second_page = [make_pr(100), make_pr(101)]
     next_link = (
-        '<https://api.github.com/repos/owner/repo/pulls?state=open&per_page=100&page=2>; rel="next"'
+        "<https://api.github.com/repos/owner/repo/pulls?"
+        "state=open&per_page=100&page=2>; rel=\"next\""
     )
     responses = [FakeResponse(first_page, next_link), FakeResponse(second_page)]
 
