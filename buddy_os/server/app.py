@@ -39,6 +39,7 @@ from buddy_os.server.duplex_gateway import duplex_router
 from buddy_os.server.civic_navigator_api import router as civic_navigator_router
 from buddy_os.server.governed_receipts_api import governed_receipts_router
 from buddy_cache_embeddings import LocalONNXEmbedder, LocalSentenceTransformerEmbedder
+from buddy_cache_crypto import build_aesgcm_callbacks
 from buddy_cache_backends import RedisPgVectorCacheAdapter
 from buddy_cache_fastapi import (
     BuddyCacheIdentityMiddleware,
@@ -67,6 +68,11 @@ app.include_router(buddy_ai_law_router)
 # The local SQLite cache is the zero-cost default. An optional embedder is loaded
 # only from an already-present local model directory; no model download is attempted.
 _CACHE_MODEL_DIR = os.getenv("BUDDY_CACHE_EMBEDDING_MODEL_DIR")
+_CACHE_ENCRYPTION_KEY = os.getenv("BUDDY_CACHE_ENCRYPTION_KEY")
+_cache_protect_fn = None
+_cache_unprotect_fn = None
+if _CACHE_ENCRYPTION_KEY:
+    _cache_protect_fn, _cache_unprotect_fn = build_aesgcm_callbacks(_CACHE_ENCRYPTION_KEY)
 _cache_embedder = None
 if _CACHE_MODEL_DIR:
     _backend = os.getenv("BUDDY_CACHE_EMBEDDER_BACKEND", "onnx").lower()
@@ -80,6 +86,8 @@ if _CACHE_MODEL_DIR:
 token_cache = IntelligentTokenCache(
     db_path=os.getenv("BUDDY_CACHE_SQLITE_PATH", "artifacts/cache/buddy_semantic_cache.sqlite3"),
     embed_fn=_cache_embedder,
+    protect_fn=_cache_protect_fn,
+    unprotect_fn=_cache_unprotect_fn,
 )
 savings_redis = None
 if os.getenv("BUDDY_CACHE_REDIS_URL"):
@@ -136,6 +144,7 @@ async def configure_distributed_cache_backend():
         distributed = RedisPgVectorCacheAdapter(
             redis_async, postgres_pool, embed_fn=_cache_embedder,
             vector_dimensions=dimensions, close_clients=True,
+            protect_fn=_cache_protect_fn, unprotect_fn=_cache_unprotect_fn,
         )
         async with postgres_pool.acquire() as connection:
             schema_state = await connection.fetchrow("""SELECT
