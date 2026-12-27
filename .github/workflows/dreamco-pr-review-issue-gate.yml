@@ -73,22 +73,42 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import json, os, subprocess
+          import json, os, subprocess, time
           from pathlib import Path
           report = json.loads(Path("artifacts/pr-audit/report.json").read_text())
           body = "<!-- dreamco-pr-audit -->\n" + Path("artifacts/pr-audit/comment.md").read_text()
           repo = os.environ["REPOSITORY"]
           pr = os.environ["PR_NUMBER"]
-          def gh(args):
-              return subprocess.run(["gh", *args], text=True, check=True, capture_output=True).stdout
-          comment_pages = json.loads(gh(["api", f"repos/{repo}/issues/{pr}/comments", "--paginate", "--slurp"]))
+          def gh(args, *, retry_read=False):
+              attempts = 4 if retry_read else 1
+              for attempt in range(attempts):
+                  result = subprocess.run(["gh", *args], text=True, capture_output=True)
+                  if result.returncode == 0:
+                      return result.stdout
+                  detail = (result.stderr or result.stdout).strip()
+                  transient = any(
+                      marker in detail.lower()
+                      for marker in (
+                          "api rate limit exceeded",
+                          "secondary rate limit",
+                          "abuse detection",
+                          "502 bad gateway",
+                          "503 service unavailable",
+                          "timed out",
+                      )
+                  )
+                  if not retry_read or not transient or attempt + 1 == attempts:
+                      command = " ".join(args[:3])
+                      raise RuntimeError(f"GitHub CLI command {command!r} failed: {detail[:1000]}")
+                  time.sleep(2 ** attempt)
+          comment_pages = json.loads(gh(["api", f"repos/{repo}/issues/{pr}/comments", "--paginate", "--slurp"], retry_read=True))
           comments = [item for page in comment_pages for item in page]
           existing = next((x for x in reversed(comments) if "<!-- dreamco-pr-audit -->" in x.get("body", "")), None)
           if existing:
               gh(["api", "--method", "PATCH", f"repos/{repo}/issues/comments/{existing['id']}", "-f", f"body={body}"])
           else:
               gh(["api", "--method", "POST", f"repos/{repo}/issues/{pr}/comments", "-f", f"body={body}"])
-          issue_pages = json.loads(gh(["api", f"repos/{repo}/issues?state=open&per_page=100", "--paginate", "--slurp"]))
+          issue_pages = json.loads(gh(["api", f"repos/{repo}/issues?state=open&per_page=100", "--paginate", "--slurp"], retry_read=True))
           issues = [item for page in issue_pages for item in page]
           ticket = next((x for x in issues if not x.get("pull_request") and x.get("title", "").startswith(f"[MR-FIX] PR #{pr} ")), None)
           needs_ticket = bool(report["gate_findings"] or report["mr_issues_queue"])
