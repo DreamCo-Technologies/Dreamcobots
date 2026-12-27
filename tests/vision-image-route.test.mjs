@@ -18,7 +18,7 @@ test("image analysis authenticates same-origin user before parsing upload body",
 
 test("global parser defers image route to its auth-first bounded parser",()=>{
   assert.match(index,/req\.path === "\/api\/buddy\/analyze-image"/);
-  assert.match(index,/bounded parsers only after their own auth middleware/);
+  assert.match(index,/bounded parsers only after their own auth middleware/);\n  assert.match(index,/standardUrlEncodedBodyParser/);\n  assert.match(index,/req\.path === "\\/api\\/buddy\\/analyze-image"\) return next\(\)/);
 });
 
 test("image route rejects remote URLs and validates bytes, MIME and prompt",()=>{
