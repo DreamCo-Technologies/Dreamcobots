@@ -21,8 +21,14 @@ class DailyDistillationMeasurementsTest(unittest.TestCase):
         self.evidence.mkdir()
         self.key = b"test-only-key"
         self.registry = self.root / "registry.json"
-        masterbots = [{"model_id": f"masterbot-{i:03d}"} for i in range(1, 66)]
-        domains = [{"model_id": f"domain-{i:03d}"} for i in range(1, 56)]
+        masterbots = [
+            {"model_id": f"masterbot-{i:03d}", "parameter_count_target": 54_342_144}
+            for i in range(1, 66)
+        ]
+        domains = [
+            {"model_id": f"domain-{i:03d}", "parameter_count_target": 45_038_208}
+            for i in range(1, 56)
+        ]
         domain_registry = self.root / "domain-registry.json"
         domain_registry.write_text(json.dumps({"canonical_count": 55, "domains": domains}), encoding="utf-8")
         self.registry.write_text(json.dumps({
@@ -77,6 +83,14 @@ class DailyDistillationMeasurementsTest(unittest.TestCase):
         self.assertEqual(len(targets), 120)
         self.assertEqual(sum(row["model_class"] == "masterbot" for row in targets), 65)
         self.assertEqual(sum(row["model_class"] == "domain" for row in targets), 55)
+        self.assertEqual(
+            {54_342_144},
+            {row["parameter_count_target"] for row in targets if row["model_class"] == "masterbot"},
+        )
+        self.assertEqual(
+            {45_038_208},
+            {row["parameter_count_target"] for row in targets if row["model_class"] == "domain"},
+        )
 
     def test_empty_day_reports_all_120_targets_unknown_in_all_three_streams(self):
         report = self.report([])
@@ -109,7 +123,7 @@ class DailyDistillationMeasurementsTest(unittest.TestCase):
         training = {
             "model_id": "masterbot-001", "model_class": "masterbot",
             "training": {
-                "parameter_count": 45038208, "trainable_parameter_count": 45038208,
+                "parameter_count": 54342144, "trainable_parameter_count": 54342144,
                 "training_scope": "all_model_parameters", "optimizer_steps": 5,
                 "before_weights_sha256": "1" * 64, "after_weights_sha256": "2" * 64,
                 "checkpoint_path": checkpoint.name,
@@ -131,9 +145,17 @@ class DailyDistillationMeasurementsTest(unittest.TestCase):
             self.event("coding-1", "masterbot-001", CATEGORIES[1], coding),
             self.event("weights-1", "masterbot-001", CATEGORIES[2], training),
         ]
+        domain_training = json.loads(json.dumps(training))
+        domain_training["model_id"] = "domain-001"
+        domain_training["model_class"] = "domain"
+        domain_training["training"]["parameter_count"] = 45_038_208
+        domain_training["training"]["trainable_parameter_count"] = 45_038_208
+        events.append(self.event("domain-weights-1", "domain-001", CATEGORIES[2], domain_training))
         report = self.report(events)
-        row = report["models"][0]["measurements"]
+        row = next(item for item in report["models"] if item["model_id"] == "masterbot-001")["measurements"]
+        domain_row = next(item for item in report["models"] if item["model_id"] == "domain-001")["measurements"]
         self.assertEqual([row[category]["status"] for category in CATEGORIES[:3]], ["passed"] * 3)
+        self.assertEqual(domain_row[CATEGORIES[2]]["status"], "passed")
         self.assertEqual(row[CATEGORIES[3]]["status"], "unknown")
         for category in CATEGORIES[:3]:
             self.assertEqual(report["fleet"][category]["passed_targets"], 1)
