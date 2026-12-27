@@ -317,7 +317,8 @@ async def run_cached_inference(
         lookup = CacheResult(False,"INVALID_CACHE_RESULT",None,0)
     elif lookup.hit and (
         not isinstance(lookup.response,str) or not isinstance(lookup.layer,str)
-        or not lookup.layer.strip() or type(lookup.input_tokens_saved) is not int
+        or not lookup.layer.strip() or type(lookup.tokens_saved) is not int
+        or lookup.tokens_saved < 0 or type(lookup.input_tokens_saved) is not int
         or type(lookup.output_tokens_saved) is not int
         or min(lookup.input_tokens_saved,lookup.output_tokens_saved) < 0
         or lookup.tokens_saved != lookup.input_tokens_saved + lookup.output_tokens_saved
