@@ -12,6 +12,9 @@ def embed(text):
     words=set(text.lower().split())
     return [float("reset" in words),float("password" in words),float("account" in words),float("other" in words)]
 
+embed.model_id="tiny-embedder"
+embed.model_revision="tiny-v1"
+
 class SemanticCacheTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
@@ -162,6 +165,15 @@ class SemanticCacheTests(unittest.TestCase):
             scope_mismatch,"reset account password assistance",semantic_allowed=True,
             data_classification="public",query_input_tokens=6,
         )
+        self.assertEqual(result.layer,"BYPASS_EMBEDDING_VERSION_MISMATCH")
+
+    def test_semantic_reuse_rejects_unversioned_embedder(self):
+        cache=IntelligentTokenCache(str(Path(self.temp.name)/"unversioned.sqlite"),embed_fn=lambda _text:[1.0,0.0])
+        scope=make_scope()
+        cache.store(scope,"reset account password help steps","answer",5,3,
+                    semantic_allowed=True,data_classification="public")
+        result=cache.lookup(scope,"reset account password assistance",semantic_allowed=True,
+                            data_classification="public",query_input_tokens=6)
         self.assertEqual(result.layer,"BYPASS_EMBEDDING_VERSION_MISMATCH")
 
     def test_code_and_arithmetic_semantic_reuse_blocked(self):
