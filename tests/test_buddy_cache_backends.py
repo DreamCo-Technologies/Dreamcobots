@@ -202,6 +202,7 @@ class RedisPgVectorAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("FORCE ROW LEVEL SECURITY",sql)
         self.assertIn("buddy_semantic_cache_actor_scope",sql)
         self.assertIn("buddy_cache_runtime",sql)
+        self.assertIn("embedding vector(2) NOT NULL", sql)
         self.assertIn("GRANT SELECT, INSERT, UPDATE, DELETE",sql)
         self.assertIn("GRANT USAGE ON SEQUENCE",sql)
         self.assertIn("DO $ BEGIN",sql)
