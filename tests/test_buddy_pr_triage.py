@@ -4,9 +4,9 @@ import json
 from pathlib import Path
 
 from tools.buddy_pr_triage import (
+    api_get,
     build_report,
     classify_pull_request,
-    api_get,
     GitHubApiError,
     redact_label,
     render_markdown,
