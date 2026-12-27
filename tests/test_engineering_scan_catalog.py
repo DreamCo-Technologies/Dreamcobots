@@ -16,7 +16,10 @@ class EngineeringScanCatalogTests(unittest.TestCase):
     def test_public_catalog_mirror_matches_canonical_source(self):
         source = ROOT / "config/engineering-scan-catalog.json"
         public = ROOT / "website/data/engineering-scan-catalog.json"
-        self.assertEqual(json.loads(public.read_text(encoding="utf-8")), json.loads(source.read_text(encoding="utf-8")))
+        self.assertEqual(
+            json.loads(public.read_text(encoding="utf-8")),
+            json.loads(source.read_text(encoding="utf-8")),
+        )
 
     def test_catalog_is_valid_sourced_and_wired(self):
         result = build_snapshot(ROOT, generated_at="2026-12-17T00:00:00+00:00")
