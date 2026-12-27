@@ -149,6 +149,32 @@ class RedisPgVectorAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.redis.values), 0)
         self.assertIsNone(self.pool.conn.row)
 
+    async def test_private_redis_payload_cannot_be_swapped_between_prompts(self):
+        try:
+            from buddy_cache_crypto import build_aesgcm_callbacks
+            import base64
+            key = base64.b64encode(bytes(range(32))).decode("ascii")
+            protect, unprotect = build_aesgcm_callbacks(key)
+        except ImportError:
+            self.skipTest("optional cryptography dependency is not installed")
+        adapter = RedisPgVectorCacheAdapter(
+            self.redis, self.pool, embed_fn=self.adapter.embed_fn,
+            vector_dimensions=2, protect_fn=protect, unprotect_fn=unprotect,
+        )
+        s = scope()
+        await adapter.store(s,"How do I reset private account one?","answer one",5,3,
+                            data_classification="private")
+        await adapter.store(s,"How do I reset private account two?","answer two",5,3,
+                            data_classification="private")
+        keys = list(self.redis.values)
+        self.redis.values[keys[0]], self.redis.values[keys[1]] = (
+            self.redis.values[keys[1]], self.redis.values[keys[0]],
+        )
+        result = await adapter.lookup(
+            s,"How do I reset private account one?",data_classification="private",
+        )
+        self.assertEqual(result.layer,"BYPASS_SCOPE_BINDING_MISMATCH")
+
     async def test_semantic_embedder_identity_mismatch_fails_closed(self):
         class VersionedEmbedder:
             model_id = "actual-model"
