@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import math
 from pathlib import Path
 from typing import Sequence
@@ -40,7 +41,14 @@ class LocalONNXEmbedder:
         )
         self.inputs = {item.name for item in self.session.get_inputs()}
         self.model_id = "onnx:" + self.model_dir.name
-        self.model_revision = self._revision(self.model_dir)
+        self.model_revision = self._revision(self.model_dir, {
+            "model_file": str(graph.relative_to(self.model_dir)),
+            "max_length": max_length,
+            "pooling": "attention-mask-mean-l2-v1",
+            "provider": "CPUExecutionProvider",
+            "transformers_version": getattr(__import__("transformers"), "__version__", "unknown"),
+            "onnxruntime_version": getattr(ort, "__version__", "unknown"),
+        })
         self.max_length = max_length
 
     @staticmethod
@@ -52,8 +60,9 @@ class LocalONNXEmbedder:
         return options
 
     @staticmethod
-    def _revision(model_dir: Path) -> str:
+    def _revision(model_dir: Path, config: dict | None = None) -> str:
         digest = hashlib.sha256()
+        digest.update(json.dumps(config or {}, sort_keys=True, separators=(",", ":")).encode("utf-8"))
         for path in sorted(item for item in model_dir.rglob("*") if item.is_file()):
             relative = path.relative_to(model_dir)
             if any(part.startswith(".") for part in relative.parts):
@@ -101,9 +110,12 @@ class LocalSentenceTransformerEmbedder:
     def __init__(self, model_dir: str | Path, *, backend: str = "onnx",
                  device: str = "cpu", max_seq_length: int = 512):
         self.model_dir = Path(model_dir).expanduser().resolve(strict=True)
-        if not self.model_dir.is_dir() or backend not in {"onnx", "torch"}:
-            raise ValueError("a local model directory and supported backend are required")
+        if (not self.model_dir.is_dir() or backend not in {"onnx", "torch"}
+                or not isinstance(device,str) or not device.strip()
+                or type(max_seq_length) is not int or max_seq_length < 8):
+            raise ValueError("a local model directory, supported backend/device, and valid sequence length are required")
         try:
+            import sentence_transformers
             from sentence_transformers import SentenceTransformer
         except ImportError as exc:
             raise RuntimeError(
@@ -116,11 +128,16 @@ class LocalSentenceTransformerEmbedder:
         )
         self.model.max_seq_length = max_seq_length
         self.model_id = "sentence-transformers:" + self.model_dir.name
-        self.model_revision = self._directory_revision(self.model_dir)
+        self.model_revision = self._directory_revision(self.model_dir, {
+            "backend": backend, "device": device, "max_seq_length": max_seq_length,
+            "normalize_embeddings": True,
+            "sentence_transformers_version": getattr(sentence_transformers, "__version__", "unknown"),
+        })
 
     @staticmethod
-    def _directory_revision(root: Path) -> str:
+    def _directory_revision(root: Path, config: dict | None = None) -> str:
         digest = hashlib.sha256()
+        digest.update(json.dumps(config or {}, sort_keys=True, separators=(",", ":")).encode("utf-8"))
         for path in sorted(p for p in root.rglob("*") if p.is_file()):
             if any(part.startswith(".") for part in path.relative_to(root).parts):
                 continue
