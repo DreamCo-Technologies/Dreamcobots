@@ -39,7 +39,7 @@ permissions:
 
 concurrency:
   # Deterministic regeneration is idempotent per main SHA; incident triage retains every run ID.
-  group: buddy-ci-safe-repair-${{ github.event.workflow_run.head_sha || github.run_id }}
+  group: buddy-ci-safe-repair-${{ github.event.workflow_run.head_sha || github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -53,8 +53,25 @@ jobs:
       - name: Check out trusted default branch for generated-evidence repairs
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
+      - name: Reuse the exact-SHA generated repair branch
+        env:
+          REPAIR_BRANCH: ${{ format('buddy-ci-repair-{0}', github.event.workflow_run.head_sha || github.sha) }}
+          COMPLAINT_REPAIR_BRANCH: ${{ inputs.complaint_issue_number != '' && format('buddy-complaint-repair-{0}-{1}', inputs.complaint_issue_number, github.run_id) || '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -n "$COMPLAINT_REPAIR_BRANCH" ]; then REPAIR_BRANCH="$COMPLAINT_REPAIR_BRANCH"; fi
+          if git ls-remote --exit-code --heads origin "$REPAIR_BRANCH" >/dev/null 2>&1; then
+            git fetch origin "refs/heads/$REPAIR_BRANCH:refs/remotes/origin/$REPAIR_BRANCH"
+            git merge-base --is-ancestor "$GITHUB_SHA" "origin/$REPAIR_BRANCH" || {
+              echo "Existing repair branch is not based on this exact source SHA."
+              exit 1
+            }
+            git switch --track -c "$REPAIR_BRANCH" "origin/$REPAIR_BRANCH"
+          else
+           fi
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -234,7 +251,7 @@ jobs:
         if: steps.changes.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          REPAIR_BRANCH: ${{ format('buddy-ci-repair-{0}', github.event.workflow_run.id || github.run_id) }}
+          REPAIR_BRANCH: ${{ format('buddy-ci-repair-{0}', github.event.workflow_run.head_sha || github.sha) }}
           COMPLAINT_REPAIR_BRANCH: ${{ inputs.complaint_issue_number != '' && format('buddy-complaint-repair-{0}-{1}', inputs.complaint_issue_number, github.run_id) || '' }}
         shell: bash
         run: |
