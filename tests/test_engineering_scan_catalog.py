@@ -78,9 +78,7 @@ class EngineeringScanCatalogTests(unittest.TestCase):
             path.write_text(
                 "MAX_STEPS = [(123, ['python'])]\n", encoding="utf-8"
             )
-            with self.assertRaisesRegex(
-                TypeError, "step names must be string literals"
-            ):
+            with self.assertRaisesRegex(TypeError, "step names must be string literals"):
                 extract_run_steps(path)
 
     def test_run_step_extraction_reads_only_literal_names(self):
