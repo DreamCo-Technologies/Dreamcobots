@@ -182,7 +182,7 @@ class RedisPgVectorCacheAdapter:
             async with conn.transaction():
                 await conn.execute("SELECT set_config('buddy.tenant_id',$1,true), set_config('buddy.principal_id',$2,true), set_config('buddy.division_id',$3,true)",
                                    scope.tenant_id, scope.principal_id, scope.division_id)
-                row = await conn.fetchrow("""SELECT response_payload,input_tokens,output_tokens,
+                row = await conn.fetchrow("""SELECT exact_hash,response_payload,input_tokens,output_tokens,
                     1 - (embedding <=> $6::vector) AS similarity
                     FROM buddy_semantic_cache
                     WHERE scope_hash=$1 AND tenant_id=$2 AND principal_id=$3
@@ -193,7 +193,11 @@ class RedisPgVectorCacheAdapter:
                     freshness_key, vector_literal, self.threshold)
         if not row:
             return CacheResult(False, "MISS", None, 0)
-        response = bytes(row["response_payload"]).decode("utf-8")
+        binding = IntelligentTokenCache._entry_binding(scope_hash, row["exact_hash"])
+        response_payload = bytes(row["response_payload"])
+        if not response_payload.startswith(binding):
+            return CacheResult(False, "BYPASS_SCOPE_BINDING_MISMATCH", None, 0)
+        response = response_payload[len(binding):].decode("utf-8")
         await self._record_usage(scope, query_input_tokens, row["output_tokens"])
         return CacheResult(True, "L2_PGVECTOR_SEMANTIC", response,
                            query_input_tokens + row["output_tokens"],
@@ -263,7 +267,8 @@ class RedisPgVectorCacheAdapter:
                       embedding=EXCLUDED.embedding,freshness_key=EXCLUDED.freshness_key,
                       expires_at=EXCLUDED.expires_at""",
                     scope_hash, exact_hash, scope.tenant_id, scope.principal_id,
-                    scope.division_id, freshness_key, response.encode("utf-8"),
+                    scope.division_id, freshness_key,
+                    IntelligentTokenCache._entry_binding(scope_hash, exact_hash) + response.encode("utf-8"),
                     input_tokens, output_tokens, vector_literal, float(ttl))
         return True
 
