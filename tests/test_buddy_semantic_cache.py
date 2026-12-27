@@ -31,14 +31,13 @@ class SemanticCacheTests(unittest.TestCase):
     def test_classification_and_division_are_isolated(self):
         s=make_scope()
         self.cache.store(s,"How do I reset my account password?","public answer",4,2,data_classification="public")
-        self.assertFalse(self.cache.lookup(s,"How do I reset my account password?",data_classification="internal").hit)
-        self.cache.store(s,"How do I reset my account password?","internal answer",5,3,data_classification="internal")
-        self.assertEqual(self.cache.lookup(s,"How do I reset my account password?",data_classification="internal").response,"internal answer")
+        self.assertEqual(self.cache.lookup(s,"How do I reset my account password?",data_classification="internal").layer,"BYPASS_UNPROTECTED_NONPUBLIC")
+        self.assertEqual(self.cache.lookup(s,"How do I reset my account password?",data_classification="public").response,"public answer")
         other=make_scope(division_id="engineering")
         self.cache.store(other,"How do I reset my account password?","engineering answer",7,4,data_classification="public")
         self.cache.lookup(other,"How do I reset my account password?",data_classification="public")
         self.assertEqual(self.cache.stats(other).total_tokens_saved,11)
-        self.assertEqual(self.cache.stats(s).total_tokens_saved,8)
+        self.assertEqual(self.cache.stats(s).total_tokens_saved,6)
 
     def test_semantic_is_opt_in_and_thresholded(self):
         s=make_scope(); self.cache.store(s,"reset account password help steps","Recovery steps",10,4,semantic_allowed=True,data_classification="public")
