@@ -2,37 +2,36 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from buddy_local_embedder import SentenceTransformerOnnxEmbedder
+from buddy_cache_embeddings import LocalONNXEmbedder
 
 
-class FakeSentenceTransformer:
-    def __init__(self, model_path, **kwargs):
-        self.model_path = model_path
-        self.kwargs = kwargs
-    def encode(self, text, **kwargs):
-        return [0.6, 0.8]
-
-
-class LocalOnnxEmbedderTests(unittest.TestCase):
-    def test_loads_local_model_in_onnx_cpu_mode(self):
+class LocalEmbeddingFingerprintTests(unittest.TestCase):
+    def test_onnx_revision_covers_graph_and_tokenizer_assets(self):
         with tempfile.TemporaryDirectory() as directory:
-            embedder = SentenceTransformerOnnxEmbedder(
-                directory, model_id="local-mini", revision="sha256:abc",
-                model_factory=FakeSentenceTransformer,
-            )
-            self.assertEqual(embedder("account recovery"), (0.6, 0.8))
-            self.assertEqual(embedder.model.kwargs["backend"], "onnx")
-            self.assertEqual(embedder.model.kwargs["device"], "cpu")
-            self.assertTrue(embedder.model.kwargs["local_files_only"])
+            root = Path(directory)
+            (root / "model.onnx").write_bytes(b"onnx-graph-v1")
+            tokenizer = root / "tokenizer.json"
+            tokenizer.write_text('{"vocab":{"hello":1}}', encoding="utf-8")
+            first = LocalONNXEmbedder._revision(root)
+            tokenizer.write_text('{"vocab":{"hello":2}}', encoding="utf-8")
+            second = LocalONNXEmbedder._revision(root)
+            self.assertNotEqual(first, second)
+
+    def test_hidden_runtime_files_do_not_change_model_revision(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "model.onnx").write_bytes(b"onnx-graph-v1")
+            first = LocalONNXEmbedder._revision(root)
+            hidden = root / ".cache"
+            hidden.mkdir()
+            (hidden / "temporary.bin").write_bytes(b"ephemeral")
+            self.assertEqual(first, LocalONNXEmbedder._revision(root))
 
     def test_missing_local_model_fails_without_download(self):
         with tempfile.TemporaryDirectory() as directory:
-            missing = str(Path(directory) / "missing")
+            missing = Path(directory) / "missing"
             with self.assertRaises(FileNotFoundError):
-                SentenceTransformerOnnxEmbedder(
-                    missing, model_id="local-mini", revision="sha256:abc",
-                    model_factory=FakeSentenceTransformer,
-                )
+                LocalONNXEmbedder(missing)
 
 
 if __name__ == "__main__":
