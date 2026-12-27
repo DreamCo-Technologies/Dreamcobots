@@ -7,6 +7,7 @@ from buddy.datasets.postgres_training_queue import (
     TrainingQueueError,
 )
 
+
 def training_job():
  return {"schema":"dreamco.model_training_job.v1","job_id":"train-0123456789abcdef",
   "masterbot_id":1,"compute_approval_id":"approval","execution_status":"NOT_EXECUTED"}
