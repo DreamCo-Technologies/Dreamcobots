@@ -65,7 +65,7 @@
       "planner_cron": "*/5 * * * *",
       "full_fleet_sweep_cron": "15 */6 * * *",
       "planner_behavior": "One fair-share division lane per five-minute tick; full fleet preflight every six hours",
-      "actual_weight_training_trigger": "Only when the lane has rights-cleared training data, a pinned native 45M recipe and tokenizer, an available isolated compute slot, and explicit compute approval. If a base initialization is used, its immutable revision and license review must also be approved.",
+      "actual_weight_training_trigger": "For a Domain Model lane only, after a separately approved domain topology, rights-cleared training data, a pinned 45M recipe and tokenizer, an available isolated compute slot, and explicit compute approval. MasterBot lanes use APR-021 and a separate 54,342,144/32,000-token contract. If a base initialization is used, its immutable revision and license review must also be approved.",
       "unconditional_retraining_every_tick": false,
       "retry_policy": "bounded retries with failure classification, quarantine, and no infinite retry loops"
     },

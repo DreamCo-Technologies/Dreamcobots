@@ -1,21 +1,21 @@
 # DreamCo division model lifecycle
 
-> **SUPERSEDED ARCHITECTURE PROPOSAL — NOT CANONICAL OR PRODUCTION-TRAINABLE.** The registered parameter target remains 45,038,208, but the user-specified canonical MasterBot topology (vocabulary 32,000; hidden size 512; 12 layers; 8 heads; FFN 1,376) evaluates to 54,342,144 under the same formula. The 9,303,936 mismatch is unresolved. `config/model-architecture-decision.json` is authoritative and optimizer execution remains blocked. The legacy 512/384/19/1536/512 APR-020 shape is a test fixture only. Do not use the old topology in this document as a production training recipe.
+> **Architecture status (APR-021, 2026-12-21):** The 65 MasterBots use the owner-approved topology of vocabulary 32,000, hidden size 512, 12 layers, 8 heads, and FFN 1,376, yielding 54,342,144 formula parameters. The 55 Domain Models remain separate full-weight identities with a 45,038,208 target, but their topology is not approved and training remains blocked pending a separate domain-architecture decision. APR-020's 45,038,208-parameter 512-token shape is a legacy test fixture only. No model is claimed trained and no training execution is authorized.
 
 
 ## Canonical requirement
 
-The canonical fleet comprises 65 MasterBots plus 55 domain-specialist models: 120 independent model targets. Every model must own and train a complete **45,038,208-parameter full-weight model** with its own unique checkpoint, optimizer/run lineage, tokenizer artifact, dataset manifest, benchmark record, model card, and release evidence.
+The canonical fleet comprises 120 independent targets: 65 MasterBots at the APR-021 **54,342,144-parameter** topology and 55 Domain Models with a separate **45,038,208-parameter target** pending their own topology approval. Every identity must own its own weights, tokenizer artifact, dataset lineage, optimizer/run lineage, checkpoint, benchmark record, model card, and release evidence.
 
-Shared training code, schedulers, hardware pools, storage services, evaluation harnesses, and approved compatible initialization sources may be reused. Trainable model weights may not be shared between divisions. If a compatible initialization is used, it must match the exact architecture and parameter contract; every division must update and save all 45M parameters independently.
+x=>x.replace("every division must update and save all 45M parameters independently.","every model must update and save all parameters in its approved family-specific topology independently.")
 
 A LoRA/QLoRA adapter, prompt, retrieval index, API alias, routing rule, or frozen shared backbone is not an independent division model. Adapters may be used for supplemental experiments only and never count toward the 65-model deliverable.
 
 ## Native architecture and tokenizer
 
-The reference implementation is \`buddy/models/native_45m.py\`. Its exact configuration is hidden size 384, 19 layers, 8 heads, intermediate size 1,536, and a 512-token byte-fallback vocabulary (12 structural tokens, 256 byte IDs, 244 reserved domain-token IDs). The module graph is checked against the exact 45,038,208-parameter formula. The tokenizer maps UTF-8 bytes directly and defines twelve structural tokens; each division stores and hashes its own tokenizer snapshot.
+The canonical MasterBot architecture is APR-021 in `config/model-architecture-decision.json`: vocabulary 32,000, hidden size 512, 12 layers, 8 heads, and FFN 1,376, with 54,342,144 formula parameters. `buddy/models/native_45m.py` and its 512-token/45,038,208-parameter shape are legacy APR-020 test fixtures only; they are not the MasterBot architecture and are not an approved Domain Model topology. Domain-model training remains blocked until a separate topology decision. Each model identity must own and hash its own tokenizer artifact.
 
-The native trainer is wired through the v2 recipe path in `stages/05_model_foundry/train_weights.py`; it requires signed dataset evidence, a signed run ticket, explicit weight-update authorization, and Linux network-namespace isolation. The v2 path is implementation evidence only. It does not mean any of the 65 divisions has completed a run or passed evaluation.
+The native trainer and ticketed execution paths are implementation artifacts only. MasterBot execution must instantiate the exact APR-021 topology; the legacy 45M fixture cannot satisfy that contract. Domain-model execution remains blocked until its own topology is approved. Signed dataset evidence, a signed per-model run ticket, explicit weight-update authorization, and isolated execution are required. No existing code path proves a completed training run or successful evaluation.
 
 ## Training prerequisites
 
@@ -26,9 +26,9 @@ A qualifying training job requires all of the following:
 3. A separate evaluation-only private holdout with its own rights and hash evidence; the training worker must never receive the holdout path or contents.
 4. A pinned architecture/configuration, division-owned tokenizer artifact, reproducible seed, and tested commit.
 5. Explicit compute approval and an isolated network-restricted runner.
-6. An executor that measures the instantiated tensor count, verifies all 45M parameters are trainable, records actual optimizer updates, and saves resumable full-weight checkpoints.
+6. An executor that measures the instantiated tensor count against the approved family-specific target (54,342,144 for MasterBots; 45,038,208 for Domain Models only after topology approval), verifies every parameter is trainable, records actual optimizer updates, and saves resumable full-weight checkpoints.
 
-Only the exact v2 scratch recipe is eligible for the independent 45M program. The legacy v1 scratch recipe and its permissive parameter tolerance are not qualifying evidence and must be blocked or migrated before use.
+No 45M Domain Model scratch recipe is eligible until a separate domain-architecture decision approves its topology. MasterBot training must use APR-021 exactly; APR-020 remains a legacy test fixture and is not a qualifying MasterBot recipe. Optimizer execution remains blocked until every per-model authorization gate passes.
 
 ## Scheduling semantics
 
