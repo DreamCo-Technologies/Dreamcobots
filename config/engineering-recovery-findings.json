@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.engineering_recovery_findings.v1",
-  "snapshot_date": "2026-12-26",
+  "snapshot_date": "2026-12-27",
   "repository": "DreamCo-Technologies/Dreamcobots",
   "baseline_commit": "2e9af65074a015dcd3c126606437e98aff269dd1",
   "source_precedence": [
@@ -110,6 +110,18 @@
             "8f5a59e255555ca6ef334bfb86cc7245fb2e3daf"
           ],
           "verification": "All remaining findings require individual review; exact-head current-tree and full-history scans pending."
+        },
+        {
+          "source": "GitHub Actions / Release Supply Chain Evidence",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20774,
+          "run_id": 52060308487,
+          "job_id": 160971565801,
+          "head_sha": "1940567ca0e00abbd4e6cf9726d8226c57f9b059",
+          "finding_count": 45,
+          "occurrence_group_count": 41,
+          "raw_values_stored": false,
+          "failure": "Current-tree Gitleaks scan remains blocking; all occurrences are redacted and require fingerprint/path-level review."
         }
       ],
       "affected_paths": [
@@ -139,7 +151,8 @@
         20137,
         20125,
         20134,
-        20142
+        20142,
+        20774
       ],
       "blockers": [
         "All 47 groups require controlled manual review.",
@@ -488,11 +501,24 @@
           "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
           "verification_state": "pending",
           "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        },
+        {
+          "source": "GitHub Actions / Full System Certification",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20774,
+          "run_id": 52060308261,
+          "job_id": 160971568849,
+          "head_sha": "1940567ca0e00abbd4e6cf9726d8226c57f9b059",
+          "failure": "Certification database attempted to read bot_profiles and alert_rules before those relations existed in the test database.",
+          "repair_pr": 20142,
+          "repair_head": "1e89c8f3ab610e289e45d1cfec71d5e20bde9403",
+          "verification": "Idempotent migration exists in PR #20142; certification must rerun after migration is integrated and applied in the disposable CI database."
         }
       ],
       "affected_prs": [
         20142,
-        20137
+        20137,
+        20774
       ],
       "blockers": [
         "PostgreSQL migration and schema contract tests must pass; no production database migration has been run."
@@ -894,11 +920,28 @@
           "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
           "verification_state": "pending",
           "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        },
+        {
+          "source": "GitHub Actions / Buddy Read-Only Pull Request Triage",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20774,
+          "run_id": 52060308267,
+          "job_id": 160971567837,
+          "head_sha": "1940567ca0e00abbd4e6cf9726d8226c57f9b059",
+          "failure": "GitHub API returned HTTP 403 installation rate-limit exceeded during exact-PR inspection.",
+          "repair_pr": 20774,
+          "repair_commits": [
+            "0109be012b2921ceffb801f87e3ea30ab0fde7f6",
+            "b29c132c8cec40e33abc9879458c943b8d32d656"
+          ],
+          "repair_head_sha": "debbf528100f4ecb4a24f1efb7b8437c77c5ab8c",
+          "verification": "Added one bounded retry using Retry-After or X-RateLimit-Reset; inspection remains failed when the reset wait exceeds 120 seconds. Exact-head validation pending."
         }
       ],
       "affected_prs": [
         20125,
-        20137
+        20137,
+        20774
       ],
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
@@ -1796,10 +1839,24 @@
           "repair_pr": 20134,
           "repair_head_sha": "b6bd4256c2387afc410fc8f152fef0c80ffe3e2b",
           "verification": "Pending exact-head migration-contract checks."
+        },
+        {
+          "source": "GitHub Actions / Division Lifecycle Migration Contract",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20774,
+          "run_id": 52060308587,
+          "job_id": 160971566466,
+          "head_sha": "1940567ca0e00abbd4e6cf9726d8226c57f9b059",
+          "failure": "test_enqueue_requires_matching_approval_and_idempotency used idempotency_key='idem'; production contract requires 8–160 characters.",
+          "repair_pr": 20774,
+          "repair_commit": "daebbab1161557747dd10819e915728a501f2fec",
+          "repair_head_sha": "debbf528100f4ecb4a24f1efb7b8437c77c5ab8c",
+          "verification": "Fixture corrected without relaxing production validation; exact-head rerun pending."
         }
       ],
       "affected_prs": [
-        20134
+        20134,
+        20774
       ],
       "blockers": [
         "Migration-contract tests must pass on the updated architecture branch."
@@ -2516,11 +2573,36 @@
           ],
           "result": "403 Jobs in this workflow run cannot be re-run",
           "observed_at": "2026-12-26T21:18:00Z"
+        },
+        {
+          "source": "GitHub Actions / shared PR CI",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20774,
+          "head_sha": "1940567ca0e00abbd4e6cf9726d8226c57f9b059",
+          "run_ids": [
+            52060308267,
+            52060308529,
+            52060308231
+          ],
+          "failed_job_ids": [
+            160971567837,
+            160971568578,
+            160971567434,
+            160971567690
+          ],
+          "failure": "Read-only triage and PR review issue-gate calls returned installation rate-limit 403; CodeQL status publication also reported API rate limiting and configuration errors.",
+          "repair_pr": 20774,
+          "repair_head_sha": "debbf528100f4ecb4a24f1efb7b8437c77c5ab8c",
+          "repair_scope": "Bounded retry added only to tools/buddy_pr_triage.py; PR review issue-gate and CodeQL rate-limit failures remain uncorrected.",
+          "verification": "Do not classify API publication/configuration failures as successful security scans; exact-head CodeQL and PR gate reruns remain required."
         }
       ],
       "blockers": [
         "Retry CodeQL from GitHub Actions with an authorized repository Actions-write connection after rate limits clear.",
         "Inspect GitHub API rate limits and status-publication permissions; retain CodeQL as a required check."
+      ],
+      "affected_prs": [
+        20774
       ]
     },
     {
@@ -2554,6 +2636,86 @@
       "blockers": [
         "A repository owner/maintainer must approve and run the pending GitHub Actions workflows for Dreamcobots PR #20125 and Frontier Trust PRs #15/#14/#13.",
         "After approval, wait for required checks and inspect exact-head results; do not treat action_required as pass or failure."
+      ]
+    },
+    {
+      "id": "GMAIL-001",
+      "severity": "P2",
+      "category": "gmail_productivity_contracts",
+      "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
+      "summary": "Gmail productivity tests failed because the shared fake analyzer incorrectly required a business persona for personal-context tests, and the new bounded-thread fixture omitted sender/subject headers required by the engine. The test fixture is corrected on both the focused Gmail PR and the consolidated recovery PR; no Gmail send/delete capability was added.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / Buddy Gmail Productivity Contracts",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20774,
+          "run_id": 52060308364,
+          "job_id": 160971568309,
+          "head_sha": "1940567ca0e00abbd4e6cf9726d8226c57f9b059",
+          "failures": 4,
+          "errors": 1,
+          "repair_commit": "debbf528100f4ecb4a24f1efb7b8437c77c5ab8c",
+          "verification": "Exact-head rerun not yet available."
+        },
+        {
+          "source": "GitHub Actions / Buddy Gmail Productivity Contracts",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20780,
+          "run_id": 52060176767,
+          "job_id": 160971147486,
+          "head_sha": "aa20dce4aa2f4111d672e222a05266e9bbf28e3e",
+          "failures": 4,
+          "errors": 1,
+          "repair_commit": "eaf12ef32a64a957432214c21c753b35c8a20ef9",
+          "verification": "Latest exact-head Gmail workflow was queued after the repair; result pending."
+        }
+      ],
+      "affected_prs": [
+        20780,
+        20774
+      ],
+      "blockers": [
+        "Run Gmail productivity safety tests on the latest exact heads of #20780 and #20774.",
+        "Preserve owner approval, draft-only behavior, metadata-only GitHub failure intake, and no-send/no-delete constraints."
+      ]
+    },
+    {
+      "id": "FMT-004",
+      "severity": "P2",
+      "category": "python_formatting",
+      "status": "REPAIR_IN_PROGRESS",
+      "summary": "The consolidated recovery branch failed the pinned Ruff check with 27 findings across Gmail engine/tests, Buddy control-plane tests, safe-repair tests, automation workflow tests, and PostgreSQL training-queue tests. Ruff identified 14 automatically fixable findings and five unsafe fixes; unsafe rewrites must be reviewed manually and never applied blindly. Gmail fixture and queue fixture corrections have been committed, but formatting remains unverified.",
+      "evidence": [
+        {
+          "source": "GitHub Actions / DreamCo Safe Formatter",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20774,
+          "run_id": 52060308669,
+          "job_id": 160971569356,
+          "head_sha": "1940567ca0e00abbd4e6cf9726d8226c57f9b059",
+          "ruff_error_count": 27,
+          "automatically_fixable_count": 14,
+          "unsafe_fix_count": 5,
+          "affected_files": [
+            "buddy/comms/gmail_productivity_engine.py",
+            "tests/test_buddy_control_plane.py",
+            "tests/test_buddy_safe_repair.py",
+            "tests/test_dreamco_automation_workflows.py",
+            "tests/test_gmail_productivity_engine.py",
+            "tests/test_postgres_training_queue.py"
+          ],
+          "repair_head_sha": "debbf528100f4ecb4a24f1efb7b8437c77c5ab8c",
+          "verification": "Formatter must rerun; only safe formatting changes are authorized."
+        }
+      ],
+      "affected_prs": [
+        20774,
+        20780
+      ],
+      "blockers": [
+        "Rerun pinned Ruff on the exact final head.",
+        "Manually review every unsafe fix; do not run unsafe auto-fixes.",
+        "Add regression tests where formatting changes reveal actual source-contract defects."
       ]
     }
   ],
