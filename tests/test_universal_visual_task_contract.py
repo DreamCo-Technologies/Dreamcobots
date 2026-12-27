@@ -32,6 +32,14 @@ class UniversalVisualTaskContractTests(unittest.TestCase):
         self.assertTrue(any("indicator" in rule.lower() for rule in session["rules"]))
         self.assertIn("revoked", session["statuses"])
 
+    def test_indicator_is_required_only_for_active_camera_or_screen_sessions(self):
+        condition = self.schema["allOf"][0]["if"]["properties"]
+        self.assertEqual(condition["status"]["const"], "active")
+        self.assertEqual(condition["modalities"]["contains"]["enum"], ["live_camera", "screen"])
+        then = self.schema["allOf"][0]["then"]
+        self.assertIn("capture_indicator_visible", then["required"])
+        self.assertTrue(then["properties"]["capture_indicator_visible"]["const"])
+
     def test_observations_are_provenance_and_uncertainty_bound(self):
         observation = self.policy["observation"]
         self.assertIn("source_sha256", observation["required_fields"])
