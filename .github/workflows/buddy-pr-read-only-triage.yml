@@ -42,7 +42,7 @@ on:
         type: string
 
 concurrency:
-  group: buddy-pr-read-only-triage-${{ github.event.pull_request.number || github.event.workflow_run.id || github.run_id }}-${{ github.event_name }}
+  group: buddy-pr-read-only-triage-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || github.run_id }}-${{ github.event_name }}
   cancel-in-progress: true
 
 permissions:
@@ -77,18 +77,23 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Inspect open PR heads without executing their code
-        if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.name != 'Buddy Read-Only Pull Request Triage')
+      - name: Inspect event-associated PR or scheduled inventory without executing PR code
+        if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.name != 'Buddy Read-Only Pull Request Triage' && github.event.workflow_run.pull_requests[0].number != null)
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || '' }}
         run: |
           set -euo pipefail
-          LIMIT="${{ inputs.max_prs || '50' }}"
-          python tools/buddy_pr_triage.py --limit "$LIMIT" --output-dir artifacts
+          if [[ -n "$PR_NUMBER" ]]; then
+            python tools/buddy_pr_triage.py --pr-number "$PR_NUMBER" --output-dir artifacts
+          else
+            LIMIT="${{ inputs.max_prs || '50' }}"
+            python tools/buddy_pr_triage.py --limit "$LIMIT" --output-dir artifacts
+          fi
 
       - name: Upload read-only triage report
-        if: always() && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.name != 'Buddy Read-Only Pull Request Triage'))
+        if: always() && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.name != 'Buddy Read-Only Pull Request Triage' && github.event.workflow_run.pull_requests[0].number != null))
         uses: actions/upload-artifact@v4
         with:
           name: buddy-read-only-pr-triage-${{ github.run_id }}

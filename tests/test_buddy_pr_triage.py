@@ -3,8 +3,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from unittest.mock import patch
+
 from tools.buddy_pr_triage import (
-    build_report, classify_pull_request, redact_label, render_markdown,
+    build_report, classify_pull_request, load_pull_requests, redact_label, render_markdown,
     summarize_check_runs, write_report,
 )
 
@@ -160,3 +162,22 @@ def test_workflow_run_successes_do_not_leave_the_workflow_with_zero_jobs():
     assert "github.event.workflow_run.conclusion != 'failure'" in workflow
     assert "Buddy Read-Only Pull Request Triage" in workflow
     assert "DreamCo PR Review and MR Issue Gate" in workflow
+
+def test_event_associated_pr_mode_uses_one_exact_lookup_instead_of_full_inventory():
+    expected = {"number": 73, "state": "open"}
+    with patch("tools.buddy_pr_triage.api_get", return_value=expected) as api:
+        result = load_pull_requests("DreamCo-Technologies/Dreamcobots", "token", 50, 73)
+    assert result == [expected]
+    api.assert_called_once_with("DreamCo-Technologies/Dreamcobots", "/pulls/73", "token")
+
+
+def test_repository_inventory_mode_remains_bounded_for_scheduled_scans():
+    rows = [{"number": number} for number in range(1, 6)]
+    with patch("tools.buddy_pr_triage.api_get", return_value=rows) as api:
+        result = load_pull_requests("DreamCo-Technologies/Dreamcobots", "token", 2)
+    assert result == rows[:2]
+    api.assert_called_once_with(
+        "DreamCo-Technologies/Dreamcobots",
+        "/pulls?state=open&per_page=100&sort=updated&direction=desc",
+        "token",
+    )

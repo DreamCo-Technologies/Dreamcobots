@@ -253,9 +253,25 @@ def write_report(report: dict[str, Any], output_dir: Path) -> tuple[Path, Path]:
     return paths
 
 
+def load_pull_requests(repo: str, token: str, limit: int, pr_number: int | None = None) -> list[dict[str, Any]]:
+    """Load one event-associated PR or a bounded repository-wide inventory."""
+    if pr_number is not None:
+        if not isinstance(pr_number, int) or pr_number <= 0:
+            raise ValueError("--pr-number must be a positive integer")
+        row = api_get(repo, f"/pulls/{pr_number}", token)
+        if not isinstance(row, dict):
+            raise GitHubApiError("pull request lookup did not return an object")
+        return [row]
+    prs = api_get(repo, "/pulls?state=open&per_page=100&sort=updated&direction=desc", token)
+    if not isinstance(prs, list):
+        raise GitHubApiError("open pull request response was not a list")
+    return [row for row in prs if isinstance(row, dict)][:limit]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit", type=int, default=50)
+    parser.add_argument("--pr-number", type=int, help="Inspect only the PR associated with this event")
     parser.add_argument("--main-branch", default="main")
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts"))
     args = parser.parse_args()
@@ -271,10 +287,7 @@ def main() -> int:
         main_sha = main_data.get("commit", {}).get("sha") if isinstance(main_data, dict) else None
         if not isinstance(main_sha, str) or not re.fullmatch(r"[a-f0-9]{40}", main_sha):
             raise GitHubApiError("default branch response did not include a full commit SHA")
-        prs = api_get(repo, "/pulls?state=open&per_page=100&sort=updated&direction=desc", token)
-        if not isinstance(prs, list):
-            raise GitHubApiError("open pull request response was not a list")
-        selected = [row for row in prs if isinstance(row, dict)][:args.limit]
+        selected = load_pull_requests(repo, token, args.limit, args.pr_number)
         records = [inspect_pull_request(row, repo, token, main_sha, args.main_branch) for row in selected]
         report = build_report(selected, records, repository=repo, main_sha=main_sha, main_branch=args.main_branch)
         json_path, md_path = write_report(report, args.output_dir)
