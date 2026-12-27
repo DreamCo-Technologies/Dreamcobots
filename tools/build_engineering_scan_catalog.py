@@ -280,7 +280,7 @@ def main() -> int:
     try:
         result = build_snapshot(args.root)
         write_outputs(args.root, result)
-    except (OSError, ValueError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
         print(f"engineering scan catalog invalid: {exc}")
         return 1
     print(json.dumps({
