@@ -57,6 +57,7 @@ jobs:
       - name: Refresh canonical model-fleet artifacts
         run: |
           python3 tools/build_superbot_repository_inventory.py
+          python3 tools/generate_division_model_manifest.py
           python3 tools/build_division_superbot_manifests.py
           python3 tools/generate_65_division_recipes.py
           python3 tools/generate_120_target_training_recipes.py --write
@@ -69,6 +70,7 @@ jobs:
           npx tsx tools/generate_buddy_success_program.ts --check
           python3 tools/generate_65_division_recipes.py --check
           python3 tools/generate_120_target_training_recipes.py --check
+          python3 tools/generate_division_model_manifest.py --check
           python3 tools/build_canonical_120_division_catalog.py --check
           python3 tools/build_division_resource_readiness_map.py --check
           npm run buddy:fleet
@@ -94,6 +96,7 @@ jobs:
           git add website/data/actions-health-report.json website/data/actions-prospectus.json
           git add command-center/data website/data/command-center
           git add config/generated/superbot-repository-inventory.json reports/SUPERBOT_REPOSITORY_INVENTORY.md
+          git add config/generated/division-model-manifest.json
           git add config/divisions/*.json
           git add stages/05_model_foundry/recipes/65_divisions/*.json
           git add config/generated/training-recipes-120.json
