@@ -60,7 +60,7 @@ class RedisPgVectorCacheAdapter:
                 response_payload BYTEA NOT NULL,
                 input_tokens INTEGER NOT NULL CHECK(input_tokens >= 0),
                 output_tokens INTEGER NOT NULL CHECK(output_tokens >= 0),
-                embedding vector({self.dimensions}) NOT NULL,
+                embedding vector NOT NULL,
                 expires_at TIMESTAMPTZ NOT NULL,
                 UNIQUE(scope_hash, exact_hash)
             )""")
