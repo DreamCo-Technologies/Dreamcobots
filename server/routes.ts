@@ -1,4 +1,4 @@
-import type { Express, Request, Response } from "express";
+import express, { type Express, type Request, type Response } from "express";
 import type { Server } from "http";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -1812,11 +1812,11 @@ export async function registerRoutes(
     standardHeaders: "draft-8",
     legacyHeaders: false,
     message: { error: "Too many image-analysis requests. Wait before trying again." },
-  }), async (req, res) => {
+  }), (req, res, next) => {
     if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required." });
-    const identity = getAuthenticatedOAuthIdentity(req);
-    if (!identity) return res.status(401).json({ error: "Authentication required." });
-
+    if (!getAuthenticatedOAuthIdentity(req)) return res.status(401).json({ error: "Authentication required." });
+    next();
+  }, express.json({ limit: "9mb" }), async (req, res) => {
     const body = req.body && typeof req.body === "object" ? req.body : {};
     if ("imageUrl" in body) return res.status(400).json({ error: "Remote image URLs are not accepted. Upload image bytes as Base64 instead." });
     const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "Describe the supplied image.";
