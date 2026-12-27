@@ -124,7 +124,7 @@ async def configure_distributed_cache_backend():
     postgres_pool = await asyncpg.create_pool(postgres_dsn, min_size=1, max_size=pool_max)
     distributed = RedisPgVectorCacheAdapter(
         redis_async, postgres_pool, embed_fn=_cache_embedder,
-        vector_dimensions=dimensions,
+        vector_dimensions=dimensions, close_clients=True,
     )
     # Schema creation is intentionally not automatic. Apply the reviewed migration first.
     app.state.buddy_token_cache = distributed
