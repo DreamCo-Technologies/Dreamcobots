@@ -74,9 +74,9 @@ def expected_parameter_count_for_candidate(manifest: dict[str, Any], division_id
             family = "masterbot"
         elif isinstance(model_id, str) and model_id.startswith("dreamco/domain/"):
             family = "domain"
-        elif division_id.startswith("masterbot-"):
+        elif isinstance(division_id, str) and division_id.startswith("masterbot-"):
             family = "masterbot"
-        elif division_id.startswith("domain-"):
+        elif isinstance(division_id, str) and division_id.startswith("domain-"):
             family = "domain"
         else:
             raise ValueError("candidate must declare a recognized masterbot or domain model family")
