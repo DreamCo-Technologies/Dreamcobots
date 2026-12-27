@@ -17,6 +17,7 @@ class OnnxDetector:
         if not 0 <= confidence_threshold <= 1: raise ValueError("invalid confidence threshold")
         self.session, self.model_sha256, self.preprocess, self.decode = session, model_sha256.lower(), preprocess, decode
         self.confidence_threshold = confidence_threshold
+        self.revision = f"onnx:{self.model_sha256}:threshold={confidence_threshold:.6f}"
 
     def detect(self, image_bytes: bytes) -> list[Detection]:
         if not image_bytes: raise ValueError("image bytes are required")
