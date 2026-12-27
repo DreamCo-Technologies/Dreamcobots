@@ -1,3 +1,6 @@
+import shutil
+import subprocess
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,3 +59,29 @@ def test_triage_workflow_is_read_only_and_checks_out_trusted_main():
     assert "github.event.pull_request.head.sha" not in source
     assert "pytest" not in source
     assert "pip install" not in source
+
+
+def test_incident_triage_inline_javascript_is_syntax_valid():
+    incident_workflow = ROOT / ".github/workflows/dreamco-ci-incident-triage.yml"
+    source = incident_workflow.read_text(encoding="utf-8")
+    lines = source.splitlines()
+    marker = next(i for i, line in enumerate(lines) if line.strip() == "script: |")
+    indent = len(lines[marker]) - len(lines[marker].lstrip())
+    script_lines = []
+    for line in lines[marker + 1:]:
+        if line.strip() and len(line) - len(line.lstrip()) <= indent:
+            break
+        script_lines.append(line[indent + 2:] if line.startswith(" " * (indent + 2)) else line.lstrip())
+    script = "\\n".join(script_lines).strip() + "\\n"
+    node = shutil.which("node")
+    assert node is not None, "Node.js is required to validate the incident workflow script"
+    with tempfile.TemporaryDirectory() as tmp:
+        script_path = Path(tmp) / "incident-triage.js"
+        script_path.write_text(script, encoding="utf-8")
+        result = subprocess.run(
+            [node, "--check", str(script_path)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    assert result.returncode == 0, result.stderr
