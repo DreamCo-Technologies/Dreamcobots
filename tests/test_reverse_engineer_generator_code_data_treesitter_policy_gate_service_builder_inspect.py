@@ -15,7 +15,6 @@ from reverse_engineer.service import analyze
 from reverse_engineer.spec_builder.builder import build_blueprint
 from scripts.re_inspect import discover_sources, inspect_file
 
-
 OWNER = {"authorized": True, "target_kind": "user_owned"}
 
 
