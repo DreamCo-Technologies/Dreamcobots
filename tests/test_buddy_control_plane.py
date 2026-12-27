@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Offline tests for tools/buddy_control_plane.py (network and gh are always faked)."""
 from __future__ import annotations
 
