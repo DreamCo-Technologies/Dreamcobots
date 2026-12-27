@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import json
+from io import BytesIO
+from urllib.error import HTTPError
 from pathlib import Path
 from unittest.mock import patch
 
 from tools.buddy_pr_triage import (
+    api_get,
     build_report,
     classify_pull_request,
     load_pull_requests,
@@ -198,3 +201,20 @@ def test_repository_inventory_mode_remains_bounded_for_scheduled_scans():
         "/pulls?state=open&per_page=100&sort=updated&direction=desc",
         "token",
     )
+
+
+def test_api_get_retries_once_after_a_bounded_rate_limit_reset():
+    rate_limit = HTTPError(
+        "https://api.github.com", 403, "Forbidden",
+        {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "102"},
+        BytesIO(b'{"message":"API rate limit exceeded"}'),
+    )
+    response = BytesIO(b'{"ok": true}')
+    with (
+        patch("tools.buddy_pr_triage.urlopen", side_effect=[rate_limit, response]) as request,
+        patch("tools.buddy_pr_triage.time.time", return_value=100),
+        patch("tools.buddy_pr_triage.time.sleep") as sleep,
+    ):
+        assert api_get("DreamCo-Technologies/Dreamcobots", "/pulls/42", "test-token") == {"ok": True}
+    sleep.assert_called_once_with(3)
+    assert request.call_count == 2
