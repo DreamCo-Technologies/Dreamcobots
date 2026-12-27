@@ -1,7 +1,6 @@
 import sys
 import types
 from io import StringIO
-from pathlib import Path
 from types import SimpleNamespace
 
 from reverse_engineer.clean_room_gen.generator import (
@@ -24,7 +23,7 @@ def test_reverse_engineer_generator_code_data_policy_service_and_builder_contrac
     parsed = parse_python("def add(left, right): return left + right")
     assert parsed["facts"]["functions"][0]["name"] == "add"
 
-    csv_result = parse_csv("id,name\\n1,Alice\\n2,Bob\\n")
+    csv_result = parse_csv("id,name\n1,Alice\n2,Bob\n")
     assert csv_result["facts"]["row_count"] == 2
     json_result = parse_json_data('[{"id":1},{"id":2}]')
     assert json_result["facts"]["row_count"] == 2
@@ -42,15 +41,30 @@ def test_reverse_engineer_generator_code_data_policy_service_and_builder_contrac
         {**blueprint, "system_name": "Demo", "inputs": [{"name": "save_item"}]}
     )
     assert "demo/service.py" in scaffold
+    service_result = analyze(
+        "sample.py",
+        "def add(left, right): return left + right",
+        OWNER,
+        "Adder",
+    )
+    assert service_result["schema_version"] == "dreamco.reverse_engineering.blueprint.v1"
+    service_result = analyze(
+        "sample.py",
+        "def add(left, right): return left + right",
+        OWNER,
+        "Adder",
+    )
+    assert service_result["schema_version"] == "dreamco.reverse_engineering.blueprint.v1"
 
 
 def test_tree_sitter_adapter_and_safe_inspector_contracts(monkeypatch, tmp_path):
     class Node:
-        type = "program"
-        has_error = False
-        children = []
-        named_children = []
-        start_point = SimpleNamespace(row=0)
+        def __init__(self):
+            self.type = "program"
+            self.has_error = False
+            self.children = []
+            self.named_children = []
+            self.start_point = SimpleNamespace(row=0)
 
         def child_by_field_name(self, _name):
             return None
@@ -71,7 +85,7 @@ def test_tree_sitter_adapter_and_safe_inspector_contracts(monkeypatch, tmp_path)
     root.mkdir()
     source = root / "sample.py"
     source.write_text(
-        "def add(left, right): return left + right\\n",
+        "def add(left, right): return left + right\n",
         encoding="utf-8",
     )
     ast_output = StringIO()
