@@ -2075,7 +2075,7 @@
     "tokenizerVocabSize": 512,
     "tokenizerDivisionOwned": true,
     "tokenizerFitSplit": "train",
-    "trainingStrategy": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+    "trainingStrategy": "Domain-model policy: the 55 Domain Models retain a 45,038,208-parameter full-weight target with a separately owned 512-token tokenizer, but their topology is not approved and training remains blocked pending a separate owner-approved domain-architecture decision. The 65 MasterBots are governed separately by APR-021 at 54,342,144 parameters and 32,000 tokens. Do not apply the domain-model target or tokenizer to MasterBots. No optimizer steps execute without rights-cleared data, private holdouts, compute authorization, and signed per-model tickets.",
     "trainingScope": "all_model_parameters_full_weight",
     "adapterOnlyQualifies": false,
     "checkpoint": null,

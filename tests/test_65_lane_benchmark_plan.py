@@ -16,18 +16,31 @@ class BenchmarkPlanTests(unittest.TestCase):
         (root / "config/masterbot-65-registry.json").write_text(
             json.dumps({"canonical_count": 65, "divisions": divisions}), encoding="utf-8"
         )
+        (root / "config/model-architecture-decision.json").write_text(json.dumps({
+            "status": "OWNER_APPROVED_CANONICAL_MASTERBOT_ARCHITECTURE",
+            "training_execution_allowed": False,
+            "resolution": {
+                "decision_id": "APR-021",
+                "status": "OWNER_APPROVED",
+                "derived_parameter_count": 54342144,
+                "training_authorized": False,
+                "architecture": {"vocab_size": 32000, "hidden_size": 512, "layers": 12, "attention_heads": 8, "intermediate_size": 1376},
+            },
+        }), encoding="utf-8")
         (root / "config/division-model-training-policy.json").write_text(json.dumps({
-            "student_size": {"initial_parameter_target": 45038208},
-            "tokenizer": {"default_mode": "division_owned_native_byte_fallback", "vocab_size": 512, "fit_split": "train", "shared_across_divisions": False},
+            "student_size": {"initial_parameter_target": 45038208, "scope": "55_domain_models_only", "parameter_targets_by_family": {"masterbot": 54342144, "domain_model": 45038208}},
+            "tokenizer": {"default_mode": "division_owned_native_byte_fallback", "vocab_size": 512, "fit_split": "train", "shared_across_divisions": False, "scope": "55_domain_models_only"},
             "training": {
                 "qualifying_parameter_count": 45038208,
+                "qualifying_parameter_count_scope": "domain_models_only",
+                "qualifying_parameter_counts_by_family": {"masterbot": 54342144, "domain_model": 45038208},
                 "qualifying_training_scope": "all_model_parameters_full_weight",
                 "strategy": "Full-weight SFT or full-weight continued pretraining only",
                 "adapter_methods": {"qualifies_as_independent_45m_model": False},
             },
         }), encoding="utf-8")
         (root / "config/generated/division-resource-readiness-map.json").write_text(json.dumps({
-            "resource_contract": {"model_strategy": "65 canonical MasterBots each have a 45,038,208-parameter full-weight model. No shared trainable weights or adapter-only substitutes count toward the 65. Each lane owns a division-owned native byte-fallback tokenizer, vocabulary 512."}
+            "resource_contract": {"model_strategy": "65 canonical MasterBots use a 54,342,144-parameter full-weight model under APR-021. 55 Domain Models remain a separate 45,038,208-parameter target family. No shared trainable weights or adapter-only substitutes count toward the 65 MasterBots. Each MasterBot has an APR-021 32,000-token tokenizer; Domain Models retain a separately scoped 512-token tokenizer."}
         }), encoding="utf-8")
         (root / "config/benchmark-adapter-map.json").write_text(json.dumps({
             "adapter_status": "planned-until-verified",
@@ -60,17 +73,18 @@ class BenchmarkPlanTests(unittest.TestCase):
             self.assertEqual(result["independent_holdout_verified_lane_count"], 0)
             self.assertEqual(result["frontier_comparison_verified_lane_count"], 0)
 
-    def test_non_45m_training_policy_blocks_every_lane(self):
+    def test_masterbot_apr021_architecture_mismatch_blocks_every_lane(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.fixture_root(root)
-            path = root / "config/division-model-training-policy.json"
-            policy = json.loads(path.read_text(encoding="utf-8"))
-            policy["student_size"]["initial_parameter_target"] = 25000000
-            path.write_text(json.dumps(policy), encoding="utf-8")
+            path = root / "config/model-architecture-decision.json"
+            decision = json.loads(path.read_text(encoding="utf-8"))
+            decision["resolution"]["derived_parameter_count"] = 45038208
+            decision["resolution"]["architecture"]["vocab_size"] = 512
+            path.write_text(json.dumps(decision), encoding="utf-8")
             result = build_plan(root)
             self.assertFalse(result["model_training_policy_verified"])
-            self.assertIn("model_training_policy_not_65_independent_45m_full_weight", result["lanes"][0]["blockers"])
+            self.assertIn("model_training_policy_not_65_apr021_full_weight", result["lanes"][0]["blockers"])
 
     def test_shared_tokenizer_policy_blocks_every_lane(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -82,7 +96,7 @@ class BenchmarkPlanTests(unittest.TestCase):
             path.write_text(json.dumps(policy), encoding="utf-8")
             result = build_plan(root)
             self.assertFalse(result["model_training_policy_verified"])
-            self.assertIn("model_training_policy_not_65_independent_45m_full_weight", result["lanes"][0]["blockers"])
+            self.assertIn("model_training_policy_not_65_apr021_full_weight", result["lanes"][0]["blockers"])
 
     def test_resource_map_must_require_native_lane_tokenizer(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -94,7 +108,7 @@ class BenchmarkPlanTests(unittest.TestCase):
             }), encoding="utf-8")
             result = build_plan(root)
             self.assertFalse(result["division_resource_strategy_verified"])
-            self.assertIn("division_resource_strategy_not_65_independent_45m_full_weight", result["lanes"][0]["blockers"])
+            self.assertIn("division_resource_strategy_not_65_apr021_full_weight", result["lanes"][0]["blockers"])
 
     def test_shared_adapter_resource_strategy_blocks_every_lane(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -43,9 +43,9 @@ class DivisionSuperbotManifestTests(unittest.TestCase):
         }
         self.policy = {
             "status": "PLAN_DEFINED_NOT_EXECUTED",
-            "student_size": {"initial_parameter_target": 45038208},
-            "tokenizer": {"default_mode": "division_owned_native_byte_fallback", "vocab_size": 268, "fit_split": "train"},
-            "training": {"strategy": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining.", "qualifying_training_scope": "all_model_parameters_full_weight", "adapter_methods": {"qualifies_as_independent_45m_model": False}},
+            "student_size": {"initial_parameter_target": 45038208, "scope": "55_domain_models_only"},
+            "tokenizer": {"default_mode": "division_owned_native_byte_fallback", "vocab_size": 512, "fit_split": "train", "scope": "55_domain_models_only"},
+            "training": {"strategy": "Domain-model policy: the 55 Domain Models retain a 45,038,208-parameter full-weight target with a separately owned 512-token tokenizer, but their topology is not approved and training remains blocked pending a separate owner-approved domain-architecture decision. The 65 MasterBots are governed separately by APR-021 at 54,342,144 parameters and 32,000 tokens.", "qualifying_training_scope": "all_model_parameters_full_weight", "adapter_methods": {"qualifies_as_independent_45m_model": False}},
         }
 
     def test_declared_capabilities_are_source_linked_and_not_marked_tested(self):
@@ -87,7 +87,9 @@ class DivisionSuperbotManifestTests(unittest.TestCase):
         self.assertEqual(result["modelTraining"]["status"], "planned")
         self.assertEqual(result["modelTraining"]["parameterTarget"], 45038208)
         self.assertEqual(result["modelTraining"]["tokenizerMode"], "division_owned_native_byte_fallback")
-        self.assertEqual(result["modelTraining"]["tokenizerVocabSize"], 268)
+        self.assertEqual(result["modelTraining"]["tokenizerVocabSize"], 512)
+        self.assertIn("55 Domain Models retain a 45,038,208-parameter full-weight target", result["modelTraining"]["trainingStrategy"])
+        self.assertIn("APR-021 at 54,342,144 parameters and 32,000 tokens", result["modelTraining"]["trainingStrategy"])
         self.assertTrue(result["modelTraining"]["tokenizerDivisionOwned"])
         self.assertEqual(result["modelTraining"]["tokenizerFitSplit"], "train")
         self.assertEqual(result["modelTraining"]["trainingScope"], "all_model_parameters_full_weight")

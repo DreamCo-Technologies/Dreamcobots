@@ -31,7 +31,7 @@ The workflow preserves partial artifacts when a stage fails, then fails the over
 - 55 independently identified domain models.
 - No collapsing the 55 domain models into the 65 MasterBots.
 - Each target retains its own identity, curriculum, dataset lineage, tokenizer, full-weight checkpoint, optimizer state, holdout, training/evaluation receipts, and evidence.
-- The full-weight target is 45,038,208 parameters per model. A model registry row or package does not prove a trained model exists.
+- MasterBots use the APR-021 54,342,144-parameter formula target; the 55 Domain Models retain a separate 45,038,208 target pending topology approval. A formula, registry row, or package does not prove a measured runtime model or trained checkpoint exists.
 
 Canonical sources:
 - config/model-fleet-120-registry.json
@@ -89,7 +89,7 @@ A failed attempt resets the streak. Buddy repeats new category-specific variants
 The daily report preserves four separate rows, statuses, evidence, blockers, numerators, and denominators for all 120 targets:
 1. study_learning_completed: authorized study source, rights, teach-back, and independent assessment.
 2. coding_exercise_completed: real isolated sandbox execution, immutable artifact, passing tests, rubric, and independent verification.
-3. full_weight_update_completed: actual full-weight training of exactly 45,038,208 parameters, positive optimizer steps, changed tensor digests, checkpoint reload, and independent holdout/regression/safety evidence.
+3. full_weight_update_completed: actual full-weight training of the exact approved family-specific target (54,342,144 for a MasterBot under APR-021; 45,038,208 for a Domain Model only after its topology is approved), positive optimizer steps, changed tensor digests, checkpoint reload, and independent holdout/regression/safety evidence.
 
 No category implies another. Image distillation is a fourth independent stream; it requires a vision-capable runtime and separately rights-cleared image assets. It does not imply study, coding, or weight updates. A coding pass is not a weight update. A study pass is not coding mastery. A recipe or checkpoint file is not proof of training. Missing receipts remain unknown or blocked.
 
@@ -163,6 +163,6 @@ The daily cycle writes:
 
 The machine-readable queue records stable daily task IDs, model/repository identity, source references, task-specific rubrics, required receipts, execution status, grading requirements, and blocked repositories. Model grading rubric minimum is 85/100, with critical-failure stops. Mastery requires three independent verified passes, unseen transfer, regression and safety passes, and fresh signed evidence.
 
-The full-weight training task is separately blocked until every required authorization is present. It requires exact 45,038,208 trainable parameters, optimizer steps greater than zero, measured weight-tensor delta, checkpoint hash and reload, dataset/split manifests, and independent holdout/regression evaluation. A generated recipe, daily package, task request, LoRA-only update, or successful test does not count as a full-weight update.
+The full-weight training task is separately blocked until every required authorization is present. It requires the exact approved family-specific parameter count (54,342,144 for APR-021 MasterBots; 45,038,208 for Domain Models only after topology approval), optimizer steps greater than zero, measured weight-tensor delta, checkpoint hash and reload, dataset/split manifests, and independent holdout/regression evaluation.
 
 **Execution truth boundary:** this cycle builder prepares work; it does not execute tasks, start training, grade runtime attempts, update weights, or award mastery. Until the signed isolated FleetExecutor and protected training worker are connected, the queue must report zero attempts, zero grades, zero passes, and zero mastery awards. The existing hourly continuous-learning workflow remains a CI/evidence checkpoint; it is not proof of an always-running model-training worker.
