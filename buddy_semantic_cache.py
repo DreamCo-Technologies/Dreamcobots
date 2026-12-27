@@ -89,9 +89,9 @@ class IntelligentTokenCache:
         return " ".join(unicodedata.normalize("NFC",prompt).split())
 
     @staticmethod
-    def _scope_hash(scope,namespace):
+    def _scope_hash(scope,namespace,data_classification):
         fields=(scope.tenant_id,scope.principal_id,scope.role,scope.division_id,scope.model_id,
-                scope.model_revision,scope.prompt_version,scope.policy_version,scope.context_fingerprint,namespace)
+                scope.model_revision,scope.prompt_version,scope.policy_version,scope.context_fingerprint,namespace,data_classification)
         return hashlib.sha256("\x1f".join(fields).encode()).hexdigest()
 
     @staticmethod
@@ -125,7 +125,7 @@ class IntelligentTokenCache:
             return CacheResult(False,"BYPASS",None,0)
         if data_classification=="private" and self.protect_fn is None:
             return CacheResult(False,"BYPASS_UNPROTECTED_PRIVATE",None,0)
-        normalized=self.normalize_prompt(prompt); sh=self._scope_hash(scope,namespace)
+        normalized=self.normalize_prompt(prompt); sh=self._scope_hash(scope,namespace,data_classification)
         eh=self._exact_hash(sh,normalized); now=self.clock()
         with self._connect() as db:
             row=db.execute("""SELECT id,response_payload,input_tokens,output_tokens FROM llm_cache
