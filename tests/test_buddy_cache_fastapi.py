@@ -32,10 +32,10 @@ def make_request(identity=None):
     return request
 
 
-def make_scope():
+def make_scope(model_id="local-350m"):
     return CacheScope(
         tenant_id="tenant-a", principal_id="user-a", role="member",
-        division_id="support", model_id="local-350m", model_revision="sha-model",
+        division_id="support", model_id=model_id, model_revision="sha-model",
         prompt_version="prompt-v1", policy_version="policy-v1",
         context_fingerprint="context-v1",
     )
@@ -92,6 +92,10 @@ class CacheFastAPITests(unittest.TestCase):
         self.identity = VerifiedCacheIdentity("tenant-a", "user-a", "member", "support")
         self.pricing = CachePricing(
             "local-350m", "sha-model", Decimal("2.00"), Decimal("8.00"), "prices-2026-12"
+        )
+        self.provider_scope = make_scope("gpt-5.4-mini")
+        self.provider_pricing = CachePricing(
+            "gpt-5.4-mini", "sha-model", Decimal("2.00"), Decimal("8.00"), "prices-2026-12"
         )
 
     def test_scope_builder_binds_verified_actor_and_local_embedder_revision(self):
@@ -365,15 +369,15 @@ class CacheFastAPITests(unittest.TestCase):
         approvals = []
         async def invoke():
             return await run_cached_provider_completion(
-                request, cache=cache, scope=make_scope(),
+                request, cache=cache, scope=self.provider_scope,
                 messages=[{"role":"user","content":"public question"}],
-                provider_id="openai", model_id="local-350m", paid_approval_id="approval-1",
+                provider_id="openai", model_id="gpt-5.4-mini", paid_approval_id="approval-1",
                 verify_paid_approval=lambda *args: approvals.append(args) or True,
-                pricing=self.pricing, ledger=self.ledger,
+                pricing=self.provider_pricing, ledger=self.ledger,
             )
         with patch("buddy.models.provider_runtime.chat_completion", side_effect=AssertionError("cache hit must skip provider")):
             self.assertEqual(asyncio.run(invoke()), "cached provider answer")
-        self.assertEqual(approvals, [("openai","local-350m","approval-1")])
+        self.assertEqual(approvals, [("openai","gpt-5.4-mini","approval-1")])
         self.assertEqual(cache.lookup_calls, 1)
 
     def test_provider_cache_blocks_unapproved_call_before_lookup(self):
@@ -381,11 +385,11 @@ class CacheFastAPITests(unittest.TestCase):
         request = make_request(self.identity)
         async def invoke():
             return await run_cached_provider_completion(
-                request, cache=cache, scope=make_scope(),
+                request, cache=cache, scope=self.provider_scope,
                 messages=[{"role":"user","content":"public question"}],
-                provider_id="openai", model_id="local-350m", paid_approval_id="approval-1",
+                provider_id="openai", model_id="gpt-5.4-mini", paid_approval_id="approval-1",
                 verify_paid_approval=lambda *_args: False,
-                pricing=self.pricing, ledger=self.ledger,
+                pricing=self.provider_pricing, ledger=self.ledger,
             )
         with self.assertRaises(HTTPException) as raised:
             asyncio.run(invoke())
@@ -397,16 +401,16 @@ class CacheFastAPITests(unittest.TestCase):
         cache = FakeCache(CacheResult(False, "MISS", None, 0))
         request = make_request(self.identity)
         provider_result = {
-            "status":"COMPLETED", "model":"local-350m", "response_text":"answer",
+            "status":"COMPLETED", "model":"gpt-5.4-mini", "response_text":"answer",
             "usage":{"prompt_tokens":13,"completion_tokens":7,"total_tokens":20},
         }
         async def invoke():
             return await run_cached_provider_completion(
-                request, cache=cache, scope=make_scope(),
+                request, cache=cache, scope=self.provider_scope,
                 messages=[{"role":"user","content":"public question"}],
-                provider_id="openai", model_id="local-350m", paid_approval_id="approval-1",
+                provider_id="openai", model_id="gpt-5.4-mini", paid_approval_id="approval-1",
                 verify_paid_approval=lambda *_args: True,
-                pricing=self.pricing, ledger=self.ledger,
+                pricing=self.provider_pricing, ledger=self.ledger,
                 semantic_allowed=True, input_token_count=11,
             )
         with patch("buddy.models.provider_runtime.chat_completion", return_value=provider_result):
@@ -418,11 +422,11 @@ class CacheFastAPITests(unittest.TestCase):
         request = make_request(self.identity)
         async def invoke():
             return await run_cached_provider_completion(
-                request, cache=cache, scope=make_scope(),
+                request, cache=cache, scope=self.provider_scope,
                 messages=[{"role":"user","content":"public question"}],
-                provider_id="openai", model_id="local-350m", paid_approval_id="approval-1",
+                provider_id="openai", model_id="gpt-5.4-mini", paid_approval_id="approval-1",
                 verify_paid_approval=lambda *_args: True,
-                pricing=self.pricing, ledger=self.ledger, semantic_allowed=True,
+                pricing=self.provider_pricing, ledger=self.ledger, semantic_allowed=True,
             )
         with self.assertRaises(HTTPException) as raised:
             asyncio.run(invoke())
@@ -440,11 +444,11 @@ class CacheFastAPITests(unittest.TestCase):
         }
         async def invoke():
             return await run_cached_provider_completion(
-                request, cache=cache, scope=make_scope(),
+                request, cache=cache, scope=self.provider_scope,
                 messages=[{"role":"user","content":"public question"}],
-                provider_id="openai", model_id="local-350m", paid_approval_id="approval-1",
+                provider_id="openai", model_id="gpt-5.4-mini", paid_approval_id="approval-1",
                 verify_paid_approval=lambda *_args: True,
-                pricing=self.pricing, ledger=self.ledger,
+                pricing=self.provider_pricing, ledger=self.ledger,
             )
         with patch("buddy.models.provider_runtime.chat_completion", return_value=provider_result):
             self.assertEqual(asyncio.run(invoke()), "valid but differently routed answer")
@@ -456,16 +460,16 @@ class CacheFastAPITests(unittest.TestCase):
         cache = FakeCache(CacheResult(False, "MISS", None, 0))
         request = make_request(self.identity)
         provider_result = {
-            "status":"COMPLETED", "model":"local-350m", "response_text":"answer",
+            "status":"COMPLETED", "model":"gpt-5.4-mini", "response_text":"answer",
             "usage":{"prompt_tokens":13,"completion_tokens":7,"total_tokens":20},
         }
         async def invoke():
             return await run_cached_provider_completion(
-                request, cache=cache, scope=make_scope(),
+                request, cache=cache, scope=self.provider_scope,
                 messages=[{"role":"user","content":"public question"}],
-                provider_id="openai", model_id="local-350m", paid_approval_id="approval-1",
+                provider_id="openai", model_id="gpt-5.4-mini", paid_approval_id="approval-1",
                 verify_paid_approval=lambda *_args: True,
-                pricing=self.pricing, ledger=self.ledger, temperature=0.7,
+                pricing=self.provider_pricing, ledger=self.ledger, temperature=0.7,
             )
         with patch("buddy.models.provider_runtime.chat_completion", return_value=provider_result):
             self.assertEqual(asyncio.run(invoke()), "answer")
@@ -477,16 +481,16 @@ class CacheFastAPITests(unittest.TestCase):
         cache = FakeCache(CacheResult(False, "MISS", None, 0))
         request = make_request(self.identity)
         provider_result = {
-            "status":"COMPLETED", "model":"local-350m", "response_text":"provider answer",
+            "status":"COMPLETED", "model":"gpt-5.4-mini", "response_text":"provider answer",
             "usage":{"prompt_tokens":13,"completion_tokens":7,"total_tokens":20},
         }
         async def invoke():
             return await run_cached_provider_completion(
-                request, cache=cache, scope=make_scope(),
+                request, cache=cache, scope=self.provider_scope,
                 messages=[{"role":"user","content":"public question"}],
-                provider_id="openai", model_id="local-350m", paid_approval_id="approval-1",
+                provider_id="openai", model_id="gpt-5.4-mini", paid_approval_id="approval-1",
                 verify_paid_approval=lambda *_args: True,
-                pricing=self.pricing, ledger=self.ledger,
+                pricing=self.provider_pricing, ledger=self.ledger,
             )
         with patch("buddy.models.provider_runtime.chat_completion", return_value=provider_result):
             self.assertEqual(asyncio.run(invoke()), "provider answer")
@@ -503,8 +507,8 @@ class CacheFastAPITests(unittest.TestCase):
             request = make_request(self.identity)
             async def invoke():
                 return await run_cached_inference(
-                    request, cache=cache, scope=make_scope(), prompt="A sufficiently long prompt",
-                    inference=lambda: payload, pricing=self.pricing, ledger=self.ledger,
+                    request, cache=cache, scope=self.provider_scope, prompt="A sufficiently long prompt",
+                    inference=lambda: payload, pricing=self.provider_pricing, ledger=self.ledger,
                 )
             with self.assertRaises(HTTPException):
                 asyncio.run(invoke())
