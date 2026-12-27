@@ -18,6 +18,19 @@ on:
       - "*.py"
       - ".github/workflows/codeql.yml"
   pull_request:
+    paths:
+      - "server/**"
+      - "shared/**"
+      - "client/**"
+      - "website/**"
+      - "tools/**"
+      - "script/**"
+      - "tests/**"
+      - "*.ts"
+      - "*.js"
+      - "*.mjs"
+      - "*.py"
+      - ".github/workflows/codeql.yml"
   schedule:
     - cron: "37 8 * * 2"
 
