@@ -97,6 +97,8 @@ test("token-shaped values and credential-bearing URLs are rejected", () => {
     "xoxb-" + "A".repeat(20),
     "AIza" + "A".repeat(24),
     "AKIA" + "A".repeat(16),
+    "sk-" + "A".repeat(24),
+    "Bearer " + "A".repeat(24),
   ];
   for (const secretReference of credentialLikeReferences) {
     const parsed = connectionPlanRequestSchema.safeParse({
