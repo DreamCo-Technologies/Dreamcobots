@@ -38,7 +38,7 @@ permissions:
 
 concurrency:
   # Deterministic regeneration is idempotent per main SHA; incident triage retains every run ID.
-  group: buddy-ci-safe-repair-${{ github.event.workflow_run.head_sha || github.sha }}
+  group: buddy-ci-safe-repair-${{ github.event.workflow_run.head_sha || github.sha }}-${{ github.event.workflow_run.name || inputs.complaint_issue_number || 'push' }}
   cancel-in-progress: true
 
 jobs:

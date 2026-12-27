@@ -56,7 +56,7 @@ class BuddyCISafeRepairWorkflowTests(unittest.TestCase):
     def test_repair_runs_coalesce_by_exact_main_sha_without_changing_incident_history(self):
         workflow = (ROOT / ".github/workflows/buddy-ci-safe-repair.yml").read_text(encoding="utf-8")
         self.assertIn(
-            "group: buddy-ci-safe-repair-${{ github.event.workflow_run.head_sha || github.run_id }}",
+            "group: buddy-ci-safe-repair-${{ github.event.workflow_run.head_sha || github.sha }}-${{ github.event.workflow_run.name || inputs.complaint_issue_number || 'push' }}",
             workflow,
         )
         self.assertIn("cancel-in-progress: true", workflow)
