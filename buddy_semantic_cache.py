@@ -29,6 +29,8 @@ class CacheResult:
     response: Optional[str]
     tokens_saved: int
     similarity: float = 1.0
+    input_tokens_saved: int = 0
+    output_tokens_saved: int = 0
 
 @dataclass(frozen=True)
 class CacheStats:
@@ -141,7 +143,8 @@ class IntelligentTokenCache:
             if row:
                 answer=self._unprotect(row["response_payload"]).decode()
                 self._record_hit(db,scope,row)
-                return CacheResult(True,"L1_EXACT",answer,row["input_tokens"]+row["output_tokens"])
+                return CacheResult(True,"L1_EXACT",answer,row["input_tokens"]+row["output_tokens"],
+                                   1.0,row["input_tokens"],row["output_tokens"])
             if not semantic_allowed or self.embed_fn is None or self.CODE_MATH.search(prompt):
                 layer="BYPASS_SEMANTIC_HIGH_RISK" if self.CODE_MATH.search(prompt) else "MISS"
                 return CacheResult(False,layer,None,0)
@@ -167,7 +170,8 @@ class IntelligentTokenCache:
             if best and best[0]>=self.threshold:
                 score,item=best; answer=self._unprotect(item["response_payload"]).decode()
                 self._record_hit(db,scope,item,query_input_tokens)
-                return CacheResult(True,"L2_SEMANTIC",answer,query_input_tokens+item["output_tokens"],round(score,4))
+                return CacheResult(True,"L2_SEMANTIC",answer,query_input_tokens+item["output_tokens"],
+                                   round(score,4),query_input_tokens,item["output_tokens"])
         return CacheResult(False,"MISS",None,0)
 
     def _record_hit(self,db,scope,row,input_tokens_override=None):
