@@ -8,7 +8,7 @@
 - L3 prefix optimization is a separate runtime/provider integration. Stable system/tool prefixes should precede dynamic inputs. Provider prompt caching and KV reuse are provider-specific, not guaranteed by this SQLite module.
 
 ## Privacy and freshness
-Private entries are not persisted unless authenticated encryption callbacks are supplied. The callbacks must use managed keys and authenticated encryption; the included test callback is test-only. Sensitive content, declared secrets, side effects, non-deterministic requests and live-data requests bypass cache. The caller must update context fingerprint and freshness key when permissions or source snapshots change. Keyword volatility detection is only an additional bypass, not a freshness guarantee.
+Non-public entries (internal and private) are not persisted unless authenticated encryption callbacks are supplied. The callbacks must use managed keys and authenticated encryption; the included test callback is test-only. Sensitive content, declared secrets, side effects, non-deterministic requests and live-data requests bypass cache. The caller must update context fingerprint and freshness key when permissions or source snapshots change. Keyword volatility detection is only an additional bypass, not a freshness guarantee.
 
 SQLite is local-first and restricts file permissions where supported. Production also needs encrypted storage/backups and vetted key management. Usage accounting is scoped to tenant, principal and division; no global usage-statistics API is exposed.
 
