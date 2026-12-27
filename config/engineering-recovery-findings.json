@@ -2912,7 +2912,7 @@
       "severity": "P1",
       "category": "tenant_isolated_semantic_cache",
       "status": "PR_OPEN_PENDING_CHECKS",
-      "summary": "The tenant-isolated Buddy cache now has a single canonical review owner (#20786). It implements local SQLite exact caching, opt-in local ONNX/Sentence-Transformers semantic matching, optional Redis/pgvector, verified request-state identity, RLS/runtime-role checks, and per-user/per-division estimated savings. The duplicate #20784 has the same 12 changed paths, with ten byte-identical file patches and two stricter files in #20786. Canonical Express/provider integration remains blocked because the repository lacks a verified organization-membership resolver for tenant, role and division claims. L3 prompt-prefix/KV reuse is not implemented.",
+      "summary": "The newest active cache candidate is PR #20787. PR #20784 has the same 12 changed paths and is a duplicate candidate; PR #20786 is a closed, unmerged historical source. PR #20787 now includes focused repairs for missing FastAPI helper imports, a newly added skip marker, and an async test closure that captured loop variables. Exact-head workflows were newly queued after these edits. Ruff/Black formatting and the full required test matrix remain unresolved. Canonical Express/provider integration still requires verified tenant membership, role and division claims; savings remain estimates, not provider invoices.",
       "evidence": [
         {
           "source": "GitHub PR inventory and exact file patches",
@@ -2935,20 +2935,109 @@
           "pr": 20786,
           "blocker": "OAuth ownerId does not establish tenant membership, role or division; canonical provider routes must not infer these claims.",
           "l3_status": "NOT_IMPLEMENTED"
+        },
+        {
+          "source": "GitHub PR exact-head reconciliation",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20787,
+          "head_sha": "d818776424db674c5c9bbfe299b5afb30bcb9ed8",
+          "duplicate_pr": 20784,
+          "historical_pr": 20786,
+          "changed_path_count": 12,
+          "repairs": [
+            "Import build_cache_scope and run_cached_inference from buddy_cache_fastapi in buddy_os/server/app.py.",
+            "Replace the platform-only skip marker with POSIX permission assertions and a non-POSIX SQLite initialization assertion.",
+            "Bind request/cache/payload in the async test closure defaults to prevent loop-variable capture."
+          ],
+          "exact_head_workflow_count": 32,
+          "exact_head_completed_success_count": 0,
+          "exact_head_completed_failure_count": 0,
+          "exact_head_active_count": 32,
+          "verification": "Pending exact-head CI; prior formatter run reported 42 Ruff findings and must be rerun after formatting."
         }
       ],
       "affected_prs": [
-        20786,
-        20784
+        20787,
+        20784,
+        20786
       ],
       "blockers": [
-        "Run complete exact-head required checks on #20786.",
-        "Do not merge both cache PRs; after #20786 passes and is merged, close #20784 as superseded.",
-        "Implement verified tenant membership/role/division resolution and connect cache at canonical Express provider routes before production reuse.",
-        "Do not claim 40-70% savings or sub-15ms latency without measured benchmarks.",
-        "L3 prefix/KV reuse requires a real inference backend and measured cached-token usage."
+        "Complete Ruff and Black formatting for every changed Python file and rerun exact-head CI.",
+        "Do not merge duplicate cache PRs #20787 and #20784 together; keep one canonical implementation owner.",
+        "Complete exact-head tests including PostgreSQL pgvector migration and actor-scoped RLS.",
+        "Implement verified tenant membership/role/division resolution before canonical Express/provider integration.",
+        "Do not claim 40-70% savings, sub-15ms latency, or production readiness without measured evidence."
+      ]
+    },
+    {
+      "id": "VISION-001",
+      "severity": "P1",
+      "category": "local_vision_runtime",
+      "status": "PR_OPEN_PENDING_CHECKS",
+      "summary": "PR #20789 adds a consent-gated local vision runtime adapter layer and security contracts. It is not evidence that all 200 requested camera-vision capabilities are implemented or end-to-end usable.",
+      "evidence": [
+        {
+          "source": "GitHub PR exact-head inventory",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20789,
+          "head_sha": "6ad762bb17e59a6946cf6427b52525363133fee7",
+          "workflow_count": 39,
+          "completed_success_count": 0,
+          "completed_failure_count": 0,
+          "active_count": 37,
+          "scope": [
+            "purpose-bound consent receipt verification",
+            "tenant/session-scoped observation cache",
+            "local ONNX adapter",
+            "non-identifying MediaPipe cue",
+            "text-only voice bridge",
+            "still-image endpoint validation"
+          ],
+          "verification": "Exact-head checks pending; the full 200-capability mapping and end-to-end device/media integrations remain incomplete."
+        }
+      ],
+      "affected_prs": [
+        20789,
+        20019
+      ],
+      "blockers": [
+        "Verify exact-head CI and the consent/session security tests.",
+        "Map each of the 200 requested capabilities to a canonical detector/adapter, permission scope, runtime owner, evidence source, user workflow and regression test.",
+        "Do not imply TV/electronics control or general device execution from image recognition alone."
+      ]
+    },
+    {
+      "id": "OS-001",
+      "severity": "P1",
+      "category": "buddy_os_information_architecture",
+      "status": "PR_OPEN_PENDING_CHECKS",
+      "summary": "PR #20790 introduces Mission Control as a navigation and completeness-audit layer. It does not create a new runtime and does not establish that linked workspaces are operational.",
+      "evidence": [
+        {
+          "source": "GitHub PR exact-head inventory",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20790,
+          "head_sha": "5600d0b2c21dde12ec0392f5a619dafd6315435d",
+          "workflow_count": 28,
+          "completed_success_count": 0,
+          "completed_failure_count": 0,
+          "active_count": 26,
+          "linked_workspace_count": 18,
+          "verification": "Browser/mobile/accessibility QA, full link/build validation and exact-head checks remain pending."
+        }
+      ],
+      "affected_prs": [
+        20790,
+        20115,
+        20128,
+        20132
+      ],
+      "blockers": [
+        "Add a machine-readable capability-to-owner/runtime/permissions/evidence/status/test map using existing canonical registries.",
+        "Verify all navigation destinations and distinguish planned, implemented, repository-tested, integration-tested and live-verified states.",
+        "Do not mark stubs, catalogs or previews as working capabilities."
       ]
     }
   ],
-  "updated_at": "2026-12-26"
+  "updated_at": "2026-12-27"
 }
