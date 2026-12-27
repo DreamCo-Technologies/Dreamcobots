@@ -23,11 +23,15 @@ test('the five anchor templates are present in the shared manifest', () => {
   const names = new Set(manifest.interfaces.map((item) => item.name));
   for (const name of [
     'Clean Thread (Classic)',
-    'IDE Co-Pilot (Replit Style)',
     'JARVIS Holographic HUD',
     'FaceTime Video Call',
     'Unified Omnichannel Inbox',
   ]) assert.ok(names.has(name), 'missing anchor interface: ' + name);
+  assert.ok(
+    names.has('IDE Co-Pilot') || names.has('IDE Co-Pilot (Buddy Style)'),
+    'missing Buddy-owned IDE co-pilot anchor',
+  );
+  assert.equal(names.has('IDE Co-Pilot (Replit Style)'), false);
 });
 
 test('voice and likeness presets remain preview-only and require explicit consent or adapters', () => {
