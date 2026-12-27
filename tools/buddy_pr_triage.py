@@ -60,9 +60,12 @@ def api_get(repo: str, path: str, token: str) -> dict[str, Any] | list[Any]:
             value = json.loads(response.read().decode("utf-8"))
     except HTTPError as exc:
         detail = redact_label(exc.read().decode("utf-8", "replace"), 400)
-        rate_limited = exc.code == 403 and (
-            "rate limit exceeded" in detail.lower()
-            or exc.headers.get("X-RateLimit-Remaining") == "0"
+        rate_limited = exc.code == 429 or (
+            exc.code == 403
+            and (
+                "rate limit exceeded" in detail.lower()
+                or exc.headers.get("X-RateLimit-Remaining") == "0"
+            )
         )
         raise GitHubApiError(
             f"GitHub API {exc.code}: {detail}",
@@ -225,6 +228,7 @@ def inspect_pull_request(
         "main_sha": main_sha,
         "mergeable_state": pr.get("mergeable_state"),
         "updated_at": pr.get("updated_at"),
+        "inspection_attempted": True,
     }
     if not isinstance(sha, str) or not re.fullmatch(r"[a-f0-9]{40}", sha):
         record.update(
@@ -285,6 +289,7 @@ def uninspected_record(
         "status": "INSPECTION_INCOMPLETE",
         "inspection_error": reason,
         "rate_limited": True,
+        "inspection_attempted": False,
     }
 
 
@@ -296,8 +301,14 @@ def build_report(
     main_sha: str,
     main_branch: str = "main",
     generated_at: str | None = None,
+    inspected_count: int | None = None,
 ) -> dict[str, Any]:
     counts = Counter(row.get("status", "INSPECTION_INCOMPLETE") for row in records)
+    inspected = (
+        inspected_count
+        if isinstance(inspected_count, int) and inspected_count >= 0
+        else sum(row.get("inspection_attempted", True) is True for row in records)
+    )
     return {
         "schema": "dreamco.buddy.read_only_pr_triage.v1",
         "repository": repository,
@@ -310,7 +321,7 @@ def build_report(
         "comments_written": False,
         "merges_performed": False,
         "pull_requests_considered": len(prs),
-        "pull_requests_inspected": len(records),
+        "pull_requests_inspected": inspected,
         "status_counts": dict(sorted(counts.items())),
         "pull_requests": records,
         "truth_boundary": (
@@ -412,8 +423,10 @@ def main() -> int:
             raise GitHubApiError("open pull request response was not a list")
         selected = [row for row in prs if isinstance(row, dict)][: args.limit]
         records = []
+        inspected_count = 0
         for index, row in enumerate(selected):
             record = inspect_pull_request(row, repo, token, main_sha, args.main_branch)
+            inspected_count += 1
             records.append(record)
             if record.get("rate_limited"):
                 records.extend(
@@ -429,6 +442,7 @@ def main() -> int:
             repository=repo,
             main_sha=main_sha,
             main_branch=args.main_branch,
+            inspected_count=inspected_count,
         )
         json_path, md_path = write_report(report, args.output_dir)
     except (GitHubApiError, OSError, ValueError) as exc:

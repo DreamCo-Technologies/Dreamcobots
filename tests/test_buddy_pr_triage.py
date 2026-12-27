@@ -6,6 +6,8 @@ from pathlib import Path
 from tools.buddy_pr_triage import (
     build_report,
     classify_pull_request,
+    api_get,
+    GitHubApiError,
     redact_label,
     render_markdown,
     summarize_check_runs,
@@ -194,12 +196,57 @@ def test_rate_limit_marks_remaining_prs_incomplete_without_passing_them():
         [{"number": 42, "status": "INSPECTION_INCOMPLETE"}, record],
         repository="DreamCo-Technologies/Dreamcobots",
         main_sha="d" * 40,
+        inspected_count=1,
     )
     assert report["status_counts"] == {"INSPECTION_INCOMPLETE": 2}
-    assert report["pull_requests_inspected"] == 2
+    assert report["pull_requests_considered"] == 2
+    assert report["pull_requests_inspected"] == 1
+    assert len(report["pull_requests"]) == 2
     assert record["rate_limited"] is True
     assert record["inspection_error"] == "rate_limit_budget_exhausted"
 
+
+
+def test_http_429_is_classified_as_rate_limited():
+    from io import BytesIO
+    from urllib.error import HTTPError
+    from unittest.mock import patch
+
+    error = HTTPError(
+        "https://api.github.com/repos/owner/repo/pulls",
+        429,
+        "Too Many Requests",
+        {"Retry-After": "60"},
+        BytesIO(b"API rate limit exceeded"),
+    )
+    with patch("tools.buddy_pr_triage.urlopen", side_effect=error):
+        try:
+            api_get("owner/repo", "/pulls", "token")
+        except GitHubApiError as exc:
+            assert exc.rate_limited is True
+        else:
+            raise AssertionError("HTTP 429 should be a rate-limit error")
+
+
+def test_ordinary_http_403_is_not_misclassified_as_rate_limited():
+    from io import BytesIO
+    from urllib.error import HTTPError
+    from unittest.mock import patch
+
+    error = HTTPError(
+        "https://api.github.com/repos/owner/repo/pulls",
+        403,
+        "Forbidden",
+        {},
+        BytesIO(b"Resource not accessible by integration"),
+    )
+    with patch("tools.buddy_pr_triage.urlopen", side_effect=error):
+        try:
+            api_get("owner/repo", "/pulls", "token")
+        except GitHubApiError as exc:
+            assert exc.rate_limited is False
+        else:
+            raise AssertionError("HTTP 403 should be an API error")
 
 def test_reports_are_written_as_json_and_markdown(tmp_path):
     report = build_report(
