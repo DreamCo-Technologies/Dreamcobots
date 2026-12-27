@@ -934,7 +934,7 @@
             "0109be012b2921ceffb801f87e3ea30ab0fde7f6",
             "b29c132c8cec40e33abc9879458c943b8d32d656"
           ],
-          "repair_head_sha": "debbf528100f4ecb4a24f1efb7b8437c77c5ab8c",
+          "repair_head_sha": "0f2d5fbc965e22dc8a478ac7407b9953b8628453",
           "verification": "Added one bounded retry using Retry-After or X-RateLimit-Reset; inspection remains failed when the reset wait exceeds 120 seconds. Exact-head validation pending."
         }
       ],
@@ -1850,7 +1850,7 @@
           "failure": "test_enqueue_requires_matching_approval_and_idempotency used idempotency_key='idem'; production contract requires 8–160 characters.",
           "repair_pr": 20774,
           "repair_commit": "daebbab1161557747dd10819e915728a501f2fec",
-          "repair_head_sha": "debbf528100f4ecb4a24f1efb7b8437c77c5ab8c",
+          "repair_head_sha": "0f2d5fbc965e22dc8a478ac7407b9953b8628453",
           "verification": "Fixture corrected without relaxing production validation; exact-head rerun pending."
         }
       ],
@@ -2592,7 +2592,7 @@
           ],
           "failure": "Read-only triage and PR review issue-gate calls returned installation rate-limit 403; CodeQL status publication also reported API rate limiting and configuration errors.",
           "repair_pr": 20774,
-          "repair_head_sha": "debbf528100f4ecb4a24f1efb7b8437c77c5ab8c",
+          "repair_head_sha": "0f2d5fbc965e22dc8a478ac7407b9953b8628453",
           "repair_scope": "Bounded retry added only to tools/buddy_pr_triage.py; PR review issue-gate and CodeQL rate-limit failures remain uncorrected.",
           "verification": "Do not classify API publication/configuration failures as successful security scans; exact-head CodeQL and PR gate reruns remain required."
         }
@@ -2655,7 +2655,8 @@
           "failures": 4,
           "errors": 1,
           "repair_commit": "debbf528100f4ecb4a24f1efb7b8437c77c5ab8c",
-          "verification": "Exact-head rerun not yet available."
+          "verification": "Exact-head rerun not yet available.",
+          "repair_head_sha": "0f2d5fbc965e22dc8a478ac7407b9953b8628453"
         },
         {
           "source": "GitHub Actions / Buddy Gmail Productivity Contracts",
@@ -2704,7 +2705,7 @@
             "tests/test_gmail_productivity_engine.py",
             "tests/test_postgres_training_queue.py"
           ],
-          "repair_head_sha": "debbf528100f4ecb4a24f1efb7b8437c77c5ab8c",
+          "repair_head_sha": "0f2d5fbc965e22dc8a478ac7407b9953b8628453",
           "verification": "Formatter must rerun; only safe formatting changes are authorized."
         }
       ],
