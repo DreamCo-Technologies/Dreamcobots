@@ -19,6 +19,7 @@ def test_triage_workflow_has_bounded_non_recursive_failure_triggers():
     assert "pull_request_target:" not in source
     assert "types: [opened, synchronize, reopened]" in source
     assert "workflow_run:" in source
+    assert "branches-ignore: [main]" in source
     assert "workflows:" in source
     assert r"\${{" not in source
     assert "check_suite:" not in source
