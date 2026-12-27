@@ -1,3 +1,6 @@
+import math
+import os
+import stat
 import tempfile
 import unittest
 from pathlib import Path
@@ -19,7 +22,7 @@ class CacheRuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.actor = CacheActor("tenant-1", "user-1", "member", "support")
         self.runtime = BuddyCachedInference(
             self.cache, self.ledger,
-            {"local-model": ModelTokenPrice(0.20, 0.80, "test-price-v1")},
+            {("local-model", "rev-1"): ModelTokenPrice(0.20, 0.80, "test-price-v1")},
         )
 
     async def test_exact_hit_records_user_and_division_dollar_savings(self):
@@ -41,6 +44,30 @@ class CacheRuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(summary["total_tokens_saved"], 1500)
         other = CacheActor("tenant-1", "user-2", "member", "support")
         self.assertEqual(self.runtime.usage(other)["cache_hits"], 0)
+
+    def test_model_prices_must_be_finite_and_revision_scoped(self):
+        for values in ((float("nan"),0.8,"p1"),(0.2,float("inf"),"p1"),(True,0.8,"p1")):
+            with self.subTest(values=values):
+                with self.assertRaises(ValueError):
+                    ModelTokenPrice(*values)
+        async def infer(_prompt):
+            return InferenceOutput("answer",1,1)
+        with self.assertRaisesRegex(ValueError,"model revision"):
+            await self.runtime.run(
+                actor=self.actor,prompt="How do I reset my account password?",
+                model_id="local-model",model_revision="rev-2",prompt_version="p1",
+                policy_version="policy1",context_fingerprint="ctx1",infer=infer,
+                data_classification="public",
+            )
+
+    def test_usage_ledger_permissions_are_private(self):
+        if os.name != "posix":
+            self.skipTest("POSIX file permissions are not available")
+        path=Path(self.temp.name)/"usage-private.sqlite"
+        path.write_bytes(b"")
+        path.chmod(0o644)
+        CacheSavingsLedger(str(path))
+        self.assertEqual(stat.S_IMODE(path.stat().st_mode),0o600)
 
     async def test_unknown_model_price_fails_closed(self):
         async def infer(_prompt):
