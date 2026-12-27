@@ -14,7 +14,7 @@
 
 - `buddy_cache_runtime.py` wraps a real inference callback, requires measured input/output token counts, and exposes a usage route factory.
 - The route requires an injected dependency returning a server-verified `CacheActor`. Never derive tenant, principal, role or division from request JSON or headers that are not validated by the canonical auth system.
-- The savings ledger stores no prompts or responses. It records tenant, principal, division, model, cache layer, saved token counts, configured price schedule ID, timestamp and estimated USD savings.
+- The wrapper supports both synchronous SQLite and asynchronous Redis/pgvector cache adapters. The savings ledger stores no prompts or responses. It records tenant, principal, division, model, cache layer, saved token counts, configured price schedule ID, timestamp and estimated USD savings.
 - Dollar savings are computed from server-configured per-model input/output prices. They are estimates against that price schedule, not provider invoices or guaranteed cash savings.
 - Exact cache hits use the token counts stored with the original result. Semantic hits require an actual query token count from the model tokenizer. The current wrapper intentionally disables semantic lookup until a tokenizer adapter is injected; it never guesses token counts.
 - Only cache-served requests record savings. A cache miss records zero savings.
@@ -23,7 +23,7 @@
 
 - `buddy_cache_backends.py` provides an optional async Redis exact-cache + PostgreSQL/pgvector semantic-cache adapter.
 - Redis is used for shared exact entries across workers; pgvector is used for semantic candidates with an explicit tenant/principal/division scope hash, freshness key and expiry.
-- The adapter is dependency-injected; it does not connect to a service or provision infrastructure during import.
+- The adapter is dependency-injected; it does not connect to a service or provision infrastructure during import. PostgreSQL uses explicit actor-scoped transaction settings plus forced row-level security policies; provision the app role as a non-superuser and verify policy behavior in integration tests.
 - Public-classification entries only are eligible for pgvector semantic persistence by default. Non-public exact entries require authenticated encryption callbacks and stay in Redis. Sensitive, live-data, secret-bearing, non-deterministic and side-effecting requests bypass caching.
 - Redis keys are namespaced and TTL-bound. PostgreSQL schema/index creation is an explicit operator action. Use database credentials with least privilege and enforce PostgreSQL row-level security in deployment.
 - Redis/pgvector are optional scaling components. SQLite remains the local-first default.
