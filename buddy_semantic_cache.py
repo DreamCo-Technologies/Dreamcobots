@@ -21,8 +21,12 @@ class CacheScope:
     def __post_init__(self):
         if any(not isinstance(v,str) or not v.strip() for v in self.__dict__.values()):
             raise ValueError("all cache scope fields must be non-empty strings")
-        if self.context_fingerprint.strip().lower() in {"none","unknown","null"}:
-            raise ValueError("context_fingerprint must identify the actual request context")
+        required_scope = (
+            self.tenant_id,self.principal_id,self.role,self.division_id,self.model_id,
+            self.model_revision,self.prompt_version,self.policy_version,self.context_fingerprint,
+        )
+        if any(value.strip().lower() in {"none","unknown","null"} for value in required_scope):
+            raise ValueError("tenant, principal, role, division, model/policy versions and context must be real values")
 
 @dataclass(frozen=True)
 class CacheResult:
