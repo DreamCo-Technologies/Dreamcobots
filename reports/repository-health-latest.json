@@ -1,9 +1,9 @@
 {
   "schema": "dreamco.repository_health_audit.v1",
-  "generated_at": "2026-12-27T09:08:43.003401+00:00",
+  "generated_at": "2026-12-27T15:39:00.401919+00:00",
   "repository": "DreamCo-Technologies/Dreamcobots",
   "commit_sha": "2e9af65074a015dcd3c126606437e98aff269dd1",
-  "workflow_run_id": "52082434791",
+  "workflow_run_id": "52131533172",
   "mode": "read_only_static_inventory",
   "counts": {
     "tracked_files": 7870,
@@ -18,6 +18,46 @@
     "draft_count": 55,
     "ready_count": 45,
     "items": [
+      {
+        "number": 20793,
+        "title": "fix(cache): remediate cryptography dependency advisories",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20793",
+        "updated_at": "2026-12-27T14:22:05Z",
+        "head_sha": "eecea490ee41dbb2a08baa36a3b8cdd61f0a5586",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 20132,
+        "title": "docs(recovery): add root-cause register and scan evidence ledger",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20132",
+        "updated_at": "2026-12-27T09:17:55Z",
+        "head_sha": "ec1231114f280730cb9e33a972231484fca92948",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 20146,
+        "title": "test(scans): fix malformed newline in run-step fixture",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20146",
+        "updated_at": "2026-12-27T09:13:52Z",
+        "head_sha": "54fff6bcef17d835bd873275bff88f78905c35d9",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 20774,
+        "title": "fix(ci): consolidate main triage, generated repair, and shared gate recovery",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20774",
+        "updated_at": "2026-12-27T09:12:06Z",
+        "head_sha": "a8cc629fbebf51bbf824b860229510003067fc94",
+        "mergeable": null,
+        "mergeable_state": null
+      },
       {
         "number": 20138,
         "title": "fix(reverse-engineer): repair parser contracts and CI dependency coverage",
@@ -49,32 +89,12 @@
         "mergeable_state": null
       },
       {
-        "number": 20774,
-        "title": "fix(ci): consolidate main triage, generated repair, and shared gate recovery",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20774",
-        "updated_at": "2026-12-27T08:39:21Z",
-        "head_sha": "a8cc629fbebf51bbf824b860229510003067fc94",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
         "number": 20780,
         "title": "fix(gmail): use the defined per-thread message limit",
         "draft": true,
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20780",
         "updated_at": "2026-12-27T08:38:55Z",
         "head_sha": "38aeac2474c705e3320d42df5e64cb7472f9a178",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 20132,
-        "title": "docs(recovery): add root-cause register and scan evidence ledger",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20132",
-        "updated_at": "2026-12-27T08:38:53Z",
-        "head_sha": "ec1231114f280730cb9e33a972231484fca92948",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -125,16 +145,6 @@
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18917",
         "updated_at": "2026-12-27T08:26:09Z",
         "head_sha": "dfc23610495d48af8e89194af389083dcd6a70dc",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 20146,
-        "title": "test(scans): fix malformed newline in run-step fixture",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20146",
-        "updated_at": "2026-12-27T07:44:49Z",
-        "head_sha": "54fff6bcef17d835bd873275bff88f78905c35d9",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -1005,16 +1015,6 @@
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/8701",
         "updated_at": "2026-11-28T21:37:13Z",
         "head_sha": "0b56b5fdc758b44ab3667af62518034b3fb864da",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 474,
-        "title": "Repair Actions control center behavior and status truth",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/474",
-        "updated_at": "2026-11-28T21:36:51Z",
-        "head_sha": "a3d4677fa650d5a12346c4b58065ba0e7b234f26",
         "mergeable": null,
         "mergeable_state": null
       }
