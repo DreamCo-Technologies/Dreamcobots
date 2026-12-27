@@ -26,6 +26,7 @@ class LocalONNXEmbedder:
             raise ValueError("invalid ONNX runtime limits")
         try:
             import onnxruntime as ort
+            import transformers
             from transformers import AutoTokenizer
         except ImportError as exc:
             raise RuntimeError(
@@ -46,7 +47,7 @@ class LocalONNXEmbedder:
             "max_length": max_length,
             "pooling": "attention-mask-mean-l2-v1",
             "provider": "CPUExecutionProvider",
-            "transformers_version": getattr(__import__("transformers"), "__version__", "unknown"),
+            "transformers_version": getattr(transformers, "__version__", "unknown"),
             "onnxruntime_version": getattr(ort, "__version__", "unknown"),
         })
         self.max_length = max_length
