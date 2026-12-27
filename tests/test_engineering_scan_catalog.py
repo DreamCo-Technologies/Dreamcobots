@@ -3,6 +3,7 @@ from __future__ import annotations
 import tempfile
 import unittest
 from pathlib import Path
+
 from tools.build_engineering_scan_catalog import (
     ROOT,
     build_snapshot,
