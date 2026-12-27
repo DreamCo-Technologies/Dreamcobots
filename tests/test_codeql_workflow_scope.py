@@ -13,7 +13,7 @@ class CodeQLWorkflowScopeTests(unittest.TestCase):
         pull_request = source.split("  pull_request:\n", 1)[1].split("  schedule:", 1)[0]
         expected = (
             "server/**", "shared/**", "client/**", "website/**", "tools/**",
-            "script/**", "tests/**", "*.ts", "*.js", "*.mjs", "*.py",
+            "script/**", "scripts/**", "tests/**", "*.ts", "*.js", "*.mjs", "*.py",
             ".github/workflows/codeql.yml",
         )
         for pattern in expected:
