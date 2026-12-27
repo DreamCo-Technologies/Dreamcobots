@@ -14,6 +14,7 @@ import subprocess
 import sys
 import urllib.error
 import urllib.request
+import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -65,36 +66,62 @@ def is_dedicated_generated_json(rel: str) -> bool:
 def github_open_prs() -> dict:
     if not TOKEN or not REPO or "/" not in REPO:
         return {"available": False, "reason": "GitHub token/repository context unavailable"}
-    url = f"https://api.github.com/repos/{REPO}/pulls?state=open&per_page=100&sort=updated&direction=desc"
-    req = urllib.request.Request(url, headers={
+    next_url = f"https://api.github.com/repos/{REPO}/pulls?state=open&per_page=100&sort=updated&direction=desc"
+    headers = {
         "Accept": "application/vnd.github+json",
         "Authorization": f"Bearer {TOKEN}",
         "X-GitHub-Api-Version": "2022-11-28",
         "User-Agent": "DreamCo-Repository-Health-Audit",
-    })
+    }
+    items_by_number: dict[int, dict] = {}
+    seen_urls: set[str] = set()
+    pages_fetched = 0
+    max_pages = 20
     try:
-        with urllib.request.urlopen(req, timeout=20) as response:
-            items = json.loads(response.read().decode("utf-8"))
+        while next_url and pages_fetched < max_pages:
+            if next_url in seen_urls:
+                raise ValueError("GitHub PR pagination returned a repeated page URL")
+            seen_urls.add(next_url)
+            request = urllib.request.Request(next_url, headers=headers)
+            with urllib.request.urlopen(request, timeout=20) as response:
+                page_items = json.loads(response.read().decode("utf-8"))
+                link_header = response.headers.get("Link", "")
+            if not isinstance(page_items, list):
+                raise ValueError("GitHub PR inventory response was not a list")
+            for item in page_items:
+                number = item.get("number")
+                if isinstance(number, int):
+                    items_by_number[number] = item
+            pages_fetched += 1
+            next_match = re.search(r'<([^>]+)>;\\s*rel="next"', link_header)
+            candidate = next_match.group(1) if next_match else None
+            if candidate:
+                parsed = urllib.parse.urlparse(candidate)
+                if parsed.scheme != "https" or parsed.netloc != "api.github.com":
+                    raise ValueError("GitHub PR pagination returned an untrusted next-page host")
+            next_url = candidate
+        items = list(items_by_number.values())
+        truncated = bool(next_url)
         return {
             "available": True,
             "count": len(items),
-            "draft_count": sum(bool(x.get("draft")) for x in items),
-            "ready_count": sum(not bool(x.get("draft")) for x in items),
+            "draft_count": sum(bool(item.get("draft")) for item in items),
+            "ready_count": sum(not bool(item.get("draft")) for item in items),
             "items": [{
-                "number": x["number"],
-                "title": x["title"],
-                "draft": x.get("draft", False),
-                "url": x["html_url"],
-                "updated_at": x.get("updated_at"),
-                "head_sha": (x.get("head") or {}).get("sha"),
-                "mergeable": x.get("mergeable"),
-                "mergeable_state": x.get("mergeable_state"),
-            } for x in items],
-            "truncated": len(items) == 100,
+                "number": item["number"],
+                "title": item["title"],
+                "draft": item.get("draft", False),
+                "url": item["html_url"],
+                "updated_at": item.get("updated_at"),
+                "head_sha": (item.get("head") or {}).get("sha"),
+                "mergeable": item.get("mergeable"),
+                "mergeable_state": item.get("mergeable_state"),
+            } for item in items],
+            "pages_fetched": pages_fetched,
+            "truncated": truncated,
         }
-    except (urllib.error.URLError, TimeoutError, ValueError) as exc:
-        return {"available": False, "reason": str(exc)}
-
+    except (urllib.error.URLError, TimeoutError, ValueError, TypeError, KeyError) as exc:
+        return {"available": False, "reason": str(exc), "pages_fetched": pages_fetched}
 def main() -> int:
     files = tracked_files()
     findings: list[dict] = []
@@ -167,7 +194,7 @@ def main() -> int:
         add("warning", "pr_inventory_unavailable", "GitHub API", prs.get("reason", "Unknown API error"))
     elif prs.get("truncated"):
         add("warning", "pr_inventory_truncated", "GitHub API",
-            "More than 100 open PRs; API pagination is required for a complete inventory.")
+            "PR inventory reached the 2,000-item pagination limit; the report is explicitly incomplete.")
 
     critical = sum(x["severity"] == "critical" for x in findings)
     warnings = sum(x["severity"] == "warning" for x in findings)
