@@ -10,9 +10,7 @@ from buddy.vision.engine import BuddyVisionEngine
 from buddy.vision.voice_bridge import VisionVoiceBridge
 
 def make_session(**overrides):
-    values=dict(session_id="s-1",tenant_id="tenant-a",owner_id="owner-a",purpose="visual task help",
-      modalities=frozenset({"still_image","live_camera"}),consent_receipt_id="receipt-1",
-      expires_at=datetime.now(timezone.utc)+timedelta(minutes=5),status="active",capture_indicator_visible=True)
+    values=dict(session_id="s-1",tenant_id="tenant-a",owner_id="owner-a",purpose="visual task help",modalities=frozenset({"still_image","live_camera","screen"}),consent_receipt_id="receipt-1",expires_at=datetime.now(timezone.utc)+timedelta(minutes=5),status="active",capture_indicator_visible=True)
     values.update(overrides); return VisualSession(**values)
 
 class Provider:
@@ -29,21 +27,21 @@ class FakeOnnxSession:
         return ["fixture"]
 
 class BuddyVisionRuntimeTests(unittest.TestCase):
-    def test_active_visible_and_verified_consent_required(self):
-        p=Provider(); c=VisionCache(); engine=BuddyVisionEngine(provider=p,cache=c,consent_verifier=lambda _s:True)
-        with self.assertRaises(PermissionError):
-            engine.analyze(b"frame",session=make_session(capture_indicator_visible=False),prompt="describe")
-        with self.assertRaises(PermissionError):
-            engine.analyze(b"frame",session=make_session(),prompt="describe",modality="screen")
+    def test_capture_indicator_required_for_live_camera_but_not_uploaded_image(self):
+        p=Provider(); c=VisionCache(); e=BuddyVisionEngine(provider=p,cache=c,consent_verifier=lambda _s:True)
+        self.assertIsNotNone(e.analyze(b"upload",session=make_session(capture_indicator_visible=False),prompt="describe"))
+        with self.assertRaises(PermissionError): e.analyze(b"frame",session=make_session(capture_indicator_visible=False),prompt="describe",modality="live_camera")
+
+    def test_expired_and_unverified_sessions_are_rejected(self):
+        p=Provider(); c=VisionCache(); e=BuddyVisionEngine(provider=p,cache=c,consent_verifier=lambda _s:True)
+        with self.assertRaises(PermissionError): e.analyze(b"frame",session=make_session(expires_at=datetime.now(timezone.utc)-timedelta(seconds=1)),prompt="describe")
         denied=BuddyVisionEngine(provider=p,cache=c,consent_verifier=lambda _s:False)
         with self.assertRaises(PermissionError): denied.analyze(b"frame",session=make_session(),prompt="describe")
 
     def test_cache_is_scoped_and_stores_observation_not_media(self):
         p=Provider(); c=VisionCache(); e=BuddyVisionEngine(provider=p,cache=c,consent_verifier=lambda _s:True)
-        first=e.analyze(b"synthetic-frame",session=make_session(),prompt="describe")
-        second=e.analyze(b"synthetic-frame",session=make_session(),prompt="describe")
-        self.assertEqual(first.observation_id,second.observation_id); self.assertEqual(p.calls,1)
-        self.assertNotIn("image_bytes",vars(first))
+        first=e.analyze(b"synthetic-frame",session=make_session(),prompt="describe"); second=e.analyze(b"synthetic-frame",session=make_session(),prompt="describe")
+        self.assertEqual(first.observation_id,second.observation_id); self.assertEqual(p.calls,1); self.assertNotIn("image_bytes",vars(first))
         other=e.analyze(b"synthetic-frame",session=make_session(session_id="s-2"),prompt="describe")
         self.assertNotEqual(first.session_id,other.session_id); self.assertEqual(p.calls,2)
 
@@ -54,33 +52,23 @@ class BuddyVisionRuntimeTests(unittest.TestCase):
         with self.assertRaises(ValueError): e.analyze(b"frame",session=make_session(),prompt="describe")
 
     def test_onnx_adapter_uses_injected_session_and_filters(self):
-        d=OnnxDetector(session=FakeOnnxSession(),model_sha256="a"*64,preprocess=lambda _raw:[0],
-          decode=lambda _out:[Detection("mug",0.8,(0.1,0.2,0.8,0.9)),Detection("noise",0.1,(0,0,1,1))])
+        d=OnnxDetector(session=FakeOnnxSession(),model_sha256="a"*64,preprocess=lambda _raw:[0],decode=lambda _out:[Detection("mug",0.8,(0.1,0.2,0.8,0.9)),Detection("noise",0.1,(0,0,1,1))])
         self.assertEqual([x.label for x in d.detect(b"frame")],["mug"])
         with self.assertRaises(ValueError): d.detect(b"")
 
     def test_lip_motion_is_non_identifying_and_not_speech(self):
-        pts=[SimpleNamespace(x=.5,y=.5) for _ in range(300)]
-        pts[13]=SimpleNamespace(x=.5,y=.45); pts[14]=SimpleNamespace(x=.5,y=.55)
-        pts[61]=SimpleNamespace(x=.4,y=.5); pts[291]=SimpleNamespace(x=.6,y=.5)
+        pts=[SimpleNamespace(x=.5,y=.5) for _ in range(300)]; pts[13]=SimpleNamespace(x=.5,y=.45); pts[14]=SimpleNamespace(x=.5,y=.55); pts[61]=SimpleNamespace(x=.4,y=.5); pts[291]=SimpleNamespace(x=.6,y=.5)
         mesh=SimpleNamespace(process=lambda _frame:SimpleNamespace(multi_face_landmarks=[SimpleNamespace(landmark=pts)]))
-        cue=MediaPipeLipMotionAdapter(mesh).estimate(object())
-        self.assertTrue(cue.activity_detected)
+        cue=MediaPipeLipMotionAdapter(mesh).estimate(object()); self.assertTrue(cue.activity_detected)
         self.assertEqual(cue.semantic_limit,"lip_motion_is_not_speech_transcription")
 
     def test_voice_bridge_requires_explicit_output_and_uncertainty(self):
-        spoken=[]; bridge=VisionVoiceBridge(spoken.append)
-        obs={"provenance":"vision_provider","summary":"Object detected.","uncertainty":"Partially occluded."}
-        self.assertFalse(bridge.speak_observation(obs,voice_output_enabled=False))
-        self.assertTrue(bridge.speak_observation(obs,voice_output_enabled=True))
-        self.assertEqual(len(spoken),1)
+        spoken=[]; bridge=VisionVoiceBridge(spoken.append); obs={"provenance":"vision_provider","summary":"Object detected.","uncertainty":"Partially occluded."}
+        self.assertFalse(bridge.speak_observation(obs,voice_output_enabled=False)); self.assertTrue(bridge.speak_observation(obs,voice_output_enabled=True)); self.assertEqual(len(spoken),1)
 
     def test_revocation_purges_only_matching_tenant_session(self):
-        c=VisionCache()
-        c.put("a",{"summary":"one"},tenant_id="tenant-a",session_id="s-1")
-        c.put("b",{"summary":"two"},tenant_id="tenant-a",session_id="s-2")
+        c=VisionCache(); c.put("a",{"summary":"one"},tenant_id="tenant-a",session_id="s-1"); c.put("b",{"summary":"two"},tenant_id="tenant-a",session_id="s-2")
         self.assertEqual(c.revoke_session(tenant_id="tenant-a",session_id="s-1"),1)
-        self.assertIsNone(c.get("a",tenant_id="tenant-a",session_id="s-1"))
-        self.assertIsNotNone(c.get("b",tenant_id="tenant-a",session_id="s-2"))
+        self.assertIsNone(c.get("a",tenant_id="tenant-a",session_id="s-1")); self.assertIsNotNone(c.get("b",tenant_id="tenant-a",session_id="s-2"))
 
 if __name__=="__main__": unittest.main()
