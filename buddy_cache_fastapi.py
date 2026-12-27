@@ -452,7 +452,11 @@ async def run_cached_inference(
             non_deterministic=non_deterministic, contains_secrets=contains_secrets,
             tool_side_effects=tool_side_effects,
         )
-        request.state.buddy_cache_layer = "CACHE_UNAVAILABLE" if cache_unavailable else "MISS"
+        request.state.buddy_cache_layer = (
+            "BYPASS" if (bypass_cache or requires_live_data or non_deterministic
+                         or contains_secrets or tool_side_effects)
+            else "CACHE_UNAVAILABLE" if cache_unavailable else "MISS"
+        )
     except Exception:
         request.state.buddy_cache_layer = "STORE_UNAVAILABLE"
     return response
@@ -464,7 +468,7 @@ async def run_cached_provider_completion(
     verify_paid_approval: Callable[[str, str, str], bool | Awaitable[bool]],
     pricing: CachePricing, ledger: CacheSavingsLedger,
     max_tokens: int = 512, timeout_seconds: int = 30,
-    temperature: float | None = 0.0,
+    temperature: float | None = 0.0, input_token_count: int | None = None,
     namespace: str = "provider-chat", semantic_allowed: bool = False,
     freshness_key: str = "static", bypass_cache: bool = False,
     requires_live_data: bool = False, non_deterministic: bool = False,
@@ -481,6 +485,11 @@ async def run_cached_provider_completion(
         raise HTTPException(status_code=503, detail="Provider model does not match the cache scope")
     if not isinstance(messages, list) or not messages:
         raise HTTPException(status_code=422, detail="Provider messages are required")
+    if semantic_allowed and (type(input_token_count) is not int or input_token_count < 0):
+        raise HTTPException(
+            status_code=422,
+            detail="Semantic cache requires an exact input token count from the scoped model tokenizer",
+        )
     try:
         approval = await _invoke(verify_paid_approval, provider_id, model_id, paid_approval_id)
     except Exception:
@@ -517,6 +526,7 @@ async def run_cached_provider_completion(
         inference=invoke_provider, pricing=pricing, ledger=ledger,
         namespace=cache_namespace, data_classification="public",
         semantic_allowed=semantic_allowed, freshness_key=freshness_key,
+        input_token_count=input_token_count,
         bypass_cache=bypass_cache or not deterministic,
         requires_live_data=requires_live_data,
         non_deterministic=non_deterministic or not deterministic,
