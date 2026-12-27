@@ -138,7 +138,7 @@ def build_catalog(
             document["source_blob_sha"] = metadata["sha"]
             document["size_bytes"] = metadata["size_bytes"]
         else:
-            category, artifact_type, lifecycle, tags = classify_new_document(path)
+            category, _artifact_type, _lifecycle, tags = classify_new_document(path)
             if category not in category_by_key:
                 category = "other-review"
             document = {
