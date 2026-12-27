@@ -76,13 +76,14 @@ class DivisionResourceReadinessTests(unittest.TestCase):
   self.assertTrue(all(x["user_approval_status"]=="APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED" and x["owner_approval"] is not None and x["github_identity_attestation_required"] is False for x in review["proposed_exact_name_matches"]))
   self.assertEqual(len(review["unassigned_domain_profiles"]),10)
   self.assertTrue(all(x["user_approval_status"]=="APPROVED_COLLABORATOR_BY_USER_GITHUB_IDENTITY_ATTESTED" and x["proposed_collaborator_masterbot_id"] and x["owner_approval"] is not None for x in review["unassigned_domain_profiles"]))
- def test_independent_45m_full_weight_model_strategy_is_canonical(self):
+ def test_masterbot_apr021_and_domain_model_targets_remain_separate(self):
   result=self.payload();strategy=result["resource_contract"]["model_strategy"]
   self.assertIn("65 canonical MasterBots",strategy)
-  self.assertIn("45,038,208-parameter full-weight model",strategy)
+  self.assertIn("54,342,144-parameter full-weight model under APR-021",strategy)
+  self.assertIn("55 Domain Models remain a separate 45,038,208-parameter target family",strategy)
   self.assertIn("No shared trainable weights",strategy)
-  self.assertIn("adapter-only substitutes count toward the 65",strategy)
-  self.assertTrue(any("LoRA/QLoRA are auxiliary experiments only" in x for x in result["machine_learning_practices"]))
+  self.assertIn("adapter-only substitutes count toward the 65 MasterBots",strategy)
+  self.assertTrue(any("54,342,144-parameter MasterBot training under APR-021" in x for x in result["machine_learning_practices"]))
  def test_no_training_or_provider_is_marked_live_by_resource_blueprint(self):
   result=self.payload()
   self.assertEqual(result["status"],"requirements_defined_not_provisioned")
