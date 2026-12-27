@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from tools.buddy_pr_triage import (
     api_get,
+    GitHubApiError,
     build_report,
     classify_pull_request,
     load_pull_requests,
@@ -218,3 +219,23 @@ def test_api_get_retries_once_after_a_bounded_rate_limit_reset():
         assert api_get("DreamCo-Technologies/Dreamcobots", "/pulls/42", "test-token") == {"ok": True}
     sleep.assert_called_once_with(3)
     assert request.call_count == 2
+
+def test_api_get_fails_closed_when_rate_limit_reset_exceeds_wait_budget():
+    rate_limit = HTTPError(
+        "https://api.github.com", 403, "Forbidden",
+        {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "5000"},
+        BytesIO(b'{"message":"API rate limit exceeded"}'),
+    )
+    with (
+        patch("tools.buddy_pr_triage.urlopen", side_effect=rate_limit),
+        patch("tools.buddy_pr_triage.time.time", return_value=100),
+        patch("tools.buddy_pr_triage.time.sleep") as sleep,
+    ):
+        try:
+            api_get("DreamCo-Technologies/Dreamcobots", "/pulls/42", "test-token")
+        except GitHubApiError:
+            pass
+        else:
+            raise AssertionError("long rate-limit reset must remain an explicit inspection failure")
+    sleep.assert_not_called()
+
