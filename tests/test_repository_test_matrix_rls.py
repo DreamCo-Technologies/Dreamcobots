@@ -25,7 +25,9 @@ class RepositoryTestMatrixRlsTests(unittest.TestCase):
 
     def test_schema_and_role_are_provisioned_before_rls_integration_tests(self):
         text = WORKFLOW.read_text(encoding="utf-8")
-        job = text.split("  governed-local-tests:\n", 1)[1].split("  conversation-owner-isolation:\n", 1)[0]
+        job = text.split("  governed-local-tests:\n", 1)[1].split(
+            "  conversation-owner-isolation:\n", 1
+        )[0]
         provision = job.index("Provision schema and least-privilege RLS test role")
         test = job.index("run: npm run test:oauth-login")
         self.assertLess(provision, test)
