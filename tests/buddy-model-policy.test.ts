@@ -86,7 +86,8 @@ test("privacy-first free routing prefers the governed local Buddy route", () => 
     approvePaidModelForThisRequest: false,
   }, {});
   assert.equal(plan.candidates[0]?.connectorId, "buddy_native");
-  assert.equal(plan.candidates[0]?.readiness, "local_route_ready");
+  assert.equal(plan.candidates[0]?.qualityGateStatus, "signed_benchmark_evidence_required");
+  assert.equal(plan.providerCallExecuted, false);
 });
 
 test("premium candidates remain gated by per-request approval", () => {
@@ -100,7 +101,9 @@ test("premium candidates remain gated by per-request approval", () => {
   }, { ANTHROPIC_API_KEY: "configured-for-test" });
   const premium = plan.candidates.filter((candidate) => ["paid", "freemium"].includes(candidate.tier));
   assert.ok(premium.length > 0);
-  assert.ok(premium.every((candidate) => candidate.readiness === "paid_approval_required"));
+  assert.ok(premium.every((candidate) => candidate.costEvidenceStatus === "per_request_paid_approval_required"));
+  assert.ok(premium.every((candidate) => !["local_route_ready", "provider_adapter_ready"].includes(candidate.readiness)));
+  assert.equal(plan.providerCallExecuted, false);
   assert.ok(plan.candidates.filter((candidate) => !candidate.discoveryTarget).every((candidate) => ["paid", "freemium"].includes(candidate.tier)));
   assert.equal(plan.automaticPaidUpgrade, false);
 });
@@ -173,7 +176,8 @@ test("allowlisted premium targets still require per-request approval and never b
     approvePaidModelForThisRequest: false,
   }, { OPENAI_API_KEY: "configured-for-test" });
   assert.ok(unapproved.candidates.length > 0);
-  assert.ok(unapproved.candidates.every((candidate) => candidate.readiness === "paid_approval_required"));
+  assert.ok(unapproved.candidates.every((candidate) => candidate.costEvidenceStatus === "per_request_paid_approval_required"));
+  assert.ok(unapproved.candidates.every((candidate) => !["local_route_ready", "provider_adapter_ready"].includes(candidate.readiness)));
   assert.equal(unapproved.automaticPaidUpgrade, false);
   const approved = selectBuddyModelsForTask({
     objective: "Write and review production code",
@@ -262,7 +266,9 @@ test("frontier routes require both a positive cost ceiling and per-request appro
     approvePaidModelForThisRequest: false,
     maxCandidates: 20,
   }, { OPENAI_API_KEY: "configured-for-test" }, OWNER);
-  assert.ok(noApproval.candidates.every((candidate) => candidate.readiness === "paid_approval_required"));
+  assert.ok(noApproval.candidates.every((candidate) => candidate.costEvidenceStatus === "per_request_paid_approval_required"));
+  assert.ok(noApproval.candidates.every((candidate) => !["local_route_ready", "provider_adapter_ready"].includes(candidate.readiness)));
+  assert.equal(noApproval.providerCallExecuted, false);
 
   const unknownPrice = selectBuddyModelsForTask({
     objective: "Complex reasoning",
