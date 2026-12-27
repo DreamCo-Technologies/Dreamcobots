@@ -70,7 +70,7 @@ class TaskStoreTests(unittest.TestCase):
         ]
         for index, secret in enumerate(secrets):
             with self.subTest(index=index), self.assertRaisesRegex(ValueError, "credential-like value"):
-                    self.store.put(
+                self.store.put(
                         "subject-alice",
                         {"task_id": f"secret-{index}", "note": secret},
                     )
