@@ -82,8 +82,16 @@ test("repository inventory audit runs before governed tests can create workspace
 
 
 test("verification summary preserves failure blocks before the tail", () => {
-  const noise = Array.from({ length: 4000 }, (_, index) => \`noise \${index}\`).join("\n");
-  const output = \`header\n\${noise}\nnot ok 7 - a representative regression\n  error: AssertionError\n  stack: useful failure details\n# fail 13\nfinal summary\`;
+  const noise = Array.from({ length: 4000 }, (_, index) => "noise " + index).join("\n");
+  const output = [
+    "header",
+    noise,
+    "not ok 7 - a representative regression",
+    "  error: AssertionError",
+    "  stack: useful failure details",
+    "# fail 13",
+    "final summary",
+  ].join("\n");
   const summary = summarizeVerificationOutput(output, 4000);
   assert.match(summary, /not ok 7 - a representative regression/);
   assert.match(summary, /AssertionError/);
