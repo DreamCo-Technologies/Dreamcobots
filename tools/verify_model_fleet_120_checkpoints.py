@@ -19,6 +19,17 @@ from tools.verify_45m_checkpoints import safetensors_parameter_count
 
 ROOT = Path(__file__).resolve().parents[1]
 FLEET = ROOT / "config" / "model-fleet-120-registry.json"
+FAMILY_CONTRACTS = {
+    "masterbot": (54_342_144, 32_000, 31_732),
+    "domain": (45_038_208, 512, 244),
+}
+
+
+def expected_family_contract(scope: str) -> tuple[int, int, int]:
+    try:
+        return FAMILY_CONTRACTS[scope]
+    except KeyError as exc:
+        raise ValueError(f"unknown model family: {scope}") from exc
 
 
 def sha256(path: Path) -> str:
@@ -46,14 +57,13 @@ def verify_one(model: dict[str, Any], scope: str) -> dict[str, Any]:
         if not artifact.is_file() or artifact.stat().st_size == 0:
             raise ValueError(f"required artifact missing: {artifact.relative_to(ROOT)}")
 
-    expected_parameters = model.get("parameter_count_target")
-    if isinstance(expected_parameters, bool) or not isinstance(expected_parameters, int) or expected_parameters <= 0:
-        raise ValueError("registry model must declare a positive exact parameter_count_target")
+    expected_parameters, expected_vocab, expected_merges = expected_family_contract(scope)
+    if model.get("parameter_count_target") != expected_parameters:
+        raise ValueError(f"{scope} registry target must equal {expected_parameters:,}")
     parameter_count = safetensors_parameter_count(weights)
     if parameter_count != expected_parameters:
         raise ValueError(f"measured parameter count {parameter_count} != registered target {expected_parameters}")
 
-    expected_vocab, expected_merges = (32000, 31732) if scope == "masterbot" else (512, 244)
     tokenizer_data = json.loads(tokenizer.read_text(encoding="utf-8"))
     schema = tokenizer_data.get("schema")
     if schema != "dreamco.local_byte_tokenizer.v3":
