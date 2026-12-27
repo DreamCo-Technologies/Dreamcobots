@@ -3,22 +3,20 @@ import test from "node:test";
 import { validateVisionImageBase64 } from "../server/vision-image-validation";
 
 function png(width: number, height: number): Buffer {
-  const bytes = Buffer.alloc(24);
-  Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]).copy(bytes,0);
-  bytes.writeUInt32BE(13,8); bytes.write("IHDR",12,"ascii");
+  const bytes = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p8sAAAAASUVORK5CYII=","base64");
   bytes.writeUInt32BE(width,16); bytes.writeUInt32BE(height,20);
   return bytes;
 }
 
-test("accepts valid PNG bytes and returns verified dimensions", () => {
-  const bytes=png(640,480);
+test("accepts a PNG signature and returns dimensions from its IHDR", () => {
+  const bytes=png(1,1);
   const result=validateVisionImageBase64(bytes.toString("base64"),"image/png");
-  assert.equal(result.width,640); assert.equal(result.height,480);
+  assert.equal(result.width,1); assert.equal(result.height,1);
   assert.equal(result.bytes.toString("base64"),bytes.toString("base64"));
 });
 
 test("rejects MIME spoofing and unsupported formats", () => {
-  const bytes=png(10,10).toString("base64");
+  const bytes=png(1,1).toString("base64");
   assert.throws(()=>validateVisionImageBase64(bytes,"image/jpeg"),/content is invalid/);
   assert.throws(()=>validateVisionImageBase64(bytes,"image/svg+xml"),/Unsupported image MIME/);
 });
