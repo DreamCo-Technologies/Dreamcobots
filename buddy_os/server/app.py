@@ -44,6 +44,7 @@ from buddy_cache_fastapi import (
     BuddyCacheIdentityMiddleware,
     CacheSavingsLedger,
     create_cache_savings_router,
+    run_cached_inference,
 )
 from buddy_semantic_cache import IntelligentTokenCache
 
