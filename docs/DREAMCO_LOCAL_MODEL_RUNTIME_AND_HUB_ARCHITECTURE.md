@@ -38,7 +38,7 @@ The target is exactly 120 distinct model identities:
 - 65 independent MasterBot models.
 - 55 independent domain models.
 
-Each target requires its own full-weight parameter set (45,038,208 parameters), tokenizer artifact, dataset/split lineage, optimizer and training history, checkpoint lineage, private holdout, independent evaluation, model card and serving identity. The approved 45 primary mappings, 10 collaborator mappings and 20 shared-platform MasterBots are routing/collaboration relationships only. They do not collapse identities or weights.
+Each target requires its own full-weight parameter set: 54,342,144 for APR-021 MasterBots and 45,038,208 for separately registered domain models, plus its own tokenizer artifact, dataset/split lineage, optimizer and training history, checkpoint lineage, private holdout, independent evaluation, model card and serving identity. The approved 45 primary mappings, 10 collaborator mappings and 20 shared-platform MasterBots are routing/collaboration relationships only. They do not collapse identities or weights.
 
 A shared runtime, scheduler, codebase, hardware pool, artifact store or evaluator is allowed. A shared frozen backbone plus 120 adapters does not satisfy the independent-model requirement. The unified registry bridge validates the two canonical registries; it does not imply any training has occurred.
 
