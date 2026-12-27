@@ -76,7 +76,7 @@ def test_incident_triage_inline_javascript_is_syntax_valid():
     node = shutil.which("node")
     assert node is not None, "Node.js is required to validate the incident workflow script"
     with tempfile.TemporaryDirectory() as tmp:
-        script_path = Path(tmp) / "incident-triage.js"
+        script_path = Path(tmp) / "incident-triage.mjs"
         script_path.write_text(script, encoding="utf-8")
         result = subprocess.run(
             [node, "--check", str(script_path)],
