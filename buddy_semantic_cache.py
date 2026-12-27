@@ -1,0 +1,207 @@
+"""Tenant-isolated SQLite exact and semantic response cache for Buddy."""
+from __future__ import annotations
+import hashlib, math, os, re, sqlite3, struct, time, unicodedata
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Callable, Optional, Sequence
+
+@dataclass(frozen=True)
+class CacheScope:
+    tenant_id: str
+    principal_id: str
+    role: str
+    division_id: str
+    model_id: str
+    model_revision: str
+    prompt_version: str
+    policy_version: str
+    context_fingerprint: str = "none"
+    def __post_init__(self):
+        if any(not isinstance(v,str) or not v.strip() for v in self.__dict__.values()):
+            raise ValueError("all cache scope fields must be non-empty strings")
+
+@dataclass(frozen=True)
+class CacheResult:
+    hit: bool
+    layer: str
+    response: Optional[str]
+    tokens_saved: int
+    similarity: float = 1.0
+
+@dataclass(frozen=True)
+class CacheStats:
+    entries: int
+    hits: int
+    input_tokens_saved: int
+    output_tokens_saved: int
+    @property
+    def total_tokens_saved(self):
+        return self.input_tokens_saved + self.output_tokens_saved
+
+EmbedFn = Callable[[str], Sequence[float]]
+ProtectFn = Callable[[bytes], bytes]
+
+class IntelligentTokenCache:
+    """Private entries require caller-supplied authenticated encryption callbacks."""
+    VOLATILE = re.compile(r"\b(today|tonight|now|currently|current|latest|live|price|weather|stock|exchange rate|status|commit|sha|log|recent|this week)\b", re.I)
+    CODE_MATH = re.compile(r"\b(def|class|function|const|let|var|SELECT|INSERT|UPDATE|DELETE)\b|[=<>]{2,}|\\frac|\\sum", re.I)
+
+    def __init__(self, db_path="buddy_token_cache.sqlite3", embed_fn=None,
+                 similarity_threshold=0.94, default_ttl_seconds=604800,
+                 max_candidates=500, protect_fn=None, unprotect_fn=None, clock=time.time):
+        if not 0 <= similarity_threshold <= 1: raise ValueError("invalid similarity threshold")
+        if default_ttl_seconds <= 0 or max_candidates < 1: raise ValueError("invalid TTL or candidate limit")
+        if (protect_fn is None) != (unprotect_fn is None): raise ValueError("encryption callbacks must be paired")
+        self.db_path, self.embed_fn = str(db_path), embed_fn
+        self.threshold, self.ttl, self.max_candidates = similarity_threshold, default_ttl_seconds, max_candidates
+        self.protect_fn, self.unprotect_fn, self.clock = protect_fn, unprotect_fn, clock
+        self._init_db()
+
+    def _connect(self):
+        db=sqlite3.connect(self.db_path, timeout=15); db.row_factory=sqlite3.Row
+        db.execute("PRAGMA busy_timeout=15000"); db.execute("PRAGMA foreign_keys=ON")
+        return db
+
+    def _init_db(self):
+        path=Path(self.db_path); path.parent.mkdir(parents=True,exist_ok=True); existed=path.exists()
+        with self._connect() as db:
+            db.execute("PRAGMA journal_mode=WAL"); db.execute("PRAGMA synchronous=FULL")
+            db.execute("""CREATE TABLE IF NOT EXISTS llm_cache(
+              id INTEGER PRIMARY KEY,scope_hash TEXT NOT NULL,tenant_id TEXT NOT NULL,
+              principal_id TEXT NOT NULL,exact_hash TEXT NOT NULL,prompt_payload BLOB NOT NULL,
+              response_payload BLOB NOT NULL,embedding_payload BLOB,
+              input_tokens INTEGER NOT NULL CHECK(input_tokens>=0),
+              output_tokens INTEGER NOT NULL CHECK(output_tokens>=0),
+              hit_count INTEGER NOT NULL DEFAULT 0,created_at REAL NOT NULL,
+              expires_at REAL NOT NULL,freshness_key TEXT NOT NULL,UNIQUE(scope_hash,exact_hash))""")
+            db.execute("CREATE INDEX IF NOT EXISTS idx_cache_scope ON llm_cache(scope_hash,expires_at)")
+            db.execute("""CREATE TABLE IF NOT EXISTS cache_usage(
+              tenant_id TEXT NOT NULL,principal_id TEXT NOT NULL,input_saved INTEGER NOT NULL DEFAULT 0,
+              output_saved INTEGER NOT NULL DEFAULT 0,hits INTEGER NOT NULL DEFAULT 0,
+              PRIMARY KEY(tenant_id,principal_id))""")
+        if not existed:
+            try: os.chmod(path,0o600)
+            except OSError: pass
+
+    @staticmethod
+    def normalize_prompt(prompt):
+        if not isinstance(prompt,str) or not prompt.strip(): raise ValueError("prompt must be non-empty")
+        return " ".join(unicodedata.normalize("NFC",prompt).split())
+
+    @staticmethod
+    def _scope_hash(scope,namespace):
+        fields=(scope.tenant_id,scope.principal_id,scope.role,scope.division_id,scope.model_id,
+                scope.model_revision,scope.prompt_version,scope.policy_version,scope.context_fingerprint,namespace)
+        return hashlib.sha256("\x1f".join(fields).encode()).hexdigest()
+
+    @staticmethod
+    def _exact_hash(scope_hash,prompt):
+        return hashlib.sha256((scope_hash+"\x1f"+prompt).encode()).hexdigest()
+
+    def _cacheable(self,prompt,bypass_cache,requires_live_data,non_deterministic,contains_secrets,tool_side_effects):
+        return not (bypass_cache or requires_live_data or non_deterministic or contains_secrets or
+                    tool_side_effects or len(prompt.strip())<12 or self.VOLATILE.search(prompt))
+
+    @staticmethod
+    def _vector(embed_fn,prompt):
+        values=tuple(float(x) for x in embed_fn(prompt))
+        if not values or any(not math.isfinite(x) for x in values): raise ValueError("invalid embedding")
+        norm=math.sqrt(sum(x*x for x in values))
+        if norm==0: raise ValueError("zero embedding")
+        return tuple(x/norm for x in values)
+
+    def _protect(self,value,private):
+        if private and self.protect_fn is None: return None
+        return self.protect_fn(value) if self.protect_fn else value
+    def _unprotect(self,value):
+        return self.unprotect_fn(value) if self.unprotect_fn else value
+
+    def lookup(self,scope,prompt,*,namespace="default",bypass_cache=False,requires_live_data=False,
+               non_deterministic=False,contains_secrets=False,tool_side_effects=False,
+               semantic_allowed=False,data_classification="private",freshness_key="static"):
+        if data_classification not in {"public","internal","private","sensitive"}: raise ValueError("invalid classification")
+        if data_classification=="sensitive": return CacheResult(False,"BYPASS_SENSITIVE",None,0)
+        if not self._cacheable(prompt,bypass_cache,requires_live_data,non_deterministic,contains_secrets,tool_side_effects):
+            return CacheResult(False,"BYPASS",None,0)
+        if data_classification=="private" and self.protect_fn is None:
+            return CacheResult(False,"BYPASS_UNPROTECTED_PRIVATE",None,0)
+        normalized=self.normalize_prompt(prompt); sh=self._scope_hash(scope,namespace)
+        eh=self._exact_hash(sh,normalized); now=self.clock()
+        with self._connect() as db:
+            row=db.execute("""SELECT id,response_payload,input_tokens,output_tokens FROM llm_cache
+              WHERE scope_hash=? AND exact_hash=? AND freshness_key=? AND expires_at>?""",
+              (sh,eh,freshness_key,now)).fetchone()
+            if row:
+                answer=self._unprotect(row["response_payload"]).decode()
+                self._record_hit(db,scope,row)
+                return CacheResult(True,"L1_EXACT",answer,row["input_tokens"]+row["output_tokens"])
+            if not semantic_allowed or self.embed_fn is None or self.CODE_MATH.search(prompt):
+                layer="BYPASS_SEMANTIC_HIGH_RISK" if self.CODE_MATH.search(prompt) else "MISS"
+                return CacheResult(False,layer,None,0)
+            query=self._vector(self.embed_fn,normalized)
+            rows=db.execute("""SELECT id,response_payload,embedding_payload,input_tokens,output_tokens
+              FROM llm_cache WHERE scope_hash=? AND freshness_key=? AND expires_at>?
+              AND embedding_payload IS NOT NULL ORDER BY hit_count DESC LIMIT ?""",
+              (sh,freshness_key,now,self.max_candidates)).fetchall()
+            best=None
+            for item in rows:
+                raw=self._unprotect(item["embedding_payload"])
+                if len(raw)%4: continue
+                vec=struct.unpack("<"+"f"*(len(raw)//4),raw)
+                if len(vec)!=len(query): continue
+                score=sum(a*b for a,b in zip(query,vec))
+                if best is None or score>best[0]: best=(score,item)
+            if best and best[0]>=self.threshold:
+                score,item=best; answer=self._unprotect(item["response_payload"]).decode()
+                self._record_hit(db,scope,item)
+                return CacheResult(True,"L2_SEMANTIC",answer,item["input_tokens"]+item["output_tokens"],round(score,4))
+        return CacheResult(False,"MISS",None,0)
+
+    def _record_hit(self,db,scope,row):
+        db.execute("UPDATE llm_cache SET hit_count=hit_count+1 WHERE id=?",(row["id"],))
+        db.execute("""INSERT INTO cache_usage VALUES(?,?,?,?,1) ON CONFLICT(tenant_id,principal_id)
+          DO UPDATE SET input_saved=input_saved+excluded.input_saved,
+          output_saved=output_saved+excluded.output_saved,hits=hits+1""",
+          (scope.tenant_id,scope.principal_id,row["input_tokens"],row["output_tokens"]))
+
+    def store(self,scope,prompt,response,input_tokens,output_tokens,*,namespace="default",
+              ttl_seconds=None,freshness_key="static",semantic_allowed=False,
+              data_classification="private",bypass_cache=False,requires_live_data=False,
+              non_deterministic=False,contains_secrets=False,tool_side_effects=False):
+        if not isinstance(response,str) or input_tokens<0 or output_tokens<0: raise ValueError("invalid response or token counts")
+        if data_classification not in {"public","internal","private","sensitive"}: raise ValueError("invalid classification")
+        if data_classification=="sensitive" or (data_classification=="private" and self.protect_fn is None): return False
+        if not self._cacheable(prompt,bypass_cache,requires_live_data,non_deterministic,contains_secrets,tool_side_effects): return False
+        ttl=self.ttl if ttl_seconds is None else ttl_seconds
+        if ttl<=0: raise ValueError("ttl_seconds must be positive")
+        normalized=self.normalize_prompt(prompt); private=data_classification=="private"
+        pp=self._protect(normalized.encode(),private); rp=self._protect(response.encode(),private)
+        if pp is None or rp is None: return False
+        ep=None
+        if semantic_allowed and self.embed_fn and not self.CODE_MATH.search(prompt):
+            vec=self._vector(self.embed_fn,normalized); ep=self._protect(struct.pack("<"+"f"*len(vec),*vec),private)
+            if ep is None: return False
+        sh=self._scope_hash(scope,namespace); now=self.clock()
+        with self._connect() as db:
+            db.execute("""INSERT INTO llm_cache(scope_hash,tenant_id,principal_id,exact_hash,prompt_payload,
+              response_payload,embedding_payload,input_tokens,output_tokens,created_at,expires_at,freshness_key)
+              VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(scope_hash,exact_hash) DO UPDATE SET
+              prompt_payload=excluded.prompt_payload,response_payload=excluded.response_payload,
+              embedding_payload=excluded.embedding_payload,input_tokens=excluded.input_tokens,
+              output_tokens=excluded.output_tokens,created_at=excluded.created_at,
+              expires_at=excluded.expires_at,freshness_key=excluded.freshness_key,hit_count=0""",
+              (sh,scope.tenant_id,scope.principal_id,self._exact_hash(sh,normalized),pp,rp,ep,
+               input_tokens,output_tokens,now,now+ttl,freshness_key))
+        return True
+
+    def stats(self,scope):
+        with self._connect() as db:
+            entries=db.execute("SELECT COUNT(*) FROM llm_cache WHERE tenant_id=? AND principal_id=?",
+                               (scope.tenant_id,scope.principal_id)).fetchone()[0]
+            row=db.execute("SELECT hits,input_saved,output_saved FROM cache_usage WHERE tenant_id=? AND principal_id=?",
+                           (scope.tenant_id,scope.principal_id)).fetchone()
+        return CacheStats(entries,row["hits"] if row else 0,row["input_saved"] if row else 0,row["output_saved"] if row else 0)
+
+    def purge_expired(self):
+        with self._connect() as db:
+            return db.execute("DELETE FROM llm_cache WHERE expires_at<=?",(self.clock(),)).rowcount
