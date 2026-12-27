@@ -52,7 +52,8 @@ class RedisPgVectorCacheAdapter:
         async with self.pg.acquire() as conn:
             role = await conn.fetchrow("""SELECT
                 runtime_role.rolsuper, runtime_role.rolbypassrls,
-                cache_table.relowner = runtime_role.oid AS owns_cache_table
+                (cache_table.relowner = runtime_role.oid
+                 OR pg_has_role(runtime_role.oid, cache_table.relowner, 'MEMBER')) AS owns_cache_table
                 FROM pg_roles AS runtime_role
                 JOIN pg_class AS cache_table
                   ON cache_table.oid=to_regclass('buddy_semantic_cache')
