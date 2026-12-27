@@ -123,6 +123,13 @@ class IntelligentTokenCache:
         if norm==0: raise ValueError("zero embedding")
         return tuple(x/norm for x in values)
 
+    def _embedder_matches_scope(self,scope):
+        if self.embed_fn is None: return False
+        actual_id=getattr(self.embed_fn,"model_id",None)
+        actual_revision=getattr(self.embed_fn,"model_revision",None)
+        return ((actual_id is None or actual_id==scope.embedding_model_id)
+                and (actual_revision is None or actual_revision==scope.embedding_model_revision))
+
     def _protect(self,value,private):
         if private and self.protect_fn is None: return None
         return self.protect_fn(value) if self.protect_fn else value
@@ -150,11 +157,14 @@ class IntelligentTokenCache:
                 self._record_hit(db,scope,row)
                 return CacheResult(True,"L1_EXACT",answer,row["input_tokens"]+row["output_tokens"],
                                    1.0,row["input_tokens"],row["output_tokens"])
-            if not semantic_allowed or self.embed_fn is None or self.CODE_MATH.search(prompt):
-                layer="BYPASS_SEMANTIC_HIGH_RISK" if self.CODE_MATH.search(prompt) else "MISS"
-                return CacheResult(False,layer,None,0)
+            if not semantic_allowed or self.embed_fn is None:
+                return CacheResult(False,"MISS",None,0)
+            if self.CODE_MATH.search(prompt):
+                return CacheResult(False,"BYPASS_SEMANTIC_HIGH_RISK",None,0)
             if scope.embedding_model_id == "none" or scope.embedding_model_revision == "none":
                 return CacheResult(False,"BYPASS_EMBEDDING_VERSION_UNKNOWN",None,0)
+            if not self._embedder_matches_scope(scope):
+                return CacheResult(False,"BYPASS_EMBEDDING_VERSION_MISMATCH",None,0)
             if query_input_tokens is None:
                 return CacheResult(False,"BYPASS_SEMANTIC_TOKEN_COUNT_UNKNOWN",None,0)
             if type(query_input_tokens) is not int or query_input_tokens < 0:
@@ -204,9 +214,9 @@ class IntelligentTokenCache:
         pp=self._protect(normalized.encode(),protected); rp=self._protect(response.encode(),protected)
         if pp is None or rp is None: return False
         ep=None
-        if semantic_allowed and self.embed_fn and (scope.embedding_model_id == "none" or scope.embedding_model_revision == "none"):
-            return False
-        if semantic_allowed and self.embed_fn and not self.CODE_MATH.search(prompt):
+        if (semantic_allowed and self.embed_fn
+                and scope.embedding_model_id != "none" and scope.embedding_model_revision != "none"
+                and self._embedder_matches_scope(scope) and not self.CODE_MATH.search(prompt)):
             vec=self._vector(self.embed_fn,normalized); ep=self._protect(struct.pack("<"+"f"*len(vec),*vec),protected)
             if ep is None: return False
         sh=self._scope_hash(scope,namespace,data_classification); now=self.clock()
