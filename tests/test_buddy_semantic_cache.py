@@ -64,7 +64,10 @@ class SemanticCacheTests(unittest.TestCase):
             IntelligentTokenCache(str(path))
             self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
         else:
-            self.assertTrue(os.name in {"nt", "java"})
+            portable = IntelligentTokenCache(
+                str(Path(self.temp.name) / "portable.sqlite")
+            )
+            self.assertEqual(portable.stats(make_scope()).entries, 0)
 
     def test_placeholder_model_revision_is_rejected(self):
         with self.assertRaises(ValueError):
