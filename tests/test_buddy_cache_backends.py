@@ -144,6 +144,36 @@ class RedisPgVectorAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.redis.values), 0)
         self.assertIsNone(self.pool.conn.row)
 
+    async def test_semantic_embedder_identity_mismatch_fails_closed(self):
+        class VersionedEmbedder:
+            model_id = "actual-model"
+            model_revision = "actual-revision"
+            def __call__(self, _text):
+                return [1.0, 0.0]
+        adapter = RedisPgVectorCacheAdapter(
+            self.redis, self.pool, embed_fn=VersionedEmbedder(), vector_dimensions=2,
+        )
+        s = scope(embedding_model_id="declared-model",embedding_model_revision="declared-revision")
+        self.assertTrue(await adapter.store(
+            s,"reset account password help steps","answer",10,4,
+            semantic_allowed=True,data_classification="public",
+        ))
+        self.assertEqual(len(self.redis.values),1)
+        self.assertIsNone(self.pool.conn.row)
+        result=await adapter.lookup(
+            s,"reset account password assistance",semantic_allowed=True,
+            data_classification="public",query_input_tokens=8,
+        )
+        self.assertEqual(result.layer,"BYPASS_EMBEDDING_VERSION_MISMATCH")
+
+    async def test_schema_installer_enforces_actor_scoped_rls(self):
+        await self.adapter.ensure_schema()
+        sql="\n".join(query for query,_args in self.pool.conn.calls)
+        self.assertIn("ENABLE ROW LEVEL SECURITY",sql)
+        self.assertIn("FORCE ROW LEVEL SECURITY",sql)
+        self.assertIn("buddy_semantic_cache_actor_scope",sql)
+        self.assertIn("DO $ BEGIN",sql)
+
     async def test_private_exact_requires_encryption_callbacks(self):
         s = scope()
         self.assertFalse(await self.adapter.store(
