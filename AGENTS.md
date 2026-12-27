@@ -8,7 +8,7 @@ Before any implementation or readiness claim, read `docs/PRODUCTION_READY_DEFINI
 
 - Treat the canonical registry and approved taxonomy crosswalk as the authority. The current 55-domain-route versus 65-MasterBot-lane distinction must be reconciled by its owner; do not silently relabel or fabricate 65 division records.
 - For the requested curriculum milestone, validate 65 approved division records, four canonical bot assignments per division, and goals/course Markdown for every division and bot (260 assignments total).
-- Follow APR-020: 120 independent full-weight models (65 MasterBots plus 55 domain-specialist models), exactly 45,038,208 measured trainable parameters each. Domain-to-MasterBot mappings never merge model identities, weights, tokenizers, datasets, optimizer state, checkpoints, run IDs, or evaluation lineage. Never substitute a shared backbone or adapter-only model; see `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+- Follow APR-021: 65 independent MasterBots each target exactly 54,342,144 full-weight parameters; 55 separate domain models each retain their separately registered 45,038,208 target pending their own architecture approval. Preserve all 120 model identities and never merge weights, tokenizers, datasets, optimizer state, checkpoints, run IDs, or evaluation lineage. Never substitute a shared backbone or adapter-only model; see `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md` for the current family-specific contract and historical APR-020 fixture.
 - Map existing goals into G0–G6 without discarding domain outcomes: G0 orientation/prerequisites; G1 foundations; G2 guided practice; G3 independent execution; G4 integrated projects; G5 specialization/optimization; G6 mastery/teach-back/independent assessment.
 - Never describe docs, curriculum, generated catalogs, mocks, plans, or green static CI as proof of real datasets, trained weights, continuous training, model mastery, live integrations, or deployed services.
 - Use precise lifecycle labels: Planned, Documented, Implemented, Repository-tested, Sandbox-tested, Integration-tested, Live-verified, Production-ready. State the exact scope and evidence.
@@ -60,7 +60,7 @@ Keep external network access, paid services, real outreach, publishing, account 
 
 For CI/debugging tasks, use the repository custom agent `.github/agents/buddy-debugger.agent.md` when available. Preserve the failing command, root cause, focused fix, verification evidence, and residual risk in the task/PR summary.
 
-- Model-factory and Bootcamp changes must target 120 independently trained models: 65 MasterBots plus all 55 domain profiles, each with exactly 45,038,208 measured trainable parameters. Do not treat domain profiles as routing-only labels or merge same-name domain and MasterBot models. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+- Model-factory and Bootcamp changes must preserve 120 independent models: 65 MasterBots at 54,342,144 parameters each and 55 domain models at 45,038,208 each, with domain architecture approval still required. Do not merge same-name domain and MasterBot models. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
 
 
 ## Standardized vibe-coding and reverse-engineering contract
