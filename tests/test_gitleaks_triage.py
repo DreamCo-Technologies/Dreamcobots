@@ -20,7 +20,7 @@ class GitleaksTriageTests(unittest.TestCase):
         self.assertTrue(config["extend"]["useDefault"])
         self.assertNotIn("disabledRules", config["extend"])
         allowlist = config["allowlist"]
-        self.assertEqual(allowlist["regexTarget"], "secret")
+        self.assertNotIn("regexTarget", allowlist)
         self.assertEqual(allowlist["regexes"], [r"^\[REDACTED\]$"])
         marker = re.compile(allowlist["regexes"][0])
         self.assertIsNotNone(marker.fullmatch("[REDACTED]"))
