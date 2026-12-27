@@ -1206,13 +1206,13 @@
       "provider": "Local Open Model",
       "mode": "free",
       "protocol": "openai_compatible_local",
-      "implementation_status": "contract_only",
+      "implementation_status": "adapter_implemented",
       "configuration_status": "configuration_required",
       "credential_references": [
         "LOCAL_MODEL_BASE_URL"
       ],
       "paid_calls_automatic": false,
-      "connection_truth": "contract_only_or_not_verified",
+      "connection_truth": "adapter_implemented_credentials_unverified",
       "id": "local_open_model"
     },
     {
