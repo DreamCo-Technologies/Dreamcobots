@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 import inspect
-import json
+import math
+import os
 import sqlite3
 import time
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Awaitable, Callable, Mapping, Optional
+from typing import Callable, Mapping, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 
@@ -37,8 +38,10 @@ class ModelTokenPrice:
     price_schedule_id: str
 
     def __post_init__(self):
-        if (self.input_usd_per_million < 0 or self.output_usd_per_million < 0
-                or not self.price_schedule_id.strip()):
+        prices=(self.input_usd_per_million,self.output_usd_per_million)
+        if (any(isinstance(value,bool) or not isinstance(value,(int,float))
+                or not math.isfinite(value) or value < 0 for value in prices)
+                or not isinstance(self.price_schedule_id,str) or not self.price_schedule_id.strip()):
             raise ValueError("invalid model token price")
 
 
@@ -79,6 +82,10 @@ class CacheSavingsLedger:
             )""")
             db.execute("""CREATE INDEX IF NOT EXISTS idx_cache_savings_owner
                 ON cache_savings_events(tenant_id, principal_id, division_id, created_at)""")
+        try:
+            os.chmod(self.path,0o600)
+        except OSError:
+            pass
 
     def _connect(self):
         db = sqlite3.connect(self.path, timeout=15)
@@ -90,9 +97,14 @@ class CacheSavingsLedger:
                input_tokens_saved: int, output_tokens_saved: int,
                estimated_usd_saved: float, price_schedule_id: str,
                request_id: Optional[str] = None) -> str:
-        if (type(input_tokens_saved) is not int or type(output_tokens_saved) is not int
-                or input_tokens_saved < 0 or output_tokens_saved < 0
-                or estimated_usd_saved < 0):
+        if (not isinstance(actor,CacheActor) or type(input_tokens_saved) is not int
+                or type(output_tokens_saved) is not int or input_tokens_saved < 0
+                or output_tokens_saved < 0 or isinstance(estimated_usd_saved,bool)
+                or not isinstance(estimated_usd_saved,(int,float))
+                or not math.isfinite(estimated_usd_saved) or estimated_usd_saved < 0
+                or not isinstance(model_id,str) or not model_id.strip()
+                or not isinstance(cache_layer,str) or not cache_layer.strip()
+                or not isinstance(price_schedule_id,str) or not price_schedule_id.strip()):
             raise ValueError("invalid cache savings accounting")
         event_id = request_id or str(uuid.uuid4())
         with self._connect() as db:
@@ -126,13 +138,18 @@ class BuddyCachedInference:
     """Cache-aside wrapper for a real model call; identity and prices are server supplied."""
 
     def __init__(self, cache, ledger: CacheSavingsLedger,
-                 prices: Mapping[str, ModelTokenPrice], *,
+                 prices: Mapping[tuple[str,str], ModelTokenPrice], *,
                  embedding_model_id: str = "none",
                  embedding_model_revision: str = "none",
                  tokenizer_fn: Optional[Callable[[str], int]] = None):
         self.cache = cache
         self.ledger = ledger
         self.prices = dict(prices)
+        if any(not isinstance(key,tuple) or len(key)!=2
+               or any(not isinstance(part,str) or not part.strip() for part in key)
+               or not isinstance(value,ModelTokenPrice)
+               for key,value in self.prices.items()):
+            raise ValueError("prices must be keyed by (model_id, immutable_model_revision)")
         self.embedding_model_id = embedding_model_id
         self.embedding_model_revision = embedding_model_revision
         self.tokenizer_fn = tokenizer_fn
@@ -148,8 +165,9 @@ class BuddyCachedInference:
                   contains_secrets: bool = False,
                   tool_side_effects: bool = False,
                   bypass_cache: bool = False) -> dict:
-        if model_id not in self.prices:
-            raise ValueError("no server-side token price schedule is configured for this model")
+        price_key=(model_id,model_revision)
+        if price_key not in self.prices:
+            raise ValueError("no server-side token price schedule is configured for this model revision")
         scope = CacheScope(
             tenant_id=actor.tenant_id, principal_id=actor.principal_id,
             role=actor.role, division_id=actor.division_id, model_id=model_id,
@@ -167,9 +185,9 @@ class BuddyCachedInference:
             query_input_tokens=(self._count_tokens(prompt) if semantic_allowed and self.tokenizer_fn else None),
         )
         if lookup.hit:
-            input_saved = getattr(lookup, "input_tokens_saved", 0)
-            output_saved = getattr(lookup, "output_tokens_saved", 0)
-            price = self.prices[model_id]
+            input_saved = lookup.input_tokens_saved
+            output_saved = lookup.output_tokens_saved
+            price = self.prices[price_key]
             dollars = (input_saved * price.input_usd_per_million
                        + output_saved * price.output_usd_per_million) / 1_000_000
             event_id = self.ledger.record(
