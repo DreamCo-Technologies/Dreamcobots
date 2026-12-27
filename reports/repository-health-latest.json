@@ -1,9 +1,9 @@
 {
   "schema": "dreamco.repository_health_audit.v1",
-  "generated_at": "2026-12-26T22:42:54.125881+00:00",
+  "generated_at": "2026-12-27T01:57:38.510009+00:00",
   "repository": "DreamCo-Technologies/Dreamcobots",
   "commit_sha": "2e9af65074a015dcd3c126606437e98aff269dd1",
-  "workflow_run_id": "52019800995",
+  "workflow_run_id": "52041136011",
   "mode": "read_only_static_inventory",
   "counts": {
     "tracked_files": 7870,
@@ -18,6 +18,36 @@
     "draft_count": 54,
     "ready_count": 46,
     "items": [
+      {
+        "number": 20774,
+        "title": "fix(ci): stabilize main triage, shared gates, and website build",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20774",
+        "updated_at": "2026-12-27T01:15:30Z",
+        "head_sha": "9ea2413edbe3bd8670bad1ceb529f45955d56a60",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 20772,
+        "title": "fix(ci): repair timeout and complaint test contracts",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20772",
+        "updated_at": "2026-12-27T01:11:03Z",
+        "head_sha": "8afa239d7104a770fb697c7bba05bcf41f77f766",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 20773,
+        "title": "fix(reverse-engineer): route OpenAPI and HAR JSON correctly",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20773",
+        "updated_at": "2026-12-27T01:08:10Z",
+        "head_sha": "59dd2f4a0e658659c08243c15a0d30eb0a1862c6",
+        "mergeable": null,
+        "mergeable_state": null
+      },
       {
         "number": 20768,
         "title": "chore(dependabot): add guarded auto-merge and Python manifest coverage",
@@ -985,36 +1015,6 @@
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/13176",
         "updated_at": "2026-11-28T21:36:05Z",
         "head_sha": "b83e6146c15ac26c10256c5c092b30a9a0c0a250",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 13195,
-        "title": "security(api): require auth on /api with small public allowlist (DRAFT for owner review)",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/13195",
-        "updated_at": "2026-11-28T21:36:04Z",
-        "head_sha": "50eabc9fe5f62fadb41a6a9bf92b710db975ce9d",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 14014,
-        "title": "Consolidate Buddy runtime, training workbench and fail-closed evidence controls",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/14014",
-        "updated_at": "2026-11-28T21:36:02Z",
-        "head_sha": "4e252f05bd1f873670e4fd4d8d33eb9e7dbd9bed",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 13889,
-        "title": "Connect existing bots to the proposal registry and add bounded fleet verification",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/13889",
-        "updated_at": "2026-11-28T21:36:00Z",
-        "head_sha": "a544b2379c55a93d5c835270fa67848562ec4eba",
         "mergeable": null,
         "mergeable_state": null
       }
