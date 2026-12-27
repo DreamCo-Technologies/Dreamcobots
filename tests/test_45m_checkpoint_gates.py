@@ -13,14 +13,17 @@ from tools.verify_45m_checkpoints import EXPECTED_PARAMETERS, safetensors_parame
 def write_safetensors(path: Path, parameter_count: int = EXPECTED_PARAMETERS) -> None:
     header = {"weight": {"dtype": "U8", "shape": [parameter_count], "data_offsets": [0, parameter_count]}}
     encoded = json.dumps(header, separators=(",", ":")).encode()
-    path.write_bytes(struct.pack("<Q", len(encoded)) + encoded + b"\x01" * parameter_count)
+    prefix = struct.pack("<Q", len(encoded)) + encoded
+    with path.open("wb") as stream:
+        stream.write(prefix)
+        stream.truncate(len(prefix) + parameter_count)
 
 
 class CheckpointGateTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
-        self.directory = self.root / "buddy-dreamcyber-45m"
+        self.directory = self.root / "buddy-dreamcyber-54m"
         self.directory.mkdir()
         write_safetensors(self.directory / "model.safetensors")
         (self.directory / "tokenizer.json").write_text(json.dumps({
