@@ -7,13 +7,30 @@ from buddy_cache_backends import RedisPgVectorCacheAdapter
 from buddy_semantic_cache import CacheScope
 
 
+class FakePipeline:
+    def __init__(self, redis):
+        self.redis = redis
+        self.operations = []
+    def hincrby(self, key, field, amount):
+        self.operations.append((key, field, amount))
+    async def execute(self):
+        for key, field, amount in self.operations:
+            self.redis.hashes.setdefault(key, {})
+            self.redis.hashes[key][field] = int(self.redis.hashes[key].get(field, 0)) + amount
+
+
 class FakeRedis:
     def __init__(self):
         self.values = {}
+        self.hashes = {}
     async def set(self, key, value, ex=None):
         self.values[key] = value
     async def get(self, key):
         return self.values.get(key)
+    def pipeline(self, transaction=True):
+        return FakePipeline(self)
+    async def hgetall(self, key):
+        return self.hashes.get(key, {})
 
 
 class FakeTransaction:
@@ -41,6 +58,9 @@ class FakeConnection:
     async def fetchrow(self, query, *args):
         self.calls.append((query, args))
         return self.row
+    async def fetchval(self, query, *args):
+        self.calls.append((query, args))
+        return 1
 
 
 class FakeAcquire:
@@ -92,6 +112,9 @@ class RedisPgVectorAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(hit.hit)
         self.assertEqual(hit.layer, "L1_REDIS_EXACT")
         self.assertEqual(hit.input_tokens_saved, 12)
+        summary = await self.adapter.stats(s)
+        self.assertEqual(summary["hits"], 1)
+        self.assertEqual(summary["total_tokens_saved"], 16)
         other = scope(tenant_id="tenant-b")
         self.assertFalse((await self.adapter.lookup(
             other, "How do I reset my account password?", data_classification="public",
