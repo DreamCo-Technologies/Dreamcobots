@@ -53,7 +53,7 @@ test("ci and full modes retain their stronger readiness gates", () => {
 test("verification diagnostics preserve complete failure output in an artifact-ready log", () => {
   const root = mkdtempSync(join(tmpdir(), "dreamco-verification-"));
   try {
-    const output = "first line\\nnot ok 7 - a representative regression\\nfull stack details";
+    const output = "first line\nnot ok 7 - a representative regression\nfull stack details";
     const path = persistVerificationLog(root, "governed-tests", output);
     assert.equal(readFileSync(path, "utf8"), output);
   } finally {
@@ -82,8 +82,8 @@ test("repository inventory audit runs before governed tests can create workspace
 
 
 test("verification summary preserves failure blocks before the tail", () => {
-  const noise = Array.from({ length: 4000 }, (_, index) => `noise ${index}`).join("\\n");
-  const output = `header\\n${noise}\\nnot ok 7 - a representative regression\\n  error: AssertionError\\n  stack: useful failure details\\n# fail 13\\nfinal summary`;
+  const noise = Array.from({ length: 4000 }, (_, index) => \`noise \${index}\`).join("\n");
+  const output = \`header\n\${noise}\nnot ok 7 - a representative regression\n  error: AssertionError\n  stack: useful failure details\n# fail 13\nfinal summary\`;
   const summary = summarizeVerificationOutput(output, 4000);
   assert.match(summary, /not ok 7 - a representative regression/);
   assert.match(summary, /AssertionError/);
@@ -98,7 +98,7 @@ test("verification diagnostics redact credentials before persisting", () => {
       "ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ123456",
       "Authorization: Bearer abcdefghijklmnopqrstuvwxyz012345",
       "password=example-secret-value",
-    ].join("\\n");
+    ].join("\n");
     const path = persistVerificationLog(root, "governed-tests", output);
     const saved = readFileSync(path, "utf8");
     assert.doesNotMatch(saved, /ghp_/);
