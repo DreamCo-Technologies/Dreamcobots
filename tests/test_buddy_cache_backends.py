@@ -1,7 +1,4 @@
-import json
-import tempfile
 import unittest
-from pathlib import Path
 
 from buddy_cache_backends import RedisPgVectorCacheAdapter
 from buddy_semantic_cache import CacheScope
