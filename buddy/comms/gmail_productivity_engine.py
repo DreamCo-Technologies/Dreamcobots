@@ -455,10 +455,10 @@ class GmailProductivityEngine:
             and self.capabilities.create_drafts
             and self.authorize("draft", thread_id, hashlib.sha256(reply.encode()).hexdigest())
         ):
-                draft_id = self.gmail.create_draft(
-                    thread_id=thread_id, to_addr=sender, subject=subject, body=reply,
-                    in_reply_to=latest_headers.get("message-id"),
-                )
+            draft_id = self.gmail.create_draft(
+                thread_id=thread_id, to_addr=sender, subject=subject, body=reply,
+                in_reply_to=latest_headers.get("message-id"),
+            )
         archive_proposed = analysis.intent == GmailIntent.NEWSLETTER
         result = GmailTriageResult(
             thread_id=thread_id, latest_message_id=latest_id, intent=analysis.intent,
