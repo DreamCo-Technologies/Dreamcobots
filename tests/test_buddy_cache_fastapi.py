@@ -392,12 +392,55 @@ class CacheFastAPITests(unittest.TestCase):
         self.assertEqual(raised.exception.status_code, 403)
         self.assertEqual(cache.lookup_calls, 0)
 
+    def test_provider_model_alias_mismatch_returns_answer_without_caching(self):
+        from unittest.mock import patch
+        cache = FakeCache(CacheResult(False, "MISS", None, 0))
+        request = make_request(self.identity)
+        provider_result = {
+            "status":"COMPLETED", "model":"different-routed-model",
+            "response_text":"valid but differently routed answer",
+            "usage":{"prompt_tokens":13,"completion_tokens":7,"total_tokens":20},
+        }
+        async def invoke():
+            return await run_cached_provider_completion(
+                request, cache=cache, scope=make_scope(),
+                messages=[{"role":"user","content":"public question"}],
+                provider_id="openai", model_id="local-350m", paid_approval_id="approval-1",
+                verify_paid_approval=lambda *_args: True,
+                pricing=self.pricing, ledger=self.ledger,
+            )
+        with patch("buddy.models.provider_runtime.chat_completion", return_value=provider_result):
+            self.assertEqual(asyncio.run(invoke()), "valid but differently routed answer")
+        self.assertEqual(cache.stored, [])
+        self.assertEqual(request.state.buddy_cache_layer, "BYPASS_UNSTABLE_MODEL")
+
+    def test_nonzero_temperature_disables_provider_cache_reuse(self):
+        from unittest.mock import patch
+        cache = FakeCache(CacheResult(False, "MISS", None, 0))
+        request = make_request(self.identity)
+        provider_result = {
+            "status":"COMPLETED", "model":"local-350m", "response_text":"answer",
+            "usage":{"prompt_tokens":13,"completion_tokens":7,"total_tokens":20},
+        }
+        async def invoke():
+            return await run_cached_provider_completion(
+                request, cache=cache, scope=make_scope(),
+                messages=[{"role":"user","content":"public question"}],
+                provider_id="openai", model_id="local-350m", paid_approval_id="approval-1",
+                verify_paid_approval=lambda *_args: True,
+                pricing=self.pricing, ledger=self.ledger, temperature=0.7,
+            )
+        with patch("buddy.models.provider_runtime.chat_completion", return_value=provider_result):
+            self.assertEqual(asyncio.run(invoke()), "answer")
+        self.assertTrue(cache.lookup_kwargs["bypass_cache"])
+        self.assertTrue(cache.stored[0][1]["bypass_cache"])
+
     def test_provider_cache_stores_only_measured_provider_usage(self):
         from unittest.mock import patch
         cache = FakeCache(CacheResult(False, "MISS", None, 0))
         request = make_request(self.identity)
         provider_result = {
-            "status":"COMPLETED", "response_text":"provider answer",
+            "status":"COMPLETED", "model":"local-350m", "response_text":"provider answer",
             "usage":{"prompt_tokens":13,"completion_tokens":7,"total_tokens":20},
         }
         async def invoke():
