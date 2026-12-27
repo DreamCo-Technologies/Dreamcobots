@@ -72,6 +72,23 @@ class BuddyVisionRuntimeTests(unittest.TestCase):
         self.assertTrue(d.revision.startswith("onnx:")); self.assertEqual([x.label for x in d.detect(b"frame")],["mug"])
         with self.assertRaises(ValueError): d.detect(b"")
 
+    def test_cache_key_changes_when_detector_revision_changes(self):
+        class RevisionedDetector:
+            def __init__(self, revision): self.revision=revision
+            def detect(self,_image): return []
+        provider=Provider(); cache=VisionCache()
+        first=BuddyVisionEngine(provider=provider,cache=cache,consent_verifier=lambda _s:True,detector=RevisionedDetector("detector-v1"))
+        second=BuddyVisionEngine(provider=provider,cache=cache,consent_verifier=lambda _s:True,detector=RevisionedDetector("detector-v2"))
+        first.analyze(b"frame",session=make_session(),prompt="describe")
+        second.analyze(b"frame",session=make_session(),prompt="describe")
+        self.assertEqual(provider.calls,2)
+
+    def test_detector_without_immutable_revision_is_rejected(self):
+        class UnversionedDetector:
+            def detect(self,_image): return []
+        with self.assertRaises(ValueError):
+            BuddyVisionEngine(provider=Provider(),cache=VisionCache(),consent_verifier=lambda _s:True,detector=UnversionedDetector())
+
     def test_lip_motion_is_non_identifying_and_not_speech(self):
         pts=[SimpleNamespace(x=.5,y=.5) for _ in range(300)]; pts[13]=SimpleNamespace(x=.5,y=.45); pts[14]=SimpleNamespace(x=.5,y=.55); pts[61]=SimpleNamespace(x=.4,y=.5); pts[291]=SimpleNamespace(x=.6,y=.5)
         mesh=SimpleNamespace(process=lambda _frame:SimpleNamespace(multi_face_landmarks=[SimpleNamespace(landmark=pts)]))
