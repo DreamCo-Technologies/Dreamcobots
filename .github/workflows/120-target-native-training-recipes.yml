@@ -10,10 +10,12 @@ on:
       - "config/domain-55-training-registry.json"
       - "config/generated/training-recipes-120.json"
       - "tools/generate_120_target_training_recipes.py"
+      - "tools/verify_model_fleet_120_checkpoints.py"
       - "stages/05_model_foundry/train_weights.py"
       - "stages/05_model_foundry/local_scratch_trainer.py"
       - "stages/05_model_foundry/local_byte_tokenizer.py"
       - "tests/test_120_target_training_recipes.py"
+      - "tests/test_model_fleet_checkpoint_family_contracts.py"
       - ".github/workflows/120-target-native-training-recipes.yml"
   push:
     branches: [main]
@@ -25,10 +27,12 @@ on:
       - "config/domain-55-training-registry.json"
       - "config/generated/training-recipes-120.json"
       - "tools/generate_120_target_training_recipes.py"
+      - "tools/verify_model_fleet_120_checkpoints.py"
       - "stages/05_model_foundry/train_weights.py"
       - "stages/05_model_foundry/local_scratch_trainer.py"
       - "stages/05_model_foundry/local_byte_tokenizer.py"
       - "tests/test_120_target_training_recipes.py"
+      - "tests/test_model_fleet_checkpoint_family_contracts.py"
       - ".github/workflows/120-target-native-training-recipes.yml"
   workflow_dispatch:
 
