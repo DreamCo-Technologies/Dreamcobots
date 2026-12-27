@@ -97,7 +97,7 @@ class GmailTests(unittest.TestCase):
   e,g,_=self.setup_engine(auto_label=True); r=e.process_thread("t-1")
   self.assertEqual(r.labels_applied,("Buddy/Action-Required",)); self.assertEqual(g.modifications[0][1],["Label_1"])
  def test_denied_draft_is_not_created(self):
-  e,_g,_=self.setup_engine(auth=lambda *a:False); self.assertIsNone(e.process_thread("t-1").draft_id); self.assertEqual(g.drafts,[])
+  e,g,_=self.setup_engine(auth=lambda *a:False); self.assertIsNone(e.process_thread("t-1").draft_id); self.assertEqual(g.drafts,[])
  def test_github_alert_index_is_metadata_only(self):
   e,_,_=self.setup_engine(caps=GmailCapabilities(source_purpose="github_alert_index"))
   with self.assertRaises(PermissionError): e.process_thread("t-1")
@@ -106,7 +106,7 @@ class GmailTests(unittest.TestCase):
   with self.assertRaises(ValueError): e.process_thread("t-1")
   self.assertEqual(len(g.drafts),1)
  def test_followup_requires_authorization(self):
-  e,g,_=self.setup_engine(auth=lambda *a:False)
+  e,_g,_=self.setup_engine(auth=lambda *a:False)
   args = {
    "thread_id": "t",
    "recipient": "client@example.test",
