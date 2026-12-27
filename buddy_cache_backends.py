@@ -284,7 +284,8 @@ class RedisPgVectorCacheAdapter:
                                    scope.tenant_id, scope.principal_id, scope.division_id)
                 entries = await conn.fetchval(
                     """SELECT COUNT(*) FROM buddy_semantic_cache
-                       WHERE tenant_id=$1 AND principal_id=$2 AND division_id=$3""",
+                       WHERE tenant_id=$1 AND principal_id=$2 AND division_id=$3
+                         AND expires_at > NOW()""",
                     scope.tenant_id, scope.principal_id, scope.division_id,
                 )
         raw = await self.redis.hgetall(self._usage_key(scope))
