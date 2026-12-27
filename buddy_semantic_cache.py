@@ -70,13 +70,14 @@ class IntelligentTokenCache:
             db.execute("PRAGMA journal_mode=WAL"); db.execute("PRAGMA synchronous=FULL")
             db.execute("""CREATE TABLE IF NOT EXISTS llm_cache(
               id INTEGER PRIMARY KEY,scope_hash TEXT NOT NULL,tenant_id TEXT NOT NULL,
-              principal_id TEXT NOT NULL,exact_hash TEXT NOT NULL,prompt_payload BLOB NOT NULL,
+              principal_id TEXT NOT NULL,division_id TEXT NOT NULL,exact_hash TEXT NOT NULL,prompt_payload BLOB NOT NULL,
               response_payload BLOB NOT NULL,embedding_payload BLOB,
               input_tokens INTEGER NOT NULL CHECK(input_tokens>=0),
               output_tokens INTEGER NOT NULL CHECK(output_tokens>=0),
               hit_count INTEGER NOT NULL DEFAULT 0,created_at REAL NOT NULL,
               expires_at REAL NOT NULL,freshness_key TEXT NOT NULL,UNIQUE(scope_hash,exact_hash))""")
             db.execute("CREATE INDEX IF NOT EXISTS idx_cache_scope ON llm_cache(scope_hash,expires_at)")
+            db.execute("CREATE INDEX IF NOT EXISTS idx_cache_owner_division ON llm_cache(tenant_id,principal_id,division_id)")
             db.execute("""CREATE TABLE IF NOT EXISTS cache_usage(
               tenant_id TEXT NOT NULL,principal_id TEXT NOT NULL,division_id TEXT NOT NULL,input_saved INTEGER NOT NULL DEFAULT 0,
               output_saved INTEGER NOT NULL DEFAULT 0,hits INTEGER NOT NULL DEFAULT 0,
@@ -193,14 +194,14 @@ class IntelligentTokenCache:
             if ep is None: return False
         sh=self._scope_hash(scope,namespace,data_classification); now=self.clock()
         with self._connect() as db:
-            db.execute("""INSERT INTO llm_cache(scope_hash,tenant_id,principal_id,exact_hash,prompt_payload,
+            db.execute("""INSERT INTO llm_cache(scope_hash,tenant_id,principal_id,division_id,exact_hash,prompt_payload,
               response_payload,embedding_payload,input_tokens,output_tokens,created_at,expires_at,freshness_key)
-              VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(scope_hash,exact_hash) DO UPDATE SET
+              VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(scope_hash,exact_hash) DO UPDATE SET
               prompt_payload=excluded.prompt_payload,response_payload=excluded.response_payload,
               embedding_payload=excluded.embedding_payload,input_tokens=excluded.input_tokens,
               output_tokens=excluded.output_tokens,created_at=excluded.created_at,
               expires_at=excluded.expires_at,freshness_key=excluded.freshness_key,hit_count=0""",
-              (sh,scope.tenant_id,scope.principal_id,self._exact_hash(sh,normalized),pp,rp,ep,
+              (sh,scope.tenant_id,scope.principal_id,scope.division_id,self._exact_hash(sh,normalized),pp,rp,ep,
                input_tokens,output_tokens,now,now+ttl,freshness_key))
         return True
 
