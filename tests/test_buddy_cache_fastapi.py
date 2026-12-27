@@ -298,7 +298,7 @@ class CacheFastAPITests(unittest.TestCase):
         ):
             cache = FakeCache(CacheResult(False, "MISS", None, 0))
             request = make_request(self.identity)
-            async def invoke():
+            async def invoke(request=request, cache=cache, payload=payload):
                 return await run_cached_inference(
                     request, cache=cache, scope=make_scope(), prompt="A sufficiently long prompt",
                     inference=lambda: payload, pricing=self.pricing, ledger=self.ledger,
