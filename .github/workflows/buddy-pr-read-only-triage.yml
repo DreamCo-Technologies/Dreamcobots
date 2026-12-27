@@ -89,22 +89,40 @@ jobs:
             if python tools/buddy_pr_triage.py --help | grep -q -- '--pr-number'; then
               python tools/buddy_pr_triage.py --pr-number "$PR_NUMBER" --output-dir artifacts
             else
-              # During this PR's bootstrap window, execute only trusted main code.
-              # A one-item inventory is accepted only if it contains the event PR.
-              python tools/buddy_pr_triage.py --limit 1 --output-dir artifacts
+              # Import only the trusted-main triage implementation; inspect the exact PR.
               python - "$PR_NUMBER" <<'PY'
           import json
+          import os
           import sys
           from pathlib import Path
 
+          from tools.buddy_pr_triage import (
+              api_get,
+              build_report,
+              inspect_pull_request,
+              write_report,
+          )
+
+          repository = os.environ["GITHUB_REPOSITORY"]
+          token = os.environ["GH_TOKEN"]
           expected = int(sys.argv[1])
-          report = json.loads(Path("artifacts/buddy_pr_triage.json").read_text(encoding="utf-8"))
-          records = report.get("pull_requests", [])
-          if not any(int(row.get("number", 0)) == expected for row in records):
-              raise SystemExit(
-                  f"Trusted main triage did not inspect PR #{expected}; no PR-specific evidence produced."
-              )
-          print(f"Verified event-associated PR #{expected}.")
+          main = api_get(repository, "/branches/main", token)
+          main_sha = main.get("commit", {}).get("sha")
+          if not isinstance(main_sha, str):
+              raise SystemExit("Trusted main lookup did not return a commit SHA.")
+          pull_request = api_get(repository, f"/pulls/{expected}", token)
+          record = inspect_pull_request(pull_request, repository, token, main_sha, "main")
+          report = build_report(
+              [pull_request],
+              [record],
+              repository=repository,
+              main_sha=main_sha,
+              main_branch="main",
+          )
+          write_report(report, Path("artifacts"))
+          if report["pull_requests_inspected"] != 1 or report["pull_requests"][0]["number"] != expected:
+              raise SystemExit("Exact event-associated PR inspection did not complete.")
+          print(json.dumps({"verified_pr": expected, "read_only": True, "inspected": 1}))
           PY
             fi
           else
