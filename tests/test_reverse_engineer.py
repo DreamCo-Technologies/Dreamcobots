@@ -74,7 +74,7 @@ def test_openapi_and_har_reject_wrong_metadata_types():
             "openapi": "3.1.0",
             "paths": {"/items": {"get": {"parameters": "not-a-list", "responses": {}}}},
         }))
-    with pytest.raises(TypeError, match="OpenAPI YAML mapping keys"):
+    with pytest.raises(ValueError, match="Invalid or unsafe OpenAPI YAML"):
         parse_openapi_yaml("openapi: 3.1.0\n? [not, a, string]\n: value\n")
     with pytest.raises(TypeError, match="HAR document"):
         parse_har("[]")
