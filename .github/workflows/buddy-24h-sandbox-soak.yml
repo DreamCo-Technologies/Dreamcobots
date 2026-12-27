@@ -7,7 +7,10 @@ on:
 
 permissions:
   contents: read
-  actions: read
+
+concurrency:
+  group: buddy-24h-sandbox-soak
+  cancel-in-progress: false
 
 jobs:
   soak:
@@ -19,21 +22,23 @@ jobs:
         with:
           python-version: "3.13"
       - run: python3 tools/build_user_money_map.py
-      - name: Restore the latest rolling soak history
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          previous_run=$(gh run list --workflow buddy-24h-sandbox-soak.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
-          if [ -n "$previous_run" ] && [ "$previous_run" != "${{ github.run_id }}" ]; then
-            mkdir -p previous-soak
-            gh run download "$previous_run" --pattern 'buddy-24h-soak-*' --dir previous-soak || true
-            previous_history=$(find previous-soak -type f -name sandbox-24h-history.json -print -quit)
-            if [ -n "$previous_history" ]; then
-              cp "$previous_history" config/generated/sandbox-24h-history.json
-            fi
-          fi
-      - run: python3 tools/run_24h_sandbox_soak.py
+      - name: Restore rolling sandbox history from Actions cache
+        uses: actions/cache/restore@v4
+        with:
+          path: config/generated/sandbox-24h-history.json
+          key: buddy-24h-soak-${{ github.run_id }}
+          restore-keys: |
+            buddy-24h-soak-
+      - name: Record one sandbox tick
+        id: record_soak
+        run: python3 tools/run_24h_sandbox_soak.py
       - run: python3 -m unittest tests.test_build_user_money_map
+      - name: Save updated rolling sandbox history
+        if: steps.record_soak.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: config/generated/sandbox-24h-history.json
+          key: buddy-24h-soak-${{ github.run_id }}
       - if: always()
         uses: actions/upload-artifact@v7
         with:
