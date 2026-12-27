@@ -6,7 +6,6 @@ const schema = fs.readFileSync("shared/schema.ts", "utf8");
 const chatSchemaMirror = fs.readFileSync("shared/models/chat.ts", "utf8");
 const storage = fs.readFileSync("server/storage.ts", "utf8");
 const routes = fs.readFileSync("server/routes.ts", "utf8");
-const localChatAdapter = fs.readFileSync("server/buddy-local-chat-adapter.ts", "utf8");
 const migration = fs.readFileSync("migrations/0004_buddy_conversation_owner.sql", "utf8");
 const rlsMigration = fs.readFileSync("migrations/0005_buddy_conversation_rls.sql", "utf8");
 const commandCenterRlsMigration = fs.readFileSync("migrations/20261207_command_center_records_rls.sql", "utf8");
@@ -198,16 +197,7 @@ test("non-streaming chat provider work is bounded and cancelled on disconnect", 
   assert.match(block, /new AbortController\(\)/);
   assert.match(block, /res\.on\("close", abortOnDisconnect\)/);
   assert.match(block, /signal: abortController\.signal/);
-  const completionStart = localChatAdapter.indexOf("export async function completeBuddyLocalChat(");
-  const streamingStart = localChatAdapter.indexOf("export async function streamBuddyLocalChat(");
-  assert.ok(completionStart >= 0 && streamingStart > completionStart);
-  const completionAdapter = localChatAdapter.slice(completionStart, streamingStart);
-  const resolverStart = localChatAdapter.indexOf("export function resolveBuddyLocalModel(");
-  const estimateStart = localChatAdapter.indexOf("export function estimateBuddyLocalInputTokens(", resolverStart);
-  assert.ok(resolverStart >= 0 && estimateStart > resolverStart);
-  const resolver = localChatAdapter.slice(resolverStart, estimateStart);
-  assert.match(resolver, /timeoutMs: 90_000/);
-  assert.match(completionAdapter, /setTimeout\(\(\) => controller\.abort\(\), timeoutMs\)/);
+  assert.match(block, /timeout: 90_000/);
   assert.match(block, /Chat provider unavailable/);
   assert.match(block, /res\.off\("close", abortOnDisconnect\)/);
 });
@@ -217,19 +207,10 @@ test("SSE provider work is bounded and cancelled on client disconnect", () => {
   assert.match(routes, /res\.on\("close", abortOnDisconnect\)/);
   assert.match(routes, /abortController\.abort\(\)/);
   assert.match(routes, /signal: abortController\.signal/);
-  const streamingStart = localChatAdapter.indexOf("export async function streamBuddyLocalChat(");
-  assert.ok(streamingStart >= 0);
-  const streamingAdapter = localChatAdapter.slice(streamingStart);
-  const resolverStart = localChatAdapter.indexOf("export function resolveBuddyLocalModel(");
-  const estimateStart = localChatAdapter.indexOf("export function estimateBuddyLocalInputTokens(", resolverStart);
-  assert.ok(resolverStart >= 0 && estimateStart > resolverStart);
-  const resolver = localChatAdapter.slice(resolverStart, estimateStart);
-  assert.match(resolver, /timeoutMs: 90_000/);
-  assert.match(streamingAdapter, /setTimeout\(\(\) => controller\.abort\(\), timeoutMs\)/);
+  assert.match(routes, /timeout: 90_000/);
   assert.match(routes, /res\.off\("close", abortOnDisconnect\)/);
   assert.match(routes, /if \(clientDisconnected \|\| abortController\.signal\.aborted \|\| res\.destroyed\) return/);
-  assert.match(routes, /const completion = await streamBuddyLocalChat\(/);
-  assert.match(routes, /local_model_stream_failed/);
+  assert.match(routes, /provider stream initialization failed/);
 });
 
 test("storage scopes every conversation read, write and delete to its owner", () => {

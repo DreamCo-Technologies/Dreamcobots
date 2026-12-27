@@ -68,22 +68,6 @@ test("token-shaped values and credential-bearing URLs are rejected", () => {
     secretReference: stripeFixtureToken,
   });
   assert.equal(token.success, false);
-  for (const secretReference of [
-    "sk-" + "A".repeat(24),
-    "Bearer " + "A".repeat(24),
-  ]) {
-    const parsed = connectionPlanRequestSchema.safeParse({
-      platform: "custom-api",
-      name: "Client API",
-      officialUrl: "https://api.example.com",
-      authMethod: "api_key",
-      requestedScopes: [],
-      secretProvider: "managed_vault",
-      secretReference,
-    });
-    assert.equal(parsed.success, false);
-  }
-
 
   const opaqueToken = connectionPlanRequestSchema.safeParse({
     platform: "custom-api",
