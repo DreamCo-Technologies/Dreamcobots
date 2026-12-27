@@ -155,7 +155,11 @@ class RedisPgVectorCacheAdapter:
         cached = await self.redis.get(self._redis_key(scope_hash, exact_hash, freshness_key))
         if cached:
             payload = json.loads(cached.decode() if isinstance(cached, bytes) else cached)
-            response = self._unprotect(base64.b64decode(payload["response"])).decode("utf-8")
+            binding = IntelligentTokenCache._entry_binding(scope_hash, exact_hash)
+            response = self._unprotect(base64.b64decode(payload["response"]))
+            if not response.startswith(binding):
+                return CacheResult(False, "BYPASS_SCOPE_BINDING_MISMATCH", None, 0)
+            response = response[len(binding):].decode("utf-8")
             await self._record_usage(scope, payload["input_tokens"], payload["output_tokens"])
             return CacheResult(True, "L1_REDIS_EXACT", response,
                                payload["input_tokens"] + payload["output_tokens"],
@@ -219,11 +223,12 @@ class RedisPgVectorCacheAdapter:
                 or not math.isfinite(ttl) or ttl <= 0):
             raise ValueError("ttl_seconds must be positive and finite")
         private = data_classification != "public"
-        protected = self._protect(response.encode("utf-8"), private)
-        if protected is None:
-            return False
         scope_hash = IntelligentTokenCache._scope_hash(scope, namespace, data_classification)
         exact_hash = IntelligentTokenCache._exact_hash(scope_hash, normalized)
+        binding = IntelligentTokenCache._entry_binding(scope_hash, exact_hash)
+        protected = self._protect(binding + response.encode("utf-8"), private)
+        if protected is None:
+            return False
         payload = json.dumps({
             "response": base64.b64encode(protected).decode("ascii"),
             "input_tokens": input_tokens, "output_tokens": output_tokens,
