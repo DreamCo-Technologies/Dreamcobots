@@ -7,6 +7,7 @@ from typing import Callable, Optional, Sequence
 
 @dataclass(frozen=True)
 class CacheScope:
+    """Server-derived identity and request-context fingerprint; never accept these fields from clients."""
     tenant_id: str
     principal_id: str
     role: str
