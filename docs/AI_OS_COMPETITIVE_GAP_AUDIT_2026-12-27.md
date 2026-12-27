@@ -1,105 +1,150 @@
-# Buddy AI Operating System: Competitive Gap Audit
+# Buddy Operating System Completeness Audit
 Date: 2026-12-27
 Repository: DreamCo-Technologies/Dreamcobots
-Benchmark: Jordan Rafealov, “I Built The Ultimate AI Agent Operating System” (2026-11-27), plus “The AI Systems That Run My Entire Business” and “Turn Grok Bot Into Your AI Operating System”.
 
-## Executive assessment
+## Purpose
 
-Buddy has a broader intended scope than the demonstrated Jordan system: personal and business assistant, local-first operation, multi-model routing, specialist fleet, model development, camera/device workflows, learning, repository engineering, and governed execution. The current weakness is product cohesion: important functions are distributed across many Pages, and a number of pages describe intended architecture or static catalogs rather than verified live operations.
+This is an internal completeness and organization audit for Buddy. The goal is to make Buddy's capabilities easy to discover, consistently organized, and genuinely usable end-to-end. External products or creators are not the product specification and are not the basis for implementation decisions.
 
-This change adds a single Mission Control entry point. It is deliberately a navigation/orientation layer, not a replacement runtime, agent registry, task queue, memory store, approval service, or connector. Existing domain owners remain canonical.
+A feature is not considered complete merely because a page, catalog, registry, plan, mock, workflow definition or passing unit test exists. Completion requires an identified owner, connected runtime, permission boundary, end-to-end test and current evidence.
 
-## Benchmark feature map
+## Organization model
 
-| Jordan feature | Buddy evidence found in current repository | Assessment / remaining work |
-|---|---|---|
-| One input routes tasks to the right AI | `website/buddy.html`, `website/buddy-command-center.html`, `website/command.html`, existing model/router assets | Unified entry surfaces exist. Verify one real router path end-to-end, provider fallback, model selection evidence and task handoff receipts. |
-| Multiple model providers in one place | `website/models.html`, `website/model-hub.html`, `website/buddy-model-lab.html`, model registries | Catalogs and local-model work exist. Verify live adapters, provider auth, per-model health and fallback. |
-| Central API-key vault | `website/setup-center.html`, `website/resource-connection-center.html`, backend connection infrastructure | No public Pages key storage. Verify encrypted server-side secret vault, per-user isolation, rotation, revocation and audit; never expose secrets to static Pages. |
-| Agents and sub-agents | `website/bots.html`, `website/divisions.html`, `website/orchestration.html` | Fleet and organization surfaces exist. Need canonical role/ownership, delegation contract, task handoff, duplicate-work prevention and live state evidence. |
-| 3D office / Bot City | `website/world-map.html`, `website/world-lens.html` | Visual map surfaces exist. Verify they are fed by real agent/task events; otherwise label them as visualizations, not live presence. |
-| Shared brain on GitHub | `docs/knowledge/`, `website/documentation-library.html`, `website/data-control.html`, memory registry and context systems | Knowledge and memory foundations exist. Need one discoverable context contract, source precedence, freshness, scoped retrieval and conflict handling across models/agents. |
-| Tools in one place | `website/plugins.html`, `website/resource-connection-center.html`, `website/connections.html` | Catalog and connection pages exist; baseline currently marks `connections.html` as a stub. Need a verified connector inventory with scope, health, owner, last sync and revoke controls. |
-| AI spend tracker | `website/costs.html` | Page exists. Verify actual provider usage ingestion, token/cost attribution, budgets, alerts and local-compute cost distinction. |
-| 100-day / progress tracker | `website/goals.html`, `website/success.html`, `website/timecapsule.html` | Related surfaces exist. Need one canonical goal/milestone model and durable progress receipts rather than duplicate trackers. |
-| Digital product suite and thumbnail studio | `website/one-shop.html`, `website/studio.html`, `website/content-desk.html`, `website/creator-platforms.html` | Creation surfaces exist. Need a cohesive product pipeline, asset/licensing provenance, publishing approvals and outcome analytics. |
-| Skills / AI Systems Library | `website/documentation-library.html`, `website/lessons.html`, `docs/knowledge/` | Strong documentation foundation. Need skill metadata, versioning, dependencies, test status, owners and safe installation/update lifecycle. |
-| Security and guardrails | `website/security.html`, `website/guardrails.html`, `website/data-control.html`, Actions and approval infrastructure | Significant foundation. Continue proving end-to-end enforcement at every execution adapter; a visible UI gate alone is not enforcement. |
-| Business operating systems | `website/leads.html`, `website/deals.html`, `website/ops.html`, `website/marketplace.html`, `website/revenue.html` | Functional areas exist, but the feature baseline identifies `revenue.html` as a stub. Need seven-group operating map, shared customer/project identity and measured handoffs. |
-| Uptime, accountability, backups and save points | `website/control-tower.html`, `website/branch-health.html`, `website/timecapsule.html`, repository recovery workflows | Engineering observability and recovery foundations exist. Verify product-runtime uptime, alert routing, ownership/SLA, backup restore drills and immutable audit history. |
+Buddy should have one discoverable front door and one canonical owner for each system of record. Mission Control is a navigation and orientation layer; it must not create duplicate task queues, agent registries, memory stores, approval services, model registries or cost ledgers.
 
-## UX diagnosis
+Top-level workspaces:
+1. Mission Control — overview, global search, current missions, blockers, pending approvals and recent verified activity.
+2. Buddy — primary conversational interface and universal task entry.
+3. Organization — divisions, agent roles, ownership, delegation, capacity, escalation and accountability.
+4. Agent Operations — agent roster, sub-agent hierarchy, live status, heartbeats, assignments, handoffs, retries and receipts.
+5. Intelligence — model catalog, local and cloud adapters, routing policies, evaluation, training and benchmarks.
+6. Memory & Knowledge — shared context, personal/team/tenant scopes, source provenance, freshness, retention, conflict resolution and access controls.
+7. Skills & Tools — reusable skills, integrations, connector scopes, health, versioning, installation, testing and revocation.
+8. Actions & Approvals — pending decisions, risk explanations, consent, execution policy and immutable audit trail.
+9. Business Operations — offer, leads, outreach, sales, delivery, customer success, content/launch and operating controls.
+10. Creator & Product Studio — media, digital products, licensing, assets, publishing workflow and analytics.
+11. Analytics & Efficiency — provider usage, token/cost attribution, savings, model quality, agent productivity, division KPIs and business outcomes.
+12. Reliability & Engineering — GitHub, CI, tests, incidents, uptime, runbooks, backups, recovery, rollback and release evidence.
+13. Learning & Improvement — lessons, reviewed failures, evaluations, model-training evidence and regression prevention.
+14. Personal & Device Workspace — local/offline assistant, voice, camera, files, schedules, home/device integrations and permission controls.
 
-The existing shared navigation exposes a very large list of destinations and puts most links behind “More”. The Buddy home Explore menu also spans many categories. This makes feature discovery and mental models harder than a focused operating system.
+## Capability completeness checklist
 
-The new `website/mission-control.html` groups existing destinations into user outcomes:
-1. Ask Buddy / one front door.
-2. Command Center / owner workspace.
-3. Agents and divisions.
-4. Models and routing.
-5. Memory and knowledge.
-6. Tools and connections.
-7. Visual fleet map.
-8. Actions and guardrails.
-9. Costs and efficiency.
-10. Goals and progress.
-11. Sales, delivery and business systems.
-12. Content and studio.
-13. Skills and playbooks.
-14. GitHub and system health.
-15. Tests, benchmarks and evidence.
-16. Training and learning.
-17. Recovery and snapshots.
+### A. Unified assistant and orchestration
+- One task entry point can understand intent, ask for missing essentials, plan work and route to the right capability.
+- Tasks have stable IDs, owners, priorities, dependencies, deadlines, acceptance criteria and status.
+- Agents have explicit roles, tools, scopes, budgets, model policies and escalation owners.
+- Delegation supports handoff receipts, idempotency, bounded retries, cancellation and duplicate-work prevention.
+- Agent status is event-backed: queued, assigned, working, waiting approval, blocked, verifying, completed or failed.
+- A heartbeat and timestamp distinguish active, idle, offline and stale agents.
+- A shared activity timeline links each action to its task, actor, approval and evidence.
 
-It includes search/filtering, mobile-responsive cards, and explicit capability-truth language. Each card links to an existing owner page; it does not claim that the linked capability is live.
+### B. Models and intelligence
+- Local/offline and hosted/frontier models are discoverable and accurately labeled.
+- Routing considers capability, quality, latency, cost, privacy, availability and user policy.
+- Provider adapters expose connection health, supported capabilities, rate limits and failure modes.
+- Fallbacks are explicit and produce routing receipts; no silent change in privacy or cost tier.
+- Benchmarks use fixed datasets, versioned evaluation, private holdouts and reproducible evidence.
+- Training status distinguishes specified, planned, running, checkpointed, evaluated and independently verified.
+- No training claim without tokenizer, nonzero loss/gradients, weight mutation and evaluation evidence.
 
-## Priority backlog
+### C. Memory and knowledge
+- One governed retrieval interface serves Buddy and authorized agents without duplicating stores.
+- Every item has source, owner, timestamp, scope, sensitivity, retention and freshness metadata.
+- User, tenant, team and public contexts are isolated.
+- Conflicts and stale facts are surfaced; source precedence is deterministic.
+- Users can inspect, correct and delete eligible information through supported controls.
+- Secrets and sensitive records are excluded from public Pages, prompts to untrusted tools and logs.
 
-### P0 — Product coherence and trustworthy operation
-- Make Mission Control the discoverable front door from Buddy home and shared navigation.
-- Publish one canonical system map: capability -> owning page/service -> runtime adapter -> permission -> evidence -> status.
-- Consolidate the existing goal/task/approval lifecycle; no parallel task or approval stores.
-- Add real agent state events: queued, assigned, working, waiting approval, blocked, verifying, completed, failed; include owner, task ID, timestamps and heartbeat.
-- Add delegation contracts, idempotency keys, handoff receipts, retry limits and duplicate-task detection.
-- Make every card and status distinguish catalogued, specified, implemented, repository-tested, sandbox-tested, integration-tested, live-verified and production-ready.
-- Verify connector health, scopes, last sync and revoke behavior; keep credentials server-side and owner-scoped.
-- Make cost dashboards reconcile provider usage, tokens, model, task and user/division; never estimate real spend from model catalog prices alone.
-- Test the complete mobile and desktop journeys, keyboard access, empty/loading/error states and broken-link coverage.
+### D. Tools, skills and integrations
+- One inventory shows connector owner, capability, permission scopes, connection health and last successful sync.
+- Skills have version, manifest, dependencies, compatibility, tests, provenance and rollback.
+- Install, update, disable and revoke flows are auditable and user-controlled.
+- Local integrations remain usable without cloud when technically possible.
+- External actions require least privilege and explicit authorization appropriate to risk.
 
-### P1 — Competitive operations
-- Unified model router with capability-based selection, latency/reliability/cost/privacy policy, local-first preference, fallback and routing receipts.
-- Shared, versioned agent context/skills with provenance, access scopes, freshness and conflict resolution.
-- Agent organization chart with one owner and KPI per division, workload and escalation.
-- Bot City backed by live event data, with explicit offline/stale states.
-- One progress tracker for goals, milestones, projects, daily cadence and outcome evidence.
-- End-to-end business pipelines: offer -> lead -> qualification -> outreach approval -> sales -> delivery -> client report -> renewal.
-- Product/content factory with asset provenance, rights, approval, distribution and analytics.
-- Uptime monitors, alerts, runbooks, operator accountability, backup/restore verification and rollback receipts.
+### E. Approvals and safety
+- A unified approval inbox shows exact proposed action, data involved, destination, cost, reversibility and risk.
+- Approval is checked by the execution service, not merely by a UI.
+- Sending, publishing, purchasing, deleting, changing access, device control and production operations have explicit policy gates.
+- Denied, expired, cancelled and completed approvals remain auditable.
+- No silent uploads, messages, purchases, publishing, deletions, paid calls or production dispatches.
 
-### P2 — Beyond the benchmark
-- Personal local-first workspace across desktop/mobile with offline queue and conflict-safe sync.
-- Voice, camera and device actions through scoped permissions and clear on-device/cloud indicators.
-- Multi-agent research/debate with independent evidence, critic/reviewer roles and bounded synthesis.
-- User-configurable dashboards, saved views, keyboard command palette and accessible activity timeline.
-- Extensible skill marketplace with signed manifests, compatibility tests, version pinning and rollback.
-- Privacy-preserving team/tenant isolation and per-user audit trails.
+### F. Business and creator operations
+- Shared customer/project identity connects lead, offer, outreach, sales, delivery, support and renewal.
+- Each division has an accountable owner, SOP, KPI, capacity view and escalation route.
+- Product/content pipelines track briefs, drafts, assets, rights, review, approval, distribution and outcomes.
+- Revenue and conversion metrics are sourced from reconciled systems, not inferred from activity counts.
+- Human review and consent/likeness/license requirements are enforced before commercial publishing.
 
-## Architecture constraints
+### G. Analytics and efficiency
+- Provider usage is reconciled to actual invoices/usage records where available.
+- Tokens, costs, latency, quality and errors are attributed to model, task, user and division.
+- Cache savings are measured against a defined baseline and include correctness/staleness safeguards.
+- Budgets, quotas, alerts and local-compute usage are visible.
+- Goals and milestones use one canonical progress record with evidence and owner.
 
-- Reuse the existing Buddy router, fleet, registry, memory, task, approval, connector, cost, evaluation and recovery owners. Do not create duplicate registries or orchestration engines.
-- Local-first/offline-capable and cloud-optional. External providers are optional adapters, not mandatory dependencies where local execution is viable.
+### H. Personal, local and device capabilities
+- The assistant clearly labels local, local-network and cloud-only functions.
+- Offline work queues safely and sync conflicts are resolved transparently.
+- Camera, voice, files, calendar, email and device actions use scoped permissions.
+- Sensitive actions require user confirmation and leave receipts.
+- Personalization is consent-based and never silently expands data access.
+
+### I. Reliability, engineering and recovery
+- CI, tests and deployment checks are tied to exact commit SHAs and current base revisions.
+- Failed/cancelled/skipped/pending checks are not treated as passing.
+- Every capability has smoke, regression and integration coverage appropriate to its risk.
+- Product uptime, stale feeds, connector outages and agent failures are monitored with owners and runbooks.
+- Backups have tested restore evidence; rollback paths are documented and exercised.
+- Failure history is preserved and regressions are linked to their source, fix and verification.
+
+## Repository evidence and known follow-up
+
+The current repository contains many foundations and entry points: `website/buddy.html`, `website/buddy-command-center.html`, `website/buddy-operating-system.html`, `website/bots.html`, `website/divisions.html`, `website/models.html`, `website/model-hub.html`, `website/buddy-model-lab.html`, `website/data-control.html`, `website/resource-connection-center.html`, `website/world-map.html`, `website/actions.html`, `website/costs.html`, `website/goals.html`, `website/leads.html`, `website/ops.html`, `website/studio.html`, `website/documentation-library.html`, `website/test-center.html`, `website/buddy-learning-lab.html`, `website/timecapsule.html` and the GitHub control tower.
+
+The existence of these files is evidence of discoverable surfaces, not proof of completed runtime capability. Prior feature-baseline inspection marked the Command Center partial and identified several Pages stubs, including connections and revenue. These need owner-by-owner implementation and runtime verification; this audit does not mark them complete.
+
+## Priority sequence
+
+### P0 — One organized, truthful operating system
+- Make Mission Control the clear front door and ensure the primary navigation has a coherent information architecture.
+- Create a machine-readable capability map: capability, canonical owner, page, runtime, permissions, dependencies, evidence, status and test suite.
+- Audit every navigation destination and capability against the completeness checklist.
+- Connect task, agent, approval and activity views to their existing canonical services.
+- Make all status labels evidence-based; distinguish catalogued, designed, implemented, repository-tested, sandbox-tested, integration-tested, live-verified and production-ready.
+- Validate every linked page, public build artifact, responsive layout and accessibility path.
+
+### P1 — Complete the operational systems
+- Finish agent organization, real-time status, delegation, retries, receipts and escalation.
+- Complete local/cloud model adapters, routing policy, provider health and measurable cost attribution.
+- Complete governed shared memory, connector inventory, skills lifecycle and approval enforcement.
+- Connect business and creator workflows end-to-end with customer/project identity and measurable outcomes.
+- Complete product uptime, alerting, backup restore drills and recovery evidence.
+
+### P2 — Complete the full personal and adaptive experience
+- Local-first personal assistant across supported desktop/mobile environments.
+- Voice, camera, file, schedule, email and device capabilities with explicit permission and consent.
+- Custom dashboards, saved views, command palette, activity history and accessible mobile interactions.
+- Reviewed learning loops and model improvement with independently verifiable training/evaluation receipts.
+
+## Non-negotiable architecture constraints
+
+- Reuse existing Buddy routers, registries, task services, approval systems, memory stores, connector owners, evaluation systems and recovery engines. Do not create parallel copies.
+- Local-first/offline-capable and cloud-optional; external providers are optional adapters where local execution is viable.
 - No secrets in GitHub Pages, source files, public manifests, browser local storage or client logs.
-- No silent uploads, outbound messages, purchases, publishing, deletions, device control, production dispatches or paid calls.
-- A plan, mock, static page, catalog or passing unit test is not evidence of live external execution or model training.
-- Preserve independent model identities and the approved 120-target model-fleet requirements.
-- Keep all production and deployment actions separately authorized.
+- No unauthorized sends, uploads, purchases, publishing, deletions, device control, paid calls, production dispatches, merges or deployments.
+- A page, mock, catalog, configuration, plan or passing unit test is not proof of live execution or model training.
+- Preserve all independent model identities and the approved 120-target fleet requirements.
+- Production and deployment actions remain separately authorized.
 
-## Acceptance criteria for follow-up implementation
+## Definition of done
 
-- Mission Control is linked from Buddy home and the first-level navigation; all links resolve.
-- Every linked workspace has an owner, truthful status, permission boundary and evidence link.
-- One end-to-end task journey demonstrates intent capture -> plan -> specialist assignment -> approval -> execution receipt -> verification -> outcome, using a local sandbox first.
-- Multi-agent handoffs cannot duplicate a task under retries or replay.
-- Desktop and mobile browser tests cover navigation, search, keyboard operation, empty/error states and all links.
-- No secrets or private owner records appear in public Pages build artifacts.
-- CI checks exact PR head SHA and current base; pending/skipped checks are not passes.
+Buddy is considered organized and capability-complete only when:
+1. Every requested capability is mapped to exactly one canonical owner and a discoverable user workflow.
+2. Every workflow is connected to its real runtime or explicitly labeled unavailable/planned.
+3. Permission, consent, cost, privacy and safety gates are enforced server-side at execution.
+4. Every important action has traceable task, actor, approval and result receipts.
+5. Tests cover the complete workflow and pass against the exact PR head and current base.
+6. Desktop/mobile usability, accessibility, empty/error/offline states and navigation are verified.
+7. No unresolved required capability is silently represented as complete.
