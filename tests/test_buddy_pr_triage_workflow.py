@@ -5,16 +5,10 @@ WORKFLOW = ROOT / ".github/workflows/buddy-pr-read-only-triage.yml"
 
 EXPECTED_WORKFLOWS = (
     "Repository Test Matrix",
-    "CodeQL Security Scan",
     "Code Trust Gate",
     "Master Preflight and Root Cause Gate",
     "DreamCo Core Health",
-    "Validate Buddy Master Bootcamp Dataset",
-    "Buddy Authorized Repository Index",
-    "DreamCo Mainline Health Watch",
-    "Repository Documentation Catalog",
     "Release Supply Chain Evidence",
-    "DreamCo PR Quality Gate",
     "Fleet runtime truth",
 )
 
@@ -29,6 +23,8 @@ def test_triage_workflow_has_bounded_non_recursive_failure_triggers():
     assert r"\${{" not in source
     assert "check_suite:" not in source
     assert "github.event.workflow_run.conclusion == 'failure'" in source
+    assert '--pr-number "$PR_NUMBER"' in source
+    assert "avoid rate-limit amplification" in source
     for name in EXPECTED_WORKFLOWS:
         assert f"- {name}" in source
 
@@ -36,8 +32,8 @@ def test_triage_workflow_has_bounded_non_recursive_failure_triggers():
 def test_triage_workflow_uses_unique_latest_head_concurrency():
     source = WORKFLOW.read_text(encoding="utf-8")
     assert "github.event.pull_request.number" in source
-    assert "github.event.workflow_run.id" in source
-    assert "github.run_id" in source
+    assert "github.event.workflow_run.pull_requests[0].number" in source
+    assert "'inventory'" in source
     assert "cancel-in-progress: true" in source
 
 
