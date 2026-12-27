@@ -1,8 +1,8 @@
-> **SUPERSEDED ARCHITECTURE PROPOSAL — NOT CANONICAL OR PRODUCTION-TRAINABLE.** The registered parameter target remains 45,038,208, but the user-specified canonical MasterBot topology (vocabulary 32,000; hidden size 512; 12 layers; 8 heads; FFN 1,376) evaluates to 54,342,144 under the same formula. The 9,303,936 mismatch is unresolved. `config/model-architecture-decision.json` is authoritative and optimizer execution remains blocked. The legacy 512/384/19/1536/512 APR-020 shape is a test fixture only. Do not use the old topology in this document as a production training recipe.
+> **HISTORICAL APR-019/APR-020 PROPOSAL — SUPERSEDED BY APR-021.** This file is retained for historical provenance only and is not a current MasterBot specification. APR-021 is the owner-approved canonical architecture for all 65 MasterBots: vocabulary 32,000; hidden size 512; 12 layers; 8 heads; FFN 1,376; exactly 54,342,144 formula parameters. The separate 55 Domain Models retain a 45,038,208 target, but their topology is not approved by APR-021. See `docs/architecture/CANONICAL_MASTERBOT_54342144.md` and `docs/architecture/CANONICAL_120_MODEL_FLEET_FAMILY_ARCHITECTURES.md`. Optimizer execution remains blocked until per-model data-rights, holdout, compute, and signed-ticket gates pass.
 
 > **HISTORICAL APR-019/APR-020 RECORD — SUPERSEDED BY APR-021.** The current canonical fleet is 65 independent MasterBots at exactly 54,342,144 parameters each (APR-021), plus 55 separate domain models at 45,038,208 each pending domain architecture approval. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`; the historical 45M/45,000,000 requirements below are not current implementation targets.
 
-# Canonical Model Architecture Decision — 65 Independent 45M MasterBots
+# Historical APR-019 Architecture Proposal — 65 Independent 45M MasterBots (Superseded)
 
 **Decision ID:** APR-019  
 **Approved:** 2026-12-07 by the DreamCo project owner in the current ChatGPT conversation  
