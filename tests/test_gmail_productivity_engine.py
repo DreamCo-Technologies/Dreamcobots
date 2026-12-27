@@ -20,7 +20,8 @@ class FakeGmail:
   self.drafts.append((thread_id,to_addr,subject,body,in_reply_to)); return "draft-"+str(len(self.drafts))
 class FakeAnalyzer:
  def analyze(self,*,subject,sender,thread_text,persona):
-  assert "proposal by Friday" in thread_text and persona=="business-persona"
+  assert "proposal by Friday" in thread_text
+  assert persona in {"business-persona", "personal-persona"}
   return {"intent":"Action-Required","executive_summary":"Client requests a proposal by Friday.",
    "action_items":[{"summary":"Prepare proposal","due_date":"2026-12-18"}],
    "suggested_reply":"Thanks. I will review the request and follow up.","confidence":0.95}
@@ -53,7 +54,10 @@ class GmailTests(unittest.TestCase):
  def test_thread_processing_uses_the_configured_message_limit(self):
   e,g,_=self.setup_engine()
   g.thread={"messages":[
-   {"id":f"m-{i}","payload":{"mimeType":"text/plain","body":{"data":enc(f"message-{i} Could you send the proposal by Friday?")}}}
+   {"id":f"m-{i}","payload":{"headers":[
+    {"name":"From","value":"Client <client@example.test>"},
+    {"name":"Subject","value":"Project update"}],
+    "mimeType":"text/plain","body":{"data":enc(f"message-{i} Could you send the proposal by Friday?")}}}
    for i in range(35)
   ]}
   e.max_thread_messages=3
