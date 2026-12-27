@@ -65,6 +65,10 @@ class SemanticCacheTests(unittest.TestCase):
         IntelligentTokenCache(str(path))
         self.assertEqual(stat.S_IMODE(path.stat().st_mode),0o600)
 
+    def test_placeholder_context_fingerprint_is_rejected(self):
+        with self.assertRaises(ValueError):
+            make_scope(context_fingerprint="none")
+
     def test_exact_normalization_preserves_case_and_semantic_whitespace(self):
         self.assertEqual(
             IntelligentTokenCache.normalize_prompt("SELECT  a  FROM t"),
