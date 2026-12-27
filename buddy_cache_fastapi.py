@@ -130,6 +130,10 @@ class CacheSavingsLedger:
                     PRIMARY KEY(tenant_id, principal_id, division_id)
                 )""")
                 columns = {row[1] for row in db.execute("PRAGMA table_info(cache_savings)")}
+                if "savings_nanos" not in columns:
+                    db.execute("ALTER TABLE cache_savings ADD COLUMN savings_nanos INTEGER NOT NULL DEFAULT 0")
+                    if "savings_micros" in columns:
+                        db.execute("UPDATE cache_savings SET savings_nanos=savings_micros*1000")
                 if "layer_counts" not in columns:
                     db.execute("ALTER TABLE cache_savings ADD COLUMN layer_counts TEXT NOT NULL DEFAULT '{}'")
             try:
