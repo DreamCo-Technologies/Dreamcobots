@@ -200,6 +200,10 @@ def main() -> int:
         f"{triage['secret_values_redacted_count']} secret values redacted. "
         "No secret values were written."
     )
+    for finding_path, count in sorted(triage["findings_by_path"].items()):
+        print(f"Gitleaks redacted findings: {count} occurrence(s) in {finding_path}")
+    for rule_id, count in sorted(triage["findings_by_rule"].items()):
+        print(f"Gitleaks redacted rule count: {rule_id} ({count})")
     return 0
 
 
