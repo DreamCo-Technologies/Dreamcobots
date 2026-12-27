@@ -146,6 +146,15 @@ async def configure_distributed_cache_backend():
                 (SELECT with_check FROM pg_policies WHERE schemaname=current_schema()
                     AND tablename='buddy_semantic_cache'
                     AND policyname='buddy_semantic_cache_actor_scope') AS actor_policy_check,
+                (SELECT permissive FROM pg_policies WHERE schemaname=current_schema()
+                    AND tablename='buddy_semantic_cache'
+                    AND policyname='buddy_semantic_cache_actor_scope') AS actor_policy_permissive,
+                (SELECT cmd FROM pg_policies WHERE schemaname=current_schema()
+                    AND tablename='buddy_semantic_cache'
+                    AND policyname='buddy_semantic_cache_actor_scope') AS actor_policy_command,
+                (SELECT roles FROM pg_policies WHERE schemaname=current_schema()
+                    AND tablename='buddy_semantic_cache'
+                    AND policyname='buddy_semantic_cache_actor_scope') AS actor_policy_roles,
                 (SELECT COUNT(*) FROM pg_policies WHERE schemaname=current_schema()
                     AND tablename='buddy_semantic_cache') AS policy_count
                 FROM pg_class AS relation
@@ -157,6 +166,9 @@ async def configure_distributed_cache_backend():
         if (not schema_state or not schema_state["vector_extension"]
                 or not schema_state["rls_enabled"] or not schema_state["rls_forced"]
                 or not schema_state["actor_policy_qual"] or not schema_state["actor_policy_check"]
+                or schema_state["actor_policy_permissive"] != "PERMISSIVE"
+                or schema_state["actor_policy_command"] != "ALL"
+                or "public" not in schema_state["actor_policy_roles"]
                 or any(term not in schema_state["actor_policy_qual"] for term in required_policy_terms)
                 or any(term not in schema_state["actor_policy_check"] for term in required_policy_terms)
                 or schema_state["policy_count"] != 1):
