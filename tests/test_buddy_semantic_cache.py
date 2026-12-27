@@ -1,4 +1,4 @@
-import hashlib, hmac, tempfile, unittest
+import hashlib, hmac, os, stat, tempfile, unittest
 from pathlib import Path
 from buddy_semantic_cache import CacheScope, IntelligentTokenCache
 
@@ -16,6 +16,15 @@ class SemanticCacheTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
         self.cache=IntelligentTokenCache(str(Path(self.temp.name)/"cache.sqlite"),embed_fn=embed)
+
+    def test_existing_database_permissions_are_hardened(self):
+        if os.name != "posix":
+            self.skipTest("POSIX file permissions are not available")
+        path=Path(self.temp.name)/"preexisting.sqlite"
+        path.write_bytes(b"")
+        path.chmod(0o644)
+        IntelligentTokenCache(str(path))
+        self.assertEqual(stat.S_IMODE(path.stat().st_mode),0o600)
 
     def test_exact_and_tenant_principal_role_model_context_isolation(self):
         s=make_scope()
