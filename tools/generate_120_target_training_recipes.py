@@ -108,7 +108,7 @@ def architecture_for(
         measured = count_parameters(legacy)
         if (legacy.get("status") != "LEGACY_NONCANONICAL_45M_TEST_FIXTURE_ONLY"
                 or measured != DOMAIN_PARAMETERS
-                or legacy.get("parameter_target") != DOMAIN_PARAMETERS):
+                or legacy.get("formula_parameter_count") != DOMAIN_PARAMETERS):
             raise ValueError("the separate domain-model candidate must remain a noncanonical 45,038,208-parameter fixture")
         legacy.update({
             "canonical": False,
