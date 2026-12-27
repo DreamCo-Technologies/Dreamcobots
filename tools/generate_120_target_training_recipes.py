@@ -37,7 +37,7 @@ PARAMETER_TARGETS_BY_FAMILY = {
 def read_json(root: Path, relative: Path) -> dict[str, Any]:
     value = json.loads((root / relative).read_text(encoding="utf-8"))
     if not isinstance(value, dict):
-        raise ValueError(f"{relative} must contain a JSON object")
+        raise TypeError(f"{relative} must contain a JSON object")
     return value
 
 
