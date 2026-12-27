@@ -95,8 +95,13 @@ class RedisPgVectorAdapterTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.redis = FakeRedis()
         self.pool = FakePool()
+        class TestEmbedder:
+            model_id = "local-embed"
+            model_revision = "embed-rev-1"
+            def __call__(self, _text):
+                return [1.0, 0.0]
         self.adapter = RedisPgVectorCacheAdapter(
-            self.redis, self.pool, embed_fn=lambda _text: [1.0, 0.0],
+            self.redis, self.pool, embed_fn=TestEmbedder(),
             vector_dimensions=2,
         )
 
@@ -165,6 +170,24 @@ class RedisPgVectorAdapterTests(unittest.IsolatedAsyncioTestCase):
             data_classification="public",query_input_tokens=8,
         )
         self.assertEqual(result.layer,"BYPASS_EMBEDDING_VERSION_MISMATCH")
+
+    async def test_unversioned_embedder_cannot_write_or_match_pgvector(self):
+        adapter = RedisPgVectorCacheAdapter(
+            self.redis, self.pool, embed_fn=lambda _text: [1.0, 0.0],
+            vector_dimensions=2,
+        )
+        s = scope()
+        stored = await adapter.store(
+            s,"reset account password help steps","answer",5,3,
+            semantic_allowed=True,data_classification="public",
+        )
+        self.assertTrue(stored)  # exact Redis remains available
+        result = await adapter.lookup(
+            s,"reset account password assistance",semantic_allowed=True,
+            data_classification="public",query_input_tokens=6,
+        )
+        self.assertEqual(result.layer,"BYPASS_EMBEDDING_VERSION_MISMATCH")
+        self.assertIsNone(self.pool.conn.row)
 
     async def test_runtime_role_cannot_bypass_row_level_security(self):
         await self.adapter.verify_runtime_role()
