@@ -105,7 +105,11 @@ app.use((req, res, next) => {
   return standardJsonBodyParser(req, res, next);
 });
 
-app.use(express.urlencoded({ extended: false }));
+const standardUrlEncodedBodyParser = express.urlencoded({ extended: false });
+app.use((req, res, next) => {
+  if (req.path === "/api/buddy/analyze-image") return next();
+  return standardUrlEncodedBodyParser(req, res, next);
+});
 app.use(observeRequests());
 app.use(attachRequestIdToErrors());
 
