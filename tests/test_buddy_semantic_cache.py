@@ -36,6 +36,16 @@ class SemanticCacheTests(unittest.TestCase):
         IntelligentTokenCache(str(path))
         self.assertEqual(stat.S_IMODE(path.stat().st_mode),0o600)
 
+    def test_exact_normalization_preserves_case_and_semantic_whitespace(self):
+        self.assertEqual(
+            IntelligentTokenCache.normalize_prompt("SELECT  a  FROM t"),
+            "SELECT  a  FROM t",
+        )
+        self.assertNotEqual(
+            IntelligentTokenCache.normalize_prompt("SELECT  a  FROM t"),
+            IntelligentTokenCache.normalize_prompt("SELECT a FROM t"),
+        )
+
     def test_exact_and_tenant_principal_role_model_context_isolation(self):
         s=make_scope()
         self.assertTrue(self.cache.store(s,"How do I reset my account password?","Recovery steps",12,8,data_classification="public"))
