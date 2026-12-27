@@ -8,12 +8,21 @@ class VisionCache:
     def __init__(self, path: str | Path = ":memory:", *, ttl_seconds: int = 300) -> None:
         if ttl_seconds < 1: raise ValueError("ttl_seconds must be positive")
         self.ttl_seconds, self._lock = ttl_seconds, threading.RLock()
+        cache_path = Path(path) if str(path) != ":memory:" else None
+        if cache_path is not None:
+            import stat
+            cache_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            parent_mode = stat.S_IMODE(cache_path.parent.stat().st_mode)
+            if parent_mode & 0o077:
+                raise PermissionError("persistent vision cache directory must be owner-only (0700)")
+            if cache_path.is_symlink():
+                raise PermissionError("persistent vision cache must not follow symbolic links")
         self._db = sqlite3.connect(str(path), check_same_thread=False)
-        if str(path) != ":memory:":
-            # Observation summaries can contain sensitive visual context; keep a
-            # persistent local cache private to the owning OS account.
+        if cache_path is not None:
+            # Observation summaries can contain sensitive visual context; keep
+            # both the database and SQLite WAL/journal sidecars in a private dir.
             try:
-                Path(path).chmod(0o600)
+                cache_path.chmod(0o600)
             except OSError as exc:
                 self._db.close()
                 raise PermissionError("persistent vision cache must be restricted to owner-only permissions") from exc
