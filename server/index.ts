@@ -100,7 +100,8 @@ const standardJsonBodyParser = express.json({
 // The voice endpoint owns its parser and authentication middleware. Skip the
 // global 100 KB JSON parser so OAuth is checked before its bounded 50 MB parser.
 app.use((req, res, next) => {
-  if (/^\/api\/conversations\/\d+\/voice$/.test(req.path)) return next();
+  // These routes install bounded parsers only after their own auth middleware.
+  if (/^\/api\/conversations\/\d+\/voice$/.test(req.path) || req.path === "/api/buddy/analyze-image") return next();
   return standardJsonBodyParser(req, res, next);
 });
 
