@@ -48,6 +48,24 @@ class CachePricing:
                 raise ValueError("token prices must be finite, non-negative Decimal values")
 
 
+def build_cache_scope(identity: VerifiedCacheIdentity, *, model_id: str,
+                      model_revision: str, prompt_version: str,
+                      policy_version: str, context_fingerprint: str,
+                      embedder=None) -> CacheScope:
+    """Build a scope from verified identity and the active immutable model revisions."""
+    if not isinstance(identity, VerifiedCacheIdentity):
+        raise ValueError("verified cache identity is required")
+    return CacheScope(
+        tenant_id=identity.tenant_id, principal_id=identity.principal_id,
+        role=identity.role, division_id=identity.division_id,
+        model_id=model_id, model_revision=model_revision,
+        prompt_version=prompt_version, policy_version=policy_version,
+        context_fingerprint=context_fingerprint,
+        embedding_model_id=getattr(embedder, "model_id", "none"),
+        embedding_model_revision=getattr(embedder, "model_revision", "none"),
+    )
+
+
 def resolve_verified_identity(request: Request) -> VerifiedCacheIdentity | None:
     """Read identity only from trusted request.state set by host authentication middleware.
 
