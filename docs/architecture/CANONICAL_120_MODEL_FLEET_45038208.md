@@ -87,3 +87,8 @@ The fleet registry now records per-class targets instead of claiming one shared 
 - 55 domain models: 45,038,208.
 
 The formula-derived MasterBot count is not a measured runtime tensor count. The architecture decision explicitly keeps runtime measurement false and training authorization false. All 120 models remain `SPECIFIED_NOT_TRAINED` until each has independent rights-cleared data, authorization, actual optimizer evidence, hash-bound checkpoints and evaluation receipts.
+
+
+## 8. Generated division profile scope
+
+The generated `config/divisions/*.json` profiles represent the domain-division population. Their 45,038,208 parameter target and 512-token tokenizer candidate are sourced from the 55-Domain-Model policy in `config/division-model-training-policy.json`; they are not MasterBot architecture authority. `tools/build_division_superbot_manifests.py` propagates that domain-only scope into the generated profiles. The 65 MasterBots must use APR-021 from `config/model-architecture-decision.json` (54,342,144 formula parameters and 32,000-token vocabulary). Never infer that the domain profile's 45M/512 configuration applies to a MasterBot.
