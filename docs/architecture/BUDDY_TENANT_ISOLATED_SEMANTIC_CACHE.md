@@ -7,6 +7,8 @@
 - **L2 semantic:** local injected embedder with immutable model ID/revision, explicit opt-in, same complete scope and freshness key, default cosine threshold 0.94. Code/math-like prompts are blocked; unknown embedder revisions and unknown semantic query token counts fail closed.
 - **L3 prefix optimization:** separate provider/runtime integration. Stable system/tool prefixes should precede dynamic inputs. Provider prompt caching and KV reuse are provider-specific; this module does not claim provider discounts or KV reuse.
 
+The context fingerprint is server-derived from the complete effective request context, including conversation history, tool definitions/schema, response format and generation parameters (such as temperature, top-p and seed). Never accept the cache scope or context fingerprint from client-controlled request fields.
+
 ## Local embeddings
 - `LocalONNXEmbedder` runs an existing local ONNX graph with a local tokenizer, CPU provider, masked mean pooling and L2 normalization.
 - `LocalSentenceTransformerEmbedder` loads an existing local Sentence-Transformers snapshot in ONNX or CPU torch mode.
