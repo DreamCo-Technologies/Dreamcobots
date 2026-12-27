@@ -42,7 +42,7 @@ class PostgresTrainingQueueTests(unittest.TestCase):
  def test_enqueue_requires_matching_approval_and_idempotency(self):
   job=training_job()
   with self.assertRaisesRegex(TrainingQueueError,"approval_reference"):
-   self.queue.enqueue(1,job,approval_ref="wrong",idempotency_key="idem")
+   self.queue.enqueue(1,job,approval_ref="wrong",idempotency_key="idempotency-key-001")
   result=self.queue.enqueue(1,job,approval_ref="approval",idempotency_key="idem")
   self.assertEqual(result["status"],"QUEUED")
   sql="\n".join(q for q,_p in self.connection.cursor_obj.executed)
