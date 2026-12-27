@@ -16,6 +16,8 @@ class RedisPgVectorCacheAdapter:
     Redis handles exact cache hits. PostgreSQL/pgvector handles semantic candidates.
     Semantic vectors are persisted only for public-classification entries by default.
     """
+    VOLATILE = IntelligentTokenCache.VOLATILE
+    CODE_MATH = IntelligentTokenCache.CODE_MATH
 
     def __init__(self, redis_client, postgres_pool, *, embed_fn: Callable[[str], object],
                  vector_dimensions: int, similarity_threshold: float = 0.94,
@@ -63,6 +65,23 @@ class RedisPgVectorCacheAdapter:
                 ON buddy_semantic_cache(scope_hash, freshness_key, expires_at)""")
             await conn.execute("""CREATE INDEX IF NOT EXISTS idx_buddy_semantic_vector
                 ON buddy_semantic_cache USING hnsw (embedding vector_cosine_ops)""")
+            await conn.execute("ALTER TABLE buddy_semantic_cache ENABLE ROW LEVEL SECURITY")
+            await conn.execute("ALTER TABLE buddy_semantic_cache FORCE ROW LEVEL SECURITY")
+            await conn.execute("""DO $ BEGIN
+                IF NOT EXISTS (SELECT 1 FROM pg_policies
+                    WHERE schemaname=current_schema()
+                      AND tablename='buddy_semantic_cache'
+                      AND policyname='buddy_semantic_cache_actor_scope') THEN
+                    CREATE POLICY buddy_semantic_cache_actor_scope
+                    ON buddy_semantic_cache
+                    USING (tenant_id = current_setting('buddy.tenant_id', true)
+                       AND principal_id = current_setting('buddy.principal_id', true)
+                       AND division_id = current_setting('buddy.division_id', true))
+                    WITH CHECK (tenant_id = current_setting('buddy.tenant_id', true)
+                       AND principal_id = current_setting('buddy.principal_id', true)
+                       AND division_id = current_setting('buddy.division_id', true));
+                END IF;
+            END $""")
 
     @staticmethod
     def _freshness_hash(value: str) -> str:
@@ -130,15 +149,18 @@ class RedisPgVectorCacheAdapter:
         vector = self._vector(normalized, self.embed_fn, self.dimensions)
         vector_literal = "[" + ",".join(format(value, ".8g") for value in vector) + "]"
         async with self.pg.acquire() as conn:
-            row = await conn.fetchrow("""SELECT response_payload,input_tokens,output_tokens,
-                1 - (embedding <=> $7::vector) AS similarity
-                FROM buddy_semantic_cache
-                WHERE scope_hash=$1 AND tenant_id=$2 AND principal_id=$3
-                  AND division_id=$4 AND freshness_key=$5 AND expires_at > NOW()
-                  AND 1 - (embedding <=> $7::vector) >= $8
-                ORDER BY embedding <=> $7::vector LIMIT 1""",
-                scope_hash, scope.tenant_id, scope.principal_id, scope.division_id,
-                freshness_key, self.clock(), vector_literal, self.threshold)
+            async with conn.transaction():
+                await conn.execute("SELECT set_config('buddy.tenant_id',$1,true), set_config('buddy.principal_id',$2,true), set_config('buddy.division_id',$3,true)",
+                                   scope.tenant_id, scope.principal_id, scope.division_id)
+                row = await conn.fetchrow("""SELECT response_payload,input_tokens,output_tokens,
+                    1 - (embedding <=> $6::vector) AS similarity
+                    FROM buddy_semantic_cache
+                    WHERE scope_hash=$1 AND tenant_id=$2 AND principal_id=$3
+                      AND division_id=$4 AND freshness_key=$5 AND expires_at > NOW()
+                      AND 1 - (embedding <=> $6::vector) >= $7
+                    ORDER BY embedding <=> $6::vector LIMIT 1""",
+                    scope_hash, scope.tenant_id, scope.principal_id, scope.division_id,
+                    freshness_key, vector_literal, self.threshold)
         if not row:
             return CacheResult(False, "MISS", None, 0)
         response = bytes(row["response_payload"]).decode("utf-8")
@@ -193,16 +215,19 @@ class RedisPgVectorCacheAdapter:
         vector = self._vector(normalized, self.embed_fn, self.dimensions)
         vector_literal = "[" + ",".join(format(value, ".8g") for value in vector) + "]"
         async with self.pg.acquire() as conn:
-            await conn.execute("""INSERT INTO buddy_semantic_cache
-                (scope_hash,exact_hash,tenant_id,principal_id,division_id,freshness_key,
-                 response_payload,input_tokens,output_tokens,embedding,expires_at)
-                VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::vector,NOW()+($11 * INTERVAL '1 second'))
-                ON CONFLICT(scope_hash,exact_hash) DO UPDATE SET
-                  response_payload=EXCLUDED.response_payload,
-                  input_tokens=EXCLUDED.input_tokens,output_tokens=EXCLUDED.output_tokens,
-                  embedding=EXCLUDED.embedding,freshness_key=EXCLUDED.freshness_key,
-                  expires_at=EXCLUDED.expires_at""",
-                scope_hash, exact_hash, scope.tenant_id, scope.principal_id,
-                scope.division_id, freshness_key, response.encode("utf-8"),
-                input_tokens, output_tokens, vector_literal, float(ttl))
+            async with conn.transaction():
+                await conn.execute("SELECT set_config('buddy.tenant_id',$1,true), set_config('buddy.principal_id',$2,true), set_config('buddy.division_id',$3,true)",
+                                   scope.tenant_id, scope.principal_id, scope.division_id)
+                await conn.execute("""INSERT INTO buddy_semantic_cache
+                    (scope_hash,exact_hash,tenant_id,principal_id,division_id,freshness_key,
+                     response_payload,input_tokens,output_tokens,embedding,expires_at)
+                    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::vector,NOW()+($11 * INTERVAL '1 second'))
+                    ON CONFLICT(scope_hash,exact_hash) DO UPDATE SET
+                      response_payload=EXCLUDED.response_payload,
+                      input_tokens=EXCLUDED.input_tokens,output_tokens=EXCLUDED.output_tokens,
+                      embedding=EXCLUDED.embedding,freshness_key=EXCLUDED.freshness_key,
+                      expires_at=EXCLUDED.expires_at""",
+                    scope_hash, exact_hash, scope.tenant_id, scope.principal_id,
+                    scope.division_id, freshness_key, response.encode("utf-8"),
+                    input_tokens, output_tokens, vector_literal, float(ttl))
         return True
