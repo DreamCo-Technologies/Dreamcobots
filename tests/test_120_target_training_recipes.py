@@ -51,9 +51,10 @@ class Independent120TargetRecipeTests(unittest.TestCase):
                 self.assertFalse(Path(recipe["artifact_dir"]).is_absolute())
                 self.assertEqual(recipe["dataset"]["holdout_used_for_training"], False)
                 tokenizer = recipe["tokenizer"]
+                is_masterbot = recipe["training_target_kind"] == "masterbot"
                 self.assertEqual(tokenizer["algorithm"], "DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback")
-                self.assertEqual(tokenizer["vocab_size"], 512)
-                self.assertEqual(tokenizer["learned_merges"], 244)
+                self.assertEqual(tokenizer["vocab_size"], 32000 if is_masterbot else 512)
+                self.assertEqual(tokenizer["learned_merges"], 31732 if is_masterbot else 244)
                 self.assertTrue(tokenizer["requires_corpus_learned_tokenizer"])
                 self.assertEqual(tokenizer["tokenizer_fit_method"], "deterministic_byte_level_bpe_train_split_only")
                 self.assertEqual(tokenizer["fit_split"], "train")
@@ -91,7 +92,9 @@ class Independent120TargetRecipeTests(unittest.TestCase):
         self.assertEqual(recipe["training_target_kind"], "masterbot")
         self.assertEqual(recipe["training_target_id"], "001")
         self.assertEqual(recipe["division_id"], "masterbot:001")
-        self.assertEqual(recipe["model_id"], "dreamco/masterbot/001-dreamfinance-45038208")
+        self.assertEqual(recipe["model_id"], "dreamco/masterbot/001-dreamfinance-54342144")
+        self.assertEqual(recipe["independent_model_contract"]["full_parameter_target"], 54_342_144)
+        self.assertEqual(recipe["tokenizer"]["vocab_size"], 32000)
         self.assertEqual(recipe["artifact_dir"], "artifacts/model-fleet/masterbots/001-dreamfinance/v0.1.0")
 
     def test_native_loader_selects_and_validates_a_domain_model_recipe(self):
@@ -102,6 +105,8 @@ class Independent120TargetRecipeTests(unittest.TestCase):
         self.assertEqual(recipe["training_target_id"], "commandcore")
         self.assertEqual(recipe["division_id"], "domain_model:commandcore")
         self.assertEqual(recipe["model_id"], "dreamco/domain/commandcore-45038208")
+        self.assertEqual(recipe["independent_model_contract"]["full_parameter_target"], 45_038_208)
+        self.assertEqual(recipe["tokenizer"]["vocab_size"], 512)
         self.assertEqual(recipe["seed"], 52001)
 
     def test_bundle_requires_explicit_target_selector(self):
