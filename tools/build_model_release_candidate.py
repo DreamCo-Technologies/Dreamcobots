@@ -10,6 +10,7 @@ from typing import Any
 from buddy.learning.model_foundry import validate_manifest
 
 ROOT = Path(__file__).resolve().parents[1]
+PARAMETER_TARGETS_BY_FAMILY = {"masterbot": 54_342_144, "domain": 45_038_208}
 
 
 def sha256(path: Path) -> str:
@@ -18,6 +19,24 @@ def sha256(path: Path) -> str:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def resolve_model_family(metadata: dict[str, Any]) -> str:
+    family = metadata.get("model_family") or metadata.get("division_type")
+    if family == "domain_model":
+        family = "domain"
+    model_id = metadata.get("model_id", "")
+    if family not in PARAMETER_TARGETS_BY_FAMILY:
+        if isinstance(model_id, str) and model_id.startswith("dreamco/masterbot/"):
+            family = "masterbot"
+        elif isinstance(model_id, str) and model_id.startswith("dreamco/domain/"):
+            family = "domain"
+        else:
+            raise ValueError("training metadata must identify a canonical masterbot or domain model family")
+    expected = PARAMETER_TARGETS_BY_FAMILY[family]
+    if metadata.get("parameter_count") != expected:
+        raise ValueError(f"{family} checkpoint must contain exactly {expected:,} parameters")
+    return family
 
 
 def build_candidate(checkpoint: Path, metadata_path: Path, tokenizer_path: Path,
@@ -47,6 +66,7 @@ def build_candidate(checkpoint: Path, metadata_path: Path, tokenizer_path: Path,
         raise ValueError("checkpoint is not a recognized experimental training output")
     if metadata.get("initialization") != "random" or not isinstance(metadata.get("parameter_count"), int) or metadata["parameter_count"] < 1:
         raise ValueError("candidate must be a real from-scratch model with a positive parameter count")
+    model_family = resolve_model_family(metadata)
     if not training_run_id.strip() or not code_revision.strip():
         raise ValueError("training run ID and code revision are required")
     if evaluation.get("status") != "PASSED" or evaluation.get("holdout_independent") is not True:
@@ -64,6 +84,7 @@ def build_candidate(checkpoint: Path, metadata_path: Path, tokenizer_path: Path,
         "model_id": metadata["model_id"],
         "version": f"0.1.0-run-{training_run_id}",
         "division_id": metadata["division_id"],
+        "model_family": model_family,
         "parameter_count": metadata["parameter_count"],
         "architecture": architecture,
         "weights_sha256": weights_hash,
