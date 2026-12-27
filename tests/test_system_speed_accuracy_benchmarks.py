@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import unittest
 
-from tools.run_system_speed_accuracy_benchmarks import artifact_diagnostics, summarize_failures
+from tools.run_system_speed_accuracy_benchmarks import (
+    artifact_diagnostics,
+    summarize_failures,
+)
 
 
 class SystemSpeedAccuracyFailureSummaryTests(unittest.TestCase):
