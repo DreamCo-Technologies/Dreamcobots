@@ -76,9 +76,9 @@ class IntelligentTokenCache:
               expires_at REAL NOT NULL,freshness_key TEXT NOT NULL,UNIQUE(scope_hash,exact_hash))""")
             db.execute("CREATE INDEX IF NOT EXISTS idx_cache_scope ON llm_cache(scope_hash,expires_at)")
             db.execute("""CREATE TABLE IF NOT EXISTS cache_usage(
-              tenant_id TEXT NOT NULL,principal_id TEXT NOT NULL,input_saved INTEGER NOT NULL DEFAULT 0,
+              tenant_id TEXT NOT NULL,principal_id TEXT NOT NULL,division_id TEXT NOT NULL,input_saved INTEGER NOT NULL DEFAULT 0,
               output_saved INTEGER NOT NULL DEFAULT 0,hits INTEGER NOT NULL DEFAULT 0,
-              PRIMARY KEY(tenant_id,principal_id))""")
+              PRIMARY KEY(tenant_id,principal_id,division_id))""")
         if not existed:
             try: os.chmod(path,0o600)
             except OSError: pass
@@ -159,10 +159,10 @@ class IntelligentTokenCache:
 
     def _record_hit(self,db,scope,row):
         db.execute("UPDATE llm_cache SET hit_count=hit_count+1 WHERE id=?",(row["id"],))
-        db.execute("""INSERT INTO cache_usage VALUES(?,?,?,?,1) ON CONFLICT(tenant_id,principal_id)
+        db.execute("""INSERT INTO cache_usage VALUES(?,?,?,?,?,1) ON CONFLICT(tenant_id,principal_id,division_id)
           DO UPDATE SET input_saved=input_saved+excluded.input_saved,
           output_saved=output_saved+excluded.output_saved,hits=hits+1""",
-          (scope.tenant_id,scope.principal_id,row["input_tokens"],row["output_tokens"]))
+          (scope.tenant_id,scope.principal_id,scope.division_id,row["input_tokens"],row["output_tokens"]))
 
     def store(self,scope,prompt,response,input_tokens,output_tokens,*,namespace="default",
               ttl_seconds=None,freshness_key="static",semantic_allowed=False,
@@ -196,10 +196,10 @@ class IntelligentTokenCache:
 
     def stats(self,scope):
         with self._connect() as db:
-            entries=db.execute("SELECT COUNT(*) FROM llm_cache WHERE tenant_id=? AND principal_id=?",
-                               (scope.tenant_id,scope.principal_id)).fetchone()[0]
-            row=db.execute("SELECT hits,input_saved,output_saved FROM cache_usage WHERE tenant_id=? AND principal_id=?",
-                           (scope.tenant_id,scope.principal_id)).fetchone()
+            entries=db.execute("SELECT COUNT(*) FROM llm_cache WHERE tenant_id=? AND principal_id=? AND division_id=?",
+                               (scope.tenant_id,scope.principal_id,scope.division_id)).fetchone()[0]
+            row=db.execute("SELECT hits,input_saved,output_saved FROM cache_usage WHERE tenant_id=? AND principal_id=? AND division_id=?",
+                           (scope.tenant_id,scope.principal_id,scope.division_id)).fetchone()
         return CacheStats(entries,row["hits"] if row else 0,row["input_saved"] if row else 0,row["output_saved"] if row else 0)
 
     def purge_expired(self):
