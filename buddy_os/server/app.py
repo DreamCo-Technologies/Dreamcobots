@@ -104,10 +104,10 @@ async def configure_distributed_cache_backend():
     """Opt into Redis/pgvector only when every required setting is explicit."""
     redis_url = os.getenv("BUDDY_CACHE_REDIS_URL")
     postgres_dsn = os.getenv("BUDDY_CACHE_POSTGRES_DSN")
-    if not redis_url and not postgres_dsn:
+    if not postgres_dsn:
         return
-    if not redis_url or not postgres_dsn:
-        raise RuntimeError("Redis and PostgreSQL DSNs must be configured together for distributed cache")
+    if not redis_url:
+        raise RuntimeError("BUDDY_CACHE_REDIS_URL is required when distributed PostgreSQL cache is enabled")
     if _cache_embedder is None:
         raise RuntimeError("Distributed semantic cache requires a preinstalled local embedding model")
     try:
