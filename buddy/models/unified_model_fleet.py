@@ -15,7 +15,12 @@ ROOT = Path(__file__).resolve().parents[2]
 MASTERBOT_MODULE = ROOT / "buddy" / "models" / "division_model_registry.py"
 DOMAIN_REGISTRY = ROOT / "config" / "domain-55-training-registry.json"
 CROSSWALK = ROOT / "config" / "generated" / "masterbot-55-domain-crosswalk.json"
-TARGET_PARAMETERS = 45_038_208
+MASTERBOT_TARGET_PARAMETERS = 54_342_144
+DOMAIN_TARGET_PARAMETERS = 45_038_208
+PARAMETER_TARGETS_BY_FAMILY = {
+    "masterbot": MASTERBOT_TARGET_PARAMETERS,
+    "domain": DOMAIN_TARGET_PARAMETERS,
+}
 
 
 def _load_json(path: Path) -> dict[str, Any]:
@@ -87,7 +92,7 @@ def build_unified_model_fleet() -> dict[str, Any]:
         "fleet_status": "SPECIFIED_NOT_TRAINED",
         "target_model_count": 120,
         "counts": {"masterbot_models": 65, "domain_models": 55},
-        "parameter_count_target_per_model": TARGET_PARAMETERS,
+        "parameter_count_targets_by_family": PARAMETER_TARGETS_BY_FAMILY,
         "crosswalk": {
             "primary_mappings": 45,
             "collaborator_mappings": 10,
@@ -122,8 +127,14 @@ def validate_unified_model_fleet(models: list[dict[str, Any]]) -> None:
     if len(set(roots)) != 120 or any(not isinstance(value, str) or not value for value in roots):
         raise ValueError("all 120 artifact roots must be unique and non-empty")
     for row in models:
-        if row.get("parameter_count_target") != TARGET_PARAMETERS:
-            raise ValueError("every model must target exactly 45,038,208 parameters")
+        model_type = row.get("model_type")
+        expected_target = PARAMETER_TARGETS_BY_FAMILY.get(model_type)
+        if expected_target is None:
+            raise ValueError("unknown model type")
+        if row.get("parameter_count_target") != expected_target:
+            raise ValueError(
+                f"{model_type} models must target exactly {expected_target:,} parameters"
+            )
         if row.get("training_scope") != "all_model_parameters_full_weight":
             raise ValueError("all models must require full-weight training")
         if row.get("adapter_only_qualifies") is not False:
