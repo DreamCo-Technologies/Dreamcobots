@@ -102,7 +102,20 @@ class RedisPgVectorCacheAdapter:
                        AND principal_id = current_setting('buddy.principal_id', true)
                        AND division_id = current_setting('buddy.division_id', true));
                 END IF;
-            END $$""")
+            END $""")
+            await conn.execute("""DO $ BEGIN
+                IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='buddy_cache_runtime') THEN
+                    CREATE ROLE buddy_cache_runtime NOLOGIN NOSUPERUSER NOBYPASSRLS;
+                ELSIF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='buddy_cache_runtime'
+                    AND (rolsuper OR rolbypassrls OR rolcanlogin)) THEN
+                    RAISE EXCEPTION 'buddy_cache_runtime must remain NOLOGIN, NOSUPERUSER and NOBYPASSRLS';
+                END IF;
+            END $""")
+            await conn.execute("""DO $ BEGIN
+                EXECUTE format('GRANT USAGE ON SCHEMA %I TO buddy_cache_runtime', current_schema());
+            END $""")
+            await conn.execute("GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE buddy_semantic_cache TO buddy_cache_runtime")
+            await conn.execute("GRANT USAGE ON SEQUENCE buddy_semantic_cache_id_seq TO buddy_cache_runtime")
 
     @staticmethod
     def _freshness_hash(value: str) -> str:
