@@ -101,8 +101,8 @@ class IntelligentTokenCache:
               PRIMARY KEY(tenant_id,principal_id,division_id))""")
             usage_info=list(db.execute("PRAGMA table_info(cache_usage)"))
             usage_columns={row[1] for row in usage_info}
-            usage_pk={row[1] for row in usage_info if row[5]}
-            if "division_id" not in usage_columns or usage_pk!={"tenant_id","principal_id","division_id"}:
+            usage_pk=tuple(row[1] for row in sorted(usage_info,key=lambda row:row[5] or 999) if row[5])
+            if "division_id" not in usage_columns or usage_pk!=("tenant_id","principal_id","division_id"):
                 db.execute("ALTER TABLE cache_usage RENAME TO cache_usage_legacy_v1")
                 db.execute("""CREATE TABLE cache_usage(
                   tenant_id TEXT NOT NULL,principal_id TEXT NOT NULL,division_id TEXT NOT NULL,
