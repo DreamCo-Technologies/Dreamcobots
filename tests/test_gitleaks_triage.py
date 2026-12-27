@@ -16,7 +16,7 @@ class GitleaksTriageTests(unittest.TestCase):
         workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "release-supply-chain-evidence.yml").read_text(encoding="utf-8")
         self.assertIn("gitleaks detect --source . --no-git", workflow)
         self.assertIn("gitleaks-current-triage.json", workflow)
-        self.assertIn("gitleaks detect --source . --report-format json", workflow)
+        self.assertIn("gitleaks detect --source . --config .gitleaks.toml --report-format json", workflow)
         self.assertIn("Gitleaks found unresolved history findings", workflow)
         self.assertIn(".github/workflows/release-supply-chain-evidence.yml", workflow)
 
