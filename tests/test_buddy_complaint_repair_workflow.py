@@ -16,7 +16,10 @@ class BuddyComplaintRepairWorkflowTests(unittest.TestCase):
         self.assertNotIn("\n  issue_comment:", source)
         self.assertIn("environment:", source)
         self.assertIn("buddy-complaint-repair-approval", source)
-        self.assertIn("name: buddy-complaint-repair-approval", source)
+        self.assertRegex(
+            source,
+            r"(?s)environment:\s+name:\s+\$\{\{.*'buddy-complaint-repair-approval'.*\}\}",
+        )
         self.assertIn("vars.BUDDY_COMPLAINT_REPAIR_ENABLED == 'true'", source)
         self.assertIn("buddy-safe-repair-approved", source)
         self.assertIn("buddy-repair:generated-index", source)
