@@ -57,7 +57,7 @@ jobs:
       - name: Compile Gmail productivity worker
         run: python -m compileall -q buddy/comms buddy/foundry buddy/training
       - name: Install cryptography for signed Foundry receipt tests
-        run: python -m pip install --disable-pip-version-check "cryptography>=50.0.0,<51"
+        run: python -m pip install --disable-pip-version-check "cryptography>=45.0.7,<47"
       - name: Run Gmail productivity safety tests
         run: python -m unittest -v tests.test_gmail_productivity_engine tests.test_gmail_productivity_workflows tests.test_gmail_productivity_workflow_definition tests.test_gmail_sync tests.test_foundry_liveness_truth_gate
       - name: Run Gmail OAuth contract tests
