@@ -56,7 +56,7 @@ class FastAPICacheIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.identity = VerifiedCacheIdentity("tenant-a", "user-a", "member", "support")
         self.scope = make_scope(self.identity)
         self.pricing = CachePricing(
-            "local-model", Decimal("0.20"), Decimal("0.80"), "price-v1",
+            "local-model", "model-rev-1", Decimal("0.20"), Decimal("0.80"), "price-v1",
         )
 
     async def test_missing_verified_identity_fails_closed(self):
@@ -68,6 +68,22 @@ class FastAPICacheIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 inference=lambda: {"success": True, "response": "answer",
                                    "input_tokens": 10, "output_tokens": 5},
                 pricing=self.pricing, ledger=self.ledger,
+            )
+        self.assertEqual(raised.exception.status_code, 503)
+        self.assertEqual(cache.lookup_calls, 0)
+
+    async def test_price_schedule_must_match_model_revision(self):
+        cache = FakeCache(CacheResult(False, "MISS", None, 0))
+        wrong_price = CachePricing(
+            "local-model", "model-rev-2", Decimal("0.20"), Decimal("0.80"), "price-v2",
+        )
+        with self.assertRaises(HTTPException) as raised:
+            await run_cached_inference(
+                make_request(self.identity), cache=cache, scope=self.scope,
+                prompt="How do I reset my account password?",
+                inference=lambda: {"success": True, "response": "answer",
+                                   "input_tokens": 10, "output_tokens": 5},
+                pricing=wrong_price, ledger=self.ledger,
             )
         self.assertEqual(raised.exception.status_code, 503)
         self.assertEqual(cache.lookup_calls, 0)
