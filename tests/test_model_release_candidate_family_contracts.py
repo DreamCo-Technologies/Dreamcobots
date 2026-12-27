@@ -26,6 +26,15 @@ class ModelReleaseCandidateFamilyContractTests(unittest.TestCase):
         }
         self.assertEqual(MODULE.resolve_model_family(metadata), "domain")
 
+    def test_model_id_and_family_mismatch_fails_closed(self):
+        metadata = {
+            "model_family": "masterbot",
+            "model_id": "dreamco/domain/commandcore-45038208",
+            "parameter_count": 54_342_144,
+        }
+        with self.assertRaisesRegex(ValueError, "different model families"):
+            MODULE.resolve_model_family(metadata)
+
     def test_wrong_family_size_fails_closed(self):
         metadata = {
             "model_family": "masterbot",
