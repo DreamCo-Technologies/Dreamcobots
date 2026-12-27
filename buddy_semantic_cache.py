@@ -141,6 +141,16 @@ class IntelligentTokenCache:
     def _exact_hash(scope_hash,prompt):
         return hashlib.sha256((scope_hash+"\x1f"+prompt).encode()).hexdigest()
 
+    @staticmethod
+    def _entry_binding(scope_hash, exact_hash):
+        return b"BUDDY-CACHE-ENTRY-V1:" + scope_hash.encode("ascii") + b":" + exact_hash.encode("ascii") + b":"
+
+    def _unprotect_bound(self, payload, binding):
+        decoded = self._unprotect(payload)
+        if not decoded.startswith(binding):
+            raise ValueError("cache payload scope binding mismatch")
+        return decoded[len(binding):]
+
     def _cacheable(self,prompt,bypass_cache,requires_live_data,non_deterministic,contains_secrets,tool_side_effects):
         return not (bypass_cache or requires_live_data or non_deterministic or contains_secrets or
                     tool_side_effects or len(prompt.strip())<12 or self.VOLATILE.search(prompt))
@@ -186,7 +196,8 @@ class IntelligentTokenCache:
               WHERE scope_hash=? AND exact_hash=? AND freshness_key=? AND expires_at>?""",
               (sh,eh,freshness_key,now)).fetchone()
             if row:
-                answer=self._unprotect(row["response_payload"]).decode()
+                binding=self._entry_binding(sh,eh)
+                answer=self._unprotect_bound(row["response_payload"],binding).decode()
                 self._record_hit(db,scope,row)
                 return CacheResult(True,"L1_EXACT",answer,row["input_tokens"]+row["output_tokens"],
                                    1.0,row["input_tokens"],row["output_tokens"])
@@ -203,20 +214,26 @@ class IntelligentTokenCache:
             if type(query_input_tokens) is not int or query_input_tokens < 0:
                 raise ValueError("query_input_tokens must be a non-negative integer")
             query=self._vector(self.embed_fn,normalized)
-            rows=db.execute("""SELECT id,response_payload,embedding_payload,input_tokens,output_tokens
+            rows=db.execute("""SELECT id,exact_hash,response_payload,embedding_payload,input_tokens,output_tokens
               FROM llm_cache WHERE scope_hash=? AND freshness_key=? AND expires_at>?
               AND embedding_payload IS NOT NULL ORDER BY hit_count DESC LIMIT ?""",
               (sh,freshness_key,now,self.max_candidates)).fetchall()
             best=None
             for item in rows:
-                raw=self._unprotect(item["embedding_payload"])
+                binding=self._entry_binding(sh,item["exact_hash"])
+                try:
+                    raw=self._unprotect_bound(item["embedding_payload"],binding)
+                except ValueError:
+                    continue
                 if len(raw)%4: continue
                 vec=struct.unpack("<"+"f"*(len(raw)//4),raw)
                 if len(vec)!=len(query): continue
                 score=sum(a*b for a,b in zip(query,vec))
                 if best is None or score>best[0]: best=(score,item)
             if best and best[0]>=self.threshold:
-                score,item=best; answer=self._unprotect(item["response_payload"]).decode()
+                score,item=best
+                binding=self._entry_binding(sh,item["exact_hash"])
+                answer=self._unprotect_bound(item["response_payload"],binding).decode()
                 self._record_hit(db,scope,item,query_input_tokens)
                 return CacheResult(True,"L2_SEMANTIC",answer,query_input_tokens+item["output_tokens"],
                                    round(score,4),query_input_tokens,item["output_tokens"])
@@ -243,16 +260,21 @@ class IntelligentTokenCache:
         if not self._cacheable(normalized,bypass_cache,requires_live_data,non_deterministic,contains_secrets,tool_side_effects): return False
         ttl=self.ttl if ttl_seconds is None else ttl_seconds
         if isinstance(ttl,bool) or not isinstance(ttl,int) or ttl<=0: raise ValueError("ttl_seconds must be a positive integer")
+        sh=self._scope_hash(scope,namespace,data_classification)
+        eh=self._exact_hash(sh,normalized)
+        binding=self._entry_binding(sh,eh)
         protected=data_classification!="public"
-        pp=self._protect(normalized.encode(),protected); rp=self._protect(response.encode(),protected)
+        pp=self._protect(binding+normalized.encode(),protected)
+        rp=self._protect(binding+response.encode(),protected)
         if pp is None or rp is None: return False
         ep=None
         if (semantic_allowed and self.embed_fn
                 and scope.embedding_model_id != "none" and scope.embedding_model_revision != "none"
                 and self._embedder_matches_scope(scope) and not self.CODE_MATH.search(prompt)):
-            vec=self._vector(self.embed_fn,normalized); ep=self._protect(struct.pack("<"+"f"*len(vec),*vec),protected)
+            vec=self._vector(self.embed_fn,normalized)
+            ep=self._protect(binding+struct.pack("<"+"f"*len(vec),*vec),protected)
             if ep is None: return False
-        sh=self._scope_hash(scope,namespace,data_classification); now=self.clock()
+        now=self.clock()
         with self._connect() as db:
             db.execute("""INSERT INTO llm_cache(scope_hash,tenant_id,principal_id,division_id,exact_hash,prompt_payload,
               response_payload,embedding_payload,input_tokens,output_tokens,created_at,expires_at,freshness_key)
@@ -261,7 +283,7 @@ class IntelligentTokenCache:
               embedding_payload=excluded.embedding_payload,input_tokens=excluded.input_tokens,
               output_tokens=excluded.output_tokens,created_at=excluded.created_at,
               expires_at=excluded.expires_at,freshness_key=excluded.freshness_key,hit_count=0""",
-              (sh,scope.tenant_id,scope.principal_id,scope.division_id,self._exact_hash(sh,normalized),pp,rp,ep,
+              (sh,scope.tenant_id,scope.principal_id,scope.division_id,eh,pp,rp,ep,
                input_tokens,output_tokens,now,now+ttl,freshness_key))
         return True
 
