@@ -3,20 +3,30 @@
   "version": "1.0.0",
   "purpose": "Compare version-pinned DreamCo division candidates and external baseline models on identical, rights-cleared, division-specific workloads.",
   "canonical_architecture": {
-    "parameter_count": 45038208,
-    "status": "blueprint_runtime_migration_required",
+    "parameter_count_targets_by_family": {
+      "masterbot": 54342144,
+      "domain_model": 45038208
+    },
+    "status": "masterbot_apr021_approved_domain_architecture_review_required",
     "tokenizer_identity_must_be_pinned": true,
     "model_count": 120,
-    "model_identity_scope": "one_independent_full_weight_model_per_masterbot_id",
+    "model_identity_scope": "one_independent_full_weight_model_per_masterbot_id_and_domain_id",
     "shared_trainable_weights_allowed": false,
     "adapter_only_models_count": false,
     "masterbot_model_count": 65,
     "domain_model_count": 55,
-    "hidden_size": 384,
-    "layers": 19,
-    "attention_heads": 8,
-    "intermediate_size": 1536,
-    "vocab_size": 512
+    "masterbot_architecture": {
+      "architecture_decision_id": "APR-021",
+      "hidden_size": 512,
+      "layers": 12,
+      "attention_heads": 8,
+      "intermediate_size": 1376,
+      "vocab_size": 32000
+    },
+    "domain_model_architecture": {
+      "status": "SEPARATE_SPECIFICATION_OWNER_APPROVAL_REQUIRED",
+      "parameter_count": 45038208
+    }
   },
   "comparison_rules": {
     "same_fixture_ids_and_order": true,
