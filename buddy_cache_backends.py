@@ -22,7 +22,8 @@ class RedisPgVectorCacheAdapter:
     def __init__(self, redis_client, postgres_pool, *, embed_fn: Callable[[str], object],
                  vector_dimensions: int, similarity_threshold: float = 0.94,
                  default_ttl_seconds: int = 604800, key_prefix: str = "buddy:cache:v1",
-                 protect_fn=None, unprotect_fn=None, clock=time.time):
+                 protect_fn=None, unprotect_fn=None, clock=time.time,
+                 close_clients: bool = False):
         if type(vector_dimensions) is not int or vector_dimensions < 1:
             raise ValueError("vector_dimensions must be a positive integer")
         if (isinstance(similarity_threshold,bool) or not isinstance(similarity_threshold,(int,float))
@@ -44,6 +45,7 @@ class RedisPgVectorCacheAdapter:
         self.protect_fn = protect_fn
         self.unprotect_fn = unprotect_fn
         self.clock = clock
+        self.close_clients = close_clients
 
     async def ensure_schema(self):
         """Explicit operator migration; never runs automatically during import."""
@@ -103,6 +105,12 @@ class RedisPgVectorCacheAdapter:
             raise ValueError("embedding contains non-finite values")
         return values
 
+    def _embedder_matches_scope(self,scope) -> bool:
+        actual_id=getattr(self.embed_fn,"model_id",None)
+        actual_revision=getattr(self.embed_fn,"model_revision",None)
+        return ((actual_id is None or actual_id==scope.embedding_model_id)
+                and (actual_revision is None or actual_revision==scope.embedding_model_revision))
+
     def _protect(self, value: bytes, private: bool) -> Optional[bytes]:
         if private and self.protect_fn is None:
             return None
@@ -150,6 +158,8 @@ class RedisPgVectorCacheAdapter:
             raise ValueError("query_input_tokens must be a non-negative integer")
         if IntelligentTokenCache.CODE_MATH.search(normalized):
             return CacheResult(False, "BYPASS_SEMANTIC_HIGH_RISK", None, 0)
+        if not self._embedder_matches_scope(scope):
+            return CacheResult(False, "BYPASS_EMBEDDING_VERSION_MISMATCH", None, 0)
         vector = self._vector(normalized, self.embed_fn, self.dimensions)
         vector_literal = "[" + ",".join(format(value, ".8g") for value in vector) + "]"
         async with self.pg.acquire() as conn:
@@ -215,6 +225,8 @@ class RedisPgVectorCacheAdapter:
         if not semantic_allowed or data_classification != "public":
             return True
         if scope.embedding_model_id == "none" or scope.embedding_model_revision == "none":
+            return True
+        if not self._embedder_matches_scope(scope):
             return True
         if IntelligentTokenCache.CODE_MATH.search(normalized):
             return True
@@ -298,7 +310,9 @@ class RedisPgVectorCacheAdapter:
             return 0
 
     async def close(self) -> None:
-        """Close only clients created/owned by the host if it explicitly calls this method."""
+        """Close injected clients only when the adapter was explicitly given ownership."""
+        if not self.close_clients:
+            return
         close = getattr(self.pg, "close", None)
         if close is not None:
             result = close()
