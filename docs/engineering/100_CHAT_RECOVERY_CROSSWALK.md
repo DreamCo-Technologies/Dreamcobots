@@ -109,5 +109,3 @@ Historical Gmail productivity run `52062940915` / job `160979980334` executed 42
 - The shared `FakeAnalyzer` incorrectly asserted only `business-persona`, while default-context tests legitimately resolve `personal-persona`; this caused four downstream test failures.
 
 The current #20780 patch now adds a valid From header to all synthetic thread messages and allows both explicit test personas. It also fixes the production NameError by using the declared `MAX_MESSAGES_PER_THREAD` constant. The Gmail workflow test itself now guards against invalid `setup-python cache: false` configuration and is included in both PR and push path filters. These are source-level candidate repairs only: the current #20780 head has no returned workflow run/status yet, so all fixes remain unverified until exact-head CI executes.
-
-- A temporary push-scoped workflow refreshes the two committed Markdown audit snapshots on this recovery branch only; it does not run on main or deploy anything.
