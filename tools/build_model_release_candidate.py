@@ -33,6 +33,11 @@ def resolve_model_family(metadata: dict[str, Any]) -> str:
             family = "domain"
         else:
             raise ValueError("training metadata must identify a canonical masterbot or domain model family")
+    if isinstance(model_id, str):
+        if model_id.startswith("dreamco/masterbot/") and family != "masterbot":
+            raise ValueError("model_id and model_family identify different model families")
+        if model_id.startswith("dreamco/domain/") and family != "domain":
+            raise ValueError("model_id and model_family identify different model families")
     expected = PARAMETER_TARGETS_BY_FAMILY[family]
     if metadata.get("parameter_count") != expected:
         raise ValueError(f"{family} checkpoint must contain exactly {expected:,} parameters")
