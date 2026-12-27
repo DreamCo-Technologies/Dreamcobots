@@ -1,127 +1,137 @@
-import math
-import os
-import stat
+from decimal import Decimal
 import tempfile
 import unittest
 from pathlib import Path
 
-from buddy_cache_runtime import (
-    BuddyCachedInference, CacheActor, CacheSavingsLedger, InferenceOutput,
-    ModelTokenPrice,
+from fastapi import HTTPException
+from starlette.requests import Request
+
+from buddy_cache_fastapi import (
+    CachePricing, CacheSavingsLedger, VerifiedCacheIdentity,
+    run_cached_inference,
 )
-from buddy_semantic_cache import IntelligentTokenCache
+from buddy_semantic_cache import CacheResult, CacheScope
 
 
-class CacheRuntimeTests(unittest.IsolatedAsyncioTestCase):
+def make_request(identity=None):
+    request = Request({
+        "type": "http", "method": "POST", "path": "/infer",
+        "headers": [], "state": {},
+    })
+    if identity is not None:
+        request.state.buddy_cache_identity = identity
+    return request
+
+
+def make_scope(identity):
+    return CacheScope(
+        tenant_id=identity.tenant_id, principal_id=identity.principal_id,
+        role=identity.role, division_id=identity.division_id,
+        model_id="local-model", model_revision="model-rev-1",
+        prompt_version="prompt-v1", policy_version="policy-v1",
+        context_fingerprint="context-v1",
+    )
+
+
+class FakeCache:
+    def __init__(self, result):
+        self.result = result
+        self.stored = None
+        self.lookup_calls = 0
+
+    async def lookup(self, *_args, **_kwargs):
+        self.lookup_calls += 1
+        return self.result
+
+    async def store(self, *args, **kwargs):
+        self.stored = (args, kwargs)
+        return True
+
+
+class FastAPICacheIntegrationTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.db = str(Path(self.temp.name) / "cache.sqlite")
-        self.cache = IntelligentTokenCache(self.db)
-        self.ledger = CacheSavingsLedger(str(Path(self.temp.name) / "usage.sqlite"))
-        self.actor = CacheActor("tenant-1", "user-1", "member", "support")
-        self.runtime = BuddyCachedInference(
-            self.cache, self.ledger,
-            {("local-model", "rev-1"): ModelTokenPrice(0.20, 0.80, "test-price-v1")},
+        self.ledger = CacheSavingsLedger(Path(self.temp.name) / "savings.sqlite")
+        self.identity = VerifiedCacheIdentity("tenant-a", "user-a", "member", "support")
+        self.scope = make_scope(self.identity)
+        self.pricing = CachePricing(
+            "local-model", Decimal("0.20"), Decimal("0.80"), "price-v1",
         )
 
-    async def test_exact_hit_records_user_and_division_dollar_savings(self):
-        async def infer(_prompt):
-            return InferenceOutput("answer", 1000, 500)
-        args = dict(
-            actor=self.actor, prompt="How do I reset my account password?",
-            model_id="local-model", model_revision="rev-1", prompt_version="p1",
-            policy_version="policy1", context_fingerprint="ctx1", infer=infer,
-            data_classification="public",
-        )
-        first = await self.runtime.run(**args)
-        self.assertFalse(first["cached"])
-        second = await self.runtime.run(**args)
-        self.assertTrue(second["cached"])
-        self.assertAlmostEqual(second["estimated_usd_saved"], 0.0006)
-        summary = self.runtime.usage(self.actor)
-        self.assertEqual(summary["cache_hits"], 1)
-        self.assertEqual(summary["total_tokens_saved"], 1500)
-        other = CacheActor("tenant-1", "user-2", "member", "support")
-        self.assertEqual(self.runtime.usage(other)["cache_hits"], 0)
-
-    def test_model_prices_must_be_finite_and_revision_scoped(self):
-        for values in ((float("nan"),0.8,"p1"),(0.2,float("inf"),"p1"),(True,0.8,"p1")):
-            with self.subTest(values=values):
-                with self.assertRaises(ValueError):
-                    ModelTokenPrice(*values)
-        async def infer(_prompt):
-            return InferenceOutput("answer",1,1)
-        with self.assertRaisesRegex(ValueError,"model revision"):
-            await self.runtime.run(
-                actor=self.actor,prompt="How do I reset my account password?",
-                model_id="local-model",model_revision="rev-2",prompt_version="p1",
-                policy_version="policy1",context_fingerprint="ctx1",infer=infer,
-                data_classification="public",
+    async def test_missing_verified_identity_fails_closed(self):
+        cache = FakeCache(CacheResult(False, "MISS", None, 0))
+        with self.assertRaises(HTTPException) as raised:
+            await run_cached_inference(
+                make_request(), cache=cache, scope=self.scope,
+                prompt="How do I reset my account password?",
+                inference=lambda: {"success": True, "response": "answer",
+                                   "input_tokens": 10, "output_tokens": 5},
+                pricing=self.pricing, ledger=self.ledger,
             )
+        self.assertEqual(raised.exception.status_code, 503)
+        self.assertEqual(cache.lookup_calls, 0)
 
-    def test_usage_ledger_permissions_are_private(self):
-        if os.name != "posix":
-            self.skipTest("POSIX file permissions are not available")
-        path=Path(self.temp.name)/"usage-private.sqlite"
-        path.write_bytes(b"")
-        path.chmod(0o644)
-        CacheSavingsLedger(str(path))
-        self.assertEqual(stat.S_IMODE(path.stat().st_mode),0o600)
-
-    async def test_unknown_model_price_fails_closed(self):
-        async def infer(_prompt):
-            return InferenceOutput("answer", 1, 1)
-        with self.assertRaises(ValueError):
-            await self.runtime.run(
-                actor=self.actor, prompt="How do I reset my account password?",
-                model_id="unpriced", model_revision="r", prompt_version="p",
-                policy_version="v", context_fingerprint="c", infer=infer,
+    async def test_scope_mismatch_is_forbidden(self):
+        cache = FakeCache(CacheResult(False, "MISS", None, 0))
+        other = VerifiedCacheIdentity("tenant-a", "user-b", "member", "support")
+        with self.assertRaises(HTTPException) as raised:
+            await run_cached_inference(
+                make_request(other), cache=cache, scope=self.scope,
+                prompt="How do I reset my account password?",
+                inference=lambda: {"success": True, "response": "answer",
+                                   "input_tokens": 10, "output_tokens": 5},
+                pricing=self.pricing, ledger=self.ledger,
             )
+        self.assertEqual(raised.exception.status_code, 403)
+        self.assertEqual(cache.lookup_calls, 0)
 
-    async def test_semantic_hit_uses_injected_local_embedder_and_tokenizer(self):
-        semantic_cache = IntelligentTokenCache(
-            str(Path(self.temp.name) / "semantic.sqlite"),
-            embed_fn=lambda _text: [1.0, 0.0],
+    async def test_cache_hit_records_only_this_principals_savings(self):
+        cache = FakeCache(CacheResult(
+            True, "L1_EXACT", "cached answer", 1500, 1.0, 1000, 500,
+        ))
+        result = await run_cached_inference(
+            make_request(self.identity), cache=cache, scope=self.scope,
+            prompt="How do I reset my account password?",
+            inference=lambda: self.fail("inference must not run on cache hit"),
+            pricing=self.pricing, ledger=self.ledger,
         )
-        runtime = BuddyCachedInference(
-            semantic_cache, self.ledger,
-            {("local-model", "rev-1"): ModelTokenPrice(0.20, 0.80, "test-price-v1")},
-            embedding_model_id="local-onnx-embedder",
-            embedding_model_revision="embed-sha-1",
-            tokenizer_fn=lambda _prompt: 9,
-        )
-        async def infer(_prompt):
-            return InferenceOutput("recovery steps", 10, 4)
-        common = dict(
-            actor=self.actor, model_id="local-model", model_revision="rev-1",
-            prompt_version="p1", policy_version="policy1",
-            context_fingerprint="ctx1", infer=infer,
-            semantic_allowed=True, data_classification="public",
-        )
-        first = await runtime.run(prompt="reset account password help steps", **common)
-        self.assertFalse(first["cached"])
-        second = await runtime.run(prompt="reset account password assistance", **common)
-        self.assertTrue(second["cached"])
-        self.assertEqual(second["cache_layer"], "L2_SEMANTIC")
-        self.assertEqual(second["tokens_saved"], 13)
-        self.assertAlmostEqual(second["estimated_usd_saved"], 0.000005)
+        self.assertEqual(result, "cached answer")
+        stats = await self.ledger.stats(self.identity)
+        self.assertEqual(stats["hits"], 1)
+        self.assertEqual(stats["total_tokens_saved"], 1500)
+        self.assertAlmostEqual(stats["savings_usd"], 0.0006)
+        other = VerifiedCacheIdentity("tenant-a", "user-b", "member", "support")
+        self.assertEqual((await self.ledger.stats(other))["hits"], 0)
 
-    async def test_live_data_bypasses_cache(self):
-        calls = []
-        async def infer(_prompt):
-            calls.append(1)
-            return InferenceOutput("fresh", 10, 5)
-        args = dict(
-            actor=self.actor, prompt="How do I reset my account password?",
-            model_id="local-model", model_revision="rev-1", prompt_version="p1",
-            policy_version="policy1", context_fingerprint="ctx1", infer=infer,
-            data_classification="public", requires_live_data=True,
+    async def test_miss_stores_only_successful_measured_inference(self):
+        cache = FakeCache(CacheResult(False, "MISS", None, 0))
+        async def inference():
+            return {"success": True, "response": "fresh answer",
+                    "input_tokens": 21, "output_tokens": 8}
+        result = await run_cached_inference(
+            make_request(self.identity), cache=cache, scope=self.scope,
+            prompt="How do I reset my account password?", inference=inference,
+            pricing=self.pricing, ledger=self.ledger,
         )
-        await self.runtime.run(**args)
-        await self.runtime.run(**args)
-        self.assertEqual(len(calls), 2)
-        self.assertEqual(self.runtime.usage(self.actor)["cache_hits"], 0)
+        self.assertEqual(result, "fresh answer")
+        self.assertIsNotNone(cache.stored)
+        args, _kwargs = cache.stored
+        self.assertEqual(args[3:5], (21, 8))
+        self.assertEqual((await self.ledger.stats(self.identity))["hits"], 0)
+
+    async def test_failed_inference_is_never_cached(self):
+        cache = FakeCache(CacheResult(False, "MISS", None, 0))
+        with self.assertRaises(HTTPException) as raised:
+            await run_cached_inference(
+                make_request(self.identity), cache=cache, scope=self.scope,
+                prompt="How do I reset my account password?",
+                inference=lambda: {"success": False, "response": "untrusted",
+                                   "input_tokens": 10, "output_tokens": 5},
+                pricing=self.pricing, ledger=self.ledger,
+            )
+        self.assertEqual(raised.exception.status_code, 502)
+        self.assertIsNone(cache.stored)
 
 
 if __name__ == "__main__":
