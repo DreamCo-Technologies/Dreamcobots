@@ -95,8 +95,10 @@ class IntelligentTokenCache:
               tenant_id TEXT NOT NULL,principal_id TEXT NOT NULL,division_id TEXT NOT NULL,input_saved INTEGER NOT NULL DEFAULT 0,
               output_saved INTEGER NOT NULL DEFAULT 0,hits INTEGER NOT NULL DEFAULT 0,
               PRIMARY KEY(tenant_id,principal_id,division_id))""")
-            usage_columns={row[1] for row in db.execute("PRAGMA table_info(cache_usage)")}
-            if "division_id" not in usage_columns:
+            usage_info=list(db.execute("PRAGMA table_info(cache_usage)"))
+            usage_columns={row[1] for row in usage_info}
+            usage_pk={row[1] for row in usage_info if row[5]}
+            if "division_id" not in usage_columns or usage_pk!={"tenant_id","principal_id","division_id"}:
                 db.execute("ALTER TABLE cache_usage RENAME TO cache_usage_legacy_v1")
                 db.execute("""CREATE TABLE cache_usage(
                   tenant_id TEXT NOT NULL,principal_id TEXT NOT NULL,division_id TEXT NOT NULL,
@@ -106,9 +108,10 @@ class IntelligentTokenCache:
                 legacy_columns={row[1] for row in db.execute("PRAGMA table_info(cache_usage_legacy_v1)")}
                 required={"tenant_id","principal_id","input_saved","output_saved","hits"}
                 if required.issubset(legacy_columns):
-                    db.execute("""INSERT INTO cache_usage
+                    division_expr="division_id" if "division_id" in legacy_columns else "'__legacy_unscoped__'"
+                    db.execute(f"""INSERT INTO cache_usage
                       (tenant_id,principal_id,division_id,input_saved,output_saved,hits)
-                      SELECT tenant_id,principal_id,'__legacy_unscoped__',input_saved,output_saved,hits
+                      SELECT tenant_id,principal_id,{division_expr},input_saved,output_saved,hits
                       FROM cache_usage_legacy_v1""")
                 db.execute("DROP TABLE cache_usage_legacy_v1")
         # Harden both newly created and pre-existing database files.
