@@ -105,7 +105,7 @@ class CheckpointGateTests(unittest.TestCase):
         evidence = json.loads(evidence_path.read_text())
         evidence["tokenizer_sha256"] = hashlib.sha256(tokenizer_path.read_bytes()).hexdigest()
         evidence_path.write_text(json.dumps(evidence))
-        with self.assertRaisesRegex(ValueError, "32,000-token train-split BPE"):
+        with self.assertRaisesRegex(ValueError, "complete learned 32,000-token v3 contract"):
             validate_division(self.directory, "dreamcyber")
 
     def test_rejects_fewer_than_100_steps(self) -> None:
