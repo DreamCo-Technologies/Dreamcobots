@@ -26,7 +26,7 @@ def fixture_data():
         "canonical_model_count": 120,
         "counts": {"masterbot_models": 65, "domain_specialist_models": 55, "total_independent_models": 120},
         "masterbot_models": [
-        {"masterbot_id": i, "masterbot_name": f"MasterBot{i}", "model_id": f"masterbot/{i}", "model_status": "SPECIFIED_NOT_TRAINED", "parameter_count_target": 45038208}
+        {"masterbot_id": i, "masterbot_name": f"MasterBot{i}", "model_id": f"masterbot/{i}", "model_status": "SPECIFIED_NOT_TRAINED", "parameter_count_target": 54342144}
         for i in range(1, 66)
     ]}
     domains = {"canonical_count": 55, "domains": [
