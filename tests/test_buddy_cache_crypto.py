@@ -1,7 +1,5 @@
 import base64
 import unittest
-from unittest.mock import patch
-
 from buddy_cache_crypto import build_aesgcm_callbacks
 
 
