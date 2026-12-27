@@ -56,7 +56,7 @@ class CacheFastAPITests(unittest.TestCase):
         self.ledger = CacheSavingsLedger(Path(self.temp.name) / "savings.sqlite")
         self.identity = VerifiedCacheIdentity("tenant-a", "user-a", "member", "support")
         self.pricing = CachePricing(
-            "local-350m", Decimal("2.00"), Decimal("8.00"), "prices-2026-12"
+            "local-350m", "sha-model", Decimal("2.00"), Decimal("8.00"), "prices-2026-12"
         )
 
     def test_live_savings_are_measured_and_scoped_by_tenant_user_division(self):
