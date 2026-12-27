@@ -10,6 +10,7 @@ from starlette.requests import Request
 from buddy_cache_fastapi import (
     CachePricing,
     CacheSavingsLedger,
+    build_cache_scope,
     VerifiedCacheIdentity,
     resolve_verified_identity,
     run_cached_inference,
@@ -89,6 +90,20 @@ class CacheFastAPITests(unittest.TestCase):
         self.pricing = CachePricing(
             "local-350m", "sha-model", Decimal("2.00"), Decimal("8.00"), "prices-2026-12"
         )
+
+    def test_scope_builder_binds_verified_actor_and_local_embedder_revision(self):
+        embedder = type("Embedder", (), {
+            "model_id": "local-onnx", "model_revision": "sha256:embedder",
+        })()
+        scope = build_cache_scope(
+            self.identity, model_id="local-350m", model_revision="sha256:model",
+            prompt_version="prompt-v1", policy_version="policy-v1",
+            context_fingerprint="ctx-v1", embedder=embedder,
+        )
+        self.assertEqual(scope.tenant_id, self.identity.tenant_id)
+        self.assertEqual(scope.principal_id, self.identity.principal_id)
+        self.assertEqual(scope.embedding_model_id, "local-onnx")
+        self.assertEqual(scope.embedding_model_revision, "sha256:embedder")
 
     def test_live_savings_are_measured_and_scoped_by_tenant_user_division(self):
         result = CacheResult(True, "L1_EXACT", "cached answer", 30, 1.0, 10, 20)
