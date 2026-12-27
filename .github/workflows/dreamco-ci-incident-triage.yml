@@ -176,7 +176,7 @@ jobs:
                 const bodyParts = currentBody.split(indexHeading);
                 const stableBody = bodyParts[0].trimEnd();
                 const previousIndex = bodyParts.slice(1).join(indexHeading);
-                const recordedIds = Array.from(previousIndex.matchAll(/<!-- dreamco-ci-run:(\\d+) -->/g))
+                const recordedIds = Array.from(previousIndex.matchAll(/<!-- dreamco-ci-run:(\d+) -->/g))
                   .map(match => match[1]);
                 recordedIds.push(String(run.id));
                 const deduplicatedIds = [...new Set(recordedIds)].slice(-1000);
@@ -185,7 +185,7 @@ jobs:
                   "",
                   indexHeading,
                   ...deduplicatedIds.map(id => `<!-- dreamco-ci-run:${id} -->`)
-                ].join("\\n");
+                ].join("\n");
                 await github.rest.issues.update({
                   owner: context.repo.owner, repo: context.repo.repo,
                   issue_number: incident.number, body: updatedBody
