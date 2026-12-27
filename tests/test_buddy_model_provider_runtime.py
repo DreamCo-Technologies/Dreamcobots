@@ -47,6 +47,28 @@ class ProviderRuntimeTests(unittest.TestCase):
         self.assertEqual(captured["request_id"], result["request_id"])
         self.assertEqual(captured["auth"],"Bearer secret")
         self.assertEqual(captured["body"]["model"],"gpt-5.4-mini")
+    def test_explicit_temperature_is_sent_to_provider(self):
+        captured = {}
+        def opener(request, timeout):
+            captured["body"] = json.loads(request.data)
+            return FakeResponse()
+        with patch.dict(os.environ, {"OPENAI_API_KEY":"secret"}, clear=True):
+            chat_completion(
+                "openai","gpt-5.4-mini",[{"role":"user","content":"hi"}],
+                paid_approval_id="approval-1",temperature=0.0,opener=opener,
+            )
+        self.assertEqual(captured["body"]["temperature"],0.0)
+
+    def test_invalid_temperature_is_rejected(self):
+        with patch.dict(os.environ, {"OPENAI_API_KEY":"secret"}, clear=True):
+            for value in (True, -0.1, 2.1, float("nan")):
+                with self.subTest(temperature=value):
+                    with self.assertRaisesRegex(ModelServingError,"temperature"):
+                        chat_completion(
+                            "openai","gpt-5.4-mini",[{"role":"user","content":"hi"}],
+                            paid_approval_id="approval-1",temperature=value,
+                        )
+
     def test_provider_data_classification_is_enforced(self):
         with patch.dict(os.environ, {"OPENAI_API_KEY":"secret"}, clear=True):
             with self.assertRaisesRegex(ModelServingError, "classification"):
