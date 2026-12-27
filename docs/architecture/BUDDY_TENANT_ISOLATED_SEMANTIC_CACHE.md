@@ -4,7 +4,7 @@
 
 ## Architecture
 - L1 exact: SHA-256 over tenant, principal, role, division, model revision, prompt/policy versions, context fingerprint and a case-preserving Unicode-normalized prompt.
-- L2 semantic: injected local embedder with an immutable embedding model ID/revision, explicit opt-in, same complete scope and freshness key, default cosine threshold 0.94. Code/math-like prompts are blocked from semantic response reuse; unknown embedder revisions fail closed.
+- L2 semantic: injected local embedder with an immutable embedding model ID/revision, explicit opt-in, same complete scope and freshness key, default cosine threshold 0.94. Code/math-like prompts are blocked from semantic response reuse; unknown embedder revisions fail closed. Semantic lookup also requires the current prompt token count so savings accounting does not reuse the stored prompt's token estimate.
 - L3 prefix optimization is a separate runtime/provider integration. Stable system/tool prefixes should precede dynamic inputs. Provider prompt caching and KV reuse are provider-specific, not guaranteed by this SQLite module.
 
 ## Privacy and freshness
