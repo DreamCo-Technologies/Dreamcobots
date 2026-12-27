@@ -438,6 +438,9 @@ async def run_cached_inference(
     if (not isinstance(response, str) or type(input_tokens) is not int or type(output_tokens) is not int
             or input_tokens < 0 or output_tokens < 0):
         raise HTTPException(status_code=502, detail="Inference did not return measured token usage")
+    if generated.get("cache_store_allowed", True) is not True:
+        request.state.buddy_cache_layer = "BYPASS_UNSTABLE_MODEL"
+        return response
     try:
         await _invoke(
             cache.store, scope, prompt, response, input_tokens, output_tokens,
@@ -459,6 +462,7 @@ async def run_cached_provider_completion(
     verify_paid_approval: Callable[[str, str, str], bool | Awaitable[bool]],
     pricing: CachePricing, ledger: CacheSavingsLedger,
     max_tokens: int = 512, timeout_seconds: int = 30,
+    temperature: float | None = 0.0,
     namespace: str = "provider-chat", semantic_allowed: bool = False,
     freshness_key: str = "static", bypass_cache: bool = False,
     requires_live_data: bool = False, non_deterministic: bool = False,
@@ -491,7 +495,7 @@ async def run_cached_provider_completion(
         result = chat_completion(
             provider_id, model_id, messages, paid_approval_id=paid_approval_id,
             max_tokens=max_tokens, timeout_seconds=timeout_seconds,
-            data_classification="public",
+            data_classification="public", temperature=temperature,
         )
         usage = result.get("usage") or {}
         input_tokens = usage.get("prompt_tokens")
@@ -501,16 +505,20 @@ async def run_cached_provider_completion(
             "response": result.get("response_text"),
             "input_tokens": input_tokens,
             "output_tokens": output_tokens,
+            "cache_store_allowed": result.get("model") == model_id,
         }
 
+    deterministic = temperature == 0.0 and not non_deterministic
+    cache_namespace = f"{namespace}:{provider_id}:{model_id}:max={max_tokens}:temperature={temperature}"
     return await run_cached_inference(
         request, cache=cache, scope=scope, prompt=canonical_prompt,
         inference=invoke_provider, pricing=pricing, ledger=ledger,
-        namespace=namespace, data_classification="public",
+        namespace=cache_namespace, data_classification="public",
         semantic_allowed=semantic_allowed, freshness_key=freshness_key,
-        bypass_cache=bypass_cache, requires_live_data=requires_live_data,
-        non_deterministic=non_deterministic, contains_secrets=contains_secrets,
-        tool_side_effects=tool_side_effects,
+        bypass_cache=bypass_cache or not deterministic,
+        requires_live_data=requires_live_data,
+        non_deterministic=non_deterministic or not deterministic,
+        contains_secrets=contains_secrets, tool_side_effects=tool_side_effects,
     )
 
 
