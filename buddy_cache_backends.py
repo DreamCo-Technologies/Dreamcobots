@@ -11,8 +11,6 @@ from buddy_semantic_cache import CacheResult, IntelligentTokenCache
 
 
 class RedisPgVectorCacheAdapter:
-    VOLATILE = IntelligentTokenCache.VOLATILE
-
     """Shared multi-worker backend; clients/pool are injected and lifecycle-managed elsewhere.
 
     Redis handles exact cache hits. PostgreSQL/pgvector handles semantic candidates.
