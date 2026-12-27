@@ -1,0 +1,282 @@
+"""Fail-closed FastAPI integration and per-principal cache savings telemetry."""
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import inspect
+import json
+import math
+import os
+import sqlite3
+from dataclasses import dataclass
+from decimal import Decimal, ROUND_HALF_UP
+from pathlib import Path
+from typing import Any, Awaitable, Callable
+
+from fastapi import APIRouter, HTTPException, Request
+
+from buddy_semantic_cache import CacheResult, CacheScope
+
+
+@dataclass(frozen=True)
+class VerifiedCacheIdentity:
+    tenant_id: str
+    principal_id: str
+    role: str
+    division_id: str
+
+    def __post_init__(self):
+        if any(not isinstance(value, str) or not value.strip()
+               for value in (self.tenant_id, self.principal_id, self.role, self.division_id)):
+            raise ValueError("verified tenant, principal, role, and division are required")
+
+
+@dataclass(frozen=True)
+class CachePricing:
+    model_id: str
+    input_usd_per_million_tokens: Decimal
+    output_usd_per_million_tokens: Decimal
+    pricing_version: str
+
+    def __post_init__(self):
+        if not self.model_id.strip() or not self.pricing_version.strip():
+            raise ValueError("model and pricing version are required")
+        for value in (self.input_usd_per_million_tokens, self.output_usd_per_million_tokens):
+            if not isinstance(value, Decimal) or not value.is_finite() or value < 0:
+                raise ValueError("token prices must be finite, non-negative Decimal values")
+
+
+def resolve_verified_identity(request: Request) -> VerifiedCacheIdentity | None:
+    """Read identity only from trusted request.state set by host authentication middleware.
+
+    No tenant/user/role/division HTTP headers, query parameters, or body fields are trusted.
+    """
+    principal = getattr(request.state, "authenticated_principal", None)
+    if principal is None:
+        return None
+    try:
+        return VerifiedCacheIdentity(
+            tenant_id=principal.tenant_id,
+            principal_id=getattr(principal, "user_id", getattr(principal, "principal_id", None)),
+            role=request.state.authorized_role,
+            division_id=request.state.authorized_division_id,
+        )
+    except (AttributeError, TypeError, ValueError):
+        return None
+
+
+class BuddyCacheIdentityMiddleware:
+    """Capture verified identity after upstream auth; never infer it from request headers."""
+
+    def __init__(self, app, identity_resolver: Callable[[Request], VerifiedCacheIdentity | None] = resolve_verified_identity):
+        self.app = app
+        self.identity_resolver = identity_resolver
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        from starlette.requests import Request as StarletteRequest
+        request = StarletteRequest(scope, receive=receive)
+        identity = self.identity_resolver(request)
+        if identity is not None:
+            scope.setdefault("state", {})["buddy_cache_identity"] = identity
+        await self.app(scope, receive, send)
+
+
+class CacheSavingsLedger:
+    """Atomic local SQLite ledger, or shared Redis hashes for multi-worker deployments."""
+
+    def __init__(self, db_path: str | Path = "artifacts/telemetry/buddy_cache_savings.sqlite3",
+                 redis_client=None, key_prefix: str = "buddy:cache:savings:v1"):
+        self.db_path = str(db_path)
+        self.redis = redis_client
+        self.key_prefix = key_prefix.rstrip(":")
+        if not self.redis:
+            path = Path(self.db_path)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with sqlite3.connect(self.db_path, timeout=15) as db:
+                db.execute("PRAGMA journal_mode=WAL")
+                db.execute("""CREATE TABLE IF NOT EXISTS cache_savings (
+                    tenant_id TEXT NOT NULL, principal_id TEXT NOT NULL, division_id TEXT NOT NULL,
+                    hits INTEGER NOT NULL DEFAULT 0,
+                    input_tokens_saved INTEGER NOT NULL DEFAULT 0,
+                    output_tokens_saved INTEGER NOT NULL DEFAULT 0,
+                    savings_micros INTEGER NOT NULL DEFAULT 0,
+                    pricing_versions TEXT NOT NULL DEFAULT '{}',
+                    PRIMARY KEY(tenant_id, principal_id, division_id)
+                )""")
+            try:
+                os.chmod(path, 0o600)
+            except OSError:
+                pass
+
+    def _key(self, identity: VerifiedCacheIdentity) -> str:
+        encoded = json.dumps(
+            [identity.tenant_id, identity.principal_id, identity.division_id],
+            ensure_ascii=False, separators=(",", ":"),
+        ).encode("utf-8")
+        return f"{self.key_prefix}:{hashlib.sha256(encoded).hexdigest()}"
+
+    @staticmethod
+    def _micros(tokens: int, rate: Decimal) -> int:
+        # USD per 1M tokens converted to micro-USD: tokens * rate.
+        return int((Decimal(tokens) * rate).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+
+    def record(self, identity: VerifiedCacheIdentity, result: CacheResult, pricing: CachePricing) -> dict:
+        if not result.hit:
+            return {"recorded": False, "reason": "cache_miss"}
+        input_tokens = result.input_tokens_saved
+        output_tokens = result.output_tokens_saved
+        if type(input_tokens) is not int or type(output_tokens) is not int or min(input_tokens, output_tokens) < 0:
+            raise ValueError("cache result must contain measured non-negative token counts")
+        input_micros = self._micros(input_tokens, pricing.input_usd_per_million_tokens)
+        output_micros = self._micros(output_tokens, pricing.output_usd_per_million_tokens)
+        total = input_micros + output_micros
+        if self.redis is not None:
+            key = self._key(identity)
+            pipe = self.redis.pipeline(transaction=True)
+            pipe.hincrby(key, "hits", 1)
+            pipe.hincrby(key, "input_tokens_saved", input_tokens)
+            pipe.hincrby(key, "output_tokens_saved", output_tokens)
+            pipe.hincrby(key, "savings_micros", total)
+            pipe.hset(key, f"pricing:{pricing.model_id}", pricing.pricing_version)
+            pipe.execute()
+        else:
+            with sqlite3.connect(self.db_path, timeout=15) as db:
+                db.execute("""INSERT INTO cache_savings
+                    (tenant_id,principal_id,division_id,hits,input_tokens_saved,
+                     output_tokens_saved,savings_micros,pricing_versions)
+                    VALUES(?,?,?,1,?,?,?,?)
+                    ON CONFLICT(tenant_id,principal_id,division_id) DO UPDATE SET
+                      hits=hits+1,
+                      input_tokens_saved=input_tokens_saved+excluded.input_tokens_saved,
+                      output_tokens_saved=output_tokens_saved+excluded.output_tokens_saved,
+                      savings_micros=savings_micros+excluded.savings_micros,
+                      pricing_versions=json_patch(pricing_versions,excluded.pricing_versions)""",
+                    (identity.tenant_id, identity.principal_id, identity.division_id,
+                     input_tokens, output_tokens, total,
+                     json.dumps({pricing.model_id: pricing.pricing_version})))
+        return {
+            "recorded": True, "hits_added": 1, "input_tokens_saved": input_tokens,
+            "output_tokens_saved": output_tokens, "savings_usd": total / 1_000_000,
+            "pricing_version": pricing.pricing_version,
+        }
+
+    def stats(self, identity: VerifiedCacheIdentity) -> dict:
+        if self.redis is not None:
+            raw = self.redis.hgetall(self._key(identity))
+            values = {key.decode() if isinstance(key, bytes) else key: value
+                      for key, value in raw.items()}
+            get_int = lambda name: int(values.get(name, 0))
+            pricing = {key.split(":", 1)[1]: (value.decode() if isinstance(value, bytes) else str(value))
+                       for key, value in values.items() if key.startswith("pricing:")}
+            row = {
+                "hits": get_int("hits"),
+                "input_tokens_saved": get_int("input_tokens_saved"),
+                "output_tokens_saved": get_int("output_tokens_saved"),
+                "savings_micros": get_int("savings_micros"),
+                "pricing_versions": pricing,
+            }
+        else:
+            with sqlite3.connect(self.db_path, timeout=15) as db:
+                db.row_factory = sqlite3.Row
+                found = db.execute("""SELECT hits,input_tokens_saved,output_tokens_saved,
+                    savings_micros,pricing_versions FROM cache_savings
+                    WHERE tenant_id=? AND principal_id=? AND division_id=?""",
+                    (identity.tenant_id, identity.principal_id, identity.division_id)).fetchone()
+            row = dict(found) if found else {
+                "hits": 0, "input_tokens_saved": 0, "output_tokens_saved": 0,
+                "savings_micros": 0, "pricing_versions": "{}",
+            }
+            row["pricing_versions"] = json.loads(row["pricing_versions"])
+        return {
+            "tenant_id": identity.tenant_id,
+            "principal_id": identity.principal_id,
+            "division_id": identity.division_id,
+            "hits": int(row["hits"]),
+            "input_tokens_saved": int(row["input_tokens_saved"]),
+            "output_tokens_saved": int(row["output_tokens_saved"]),
+            "total_tokens_saved": int(row["input_tokens_saved"]) + int(row["output_tokens_saved"]),
+            "savings_usd": int(row["savings_micros"]) / 1_000_000,
+            "pricing_versions": row["pricing_versions"],
+            "savings_are_measured_from_cache_hits": True,
+        }
+
+
+async def _invoke(callable_obj, *args, **kwargs):
+    if inspect.iscoroutinefunction(callable_obj):
+        return await callable_obj(*args, **kwargs)
+    result = await asyncio.to_thread(callable_obj, *args, **kwargs)
+    if inspect.isawaitable(result):
+        return await result
+    return result
+
+
+async def run_cached_inference(
+    request: Request, *, cache, scope: CacheScope, prompt: str,
+    inference: Callable[[], Any | Awaitable[Any]],
+    pricing: CachePricing, ledger: CacheSavingsLedger,
+    input_token_count: int | None = None, namespace: str = "default",
+    data_classification: str = "public", semantic_allowed: bool = False,
+    freshness_key: str = "static", bypass_cache: bool = False,
+    requires_live_data: bool = False, non_deterministic: bool = False,
+    contains_secrets: bool = False, tool_side_effects: bool = False,
+) -> str:
+    """Wrap one inference call. Inference must return measured token usage and success."""
+    identity = getattr(request.state, "buddy_cache_identity", None)
+    if not isinstance(identity, VerifiedCacheIdentity):
+        raise HTTPException(status_code=503, detail="Cache reuse is disabled: verified request identity is unavailable")
+    if (scope.tenant_id, scope.principal_id, scope.role, scope.division_id) != (
+        identity.tenant_id, identity.principal_id, identity.role, identity.division_id
+    ):
+        raise HTTPException(status_code=403, detail="Cache scope does not match the verified request principal")
+    if pricing.model_id != scope.model_id:
+        raise HTTPException(status_code=503, detail="Cache pricing does not match the scoped model")
+    lookup = await _invoke(
+        cache.lookup, scope, prompt, namespace=namespace, data_classification=data_classification,
+        semantic_allowed=semantic_allowed, freshness_key=freshness_key,
+        query_input_tokens=input_token_count, bypass_cache=bypass_cache,
+        requires_live_data=requires_live_data, non_deterministic=non_deterministic,
+        contains_secrets=contains_secrets, tool_side_effects=tool_side_effects,
+    )
+    if lookup.hit:
+        ledger.record(identity, lookup, pricing)
+        request.state.buddy_cache_result = lookup
+        request.state.buddy_cache_layer = lookup.layer
+        return lookup.response
+    generated = inference()
+    if inspect.isawaitable(generated):
+        generated = await generated
+    if not isinstance(generated, dict) or generated.get("success") is not True:
+        raise HTTPException(status_code=502, detail="Inference did not return a verified successful result")
+    response = generated.get("response")
+    input_tokens = generated.get("input_tokens")
+    output_tokens = generated.get("output_tokens")
+    if (not isinstance(response, str) or type(input_tokens) is not int or type(output_tokens) is not int
+            or input_tokens < 0 or output_tokens < 0):
+        raise HTTPException(status_code=502, detail="Inference did not return measured token usage")
+    await _invoke(
+        cache.store, scope, prompt, response, input_tokens, output_tokens,
+        namespace=namespace, data_classification=data_classification,
+        semantic_allowed=semantic_allowed, freshness_key=freshness_key,
+        bypass_cache=bypass_cache, requires_live_data=requires_live_data,
+        non_deterministic=non_deterministic, contains_secrets=contains_secrets,
+        tool_side_effects=tool_side_effects,
+    )
+    request.state.buddy_cache_layer = "MISS"
+    return response
+
+
+def create_cache_savings_router(ledger: CacheSavingsLedger, *,
+                                identity_resolver: Callable[[Request], VerifiedCacheIdentity | None] = resolve_verified_identity) -> APIRouter:
+    router = APIRouter(prefix="/api/cache", tags=["cache"])
+
+    @router.get("/savings")
+    async def get_cache_savings(request: Request):
+        identity = identity_resolver(request)
+        if identity is None:
+            raise HTTPException(status_code=503, detail="Cache savings are unavailable without verified tenant/user/role/division identity")
+        return ledger.stats(identity)
+
+    return router
