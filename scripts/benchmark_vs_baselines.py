@@ -69,7 +69,12 @@ def expected_parameter_count_for_candidate(manifest: dict[str, Any], division_id
     if family == "domain_model":
         family = "domain"
     if family not in PARAMETER_TARGETS_BY_FAMILY:
-        if division_id.startswith("masterbot-"):
+        model_id = manifest.get("model_id", "")
+        if isinstance(model_id, str) and model_id.startswith("dreamco/masterbot/"):
+            family = "masterbot"
+        elif isinstance(model_id, str) and model_id.startswith("dreamco/domain/"):
+            family = "domain"
+        elif division_id.startswith("masterbot-"):
             family = "masterbot"
         elif division_id.startswith("domain-"):
             family = "domain"
