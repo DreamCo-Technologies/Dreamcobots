@@ -39,6 +39,7 @@ from buddy_os.server.duplex_gateway import duplex_router
 from buddy_os.server.civic_navigator_api import router as civic_navigator_router
 from buddy_os.server.governed_receipts_api import governed_receipts_router
 from buddy_cache_embeddings import LocalONNXEmbedder, LocalSentenceTransformerEmbedder
+from buddy_cache_backends import RedisPgVectorCacheAdapter
 from buddy_cache_fastapi import (
     BuddyCacheIdentityMiddleware,
     CacheSavingsLedger,
@@ -92,10 +93,51 @@ cache_savings_ledger = CacheSavingsLedger(
     redis_client=savings_redis,
 )
 app.state.buddy_token_cache = token_cache
+app.state.buddy_cache_backend = "sqlite"
 app.state.buddy_cache_embedder = _cache_embedder
 app.state.buddy_cache_savings_ledger = cache_savings_ledger
 app.add_middleware(BuddyCacheIdentityMiddleware)
 app.include_router(create_cache_savings_router(cache_savings_ledger))
+
+@app.on_event("startup")
+async def configure_distributed_cache_backend():
+    """Opt into Redis/pgvector only when every required setting is explicit."""
+    redis_url = os.getenv("BUDDY_CACHE_REDIS_URL")
+    postgres_dsn = os.getenv("BUDDY_CACHE_POSTGRES_DSN")
+    if not redis_url and not postgres_dsn:
+        return
+    if not redis_url or not postgres_dsn:
+        raise RuntimeError("Redis and PostgreSQL DSNs must be configured together for distributed cache")
+    if _cache_embedder is None:
+        raise RuntimeError("Distributed semantic cache requires a preinstalled local embedding model")
+    try:
+        dimensions = int(os.environ["BUDDY_CACHE_EMBEDDING_DIMENSIONS"])
+        pool_max = int(os.getenv("BUDDY_CACHE_POSTGRES_POOL_MAX", "10"))
+        import asyncpg
+        from redis.asyncio import Redis
+    except (ImportError, KeyError, ValueError) as exc:
+        raise RuntimeError("Install optional cache dependencies and configure embedding dimensions") from exc
+    redis_async = Redis.from_url(redis_url, decode_responses=False, socket_connect_timeout=2, socket_timeout=2)
+    postgres_pool = await asyncpg.create_pool(postgres_dsn, min_size=1, max_size=pool_max)
+    distributed = RedisPgVectorCacheAdapter(
+        redis_async, postgres_pool, embed_fn=_cache_embedder,
+        vector_dimensions=dimensions,
+    )
+    # Schema creation is intentionally not automatic. Apply the reviewed migration first.
+    app.state.buddy_token_cache = distributed
+    app.state.buddy_cache_backend = "redis-pgvector"
+    app.state.buddy_cache_redis_async = redis_async
+    app.state.buddy_cache_postgres_pool = postgres_pool
+
+
+@app.on_event("shutdown")
+async def close_distributed_cache_backend():
+    backend = getattr(app.state, "buddy_token_cache", None)
+    if isinstance(backend, RedisPgVectorCacheAdapter):
+        await backend.close()
+    if savings_redis is not None:
+        savings_redis.close()
+
 app.mount("/model-hub", WSGIMiddleware(create_model_hub_wsgi_app()))
 
 BUILDS_ROOT = Path(os.getenv("DREAMCO_VIBE_BUILDS_ROOT", "workspace/builds"))
