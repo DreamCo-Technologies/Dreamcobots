@@ -56,31 +56,22 @@ def verify_one(model: dict[str, Any], scope: str) -> dict[str, Any]:
     expected_vocab, expected_merges = (32000, 31732) if scope == "masterbot" else (512, 244)
     tokenizer_data = json.loads(tokenizer.read_text(encoding="utf-8"))
     schema = tokenizer_data.get("schema")
-    if schema == "dreamco.local_byte_tokenizer.v2":
-        valid_tokenizer = (
-            scope == "domain"
-            and tokenizer_data.get("vocab_size") == expected_vocab
-            and tokenizer_data.get("byte_offset") == 12
-            and len(tokenizer_data.get("special_tokens", {})) == 12
-            and len(tokenizer_data.get("reserved_tokens", {})) == expected_merges
-        )
-    elif schema == "dreamco.local_byte_tokenizer.v3":
-        learned = tokenizer_data.get("learned_tokens", {})
-        learned_ids = set(learned.values()) if isinstance(learned, dict) else set()
-        valid_tokenizer = (
-            tokenizer_data.get("vocab_size") == expected_vocab
-            and tokenizer_data.get("byte_offset") == 12
-            and len(tokenizer_data.get("special_tokens", {})) == 12
-            and len(tokenizer_data.get("merges", [])) == expected_merges
-            and len(learned) == expected_merges
-            and learned_ids == set(range(268, expected_vocab))
-            and tokenizer_data.get("tokenizer_learned_from_corpus") is True
-            and tokenizer_data.get("byte_fallback") is True
-        )
-    else:
-        valid_tokenizer = False
+    if schema != "dreamco.local_byte_tokenizer.v3":
+        raise ValueError("canonical model tokenizers must use the train-split corpus-learned native BPE schema")
+    learned = tokenizer_data.get("learned_tokens", {})
+    learned_ids = set(learned.values()) if isinstance(learned, dict) else set()
+    valid_tokenizer = (
+        tokenizer_data.get("vocab_size") == expected_vocab
+        and tokenizer_data.get("byte_offset") == 12
+        and len(tokenizer_data.get("special_tokens", {})) == 12
+        and len(tokenizer_data.get("merges", [])) == expected_merges
+        and len(learned) == expected_merges
+        and learned_ids == set(range(268, expected_vocab))
+        and tokenizer_data.get("tokenizer_learned_from_corpus") is True
+        and tokenizer_data.get("byte_fallback") is True
+    )
     if not valid_tokenizer:
-        raise ValueError(f"tokenizer does not satisfy the {expected_vocab}-token byte-fallback/BPE contract")
+        raise ValueError(f"tokenizer does not satisfy the {expected_vocab}-token train-split BPE contract")
     if schema == "dreamco.local_byte_tokenizer.v3":
         import sys
         native_path = str(ROOT / "stages" / "05_model_foundry")
