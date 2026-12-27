@@ -283,7 +283,7 @@ All six branches are based on the same current main SHA and have no base-behind 
 
 - #20780: eaf12ef32a64a957432214c21c753b35c8a20ef9 — test fixture now accepts both declared personas and supplies sender/subject headers to bounded-thread messages.
 - #20774: daebbab1161557747dd10819e915728a501f2fec — valid idempotency-key fixture; production minimum remains unchanged.
-- #20774: 0109be012b2921ceffb801f87e3ea30ab0fde7f6 and b29c132c8cec40e33abc9879458c943b8d32d656 — bounded read-only GitHub API rate-limit retry and regression test.
+- #20774: 0109be012b2921ceffb801f87e3ea30ab0fde7f6, b29c132c8cec40e33abc9879458c943b8d32d656, and 0f2d5fbc965e22dc8a478ac7407b9953b8628453 — bounded read-only GitHub API rate-limit retry, retry regression, fail-closed long-wait regression, and sorted imports. Latest exact branch head is 0f2d5fbc965e22dc8a478ac7407b9953b8628453; no passing run is established.
 - #20774: debbf528100f4ecb4a24f1efb7b8437c77c5ab8c — shared Gmail fixture correction.
 
 No PR was merged. No deployment, production dispatch, credential mutation, database migration, or model training was performed. Exact-head checks remain pending; historical failures are preserved.
