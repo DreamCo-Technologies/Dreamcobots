@@ -96,6 +96,7 @@ app.state.buddy_token_cache = token_cache
 app.state.buddy_cache_backend = "sqlite"
 app.state.buddy_cache_embedder = _cache_embedder
 app.state.buddy_cache_savings_ledger = cache_savings_ledger
+app.state.buddy_run_cached_inference = run_cached_inference
 app.add_middleware(BuddyCacheIdentityMiddleware)
 app.include_router(create_cache_savings_router(cache_savings_ledger))
 
