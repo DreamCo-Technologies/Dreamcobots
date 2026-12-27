@@ -117,6 +117,10 @@ class CacheSavingsLedger:
         if self.redis is None:
             path = Path(self.db_path)
             path.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                os.chmod(path, 0o600)
+            except OSError:
+                pass
             with sqlite3.connect(self.db_path, timeout=15) as db:
                 db.execute("PRAGMA journal_mode=WAL")
                 db.execute("""CREATE TABLE IF NOT EXISTS cache_savings (
