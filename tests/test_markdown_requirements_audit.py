@@ -38,13 +38,13 @@ class MarkdownRequirementsAuditTests(unittest.TestCase):
 
         self.assertEqual(result["items"], [])
         self.assertEqual(result["counts"]["markdown_files"], 0)
-        self.assertEqual(len(result["retired_items"]), 1)
-        retired = result["retired_items"][0]
-        self.assertEqual(retired["path"], prior["path"])
-        self.assertEqual(retired["source_status"], "removed")
-        self.assertEqual(retired["removed_at_source_commit"], "removed-source-commit")
-        self.assertEqual(retired["evidence"], evidence)
-        self.assertEqual(retired["checklist"], prior["checklist"])
+        self.assertEqual(len(result["archived_items"]), 1)
+        archived = result["archived_items"][0]
+        self.assertEqual(archived["path"], prior["path"])
+        self.assertIn("no longer tracked", archived["archive_reason"])
+        self.assertEqual(archived["archived_at_commit"], "removed-source-commit")
+        self.assertEqual(archived["evidence"], evidence)
+        self.assertEqual(archived["checklist"], prior["checklist"])
 
     def test_manifest_covers_all_tracked_markdown_and_pages_copy(self):
         result = subprocess.run(
