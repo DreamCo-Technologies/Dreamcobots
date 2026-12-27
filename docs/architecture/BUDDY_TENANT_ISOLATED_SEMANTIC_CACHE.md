@@ -22,7 +22,7 @@
 - SQLite remains the default local backend.
 - `RedisPgVectorCacheAdapter` is an async shared backend: Redis serves exact hits and shared usage counters; PostgreSQL/pgvector serves semantic candidates. The adapter applies tenant/principal/division row-level security and query scoping. Non-public entries require authenticated encryption for Redis exact payloads; semantic vectors are public-only.
 - To opt into distributed mode, configure `BUDDY_CACHE_REDIS_URL`, `BUDDY_CACHE_POSTGRES_DSN`, `BUDDY_CACHE_EMBEDDING_MODEL_DIR`, and `BUDDY_CACHE_EMBEDDING_DIMENSIONS`. Apply `migrations/20261226_buddy_semantic_cache_pgvector.sql` through the approved database migration process before enabling traffic. App startup does not run schema migrations.
-- Redis and PostgreSQL are optional. If distributed settings are absent, Buddy uses local SQLite. If only one distributed DSN is supplied, startup fails rather than silently pretending multi-worker mode is active.
+- Redis and PostgreSQL are optional. A Redis URL alone can share savings telemetry while the cache remains SQLite. Setting the PostgreSQL DSN activates distributed mode and requires Redis, a local embedder, and an explicit vector dimension; partial distributed configuration fails startup.
 
 ## Privacy and freshness
 Non-public entries are not persisted unless authenticated encryption callbacks are supplied. Sensitive content, declared secrets, side effects, non-deterministic requests and live-data requests bypass cache. The caller must update context fingerprint and freshness key when permissions or source snapshots change. Keyword volatility detection is only an additional bypass, not a freshness guarantee.
