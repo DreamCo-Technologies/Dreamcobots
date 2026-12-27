@@ -148,7 +148,7 @@ class CacheSavingsLedger:
             pipe.hincrby(key, "input_tokens_saved", input_tokens)
             pipe.hincrby(key, "output_tokens_saved", output_tokens)
             pipe.hincrby(key, "savings_nanos", total)
-            pipe.hset(key, f"pricing:{pricing.model_id}@{pricing.model_revision}", pricing.pricing_version)
+            pipe.hset(key, f"pricing:{pricing.pricing_key}@{pricing.model_revision}", pricing.pricing_version)
             result = pipe.execute()
             if inspect.isawaitable(result):
                 await result
