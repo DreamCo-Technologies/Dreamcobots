@@ -121,7 +121,7 @@ class IntelligentTokenCache:
 
     def lookup(self,scope,prompt,*,namespace="default",bypass_cache=False,requires_live_data=False,
                non_deterministic=False,contains_secrets=False,tool_side_effects=False,
-               semantic_allowed=False,data_classification="private",freshness_key="static"):
+               semantic_allowed=False,data_classification="private",freshness_key="static",query_input_tokens=None):
         if data_classification not in {"public","internal","private","sensitive"}: raise ValueError("invalid classification")
         if data_classification=="sensitive": return CacheResult(False,"BYPASS_SENSITIVE",None,0)
         if not self._cacheable(prompt,bypass_cache,requires_live_data,non_deterministic,contains_secrets,tool_side_effects):
@@ -143,6 +143,8 @@ class IntelligentTokenCache:
                 return CacheResult(False,layer,None,0)
             if scope.embedding_model_id == "none" or scope.embedding_model_revision == "none":
                 return CacheResult(False,"BYPASS_EMBEDDING_VERSION_UNKNOWN",None,0)
+            if query_input_tokens is None or query_input_tokens < 0:
+                return CacheResult(False,"BYPASS_SEMANTIC_TOKEN_COUNT_UNKNOWN",None,0)
             query=self._vector(self.embed_fn,normalized)
             rows=db.execute("""SELECT id,response_payload,embedding_payload,input_tokens,output_tokens
               FROM llm_cache WHERE scope_hash=? AND freshness_key=? AND expires_at>?
@@ -158,16 +160,17 @@ class IntelligentTokenCache:
                 if best is None or score>best[0]: best=(score,item)
             if best and best[0]>=self.threshold:
                 score,item=best; answer=self._unprotect(item["response_payload"]).decode()
-                self._record_hit(db,scope,item)
-                return CacheResult(True,"L2_SEMANTIC",answer,item["input_tokens"]+item["output_tokens"],round(score,4))
+                self._record_hit(db,scope,item,query_input_tokens)
+                return CacheResult(True,"L2_SEMANTIC",answer,query_input_tokens+item["output_tokens"],round(score,4))
         return CacheResult(False,"MISS",None,0)
 
-    def _record_hit(self,db,scope,row):
+    def _record_hit(self,db,scope,row,input_tokens_override=None):
         db.execute("UPDATE llm_cache SET hit_count=hit_count+1 WHERE id=?",(row["id"],))
         db.execute("""INSERT INTO cache_usage VALUES(?,?,?,?,?,1) ON CONFLICT(tenant_id,principal_id,division_id)
           DO UPDATE SET input_saved=input_saved+excluded.input_saved,
           output_saved=output_saved+excluded.output_saved,hits=hits+1""",
-          (scope.tenant_id,scope.principal_id,scope.division_id,row["input_tokens"],row["output_tokens"]))
+          (scope.tenant_id,scope.principal_id,scope.division_id,
+           row["input_tokens"] if input_tokens_override is None else input_tokens_override,row["output_tokens"]))
 
     def store(self,scope,prompt,response,input_tokens,output_tokens,*,namespace="default",
               ttl_seconds=None,freshness_key="static",semantic_allowed=False,
