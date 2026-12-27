@@ -11,6 +11,8 @@ from buddy_semantic_cache import CacheResult, IntelligentTokenCache
 
 
 class RedisPgVectorCacheAdapter:
+    VOLATILE = IntelligentTokenCache.VOLATILE
+
     """Shared multi-worker backend; clients/pool are injected and lifecycle-managed elsewhere.
 
     Redis handles exact cache hits. PostgreSQL/pgvector handles semantic candidates.
@@ -25,7 +27,10 @@ class RedisPgVectorCacheAdapter:
                  protect_fn=None, unprotect_fn=None, clock=time.time):
         if type(vector_dimensions) is not int or vector_dimensions < 1:
             raise ValueError("vector_dimensions must be a positive integer")
-        if not 0 <= similarity_threshold <= 1 or default_ttl_seconds <= 0:
+        if (isinstance(similarity_threshold,bool) or not isinstance(similarity_threshold,(int,float))
+                or not math.isfinite(similarity_threshold) or not 0 <= similarity_threshold <= 1
+                or isinstance(default_ttl_seconds,bool) or not isinstance(default_ttl_seconds,int)
+                or default_ttl_seconds <= 0):
             raise ValueError("invalid similarity threshold or TTL")
         if (protect_fn is None) != (unprotect_fn is None):
             raise ValueError("encryption callbacks must be paired")
@@ -188,8 +193,9 @@ class RedisPgVectorCacheAdapter:
         ):
             return False
         ttl = self.ttl if ttl_seconds is None else ttl_seconds
-        if type(ttl) not in (int, float) or ttl <= 0:
-            raise ValueError("ttl_seconds must be positive")
+        if (isinstance(ttl,bool) or not isinstance(ttl,(int,float))
+                or not math.isfinite(ttl) or ttl <= 0):
+            raise ValueError("ttl_seconds must be positive and finite")
         private = data_classification != "public"
         protected = self._protect(response.encode("utf-8"), private)
         if protected is None:
