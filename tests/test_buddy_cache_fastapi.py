@@ -12,7 +12,6 @@ from buddy_cache_fastapi import (
     CacheSavingsLedger,
     VerifiedCacheIdentity,
     build_cache_scope,
-    create_cache_savings_router,
     resolve_verified_identity,
     run_cached_inference,
 )
