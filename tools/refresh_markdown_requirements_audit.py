@@ -87,7 +87,7 @@ def reconcile(manifest: dict[str, Any], actual: dict[str, dict[str, Any]],
         raise ValueError("existing audit contains duplicate or missing paths")
     archived_items = manifest.get("archived_items", [])
     if not isinstance(archived_items, list):
-        raise ValueError("archived_items must be a list")
+        raise TypeError("archived_items must be a list")
     archived_by_path: dict[str, dict[str, Any]] = {}
     for archived in archived_items:
         archived_path = archived.get("path")
