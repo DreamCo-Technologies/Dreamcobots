@@ -128,12 +128,14 @@ class BuddyCachedInference:
     def __init__(self, cache, ledger: CacheSavingsLedger,
                  prices: Mapping[str, ModelTokenPrice], *,
                  embedding_model_id: str = "none",
-                 embedding_model_revision: str = "none"):
+                 embedding_model_revision: str = "none",
+                 tokenizer_fn: Optional[Callable[[str], int]] = None):
         self.cache = cache
         self.ledger = ledger
         self.prices = dict(prices)
         self.embedding_model_id = embedding_model_id
         self.embedding_model_revision = embedding_model_revision
+        self.tokenizer_fn = tokenizer_fn
 
     async def run(self, *, actor: CacheActor, prompt: str, model_id: str,
                   model_revision: str, prompt_version: str, policy_version: str,
@@ -162,7 +164,7 @@ class BuddyCachedInference:
             requires_live_data=requires_live_data, non_deterministic=non_deterministic,
             contains_secrets=contains_secrets, tool_side_effects=tool_side_effects,
             bypass_cache=bypass_cache,
-            query_input_tokens=(self._count_tokens(prompt) if semantic_allowed else None),
+            query_input_tokens=(self._count_tokens(prompt) if semantic_allowed and self.tokenizer_fn else None),
         )
         if lookup.hit:
             input_saved = getattr(lookup, "input_tokens_saved", 0)
@@ -199,11 +201,11 @@ class BuddyCachedInference:
             "estimated_usd_saved": 0.0,
         }
 
-    @staticmethod
-    def _count_tokens(prompt: str) -> int:
-        # Exact semantic-savings accounting requires a tokenizer adapter. Without one,
-        # semantic reuse is bypassed rather than guessing token counts.
-        raise RuntimeError("inject a model tokenizer before enabling semantic lookup")
+    def _count_tokens(self, prompt: str) -> int:
+        count = self.tokenizer_fn(prompt)
+        if type(count) is not int or count < 0:
+            raise ValueError("tokenizer must return a non-negative integer")
+        return count
 
     def usage(self, actor: CacheActor) -> dict:
         return self.ledger.summary(actor)
