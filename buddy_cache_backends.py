@@ -1,0 +1,208 @@
+"""Optional async Redis exact cache + PostgreSQL/pgvector semantic adapter."""
+from __future__ import annotations
+
+import base64
+import json
+import math
+import time
+from typing import Callable, Optional
+
+from buddy_semantic_cache import CacheResult, IntelligentTokenCache
+
+
+class RedisPgVectorCacheAdapter:
+    """Shared multi-worker backend; clients/pool are injected and lifecycle-managed elsewhere.
+
+    Redis handles exact cache hits. PostgreSQL/pgvector handles semantic candidates.
+    Semantic vectors are persisted only for public-classification entries by default.
+    """
+
+    def __init__(self, redis_client, postgres_pool, *, embed_fn: Callable[[str], object],
+                 vector_dimensions: int, similarity_threshold: float = 0.94,
+                 default_ttl_seconds: int = 604800, key_prefix: str = "buddy:cache:v1",
+                 protect_fn=None, unprotect_fn=None, clock=time.time):
+        if type(vector_dimensions) is not int or vector_dimensions < 1:
+            raise ValueError("vector_dimensions must be a positive integer")
+        if not 0 <= similarity_threshold <= 1 or default_ttl_seconds <= 0:
+            raise ValueError("invalid similarity threshold or TTL")
+        if (protect_fn is None) != (unprotect_fn is None):
+            raise ValueError("encryption callbacks must be paired")
+        if not key_prefix or any(ch.isspace() for ch in key_prefix):
+            raise ValueError("key_prefix must be a non-empty token")
+        self.redis = redis_client
+        self.pg = postgres_pool
+        self.embed_fn = embed_fn
+        self.dimensions = vector_dimensions
+        self.threshold = similarity_threshold
+        self.ttl = default_ttl_seconds
+        self.prefix = key_prefix
+        self.protect_fn = protect_fn
+        self.unprotect_fn = unprotect_fn
+        self.clock = clock
+
+    async def ensure_schema(self):
+        """Explicit operator migration; never runs automatically during import."""
+        async with self.pg.acquire() as conn:
+            await conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
+            await conn.execute(f"""CREATE TABLE IF NOT EXISTS buddy_semantic_cache (
+                id BIGSERIAL PRIMARY KEY,
+                scope_hash TEXT NOT NULL,
+                exact_hash TEXT NOT NULL,
+                tenant_id TEXT NOT NULL,
+                principal_id TEXT NOT NULL,
+                division_id TEXT NOT NULL,
+                freshness_key TEXT NOT NULL,
+                response_payload BYTEA NOT NULL,
+                input_tokens INTEGER NOT NULL CHECK(input_tokens >= 0),
+                output_tokens INTEGER NOT NULL CHECK(output_tokens >= 0),
+                embedding vector({self.dimensions}) NOT NULL,
+                expires_at TIMESTAMPTZ NOT NULL,
+                UNIQUE(scope_hash, exact_hash)
+            )""")
+            await conn.execute("""CREATE INDEX IF NOT EXISTS idx_buddy_semantic_scope_fresh
+                ON buddy_semantic_cache(scope_hash, freshness_key, expires_at)""")
+            await conn.execute("""CREATE INDEX IF NOT EXISTS idx_buddy_semantic_vector
+                ON buddy_semantic_cache USING hnsw (embedding vector_cosine_ops)""")
+
+    @staticmethod
+    def _freshness_hash(value: str) -> str:
+        import hashlib
+        return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+    def _redis_key(self, scope_hash: str, exact_hash: str, freshness_key: str) -> str:
+        return f"{self.prefix}:exact:{scope_hash}:{exact_hash}:{self._freshness_hash(freshness_key)}"
+
+    @staticmethod
+    def _vector(prompt, embed_fn, dimensions):
+        values = IntelligentTokenCache._vector(embed_fn, prompt)
+        if len(values) != dimensions:
+            raise ValueError("embedding dimension does not match pgvector schema")
+        if any(not math.isfinite(value) for value in values):
+            raise ValueError("embedding contains non-finite values")
+        return values
+
+    def _protect(self, value: bytes, private: bool) -> Optional[bytes]:
+        if private and self.protect_fn is None:
+            return None
+        return self.protect_fn(value) if self.protect_fn else value
+
+    def _unprotect(self, value: bytes) -> bytes:
+        return self.unprotect_fn(value) if self.unprotect_fn else value
+
+    async def lookup(self, scope, prompt: str, *, namespace="default",
+                     bypass_cache=False, requires_live_data=False,
+                     non_deterministic=False, contains_secrets=False,
+                     tool_side_effects=False, semantic_allowed=False,
+                     data_classification="private", freshness_key="static",
+                     query_input_tokens=None) -> CacheResult:
+        if data_classification not in {"public", "internal", "private", "sensitive"}:
+            raise ValueError("invalid classification")
+        if data_classification == "sensitive":
+            return CacheResult(False, "BYPASS_SENSITIVE", None, 0)
+        normalized = IntelligentTokenCache.normalize_prompt(prompt)
+        if not IntelligentTokenCache._cacheable(
+            self, normalized, bypass_cache, requires_live_data,
+            non_deterministic, contains_secrets, tool_side_effects
+        ):
+            return CacheResult(False, "BYPASS", None, 0)
+        private = data_classification != "public"
+        if private and self.protect_fn is None:
+            return CacheResult(False, "BYPASS_UNPROTECTED_NONPUBLIC", None, 0)
+        scope_hash = IntelligentTokenCache._scope_hash(scope, namespace, data_classification)
+        exact_hash = IntelligentTokenCache._exact_hash(scope_hash, normalized)
+        cached = await self.redis.get(self._redis_key(scope_hash, exact_hash, freshness_key))
+        if cached:
+            payload = json.loads(cached.decode() if isinstance(cached, bytes) else cached)
+            response = self._unprotect(base64.b64decode(payload["response"])).decode("utf-8")
+            return CacheResult(True, "L1_REDIS_EXACT", response,
+                               payload["input_tokens"] + payload["output_tokens"],
+                               1.0, payload["input_tokens"], payload["output_tokens"])
+        if not semantic_allowed or data_classification != "public":
+            return CacheResult(False, "MISS", None, 0)
+        if scope.embedding_model_id == "none" or scope.embedding_model_revision == "none":
+            return CacheResult(False, "BYPASS_EMBEDDING_VERSION_UNKNOWN", None, 0)
+        if query_input_tokens is None:
+            return CacheResult(False, "BYPASS_SEMANTIC_TOKEN_COUNT_UNKNOWN", None, 0)
+        if type(query_input_tokens) is not int or query_input_tokens < 0:
+            raise ValueError("query_input_tokens must be a non-negative integer")
+        if IntelligentTokenCache.CODE_MATH.search(normalized):
+            return CacheResult(False, "BYPASS_SEMANTIC_HIGH_RISK", None, 0)
+        vector = self._vector(normalized, self.embed_fn, self.dimensions)
+        vector_literal = "[" + ",".join(format(value, ".8g") for value in vector) + "]"
+        async with self.pg.acquire() as conn:
+            row = await conn.fetchrow("""SELECT response_payload,input_tokens,output_tokens,
+                1 - (embedding <=> $7::vector) AS similarity
+                FROM buddy_semantic_cache
+                WHERE scope_hash=$1 AND tenant_id=$2 AND principal_id=$3
+                  AND division_id=$4 AND freshness_key=$5 AND expires_at > NOW()
+                  AND 1 - (embedding <=> $7::vector) >= $8
+                ORDER BY embedding <=> $7::vector LIMIT 1""",
+                scope_hash, scope.tenant_id, scope.principal_id, scope.division_id,
+                freshness_key, self.clock(), vector_literal, self.threshold)
+        if not row:
+            return CacheResult(False, "MISS", None, 0)
+        response = bytes(row["response_payload"]).decode("utf-8")
+        return CacheResult(True, "L2_PGVECTOR_SEMANTIC", response,
+                           query_input_tokens + row["output_tokens"],
+                           float(row["similarity"]), query_input_tokens, row["output_tokens"])
+
+    async def store(self, scope, prompt: str, response: str, input_tokens: int,
+                    output_tokens: int, *, namespace="default", ttl_seconds=None,
+                    freshness_key="static", semantic_allowed=False,
+                    data_classification="private", bypass_cache=False,
+                    requires_live_data=False, non_deterministic=False,
+                    contains_secrets=False, tool_side_effects=False) -> bool:
+        if (not isinstance(response, str) or type(input_tokens) is not int
+                or type(output_tokens) is not int or input_tokens < 0 or output_tokens < 0):
+            raise ValueError("response must be text and token counts must be non-negative integers")
+        if data_classification not in {"public", "internal", "private", "sensitive"}:
+            raise ValueError("invalid classification")
+        if data_classification == "sensitive":
+            return False
+        normalized = IntelligentTokenCache.normalize_prompt(prompt)
+        if not IntelligentTokenCache._cacheable(
+            self, normalized, bypass_cache, requires_live_data,
+            non_deterministic, contains_secrets, tool_side_effects
+        ):
+            return False
+        ttl = self.ttl if ttl_seconds is None else ttl_seconds
+        if type(ttl) not in (int, float) or ttl <= 0:
+            raise ValueError("ttl_seconds must be positive")
+        private = data_classification != "public"
+        protected = self._protect(response.encode("utf-8"), private)
+        if protected is None:
+            return False
+        scope_hash = IntelligentTokenCache._scope_hash(scope, namespace, data_classification)
+        exact_hash = IntelligentTokenCache._exact_hash(scope_hash, normalized)
+        payload = json.dumps({
+            "response": base64.b64encode(protected).decode("ascii"),
+            "input_tokens": input_tokens, "output_tokens": output_tokens,
+        }, separators=(",", ":"))
+        await self.redis.set(
+            self._redis_key(scope_hash, exact_hash, freshness_key), payload,
+            ex=max(1, int(ttl)),
+        )
+        # pgvector stores public semantic entries only. Embeddings of private content
+        # are not persisted because encryption would make vector similarity impossible.
+        if not semantic_allowed or data_classification != "public":
+            return True
+        if scope.embedding_model_id == "none" or scope.embedding_model_revision == "none":
+            return True
+        if IntelligentTokenCache.CODE_MATH.search(normalized):
+            return True
+        vector = self._vector(normalized, self.embed_fn, self.dimensions)
+        vector_literal = "[" + ",".join(format(value, ".8g") for value in vector) + "]"
+        async with self.pg.acquire() as conn:
+            await conn.execute("""INSERT INTO buddy_semantic_cache
+                (scope_hash,exact_hash,tenant_id,principal_id,division_id,freshness_key,
+                 response_payload,input_tokens,output_tokens,embedding,expires_at)
+                VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::vector,NOW()+($11 * INTERVAL '1 second'))
+                ON CONFLICT(scope_hash,exact_hash) DO UPDATE SET
+                  response_payload=EXCLUDED.response_payload,
+                  input_tokens=EXCLUDED.input_tokens,output_tokens=EXCLUDED.output_tokens,
+                  embedding=EXCLUDED.embedding,freshness_key=EXCLUDED.freshness_key,
+                  expires_at=EXCLUDED.expires_at""",
+                scope_hash, exact_hash, scope.tenant_id, scope.principal_id,
+                scope.division_id, freshness_key, response.encode("utf-8"),
+                input_tokens, output_tokens, vector_literal, float(ttl))
+        return True
