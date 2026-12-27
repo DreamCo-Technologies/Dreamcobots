@@ -107,12 +107,13 @@ class IntelligentTokenCache:
                   PRIMARY KEY(tenant_id,principal_id,division_id))""")
                 legacy_columns={row[1] for row in db.execute("PRAGMA table_info(cache_usage_legacy_v1)")}
                 required={"tenant_id","principal_id","input_saved","output_saved","hits"}
-                if required.issubset(legacy_columns):
-                    division_expr="division_id" if "division_id" in legacy_columns else "'__legacy_unscoped__'"
-                    db.execute(f"""INSERT INTO cache_usage
-                      (tenant_id,principal_id,division_id,input_saved,output_saved,hits)
-                      SELECT tenant_id,principal_id,{division_expr},input_saved,output_saved,hits
-                      FROM cache_usage_legacy_v1""")
+                if not required.issubset(legacy_columns):
+                    raise RuntimeError("unsupported legacy cache_usage schema; preserve the database and migrate it manually")
+                division_expr="division_id" if "division_id" in legacy_columns else "'__legacy_unscoped__'"
+                db.execute(f"""INSERT INTO cache_usage
+                  (tenant_id,principal_id,division_id,input_saved,output_saved,hits)
+                  SELECT tenant_id,principal_id,{division_expr},input_saved,output_saved,hits
+                  FROM cache_usage_legacy_v1""")
                 db.execute("DROP TABLE cache_usage_legacy_v1")
         # Harden both newly created and pre-existing database files.
         try: os.chmod(path,0o600)
