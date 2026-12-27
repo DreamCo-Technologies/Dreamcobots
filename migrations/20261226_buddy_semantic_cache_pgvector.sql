@@ -25,3 +25,29 @@ CREATE INDEX IF NOT EXISTS idx_buddy_semantic_owner_division
     ON buddy_semantic_cache (tenant_id, principal_id, division_id);
 CREATE INDEX IF NOT EXISTS idx_buddy_semantic_vector
     ON buddy_semantic_cache USING hnsw (embedding vector_cosine_ops);
+
+-- Application queries must set these transaction-local values from verified auth context.
+ALTER TABLE buddy_semantic_cache ENABLE ROW LEVEL SECURITY;
+ALTER TABLE buddy_semantic_cache FORCE ROW LEVEL SECURITY;
+
+DO $$ BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname = current_schema()
+          AND tablename = 'buddy_semantic_cache'
+          AND policyname = 'buddy_semantic_cache_actor_scope'
+    ) THEN
+        CREATE POLICY buddy_semantic_cache_actor_scope
+        ON buddy_semantic_cache
+        USING (
+            tenant_id = current_setting('buddy.tenant_id', true)
+            AND principal_id = current_setting('buddy.principal_id', true)
+            AND division_id = current_setting('buddy.division_id', true)
+        )
+        WITH CHECK (
+            tenant_id = current_setting('buddy.tenant_id', true)
+            AND principal_id = current_setting('buddy.principal_id', true)
+            AND division_id = current_setting('buddy.division_id', true)
+        );
+    END IF;
+END $$;
