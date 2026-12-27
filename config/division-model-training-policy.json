@@ -37,7 +37,8 @@
     "vocab_size": 512,
     "fit_split": "train",
     "shared_across_divisions": false,
-    "scope": "55_domain_models_only"
+    "scope": "55_domain_models_only",
+    "learned_merges": 244
   },
   "training": {
     "strategy": "Domain-model policy: the 55 Domain Models retain a 45,038,208-parameter full-weight target with a separately owned 512-token tokenizer, but their topology is not approved and training remains blocked pending a separate owner-approved domain-architecture decision. The 65 MasterBots are governed separately by APR-021 at 54,342,144 parameters and 32,000 tokens. Do not apply the domain-model target or tokenizer to MasterBots. No optimizer steps execute without rights-cleared data, private holdouts, compute authorization, and signed per-model tickets.",
