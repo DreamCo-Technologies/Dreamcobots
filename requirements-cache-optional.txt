@@ -1,7 +1,11 @@
 # Optional dependencies only; SQLite exact-cache mode needs no extra packages.
+# FastAPI is required only for the opt-in Python cache integration module.
+fastapi>=0.115,<1
+
 # Local CPU ONNX sentence embeddings; model weights are downloaded separately and license-reviewed.
 sentence-transformers[onnx]>=5.0,<6
 onnxruntime>=1.20,<2
+numpy>=1.26,<3
 
 # Optional shared multi-worker cache backend (Redis exact + PostgreSQL/pgvector semantic).
 redis>=5.0,<7
