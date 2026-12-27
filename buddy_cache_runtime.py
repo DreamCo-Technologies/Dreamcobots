@@ -165,6 +165,8 @@ class BuddyCachedInference:
                   contains_secrets: bool = False,
                   tool_side_effects: bool = False,
                   bypass_cache: bool = False) -> dict:
+        if not isinstance(actor, CacheActor):
+            raise ValueError("inference requires a server-verified CacheActor")
         price_key=(model_id,model_revision)
         if price_key not in self.prices:
             raise ValueError("no server-side token price schedule is configured for this model revision")
@@ -229,6 +231,8 @@ class BuddyCachedInference:
         return count
 
     def usage(self, actor: CacheActor) -> dict:
+        if not isinstance(actor, CacheActor):
+            raise ValueError("usage requires a server-verified CacheActor")
         return self.ledger.summary(actor)
 
 
@@ -238,6 +242,8 @@ def create_cache_usage_router(service: BuddyCachedInference,
 
     Do not pass a client-provided tenant, principal, role, or division as authority.
     """
+    if not callable(authenticated_actor_dependency):
+        raise ValueError("authenticated actor dependency is required")
     router = APIRouter(prefix="/api/v1/buddy/cache", tags=["Buddy Cache"])
 
     @router.get("/usage")
