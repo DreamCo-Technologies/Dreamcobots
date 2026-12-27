@@ -80,7 +80,10 @@
     "unknown_rights": "BLOCKED"
   },
   "model_build": {
-    "target_parameters_per_division": 45038208,
+    "parameter_count_targets_by_family": {
+      "masterbot": 54342144,
+      "domain": 45038208
+    },
     "architecture_template": "decoder_only_transformer",
     "training_from_scratch_is_experimental": true,
     "shared_tokenizer_and_reusable_training_code": true,
@@ -104,7 +107,7 @@
       "weight_hash"
     ]
   },
-  "truth_boundary": "This policy schedules work; it does not itself download transcripts, run Buddy inference, train weights, or prove mastery. A lesson slot is not a completed lesson. A dataset/model listing is not permission to train. A 45M-parameter model is not GPT-5-equivalent.",
+  "truth_boundary": "This policy schedules work; it does not itself download transcripts, run Buddy inference, train weights, or prove mastery. A lesson slot is not a completed lesson. A dataset/model listing is not permission to train. Parameter count alone does not establish frontier-model equivalence.",
   "study_assets": {
     "status": "adapter_ready_authorized_guide_artifact_required",
     "guide_schema": "config/buddy-source-study-guide.schema.json",
@@ -141,7 +144,10 @@
     "canonical_model_count": 120,
     "masterbot_models": 65,
     "domain_specialist_models": 55,
-    "parameter_count_target": 45038208,
+    "parameter_count_targets_by_family": {
+      "masterbot": 54342144,
+      "domain": 45038208
+    },
     "parameter_count_tolerance": 0,
     "full_weight_training_required": true,
     "shared_trainable_weights_allowed": false,
