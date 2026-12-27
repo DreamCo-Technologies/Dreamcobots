@@ -24,8 +24,8 @@ class RedisPgVectorCacheAdapter:
                  default_ttl_seconds: int = 604800, key_prefix: str = "buddy:cache:v1",
                  protect_fn=None, unprotect_fn=None, clock=time.time,
                  close_clients: bool = False):
-        if type(vector_dimensions) is not int or vector_dimensions < 1:
-            raise ValueError("vector_dimensions must be a positive integer")
+        if type(vector_dimensions) is not int or not 1 <= vector_dimensions <= 2000:
+            raise ValueError("vector_dimensions must be an integer from 1 to 2000 for pgvector HNSW")
         if (isinstance(similarity_threshold,bool) or not isinstance(similarity_threshold,(int,float))
                 or not math.isfinite(similarity_threshold) or not 0 <= similarity_threshold <= 1
                 or isinstance(default_ttl_seconds,bool) or not isinstance(default_ttl_seconds,int)
