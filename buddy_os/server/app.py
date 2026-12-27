@@ -138,15 +138,23 @@ async def configure_distributed_cache_backend():
                 EXISTS(SELECT 1 FROM pg_extension WHERE extname='vector') AS vector_extension,
                 relation.relrowsecurity AS rls_enabled,
                 relation.relforcerowsecurity AS rls_forced,
-                EXISTS(SELECT 1 FROM pg_policies
-                    WHERE schemaname=current_schema()
-                      AND tablename='buddy_semantic_cache'
-                      AND policyname='buddy_semantic_cache_actor_scope') AS actor_policy
+                (SELECT qual FROM pg_policies WHERE schemaname=current_schema()
+                    AND tablename='buddy_semantic_cache'
+                    AND policyname='buddy_semantic_cache_actor_scope') AS actor_policy_qual,
+                (SELECT with_check FROM pg_policies WHERE schemaname=current_schema()
+                    AND tablename='buddy_semantic_cache'
+                    AND policyname='buddy_semantic_cache_actor_scope') AS actor_policy_check
                 FROM pg_class AS relation
                 WHERE relation.oid=to_regclass('buddy_semantic_cache')""")
+        required_policy_terms = (
+            "tenant_id", "principal_id", "division_id",
+            "buddy.tenant_id", "buddy.principal_id", "buddy.division_id",
+        )
         if (not schema_state or not schema_state["vector_extension"]
                 or not schema_state["rls_enabled"] or not schema_state["rls_forced"]
-                or not schema_state["actor_policy"]):
+                or not schema_state["actor_policy_qual"] or not schema_state["actor_policy_check"]
+                or any(term not in schema_state["actor_policy_qual"] for term in required_policy_terms)
+                or any(term not in schema_state["actor_policy_check"] for term in required_policy_terms)):
             raise RuntimeError(
                 "Apply migrations/20261226_buddy_semantic_cache_pgvector.sql and verify pgvector RLS before enabling distributed cache"
             )
