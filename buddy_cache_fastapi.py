@@ -39,7 +39,8 @@ class CachePricing:
     pricing_version: str
 
     def __post_init__(self):
-        if not self.model_id.strip() or not self.pricing_version.strip():
+        if (not isinstance(self.model_id, str) or not self.model_id.strip()
+                or not isinstance(self.pricing_version, str) or not self.pricing_version.strip()):
             raise ValueError("model and pricing version are required")
         for value in (self.input_usd_per_million_tokens, self.output_usd_per_million_tokens):
             if not isinstance(value, Decimal) or not value.is_finite() or value < 0:
@@ -92,7 +93,7 @@ class CacheSavingsLedger:
         self.db_path = str(db_path)
         self.redis = redis_client
         self.key_prefix = key_prefix.rstrip(":")
-        if not self.redis:
+        if self.redis is None:
             path = Path(self.db_path)
             path.parent.mkdir(parents=True, exist_ok=True)
             with sqlite3.connect(self.db_path, timeout=15) as db:
@@ -123,7 +124,7 @@ class CacheSavingsLedger:
         # USD per 1M tokens converted to micro-USD: tokens * rate.
         return int((Decimal(tokens) * rate).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
 
-    def record(self, identity: VerifiedCacheIdentity, result: CacheResult, pricing: CachePricing) -> dict:
+    async def record(self, identity: VerifiedCacheIdentity, result: CacheResult, pricing: CachePricing) -> dict:
         if not result.hit:
             return {"recorded": False, "reason": "cache_miss"}
         input_tokens = result.input_tokens_saved
@@ -141,31 +142,46 @@ class CacheSavingsLedger:
             pipe.hincrby(key, "output_tokens_saved", output_tokens)
             pipe.hincrby(key, "savings_micros", total)
             pipe.hset(key, f"pricing:{pricing.model_id}", pricing.pricing_version)
-            pipe.execute()
+            result = pipe.execute()
+            if inspect.isawaitable(result):
+                await result
         else:
-            with sqlite3.connect(self.db_path, timeout=15) as db:
-                db.execute("""INSERT INTO cache_savings
-                    (tenant_id,principal_id,division_id,hits,input_tokens_saved,
-                     output_tokens_saved,savings_micros,pricing_versions)
-                    VALUES(?,?,?,1,?,?,?,?)
-                    ON CONFLICT(tenant_id,principal_id,division_id) DO UPDATE SET
-                      hits=hits+1,
-                      input_tokens_saved=input_tokens_saved+excluded.input_tokens_saved,
-                      output_tokens_saved=output_tokens_saved+excluded.output_tokens_saved,
-                      savings_micros=savings_micros+excluded.savings_micros,
-                      pricing_versions=json_patch(pricing_versions,excluded.pricing_versions)""",
-                    (identity.tenant_id, identity.principal_id, identity.division_id,
-                     input_tokens, output_tokens, total,
-                     json.dumps({pricing.model_id: pricing.pricing_version})))
+            await asyncio.to_thread(
+                self._record_sqlite, identity, input_tokens, output_tokens,
+                total, pricing.model_id, pricing.pricing_version,
+            )
         return {
             "recorded": True, "hits_added": 1, "input_tokens_saved": input_tokens,
             "output_tokens_saved": output_tokens, "savings_usd": total / 1_000_000,
             "pricing_version": pricing.pricing_version,
         }
 
-    def stats(self, identity: VerifiedCacheIdentity) -> dict:
+    def _record_sqlite(self, identity, input_tokens, output_tokens, total, model_id, pricing_version):
+        with sqlite3.connect(self.db_path, timeout=15) as db:
+            row = db.execute(
+                "SELECT pricing_versions FROM cache_savings WHERE tenant_id=? AND principal_id=? AND division_id=?",
+                (identity.tenant_id, identity.principal_id, identity.division_id),
+            ).fetchone()
+            versions = json.loads(row[0]) if row else {}
+            versions[model_id] = pricing_version
+            db.execute("""INSERT INTO cache_savings
+                (tenant_id,principal_id,division_id,hits,input_tokens_saved,
+                 output_tokens_saved,savings_micros,pricing_versions)
+                VALUES(?,?,?,1,?,?,?,?)
+                ON CONFLICT(tenant_id,principal_id,division_id) DO UPDATE SET
+                  hits=hits+1,
+                  input_tokens_saved=input_tokens_saved+excluded.input_tokens_saved,
+                  output_tokens_saved=output_tokens_saved+excluded.output_tokens_saved,
+                  savings_micros=savings_micros+excluded.savings_micros,
+                  pricing_versions=excluded.pricing_versions""",
+                (identity.tenant_id, identity.principal_id, identity.division_id,
+                 input_tokens, output_tokens, total, json.dumps(versions)))
+
+    async def stats(self, identity: VerifiedCacheIdentity) -> dict:
         if self.redis is not None:
             raw = self.redis.hgetall(self._key(identity))
+            if inspect.isawaitable(raw):
+                raw = await raw
             values = {key.decode() if isinstance(key, bytes) else key: value
                       for key, value in raw.items()}
             get_int = lambda name: int(values.get(name, 0))
@@ -179,17 +195,7 @@ class CacheSavingsLedger:
                 "pricing_versions": pricing,
             }
         else:
-            with sqlite3.connect(self.db_path, timeout=15) as db:
-                db.row_factory = sqlite3.Row
-                found = db.execute("""SELECT hits,input_tokens_saved,output_tokens_saved,
-                    savings_micros,pricing_versions FROM cache_savings
-                    WHERE tenant_id=? AND principal_id=? AND division_id=?""",
-                    (identity.tenant_id, identity.principal_id, identity.division_id)).fetchone()
-            row = dict(found) if found else {
-                "hits": 0, "input_tokens_saved": 0, "output_tokens_saved": 0,
-                "savings_micros": 0, "pricing_versions": "{}",
-            }
-            row["pricing_versions"] = json.loads(row["pricing_versions"])
+            row = await asyncio.to_thread(self._stats_sqlite, identity)
         return {
             "tenant_id": identity.tenant_id,
             "principal_id": identity.principal_id,
@@ -241,13 +247,11 @@ async def run_cached_inference(
         contains_secrets=contains_secrets, tool_side_effects=tool_side_effects,
     )
     if lookup.hit:
-        ledger.record(identity, lookup, pricing)
+        await ledger.record(identity, lookup, pricing)
         request.state.buddy_cache_result = lookup
         request.state.buddy_cache_layer = lookup.layer
         return lookup.response
-    generated = inference()
-    if inspect.isawaitable(generated):
-        generated = await generated
+    generated = await _invoke(inference)
     if not isinstance(generated, dict) or generated.get("success") is not True:
         raise HTTPException(status_code=502, detail="Inference did not return a verified successful result")
     response = generated.get("response")
@@ -277,6 +281,6 @@ def create_cache_savings_router(ledger: CacheSavingsLedger, *,
         identity = identity_resolver(request)
         if identity is None:
             raise HTTPException(status_code=503, detail="Cache savings are unavailable without verified tenant/user/role/division identity")
-        return ledger.stats(identity)
+        return await ledger.stats(identity)
 
     return router
