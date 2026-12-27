@@ -109,3 +109,38 @@ Historical Gmail productivity run `52062940915` / job `160979980334` executed 42
 - The shared `FakeAnalyzer` incorrectly asserted only `business-persona`, while default-context tests legitimately resolve `personal-persona`; this caused four downstream test failures.
 
 The current #20780 patch now adds a valid From header to all synthetic thread messages and allows both explicit test personas. It also fixes the production NameError by using the declared `MAX_MESSAGES_PER_THREAD` constant. The Gmail workflow test itself now guards against invalid `setup-python cache: false` configuration and is included in both PR and push path filters. These are source-level candidate repairs only: the current #20780 head has no returned workflow run/status yet, so all fixes remain unverified until exact-head CI executes.
+
+
+## Root-cause batch 1 — 20 verified findings / blockers
+
+The following are distinct causes or evidence blockers observed in historical exact-run logs. Some source-level candidate fixes have since been committed to their owning review branches; none is marked verified until fresh exact-head checks complete.
+
+| # | Root cause / blocker | Evidence | Owning PR / action |
+|---:|---|---|---|
+| 1 | Gmail thread truncation referenced undefined `MAX_THREAD_MESSAGES` instead of the declared `MAX_MESSAGES_PER_THREAD`. | #20780 historical Gmail test run | #20780 fixes the reference. |
+| 2 | Shared Gmail test analyzer hard-coded `business-persona` while default tests use `personal-persona`. | 4 assertion failures in run 52062940915 | #20780 test fixture now accepts both explicit test personas. |
+| 3 | New 35-message Gmail fixture omitted a parseable `From` header, correctly triggering sender validation. | 1 ValueError in run 52062940915 | #20780 fixture now includes a sender header for each generated message. |
+| 4 | Gmail workflow used invalid `setup-python` boolean `cache: false`; no dependency cache should be configured. | #20780 workflow diff / historical contract failure | #20780 removes the invalid input and adds a workflow-definition regression test. |
+| 5 | OpenAPI parser used `ValueError` for invalid mapping/container types. | Six Ruff TRY004 findings in run 52047816212 | #20774 changes these invalid-type branches to `TypeError` and adds/retains container regression tests. |
+| 6 | OpenAPI parser used truthiness fallback (`or {}` / `or []`) that could normalize explicit falsey malformed values before validation. | Parser patch in #20774 | #20774 now uses defaults only when keys are absent, then validates types. |
+| 7 | HAR parser used `ValueError` for non-object document/log/entries containers. | Six Ruff TRY004 findings in run 52047816212 | #20774 changes wrong-container failures to `TypeError`. |
+| 8 | YAML OpenAPI parser classified non-string mapping keys as value errors instead of type errors. | Six Ruff TRY004 findings in run 52047816212 | #20774 changes this invalid-type branch to `TypeError`; duplicate-key errors remain value errors. |
+| 9 | Reverse-engineering regression fixture contained a literal newline inside a quoted string, causing an unterminated-string SyntaxError. | Run 52047816037, `tests/test_reverse_engineer.py:56` | #20774 current fixture uses an escaped newline; #20768 must share the corrected fixture if retained. |
+| 10 | Scan-catalog generator raised `ValueError` for a non-string AST step name. | Formatter/lint run 52047816209 | #20774 changes it to `TypeError`; #20768 mirrors the shared generator file. |
+| 11 | Scan-catalog generator used `datetime.now(timezone.utc)` instead of Ruff's `datetime.UTC` alias. | Formatter/lint run 52047816209 | #20774's shared generator uses `UTC`; #20768 mirrors it. |
+| 12 | Scan-catalog builder had a shebang but was not executable, triggering Ruff EXE001. | Formatter/lint run 52047816209 | Removed the unused shebang in #20774 and mirrored the change in #20768; workflows invoke it with `python3`. |
+| 13 | Dependabot policy test import block failed Ruff I001. | Formatter run 52047816209 | #20768 reorders imports; exact-head Ruff rerun pending. |
+| 14 | Fleet-runtime workflow test import block failed Ruff I001. | Formatter run 52047816209 | #20768 reorders imports; exact-head Ruff rerun pending. |
+| 15 | Read-only PR triage failed because GitHub installation API returned HTTP 403 rate-limit exhaustion. | Run 52047816266 / job log | Infrastructure/API limit, not a source-code finding. Preserve fail-closed behavior; bounded retry/backoff and rerun required. |
+| 16 | PR trust/audit workflow could not list issue comments because GitHub API rate limit was exhausted. | Run 52047816058 / job 160931492150 | Infrastructure/API limit; retry safely, do not silently skip required review gates. |
+| 17 | CodeQL reporting/telemetry failed after query execution because GitHub API rate limit was exhausted. | Run 52047816047 / job 160931492026 | No CodeQL source finding is established by this error. Keep CodeQL required and rerun when API capacity is available. |
+| 18 | Conversation RLS integration test used a role that violated the non-BYPASSRLS requirement and subsequent conversation/message inserts failed row policies. | Run 52047816076 / job 160931493862 | #20115 adds a dedicated non-superuser `buddy_app` test role and separates admin setup from runtime test URL; verify exact-head CI. Never weaken RLS. |
+| 19 | Local non-streaming and SSE provider calls lacked explicit bounded timeout assertions/behavior in the existing chat route. | Actions Page Gate run 52047816281 / job 160943076900; tests 2 failures | #20115 adds timeout/cancellation in the local chat adapter and aligns tests with the adapter-level timeout contract. |
+| 20 | Full System Certification lacked five independent evidence receipts: maximum sandbox, runtime smoke, sandbox runtime, speed/accuracy, and verification. | Certification run 52047816382 / job 160931493328 | #20132 records these as blockers; no receipt may be fabricated or replaced by a plan/configuration. |
+
+### Verification status for this batch
+
+- Candidate source fixes committed: #20780, #20774, #20768, and #20115.
+- Evidence-ledger/crosswalk update committed: this PR.
+- Historical runs are diagnostic evidence only. Several current-head checks are queued or have no returned run; no fix is certified until the exact current SHA passes.
+- Certification evidence blockers remain open until actual signed receipts exist.
