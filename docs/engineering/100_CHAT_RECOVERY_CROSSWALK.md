@@ -100,3 +100,12 @@ The active-PR search did not establish a dedicated implementation owner for univ
 - [#20780](https://github.com/DreamCo-Technologies/Dreamcobots/pull/20780) is the narrow Gmail message-limit fix. [#20774](https://github.com/DreamCo-Technologies/Dreamcobots/pull/20774) carries an identical one-line limit hunk plus distinct RFC2822 recipient validation; merge the narrow fix first only after CI, then rebase/reconcile #20774 to remove the duplicate hunk.
 - [#20138](https://github.com/DreamCo-Technologies/Dreamcobots/pull/20138) overlaps parser implementation and tests in #20774. Carry forward only unique secret-redaction AST coverage and dependency mappings.
 - [#19437](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19437) and [#19518](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19518) are stale historical 120-target implementation/test branches. Do not merge them independently over the current #20125/#20134 implementation.
+
+
+## Gmail failure-log reconciliation (PR #20780)
+
+Historical Gmail productivity run `52062940915` / job `160979980334` executed 42 tests and reported 4 failures plus 1 error:
+- The new 35-message limit test's synthetic latest message lacked a parseable `From` header, so sender validation correctly failed closed.
+- The shared `FakeAnalyzer` incorrectly asserted only `business-persona`, while default-context tests legitimately resolve `personal-persona`; this caused four downstream test failures.
+
+The current #20780 patch now adds a valid From header to all synthetic thread messages and allows both explicit test personas. It also fixes the production NameError by using the declared `MAX_MESSAGES_PER_THREAD` constant. The Gmail workflow test itself now guards against invalid `setup-python cache: false` configuration and is included in both PR and push path filters. These are source-level candidate repairs only: the current #20780 head has no returned workflow run/status yet, so all fixes remain unverified until exact-head CI executes.
