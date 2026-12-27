@@ -67,7 +67,7 @@ class IntelligentTokenCache:
         return db
 
     def _init_db(self):
-        path=Path(self.db_path); path.parent.mkdir(parents=True,exist_ok=True); existed=path.exists()
+        path=Path(self.db_path); path.parent.mkdir(parents=True,exist_ok=True)
         with self._connect() as db:
             db.execute("PRAGMA journal_mode=WAL"); db.execute("PRAGMA synchronous=FULL")
             db.execute("""CREATE TABLE IF NOT EXISTS llm_cache(
@@ -84,9 +84,9 @@ class IntelligentTokenCache:
               tenant_id TEXT NOT NULL,principal_id TEXT NOT NULL,division_id TEXT NOT NULL,input_saved INTEGER NOT NULL DEFAULT 0,
               output_saved INTEGER NOT NULL DEFAULT 0,hits INTEGER NOT NULL DEFAULT 0,
               PRIMARY KEY(tenant_id,principal_id,division_id))""")
-        if not existed:
-            try: os.chmod(path,0o600)
-            except OSError: pass
+        # Harden both newly created and pre-existing database files.
+        try: os.chmod(path,0o600)
+        except OSError: pass
 
     @staticmethod
     def normalize_prompt(prompt):
