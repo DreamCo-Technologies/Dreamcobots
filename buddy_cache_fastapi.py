@@ -127,6 +127,10 @@ class CacheSavingsLedger:
         return int((Decimal(tokens) * rate * 1000).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
 
     async def record(self, identity: VerifiedCacheIdentity, result: CacheResult, pricing: CachePricing) -> dict:
+        if not isinstance(identity,VerifiedCacheIdentity) or not isinstance(pricing,CachePricing):
+            raise ValueError("verified identity and server pricing are required")
+        if not isinstance(result,CacheResult):
+            raise ValueError("cache result is required")
         if not result.hit:
             return {"recorded": False, "reason": "cache_miss"}
         input_tokens = result.input_tokens_saved
@@ -142,7 +146,7 @@ class CacheSavingsLedger:
             pipe.hincrby(key, "hits", 1)
             pipe.hincrby(key, "input_tokens_saved", input_tokens)
             pipe.hincrby(key, "output_tokens_saved", output_tokens)
-            pipe.hincrby(key, "savings_micros", total)
+            pipe.hincrby(key, "savings_nanos", total)
             pipe.hset(key, f"pricing:{pricing.model_id}@{pricing.model_revision}", pricing.pricing_version)
             result = pipe.execute()
             if inspect.isawaitable(result):
@@ -150,7 +154,7 @@ class CacheSavingsLedger:
         else:
             await asyncio.to_thread(
                 self._record_sqlite, identity, input_tokens, output_tokens,
-                total, pricing.model_id, pricing.pricing_version,
+                total, f"{pricing.model_id}@{pricing.model_revision}", pricing.pricing_version,
             )
         return {
             "recorded": True, "hits_added": 1, "input_tokens_saved": input_tokens,
@@ -168,13 +172,13 @@ class CacheSavingsLedger:
             versions[model_id] = pricing_version
             db.execute("""INSERT INTO cache_savings
                 (tenant_id,principal_id,division_id,hits,input_tokens_saved,
-                 output_tokens_saved,savings_micros,pricing_versions)
+                 output_tokens_saved,savings_nanos,pricing_versions)
                 VALUES(?,?,?,1,?,?,?,?)
                 ON CONFLICT(tenant_id,principal_id,division_id) DO UPDATE SET
                   hits=hits+1,
                   input_tokens_saved=input_tokens_saved+excluded.input_tokens_saved,
                   output_tokens_saved=output_tokens_saved+excluded.output_tokens_saved,
-                  savings_micros=savings_micros+excluded.savings_micros,
+                  savings_nanos=savings_nanos+excluded.savings_nanos,
                   pricing_versions=excluded.pricing_versions""",
                 (identity.tenant_id, identity.principal_id, identity.division_id,
                  input_tokens, output_tokens, total, json.dumps(versions)))
@@ -183,12 +187,12 @@ class CacheSavingsLedger:
         with sqlite3.connect(self.db_path, timeout=15) as db:
             db.row_factory = sqlite3.Row
             found = db.execute("""SELECT hits,input_tokens_saved,output_tokens_saved,
-                savings_micros,pricing_versions FROM cache_savings
+                savings_nanos,pricing_versions FROM cache_savings
                 WHERE tenant_id=? AND principal_id=? AND division_id=?""",
                 (identity.tenant_id, identity.principal_id, identity.division_id)).fetchone()
         row = dict(found) if found else {
             "hits": 0, "input_tokens_saved": 0, "output_tokens_saved": 0,
-            "savings_micros": 0, "pricing_versions": "{}",
+            "savings_nanos": 0, "pricing_versions": "{}",
         }
         row["pricing_versions"] = json.loads(row["pricing_versions"])
         return row
@@ -207,7 +211,7 @@ class CacheSavingsLedger:
                 "hits": get_int("hits"),
                 "input_tokens_saved": get_int("input_tokens_saved"),
                 "output_tokens_saved": get_int("output_tokens_saved"),
-                "savings_micros": get_int("savings_micros"),
+                "savings_nanos": get_int("savings_nanos"),
                 "pricing_versions": pricing,
             }
         else:
@@ -220,7 +224,7 @@ class CacheSavingsLedger:
             "input_tokens_saved": int(row["input_tokens_saved"]),
             "output_tokens_saved": int(row["output_tokens_saved"]),
             "total_tokens_saved": int(row["input_tokens_saved"]) + int(row["output_tokens_saved"]),
-            "savings_usd": int(row["savings_micros"]) / 1_000_000,
+            "savings_usd": int(row["savings_nanos"]) / 1_000_000_000,
             "pricing_versions": row["pricing_versions"],
             "savings_are_measured_from_cache_hits": True,
         }
