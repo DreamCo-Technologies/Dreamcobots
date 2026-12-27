@@ -28,6 +28,13 @@ class CompetitiveBenchmarkFamilyContractTests(unittest.TestCase):
         self.assertEqual(family, "domain")
         self.assertEqual(target, 45_038_208)
 
+    def test_model_id_and_family_mismatch_fails_closed(self):
+        with self.assertRaisesRegex(ValueError, "different model families"):
+            MODULE.expected_parameter_count_for_candidate(
+                {"model_family": "masterbot", "model_id": "dreamco/domain/commandcore-45038208"},
+                "dreamfinance",
+            )
+
     def test_unknown_candidate_family_fails_closed(self):
         with self.assertRaisesRegex(ValueError, "recognized masterbot or domain"):
             MODULE.expected_parameter_count_for_candidate({}, "unknown-001")
