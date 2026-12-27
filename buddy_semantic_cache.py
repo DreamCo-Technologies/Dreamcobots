@@ -83,12 +83,34 @@ class IntelligentTokenCache:
               output_tokens INTEGER NOT NULL CHECK(output_tokens>=0),
               hit_count INTEGER NOT NULL DEFAULT 0,created_at REAL NOT NULL,
               expires_at REAL NOT NULL,freshness_key TEXT NOT NULL,UNIQUE(scope_hash,exact_hash))""")
+            cache_columns={row[1] for row in db.execute("PRAGMA table_info(llm_cache)")}
+            if "division_id" not in cache_columns:
+                # Legacy entries are quarantined; no current tenant/division can match this sentinel.
+                db.execute("ALTER TABLE llm_cache ADD COLUMN division_id TEXT NOT NULL DEFAULT '__legacy_unscoped__'")
+            if "freshness_key" not in cache_columns:
+                db.execute("ALTER TABLE llm_cache ADD COLUMN freshness_key TEXT NOT NULL DEFAULT 'legacy'")
             db.execute("CREATE INDEX IF NOT EXISTS idx_cache_scope ON llm_cache(scope_hash,expires_at)")
             db.execute("CREATE INDEX IF NOT EXISTS idx_cache_owner_division ON llm_cache(tenant_id,principal_id,division_id)")
             db.execute("""CREATE TABLE IF NOT EXISTS cache_usage(
               tenant_id TEXT NOT NULL,principal_id TEXT NOT NULL,division_id TEXT NOT NULL,input_saved INTEGER NOT NULL DEFAULT 0,
               output_saved INTEGER NOT NULL DEFAULT 0,hits INTEGER NOT NULL DEFAULT 0,
               PRIMARY KEY(tenant_id,principal_id,division_id))""")
+            usage_columns={row[1] for row in db.execute("PRAGMA table_info(cache_usage)")}
+            if "division_id" not in usage_columns:
+                db.execute("ALTER TABLE cache_usage RENAME TO cache_usage_legacy_v1")
+                db.execute("""CREATE TABLE cache_usage(
+                  tenant_id TEXT NOT NULL,principal_id TEXT NOT NULL,division_id TEXT NOT NULL,
+                  input_saved INTEGER NOT NULL DEFAULT 0,output_saved INTEGER NOT NULL DEFAULT 0,
+                  hits INTEGER NOT NULL DEFAULT 0,
+                  PRIMARY KEY(tenant_id,principal_id,division_id))""")
+                legacy_columns={row[1] for row in db.execute("PRAGMA table_info(cache_usage_legacy_v1)")}
+                required={"tenant_id","principal_id","input_saved","output_saved","hits"}
+                if required.issubset(legacy_columns):
+                    db.execute("""INSERT INTO cache_usage
+                      (tenant_id,principal_id,division_id,input_saved,output_saved,hits)
+                      SELECT tenant_id,principal_id,'__legacy_unscoped__',input_saved,output_saved,hits
+                      FROM cache_usage_legacy_v1""")
+                db.execute("DROP TABLE cache_usage_legacy_v1")
         # Harden both newly created and pre-existing database files.
         try: os.chmod(path,0o600)
         except OSError: pass
