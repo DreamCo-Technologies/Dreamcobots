@@ -120,6 +120,8 @@ async def configure_distributed_cache_backend():
         import asyncpg
     except (ImportError, KeyError, ValueError) as exc:
         raise RuntimeError("Install optional cache dependencies and configure embedding dimensions") from exc
+    if not 1 <= pool_max <= 100:
+        raise RuntimeError("BUDDY_CACHE_POSTGRES_POOL_MAX must be between 1 and 100")
     redis_async = savings_redis
     if redis_async is None:
         from redis.asyncio import Redis
