@@ -9,7 +9,7 @@ Generated reports, audit findings, evidence records, status summaries, and decis
 
 - [`docs/volumes/07-HISTORICAL-EVIDENCE.md`](../../volumes/07-HISTORICAL-EVIDENCE.md) — `report-or-audit`; lifecycle intent: `report`; 8319 bytes
 - [`evidence/frontier/f0/README.md`](../../../evidence/frontier/f0/README.md) — `readme`; lifecycle intent: `report`; 335 bytes
-- [`evidence/ledger/FOUR_DOMAIN_GATE.md`](../../../evidence/ledger/FOUR_DOMAIN_GATE.md) — `reference-document`; lifecycle intent: `report`; 3776 bytes
+- [`evidence/ledger/FOUR_DOMAIN_GATE.md`](../../../evidence/ledger/FOUR_DOMAIN_GATE.md) — `reference-document`; lifecycle intent: `report`; 3843 bytes
 - [`evidence/ledger/README.md`](../../../evidence/ledger/README.md) — `readme`; lifecycle intent: `report`; 4392 bytes
 - [`evidence/plan-business-productivity-programs/manufacturing-productivity/EVIDENCE.md`](../../../evidence/plan-business-productivity-programs/manufacturing-productivity/EVIDENCE.md) — `report-or-audit`; lifecycle intent: `report`; 3211 bytes
 - [`reports/ACTIONS_LIVE_HEALTH.md`](../../../reports/ACTIONS_LIVE_HEALTH.md) — `reference-document`; lifecycle intent: `report`; 3314 bytes
