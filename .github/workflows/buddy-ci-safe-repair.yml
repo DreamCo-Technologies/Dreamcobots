@@ -72,7 +72,8 @@ jobs:
             }
             git switch --track -c "$REPAIR_BRANCH" "origin/$REPAIR_BRANCH"
           else
-           fi
+            git switch -c "$REPAIR_BRANCH"
+          fi
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
