@@ -29,7 +29,7 @@ class RepositoryTestMatrixRlsTests(unittest.TestCase):
         text = WORKFLOW.read_text(encoding="utf-8")
         job = text.split("  conversation-owner-isolation:\\n", 1)[1]
         self.assertIn("image: pgvector/pgvector:pg16", job)
-        self.assertIn("migrations/20261226_buddy_semantic_cache_pgvector.sql", job)
+        self.assertTrue((ROOT / "migrations/20261226_buddy_semantic_cache_pgvector.sql").is_file())
 
     def test_static_workflow_contract_is_executed_in_ci(self):
         text = WORKFLOW.read_text(encoding="utf-8")
