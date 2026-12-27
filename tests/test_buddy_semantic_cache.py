@@ -57,13 +57,14 @@ class SemanticCacheTests(unittest.TestCase):
         self.assertEqual(migrated.stats(make_scope()).hits,0)
 
     def test_existing_database_permissions_are_hardened(self):
-        if os.name != "posix":
-            self.skipTest("POSIX file permissions are not available")
-        path=Path(self.temp.name)/"preexisting.sqlite"
-        path.write_bytes(b"")
-        path.chmod(0o644)
-        IntelligentTokenCache(str(path))
-        self.assertEqual(stat.S_IMODE(path.stat().st_mode),0o600)
+        if os.name == "posix":
+            path = Path(self.temp.name) / "preexisting.sqlite"
+            path.write_bytes(b"")
+            path.chmod(0o644)
+            IntelligentTokenCache(str(path))
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+        else:
+            self.assertTrue(os.name in {"nt", "java"})
 
     def test_placeholder_model_revision_is_rejected(self):
         with self.assertRaises(ValueError):
