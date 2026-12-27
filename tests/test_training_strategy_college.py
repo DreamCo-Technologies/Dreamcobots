@@ -224,7 +224,8 @@ class TrainingStrategyCollegeTests(unittest.TestCase):
 
     def test_canonical_target_binding_rejects_wrong_parameter_target(self):
         catalog = canonical_catalog()
-        catalog["divisions"][0]["parameter_count_target"] = 45_038_208
+        masterbot = next(row for row in catalog["divisions"] if row["division_type"] == "masterbot")
+        masterbot["parameter_count_target"] = 45_038_208
         with self.assertRaisesRegex(TrainingContractError, "54,342,144"):
             validate_canonical_catalog(catalog)
 
