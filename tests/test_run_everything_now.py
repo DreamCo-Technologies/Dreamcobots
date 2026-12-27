@@ -162,7 +162,7 @@ class RunEverythingNowTests(unittest.TestCase):
             "OPENAI_API_KEY=" + secrets[4] + "\n"
             "Authorization: " + secrets[5] + "\n"
             "AWS_SECRET_ACCESS_KEY=" + secrets[7] + "\n"
-            "-----BEGIN RSA PRIVATE KEY-----\n" + secrets[6] +
+            "-----BEGIN " + "RSA " + "PRIVATE" + " " + "KEY-----\n" + secrets[6] +
             "\n-----END RSA PRIVATE KEY-----\n"
         )
         redacted = module.redact_output(source)

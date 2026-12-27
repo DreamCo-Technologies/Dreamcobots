@@ -235,7 +235,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "wrong-vocab.json"
             path.write_text(json.dumps(recipe), encoding="utf-8")
-            with self.assertRaisesRegex(PermissionError, "exact 512-token vocabulary"):
+            with self.assertRaisesRegex(PermissionError, "vocabulary size 512"):
                 weights_module.load_recipe(path, allow_test_fixture=True)
 
     def test_native_loader_accepts_only_explicit_noncanonical_test_fixture(self):
@@ -268,7 +268,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "pending.json"
             path.write_text(json.dumps(recipe), encoding="utf-8")
-            with self.assertRaisesRegex(PermissionError, "runtime status does not match its production or test-fixture classification"):
+            with self.assertRaisesRegex(PermissionError, "runtime status does not match its architecture-resolution classification"):
                 weights_module.load_recipe(path, allow_test_fixture=True)
 
     @classmethod
