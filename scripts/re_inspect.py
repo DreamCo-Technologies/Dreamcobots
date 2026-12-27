@@ -3,6 +3,7 @@
 The tool parses and compiles source text but never imports or executes the inspected
 modules. It is intentionally limited to the selected source root.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -80,9 +81,10 @@ def main() -> int:
 
     output.mkdir(parents=True, exist_ok=True)
     manifest = []
-    with (output / "ast.txt").open("w", encoding="utf-8") as ast_out, (
-        output / "bytecode.txt"
-    ).open("w", encoding="utf-8") as bytecode_out:
+    with (
+        (output / "ast.txt").open("w", encoding="utf-8") as ast_out,
+        (output / "bytecode.txt").open("w", encoding="utf-8") as bytecode_out,
+    ):
         for path in files:
             manifest.append(inspect_file(path, root, ast_out, bytecode_out))
 
