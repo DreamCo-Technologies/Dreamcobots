@@ -297,7 +297,7 @@ function BuddySuperpowersPanel({ onInjectPrompt }: { onInjectPrompt: (p: string)
       return d.title ? `✅ PR generator live!\n\nTitle: ${d.title}\nLabels: ${(d.labels ?? []).join(", ")}` : `❌ ${d.error}`;
     },
     "Image Analysis": async () => {
-      const r = await fetch("/api/buddy/analyze-image", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ imageUrl: "https://via.placeholder.com/400x300?text=Test+UI+Screenshot", prompt: "Describe what you see in this image." }) });
+      const r = await fetch("/api/buddy/analyze-image", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ base64Image: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p8sAAAAASUVORK5CYII=", mimeType: "image/png", prompt: "Describe what you see in this image." }) });
       const d = await r.json() as any;
       return d.analysis ? `✅ Vision analysis live!\n\n${(d.analysis as string).slice(0, 250)}...` : `❌ ${d.error}`;
     },
