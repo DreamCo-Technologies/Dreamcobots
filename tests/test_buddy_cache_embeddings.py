@@ -34,6 +34,17 @@ class LocalEmbeddingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 LocalSentenceTransformerEmbedder(directory, backend="remote")
 
+    def test_onnx_revision_covers_tokenizer_assets(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            (root/"model.onnx").write_bytes(b"onnx-graph")
+            tokenizer=root/"tokenizer.json"
+            tokenizer.write_text('{"vocab":{"account":1}}',encoding="utf-8")
+            first=LocalONNXEmbedder._revision(root)
+            tokenizer.write_text('{"vocab":{"account":2}}',encoding="utf-8")
+            second=LocalONNXEmbedder._revision(root)
+            self.assertNotEqual(first,second)
+
     def test_embedding_revision_includes_runtime_configuration(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)
