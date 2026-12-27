@@ -139,7 +139,7 @@ class RedisPgVectorCacheAdapter:
         if cached:
             payload = json.loads(cached.decode() if isinstance(cached, bytes) else cached)
             response = self._unprotect(base64.b64decode(payload["response"])).decode("utf-8")
-            self._record_usage(scope, payload["input_tokens"], payload["output_tokens"])
+            await self._record_usage(scope, payload["input_tokens"], payload["output_tokens"])
             return CacheResult(True, "L1_REDIS_EXACT", response,
                                payload["input_tokens"] + payload["output_tokens"],
                                1.0, payload["input_tokens"], payload["output_tokens"])
@@ -171,7 +171,7 @@ class RedisPgVectorCacheAdapter:
         if not row:
             return CacheResult(False, "MISS", None, 0)
         response = bytes(row["response_payload"]).decode("utf-8")
-        self._record_usage(scope, query_input_tokens, row["output_tokens"])
+        await self._record_usage(scope, query_input_tokens, row["output_tokens"])
         return CacheResult(True, "L2_PGVECTOR_SEMANTIC", response,
                            query_input_tokens + row["output_tokens"],
                            float(row["similarity"]), query_input_tokens, row["output_tokens"])
@@ -251,13 +251,13 @@ class RedisPgVectorCacheAdapter:
         ).encode("utf-8")
         return f"{self.prefix}:usage:{hashlib.sha256(raw).hexdigest()}"
 
-    def _record_usage(self, scope, input_tokens: int, output_tokens: int) -> None:
+    async def _record_usage(self, scope, input_tokens: int, output_tokens: int) -> None:
         key = self._usage_key(scope)
         pipe = self.redis.pipeline(transaction=True)
         pipe.hincrby(key, "hits", 1)
         pipe.hincrby(key, "input_tokens_saved", input_tokens)
         pipe.hincrby(key, "output_tokens_saved", output_tokens)
-        pipe.execute()
+        await pipe.execute()
 
     async def stats(self, scope) -> dict:
         async with self.pg.acquire() as conn:
@@ -266,7 +266,7 @@ class RedisPgVectorCacheAdapter:
                    WHERE tenant_id=$1 AND principal_id=$2 AND division_id=$3""",
                 scope.tenant_id, scope.principal_id, scope.division_id,
             )
-        raw = self.redis.hgetall(self._usage_key(scope))
+        raw = await self.redis.hgetall(self._usage_key(scope))
         values = {
             (key.decode() if isinstance(key, bytes) else str(key)):
             int(value.decode() if isinstance(value, bytes) else value)
