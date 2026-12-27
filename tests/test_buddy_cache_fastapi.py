@@ -35,6 +35,7 @@ def make_scope():
         tenant_id="tenant-a", principal_id="user-a", role="member",
         division_id="support", model_id="local-350m", model_revision="sha-model",
         prompt_version="prompt-v1", policy_version="policy-v1",
+        context_fingerprint="context-v1",
     )
 
 
@@ -98,6 +99,7 @@ class CacheFastAPITests(unittest.TestCase):
         scope = build_cache_scope(
             self.identity, model_id="local-350m", model_revision="sha256:model",
             prompt_version="prompt-v1", policy_version="policy-v1",
+        context_fingerprint="context-v1",
             context_fingerprint="ctx-v1", embedder=embedder,
         )
         self.assertEqual(scope.tenant_id, self.identity.tenant_id)
@@ -168,6 +170,7 @@ class CacheFastAPITests(unittest.TestCase):
             tenant_id="tenant-b", principal_id="user-a", role="member",
             division_id="support", model_id="local-350m", model_revision="sha-model",
             prompt_version="prompt-v1", policy_version="policy-v1",
+        context_fingerprint="context-v1",
         )
         async def invoke():
             return await run_cached_inference(
