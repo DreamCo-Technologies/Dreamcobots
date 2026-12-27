@@ -249,7 +249,7 @@ async def run_cached_inference(
     contains_secrets: bool = False, tool_side_effects: bool = False,
 ) -> str:
     """Wrap one inference call. Inference must return measured token usage and success."""
-    identity = getattr(request.state, "buddy_cache_identity", None)
+    identity = getattr(request.state, "buddy_cache_identity", None) or resolve_verified_identity(request)
     if not isinstance(identity, VerifiedCacheIdentity):
         raise HTTPException(status_code=503, detail="Cache reuse is disabled: verified request identity is unavailable")
     if (scope.tenant_id, scope.principal_id, scope.role, scope.division_id) != (
@@ -258,13 +258,17 @@ async def run_cached_inference(
         raise HTTPException(status_code=403, detail="Cache scope does not match the verified request principal")
     if pricing.model_id != scope.model_id or pricing.model_revision != scope.model_revision:
         raise HTTPException(status_code=503, detail="Cache pricing does not match the scoped model revision")
-    lookup = await _invoke(
-        cache.lookup, scope, prompt, namespace=namespace, data_classification=data_classification,
-        semantic_allowed=semantic_allowed, freshness_key=freshness_key,
-        query_input_tokens=input_token_count, bypass_cache=bypass_cache,
-        requires_live_data=requires_live_data, non_deterministic=non_deterministic,
-        contains_secrets=contains_secrets, tool_side_effects=tool_side_effects,
-    )
+    try:
+        lookup = await _invoke(
+            cache.lookup, scope, prompt, namespace=namespace, data_classification=data_classification,
+            semantic_allowed=semantic_allowed, freshness_key=freshness_key,
+            query_input_tokens=input_token_count, bypass_cache=bypass_cache,
+            requires_live_data=requires_live_data, non_deterministic=non_deterministic,
+            contains_secrets=contains_secrets, tool_side_effects=tool_side_effects,
+        )
+    except Exception:
+        # A backend outage becomes a miss, never an unverified reuse.
+        lookup = CacheResult(False, "CACHE_UNAVAILABLE", None, 0)
     if lookup.hit:
         await ledger.record(identity, lookup, pricing)
         request.state.buddy_cache_layer = lookup.layer
@@ -280,15 +284,18 @@ async def run_cached_inference(
     if (not isinstance(response, str) or type(input_tokens) is not int or type(output_tokens) is not int
             or input_tokens < 0 or output_tokens < 0):
         raise HTTPException(status_code=502, detail="Inference did not return measured token usage")
-    await _invoke(
-        cache.store, scope, prompt, response, input_tokens, output_tokens,
-        namespace=namespace, data_classification=data_classification,
-        semantic_allowed=semantic_allowed, freshness_key=freshness_key,
-        bypass_cache=bypass_cache, requires_live_data=requires_live_data,
-        non_deterministic=non_deterministic, contains_secrets=contains_secrets,
-        tool_side_effects=tool_side_effects,
-    )
-    request.state.buddy_cache_layer = "MISS"
+    try:
+        await _invoke(
+            cache.store, scope, prompt, response, input_tokens, output_tokens,
+            namespace=namespace, data_classification=data_classification,
+            semantic_allowed=semantic_allowed, freshness_key=freshness_key,
+            bypass_cache=bypass_cache, requires_live_data=requires_live_data,
+            non_deterministic=non_deterministic, contains_secrets=contains_secrets,
+            tool_side_effects=tool_side_effects,
+        )
+        request.state.buddy_cache_layer = "MISS"
+    except Exception:
+        request.state.buddy_cache_layer = "STORE_UNAVAILABLE"
     return response
 
 
