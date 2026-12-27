@@ -183,6 +183,30 @@ class CacheFastAPITests(unittest.TestCase):
         asyncio.run(exercise())
         self.assertNotIn("buddy_cache_identity", observed)
 
+    def test_identity_middleware_sets_only_authenticated_actor_state(self):
+        from types import SimpleNamespace
+        observed = {}
+        async def downstream(scope, receive, send):
+            observed.update(scope.get("state", {}))
+        middleware = BuddyCacheIdentityMiddleware(downstream)
+        scope = {
+            "type": "http", "method": "GET", "path": "/",
+            "headers": [(b"x-tenant-id", b"attacker")],
+            "state": {
+                "authenticated_principal": SimpleNamespace(tenant_id="tenant-a", user_id="user-a"),
+                "authorized_role": "member",
+                "authorized_division_id": "support",
+                "buddy_cache_identity": VerifiedCacheIdentity("tenant-evil", "attacker", "admin", "finance"),
+            },
+        }
+        async def exercise():
+            await middleware(scope, None, None)
+        asyncio.run(exercise())
+        self.assertEqual(
+            observed.get("buddy_cache_identity"),
+            VerifiedCacheIdentity("tenant-a", "user-a", "member", "support"),
+        )
+
     def test_verified_identity_is_required(self):
         cache = FakeCache(CacheResult(False, "MISS", None, 0))
         request = make_request()
