@@ -85,11 +85,24 @@ def reconcile(manifest: dict[str, Any], actual: dict[str, dict[str, Any]],
     if len(old_by_path) != len(old_items) or None in old_by_path:
         raise ValueError("existing audit contains duplicate or missing paths")
     removed = sorted(set(old_by_path) - set(actual))
-    if removed:
-        raise ValueError(
-            "refusing to discard prior audit records for paths no longer tracked: "
-            + ", ".join(removed[:20])
+    retired_by_path = {
+        str(item.get("path")): dict(item)
+        for item in manifest.get("retired_items", [])
+        if item.get("path")
+    }
+    if len(retired_by_path) != len(manifest.get("retired_items", [])):
+        raise ValueError("retired audit history contains duplicate or missing paths")
+    for path in removed:
+        retired = dict(old_by_path[path])
+        retired["source_status"] = "removed"
+        retired["removed_at_source_commit"] = head_sha
+        prior_notes = str(retired.get("notes", "")).strip()
+        retirement_note = (
+            "Source path is no longer tracked. The prior checklist and evidence are "
+            "retained as historical audit data and are excluded from the active inventory."
         )
+        retired["notes"] = (prior_notes + " " if prior_notes else "") + retirement_note
+        retired_by_path[path] = retired
 
     items = []
     for path in sorted(actual):
@@ -145,6 +158,9 @@ def reconcile(manifest: dict[str, Any], actual: dict[str, dict[str, Any]],
     )
     result["counts"] = counts
     result["items"] = items
+    result["retired_items"] = [
+        retired_by_path[path] for path in sorted(retired_by_path)
+    ]
     return result
 
 
