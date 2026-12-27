@@ -7,6 +7,7 @@ import json
 import os
 import re
 import sys
+import time
 from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
@@ -51,14 +52,36 @@ def api_get(repo: str, path: str, token: str) -> dict[str, Any] | list[Any]:
         },
         method="GET",
     )
-    try:
-        with urlopen(request, timeout=30) as response:
-            value = json.loads(response.read().decode("utf-8"))
-    except HTTPError as exc:
-        detail = redact_label(exc.read().decode("utf-8", "replace"), 400)
-        raise GitHubApiError(f"GitHub API {exc.code}: {detail}") from exc
-    except (URLError, TimeoutError, json.JSONDecodeError) as exc:
-        raise GitHubApiError(f"GitHub API request failed: {type(exc).__name__}") from exc
+    for attempt in range(2):
+        try:
+            with urlopen(request, timeout=30) as response:
+                value = json.loads(response.read().decode("utf-8"))
+            break
+        except HTTPError as exc:
+            detail = redact_label(exc.read().decode("utf-8", "replace"), 400)
+            headers = exc.headers or {}
+            remaining = str(headers.get("X-RateLimit-Remaining", "")).strip()
+            is_rate_limited = exc.code == 429 or (
+                exc.code == 403
+                and ("rate limit" in detail.lower() or remaining == "0")
+            )
+            if attempt == 0 and is_rate_limited:
+                retry_after = str(headers.get("Retry-After", "")).strip()
+                reset_at = str(headers.get("X-RateLimit-Reset", "")).strip()
+                if retry_after.isdigit():
+                    delay = max(1, int(retry_after))
+                elif reset_at.isdigit():
+                    delay = max(1, int(reset_at) - int(time.time()) + 1)
+                else:
+                    delay = 15
+                # Never consume the whole job timeout waiting for an exhausted
+                # installation quota. Incomplete inspection remains a hard failure.
+                if delay <= 120:
+                    time.sleep(delay)
+                    continue
+            raise GitHubApiError(f"GitHub API {exc.code}: {detail}") from exc
+        except (URLError, TimeoutError, json.JSONDecodeError) as exc:
+            raise GitHubApiError(f"GitHub API request failed: {type(exc).__name__}") from exc
     if not isinstance(value, (dict, list)):
         raise GitHubApiError("Unexpected GitHub API JSON value")
     return value
