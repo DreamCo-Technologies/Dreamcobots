@@ -1,5 +1,6 @@
 import ast
 import json
+from pathlib import Path
 
 import pytest
 
@@ -360,3 +361,15 @@ def test_re_inspect_emits_evidence_without_importing_source(tmp_path):
     assert manifest["files"][0]["path"] == "unsafe.py"
     assert (output / "ast.txt").is_file()
     assert (output / "bytecode.txt").is_file()
+
+
+
+def test_make_reverse_engineer_target_installs_declared_dependencies():
+    root = Path(__file__).resolve().parents[1]
+    makefile = (root / "Makefile").read_text(encoding="utf-8")
+    requirements = (root / "requirements-reverse-engineer.txt").read_text(encoding="utf-8")
+    target = makefile.split("test-reverse-engineer:", 1)[1].split("\ncompile:", 1)[0]
+    assert "pip install" in target
+    assert "-r requirements-reverse-engineer.txt" in target
+    assert "PyYAML" in requirements
+    assert "pytest" in requirements
