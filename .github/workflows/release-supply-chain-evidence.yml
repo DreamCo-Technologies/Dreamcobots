@@ -31,6 +31,8 @@ on:
       - ".gitleaks.toml"
       - "tools/triage_gitleaks_findings.py"
       - "tests/test_gitleaks_triage.py"
+      - "evidence/ledger/**"
+      - "tests/test_four_domain_evidence_gate.py"
       - "requirements*.txt"
       - "package-lock.json"
   push:
@@ -63,8 +65,9 @@ jobs:
           fetch-depth: 0
       - name: Test fail-closed release evidence validator
         run: |
-          python -m pip install --disable-pip-version-check "cryptography>=50.0.0,<51"
+          python -m pip install --disable-pip-version-check "cryptography>=50.0.0,<51" "pytest>=8.0,<9"
           python -m unittest tests.test_validate_capability_release tests.test_verify_capability_release_attestation tests.test_gitleaks_triage -v
+          python -m pytest -q tests/test_four_domain_evidence_gate.py
       - name: Install pinned secret scanner and SBOM generator
         run: |
           go install github.com/zricethezav/gitleaks/v8@v8.24.2
