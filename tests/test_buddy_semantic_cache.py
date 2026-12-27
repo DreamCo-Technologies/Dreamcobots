@@ -10,9 +10,19 @@ from pathlib import Path
 from buddy_semantic_cache import CacheScope, IntelligentTokenCache
 
 def make_scope(**changes):
-    values=dict(tenant_id="tenant-a",principal_id="user-a",role="member",division_id="support",
-                model_id="local-350m",model_revision="sha-1",prompt_version="prompt-v1",
-                policy_version="policy-v1",context_fingerprint="ctx-a",embedding_model_id="tiny-embedder",embedding_model_revision="tiny-v1")
+    values = {
+        "tenant_id": "tenant-a",
+        "principal_id": "user-a",
+        "role": "member",
+        "division_id": "support",
+        "model_id": "local-350m",
+        "model_revision": "sha-1",
+        "prompt_version": "prompt-v1",
+        "policy_version": "policy-v1",
+        "context_fingerprint": "ctx-a",
+        "embedding_model_id": "tiny-embedder",
+        "embedding_model_revision": "tiny-v1",
+    }
     values.update(changes); return CacheScope(**values)
 
 def embed(text):
