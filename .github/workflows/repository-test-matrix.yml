@@ -266,7 +266,7 @@ jobs:
     timeout-minutes: 20
     services:
       postgres:
-        image: pgvector/pgvector:pg16
+        image: postgres:16
         env:
           POSTGRES_USER: dreamco
           POSTGRES_PASSWORD: dreamco
