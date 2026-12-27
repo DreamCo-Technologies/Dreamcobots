@@ -345,8 +345,8 @@ def create_cache_savings_router(ledger: CacheSavingsLedger, *,
 
     @router.get("/savings")
     async def get_cache_savings(request: Request):
-        identity = identity_resolver(request)
-        if identity is None:
+        identity = getattr(request.state, "buddy_cache_identity", None) or identity_resolver(request)
+        if not isinstance(identity, VerifiedCacheIdentity):
             raise HTTPException(status_code=503, detail="Cache savings are unavailable without verified tenant/user/role/division identity")
         return await ledger.stats(identity)
 
