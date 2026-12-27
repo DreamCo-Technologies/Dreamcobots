@@ -17,9 +17,13 @@ class ProductionClosureContractTests(unittest.TestCase):
         intermediate = arch["intermediate_size"]
         vocab = arch["vocab_size"]
         count = vocab * h + layers * (4 * h * h + 3 * h * intermediate + arch["norms_per_layer"] * h) + h
-        self.assertEqual(count, 45_038_208)
+        self.assertEqual(count, 54_342_144)
         self.assertEqual(arch["formula_parameter_count"], count)
         self.assertIsNone(arch["measured_runtime_parameter_count"])
+        self.assertEqual(
+            fleet["parameter_count_targets_by_family"],
+            {"masterbot": 54_342_144, "domain_model": 45_038_208},
+        )
 
     def test_domain_profiles_are_independent_training_targets(self):
         domains = json.loads((ROOT / "config/domain-55-training-registry.json").read_text(encoding="utf-8"))
