@@ -1,8 +1,8 @@
-# Optional local embedding and distributed-cache dependencies.
-# Install only when the corresponding backend is enabled.
+# Optional dependencies only; SQLite exact-cache mode needs no extra packages.
+# Local CPU ONNX sentence embeddings; model weights are downloaded separately and license-reviewed.
+sentence-transformers[onnx]>=5.0,<6
 onnxruntime>=1.20,<2
-transformers>=4.45,<6
-sentence-transformers>=3.3,<6
-numpy>=1.26,<3
-redis>=5,<7
-psycopg[binary,pool]>=3.2,<4
+
+# Optional shared multi-worker cache backend (Redis exact + PostgreSQL/pgvector semantic).
+redis>=5.0,<7
+asyncpg>=0.30,<1
