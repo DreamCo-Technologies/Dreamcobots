@@ -1,0 +1,45 @@
+name: Refresh recovery-branch Markdown audit snapshots
+
+on:
+  push:
+    branches:
+      - recovery/root-cause-efficiency-register-20261222
+    paths:
+      - "docs/engineering/**/*.md"
+      - "docs/engineering/**/*.mdx"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recovery-markdown-audit-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  refresh-snapshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Regenerate the committed audit snapshots
+        run: python tools/refresh_markdown_requirements_audit.py
+      - name: Commit generated snapshots to this recovery branch only
+        env:
+          BRANCH_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- config/markdown-requirements-audit.json website/data/markdown-requirements-audit.json; then
+            echo "Markdown audit snapshots are already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config/markdown-requirements-audit.json website/data/markdown-requirements-audit.json
+          git commit -m "chore(docs): refresh Markdown requirements audit snapshots"
+          git push origin "HEAD:${BRANCH_NAME}"
