@@ -86,10 +86,21 @@ class Canonical120DivisionCatalogTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "model_id must be non-empty and unique across all 120 targets"):
             build_catalog(*docs)
 
-    def test_parameter_count_target_is_exactly_45038208(self):
+    def test_masterbot_and_domain_parameter_targets_are_family_specific(self):
+        masterbots = [row for row in self.catalog["divisions"] if row["division_type"] == "masterbot"]
+        domains = [row for row in self.catalog["divisions"] if row["division_type"] == "domain"]
+        self.assertEqual({54_342_144}, {row["parameter_count_target"] for row in masterbots})
+        self.assertEqual({45_038_208}, {row["parameter_count_target"] for row in domains})
+
+    def test_builder_rejects_noncanonical_family_parameter_targets(self):
         docs = copy.deepcopy(self.documents)
-        docs[0]["parameter_count_target"] = 45038209
-        with self.assertRaisesRegex(ValueError, "canonical 45,038,208-parameter target"):
+        docs[0]["parameter_count_target"] = 45_038_208
+        with self.assertRaisesRegex(ValueError, "APR-021 54,342,144"):
+            build_catalog(*docs)
+
+        docs = copy.deepcopy(self.documents)
+        docs[1]["parameter_count_target"] = 54_342_144
+        with self.assertRaisesRegex(ValueError, "separate 45,038,208"):
             build_catalog(*docs)
 
     def test_every_model_requires_lineage_optimizer_checkpoint_and_holdout_paths(self):
