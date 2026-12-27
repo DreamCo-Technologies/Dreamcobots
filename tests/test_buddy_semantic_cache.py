@@ -26,8 +26,8 @@ class SemanticCacheTests(unittest.TestCase):
 
     def test_scope_hash_preserves_identity_field_boundaries(self):
         # Delimiter-containing identity claims must never alias another tenant/principal pair.
-        first=make_scope(tenant_id="tenant-a\\x1fuser-b",principal_id="user-c")
-        second=make_scope(tenant_id="tenant-a",principal_id="user-b\\x1fuser-c")
+        first=make_scope(tenant_id="tenant-a\x1fuser-b",principal_id="user-c")
+        second=make_scope(tenant_id="tenant-a",principal_id="user-b\x1fuser-c")
         self.assertTrue(self.cache.store(first,"How do I reset my account password?","tenant A answer",5,2,data_classification="public"))
         self.assertFalse(self.cache.lookup(second,"How do I reset my account password?",data_classification="public").hit)
 
