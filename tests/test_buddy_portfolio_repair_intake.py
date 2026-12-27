@@ -9,15 +9,15 @@ def queue():
         "schema": "dreamco.buddy.portfolio_bootcamp_queue.v1",
         "tasks": [
             {
-            "task_id": "portfolio-dreamco-demo-issue-12-quality",
-            "repository": "DreamCo-Technologies/demo-repository",
-            "source_url": "https://github.com/DreamCo-Technologies/demo-repository/issues/12",
-            "source_title": "Add integration test coverage",
-            "failure_family": "quality",
-            "severity": "sev2",
-            "priority": "P2",
-            "training_eligible": False,
-            "rights_status": "REVIEW_REQUIRED",
+                "task_id": "portfolio-dreamco-demo-issue-12-quality",
+                "repository": "DreamCo-Technologies/demo-repository",
+                "source_url": "https://github.com/DreamCo-Technologies/demo-repository/issues/12",
+                "source_title": "Add integration test coverage",
+                "failure_family": "quality",
+                "severity": "sev2",
+                "priority": "P2",
+                "training_eligible": False,
+                "rights_status": "REVIEW_REQUIRED",
             }
         ],
     }
