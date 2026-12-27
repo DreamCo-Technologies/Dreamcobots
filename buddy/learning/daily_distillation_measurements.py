@@ -12,7 +12,7 @@ from pathlib import Path
 SCHEMA = "dreamco.buddy.daily_distillation_events.v1"
 REPORT_SCHEMA = "dreamco.buddy.daily_distillation_report.v1"
 CATEGORIES = ("study_learning_completed", "coding_exercise_completed", "full_weight_update_completed", "image_distillation_completed")
-TARGET_PARAMETERS = 45_038_208
+PARAMETER_TARGETS_BY_CLASS = {"masterbot": 54_342_144, "domain": 45_038_208}
 
 
 def canonical(value: object) -> bytes:
@@ -62,7 +62,17 @@ def load_targets(registry_path: Path) -> list[dict]:
             model_id = row.get("model_id")
             if not isinstance(model_id, str) or not model_id.strip():
                 raise ValueError(f"{model_class} registry row is missing model_id")
-            targets.append({"model_id": model_id, "model_class": model_class})
+            parameter_count_target = row.get("parameter_count_target")
+            expected_target = PARAMETER_TARGETS_BY_CLASS[model_class]
+            if (isinstance(parameter_count_target, bool)
+                    or not isinstance(parameter_count_target, int)
+                    or parameter_count_target != expected_target):
+                raise ValueError(f"{model_class} registry row has an invalid family-specific parameter target")
+            targets.append({
+                "model_id": model_id,
+                "model_class": model_class,
+                "parameter_count_target": parameter_count_target,
+            })
     if len({row["model_id"] for row in targets}) != 120:
         raise ValueError("model IDs must be unique across all 120 independent targets")
     return targets
@@ -76,7 +86,7 @@ def _positive_int(value: object) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and value > 0
 
 
-def _verify_event(event: dict, root: Path, key: bytes, day: str) -> tuple[str, str, dict | None]:
+def _verify_event(event: dict, root: Path, key: bytes, day: str, expected_parameters: int) -> tuple[str, str, dict | None]:
     if not key:
         return "blocked", "trusted_runtime_hmac_secret_unavailable", None
     signature = event.get("attestation_hmac_sha256")
@@ -170,8 +180,8 @@ def _verify_event(event: dict, root: Path, key: bytes, day: str) -> tuple[str, s
     passed = (
         evidence.get("model_class") in {"masterbot", "domain"}
         and evidence.get("model_class") == event.get("model_class")
-        and training.get("parameter_count") == TARGET_PARAMETERS
-        and training.get("trainable_parameter_count") == TARGET_PARAMETERS
+        and training.get("parameter_count") == expected_parameters
+        and training.get("trainable_parameter_count") == expected_parameters
         and training.get("training_scope") == "all_model_parameters"
         and _positive_int(training.get("optimizer_steps"))
         and _is_sha256(before) and _is_sha256(after) and before != after
@@ -207,6 +217,7 @@ def build_report(registry_path: Path, events_path: Path, evidence_root: Path, da
     if key is None:
         key = b""
     by_model = {target["model_id"]: {category: [] for category in CATEGORIES} for target in targets}
+    target_by_id = {target["model_id"]: target for target in targets}
     model_classes = {target["model_id"]: target["model_class"] for target in targets}
     seen = set()
     rejected = []
@@ -227,7 +238,10 @@ def build_report(registry_path: Path, events_path: Path, evidence_root: Path, da
         if category in {"full_weight_update_completed", "image_distillation_completed"} and event.get("model_class") != model_classes[model_id]:
             status, reason = "failed", "model_class_does_not_match_canonical_registry"
         else:
-            status, reason, _ = _verify_event(event, evidence_root, key, day)
+            status, reason, _ = _verify_event(
+                event, evidence_root, key, day,
+                target_by_id[model_id]["parameter_count_target"],
+            )
         if category in CATEGORIES:
             by_model[model_id][category].append({
                 "event_id": event_id, "status": status, "reason": reason,
