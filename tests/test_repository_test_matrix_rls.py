@@ -31,6 +31,14 @@ class RepositoryTestMatrixRlsTests(unittest.TestCase):
         self.assertIn("image: pgvector/pgvector:pg16", job)
         self.assertTrue((ROOT / "migrations/20261226_buddy_semantic_cache_pgvector.sql").is_file())
 
+    def test_optional_pgvector_migration_is_skipped_when_extension_is_unavailable(self):
+        runner = (ROOT / "tools/apply-sql-migrations.mjs").read_text(encoding="utf-8")
+        migration = (ROOT / "migrations/20261226_buddy_semantic_cache_pgvector.sql").read_text(encoding="utf-8")
+        self.assertIn("-- dreamco:requires-extension vector", migration)
+        self.assertIn("pg_available_extensions", runner)
+        self.assertIn("Skipped optional SQL migration", runner)
+        self.assertIn("VECTOR(384) NOT NULL", migration)
+
     def test_static_workflow_contract_is_executed_in_ci(self):
         text = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("python -m unittest tests.test_repository_test_matrix_rls -v", text)
