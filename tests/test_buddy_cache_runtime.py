@@ -120,6 +120,17 @@ class FastAPICacheIntegrationTests(unittest.IsolatedAsyncioTestCase):
         other = VerifiedCacheIdentity("tenant-a", "user-b", "member", "support")
         self.assertEqual((await self.ledger.stats(other))["hits"], 0)
 
+    async def test_small_token_savings_keep_fractional_microdollars(self):
+        cache = FakeCache(CacheResult(True, "L1_EXACT", "answer", 1, 1.0, 1, 0))
+        await run_cached_inference(
+            make_request(self.identity), cache=cache, scope=self.scope,
+            prompt="How do I reset my account password?",
+            inference=lambda: self.fail("inference must not run on cache hit"),
+            pricing=self.pricing, ledger=self.ledger,
+        )
+        stats = await self.ledger.stats(self.identity)
+        self.assertAlmostEqual(stats["savings_usd"], 0.0000002)
+
     async def test_miss_stores_only_successful_measured_inference(self):
         cache = FakeCache(CacheResult(False, "MISS", None, 0))
         async def inference():
