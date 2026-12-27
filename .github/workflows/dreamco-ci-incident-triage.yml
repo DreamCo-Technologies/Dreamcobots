@@ -3,17 +3,29 @@ name: DreamCo CI Incident Auto-Triage
 on:
   workflow_run:
     workflows:
-      - Repository Test Matrix
-      - Code Trust Gate
-      - DreamCo Core Health
-      - Actions Health
-      - Release Supply Chain Evidence
+      - DreamCo PR Review and MR Issue Gate
+      - Training Strategy College Contract
+      - Master Preflight and Root Cause Gate
+      - DreamCo Four-Language Arena
       - Fleet runtime truth
+      - DreamCo Core Health
+      - Repository Test Matrix
+      - Buddy Preventive Engineering
+      - Buddy Actions Test Lab
+      - Code Trust Gate
+      - Dependency Review
+      - Actions Failure Watch
+      - Issue Intelligence
+      - DreamCo Repository System Watch
+      - DreamCo Actions Command Center
+      - Parallel Benchmark Gap Builders
+      - Release Supply Chain Evidence
       - Full System Certification
-      - Deploy Buddy Website
-      - Buddy 24h Sandbox Soak
+      - Native Local Foundry Contract
+      - Buddy Pages Link Check
+      - Buddy Daily Capability Audit
+      - Media Studio Contract Tests
     types: [completed]
-    branches: [main]
   workflow_dispatch:
     inputs:
       run_id:
@@ -37,8 +49,7 @@ jobs:
       github.event.workflow_run.conclusion == 'failure' ||
       github.event.workflow_run.conclusion == 'startup_failure' ||
       github.event.workflow_run.conclusion == 'timed_out' ||
-      github.event.workflow_run.conclusion == 'action_required' &&
-      github.event.workflow_run.head_branch == 'main'
+      github.event.workflow_run.conclusion == 'action_required'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -53,33 +64,42 @@ jobs:
               core.setFailed("A valid workflow run ID is required.");
               return;
             }
-            const { data: run } = await github.rest.actions.getWorkflowRun({
-              owner: context.repo.owner, repo: context.repo.repo, run_id: runId
-            });
+            let run = context.payload.workflow_run || null;
+            if (context.eventName === "workflow_dispatch") {
+              const { data: fetchedRun } = await github.rest.actions.getWorkflowRun({
+                owner: context.repo.owner, repo: context.repo.repo, run_id: runId
+              });
+              run = fetchedRun;
+            }
+            if (!run) {
+              core.setFailed("The workflow run payload is unavailable.");
+              return;
+            }
             const { data: jobs } = await github.rest.actions.listJobsForWorkflowRun({
               owner: context.repo.owner, repo: context.repo.repo, run_id: runId, per_page: 100
             });
-            const failedJobs = await Promise.all(jobs.jobs.filter(j =>
+            const failedJobRows = jobs.jobs.filter(j =>
               ["failure", "timed_out", "action_required"].includes(j.conclusion)
-            ).map(async j => {
-              const checkRunId = Number((j.check_run_url || "").split("/").pop());
+            );
+            const failedJobs = await Promise.all(failedJobRows.map(async (j, index) => {
               let annotations = [];
-              if (Number.isSafeInteger(checkRunId) && checkRunId > 0) {
-                try {
-                  const response = await github.request(
-                    "GET /repos/{owner}/{repo}/check-runs/{check_run_id}/annotations",
-                    { owner: context.repo.owner, repo: context.repo.repo, check_run_id: checkRunId, per_page: 100 }
-                  );
-                  // Keep only non-sensitive location/severity metadata. Annotation
-                  // messages may contain user-controlled text or secret-like values.
-                  annotations = (response.data || []).map(a => ({
-                    path: a.path || null,
-                    start_line: a.start_line || null,
-                    end_line: a.end_line || null,
-                    level: a.annotation_level || null
-                  }));
-                } catch (error) {
-                  core.warning(`Could not retrieve annotations for check run ${checkRunId}: ${error.message}`);
+              if (index === 0) {
+                const checkRunId = Number((j.check_run_url || "").split("/").pop());
+                if (Number.isSafeInteger(checkRunId) && checkRunId > 0) {
+                  try {
+                    const response = await github.request(
+                      "GET /repos/{owner}/{repo}/check-runs/{check_run_id}/annotations",
+                      { owner: context.repo.owner, repo: context.repo.repo, check_run_id: checkRunId, per_page: 100 }
+                    );
+                    annotations = (response.data || []).map(a => ({
+                      path: a.path || null,
+                      start_line: a.start_line || null,
+                      end_line: a.end_line || null,
+                      level: a.annotation_level || null
+                    }));
+                  } catch (error) {
+                    core.warning("Could not retrieve annotations for first failed check run: " + error.message);
+                  }
                 }
               }
               return {
@@ -89,6 +109,7 @@ jobs:
                   ["failure", "timed_out", "action_required"].includes(s.conclusion)
                 ).map(s => ({ name: s.name, conclusion: s.conclusion, number: s.number })),
                 annotation_count: annotations.length,
+                annotation_scope: index === 0 ? "first_failed_job_only" : "not_requested",
                 annotations
               };
             }));
@@ -133,6 +154,7 @@ jobs:
               `Jobs inspected: ${jobs.jobs.length}`,
               `Failed jobs, steps, and redacted annotation locations: ${JSON.stringify(failedJobs, null, 2)}`
             ].join("\n");
+            const indexHeading = "## Recorded run IDs (dedupe index)";
             const body = [
               marker,
               "# Canonical DreamCo CI root-cause incident",
@@ -157,53 +179,58 @@ jobs:
               "",
               "## Automation boundary",
               "",
-              "This workflow catalogs and triages evidence only. It does not check out or execute PR code, expose raw logs in issue content, commit patches, merge PRs, change secrets, spend money, or deploy production. Buddy/GPT may propose a patch in a separate review branch after inspecting the evidence; a human must approve consequential changes."
+              "This workflow catalogs and triages evidence only. It does not check out or execute PR code, expose raw logs in issue content, commit patches, merge PRs, change secrets, spend money, or deploy production. Buddy/GPT may propose a patch in a separate review branch after inspecting the evidence; a human must approve consequential changes.",
+              "",
+              indexHeading,
+              `<!-- dreamco-ci-run:${run.id} -->`
             ].join("\n");
-            const { data: existing } = await github.rest.search.issuesAndPullRequests({
-              q: `repo:${context.repo.owner}/${context.repo.repo} is:issue is:open in:title "${fingerprint}"`,
-              per_page: 20
+            const { data: existing } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: "open",
+              per_page: 100,
+              sort: "updated",
+              direction: "desc"
             });
-            const incident = existing.items.find(item => !item.pull_request && item.title.includes(fingerprint));
+            const incident = existing.find(item => !item.pull_request && item.title.includes(fingerprint));
             if (incident) {
-              const alreadyRecorded = incident.body?.includes(marker);
+              const currentBody = incident.body || "";
+              const bodyParts = currentBody.split(indexHeading);
+              const recordedIds = Array.from(
+                bodyParts.slice(1).join(indexHeading).matchAll(/<!-- dreamco-ci-run:(\d+) -->/g)
+              ).map(match => match[1]);
+              const alreadyRecorded = currentBody.includes(marker) || recordedIds.includes(String(run.id));
               if (!alreadyRecorded) {
                 await github.rest.issues.createComment({
-                  owner: context.repo.owner, repo: context.repo.repo,
-                  issue_number: incident.number, body: occurrence
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: incident.number,
+                  body: occurrence
                 });
-                const indexHeading = "## Recorded run IDs (dedupe index)";
-                const currentBody = incident.body || "";
-                const bodyParts = currentBody.split(indexHeading);
                 const stableBody = bodyParts[0].trimEnd();
-                const previousIndex = bodyParts.slice(1).join(indexHeading);
-                const recordedIds = Array.from(previousIndex.matchAll(/<!-- dreamco-ci-run:(\d+) -->/g))
-                  .map(match => match[1]);
-                recordedIds.push(String(run.id));
-                const deduplicatedIds = [...new Set(recordedIds)].slice(-1000);
+                const deduplicatedIds = [...new Set([...recordedIds, String(run.id)])].slice(-1000);
                 const updatedBody = [
                   stableBody,
                   "",
                   indexHeading,
-                  ...deduplicatedIds.map(id => `<!-- dreamco-ci-run:${id} -->`)
+                  ...deduplicatedIds.map(id => "<!-- dreamco-ci-run:" + id + " -->")
                 ].join("\n");
                 await github.rest.issues.update({
-                  owner: context.repo.owner, repo: context.repo.repo,
-                  issue_number: incident.number, body: updatedBody
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: incident.number,
+                  body: updatedBody
                 });
-                core.info(`Added run ${run.id} to existing root-cause incident #${incident.number}`);
+                core.info("Added run " + run.id + " to existing root-cause incident #" + incident.number);
               } else {
-                core.info(`Run ${run.id} is already recorded in incident #${incident.number}`);
-              }
-              core.setOutput("incident_number", incident.number);
-            } else {
-                core.info(`Run ${run.id} is already recorded in incident #${incident.number}`);
+                core.info("Run " + run.id + " is already recorded in incident #" + incident.number);
               }
               core.setOutput("incident_number", incident.number);
             } else {
               const { data: created } = await github.rest.issues.create({
                 owner: context.repo.owner, repo: context.repo.repo, title, body
               });
-              core.info(`Created root-cause incident #${created.number} for fingerprint ${fingerprint}`);
+              core.info("Created root-cause incident #" + created.number + " for fingerprint " + fingerprint);
               core.setOutput("incident_number", created.number);
             }
             core.summary.addHeading("DreamCo CI incident captured")
