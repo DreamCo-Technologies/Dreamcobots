@@ -483,8 +483,32 @@ async def run_cached_provider_completion(
         raise HTTPException(status_code=503, detail="A trusted paid-approval verifier is required")
     if not isinstance(scope, CacheScope) or scope.model_id != model_id:
         raise HTTPException(status_code=503, detail="Provider model does not match the cache scope")
-    if not isinstance(messages, list) or not messages:
-        raise HTTPException(status_code=422, detail="Provider messages are required")
+    from buddy.models.provider_runtime import MODEL_PATTERN, PROVIDERS, _approved_models
+    provider = PROVIDERS.get(provider_id) if isinstance(provider_id, str) else None
+    if (provider is None or not isinstance(model_id, str) or not MODEL_PATTERN.fullmatch(model_id)
+            or model_id not in _approved_models(provider_id, provider)):
+        raise HTTPException(status_code=403, detail="Provider or model is not currently allowlisted")
+    if provider.paid and (not isinstance(paid_approval_id, str) or not paid_approval_id.strip()):
+        raise HTTPException(status_code=403, detail="Paid provider approval ID is required")
+    if (isinstance(max_tokens, bool) or not isinstance(max_tokens, int) or not 1 <= max_tokens <= 8192
+            or isinstance(timeout_seconds, bool) or not isinstance(timeout_seconds, int)
+            or not 1 <= timeout_seconds <= 120):
+        raise HTTPException(status_code=422, detail="Provider token or timeout limit is invalid")
+    if temperature is not None and (
+        isinstance(temperature, bool) or not isinstance(temperature, (int, float))
+        or not math.isfinite(temperature) or not 0 <= temperature <= 2
+    ):
+        raise HTTPException(status_code=422, detail="Provider temperature is invalid")
+    if not isinstance(messages, list) or not 1 <= len(messages) <= 100:
+        raise HTTPException(status_code=422, detail="Provider messages must contain 1 to 100 items")
+    clean_messages = []
+    for item in messages:
+        if not isinstance(item, dict) or item.get("role") not in {"system", "user", "assistant"}:
+            raise HTTPException(status_code=422, detail="Provider message role or shape is invalid")
+        content = item.get("content")
+        if not isinstance(content, str) or not content.strip() or len(content) > 100000:
+            raise HTTPException(status_code=422, detail="Provider message content is invalid")
+        clean_messages.append({"role": item["role"], "content": content})
     if semantic_allowed and (type(input_token_count) is not int or input_token_count < 0):
         raise HTTPException(
             status_code=422,
@@ -498,13 +522,13 @@ async def run_cached_provider_completion(
         raise HTTPException(status_code=403, detail="Paid provider use is not currently approved")
 
     canonical_prompt = json.dumps(
-        messages, sort_keys=True, ensure_ascii=False, separators=(",", ":"), default=str,
+        clean_messages, sort_keys=True, ensure_ascii=False, separators=(",", ":"),
     )
 
     def invoke_provider():
         from buddy.models.provider_runtime import chat_completion
         result = chat_completion(
-            provider_id, model_id, messages, paid_approval_id=paid_approval_id,
+            provider_id, model_id, clean_messages, paid_approval_id=paid_approval_id,
             max_tokens=max_tokens, timeout_seconds=timeout_seconds,
             data_classification="public", temperature=temperature,
         )
