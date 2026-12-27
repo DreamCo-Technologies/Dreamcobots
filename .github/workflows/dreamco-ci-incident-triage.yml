@@ -165,19 +165,37 @@ jobs:
             });
             const incident = existing.items.find(item => !item.pull_request && item.title.includes(fingerprint));
             if (incident) {
-              const comments = await github.paginate(github.rest.issues.listComments, {
-                owner: context.repo.owner, repo: context.repo.repo,
-                issue_number: incident.number, per_page: 100
-              });
-              const alreadyRecorded = incident.body?.includes(marker) ||
-                comments.some(comment => comment.body?.includes(marker));
+              const alreadyRecorded = incident.body?.includes(marker);
               if (!alreadyRecorded) {
                 await github.rest.issues.createComment({
                   owner: context.repo.owner, repo: context.repo.repo,
                   issue_number: incident.number, body: occurrence
                 });
+                const indexHeading = "## Recorded run IDs (dedupe index)";
+                const currentBody = incident.body || "";
+                const bodyParts = currentBody.split(indexHeading);
+                const stableBody = bodyParts[0].trimEnd();
+                const previousIndex = bodyParts.slice(1).join(indexHeading);
+                const recordedIds = Array.from(previousIndex.matchAll(/<!-- dreamco-ci-run:(\\d+) -->/g))
+                  .map(match => match[1]);
+                recordedIds.push(String(run.id));
+                const deduplicatedIds = [...new Set(recordedIds)].slice(-1000);
+                const updatedBody = [
+                  stableBody,
+                  "",
+                  indexHeading,
+                  ...deduplicatedIds.map(id => `<!-- dreamco-ci-run:${id} -->`)
+                ].join("\\n");
+                await github.rest.issues.update({
+                  owner: context.repo.owner, repo: context.repo.repo,
+                  issue_number: incident.number, body: updatedBody
+                });
                 core.info(`Added run ${run.id} to existing root-cause incident #${incident.number}`);
               } else {
+                core.info(`Run ${run.id} is already recorded in incident #${incident.number}`);
+              }
+              core.setOutput("incident_number", incident.number);
+            } else {
                 core.info(`Run ${run.id} is already recorded in incident #${incident.number}`);
               }
               core.setOutput("incident_number", incident.number);

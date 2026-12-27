@@ -41,3 +41,12 @@ def test_incident_triage_subscribes_only_to_high_signal_mainline_gates():
         assert f"- {name}" in trigger
     assert "Training Strategy College Contract" not in trigger
     assert "DreamCo Four-Language Arena" not in trigger
+
+
+def test_incident_deduplication_avoids_paginating_unbounded_issue_comments():
+    workflow = (ROOT / ".github/workflows/dreamco-ci-incident-triage.yml").read_text(encoding="utf-8")
+    assert "github.paginate(github.rest.issues.listComments" not in workflow
+    assert "github.rest.issues.listComments" not in workflow
+    assert "Recorded run IDs (dedupe index)" in workflow
+    assert "github.rest.issues.update" in workflow
+    assert "slice(-1000)" in workflow
