@@ -65,6 +65,10 @@ class SemanticCacheTests(unittest.TestCase):
         IntelligentTokenCache(str(path))
         self.assertEqual(stat.S_IMODE(path.stat().st_mode),0o600)
 
+    def test_placeholder_model_revision_is_rejected(self):
+        with self.assertRaises(ValueError):
+            make_scope(model_revision="unknown")
+
     def test_placeholder_context_fingerprint_is_rejected(self):
         with self.assertRaises(ValueError):
             make_scope(context_fingerprint="none")
