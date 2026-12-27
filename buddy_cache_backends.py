@@ -50,11 +50,18 @@ class RedisPgVectorCacheAdapter:
     async def verify_runtime_role(self):
         """Reject superuser/BYPASSRLS connections before using the tenant cache."""
         async with self.pg.acquire() as conn:
-            role = await conn.fetchrow(
-                "SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname=current_user"
+            role = await conn.fetchrow("""SELECT
+                runtime_role.rolsuper, runtime_role.rolbypassrls,
+                cache_table.relowner = runtime_role.oid AS owns_cache_table
+                FROM pg_roles AS runtime_role
+                JOIN pg_class AS cache_table
+                  ON cache_table.oid=to_regclass('buddy_semantic_cache')
+                WHERE runtime_role.rolname=current_user""")
+        if (role is None or bool(role["rolsuper"]) or bool(role["rolbypassrls"])
+                or bool(role["owns_cache_table"])):
+            raise PermissionError(
+                "pgvector cache runtime role must be non-superuser, non-owner, and without BYPASSRLS"
             )
-        if role is None or bool(role["rolsuper"]) or bool(role["rolbypassrls"]):
-            raise PermissionError("pgvector cache runtime role must be a non-superuser without BYPASSRLS")
 
     async def ensure_schema(self):
         """Explicit operator migration; never runs automatically during import."""
