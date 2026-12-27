@@ -3,28 +3,15 @@ name: DreamCo CI Incident Auto-Triage
 on:
   workflow_run:
     workflows:
-      - DreamCo PR Review and MR Issue Gate
-      - Training Strategy College Contract
-      - Master Preflight and Root Cause Gate
-      - DreamCo Four-Language Arena
-      - Fleet runtime truth
-      - DreamCo Core Health
       - Repository Test Matrix
-      - Buddy Preventive Engineering
-      - Buddy Actions Test Lab
       - Code Trust Gate
-      - Dependency Review
-      - Actions Failure Watch
-      - Issue Intelligence
-      - DreamCo Repository System Watch
-      - DreamCo Actions Command Center
-      - Parallel Benchmark Gap Builders
+      - DreamCo Core Health
+      - Actions Health
       - Release Supply Chain Evidence
+      - Fleet runtime truth
       - Full System Certification
-      - Native Local Foundry Contract
-      - Buddy Pages Link Check
-      - Buddy Daily Capability Audit
-      - Media Studio Contract Tests
+      - Deploy Buddy Website
+      - Buddy 24h Sandbox Soak
     types: [completed]
     branches: [main]
   workflow_dispatch:

@@ -21,3 +21,23 @@ def test_incident_triage_never_checks_out_or_executes_pull_request_code():
     assert "actions/checkout" not in workflow
     assert "workflow_run.head_sha" in workflow
     assert "No PR code" in workflow
+
+
+def test_incident_triage_subscribes_only_to_high_signal_mainline_gates():
+    workflow = (ROOT / ".github/workflows/dreamco-ci-incident-triage.yml").read_text(encoding="utf-8")
+    trigger = workflow[workflow.index("  workflow_run:"):workflow.index("  workflow_dispatch:")]
+    expected = (
+        "Repository Test Matrix",
+        "Code Trust Gate",
+        "DreamCo Core Health",
+        "Actions Health",
+        "Release Supply Chain Evidence",
+        "Fleet runtime truth",
+        "Full System Certification",
+        "Deploy Buddy Website",
+        "Buddy 24h Sandbox Soak",
+    )
+    for name in expected:
+        assert f"- {name}" in trigger
+    assert "Training Strategy College Contract" not in trigger
+    assert "DreamCo Four-Language Arena" not in trigger
