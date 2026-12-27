@@ -40,7 +40,7 @@
     "scope": "55_domain_models_only"
   },
   "training": {
-    "strategy": "Full-weight from-scratch training is required for all 120 independent targets. The 65 MasterBots use APR-021 at 54,342,144 parameters; the 55 domain models retain their separate 45,038,208 parameter target and require their own architecture approval. No training executes without rights-cleared data, private holdouts, compute authorization, and signed per-model tickets.",
+    "strategy": "Domain-model policy: the 55 Domain Models retain a 45,038,208-parameter full-weight target with a separately owned 512-token tokenizer, but their topology is not approved and training remains blocked pending a separate owner-approved domain-architecture decision. The 65 MasterBots are governed separately by APR-021 at 54,342,144 parameters and 32,000 tokens. Do not apply the domain-model target or tokenizer to MasterBots. No optimizer steps execute without rights-cleared data, private holdouts, compute authorization, and signed per-model tickets.",
     "distillation": "Use teacher-generated targets only when teacher license, output-use terms, data classification, provenance, and human review permit it; retain teacher ID/revision and teacher-evaluation evidence",
     "checkpoint_key_template": "divisions/{division_id:03d}/models/{model_id}/v{version}/checkpoints/{run_id}/",
     "weight_ownership": "Each of the 65 MasterBots owns a separately initialized 54,342,144-parameter checkpoint; each of the 55 domain models owns a separately initialized checkpoint under its separately approved domain architecture and 45,038,208 target. Shared trainable weights and adapter-only substitutes do not qualify.",
