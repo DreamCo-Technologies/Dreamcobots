@@ -46,7 +46,6 @@ class RedisPgVectorCacheAdapter:
         self.unprotect_fn = unprotect_fn
         self.clock = clock
         self.close_clients = close_clients
-        self.close_clients = close_clients
 
     async def ensure_schema(self):
         """Explicit operator migration; never runs automatically during import."""
