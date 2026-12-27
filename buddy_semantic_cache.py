@@ -93,7 +93,8 @@ class IntelligentTokenCache:
     @staticmethod
     def _scope_hash(scope,namespace,data_classification):
         fields=(scope.tenant_id,scope.principal_id,scope.role,scope.division_id,scope.model_id,
-                scope.model_revision,scope.prompt_version,scope.policy_version,scope.context_fingerprint,scope.embedding_model_id,\n                scope.embedding_model_revision,namespace,data_classification)
+                scope.model_revision,scope.prompt_version,scope.policy_version,scope.context_fingerprint,scope.embedding_model_id,
+                scope.embedding_model_revision,namespace,data_classification)
         return hashlib.sha256("\x1f".join(fields).encode()).hexdigest()
 
     @staticmethod
@@ -140,7 +141,9 @@ class IntelligentTokenCache:
             if not semantic_allowed or self.embed_fn is None or self.CODE_MATH.search(prompt):
                 layer="BYPASS_SEMANTIC_HIGH_RISK" if self.CODE_MATH.search(prompt) else "MISS"
                 return CacheResult(False,layer,None,0)
-            if scope.embedding_model_id == "none" or scope.embedding_model_revision == "none":\n                return CacheResult(False,"BYPASS_EMBEDDING_VERSION_UNKNOWN",None,0)\n            query=self._vector(self.embed_fn,normalized)
+            if scope.embedding_model_id == "none" or scope.embedding_model_revision == "none":
+                return CacheResult(False,"BYPASS_EMBEDDING_VERSION_UNKNOWN",None,0)
+            query=self._vector(self.embed_fn,normalized)
             rows=db.execute("""SELECT id,response_payload,embedding_payload,input_tokens,output_tokens
               FROM llm_cache WHERE scope_hash=? AND freshness_key=? AND expires_at>?
               AND embedding_payload IS NOT NULL ORDER BY hit_count DESC LIMIT ?""",
@@ -180,7 +183,9 @@ class IntelligentTokenCache:
         pp=self._protect(normalized.encode(),private); rp=self._protect(response.encode(),private)
         if pp is None or rp is None: return False
         ep=None
-        if semantic_allowed and self.embed_fn and (scope.embedding_model_id == "none" or scope.embedding_model_revision == "none"):\n            return False\n        if semantic_allowed and self.embed_fn and not self.CODE_MATH.search(prompt):
+        if semantic_allowed and self.embed_fn and (scope.embedding_model_id == "none" or scope.embedding_model_revision == "none"):
+            return False
+        if semantic_allowed and self.embed_fn and not self.CODE_MATH.search(prompt):
             vec=self._vector(self.embed_fn,normalized); ep=self._protect(struct.pack("<"+"f"*len(vec),*vec),private)
             if ep is None: return False
         sh=self._scope_hash(scope,namespace,data_classification); now=self.clock()
