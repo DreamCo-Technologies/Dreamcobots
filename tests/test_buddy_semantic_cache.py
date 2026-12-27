@@ -91,6 +91,25 @@ class SemanticCacheTests(unittest.TestCase):
         self.assertFalse(self.cache.store(s,"How do I reset my account password?","secret",2,2,data_classification="sensitive"))
         self.assertFalse(self.cache.store(s,"How do I reset my account password?","answer",2,2,data_classification="public",tool_side_effects=True))
 
+    def test_invalid_prompts_raise_value_error(self):
+        s=make_scope()
+        for bad in (None, 42, "   "):
+            with self.subTest(prompt=bad):
+                with self.assertRaises(ValueError):
+                    self.cache.lookup(s,bad,data_classification="public")
+                with self.assertRaises(ValueError):
+                    self.cache.store(s,bad,"answer",1,1,data_classification="public")
+
+    def test_expired_entries_are_not_reused(self):
+        now=[100.0]
+        cache=IntelligentTokenCache(str(Path(self.temp.name)/"ttl.sqlite"),clock=lambda:now[0])
+        s=make_scope()
+        self.assertTrue(cache.store(s,"How do I reset my account password?","answer",3,2,
+                                    ttl_seconds=5,data_classification="public"))
+        now[0]=106.0
+        self.assertFalse(cache.lookup(s,"How do I reset my account password?",data_classification="public").hit)
+        self.assertEqual(cache.purge_expired(),1)
+
     def test_freshness_key_invalidates(self):
         s=make_scope(); self.cache.store(s,"How do I reset my account password?","old",4,4,data_classification="public",freshness_key="docs-v1")
         self.assertFalse(self.cache.lookup(s,"How do I reset my account password?",data_classification="public",freshness_key="docs-v2").hit)
