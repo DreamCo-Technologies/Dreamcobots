@@ -57,7 +57,9 @@ def test_open_source_license_gate():
 
 def test_detection():
     assert detect_artifact("a.py", "def f(): pass") == "python_source"
-    assert detect_artifact("api.json", '{"openapi":"3.0.0","paths":{}}') == "openapi_json"
+    assert (
+        detect_artifact("api.json", '{"openapi":"3.0.0","paths":{}}') == "openapi_json"
+    )
     assert detect_artifact("plain.json", '{"items":[]}') == "json"
     assert detect_artifact("trace.json", '{"log":{"entries":[]}}') == "har"
     assert detect_artifact("x.csv", "id,name\n1,A") == "csv"
@@ -206,7 +208,6 @@ def test_fixture_and_similarity():
     assert gate.verify_equivalence([{"ok": True}], [{"ok": True}]).allowed
     assert not gate.verify_equivalence([1], [2]).allowed
     assert not gate.similarity_audit("def a(): return 1", "def a(): return 1").allowed
-
 
 
 def test_safe_inspector_emits_ast_and_bytecode_without_executing_source(tmp_path):
