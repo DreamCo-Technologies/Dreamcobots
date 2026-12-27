@@ -82,6 +82,18 @@ class BuddyVisionRuntimeTests(unittest.TestCase):
         spoken=[]; bridge=VisionVoiceBridge(spoken.append); obs={"provenance":"vision_provider","summary":"Object detected.","uncertainty":"Partially occluded."}
         self.assertFalse(bridge.speak_observation(obs,voice_output_enabled=False)); self.assertTrue(bridge.speak_observation(obs,voice_output_enabled=True)); self.assertEqual(len(spoken),1)
 
+    def test_persistent_cache_file_is_owner_only(self):
+        import os
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            path=os.path.join(directory,"vision-cache.sqlite")
+            cache=VisionCache(path)
+            try:
+                mode=os.stat(path).st_mode & 0o777
+                self.assertEqual(mode,0o600)
+            finally:
+                cache.close()
+
     def test_revocation_purges_only_matching_tenant_session(self):
         c=VisionCache(); c.put("a",{"summary":"one"},tenant_id="tenant-a",session_id="s-1"); c.put("b",{"summary":"two"},tenant_id="tenant-a",session_id="s-2")
         self.assertEqual(c.revoke_session(tenant_id="tenant-a",session_id="s-1"),1)
