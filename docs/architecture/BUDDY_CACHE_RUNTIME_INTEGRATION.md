@@ -13,9 +13,9 @@
 ## FastAPI inference wrapper and savings
 
 - `buddy_cache_fastapi.py` provides identity middleware, a fail-closed `run_cached_inference` wrapper, and an authenticated `/api/cache/savings` route.
-- The middleware reads only `request.state.authenticated_principal`, `authorized_role`, and `authorized_division_id` populated by the host's verified authentication and membership middleware. It never derives tenant, principal, role or division from client headers, query parameters or request bodies. Install it inside the host authentication middleware.
+- The middleware reads only `request.state.authenticated_principal`, `authorized_role`, and `authorized_division_id` populated by the host's verified authentication and membership middleware. It never derives tenant, principal, role or division from client headers, query parameters or request bodies. Install it after the host authentication and authorization middleware.
 - The wrapper supports synchronous SQLite and asynchronous Redis/pgvector cache adapters. The savings ledger supports local SQLite or shared Redis hashes, uses async-safe operations, stores no prompts or responses, and records tenant, principal, division, model, cache layer, saved token counts, pricing version and USD savings.
-- Dollar savings are computed from server-configured per-model-revision input/output prices using integer micro-USD accounting. They are measured from successful cache hits against the configured price schedule, not provider invoices or guaranteed cash savings.
+- Dollar savings are computed from server-configured per-model-revision input/output prices using integer nano-USD accounting. They are measured from successful cache hits against the configured price schedule, not provider invoices or guaranteed cash savings.
 - Exact cache hits use the token counts stored with the original result. Semantic hits require an actual query token count from the model tokenizer. The current wrapper intentionally disables semantic lookup until a tokenizer adapter is injected; it never guesses token counts.
 - Only cache-served requests record savings. A cache miss records zero savings.
 
@@ -24,7 +24,7 @@
 - `buddy_cache_backends.py` provides an optional async Redis exact-cache + PostgreSQL/pgvector semantic-cache adapter.
 - Redis is used for shared exact entries across workers; pgvector is used for semantic candidates with an explicit tenant/principal/division scope hash, freshness key and expiry.
 - The adapter is dependency-injected; it does not connect to a service or provision infrastructure during import. PostgreSQL uses explicit actor-scoped transaction settings plus forced row-level security policies; provision the app role as a non-superuser and verify policy behavior in integration tests.
-- Public-classification entries only are eligible for pgvector semantic persistence by default. Non-public exact entries require authenticated encryption callbacks and stay in Redis. Sensitive, live-data, secret-bearing, non-deterministic and side-effecting requests bypass caching.
+- Public-classification entries only are eligible for pgvector semantic persistence by default. Non-public exact entries require authenticated encryption callbacks and stay in Redis. Sensitive, live-data, secret-bearing, non-deterministic and side-effecting requests bypass caching. The FastAPI wrapper defaults classification to private; callers must explicitly classify a request as public before unencrypted public caching is allowed.
 - Redis keys are namespaced and TTL-bound. PostgreSQL schema/index creation is an explicit operator action. Use database credentials with least privilege and enforce PostgreSQL row-level security in deployment.
 - Redis/pgvector are optional scaling components. SQLite remains the local-first default.
 
