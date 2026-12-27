@@ -263,3 +263,27 @@ All six branches are based on the same current main SHA and have no base-behind 
 - Frontier Trust PRs #15/#14/#13: workflows also report `action_required`; no jobs were created.
 - These are approval gates, not code failures or passing tests. The current GitHub connection cannot approve the pending workflow runs. A repository owner/maintainer must approve them in GitHub before their code can be validated.
 - Swift Platform PR #25's cancelled build/lint/test/inspection job was re-queued; two other checks remain successful.
+
+## 2026-12-27 — 10-PR recovery batch follow-up
+
+| PR / ref | Exact observed head SHA | Workflow / run | Finding | Repair / current state |
+|---|---|---|---|---|
+| #20774 repair/main-triage-rate-limit-20261226 | 1940567ca0e00abbd4e6cf9726d8226c57f9b059 | DreamCo Safe Formatter 52060308669 | Ruff reported 27 findings; 14 marked automatically fixable and five unsafe. | Gmail fixture and queue fixture fixes committed on the branch; remaining formatting requires safe, reviewed changes and exact-head rerun. |
+| #20774 | same | Release Supply Chain Evidence 52060308487 | 45 redacted findings across 41 groups; current-tree scan remains blocking. | Manual fingerprint/path review remains required. No secret values copied or allowlists broadened. |
+| #20774 | same | Full System Certification 52060308261 | Certification test database reported missing bot_profiles and alert_rules relations. | Existing idempotent migration is owned by #20142; certification rerun must include the migration in the disposable database. |
+| #20774 | same | Buddy Gmail Productivity Contracts 52060308364 | Four failures and one error traced to fixture persona assumptions and missing sender/subject headers in the bounded-thread fixture. | Corrected test fixture committed as debbf528100f4ecb4a24f1efb7b8437c77c5ab8c; exact-head rerun pending. |
+| #20774 | same | Buddy Read-Only Pull Request Triage 52060308267 | GitHub API returned installation rate-limit HTTP 403 during exact-PR inspection. | Added one bounded retry using Retry-After / X-RateLimit-Reset; waits over 120 seconds remain an explicit failure. Exact-head rerun pending. |
+| #20774 | same | DreamCo PR Review and MR Issue Gate 52060308529 | gh api comment retrieval failed under installation API rate limiting. | Not repaired by the triage retry; separate workflow-level rate-limit handling and exact-head verification remain open. |
+| #20774 | same | Division Lifecycle Migration Contract 52060308587 | Queue test used idempotency_key="idem", shorter than the existing 8-character minimum. | Test fixture corrected in commit daebbab1161557747dd10819e915728a501f2fec; production validation unchanged; rerun pending. |
+| #20780 fix/gmail-productivity-thread-limit-20261226 | aa20dce4aa2f4111d672e222a05266e9bbf28e3e | Buddy Gmail Productivity Contracts 52060176767 | Four failures and one error shared the same persona/header fixture defects. | Corrected fixture committed as eaf12ef32a64a957432214c21c753b35c8a20ef9; new exact-head Gmail workflow queued, not yet passed. |
+| #20780 | eaf12ef32a64a957432214c21c753b35c8a20ef9 | Exact-head workflow inventory 52066464255 | Gmail, formatter, test matrix, CodeQL and other workflows were queued at last poll. | Pending is not pass; retain draft status. |
+| #20784 feat/tenant-isolated-semantic-cache-20261226 | e4919e2c03036b98a8de1a813c059b45f8c05353 | Combined status and PR workflow inventory | No combined statuses and no PR workflow runs were returned for this head. | The PR already contains local ONNX/Sentence-Transformers, FastAPI per-principal/division savings telemetry, and optional Redis/pgvector integration; exact-head tests are still required. |
+
+### Repair commits made during this batch
+
+- #20780: eaf12ef32a64a957432214c21c753b35c8a20ef9 — test fixture now accepts both declared personas and supplies sender/subject headers to bounded-thread messages.
+- #20774: daebbab1161557747dd10819e915728a501f2fec — valid idempotency-key fixture; production minimum remains unchanged.
+- #20774: 0109be012b2921ceffb801f87e3ea30ab0fde7f6 and b29c132c8cec40e33abc9879458c943b8d32d656 — bounded read-only GitHub API rate-limit retry and regression test.
+- #20774: debbf528100f4ecb4a24f1efb7b8437c77c5ab8c — shared Gmail fixture correction.
+
+No PR was merged. No deployment, production dispatch, credential mutation, database migration, or model training was performed. Exact-head checks remain pending; historical failures are preserved.
