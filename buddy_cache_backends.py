@@ -11,6 +11,9 @@ from buddy_semantic_cache import CacheResult, IntelligentTokenCache
 
 
 class RedisPgVectorCacheAdapter:
+    VOLATILE = IntelligentTokenCache.VOLATILE
+    CODE_MATH = IntelligentTokenCache.CODE_MATH
+
     """Shared multi-worker backend; clients/pool are injected and lifecycle-managed elsewhere.
 
     Redis handles exact cache hits. PostgreSQL/pgvector handles semantic candidates.
@@ -136,6 +139,7 @@ class RedisPgVectorCacheAdapter:
         if cached:
             payload = json.loads(cached.decode() if isinstance(cached, bytes) else cached)
             response = self._unprotect(base64.b64decode(payload["response"])).decode("utf-8")
+            self._record_usage(scope, payload["input_tokens"], payload["output_tokens"])
             return CacheResult(True, "L1_REDIS_EXACT", response,
                                payload["input_tokens"] + payload["output_tokens"],
                                1.0, payload["input_tokens"], payload["output_tokens"])
@@ -167,6 +171,7 @@ class RedisPgVectorCacheAdapter:
         if not row:
             return CacheResult(False, "MISS", None, 0)
         response = bytes(row["response_payload"]).decode("utf-8")
+        self._record_usage(scope, query_input_tokens, row["output_tokens"])
         return CacheResult(True, "L2_PGVECTOR_SEMANTIC", response,
                            query_input_tokens + row["output_tokens"],
                            float(row["similarity"]), query_input_tokens, row["output_tokens"])
@@ -235,3 +240,65 @@ class RedisPgVectorCacheAdapter:
                     scope.division_id, freshness_key, response.encode("utf-8"),
                     input_tokens, output_tokens, vector_literal, float(ttl))
         return True
+
+
+    def _usage_key(self, scope) -> str:
+        import hashlib
+        import json
+        raw = json.dumps(
+            [scope.tenant_id, scope.principal_id, scope.division_id],
+            ensure_ascii=False, separators=(",", ":"),
+        ).encode("utf-8")
+        return f"{self.prefix}:usage:{hashlib.sha256(raw).hexdigest()}"
+
+    def _record_usage(self, scope, input_tokens: int, output_tokens: int) -> None:
+        key = self._usage_key(scope)
+        pipe = self.redis.pipeline(transaction=True)
+        pipe.hincrby(key, "hits", 1)
+        pipe.hincrby(key, "input_tokens_saved", input_tokens)
+        pipe.hincrby(key, "output_tokens_saved", output_tokens)
+        pipe.execute()
+
+    async def stats(self, scope) -> dict:
+        async with self.pg.acquire() as conn:
+            entries = await conn.fetchval(
+                """SELECT COUNT(*) FROM buddy_semantic_cache
+                   WHERE tenant_id=$1 AND principal_id=$2 AND division_id=$3""",
+                scope.tenant_id, scope.principal_id, scope.division_id,
+            )
+        raw = self.redis.hgetall(self._usage_key(scope))
+        values = {
+            (key.decode() if isinstance(key, bytes) else str(key)):
+            int(value.decode() if isinstance(value, bytes) else value)
+            for key, value in raw.items()
+        }
+        input_saved = values.get("input_tokens_saved", 0)
+        output_saved = values.get("output_tokens_saved", 0)
+        return {
+            "entries": int(entries or 0), "hits": values.get("hits", 0),
+            "input_tokens_saved": input_saved, "output_tokens_saved": output_saved,
+            "total_tokens_saved": input_saved + output_saved,
+        }
+
+    async def purge_expired(self) -> int:
+        async with self.pg.acquire() as conn:
+            result = await conn.execute(
+                "DELETE FROM buddy_semantic_cache WHERE expires_at <= NOW()"
+            )
+        try:
+            return int(result.rsplit(" ", 1)[-1])
+        except (AttributeError, ValueError):
+            return 0
+
+    async def close(self) -> None:
+        """Close only clients created/owned by the host if it explicitly calls this method."""
+        close = getattr(self.pg, "close", None)
+        if close is not None:
+            result = close()
+            if hasattr(result, "__await__"):
+                await result
+        redis_close = getattr(self.redis, "aclose", None) or getattr(self.redis, "close", None)
+        if redis_close is not None:
+            result = redis_close()
+            if hasattr(result, "__await__"):
+                await result
