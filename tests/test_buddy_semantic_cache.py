@@ -24,6 +24,23 @@ class SemanticCacheTests(unittest.TestCase):
         for changed in ({"tenant_id":"tenant-b"},{"principal_id":"user-b"},{"role":"admin"},{"model_revision":"sha-2"},{"context_fingerprint":"ctx-b"}):
             self.assertFalse(self.cache.lookup(make_scope(**changed),"How do I reset my account password?",data_classification="public").hit)
 
+    def test_scope_hash_preserves_identity_field_boundaries(self):
+        # Delimiter-containing identity claims must never alias another tenant/principal pair.
+        first=make_scope(tenant_id="tenant-a\\x1fuser-b",principal_id="user-c")
+        second=make_scope(tenant_id="tenant-a",principal_id="user-b\\x1fuser-c")
+        self.assertTrue(self.cache.store(first,"How do I reset my account password?","tenant A answer",5,2,data_classification="public"))
+        self.assertFalse(self.cache.lookup(second,"How do I reset my account password?",data_classification="public").hit)
+
+    def test_token_counts_must_be_non_negative_integers(self):
+        s=make_scope()
+        for bad in (-1, 1.5, True):
+            with self.subTest(token_count=bad):
+                with self.assertRaises(ValueError):
+                    self.cache.store(s,"How do I reset my account password?","answer",bad,1,data_classification="public")
+        with self.assertRaises(ValueError):
+            self.cache.lookup(s,"How do I reset my account password?",semantic_allowed=True,
+                              data_classification="public",query_input_tokens=1.5)
+
     def test_exact_matching_preserves_case(self):
         s=make_scope(); self.cache.store(s,"Use UserID not userID in this code","A",2,1,data_classification="public")
         self.assertFalse(self.cache.lookup(s,"Use userID not UserID in this code",data_classification="public").hit)
