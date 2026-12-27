@@ -126,8 +126,12 @@ class CacheSavingsLedger:
                     output_tokens_saved INTEGER NOT NULL DEFAULT 0,
                     savings_nanos INTEGER NOT NULL DEFAULT 0,
                     pricing_versions TEXT NOT NULL DEFAULT '{}',
+                    layer_counts TEXT NOT NULL DEFAULT '{}',
                     PRIMARY KEY(tenant_id, principal_id, division_id)
                 )""")
+                columns = {row[1] for row in db.execute("PRAGMA table_info(cache_savings)")}
+                if "layer_counts" not in columns:
+                    db.execute("ALTER TABLE cache_savings ADD COLUMN layer_counts TEXT NOT NULL DEFAULT '{}'")
             try:
                 os.chmod(path, 0o600)
             except OSError:
@@ -154,8 +158,10 @@ class CacheSavingsLedger:
             return {"recorded": False, "reason": "cache_miss"}
         input_tokens = result.input_tokens_saved
         output_tokens = result.output_tokens_saved
-        if type(input_tokens) is not int or type(output_tokens) is not int or min(input_tokens, output_tokens) < 0:
-            raise ValueError("cache result must contain measured non-negative token counts")
+        if (type(input_tokens) is not int or type(output_tokens) is not int
+                or min(input_tokens, output_tokens) < 0
+                or not isinstance(result.layer, str) or not result.layer.strip()):
+            raise ValueError("cache result must contain a layer and measured non-negative token counts")
         input_nanos = self._nanos(input_tokens, pricing.input_usd_per_million_tokens)
         output_nanos = self._nanos(output_tokens, pricing.output_usd_per_million_tokens)
         total = input_nanos + output_nanos
@@ -166,6 +172,7 @@ class CacheSavingsLedger:
             pipe.hincrby(key, "input_tokens_saved", input_tokens)
             pipe.hincrby(key, "output_tokens_saved", output_tokens)
             pipe.hincrby(key, "savings_nanos", total)
+            pipe.hincrby(key, f"layer:{result.layer}", 1)
             pipe.hset(key, f"pricing:{pricing.model_id}@{pricing.model_revision}", pricing.pricing_version)
             result = pipe.execute()
             if inspect.isawaitable(result):
@@ -173,7 +180,7 @@ class CacheSavingsLedger:
         else:
             await asyncio.to_thread(
                 self._record_sqlite, identity, input_tokens, output_tokens,
-                total, f"{pricing.model_id}@{pricing.model_revision}", pricing.pricing_version,
+                total, f"{pricing.model_id}@{pricing.model_revision}", pricing.pricing_version, result.layer,
             )
         return {
             "recorded": True, "hits_added": 1, "input_tokens_saved": input_tokens,
@@ -181,39 +188,43 @@ class CacheSavingsLedger:
             "pricing_version": pricing.pricing_version,
         }
 
-    def _record_sqlite(self, identity, input_tokens, output_tokens, total, model_id, pricing_version):
+    def _record_sqlite(self, identity, input_tokens, output_tokens, total, model_id, pricing_version, layer):
         with sqlite3.connect(self.db_path, timeout=15) as db:
             row = db.execute(
-                "SELECT pricing_versions FROM cache_savings WHERE tenant_id=? AND principal_id=? AND division_id=?",
+                "SELECT pricing_versions,layer_counts FROM cache_savings WHERE tenant_id=? AND principal_id=? AND division_id=?",
                 (identity.tenant_id, identity.principal_id, identity.division_id),
             ).fetchone()
             versions = json.loads(row[0]) if row else {}
+            layers = json.loads(row[1]) if row else {}
             versions[model_id] = pricing_version
+            layers[layer] = layers.get(layer, 0) + 1
             db.execute("""INSERT INTO cache_savings
                 (tenant_id,principal_id,division_id,hits,input_tokens_saved,
-                 output_tokens_saved,savings_nanos,pricing_versions)
-                VALUES(?,?,?,1,?,?,?,?)
+                 output_tokens_saved,savings_nanos,pricing_versions,layer_counts)
+                VALUES(?,?,?,1,?,?,?,?,?)
                 ON CONFLICT(tenant_id,principal_id,division_id) DO UPDATE SET
                   hits=hits+1,
                   input_tokens_saved=input_tokens_saved+excluded.input_tokens_saved,
                   output_tokens_saved=output_tokens_saved+excluded.output_tokens_saved,
                   savings_nanos=savings_nanos+excluded.savings_nanos,
-                  pricing_versions=excluded.pricing_versions""",
+                  pricing_versions=excluded.pricing_versions,
+                  layer_counts=excluded.layer_counts""",
                 (identity.tenant_id, identity.principal_id, identity.division_id,
-                 input_tokens, output_tokens, total, json.dumps(versions)))
+                 input_tokens, output_tokens, total, json.dumps(versions), json.dumps(layers)))
 
     def _stats_sqlite(self, identity):
         with sqlite3.connect(self.db_path, timeout=15) as db:
             db.row_factory = sqlite3.Row
             found = db.execute("""SELECT hits,input_tokens_saved,output_tokens_saved,
-                savings_nanos,pricing_versions FROM cache_savings
+                savings_nanos,pricing_versions,layer_counts FROM cache_savings
                 WHERE tenant_id=? AND principal_id=? AND division_id=?""",
                 (identity.tenant_id, identity.principal_id, identity.division_id)).fetchone()
         row = dict(found) if found else {
             "hits": 0, "input_tokens_saved": 0, "output_tokens_saved": 0,
-            "savings_nanos": 0, "pricing_versions": "{}",
+            "savings_nanos": 0, "pricing_versions": "{}", "layer_counts": "{}",
         }
         row["pricing_versions"] = json.loads(row["pricing_versions"])
+        row["layer_counts"] = json.loads(row["layer_counts"])
         return row
 
     async def stats(self, identity: VerifiedCacheIdentity) -> dict:
@@ -232,6 +243,8 @@ class CacheSavingsLedger:
                 "output_tokens_saved": get_int("output_tokens_saved"),
                 "savings_nanos": get_int("savings_nanos"),
                 "pricing_versions": pricing,
+                "layer_counts": {key.split(":", 1)[1]: int(value) for key, value in values.items()
+                                 if key.startswith("layer:")},
             }
         else:
             row = await asyncio.to_thread(self._stats_sqlite, identity)
@@ -245,6 +258,7 @@ class CacheSavingsLedger:
             "total_tokens_saved": int(row["input_tokens_saved"]) + int(row["output_tokens_saved"]),
             "savings_usd": int(row["savings_nanos"]) / 1_000_000_000,
             "pricing_versions": row["pricing_versions"],
+            "hits_by_layer": row["layer_counts"],
             "savings_are_measured_from_cache_hits": True,
         }
 
