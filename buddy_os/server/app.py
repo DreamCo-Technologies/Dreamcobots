@@ -131,6 +131,7 @@ async def configure_distributed_cache_backend():
         vector_dimensions=dimensions, close_clients=True,
     )
     # Schema creation is intentionally not automatic. Apply the reviewed migration first.
+    await distributed.verify_runtime_role()
     app.state.buddy_token_cache = distributed
     app.state.buddy_cache_backend = "redis-pgvector"
     app.state.buddy_cache_redis_async = redis_async
