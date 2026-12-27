@@ -167,9 +167,10 @@ async def configure_distributed_cache_backend():
                       AND column_name IN ('id','scope_hash','exact_hash','tenant_id','principal_id',
                         'division_id','freshness_key','response_payload','input_tokens','output_tokens',
                         'embedding','expires_at')) AS required_column_count,
-                (SELECT udt_name FROM information_schema.columns
-                    WHERE table_schema=current_schema() AND table_name='buddy_semantic_cache'
-                      AND column_name='embedding') AS embedding_type,
+                (SELECT format_type(attribute.atttypid, attribute.atttypmod)
+                    FROM pg_attribute AS attribute
+                    WHERE attribute.attrelid=to_regclass('buddy_semantic_cache')
+                      AND attribute.attname='embedding' AND NOT attribute.attisdropped) AS embedding_type,
                 EXISTS(SELECT 1 FROM pg_indexes WHERE schemaname=current_schema()
                     AND tablename='buddy_semantic_cache' AND indexname='idx_buddy_semantic_vector'
                     AND indexdef ILIKE '%USING hnsw%') AS vector_index_ready
@@ -188,7 +189,7 @@ async def configure_distributed_cache_backend():
                 or not schema_state["can_update"] or not schema_state["can_delete"]
                 or not schema_state["can_use_id_sequence"]
                 or schema_state["required_column_count"] != 12
-                or schema_state["embedding_type"] != "vector"
+                or schema_state["embedding_type"] != f"vector({dimensions})"
                 or not schema_state["vector_index_ready"]):
             raise RuntimeError(
                 "Apply migrations/20261226_buddy_semantic_cache_pgvector.sql and verify pgvector RLS before enabling distributed cache"
