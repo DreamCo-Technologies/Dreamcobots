@@ -4,10 +4,22 @@ from __future__ import annotations
 import base64
 import json
 import math
+import re
 import time
 from typing import Callable, Optional
 
 from buddy_semantic_cache import CacheResult, IntelligentTokenCache
+
+
+def is_actor_scoped_policy(expression) -> bool:
+    """Accept only the exact tenant AND principal AND division predicate; reject OR bypasses."""
+    if not isinstance(expression,str):
+        return False
+    normalized=re.sub(r"[\\s()]+","",expression.lower()).replace("::text","")
+    expected=("tenant_id=current_setting('buddy.tenant_id',true)"
+              "andprincipal_id=current_setting('buddy.principal_id',true)"
+              "anddivision_id=current_setting('buddy.division_id',true)")
+    return normalized==expected
 
 
 class RedisPgVectorCacheAdapter:
