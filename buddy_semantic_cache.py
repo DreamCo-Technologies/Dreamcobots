@@ -15,7 +15,7 @@ class CacheScope:
     model_revision: str
     prompt_version: str
     policy_version: str
-    context_fingerprint: str = "none"
+    context_fingerprint: str
     embedding_model_id: str = "none"
     embedding_model_revision: str = "none"
     def __post_init__(self):
@@ -96,7 +96,7 @@ class IntelligentTokenCache:
     @staticmethod
     def normalize_prompt(prompt):
         if not isinstance(prompt,str) or not prompt.strip(): raise ValueError("prompt must be non-empty")
-        return " ".join(unicodedata.normalize("NFC",prompt).split())
+        return unicodedata.normalize("NFC",prompt)
 
     @staticmethod
     def _scope_hash(scope,namespace,data_classification):
