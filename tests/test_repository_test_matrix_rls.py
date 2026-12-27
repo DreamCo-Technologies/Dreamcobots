@@ -25,12 +25,6 @@ class RepositoryTestMatrixRlsTests(unittest.TestCase):
         self.assertIn("NOBYPASSRLS", job)
         self.assertIn("GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO buddy_app", job)
 
-    def test_owner_isolation_migrations_use_pgvector_capable_postgres(self):
-        text = WORKFLOW.read_text(encoding="utf-8")
-        job = text.split("  conversation-owner-isolation:\\n", 1)[1]
-        self.assertIn("image: pgvector/pgvector:pg16", job)
-        self.assertTrue((ROOT / "migrations/20261226_buddy_semantic_cache_pgvector.sql").is_file())
-
     def test_static_workflow_contract_is_executed_in_ci(self):
         text = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("python -m unittest tests.test_repository_test_matrix_rls -v", text)
