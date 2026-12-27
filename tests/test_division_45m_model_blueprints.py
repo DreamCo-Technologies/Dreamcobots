@@ -18,6 +18,10 @@ class DivisionModelBlueprintTests(unittest.TestCase):
         self.assertTrue(all(row["training_status"] == "design_only_not_trained" for row in result["blueprints"]))
         self.assertTrue(all(row["training_approved"] is False for row in result["blueprints"]))
         self.assertTrue(all(row["model_family"] == "masterbot" for row in result["blueprints"]))
+        self.assertEqual(
+            result["blueprints"][0]["model_id"],
+            "dreamco/masterbot/001-division1-54342144",
+        )
         self.assertTrue(all(row["architecture_decision_id"] == "APR-021" for row in result["blueprints"]))
         self.assertTrue(all(row["weights_sha256"] is None for row in result["blueprints"]))
 
