@@ -6,6 +6,7 @@
   const NAV_BASE = new URL('.', (document.currentScript && document.currentScript.src) || location.href).href;
   const abs = (h) => /^(#|[a-z]+:|\/)/i.test(h) ? h : new URL(h, NAV_BASE).href;
   const links = [
+    { href: 'mission-control.html', label: 'Mission Control' },
     { href: 'capability-workbench.html', label: 'Build & Prove' },
     { href: 'professional-bootcamp.html', label: '🎓 Professional College' },
     { href: 'buddy-bootcamp.html', label: '🥾 Buddy Bootcamp' },
