@@ -767,3 +767,43 @@ The issue-comment synchronization workflow previously used `subprocess.run(check
 The six major Dreamcobots branches compared against main are all based on the same main SHA but diverge from one another: #20125 (252 commits/106 files), #20142 (82/47), #20132 (155/32), #20138 (45/30), #20146 (11/8), and #20768 (5/4). Several share the same parser, workflow, local-chat, scan and security files. Treat #20125 as broad baseline integration; #20142 as database/parser/supply-chain integration; #20132 as recovery/scan registry; #20138/#20146 as overlapping focused repair branches; #20768 as the separate Dependabot policy change. No branch-to-branch merge or duplicate closure until file-by-file reconciliation proves no unique change is lost.
 
 PR #20125 currently has 57 GitHub workflow runs in `action_required` and no jobs created. Frontier Trust PRs #15/#14/#13 also have action-required runs with no jobs. This is a maintainer approval gate, not a source failure or pass. The current connection cannot approve pending runs; an authorized repository owner must approve and run the workflows.
+
+
+## 2026-12-27 — prior-chat requirement routing and live repair batch
+
+The following routing preserves existing PR ownership and avoids creating competing implementations. A listed PR is an implementation home, not proof that the full feature is complete.
+
+| Prior-chat requirement / workstream | Existing PR home(s) | Current boundary |
+|---|---|---|
+| Tenant-isolated L1 exact + L2 semantic cache; local ONNX / Sentence-Transformers; FastAPI per-principal and division savings; optional Redis + pgvector | #20784 | These components are present in the PR's code and description. Exact-head test evidence is still absent. L3 prompt-prefix/KV reuse is not present in the current cache implementation and must not be claimed as implemented. |
+| Gmail productivity, thread-size limits, owner approval, draft-only actions, no send/delete, separate metadata-only GitHub alert intake | #19692, #20780 | #20780 fixes the per-thread message cap. A shared fake-analyzer and bounded-thread fixture defect was repaired on #20780 and #20774; exact-head Gmail checks remain pending. OAuth owner binding and sync foundation remain with #19692. |
+| Read-only GitHub PR/failure triage, bounded rate-limit handling, shared CI and scan-catalog integration | #20774 | Added bounded retry to the triage API client and a regression test. PR Review issue-gate and CodeQL rate-limit/configuration failures remain separate blockers. |
+| Machine-readable recovery findings, daily scan history, source register, regression tracker, coverage matrix, false-readiness audit | #20132 | Structured findings updated to 68 entries and Dec 27 run evidence appended. This is the evidence ledger, not a competing scanner engine. |
+| Buddy recovery control plane, Command Center metrics and run-all orchestration | #20128, #19575 | Keep the existing control-plane and Run Everything implementation; do not introduce a parallel scheduler or duplicate registry. |
+| Approved 65 MasterBot architecture and separate 55 Domain Model target family; G0–G6 and evidence-gated Foundry | #20134, #19518, #19437 | Preserve 65 + 55 independent identities. The approved 54,342,144-parameter MasterBot specification supersedes the earlier 45M MasterBot figure. No plan/config/queue entry is training evidence. |
+| Full-weight training execution, evaluator-only holdout, signed compute approvals and runtime receipts | #19005, #19100, #18887, #19518 | Preserve the separate holdout, authorization and exact-SHA weight/evaluation receipts. Keep unexecuted targets SPECIFIED_NOT_TRAINED. |
+| PostgreSQL owner isolation and RLS | #19698, #20138, #20142 | #20142 owns the missing Buddy profile/alert-rule migration; RLS repairs remain fail-closed and must use a non-superuser, non-BYPASSRLS role. |
+| Scanner-safe fixtures and secret-pattern policy | #20144, #20125, #20132 | Keep raw secret values out of reports. The latest 45 redacted findings remain manual-review-required; no blanket allowlists or false-positive claims. |
+| Bounded benchmark failure diagnostics and truthful fleet evidence | #20141; Frontier Trust #14, #12, #9, #15 | Diagnostics remain redacted and bounded. Benchmark/fleet status requires exact receipts; planned targets are not trained or independently verified. |
+| Documentation catalog, Markdown audit history, and scan fixture correctness | #20139, #20143, #20146, #19660 | Preserve historical review evidence and use canonical generators; do not hand-edit generated outputs. |
+| Reverse-engineering parser contracts and dependency coverage | #20138, #20125 | Keep clean-room authorization and safe parser boundaries; no private-target harvesting or bypass. |
+| Buddy local-first/offline assistant and cross-device production-readiness gates | #19694, #20115 | Local/offline capability remains preferred where available; cloud is optional, and camera/device/app actions remain permission- and approval-gated. |
+| Buddy-owned IDE co-pilot and interface studio | #20145, #19689 | Preserve Buddy-owned branding and the shared renderer; preview-only interfaces are not represented as live integrations. |
+| Governed business divisions, SMB/revenue workflows and Money OS | #20006, #19682 | Keep tenant/owner approvals, no unauthorized spend, and no claims of active revenue without verified execution evidence. |
+| Swift symbol and SIL inspection artifacts | dreamco-swift-platform #24, #25 | #25 is the newer explicit-path SIL artifact repair; do not revive superseded #23 or duplicate the artifact pipeline. |
+| Frontier Trust benchmark/failure evidence and study-resource policy | Dreamcobots-frontier-trust #9, #10, #12, #13, #14, #15 | Keep the separate repository as source of truth for fleet/benchmark evidence; PR #15 repairs proof imports and dynamic fleet counts. |
+
+### Repairs committed in the current batch
+
+- #20780: corrected test persona assumptions and supplied required sender/subject headers in the bounded-thread fixture.
+- #20774: corrected the same shared Gmail test fixture; corrected a short idempotency test value without relaxing production validation; added bounded rate-limit retry to read-only triage with a regression test.
+- #20132: appended the Dec 27 exact-head scan history and updated the structured recovery findings. The new documentation head is pending its own checks.
+
+### Remaining work and merge gate
+
+- Re-run Gmail tests, Ruff, Repository Test Matrix, Code Trust, CodeQL, supply-chain scans, and certification against the exact updated heads.
+- Review the 45 redacted Gitleaks findings individually; do not store raw values or widen allowlists.
+- Complete #20774 formatter cleanup; manually review the five Ruff unsafe-fix candidates.
+- Apply #20142's migration in the disposable certification database before rerunning Full System Certification.
+- Add L3 prompt-prefix/KV reuse to #20784 only after defining a real inference-backend contract that can prove prefix reuse and measured savings; do not label prompt deduplication as token savings.
+- Keep all PRs draft or open until required exact-head checks and human review pass. No PR in this batch has been merged.
