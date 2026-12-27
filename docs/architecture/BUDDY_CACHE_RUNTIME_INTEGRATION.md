@@ -16,7 +16,7 @@
 - The middleware reads only `request.state.authenticated_principal`, `authorized_role`, and `authorized_division_id` populated by the host's verified authentication and membership middleware. It never derives tenant, principal, role or division from client headers, query parameters or request bodies. Install it after the host authentication and authorization middleware.
 - The wrapper supports synchronous SQLite and asynchronous Redis/pgvector cache adapters. The savings ledger supports local SQLite or shared Redis hashes, uses async-safe operations, stores no prompts or responses, and records tenant, principal, division, model, cache layer, saved token counts, pricing version and USD savings.
 - Dollar savings are computed from server-configured per-model-revision input/output prices using integer nano-USD accounting. They are measured from successful cache hits against the configured price schedule, not provider invoices or guaranteed cash savings.
-- Exact cache hits use the token counts stored with the original result. Semantic hits require an actual query token count from the model tokenizer. The current wrapper intentionally disables semantic lookup until a tokenizer adapter is injected; it never guesses token counts.
+- Exact cache hits use the token counts stored with the original result. Semantic hits require an actual query token count from the model tokenizer. The wrapper defaults request classification to private and semantic lookup to disabled. Enabling semantic reuse requires an actual query token count from the model tokenizer; it never guesses token counts.
 - Only cache-served requests record savings. A cache miss records zero savings.
 
 ## Redis + pgvector adapter
@@ -30,7 +30,7 @@
 
 ## Runtime boundary
 
-The existing repository contract identifies Express/TypeScript as the canonical chat runtime and says the Python FastAPI service is optional. The canonical organization-membership resolver is not yet established end-to-end for the Python provider runtime. Therefore this PR adds reusable, injectable components but does not mount them into production chat routes. Production wiring requires the canonical authenticated membership resolver, a reviewed model price schedule, a tokenizer adapter, migrations, encrypted persistence, dependency installation, and multi-worker integration tests.
+The existing repository contract identifies Express/TypeScript as the canonical chat runtime and says the Python FastAPI service is optional. The savings router is mounted in Buddy OS, but no canonical provider inference endpoint calls run_cached_inference yet. The organization-membership resolver is not yet established end-to-end for the Python provider runtime, so cache reuse remains unavailable until verified tenant/principal/role/division claims are passed through. Production wiring requires the canonical authenticated membership resolver, a reviewed model price schedule, a tokenizer adapter, migrations, encrypted persistence, dependency installation, and multi-worker integration tests.
 
 ## Required optional dependencies
 
