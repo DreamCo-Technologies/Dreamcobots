@@ -70,7 +70,7 @@ class RedisPgVectorCacheAdapter:
                 ON buddy_semantic_cache USING hnsw (embedding vector_cosine_ops)""")
             await conn.execute("ALTER TABLE buddy_semantic_cache ENABLE ROW LEVEL SECURITY")
             await conn.execute("ALTER TABLE buddy_semantic_cache FORCE ROW LEVEL SECURITY")
-            await conn.execute("""DO $ BEGIN
+            await conn.execute("""DO $$ BEGIN
                 IF NOT EXISTS (SELECT 1 FROM pg_policies
                     WHERE schemaname=current_schema()
                       AND tablename='buddy_semantic_cache'
@@ -84,7 +84,7 @@ class RedisPgVectorCacheAdapter:
                        AND principal_id = current_setting('buddy.principal_id', true)
                        AND division_id = current_setting('buddy.division_id', true));
                 END IF;
-            END $""")
+            END $$""")
 
     @staticmethod
     def _freshness_hash(value: str) -> str:
