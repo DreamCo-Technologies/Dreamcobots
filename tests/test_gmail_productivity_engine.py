@@ -97,6 +97,9 @@ class GmailTests(unittest.TestCase):
  def test_rfc822_validation_and_reply_headers(self):
   with self.assertRaises(ValueError): build_rfc2822_raw("a@example.test\r\nBcc:evil@example.test","Hi","Body")
   with self.assertRaises(ValueError): build_rfc2822_raw("bad","Hi","Body")
+  for invalid in ("user@localhost", "user@bad..example.com", "user@-bad.example.com", "user@bad-.example.com", "user@domain.123", "user@@example.com", "user name@example.com"):
+   with self.subTest(recipient=invalid), self.assertRaises(ValueError):
+    build_rfc2822_raw(invalid,"Hi","Body")
   raw=build_rfc2822_raw("a@example.test","Project","Thanks","<m-1>")
   msg=message_from_bytes(base64.urlsafe_b64decode(raw+"="*(-len(raw)%4)))
   self.assertEqual(msg["Subject"],"Re: Project"); self.assertEqual(msg["In-Reply-To"],"<m-1>")
