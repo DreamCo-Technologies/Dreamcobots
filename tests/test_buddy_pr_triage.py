@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import json
 from io import BytesIO
-from urllib.error import HTTPError
 from pathlib import Path
+from urllib.error import HTTPError
 from unittest.mock import patch
 
 from tools.buddy_pr_triage import (
