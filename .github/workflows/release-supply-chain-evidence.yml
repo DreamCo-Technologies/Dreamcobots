@@ -5,6 +5,8 @@ on:
     paths:
       - "buddy/**"
       - "buddy_os/**"
+      - "evidence/ledger/**"
+      - "tests/test_four_domain_evidence_gate.py"
       - "schemas/**"
       - "contracts/**"
       - "scripts/master_preflight_repair.py"
@@ -67,6 +69,7 @@ jobs:
         run: |
           go install github.com/zricethezav/gitleaks/v8@v8.24.2
           go install github.com/anchore/syft/cmd/syft@v1.22.0
+          go install github.com/anchore/grype/cmd/grype@v0.88.0
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Scan current working tree for secrets
         run: |
@@ -96,9 +99,11 @@ jobs:
           fi
       - name: Generate CycloneDX SBOM
         run: syft dir:. -o cyclonedx-json=artifacts/release/sbom.cdx.json
+      - name: Scan CycloneDX SBOM with Grype
+        run: grype sbom:artifacts/release/sbom.cdx.json -o json > artifacts/release/grype.json
       - name: Validate generated supply-chain artifacts
         run: |
-          python -c "import json; from tools.validate_capability_release import validate_secret_scan, validate_sbom; validate_secret_scan(json.load(open('artifacts/release/gitleaks-current.json'))); validate_secret_scan(json.load(open('artifacts/release/gitleaks.json'))); validate_sbom(json.load(open('artifacts/release/sbom.cdx.json')))"
+          python -c "import json; from tools.validate_capability_release import validate_secret_scan, validate_sbom, validate_grype_report; validate_secret_scan(json.load(open('artifacts/release/gitleaks-current.json'))); validate_secret_scan(json.load(open('artifacts/release/gitleaks.json'))); validate_sbom(json.load(open('artifacts/release/sbom.cdx.json'))); validate_grype_report(json.load(open('artifacts/release/grype.json')))"
       - name: Upload release supply-chain evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

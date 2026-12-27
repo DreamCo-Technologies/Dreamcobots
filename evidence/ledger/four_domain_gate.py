@@ -10,7 +10,7 @@ REQUIRED_ARTIFACTS = {
  "benchmarks_and_training": ("training_metrics.json","weights.safetensors","tokenizer.json","holdout_eval.json"),
  "specialist_runtime": ("sandbox_execution.json","memory_profile.json","unit_test_report.xml"),
  "live_data_connections": ("connector_health.json","auth_scope_audit.json","freshness_watermark.json"),
- "operational_receipts": ("deployment_manifest.json","rollback_drill.json","sbom.cyclonedx.json"),
+ "operational_receipts": ("deployment_manifest.json","rollback_drill.json","sbom.cyclonedx.json","grype.json"),
 }
 SHA = re.compile(r"^[0-9a-f]{64}$")
 COMMIT = re.compile(r"^[0-9a-f]{40}$")
@@ -129,7 +129,7 @@ class FourDomainEvidenceGate:
             age=(self.now-_time(mark.get("watermark_utc"),"watermark")).total_seconds()
             if count<1 or age < -60 or age>self.freshness_ttl_seconds: raise EvidenceGateError("Connector watermark is empty, future-dated, or stale")
             return {"http_status":status,"records_ingested":count,"auth_verified":True,"watermark_age_seconds":int(age)}
-        deploy=_json(files["deployment_manifest.json"]); rollback=_json(files["rollback_drill.json"]); sbom=_json(files["sbom.cyclonedx.json"])
+        deploy=_json(files["deployment_manifest.json"]); rollback=_json(files["rollback_drill.json"]); sbom=_json(files["sbom.cyclonedx.json"]); grype=_json(files["grype.json"])
         if deploy.get("commit_sha")!=commit_sha or not deploy.get("environment") or not deploy.get("owner"): raise EvidenceGateError("Deployment manifest commit/environment/owner mismatch")
         try: dirty=subprocess.check_output(["git","status","--porcelain"],text=True).strip()
         except (OSError,subprocess.CalledProcessError) as exc: raise EvidenceGateError(f"Cannot verify full git workspace: {exc}") from exc
@@ -137,7 +137,12 @@ class FourDomainEvidenceGate:
         if rollback.get("restore_verified") is not True or not rollback.get("drill_id") or rollback.get("commit_sha")!=commit_sha: raise EvidenceGateError("Commit-bound rollback drill missing/unverified")
         if sbom.get("bomFormat")!="CycloneDX" or not isinstance(sbom.get("components"),list): raise EvidenceGateError("Valid CycloneDX SBOM required")
         if sbom.get("critical_vulnerabilities")!=0 or sbom.get("secret_scan_hits")!=0 or sbom.get("license_scan_passed") is not True: raise EvidenceGateError("SBOM, license, or secret scan failed")
-        return {"git_dirty":False,"environment":deploy["environment"],"owner":deploy["owner"],"rollback_verified":True,"sbom_clean":True,"component_count":len(sbom["components"])}
+        descriptor=grype.get("descriptor") or {}; source=grype.get("source") or {}; matches=grype.get("matches")
+        if descriptor.get("name")!="grype" or not descriptor.get("version") or source.get("type")!="sbom" or not isinstance(matches,list): raise EvidenceGateError("Valid Grype SBOM scan report required")
+        if any(not isinstance(item,dict) for item in matches): raise EvidenceGateError("Grype matches must be objects")
+        critical_count=sum(1 for item in matches if str(((item.get("vulnerability") or {}).get("severity",""))).strip().lower()=="critical")
+        if critical_count: raise EvidenceGateError("Grype critical vulnerabilities present")
+        return {"git_dirty":False,"environment":deploy["environment"],"owner":deploy["owner"],"rollback_verified":True,"sbom_clean":True,"grype_clean":True,"grype_match_count":len(matches),"grype_critical_count":0,"component_count":len(sbom["components"])}
 
     def record_receipt(self,domain: str,commit_sha: str,artifacts: Mapping[str,str|Path])->dict[str,Any]:
         if domain not in REQUIRED_DOMAINS: raise EvidenceGateError(f"Unknown domain: {domain}")

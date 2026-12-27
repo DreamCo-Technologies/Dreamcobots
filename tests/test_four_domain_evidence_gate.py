@@ -26,6 +26,7 @@ def artifacts(tmp_path):
       "deployment_manifest.json":{"commit_sha":SHA,"environment":"staging","owner":"test"},
       "rollback_drill.json":{"commit_sha":SHA,"restore_verified":True,"drill_id":"drill-1"},
       "sbom.cyclonedx.json":{"bomFormat":"CycloneDX","components":[],"critical_vulnerabilities":0,"secret_scan_hits":0,"license_scan_passed":True},
+      "grype.json":{"descriptor":{"name":"grype","version":"0.88.0"},"source":{"type":"sbom"},"matches":[]},
     }
     for name,obj in values.items(): (root/name).write_text(json.dumps(obj))
     (root/"unit_test_report.xml").write_text('<testsuite tests="3" failures="0" errors="0" skipped="0"/>')
@@ -77,6 +78,18 @@ def test_mock_runtime_blocks(setup,artifacts):
 def test_cached_connector_blocks(setup,artifacts):
     h=json.loads((artifacts/"connector_health.json").read_text()); h["used_cached_fixture"]=True; (artifacts/"connector_health.json").write_text(json.dumps(h))
     with pytest.raises(EvidenceGateError,match="live endpoint"): setup.record_receipt("live_data_connections",SHA,files(artifacts,"live_data_connections"))
+
+def test_missing_grype_report_blocks(setup,artifacts):
+    (artifacts/"grype.json").unlink()
+    with pytest.raises(EvidenceGateError,match="exact required artifact set missing"):
+        setup.record_receipt("operational_receipts",SHA,files(artifacts,"operational_receipts"))
+
+def test_grype_critical_vulnerability_blocks(setup,artifacts):
+    report=json.loads((artifacts/"grype.json").read_text())
+    report["matches"]=[{"vulnerability":{"id":"CVE-TEST","severity":"Critical"}}]
+    (artifacts/"grype.json").write_text(json.dumps(report))
+    with pytest.raises(EvidenceGateError,match="Grype critical vulnerabilities"):
+        setup.record_receipt("operational_receipts",SHA,files(artifacts,"operational_receipts"))
 
 def test_dirty_workspace_blocks(setup,artifacts,monkeypatch):
     monkeypatch.setattr(subprocess,"check_output",lambda *a,**k:"?? untracked.txt")

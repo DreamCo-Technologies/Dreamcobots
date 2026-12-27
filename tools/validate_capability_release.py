@@ -82,6 +82,29 @@ def validate_sbom(sbom: Any, expected_commit_sha: str | None = None) -> dict[str
     return {"status": "passed", "component_count": len(components), "format": "CycloneDX",
             "spec_version": sbom["specVersion"], "tested_commit_sha": expected_commit_sha}
 
+def validate_grype_report(report: Any) -> dict[str, Any]:
+    if not isinstance(report, dict):
+        raise ReleaseValidationError("grype_report_must_be_a_JSON_object")
+    descriptor = report.get("descriptor")
+    source = report.get("source")
+    matches = report.get("matches")
+    if (not isinstance(descriptor, dict) or descriptor.get("name") != "grype"
+            or not isinstance(descriptor.get("version"), str) or not descriptor["version"].strip()):
+        raise ReleaseValidationError("grype_report_must_identify_tool_and_version")
+    if not isinstance(source, dict) or source.get("type") != "sbom":
+        raise ReleaseValidationError("grype_report_must_scan_a_CycloneDX_SBOM")
+    if not isinstance(matches, list) or any(not isinstance(item, dict) for item in matches):
+        raise ReleaseValidationError("grype_report_must_contain_a_matches_array")
+    critical_count = sum(
+        1 for item in matches
+        if str(((item.get("vulnerability") or {}).get("severity", ""))).strip().lower() == "critical"
+    )
+    if critical_count:
+        raise ReleaseValidationError("grype_critical_vulnerabilities_present")
+    return {"status": "passed", "match_count": len(matches), "critical_count": 0,
+            "tool_version": descriptor["version"]}
+
+
 def add_check(checks: list[dict[str, Any]], name: str, passed: bool, detail: Any) -> None:
     checks.append({"id": name, "status": "pass" if passed else "fail", "detail": detail})
 

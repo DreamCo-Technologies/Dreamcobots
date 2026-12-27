@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from tools.validate_capability_release import (
-    ReleaseValidationError, repo_file, select_dataset_evidence, validate_sbom, validate_secret_scan,
+    ReleaseValidationError, repo_file, select_dataset_evidence, validate_grype_report, validate_sbom, validate_secret_scan,
     require_release_hmac, require_verified_attestation,
 )
 
@@ -28,6 +28,16 @@ class ReleaseGateTests(unittest.TestCase):
         receipt["tested_commit_sha"] = "b" * 40
         with self.assertRaisesRegex(ReleaseValidationError, "exact_tested_commit"):
             validate_secret_scan(receipt, commit)
+
+    def test_clean_grype_report_passes(self):
+        report = {"descriptor": {"name": "grype", "version": "0.88.0"}, "source": {"type": "sbom"}, "matches": []}
+        self.assertEqual(validate_grype_report(report)["critical_count"], 0)
+
+    def test_grype_critical_vulnerability_blocks(self):
+        report = {"descriptor": {"name": "grype", "version": "0.88.0"}, "source": {"type": "sbom"},
+                  "matches": [{"vulnerability": {"id": "CVE-TEST", "severity": "Critical"}}]}
+        with self.assertRaisesRegex(ReleaseValidationError, "grype_critical_vulnerabilities"):
+            validate_grype_report(report)
 
     def test_cyclonedx_sbom_requires_components(self):
         report={"bomFormat":"CycloneDX","specVersion":"1.6","components":[{"type":"library","name":"example","version":"1.0.0"}]}
