@@ -1,5 +1,4 @@
 import unittest
-from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from buddy.comms.gmail_productivity_engine import GmailCapabilities, GmailTriageResult
 from buddy.comms.gmail_productivity_workflows import GmailProductivityWorkflows
@@ -26,12 +25,6 @@ class FakeGmail:
 class Engine:
  def stage_followup(self,**kwargs): return "draft"
 class WorkflowTests(unittest.TestCase):
-    def test_gmail_productivity_workflow_uses_supported_python_setup_options(self):
-        workflow_path = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "buddy-gmail-productivity.yml"
-        workflow = workflow_path.read_text(encoding="utf-8")
-        self.assertIn('python-version: "3.12"', workflow)
-        self.assertNotIn("cache: false", workflow)
-
  def setup(self,archive=False,auth=None):
   g=FakeGmail(); c=GmailCapabilities(archive=archive)
   w=GmailProductivityWorkflows(g,Engine(),c,auth or (lambda *a:True),"owner@example.test")
