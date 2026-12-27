@@ -10,9 +10,9 @@ import sys
 from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
-from typing import Any
 from urllib.request import Request, urlopen
 
 API_ROOT = "https://api.github.com"
