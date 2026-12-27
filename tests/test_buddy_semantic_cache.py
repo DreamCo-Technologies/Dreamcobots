@@ -1,4 +1,4 @@
-import tempfile, unittest
+import hashlib, hmac, tempfile, unittest
 from pathlib import Path
 from buddy_semantic_cache import CacheScope, IntelligentTokenCache
 
@@ -77,12 +77,30 @@ class SemanticCacheTests(unittest.TestCase):
 
     def test_private_requires_authenticated_encryption_callbacks(self):
         s=make_scope(); self.assertFalse(self.cache.store(s,"How do I reset a private account?","private answer",3,2))
-        self.assertEqual(self.cache.lookup(s,"How do I reset a private account?").layer,"BYPASS_UNPROTECTED_PRIVATE")
-        key=b"test-only"
-        def crypt(value): return bytes(b ^ key[i%len(key)] for i,b in enumerate(value))
-        protected=IntelligentTokenCache(self.cache.db_path,embed_fn=embed,protect_fn=crypt,unprotect_fn=crypt)
+        self.assertEqual(self.cache.lookup(s,"How do I reset a private account?").layer,"BYPASS_UNPROTECTED_NONPUBLIC")
+        key=b"test-only-authentication-key"
+        def protect(value):
+            nonce=b"test-nonce"
+            stream=hashlib.sha256(key+nonce).digest()
+            ciphertext=bytes(byte ^ stream[i % len(stream)] for i,byte in enumerate(value))
+            tag=hmac.new(key,nonce+ciphertext,hashlib.sha256).digest()
+            return nonce+tag+ciphertext
+        def unprotect(value):
+            nonce,tag,ciphertext=value[:10],value[10:42],value[42:]
+            expected=hmac.new(key,nonce+ciphertext,hashlib.sha256).digest()
+            if not hmac.compare_digest(tag,expected):
+                raise ValueError("cache payload authentication failed")
+            stream=hashlib.sha256(key+nonce).digest()
+            return bytes(byte ^ stream[i % len(stream)] for i,byte in enumerate(ciphertext))
+        protected=IntelligentTokenCache(self.cache.db_path,embed_fn=embed,protect_fn=protect,unprotect_fn=unprotect)
         self.assertTrue(protected.store(s,"How do I reset a private account?","private answer",3,2))
         self.assertEqual(protected.lookup(s,"How do I reset a private account?").response,"private answer")
+        with protected._connect() as db:
+            row=db.execute("SELECT response_payload FROM llm_cache LIMIT 1").fetchone()
+            tampered=bytearray(row["response_payload"]); tampered[-1] ^= 1
+            db.execute("UPDATE llm_cache SET response_payload=?",(bytes(tampered),))
+        with self.assertRaisesRegex(ValueError,"authentication failed"):
+            protected.lookup(s,"How do I reset a private account?")
 
     def test_volatile_sensitive_and_side_effect_requests_bypass(self):
         s=make_scope()
