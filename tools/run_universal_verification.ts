@@ -14,6 +14,7 @@ const expectations: VerificationExpectation[] = [
   // Check generated inventory before test suites can create transient workspace artifacts.
   { id: "repository-audit", owner: "platform", level: "contract", description: "Repository registry is current with no blocked structural checks", command: "npm run buddy:repository-audit", requiredForMerge: true, requiredForProduction: true, requiresCredentials: false, timeoutSeconds: 900 },
   { id: "governed-tests", owner: "fleet", level: "integration", description: "Governed bot, policy, runtime, UI, and Python tests pass", command: "npm run test:governed", requiredForMerge: true, requiredForProduction: true, requiresCredentials: false, timeoutSeconds: 1800 },
+  { id: "vision", owner: "vision", level: "integration", description: "Buddy vision consent, upload validation, route boundaries, and adapter contracts pass", command: "npm run test:vision", requiredForMerge: true, requiredForProduction: true, requiresCredentials: false, timeoutSeconds: 600 },
   { id: "fleet-catalog", owner: "fleet", level: "contract", description: "Canonical bot fleet catalog and routing metadata are current", command: "npm run buddy:fleet", requiredForMerge: true, requiredForProduction: true, requiresCredentials: false, timeoutSeconds: 900 },
   { id: "fleet-quality", owner: "fleet", level: "contract", description: "All generated fleet quality plans are current and valid", command: "npm run buddy:fleet-quality", requiredForMerge: true, requiredForProduction: true, requiresCredentials: false, timeoutSeconds: 900 },
   { id: "fleet-e2e", owner: "fleet", level: "e2e", description: "Bot fleet end-to-end execution profiles pass", command: "npm run buddy:fleet:e2e", requiredForMerge: false, requiredForProduction: true, requiresCredentials: false, timeoutSeconds: 3600 },
@@ -43,7 +44,7 @@ const expectations: VerificationExpectation[] = [
 ];
 
 function shouldRun(item: VerificationExpectation) {
-  if (mode === "quick") return ["types", "dependencies", "governed-tests", "build"].includes(item.id);
+  if (mode === "quick") return ["types", "dependencies", "governed-tests", "vision", "build"].includes(item.id);
   if (mode === "ci") return item.requiredForMerge;
   return true;
 }
