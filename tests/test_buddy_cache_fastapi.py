@@ -106,6 +106,23 @@ class CacheFastAPITests(unittest.TestCase):
         self.assertEqual(scope.embedding_model_id, "local-onnx")
         self.assertEqual(scope.embedding_model_revision, "sha256:embedder")
 
+    def test_legacy_microdollar_ledger_is_migrated_to_nanodollars(self):
+        path=Path(self.temp.name)/"legacy-savings.sqlite"
+        import sqlite3
+        with sqlite3.connect(path) as db:
+            db.execute("""CREATE TABLE cache_savings(
+                tenant_id TEXT NOT NULL,principal_id TEXT NOT NULL,division_id TEXT NOT NULL,
+                hits INTEGER NOT NULL,input_tokens_saved INTEGER NOT NULL,
+                output_tokens_saved INTEGER NOT NULL,savings_micros INTEGER NOT NULL,
+                pricing_versions TEXT NOT NULL DEFAULT '{}',
+                PRIMARY KEY(tenant_id,principal_id,division_id))""")
+            db.execute("INSERT INTO cache_savings VALUES(?,?,?,?,?,?,?,?)",
+                       ("tenant-a","user-a","support",2,10,20,123,"{}"))
+        ledger=CacheSavingsLedger(path)
+        stats=asyncio.run(ledger.stats(self.identity))
+        self.assertAlmostEqual(stats["savings_usd"],0.000123)
+        self.assertEqual(stats["hits"],2)
+
     def test_live_savings_are_measured_and_scoped_by_tenant_user_division(self):
         result = CacheResult(True, "L1_EXACT", "cached answer", 30, 1.0, 10, 20)
         recorded = asyncio.run(self.ledger.record(self.identity, result, self.pricing))
