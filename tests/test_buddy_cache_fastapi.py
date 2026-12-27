@@ -114,6 +114,7 @@ class CacheFastAPITests(unittest.TestCase):
         self.assertEqual(stats["hits"], 1)
         self.assertEqual(stats["total_tokens_saved"], 30)
         self.assertAlmostEqual(stats["savings_usd"], 0.00018)
+        self.assertEqual(stats["hits_by_layer"], {"L1_EXACT": 1})
         other = VerifiedCacheIdentity("tenant-a", "user-b", "member", "support")
         self.assertEqual(asyncio.run(self.ledger.stats(other))["hits"], 0)
         other_division = VerifiedCacheIdentity("tenant-a", "user-a", "member", "engineering")
