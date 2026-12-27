@@ -209,7 +209,7 @@ does not train weights. See `docs/BOOTCAMP_120_TARGET_CANDIDATE_PIPELINE.md`.
 
 ## Domain and MasterBot model training coverage
 
-The canonical learning fabric covers 55 domain profiles and 65 MasterBot identities. Both populations receive Bootcamp study plans and independent model-training pathways: 120 model identities total, each targeting 45,038,208 trainable parameters. The 55 domain profiles are not routing-only aliases. Crosswalk links connect learning and collaboration while preserving separate model weights, datasets, tokenizers, training runs, checkpoints and holdout evaluations. Model training remains blocked until the runtime architecture migration, dataset rights and per-model run authorizations are verified.
+The canonical learning fabric covers 55 domain profiles and 65 MasterBot identities. Both populations receive Bootcamp study plans and independent model-training pathways: 120 model identities total: 65 MasterBots targeting 54,342,144 parameters each and 55 domain models targeting 45,038,208 each under a separately pending architecture decision. The 55 domain profiles are not routing-only aliases. Crosswalk links connect learning and collaboration while preserving separate model weights, datasets, tokenizers, training runs, checkpoints and holdout evaluations. Model training remains blocked until the runtime architecture migration, dataset rights and per-model run authorizations are verified.
 
 
 ## GitHub CPU optimizer-training proof
