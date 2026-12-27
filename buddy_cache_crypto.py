@@ -6,6 +6,7 @@ generated, logged, persisted, or committed by this module.
 from __future__ import annotations
 
 import base64
+import binascii
 import os
 from typing import Callable
 
@@ -18,7 +19,7 @@ def build_aesgcm_callbacks(key_material: str | bytes) -> tuple[Callable[[bytes],
     if isinstance(key_material, str):
         try:
             key = base64.b64decode(key_material, validate=True)
-        except (ValueError, base64.binascii.Error) as exc:
+        except (ValueError, binascii.Error) as exc:
             raise ValueError("BUDDY_CACHE_ENCRYPTION_KEY must be base64-encoded 32-byte key material") from exc
     elif isinstance(key_material, bytes):
         key = key_material
