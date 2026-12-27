@@ -11,9 +11,6 @@ from buddy_semantic_cache import CacheResult, IntelligentTokenCache
 
 
 class RedisPgVectorCacheAdapter:
-    VOLATILE = IntelligentTokenCache.VOLATILE
-    CODE_MATH = IntelligentTokenCache.CODE_MATH
-
     """Shared multi-worker backend; clients/pool are injected and lifecycle-managed elsewhere.
 
     Redis handles exact cache hits. PostgreSQL/pgvector handles semantic candidates.
@@ -261,11 +258,14 @@ class RedisPgVectorCacheAdapter:
 
     async def stats(self, scope) -> dict:
         async with self.pg.acquire() as conn:
-            entries = await conn.fetchval(
-                """SELECT COUNT(*) FROM buddy_semantic_cache
-                   WHERE tenant_id=$1 AND principal_id=$2 AND division_id=$3""",
-                scope.tenant_id, scope.principal_id, scope.division_id,
-            )
+            async with conn.transaction():
+                await conn.execute("SELECT set_config('buddy.tenant_id',$1,true), set_config('buddy.principal_id',$2,true), set_config('buddy.division_id',$3,true)",
+                                   scope.tenant_id, scope.principal_id, scope.division_id)
+                entries = await conn.fetchval(
+                    """SELECT COUNT(*) FROM buddy_semantic_cache
+                       WHERE tenant_id=$1 AND principal_id=$2 AND division_id=$3""",
+                    scope.tenant_id, scope.principal_id, scope.division_id,
+                )
         raw = await self.redis.hgetall(self._usage_key(scope))
         values = {
             (key.decode() if isinstance(key, bytes) else str(key)):
@@ -280,11 +280,18 @@ class RedisPgVectorCacheAdapter:
             "total_tokens_saved": input_saved + output_saved,
         }
 
-    async def purge_expired(self) -> int:
+    async def purge_expired(self, scope) -> int:
+        """Purge only the caller's expired rows; never run an unscoped tenant sweep."""
         async with self.pg.acquire() as conn:
-            result = await conn.execute(
-                "DELETE FROM buddy_semantic_cache WHERE expires_at <= NOW()"
-            )
+            async with conn.transaction():
+                await conn.execute("SELECT set_config('buddy.tenant_id',$1,true), set_config('buddy.principal_id',$2,true), set_config('buddy.division_id',$3,true)",
+                                   scope.tenant_id, scope.principal_id, scope.division_id)
+                result = await conn.execute(
+                    """DELETE FROM buddy_semantic_cache
+                       WHERE tenant_id=$1 AND principal_id=$2 AND division_id=$3
+                         AND expires_at <= NOW()""",
+                    scope.tenant_id, scope.principal_id, scope.division_id,
+                )
         try:
             return int(result.rsplit(" ", 1)[-1])
         except (AttributeError, ValueError):
