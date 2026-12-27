@@ -68,8 +68,8 @@ def expected_parameter_count_for_candidate(manifest: dict[str, Any], division_id
     family = manifest.get("division_type") or manifest.get("model_family")
     if family == "domain_model":
         family = "domain"
+    model_id = manifest.get("model_id", "")
     if family not in PARAMETER_TARGETS_BY_FAMILY:
-        model_id = manifest.get("model_id", "")
         if isinstance(model_id, str) and model_id.startswith("dreamco/masterbot/"):
             family = "masterbot"
         elif isinstance(model_id, str) and model_id.startswith("dreamco/domain/"):
@@ -80,6 +80,11 @@ def expected_parameter_count_for_candidate(manifest: dict[str, Any], division_id
             family = "domain"
         else:
             raise ValueError("candidate must declare a recognized masterbot or domain model family")
+    if isinstance(model_id, str):
+        if model_id.startswith("dreamco/masterbot/") and family != "masterbot":
+            raise ValueError("model_id and model_family identify different model families")
+        if model_id.startswith("dreamco/domain/") and family != "domain":
+            raise ValueError("model_id and model_family identify different model families")
     return family, PARAMETER_TARGETS_BY_FAMILY[family]
 
 
