@@ -79,6 +79,34 @@ class CacheRuntimeTests(unittest.IsolatedAsyncioTestCase):
                 policy_version="v", context_fingerprint="c", infer=infer,
             )
 
+    async def test_semantic_hit_uses_injected_local_embedder_and_tokenizer(self):
+        semantic_cache = IntelligentTokenCache(
+            str(Path(self.temp.name) / "semantic.sqlite"),
+            embed_fn=lambda _text: [1.0, 0.0],
+        )
+        runtime = BuddyCachedInference(
+            semantic_cache, self.ledger,
+            {("local-model", "rev-1"): ModelTokenPrice(0.20, 0.80, "test-price-v1")},
+            embedding_model_id="local-onnx-embedder",
+            embedding_model_revision="embed-sha-1",
+            tokenizer_fn=lambda _prompt: 9,
+        )
+        async def infer(_prompt):
+            return InferenceOutput("recovery steps", 10, 4)
+        common = dict(
+            actor=self.actor, model_id="local-model", model_revision="rev-1",
+            prompt_version="p1", policy_version="policy1",
+            context_fingerprint="ctx1", infer=infer,
+            semantic_allowed=True, data_classification="public",
+        )
+        first = await runtime.run(prompt="reset account password help steps", **common)
+        self.assertFalse(first["cached"])
+        second = await runtime.run(prompt="reset account password assistance", **common)
+        self.assertTrue(second["cached"])
+        self.assertEqual(second["cache_layer"], "L2_SEMANTIC")
+        self.assertEqual(second["tokens_saved"], 13)
+        self.assertAlmostEqual(second["estimated_usd_saved"], 0.000005)
+
     async def test_live_data_bypasses_cache(self):
         calls = []
         async def infer(_prompt):
