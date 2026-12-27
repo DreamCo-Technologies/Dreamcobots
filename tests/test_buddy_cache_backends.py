@@ -40,7 +40,7 @@ class FakeTransaction:
 class FakeConnection:
     def __init__(self):
         self.row = None
-        self.runtime_role = {"rolsuper":False,"rolbypassrls":False}
+        self.runtime_role = {"rolsuper":False,"rolbypassrls":False,"owns_cache_table":False}
         self.calls = []
     def transaction(self):
         return FakeTransaction()
@@ -171,7 +171,10 @@ class RedisPgVectorAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.pool.conn.runtime_role={"rolsuper":True,"rolbypassrls":False}
         with self.assertRaises(PermissionError):
             await self.adapter.verify_runtime_role()
-        self.pool.conn.runtime_role={"rolsuper":False,"rolbypassrls":True}
+        self.pool.conn.runtime_role={"rolsuper":False,"rolbypassrls":True,"owns_cache_table":False}
+        with self.assertRaises(PermissionError):
+            await self.adapter.verify_runtime_role()
+        self.pool.conn.runtime_role={"rolsuper":False,"rolbypassrls":False,"owns_cache_table":True}
         with self.assertRaises(PermissionError):
             await self.adapter.verify_runtime_role()
 
