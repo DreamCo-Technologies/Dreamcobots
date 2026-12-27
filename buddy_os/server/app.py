@@ -143,7 +143,9 @@ async def configure_distributed_cache_backend():
                     AND policyname='buddy_semantic_cache_actor_scope') AS actor_policy_qual,
                 (SELECT with_check FROM pg_policies WHERE schemaname=current_schema()
                     AND tablename='buddy_semantic_cache'
-                    AND policyname='buddy_semantic_cache_actor_scope') AS actor_policy_check
+                    AND policyname='buddy_semantic_cache_actor_scope') AS actor_policy_check,
+                (SELECT COUNT(*) FROM pg_policies WHERE schemaname=current_schema()
+                    AND tablename='buddy_semantic_cache') AS policy_count
                 FROM pg_class AS relation
                 WHERE relation.oid=to_regclass('buddy_semantic_cache')""")
         required_policy_terms = (
@@ -154,7 +156,8 @@ async def configure_distributed_cache_backend():
                 or not schema_state["rls_enabled"] or not schema_state["rls_forced"]
                 or not schema_state["actor_policy_qual"] or not schema_state["actor_policy_check"]
                 or any(term not in schema_state["actor_policy_qual"] for term in required_policy_terms)
-                or any(term not in schema_state["actor_policy_check"] for term in required_policy_terms)):
+                or any(term not in schema_state["actor_policy_check"] for term in required_policy_terms)
+                or schema_state["policy_count"] != 1):
             raise RuntimeError(
                 "Apply migrations/20261226_buddy_semantic_cache_pgvector.sql and verify pgvector RLS before enabling distributed cache"
             )
