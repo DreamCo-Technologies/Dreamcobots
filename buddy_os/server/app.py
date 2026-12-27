@@ -29,11 +29,11 @@ from buddy.api.model_hub_app import create_model_hub_wsgi_app
 from buddy.api.platform_routes import router as buddy_platform_router
 from buddy.fleet_runtime.executor import FleetExecutor
 from buddy.fleet_runtime.semantic_router import route_candidates
-from buddy.os.builders.vibe_engine import BuddyVibeEngine, DOMAINS, VibeBuildRequest
-from buddy.os.server.civic_navigator_api import router as civic_navigator_router
-from buddy.os.server.division_registry_api import division_router
-from buddy.os.server.duplex_gateway import duplex_router
-from buddy.os.server.governed_receipts_api import governed_receipts_router
+from buddy_os.builders.vibe_engine import BuddyVibeEngine, DOMAINS, VibeBuildRequest
+from buddy_os.server.civic_navigator_api import router as civic_navigator_router
+from buddy_os.server.division_registry_api import division_router
+from buddy_os.server.duplex_gateway import duplex_router
+from buddy_os.server.governed_receipts_api import governed_receipts_router
 from buddy_cache_backends import RedisPgVectorCacheAdapter, is_actor_scoped_policy
 from buddy_cache_embeddings import LocalONNXEmbedder, LocalSentenceTransformerEmbedder
 from buddy_cache_fastapi import (
