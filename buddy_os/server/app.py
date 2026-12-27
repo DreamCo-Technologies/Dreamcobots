@@ -157,6 +157,7 @@ async def configure_distributed_cache_backend():
                     AND policyname='buddy_semantic_cache_actor_scope') AS actor_policy_roles,
                 (SELECT COUNT(*) FROM pg_policies WHERE schemaname=current_schema()
                     AND tablename='buddy_semantic_cache') AS policy_count,
+                has_schema_privilege(current_user,current_schema(),'USAGE') AS can_use_schema,
                 has_table_privilege(current_user,'buddy_semantic_cache','SELECT') AS can_select,
                 has_table_privilege(current_user,'buddy_semantic_cache','INSERT') AS can_insert,
                 has_table_privilege(current_user,'buddy_semantic_cache','UPDATE') AS can_update,
@@ -189,6 +190,7 @@ async def configure_distributed_cache_backend():
                 or any(term not in schema_state["actor_policy_qual"] for term in required_policy_terms)
                 or any(term not in schema_state["actor_policy_check"] for term in required_policy_terms)
                 or schema_state["policy_count"] != 1
+                or not schema_state["can_use_schema"]
                 or not schema_state["can_select"] or not schema_state["can_insert"]
                 or not schema_state["can_update"] or not schema_state["can_delete"]
                 or not schema_state["can_use_id_sequence"]
