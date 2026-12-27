@@ -199,7 +199,7 @@ test("non-streaming chat provider work is bounded and cancelled on disconnect", 
   assert.match(block, /res\.on\("close", abortOnDisconnect\)/);
   assert.match(block, /signal: abortController\.signal/);
   assert.match(localChatAdapter, /timeoutMs: 90_000/);
-  assert.match(localChatAdapter, /setTimeout\(\(\) => controller\.abort\(\), config\.timeoutMs\)/);
+  assert.match(localChatAdapter, /const timeoutMs = typeof options\.timeout === "number"[\s\S]*?Math\.min\(config\.timeoutMs, Math\.floor\(options\.timeout\)\)[\s\S]*?setTimeout\(\(\) => controller\.abort\(\), timeoutMs\)/);
   assert.match(block, /Chat provider unavailable/);
   assert.match(block, /res\.off\("close", abortOnDisconnect\)/);
 });
@@ -210,7 +210,7 @@ test("SSE provider work is bounded and cancelled on client disconnect", () => {
   assert.match(routes, /abortController\.abort\(\)/);
   assert.match(routes, /signal: abortController\.signal/);
   assert.match(localChatAdapter, /timeoutMs: 90_000/);
-  assert.match(localChatAdapter, /setTimeout\(\(\) => controller\.abort\(\), config\.timeoutMs\)/);
+  assert.match(localChatAdapter, /const timeoutMs = typeof options\.timeout === "number"[\s\S]*?Math\.min\(config\.timeoutMs, Math\.floor\(options\.timeout\)\)[\s\S]*?setTimeout\(\(\) => controller\.abort\(\), timeoutMs\)/);
   assert.match(routes, /res\.off\("close", abortOnDisconnect\)/);
   assert.match(routes, /if \(clientDisconnected \|\| abortController\.signal\.aborted \|\| res\.destroyed\) return/);
   assert.match(routes, /"local_model_stream_failed"/);
