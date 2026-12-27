@@ -53,8 +53,13 @@ class IntelligentTokenCache:
     def __init__(self, db_path="buddy_token_cache.sqlite3", embed_fn=None,
                  similarity_threshold=0.94, default_ttl_seconds=604800,
                  max_candidates=500, protect_fn=None, unprotect_fn=None, clock=time.time):
-        if not 0 <= similarity_threshold <= 1: raise ValueError("invalid similarity threshold")
-        if default_ttl_seconds <= 0 or max_candidates < 1: raise ValueError("invalid TTL or candidate limit")
+        if (isinstance(similarity_threshold,bool) or not isinstance(similarity_threshold,(int,float))
+                or not math.isfinite(similarity_threshold) or not 0 <= similarity_threshold <= 1):
+            raise ValueError("invalid similarity threshold")
+        if (isinstance(default_ttl_seconds,bool) or not isinstance(default_ttl_seconds,int)
+                or default_ttl_seconds <= 0 or isinstance(max_candidates,bool)
+                or not isinstance(max_candidates,int) or max_candidates < 1):
+            raise ValueError("invalid TTL or candidate limit")
         if (protect_fn is None) != (unprotect_fn is None): raise ValueError("encryption callbacks must be paired")
         self.db_path, self.embed_fn = str(db_path), embed_fn
         self.threshold, self.ttl, self.max_candidates = similarity_threshold, default_ttl_seconds, max_candidates
@@ -194,7 +199,7 @@ class IntelligentTokenCache:
         normalized=self.normalize_prompt(prompt)
         if not self._cacheable(normalized,bypass_cache,requires_live_data,non_deterministic,contains_secrets,tool_side_effects): return False
         ttl=self.ttl if ttl_seconds is None else ttl_seconds
-        if ttl<=0: raise ValueError("ttl_seconds must be positive")
+        if isinstance(ttl,bool) or not isinstance(ttl,int) or ttl<=0: raise ValueError("ttl_seconds must be a positive integer")
         protected=data_classification!="public"
         pp=self._protect(normalized.encode(),protected); rp=self._protect(response.encode(),protected)
         if pp is None or rp is None: return False
