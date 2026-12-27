@@ -126,6 +126,24 @@ async def configure_distributed_cache_backend():
         redis_async = Redis.from_url(redis_url, decode_responses=False,
                                      socket_connect_timeout=2, socket_timeout=2)
     postgres_pool = await asyncpg.create_pool(postgres_dsn, min_size=1, max_size=pool_max)
+    async with postgres_pool.acquire() as connection:
+        schema_state = await connection.fetchrow("""SELECT
+            EXISTS(SELECT 1 FROM pg_extension WHERE extname='vector') AS vector_extension,
+            relation.relrowsecurity AS rls_enabled,
+            relation.relforcerowsecurity AS rls_forced,
+            EXISTS(SELECT 1 FROM pg_policies
+                WHERE schemaname=current_schema()
+                  AND tablename='buddy_semantic_cache'
+                  AND policyname='buddy_semantic_cache_actor_scope') AS actor_policy
+            FROM pg_class AS relation
+            WHERE relation.oid=to_regclass('buddy_semantic_cache')""")
+    if (not schema_state or not schema_state["vector_extension"]
+            or not schema_state["rls_enabled"] or not schema_state["rls_forced"]
+            or not schema_state["actor_policy"]):
+        await postgres_pool.close()
+        raise RuntimeError(
+            "Apply migrations/20261226_buddy_semantic_cache_pgvector.sql and verify pgvector RLS before enabling distributed cache"
+        )
     distributed = RedisPgVectorCacheAdapter(
         redis_async, postgres_pool, embed_fn=_cache_embedder,
         vector_dimensions=dimensions, close_clients=True,
