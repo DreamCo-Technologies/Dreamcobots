@@ -62,6 +62,10 @@ class SemanticCacheTests(unittest.TestCase):
         result=self.cache.lookup(s,"reset account password assistance",semantic_allowed=True,data_classification="public",query_input_tokens=11)
         self.assertEqual(result.layer,"L2_SEMANTIC")
         self.assertEqual(result.tokens_saved,15)
+        below_threshold=self.cache.lookup(s,"other unrelated question words",semantic_allowed=True,
+                                          data_classification="public",query_input_tokens=6)
+        self.assertFalse(below_threshold.hit)
+        self.assertEqual(below_threshold.layer,"MISS")
 
     def test_semantic_reuse_requires_embedding_revision(self):
         s=make_scope(embedding_model_id="none",embedding_model_revision="none")
@@ -71,9 +75,12 @@ class SemanticCacheTests(unittest.TestCase):
                                  data_classification="public")
         self.assertEqual(result.layer,"BYPASS_EMBEDDING_VERSION_UNKNOWN")
 
-    def test_code_semantic_reuse_blocked(self):
-        result=self.cache.lookup(make_scope(),"def reset_account(user_id): return user_id",semantic_allowed=True,data_classification="public")
-        self.assertEqual(result.layer,"BYPASS_SEMANTIC_HIGH_RISK")
+    def test_code_and_arithmetic_semantic_reuse_blocked(self):
+        for prompt in ("def reset_account(user_id): return user_id", "What is 2 + 2?", "Solve x = 12"):
+            with self.subTest(prompt=prompt):
+                result=self.cache.lookup(make_scope(),prompt,semantic_allowed=True,
+                                         data_classification="public",query_input_tokens=5)
+                self.assertEqual(result.layer,"BYPASS_SEMANTIC_HIGH_RISK")
 
     def test_private_requires_authenticated_encryption_callbacks(self):
         s=make_scope(); self.assertFalse(self.cache.store(s,"How do I reset a private account?","private answer",3,2))
