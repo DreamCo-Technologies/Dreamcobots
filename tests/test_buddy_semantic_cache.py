@@ -203,10 +203,22 @@ class SemanticCacheTests(unittest.TestCase):
         protected=IntelligentTokenCache(self.cache.db_path,embed_fn=embed,protect_fn=protect,unprotect_fn=unprotect)
         self.assertTrue(protected.store(s,"How do I reset a private account?","private answer",3,2))
         self.assertEqual(protected.lookup(s,"How do I reset a private account?").response,"private answer")
+        self.assertTrue(protected.store(
+            s,"How do I reset a different private account?","other private answer",4,2,
+        ))
         with protected._connect() as db:
-            row=db.execute("SELECT response_payload FROM llm_cache LIMIT 1").fetchone()
-            tampered=bytearray(row["response_payload"]); tampered[-1] ^= 1
-            db.execute("UPDATE llm_cache SET response_payload=?",(bytes(tampered),))
+            rows=db.execute("SELECT id,response_payload FROM llm_cache ORDER BY id").fetchall()
+            original=rows[0]["response_payload"]
+            db.execute("UPDATE llm_cache SET response_payload=? WHERE id=?",
+                       (rows[1]["response_payload"],rows[0]["id"]))
+        with self.assertRaisesRegex(ValueError,"scope binding mismatch"):
+            protected.lookup(s,"How do I reset a private account?")
+        with protected._connect() as db:
+            db.execute("UPDATE llm_cache SET response_payload=? WHERE id=?",
+                       (original,rows[0]["id"]))
+            tampered=bytearray(original); tampered[-1] ^= 1
+            db.execute("UPDATE llm_cache SET response_payload=? WHERE id=?",
+                       (bytes(tampered),rows[0]["id"]))
         with self.assertRaisesRegex(ValueError,"authentication failed"):
             protected.lookup(s,"How do I reset a private account?")
 
