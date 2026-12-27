@@ -255,12 +255,29 @@
           ],
           "repair": "No receipt fabrication. Run controlled sandbox, runtime smoke, speed/accuracy and verification only when their real prerequisites are available.",
           "verification": "Still blocked; no production readiness claim."
+        },
+        {
+          "source": "GitHub Actions / Full System Certification",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20768,
+          "run_id": 52047816382,
+          "job_id": 160931493328,
+          "missing_receipts": [
+            "maximum_sandbox",
+            "runtime_smoke",
+            "sandbox_runtime",
+            "speed_accuracy",
+            "verification"
+          ],
+          "status": "BLOCKED_MISSING_EVIDENCE",
+          "repair": "Evidence generation and verification are required; do not fabricate receipts."
         }
       ],
       "affected_prs": [
         20132,
         20133,
-        20142
+        20142,
+        20768
       ],
       "blockers": [
         "Live/sandbox evidence must be produced by the real controlled environment.",
@@ -273,7 +290,7 @@
       "severity": "P1",
       "category": "postgres_owner_isolation",
       "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
-      "summary": "RLS integration tests must provision and connect as the intended non-superuser, non-BYPASSRLS application role. The provisioning SQL itself had a dollar-quote delimiter typo (DO $$ ... END $;), so PostgreSQL rejected the role-creation block before the least-privilege role could be used. Both affected review branches now close the DO block with $$;.",
+      "summary": "Conversation RLS integration tests must connect using a dedicated non-superuser, non-BYPASSRLS application role. Historical CI showed the runtime role guard rejecting a bypass-capable role and conversation/message inserts failing RLS. The current #20115 repository test matrix separates admin setup credentials from the buddy_app runtime URL and provisions buddy_app with NOSUPERUSER, NOCREATEDB, NOCREATEROLE, NOINHERIT and NOBYPASSRLS. Never weaken RLS to make tests pass.",
       "evidence": [
         {
           "workflow": "Repository Test Matrix",
@@ -349,12 +366,29 @@
           ],
           "interpretation": "Expected negative-probe denials; not the cause of this job failure. Two separate local-chat timeout contract tests failed.",
           "validation": "Keep fail-closed RLS role checks and negative owner-isolation tests"
+        },
+        {
+          "source": "GitHub Actions / Repository Test Matrix",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20768,
+          "run_id": 52047816076,
+          "job_id": 160931493862,
+          "errors": [
+            "buddy_conversation_rls_requires_non_bypass_database_role",
+            "new row violates row-level security policy for conversations",
+            "new row violates row-level security policy for messages"
+          ],
+          "candidate_repair_pr": 20115,
+          "repair_head_sha": "6c9a9cf2b062d57d67073a0c9f05b57d5e49e9c3",
+          "verification": "Exact-head RLS integration test pending."
         }
       ],
       "affected_prs": [
         20138,
         20137,
-        20146
+        20146,
+        20768,
+        20115
       ],
       "blockers": [
         "Exact-head PostgreSQL integration must pass using the least-privilege app role.",
@@ -815,7 +849,7 @@
       "severity": "P2",
       "category": "chat_timeout_contract",
       "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
-      "summary": "Local chat timeout regression assertions now inspect the shared resolver where the 90-second bound is configured.",
+      "summary": "The local Buddy chat route lacked an explicit bounded request timeout for non-streaming and SSE provider work. The current #20115 branch enforces a 90-second timeout in the local adapter, propagates cancellation, clears timeout handles, and updates the owner-isolation tests to assert the adapter-level contract.",
       "evidence": [
         {
           "repository": "DreamCo-Technologies/Dreamcobots",
@@ -830,11 +864,28 @@
           "head_sha": "f7160e0ef7a1c8f6c6341399a2eae8a8f0f3469c",
           "verification_state": "pending",
           "commit_scope": "cross-PR root-cause fixes ported; exact-head checks pending"
+        },
+        {
+          "source": "GitHub Actions / Actions Page Gate",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20768,
+          "run_id": 52047816281,
+          "job_id": 160943076900,
+          "failed_tests": [
+            "non-streaming chat provider work is bounded and cancelled on disconnect",
+            "SSE provider work is bounded and cancelled on client disconnect"
+          ],
+          "candidate_repair_pr": 20115,
+          "repair_head_sha": "6c9a9cf2b062d57d67073a0c9f05b57d5e49e9c3",
+          "implementation": "adapter timeoutMs=90000 plus AbortController cancellation",
+          "verification": "Historical test failure; exact-head current CI pending."
         }
       ],
       "affected_prs": [
         20125,
-        20137
+        20137,
+        20768,
+        20115
       ],
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
@@ -1531,13 +1582,50 @@
             }
           ],
           "verification": "Pending exact-head formatter and lint checks."
+        },
+        {
+          "source": "GitHub Actions / DreamCo Safe Formatter",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20768,
+          "run_id": 52047816209,
+          "job_id": 160931492841,
+          "findings": [
+            {
+              "rule": "I001",
+              "file": "tests/test_dependabot_auto_merge_policy.py"
+            },
+            {
+              "rule": "I001",
+              "file": "tests/test_fleet_runtime_truth_workflow.py"
+            },
+            {
+              "rule": "EXE001",
+              "file": "tools/build_engineering_scan_catalog.py"
+            },
+            {
+              "rule": "TRY004",
+              "file": "tools/build_engineering_scan_catalog.py"
+            },
+            {
+              "rule": "UP017",
+              "file": "tools/build_engineering_scan_catalog.py"
+            }
+          ],
+          "repair_prs": [
+            20768,
+            20774
+          ],
+          "repair_head_sha": "b63929b3e1c40b5a24d41a3b2c19ec3d6d5a82ef",
+          "verification": "Ruff must rerun on exact head; import order and shared generator content were updated."
         }
       ],
       "affected_prs": [
         20143,
         20139,
         20145,
-        20137
+        20137,
+        20768,
+        20774
       ],
       "blockers": [
         "Exact-head focused tests and required CI are pending. Do not merge until all required checks and review pass."
@@ -1976,7 +2064,7 @@
       "severity": "P1",
       "category": "python_test_syntax",
       "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
-      "summary": "A malformed Python string literal in tests/test_reverse_engineer.py caused Code Trust, PR Quality, and the Five-Minute Repository Health Audit to fail on the automation branch. The corrected test file is present on the #20125 integration branch; update the dependent branch after integration.",
+      "summary": "A malformed literal newline in tests/test_reverse_engineer.py caused an unterminated-string SyntaxError at line 56, blocking reverse-engineering CI, Code Trust and repository health checks. The current #20774 fixture uses an escaped newline. #20768 also mirrors the shared generator fixes; exact-head test confirmation is pending.",
       "evidence": [
         {
           "source": "GitHub Actions / Code Trust Gate, PR Quality Gate, Five-Minute Repository Health Audit",
@@ -2010,12 +2098,26 @@
           "repair_head": "ebf8e41a2639556fcde00d142ae3926994c862b8",
           "repair_blob_sha": "b48bb44ea9ca8426bfb7312153626a6934bce461",
           "validation": "fixed on PR branch; exact-head checks queued"
+        },
+        {
+          "source": "GitHub Actions / DreamCo required tests",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20768,
+          "run_id": 52047816037,
+          "job_id": 160931491523,
+          "failed_file": "tests/test_reverse_engineer.py",
+          "line": 56,
+          "error": "SyntaxError: unterminated string literal",
+          "candidate_repair_pr": 20774,
+          "repair_head_sha": "ad0c823eba371eeb093fb12602ed6b392cc3b1cf",
+          "verification": "Current exact-head workflow result not returned."
         }
       ],
       "affected_prs": [
         20768,
         20125,
-        20142
+        20142,
+        20774
       ],
       "blockers": [
         "Update #20768 to include the corrected test file after #20125 is verified; rerun all three checks."
@@ -2263,10 +2365,25 @@
           "repair_head": "ebf8e41a2639556fcde00d142ae3926994c862b8",
           "api_parser_blob_sha": "154d30f8e0fb031685d9275ea7a5626b6954cfbb",
           "validation": "six TRY004 findings from prior branch are corrected to TypeError for wrong container types; duplicate-key ValueError retained"
+        },
+        {
+          "source": "GitHub Actions / Python Vibe Coding and Reverse Engineering CI",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20768,
+          "run_id": 52047816212,
+          "job_id": 160931491259,
+          "rule": "TRY004",
+          "finding_count": 6,
+          "affected_file": "reverse_engineer/parsers/api.py",
+          "candidate_repair_pr": 20774,
+          "repair_head_sha": "ad0c823eba371eeb093fb12602ed6b392cc3b1cf",
+          "verification": "Current exact-head lint rerun pending."
         }
       ],
       "affected_prs": [
-        20142
+        20142,
+        20768,
+        20774
       ],
       "blockers": [
         "Ruff and focused parser tests must pass on exact final head."
@@ -2595,6 +2712,38 @@
           "repair_head_sha": "0f2d5fbc965e22dc8a478ac7407b9953b8628453",
           "repair_scope": "Bounded retry added only to tools/buddy_pr_triage.py; PR review issue-gate and CodeQL rate-limit failures remain uncorrected.",
           "verification": "Do not classify API publication/configuration failures as successful security scans; exact-head CodeQL and PR gate reruns remain required."
+        },
+        {
+          "source": "GitHub Actions / rate-limit failures",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20768,
+          "events": [
+            {
+              "workflow": "Buddy Read-Only Pull Request Triage",
+              "run_id": 52047816266,
+              "job_id": 160931493537,
+              "http_status": 403,
+              "reason": "GitHub installation API rate limit exceeded"
+            },
+            {
+              "workflow": "DreamCo PR Review and MR Issue Gate",
+              "run_id": 52047816058,
+              "job_id": 160931492150,
+              "http_status": 403,
+              "reason": "issue-comment pagination API rate limit exceeded"
+            },
+            {
+              "workflow": "CodeQL Security Scan",
+              "run_id": 52047816047,
+              "job_ids": [
+                160931492026,
+                160931492511
+              ],
+              "reason": "GitHub API rate limit exceeded during status/telemetry publication after query execution"
+            }
+          ],
+          "classification": "INFRASTRUCTURE_RATE_LIMIT_NOT_SOURCE_FINDING",
+          "verification": "Keep all security/review gates required and rerun when API quota is available."
         }
       ],
       "blockers": [
@@ -2602,7 +2751,8 @@
         "Inspect GitHub API rate limits and status-publication permissions; retain CodeQL as a required check."
       ],
       "affected_prs": [
-        20774
+        20774,
+        20768
       ]
     },
     {
@@ -2643,7 +2793,7 @@
       "severity": "P2",
       "category": "gmail_productivity_contracts",
       "status": "REPAIR_COMMITTED_PENDING_EXACT_HEAD_CI",
-      "summary": "Gmail productivity tests failed because the shared fake analyzer incorrectly required a business persona for personal-context tests, and the new bounded-thread fixture omitted sender/subject headers required by the engine. The test fixture is corrected on both the focused Gmail PR and the consolidated recovery PR; no Gmail send/delete capability was added.",
+      "summary": "Gmail productivity failures had three independent causes: the production thread limiter referenced undefined MAX_THREAD_MESSAGES instead of MAX_MESSAGES_PER_THREAD; a shared test fake assumed only business-persona despite personal-context tests; and the 35-message fixture omitted a parseable From header. The current #20780 branch fixes the constant and fixtures, removes the invalid setup-python cache: false input, and adds a workflow-definition regression test. No Gmail send/delete capability was added.",
       "evidence": [
         {
           "source": "GitHub Actions / Buddy Gmail Productivity Contracts",
@@ -2669,6 +2819,23 @@
           "errors": 1,
           "repair_commit": "eaf12ef32a64a957432214c21c753b35c8a20ef9",
           "verification": "Latest exact-head Gmail workflow was queued after the repair; result pending."
+        },
+        {
+          "source": "GitHub Actions / Buddy Gmail Productivity Contracts",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20780,
+          "run_id": 52062940915,
+          "job_id": 160979980334,
+          "test_count": 42,
+          "failures": 4,
+          "errors": 1,
+          "root_causes": [
+            "undefined MAX_THREAD_MESSAGES reference",
+            "FakeAnalyzer rejected personal-persona tests",
+            "generated thread fixture lacked From header"
+          ],
+          "repair_head_sha": "478846f22a00bc6a22a152cfc42fb979288cdd9a",
+          "verification": "No workflow run was returned for the latest exact head; pending."
         }
       ],
       "affected_prs": [
@@ -2717,6 +2884,48 @@
         "Rerun pinned Ruff on the exact final head.",
         "Manually review every unsafe fix; do not run unsafe auto-fixes.",
         "Add regression tests where formatting changes reveal actual source-contract defects."
+      ]
+    },
+    {
+      "id": "CACHE-001",
+      "severity": "P1",
+      "category": "tenant_isolated_semantic_cache",
+      "status": "PR_OPEN_PENDING_CHECKS",
+      "summary": "The tenant-isolated Buddy cache now has a single canonical review owner (#20786). It implements local SQLite exact caching, opt-in local ONNX/Sentence-Transformers semantic matching, optional Redis/pgvector, verified request-state identity, RLS/runtime-role checks, and per-user/per-division estimated savings. The duplicate #20784 has the same 12 changed paths, with ten byte-identical file patches and two stricter files in #20786. Canonical Express/provider integration remains blocked because the repository lacks a verified organization-membership resolver for tenant, role and division claims. L3 prompt-prefix/KV reuse is not implemented.",
+      "evidence": [
+        {
+          "source": "GitHub PR inventory and exact file patches",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "canonical_pr": 20786,
+          "canonical_head_sha": "6ade449406e6ffa67113e0a24a7a8ff6cfef028c",
+          "superseded_duplicate_pr": 20784,
+          "duplicate_changed_path_count": 12,
+          "byte_identical_patch_count": 10,
+          "stricter_patch_paths": [
+            "buddy_semantic_cache.py",
+            "tests/test_buddy_semantic_cache.py"
+          ],
+          "current_check_state": "queued_or_pending",
+          "performance_claims_verified": false
+        },
+        {
+          "source": "Canonical Express integration audit",
+          "repository": "DreamCo-Technologies/Dreamcobots",
+          "pr": 20786,
+          "blocker": "OAuth ownerId does not establish tenant membership, role or division; canonical provider routes must not infer these claims.",
+          "l3_status": "NOT_IMPLEMENTED"
+        }
+      ],
+      "affected_prs": [
+        20786,
+        20784
+      ],
+      "blockers": [
+        "Run complete exact-head required checks on #20786.",
+        "Do not merge both cache PRs; after #20786 passes and is merged, close #20784 as superseded.",
+        "Implement verified tenant membership/role/division resolution and connect cache at canonical Express provider routes before production reuse.",
+        "Do not claim 40-70% savings or sub-15ms latency without measured benchmarks.",
+        "L3 prefix/KV reuse requires a real inference backend and measured cached-token usage."
       ]
     }
   ],
