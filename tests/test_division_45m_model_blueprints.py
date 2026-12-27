@@ -1,6 +1,6 @@
 import unittest
 
-from tools.build_division_54m_model_blueprints import ARCHITECTURE, build, count_parameters
+from tools.build_division_45m_model_blueprints import ARCHITECTURE, build, count_parameters
 
 
 class DivisionModelBlueprintTests(unittest.TestCase):
