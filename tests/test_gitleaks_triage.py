@@ -30,14 +30,9 @@ class GitleaksTriageTests(unittest.TestCase):
         allowlists = config["allowlists"]
         self.assertTrue(allowlists)
 
-        # The only global exception is the exact sanitized redaction marker.
-        redaction = allowlists[0]
-        self.assertEqual(redaction["regexTarget"], "secret")
-        self.assertEqual(redaction["regexes"], [r"^\[REDACTED\]$"])
-        self.assertNotIn("paths", redaction)
-
-        # Every additional exception is secret-targeted, exact, and path-scoped.
-        for rule in allowlists[1:]:
+        # Every exception must be secret-targeted, exact, and path-scoped.
+        # Redacted report output is not evidence for suppressing source findings.
+        for rule in allowlists:
             self.assertEqual(rule.get("regexTarget"), "secret")
             self.assertEqual(rule.get("condition"), "AND")
             self.assertTrue(rule.get("paths"))
