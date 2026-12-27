@@ -42,7 +42,9 @@ class SemanticCacheTests(unittest.TestCase):
     def test_semantic_is_opt_in_and_thresholded(self):
         s=make_scope(); self.cache.store(s,"reset account password help steps","Recovery steps",10,4,semantic_allowed=True,data_classification="public")
         self.assertFalse(self.cache.lookup(s,"reset account password assistance",data_classification="public").hit)
-        self.assertEqual(self.cache.lookup(s,"reset account password assistance",semantic_allowed=True,data_classification="public").layer,"L2_SEMANTIC")
+        result=self.cache.lookup(s,"reset account password assistance",semantic_allowed=True,data_classification="public",query_input_tokens=11)
+        self.assertEqual(result.layer,"L2_SEMANTIC")
+        self.assertEqual(result.tokens_saved,15)
 
     def test_semantic_reuse_requires_embedding_revision(self):
         s=make_scope(embedding_model_id="none",embedding_model_revision="none")
