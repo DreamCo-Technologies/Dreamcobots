@@ -84,7 +84,9 @@ class PolicyGate:
         clean = content
         findings = []
         clean, aws_count = AWS_ASSIGNMENT.subn(
-            lambda match: f"{match.group(1)}{match.group(2)}[REDACTED_SECRET]{match.group(2)}",
+            lambda match: (
+                f"{match.group(1)}{match.group(2)}[REDACTED_SECRET]{match.group(2)}"
+            ),
             clean,
         )
         if aws_count:

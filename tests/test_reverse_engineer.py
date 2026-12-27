@@ -41,8 +41,6 @@ def test_redaction():
     assert "123-45-6789" not in result.sanitized_content
 
 
-
-
 def test_aws_assignment_redaction_preserves_valid_python_syntax():
     from reverse_engineer.policy_gate import PolicyGate
 
@@ -59,6 +57,7 @@ def test_aws_assignment_redaction_preserves_valid_python_syntax():
     assert 'aws_access_key_id="[REDACTED_SECRET]"' in result.sanitized_content
     assert 'aws_secret_access_key="[REDACTED_SECRET]"' in result.sanitized_content
     ast.parse(result.sanitized_content)
+
 
 def test_open_source_license_gate():
     from reverse_engineer.policy_gate import PolicyGate
@@ -363,11 +362,12 @@ def test_re_inspect_emits_evidence_without_importing_source(tmp_path):
     assert (output / "bytecode.txt").is_file()
 
 
-
 def test_make_reverse_engineer_target_installs_declared_dependencies():
     root = Path(__file__).resolve().parents[1]
     makefile = (root / "Makefile").read_text(encoding="utf-8")
-    requirements = (root / "requirements-reverse-engineer.txt").read_text(encoding="utf-8")
+    requirements = (root / "requirements-reverse-engineer.txt").read_text(
+        encoding="utf-8"
+    )
     target = makefile.split("test-reverse-engineer:", 1)[1].split("\ncompile:", 1)[0]
     assert "pip install" in target
     assert "-r requirements-reverse-engineer.txt" in target

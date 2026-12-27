@@ -4,10 +4,10 @@ import json
 from pathlib import Path
 
 from tools.buddy_pr_triage import (
+    GitHubApiError,
     api_get,
     build_report,
     classify_pull_request,
-    GitHubApiError,
     redact_label,
     render_markdown,
     summarize_check_runs,
@@ -206,11 +206,10 @@ def test_rate_limit_marks_remaining_prs_incomplete_without_passing_them():
     assert record["inspection_error"] == "rate_limit_budget_exhausted"
 
 
-
 def test_http_429_is_classified_as_rate_limited():
     from io import BytesIO
-    from urllib.error import HTTPError
     from unittest.mock import patch
+    from urllib.error import HTTPError
 
     error = HTTPError(
         "https://api.github.com/repos/owner/repo/pulls",
@@ -230,8 +229,8 @@ def test_http_429_is_classified_as_rate_limited():
 
 def test_ordinary_http_403_is_not_misclassified_as_rate_limited():
     from io import BytesIO
-    from urllib.error import HTTPError
     from unittest.mock import patch
+    from urllib.error import HTTPError
 
     error = HTTPError(
         "https://api.github.com/repos/owner/repo/pulls",
@@ -247,6 +246,7 @@ def test_ordinary_http_403_is_not_misclassified_as_rate_limited():
             assert exc.rate_limited is False
         else:
             raise AssertionError("HTTP 403 should be an API error")
+
 
 def test_reports_are_written_as_json_and_markdown(tmp_path):
     report = build_report(
