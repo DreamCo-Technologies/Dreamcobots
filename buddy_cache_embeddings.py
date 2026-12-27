@@ -137,7 +137,10 @@ class LocalSentenceTransformerEmbedder:
         self.model_id = "sentence-transformers:" + self.model_dir.name
         self.model_revision = self._directory_revision(self.model_dir, {
             "backend": backend, "device": device, "max_seq_length": max_seq_length,
-            "normalize_embeddings": True,
+            "normalize_embeddings": True, "local_files_only": True,
+            "trust_remote_code": False,
+            "provider": "CPUExecutionProvider" if backend == "onnx" else None,
+            "export": False if backend == "onnx" else None,
             "sentence_transformers_version": getattr(sentence_transformers, "__version__", "unknown"),
         })
 
