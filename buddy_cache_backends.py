@@ -117,8 +117,11 @@ class RedisPgVectorCacheAdapter:
     def _embedder_matches_scope(self,scope) -> bool:
         actual_id=getattr(self.embed_fn,"model_id",None)
         actual_revision=getattr(self.embed_fn,"model_revision",None)
-        return ((actual_id is None or actual_id==scope.embedding_model_id)
-                and (actual_revision is None or actual_revision==scope.embedding_model_revision))
+        # Reject lambdas/unversioned embedders so vectors cannot cross model revisions.
+        return (isinstance(actual_id,str) and bool(actual_id)
+                and isinstance(actual_revision,str) and bool(actual_revision)
+                and actual_id==scope.embedding_model_id
+                and actual_revision==scope.embedding_model_revision)
 
     def _protect(self, value: bytes, private: bool) -> Optional[bytes]:
         if private and self.protect_fn is None:
