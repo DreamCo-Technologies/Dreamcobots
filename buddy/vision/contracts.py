@@ -18,10 +18,11 @@ class VisualSession:
     def permits(self, modality: str, *, now: datetime | None = None) -> bool:
         instant = now or datetime.now(timezone.utc)
         expiry = self.expires_at if self.expires_at.tzinfo else self.expires_at.replace(tzinfo=timezone.utc)
+        indicator_required = modality in {"live_camera", "screen"}
         return bool(self.session_id and self.tenant_id and self.owner_id and self.purpose
                     and self.consent_receipt_id and self.status == "active"
                     and modality in self.modalities and expiry > instant
-                    and self.capture_indicator_visible)
+                    and (self.capture_indicator_visible or not indicator_required))
 
 def require_session(session: VisualSession, modality: str, consent_verifier) -> None:
     if not session.permits(modality):
