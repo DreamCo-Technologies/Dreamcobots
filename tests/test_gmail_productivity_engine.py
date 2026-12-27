@@ -52,7 +52,6 @@ class GmailTests(unittest.TestCase):
   self.assertTrue(r.requires_owner_approval); self.assertEqual(len(s.rows),1); self.assertFalse(hasattr(g,"send"))
  def test_thread_processing_uses_the_configured_message_limit(self):
   e,g,_=self.setup_engine()
-  template=g.thread["messages"][0]
   g.thread={"messages":[
    {"id":f"m-{i}","payload":{"mimeType":"text/plain","body":{"data":enc(f"message-{i} Could you send the proposal by Friday?")}}}
    for i in range(35)
@@ -64,7 +63,7 @@ class GmailTests(unittest.TestCase):
     self.thread_text=thread_text
     return FakeAnalyzer().analyze(subject=subject,sender=sender,thread_text=thread_text,persona=persona)
   analyzer=RecordingAnalyzer(); e.analyzer=analyzer
-  result=e.process_thread("bounded-thread")
+  result=e.process_thread("bounded-thread",context="business")
   self.assertEqual(result.latest_message_id,"m-34")
   self.assertIn("message-32",analyzer.thread_text)
   self.assertIn("message-34",analyzer.thread_text)
