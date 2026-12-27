@@ -139,6 +139,22 @@ class CacheFastAPITests(unittest.TestCase):
         other_division = VerifiedCacheIdentity("tenant-a", "user-a", "member", "engineering")
         self.assertEqual(asyncio.run(self.ledger.stats(other_division))["hits"], 0)
 
+    def test_division_rollup_requires_explicit_verified_authorization(self):
+        result = CacheResult(True, "L1_EXACT", "cached answer", 30, 1.0, 10, 20)
+        asyncio.run(self.ledger.record(self.identity, result, self.pricing))
+        second_user = VerifiedCacheIdentity("tenant-a", "user-b", "member", "support")
+        asyncio.run(self.ledger.record(second_user, result, self.pricing))
+        with self.assertRaises(PermissionError):
+            asyncio.run(self.ledger.division_stats(self.identity))
+        division_reader = VerifiedCacheIdentity(
+            "tenant-a", "manager-a", "manager", "support",
+            can_view_division_metrics=True,
+        )
+        stats = asyncio.run(self.ledger.division_stats(division_reader))
+        self.assertEqual(stats["hits"], 2)
+        self.assertEqual(stats["total_tokens_saved"], 60)
+        self.assertAlmostEqual(stats["savings_usd"], 0.00036)
+
     def test_async_redis_ledger_tracks_user_and_division_savings(self):
         ledger = CacheSavingsLedger(redis_client=FakeRedis())
         result = CacheResult(True, "L2_PGVECTOR_SEMANTIC", "answer", 30, 0.98, 10, 20)
@@ -166,6 +182,8 @@ class CacheFastAPITests(unittest.TestCase):
         request.state.authorized_role = "member"
         request.state.authorized_division_id = "support"
         self.assertEqual(resolve_verified_identity(request),self.identity)
+        request.state.can_view_division_metrics = True
+        self.assertTrue(resolve_verified_identity(request).can_view_division_metrics)
 
     def test_identity_middleware_discards_prepopulated_untrusted_cache_identity(self):
         forged = VerifiedCacheIdentity("tenant-evil", "attacker", "admin", "finance")
