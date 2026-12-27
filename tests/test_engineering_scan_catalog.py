@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,6 +14,11 @@ from tools.build_engineering_scan_catalog import (
 
 
 class EngineeringScanCatalogTests(unittest.TestCase):
+    def test_public_catalog_mirror_matches_canonical_source(self):
+        source = ROOT / "config/engineering-scan-catalog.json"
+        public = ROOT / "website/data/engineering-scan-catalog.json"
+        self.assertEqual(json.loads(public.read_text(encoding="utf-8")), json.loads(source.read_text(encoding="utf-8")))
+
     def test_catalog_is_valid_sourced_and_wired(self):
         result = build_snapshot(ROOT, generated_at="2026-12-17T00:00:00+00:00")
         self.assertEqual(result["invalid_count"], 0, result["errors"])
