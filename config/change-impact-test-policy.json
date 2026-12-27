@@ -1055,6 +1055,15 @@
         "tests/test_buddy_ui_branding.py"
       ],
       "reason": "Buddy interface manifests must not expose legacy competitor branding."
+    },
+    {
+      "sources": [
+        "scripts/build_markdown_knowledge_base.py"
+      ],
+      "tests": [
+        "tests/test_markdown_knowledge_base_builder.py"
+      ],
+      "reason": "Deterministic Markdown knowledge-base generation, source preservation, classification, and provenance output contracts."
     }
   ],
   "evidence_rules": {
