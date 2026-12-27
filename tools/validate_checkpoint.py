@@ -144,7 +144,7 @@ def main() -> int:
     parser.add_argument("--dataset-manifest", type=Path, required=True)
     parser.add_argument("--metrics", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--expected-parameters", type=int, default=45_038_208)
+    parser.add_argument("--expected-parameters", type=int, required=True)
     args = parser.parse_args()
     manifest = build_manifest(args.checkpoint, args.evaluation, args.training_config,
                               args.dataset_manifest, args.metrics, args.expected_parameters,
