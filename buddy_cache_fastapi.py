@@ -290,12 +290,12 @@ async def run_cached_inference(
     identity = getattr(request.state, "buddy_cache_identity", None) or resolve_verified_identity(request)
     if not isinstance(identity, VerifiedCacheIdentity):
         raise HTTPException(status_code=503, detail="Cache reuse is disabled: verified request identity is unavailable")
+    if not isinstance(scope, CacheScope) or not isinstance(pricing, CachePricing):
+        raise HTTPException(status_code=503, detail="A validated cache scope and server pricing schedule are required")
     if (scope.tenant_id, scope.principal_id, scope.role, scope.division_id) != (
         identity.tenant_id, identity.principal_id, identity.role, identity.division_id
     ):
         raise HTTPException(status_code=403, detail="Cache scope does not match the verified request principal")
-    if not isinstance(scope, CacheScope) or not isinstance(pricing, CachePricing):
-        raise HTTPException(status_code=503, detail="A validated cache scope and server pricing schedule are required")
     if pricing.model_id != scope.model_id or pricing.model_revision != scope.model_revision:
         raise HTTPException(status_code=503, detail="Cache pricing does not match the scoped model revision")
     cache_unavailable = False
@@ -311,10 +311,8 @@ async def run_cached_inference(
         # A backend outage becomes a miss, never an unverified reuse.
         cache_unavailable = True
         lookup = CacheResult(False, "CACHE_UNAVAILABLE", None, 0)
-    if not isinstance(lookup, CacheResult) or (lookup.hit and not isinstance(lookup.response, str)):
-        lookup = CacheResult(False, "CACHE_INVALID", None, 0)
-    if not isinstance(lookup,CacheResult):
-        lookup = CacheResult(False,"INVALID_CACHE_RESULT",None,0)
+    if not isinstance(lookup, CacheResult):
+        lookup = CacheResult(False, "INVALID_CACHE_RESULT", None, 0)
     elif lookup.hit and (
         not isinstance(lookup.response,str) or not isinstance(lookup.layer,str)
         or not lookup.layer.strip() or type(lookup.tokens_saved) is not int
