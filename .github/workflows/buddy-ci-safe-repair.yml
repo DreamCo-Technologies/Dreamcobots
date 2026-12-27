@@ -59,7 +59,7 @@ jobs:
         env:
           REPAIR_BRANCH: ${{ format('buddy-ci-repair-{0}', github.event.workflow_run.head_sha || github.sha) }}
           SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
-          COMPLAINT_REPAIR_BRANCH: ${{ inputs.complaint_issue_number != '' && format('buddy-complaint-repair-{0}-{1}', inputs.complaint_issue_number, github.run_id) || '' }}
+          COMPLAINT_REPAIR_BRANCH: ${{ github.event_name == 'workflow_dispatch' && inputs.complaint_issue_number != '' && format('buddy-complaint-repair-{0}-{1}', inputs.complaint_issue_number, github.run_id) || '' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -253,7 +253,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPAIR_BRANCH: ${{ format('buddy-ci-repair-{0}', github.event.workflow_run.head_sha || github.sha) }}
-          COMPLAINT_REPAIR_BRANCH: ${{ inputs.complaint_issue_number != '' && format('buddy-complaint-repair-{0}-{1}', inputs.complaint_issue_number, github.run_id) || '' }}
+          COMPLAINT_REPAIR_BRANCH: ${{ github.event_name == 'workflow_dispatch' && inputs.complaint_issue_number != '' && format('buddy-complaint-repair-{0}-{1}', inputs.complaint_issue_number, github.run_id) || '' }}
         shell: bash
         run: |
           set -euo pipefail
