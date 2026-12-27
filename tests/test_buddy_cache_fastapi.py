@@ -11,6 +11,7 @@ from buddy_cache_fastapi import (
     CachePricing,
     CacheSavingsLedger,
     VerifiedCacheIdentity,
+    resolve_verified_identity,
     run_cached_inference,
 )
 from buddy_semantic_cache import CacheResult, CacheScope
@@ -40,8 +41,12 @@ class FakeCache:
     def __init__(self, result):
         self.result = result
         self.stored = []
+        self.lookup_kwargs = None
+        self.lookup_calls = 0
 
     def lookup(self, *args, **kwargs):
+        self.lookup_calls += 1
+        self.lookup_kwargs = kwargs
         return self.result
 
     def store(self, *args, **kwargs):
@@ -72,6 +77,21 @@ class CacheFastAPITests(unittest.TestCase):
         self.assertEqual(asyncio.run(self.ledger.stats(other))["hits"], 0)
         other_division = VerifiedCacheIdentity("tenant-a", "user-a", "member", "engineering")
         self.assertEqual(asyncio.run(self.ledger.stats(other_division))["hits"], 0)
+
+    def test_identity_resolver_ignores_client_identity_headers(self):
+        from types import SimpleNamespace
+        request = Request({
+            "type": "http", "method": "GET", "path": "/",
+            "headers": [(b"x-tenant-id",b"attacker"),(b"x-user-id",b"attacker")],
+            "state": {},
+        })
+        self.assertIsNone(resolve_verified_identity(request))
+        request.state.authenticated_principal = SimpleNamespace(
+            tenant_id="tenant-a", user_id="user-a",
+        )
+        request.state.authorized_role = "member"
+        request.state.authorized_division_id = "support"
+        self.assertEqual(resolve_verified_identity(request),self.identity)
 
     def test_verified_identity_is_required(self):
         cache = FakeCache(CacheResult(False, "MISS", None, 0))
@@ -117,6 +137,24 @@ class CacheFastAPITests(unittest.TestCase):
         self.assertEqual(asyncio.run(self.ledger.stats(self.identity))["hits"], 1)
         self.assertEqual(request.state.buddy_cache_layer, "L1_EXACT")
 
+    def test_model_revision_pricing_mismatch_fails_before_lookup(self):
+        cache = FakeCache(CacheResult(False, "MISS", None, 0))
+        wrong_price = CachePricing(
+            "local-350m", "different-model-revision", Decimal("2.00"),
+            Decimal("8.00"), "prices-2026-12",
+        )
+        request = make_request(self.identity)
+        async def invoke():
+            return await run_cached_inference(
+                request, cache=cache, scope=make_scope(), prompt="A sufficiently long prompt",
+                inference=lambda: self.fail("must not call inference"),
+                pricing=wrong_price, ledger=self.ledger,
+            )
+        with self.assertRaises(HTTPException) as raised:
+            asyncio.run(invoke())
+        self.assertEqual(raised.exception.status_code,503)
+        self.assertEqual(cache.lookup_calls,0)
+
     def test_successful_miss_stores_only_measured_success(self):
         cache = FakeCache(CacheResult(False, "MISS", None, 0))
         request = make_request(self.identity)
@@ -130,6 +168,7 @@ class CacheFastAPITests(unittest.TestCase):
                 pricing=self.pricing, ledger=self.ledger,
             )
         self.assertEqual(asyncio.run(invoke()), "generated response")
+        self.assertEqual(cache.lookup_kwargs["data_classification"],"private")
         self.assertEqual(len(cache.stored), 1)
         self.assertEqual(request.state.buddy_cache_layer, "MISS")
 
