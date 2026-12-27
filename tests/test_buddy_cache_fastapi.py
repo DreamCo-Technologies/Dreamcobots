@@ -37,6 +37,32 @@ def make_scope():
     )
 
 
+class FakeRedisPipeline:
+    def __init__(self, redis):
+        self.redis = redis
+        self.ops = []
+    def hincrby(self, key, field, value):
+        self.ops.append(("incr", key, field, value))
+    def hset(self, key, field, value):
+        self.ops.append(("set", key, field, value))
+    async def execute(self):
+        for op, key, field, value in self.ops:
+            bucket = self.redis.values.setdefault(key, {})
+            if op == "incr":
+                bucket[field] = int(bucket.get(field, 0)) + value
+            else:
+                bucket[field] = value
+
+
+class FakeRedis:
+    def __init__(self):
+        self.values = {}
+    def pipeline(self, transaction=True):
+        return FakeRedisPipeline(self)
+    async def hgetall(self, key):
+        return self.values.get(key, {})
+
+
 class FakeCache:
     def __init__(self, result):
         self.result = result
@@ -68,7 +94,7 @@ class CacheFastAPITests(unittest.TestCase):
         result = CacheResult(True, "L1_EXACT", "cached answer", 30, 1.0, 10, 20)
         recorded = asyncio.run(self.ledger.record(self.identity, result, self.pricing))
         self.assertTrue(recorded["recorded"])
-        # 10 * $2/M + 20 * $8/M = 180 micro-USD.
+        # 10 * $2/M + 20 * $8/M = 180,000 nano-USD.
         stats = asyncio.run(self.ledger.stats(self.identity))
         self.assertEqual(stats["hits"], 1)
         self.assertEqual(stats["total_tokens_saved"], 30)
@@ -77,6 +103,19 @@ class CacheFastAPITests(unittest.TestCase):
         self.assertEqual(asyncio.run(self.ledger.stats(other))["hits"], 0)
         other_division = VerifiedCacheIdentity("tenant-a", "user-a", "member", "engineering")
         self.assertEqual(asyncio.run(self.ledger.stats(other_division))["hits"], 0)
+
+    def test_async_redis_ledger_tracks_user_and_division_savings(self):
+        ledger = CacheSavingsLedger(redis_client=FakeRedis())
+        result = CacheResult(True, "L2_PGVECTOR_SEMANTIC", "answer", 30, 0.98, 10, 20)
+        async def exercise():
+            await ledger.record(self.identity, result, self.pricing)
+            return await ledger.stats(self.identity)
+        stats = asyncio.run(exercise())
+        self.assertEqual(stats["hits"], 1)
+        self.assertEqual(stats["total_tokens_saved"], 30)
+        self.assertAlmostEqual(stats["savings_usd"], 0.00018)
+        other = VerifiedCacheIdentity("tenant-a", "user-b", "member", "support")
+        self.assertEqual(asyncio.run(ledger.stats(other))["hits"], 0)
 
     def test_identity_resolver_ignores_client_identity_headers(self):
         from types import SimpleNamespace
