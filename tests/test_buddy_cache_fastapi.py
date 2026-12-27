@@ -380,6 +380,38 @@ class CacheFastAPITests(unittest.TestCase):
         self.assertEqual(approvals, [("openai","gpt-5.4-mini","approval-1")])
         self.assertEqual(cache.lookup_calls, 1)
 
+    def test_provider_cache_rejects_model_removed_from_allowlist_before_lookup(self):
+        cache = FakeCache(CacheResult(True, "L1_EXACT", "stale answer", 1, 1.0, 1, 0))
+        request = make_request(self.identity)
+        async def invoke():
+            return await run_cached_provider_completion(
+                request, cache=cache, scope=make_scope("retired-model"),
+                messages=[{"role":"user","content":"public question"}],
+                provider_id="openai", model_id="retired-model", paid_approval_id="approval-1",
+                verify_paid_approval=lambda *_args: True,
+                pricing=self.provider_pricing, ledger=self.ledger,
+            )
+        with self.assertRaises(HTTPException) as raised:
+            asyncio.run(invoke())
+        self.assertEqual(raised.exception.status_code, 403)
+        self.assertEqual(cache.lookup_calls, 0)
+
+    def test_provider_cache_validates_messages_before_cache_hit(self):
+        cache = FakeCache(CacheResult(True, "L1_EXACT", "stale answer", 1, 1.0, 1, 0))
+        request = make_request(self.identity)
+        async def invoke():
+            return await run_cached_provider_completion(
+                request, cache=cache, scope=self.provider_scope,
+                messages=[{"role":"tool","content":"not an allowed provider role"}],
+                provider_id="openai", model_id="gpt-5.4-mini", paid_approval_id="approval-1",
+                verify_paid_approval=lambda *_args: True,
+                pricing=self.provider_pricing, ledger=self.ledger,
+            )
+        with self.assertRaises(HTTPException) as raised:
+            asyncio.run(invoke())
+        self.assertEqual(raised.exception.status_code, 422)
+        self.assertEqual(cache.lookup_calls, 0)
+
     def test_provider_cache_blocks_unapproved_call_before_lookup(self):
         cache = FakeCache(CacheResult(False, "MISS", None, 0))
         request = make_request(self.identity)
