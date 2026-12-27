@@ -25,7 +25,13 @@ class LocalEmbeddingTests(unittest.TestCase):
             with patch.dict("sys.modules", {"sentence_transformers": fake}):
                 embedder = LocalSentenceTransformerEmbedder(root, backend="onnx")
             self.assertEqual(embedder("account recovery"), [0.6, 0.8])
-            self.assertTrue(embedder.model.kwargs["model_kwargs"]["local_files_only"])
+            self.assertTrue(embedder.model.kwargs["local_files_only"])
+            self.assertFalse(embedder.model.kwargs["trust_remote_code"])
+            self.assertTrue(embedder.model.kwargs["processor_kwargs"]["local_files_only"])
+            self.assertEqual(
+                embedder.model.kwargs["model_kwargs"],
+                {"provider":"CPUExecutionProvider","export":False},
+            )
             self.assertEqual(embedder.model.kwargs["backend"], "onnx")
             self.assertEqual(len(embedder.model_revision), 64)
 
