@@ -168,6 +168,8 @@ class CacheSavingsLedger:
         output_tokens = result.output_tokens_saved
         if (type(input_tokens) is not int or type(output_tokens) is not int
                 or min(input_tokens, output_tokens) < 0
+                or type(result.tokens_saved) is not int or result.tokens_saved < 0
+                or result.tokens_saved != input_tokens + output_tokens
                 or not isinstance(result.layer, str) or not result.layer.strip()):
             raise ValueError("cache result must contain a layer and measured non-negative token counts")
         input_nanos = self._nanos(input_tokens, pricing.input_usd_per_million_tokens)
@@ -236,6 +238,8 @@ class CacheSavingsLedger:
         return row
 
     async def stats(self, identity: VerifiedCacheIdentity) -> dict:
+        if not isinstance(identity,VerifiedCacheIdentity):
+            raise ValueError("verified identity is required")
         if self.redis is not None:
             raw = self.redis.hgetall(self._key(identity))
             if inspect.isawaitable(raw):
