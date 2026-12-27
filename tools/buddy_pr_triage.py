@@ -8,12 +8,12 @@ import os
 import re
 import sys
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
-from urllib.request import Request, urlopen
 from typing import Any
+from urllib.request import Request, urlopen
 
 API_ROOT = "https://api.github.com"
 MAX_LIMIT = 100
@@ -192,7 +192,7 @@ def build_report(prs: list[dict[str, Any]], records: list[dict[str, Any]], *,
     return {
         "schema": "dreamco.buddy.read_only_pr_triage.v1", "repository": repository,
         "main_branch": main_branch, "main_sha": main_sha,
-        "generated_at": generated_at or datetime.now(timezone.utc).isoformat(),
+        "generated_at": generated_at or datetime.now(UTC).isoformat(),
         "read_only": True, "pr_code_executed": False, "branches_written": False,
         "comments_written": False, "merges_performed": False,
         "pull_requests_considered": len(prs), "pull_requests_inspected": len(records),

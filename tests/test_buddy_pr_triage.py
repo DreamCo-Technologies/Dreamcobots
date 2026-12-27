@@ -5,8 +5,13 @@ from pathlib import Path
 from unittest.mock import patch
 
 from tools.buddy_pr_triage import (
-    build_report, classify_pull_request, load_pull_requests, redact_label, render_markdown,
-    summarize_check_runs, write_report,
+    build_report,
+    classify_pull_request,
+    load_pull_requests,
+    redact_label,
+    render_markdown,
+    summarize_check_runs,
+    write_report,
 )
 
 
