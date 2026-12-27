@@ -157,7 +157,8 @@ def test_missing_or_unconfirmed_mergeability_is_blocked():
 
 
 def test_unassociated_workflow_runs_skip_checkout_and_python_setup():
-    workflow = Path(".github/workflows/buddy-pr-read-only-triage.yml").read_text(encoding="utf-8")
+    workflow_path = Path(".github/workflows/buddy-pr-read-only-triage.yml")
+    workflow = workflow_path.read_text(encoding="utf-8")
     checkout_start = workflow.index("      - name: Check out trusted main")
     setup_start = workflow.index("      - name: Set up Python", checkout_start)
     checkout_step = workflow[checkout_start:setup_start]

@@ -37,7 +37,8 @@ class BuddyComplaintRepairWorkflowTests(unittest.TestCase):
         self.assertNotIn("ANTHROPIC_API_KEY", source)
 
     def test_portfolio_repair_tests_run_under_pytest(self):
-        api_source = (ROOT / ".github/workflows/buddy-complaint-api-tests.yml").read_text(encoding="utf-8")
+        api_workflow = ROOT / ".github/workflows/buddy-complaint-api-tests.yml"
+        api_source = api_workflow.read_text(encoding="utf-8")
         self.assertIn("python -m pytest -q tests/test_buddy_portfolio_repair_intake.py", api_source)
         self.assertNotIn("tests.test_buddy_portfolio_repair_intake", api_source)
 
