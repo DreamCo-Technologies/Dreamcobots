@@ -33,7 +33,10 @@ def test_reverse_engineer_generator_code_data_policy_service_and_builder_contrac
     assert not PolicyGate().authorize_and_scrub("source", {}).allowed
 
     blueprint = build_blueprint(parsed, "Adder")
-    assert blueprint["clean_room_constraints"]["source_code_available_to_generator"] is False
+    assert (
+        blueprint["clean_room_constraints"]["source_code_available_to_generator"]
+        is False
+    )
     request = build_generation_request(blueprint)
     assert "wholly original implementation" in request
     scaffold = generate_python_scaffold(
@@ -46,14 +49,15 @@ def test_reverse_engineer_generator_code_data_policy_service_and_builder_contrac
         OWNER,
         "Adder",
     )
-    assert service_result["schema_version"] == "dreamco.reverse_engineering.blueprint.v1"
     service_result = analyze(
         "sample.py",
         "def add(left, right): return left + right",
         OWNER,
         "Adder",
     )
-    assert service_result["schema_version"] == "dreamco.reverse_engineering.blueprint.v1"
+    assert (
+        service_result["schema_version"] == "dreamco.reverse_engineering.blueprint.v1"
+    )
 
 
 def test_tree_sitter_adapter_and_safe_inspector_contracts(monkeypatch, tmp_path):
