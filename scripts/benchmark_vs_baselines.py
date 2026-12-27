@@ -23,7 +23,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICY_PATH = ROOT / "config" / "institute-competitive-benchmark-policy.json"
-CANONICAL_PARAMETERS = 45_038_208
+PARAMETER_TARGETS_BY_FAMILY = {"masterbot": 54_342_144, "domain": 45_038_208}
 ROUTES = {"human_only", "human_ai", "robot", "full_ai"}
 
 
@@ -64,6 +64,20 @@ def load_json(path: Path) -> dict[str, Any]:
     return value
 
 
+def expected_parameter_count_for_candidate(manifest: dict[str, Any], division_id: str) -> tuple[str, int]:
+    family = manifest.get("division_type") or manifest.get("model_family")
+    if family == "domain_model":
+        family = "domain"
+    if family not in PARAMETER_TARGETS_BY_FAMILY:
+        if division_id.startswith("masterbot-"):
+            family = "masterbot"
+        elif division_id.startswith("domain-"):
+            family = "domain"
+        else:
+            raise ValueError("candidate must declare a recognized masterbot or domain model family")
+    return family, PARAMETER_TARGETS_BY_FAMILY[family]
+
+
 def validate_candidate(manifest_path: Path, checkpoint_path: Path, tokenizer_path: Path, command: list[str], division_id: str) -> dict[str, Any]:
     manifest = load_json(manifest_path)
     if manifest.get("schema") != "dreamco.model_release_candidate.v1":
@@ -73,8 +87,9 @@ def validate_candidate(manifest_path: Path, checkpoint_path: Path, tokenizer_pat
     for key in ("model_id", "version"):
         if not isinstance(manifest.get(key), str) or not manifest[key].strip():
             raise ValueError(f"candidate {key} is required")
-    if manifest.get("parameter_count") != CANONICAL_PARAMETERS:
-        raise ValueError("candidate must match the canonical 45,038,208-parameter blueprint")
+    model_family, expected_parameters = expected_parameter_count_for_candidate(manifest, division_id)
+    if manifest.get("parameter_count") != expected_parameters:
+        raise ValueError(f"candidate {model_family} must match its exact {expected_parameters:,}-parameter family blueprint")
     integrity = manifest.get("artifact_integrity", {})
     architecture = manifest.get("architecture", {})
     if not isinstance(integrity.get("config_sha256"), str) or len(integrity["config_sha256"]) != 64:
@@ -111,6 +126,7 @@ def validate_candidate(manifest_path: Path, checkpoint_path: Path, tokenizer_pat
         "_command": command,
         "model_version": manifest["version"],
         "provider": "DreamCo",
+        "model_family": model_family,
         "architecture": {"parameter_count": manifest["parameter_count"], **architecture},
         "quantization": manifest.get("quantization", "full_precision"),
     }
