@@ -453,6 +453,67 @@ async def run_cached_inference(
     return response
 
 
+async def run_cached_provider_completion(
+    request: Request, *, cache, scope: CacheScope, messages: list[dict[str, str]],
+    provider_id: str, model_id: str, paid_approval_id: str,
+    verify_paid_approval: Callable[[str, str, str], bool | Awaitable[bool]],
+    pricing: CachePricing, ledger: CacheSavingsLedger,
+    max_tokens: int = 512, timeout_seconds: int = 30,
+    namespace: str = "provider-chat", semantic_allowed: bool = False,
+    freshness_key: str = "static", bypass_cache: bool = False,
+    requires_live_data: bool = False, non_deterministic: bool = False,
+    contains_secrets: bool = False, tool_side_effects: bool = False,
+) -> str:
+    """Cache an existing governed provider-runtime call without bypassing paid approval.
+
+    Approval is revalidated before *every* lookup, including cache hits. The cache key
+    is the canonical full message array, not a separately supplied user prompt.
+    """
+    if not callable(verify_paid_approval):
+        raise HTTPException(status_code=503, detail="A trusted paid-approval verifier is required")
+    if not isinstance(scope, CacheScope) or scope.model_id != model_id:
+        raise HTTPException(status_code=503, detail="Provider model does not match the cache scope")
+    if not isinstance(messages, list) or not messages:
+        raise HTTPException(status_code=422, detail="Provider messages are required")
+    try:
+        approval = await _invoke(verify_paid_approval, provider_id, model_id, paid_approval_id)
+    except Exception:
+        raise HTTPException(status_code=503, detail="Paid-approval verification is unavailable") from None
+    if approval is not True:
+        raise HTTPException(status_code=403, detail="Paid provider use is not currently approved")
+
+    canonical_prompt = json.dumps(
+        messages, sort_keys=True, ensure_ascii=False, separators=(",", ":"), default=str,
+    )
+
+    def invoke_provider():
+        from buddy.models.provider_runtime import chat_completion
+        result = chat_completion(
+            provider_id, model_id, messages, paid_approval_id=paid_approval_id,
+            max_tokens=max_tokens, timeout_seconds=timeout_seconds,
+            data_classification="public",
+        )
+        usage = result.get("usage") or {}
+        input_tokens = usage.get("prompt_tokens")
+        output_tokens = usage.get("completion_tokens")
+        return {
+            "success": result.get("status") == "COMPLETED",
+            "response": result.get("response_text"),
+            "input_tokens": input_tokens,
+            "output_tokens": output_tokens,
+        }
+
+    return await run_cached_inference(
+        request, cache=cache, scope=scope, prompt=canonical_prompt,
+        inference=invoke_provider, pricing=pricing, ledger=ledger,
+        namespace=namespace, data_classification="public",
+        semantic_allowed=semantic_allowed, freshness_key=freshness_key,
+        bypass_cache=bypass_cache, requires_live_data=requires_live_data,
+        non_deterministic=non_deterministic, contains_secrets=contains_secrets,
+        tool_side_effects=tool_side_effects,
+    )
+
+
 def create_cache_savings_router(ledger: CacheSavingsLedger, *,
                                 identity_resolver: Callable[[Request], VerifiedCacheIdentity | None] = resolve_verified_identity) -> APIRouter:
     router = APIRouter(prefix="/api/cache", tags=["cache"])
