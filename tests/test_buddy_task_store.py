@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from buddy.capabilities.task_store import TaskStore, credential_classes
+from buddy.capabilities.task_store import credential_classes, TaskStore
 
 
 
