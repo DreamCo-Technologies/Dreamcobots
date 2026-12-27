@@ -167,7 +167,12 @@ async def configure_distributed_cache_backend():
                     AND tablename='buddy_semantic_cache'
                     AND policyname='buddy_semantic_cache_actor_scope') AS actor_policy_roles,
                 (SELECT COUNT(*) FROM pg_policies WHERE schemaname=current_schema()
-                    AND tablename='buddy_semantic_cache') AS policy_count
+                    AND tablename='buddy_semantic_cache') AS policy_count,
+                EXISTS(SELECT 1 FROM pg_indexes WHERE schemaname=current_schema()
+                    AND tablename='buddy_semantic_cache'
+                    AND indexname='idx_buddy_semantic_vector'
+                    AND indexdef ILIKE '%USING hnsw%'
+                    AND indexdef ILIKE '%vector_cosine_ops%') AS hnsw_index
                 FROM pg_class AS relation
                 WHERE relation.oid=to_regclass('buddy_semantic_cache')""")
         dimension_mismatch_count = await connection.fetchval(
@@ -187,6 +192,7 @@ async def configure_distributed_cache_backend():
                 or any(term not in schema_state["actor_policy_qual"] for term in required_policy_terms)
                 or any(term not in schema_state["actor_policy_check"] for term in required_policy_terms)
                 or schema_state["policy_count"] != 1
+                or not schema_state["hnsw_index"]
                 or int(dimension_mismatch_count or 0) != 0):
             raise RuntimeError(
                 "Apply migrations/20261226_buddy_semantic_cache_pgvector.sql and verify pgvector RLS before enabling distributed cache"
