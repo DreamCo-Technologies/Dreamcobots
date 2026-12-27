@@ -5,7 +5,7 @@ from buddy_semantic_cache import CacheScope, IntelligentTokenCache
 def make_scope(**changes):
     values=dict(tenant_id="tenant-a",principal_id="user-a",role="member",division_id="support",
                 model_id="local-350m",model_revision="sha-1",prompt_version="prompt-v1",
-                policy_version="policy-v1",context_fingerprint="ctx-a")
+                policy_version="policy-v1",context_fingerprint="ctx-a",embedding_model_id="tiny-embedder",embedding_model_revision="tiny-v1")
     values.update(changes); return CacheScope(**values)
 
 def embed(text):
@@ -44,6 +44,14 @@ class SemanticCacheTests(unittest.TestCase):
         s=make_scope(); self.cache.store(s,"reset account password help steps","Recovery steps",10,4,semantic_allowed=True,data_classification="public")
         self.assertFalse(self.cache.lookup(s,"reset account password assistance",data_classification="public").hit)
         self.assertEqual(self.cache.lookup(s,"reset account password assistance",semantic_allowed=True,data_classification="public").layer,"L2_SEMANTIC")
+
+    def test_semantic_reuse_requires_embedding_revision(self):
+        s=make_scope(embedding_model_id="none",embedding_model_revision="none")
+        self.assertFalse(self.cache.store(s,"reset account password help steps","answer",2,2,
+                                          semantic_allowed=True,data_classification="public"))
+        result=self.cache.lookup(s,"reset account password help steps",semantic_allowed=True,
+                                 data_classification="public")
+        self.assertEqual(result.layer,"BYPASS_EMBEDDING_VERSION_UNKNOWN")
 
     def test_code_semantic_reuse_blocked(self):
         result=self.cache.lookup(make_scope(),"def reset_account(user_id): return user_id",semantic_allowed=True,data_classification="public")
