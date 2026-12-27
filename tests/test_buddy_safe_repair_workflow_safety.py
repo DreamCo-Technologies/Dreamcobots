@@ -39,21 +39,36 @@ def test_safe_repair_uses_convergent_generators_and_only_pushes_a_repair_branch(
     assert "python tools/generate_command_center_data.py --check" in workflow_text
     assert "node --import tsx tools/generate_bot_fleet_catalog.ts" in workflow_text
     assert "npm run buddy:fleet" in workflow_text
-    assert "python tools/build_actions_prospectus.py --check --check-buttons" in workflow_text
+    assert (
+        "python tools/build_actions_prospectus.py --check --check-buttons"
+        in workflow_text
+    )
     assert "python tools/build_file_prospectus.py --check" in workflow_text
     assert "python tools/sync_freecodecamp_learning_inventory.py" in workflow_text
-    assert "python tools/sync_freecodecamp_learning_inventory.py --check" in workflow_text
+    assert (
+        "python tools/sync_freecodecamp_learning_inventory.py --check"
+        in workflow_text
+    )
     assert "python tools/build_division_huggingface_taxonomy_map.py" in workflow_text
-    assert "python tools/build_division_huggingface_taxonomy_map.py --check" in workflow_text
+    assert (
+        "python tools/build_division_huggingface_taxonomy_map.py --check"
+        in workflow_text
+    )
     assert "python tools/build_division_resource_readiness_map.py" in workflow_text
-    assert "python tools/build_division_resource_readiness_map.py --check" in workflow_text
+    assert (
+        "python tools/build_division_resource_readiness_map.py --check"
+        in workflow_text
+    )
     assert "tests.test_freecodecamp_learning_inventory" in workflow_text
     assert "tests.test_buddy_continuous_study_policy" in workflow_text
     assert "python tools/build_file_prospectus.py" in workflow_text
     assert "REPAIR_BRANCH:" in workflow_text
     assert "github.event.workflow_run.head_sha || github.sha" in workflow_text
     assert 'git switch -c "$REPAIR_BRANCH"' in workflow_text
-    assert 'push "https://github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$REPAIR_BRANCH"' in workflow_text
+    assert (
+        'push "https://github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$REPAIR_BRANCH"'
+        in workflow_text
+    )
     assert "HEAD:refs/heads/main" not in workflow_text
 
 
