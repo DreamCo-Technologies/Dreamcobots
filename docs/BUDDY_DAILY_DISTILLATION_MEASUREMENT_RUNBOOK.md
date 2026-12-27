@@ -38,7 +38,7 @@ The receipt must bind a separately rights-cleared image asset to its source URL,
 
 ### `full_weight_update_completed`
 
-The receipt must bind the canonical model class and ID to exactly 45,038,208 instantiated and trainable parameters, all-model-parameter training scope, positive optimizer steps, different before/after weight digests, a checkpoint file with matching SHA-256, verified checkpoint reload, independent holdout pass with its own holdout hash, evaluator identity, and evaluation-receipt hash, regression and safety passes, rights approval, dataset manifest and train/validation split hashes, tested code revision, dependency lock hash, seed, hardware, compute budget, optimizer configuration, and measured metrics. Adapter-only runs, plans, recipes, training claims, or a checkpoint reference without reload and independent evaluation are not accepted.
+The receipt must bind the canonical model class and ID to the exact family-specific instantiated and trainable parameter count (54,342,144 for MasterBots; 45,038,208 for domain models), all-model-parameter training scope, positive optimizer steps, different before/after weight digests, a checkpoint file with matching SHA-256, verified checkpoint reload, independent holdout pass with its own holdout hash, evaluator identity, and evaluation-receipt hash, regression and safety passes, rights approval, dataset manifest and train/validation split hashes, tested code revision, dependency lock hash, seed, hardware, compute budget, optimizer configuration, and measured metrics. Adapter-only runs, plans, recipes, training claims, or a checkpoint reference without reload and independent evaluation are not accepted.
 
 ## Daily report
 
