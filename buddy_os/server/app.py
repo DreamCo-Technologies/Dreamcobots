@@ -38,6 +38,13 @@ from buddy_os.server.division_registry_api import division_router
 from buddy_os.server.duplex_gateway import duplex_router
 from buddy_os.server.civic_navigator_api import router as civic_navigator_router
 from buddy_os.server.governed_receipts_api import governed_receipts_router
+from buddy_cache_embeddings import LocalONNXEmbedder, LocalSentenceTransformerEmbedder
+from buddy_cache_fastapi import (
+    BuddyCacheIdentityMiddleware,
+    CacheSavingsLedger,
+    create_cache_savings_router,
+)
+from buddy_semantic_cache import IntelligentTokenCache
 
 app = FastAPI(
     title="DreamCo Buddy OS — Local Vibe Coding Studio",
@@ -52,6 +59,43 @@ app.include_router(civic_navigator_router)
 app.include_router(governed_receipts_router)
 app.include_router(buddy_platform_router)
 app.include_router(buddy_ai_law_router)
+
+# The local SQLite cache is the zero-cost default. An optional embedder is loaded
+# only from an already-present local model directory; no model download is attempted.
+_CACHE_MODEL_DIR = os.getenv("BUDDY_CACHE_EMBEDDING_MODEL_DIR")
+_cache_embedder = None
+if _CACHE_MODEL_DIR:
+    _backend = os.getenv("BUDDY_CACHE_EMBEDDER_BACKEND", "onnx").lower()
+    if _backend == "onnx":
+        _cache_embedder = LocalONNXEmbedder(_CACHE_MODEL_DIR)
+    elif _backend == "sentence-transformers":
+        _cache_embedder = LocalSentenceTransformerEmbedder(_CACHE_MODEL_DIR, backend="onnx")
+    else:
+        raise RuntimeError("BUDDY_CACHE_EMBEDDER_BACKEND must be onnx or sentence-transformers")
+
+token_cache = IntelligentTokenCache(
+    db_path=os.getenv("BUDDY_CACHE_SQLITE_PATH", "artifacts/cache/buddy_semantic_cache.sqlite3"),
+    embed_fn=_cache_embedder,
+)
+savings_redis = None
+if os.getenv("BUDDY_CACHE_REDIS_URL"):
+    try:
+        import redis
+        savings_redis = redis.Redis.from_url(
+            os.environ["BUDDY_CACHE_REDIS_URL"], decode_responses=False,
+            socket_connect_timeout=2, socket_timeout=2,
+        )
+    except ImportError as exc:
+        raise RuntimeError("Install requirements-cache-optional.txt for shared Redis savings telemetry") from exc
+cache_savings_ledger = CacheSavingsLedger(
+    db_path=os.getenv("BUDDY_CACHE_SAVINGS_DB", "artifacts/telemetry/buddy_cache_savings.sqlite3"),
+    redis_client=savings_redis,
+)
+app.state.buddy_token_cache = token_cache
+app.state.buddy_cache_embedder = _cache_embedder
+app.state.buddy_cache_savings_ledger = cache_savings_ledger
+app.add_middleware(BuddyCacheIdentityMiddleware)
+app.include_router(create_cache_savings_router(cache_savings_ledger))
 app.mount("/model-hub", WSGIMiddleware(create_model_hub_wsgi_app()))
 
 BUILDS_ROOT = Path(os.getenv("DREAMCO_VIBE_BUILDS_ROOT", "workspace/builds"))
