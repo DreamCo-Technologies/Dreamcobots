@@ -174,5 +174,5 @@ mandatory before training.
 The Bootcamp compiler receipt also hashes and validates the canonical fleet
 inputs: 65 MasterBots, 55 separate Domain Models, the 45/10/20 approved
 crosswalk, zero unresolved mappings, unique model IDs, matching registry
-identities and the exact 45,038,208 parameter formula. This is a registry
+identities and the exact APR-021 54,342,144 MasterBot formula plus the separately registered 45,038,208 domain-model formula. This is a registry
 contract check, not a measured runtime parameter count or a training claim.
