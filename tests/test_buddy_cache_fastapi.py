@@ -15,6 +15,7 @@ from buddy_cache_fastapi import (
     VerifiedCacheIdentity,
     resolve_verified_identity,
     run_cached_inference,
+    run_cached_provider_completion,
 )
 from buddy_semantic_cache import CacheResult, CacheScope
 
@@ -349,6 +350,62 @@ class CacheFastAPITests(unittest.TestCase):
             )
         self.assertEqual(asyncio.run(invoke()),"fresh answer")
         self.assertEqual(asyncio.run(self.ledger.stats(self.identity))["hits"],0)
+
+    def test_provider_cache_revalidates_paid_approval_before_cache_hit(self):
+        from unittest.mock import patch
+        cache = FakeCache(CacheResult(True, "L1_EXACT", "cached provider answer", 30, 1.0, 10, 20))
+        request = make_request(self.identity)
+        approvals = []
+        async def invoke():
+            return await run_cached_provider_completion(
+                request, cache=cache, scope=make_scope(),
+                messages=[{"role":"user","content":"public question"}],
+                provider_id="openai", model_id="local-350m", paid_approval_id="approval-1",
+                verify_paid_approval=lambda *args: approvals.append(args) or True,
+                pricing=self.pricing, ledger=self.ledger,
+            )
+        with patch("buddy.models.provider_runtime.chat_completion", side_effect=AssertionError("cache hit must skip provider")):
+            self.assertEqual(asyncio.run(invoke()), "cached provider answer")
+        self.assertEqual(approvals, [("openai","local-350m","approval-1")])
+        self.assertEqual(cache.lookup_calls, 1)
+
+    def test_provider_cache_blocks_unapproved_call_before_lookup(self):
+        cache = FakeCache(CacheResult(False, "MISS", None, 0))
+        request = make_request(self.identity)
+        async def invoke():
+            return await run_cached_provider_completion(
+                request, cache=cache, scope=make_scope(),
+                messages=[{"role":"user","content":"public question"}],
+                provider_id="openai", model_id="local-350m", paid_approval_id="approval-1",
+                verify_paid_approval=lambda *_args: False,
+                pricing=self.pricing, ledger=self.ledger,
+            )
+        with self.assertRaises(HTTPException) as raised:
+            asyncio.run(invoke())
+        self.assertEqual(raised.exception.status_code, 403)
+        self.assertEqual(cache.lookup_calls, 0)
+
+    def test_provider_cache_stores_only_measured_provider_usage(self):
+        from unittest.mock import patch
+        cache = FakeCache(CacheResult(False, "MISS", None, 0))
+        request = make_request(self.identity)
+        provider_result = {
+            "status":"COMPLETED", "response_text":"provider answer",
+            "usage":{"prompt_tokens":13,"completion_tokens":7,"total_tokens":20},
+        }
+        async def invoke():
+            return await run_cached_provider_completion(
+                request, cache=cache, scope=make_scope(),
+                messages=[{"role":"user","content":"public question"}],
+                provider_id="openai", model_id="local-350m", paid_approval_id="approval-1",
+                verify_paid_approval=lambda *_args: True,
+                pricing=self.pricing, ledger=self.ledger,
+            )
+        with patch("buddy.models.provider_runtime.chat_completion", return_value=provider_result):
+            self.assertEqual(asyncio.run(invoke()), "provider answer")
+        self.assertEqual(len(cache.stored), 1)
+        self.assertEqual(cache.stored[0][0][3:], (13,7))
+        self.assertEqual(cache.stored[0][1]["data_classification"], "public")
 
     def test_failed_or_unmeasured_inference_is_never_cached(self):
         for payload in (
