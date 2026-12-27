@@ -81,8 +81,8 @@ token_cache = IntelligentTokenCache(
 savings_redis = None
 if os.getenv("BUDDY_CACHE_REDIS_URL"):
     try:
-        import redis
-        savings_redis = redis.Redis.from_url(
+        from redis.asyncio import Redis
+        savings_redis = Redis.from_url(
             os.environ["BUDDY_CACHE_REDIS_URL"], decode_responses=False,
             socket_connect_timeout=2, socket_timeout=2,
         )
@@ -114,10 +114,13 @@ async def configure_distributed_cache_backend():
         dimensions = int(os.environ["BUDDY_CACHE_EMBEDDING_DIMENSIONS"])
         pool_max = int(os.getenv("BUDDY_CACHE_POSTGRES_POOL_MAX", "10"))
         import asyncpg
-        from redis.asyncio import Redis
     except (ImportError, KeyError, ValueError) as exc:
         raise RuntimeError("Install optional cache dependencies and configure embedding dimensions") from exc
-    redis_async = Redis.from_url(redis_url, decode_responses=False, socket_connect_timeout=2, socket_timeout=2)
+    redis_async = savings_redis
+    if redis_async is None:
+        from redis.asyncio import Redis
+        redis_async = Redis.from_url(redis_url, decode_responses=False,
+                                     socket_connect_timeout=2, socket_timeout=2)
     postgres_pool = await asyncpg.create_pool(postgres_dsn, min_size=1, max_size=pool_max)
     distributed = RedisPgVectorCacheAdapter(
         redis_async, postgres_pool, embed_fn=_cache_embedder,
@@ -135,8 +138,8 @@ async def close_distributed_cache_backend():
     backend = getattr(app.state, "buddy_token_cache", None)
     if isinstance(backend, RedisPgVectorCacheAdapter):
         await backend.close()
-    if savings_redis is not None:
-        savings_redis.close()
+    if savings_redis is not None and not isinstance(backend, RedisPgVectorCacheAdapter):
+        await savings_redis.aclose()
 
 app.mount("/model-hub", WSGIMiddleware(create_model_hub_wsgi_app()))
 
