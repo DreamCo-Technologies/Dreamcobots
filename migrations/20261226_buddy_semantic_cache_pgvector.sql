@@ -1,28 +1,39 @@
--- Apply explicitly after provisioning pgvector. No extension or production migration is run by Buddy.
+-- Optional distributed cache schema. Apply only after provisioning pgvector.
+-- The SQLite cache remains the local-first default; this migration is never run automatically.
 CREATE EXTENSION IF NOT EXISTS vector;
 
-CREATE TABLE IF NOT EXISTS buddy_semantic_cache_entries (
+CREATE TABLE IF NOT EXISTS buddy_semantic_cache (
     id BIGSERIAL PRIMARY KEY,
     scope_hash TEXT NOT NULL,
+    exact_hash TEXT NOT NULL,
     tenant_id TEXT NOT NULL,
     principal_id TEXT NOT NULL,
     division_id TEXT NOT NULL,
-    exact_hash TEXT NOT NULL,
     freshness_key TEXT NOT NULL,
-    prompt_payload BYTEA NOT NULL,
     response_payload BYTEA NOT NULL,
-    embedding VECTOR NOT NULL,
     input_tokens INTEGER NOT NULL CHECK (input_tokens >= 0),
     output_tokens INTEGER NOT NULL CHECK (output_tokens >= 0),
-    hit_count BIGINT NOT NULL DEFAULT 0,
-    created_at DOUBLE PRECISION NOT NULL,
-    expires_at DOUBLE PRECISION NOT NULL,
+    embedding VECTOR NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL,
     UNIQUE (scope_hash, exact_hash)
 );
 
-CREATE INDEX IF NOT EXISTS idx_buddy_semantic_cache_scope_freshness
-    ON buddy_semantic_cache_entries (scope_hash, freshness_key, expires_at);
-CREATE INDEX IF NOT EXISTS idx_buddy_semantic_cache_owner_division
-    ON buddy_semantic_cache_entries (tenant_id, principal_id, division_id);
-CREATE INDEX IF NOT EXISTS idx_buddy_semantic_cache_embedding
-    ON buddy_semantic_cache_entries USING hnsw (embedding vector_cosine_ops);
+CREATE INDEX IF NOT EXISTS idx_buddy_semantic_scope_fresh
+    ON buddy_semantic_cache (scope_hash, freshness_key, expires_at);
+CREATE INDEX IF NOT EXISTS idx_buddy_semantic_vector
+    ON buddy_semantic_cache USING hnsw (embedding vector_cosine_ops);
+
+ALTER TABLE buddy_semantic_cache ENABLE ROW LEVEL SECURITY;
+ALTER TABLE buddy_semantic_cache FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS buddy_semantic_cache_actor_scope ON buddy_semantic_cache;
+CREATE POLICY buddy_semantic_cache_actor_scope ON buddy_semantic_cache
+    USING (
+        tenant_id = current_setting('buddy.tenant_id', true)
+        AND principal_id = current_setting('buddy.principal_id', true)
+        AND division_id = current_setting('buddy.division_id', true)
+    )
+    WITH CHECK (
+        tenant_id = current_setting('buddy.tenant_id', true)
+        AND principal_id = current_setting('buddy.principal_id', true)
+        AND division_id = current_setting('buddy.division_id', true)
+    );
