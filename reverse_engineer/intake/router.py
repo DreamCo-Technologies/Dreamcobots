@@ -39,9 +39,7 @@ def detect_artifact(filename, content):
         except (ValueError, TypeError):
             return EXTENSIONS.get(suffix, "unknown")
 
-        if isinstance(value, dict) and (
-            "openapi" in value or "swagger" in value
-        ):
+        if isinstance(value, dict) and ("openapi" in value or "swagger" in value):
             return "openapi_json"
 
         log = value.get("log") if isinstance(value, dict) else None
@@ -58,9 +56,7 @@ def detect_artifact(filename, content):
     except (ValueError, TypeError):
         return "unknown"
 
-    if isinstance(value, dict) and (
-        "openapi" in value or "swagger" in value
-    ):
+    if isinstance(value, dict) and ("openapi" in value or "swagger" in value):
         return "openapi_json"
 
     log = value.get("log") if isinstance(value, dict) else None

@@ -300,3 +300,14 @@ def test_tree_sitter_blueprint_preserves_signature_metadata():
     blueprint = build_blueprint(parsed, "TypeScript service")
     assert blueprint["language"] == "typescript"
     assert blueprint["inputs"][0]["parameter_count"] == 3
+
+def test_json_based_artifacts_are_detected_before_generic_extension_fallback():
+    openapi = json.dumps({"openapi": "3.0.0", "paths": {}})
+    har = json.dumps({"log": {"entries": []}})
+    generic_json = json.dumps({"items": []})
+
+    assert detect_artifact("spec.json", openapi) == "openapi_json"
+    assert detect_artifact("trace.json", har) == "har"
+    assert detect_artifact("trace.har", har) == "har"
+    assert detect_artifact("broken.har", "{") == "har"
+    assert detect_artifact("data.json", generic_json) == "json"
