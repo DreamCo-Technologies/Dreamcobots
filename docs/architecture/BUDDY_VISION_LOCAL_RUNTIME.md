@@ -5,7 +5,7 @@
 ## Delivered in this slice
 
 - Shared Python orchestration for still-image and host-authorized live-camera frames.
-- Purpose-bound session checks fail closed unless the host verifies the consent receipt, the session is active/unexpired, the modality is allowed, and the capture indicator is visible.
+- Purpose-bound session checks fail closed unless the host verifies the consent receipt, the session is active/unexpired, the modality is allowed, and the capture indicator is visible. Consent/session state is rechecked after provider/detector inference and immediately before a new observation is cached, preventing a mid-inference revocation from producing a stored result.
 - Source SHA-256, provider revision, policy revision, prompt, tenant, owner, session and modality bind cache identity.
 - SQLite stores observation metadata only; raw image bytes are not persisted. Session revocation purges only that tenant/session's cache.
 - ONNX adapter accepts an already-loaded, SHA-pinned session plus explicit preprocessing and decoder functions. It does not guess tensor layouts or download weights.
