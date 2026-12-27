@@ -287,3 +287,12 @@ All six branches are based on the same current main SHA and have no base-behind 
 - #20774: debbf528100f4ecb4a24f1efb7b8437c77c5ab8c — shared Gmail fixture correction.
 
 No PR was merged. No deployment, production dispatch, credential mutation, database migration, or model training was performed. Exact-head checks remain pending; historical failures are preserved.
+
+### Exact-head queue follow-up — 2026-12-27 06:12 UTC
+
+| PR | Latest inspected head SHA | Workflow run | Current result |
+|---|---|---:|---|
+| #20774 | 0f2d5fbc965e22dc8a478ac7407b9953b8628453 | 52067176818 Master Preflight and Root Cause Gate | Job queued; no pass/fail result yet. |
+| #20132 | 20c1a5d90e709f2bbc4291461aedda9c0ef2745b | 52067232091 Master Preflight and Root Cause Gate | Job queued; no pass/fail result yet. |
+| #20784 | 3ac67815f787a1a4aab88914ecada48de0655f4e | PR and push workflow lookup | No workflow runs returned for this exact head; no checks are certified. |
+
