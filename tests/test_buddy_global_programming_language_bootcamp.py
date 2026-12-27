@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from buddy.learning import programming_language_registry as registry
+from buddy.learning.course_track_registry import resources_for_division
 from buddy.learning.programming_language_registry import curriculum_rows
 from tools.build_buddy_global_language_bootcamp import load_catalog, lesson_rows, build
 
@@ -82,6 +83,19 @@ class GlobalLanguageCatalogTests(unittest.TestCase):
             self.assertEqual(row["content_status"], "authored")
             self.assertEqual(row["review_status"], "draft_needs_source_review")
             self.assertEqual(row["training_eligibility"], "not_eligible_pending_separate_training_review")
+
+    def test_global_language_track_routes_to_all_55_domains(self):
+        crosswalk = json.loads(
+            Path("config/generated/masterbot-55-domain-crosswalk.json").read_text(encoding="utf-8")
+        )
+        domains = [row["domain_name"] for row in crosswalk["domains"]]
+        self.assertEqual(len(domains), 55)
+        for domain in domains:
+            resources = resources_for_division(domain)
+            self.assertTrue(
+                any(resource.category == "programming_languages" for resource in resources),
+                f"global programming-language lessons are missing for {domain}",
+            )
 
     def test_builder_emits_queued_courses_not_mastery(self):
         with tempfile.TemporaryDirectory() as tmp:
