@@ -61,8 +61,15 @@ def test_safe_repair_reuses_one_branch_for_each_exact_source_sha():
     workflow_text = WORKFLOW_PATH.read_text(encoding="utf-8")
     workflow = yaml.load(workflow_text, Loader=yaml.BaseLoader)
     job = workflow["jobs"]["regenerate-and-verify"]
-    checkout = next(step for step in job["steps"] if step.get("uses") == "actions/checkout@v4")
-    assert checkout["with"]["ref"] == "${{ github.event.workflow_run.head_sha || github.sha }}"
+    checkout = next(
+        step
+        for step in job["steps"]
+        if step.get("uses") == "actions/checkout@v4"
+    )
+    assert (
+        checkout["with"]["ref"]
+        == "${{ github.event.workflow_run.head_sha || github.sha }}"
+    )
     assert (
         "git fetch origin \"refs/heads/$REPAIR_BRANCH:refs/remotes/origin/$REPAIR_BRANCH\""
         in workflow_text

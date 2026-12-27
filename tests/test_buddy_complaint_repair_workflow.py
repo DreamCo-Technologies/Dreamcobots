@@ -39,7 +39,10 @@ class BuddyComplaintRepairWorkflowTests(unittest.TestCase):
     def test_portfolio_repair_tests_run_under_pytest(self):
         api_workflow = ROOT / ".github/workflows/buddy-complaint-api-tests.yml"
         api_source = api_workflow.read_text(encoding="utf-8")
-        self.assertIn("python -m pytest -q tests/test_buddy_portfolio_repair_intake.py", api_source)
+        self.assertIn(
+            "python -m pytest -q tests/test_buddy_portfolio_repair_intake.py",
+            api_source,
+        )
         self.assertNotIn("tests.test_buddy_portfolio_repair_intake", api_source)
 
     def test_issue_intake_is_read_only_and_never_runs_issue_text(self):

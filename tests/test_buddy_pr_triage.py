@@ -168,7 +168,8 @@ def test_unassociated_workflow_runs_skip_checkout_and_python_setup():
 
 
 def test_workflow_run_successes_do_not_leave_the_workflow_with_zero_jobs():
-    workflow = Path(".github/workflows/buddy-pr-read-only-triage.yml").read_text(encoding="utf-8")
+    workflow_path = Path(".github/workflows/buddy-pr-read-only-triage.yml")
+    workflow = workflow_path.read_text(encoding="utf-8")
     triage_start = workflow.index("  triage:")
     steps_start = workflow.index("    steps:", triage_start)
     job_header = workflow[triage_start:steps_start]
