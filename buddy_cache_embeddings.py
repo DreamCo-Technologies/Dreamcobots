@@ -1,0 +1,134 @@
+"""Offline, local-only ONNX and Sentence-Transformers embedding adapters."""
+from __future__ import annotations
+
+import hashlib
+import math
+from pathlib import Path
+from typing import Sequence
+
+
+class LocalONNXEmbedder:
+    """Run a local Hugging Face tokenizer + ONNX sentence encoder without network access.
+
+    The model directory must already contain tokenizer assets and an ONNX graph.
+    Token-level outputs are attention-mask mean pooled and L2 normalized.
+    """
+
+    def __init__(self, model_dir: str | Path, *, model_file: str = "model.onnx",
+                 max_length: int = 512, intra_op_threads: int = 1):
+        self.model_dir = Path(model_dir).expanduser().resolve(strict=True)
+        graph = (self.model_dir / model_file).resolve(strict=True)
+        if not graph.is_file() or not graph.is_relative_to(self.model_dir):
+            raise ValueError("ONNX graph must be a file inside the local model directory")
+        if max_length < 8 or intra_op_threads < 1:
+            raise ValueError("invalid ONNX runtime limits")
+        try:
+            import onnxruntime as ort
+            from transformers import AutoTokenizer
+        except ImportError as exc:
+            raise RuntimeError(
+                "Install the optional cache dependencies: onnxruntime and transformers"
+            ) from exc
+        self.tokenizer = AutoTokenizer.from_pretrained(
+            str(self.model_dir), local_files_only=True, trust_remote_code=False
+        )
+        self.session = ort.InferenceSession(
+            str(graph),
+            providers=["CPUExecutionProvider"],
+            sess_options=self._session_options(ort, intra_op_threads),
+        )
+        self.inputs = {item.name for item in self.session.get_inputs()}
+        self.model_id = "onnx:" + self.model_dir.name
+        self.model_revision = self._revision(graph)
+        self.max_length = max_length
+
+    @staticmethod
+    def _session_options(ort, threads):
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = threads
+        options.inter_op_num_threads = 1
+        options.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
+        return options
+
+    @staticmethod
+    def _revision(graph: Path) -> str:
+        digest = hashlib.sha256()
+        with graph.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+        return digest.hexdigest()
+
+    def __call__(self, text: str) -> Sequence[float]:
+        if not isinstance(text, str) or not text.strip():
+            raise ValueError("embedding input must be non-empty text")
+        import numpy as np
+
+        encoded = self.tokenizer(
+            text, return_tensors="np", truncation=True, max_length=self.max_length,
+            padding=False,
+        )
+        feed = {key: value for key, value in encoded.items() if key in self.inputs}
+        outputs = self.session.run(None, feed)
+        if not outputs:
+            raise RuntimeError("ONNX model returned no embeddings")
+        vectors = np.asarray(outputs[0], dtype=np.float32)
+        if vectors.ndim == 3:
+            mask = encoded.get("attention_mask")
+            if mask is None:
+                pooled = vectors.mean(axis=1)
+            else:
+                weights = np.asarray(mask, dtype=np.float32)[..., None]
+                pooled = (vectors * weights).sum(axis=1) / np.maximum(weights.sum(axis=1), 1.0)
+            vectors = pooled
+        if vectors.ndim != 2 or vectors.shape[0] != 1:
+            raise RuntimeError("ONNX model must return one sentence embedding per input")
+        vector = vectors[0]
+        norm = float(np.linalg.norm(vector))
+        if not math.isfinite(norm) or norm <= 0:
+            raise RuntimeError("ONNX model returned an invalid zero/non-finite embedding")
+        return (vector / norm).astype(np.float32).tolist()
+
+
+class LocalSentenceTransformerEmbedder:
+    """Sentence-Transformers adapter restricted to an existing local model snapshot."""
+
+    def __init__(self, model_dir: str | Path, *, backend: str = "onnx",
+                 device: str = "cpu", max_seq_length: int = 512):
+        self.model_dir = Path(model_dir).expanduser().resolve(strict=True)
+        if not self.model_dir.is_dir() or backend not in {"onnx", "torch"}:
+            raise ValueError("a local model directory and supported backend are required")
+        try:
+            from sentence_transformers import SentenceTransformer
+        except ImportError as exc:
+            raise RuntimeError(
+                "Install the optional sentence-transformers dependency to use this adapter"
+            ) from exc
+        # local_files_only prevents an accidental Hub download or paid/cloud dependency.
+        self.model = SentenceTransformer(
+            str(self.model_dir), device=device, backend=backend,
+            model_kwargs={"local_files_only": True, "trust_remote_code": False},
+        )
+        self.model.max_seq_length = max_seq_length
+        self.model_id = "sentence-transformers:" + self.model_dir.name
+        self.model_revision = self._directory_revision(self.model_dir)
+
+    @staticmethod
+    def _directory_revision(root: Path) -> str:
+        digest = hashlib.sha256()
+        for path in sorted(p for p in root.rglob("*") if p.is_file()):
+            if any(part.startswith(".") for part in path.relative_to(root).parts):
+                continue
+            digest.update(str(path.relative_to(root)).encode())
+            with path.open("rb") as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(chunk)
+        return digest.hexdigest()
+
+    def __call__(self, text: str) -> Sequence[float]:
+        if not isinstance(text, str) or not text.strip():
+            raise ValueError("embedding input must be non-empty text")
+        vector = self.model.encode(
+            [text], convert_to_numpy=True, normalize_embeddings=True,
+            show_progress_bar=False,
+        )[0]
+        return vector.tolist()
