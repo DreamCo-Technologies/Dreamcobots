@@ -181,7 +181,7 @@ class IntelligentTokenCache:
         if semantic_allowed and self.embed_fn and not self.CODE_MATH.search(prompt):
             vec=self._vector(self.embed_fn,normalized); ep=self._protect(struct.pack("<"+"f"*len(vec),*vec),private)
             if ep is None: return False
-        sh=self._scope_hash(scope,namespace); now=self.clock()
+        sh=self._scope_hash(scope,namespace,data_classification); now=self.clock()
         with self._connect() as db:
             db.execute("""INSERT INTO llm_cache(scope_hash,tenant_id,principal_id,exact_hash,prompt_payload,
               response_payload,embedding_payload,input_tokens,output_tokens,created_at,expires_at,freshness_key)
