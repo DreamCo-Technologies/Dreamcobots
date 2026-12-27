@@ -9,7 +9,16 @@ class VisionCache:
         if ttl_seconds < 1: raise ValueError("ttl_seconds must be positive")
         self.ttl_seconds, self._lock = ttl_seconds, threading.RLock()
         self._db = sqlite3.connect(str(path), check_same_thread=False)
+        if str(path) != ":memory:":
+            # Observation summaries can contain sensitive visual context; keep a
+            # persistent local cache private to the owning OS account.
+            try:
+                Path(path).chmod(0o600)
+            except OSError as exc:
+                self._db.close()
+                raise PermissionError("persistent vision cache must be restricted to owner-only permissions") from exc
         self._db.execute("PRAGMA foreign_keys=ON")
+        self._db.execute("PRAGMA secure_delete=ON")
         if str(path) != ":memory:": self._db.execute("PRAGMA journal_mode=WAL")
         self._db.execute("""CREATE TABLE IF NOT EXISTS vision_observations (
             cache_key TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, session_id TEXT NOT NULL,
