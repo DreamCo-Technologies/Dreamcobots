@@ -43,6 +43,7 @@ class FakeTransaction:
 class FakeConnection:
     def __init__(self):
         self.row = None
+        self.runtime_role = {"rolsuper":False,"rolbypassrls":False}
         self.calls = []
     def transaction(self):
         return FakeTransaction()
@@ -57,6 +58,8 @@ class FakeConnection:
             }
     async def fetchrow(self, query, *args):
         self.calls.append((query, args))
+        if "pg_roles" in query:
+            return self.runtime_role
         return self.row
     async def fetchval(self, query, *args):
         self.calls.append((query, args))
@@ -165,6 +168,15 @@ class RedisPgVectorAdapterTests(unittest.IsolatedAsyncioTestCase):
             data_classification="public",query_input_tokens=8,
         )
         self.assertEqual(result.layer,"BYPASS_EMBEDDING_VERSION_MISMATCH")
+
+    async def test_runtime_role_cannot_bypass_row_level_security(self):
+        await self.adapter.verify_runtime_role()
+        self.pool.conn.runtime_role={"rolsuper":True,"rolbypassrls":False}
+        with self.assertRaises(PermissionError):
+            await self.adapter.verify_runtime_role()
+        self.pool.conn.runtime_role={"rolsuper":False,"rolbypassrls":True}
+        with self.assertRaises(PermissionError):
+            await self.adapter.verify_runtime_role()
 
     async def test_schema_installer_enforces_actor_scoped_rls(self):
         await self.adapter.ensure_schema()
