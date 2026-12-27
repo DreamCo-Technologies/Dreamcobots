@@ -310,11 +310,13 @@ def inspect_canonical_targets()->dict[str,Any]:
     if any(independence.get(flag) is not True for flag in required_independence) or independence.get("shared_trainable_weights_allowed") is not False:
         raise ValueError("model fleet independence contract is incomplete")
     architecture=fleet.get("architecture",{})
-    if architecture.get("formula_parameter_count")!=45038208 or fleet.get("parameter_count_target")!=45038208:
-        raise ValueError("canonical 45,038,208-parameter architecture formula mismatch")
+    masterbot_target=54_342_144
+    domain_target=45_038_208
+    if architecture.get("formula_parameter_count")!=masterbot_target or fleet.get("parameter_count_target")!=masterbot_target:
+        raise ValueError("canonical APR-021 MasterBot architecture formula mismatch")
     measured_parameters=architecture.get("measured_runtime_parameter_count")
-    if measured_parameters is not None and measured_parameters!=45038208:
-        raise ValueError("measured runtime parameter count does not match the exact 45,038,208 architecture")
+    if measured_parameters is not None and measured_parameters!=masterbot_target:
+        raise ValueError("measured runtime MasterBot parameter count does not match APR-021")
     fleet_master_ids=[row.get("masterbot_id") for row in fleet_master]
     fleet_domain_ids=[row.get("domain_id") for row in fleet_domains]
     if sorted(fleet_master_ids)!=list(range(1,66)) or set(fleet_domain_ids)!={row["domain_id"] for row in domain_rows}:
@@ -333,14 +335,22 @@ def inspect_canonical_targets()->dict[str,Any]:
     all_model_ids=[row.get("model_id") for row in fleet_master+fleet_domains]
     if any(not isinstance(value,str) or not value for value in all_model_ids) or len(set(all_model_ids))!=120:
         raise ValueError("all 120 model IDs must be unique and independently named")
-    for row in fleet_master+fleet_domains:
-        if (row.get("parameter_count_target")!=45038208
+    for row in fleet_master:
+        if (row.get("parameter_count_target")!=masterbot_target
             or row.get("parameter_count_tolerance")!=0
             or row.get("training_scope")!="all_model_parameters_full_weight"
             or row.get("independent_initialization") is not True
             or row.get("shared_trainable_weights") is not False
             or row.get("adapter_only_qualifies") is not False):
-            raise ValueError("every fleet target must satisfy the exact independent full-weight contract")
+            raise ValueError("every MasterBot must satisfy the APR-021 independent full-weight contract")
+    for row in fleet_domains:
+        if (row.get("parameter_count_target")!=domain_target
+            or row.get("parameter_count_tolerance")!=0
+            or row.get("training_scope")!="all_model_parameters_full_weight"
+            or row.get("independent_initialization") is not True
+            or row.get("shared_trainable_weights") is not False
+            or row.get("adapter_only_qualifies") is not False):
+            raise ValueError("every Domain Model must satisfy its separate 45,038,208 full-weight contract")
 
     crosswalk_counts=crosswalk.get("counts",{})
     expected_crosswalk={
@@ -372,7 +382,7 @@ def inspect_canonical_targets()->dict[str,Any]:
       "masterbot_count":len(master_rows),"masterbot_ids":sorted(master_ids),
       "domain_model_count":len(domain_rows),"domain_model_ids":sorted(model_ids),
       "total_independent_targets":len(master_rows)+len(domain_rows),
-      "domain_parameter_target":45038208,"fleet_parameter_formula_count":architecture["formula_parameter_count"],
+      "masterbot_parameter_target":masterbot_target,"domain_parameter_target":domain_target,"fleet_parameter_formula_count":architecture["formula_parameter_count"],
       "measured_runtime_parameter_count":measured_parameters,
       "crosswalk_counts":expected_crosswalk,
       "domain_model_status_counts":dict(sorted(Counter(str(row.get("model_status","UNKNOWN")) for row in domain_rows).items())),
