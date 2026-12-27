@@ -234,8 +234,8 @@ class IntelligentTokenCache:
 
     def stats(self,scope):
         with self._connect() as db:
-            entries=db.execute("SELECT COUNT(*) FROM llm_cache WHERE tenant_id=? AND principal_id=? AND division_id=?",
-                               (scope.tenant_id,scope.principal_id,scope.division_id)).fetchone()[0]
+            entries=db.execute("SELECT COUNT(*) FROM llm_cache WHERE tenant_id=? AND principal_id=? AND division_id=? AND expires_at>?",
+                               (scope.tenant_id,scope.principal_id,scope.division_id,self.clock())).fetchone()[0]
             row=db.execute("SELECT hits,input_saved,output_saved FROM cache_usage WHERE tenant_id=? AND principal_id=? AND division_id=?",
                            (scope.tenant_id,scope.principal_id,scope.division_id)).fetchone()
         return CacheStats(entries,row["hits"] if row else 0,row["input_saved"] if row else 0,row["output_saved"] if row else 0)
