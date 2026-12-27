@@ -80,13 +80,19 @@ class FakePool:
 
 
 def scope(**changes):
-    values = dict(
-        tenant_id="tenant-a", principal_id="user-a", role="member",
-        division_id="support", model_id="model-a", model_revision="rev-1",
-        prompt_version="p1", policy_version="policy1",
-        context_fingerprint="ctx1", embedding_model_id="local-embed",
-        embedding_model_revision="embed-rev-1",
-    )
+    values = {
+        "tenant_id": "tenant-a",
+        "principal_id": "user-a",
+        "role": "member",
+        "division_id": "support",
+        "model_id": "model-a",
+        "model_revision": "rev-1",
+        "prompt_version": "p1",
+        "policy_version": "policy1",
+        "context_fingerprint": "ctx1",
+        "embedding_model_id": "local-embed",
+        "embedding_model_revision": "embed-rev-1",
+    }
     values.update(changes)
     return CacheScope(**values)
 
