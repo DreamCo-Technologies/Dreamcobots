@@ -148,7 +148,7 @@ class CacheSavingsLedger:
             pipe.hincrby(key, "input_tokens_saved", input_tokens)
             pipe.hincrby(key, "output_tokens_saved", output_tokens)
             pipe.hincrby(key, "savings_nanos", total)
-            pipe.hset(key, f"pricing:{pricing.pricing_key}@{pricing.model_revision}", pricing.pricing_version)
+            pipe.hset(key, f"pricing:{pricing.model_id}@{pricing.model_revision}", pricing.pricing_version)
             result = pipe.execute()
             if inspect.isawaitable(result):
                 await result
@@ -272,7 +272,11 @@ async def run_cached_inference(
         # A backend outage becomes a miss, never an unverified reuse.
         lookup = CacheResult(False, "CACHE_UNAVAILABLE", None, 0)
     if lookup.hit:
-        await ledger.record(identity, lookup, pricing)
+        try:
+            await ledger.record(identity, lookup, pricing)
+            request.state.buddy_cache_savings_status = "RECORDED"
+        except Exception:
+            request.state.buddy_cache_savings_status = "UNAVAILABLE"
         request.state.buddy_cache_layer = lookup.layer
         if not isinstance(lookup.response,str):
             raise HTTPException(status_code=502, detail="Cache returned an invalid response payload")
