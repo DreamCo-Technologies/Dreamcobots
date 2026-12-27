@@ -27,12 +27,12 @@ class ModelReleaseCandidateTests(unittest.TestCase):
         self.tokenizer.write_text('{"type":"byte_level","vocabulary_size":256}', encoding="utf-8")
         self.metadata = self.root / "model.pt.json"
         self.metadata.write_text(json.dumps({
-            "model_id": "buddy-division-01-scratch", "division_id": 1,
+            "model_id": "dreamco/domain/commandcore-45038208", "model_family": "domain", "division_id": 1,
             "dataset_id": "owned-fixture", "dataset_sha256": digest(self.dataset),
             "architecture": {"family": "decoder_only_transformer"},
             "weights_sha256": digest(self.checkpoint), "tokenizer_sha256": digest(self.tokenizer),
             "training_status": "trained_experimental_checkpoint_not_certified",
-            "initialization": "random", "parameter_count": 1000, "seed": 42,
+            "initialization": "random", "parameter_count": 45_038_208, "seed": 42,
             "optimizer": "AdamW", "learning_rate": 0.0002, "batch_size": 4,
             "total_steps": 100, "holdout_loss": 4.2
         }), encoding="utf-8")
@@ -65,7 +65,7 @@ class ModelReleaseCandidateTests(unittest.TestCase):
         self.assertEqual(result["release_status"], "candidate_requires_human_release_review")
         self.assertFalse(result["storefront_listing"])
         self.assertFalse(result["checkout_enabled"])
-        self.assertEqual(result["parameter_count"], 1000)
+        self.assertEqual(result["parameter_count"], 45_038_208)
 
     def test_missing_redistribution_permission_blocks_candidate(self):
         manifest = json.loads(json.dumps(self.manifest))
