@@ -4,13 +4,14 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+
 from tools.build_engineering_scan_catalog import (
+    OUTPUT_PATH,
+    PUBLIC_OUTPUT_PATH,
     ROOT,
     build_snapshot,
     extract_run_steps,
     safe_source,
-    OUTPUT_PATH,
-    PUBLIC_OUTPUT_PATH,
     write_outputs,
 )
 
