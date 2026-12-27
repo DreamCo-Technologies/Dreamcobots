@@ -3,7 +3,11 @@ from __future__ import annotations
 import hashlib
 import unittest
 
-from tools.refresh_markdown_requirements_audit import CHECKS, inventory_fingerprint, reconcile
+from tools.refresh_markdown_requirements_audit import (
+    CHECKS,
+    inventory_fingerprint,
+    reconcile,
+)
 
 
 def manifest(items):
