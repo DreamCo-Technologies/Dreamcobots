@@ -123,9 +123,15 @@ class LocalSentenceTransformerEmbedder:
                 "Install the optional sentence-transformers dependency to use this adapter"
             ) from exc
         # local_files_only prevents an accidental Hub download or paid/cloud dependency.
+        model_kwargs = (
+            {"provider": "CPUExecutionProvider", "export": False}
+            if backend == "onnx" else {}
+        )
         self.model = SentenceTransformer(
             str(self.model_dir), device=device, backend=backend,
-            model_kwargs={"local_files_only": True, "trust_remote_code": False},
+            local_files_only=True, trust_remote_code=False,
+            processor_kwargs={"local_files_only": True, "trust_remote_code": False},
+            model_kwargs=model_kwargs,
         )
         self.model.max_seq_length = max_seq_length
         self.model_id = "sentence-transformers:" + self.model_dir.name
