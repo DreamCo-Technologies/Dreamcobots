@@ -40,6 +40,7 @@ def fixture_policy():
             "hidden_size": 512,
             "layers": 12,
             "attention_heads": 8,
+            "key_value_heads": 8,
             "intermediate_size": 1376,
             "sequence_length": 1024,
             "tie_word_embeddings": True,
