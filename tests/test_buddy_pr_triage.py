@@ -3,8 +3,8 @@ from __future__ import annotations
 import json
 from io import BytesIO
 from pathlib import Path
-from urllib.error import HTTPError
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 from tools.buddy_pr_triage import (
     api_get,
