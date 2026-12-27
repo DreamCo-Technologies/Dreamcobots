@@ -58,6 +58,7 @@ jobs:
       - name: Reuse the exact-SHA generated repair branch
         env:
           REPAIR_BRANCH: ${{ format('buddy-ci-repair-{0}', github.event.workflow_run.head_sha || github.sha) }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
           COMPLAINT_REPAIR_BRANCH: ${{ inputs.complaint_issue_number != '' && format('buddy-complaint-repair-{0}-{1}', inputs.complaint_issue_number, github.run_id) || '' }}
         shell: bash
         run: |
@@ -65,7 +66,7 @@ jobs:
           if [ -n "$COMPLAINT_REPAIR_BRANCH" ]; then REPAIR_BRANCH="$COMPLAINT_REPAIR_BRANCH"; fi
           if git ls-remote --exit-code --heads origin "$REPAIR_BRANCH" >/dev/null 2>&1; then
             git fetch origin "refs/heads/$REPAIR_BRANCH:refs/remotes/origin/$REPAIR_BRANCH"
-            git merge-base --is-ancestor "$GITHUB_SHA" "origin/$REPAIR_BRANCH" || {
+            git merge-base --is-ancestor "$SOURCE_SHA" "origin/$REPAIR_BRANCH" || {
               echo "Existing repair branch is not based on this exact source SHA."
               exit 1
             }

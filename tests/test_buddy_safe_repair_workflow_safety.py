@@ -62,6 +62,7 @@ def test_safe_repair_reuses_one_branch_for_each_exact_source_sha():
     checkout = next(step for step in job["steps"] if step.get("uses") == "actions/checkout@v4")
     assert checkout["with"]["ref"] == "${{ github.event.workflow_run.head_sha || github.sha }}"
     assert "git fetch origin \"refs/heads/$REPAIR_BRANCH:refs/remotes/origin/$REPAIR_BRANCH\"" in workflow_text
+    assert 'git merge-base --is-ancestor "$SOURCE_SHA" "origin/$REPAIR_BRANCH"' in workflow_text
     assert 'git switch --track -c "$REPAIR_BRANCH" "origin/$REPAIR_BRANCH"' in workflow_text
     assert "github.event.workflow_run.id || github.run_id" not in workflow_text
     assert "git switch -c \"$REPAIR_BRANCH\"" in workflow_text
