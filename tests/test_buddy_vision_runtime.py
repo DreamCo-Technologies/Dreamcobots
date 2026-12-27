@@ -69,7 +69,7 @@ class BuddyVisionRuntimeTests(unittest.TestCase):
 
     def test_onnx_adapter_uses_injected_session_and_filters(self):
         d=OnnxDetector(session=FakeOnnxSession(),model_sha256="a"*64,preprocess=lambda _raw:[0],decode=lambda _out:[Detection("mug",0.8,(0.1,0.2,0.8,0.9)),Detection("noise",0.1,(0,0,1,1))])
-        self.assertEqual([x.label for x in d.detect(b"frame")],["mug"])
+        self.assertTrue(d.revision.startswith("onnx:")); self.assertEqual([x.label for x in d.detect(b"frame")],["mug"])
         with self.assertRaises(ValueError): d.detect(b"")
 
     def test_lip_motion_is_non_identifying_and_not_speech(self):
@@ -93,6 +93,23 @@ class BuddyVisionRuntimeTests(unittest.TestCase):
                 self.assertEqual(mode,0o600)
             finally:
                 cache.close()
+
+    def test_persistent_cache_rejects_shared_directory_and_symlink(self):
+        import os
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            shared=os.path.join(directory,"shared")
+            os.mkdir(shared,0o755)
+            with self.assertRaises(PermissionError):
+                VisionCache(os.path.join(shared,"cache.sqlite"))
+            private=os.path.join(directory,"private")
+            os.mkdir(private,0o700)
+            target=os.path.join(private,"target.sqlite")
+            with open(target,"wb") as handle: handle.write(b"")
+            link=os.path.join(private,"link.sqlite")
+            os.symlink(target,link)
+            with self.assertRaises(PermissionError):
+                VisionCache(link)
 
     def test_revocation_purges_only_matching_tenant_session(self):
         c=VisionCache(); c.put("a",{"summary":"one"},tenant_id="tenant-a",session_id="s-1"); c.put("b",{"summary":"two"},tenant_id="tenant-a",session_id="s-2")
