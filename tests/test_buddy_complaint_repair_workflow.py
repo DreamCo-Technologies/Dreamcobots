@@ -27,7 +27,7 @@ class BuddyComplaintRepairWorkflowTests(unittest.TestCase):
         self.assertIn("python -m tools.buddy_safe_repair", source)
         self.assertIn("tests.test_buddy_safe_repair", source)
         self.assertIn("git switch -c", source)
-        self.assertRegex(source, r"git -c core\\.hooksPath=/dev/null .* push")
+        self.assertRegex(source, r"git -c core\.hooksPath=/dev/null .* push")
         self.assertNotIn("gh pr merge", source)
         self.assertNotIn("gh issue close", source)
         self.assertNotIn("pull_request:", source)
