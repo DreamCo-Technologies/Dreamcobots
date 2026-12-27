@@ -1,4 +1,4 @@
-"""Fail-closed verification for DreamCo's canonical 120-model 54,342,144-parameter fleet.
+"""Fail-closed verification for DreamCo's 65 APR-021 MasterBot checkpoints.
 
 This validates artifact structure and hash-bound training evidence. It does not
 claim that a self-authored stamp is independently audited or that a model is
@@ -106,38 +106,27 @@ def validate_division(directory: Path, division_key: str) -> dict[str, Any]:
         raise ValueError("tokenizer or evidence stamp is not valid UTF-8 JSON") from exc
     if not isinstance(tokenizer_data, dict):
         raise ValueError("tokenizer.json must be an object")
-    if tokenizer_data.get("schema") == "dreamco.local_byte_tokenizer.v2":
-        if (tokenizer_data.get("vocab_size") != 32000
-                or tokenizer_data.get("byte_offset") != 12
-                or len(tokenizer_data.get("special_tokens", {})) != 12
-                or len(tokenizer_data.get("reserved_tokens", {})) != 31732):
-            raise ValueError("DreamCo local tokenizer does not satisfy the complete 32,000-token v2 contract")
-    elif tokenizer_data.get("schema") == "dreamco.local_byte_tokenizer.v3":
-        learned = tokenizer_data.get("learned_tokens", {})
-        learned_ids = set(learned.values()) if isinstance(learned, dict) else set()
-        if (tokenizer_data.get("vocab_size") != 32000
-                or tokenizer_data.get("byte_offset") != 12
-                or len(tokenizer_data.get("special_tokens", {})) != 12
-                or len(tokenizer_data.get("merges", [])) != 31732
-                or len(learned) != 31732
-                or learned_ids != set(range(268, 32000))
-                or tokenizer_data.get("tokenizer_learned_from_corpus") is not True
-                or tokenizer_data.get("byte_fallback") is not True):
-            raise ValueError("DreamCo local byte-BPE tokenizer does not satisfy the complete learned 32,000-token v3 contract")
-        import sys
-        native_path = str(ROOT / "stages" / "05_model_foundry")
-        if native_path not in sys.path:
-            sys.path.insert(0, native_path)
-        from local_byte_tokenizer import LocalByteTokenizer
-        loaded_tokenizer = LocalByteTokenizer.from_pretrained(tokenizer.parent)
-        if len(loaded_tokenizer) != 32000 or len(loaded_tokenizer.merges) != 31732:
-            raise ValueError("native byte-BPE tokenizer merge sequence failed runtime validation")
-    else:
-        if not isinstance(tokenizer_data.get("model"), dict):
-            raise ValueError("tokenizer.json is not a supported tokenizer artifact")
-        vocab = tokenizer_data["model"].get("vocab")
-        if not isinstance(vocab, dict) or len(vocab) < 2:
-            raise ValueError("tokenizer model vocabulary is missing or implausibly empty")
+    if tokenizer_data.get("schema") != "dreamco.local_byte_tokenizer.v3":
+        raise ValueError("APR-021 MasterBots require train-split corpus-learned native BPE tokenizer v3")
+    learned = tokenizer_data.get("learned_tokens", {})
+    learned_ids = set(learned.values()) if isinstance(learned, dict) else set()
+    if (tokenizer_data.get("vocab_size") != 32000
+            or tokenizer_data.get("byte_offset") != 12
+            or len(tokenizer_data.get("special_tokens", {})) != 12
+            or len(tokenizer_data.get("merges", [])) != 31732
+            or len(learned) != 31732
+            or learned_ids != set(range(268, 32000))
+            or tokenizer_data.get("tokenizer_learned_from_corpus") is not True
+            or tokenizer_data.get("byte_fallback") is not True):
+        raise ValueError("MasterBot tokenizer does not satisfy the complete learned 32,000-token v3 contract")
+    import sys
+    native_path = str(ROOT / "stages" / "05_model_foundry")
+    if native_path not in sys.path:
+        sys.path.insert(0, native_path)
+    from local_byte_tokenizer import LocalByteTokenizer
+    loaded_tokenizer = LocalByteTokenizer.from_pretrained(tokenizer.parent)
+    if len(loaded_tokenizer) != 32000 or len(loaded_tokenizer.merges) != 31732:
+        raise ValueError("native byte-BPE tokenizer merge sequence failed runtime validation")
     if not isinstance(evidence, dict):
         raise ValueError("evidence_stamp.json must be an object")
 
