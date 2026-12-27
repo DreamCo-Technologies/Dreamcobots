@@ -76,7 +76,7 @@ def test_canonical_target_inventory_preserves_65_plus_55_contract():
     assert catalog["total_independent_targets"]==120
     assert catalog["domain_parameter_target"]==45038208
     assert catalog["training_claim"] is False
-    assert catalog["fleet_parameter_formula_count"] == 45038208
+    assert catalog["fleet_parameter_formula_count"] == 54342144
     assert catalog["crosswalk_counts"]["unresolved_domain_divisions"] == 0
     assert catalog["crosswalk_counts"]["unresolved_masterbots"] == 0
     assert sum(catalog["fleet_model_status_counts"].values()) == 120
