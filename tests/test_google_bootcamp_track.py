@@ -1,5 +1,6 @@
 """Integrity tests for the independent DreamCo Google Bootcamp track."""
 from __future__ import annotations
+
 import json
 import unittest
 from pathlib import Path
