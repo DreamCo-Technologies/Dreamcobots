@@ -86,7 +86,27 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -n "$PR_NUMBER" ]]; then
-            python tools/buddy_pr_triage.py --pr-number "$PR_NUMBER" --output-dir artifacts
+            if python tools/buddy_pr_triage.py --help | grep -q -- '--pr-number'; then
+              python tools/buddy_pr_triage.py --pr-number "$PR_NUMBER" --output-dir artifacts
+            else
+              # During this PR's bootstrap window, execute only trusted main code.
+              # A one-item inventory is accepted only if it contains the event PR.
+              python tools/buddy_pr_triage.py --limit 1 --output-dir artifacts
+              python - "$PR_NUMBER" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          expected = int(sys.argv[1])
+          report = json.loads(Path("artifacts/buddy_pr_triage.json").read_text(encoding="utf-8"))
+          records = report.get("pull_requests", [])
+          if not any(int(row.get("number", 0)) == expected for row in records):
+              raise SystemExit(
+                  f"Trusted main triage did not inspect PR #{expected}; no PR-specific evidence produced."
+              )
+          print(f"Verified event-associated PR #{expected}.")
+          PY
+            fi
           else
             LIMIT="${{ inputs.max_prs || '50' }}"
             python tools/buddy_pr_triage.py --limit "$LIMIT" --output-dir artifacts
