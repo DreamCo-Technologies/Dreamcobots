@@ -1,0 +1,155 @@
+import asyncio
+import tempfile
+import unittest
+from decimal import Decimal
+from pathlib import Path
+from types import SimpleNamespace
+
+from fastapi import HTTPException
+from starlette.requests import Request
+
+from buddy_cache_fastapi import (
+    CachePricing,
+    CacheSavingsLedger,
+    VerifiedCacheIdentity,
+    run_cached_inference,
+)
+from buddy_semantic_cache import CacheResult, CacheScope
+
+
+def make_request(identity=None):
+    scope = {
+        "type": "http", "method": "POST", "path": "/inference",
+        "headers": [], "query_string": b"", "scheme": "http",
+        "server": ("test", 80), "client": ("test", 123), "state": {},
+    }
+    request = Request(scope)
+    if identity is not None:
+        request.state.buddy_cache_identity = identity
+    return request
+
+
+def make_scope():
+    return CacheScope(
+        tenant_id="tenant-a", principal_id="user-a", role="member",
+        division_id="support", model_id="local-350m", model_revision="sha-model",
+        prompt_version="prompt-v1", policy_version="policy-v1",
+    )
+
+
+class FakeCache:
+    def __init__(self, result):
+        self.result = result
+        self.stored = []
+
+    def lookup(self, *args, **kwargs):
+        return self.result
+
+    def store(self, *args, **kwargs):
+        self.stored.append((args, kwargs))
+        return True
+
+
+class CacheFastAPITests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.ledger = CacheSavingsLedger(Path(self.temp.name) / "savings.sqlite")
+        self.identity = VerifiedCacheIdentity("tenant-a", "user-a", "member", "support")
+        self.pricing = CachePricing(
+            "local-350m", Decimal("2.00"), Decimal("8.00"), "prices-2026-12"
+        )
+
+    def test_live_savings_are_measured_and_scoped_by_tenant_user_division(self):
+        result = CacheResult(True, "L1_EXACT", "cached answer", 30, 1.0, 10, 20)
+        recorded = self.ledger.record(self.identity, result, self.pricing)
+        self.assertTrue(recorded["recorded"])
+        # 10 * $2/M + 20 * $8/M = 180 micro-USD.
+        stats = self.ledger.stats(self.identity)
+        self.assertEqual(stats["hits"], 1)
+        self.assertEqual(stats["total_tokens_saved"], 30)
+        self.assertAlmostEqual(stats["savings_usd"], 0.00018)
+        other = VerifiedCacheIdentity("tenant-a", "user-b", "member", "support")
+        self.assertEqual(self.ledger.stats(other)["hits"], 0)
+        other_division = VerifiedCacheIdentity("tenant-a", "user-a", "member", "engineering")
+        self.assertEqual(self.ledger.stats(other_division)["hits"], 0)
+
+    def test_verified_identity_is_required(self):
+        cache = FakeCache(CacheResult(False, "MISS", None, 0))
+        request = make_request()
+        async def invoke():
+            return await run_cached_inference(
+                request, cache=cache, scope=make_scope(), prompt="A sufficiently long prompt",
+                inference=lambda: {"success": True, "response": "answer", "input_tokens": 1, "output_tokens": 1},
+                pricing=self.pricing, ledger=self.ledger,
+            )
+        with self.assertRaises(HTTPException) as raised:
+            asyncio.run(invoke())
+        self.assertEqual(raised.exception.status_code, 503)
+
+    def test_scope_must_match_verified_principal_and_division(self):
+        cache = FakeCache(CacheResult(False, "MISS", None, 0))
+        request = make_request(self.identity)
+        wrong_scope = CacheScope(
+            tenant_id="tenant-b", principal_id="user-a", role="member",
+            division_id="support", model_id="local-350m", model_revision="sha-model",
+            prompt_version="prompt-v1", policy_version="policy-v1",
+        )
+        async def invoke():
+            return await run_cached_inference(
+                request, cache=cache, scope=wrong_scope, prompt="A sufficiently long prompt",
+                inference=lambda: self.fail("must not call inference"),
+                pricing=self.pricing, ledger=self.ledger,
+            )
+        with self.assertRaises(HTTPException) as raised:
+            asyncio.run(invoke())
+        self.assertEqual(raised.exception.status_code, 403)
+
+    def test_cache_hit_skips_inference_and_records_dollars(self):
+        cache = FakeCache(CacheResult(True, "L1_EXACT", "cached response", 30, 1.0, 10, 20))
+        request = make_request(self.identity)
+        async def invoke():
+            return await run_cached_inference(
+                request, cache=cache, scope=make_scope(), prompt="A sufficiently long prompt",
+                inference=lambda: self.fail("cache hit must not invoke model"),
+                pricing=self.pricing, ledger=self.ledger,
+            )
+        self.assertEqual(asyncio.run(invoke()), "cached response")
+        self.assertEqual(self.ledger.stats(self.identity)["hits"], 1)
+        self.assertEqual(request.state.buddy_cache_layer, "L1_EXACT")
+
+    def test_successful_miss_stores_only_measured_success(self):
+        cache = FakeCache(CacheResult(False, "MISS", None, 0))
+        request = make_request(self.identity)
+        async def invoke():
+            return await run_cached_inference(
+                request, cache=cache, scope=make_scope(), prompt="A sufficiently long prompt",
+                inference=lambda: {
+                    "success": True, "response": "generated response",
+                    "input_tokens": 17, "output_tokens": 23,
+                },
+                pricing=self.pricing, ledger=self.ledger,
+            )
+        self.assertEqual(asyncio.run(invoke()), "generated response")
+        self.assertEqual(len(cache.stored), 1)
+        self.assertEqual(request.state.buddy_cache_layer, "MISS")
+
+    def test_failed_or_unmeasured_inference_is_never_cached(self):
+        for payload in (
+            {"success": False, "response": "untrusted", "input_tokens": 2, "output_tokens": 2},
+            {"success": True, "response": "missing usage"},
+        ):
+            cache = FakeCache(CacheResult(False, "MISS", None, 0))
+            request = make_request(self.identity)
+            async def invoke():
+                return await run_cached_inference(
+                    request, cache=cache, scope=make_scope(), prompt="A sufficiently long prompt",
+                    inference=lambda: payload, pricing=self.pricing, ledger=self.ledger,
+                )
+            with self.assertRaises(HTTPException):
+                asyncio.run(invoke())
+            self.assertEqual(cache.stored, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
