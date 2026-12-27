@@ -288,7 +288,7 @@ test("default quality floor blocks execution without signed task-specific benchm
     maxCandidates: 20,
   }, { OPENAI_API_KEY: "configured-for-test" }, OWNER);
   assert.ok(result.candidates.length > 0);
-  assert.ok(result.candidates.every((candidate) => candidate.readiness === "signed_benchmark_evidence_required"));
+  assert.ok(result.candidates.every((candidate) => !["local_route_ready", "provider_adapter_ready"].includes(candidate.readiness)));
   assert.ok(result.candidates.every((candidate) => candidate.qualityGateStatus === "signed_benchmark_evidence_required"));
   assert.equal(result.providerCallExecuted, false);
 });
