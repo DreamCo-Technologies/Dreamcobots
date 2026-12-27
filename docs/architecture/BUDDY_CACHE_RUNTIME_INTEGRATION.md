@@ -4,9 +4,9 @@
 
 ## Local ONNX semantic embeddings
 
-- `buddy_cache_embeddings.py` loads a pre-downloaded Sentence-Transformers model with its ONNX backend, CPU execution and `local_files_only=True`.
+- `buddy_cache_embeddings.py` provides a direct ONNX Runtime adapter and a Sentence-Transformers adapter, both restricted to pre-downloaded local model snapshots and CPU execution.
 - No model download, hosted embedding API, or paid embedding provider is used at runtime.
-- `LocalONNXEmbedder` and `LocalSentenceTransformerEmbedder` load an existing local snapshot, force CPU execution, hash the model artifact for revision identity, and do not fetch from a model hub. Use the model's own tokenizer for `input_token_count` before enabling semantic reuse.
+- `LocalONNXEmbedder` and `LocalSentenceTransformerEmbedder` load an existing local snapshot, force CPU execution, hash the model and tokenizer assets for revision identity, and do not fetch from a model hub. Use the model's own tokenizer for `input_token_count` before enabling semantic reuse.
 - Semantic matching remains opt-in and should use a conservative similarity threshold plus exact scope, policy, model and freshness checks.
 - The model must be downloaded and license-reviewed before the local feature is enabled. Missing model/dependencies fail closed.
 
@@ -30,7 +30,7 @@
 
 ## Runtime boundary
 
-The existing repository contract identifies Express/TypeScript as the canonical chat runtime and says the Python FastAPI service is optional. The savings router is mounted in Buddy OS, but no canonical provider inference endpoint calls run_cached_inference yet. The organization-membership resolver is not yet established end-to-end for the Python provider runtime, so cache reuse remains unavailable until verified tenant/principal/role/division claims are passed through. Production wiring requires the canonical authenticated membership resolver, a reviewed model price schedule, a tokenizer adapter, migrations, encrypted persistence, dependency installation, and multi-worker integration tests.
+The existing repository contract identifies Express/TypeScript as the canonical chat runtime and says the Python FastAPI service is optional. The savings router is mounted in Buddy OS, but no canonical provider inference endpoint calls run_cached_inference yet. The organization-membership resolver is not yet established end-to-end for the Python provider runtime, so cache reuse remains unavailable until verified tenant/principal/role/division claims are passed through. Production chat wiring requires the canonical authenticated membership resolver, a reviewed model-revision price schedule, a model tokenizer, explicit migration application, encryption key management for non-public entries, dependency installation, and multi-worker integration tests.
 
 ## Required optional dependencies
 
