@@ -38,6 +38,16 @@ from buddy_os.server.division_registry_api import division_router
 from buddy_os.server.duplex_gateway import duplex_router
 from buddy_os.server.civic_navigator_api import router as civic_navigator_router
 from buddy_os.server.governed_receipts_api import governed_receipts_router
+from buddy_cache_embeddings import LocalONNXEmbedder, LocalSentenceTransformerEmbedder
+from buddy_cache_backends import RedisPgVectorCacheAdapter
+from buddy_cache_fastapi import (
+    BuddyCacheIdentityMiddleware,
+    CacheSavingsLedger,
+    build_cache_scope,
+    create_cache_savings_router,
+    run_cached_inference,
+)
+from buddy_semantic_cache import IntelligentTokenCache
 
 app = FastAPI(
     title="DreamCo Buddy OS — Local Vibe Coding Studio",
@@ -52,6 +62,143 @@ app.include_router(civic_navigator_router)
 app.include_router(governed_receipts_router)
 app.include_router(buddy_platform_router)
 app.include_router(buddy_ai_law_router)
+
+# The local SQLite cache is the zero-cost default. An optional embedder is loaded
+# only from an already-present local model directory; no model download is attempted.
+_CACHE_MODEL_DIR = os.getenv("BUDDY_CACHE_EMBEDDING_MODEL_DIR")
+_cache_embedder = None
+if _CACHE_MODEL_DIR:
+    _backend = os.getenv("BUDDY_CACHE_EMBEDDER_BACKEND", "onnx").lower()
+    if _backend == "onnx":
+        _cache_embedder = LocalONNXEmbedder(_CACHE_MODEL_DIR)
+    elif _backend == "sentence-transformers":
+        _cache_embedder = LocalSentenceTransformerEmbedder(_CACHE_MODEL_DIR, backend="onnx")
+    else:
+        raise RuntimeError("BUDDY_CACHE_EMBEDDER_BACKEND must be onnx or sentence-transformers")
+
+token_cache = IntelligentTokenCache(
+    db_path=os.getenv("BUDDY_CACHE_SQLITE_PATH", "artifacts/cache/buddy_semantic_cache.sqlite3"),
+    embed_fn=_cache_embedder,
+)
+savings_redis = None
+if os.getenv("BUDDY_CACHE_REDIS_URL"):
+    try:
+        from redis.asyncio import Redis
+        savings_redis = Redis.from_url(
+            os.environ["BUDDY_CACHE_REDIS_URL"], decode_responses=False,
+            socket_connect_timeout=2, socket_timeout=2,
+        )
+    except ImportError as exc:
+        raise RuntimeError("Install requirements-cache-optional.txt for shared Redis savings telemetry") from exc
+cache_savings_ledger = CacheSavingsLedger(
+    db_path=os.getenv("BUDDY_CACHE_SAVINGS_DB", "artifacts/telemetry/buddy_cache_savings.sqlite3"),
+    redis_client=savings_redis,
+)
+app.state.buddy_token_cache = token_cache
+app.state.buddy_cache_backend = "sqlite"
+app.state.buddy_cache_embedder = _cache_embedder
+app.state.buddy_cache_savings_ledger = cache_savings_ledger
+app.state.buddy_cache_scope_factory = build_cache_scope
+app.state.buddy_run_cached_inference = run_cached_inference
+app.add_middleware(BuddyCacheIdentityMiddleware)
+app.include_router(create_cache_savings_router(cache_savings_ledger))
+
+@app.on_event("startup")
+async def configure_distributed_cache_backend():
+    """Opt into Redis/pgvector only when every required setting is explicit."""
+    redis_url = os.getenv("BUDDY_CACHE_REDIS_URL")
+    postgres_dsn = os.getenv("BUDDY_CACHE_POSTGRES_DSN")
+    if not postgres_dsn:
+        return
+    if not redis_url:
+        raise RuntimeError("BUDDY_CACHE_REDIS_URL is required when distributed PostgreSQL cache is enabled")
+    if _cache_embedder is None:
+        raise RuntimeError("Distributed semantic cache requires a preinstalled local embedding model")
+    try:
+        dimensions = int(os.environ["BUDDY_CACHE_EMBEDDING_DIMENSIONS"])
+        pool_max = int(os.getenv("BUDDY_CACHE_POSTGRES_POOL_MAX", "10"))
+        import asyncpg
+    except (ImportError, KeyError, ValueError) as exc:
+        raise RuntimeError("Install optional cache dependencies and configure embedding dimensions") from exc
+    if not 1 <= pool_max <= 100:
+        raise RuntimeError("BUDDY_CACHE_POSTGRES_POOL_MAX must be between 1 and 100")
+    redis_async = savings_redis
+    if redis_async is None:
+        from redis.asyncio import Redis
+        redis_async = Redis.from_url(redis_url, decode_responses=False,
+                                     socket_connect_timeout=2, socket_timeout=2)
+    postgres_pool = None
+    distributed = None
+    try:
+        postgres_pool = await asyncpg.create_pool(postgres_dsn, min_size=1, max_size=pool_max)
+        distributed = RedisPgVectorCacheAdapter(
+            redis_async, postgres_pool, embed_fn=_cache_embedder,
+            vector_dimensions=dimensions, close_clients=True,
+        )
+        async with postgres_pool.acquire() as connection:
+            schema_state = await connection.fetchrow("""SELECT
+                EXISTS(SELECT 1 FROM pg_extension WHERE extname='vector') AS vector_extension,
+                relation.relrowsecurity AS rls_enabled,
+                relation.relforcerowsecurity AS rls_forced,
+                (SELECT qual FROM pg_policies WHERE schemaname=current_schema()
+                    AND tablename='buddy_semantic_cache'
+                    AND policyname='buddy_semantic_cache_actor_scope') AS actor_policy_qual,
+                (SELECT with_check FROM pg_policies WHERE schemaname=current_schema()
+                    AND tablename='buddy_semantic_cache'
+                    AND policyname='buddy_semantic_cache_actor_scope') AS actor_policy_check,
+                (SELECT permissive FROM pg_policies WHERE schemaname=current_schema()
+                    AND tablename='buddy_semantic_cache'
+                    AND policyname='buddy_semantic_cache_actor_scope') AS actor_policy_permissive,
+                (SELECT cmd FROM pg_policies WHERE schemaname=current_schema()
+                    AND tablename='buddy_semantic_cache'
+                    AND policyname='buddy_semantic_cache_actor_scope') AS actor_policy_command,
+                (SELECT roles FROM pg_policies WHERE schemaname=current_schema()
+                    AND tablename='buddy_semantic_cache'
+                    AND policyname='buddy_semantic_cache_actor_scope') AS actor_policy_roles,
+                (SELECT COUNT(*) FROM pg_policies WHERE schemaname=current_schema()
+                    AND tablename='buddy_semantic_cache') AS policy_count
+                FROM pg_class AS relation
+                WHERE relation.oid=to_regclass('buddy_semantic_cache')""")
+        required_policy_terms = (
+            "tenant_id", "principal_id", "division_id",
+            "buddy.tenant_id", "buddy.principal_id", "buddy.division_id",
+        )
+        if (not schema_state or not schema_state["vector_extension"]
+                or not schema_state["rls_enabled"] or not schema_state["rls_forced"]
+                or not schema_state["actor_policy_qual"] or not schema_state["actor_policy_check"]
+                or schema_state["actor_policy_permissive"] != "PERMISSIVE"
+                or schema_state["actor_policy_command"] != "ALL"
+                or "public" not in schema_state["actor_policy_roles"]
+                or any(term not in schema_state["actor_policy_qual"] for term in required_policy_terms)
+                or any(term not in schema_state["actor_policy_check"] for term in required_policy_terms)
+                or schema_state["policy_count"] != 1):
+            raise RuntimeError(
+                "Apply migrations/20261226_buddy_semantic_cache_pgvector.sql and verify pgvector RLS before enabling distributed cache"
+            )
+        # Schema creation is intentionally not automatic; reject privileged runtime roles.
+        await distributed.verify_runtime_role()
+    except Exception:
+        if distributed is not None:
+            await distributed.close()
+        else:
+            if postgres_pool is not None:
+                await postgres_pool.close()
+            await redis_async.aclose()
+        raise
+    app.state.buddy_token_cache = distributed
+    app.state.buddy_cache_backend = "redis-pgvector"
+    app.state.buddy_cache_redis_async = redis_async
+    app.state.buddy_cache_postgres_pool = postgres_pool
+
+
+@app.on_event("shutdown")
+async def close_distributed_cache_backend():
+    backend = getattr(app.state, "buddy_token_cache", None)
+    if isinstance(backend, RedisPgVectorCacheAdapter):
+        await backend.close()
+    if savings_redis is not None and not isinstance(backend, RedisPgVectorCacheAdapter):
+        await savings_redis.aclose()
+
 app.mount("/model-hub", WSGIMiddleware(create_model_hub_wsgi_app()))
 
 BUILDS_ROOT = Path(os.getenv("DREAMCO_VIBE_BUILDS_ROOT", "workspace/builds"))
