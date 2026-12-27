@@ -71,6 +71,8 @@ def build(registry: dict, registry_bytes: bytes) -> dict:
         rows.append({
             "division_id": division["id"],
             "division_name": division["name"],
+            "model_family": "masterbot",
+            "architecture_decision_id": "APR-021",
             "model_id": f"buddy-{division['id']:02d}-{division['name'].lower()}-54m-apr021",
             "architecture": ARCHITECTURE,
             "parameter_count": parameters,
