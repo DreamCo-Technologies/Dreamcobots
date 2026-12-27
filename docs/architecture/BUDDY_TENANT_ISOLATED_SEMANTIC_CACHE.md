@@ -1,6 +1,6 @@
 # Buddy Tenant-Isolated Semantic and Exact Cache
 
-**Status:** Implemented on isolated review branch; not merged or runtime-certified. The FastAPI wrapper is mounted in Buddy OS. No current provider inference endpoint is silently intercepted; provider routes must call the shared `run_cached_inference` wrapper so model-specific pricing, token usage and policy are explicit.
+**Status:** Implemented as opt-in components on an isolated review branch; not merged or production-certified. The FastAPI router factory is not mounted into the canonical chat service. No provider inference endpoint is silently intercepted; a host route must call `run_cached_inference` explicitly so identity, model pricing, token usage and policy remain visible.
 
 ## Three cache tiers
 - **L1 exact:** SHA-256 over tenant, principal, role, division, model revision, prompt/policy versions, context fingerprint, embedding model revision, classification and a case-preserving Unicode-normalized prompt.
@@ -15,14 +15,14 @@
 ## FastAPI and measured savings
 - `BuddyCacheIdentityMiddleware` reads only trusted `request.state` populated by host authentication middleware. It never trusts tenant/user/role/division headers or request payload claims.
 - `run_cached_inference` verifies the cache scope against that identity, checks the model's server-side `CachePricing`, performs exact/semantic lookup, invokes inference only on a miss, and stores only a successful result with measured integer token usage.
-- `CacheSavingsLedger` reports per-tenant, per-user and per-division hits, input/output tokens and dollar savings using the configured input/output USD-per-million rates and a pricing-version label. Savings are cost avoided at the supplied model rates, not revenue or provider-billed invoice reconciliation.
+- `CacheSavingsLedger` reports per-tenant, per-user and per-division hits, input/output tokens and estimated dollar savings using server-configured input/output USD-per-million rates tied to the exact model revision and pricing-version label. Savings are cost avoided at the supplied model rates, not revenue or provider-billed invoice reconciliation.
 - `GET /api/cache/savings` exposes only the verified caller's own authorized division. Without a host-supplied verified identity, it returns 503. The current Buddy OS local app does not invent authentication.
 
 ## Redis and pgvector
 - SQLite remains the default local backend.
 - `RedisPgVectorCacheAdapter` is an async shared backend: Redis serves exact hits and shared usage counters; PostgreSQL/pgvector serves semantic candidates. The adapter applies tenant/principal/division row-level security and query scoping. Non-public entries require authenticated encryption for Redis exact payloads; semantic vectors are public-only.
-- To opt into distributed mode, configure `BUDDY_CACHE_REDIS_URL`, `BUDDY_CACHE_POSTGRES_DSN`, `BUDDY_CACHE_EMBEDDING_MODEL_DIR`, and `BUDDY_CACHE_EMBEDDING_DIMENSIONS`. Apply `migrations/20261226_buddy_semantic_cache_pgvector.sql` through the approved database migration process before enabling traffic. App startup does not run schema migrations.
-- Redis and PostgreSQL are optional. A Redis URL alone can share savings telemetry while the cache remains SQLite. Setting the PostgreSQL DSN activates distributed mode and requires Redis, a local embedder, and an explicit vector dimension; partial distributed configuration fails startup.
+- To opt into distributed mode, the host must inject an async Redis client, an asyncpg pool, the local embedder, and its vector dimension. Apply `migrations/20261226_buddy_semantic_cache_pgvector.sql` through the approved database migration process or call the adapter's explicit `ensure_schema` method before enabling traffic. App startup does not run schema migrations and no environment-variable auto-activation is implemented.
+- Redis and PostgreSQL are optional. The savings ledger can use a host-supplied Redis client for shared telemetry while the response cache remains SQLite. These components are dependency-injected; they are not automatically activated from environment variables.
 
 ## Privacy and freshness
 Non-public entries are not persisted unless authenticated encryption callbacks are supplied. Sensitive content, declared secrets, side effects, non-deterministic requests and live-data requests bypass cache. The caller must update context fingerprint and freshness key when permissions or source snapshots change. Keyword volatility detection is only an additional bypass, not a freshness guarantee.
