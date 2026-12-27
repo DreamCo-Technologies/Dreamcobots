@@ -42,6 +42,7 @@ test('Actions O*NET control link targets the existing jobs section anchor', () =
   assert.match(html, /buddy-control\.html#bcp-jobs/);
   assert.match(buddyControl, /id="bcp-jobs"/);
   assert.doesNotMatch(html, /buddy-control\.html#job-onet_catalog/);
+  assert.match(html, /O\\*NET\\/data-package build/);
 });
 
 test('Actions prospectus explains every workflow without turning static checks into runtime proof', () => {
