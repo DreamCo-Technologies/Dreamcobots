@@ -41,7 +41,9 @@ class BuddyVisionEngine:
         scope={"tenant":session.tenant_id,"owner":session.owner_id,"session":session.session_id,"source":source_hash,"model":self.provider.revision,"policy":policy_revision,"prompt":prompt.strip(),"modality":modality}
         key=hashlib.sha256(json.dumps(scope,sort_keys=True).encode()).hexdigest()
         cached=self.cache.get(key,tenant_id=session.tenant_id,session_id=session.session_id)
-        if cached: return VisionObservation(**cached)
+        if cached:
+            cached["detections"] = tuple(cached.get("detections", ()))
+            return VisionObservation(**cached)
         result=self.provider.analyze(image_bytes,prompt.strip())
         if not isinstance(result,dict): raise ValueError("vision provider returned invalid response")
         summary,uncertainty,confidence=result.get("summary"),result.get("uncertainty"),result.get("confidence")
