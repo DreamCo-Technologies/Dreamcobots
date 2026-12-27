@@ -27,11 +27,15 @@ class GitleaksTriageTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         config = tomllib.loads((root / ".gitleaks.toml").read_text(encoding="utf-8"))
         self.assertTrue(config["extend"]["useDefault"])
-        allowlists = config["allowlists"]
-        self.assertTrue(allowlists)
+        rules = config["rules"]
+        self.assertEqual(len(rules), 1)
+        self.assertEqual(rules[0]["id"], "generic-api-key")
+        self.assertNotIn("allowlists", config)
+        allowlists = rules[0]["allowlists"]
+        self.assertEqual(len(allowlists), 13)
 
-        # Every exception must be secret-targeted, exact, and path-scoped.
-        # Redacted report output is not evidence for suppressing source findings.
+        # Every exception applies only to generic-api-key and remains
+        # secret-targeted, exact, and path-scoped. Other detectors stay active.
         for rule in allowlists:
             self.assertEqual(rule.get("regexTarget"), "secret")
             self.assertEqual(rule.get("condition"), "AND")
