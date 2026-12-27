@@ -126,8 +126,8 @@ class IntelligentTokenCache:
         if data_classification=="sensitive": return CacheResult(False,"BYPASS_SENSITIVE",None,0)
         if not self._cacheable(prompt,bypass_cache,requires_live_data,non_deterministic,contains_secrets,tool_side_effects):
             return CacheResult(False,"BYPASS",None,0)
-        if data_classification=="private" and self.protect_fn is None:
-            return CacheResult(False,"BYPASS_UNPROTECTED_PRIVATE",None,0)
+        if data_classification!="public" and self.protect_fn is None:
+            return CacheResult(False,"BYPASS_UNPROTECTED_NONPUBLIC",None,0)
         normalized=self.normalize_prompt(prompt); sh=self._scope_hash(scope,namespace,data_classification)
         eh=self._exact_hash(sh,normalized); now=self.clock()
         with self._connect() as db:
@@ -175,18 +175,18 @@ class IntelligentTokenCache:
               non_deterministic=False,contains_secrets=False,tool_side_effects=False):
         if not isinstance(response,str) or input_tokens<0 or output_tokens<0: raise ValueError("invalid response or token counts")
         if data_classification not in {"public","internal","private","sensitive"}: raise ValueError("invalid classification")
-        if data_classification=="sensitive" or (data_classification=="private" and self.protect_fn is None): return False
+        if data_classification=="sensitive" or (data_classification!="public" and self.protect_fn is None): return False
         if not self._cacheable(prompt,bypass_cache,requires_live_data,non_deterministic,contains_secrets,tool_side_effects): return False
         ttl=self.ttl if ttl_seconds is None else ttl_seconds
         if ttl<=0: raise ValueError("ttl_seconds must be positive")
-        normalized=self.normalize_prompt(prompt); private=data_classification=="private"
-        pp=self._protect(normalized.encode(),private); rp=self._protect(response.encode(),private)
+        normalized=self.normalize_prompt(prompt); protected=data_classification!="public"
+        pp=self._protect(normalized.encode(),protected); rp=self._protect(response.encode(),protected)
         if pp is None or rp is None: return False
         ep=None
         if semantic_allowed and self.embed_fn and (scope.embedding_model_id == "none" or scope.embedding_model_revision == "none"):
             return False
         if semantic_allowed and self.embed_fn and not self.CODE_MATH.search(prompt):
-            vec=self._vector(self.embed_fn,normalized); ep=self._protect(struct.pack("<"+"f"*len(vec),*vec),private)
+            vec=self._vector(self.embed_fn,normalized); ep=self._protect(struct.pack("<"+"f"*len(vec),*vec),protected)
             if ep is None: return False
         sh=self._scope_hash(scope,namespace,data_classification); now=self.clock()
         with self._connect() as db:
