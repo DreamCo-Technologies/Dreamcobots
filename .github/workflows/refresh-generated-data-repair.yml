@@ -1,6 +1,15 @@
 name: DreamCo Generated Data Repair PR
 on:
   workflow_dispatch:
+    inputs:
+      source_ref:
+        description: "Existing review branch containing the approved model-fleet source policy."
+        required: true
+        default: "fix/baseline-gate-repair-integration-20261222"
+      target_base:
+        description: "Target review branch; must equal source_ref so the PR contains generated artifacts only."
+        required: true
+        default: "fix/baseline-gate-repair-integration-20261222"
 permissions:
   contents: write
   pull-requests: write
@@ -14,9 +23,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ inputs.source_ref }}
           persist-credentials: true
           fetch-depth: 0
+      - name: Validate review-only branch scope
+        env:
+          SOURCE_REF: ${{ inputs.source_ref }}
+          TARGET_BASE: ${{ inputs.target_base }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$SOURCE_REF" || -z "$TARGET_BASE" || "$SOURCE_REF" != "$TARGET_BASE" || "$SOURCE_REF" == "main" ]]; then
+            echo "Use the same non-main review branch for source_ref and target_base."
+            exit 1
+          fi
+          git ls-remote --exit-code --heads origin "$SOURCE_REF" >/dev/null
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
@@ -34,11 +54,23 @@ jobs:
         run: node --import tsx tools/generate_buddy_fleet_quality_program.ts
       - name: Refresh Buddy Success program
         run: npx tsx tools/generate_buddy_success_program.ts
+      - name: Refresh canonical model-fleet artifacts
+        run: |
+          python3 tools/build_superbot_repository_inventory.py
+          python3 tools/build_division_superbot_manifests.py
+          python3 tools/generate_65_division_recipes.py
+          python3 tools/generate_120_target_training_recipes.py --write
+          python3 tools/build_canonical_120_division_catalog.py
+          python3 tools/build_division_resource_readiness_map.py
       - name: Verify generated outputs are deterministic
         run: |
           python3 tools/generate_buddy_bot_calculators.py --check
           node --import tsx tools/generate_buddy_fleet_quality_program.ts --check
           npx tsx tools/generate_buddy_success_program.ts --check
+          python3 tools/generate_65_division_recipes.py --check
+          python3 tools/generate_120_target_training_recipes.py --check
+          python3 tools/build_canonical_120_division_catalog.py --check
+          python3 tools/build_division_resource_readiness_map.py --check
           npm run buddy:fleet
       - name: Refresh Actions catalog
         run: |
@@ -61,16 +93,31 @@ jobs:
           git add config/generated/actions-prospectus.json
           git add website/data/actions-health-report.json website/data/actions-prospectus.json
           git add command-center/data website/data/command-center
+          git add config/generated/superbot-repository-inventory.json reports/SUPERBOT_REPOSITORY_INVENTORY.md
+          git add config/divisions/*.json
+          git add stages/05_model_foundry/recipes/65_divisions/*.json
+          git add config/generated/training-recipes-120.json
+          git add config/generated/canonical-120-division-catalog.json
+          git add config/generated/division-resource-readiness-map.json
+          git add config/review/masterbot-domain-crosswalk-owner-review.json
           git diff --cached --check
       - name: Create reviewable repair PR, never auto-merge
         env:
           GH_TOKEN: ${{ github.token }}
+          TARGET_BASE: ${{ inputs.target_base }}
         run: |
           if git diff --cached --quiet; then
             echo "Generated files already current"
             exit 0
           fi
           BRANCH="automation/refresh-generated-data-${{ github.run_id }}"
+          cat > "$RUNNER_TEMP/generated-artifact-pr-body.md" <<'EOF'
+          ## Generated artifact repair
+
+          Regenerated the 65 APR-021 MasterBot recipes, 120-target recipe bundle, canonical 120-division catalog, domain division manifests, resource-readiness map, repository inventory, and existing Buddy quality artifacts from committed source registries and policies. Deterministic checks ran before staging.
+
+          This PR contains generated artifacts only. It does not run training, change weights, provision compute, merge, deploy, or claim production readiness.
+          EOF
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
@@ -78,9 +125,9 @@ jobs:
           git push origin "$BRANCH"
           if gh pr view "$BRANCH" --json number >/dev/null 2>&1; then
             echo "Updated existing review PR for $BRANCH"
-          elif ! gh pr create --base main --head "$BRANCH" \
-            --title "chore: refresh generated fleet and quality evidence" \
-            --body "## Generated artifact repair\n\nRegenerated the canonical fleet catalog, per-bot calculators, Buddy fleet quality index and shards, Buddy Success program, Actions catalog, and Command Center data from repository sources. Deterministic checks ran before staging. This PR is review-only: it does not merge, deploy, or claim production readiness."; then
+          elif ! gh pr create --base "$TARGET_BASE" --head "$BRANCH" \
+            --title "chore: refresh generated model-fleet and quality evidence" \
+            --body-file "$RUNNER_TEMP/generated-artifact-pr-body.md"; then
             echo "::warning::Actions token cannot create pull requests under repository policy. The generated review branch is pushed: $BRANCH. Open a PR through an authorized GitHub integration; no merge or deployment was attempted."
             echo "Generated review branch: $BRANCH" >> "$GITHUB_STEP_SUMMARY"
           fi
