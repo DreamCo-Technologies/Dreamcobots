@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import tools.buddy_control_plane as bcp  # noqa: E402
+import tools.buddy_control_plane as bcp
 
 try:
     import yaml  # noqa: F401
@@ -230,18 +230,16 @@ class ParserTest(unittest.TestCase):
             "/buddy list extra",
         ]
         for line in attempts:
-            with self.subTest(line=line):
-                with self.assertRaises(bcp.CommandError):
-                    bcp.parse_command_line(line)
+            with self.subTest(line=line), self.assertRaises(bcp.CommandError):
+                bcp.parse_command_line(line)
 
     def test_inputs_block_is_strict(self):
         inputs = bcp.parse_inputs_block("hi\n```buddy-inputs\nmode=quick\n# note\n```\n", {})
         self.assertEqual(inputs, {"mode": "quick"})
         for bad in ["```buddy-inputs\nmode=quick; id\n```", "```buddy-inputs\nmode=$(id)\n```",
                     "```buddy-inputs\nmode=a\n```\n```buddy-inputs\nx=b\n```"]:
-            with self.subTest(bad=bad):
-                with self.assertRaises(bcp.CommandError):
-                    bcp.parse_inputs_block(bad, {})
+            with self.subTest(bad=bad), self.assertRaises(bcp.CommandError):
+                bcp.parse_inputs_block(bad, {})
 
     def test_comment_uses_first_line_only_for_command(self):
         cmd = bcp.command_from_event(comment_event("/buddy run bootcamp\nplease and thanks; rm -rf /"))
@@ -258,9 +256,8 @@ class ValidateTest(unittest.TestCase):
 
     def test_money_tier_blocked(self):
         for job_id in ("money_os_ci", "business_data_trade_readiness"):
-            with self.subTest(job=job_id):
-                with self.assertRaisesRegex(bcp.CommandError, "money tier"):
-                    self.run_cmd(f"/buddy run {job_id}")
+            with self.subTest(job=job_id), self.assertRaisesRegex(bcp.CommandError, "money tier"):
+                self.run_cmd(f"/buddy run {job_id}")
 
     def test_money_blocked_even_if_registry_tampered(self):
         reg = copy.deepcopy(REGISTRY)
@@ -278,7 +275,7 @@ class ValidateTest(unittest.TestCase):
             self.run_cmd("/buddy run bot_production_readiness")
 
     def test_inputs_validated_against_registry(self):
-        job, final = self.run_cmd("/buddy run onet_catalog")
+        _job, final = self.run_cmd("/buddy run onet_catalog")
         self.assertEqual(final, {"mode": "maximum"})
         _, final = self.run_cmd("/buddy run onet_catalog mode=daily")
         self.assertEqual(final, {"mode": "daily"})
@@ -378,7 +375,7 @@ class RouteTest(unittest.TestCase):
     def test_issue_command_with_inputs_block(self):
         api = FakeAPI(run_url=f"https://github.com/{REPO}/actions/runs/5")
         ev = issue_event("/buddy run onet_catalog", "From Pages\n\n```buddy-inputs\nmode=maximum\n```\n")
-        code, body = bcp.route(ev, REGISTRY, api)
+        _code, body = bcp.route(ev, REGISTRY, api)
         self.assertEqual(api.dispatched, [("run-everything-now.yml", "main", {"mode": "maximum"})])
         self.assertIn(bcp.ISSUE_MARKER, body)
 
