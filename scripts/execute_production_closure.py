@@ -230,7 +230,7 @@ def run_closure_audit() -> dict[str, Any]:
         "schema": "dreamco.production_closure_audit.v1",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "repository": "DreamCo-Technologies/Dreamcobots",
-        "canonical_model_fleet": {"masterbots": 65, "domain_models": 55, "total": 120, "parameters_each": 45_038_208},
+        "canonical_model_fleet": {"masterbots": 65, "domain_models": 55, "total": 120, "parameter_count_targets_by_family": {"masterbot": 54_342_144, "domain_model": 45_038_208}},
         "overall_status": "PRODUCTION_CLOSURE_VERIFIED" if all(row.status == "PASS" for row in receipts) else "BLOCKED_OPEN_WORKSTREAMS",
         "workstreams": [asdict(row) for row in receipts],
         "mutations": {"training_performed": False, "weights_created": False, "courseware_scaffolded": False,
