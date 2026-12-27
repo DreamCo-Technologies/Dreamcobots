@@ -49,12 +49,6 @@ def test_reverse_engineer_generator_code_data_policy_service_and_builder_contrac
         OWNER,
         "Adder",
     )
-    service_result = analyze(
-        "sample.py",
-        "def add(left, right): return left + right",
-        OWNER,
-        "Adder",
-    )
     assert (
         service_result["schema_version"] == "dreamco.reverse_engineering.blueprint.v1"
     )
