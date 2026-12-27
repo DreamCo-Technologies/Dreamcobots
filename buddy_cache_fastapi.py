@@ -290,7 +290,9 @@ class CacheSavingsLedger:
         if not isinstance(identity, VerifiedCacheIdentity) or not identity.can_view_division_metrics:
             raise PermissionError("verified division-metrics authorization is required")
         if self.redis is not None:
-            raw = await self.redis.hgetall(self._division_key(identity))
+            raw = self.redis.hgetall(self._division_key(identity))
+            if inspect.isawaitable(raw):
+                raw = await raw
             values = {key.decode() if isinstance(key, bytes) else key: value
                       for key, value in raw.items()}
             get_int = lambda name: int(values.get(name, 0))
