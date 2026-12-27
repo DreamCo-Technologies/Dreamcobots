@@ -264,6 +264,19 @@ class CacheFastAPITests(unittest.TestCase):
         self.assertEqual(asyncio.run(invoke()), "fresh answer")
         self.assertEqual(request.state.buddy_cache_layer, "STORE_UNAVAILABLE")
 
+    def test_malformed_cache_hit_is_not_served_or_counted(self):
+        cache=FakeCache(CacheResult(True,"L1_EXACT",None,0,1.0,0,0))
+        request=make_request(self.identity)
+        async def invoke():
+            return await run_cached_inference(
+                request,cache=cache,scope=make_scope(),prompt="A sufficiently long prompt",
+                inference=lambda: {"success":True,"response":"fresh answer",
+                                   "input_tokens":12,"output_tokens":4},
+                pricing=self.pricing,ledger=self.ledger,
+            )
+        self.assertEqual(asyncio.run(invoke()),"fresh answer")
+        self.assertEqual(asyncio.run(self.ledger.stats(self.identity))["hits"],0)
+
     def test_failed_or_unmeasured_inference_is_never_cached(self):
         for payload in (
             {"success": False, "response": "untrusted", "input_tokens": 2, "output_tokens": 2},
