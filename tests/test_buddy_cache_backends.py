@@ -1,6 +1,6 @@
 import unittest
 
-from buddy_cache_backends import RedisPgVectorCacheAdapter
+from buddy_cache_backends import RedisPgVectorCacheAdapter, is_actor_scoped_policy
 from buddy_semantic_cache import CacheScope
 
 
@@ -165,6 +165,17 @@ class RedisPgVectorAdapterTests(unittest.IsolatedAsyncioTestCase):
             data_classification="public",query_input_tokens=8,
         )
         self.assertEqual(result.layer,"BYPASS_EMBEDDING_VERSION_MISMATCH")
+
+    def test_rls_predicate_rejects_or_based_bypasses(self):
+        safe = """((tenant_id = current_setting('buddy.tenant_id'::text, true))
+            AND (principal_id = current_setting('buddy.principal_id'::text, true))
+            AND (division_id = current_setting('buddy.division_id'::text, true)))"""
+        unsafe = """tenant_id = current_setting('buddy.tenant_id', true)
+            OR principal_id = current_setting('buddy.principal_id', true)
+            OR TRUE"""
+        self.assertTrue(is_actor_scoped_policy(safe))
+        self.assertFalse(is_actor_scoped_policy(unsafe))
+        self.assertFalse(is_actor_scoped_policy(None))
 
     async def test_runtime_role_cannot_bypass_row_level_security(self):
         await self.adapter.verify_runtime_role()
