@@ -692,6 +692,10 @@ def resources_for_division(division: str, root: Path = ROOT) -> list[Resource]:
         and (
             (lesson.track_id == "dreamco-division-specialist" and division in lesson.division_targets)
             or lesson.delivery == "shared_elective_all_55_and_65"
+            or (
+                lesson.track_id == "global-programming-languages"
+                and lesson.delivery == "shared_foundation_all_55_and_65"
+            )
         )
     ]
 
