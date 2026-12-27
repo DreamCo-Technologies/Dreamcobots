@@ -50,6 +50,25 @@ class GmailTests(unittest.TestCase):
   self.assertEqual(r.intent,GmailIntent.ACTION_REQUIRED); self.assertEqual(r.draft_id,"draft-1")
   self.assertEqual(g.drafts[0][1],"client@example.test"); self.assertEqual(g.drafts[0][4],"<m-1@example.test>")
   self.assertTrue(r.requires_owner_approval); self.assertEqual(len(s.rows),1); self.assertFalse(hasattr(g,"send"))
+ def test_thread_processing_uses_the_configured_message_limit(self):
+  e,g,_=self.setup_engine()
+  g.thread={"messages":[
+   {"id":f"m-{i}","payload":{"mimeType":"text/plain","body":{"data":enc(f"message-{i} Could you send the proposal by Friday?")}}}
+   for i in range(35)
+  ]}
+  e.max_thread_messages=3
+  class RecordingAnalyzer:
+   def __init__(self): self.thread_text=""
+   def analyze(self,*,subject,sender,thread_text,persona):
+    self.thread_text=thread_text
+    return FakeAnalyzer().analyze(subject=subject,sender=sender,thread_text=thread_text,persona=persona)
+  analyzer=RecordingAnalyzer(); e.analyzer=analyzer
+  result=e.process_thread("bounded-thread",context="business")
+  self.assertEqual(result.latest_message_id,"m-34")
+  self.assertIn("message-32",analyzer.thread_text)
+  self.assertIn("message-34",analyzer.thread_text)
+  self.assertNotIn("message-31",analyzer.thread_text)
+
  def test_default_does_not_label_or_archive(self):
   e,g,_=self.setup_engine(); r=e.process_thread("t-1")
   self.assertEqual(g.labels,[]); self.assertEqual(g.modifications,[]); self.assertFalse(r.archive_proposed)
