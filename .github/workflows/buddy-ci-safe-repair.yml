@@ -22,7 +22,6 @@ on:
       - "Buddy Fleet Execution Map"
       - "Actions Health"
       - "Superbot Repository Inventory"
-      - "Buddy Bootcamp Curriculum"
       - "Buddy Sandbox Bootcamp"
       - "Buddy Open-Source Weekly Bootcamp"
       - "Buddy Bootcamp Curriculum"
@@ -40,7 +39,7 @@ permissions:
 concurrency:
   # Deterministic regeneration is idempotent per main SHA; incident triage retains every run ID.
   group: buddy-ci-safe-repair-${{ github.event.workflow_run.head_sha || github.sha }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   regenerate-and-verify:
@@ -259,7 +258,11 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "$COMPLAINT_REPAIR_BRANCH" ]; then REPAIR_BRANCH="$COMPLAINT_REPAIR_BRANCH"; fi
-          git switch -c "$REPAIR_BRANCH"
+          CURRENT_BRANCH="$(git branch --show-current)"
+          if [ "$CURRENT_BRANCH" != "$REPAIR_BRANCH" ]; then
+            echo "Expected checked-out repair branch $REPAIR_BRANCH, found $CURRENT_BRANCH"
+            exit 1
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore(ci): apply verified allowlisted DreamCo repair"

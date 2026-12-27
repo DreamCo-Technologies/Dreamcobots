@@ -59,6 +59,10 @@ class BuddyCISafeRepairWorkflowTests(unittest.TestCase):
             "group: buddy-ci-safe-repair-${{ github.event.workflow_run.head_sha || github.run_id }}",
             workflow,
         )
+        self.assertIn("cancel-in-progress: true", workflow)
+        commit_step = workflow[workflow.index("      - name: Commit and publish verified generated repairs"):]
+        self.assertIn("git branch --show-current", commit_step)
+        self.assertNotIn('git switch -c "$REPAIR_BRANCH"', commit_step)
         incident = (ROOT / ".github/workflows/dreamco-ci-incident-triage.yml").read_text(encoding="utf-8")
         self.assertIn(
             "group: dreamco-ci-incident-${{ github.event.workflow_run.id || inputs.run_id }}",
