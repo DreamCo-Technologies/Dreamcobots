@@ -38,3 +38,10 @@ Run `python3 -m unittest tests.test_buddy_vision_runtime -v`. Passing the synthe
 4. Pin and license-review selected ONNX and MediaPipe model assets; produce exact model hashes and held-out detection metrics.
 5. Integrate voice output with existing Buddy speech settings and test interruption/stop behavior.
 6. Add route-level tenant-isolation, revocation-race, privacy, latency and offline tests on the exact merged base SHA.
+
+
+## Authenticated still-image endpoint hardening
+
+The existing `POST /api/buddy/analyze-image` route is now guarded by same-origin validation, the signed Buddy OAuth session, and an eight-request-per-minute rate limit. The global 100 KB JSON parser defers this route so the route can authenticate before invoking its own 9 MB bounded JSON parser. The route accepts Base64 JPEG, PNG, or WebP only; remote `imageUrl` values are rejected to avoid server-side remote fetching/SSRF. The image validator checks canonical Base64, declared MIME against file signatures, dimensions and a 20-megapixel ceiling; prompt length is capped at 1,200 characters. Responses include a SHA-256 source fingerprint and dimensions; this route does not persist the submitted bytes and provider errors are returned without upstream detail.
+
+**Remaining limitations:** this upload route is a user-initiated still-image action, not a live camera-session implementation. It does not yet issue or verify a canonical ConsentVault receipt, and its lightweight format-header checks are not a substitute for a hardened full image decoder. The provider must still safely decode the bytes. Bind the canonical consent/rights policy and add a decoder with decompression-bomb protections before treating this as a complete production upload pipeline.
