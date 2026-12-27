@@ -72,7 +72,7 @@ def test_incident_triage_inline_javascript_is_syntax_valid():
         if line.strip() and len(line) - len(line.lstrip()) <= indent:
             break
         script_lines.append(line[indent + 2:] if line.startswith(" " * (indent + 2)) else line.lstrip())
-    script = "\\n".join(script_lines).strip() + "\\n"
+    script = "\n".join(script_lines).strip() + "\n"
     node = shutil.which("node")
     assert node is not None, "Node.js is required to validate the incident workflow script"
     with tempfile.TemporaryDirectory() as tmp:
