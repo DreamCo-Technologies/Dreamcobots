@@ -21,15 +21,19 @@ def test_incident_triage_only_auto_records_main_branch_failures():
 
 
 def test_incident_triage_never_checks_out_or_executes_pull_request_code():
-    workflow = (ROOT / ".github/workflows/dreamco-ci-incident-triage.yml").read_text(encoding="utf-8")
+    workflow_path = ROOT / ".github" / "workflows" / "dreamco-ci-incident-triage.yml"
+    workflow = workflow_path.read_text(encoding="utf-8")
     assert "actions/checkout" not in workflow
     assert "workflow_run.head_sha" in workflow
     assert "No PR code" in workflow
 
 
 def test_incident_triage_subscribes_only_to_high_signal_mainline_gates():
-    workflow = (ROOT / ".github/workflows/dreamco-ci-incident-triage.yml").read_text(encoding="utf-8")
-    trigger = workflow[workflow.index("  workflow_run:"):workflow.index("  workflow_dispatch:")]
+    workflow_path = ROOT / ".github" / "workflows" / "dreamco-ci-incident-triage.yml"
+    workflow = workflow_path.read_text(encoding="utf-8")
+    trigger_start = workflow.index("  workflow_run:")
+    trigger_end = workflow.index("  workflow_dispatch:")
+    trigger = workflow[trigger_start:trigger_end]
     expected = (
         "Repository Test Matrix",
         "Code Trust Gate",
@@ -48,7 +52,8 @@ def test_incident_triage_subscribes_only_to_high_signal_mainline_gates():
 
 
 def test_incident_deduplication_avoids_paginating_unbounded_issue_comments():
-    workflow = (ROOT / ".github/workflows/dreamco-ci-incident-triage.yml").read_text(encoding="utf-8")
+    workflow_path = ROOT / ".github" / "workflows" / "dreamco-ci-incident-triage.yml"
+    workflow = workflow_path.read_text(encoding="utf-8")
     assert "github.paginate(github.rest.issues.listComments" not in workflow
     assert "github.rest.issues.listComments" not in workflow
     assert "Recorded run IDs (dedupe index)" in workflow
