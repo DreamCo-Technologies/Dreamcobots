@@ -86,6 +86,16 @@ class SemanticCacheTests(unittest.TestCase):
         self.assertFalse(below_threshold.hit)
         self.assertEqual(below_threshold.layer,"MISS")
 
+    def test_exact_cache_still_works_without_semantic_embedder_revision(self):
+        s=make_scope(embedding_model_id="none",embedding_model_revision="none")
+        self.assertTrue(self.cache.store(
+            s,"How do I reset my account password?","exact answer",4,2,
+            semantic_allowed=True,data_classification="public",
+        ))
+        hit=self.cache.lookup(s,"How do I reset my account password?",data_classification="public")
+        self.assertTrue(hit.hit)
+        self.assertEqual(hit.response,"exact answer")
+
     def test_semantic_reuse_requires_embedding_revision(self):
         s=make_scope(embedding_model_id="none",embedding_model_revision="none")
         self.assertFalse(self.cache.store(s,"reset account password help steps","answer",2,2,
@@ -93,6 +103,23 @@ class SemanticCacheTests(unittest.TestCase):
         result=self.cache.lookup(s,"reset account password help steps",semantic_allowed=True,
                                  data_classification="public")
         self.assertEqual(result.layer,"BYPASS_EMBEDDING_VERSION_UNKNOWN")
+
+    def test_semantic_embedder_must_match_declared_revision(self):
+        class VersionedEmbedder:
+            model_id="actual-embedder"
+            model_revision="actual-revision"
+            def __call__(self,_text): return [1.0,0.0]
+        cache=IntelligentTokenCache(str(Path(self.temp.name)/"versioned.sqlite"),embed_fn=VersionedEmbedder())
+        scope_mismatch=make_scope(embedding_model_id="other-embedder",embedding_model_revision="other-revision")
+        self.assertTrue(cache.store(
+            scope_mismatch,"reset account password help steps","answer",5,3,
+            semantic_allowed=True,data_classification="public",
+        ))
+        result=cache.lookup(
+            scope_mismatch,"reset account password assistance",semantic_allowed=True,
+            data_classification="public",query_input_tokens=6,
+        )
+        self.assertEqual(result.layer,"BYPASS_EMBEDDING_VERSION_MISMATCH")
 
     def test_code_and_arithmetic_semantic_reuse_blocked(self):
         for prompt in ("def reset_account(user_id): return user_id", "What is 2 + 2?", "Solve x = 12"):
