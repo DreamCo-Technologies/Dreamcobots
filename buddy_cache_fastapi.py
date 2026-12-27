@@ -292,6 +292,7 @@ async def run_cached_inference(
         raise HTTPException(status_code=403, detail="Cache scope does not match the verified request principal")
     if pricing.model_id != scope.model_id or pricing.model_revision != scope.model_revision:
         raise HTTPException(status_code=503, detail="Cache pricing does not match the scoped model revision")
+    cache_unavailable = False
     try:
         lookup = await _invoke(
             cache.lookup, scope, prompt, namespace=namespace, data_classification=data_classification,
@@ -302,6 +303,7 @@ async def run_cached_inference(
         )
     except Exception:
         # A backend outage becomes a miss, never an unverified reuse.
+        cache_unavailable = True
         lookup = CacheResult(False, "CACHE_UNAVAILABLE", None, 0)
     if lookup.hit:
         try:
@@ -331,7 +333,7 @@ async def run_cached_inference(
             non_deterministic=non_deterministic, contains_secrets=contains_secrets,
             tool_side_effects=tool_side_effects,
         )
-        request.state.buddy_cache_layer = "MISS"
+        request.state.buddy_cache_layer = "CACHE_UNAVAILABLE" if cache_unavailable else "MISS"
     except Exception:
         request.state.buddy_cache_layer = "STORE_UNAVAILABLE"
     return response
