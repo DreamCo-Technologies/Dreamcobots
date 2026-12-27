@@ -1,3 +1,4 @@
+import ast
 import json
 
 import pytest
@@ -27,7 +28,7 @@ def test_redaction():
         "github_pat_" + "B" * 30,
         "sk-" + "C" * 30,
         "AKIA" + "D" * 16,
-        "aws_secret_access_key=" + "E" * 32,
+        'aws_secret_access_key="' + "E" * 32 + '"',
     ]
     source = " ".join(secrets) + " email a@b.com 123-45-6789"
     result = PolicyGate().authorize_and_scrub(source, OWNER)
@@ -38,6 +39,25 @@ def test_redaction():
     assert "a@b.com" not in result.sanitized_content
     assert "123-45-6789" not in result.sanitized_content
 
+
+
+
+def test_aws_assignment_redaction_preserves_valid_python_syntax():
+    from reverse_engineer.policy_gate import PolicyGate
+
+    source = (
+        'AWS_SECRET_ACCESS_KEY = "TEST_SECRET_VALUE"\n'
+        'client = boto3.client("s3", aws_access_key_id="TEST_ACCESS_ID", '
+        'aws_secret_access_key="TEST_SECRET_VALUE")\n'
+    )
+    result = PolicyGate().authorize_and_scrub(source, OWNER)
+    assert result.allowed
+    assert "TEST_SECRET_VALUE" not in result.sanitized_content
+    assert "TEST_ACCESS_ID" not in result.sanitized_content
+    assert 'AWS_SECRET_ACCESS_KEY = "[REDACTED_SECRET]"' in result.sanitized_content
+    assert 'aws_access_key_id="[REDACTED_SECRET]"' in result.sanitized_content
+    assert 'aws_secret_access_key="[REDACTED_SECRET]"' in result.sanitized_content
+    ast.parse(result.sanitized_content)
 
 def test_open_source_license_gate():
     from reverse_engineer.policy_gate import PolicyGate
