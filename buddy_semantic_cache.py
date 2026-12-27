@@ -1,6 +1,6 @@
 """Tenant-isolated SQLite exact and semantic response cache for Buddy."""
 from __future__ import annotations
-import hashlib, math, os, re, sqlite3, struct, time, unicodedata
+import hashlib, json, math, os, re, sqlite3, struct, time, unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Optional, Sequence
@@ -96,7 +96,9 @@ class IntelligentTokenCache:
         fields=(scope.tenant_id,scope.principal_id,scope.role,scope.division_id,scope.model_id,
                 scope.model_revision,scope.prompt_version,scope.policy_version,scope.context_fingerprint,scope.embedding_model_id,
                 scope.embedding_model_revision,namespace,data_classification)
-        return hashlib.sha256("\x1f".join(fields).encode()).hexdigest()
+        # JSON array encoding preserves field boundaries even if an identity contains separators.
+        payload=json.dumps(fields,ensure_ascii=False,separators=(",",":")).encode("utf-8")
+        return hashlib.sha256(payload).hexdigest()
 
     @staticmethod
     def _exact_hash(scope_hash,prompt):
@@ -144,8 +146,10 @@ class IntelligentTokenCache:
                 return CacheResult(False,layer,None,0)
             if scope.embedding_model_id == "none" or scope.embedding_model_revision == "none":
                 return CacheResult(False,"BYPASS_EMBEDDING_VERSION_UNKNOWN",None,0)
-            if query_input_tokens is None or query_input_tokens < 0:
+            if query_input_tokens is None:
                 return CacheResult(False,"BYPASS_SEMANTIC_TOKEN_COUNT_UNKNOWN",None,0)
+            if type(query_input_tokens) is not int or query_input_tokens < 0:
+                raise ValueError("query_input_tokens must be a non-negative integer")
             query=self._vector(self.embed_fn,normalized)
             rows=db.execute("""SELECT id,response_payload,embedding_payload,input_tokens,output_tokens
               FROM llm_cache WHERE scope_hash=? AND freshness_key=? AND expires_at>?
@@ -177,7 +181,9 @@ class IntelligentTokenCache:
               ttl_seconds=None,freshness_key="static",semantic_allowed=False,
               data_classification="private",bypass_cache=False,requires_live_data=False,
               non_deterministic=False,contains_secrets=False,tool_side_effects=False):
-        if not isinstance(response,str) or input_tokens<0 or output_tokens<0: raise ValueError("invalid response or token counts")
+        if (not isinstance(response,str) or type(input_tokens) is not int or type(output_tokens) is not int
+                or input_tokens<0 or output_tokens<0):
+            raise ValueError("response must be text and token counts must be non-negative integers")
         if data_classification not in {"public","internal","private","sensitive"}: raise ValueError("invalid classification")
         if data_classification=="sensitive" or (data_classification!="public" and self.protect_fn is None): return False
         if not self._cacheable(prompt,bypass_cache,requires_live_data,non_deterministic,contains_secrets,tool_side_effects): return False
