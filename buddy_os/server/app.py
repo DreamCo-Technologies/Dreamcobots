@@ -43,7 +43,9 @@ from buddy_cache_backends import RedisPgVectorCacheAdapter, is_actor_scoped_poli
 from buddy_cache_fastapi import (
     BuddyCacheIdentityMiddleware,
     CacheSavingsLedger,
+    build_cache_scope,
     create_cache_savings_router,
+    run_cached_inference,
 )
 from buddy_semantic_cache import IntelligentTokenCache
 
