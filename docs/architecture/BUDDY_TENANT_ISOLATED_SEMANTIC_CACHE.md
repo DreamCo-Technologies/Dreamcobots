@@ -10,7 +10,7 @@
 ## Privacy and freshness
 Private entries are not persisted unless authenticated encryption callbacks are supplied. The callbacks must use managed keys and authenticated encryption; the included test callback is test-only. Sensitive content, declared secrets, side effects, non-deterministic requests and live-data requests bypass cache. The caller must update context fingerprint and freshness key when permissions or source snapshots change. Keyword volatility detection is only an additional bypass, not a freshness guarantee.
 
-SQLite is local-first and restricts file permissions where supported. Production also needs encrypted storage/backups and vetted key management. No global usage-statistics API is exposed.
+SQLite is local-first and restricts file permissions where supported. Production also needs encrypted storage/backups and vetted key management. Usage accounting is scoped to tenant, principal and division; no global usage-statistics API is exposed.
 
 ## Performance claims
 40–70% token reduction and sub-15ms lookup are targets, not measured outcomes. Benchmark hit/false-hit rates, p50/p95/p99 latency, embedding overhead, contention, token savings and answer quality against a no-cache baseline.
