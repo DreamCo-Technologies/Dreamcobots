@@ -6,6 +6,7 @@ const actionsPageSource = readFileSync(new URL('../client/src/pages/ActionsPage.
 const serverRoutesSource = readFileSync(new URL('../server/routes.ts', import.meta.url), 'utf8');
 const serverStorageSource = readFileSync(new URL('../server/storage.ts', import.meta.url), 'utf8');
 const html = readFileSync(new URL('../website/actions.html', import.meta.url), 'utf8');
+const buddyControl = readFileSync(new URL('../website/buddy-control.html', import.meta.url), 'utf8');
 const source = readFileSync(new URL('../website/actions.js', import.meta.url), 'utf8');
 const review = readFileSync(new URL('../website/actions-code-review.js', import.meta.url), 'utf8');
 const nav = readFileSync(new URL('../website/nav.js', import.meta.url), 'utf8');
@@ -35,6 +36,12 @@ test('Actions page exposes health, filters, upgrades, safe GitHub handoff, and c
   assert.match(review, /secret-like token/);
   assert.match(html, /cannot execute arbitrary shell commands/i);
   assert.match(html, /cannot.*deploy production/i);
+});
+
+test('Actions O*NET control link targets the existing jobs section anchor', () => {
+  assert.match(html, /buddy-control\.html#bcp-jobs/);
+  assert.match(buddyControl, /id="bcp-jobs"/);
+  assert.doesNotMatch(html, /buddy-control\.html#job-onet_catalog/);
 });
 
 test('Actions prospectus explains every workflow without turning static checks into runtime proof', () => {
