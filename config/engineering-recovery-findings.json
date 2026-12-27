@@ -2584,6 +2584,14 @@
         "Review 67 older PRs for duplicate/superseded work and current-base compatibility.",
         "Inspect PR #18975 dependency branch and decide whether it should remain stacked or be retargeted.",
         "Keep all unreviewed drafts and historical work intact until unique changes and ownership are reconciled."
+      ],
+      "affected_prs": [
+        20125,
+        20142,
+        20132,
+        20138,
+        20146,
+        20768
       ]
     },
     {
@@ -2628,6 +2636,10 @@
       "blockers": [
         "Run Buddy Pages Link Check and scan catalog unit test on PR #20142 exact head.",
         "Verify guarded generated-artifact refresh job commits website/data/engineering-scan-catalog.json to review branch."
+      ],
+      "affected_prs": [
+        20142,
+        20768
       ]
     },
     {
@@ -2660,6 +2672,9 @@
       "blockers": [
         "Run tests/test_dependabot_auto_merge_policy.py and exact-head checks.",
         "Keep owner opt-in variable unset until main protection and required checks are confirmed."
+      ],
+      "affected_prs": [
+        20768
       ]
     },
     {
@@ -2786,6 +2801,12 @@
       "blockers": [
         "A repository owner/maintainer must approve and run the pending GitHub Actions workflows for Dreamcobots PR #20125 and Frontier Trust PRs #15/#14/#13.",
         "After approval, wait for required checks and inspect exact-head results; do not treat action_required as pass or failure."
+      ],
+      "affected_prs": [
+        20125,
+        15,
+        14,
+        13
       ]
     },
     {
