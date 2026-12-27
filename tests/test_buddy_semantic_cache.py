@@ -1,0 +1,66 @@
+import tempfile, unittest
+from pathlib import Path
+from buddy_semantic_cache import CacheScope, IntelligentTokenCache
+
+def make_scope(**changes):
+    values=dict(tenant_id="tenant-a",principal_id="user-a",role="member",division_id="support",
+                model_id="local-350m",model_revision="sha-1",prompt_version="prompt-v1",
+                policy_version="policy-v1",context_fingerprint="ctx-a")
+    values.update(changes); return CacheScope(**values)
+
+def embed(text):
+    words=set(text.lower().split())
+    return [float("reset" in words),float("password" in words),float("account" in words),float("other" in words)]
+
+class SemanticCacheTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
+        self.cache=IntelligentTokenCache(str(Path(self.temp.name)/"cache.sqlite"),embed_fn=embed)
+
+    def test_exact_and_tenant_principal_role_model_context_isolation(self):
+        s=make_scope()
+        self.assertTrue(self.cache.store(s,"How do I reset my account password?","Recovery steps",12,8,data_classification="public"))
+        self.assertEqual(self.cache.lookup(s,"How do I reset my account password?",data_classification="public").layer,"L1_EXACT")
+        for changed in ({"tenant_id":"tenant-b"},{"principal_id":"user-b"},{"role":"admin"},{"model_revision":"sha-2"},{"context_fingerprint":"ctx-b"}):
+            self.assertFalse(self.cache.lookup(make_scope(**changed),"How do I reset my account password?",data_classification="public").hit)
+
+    def test_exact_matching_preserves_case(self):
+        s=make_scope(); self.cache.store(s,"Use UserID not userID in this code","A",2,1,data_classification="public")
+        self.assertFalse(self.cache.lookup(s,"Use userID not UserID in this code",data_classification="public").hit)
+
+    def test_semantic_is_opt_in_and_thresholded(self):
+        s=make_scope(); self.cache.store(s,"reset account password help steps","Recovery steps",10,4,semantic_allowed=True,data_classification="public")
+        self.assertFalse(self.cache.lookup(s,"reset account password assistance",data_classification="public").hit)
+        self.assertEqual(self.cache.lookup(s,"reset account password assistance",semantic_allowed=True,data_classification="public").layer,"L2_SEMANTIC")
+
+    def test_code_semantic_reuse_blocked(self):
+        result=self.cache.lookup(make_scope(),"def reset_account(user_id): return user_id",semantic_allowed=True,data_classification="public")
+        self.assertEqual(result.layer,"BYPASS_SEMANTIC_HIGH_RISK")
+
+    def test_private_requires_authenticated_encryption_callbacks(self):
+        s=make_scope(); self.assertFalse(self.cache.store(s,"How do I reset a private account?","private answer",3,2))
+        self.assertEqual(self.cache.lookup(s,"How do I reset a private account?").layer,"BYPASS_UNPROTECTED_PRIVATE")
+        key=b"test-only"
+        def crypt(value): return bytes(b ^ key[i%len(key)] for i,b in enumerate(value))
+        protected=IntelligentTokenCache(self.cache.db_path,embed_fn=embed,protect_fn=crypt,unprotect_fn=crypt)
+        self.assertTrue(protected.store(s,"How do I reset a private account?","private answer",3,2))
+        self.assertEqual(protected.lookup(s,"How do I reset a private account?").response,"private answer")
+
+    def test_volatile_sensitive_and_side_effect_requests_bypass(self):
+        s=make_scope()
+        self.assertFalse(self.cache.store(s,"What is the latest account status?","stale",2,2,data_classification="public"))
+        self.assertEqual(self.cache.lookup(s,"What is the latest account status?",data_classification="public").layer,"BYPASS")
+        self.assertFalse(self.cache.store(s,"How do I reset my account password?","secret",2,2,data_classification="sensitive"))
+        self.assertFalse(self.cache.store(s,"How do I reset my account password?","answer",2,2,data_classification="public",tool_side_effects=True))
+
+    def test_freshness_key_invalidates(self):
+        s=make_scope(); self.cache.store(s,"How do I reset my account password?","old",4,4,data_classification="public",freshness_key="docs-v1")
+        self.assertFalse(self.cache.lookup(s,"How do I reset my account password?",data_classification="public",freshness_key="docs-v2").hit)
+
+    def test_usage_stats_are_scoped_and_count_hits(self):
+        s=make_scope(); self.cache.store(s,"How do I reset my account password?","answer",11,7,data_classification="public")
+        self.cache.lookup(s,"How do I reset my account password?",data_classification="public")
+        self.assertEqual(self.cache.stats(s).total_tokens_saved,18)
+        self.assertEqual(self.cache.stats(make_scope(tenant_id="tenant-b")).total_tokens_saved,0)
+
+if __name__=="__main__": unittest.main()
