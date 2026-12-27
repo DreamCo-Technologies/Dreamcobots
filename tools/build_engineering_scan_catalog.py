@@ -248,9 +248,11 @@ def build_snapshot(
         "scheduled_count": scheduled_count,
         "external_dependency_count": external_count,
         "invalid_count": len(errors),
-        "status": "invalid"
-        if errors
-        else ("valid_with_external_dependencies" if external_count else "valid"),
+        "status": (
+            "invalid"
+            if errors
+            else ("valid_with_external_dependencies" if external_count else "valid")
+        ),
         "errors": errors,
         "entries": entries,
         "truth_boundary": "Catalog presence and source hashes prove traceability only; they do not prove that a scan passed, an integration is connected, a model is trained, or a system is production-ready.",
