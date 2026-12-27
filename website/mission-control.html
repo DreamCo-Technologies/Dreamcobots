@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Buddy Mission Control: one organized entry point for agents, models, memory, business systems, tools, approvals and evidence.">
+<title>Buddy Mission Control — DreamCo</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.mc{max-width:1440px;margin:auto;padding:30px 22px 76px}.mc-hero{display:grid;grid-template-columns:1.4fr .6fr;gap:22px;align-items:center;padding:34px 0}.mc-kicker{color:#8b9cff;font-size:.76rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.mc h1{font-size:clamp(2.5rem,6vw,4.8rem);line-height:1;margin:.35em 0}.mc p{line-height:1.6;color:var(--text2)}.mc-hero-card,.mc-card,.mc-callout{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px}.mc-hero-card strong{display:block;font-size:1.15rem}.mc-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.mc-primary{display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;border-radius:10px;background:var(--accent,#6d7cff);color:white;text-decoration:none;font-weight:700}.mc-secondary{display:inline-flex;align-items:center;justify-content:center;padding:10px 15px;border:1px solid var(--border);border-radius:10px;text-decoration:none;color:var(--text);font-weight:650}.mc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.mc-card{min-height:174px;display:flex;flex-direction:column}.mc-card h2{font-size:1.08rem;margin:5px 0}.mc-card p{font-size:.88rem;margin:5px 0 14px}.mc-card a{margin-top:auto;font-weight:700;text-decoration:none}.mc-icon{font-size:1.35rem}.mc-tag{display:inline-block;border:1px solid var(--border);border-radius:999px;padding:4px 8px;font-size:.68rem;color:var(--text2);width:max-content}.mc-section{margin:32px 0}.mc-section-head{display:flex;justify-content:space-between;gap:16px;align-items:end;margin-bottom:14px}.mc-section-head h2{margin:0}.mc-search{max-width:340px;width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text)}.mc-callout{border-left:4px solid #d4a94b}.mc-callout strong{color:var(--text)}.mc-foot{font-size:.78rem}.mc-empty{display:none;color:var(--text2);padding:18px}.mc-group{scroll-margin-top:24px}@media(max-width:900px){.mc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mc-hero{grid-template-columns:1fr}}@media(max-width:580px){.mc{padding:20px 14px 55px}.mc-grid{grid-template-columns:1fr}.mc-section-head{align-items:stretch;flex-direction:column}.mc-search{max-width:none}}
+</style>
+</head>
+<body>
+<div id="nav-placeholder"></div><script src="nav.js"></script>
+<main class="mc">
+<section class="mc-hero">
+<div><div class="mc-kicker">DreamCo · Buddy operating system</div><h1>One place to run your work.</h1><p>Mission Control is the front door to Buddy's existing intelligence, business, creative and engineering systems. Start with one task, find the right workspace, and follow its evidence without confusing a catalog or preview with a live capability.</p>
+<div class="mc-actions"><a class="mc-primary" href="buddy.html">Talk to Buddy</a><a class="mc-secondary" href="buddy-command-center.html">Open Command Center</a><a class="mc-secondary" href="control-tower.html">Review system health</a></div></div>
+<aside class="mc-hero-card"><div class="mc-kicker">Operating rule</div><strong>One front door. Clear ownership. Verified outcomes.</strong><p>Keep existing engines and registries as the source of truth. Mission Control organizes access; it does not create duplicate agents, memory stores, task queues or approval systems.</p><span class="mc-tag">Local-first · Approval-gated · Evidence-led</span></aside>
+</section>
+<div class="mc-callout"><strong>Capability truth:</strong> this is a navigation and orientation layer. A linked page may be a catalog, preview, local-only tool or backend-dependent workflow. Check its own status, permissions and evidence before assuming that a real-world action ran. Never put API keys or private credentials in GitHub Pages.</div>
+<section class="mc-section">
+<div class="mc-section-head"><div><div class="mc-kicker">Start here</div><h2>Choose what you want to accomplish</h2></div><input id="mc-search" class="mc-search" type="search" placeholder="Find a workspace…" aria-label="Filter workspaces"></div>
+<div class="mc-grid" id="mc-grid">
+<article class="mc-card mc-group" data-search="chat ask buddy task plan build research"><div class="mc-icon">✦</div><span class="mc-tag">Primary entry</span><h2>Ask Buddy</h2><p>Start a conversation, describe an outcome, and use Buddy's chat experience as the front door.</p><a href="buddy.html">Open Buddy →</a></article>
+<article class="mc-card mc-group" data-search="mission command center tasks plans approvals evidence owner workspace"><div class="mc-icon">⌘</div><span class="mc-tag">Owner workspace</span><h2>Command Center</h2><p>Explore task planning, generated repository catalogs, saved records and owner-scoped workspace controls.</p><a href="buddy-command-center.html">Open Command Center →</a></article>
+<article class="mc-card mc-group" data-search="agents bots divisions org chart fleet specialists"><div class="mc-icon">◈</div><span class="mc-tag">Agent organization</span><h2>Agents &amp; divisions</h2><p>Browse specialist profiles, domain divisions and fleet organization. A profile is not proof of a live worker.</p><a href="bots.html">Open agent fleet →</a></article>
+<article class="mc-card mc-group" data-search="models llm router local hosted open weights providers"><div class="mc-icon">◎</div><span class="mc-tag">Intelligence</span><h2>Models &amp; routing</h2><p>Explore model choices, local-model work and the model ecosystem. Provider execution depends on configured adapters and permissions.</p><a href="model-hub.html">Open model hub →</a></article>
+<article class="mc-card mc-group" data-search="memory brain context files knowledge notes privacy data"><div class="mc-icon">▤</div><span class="mc-tag">Context &amp; memory</span><h2>Memory &amp; knowledge</h2><p>Manage data and memory boundaries, inspect files and browse the documentation library.</p><a href="data-control.html">Open data &amp; memory →</a></article>
+<article class="mc-card mc-group" data-search="tools skills plugins integrations connectors resources"><div class="mc-icon">⛓</div><span class="mc-tag">Connections</span><h2>Tools &amp; connections</h2><p>Discover integration paths and resource connections. Confirm connection state and scopes before relying on an integration.</p><a href="resource-connection-center.html">Open connections →</a></article>
+<article class="mc-card mc-group" data-search="agent city 3d world map office visualize"><div class="mc-icon">⌖</div><span class="mc-tag">Visual operations</span><h2>Fleet map</h2><p>Explore the existing visual map experience. Live agent presence and task state require a verified event feed.</p><a href="world-map.html">Open world map →</a></article>
+<article class="mc-card mc-group" data-search="approvals actions autonomy permissions governance guardrails"><div class="mc-icon">✓</div><span class="mc-tag">Governed execution</span><h2>Actions &amp; guardrails</h2><p>Inspect action workflows, autonomy boundaries, security controls and approval requirements.</p><a href="actions.html">Open Actions →</a></article>
+<article class="mc-card mc-group" data-search="cost spending usage tokens budget provider costs"><div class="mc-icon">$</div><span class="mc-tag">Efficiency</span><h2>AI costs</h2><p>Open the cost-tracking workspace. Actual provider spend requires reconciled usage data from connected providers.</p><a href="costs.html">Open cost tracking →</a></article>
+<article class="mc-card mc-group" data-search="goals 100 day tracker progress outcomes success"><div class="mc-icon">↗</div><span class="mc-tag">Progress</span><h2>Goals &amp; progress</h2><p>Review goals, plans and progress-oriented workspaces. Keep one canonical source for milestones and completion.</p><a href="goals.html">Open goals →</a></article>
+<article class="mc-card mc-group" data-search="business leads sales offers outreach deals crm"><div class="mc-icon">▥</div><span class="mc-tag">Business systems</span><h2>Sales &amp; opportunities</h2><p>Access lead, deal and opportunity workspaces for business operations.</p><a href="leads.html">Open lead systems →</a></article>
+<article class="mc-card mc-group" data-search="delivery client portal projects operations reports"><div class="mc-icon">▣</div><span class="mc-tag">Business systems</span><h2>Delivery &amp; operations</h2><p>Find operational workspaces, plans and delivery-related systems.</p><a href="ops.html">Open operations →</a></article>
+<article class="mc-card mc-group" data-search="content creator video thumbnail studio digital products"><div class="mc-icon">▶</div><span class="mc-tag">Create</span><h2>Content &amp; studio</h2><p>Open creative production, content planning and media creation workspaces.</p><a href="studio.html">Open creative studio →</a></article>
+<article class="mc-card mc-group" data-search="skills lessons library reusable workflows documentation"><div class="mc-icon">▧</div><span class="mc-tag">Reusable intelligence</span><h2>Skills &amp; playbooks</h2><p>Browse lessons, reusable instructions and system documentation.</p><a href="documentation-library.html">Open knowledge library →</a></article>
+<article class="mc-card mc-group" data-search="monitor health github actions workflows failures pull requests"><div class="mc-icon">⌁</div><span class="mc-tag">Engineering operations</span><h2>GitHub &amp; system health</h2><p>Review repository status, Actions, pull requests, branch health and recovery evidence.</p><a href="control-tower.html">Open GitHub Control Tower →</a></article>
+<article class="mc-card mc-group" data-search="benchmarks test evaluation capability proof quality"><div class="mc-icon">◉</div><span class="mc-tag">Quality &amp; evidence</span><h2>Tests &amp; benchmarks</h2><p>Inspect test and benchmark workspaces; distinguish repository checks from live capability evidence.</p><a href="test-center.html">Open Test Center →</a></article>
+<article class="mc-card mc-group" data-search="learning training foundry datasets checkpoints models"><div class="mc-icon">⌂</div><span class="mc-tag">Learning &amp; Foundry</span><h2>Training &amp; learning</h2><p>Explore training plans, learning evidence and model development. A plan is not a trained checkpoint.</p><a href="buddy-learning-lab.html">Open Learning Lab →</a></article>
+<article class="mc-card mc-group" data-search="backup restore recovery time capsule snapshots"><div class="mc-icon">⟲</div><span class="mc-tag">Continuity</span><h2>Recovery &amp; snapshots</h2><p>Find recovery, backup and time-capsule experiences. Verify scope and restore behavior before use.</p><a href="timecapsule.html">Open Time Capsule →</a></article>
+</div><p id="mc-empty" class="mc-empty">No workspaces match that search. Try a different word.</p>
+</section>
+<section class="mc-section"><div class="mc-kicker">How work should flow</div><h2>One consistent operating lifecycle</h2><div class="mc-grid">
+<article class="mc-card"><span class="mc-tag">01 · Understand</span><h2>Intent &amp; context</h2><p>Capture the desired outcome, constraints, source authority, freshness and privacy boundary.</p></article>
+<article class="mc-card"><span class="mc-tag">02 · Organize</span><h2>Plan &amp; assign</h2><p>Break work into owned tasks, dependencies, specialist assignments and measurable acceptance criteria.</p></article>
+<article class="mc-card"><span class="mc-tag">03 · Govern</span><h2>Review &amp; approve</h2><p>Show the proposed action, data scope, cost, risk, reversibility and required human approval.</p></article>
+<article class="mc-card"><span class="mc-tag">04 · Execute</span><h2>Run with receipts</h2><p>Use the approved local or connected runtime, record exact versions and retain execution receipts.</p></article>
+<article class="mc-card"><span class="mc-tag">05 · Verify</span><h2>Test the outcome</h2><p>Run regression, integration and user-facing checks; report blocked or unavailable evidence honestly.</p></article>
+<article class="mc-card"><span class="mc-tag">06 · Improve</span><h2>Learn &amp; recover</h2><p>Turn reviewed failures into lessons, track regressions, and preserve rollback and audit history.</p></article>
+</div></section>
+<p class="mc-foot">Mission Control is a new navigation layer over existing DreamCo pages. It does not replace their owning services or imply that unverified integrations, agent presence, model training, billing or external actions are live.</p>
+</main>
+<script>
+(() => {
+ const input=document.getElementById('mc-search');
+ const cards=[...document.querySelectorAll('.mc-card[data-search]')];
+ const empty=document.getElementById('mc-empty');
+ input.addEventListener('input',()=>{
+  const q=input.value.trim().toLowerCase();let visible=0;
+  for(const card of cards){const match=!q||((card.dataset.search+' '+card.textContent).toLowerCase().includes(q));card.hidden=!match;if(match)visible++;}
+  empty.style.display=visible?'none':'block';
+ });
+})();
+</script>
+</body>
+</html>
