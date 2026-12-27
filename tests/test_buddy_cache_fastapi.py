@@ -230,6 +230,24 @@ class CacheFastAPITests(unittest.TestCase):
         self.assertEqual(len(cache.stored), 1)
         self.assertEqual(request.state.buddy_cache_layer, "MISS")
 
+    def test_cache_backend_outage_falls_back_to_inference_and_is_reported(self):
+        class BrokenCache:
+            def lookup(self, *args, **kwargs):
+                raise ConnectionError("cache unavailable")
+            def store(self, *args, **kwargs):
+                raise ConnectionError("cache unavailable")
+        request = make_request(self.identity)
+        async def invoke():
+            return await run_cached_inference(
+                request, cache=BrokenCache(), scope=make_scope(),
+                prompt="A sufficiently long prompt",
+                inference=lambda: {"success": True, "response": "fresh answer",
+                                   "input_tokens": 10, "output_tokens": 5},
+                pricing=self.pricing, ledger=self.ledger,
+            )
+        self.assertEqual(asyncio.run(invoke()), "fresh answer")
+        self.assertEqual(request.state.buddy_cache_layer, "STORE_UNAVAILABLE")
+
     def test_failed_or_unmeasured_inference_is_never_cached(self):
         for payload in (
             {"success": False, "response": "untrusted", "input_tokens": 2, "output_tokens": 2},
