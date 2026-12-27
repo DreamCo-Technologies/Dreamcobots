@@ -40,13 +40,15 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
         go_setup = workflow.split(
             "- uses: actions/setup-go@v6", 1
         )[1].split("- name: Install pinned Syft and Grype scanners", 1)[0]
-        self.assertIn('go-version: "1.24.3"', go_setup)
+        self.assertIn('go-version: "1.26.8"', go_setup)
         self.assertIn("syft@v1.58.0", install)
         self.assertIn("grype@v0.124.0", install)
         self.assertIn("dreamco:tested_commit_sha", sbom)
         self.assertIn("validate_sbom(sbom, checkout_sha)", sbom)
         self.assertIn("dreamco:pr_head_sha", sbom)
-        self.assertIn("--fail-on high", grype)
+        self.assertNotIn("--fail-on high", grype)
+        self.assertIn("blocking_count = high_count + critical_count", grype)
+        self.assertIn('if result.get("result") != "passed":', grype)
         self.assertIn("grype-summary.json", grype)
         self.assertIn('"sbom_sha256": sha256_file(sbom_path)', grype)
         self.assertIn("artifacts/ops-supply-chain/**", upload)

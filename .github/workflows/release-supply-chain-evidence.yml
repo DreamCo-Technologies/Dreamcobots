@@ -71,8 +71,8 @@ jobs:
       - name: Install pinned secret scanner and SBOM generator
         run: |
           go install github.com/zricethezav/gitleaks/v8@v8.24.2
-          go install github.com/anchore/syft/cmd/syft@v1.22.0
-          go install github.com/anchore/grype/cmd/grype@v0.88.0
+          go install github.com/anchore/syft/cmd/syft@v1.58.0
+          go install github.com/anchore/grype/cmd/grype@v0.124.0
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Scan current working tree for secrets
         run: |

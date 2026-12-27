@@ -95,14 +95,18 @@ def validate_grype_report(report: Any) -> dict[str, Any]:
         raise ReleaseValidationError("grype_report_must_scan_a_CycloneDX_SBOM")
     if not isinstance(matches, list) or any(not isinstance(item, dict) for item in matches):
         raise ReleaseValidationError("grype_report_must_contain_a_matches_array")
+    high_count = sum(
+        1 for item in matches
+        if str(((item.get("vulnerability") or {}).get("severity", ""))).strip().lower() == "high"
+    )
     critical_count = sum(
         1 for item in matches
         if str(((item.get("vulnerability") or {}).get("severity", ""))).strip().lower() == "critical"
     )
-    if critical_count:
-        raise ReleaseValidationError("grype_critical_vulnerabilities_present")
-    return {"status": "passed", "match_count": len(matches), "critical_count": 0,
-            "tool_version": descriptor["version"]}
+    if high_count or critical_count:
+        raise ReleaseValidationError("grype_high_or_critical_vulnerabilities_present")
+    return {"status": "passed", "match_count": len(matches), "high_count": 0,
+            "critical_count": 0, "tool_version": descriptor["version"]}
 
 
 def add_check(checks: list[dict[str, Any]], name: str, passed: bool, detail: Any) -> None:

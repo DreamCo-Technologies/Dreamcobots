@@ -30,13 +30,19 @@ class ReleaseGateTests(unittest.TestCase):
             validate_secret_scan(receipt, commit)
 
     def test_clean_grype_report_passes(self):
-        report = {"descriptor": {"name": "grype", "version": "0.88.0"}, "source": {"type": "sbom"}, "matches": []}
-        self.assertEqual(validate_grype_report(report)["critical_count"], 0)
+        report = {"descriptor": {"name": "grype", "version": "0.124.0"}, "source": {"type": "sbom"}, "matches": []}
+        self.assertEqual(validate_grype_report(report)["high_count"], 0)
+
+    def test_grype_high_vulnerability_blocks(self):
+        report = {"descriptor": {"name": "grype", "version": "0.124.0"}, "source": {"type": "sbom"},
+                  "matches": [{"vulnerability": {"id": "CVE-TEST", "severity": "High"}}]}
+        with self.assertRaisesRegex(ReleaseValidationError, "grype_high_or_critical_vulnerabilities_present"):
+            validate_grype_report(report)
 
     def test_grype_critical_vulnerability_blocks(self):
         report = {"descriptor": {"name": "grype", "version": "0.88.0"}, "source": {"type": "sbom"},
                   "matches": [{"vulnerability": {"id": "CVE-TEST", "severity": "Critical"}}]}
-        with self.assertRaisesRegex(ReleaseValidationError, "grype_critical_vulnerabilities"):
+        with self.assertRaisesRegex(ReleaseValidationError, "grype_high_or_critical_vulnerabilities_present"):
             validate_grype_report(report)
 
     def test_cyclonedx_sbom_requires_components(self):

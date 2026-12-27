@@ -140,9 +140,10 @@ class FourDomainEvidenceGate:
         descriptor=grype.get("descriptor") or {}; source=grype.get("source") or {}; matches=grype.get("matches")
         if descriptor.get("name")!="grype" or not descriptor.get("version") or source.get("type")!="sbom" or not isinstance(matches,list): raise EvidenceGateError("Valid Grype SBOM scan report required")
         if any(not isinstance(item,dict) for item in matches): raise EvidenceGateError("Grype matches must be objects")
+        high_count=sum(1 for item in matches if str(((item.get("vulnerability") or {}).get("severity",""))).strip().lower()=="high")
         critical_count=sum(1 for item in matches if str(((item.get("vulnerability") or {}).get("severity",""))).strip().lower()=="critical")
-        if critical_count: raise EvidenceGateError("Grype critical vulnerabilities present")
-        return {"git_dirty":False,"environment":deploy["environment"],"owner":deploy["owner"],"rollback_verified":True,"sbom_clean":True,"grype_clean":True,"grype_match_count":len(matches),"grype_critical_count":0,"component_count":len(sbom["components"])}
+        if high_count or critical_count: raise EvidenceGateError("Grype high or critical vulnerabilities present")
+        return {"git_dirty":False,"environment":deploy["environment"],"owner":deploy["owner"],"rollback_verified":True,"sbom_clean":True,"grype_clean":True,"grype_match_count":len(matches),"grype_high_count":0,"grype_critical_count":0,"component_count":len(sbom["components"])}
 
     def record_receipt(self,domain: str,commit_sha: str,artifacts: Mapping[str,str|Path])->dict[str,Any]:
         if domain not in REQUIRED_DOMAINS: raise EvidenceGateError(f"Unknown domain: {domain}")

@@ -283,6 +283,7 @@ jobs:
         run: python3 tools/run_system_speed_accuracy_benchmarks.py
 
       - name: Supply-chain vulnerability gate
+        if: always()
         run: npm audit --audit-level=high
 
       - uses: actions/setup-go@v6
@@ -357,7 +358,7 @@ jobs:
           checkout_sha="$(git rev-parse HEAD)"
           report="artifacts/ops-supply-chain/grype.json"
           set +e
-          grype "sbom:artifacts/ops-supply-chain/sbom.cdx.json" --fail-on high --output json > "$report"
+          grype "sbom:artifacts/ops-supply-chain/sbom.cdx.json" --output json > "$report"
           grype_status=$?
           set -e
           python3 - "$grype_status" "$checkout_sha" "$PR_HEAD_SHA" "$report" <<'PY'
@@ -380,7 +381,7 @@ jobs:
               "grype_version": subprocess.check_output(["grype", "version"], text=True).strip(),
               "scan_threshold": "high",
               "grype_exit_code": exit_code,
-              "result": "passed" if exit_code == 0 else "blocked",
+              "result": "pending",
           }
           try:
               report = json.loads(report_path.read_text(encoding="utf-8"))
@@ -391,8 +392,15 @@ jobs:
                   str((match.get("vulnerability") or {}).get("severity") or "Unknown").upper()
                   for match in matches
               )
+              high_count = severities.get("HIGH", 0)
+              critical_count = severities.get("CRITICAL", 0)
+              blocking_count = high_count + critical_count
               result["match_count"] = len(matches)
               result["severity_counts"] = dict(sorted(severities.items()))
+              result["high_count"] = high_count
+              result["critical_count"] = critical_count
+              result["blocking_count"] = blocking_count
+              result["result"] = "passed" if exit_code == 0 and blocking_count == 0 else "blocked"
               result["database"] = (report.get("descriptor") or {}).get("db", {})
               result["grype_report_sha256"] = sha256_file(report_path)
           except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
@@ -401,6 +409,13 @@ jobs:
           Path("artifacts/ops-supply-chain/grype-summary.json").write_text(
               json.dumps(result, indent=2) + "\n", encoding="utf-8"
           )
+          if result.get("result") != "passed":
+              raise SystemExit(
+                  f"Grype high/critical vulnerability gate failed: "
+                  f"high={result.get('high_count', 'unknown')} "
+                  f"critical={result.get('critical_count', 'unknown')} "
+                  f"scanner_exit={exit_code}"
+              )
           PY
           exit "$grype_status"
 
