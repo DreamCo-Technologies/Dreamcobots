@@ -53,5 +53,17 @@ class BuddyCISafeRepairWorkflowTests(unittest.TestCase):
         self.assertIn("run: python tools/audit_markdown_implementation_gaps.py --write", workflow[markdown_audit:prospectus])
         self.assertIn("run: python tools/build_file_prospectus.py", workflow[prospectus:verify])
 
+    def test_repair_runs_coalesce_by_exact_main_sha_without_changing_incident_history(self):
+        workflow = (ROOT / ".github/workflows/buddy-ci-safe-repair.yml").read_text(encoding="utf-8")
+        self.assertIn(
+            "group: buddy-ci-safe-repair-${{ github.event.workflow_run.head_sha || github.run_id }}",
+            workflow,
+        )
+        incident = (ROOT / ".github/workflows/dreamco-ci-incident-triage.yml").read_text(encoding="utf-8")
+        self.assertIn(
+            "group: dreamco-ci-incident-${{ github.event.workflow_run.id || inputs.run_id }}",
+            incident,
+        )
+
 if __name__ == "__main__":
     unittest.main()
