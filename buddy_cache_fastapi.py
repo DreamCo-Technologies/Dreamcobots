@@ -34,14 +34,16 @@ class VerifiedCacheIdentity:
 @dataclass(frozen=True)
 class CachePricing:
     model_id: str
+    model_revision: str
     input_usd_per_million_tokens: Decimal
     output_usd_per_million_tokens: Decimal
     pricing_version: str
 
     def __post_init__(self):
         if (not isinstance(self.model_id, str) or not self.model_id.strip()
+                or not isinstance(self.model_revision, str) or not self.model_revision.strip()
                 or not isinstance(self.pricing_version, str) or not self.pricing_version.strip()):
-            raise ValueError("model and pricing version are required")
+            raise ValueError("model, immutable revision, and pricing version are required")
         for value in (self.input_usd_per_million_tokens, self.output_usd_per_million_tokens):
             if not isinstance(value, Decimal) or not value.is_finite() or value < 0:
                 raise ValueError("token prices must be finite, non-negative Decimal values")
@@ -103,7 +105,7 @@ class CacheSavingsLedger:
                     hits INTEGER NOT NULL DEFAULT 0,
                     input_tokens_saved INTEGER NOT NULL DEFAULT 0,
                     output_tokens_saved INTEGER NOT NULL DEFAULT 0,
-                    savings_micros INTEGER NOT NULL DEFAULT 0,
+                    savings_nanos INTEGER NOT NULL DEFAULT 0,
                     pricing_versions TEXT NOT NULL DEFAULT '{}',
                     PRIMARY KEY(tenant_id, principal_id, division_id)
                 )""")
@@ -120,9 +122,9 @@ class CacheSavingsLedger:
         return f"{self.key_prefix}:{hashlib.sha256(encoded).hexdigest()}"
 
     @staticmethod
-    def _micros(tokens: int, rate: Decimal) -> int:
-        # USD per 1M tokens converted to micro-USD: tokens * rate.
-        return int((Decimal(tokens) * rate).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    def _nanos(tokens: int, rate: Decimal) -> int:
+        # USD per 1M tokens converted to nano-USD, preserving very small cache hits.
+        return int((Decimal(tokens) * rate * 1000).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
 
     async def record(self, identity: VerifiedCacheIdentity, result: CacheResult, pricing: CachePricing) -> dict:
         if not result.hit:
@@ -131,9 +133,9 @@ class CacheSavingsLedger:
         output_tokens = result.output_tokens_saved
         if type(input_tokens) is not int or type(output_tokens) is not int or min(input_tokens, output_tokens) < 0:
             raise ValueError("cache result must contain measured non-negative token counts")
-        input_micros = self._micros(input_tokens, pricing.input_usd_per_million_tokens)
-        output_micros = self._micros(output_tokens, pricing.output_usd_per_million_tokens)
-        total = input_micros + output_micros
+        input_nanos = self._nanos(input_tokens, pricing.input_usd_per_million_tokens)
+        output_nanos = self._nanos(output_tokens, pricing.output_usd_per_million_tokens)
+        total = input_nanos + output_nanos
         if self.redis is not None:
             key = self._key(identity)
             pipe = self.redis.pipeline(transaction=True)
@@ -141,7 +143,7 @@ class CacheSavingsLedger:
             pipe.hincrby(key, "input_tokens_saved", input_tokens)
             pipe.hincrby(key, "output_tokens_saved", output_tokens)
             pipe.hincrby(key, "savings_micros", total)
-            pipe.hset(key, f"pricing:{pricing.model_id}", pricing.pricing_version)
+            pipe.hset(key, f"pricing:{pricing.model_id}@{pricing.model_revision}", pricing.pricing_version)
             result = pipe.execute()
             if inspect.isawaitable(result):
                 await result
@@ -152,7 +154,7 @@ class CacheSavingsLedger:
             )
         return {
             "recorded": True, "hits_added": 1, "input_tokens_saved": input_tokens,
-            "output_tokens_saved": output_tokens, "savings_usd": total / 1_000_000,
+            "output_tokens_saved": output_tokens, "savings_usd": total / 1_000_000_000,
             "pricing_version": pricing.pricing_version,
         }
 
@@ -251,8 +253,8 @@ async def run_cached_inference(
         identity.tenant_id, identity.principal_id, identity.role, identity.division_id
     ):
         raise HTTPException(status_code=403, detail="Cache scope does not match the verified request principal")
-    if pricing.model_id != scope.model_id:
-        raise HTTPException(status_code=503, detail="Cache pricing does not match the scoped model")
+    if pricing.model_id != scope.model_id or pricing.model_revision != scope.model_revision:
+        raise HTTPException(status_code=503, detail="Cache pricing does not match the scoped model revision")
     lookup = await _invoke(
         cache.lookup, scope, prompt, namespace=namespace, data_classification=data_classification,
         semantic_allowed=semantic_allowed, freshness_key=freshness_key,
@@ -262,8 +264,9 @@ async def run_cached_inference(
     )
     if lookup.hit:
         await ledger.record(identity, lookup, pricing)
-        request.state.buddy_cache_result = lookup
         request.state.buddy_cache_layer = lookup.layer
+        if not isinstance(lookup.response,str):
+            raise HTTPException(status_code=502, detail="Cache returned an invalid response payload")
         return lookup.response
     generated = await _invoke(inference)
     if not isinstance(generated, dict) or generated.get("success") is not True:
