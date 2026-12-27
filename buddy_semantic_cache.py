@@ -1,5 +1,6 @@
 """Tenant-isolated SQLite exact and semantic response cache for Buddy."""
 from __future__ import annotations
+
 import hashlib
 import json
 import math
