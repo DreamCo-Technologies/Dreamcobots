@@ -392,6 +392,43 @@ class CacheFastAPITests(unittest.TestCase):
         self.assertEqual(raised.exception.status_code, 403)
         self.assertEqual(cache.lookup_calls, 0)
 
+    def test_provider_semantic_cache_requires_and_passes_exact_token_count(self):
+        from unittest.mock import patch
+        cache = FakeCache(CacheResult(False, "MISS", None, 0))
+        request = make_request(self.identity)
+        provider_result = {
+            "status":"COMPLETED", "model":"local-350m", "response_text":"answer",
+            "usage":{"prompt_tokens":13,"completion_tokens":7,"total_tokens":20},
+        }
+        async def invoke():
+            return await run_cached_provider_completion(
+                request, cache=cache, scope=make_scope(),
+                messages=[{"role":"user","content":"public question"}],
+                provider_id="openai", model_id="local-350m", paid_approval_id="approval-1",
+                verify_paid_approval=lambda *_args: True,
+                pricing=self.pricing, ledger=self.ledger,
+                semantic_allowed=True, input_token_count=11,
+            )
+        with patch("buddy.models.provider_runtime.chat_completion", return_value=provider_result):
+            self.assertEqual(asyncio.run(invoke()), "answer")
+        self.assertEqual(cache.lookup_kwargs["query_input_tokens"], 11)
+
+    def test_provider_semantic_cache_rejects_missing_token_count_before_lookup(self):
+        cache = FakeCache(CacheResult(False, "MISS", None, 0))
+        request = make_request(self.identity)
+        async def invoke():
+            return await run_cached_provider_completion(
+                request, cache=cache, scope=make_scope(),
+                messages=[{"role":"user","content":"public question"}],
+                provider_id="openai", model_id="local-350m", paid_approval_id="approval-1",
+                verify_paid_approval=lambda *_args: True,
+                pricing=self.pricing, ledger=self.ledger, semantic_allowed=True,
+            )
+        with self.assertRaises(HTTPException) as raised:
+            asyncio.run(invoke())
+        self.assertEqual(raised.exception.status_code, 422)
+        self.assertEqual(cache.lookup_calls, 0)
+
     def test_provider_model_alias_mismatch_returns_answer_without_caching(self):
         from unittest.mock import patch
         cache = FakeCache(CacheResult(False, "MISS", None, 0))
