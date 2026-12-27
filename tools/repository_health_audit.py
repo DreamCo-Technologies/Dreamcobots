@@ -13,8 +13,8 @@ import re
 import subprocess
 import sys
 import urllib.error
-import urllib.request
 import urllib.parse
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -65,8 +65,14 @@ def is_dedicated_generated_json(rel: str) -> bool:
 
 def github_open_prs() -> dict:
     if not TOKEN or not REPO or "/" not in REPO:
-        return {"available": False, "reason": "GitHub token/repository context unavailable"}
-    next_url = f"https://api.github.com/repos/{REPO}/pulls?state=open&per_page=100&sort=updated&direction=desc"
+        return {
+            "available": False,
+            "reason": "GitHub token/repository context unavailable",
+        }
+    next_url = (
+        f"https://api.github.com/repos/{REPO}/pulls?"
+        "state=open&per_page=100&sort=updated&direction=desc"
+    )
     headers = {
         "Accept": "application/vnd.github+json",
         "Authorization": f"Bearer {TOKEN}",
@@ -102,30 +108,45 @@ def github_open_prs() -> dict:
                     or parsed.netloc != "api.github.com"
                     or parsed.path != f"/repos/{REPO}/pulls"
                 ):
-                    raise ValueError("GitHub PR pagination returned an untrusted next-page host")
+                    raise ValueError(
+                        "GitHub PR pagination returned an untrusted next-page host"
+                    )
             next_url = candidate
         items = list(items_by_number.values())
-        truncated = bool(next_url)
         return {
             "available": True,
             "count": len(items),
             "draft_count": sum(bool(item.get("draft")) for item in items),
             "ready_count": sum(not bool(item.get("draft")) for item in items),
-            "items": [{
-                "number": item["number"],
-                "title": item["title"],
-                "draft": item.get("draft", False),
-                "url": item["html_url"],
-                "updated_at": item.get("updated_at"),
-                "head_sha": (item.get("head") or {}).get("sha"),
-                "mergeable": item.get("mergeable"),
-                "mergeable_state": item.get("mergeable_state"),
-            } for item in items],
+            "items": [
+                {
+                    "number": item["number"],
+                    "title": item["title"],
+                    "draft": item.get("draft", False),
+                    "url": item["html_url"],
+                    "updated_at": item.get("updated_at"),
+                    "head_sha": (item.get("head") or {}).get("sha"),
+                    "mergeable": item.get("mergeable"),
+                    "mergeable_state": item.get("mergeable_state"),
+                }
+                for item in items
+            ],
             "pages_fetched": pages_fetched,
-            "truncated": truncated,
+            "truncated": bool(next_url),
         }
-    except (urllib.error.URLError, TimeoutError, ValueError, TypeError, KeyError) as exc:
-        return {"available": False, "reason": str(exc), "pages_fetched": pages_fetched}
+    except (
+        urllib.error.URLError,
+        TimeoutError,
+        ValueError,
+        TypeError,
+        KeyError,
+    ) as exc:
+        return {
+            "available": False,
+            "reason": str(exc),
+            "pages_fetched": pages_fetched,
+        }
+
 def main() -> int:
     files = tracked_files()
     findings: list[dict] = []
