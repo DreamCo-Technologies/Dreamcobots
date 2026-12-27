@@ -176,7 +176,7 @@ class BuddyCachedInference:
             embedding_model_id=self.embedding_model_id,
             embedding_model_revision=self.embedding_model_revision,
         )
-        lookup: CacheResult = self.cache.lookup(
+        lookup_result = self.cache.lookup(
             scope, prompt, semantic_allowed=semantic_allowed,
             data_classification=data_classification, freshness_key=freshness_key,
             requires_live_data=requires_live_data, non_deterministic=non_deterministic,
@@ -184,6 +184,7 @@ class BuddyCachedInference:
             bypass_cache=bypass_cache,
             query_input_tokens=(self._count_tokens(prompt) if semantic_allowed and self.tokenizer_fn else None),
         )
+        lookup: CacheResult = await lookup_result if inspect.isawaitable(lookup_result) else lookup_result
         if lookup.hit:
             input_saved = lookup.input_tokens_saved
             output_saved = lookup.output_tokens_saved
@@ -206,13 +207,15 @@ class BuddyCachedInference:
             output = await output
         if not isinstance(output, InferenceOutput):
             raise TypeError("infer callback must return InferenceOutput with measured token counts")
-        self.cache.store(
+        store_result = self.cache.store(
             scope, prompt, output.text, output.input_tokens, output.output_tokens,
             semantic_allowed=semantic_allowed, data_classification=data_classification,
             freshness_key=freshness_key, requires_live_data=requires_live_data,
             non_deterministic=non_deterministic, contains_secrets=contains_secrets,
             tool_side_effects=tool_side_effects, bypass_cache=bypass_cache,
         )
+        if inspect.isawaitable(store_result):
+            await store_result
         return {
             "text": output.text, "cached": False, "cache_layer": "MISS",
             "input_tokens": output.input_tokens, "output_tokens": output.output_tokens,
