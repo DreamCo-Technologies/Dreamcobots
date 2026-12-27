@@ -174,6 +174,13 @@ class RedisPgVectorAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("buddy_semantic_cache_actor_scope",sql)
         self.assertIn("DO $ BEGIN",sql)
 
+    async def test_pgvector_hnsw_dimension_limit_is_enforced(self):
+        with self.assertRaises(ValueError):
+            RedisPgVectorCacheAdapter(
+                self.redis,self.pool,embed_fn=lambda _text:[0.0]*2001,
+                vector_dimensions=2001,
+            )
+
     async def test_private_exact_requires_encryption_callbacks(self):
         s = scope()
         self.assertFalse(await self.adapter.store(
