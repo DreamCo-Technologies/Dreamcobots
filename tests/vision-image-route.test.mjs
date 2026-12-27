@@ -23,7 +23,7 @@ test("global parser defers image route to its auth-first bounded parser",()=>{
 
 test("image route rejects remote URLs and validates bytes, MIME and prompt",()=>{
   assert.match(block,/"imageUrl" in body/);
-  assert.match(block,/validateVisionImageBase64\(body\.base64Image, body\.mimeType/);
+  assert.match(block,/validateVisionImageBase64\(body\.base64Image, body\.mimeType \?\?/);
   assert.match(block,/prompt\.length > 1200/);
   assert.match(block,/sourceSha256/);
   assert.match(block,/retention: "not_stored_by_image_analysis_route"/);
