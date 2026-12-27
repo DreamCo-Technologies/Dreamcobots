@@ -20,7 +20,8 @@ class LocalONNXEmbedder:
         graph = (self.model_dir / model_file).resolve(strict=True)
         if not graph.is_file() or not graph.is_relative_to(self.model_dir):
             raise ValueError("ONNX graph must be a file inside the local model directory")
-        if max_length < 8 or intra_op_threads < 1:
+        if (type(max_length) is not int or max_length < 8
+                or type(intra_op_threads) is not int or intra_op_threads < 1):
             raise ValueError("invalid ONNX runtime limits")
         try:
             import onnxruntime as ort
@@ -39,7 +40,7 @@ class LocalONNXEmbedder:
         )
         self.inputs = {item.name for item in self.session.get_inputs()}
         self.model_id = "onnx:" + self.model_dir.name
-        self.model_revision = self._revision(graph)
+        self.model_revision = self._revision(self.model_dir)
         self.max_length = max_length
 
     @staticmethod
@@ -51,11 +52,16 @@ class LocalONNXEmbedder:
         return options
 
     @staticmethod
-    def _revision(graph: Path) -> str:
+    def _revision(model_dir: Path) -> str:
         digest = hashlib.sha256()
-        with graph.open("rb") as stream:
-            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-                digest.update(chunk)
+        for path in sorted(item for item in model_dir.rglob("*") if item.is_file()):
+            relative = path.relative_to(model_dir)
+            if any(part.startswith(".") for part in relative.parts):
+                continue
+            digest.update(str(relative).encode("utf-8"))
+            with path.open("rb") as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(chunk)
         return digest.hexdigest()
 
     def __call__(self, text: str) -> Sequence[float]:
