@@ -184,7 +184,10 @@ class RedisPgVectorAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("ENABLE ROW LEVEL SECURITY",sql)
         self.assertIn("FORCE ROW LEVEL SECURITY",sql)
         self.assertIn("buddy_semantic_cache_actor_scope",sql)
-        self.assertIn("DO $$ BEGIN",sql)
+        self.assertIn("buddy_cache_runtime",sql)
+        self.assertIn("GRANT SELECT, INSERT, UPDATE, DELETE",sql)
+        self.assertIn("GRANT USAGE ON SEQUENCE",sql)
+        self.assertIn("DO $ BEGIN",sql)
 
     async def test_pgvector_hnsw_dimension_limit_is_enforced(self):
         with self.assertRaises(ValueError):
