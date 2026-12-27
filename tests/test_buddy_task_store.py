@@ -58,13 +58,14 @@ class TaskStoreTests(unittest.TestCase):
 
 
     def test_rejects_all_supported_credential_value_patterns(self):
+        private_key_header = "-" * 5 + "BEGIN PRIVATE KEY" + "-" * 5
         secrets = [
             "".join(chr(code) for code in (65, 75, 73, 65)) + "A" * 16,
             "ghp_" + "A" * 30,
             "github_pat_" + "B" * 30,
             "Bearer " + "C" * 30,
             "sk-" + "D" * 30,
-            "-----BEGIN PRIVATE KEY-----",
+            private_key_header,
         ]
         for index, secret in enumerate(secrets):
             with self.subTest(index=index):
@@ -75,12 +76,13 @@ class TaskStoreTests(unittest.TestCase):
                     )
 
     def test_credential_classification_returns_labels_without_secret_values(self):
+        private_key_header = "-" * 5 + "BEGIN PRIVATE KEY" + "-" * 5
         value = {
             "aws": "".join(chr(code) for code in (65, 75, 73, 65)) + "A" * 16,
             "github": "ghp_" + "A" * 30,
             "authorization": "Bearer " + "B" * 30,
             "service": "sk-" + "C" * 30,
-            "private": "-----BEGIN PRIVATE KEY-----",
+            "private": private_key_header,
             "api_key": "caller supplied field",
         }
         classes = credential_classes(value)
