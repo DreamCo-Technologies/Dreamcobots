@@ -8,6 +8,7 @@ from fastapi import HTTPException
 from starlette.requests import Request
 
 from buddy_cache_fastapi import (
+    BuddyCacheIdentityMiddleware,
     CachePricing,
     CacheSavingsLedger,
     build_cache_scope,
