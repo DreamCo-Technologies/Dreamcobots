@@ -1,4 +1,4 @@
-import hashlib, hmac, os, stat, tempfile, unittest
+import hashlib, hmac, os, sqlite3, stat, tempfile, unittest
 from pathlib import Path
 from buddy_semantic_cache import CacheScope, IntelligentTokenCache
 
@@ -26,6 +26,35 @@ class SemanticCacheTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.cache.store(make_scope(),"How do I reset my account password?","answer",1,1,ttl_seconds=True,
                              data_classification="public")
+
+    def test_legacy_database_entries_are_quarantined_without_division_scope(self):
+        path=Path(self.temp.name)/"legacy.sqlite"
+        with sqlite3.connect(path) as db:
+            db.execute("""CREATE TABLE llm_cache(
+                id INTEGER PRIMARY KEY,scope_hash TEXT NOT NULL,tenant_id TEXT NOT NULL,
+                principal_id TEXT NOT NULL,exact_hash TEXT NOT NULL,prompt_payload BLOB NOT NULL,
+                response_payload BLOB NOT NULL,embedding_payload BLOB,input_tokens INTEGER NOT NULL,
+                output_tokens INTEGER NOT NULL,hit_count INTEGER NOT NULL DEFAULT 0,
+                created_at REAL NOT NULL,expires_at REAL NOT NULL,freshness_key TEXT NOT NULL,
+                UNIQUE(scope_hash,exact_hash))""")
+            db.execute("""CREATE TABLE cache_usage(
+                tenant_id TEXT NOT NULL,principal_id TEXT NOT NULL,input_saved INTEGER NOT NULL,
+                output_saved INTEGER NOT NULL,hits INTEGER NOT NULL,
+                PRIMARY KEY(tenant_id,principal_id))""")
+            db.execute("INSERT INTO cache_usage VALUES(?,?,?,?,?)",("tenant-a","user-a",10,5,3))
+            db.execute("""INSERT INTO llm_cache
+                (scope_hash,tenant_id,principal_id,exact_hash,prompt_payload,response_payload,
+                 embedding_payload,input_tokens,output_tokens,created_at,expires_at,freshness_key)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
+                ("legacy-scope","tenant-a","user-a","legacy-exact",b"prompt",b"answer",
+                 None,10,5,1.0,9999999999.0,"static"))
+        migrated=IntelligentTokenCache(str(path))
+        with sqlite3.connect(path) as db:
+            row=db.execute("SELECT division_id FROM llm_cache").fetchone()
+            usage=db.execute("SELECT division_id,hits FROM cache_usage").fetchone()
+        self.assertEqual(row[0],"__legacy_unscoped__")
+        self.assertEqual(usage,("__legacy_unscoped__",3))
+        self.assertEqual(migrated.stats(make_scope()).hits,0)
 
     def test_existing_database_permissions_are_hardened(self):
         if os.name != "posix":
