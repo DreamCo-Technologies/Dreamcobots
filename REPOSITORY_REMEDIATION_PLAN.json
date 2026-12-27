@@ -25,9 +25,12 @@
       "total": 120,
       "masterbots": 65,
       "domain_models": 55,
-      "parameters_each": 45038208,
       "independent_full_weight": true,
-      "adapter_only_not_qualifying": true
+      "adapter_only_not_qualifying": true,
+      "parameter_count_targets_by_family": {
+        "masterbot": 54342144,
+        "domain_model": 45038208
+      }
     }
   },
   "workstreams": [
@@ -423,7 +426,7 @@
     },
     {
       "id": "C-002",
-      "description": "Migrate and verify APR-020 runtime, tokenizer, full-weight trainer, checkpoint and held-out evaluation",
+      "description": "Migrate and verify APR-021 MasterBot runtime, tokenizer, full-weight trainer, checkpoint and held-out evaluation while keeping domain-model architecture approval separate",
       "priority": "P2",
       "workstream": "C",
       "affected_files": [
@@ -442,9 +445,9 @@
       "implementation_status": "BLOCKED",
       "testing_status": "NOT_RUN",
       "sandbox_status": "NOT_RUN",
-      "evidence": "Canonical target is 45,038,208 parameters: vocab 512, hidden 384, 19 layers, 8 heads, FFN 1536. Runtime migration required; weights not trained.",
+      "evidence": "APR-021 MasterBots target 54,342,144 parameters: vocab 32,000, hidden 512, 12 layers, 8 heads, FFN 1,376. The 55 domain models retain a separate 45,038,208 target pending owner architecture approval. Runtime migration required; weights not trained.",
       "blockers": [
-        "Canonical target is 45,038,208 parameters: vocab 512, hidden 384, 19 layers, 8 heads, FFN 1536. Runtime migration required; weights not trained."
+        "APR-021 MasterBots target 54,342,144 parameters: vocab 32,000, hidden 512, 12 layers, 8 heads, FFN 1,376. The 55 domain models retain a separate 45,038,208 target pending owner architecture approval. Runtime migration required; weights not trained."
       ],
       "completion_criteria": [
         "Source changes reviewed against canonical owner and requirements",
@@ -1010,7 +1013,7 @@
     },
     {
       "id": "PR-05",
-      "scope": "Model Foundry and exact 45,038,208-parameter runtime",
+      "scope": "Model Foundry and family-specific exact-parameter runtime (APR-021 MasterBots plus separately approved domain models)",
       "owner": "C",
       "current_reference": "#19437 stale; do not merge as-is",
       "path_scope": "Factory, tokenizer, full-weight trainer, checkpoint validation",
@@ -1172,7 +1175,7 @@
     "Production-ready"
   ],
   "notes": [
-    "APR-020 is authoritative: vocab 512, hidden 384, 19 layers, 8 heads, FFN 1536; exact measured target 45,038,208. Older 512-hidden/12-layer notes are superseded.",
+    "APR-021 is authoritative for the 65 MasterBots: vocab 32,000, hidden 512, 12 layers, 8 heads, FFN 1,376; exact target 54,342,144. The 55 domain models remain separate at 45,038,208 each pending their own architecture approval. The old 384-hidden/19-layer/512-vocabulary 45M topology is a legacy domain fixture, not the current MasterBot architecture.",
     "This tracker is a persistent execution ledger, not a completion claim. Update only with exact commit, command, exit code and evidence receipt.",
     "Queue generation, curriculum, registries and CI green do not prove actual training or production readiness."
   ]
