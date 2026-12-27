@@ -80,7 +80,7 @@ class RedisPgVectorCacheAdapter:
         """Explicit operator migration; never runs automatically during import."""
         async with self.pg.acquire() as conn:
             await conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
-            await conn.execute(f"""CREATE TABLE IF NOT EXISTS buddy_semantic_cache (
+            await conn.execute("""CREATE TABLE IF NOT EXISTS buddy_semantic_cache (
                 id BIGSERIAL PRIMARY KEY,
                 scope_hash TEXT NOT NULL,
                 exact_hash TEXT NOT NULL,
