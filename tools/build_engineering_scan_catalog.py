@@ -7,7 +7,7 @@ import hashlib
 import json
 import os
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -44,7 +44,7 @@ def extract_run_steps(path: Path) -> set[str]:
                         raise ValueError("MAX_STEPS entries must be (name, command) tuples")
                     name = item.elts[0]
                     if not isinstance(name, ast.Constant) or not isinstance(name.value, str):
-                        raise ValueError("MAX_STEPS step names must be string literals")
+                        raise TypeError("MAX_STEPS step names must be string literals")
                     names.add(name.value)
                 return names
     raise ValueError("MAX_STEPS declaration was not found")
@@ -197,7 +197,7 @@ def build_snapshot(root: Path = ROOT, generated_at: str | None = None) -> dict[s
     scheduled_count = sum(item["scheduled"] for item in entries)
     result = {
         "schema": "dreamco.engineering_scan_catalog_result.v1",
-        "generated_at": generated_at or datetime.now(timezone.utc).isoformat(),
+        "generated_at": generated_at or datetime.now(UTC).isoformat(),
         "repository": repository,
         "commit_sha": commit_sha,
         "workflow_run_id": os.environ.get("GITHUB_RUN_ID"),
