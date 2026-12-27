@@ -3,7 +3,6 @@ import tempfile
 import unittest
 from decimal import Decimal
 from pathlib import Path
-from types import SimpleNamespace
 
 from fastapi import HTTPException
 from starlette.requests import Request
