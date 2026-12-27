@@ -807,3 +807,21 @@ The following routing preserves existing PR ownership and avoids creating compet
 - Apply #20142's migration in the disposable certification database before rerunning Full System Certification.
 - Add L3 prompt-prefix/KV reuse to #20784 only after defining a real inference-backend contract that can prove prefix reuse and measured savings; do not label prompt deduplication as token savings.
 - Keep all PRs draft or open until required exact-head checks and human review pass. No PR in this batch has been merged.
+
+
+## Batch 1 execution snapshot — 2026-12-27
+
+| Root cause | Primary owning PRs | Current disposition |
+|---|---:|---|
+| RC-01 Secrets and credential hygiene | #20144, #20138 | Existing scanner patterns are improved on main; fingerprint-only triage remains required. Never expose values or dismiss findings without classification. |
+| RC-02 PostgreSQL RLS and tenant isolation | #20138, #20142 | Open; validate with the actual CI role and preserve spoofed-owner negative tests. |
+| RC-03 Training authorization and private holdouts | #20134, #20125 | Open; retain 65 MasterBots + 55 Domain Models and require actual weight/eval receipts. |
+| RC-04 Change-impact mapping and Code Trust | #20132, #20128 | Partial; verify exact changed-file ownership and avoid deleting required mappings. |
+| RC-05 Formatting, lint and typing | #20774, #20146 | Open; repair only current-head findings and keep isolated fixture changes separate. |
+| RC-06 Dependency declaration and reproducible environments | #20138, #20125 | Partial; verify clean environment manifests for each actual import owner. |
+| RC-07 Generated catalog and Pages evidence drift | #20774, #20132, #20139 | Open; deterministic generator output and source parity required. |
+| RC-08 Certification prerequisite evidence | #20125, #20128, #20134 | Open; missing producer receipts remain blockers, never fabricate them. |
+| RC-09 GitHub API limits and Actions health | #20774, #20768 | Open; bounded retry/backoff and explicit rate-limit outcomes, never pass-on-403. |
+| RC-10 Legacy branch divergence and supersession | #20126, #20132 | Open; port only unique changes and do not bulk-merge stale branches. |
+
+Actions page subfinding: stale Run Everything anchor `#job-onet_catalog` on main is replaced by `#bcp-jobs` in PR #20125 with a regression test. O*NET/data-package shortcut is included in the same canonical owner. Duplicate page change removed from #20774. This is implemented on review branches; exact-head test status pending.
