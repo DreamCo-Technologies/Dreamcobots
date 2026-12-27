@@ -45,6 +45,22 @@ class BuddyVisionRuntimeTests(unittest.TestCase):
         other=e.analyze(b"synthetic-frame",session=make_session(session_id="s-2"),prompt="describe")
         self.assertNotEqual(first.session_id,other.session_id); self.assertEqual(p.calls,2)
 
+    def test_rechecks_consent_after_inference_before_cache_write(self):
+        class SlowProvider(Provider):
+            def analyze(self,image_bytes,prompt):
+                self.calls+=1
+                return {"summary":"Frame analyzed.","uncertainty":"Some details unclear.","confidence":0.7}
+        checks={"count":0}
+        def consent(_session):
+            checks["count"]+=1
+            return checks["count"]==1
+        cache=VisionCache(); provider=SlowProvider()
+        engine=BuddyVisionEngine(provider=provider,cache=cache,consent_verifier=consent)
+        with self.assertRaises(PermissionError):
+            engine.analyze(b"frame",session=make_session(),prompt="describe")
+        self.assertEqual(provider.calls,1)
+        self.assertEqual(cache._db.execute("SELECT COUNT(*) FROM vision_observations").fetchone()[0],0)
+
     def test_provider_must_return_uncertainty_and_bounded_confidence(self):
         class Bad(Provider):
             def analyze(self,_image,_prompt): return {"summary":"guess","confidence":4}
