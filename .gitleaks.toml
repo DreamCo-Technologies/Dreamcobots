@@ -2,11 +2,6 @@
 useDefault = true
 
 [[allowlists]]
-description = "The exact [REDACTED] marker is a non-secret placeholder emitted by sanitized evidence artifacts."
-regexTarget = "secret"
-regexes = ['^\[REDACTED\]$']
-
-[[allowlists]]
 description = "Public SHA-256 integrity commitments in generated evidence and technology-radar records."
 condition = "AND"
 paths = ['^study_packs/career_pathways/evidence/holdout_kit/KEY_COMMITMENT\.txt$', '^study_packs/career_pathways/evidence/GENERATED_MANIFEST\.json$', '^config/generated/buddy-technology-radar\.json$', '^website/data/buddy-technology-radar\.json$']
