@@ -58,8 +58,9 @@ def _validate_target(target: dict[str, Any], expected_type: str) -> None:
         raise ValueError("canonical target type mismatch")
     if target.get("model_status") != "SPECIFIED_NOT_TRAINED":
         raise ValueError("candidate builder requires untrained canonical targets")
-    if target.get("parameter_count_target") != 45038208:
-        raise ValueError("canonical model parameter target must be exactly 45,038,208")
+    expected_target = 54_342_144 if expected_type == "masterbot" else 45_038_208
+    if target.get("parameter_count_target") != expected_target:
+        raise ValueError(f"{expected_type} parameter target must be exactly {expected_target:,}")
     if target.get("shared_trainable_weights") is not False:
         raise ValueError("shared trainable weights are not permitted")
     if target.get("adapter_only_qualifies") is not False:
@@ -206,7 +207,7 @@ def build_all_candidates(
             "owner_assignment_review_required": True,
             "independent_model_target": True,
             "shared_trainable_weights": False,
-            "parameter_count_target": 45038208,
+            "parameter_count_target": target["catalog_record"]["parameter_count_target"],
         })
         manifest["split_manifest"] = {
             f"{split}_sha256": _sha(_canonical([row for row in rows if row["split"] == split]))
