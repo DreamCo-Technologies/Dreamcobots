@@ -6,7 +6,7 @@ Baseline: 65 canonical MasterBot identities plus 55 independently trainable doma
 
 ## Product requirement
 
-Every canonical MasterBot ID and every one of the 55 domain profiles must have its own independently trainable 45,038,208-parameter full-weight model, including all 20 shared-platform MasterBots. A MasterBot model is not a prompt, API alias, routing rule, shared-backbone adapter, or third-party hosted endpoint. Each model must have its own full trainable tensor set, unique checkpoint digest, independent training run, resumable optimizer state (or documented non-resumable policy), tokenizer/configuration, dataset manifest, evaluation results, model card, license/rights manifest, and reproducible inference package. A shared 45M backbone plus 65 adapters is one shared model with 65 specializations and does not satisfy this requirement.
+Every canonical MasterBot ID and every one of the 55 domain profiles must have its own independently trainable full-weight model. The 65 MasterBots target 54,342,144 parameters under APR-021; the 55 domain models retain a separate 45,038,208 target pending domain-architecture approval, including all 20 shared-platform MasterBots as independent identities. A MasterBot model is not a prompt, API alias, routing rule, shared-backbone adapter, or third-party hosted endpoint. Each model must have its own full trainable tensor set, unique checkpoint digest, independent training run, resumable optimizer state (or documented non-resumable policy), tokenizer/configuration, dataset manifest, evaluation results, model card, license/rights manifest, and reproducible inference package. A shared 45M backbone plus 65 adapters is one shared model with 65 specializations and does not satisfy this requirement.
 
 "Owned" means DreamCo controls the original training outputs, checkpoints, release process, and license for the original DreamCo-authored contributions. When a model is derived from a third-party base, upstream copyright, license, attribution, use restrictions, and redistribution conditions continue to apply. DreamCo must not claim exclusive ownership of upstream weights or data.
 
@@ -62,7 +62,7 @@ Per division, CI verifies: canonical registry mapping; model manifest schema; pi
 
 A. Inventory and rights audit all 65 current division profiles and Buddy.
 B. Pilot 3 divisions with distinct modalities/domains; prove reproducible small-model fine-tuning and independent deployment.
-C. Expand to every canonical division using shared training infrastructure but 65 separate full-weight 45M model instances and checkpoints; adapters alone do not qualify.
+C. Expand to every canonical division using shared training infrastructure but 65 separate full-weight 54,342,144-parameter MasterBot instances and checkpoints; adapters alone do not qualify.
 D. Complete taxonomy reconciliation, Bootcamp exams, and cross-division evaluations.
 E. Release proprietary checkpoints only after rights and quality gates.
 
@@ -74,7 +74,7 @@ Track separately: planned, data-cleared, base-selected, trained, benchmarked, sa
 
 Every active canonical division has a separately registered first-party model product, even when several divisions share a compatible base architecture or tokenizer. The division record must expose:
 - Stable model name and immutable model ID, canonical division ID, semantic version, release channel, owner, and lifecycle state.
-- Independently versioned trainable parameters: all 45,038,208 full-weight tensors for that model, with a unique checkpoint digest and training run. Supplemental adapters never satisfy this requirement. Checkpoints include optimizer/scheduler state where resumption is supported, or a documented non-resumable policy.
+- Independently versioned trainable parameters: all family-specific full-weight tensors for that model (54,342,144 for MasterBots; 45,038,208 for domain models), with a unique checkpoint digest and training run. Supplemental adapters never satisfy this requirement. Checkpoints include optimizer/scheduler state where resumption is supported, or a documented non-resumable policy.
 - A division-owned tokenizer artifact and revision, with its own vocabulary/configuration and hashes. The initial 65-model contract does not silently share fitted vocabularies or tokenizer artifacts across divisions.
 - Dataset manifest and exact versioned training/evaluation data lineage, rights snapshot, provenance, transformations, deduplication, split strategy, and hashes.
 - Reproducible training recipe, code/container/dependency lock, seed, compute/hardware, budget, run logs, checkpoints, and evaluation outputs.
