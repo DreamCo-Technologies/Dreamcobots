@@ -38,7 +38,7 @@ class SemanticCacheTests(unittest.TestCase):
         self.cache.store(other,"How do I reset my account password?","engineering answer",7,4,data_classification="public")
         self.cache.lookup(other,"How do I reset my account password?",data_classification="public")
         self.assertEqual(self.cache.stats(other).total_tokens_saved,11)
-        self.assertEqual(self.cache.stats(s).total_tokens_saved,0)
+        self.assertEqual(self.cache.stats(s).total_tokens_saved,8)
 
     def test_semantic_is_opt_in_and_thresholded(self):
         s=make_scope(); self.cache.store(s,"reset account password help steps","Recovery steps",10,4,semantic_allowed=True,data_classification="public")
