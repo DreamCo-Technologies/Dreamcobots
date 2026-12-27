@@ -65,6 +65,25 @@ def test_openapi_yaml_rejects_unsafe_tags_and_non_openapi_documents():
     with pytest.raises(ValueError, match="Not an OpenAPI JSON document"):
         parse_openapi_yaml("title: not an OpenAPI document\n")
 
+
+def test_openapi_and_har_reject_wrong_metadata_types():
+    with pytest.raises(TypeError, match="OpenAPI info and paths"):
+        parse_openapi_json(json.dumps({"openapi": "3.1.0", "info": [], "paths": {}}))
+    with pytest.raises(TypeError, match="Invalid OpenAPI operation metadata"):
+        parse_openapi_json(json.dumps({
+            "openapi": "3.1.0",
+            "paths": {"/items": {"get": {"parameters": "not-a-list", "responses": {}}}},
+        }))
+    with pytest.raises(TypeError, match="OpenAPI YAML mapping keys"):
+        parse_openapi_yaml("openapi: 3.1.0\n? [not, a, string]\n: value\n")
+    with pytest.raises(TypeError, match="HAR document"):
+        parse_har("[]")
+    with pytest.raises(TypeError, match="HAR log"):
+        parse_har(json.dumps({"log": []}))
+    with pytest.raises(TypeError, match="HAR log entries"):
+        parse_har(json.dumps({"log": {"entries": {}}}))
+
+
 def test_data_metadata_only():
     c=parse_csv("id,name\n1,Alice\n2,Bob\n"); assert "Alice" not in json.dumps(c["facts"]); assert c["facts"]["columns"][0]["name"]=="id"
     j=parse_json_data('[{"id":1},{"id":2}]'); assert j["facts"]["row_count"]==2
