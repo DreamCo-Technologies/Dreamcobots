@@ -211,6 +211,20 @@ class CacheFastAPITests(unittest.TestCase):
         self.assertEqual(asyncio.run(self.ledger.stats(self.identity))["hits"], 1)
         self.assertEqual(request.state.buddy_cache_layer, "L1_EXACT")
 
+    def test_invalid_scope_type_fails_closed_without_attribute_error(self):
+        cache = FakeCache(CacheResult(False, "MISS", None, 0))
+        request = make_request(self.identity)
+        async def invoke():
+            return await run_cached_inference(
+                request, cache=cache, scope=None, prompt="A sufficiently long prompt",
+                inference=lambda: self.fail("invalid scope must not call inference"),
+                pricing=self.pricing, ledger=self.ledger,
+            )
+        with self.assertRaises(HTTPException) as raised:
+            asyncio.run(invoke())
+        self.assertEqual(raised.exception.status_code, 503)
+        self.assertEqual(cache.lookup_calls, 0)
+
     def test_model_revision_pricing_mismatch_fails_before_lookup(self):
         cache = FakeCache(CacheResult(False, "MISS", None, 0))
         wrong_price = CachePricing(
