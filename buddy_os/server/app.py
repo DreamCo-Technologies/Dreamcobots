@@ -39,7 +39,7 @@ from buddy_os.server.duplex_gateway import duplex_router
 from buddy_os.server.civic_navigator_api import router as civic_navigator_router
 from buddy_os.server.governed_receipts_api import governed_receipts_router
 from buddy_cache_embeddings import LocalONNXEmbedder, LocalSentenceTransformerEmbedder
-from buddy_cache_backends import RedisPgVectorCacheAdapter
+from buddy_cache_backends import RedisPgVectorCacheAdapter, is_actor_scoped_policy
 from buddy_cache_fastapi import (
     BuddyCacheIdentityMiddleware,
     CacheSavingsLedger,
@@ -177,18 +177,13 @@ async def configure_distributed_cache_backend():
                     AND indexdef ILIKE '%USING hnsw%') AS vector_index_ready
                 FROM pg_class AS relation
                 WHERE relation.oid=to_regclass('buddy_semantic_cache')""")
-        required_policy_terms = (
-            "tenant_id", "principal_id", "division_id",
-            "buddy.tenant_id", "buddy.principal_id", "buddy.division_id",
-        )
         if (not schema_state or not schema_state["vector_extension"]
                 or not schema_state["rls_enabled"] or not schema_state["rls_forced"]
-                or not schema_state["actor_policy_qual"] or not schema_state["actor_policy_check"]
+                or not is_actor_scoped_policy(schema_state["actor_policy_qual"])
+                or not is_actor_scoped_policy(schema_state["actor_policy_check"])
                 or schema_state["actor_policy_permissive"] != "PERMISSIVE"
                 or schema_state["actor_policy_command"] != "ALL"
                 or "public" not in schema_state["actor_policy_roles"]
-                or any(term not in schema_state["actor_policy_qual"] for term in required_policy_terms)
-                or any(term not in schema_state["actor_policy_check"] for term in required_policy_terms)
                 or schema_state["policy_count"] != 1
                 or not schema_state["can_use_schema"]
                 or not schema_state["can_select"] or not schema_state["can_insert"]
