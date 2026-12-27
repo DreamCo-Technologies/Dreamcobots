@@ -84,12 +84,33 @@ def reconcile(manifest: dict[str, Any], actual: dict[str, dict[str, Any]],
     old_by_path = {item.get("path"): item for item in old_items}
     if len(old_by_path) != len(old_items) or None in old_by_path:
         raise ValueError("existing audit contains duplicate or missing paths")
+    archived_items = manifest.get("archived_items", [])
+    if not isinstance(archived_items, list):
+        raise ValueError("archived_items must be a list")
+    archived_by_path: dict[str, dict[str, Any]] = {}
+    for archived in archived_items:
+        archived_path = archived.get("path")
+        if not isinstance(archived_path, str) or not archived_path or archived_path in archived_by_path:
+            raise ValueError("existing archived audit records contain duplicate or missing paths")
+        archived_by_path[archived_path] = dict(archived)
+
+    # Preserve records for files that left the current tree. Their previous blob,
+    # checklist, reviewer, notes, and evidence remain historical; absence from
+    # HEAD is recorded explicitly and is never represented as completed or deleted.
     removed = sorted(set(old_by_path) - set(actual))
-    if removed:
-        raise ValueError(
-            "refusing to discard prior audit records for paths no longer tracked: "
-            + ", ".join(removed[:20])
+    for path in removed:
+        item = dict(old_by_path[path])
+        item["source_status"] = "not_tracked_at_snapshot"
+        item["observed_absent_at_commit"] = head_sha
+        item["last_known_blob_sha"] = item.get("blob_sha")
+        item["current_blob_sha"] = None
+        note = (
+            "Preserved as a historical audit record because this path is absent "
+            "from the current tracked Markdown snapshot; prior checklist and evidence remain historical."
         )
+        existing_notes = item.get("notes", "")
+        item["notes"] = (existing_notes + " " if existing_notes else "") + note
+        archived_by_path[path] = item
 
     items = []
     for path in sorted(actual):
@@ -143,8 +164,10 @@ def reconcile(manifest: dict[str, Any], actual: dict[str, dict[str, Any]],
         "SHA-1 fingerprint of sorted Markdown path/blob-SHA/size records, not a Git commit or tree object. "
         "This is a path/checklist inventory; semantic review remains evidence-gated."
     )
+    counts["archived_markdown_files"] = len(archived_by_path)
     result["counts"] = counts
     result["items"] = items
+    result["archived_items"] = [archived_by_path[path] for path in sorted(archived_by_path)]
     return result
 
 

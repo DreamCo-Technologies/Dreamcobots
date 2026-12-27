@@ -1064,6 +1064,15 @@
         "tests/test_markdown_knowledge_base_builder.py"
       ],
       "reason": "Deterministic Markdown knowledge-base generation, source preservation, classification, and provenance output contracts."
+    },
+    {
+      "sources": [
+        "tools/refresh_markdown_requirements_audit.py"
+      ],
+      "tests": [
+        "tests/test_refresh_markdown_requirements_audit.py"
+      ],
+      "reason": "Preserve historical Markdown audit evidence when source paths leave the current tracked snapshot."
     }
   ],
   "evidence_rules": {
