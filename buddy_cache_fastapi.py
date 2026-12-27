@@ -59,7 +59,7 @@ def resolve_verified_identity(request: Request) -> VerifiedCacheIdentity | None:
     try:
         return VerifiedCacheIdentity(
             tenant_id=principal.tenant_id,
-            principal_id=getattr(principal, "user_id", getattr(principal, "principal_id", None)),
+            principal_id=getattr(principal, "user_id", None) or getattr(principal, "principal_id", None),
             role=request.state.authorized_role,
             division_id=request.state.authorized_division_id,
         )
@@ -81,8 +81,10 @@ class BuddyCacheIdentityMiddleware:
         from starlette.requests import Request as StarletteRequest
         request = StarletteRequest(scope, receive=receive)
         identity = self.identity_resolver(request)
+        state = scope.setdefault("state", {})
+        state.pop("buddy_cache_identity", None)
         if identity is not None:
-            scope.setdefault("state", {})["buddy_cache_identity"] = identity
+            state["buddy_cache_identity"] = identity
         await self.app(scope, receive, send)
 
 
@@ -243,7 +245,7 @@ async def run_cached_inference(
     inference: Callable[[], Any | Awaitable[Any]],
     pricing: CachePricing, ledger: CacheSavingsLedger,
     input_token_count: int | None = None, namespace: str = "default",
-    data_classification: str = "public", semantic_allowed: bool = False,
+    data_classification: str = "private", semantic_allowed: bool = False,
     freshness_key: str = "static", bypass_cache: bool = False,
     requires_live_data: bool = False, non_deterministic: bool = False,
     contains_secrets: bool = False, tool_side_effects: bool = False,
