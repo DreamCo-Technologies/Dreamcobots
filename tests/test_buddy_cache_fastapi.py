@@ -166,6 +166,22 @@ class CacheFastAPITests(unittest.TestCase):
         request.state.authorized_division_id = "support"
         self.assertEqual(resolve_verified_identity(request),self.identity)
 
+    def test_identity_middleware_discards_prepopulated_untrusted_cache_identity(self):
+        forged = VerifiedCacheIdentity("tenant-evil", "attacker", "admin", "finance")
+        observed = {}
+        async def downstream(scope, receive, send):
+            observed.update(scope.get("state", {}))
+        middleware = BuddyCacheIdentityMiddleware(downstream)
+        scope = {
+            "type": "http", "method": "GET", "path": "/",
+            "headers": [(b"x-tenant-id", b"tenant-evil")],
+            "state": {"buddy_cache_identity": forged},
+        }
+        async def exercise():
+            await middleware(scope, None, None)
+        asyncio.run(exercise())
+        self.assertNotIn("buddy_cache_identity", observed)
+
     def test_verified_identity_is_required(self):
         cache = FakeCache(CacheResult(False, "MISS", None, 0))
         request = make_request()
