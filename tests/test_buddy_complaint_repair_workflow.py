@@ -1,7 +1,6 @@
 import unittest
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/buddy-ci-safe-repair.yml"
 INTAKE_WORKFLOW = ROOT / ".github/workflows/buddy-complaint-intake.yml"
