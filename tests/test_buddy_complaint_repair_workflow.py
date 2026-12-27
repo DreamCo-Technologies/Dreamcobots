@@ -12,13 +12,13 @@ class BuddyComplaintRepairWorkflowTests(unittest.TestCase):
         source = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:", source)
         self.assertIn("inputs.complaint_issue_number", source)
-        self.assertRegex(source, r"(?m)^  issues:\\s*read\\s*$")
+        self.assertRegex(source, r"(?m)^  issues:\s*read\s*$")
         self.assertNotIn("\n  issues: write", source)
         self.assertNotIn("\n  issue_comment:", source)
         self.assertIn("environment:", source)
         self.assertRegex(
             source,
-            r"(?s)environment:\\s+name:\\s+\\$\\{\\{.*'buddy-complaint-repair-approval'.*\\}\\}",
+            r"(?s)environment:\s+name:\s+\$\{\{.*'buddy-complaint-repair-approval'.*\}\}",
         )
         self.assertIn("inputs.complaint_issue_number != ''", source)
         self.assertIn("|| 'buddy-ci-safe-repair'", source)
@@ -33,7 +33,7 @@ class BuddyComplaintRepairWorkflowTests(unittest.TestCase):
         self.assertIn("git switch -c", source)
         self.assertRegex(
             source,
-            r'git -c core\\.hooksPath=/dev/null -c http\\.extraheader=.* push "https://github\\.com/\\$GITHUB_REPOSITORY\\.git"',
+            r'git -c core\.hooksPath=/dev/null -c http\.extraheader=.* push "https://github\.com/\$GITHUB_REPOSITORY\.git"',
         )
         self.assertNotIn("gh pr merge", source)
         self.assertNotIn("gh issue close", source)
