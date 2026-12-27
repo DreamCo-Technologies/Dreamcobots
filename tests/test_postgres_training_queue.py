@@ -1,5 +1,11 @@
-import hashlib,json,unittest
-from buddy.datasets.postgres_training_queue import PostgresTrainingQueue,TrainingQueueError
+import hashlib
+import json
+import unittest
+
+from buddy.datasets.postgres_training_queue import (
+    PostgresTrainingQueue,
+    TrainingQueueError,
+)
 
 def training_job():
  return {"schema":"dreamco.model_training_job.v1","job_id":"train-0123456789abcdef",
