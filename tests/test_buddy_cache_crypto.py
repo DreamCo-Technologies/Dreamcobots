@@ -4,6 +4,12 @@ from buddy_cache_crypto import build_aesgcm_callbacks
 
 
 class CacheCryptoTests(unittest.TestCase):
+    def setUp(self):
+        try:
+            from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # noqa: F401
+        except ImportError:
+            self.skipTest("optional cryptography dependency is not installed")
+
     def test_aesgcm_round_trip_and_nonce_uniqueness(self):
         try:
             from cryptography.hazmat.primitives.ciphers.aead import AESGCM
