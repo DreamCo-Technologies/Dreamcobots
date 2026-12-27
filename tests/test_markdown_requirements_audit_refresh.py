@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import unittest
+from pathlib import Path
 
 from tools.refresh_markdown_requirements_audit import CHECKS, inventory_fingerprint, reconcile
 
@@ -66,9 +68,33 @@ class MarkdownRequirementsAuditRefreshTests(unittest.TestCase):
         self.assertEqual(updated["stale_evidence"], evidence)
         self.assertEqual(updated["previous_blob_sha"], "a" * 40)
 
-    def test_removed_paths_fail_instead_of_silently_dropping_records(self):
-        with self.assertRaisesRegex(ValueError, "refusing to discard"):
-            reconcile(manifest([item("docs/old.md", "a" * 40)]), {}, "c" * 40, "b" * 40, "2026-12-16")
+    def test_removed_paths_are_archived_and_excluded_from_current_coverage(self):
+        evidence = [{"type": "full_markdown_read", "blob_sha": "a" * 40}]
+        old = item("docs/old.md", "a" * 40, "in_progress", evidence)
+        result = reconcile(
+            manifest([old]),
+            {},
+            "c" * 40,
+            "b" * 40,
+            "2026-12-16",
+        )
+        self.assertEqual(result["items"], [])
+        self.assertEqual(result["counts"]["markdown_files"], 0)
+        self.assertEqual(len(result["retired_items"]), 1)
+        retired = result["retired_items"][0]
+        self.assertEqual(retired["path"], "docs/old.md")
+        self.assertEqual(retired["evidence"], evidence)
+        self.assertEqual(retired["retired_at_commit"], "c" * 40)
+        self.assertIn("no longer tracked", retired["retirement_reason"])
+
+    def test_committed_snapshots_include_retired_items_archive(self):
+        root = Path(__file__).resolve().parents[1]
+        config = json.loads((root / "config/markdown-requirements-audit.json").read_text())
+        website = json.loads((root / "website/data/markdown-requirements-audit.json").read_text())
+        self.assertIn("retired_items", config)
+        self.assertIn("retired_items", website)
+        self.assertEqual(config["retired_items"], website["retired_items"])
+
 
     def test_counts_and_source_revision_are_refreshed(self):
         result = reconcile(manifest([]), {
