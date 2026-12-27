@@ -1046,6 +1046,20 @@
         "tests/test_reverse_engineer.py"
       ],
       "reason": "OpenAPI and HAR parser type contracts must be covered by malformed-input regression tests."
+    },
+    {
+      "sources": [
+        "reverse_engineer/clean_room_gen/generator.py",
+        "reverse_engineer/parsers/code.py",
+        "reverse_engineer/parsers/data.py",
+        "reverse_engineer/parsers/treesitter.py",
+        "reverse_engineer/spec_builder/builder.py",
+        "scripts/re_inspect.py"
+      ],
+      "tests": [
+        "tests/test_reverse_engineer.py"
+      ],
+      "reason": "Clean-room generation, source-free AST/data parsing, optional Tree-sitter extraction, blueprint construction, and non-executing inspection contracts."
     }
   ],
   "evidence_rules": {
