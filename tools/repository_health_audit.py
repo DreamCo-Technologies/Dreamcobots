@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Read-only, whole-repository health inventory for the five-minute Actions audit.
 
 The audit never edits files, merges PRs, starts training, or treats URLs/metadata as
@@ -15,7 +14,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,8 +39,8 @@ def tracked_files() -> list[Path]:
 def is_redirect_stub(html: str) -> bool:
     """A redirect-only compatibility page delegates controls to its destination."""
     return bool(
-        re.search(r"""<meta\b[^>]*http-equiv=["']refresh["']""", html, re.I)
-        or re.search(r"window\.location\.replace\s*\(", html, re.I)
+        re.search(r"""<meta\b[^>]*http-equiv=["']refresh["']""", html, re.IGNORECASE)
+        or re.search(r"window\.location\.replace\s*\(", html, re.IGNORECASE)
     )
 
 def should_check_page_controls(rel: str, html: str) -> bool:
@@ -53,9 +52,9 @@ def should_check_page_controls(rel: str, html: str) -> bool:
     # load the global Buddy navigation bundle.
     if rel == "website/dreamco-institute.html":
         return not (
-            re.search(r"<header\b", html, re.I)
-            and re.search(r"<nav\b", html, re.I)
-            and re.search(r"<footer\b", html, re.I)
+            re.search(r"<header\b", html, re.IGNORECASE)
+            and re.search(r"<nav\b", html, re.IGNORECASE)
+            and re.search(r"<footer\b", html, re.IGNORECASE)
         )
     return True
 
@@ -93,7 +92,7 @@ def github_open_prs() -> dict:
                 page_items = json.loads(response.read().decode("utf-8"))
                 link_header = response.headers.get("Link", "")
             if not isinstance(page_items, list):
-                raise ValueError("GitHub PR inventory response was not a list")
+                raise TypeError("GitHub PR inventory response was not a list")
             for item in page_items:
                 number = item.get("number")
                 if isinstance(number, int):
@@ -180,13 +179,13 @@ def main() -> int:
             counts["json_files"] += 1
             try:
                 json.loads(raw.decode("utf-8"))
-            except Exception as exc:
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
                 add("critical", "invalid_json", rel, str(exc))
         elif suffix == ".py":
             counts["python_files"] += 1
             try:
                 compile(raw.decode("utf-8"), rel, "exec")
-            except Exception as exc:
+            except (UnicodeDecodeError, SyntaxError, TypeError, ValueError) as exc:
                 add("critical", "python_syntax_error", rel, str(exc))
         elif suffix == ".html":
             counts["html_files"] += 1
@@ -195,7 +194,7 @@ def main() -> int:
             if should_check_page_controls(rel, html) and not re.search(
                 r'<script[^>]+src=["\'][^"\']*(?:nav|desk-chrome|repository-actions)\.js(?:[?][^"\']*)?["\']',
                 html,
-                re.I,
+                re.IGNORECASE,
             ):
                 add(
                     "critical",
@@ -233,7 +232,7 @@ def main() -> int:
     warnings = sum(x["severity"] == "warning" for x in findings)
     report = {
         "schema": "dreamco.repository_health_audit.v1",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "repository": REPO,
         "commit_sha": SHA,
         "workflow_run_id": RUN_ID,
