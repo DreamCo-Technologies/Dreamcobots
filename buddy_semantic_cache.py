@@ -73,6 +73,8 @@ class IntelligentTokenCache:
 
     def _init_db(self):
         path=Path(self.db_path); path.parent.mkdir(parents=True,exist_ok=True)
+        try: os.chmod(path,0o600)
+        except OSError: pass
         with self._connect() as db:
             db.execute("PRAGMA journal_mode=WAL"); db.execute("PRAGMA synchronous=FULL")
             db.execute("""CREATE TABLE IF NOT EXISTS llm_cache(
