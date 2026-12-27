@@ -445,7 +445,7 @@ async def run_cached_inference(
         request.state.buddy_cache_layer = "BYPASS_UNSTABLE_MODEL"
         return response
     try:
-        await _invoke(
+        stored = await _invoke(
             cache.store, scope, prompt, response, input_tokens, output_tokens,
             namespace=namespace, data_classification=data_classification,
             semantic_allowed=semantic_allowed, freshness_key=freshness_key,
@@ -456,6 +456,7 @@ async def run_cached_inference(
         request.state.buddy_cache_layer = (
             "BYPASS" if (bypass_cache or requires_live_data or non_deterministic
                          or contains_secrets or tool_side_effects)
+            else "STORE_SKIPPED" if stored is False
             else "CACHE_UNAVAILABLE" if cache_unavailable else "MISS"
         )
     except Exception:
