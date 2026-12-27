@@ -51,6 +51,9 @@ class BuddyVisionEngine:
         if not isinstance(uncertainty,str) or not uncertainty.strip() or len(uncertainty)>1000: raise ValueError("provider must state uncertainty")
         if isinstance(confidence,bool) or not isinstance(confidence,(int,float)) or not 0<=confidence<=1: raise ValueError("provider confidence must be between 0 and 1")
         detections=tuple(asdict(d) for d in self.detector.detect(image_bytes) if isinstance(d,Detection)) if self.detector else ()
+        # Consent may be revoked or the session may expire while inference runs.
+        # Re-check immediately before constructing and caching the observation.
+        require_session(session,modality,self.consent_verifier)
         observation=VisionObservation(hashlib.sha256(f"{session.session_id}:{source_hash}:{self.provider.revision}".encode()).hexdigest(),session.session_id,session.tenant_id,source_hash,datetime.now(timezone.utc).isoformat(),self.provider.revision,summary.strip(),uncertainty.strip(),float(confidence),detections=detections)
         self.cache.put(key,asdict(observation),tenant_id=session.tenant_id,session_id=session.session_id)
         return observation
