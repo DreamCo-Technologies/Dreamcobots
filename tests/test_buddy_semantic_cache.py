@@ -17,6 +17,16 @@ class SemanticCacheTests(unittest.TestCase):
         self.temp=tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
         self.cache=IntelligentTokenCache(str(Path(self.temp.name)/"cache.sqlite"),embed_fn=embed)
 
+    def test_constructor_and_store_reject_invalid_numeric_limits(self):
+        for kwargs in ({"similarity_threshold":True},{"similarity_threshold":float("nan")},
+                       {"default_ttl_seconds":True},{"max_candidates":True}):
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises(ValueError):
+                    IntelligentTokenCache(str(Path(self.temp.name)/"invalid.sqlite"),**kwargs)
+        with self.assertRaises(ValueError):
+            self.cache.store(make_scope(),"How do I reset my account password?","answer",1,1,ttl_seconds=True,
+                             data_classification="public")
+
     def test_existing_database_permissions_are_hardened(self):
         if os.name != "posix":
             self.skipTest("POSIX file permissions are not available")
