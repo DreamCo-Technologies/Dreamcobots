@@ -34,6 +34,26 @@ class LocalEmbeddingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 LocalSentenceTransformerEmbedder(directory, backend="remote")
 
+    def test_embedding_revision_includes_runtime_configuration(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            (root/"model.onnx").write_bytes(b"onnx")
+            first=LocalONNXEmbedder._revision(root,{"max_length":512,"pooling":"masked-mean"})
+            second=LocalONNXEmbedder._revision(root,{"max_length":256,"pooling":"masked-mean"})
+            self.assertNotEqual(first,second)
+            self.assertEqual(len(first),64)
+
+    def test_sentence_transformer_rejects_invalid_sequence_length(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaises(ValueError):
+                LocalSentenceTransformerEmbedder(directory,max_seq_length=True)
+
+    def test_onnx_embedder_rejects_invalid_runtime_limits(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory)/"model.onnx").write_bytes(b"onnx")
+            with self.assertRaises(ValueError):
+                LocalONNXEmbedder(directory,max_length=True)
+
     def test_onnx_embedder_requires_an_existing_local_graph(self):
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaises(FileNotFoundError):
