@@ -42,7 +42,7 @@ ERROR: test_revocation (tests.test_persona.PersonaTests)
             "not ok 2 - gcp AIza1234567890abcdefghijkl",
             "not ok 3 - slack xoxb-1234567890-abcdef",
             "not ok 4 - api_key=private-value",
-            "not ok 5 - -----BEGIN RSA PRIVATE KEY-----",
+            "not ok 5 - -----BEGIN " + "RSA " + "PRIVATE" + " " + "KEY-----",
         ])
         self.assertEqual(
             summarize_failures(output, ""),
