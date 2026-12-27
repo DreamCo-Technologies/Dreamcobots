@@ -313,6 +313,15 @@ async def run_cached_inference(
         lookup = CacheResult(False, "CACHE_UNAVAILABLE", None, 0)
     if not isinstance(lookup, CacheResult) or (lookup.hit and not isinstance(lookup.response, str)):
         lookup = CacheResult(False, "CACHE_INVALID", None, 0)
+    if lookup.hit and (
+        not isinstance(lookup,CacheResult) or not isinstance(lookup.response,str)
+        or not isinstance(lookup.layer,str) or not lookup.layer.strip()
+        or type(lookup.input_tokens_saved) is not int
+        or type(lookup.output_tokens_saved) is not int
+        or min(lookup.input_tokens_saved,lookup.output_tokens_saved) < 0
+        or lookup.tokens_saved != lookup.input_tokens_saved + lookup.output_tokens_saved
+    ):
+        lookup = CacheResult(False,"INVALID_CACHE_RESULT",None,0)
     if lookup.hit:
         try:
             await ledger.record(identity, lookup, pricing)
