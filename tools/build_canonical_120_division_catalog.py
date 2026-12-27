@@ -17,6 +17,8 @@ MASTERBOTS = ROOT / "config/model-fleet-120-registry.json"
 DOMAINS = ROOT / "config/domain-55-training-registry.json"
 CROSSWALK = ROOT / "config/generated/masterbot-55-domain-crosswalk.json"
 OUTPUT = ROOT / "config/generated/canonical-120-division-catalog.json"
+MASTERBOT_PARAMETERS = 54_342_144
+DOMAIN_PARAMETERS = 45_038_208
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -109,18 +111,21 @@ def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
         raise ValueError("shared trainable model weights must remain prohibited")
     if domain_doc.get("independent_models") is not True:
         raise ValueError("55-domain registry must declare independent model identities")
-    target_parameters = masterbot_doc.get("parameter_count_target")
-    if target_parameters != 45038208:
-        raise ValueError("120-model fleet must use the canonical 45,038,208-parameter target")
+    masterbot_target = masterbot_doc.get("parameter_count_target")
+    domain_target = domain_doc.get("parameter_count_target")
+    if masterbot_target != MASTERBOT_PARAMETERS:
+        raise ValueError("65 MasterBots must use the APR-021 54,342,144-parameter target")
+    if domain_target != DOMAIN_PARAMETERS:
+        raise ValueError("55 domain models must retain their separate 45,038,208-parameter target")
 
     model_ids_seen: set[str] = set()
     artifact_roots_seen: set[str] = set()
     for row in masterbots:
         validate_independent_model_row(row, f"MasterBot {row.get('masterbot_id')}",
-                                       target_parameters, model_ids_seen, artifact_roots_seen)
+                                       MASTERBOT_PARAMETERS, model_ids_seen, artifact_roots_seen)
     for row in domains:
         validate_independent_model_row(row, f"Domain {row.get('domain_id')}",
-                                       target_parameters, model_ids_seen, artifact_roots_seen)
+                                       DOMAIN_PARAMETERS, model_ids_seen, artifact_roots_seen)
 
     domain_link_by_id = {row.get("domain_id"): row for row in domain_links}
     masterbot_link_by_id = {str(row.get("masterbot_id")): row for row in masterbot_links}
