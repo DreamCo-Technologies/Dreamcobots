@@ -32,9 +32,9 @@ jobs:
       - name: Record one sandbox tick
         id: record_soak
         run: python3 tools/run_24h_sandbox_soak.py
-      - run: python3 -m unittest tests.test_build_user_money_map
+      - run: python3 -m unittest tests.test_build_user_money_map tests.test_buddy_24h_sandbox_soak_workflow
       - name: Save updated rolling sandbox history
-        if: steps.record_soak.outcome == 'success'
+        if: always() && steps.record_soak.outcome == 'success'
         uses: actions/cache/save@v4
         with:
           path: config/generated/sandbox-24h-history.json
