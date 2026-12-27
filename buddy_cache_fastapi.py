@@ -177,6 +177,20 @@ class CacheSavingsLedger:
                 (identity.tenant_id, identity.principal_id, identity.division_id,
                  input_tokens, output_tokens, total, json.dumps(versions)))
 
+    def _stats_sqlite(self, identity):
+        with sqlite3.connect(self.db_path, timeout=15) as db:
+            db.row_factory = sqlite3.Row
+            found = db.execute("""SELECT hits,input_tokens_saved,output_tokens_saved,
+                savings_micros,pricing_versions FROM cache_savings
+                WHERE tenant_id=? AND principal_id=? AND division_id=?""",
+                (identity.tenant_id, identity.principal_id, identity.division_id)).fetchone()
+        row = dict(found) if found else {
+            "hits": 0, "input_tokens_saved": 0, "output_tokens_saved": 0,
+            "savings_micros": 0, "pricing_versions": "{}",
+        }
+        row["pricing_versions"] = json.loads(row["pricing_versions"])
+        return row
+
     async def stats(self, identity: VerifiedCacheIdentity) -> dict:
         if self.redis is not None:
             raw = self.redis.hgetall(self._key(identity))
