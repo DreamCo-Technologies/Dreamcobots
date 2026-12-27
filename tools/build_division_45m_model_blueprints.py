@@ -73,7 +73,7 @@ def build(registry: dict, registry_bytes: bytes) -> dict:
             "division_name": division["name"],
             "model_family": "masterbot",
             "architecture_decision_id": "APR-021",
-            "model_id": f"buddy-{division['id']:02d}-{division['name'].lower()}-54m-apr021",
+            "model_id": f"dreamco/masterbot/{division['id']:03d}-{division['name'].lower()}-54342144",
             "architecture": ARCHITECTURE,
             "parameter_count": parameters,
             "parameter_count_millions": round(parameters / 1_000_000, 6),
