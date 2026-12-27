@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Governed Gmail productivity worker for Buddy.
 
 This module is a library/worker component, not a second HTTP server. It uses
@@ -16,14 +15,15 @@ import sqlite3
 import urllib.error
 import urllib.parse
 import urllib.request
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from datetime import UTC, datetime
 from email.message import EmailMessage
 from email.utils import parseaddr
 from enum import Enum
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import Any, Callable, Mapping, Protocol
+from typing import Any, Protocol
 
 class HistoryCursorExpired(RuntimeError):
     """Gmail no longer retains the requested history cursor."""
@@ -271,11 +271,8 @@ def _extract_body(payload: Mapping[str, Any], budget: int) -> str:
                 plain.append(decoded)
             else:
                 parser = _TextOnlyHTML()
-                try:
-                    parser.feed(decoded)
-                    html_parts.append(" ".join(parser.parts))
-                except Exception:
-                    pass
+                parser.feed(decoded)
+                html_parts.append(" ".join(parser.parts))
             budget -= len(decoded)
         children = part.get("parts", [])
         if isinstance(children, list):
@@ -351,10 +348,10 @@ class SQLiteGmailStateStore:
         digest = hashlib.sha256(safe.encode()).hexdigest()
         with sqlite3.connect(self.path) as db:
             db.execute("INSERT OR IGNORE INTO gmail_processed VALUES(?,?,?,?)",
-                       (thread_id, latest_message_id, digest, datetime.now(timezone.utc).isoformat()))
+                       (thread_id, latest_message_id, digest, datetime.now(UTC).isoformat()))
 
     def claim_processing(self, thread_id: str, latest_message_id: str) -> bool:
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
         try:
             with sqlite3.connect(self.path, timeout=30) as db:
                 db.execute("PRAGMA busy_timeout=30000")
@@ -368,7 +365,7 @@ class SQLiteGmailStateStore:
                             result: Mapping[str, Any]) -> None:
         safe = json.dumps(result, sort_keys=True, separators=(",", ":"))
         digest = hashlib.sha256(safe.encode()).hexdigest()
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
         with sqlite3.connect(self.path, timeout=30) as db:
             cursor = db.execute(
                 "UPDATE gmail_processing SET status='completed', updated_at=? "
@@ -385,7 +382,7 @@ class SQLiteGmailStateStore:
             db.execute(
                 "UPDATE gmail_processing SET status='unknown', updated_at=? "
                 "WHERE thread_id=? AND latest_message_id=? AND status='processing'",
-                (datetime.now(timezone.utc).isoformat(), thread_id, latest_message_id),
+                (datetime.now(UTC).isoformat(), thread_id, latest_message_id),
             )
 
 
@@ -453,8 +450,11 @@ class GmailProductivityEngine:
                 labels.append(label_name)
         draft_id = None
         reply = analysis.suggested_reply
-        if reply and self.capabilities.create_drafts:
-            if self.authorize("draft", thread_id, hashlib.sha256(reply.encode()).hexdigest()):
+        if (
+            reply
+            and self.capabilities.create_drafts
+            and self.authorize("draft", thread_id, hashlib.sha256(reply.encode()).hexdigest())
+        ):
                 draft_id = self.gmail.create_draft(
                     thread_id=thread_id, to_addr=sender, subject=subject, body=reply,
                     in_reply_to=latest_headers.get("message-id"),
@@ -489,7 +489,7 @@ class GmailProductivityEngine:
 
 def _validate_analysis(raw: Mapping[str, Any]) -> GmailAnalysis:
     if not isinstance(raw, Mapping):
-        raise ValueError("analyzer must return a mapping")
+        raise TypeError("analyzer must return a mapping")
     try:
         intent = GmailIntent(str(raw.get("intent", GmailIntent.NEEDS_REVIEW.value)))
     except ValueError:
@@ -510,7 +510,7 @@ def _validate_analysis(raw: Mapping[str, Any]) -> GmailAnalysis:
         due = item.get("due_date")
         if due is not None:
             try:
-                datetime.fromisoformat(str(due).replace("Z", "+00:00"))
+                datetime.fromisoformat(str(due))
                 due = str(due)[:40]
             except ValueError:
                 due = None
