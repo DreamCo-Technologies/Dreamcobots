@@ -13,7 +13,14 @@ class UnifiedModelFleetTests(unittest.TestCase):
         self.assertEqual(len(fleet["models"]), 120)
         self.assertEqual(len({row["model_id"] for row in fleet["models"]}), 120)
         self.assertEqual(len({row["artifact_root"] for row in fleet["models"]}), 120)
-        self.assertTrue(all(row["parameter_count_target"] == 45_038_208 for row in fleet["models"]))
+        masterbots = [row for row in fleet["models"] if row["model_type"] == "masterbot"]
+        domains = [row for row in fleet["models"] if row["model_type"] == "domain"]
+        self.assertEqual({54_342_144}, {row["parameter_count_target"] for row in masterbots})
+        self.assertEqual({45_038_208}, {row["parameter_count_target"] for row in domains})
+        self.assertEqual(
+            {"masterbot": 54_342_144, "domain": 45_038_208},
+            fleet["parameter_count_targets_by_family"],
+        )
         self.assertTrue(all(row["lifecycle_status"] == "SPECIFIED_NOT_TRAINED" for row in fleet["models"]))
 
     def test_validator_rejects_shared_model_identity(self):
@@ -36,6 +43,11 @@ class UnifiedModelFleetTests(unittest.TestCase):
             validate_unified_model_fleet(models)
         models = build_unified_model_fleet()["models"]
         models[0]["parameter_count_target"] = 45_000_000
+        with self.assertRaisesRegex(ValueError, "54,342,144"):
+            validate_unified_model_fleet(models)
+        models = build_unified_model_fleet()["models"]
+        domain = next(row for row in models if row["model_type"] == "domain")
+        domain["parameter_count_target"] = 54_342_144
         with self.assertRaisesRegex(ValueError, "45,038,208"):
             validate_unified_model_fleet(models)
 
