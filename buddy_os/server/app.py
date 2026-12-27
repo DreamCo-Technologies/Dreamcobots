@@ -46,6 +46,7 @@ from buddy_cache_fastapi import (
     build_cache_scope,
     create_cache_savings_router,
     run_cached_inference,
+    run_cached_provider_completion,
 )
 from buddy_semantic_cache import IntelligentTokenCache
 
@@ -100,6 +101,7 @@ app.state.buddy_cache_embedder = _cache_embedder
 app.state.buddy_cache_savings_ledger = cache_savings_ledger
 app.state.buddy_cache_scope_factory = build_cache_scope
 app.state.buddy_run_cached_inference = run_cached_inference
+app.state.buddy_run_cached_provider_completion = run_cached_provider_completion
 app.add_middleware(BuddyCacheIdentityMiddleware)
 app.include_router(create_cache_savings_router(cache_savings_ledger))
 
