@@ -157,8 +157,11 @@ class IntelligentTokenCache:
         if self.embed_fn is None: return False
         actual_id=getattr(self.embed_fn,"model_id",None)
         actual_revision=getattr(self.embed_fn,"model_revision",None)
-        return ((actual_id is None or actual_id==scope.embedding_model_id)
-                and (actual_revision is None or actual_revision==scope.embedding_model_revision))
+        # Semantic reuse is permitted only for a versioned, identifiable embedder.
+        return (isinstance(actual_id,str) and bool(actual_id)
+                and isinstance(actual_revision,str) and bool(actual_revision)
+                and actual_id==scope.embedding_model_id
+                and actual_revision==scope.embedding_model_revision)
 
     def _protect(self,value,private):
         if private and self.protect_fn is None: return None
