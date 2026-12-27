@@ -23,11 +23,14 @@ class VerifiedCacheIdentity:
     principal_id: str
     role: str
     division_id: str
+    can_view_division_metrics: bool = False
 
     def __post_init__(self):
         if any(not isinstance(value, str) or not value.strip()
                for value in (self.tenant_id, self.principal_id, self.role, self.division_id)):
             raise ValueError("verified tenant, principal, role, and division are required")
+        if type(self.can_view_division_metrics) is not bool:
+            raise ValueError("division metrics authorization must be a verified boolean")
 
 
 @dataclass(frozen=True)
@@ -80,6 +83,7 @@ def resolve_verified_identity(request: Request) -> VerifiedCacheIdentity | None:
             principal_id=getattr(principal, "user_id", None) or getattr(principal, "principal_id", None),
             role=request.state.authorized_role,
             division_id=request.state.authorized_division_id,
+            can_view_division_metrics=getattr(request.state, "can_view_division_metrics", False) is True,
         )
     except (AttributeError, TypeError, ValueError):
         return None
@@ -133,6 +137,16 @@ class CacheSavingsLedger:
                     layer_counts TEXT NOT NULL DEFAULT '{}',
                     PRIMARY KEY(tenant_id, principal_id, division_id)
                 )""")
+                db.execute("""CREATE TABLE IF NOT EXISTS cache_savings_division (
+                    tenant_id TEXT NOT NULL, division_id TEXT NOT NULL,
+                    hits INTEGER NOT NULL DEFAULT 0,
+                    input_tokens_saved INTEGER NOT NULL DEFAULT 0,
+                    output_tokens_saved INTEGER NOT NULL DEFAULT 0,
+                    savings_nanos INTEGER NOT NULL DEFAULT 0,
+                    pricing_versions TEXT NOT NULL DEFAULT '{}',
+                    layer_counts TEXT NOT NULL DEFAULT '{}',
+                    PRIMARY KEY(tenant_id, division_id)
+                )""")
                 columns = {row[1] for row in db.execute("PRAGMA table_info(cache_savings)")}
                 if "savings_nanos" not in columns:
                     db.execute("ALTER TABLE cache_savings ADD COLUMN savings_nanos INTEGER NOT NULL DEFAULT 0")
@@ -151,6 +165,13 @@ class CacheSavingsLedger:
             ensure_ascii=False, separators=(",", ":"),
         ).encode("utf-8")
         return f"{self.key_prefix}:{hashlib.sha256(encoded).hexdigest()}"
+
+    def _division_key(self, identity: VerifiedCacheIdentity) -> str:
+        encoded = json.dumps(
+            [identity.tenant_id, identity.division_id],
+            ensure_ascii=False, separators=(",", ":"),
+        ).encode("utf-8")
+        return f"{self.key_prefix}:division:{hashlib.sha256(encoded).hexdigest()}"
 
     @staticmethod
     def _nanos(tokens: int, rate: Decimal) -> int:
@@ -183,7 +204,14 @@ class CacheSavingsLedger:
             pipe.hincrby(key, "output_tokens_saved", output_tokens)
             pipe.hincrby(key, "savings_nanos", total)
             pipe.hincrby(key, f"layer:{result.layer}", 1)
+            division_key = self._division_key(identity)
+            pipe.hincrby(division_key, "hits", 1)
+            pipe.hincrby(division_key, "input_tokens_saved", input_tokens)
+            pipe.hincrby(division_key, "output_tokens_saved", output_tokens)
+            pipe.hincrby(division_key, "savings_nanos", total)
+            pipe.hincrby(division_key, f"layer:{result.layer}", 1)
             pipe.hset(key, f"pricing:{pricing.model_id}@{pricing.model_revision}", pricing.pricing_version)
+            pipe.hset(division_key, f"pricing:{pricing.model_id}@{pricing.model_revision}", pricing.pricing_version)
             result = pipe.execute()
             if inspect.isawaitable(result):
                 await result
@@ -221,6 +249,27 @@ class CacheSavingsLedger:
                   layer_counts=excluded.layer_counts""",
                 (identity.tenant_id, identity.principal_id, identity.division_id,
                  input_tokens, output_tokens, total, json.dumps(versions), json.dumps(layers)))
+            division_row = db.execute(
+                "SELECT pricing_versions,layer_counts FROM cache_savings_division WHERE tenant_id=? AND division_id=?",
+                (identity.tenant_id, identity.division_id),
+            ).fetchone()
+            division_versions = json.loads(division_row[0]) if division_row else {}
+            division_layers = json.loads(division_row[1]) if division_row else {}
+            division_versions[model_id] = pricing_version
+            division_layers[layer] = division_layers.get(layer, 0) + 1
+            db.execute("""INSERT INTO cache_savings_division
+                (tenant_id,division_id,hits,input_tokens_saved,output_tokens_saved,
+                 savings_nanos,pricing_versions,layer_counts)
+                VALUES(?,?,1,?,?,?,?,?)
+                ON CONFLICT(tenant_id,division_id) DO UPDATE SET
+                  hits=hits+1,
+                  input_tokens_saved=input_tokens_saved+excluded.input_tokens_saved,
+                  output_tokens_saved=output_tokens_saved+excluded.output_tokens_saved,
+                  savings_nanos=savings_nanos+excluded.savings_nanos,
+                  pricing_versions=excluded.pricing_versions,
+                  layer_counts=excluded.layer_counts""",
+                (identity.tenant_id, identity.division_id, input_tokens, output_tokens,
+                 total, json.dumps(division_versions), json.dumps(division_layers)))
 
     def _stats_sqlite(self, identity):
         with sqlite3.connect(self.db_path, timeout=15) as db:
@@ -236,6 +285,48 @@ class CacheSavingsLedger:
         row["pricing_versions"] = json.loads(row["pricing_versions"])
         row["layer_counts"] = json.loads(row["layer_counts"])
         return row
+
+    async def division_stats(self, identity: VerifiedCacheIdentity) -> dict:
+        if not isinstance(identity, VerifiedCacheIdentity) or not identity.can_view_division_metrics:
+            raise PermissionError("verified division-metrics authorization is required")
+        if self.redis is not None:
+            raw = await self.redis.hgetall(self._division_key(identity))
+            values = {key.decode() if isinstance(key, bytes) else key: value
+                      for key, value in raw.items()}
+            get_int = lambda name: int(values.get(name, 0))
+            pricing = {key.split(":", 1)[1]: (value.decode() if isinstance(value, bytes) else str(value))
+                       for key, value in values.items() if key.startswith("pricing:")}
+            layers = {key.split(":", 1)[1]: int(value) for key, value in values.items()
+                      if key.startswith("layer:")}
+            row = {"hits": get_int("hits"), "input_tokens_saved": get_int("input_tokens_saved"),
+                   "output_tokens_saved": get_int("output_tokens_saved"),
+                   "savings_nanos": get_int("savings_nanos"),
+                   "pricing_versions": pricing, "layer_counts": layers}
+        else:
+            def read():
+                with sqlite3.connect(self.db_path, timeout=15) as db:
+                    db.row_factory = sqlite3.Row
+                    found = db.execute(
+                        """SELECT hits,input_tokens_saved,output_tokens_saved,savings_nanos,
+                                  pricing_versions,layer_counts
+                           FROM cache_savings_division WHERE tenant_id=? AND division_id=?""",
+                        (identity.tenant_id, identity.division_id),
+                    ).fetchone()
+                return dict(found) if found else {
+                    "hits": 0, "input_tokens_saved": 0, "output_tokens_saved": 0,
+                    "savings_nanos": 0, "pricing_versions": "{}", "layer_counts": "{}",
+                }
+            row = await asyncio.to_thread(read)
+            row["pricing_versions"] = json.loads(row["pricing_versions"])
+            row["layer_counts"] = json.loads(row["layer_counts"])
+        return {
+            "tenant_id": identity.tenant_id, "division_id": identity.division_id,
+            "hits": int(row["hits"]), "input_tokens_saved": int(row["input_tokens_saved"]),
+            "output_tokens_saved": int(row["output_tokens_saved"]),
+            "total_tokens_saved": int(row["input_tokens_saved"]) + int(row["output_tokens_saved"]),
+            "savings_usd": int(row["savings_nanos"]) / 1_000_000_000,
+            "pricing_versions": row["pricing_versions"], "hits_by_layer": row["layer_counts"],
+        }
 
     async def stats(self, identity: VerifiedCacheIdentity) -> dict:
         if not isinstance(identity,VerifiedCacheIdentity):
@@ -371,6 +462,10 @@ def create_cache_savings_router(ledger: CacheSavingsLedger, *,
         identity = getattr(request.state, "buddy_cache_identity", None) or identity_resolver(request)
         if not isinstance(identity, VerifiedCacheIdentity):
             raise HTTPException(status_code=503, detail="Cache savings are unavailable without verified tenant/user/role/division identity")
-        return await ledger.stats(identity)
+        user_stats = await ledger.stats(identity)
+        division_stats = None
+        if identity.can_view_division_metrics:
+            division_stats = await ledger.division_stats(identity)
+        return {"user": user_stats, "division": division_stats}
 
     return router
