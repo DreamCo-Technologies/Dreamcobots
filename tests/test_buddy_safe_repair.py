@@ -13,8 +13,9 @@ class BuddySafeRepairTests(unittest.TestCase):
   self.assertNotIn("echo \"Verified generated repairs are available on [`$REPAIR_BRANCH`]",workflow)
  def test_safe_repair_branch_name_avoids_directory_file_namespace_conflicts(self):
   workflow=(Path(__file__).resolve().parents[1]/".github/workflows/buddy-ci-safe-repair.yml").read_text(encoding="utf-8")
-  self.assertIn("REPAIR_BRANCH: ${{ format('buddy-ci-repair-{0}', github.event.workflow_run.id || github.run_id) }}",workflow)
+  self.assertIn("REPAIR_BRANCH: ${{ format('buddy-ci-repair-{0}', github.event.workflow_run.head_sha || github.sha) }}",workflow)
   self.assertNotIn("buddy/ci-repair-",workflow)
+  self.assertNotIn("github.event.workflow_run.id || github.run_id",workflow)
  def test_generated_dataset_index_has_exact_allowlisted_rebuild(self):
   p=repair_plan({"workflow":"Buddy Dataset Hub","job":"route-build","failed_step":"generated index mismatch"})
   self.assertEqual(p,[[sys.executable,"tools/build_buddy_dataset_routes.py"]])
