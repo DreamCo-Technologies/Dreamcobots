@@ -62,17 +62,17 @@ class CacheFastAPITests(unittest.TestCase):
 
     def test_live_savings_are_measured_and_scoped_by_tenant_user_division(self):
         result = CacheResult(True, "L1_EXACT", "cached answer", 30, 1.0, 10, 20)
-        recorded = self.ledger.record(self.identity, result, self.pricing)
+        recorded = asyncio.run(self.ledger.record(self.identity, result, self.pricing))
         self.assertTrue(recorded["recorded"])
         # 10 * $2/M + 20 * $8/M = 180 micro-USD.
-        stats = self.ledger.stats(self.identity)
+        stats = asyncio.run(self.ledger.stats(self.identity))
         self.assertEqual(stats["hits"], 1)
         self.assertEqual(stats["total_tokens_saved"], 30)
         self.assertAlmostEqual(stats["savings_usd"], 0.00018)
         other = VerifiedCacheIdentity("tenant-a", "user-b", "member", "support")
-        self.assertEqual(self.ledger.stats(other)["hits"], 0)
+        self.assertEqual(asyncio.run(self.ledger.stats(other))["hits"], 0)
         other_division = VerifiedCacheIdentity("tenant-a", "user-a", "member", "engineering")
-        self.assertEqual(self.ledger.stats(other_division)["hits"], 0)
+        self.assertEqual(asyncio.run(self.ledger.stats(other_division))["hits"], 0)
 
     def test_verified_identity_is_required(self):
         cache = FakeCache(CacheResult(False, "MISS", None, 0))
@@ -115,7 +115,7 @@ class CacheFastAPITests(unittest.TestCase):
                 pricing=self.pricing, ledger=self.ledger,
             )
         self.assertEqual(asyncio.run(invoke()), "cached response")
-        self.assertEqual(self.ledger.stats(self.identity)["hits"], 1)
+        self.assertEqual(asyncio.run(self.ledger.stats(self.identity))["hits"], 1)
         self.assertEqual(request.state.buddy_cache_layer, "L1_EXACT")
 
     def test_successful_miss_stores_only_measured_success(self):
