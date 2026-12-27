@@ -19,6 +19,38 @@ def write_safetensors(path: Path, parameter_count: int = EXPECTED_PARAMETERS) ->
         stream.truncate(len(prefix) + parameter_count)
 
 
+def write_tokenizer(path: Path, merge_count: int = 31_732) -> None:
+    special = [
+        "<|pad|>", "<|bos|>", "<|eos|>", "<|unk|>", "<|system|>", "<|user|>",
+        "<|assistant|>", "<|tool_call|>", "<|division_id|>", "<|sandbox_stdout|>",
+        "<|teach_back|>", "<|rubric_pass|>",
+    ]
+    merges = []
+    learned = {}
+    for index in range(merge_count):
+        left = bytes([index // 256])
+        right = bytes([index % 256])
+        token_hex = (left + right).hex()
+        merges.append({
+            "left_hex": left.hex(),
+            "right_hex": right.hex(),
+            "token_hex": token_hex,
+            "frequency": 2,
+        })
+        learned[token_hex] = 268 + index
+    path.write_text(json.dumps({
+        "schema": "dreamco.local_byte_tokenizer.v3",
+        "vocab_size": 268 + merge_count,
+        "special_tokens": {token: index for index, token in enumerate(special)},
+        "byte_offset": 12,
+        "byte_fallback": True,
+        "algorithm": "deterministic_byte_level_bpe",
+        "merges": merges,
+        "learned_tokens": learned,
+        "tokenizer_learned_from_corpus": True,
+    }))
+
+
 class CheckpointGateTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
