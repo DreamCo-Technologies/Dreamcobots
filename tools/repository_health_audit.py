@@ -192,9 +192,17 @@ def main() -> int:
             counts["html_files"] += 1
             html = raw.decode("utf-8", errors="replace")
             # Match the repository's shared-controls contract.
-            if should_check_page_controls(rel, html) and not re.search(r'<script[^>]+src=["\'][^"\']*(?:nav|desk-chrome|repository-actions)\.js(?:[?][^"\']*)?["\']', html, re.I):
-                add("critical", "page_controls_disconnected", rel,
-                    "HTML page does not load nav.js, desk-chrome.js, or repository-actions.js.")
+            if should_check_page_controls(rel, html) and not re.search(
+                r'<script[^>]+src=["\'][^"\']*(?:nav|desk-chrome|repository-actions)\.js(?:[?][^"\']*)?["\']',
+                html,
+                re.I,
+            ):
+                add(
+                    "critical",
+                    "page_controls_disconnected",
+                    rel,
+                    "HTML page does not load nav.js, desk-chrome.js, or repository-actions.js.",
+                )
         if rel.startswith(".github/workflows/") and suffix in {".yml", ".yaml"}:
             counts["workflow_files"] += 1
 
