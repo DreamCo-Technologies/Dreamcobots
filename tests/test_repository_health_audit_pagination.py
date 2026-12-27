@@ -41,7 +41,7 @@ def test_github_open_prs_paginates_past_the_first_hundred():
     responses = [FakeResponse(first_page, next_link), FakeResponse(second_page)]
 
     with (
-        patch.object(audit, "TOKEN", "test-token"),
+        patch.object(audit, "TOKEN", "local"),
         patch.object(audit, "REPO", "owner/repo"),
         patch.object(audit.urllib.request, "urlopen", side_effect=responses) as urlopen,
     ):
@@ -64,7 +64,7 @@ def test_github_open_prs_deduplicates_items_returned_on_adjacent_pages():
     responses = [FakeResponse(first_page, next_link), FakeResponse(second_page)]
 
     with (
-        patch.object(audit, "TOKEN", "test-token"),
+        patch.object(audit, "TOKEN", "local"),
         patch.object(audit, "REPO", "owner/repo"),
         patch.object(audit.urllib.request, "urlopen", side_effect=responses),
     ):
@@ -85,7 +85,7 @@ def test_github_open_prs_stops_at_the_safe_page_limit_and_marks_incomplete():
     ]
 
     with (
-        patch.object(audit, "TOKEN", "test-token"),
+        patch.object(audit, "TOKEN", "local"),
         patch.object(audit, "REPO", "owner/repo"),
         patch.object(audit.urllib.request, "urlopen", side_effect=responses) as urlopen,
     ):

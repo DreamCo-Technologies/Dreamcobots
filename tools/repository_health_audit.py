@@ -93,11 +93,15 @@ def github_open_prs() -> dict:
                 if isinstance(number, int):
                     items_by_number[number] = item
             pages_fetched += 1
-            next_match = re.search(r'<([^>]+)>;\\s*rel="next"', link_header)
+            next_match = re.search(r'<([^>]+)>;\s*rel="next"', link_header)
             candidate = next_match.group(1) if next_match else None
             if candidate:
                 parsed = urllib.parse.urlparse(candidate)
-                if parsed.scheme != "https" or parsed.netloc != "api.github.com":
+                if (
+                    parsed.scheme != "https"
+                    or parsed.netloc != "api.github.com"
+                    or parsed.path != f"/repos/{REPO}/pulls"
+                ):
                     raise ValueError("GitHub PR pagination returned an untrusted next-page host")
             next_url = candidate
         items = list(items_by_number.values())
