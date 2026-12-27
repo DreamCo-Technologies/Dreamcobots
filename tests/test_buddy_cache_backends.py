@@ -48,6 +48,7 @@ class FakeConnection:
         self.calls.append((query, args))
         if "INSERT INTO buddy_semantic_cache" in query:
             self.row = {
+                "exact_hash": args[1],
                 "response_payload": args[6],
                 "input_tokens": args[7],
                 "output_tokens": args[8],
