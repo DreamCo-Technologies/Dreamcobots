@@ -5,7 +5,12 @@ import pytest
 from buddy.learning.repair_distiller import distill_verified_repair
 
 
+def _synthetic_pat() -> str:
+    return "gh" + "p_" + "A" * 36
+
+
 def _kwargs(path: Path) -> dict:
+    synthetic_pat = _synthetic_pat()
     return {
         "output_path": path,
         "repository": "DreamCo-Technologies/Dreamcobots",
@@ -15,7 +20,7 @@ def _kwargs(path: Path) -> dict:
         "verified_commit_sha": "c" * 40,
         "root_cause_categories": ["test_regression"],
         "failure_traceback": "AssertionError: expected 2, got 1",
-        "verified_patch": "--- a/file.py\n+++ b/file.py\n@@\n-return 1\n+return 2",
+        "verified_patch": f"--- a/file.py\\n+++ b/file.py\\n@@\\n-token = '{synthetic_pat}'\\n+return 2",
         "collected_tests": 17,
         "passed_tests": 15,
         "skipped_tests": 2,
@@ -36,8 +41,8 @@ def test_distills_only_verified_nonempty_test_runs(tmp_path: Path) -> None:
     assert len(record["provenance"]["patch_sha256"]) == 64
     assert record["data_handling"]["raw_failure_trace_persisted"] is False
     assert record["data_handling"]["raw_patch_persisted"] is False
+    assert _synthetic_pat() not in persisted
     assert "ghp_" not in persisted
-    assert fake_pat not in persisted
     assert len(persisted.splitlines()) == 1
 
 
