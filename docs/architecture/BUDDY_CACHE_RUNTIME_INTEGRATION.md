@@ -6,7 +6,7 @@
 
 - `buddy_local_embedder.py` loads a pre-downloaded Sentence-Transformers model with its ONNX backend, CPU execution and `local_files_only=True`.
 - No model download, hosted embedding API, or paid embedding provider is used at runtime.
-- The model ID and immutable revision are required and must match the `CacheScope` fields.
+- The model ID and immutable revision are required and must match the `CacheScope` fields. Construct the runtime with `embedding_model_id=embedder.model_id`, `embedding_model_revision=embedder.revision`, and a model-specific `tokenizer_fn` to enable semantic matching.
 - Semantic matching remains opt-in and should use a conservative similarity threshold plus exact scope, policy, model and freshness checks.
 - The model must be downloaded and license-reviewed before the local feature is enabled. Missing model/dependencies fail closed.
 
