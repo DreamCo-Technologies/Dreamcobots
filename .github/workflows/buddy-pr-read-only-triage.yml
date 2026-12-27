@@ -23,8 +23,8 @@ on:
         type: string
 
 concurrency:
-  group: buddy-pr-read-only-triage-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || 'inventory' }}
-  cancel-in-progress: true
+  group: buddy-pr-read-only-triage-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || 'inventory' }}-${{ github.event.workflow_run.conclusion || github.event_name }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -46,14 +46,14 @@ jobs:
         run: echo "No associated PR failure requires targeted triage."
 
       - name: Check out trusted main
-        if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.name != 'Buddy Read-Only Pull Request Triage')
+        if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.name != 'Buddy Read-Only Pull Request Triage' && github.event.workflow_run.pull_requests[0].number != null)
         uses: actions/checkout@v4
         with:
           ref: main
           persist-credentials: false
 
       - name: Set up Python
-        if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.name != 'Buddy Read-Only Pull Request Triage')
+        if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.name != 'Buddy Read-Only Pull Request Triage' && github.event.workflow_run.pull_requests[0].number != null)
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"

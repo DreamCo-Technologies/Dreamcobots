@@ -155,6 +155,16 @@ def test_missing_or_unconfirmed_mergeability_is_blocked():
     assert classify_pull_request(_pr(mergeable=True, mergeable_state=None), summary, comparison) == "MERGEABILITY_NOT_CONFIRMED"
 
 
+def test_unassociated_workflow_runs_skip_checkout_and_python_setup():
+    workflow = Path(".github/workflows/buddy-pr-read-only-triage.yml").read_text(encoding="utf-8")
+    checkout_start = workflow.index("      - name: Check out trusted main")
+    setup_start = workflow.index("      - name: Set up Python", checkout_start)
+    checkout_step = workflow[checkout_start:setup_start]
+    assert "pull_requests[0].number != null" in checkout_step
+    assert "cancel-in-progress: false" in workflow
+    assert "github.event.workflow_run.conclusion || github.event_name" in workflow
+
+
 def test_workflow_run_successes_do_not_leave_the_workflow_with_zero_jobs():
     workflow = Path(".github/workflows/buddy-pr-read-only-triage.yml").read_text(encoding="utf-8")
     triage_start = workflow.index("  triage:")
