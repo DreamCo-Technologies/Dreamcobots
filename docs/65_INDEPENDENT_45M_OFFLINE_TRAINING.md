@@ -1,4 +1,4 @@
-# 65 Independent DreamCo 45M MasterBot Models
+# 65 Independent DreamCo APR-021 54.342M MasterBot Models
 
 > **SUPERSEDED ARCHITECTURE PROPOSAL — NOT CANONICAL OR PRODUCTION-TRAINABLE.** APR-021 is now the approved canonical MasterBot architecture: vocabulary 32,000; hidden size 512; 12 layers; 8 heads; FFN 1,376; exactly 54,342,144 parameters. The separate 55 domain models retain their 45,038,208 target pending their own architecture approval. `config/model-architecture-decision.json` is authoritative and optimizer execution remains blocked. The legacy 512/384/19/1536/512 APR-020 shape is a test fixture only. Do not use the old topology in this document as a production training recipe.
 
@@ -7,7 +7,7 @@
 
 The canonical `config/masterbot-65-registry.json` is the source of truth. The generator creates exactly one uniquely identified scratch-model recipe for each of its 65 MasterBot IDs. Every recipe targets a full, independently initialized 54,342,144-parameter decoder-only model. Shared training code is allowed; shared trainable model weights are not.
 
-The generated recipes use the v2 contract, which routes scratch training to the native local PyTorch worker and rejects legacy v1 scratch recipes. Each model has its own MasterBot ID, model ID, domain/collaborator mapping where applicable, tokenizer destination, explicit division scope within the signed authorization manifest, artifact directory, seed, and checkpoint identity.
+The generated recipes use the v3 contract, which routes scratch training to the native local PyTorch worker and requires a train-split corpus-learned tokenizer. Each model has its own MasterBot ID, model ID, domain/collaborator mapping where applicable, tokenizer destination, explicit division scope within the signed authorization manifest, artifact directory, seed, and checkpoint identity.
 
 ## APR-021 exact 54,342,144-parameter architecture contract
 
