@@ -1,0 +1,9 @@
+title = "DreamCo Gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Exact redaction marker emitted by the secret-safe triage pipeline; this marker is not a credential."
+regexTarget = "secret"
+regexes = ['''^\[REDACTED\]$''']
