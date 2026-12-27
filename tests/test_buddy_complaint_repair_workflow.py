@@ -1,5 +1,5 @@
-import unittest
 from pathlib import Path
+import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,7 +16,7 @@ class BuddyComplaintRepairWorkflowTests(unittest.TestCase):
         self.assertNotIn("\n  issue_comment:", source)
         self.assertIn("environment:", source)
         self.assertIn("buddy-complaint-repair-approval", source)
-        self.assertIn("name: buddy-complaint-repair-approval", source)
+        self.assertIn("'buddy-complaint-repair-approval'", source)
         self.assertIn("vars.BUDDY_COMPLAINT_REPAIR_ENABLED == 'true'", source)
         self.assertIn("buddy-safe-repair-approved", source)
         self.assertIn("buddy-repair:generated-index", source)
