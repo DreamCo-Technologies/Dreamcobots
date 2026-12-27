@@ -87,7 +87,7 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
 
     for division in divisions:
         if not isinstance(division, dict):
-            raise ValueError("every registry division must be an object")
+            raise TypeError("every registry division must be an object")
         # The registry `id` is the stable numeric MasterBot identity; legacy recipe field names remain compatible.\n        # Registry id is the stable numeric MasterBot identity; legacy recipe field names remain compatible.
         division_number = division.get("id")
         name = division.get("name")
