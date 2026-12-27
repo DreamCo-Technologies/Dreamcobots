@@ -4,4 +4,4 @@ useDefault = true
 [[allowlists]]
 description = "The exact [REDACTED] marker is a non-secret placeholder emitted by sanitized evidence artifacts."
 regexTarget = "secret"
-regexes = ['^\\[REDACTED\\]$']
+regexes = ['^\[REDACTED\]$']
