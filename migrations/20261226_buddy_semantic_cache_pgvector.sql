@@ -1,5 +1,10 @@
 -- Explicit operator migration for Redis + pgvector deployments.
 -- Provision pgvector and review backup/retention policy before applying.
+-- After applying, grant a separate runtime role only the required privileges:
+--   GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE buddy_semantic_cache TO <runtime_role>;
+--   GRANT USAGE ON SEQUENCE buddy_semantic_cache_id_seq TO <runtime_role>;
+-- The runtime role must not own this table, be a superuser, or have BYPASSRLS.
+-- Do not grant table or sequence privileges to PUBLIC.
 -- VECTOR has no fixed typmod; immutable embedding model ID/revision remain in scope_hash.
 CREATE EXTENSION IF NOT EXISTS vector;
 
