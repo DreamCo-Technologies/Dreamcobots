@@ -4,7 +4,7 @@
 Existing checklist/evidence records are preserved for unchanged files. New tracked
 Markdown files are added as not_started. If a file's Git blob changes, prior
 evidence is retained as stale_evidence and the review state is reset conservatively.
-Missing formerly tracked paths are a hard error; this tool never silently drops them.
+Missing formerly tracked paths move to retired history; this tool never silently drops their evidence.
 """
 from __future__ import annotations
 
