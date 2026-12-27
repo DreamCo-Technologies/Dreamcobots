@@ -212,9 +212,9 @@ class CacheSavingsLedger:
             pipe.hincrby(division_key, f"layer:{result.layer}", 1)
             pipe.hset(key, f"pricing:{pricing.model_id}@{pricing.model_revision}", pricing.pricing_version)
             pipe.hset(division_key, f"pricing:{pricing.model_id}@{pricing.model_revision}", pricing.pricing_version)
-            result = pipe.execute()
-            if inspect.isawaitable(result):
-                await result
+            pipeline_result = pipe.execute()
+            if inspect.isawaitable(pipeline_result):
+                await pipeline_result
         else:
             await asyncio.to_thread(
                 self._record_sqlite, identity, input_tokens, output_tokens,
