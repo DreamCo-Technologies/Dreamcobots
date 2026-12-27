@@ -9,7 +9,7 @@
 
 ## Local embeddings
 - `LocalONNXEmbedder` runs an existing local ONNX graph with a local tokenizer, CPU provider, masked mean pooling and L2 normalization.
-- `LocalSentenceTransformerEmbedder` loads an existing local Sentence-Transformers snapshot in ONNX or CPU torch mode.
+- `LocalSentenceTransformerEmbedder` loads an existing local Sentence-Transformers snapshot in ONNX or CPU torch mode. ONNX mode requires an already-exported ONNX graph; automatic export is disabled at runtime.
 - Both use local-only loading and never download models. Set `BUDDY_CACHE_EMBEDDING_MODEL_DIR`; optionally set `BUDDY_CACHE_EMBEDDER_BACKEND=onnx|sentence-transformers`. Install `requirements-cache-optional.txt` only when enabling embeddings.
 
 ## FastAPI and measured savings
