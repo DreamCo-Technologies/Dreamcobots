@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build ephemeral production evidence bound to the current commit and completed checks."""
 
 from __future__ import annotations

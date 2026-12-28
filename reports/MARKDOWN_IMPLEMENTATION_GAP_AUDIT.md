@@ -1,6 +1,6 @@
 # Markdown-to-Implementation Gap Audit
 
-Generated: 2026-12-28T17:17:00Z
+Generated: 2026-12-28T17:18:48Z
 
 This is a live inventory of Git-tracked source Markdown requirements and their linked repository paths. Counts are computed from the current Git tree; no document, claim, or reference count is a fixed ceiling.
 
