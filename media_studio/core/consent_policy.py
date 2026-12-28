@@ -351,6 +351,7 @@ class ConsentPolicyStore:
         required_transformations: Iterable[str] = (),
         synthetic_disclosure_provided: bool = False, attribution_included: bool = False,
         sublicense: bool = False, required_tier: str | None = None,
+        defer_output_controls: bool = False,
     ) -> tuple[dict | None, Exception | None]:
         """Authorize and audit using the caller's serialized write transaction."""
         row = db.execute(
@@ -395,9 +396,9 @@ class ConsentPolicyStore:
         requested_transformations = set(required_transformations)
         if not requested_transformations <= set(json.loads(row["allowed_transformations"])):
             reasons.append("transformation not permitted")
-        if operation in {"generate", "publish", "broadcast"} and row["synthetic_disclosure_required"] and not synthetic_disclosure_provided:
+        if not defer_output_controls and operation in {"generate", "publish", "broadcast"} and row["synthetic_disclosure_required"] and not synthetic_disclosure_provided:
             reasons.append("synthetic-media disclosure missing")
-        if operation in {"generate", "publish", "broadcast"} and row["attribution_required"] and not attribution_included:
+        if not defer_output_controls and operation in {"generate", "publish", "broadcast"} and row["attribution_required"] and not attribution_included:
             reasons.append("required attribution missing")
         if sublicense and not row["allow_sublicensing"]:
             reasons.append("sublicensing not permitted")
@@ -420,8 +421,9 @@ class ConsentPolicyStore:
             self._audit(db, tenant_id, authenticated_requester_id, "AUTHORIZATION_CHECK",
                         asset_id, "DENY", ";".join(reasons))
             return None, ConsentPolicyError("authorization denied: " + "; ".join(reasons))
+        audit_detail = f"binding:{purpose}:{operation}" if defer_output_controls else purpose + ":" + operation
         self._audit(db, tenant_id, authenticated_requester_id, "AUTHORIZATION_CHECK",
-                    asset_id, "ALLOW", purpose + ":" + operation)
+                    asset_id, "ALLOW", audit_detail)
         return dict(row), None
 
     def verify_audit_chain(self) -> bool:
@@ -890,6 +892,39 @@ class ConsentPolicyStore:
                 if db.in_transaction: db.execute("ROLLBACK")
                 raise
         if error is not None: raise error
+        assert result is not None
+        return result
+
+    def authorize_for_binding(
+        self, *, tenant_id: str, authenticated_requester_id: str, asset_id: str,
+        purpose: str, operation: str,
+    ) -> dict:
+        """Verify consent scope for storing an asset reference, not for generation.
+
+        Output-time synthetic disclosure and attribution checks are deliberately
+        deferred here. Actual generation must call authorize() with the real
+        disclosure/attribution state; this method never authorizes media output.
+        """
+        if operation != "generate":
+            raise ValueError("persona asset binding must verify a generate grant")
+        result = None
+        error = None
+        with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                result, error = self._authorize_in_transaction(
+                    db, tenant_id=tenant_id,
+                    authenticated_requester_id=authenticated_requester_id,
+                    asset_id=asset_id, purpose=purpose, operation=operation,
+                    defer_output_controls=True,
+                )
+                db.execute("COMMIT")
+            except Exception:
+                if db.in_transaction:
+                    db.execute("ROLLBACK")
+                raise
+        if error is not None:
+            raise error
         assert result is not None
         return result
 

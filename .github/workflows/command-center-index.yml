@@ -13,6 +13,13 @@ on:
       - "config/generated/canonical-120-division-catalog.json"
       - "scripts/build_dreamco_curriculum.py"
       - "scripts/build_bootcamp_learning_maps.py"
+      - "scripts/build_curriculum_ownership_manifest.py"
+      - "scripts/validate_bootcamp_release_contract.py"
+      - "scripts/validate_120_division_education_contract.py"
+      - "scripts/validate_curriculum_completeness.py"
+      - "scripts/validate_original_content.py"
+      - "scripts/run_bootcamp_mastery_evaluations.py"
+      - "buddy/models/division_release_gate.py"
       - "buddy/training/**"
       - "buddy/evaluation/**"
       - "buddy/certification/training_gate.py"
@@ -25,6 +32,7 @@ on:
       - "config/documentation-status-overrides.json"
       - "tests/test_documentation_catalog.py"
       - "tests/command-center-docs-vibe.test.mjs"
+      - "tests/command-center-bootcamp.test.mjs"
       - "tests/model-onboarding-ux.test.mjs"
       - "website/models.html"
       - "website/connections.html"
@@ -81,7 +89,7 @@ jobs:
         run: |
           node --check command-center/app.js
           node --check website/command-center/app.js
-          node --test tests/command-center-page.test.mjs tests/command-center-docs-vibe.test.mjs tests/model-onboarding-ux.test.mjs tests/connection-secret-intake-page.test.mjs
+          node --test tests/command-center-bootcamp.test.mjs tests/command-center-page.test.mjs tests/command-center-docs-vibe.test.mjs tests/model-onboarding-ux.test.mjs tests/connection-secret-intake-page.test.mjs
       - name: Upload generated data observability snapshots
         uses: actions/upload-artifact@v7
         with:

@@ -141,25 +141,36 @@ class CommandCenterDataTests(unittest.TestCase):
         self.assertFalse(payload["privacy"]["credentials_exposed"])
         self.assertIn("training_job_manifests", payload["summary"])
 
-    def test_documentation_and_bootcamp_readiness_are_generated(self):
+    def test_bootcamp_projection_is_candidate_only_and_source_bound(self):
+        import hashlib
+        from unittest.mock import patch
         bootcamp = self.payloads["bootcamp-readiness.json"]
         self.assertEqual(bootcamp["schema"], "dreamco.command_center.bootcamp_readiness.v1")
-        summary = bootcamp["summary"]
-        self.assertEqual(summary["independent_training_targets"], 120)
-        self.assertEqual(summary["masterbot_targets"], 65)
-        self.assertEqual(summary["domain_model_targets"], 55)
-        self.assertEqual(summary["colleges"], 7)
-        self.assertEqual(summary["levels"], 7)
-        self.assertEqual(bootcamp["percentages"]["division_catalog_coverage"], 100.0)
-        self.assertEqual(bootcamp["percentages"]["college_blueprint_coverage"], 100.0)
-        self.assertEqual(bootcamp["percentages"]["G0_G6_blueprint_coverage"], 100.0)
-        self.assertEqual(summary["trained_full_weight_models"], 0)
-        self.assertTrue(summary["vision_training_gate_present"])
-        self.assertTrue(summary["foundry_signed_training_authorization_present"])
-        self.assertEqual(bootcamp["percentages"]["full_weight_model_training"], 0.0)
-        self.assertFalse(bootcamp["truth"]["training_jobs_started_by_generator"])
-        self.assertFalse(bootcamp["truth"]["private_weights_or_dataset_rows_exposed"])
+        s = bootcamp["summary"]
+        self.assertEqual((s["independent_training_targets"], s["masterbot_targets"], s["domain_model_targets"]), (120, 65, 55))
+        self.assertEqual((s["colleges"], s["levels"]), (7, 7))
+        self.assertGreater(s["original_lesson_drafts"], 0)
+        self.assertEqual(bootcamp["validation"]["candidate_release_contract"], "PASS_CANDIDATES_ONLY")
+        self.assertIsNone(bootcamp["verified_evidence"]["trained_full_weight_models"])
+        self.assertIsNone(bootcamp["verified_evidence"]["published_courses"])
+        self.assertIsNone(bootcamp["verified_evidence"]["course_test_execution"])
         self.assertFalse(bootcamp["truth"]["production_ready"])
+        self.assertFalse(bootcamp["truth"]["training_jobs_started_by_generator"])
+        for entry in bootcamp["source_files"]:
+            self.assertEqual(hashlib.sha256((ROOT / entry["path"]).read_bytes()).hexdigest(), entry["sha256"])
+        read_actual = MODULE.read_json
+
+        def catalog_with_stale_claim(path):
+            data = read_actual(path)
+            if path.name == "canonical-120-division-catalog.json":
+                data["divisions"][0]["model_status"] = "PRODUCTION_READY"
+            return data
+
+        with patch.object(MODULE, "read_json", side_effect=catalog_with_stale_claim):
+            changed = MODULE.build_bootcamp_readiness()
+        self.assertEqual(changed["summary"]["catalog_model_status_counts"]["PRODUCTION_READY"], 1)
+        self.assertIsNone(changed["verified_evidence"]["trained_full_weight_models"])
+        self.assertFalse(changed["truth"]["production_ready"])
 
     def test_public_and_canonical_outputs_match(self):
         with tempfile.TemporaryDirectory() as temporary:

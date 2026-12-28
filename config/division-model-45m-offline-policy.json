@@ -56,8 +56,12 @@
     "domain_owned_checkpoint": true
   },
   "tokenizer": {
-    "implementation": "DreamCo native byte-fallback tokenizer",
+    "implementation": "DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback",
+    "algorithm": "deterministic_byte_level_bpe_with_byte_fallback",
     "vocab_size": 512,
+    "learned_merges": 244,
+    "requires_corpus_learned_tokenizer": true,
+    "fit_method": "train_split_only",
     "fit_split": "train_only",
     "external_tokenizer_downloads": false,
     "division_owned": true,
@@ -75,7 +79,7 @@
       "<|teach_back|>",
       "<|rubric_pass|>"
     ],
-    "schema": "dreamco.local_byte_tokenizer.v2"
+    "schema": "dreamco.local_byte_tokenizer.v3"
   },
   "training": {
     "stages": [

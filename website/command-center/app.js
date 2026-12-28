@@ -1,4 +1,4 @@
-const tabs = ["Dashboard", "Data", "Docs", "Bootcamp", "Arena", "Buddy", "Bots", "Deals", "Capabilities", "Memory", "Schedule", "Vibe", "Governance", "Legal"];
+const tabs = ["Dashboard", "Data", "Docs", "Bootcamp", "Arena", "Buddy", "Bots", "Deals", "Capabilities", "Memory", "Schedule", "Complaints", "Vibe", "Governance", "Legal"];
 let current = "Dashboard";
 
 async function api(path, opts) {
@@ -86,6 +86,41 @@ async function renderGovernance(app) {
   <section><h2>Recent execution receipts</h2>${rows || '<div class="card"><p class="warn">No governed execution receipts are available.</p></div>'}</section>`;
 }
 
+function renderBootcampReadinessSnapshot(data) {
+  if (!data || data.schema !== "dreamco.command_center.bootcamp_readiness.v1") {
+    return '<div class="card"><h2>Buddy Bootcamp</h2><p class="warn">No current readiness evidence snapshot available.</p></div>';
+  }
+  const safe = (value) => String(value ?? "Unavailable").replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+  const s = data.summary || {};
+  const e = data.verified_evidence || {};
+  const structural = [
+    ["Independent target identities", s.independent_training_targets],
+    ["MasterBots", s.masterbot_targets], ["Separate Domain Models", s.domain_model_targets],
+    ["College blueprints", s.colleges], ["G0–G6 levels", s.levels],
+    ["Course blueprints", s.course_blueprints], ["Original lesson drafts", s.original_lesson_drafts],
+    ["Candidate ownership assets", s.candidate_ownership_assets],
+    ["Owner-reviewed map candidates", s.owner_approved_division_map_candidates],
+    ["Suggested division maps", s.division_learning_map_suggestions], ["Unmapped divisions", s.division_learning_map_unmapped]
+  ];
+  const evidence = [
+    ["Verified published courses", e.published_courses],
+    ["Verified rights-approved assets", e.rights_approved_assets],
+    ["Verified originality-reviewed assets", e.originality_reviewed_assets],
+    ["Verified course test execution", e.course_test_execution],
+    ["Verified mastery awards", e.mastery_awards],
+    ["Verified full-weight models trained", e.trained_full_weight_models],
+    ["Verified vision training", e.vision_model_training],
+    ["Verified production targets", e.production_verified_targets]
+  ];
+  const metricCards = (items) => items.map(([label, value]) => `<div class="card"><h3>${safe(label)}</h3><strong>${safe(value)}</strong></div>`).join("");
+  return `<div class="card"><h2>Buddy Bootcamp · evidence snapshot</h2><p>Structural catalog coverage and candidate validation are not course execution, trained weights, mastery, or production certification.</p><p>Candidate contract: ${safe(data.validation?.candidate_release_contract)}</p><p>Source digest: <code>${safe(data.source_sha256)}</code></p></div>
+    <h2>Catalog and curriculum structure</h2><div class="grid">${metricCards(structural)}</div>
+    <h2>Independently verified progress</h2><p class="warn">${safe(e.availability)}. Unavailable means no trusted public receipt is ingested, not zero.</p><div class="grid">${metricCards(evidence)}</div>
+    <div class="card"><h2>Catalog-declared model status (not training proof)</h2><pre>${safe(JSON.stringify(s.catalog_model_status_counts || {}, null, 2))}</pre></div>
+    <div class="card"><h2>Module presence, not execution</h2><ul>${Object.entries(data.module_presence || {}).map(([path, present]) => `<li>${safe(path)}: ${present === true ? "present" : "missing"}</li>`).join("")}</ul></div>
+    <div class="card"><h2>Remaining approval gates</h2><ul>${(data.blockers || []).map(item => `<li>${safe(item)}</li>`).join("")}</ul><p class="warn">No production-ready claim is made.</p></div>`;
+}
+
 async function render() {
   document.getElementById("tabs").innerHTML = tabs.map((t) => `<button class="tab ${t===current?"active":""}" onclick="setTab('${t}')">${t}</button>`).join("");
   const app = document.getElementById("app");
@@ -126,32 +161,17 @@ async function render() {
     <div class="card"><h2>Governance and coverage</h2><p>Raw dataset rows, credentials and private cards are excluded from this public snapshot.</p><p>Training requests, model artifacts and benchmark outcomes are reported separately.</p><ul>${(data.observability_gaps || []).map(x => `<li>${safe(x)}</li>`).join("")}</ul></div>`;
   }
   if (current === "Bootcamp") {
-    try {
-      const response = await fetch("data/command-center/bootcamp-readiness.json", { cache: "no-store" });
-      if (!response.ok) throw new Error("Bootcamp readiness snapshot unavailable");
-      const data = await response.json();
-      const s = data.summary || {};
-      const p = data.percentages || {};
-      const safe = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[char]));
-      const metrics = [
-        ["120 independent targets", s.independent_training_targets, p.division_catalog_coverage],
-        ["65 MasterBots", s.masterbot_targets, null],
-        ["55 domain models", s.domain_model_targets, null],
-        ["Seven colleges", s.colleges, p.college_blueprint_coverage],
-        ["G0-G6 levels", s.levels, p.G0_G6_blueprint_coverage],
-        ["Course blueprints", s.course_blueprints, p.course_blueprint_coverage],
-        ["Original lesson drafts", s.original_lesson_drafts, null],
-        ["Full-weight models trained", s.trained_full_weight_models, p.full_weight_model_training],
-        ["Courses published", s.published_courses, p.published_course_approval],
-        ["Division map suggestions", s.division_learning_map_suggestions, p.division_map_owner_approval],
-        ["Rights-approved assets", s.rights_approved_course_assets, p.curriculum_rights_approval],
-        ["Originality review", s.originality_reviewed_course_assets, p.originality_review_completion],
-        ["Course test execution", 0, p.course_test_execution]
-      ];
-      app.innerHTML = `<div class="card"><h2>Buddy Bootcamp · evidence snapshot</h2><p>Structural curriculum coverage is separate from approved course publication, actual model training, and production verification. Drafts never count as mastery or trained weights.</p></div><div class="grid">${metrics.map(([label, value, percent]) => `<div class="card"><h3>${safe(label)}</h3><strong>${safe(value ?? 0)}</strong>${percent === null ? "" : `<p>${safe(percent)}% structural or verified progress</p>`}</div>`).join("")}</div><div class="card"><h2>Image and multimodal training</h2><p>Rights-governed image intake module: ${s.vision_ingestion_module_present ? "present" : "missing"}</p><p>Vision training runtime: ${s.vision_training_module_present ? "present" : "not implemented"}</p><p>Vision evaluator: ${s.vision_evaluator_module_present ? "present" : "not implemented"}</p><p>Vision training gate present: ${s.vision_training_gate_present ? "yes" : "no"}</p><p>Foundry signed training authorization present: ${s.foundry_signed_training_authorization_present ? "yes" : "no"}</p><p>Verified image-model training: ${safe(p.vision_model_training ?? 0)}%</p></div><div class="card"><h2>Model status counts</h2><pre>${safe(JSON.stringify(s.model_status_counts || {}, null, 2))}</pre><p class="warn">Model specifications and planned checkpoint paths are not proof of actual weight files. No production-ready claim is made by this snapshot.</p></div><div class="card"><h2>Remaining approval gates</h2><ul>${(data.blockers || []).map(x => `<li>${safe(x)}</li>`).join("")}</ul></div>`;
-    } catch (error) {
-      app.innerHTML = `<div class="card"><h2>Buddy Bootcamp</h2><p class="warn">${String(error.message || error)}</p></div>`;
+    let data;
+    for (const path of ["data/command-center/bootcamp-readiness.json", "command-center/data/bootcamp-readiness.json"]) {
+      try {
+        const response = await fetch(path, { cache: "no-store" });
+        if (response.ok) {
+          data = await response.json();
+          if (data?.schema === "dreamco.command_center.bootcamp_readiness.v1") break;
+        }
+      } catch { /* try the other supported public path */ }
     }
+    app.innerHTML = renderBootcampReadinessSnapshot(data);
   }
   if (current === "Arena") {
     let data;
@@ -334,6 +354,67 @@ async function render() {
       }
     };
   }
+  if (current === "Complaints") {
+    app.innerHTML = '<div class="grid">' +
+      '<div class="card"><h2>Report a Buddy problem</h2><p>Submit a complaint privately to your signed-in Buddy account. Common secrets and contact identifiers are redacted before storage.</p>' +
+      '<form id="buddy-complaint-form">' +
+      '<input id="complaint-title" maxlength="160" required minlength="5" placeholder="Short title" />' +
+      '<textarea id="complaint-details" maxlength="4000" required minlength="10" rows="4" placeholder="What happened? Do not include passwords, API keys, payment details, or private customer data."></textarea>' +
+      '<select id="complaint-area"><option value="buddy">Buddy</option><option value="bot_fleet">Bot fleet</option><option value="website">Website</option><option value="api">API / connector</option><option value="data">Data / model</option><option value="other">Other</option></select>' +
+      '<select id="complaint-severity"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="critical">Critical</option></select>' +
+      '<textarea id="complaint-expected" maxlength="1500" rows="2" placeholder="What should have happened? (optional)"></textarea>' +
+      '<textarea id="complaint-actual" maxlength="1500" rows="2" placeholder="What happened instead? (optional)"></textarea>' +
+      '<textarea id="complaint-reproduction" maxlength="2000" rows="2" placeholder="Steps to reproduce (optional)"></textarea>' +
+      '<label><input id="complaint-diagnostics-consent" type="checkbox" /> I agree Buddy may ask me for additional diagnostic details. This does not authorize access to my device or private files.</label>' +
+      '<button class="primary" type="submit">Submit complaint</button></form><p id="complaint-submit-status" aria-live="polite"></p></div>' +
+      '<div class="card"><h2>My complaint history</h2><p>Only complaints belonging to your authenticated account are shown here.</p><div id="buddy-complaint-list">Loading complaint history…</div></div>' +
+      '<div class="card"><h2>Repository bug intake</h2><p>Open GitHub issues are inventoried by Buddy on issue changes and every four hours. This register is separate from private account complaints.</p>' +
+      '<p><a href="https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-complaint-intake.yml" target="_blank" rel="noopener">Open Buddy Complaint Intake runs</a></p>' +
+      '<p><a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/BUDDY_COMPLAINT_SELF_HEALING.md" target="_blank" rel="noopener">Read the complaint-to-repair lifecycle</a></p></div></div>';
+    const complaintStatus = document.getElementById("complaint-submit-status");
+    const complaintList = document.getElementById("buddy-complaint-list");
+    const escapeComplaint = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "'":"&#39;" }[ch]));
+    const loadComplaints = async () => {
+      try {
+        const response = await fetch("/api/buddy/complaints", { credentials: "same-origin", cache: "no-store" });
+        if (response.status === 401) { complaintList.textContent = "Sign in to view your private complaint history."; return; }
+        if (!response.ok) throw new Error("Complaint service unavailable.");
+        const data = await response.json();
+        const rows = Array.isArray(data.complaints) ? data.complaints : [];
+        complaintList.innerHTML = rows.length ? rows.map((item) => '<div class="card"><strong>' + escapeComplaint(item.title) + '</strong><p>' + escapeComplaint(item.lifecycle) + " · " + escapeComplaint(item.severity) + '</p><p>Repair: ' + escapeComplaint(item.repairStatus) + " · Verification: " + escapeComplaint(item.verificationStatus) + '</p><p>' + escapeComplaint(item.details) + '</p></div>').join("") : "<p>No complaints submitted yet.</p>";
+      } catch { complaintList.textContent = "Private complaint history is not connected on this host. Use the authenticated Buddy application backend."; }
+    };
+    document.getElementById("buddy-complaint-form").onsubmit = async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector("button[type=submit]");
+      button.disabled = true;
+      complaintStatus.textContent = "Submitting securely…";
+      try {
+        const response = await fetch("/api/buddy/complaints", {
+          method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: document.getElementById("complaint-title").value,
+            details: document.getElementById("complaint-details").value,
+            area: document.getElementById("complaint-area").value,
+            severity: document.getElementById("complaint-severity").value,
+            expectedBehavior: document.getElementById("complaint-expected").value,
+            actualBehavior: document.getElementById("complaint-actual").value,
+            reproductionSteps: document.getElementById("complaint-reproduction").value,
+            consentToDiagnostics: document.getElementById("complaint-diagnostics-consent").checked
+          })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || "Complaint was not confirmed saved.");
+        complaintStatus.textContent = "Complaint saved to your private Buddy account. Case: " + data.complaint.caseId;
+        form.reset();
+        await loadComplaints();
+      } catch (error) { complaintStatus.textContent = error.message || "Complaint was not confirmed saved."; }
+      finally { button.disabled = false; }
+    };
+    loadComplaints();
+  }
+
   if (current === "Governance") {
     await renderGovernance(app);
   }

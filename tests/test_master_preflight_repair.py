@@ -68,20 +68,18 @@ class MarkdownLinkRepairTests(unittest.TestCase):
 
     def test_private_key_marker_without_key_material_is_not_a_secret(self):
         source = self.root / "marker.py"
-        source.write_text('SECRET_MARKER = "-----BEGIN PRIVATE KEY-----"\n', encoding="utf-8")
+        begin = "-----BEGIN " + "PRIVATE KEY-----"
+        source.write_text(f'SECRET_MARKER = "{begin}"\n', encoding="utf-8")
         with patch.object(preflight, "ROOT", self.root):
             result = preflight.check_trust([source])
         self.assertEqual(result.status, "PASS")
 
     def test_complete_private_key_pem_material_remains_blocked(self):
         source = self.root / "private.md"
-        source.write_text(
-            "-----BEGIN PRIVATE KEY-----\n"
-            "MIIEvgIBADANBgkqhkiG9w0BAQEFAASC"
-            "B7gwggW0AgEAAoIBAQDUMMYMATERIAL0123456789ABCD\n"
-            "-----END PRIVATE KEY-----\n",
-            encoding="utf-8",
-        )
+        begin = "-----BEGIN " + "PRIVATE KEY-----"
+        end = "-----END " + "PRIVATE KEY-----"
+        body = "A" * 80  # base64-shaped test payload, not a real private key
+        source.write_text("\n".join((begin, body, end, "")), encoding="utf-8")
         with patch.object(preflight, "ROOT", self.root):
             result = preflight.check_trust([source])
         self.assertEqual(result.status, "BLOCKED")
@@ -98,6 +96,14 @@ class MarkdownLinkRepairTests(unittest.TestCase):
         self.assertEqual(result.status, "PASS")
         self.assertFalse(any("missing on trigger" in item for item in result.details))
 
+    def test_branch_health_workflow_declares_read_only_resolve_input(self):
+        workflow = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "branch-health-daily.yml"
+        source = workflow.read_text(encoding="utf-8")
+        self.assertIn('"on":', source)
+        self.assertIn("resolve:", source)
+        self.assertIn("default: false", source)
+        self.assertIn("contents: read", source)
+
     def test_only_dated_internal_reconciliation_snapshots_are_exempt(self):
         self.assertTrue(is_archival_repository_reconciliation_snapshot(
             "reports/reconciliation/repository-reconciliation-2026-12-15.json"
@@ -107,6 +113,9 @@ class MarkdownLinkRepairTests(unittest.TestCase):
         ))
         self.assertFalse(is_archival_repository_reconciliation_snapshot(
             "website/data/repository-reconciliation-2026-12-15.json"
+        ))
+        self.assertFalse(is_archival_repository_reconciliation_snapshot(
+            "reports/reconciliation/repository-reconciliation-2026-02-30.json"
         ))
 
 

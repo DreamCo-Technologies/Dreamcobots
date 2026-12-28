@@ -14,6 +14,12 @@ The control plane has five parts:
 | Status snapshot | `website/data/buddy-control-status.json` | Last run per registered workflow on `main`, written at every Pages build (push to `main` and twice a day by schedule). No secrets. |
 | Control panel | `website/buddy-control.html` (+ `buddy-control.js`) | Lists every job with status, last run, **Run with Buddy**, **View workflow**, **Open Actions**. Static: it holds no tokens and runs nothing itself. |
 
+## Run Everything Now and daily scan integration
+
+The curated job ID `onet_catalog` is retained for compatibility and is displayed as **Run Everything Now — full scan catalog, daily scans and certification**. Its modes are `quick`, `daily`, `standard`, and `maximum`; the control-panel default is `maximum`. The existing hourly/daily workflows remain the scheduled execution authority. The Run Everything `daily` mode is an on-demand bundle: it validates the machine-readable catalog, runs the existing hourly PR/failure reconciliation, all-branch health and PR-preservation scanners, and calls the existing daily portfolio/Bootcamp and continuous-learning workflows. The default `maximum` mode runs every declared Run Everything step and invokes those same reusable scan workflows. See [Daily Engineering Scan Catalog](engineering/DAILY_ENGINEERING_SCAN_CATALOG.md).
+
+Gmail notification reconciliation and Unblocked context retrieval are cataloged as external dependencies. They are not reported as scanned by GitHub Actions until separately authenticated connectors are available.
+
 ## How a run works
 
 1. On the Control Panel, press **Run with Buddy**. It opens a prefilled GitHub issue:

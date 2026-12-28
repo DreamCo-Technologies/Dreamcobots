@@ -17,6 +17,8 @@ def test_fleet_runtime_full_audit_installs_scipy_from_declared_learning_requirem
         if "pip install" in str(step.get("run", ""))
     )
     requirements = (ROOT / "requirements-buddy-learning.txt").read_text(encoding="utf-8")
+    assert "-r requirements-ci-tools.txt" in install
+    assert "jsonschema>=4.22,<5" in (ROOT / "requirements-ci-tools.txt").read_text(encoding="utf-8")
     assert "-r requirements-buddy-learning.txt" in install
     assert "soundfile>=0.12,<1" in install
     assert "Pillow>=10,<12" in install
@@ -35,6 +37,7 @@ def test_all_declared_cryptography_install_paths_exclude_vulnerable_versions():
         if "pip install" in str(step.get("run", ""))
     ]
     assert install_commands
+    assert all("-r requirements-ci-tools.txt" in command for command in install_commands)
     assert all("-r requirements-buddy-learning.txt" in command for command in install_commands)
     assert all("-r requirements-buddy-os.txt" in command for command in install_commands)
     dependency_files = [

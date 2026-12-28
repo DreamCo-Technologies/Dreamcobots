@@ -1,12 +1,29 @@
+# DreamCo / Buddy Global Intelligence Hub
+
+See [Buddy Global Intelligence Hub](docs/BUDDY_GLOBAL_INTELLIGENCE_HUB.md) for the current implementation scope, public-data provenance, API contract, family-circle privacy controls, and exact verification requirements.
+
 # DreamCo Empire OS - Bot Registry
 
-**Start here:** [Buddy Engineering Index for ChatGPT, Google, and developers](BUDDY_ENGINEERING_INDEX.md) · [Daily distillation and Bootcamp operating model](docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md) · [Owner guide: what exists and what needs setup](docs/REPOSITORY_OWNER_GUIDE.md) · [Public issue catalog](docs/ISSUE_CATALOG.md) · [Repository map](docs/REPOSITORY_OWNER_GUIDE.md)
+**Start here:** [Buddy Engineering Index for ChatGPT, Google, and developers](BUDDY_ENGINEERING_INDEX.md) · [Documentation index](docs/README.md) · [Daily distillation and Bootcamp operating model](docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md) · [Owner guide: what exists and what needs setup](docs/REPOSITORY_OWNER_GUIDE.md) · [Public issue catalog](docs/ISSUE_CATALOG.md) · [Repository map](docs/REPOSITORY_OWNER_GUIDE.md)
 
 [![Bots](https://img.shields.io/badge/bots-live%20registry-blue)](App_bots/)
 [![Divisions](https://img.shields.io/badge/divisions-dynamic-purple)](App_bots/)
 [![Autonomy](https://img.shields.io/badge/autonomy-governed-green)](docs/)
 
 DreamCo is a governed AI workbench with a changing specialist and division inventory. Current totals are derived from the canonical registries and audits; no badge, list, or historical count is a permanent ceiling. Buddy routes requests, prepares testable task packets, and pauses before external writes, publishing, outreach, account changes, or spending.
+
+## Seven-volume Knowledge Library
+
+- [Seven-volume documentation hub](docs/volumes/README.md) — architecture, Buddy/runtime, training, data science, governance, product/revenue, and historical evidence. Each volume contains source mapping, duplicate/conflict handling, and provenance. Original records remain in place.
+
+## Documentation Library — all files by category
+
+- [Unified Knowledge Library](docs/knowledge/README.md) — subject map, consolidated core handbook, and machine-readable catalog for Buddy and search tools.
+- [Knowledge Discovery Standard](docs/KNOWLEDGE_DISCOVERY_STANDARD.md) — rules for Google indexing and Buddy retrieval.
+
+- [Open the searchable Documentation Library](website/documentation-library.html) — every tracked Markdown file, grouped by repository category, with direct links to the original files.
+- [Complete Markdown Category Index](docs/MARKDOWN_CATEGORY_INDEX.md) — repository-side index of all document paths.
+- [Documentation index](docs/README.md) — canonical start-here guide, governance rules, and documentation tooling.
 
 ## Capability Workbench and verified boundaries
 

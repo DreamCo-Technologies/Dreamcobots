@@ -114,7 +114,7 @@ python3 -m unittest tests.test_command_center_data tests.test_documentation_cata
 node --check website/command-center/app.js
 ```
 
-The generated Bootcamp snapshot reads the canonical 120-target catalog, seven-college blueprint, division learning-map suggestions, and current training-gate code paths. It reports the model-status distribution, structural course coverage, publication/rights/originality counts, and vision/foundry authorization presence. It never starts training and does not expose private weights or dataset rows. The canonical catalog rejects unsupported trained-state claims; current trained-weight and published-course counts remain zero until verified evidence exists.
+The generated Bootcamp snapshot reads the canonical 120-target catalog, seven-college blueprint, division learning-map suggestions, and current training-gate code paths. It reports the model-status distribution, structural course coverage, publication/rights/originality counts, and vision/foundry authorization presence. It never starts training and does not expose private weights or dataset rows. The snapshot never promotes catalog labels or candidate manifests to trained-state evidence. Verified trained weights, published courses, rights, course-test execution and mastery are unavailable until a trusted public verification ledger is integrated. The candidate integrity check is not a CI or training receipt.
 
 The documentation status generator scans Git-tracked Markdown files only. The repository inventory remains the separate canonical full-file inventory. The Docs tab consumes the `documentation-status.json` schema (`plan`, `needs_work`, `needs_testing`, `tested`); do not hardcode historical repository counts into the dashboard.
 

@@ -53,6 +53,7 @@ class BuddyHustlerAgentDispatcher:
         collaboration_scope_verifier: Callable[[str, str], bool] | None = None,
         collaboration_consent_verifier: Callable[[dict[str, Any], str, str], bool] | None = None,
         collaboration_agreement_verifier: Callable[[str, str, list[str]], bool] | None = None,
+        rights_verifier: Callable[[Any, str], bool] | None = None,
     ):
         router_type, ledger_type = _watchtower_types()
         self.ledger = ledger or ledger_type()

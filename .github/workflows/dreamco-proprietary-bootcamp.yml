@@ -21,6 +21,7 @@ on:
       - "tests/test_bootcamp_release_contract.py"
       - "tests/test_documentation_catalog.py"
       - "tests/test_command_center_data.py"
+      - "tests/command-center-bootcamp.test.mjs"
       - "buddy/datasets/**"
       - "buddy/training/**"
       - "buddy/evaluation/**"
@@ -83,6 +84,8 @@ jobs:
         run: |
           python3 tools/generate_command_center_data.py
           python3 tools/generate_command_center_data.py --check
+          python3 tools/build_documentation_catalog.py
+          python3 tools/build_documentation_catalog.py --check
       - name: Validate Python and schema syntax
         run: |
           python3 -m compileall -q buddy/training/vision_training.py buddy/evaluation/vision_evaluator.py scripts/build_dreamco_curriculum.py scripts/validate_bootcamp_release_contract.py scripts/build_documentation_catalog.py scripts/source_rights_gate.py scripts/cleanroom_blueprint_extractor.py scripts/originality_similarity_checker.py scripts/build_curriculum_ownership_manifest.py scripts/build_image_training_corpus.py scripts/evaluate_image_distillation.py
@@ -92,14 +95,16 @@ jobs:
           python3 -m json.tool config/dreamco-proprietary-education-curriculum.json >/dev/null
           python3 -m json.tool config/dreamco-dataset-factory.json >/dev/null
       - name: Validate browser JavaScript syntax
-        run: node --check website/command-center/app.js
+        run: |
+          node --check website/command-center/app.js
+          node --test tests/command-center-bootcamp.test.mjs
       - name: Upload reviewable generated curriculum and catalog
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: dreamco-bootcamp-documentation-${{ github.sha }}
           path: |
             data/dreamco_training/bootcamp/generated/
-            command-center/data/documentation-catalog.json
+            command-center/data/documentation-status.json
             command-center/data/bootcamp-readiness.json
           if-no-files-found: error
           retention-days: 30

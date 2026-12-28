@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import stat
+from dataclasses import replace
 
 import pytest
 
@@ -87,6 +88,8 @@ def request(*, commercial=True, assets=None):
         duration_seconds=30,
         aspect_ratio="16:9",
         commercial_intent=commercial,
+        attribution_text="Attribution for the consenting voice owner.",
+        synthetic_disclosure_text="This media contains AI-generated voice content.",
     )
 
 
@@ -99,6 +102,18 @@ def pipeline(tmp_path, store, renderer=None, models=None, asset_rights=None):
         db_path=tmp_path / "jobs.db",
         artifact_root=tmp_path / "artifacts",
     )
+
+
+def test_identity_generation_requires_explicit_disclosure_and_attribution(tmp_path):
+    store = build_store(tmp_path)
+    grant(store)
+    service = pipeline(tmp_path, store)
+    incomplete = replace(request(), synthetic_disclosure_text="")
+    with pytest.raises(CreatorAuthorizationError, match="asset consent"):
+        service.submit(
+            tenant_id="tenant-1", authenticated_owner_id="creator-1",
+            idempotency_key="missing-disclosure", request=incomplete,
+        )
 
 
 def test_submit_execute_persists_artifacts_and_provenance_manifest(tmp_path):
@@ -143,6 +158,8 @@ def test_idempotency_reuses_same_job_but_rejects_different_request(tmp_path):
         production_type="commercial", title="Changed", brief="Changed brief",
         model_ids=("approved-video-model",), assets=(AssetBinding("voice-1", "voice"),),
         duration_seconds=30, commercial_intent=True,
+        attribution_text="Attribution for the consenting voice owner.",
+        synthetic_disclosure_text="This media contains AI-generated voice content.",
     )
     with pytest.raises(CreatorStateError, match="different request"):
         service.submit(
@@ -348,7 +365,7 @@ def test_stale_running_jobs_are_failed_and_incomplete_artifacts_removed(tmp_path
 
 def test_database_and_artifact_roots_are_private(tmp_path):
     store = build_store(tmp_path)
-    service = pipeline(tmp_path, store)
+    pipeline(tmp_path, store)
     assert stat.S_IMODE((tmp_path / "jobs.db").stat().st_mode) == 0o600
     assert stat.S_IMODE((tmp_path / "artifacts").stat().st_mode) == 0o700
 

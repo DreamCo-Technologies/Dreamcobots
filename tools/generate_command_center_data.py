@@ -427,97 +427,108 @@ def build_repository_browser() -> dict[str, Any]:
 
 
 def build_bootcamp_readiness() -> dict[str, Any]:
-    """Project curriculum and canonical division evidence without implying training."""
+    """Build public, source-bound curriculum evidence; never infer trained models."""
     sys.path.insert(0, str(ROOT))
-    from scripts.build_dreamco_curriculum import SOURCE as CURRICULUM_SOURCE, build as build_curriculum
+    from scripts.build_dreamco_curriculum import SOURCE, build as compile_curriculum
     from scripts.build_bootcamp_learning_maps import build as build_learning_maps
+    from scripts.build_curriculum_ownership_manifest import build as build_ownership
+    from scripts.validate_bootcamp_release_contract import validate_release
 
-    blueprint = read_json(CURRICULUM_SOURCE)
-    compiled = build_curriculum(blueprint)
-    catalog = read_json(ROOT / "config" / "generated" / "canonical-120-division-catalog.json")
+    catalog_path = ROOT / "config/generated/canonical-120-division-catalog.json"
+    blueprint = read_json(SOURCE)
+    curriculum = compile_curriculum(blueprint)
+    catalog = read_json(catalog_path)
+    ownership = build_ownership(curriculum)
+    maps = build_learning_maps()
+    errors = validate_release(blueprint, curriculum, catalog, ownership)
     rows = catalog.get("divisions", [])
-    model_statuses = Counter(str(row.get("model_status", "unknown")) for row in rows)
-    learning_maps = build_learning_maps()
-
-    # The canonical catalog builder rejects TRAINED inventory claims until actual
-    # training evidence exists. Keep this count evidence-driven and fail closed.
-    trained = sum(
-        count for status, count in model_statuses.items()
-        if status in {"TRAINED", "TRAINED_VERIFIED", "PRODUCTION_READY"}
+    counts = Counter(row.get("division_type") for row in rows)
+    # Catalog labels are descriptive only. Neither a label nor an artifact path
+    # proves that a signed checkpoint, holdout evaluation, or release exists.
+    known_status = {"SPECIFIED_NOT_TRAINED", "TRAINED", "TRAINED_VERIFIED", "PRODUCTION_READY"}
+    labels = Counter(
+        row.get("model_status") if row.get("model_status") in known_status else "UNKNOWN"
+        for row in rows
     )
-    vision_training = ROOT / "buddy" / "training" / "vision_training.py"
-    vision_evaluator = ROOT / "buddy" / "evaluation" / "vision_evaluator.py"
-    image_ingestion = ROOT / "buddy" / "datasets" / "image_distillation.py"
-    training_gate = ROOT / "buddy" / "training" / "training_gate.py"
-    vision_source = vision_training.read_text(encoding="utf-8") if vision_training.is_file() else ""
-    foundry_source_path = ROOT / "stages" / "05_model_foundry" / "train_weights.py"
-    foundry_source = foundry_source_path.read_text(encoding="utf-8") if foundry_source_path.is_file() else ""
-    vision_gate_present = training_gate.is_file() and "TrainingReadinessGate" in vision_source
-    foundry_authorization_present = (
-        "verify_signed_manifest" in foundry_source and "require_model_authorization" in foundry_source
-    )
-
-    return {
-        "schema": "dreamco.command_center.bootcamp_readiness.v1",
-        "summary": {
+    source_paths = [
+        SOURCE,
+        catalog_path,
+        ROOT / "scripts/build_dreamco_curriculum.py",
+        ROOT / "scripts/build_bootcamp_learning_maps.py",
+        ROOT / "scripts/build_curriculum_ownership_manifest.py",
+        ROOT / "scripts/validate_bootcamp_release_contract.py",
+        ROOT / "scripts/validate_120_division_education_contract.py",
+        ROOT / "scripts/validate_curriculum_completeness.py",
+        ROOT / "scripts/validate_original_content.py",
+        ROOT / "scripts/run_bootcamp_mastery_evaluations.py",
+        ROOT / "buddy/datasets/image_distillation.py",
+        ROOT / "buddy/training/vision_training.py",
+        ROOT / "buddy/evaluation/vision_evaluator.py",
+        ROOT / "buddy/training/training_gate.py",
+        ROOT / "stages/05_model_foundry/train_weights.py",
+        ROOT / "buddy/models/division_release_gate.py",
+        ROOT / "tools/generate_command_center_data.py",
+    ]
+    present = [path for path in source_paths if path.is_file()]
+    modules = {
+        path.relative_to(ROOT).as_posix(): path.is_file()
+        for path in source_paths if path.parts[-2] in {"datasets", "training", "evaluation", "05_model_foundry", "models"}
+    }
+    # The compiled ownership manifest is candidate-only; no trusted publication,
+    # mastery or model-release ledger is ingested by this public generator.
+    return artifact(
+        "dreamco.command_center.bootcamp_readiness.v1",
+        present,
+        status="catalogued",
+        source_files=[
+            {"path": path.relative_to(ROOT).as_posix(), "sha256": digest_bytes(path.read_bytes())}
+            for path in sorted(present)
+        ],
+        missing_source_files=[path.relative_to(ROOT).as_posix() for path in source_paths if not path.is_file()],
+        summary={
             "independent_training_targets": len(rows),
-            "masterbot_targets": sum(1 for row in rows if row.get("division_type") == "masterbot"),
-            "domain_model_targets": sum(1 for row in rows if row.get("division_type") == "domain"),
+            "masterbot_targets": counts["masterbot"],
+            "domain_model_targets": counts["domain"],
             "colleges": len(blueprint.get("colleges", [])),
             "levels": len(blueprint.get("levels", [])),
-            "course_blueprints": compiled["summary"]["course_count"],
-            "original_lesson_drafts": compiled["summary"]["lesson_count"],
-            "trained_full_weight_models": trained,
-            "published_courses": 0,
-            "division_learning_map_suggestions": learning_maps["summary"]["mapped_suggestions"],
-            "division_learning_map_unmapped": learning_maps["summary"]["unmapped"],
-            "owner_approved_division_maps": learning_maps["summary"]["owner_approved_mappings"],
-            "rights_approved_course_assets": 0,
-            "originality_reviewed_course_assets": 0,
-            "vision_ingestion_module_present": image_ingestion.is_file(),
-            "vision_training_module_present": vision_training.is_file(),
-            "vision_evaluator_module_present": vision_evaluator.is_file(),
-            "vision_training_gate_present": vision_gate_present,
-            "foundry_signed_training_authorization_present": foundry_authorization_present,
-            "model_status_counts": dict(sorted(model_statuses.items())),
+            "course_blueprints": curriculum["summary"]["course_count"],
+            "original_lesson_drafts": curriculum["summary"]["lesson_count"],
+            "candidate_ownership_assets": ownership["summary"]["asset_count"],
+            "candidate_ownership_verified": ownership["summary"]["verified_ownership_count"],
+            "division_learning_map_suggestions": maps["summary"]["mapped_suggestions"],
+            "division_learning_map_unmapped": maps["summary"]["unmapped"],
+            "owner_approved_division_map_candidates": maps["summary"]["owner_approved_mappings"],
+            "catalog_model_status_counts": dict(sorted(labels.items())),
         },
-        "percentages": {
-            "division_catalog_coverage": round(len(rows) / 120 * 100, 2) if rows else 0.0,
-            "college_blueprint_coverage": round(len(blueprint.get("colleges", [])) / 7 * 100, 2),
-            "G0_G6_blueprint_coverage": round(len(blueprint.get("levels", [])) / 7 * 100, 2),
-            "course_blueprint_coverage": round(compiled["summary"]["course_count"] / 49 * 100, 2),
-            "published_course_approval": 0.0,
-            "division_map_owner_approval": 0.0,
-            "curriculum_rights_approval": 0.0,
-            "originality_review_completion": 0.0,
-            "course_test_execution": 0.0,
-            "full_weight_model_training": round(trained / 120 * 100, 2),
-            "vision_model_training": 0.0,
-            "production_verified_training_targets": 0.0,
+        validation={
+            "candidate_release_contract": "PASS_CANDIDATES_ONLY" if not errors and len(present) == len(source_paths) else "BLOCKED",
+            "candidate_release_error_count": len(errors),
+            "scope": "in-process curriculum, ownership candidate and catalog integrity checks; not a CI receipt",
         },
-        "truth": {
-            "curriculum_generated_but_not_published": True,
-            "generated_lessons_are_not_mastery": True,
-            "model_status_is_read_from_canonical_120_catalog": True,
+        verified_evidence={
+            "published_courses": None,
+            "rights_approved_assets": None,
+            "originality_reviewed_assets": None,
+            "course_test_execution": None,
+            "mastery_awards": None,
+            "trained_full_weight_models": None,
+            "vision_model_training": None,
+            "production_verified_targets": None,
+            "availability": "NO_TRUSTED_PUBLIC_VERIFICATION_LEDGER_INGESTED",
+        },
+        module_presence=modules,
+        truth={
+            "catalog_status_is_not_training_evidence": True,
             "training_jobs_started_by_generator": False,
             "private_weights_or_dataset_rows_exposed": False,
             "production_ready": False,
         },
-        "blockers": [
-            "Rights review, originality review, signed provenance, and publication approval are separate gates.",
-            "The five-prerequisite training readiness gate and signed dataset authorization remain required before model training.",
-            "A model specification or lesson draft is not evidence of trained weights, mastery, or production deployment.",
+        blockers=[
+            "Rights, originality, course tests, publication, mastery, training and release require independently verified receipts.",
+            "Public verification ledger data is not ingested; unavailable counts are unknown, not zero.",
+            "Source module presence and candidate contract validation are not executed training or production verification.",
         ],
-        "evidence_refs": [
-            "config/dreamco-proprietary-education-curriculum.json",
-            "config/generated/canonical-120-division-catalog.json",
-            "scripts/build_dreamco_curriculum.py",
-            "scripts/build_bootcamp_learning_maps.py",
-            "buddy/datasets/image_distillation.py",
-            "buddy/training/training_gate.py",
-            "stages/05_model_foundry/train_weights.py",
-        ],
-    }
+    )
 
 
 def build_bundle() -> dict[str, dict[str, Any]]:
@@ -602,7 +613,17 @@ def write_or_check(payloads: dict[str, dict[str, Any]], check: bool) -> list[str
             directory.mkdir(parents=True, exist_ok=True)
         for name in GENERATED_NAMES:
             path = directory / name
-            expected = canonical_json(payloads[name])
+            expected = (
+                canonical_json(payloads[name])
+                if directory == COMMAND_DATA or name == "data-observability.json"
+                else json.dumps(
+                    payloads[name],
+                    separators=(",", ":"),
+                    sort_keys=True,
+                    ensure_ascii=False,
+                )
+                + "\n"
+            )
             if check:
                 if not path.exists() or path.read_text(encoding="utf-8") != expected:
                     stale.append(path.relative_to(ROOT).as_posix())

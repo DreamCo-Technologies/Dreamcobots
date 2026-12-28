@@ -2,6 +2,11 @@ name: Buddy CI Safe Generated-Artifact Repair
 
 on:
   workflow_dispatch:
+    inputs:
+      complaint_issue_number:
+        description: "Optional open issue number approved for the generated-index safe-repair lane"
+        required: false
+        type: string
   push:
     branches: [main]
     paths:
@@ -30,6 +35,7 @@ on:
 permissions:
   actions: read
   contents: write
+  issues: read
 
 concurrency:
   group: buddy-ci-safe-repair-${{ github.event.workflow_run.id || github.run_id }}
@@ -37,9 +43,11 @@ concurrency:
 
 jobs:
   regenerate-and-verify:
-    if: github.repository == 'DreamCo-Technologies/Dreamcobots' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.head_branch == 'main'))
+    if: github.repository == 'DreamCo-Technologies/Dreamcobots' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.head_branch == 'main')) && (github.event_name != 'workflow_dispatch' || inputs.complaint_issue_number == '' || vars.BUDDY_COMPLAINT_REPAIR_ENABLED == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    environment:
+      name: ${{ github.event_name == 'workflow_dispatch' && inputs.complaint_issue_number != '' && 'buddy-complaint-repair-approval' || 'buddy-ci-safe-repair' }}
     steps:
       - name: Check out trusted default branch for generated-evidence repairs
         uses: actions/checkout@v4
@@ -60,6 +68,42 @@ jobs:
         run: npm ci
       - name: Install pinned workflow parser dependency
         run: python -m pip install --disable-pip-version-check "PyYAML==6.0.3"
+      - name: Validate approved complaint issue for generated-index repair
+        if: github.event_name == 'workflow_dispatch' && inputs.complaint_issue_number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ inputs.complaint_issue_number }}
+        run: |
+          set -euo pipefail
+          [[ "$ISSUE_NUMBER" =~ ^[1-9][0-9]{0,8}$ ]] || { echo "Invalid issue number"; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" > /tmp/complaint-issue.json
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          issue = json.loads(Path("/tmp/complaint-issue.json").read_text(encoding="utf-8"))
+          if issue.get("pull_request") or issue.get("state") != "open":
+              raise SystemExit("Selected item must be an open issue, not a pull request.")
+          if issue.get("number") != int(os.environ["ISSUE_NUMBER"]):
+              raise SystemExit("Fetched issue number does not match the requested issue.")
+          labels = {item.get("name") for item in issue.get("labels", []) if isinstance(item, dict)}
+          required = {"buddy-safe-repair-approved", "buddy-repair:generated-index"}
+          if not required.issubset(labels):
+              raise SystemExit("Issue requires both buddy-safe-repair-approved and buddy-repair:generated-index labels.")
+          Path("artifacts/buddy-safe-repair").mkdir(parents=True, exist_ok=True)
+          observation = {
+              "repository": os.environ["GITHUB_REPOSITORY"],
+              "workflow": "Buddy CI Safe Generated-Artifact Repair",
+              "job": "approved complaint generated-index repair",
+              "failed_step": "verify repaired indexes",
+              "error_signature": "owner-approved complaint generated-index repair",
+              "issue_number": issue["number"],
+              "source_issue_url": issue["html_url"],
+              "run_id": os.environ["GITHUB_RUN_ID"]
+          }
+          Path("artifacts/buddy-safe-repair/observation.json").write_text(
+              json.dumps(observation, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
       - name: Normalize failed job into a safe repair observation
         if: github.event_name == 'workflow_run'
         uses: actions/github-script@v7
@@ -87,7 +131,7 @@ jobs:
             fs.writeFileSync("artifacts/buddy-safe-repair/observation.json", JSON.stringify(observation, null, 2) + "\n");
             core.setOutput("has_failed_job", failed ? "true" : "false");
       - name: Build keyless Stage 06 repair plan from trusted failure observation
-        if: github.event_name == 'workflow_run'
+        if: github.event_name == 'workflow_run' || (github.event_name == 'workflow_dispatch' && inputs.complaint_issue_number != '')
         run: >-
           python stages/06_repo_repair/__main__.py
           --observation artifacts/buddy-safe-repair/observation.json
@@ -95,7 +139,7 @@ jobs:
           --trajectory-dir artifacts/buddy-safe-repair/trajectories
       - name: Run exact allowlisted repair for a failed default-branch workflow
         id: safe_repair
-        if: github.event_name == 'workflow_run'
+        if: github.event_name == 'workflow_run' || (github.event_name == 'workflow_dispatch' && inputs.complaint_issue_number != '')
         continue-on-error: true
         run: python -m tools.buddy_safe_repair --observation artifacts/buddy-safe-repair/observation.json --out artifacts/buddy-safe-repair/result.json
       - name: Continue only for an explicit no-allowlist block
@@ -190,9 +234,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPAIR_BRANCH: ${{ format('buddy-ci-repair-{0}', github.event.workflow_run.id || github.run_id) }}
+          COMPLAINT_REPAIR_BRANCH: ${{ inputs.complaint_issue_number != '' && format('buddy-complaint-repair-{0}-{1}', inputs.complaint_issue_number, github.run_id) || '' }}
         shell: bash
         run: |
           set -euo pipefail
+          if [ -n "$COMPLAINT_REPAIR_BRANCH" ]; then REPAIR_BRANCH="$COMPLAINT_REPAIR_BRANCH"; fi
           git switch -c "$REPAIR_BRANCH"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
