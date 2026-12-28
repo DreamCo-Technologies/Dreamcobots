@@ -27,7 +27,7 @@ Product requirements, interfaces, accessibility, websites, user journeys, and cl
 - [`docs/DREAMCO_PRODUCTION_CONSOLIDATION_BUDDY_PIVEX_GENOMICS_2026-12-09.md`](../../DREAMCO_PRODUCTION_CONSOLIDATION_BUDDY_PIVEX_GENOMICS_2026-12-09.md) — `reference-document`; lifecycle intent: `build`; 20302 bytes
 - [`docs/DREAMCO_REBUILD_V2.md`](../../DREAMCO_REBUILD_V2.md) — `reference-document`; lifecycle intent: `build`; 10754 bytes
 - [`docs/DREAMCO_UNIFIED_8_PR_PRODUCTION_EXECUTION_PLAN.md`](../../DREAMCO_UNIFIED_8_PR_PRODUCTION_EXECUTION_PLAN.md) — `plan-or-roadmap`; lifecycle intent: `build`; 23721 bytes
-- [`docs/DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md`](../../DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md) — `plan-or-roadmap`; lifecycle intent: `build`; 30747 bytes
+- [`docs/DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md`](../../DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md) — `plan-or-roadmap`; lifecycle intent: `build`; 31049 bytes
 - [`docs/FLEET_ONE_WEEK_BUILD_PLAN.md`](../../FLEET_ONE_WEEK_BUILD_PLAN.md) — `plan-or-roadmap`; lifecycle intent: `build`; 4601 bytes
 - [`docs/GAIN_PRODUCTION_PIPELINE_PLAN.md`](../../GAIN_PRODUCTION_PIPELINE_PLAN.md) — `plan-or-roadmap`; lifecycle intent: `build`; 2483 bytes
 - [`docs/GREENKEEPER_AUTOBUILDER.md`](../../GREENKEEPER_AUTOBUILDER.md) — `reference-document`; lifecycle intent: `build`; 2250 bytes
@@ -37,7 +37,7 @@ Product requirements, interfaces, accessibility, websites, user journeys, and cl
 - [`docs/PRODUCTION_READINESS_AREA_EVIDENCE.md`](../../PRODUCTION_READINESS_AREA_EVIDENCE.md) — `report-or-audit`; lifecycle intent: `build`; 1103 bytes
 - [`docs/PRODUCTION_READINESS_EXECUTION_PLAN.md`](../../PRODUCTION_READINESS_EXECUTION_PLAN.md) — `plan-or-roadmap`; lifecycle intent: `build`; 38343 bytes
 - [`docs/PRODUCTION_READINESS_MASTER_PLAN.md`](../../PRODUCTION_READINESS_MASTER_PLAN.md) — `plan-or-roadmap`; lifecycle intent: `build`; 4157 bytes
-- [`docs/PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md`](../../PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md) — `specification`; lifecycle intent: `design`; 11471 bytes
+- [`docs/PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md`](../../PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md) — `specification`; lifecycle intent: `design`; 12018 bytes
 - [`docs/PRODUCT_ENGINEERING_STANDARD.md`](../../PRODUCT_ENGINEERING_STANDARD.md) — `reference-document`; lifecycle intent: `build`; 2241 bytes
 - [`docs/PR_REBUILD_PROCESS.md`](../../PR_REBUILD_PROCESS.md) — `reference-document`; lifecycle intent: `build`; 621 bytes
 - [`docs/PUBLIC_GITHUB_PAGES_MASTER_DASHBOARD.md`](../../PUBLIC_GITHUB_PAGES_MASTER_DASHBOARD.md) — `reference-document`; lifecycle intent: `build`; 4485 bytes

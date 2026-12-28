@@ -7,7 +7,7 @@ Strategic plans, roadmaps, proposals, milestones, initiatives, and delivery sequ
 
 ## Documents
 
-- [`BUDDY_NEXT_CHAT_HANDOFF.md`](../../../BUDDY_NEXT_CHAT_HANDOFF.md) — `reference-document`; lifecycle intent: `design`; 30798 bytes
+- [`BUDDY_NEXT_CHAT_HANDOFF.md`](../../../BUDDY_NEXT_CHAT_HANDOFF.md) — `reference-document`; lifecycle intent: `design`; 31225 bytes
 - [`docs/ACTIONS_CONTROL_PLANE.md`](../../ACTIONS_CONTROL_PLANE.md) — `plan-or-roadmap`; lifecycle intent: `design`; 2039 bytes
 - [`docs/BUDDY_ACTIONS_MASTER_ROADMAP.md`](../../BUDDY_ACTIONS_MASTER_ROADMAP.md) — `plan-or-roadmap`; lifecycle intent: `design`; 5521 bytes
 - [`docs/BUDDY_CONTROL_PLANE.md`](../../BUDDY_CONTROL_PLANE.md) — `plan-or-roadmap`; lifecycle intent: `design`; 12311 bytes

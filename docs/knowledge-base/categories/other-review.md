@@ -2,7 +2,7 @@
 
 Documents whose path and title do not provide enough signal for a confident primary-domain assignment.
 
-**Documents:** 38  
+**Documents:** 39  
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
 ## Documents
@@ -42,6 +42,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/architecture/BUDDY_INTERFACE_ECOSYSTEM.md`](../../architecture/BUDDY_INTERFACE_ECOSYSTEM.md) — `reference-document`; lifecycle intent: `reference`; 9040 bytes
 - [`docs/architecture/BUDDY_INTERFACE_ECOSYSTEM_INTEGRATION_AUDIT.md`](../../architecture/BUDDY_INTERFACE_ECOSYSTEM_INTEGRATION_AUDIT.md) — `reference-document`; lifecycle intent: `reference`; 10162 bytes
 - [`docs/architecture/BUDDY_UNIFIED_AUTONOMY_RUNTIME.md`](../../architecture/BUDDY_UNIFIED_AUTONOMY_RUNTIME.md) — `reference-document`; lifecycle intent: `reference`; 7721 bytes
+- [`docs/architecture/CANONICAL_120_MODEL_FLEET_FAMILY_ARCHITECTURES.md`](../../architecture/CANONICAL_120_MODEL_FLEET_FAMILY_ARCHITECTURES.md) — `reference-document`; lifecycle intent: `reference`; 3533 bytes
 - [`docs/architecture/UNIVERSAL_VISUAL_TASK_ASSISTANT.md`](../../architecture/UNIVERSAL_VISUAL_TASK_ASSISTANT.md) — `reference-document`; lifecycle intent: `reference`; 9026 bytes
 - [`docs/engineering/12_WORKSTREAM_FILE_OWNERSHIP.md`](../../engineering/12_WORKSTREAM_FILE_OWNERSHIP.md) — `reference-document`; lifecycle intent: `reference`; 6727 bytes
 - [`docs/engineering/DAILY_ENGINEERING_SCAN_CATALOG.md`](../../engineering/DAILY_ENGINEERING_SCAN_CATALOG.md) — `reference-document`; lifecycle intent: `reference`; 5443 bytes

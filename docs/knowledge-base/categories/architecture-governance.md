@@ -9,7 +9,7 @@ System architecture, technical decisions, policies, engineering standards, and r
 
 - [`AGENTS.md`](../../../AGENTS.md) — `agent-instructions`; lifecycle intent: `design`; 6934 bytes
 - [`ARCHITECTURE.md`](../../../ARCHITECTURE.md) — `architecture`; lifecycle intent: `design`; 6969 bytes
-- [`BUDDY_ENGINEERING_INDEX.md`](../../../BUDDY_ENGINEERING_INDEX.md) — `reference-document`; lifecycle intent: `design`; 15747 bytes
+- [`BUDDY_ENGINEERING_INDEX.md`](../../../BUDDY_ENGINEERING_INDEX.md) — `reference-document`; lifecycle intent: `design`; 16080 bytes
 - [`CONTRIBUTING.md`](../../../CONTRIBUTING.md) — `guide`; lifecycle intent: `design`; 3040 bytes
 - [`README.md`](../../../README.md) — `readme`; lifecycle intent: `design`; 13390 bytes
 - [`START_HERE.md`](../../../START_HERE.md) — `guide`; lifecycle intent: `design`; 1296 bytes

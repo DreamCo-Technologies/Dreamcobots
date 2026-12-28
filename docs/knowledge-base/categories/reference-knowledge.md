@@ -73,7 +73,7 @@ Reference material, source notes, historical context, and general knowledge docu
 - [`docs/CI_CD_HANDBOOK_DREAMCO.md`](../../CI_CD_HANDBOOK_DREAMCO.md) — `guide`; lifecycle intent: `reference`; 12456 bytes
 - [`docs/CODERABBIT_PARITY_MATRIX.md`](../../CODERABBIT_PARITY_MATRIX.md) — `reference-document`; lifecycle intent: `reference`; 4398 bytes
 - [`docs/CONTINUOUS_INNOVATION_AND_LIBRARY_SPECIALISTS.md`](../../CONTINUOUS_INNOVATION_AND_LIBRARY_SPECIALISTS.md) — `specification`; lifecycle intent: `design`; 3683 bytes
-- [`docs/CONVERSATION_APPROVAL_REGISTER.md`](../../CONVERSATION_APPROVAL_REGISTER.md) — `reference-document`; lifecycle intent: `reference`; 10789 bytes
+- [`docs/CONVERSATION_APPROVAL_REGISTER.md`](../../CONVERSATION_APPROVAL_REGISTER.md) — `reference-document`; lifecycle intent: `reference`; 11269 bytes
 - [`docs/CROSS_REPOSITORY_COMPLETION_AND_COMPETITION.md`](../../CROSS_REPOSITORY_COMPLETION_AND_COMPETITION.md) — `reference-document`; lifecycle intent: `reference`; 15177 bytes
 - [`docs/DEFINITION_OF_DONE.md`](../../DEFINITION_OF_DONE.md) — `reference-document`; lifecycle intent: `reference`; 907 bytes
 - [`docs/DEFINITION_OF_READY.md`](../../DEFINITION_OF_READY.md) — `reference-document`; lifecycle intent: `reference`; 640 bytes

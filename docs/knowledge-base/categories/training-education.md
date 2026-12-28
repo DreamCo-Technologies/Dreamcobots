@@ -9,7 +9,7 @@ Bootcamp materials, courses, study packs, curricula, learning paths, and knowled
 
 - [`buddy/bootcamp/AUTONOMOUS_MONEY_COURSE.md`](../../../buddy/bootcamp/AUTONOMOUS_MONEY_COURSE.md) — `curriculum`; lifecycle intent: `learn`; 2535 bytes
 - [`buddy/bootcamp/LIVE_LEARNING_BRIDGE.md`](../../../buddy/bootcamp/LIVE_LEARNING_BRIDGE.md) — `reference-document`; lifecycle intent: `learn`; 5586 bytes
-- [`buddy/bootcamp/README.md`](../../../buddy/bootcamp/README.md) — `readme`; lifecycle intent: `learn`; 24062 bytes
+- [`buddy/bootcamp/README.md`](../../../buddy/bootcamp/README.md) — `readme`; lifecycle intent: `learn`; 24188 bytes
 - [`buddy/bootcamp/prompts/buddy-university-teacher-authoring.md`](../../../buddy/bootcamp/prompts/buddy-university-teacher-authoring.md) — `reference-document`; lifecycle intent: `learn`; 8431 bytes
 - [`buddy/bootcamp/prompts/freecodecamp-video-study-guide-authoring.md`](../../../buddy/bootcamp/prompts/freecodecamp-video-study-guide-authoring.md) — `curriculum`; lifecycle intent: `learn`; 3576 bytes
 - [`buddy/bootcamp/prompts/open-source-study-guide-authoring.md`](../../../buddy/bootcamp/prompts/open-source-study-guide-authoring.md) — `curriculum`; lifecycle intent: `learn`; 5470 bytes
