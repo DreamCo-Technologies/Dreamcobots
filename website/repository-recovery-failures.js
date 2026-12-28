@@ -63,6 +63,7 @@
   status.setAttribute("role", "status");
   const summary = document.createElement("p");
   const coordination = document.createElement("p");
+  const controller = document.createElement("p");
   const coverageDetails = document.createElement("details");
   coverageDetails.append(text("summary", "Repository evidence coverage"));
   const filters = document.createElement("div");
@@ -85,7 +86,7 @@
   const more = button("Show more recorded runs");
   const historical = document.createElement("details");
   historical.append(text("summary", "Historical registered root-cause evidence (not automatically current)"));
-  mount.replaceChildren(title, description, controls, status, summary, coordination, coverageDetails, filters, rows, pagination, more, historical);
+  mount.replaceChildren(title, description, controls, status, summary, coordination, controller, coverageDetails, filters, rows, pagination, more, historical);
 
   let inventory = null;
   let visible = pageSize;
@@ -204,6 +205,15 @@
     const timestamp = typeof snapshot.generated_at === "string" ? Date.parse(snapshot.generated_at) : NaN;
     const stale = !Number.isFinite(timestamp) || Date.now() - timestamp > 2 * 60 * 60 * 1000 || timestamp > Date.now() + 5 * 60 * 1000;
     displayCoordination(snapshot, stale);
+    const queue = snapshot.recovery_controller;
+    const queueValid = !stale && queue && queue.schema === "dreamco.recovery_controller.v1" &&
+      queue.mode === "local_queue_validation" && queue.execution_authorized === false &&
+      queue.merge_authorized === false && number(queue.queued_tasks) !== null &&
+      number(queue.deferred_tasks) !== null && Date.parse(queue.observed_at) === timestamp;
+    controller.textContent = queueValid
+      ? "Recovery controller: " + valueOrUnknown(queue.queued_tasks) + " queued observations; " +
+        valueOrUnknown(queue.deferred_tasks) + " deferred by quota. Local evidence validation only; no execution or merge authorized."
+      : "Recovery controller: current queue evidence unavailable.";
     status.textContent = (stale ? "Stale or unknown snapshot time" : "Snapshot " + new Date(timestamp).toLocaleString()) +
       " · " + (next.coverage_complete === true ? "listed scope covered" : "partial or unknown coverage") +
       " · latest listed attempts only; prior rerun history is not exhaustive.";

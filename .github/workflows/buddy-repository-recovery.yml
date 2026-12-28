@@ -5,6 +5,8 @@ on:
     paths:
       - "scripts/dreamco_recovery_metrics.py"
       - "scripts/coding_agent_coordination.py"
+      - "scripts/recovery_controller.py"
+      - "tests/test_recovery_controller.py"
       - "config/coding-agent-coordination.json"
       - "tests/test_coding_agent_coordination.py"
       - "tests/test_claude_subscription_workflow.py"
@@ -49,13 +51,13 @@ jobs:
         run: python -m pip install --disable-pip-version-check "PyYAML==6.0.3"
       - name: Validate local coding-agent coordination receipts
         run: |
-          python -m unittest tests.test_coding_agent_coordination tests.test_claude_subscription_workflow
+          python -m unittest tests.test_coding_agent_coordination tests.test_claude_subscription_workflow tests.test_recovery_controller
           python scripts/coding_agent_coordination.py
       - name: Verify Actions recovery panel with synthetic offline DOM
         run: node --test tests/repository-recovery-failures.test.mjs
 
   inventory:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'DreamCo-Technologies/Dreamcobots'
     needs: offline-contracts
     permissions:
       contents: write
@@ -67,6 +69,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -74,6 +78,17 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.BUDDY_RECOVERY_TOKEN || secrets.GITHUB_TOKEN }}
         run: python scripts/dreamco_recovery_metrics.py
+      - name: Advance local recovery queue from collected exact-head inventory
+        run: |
+          python -m scripts.recovery_controller --inventory website/data/recovery/repository-recovery-status.json --ledger config/coding-agent-coordination.json --state "$RUNNER_TEMP/recovery-queue.json" > "$RUNNER_TEMP/recovery-queue-summary.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          report = Path("website/data/recovery/repository-recovery-status.json")
+          data = json.loads(report.read_text())
+          data["recovery_controller"] = json.loads((Path(os.environ["RUNNER_TEMP"]) / "recovery-queue-summary.json").read_text())
+          report.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
+          PY
       - name: Upload inspectable recovery report
         uses: actions/upload-artifact@v4
         with:

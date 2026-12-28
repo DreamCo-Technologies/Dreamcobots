@@ -210,3 +210,17 @@ test('coding-agent aggregate missing, invalid or falsely verified remains unknow
     assert.doesNotMatch(texts(mount), /0 active recorded claims/);
   }
 });
+
+test('controller displays aggregate only when snapshot-bound and never authorizes execution', async () => {
+  const data = snapshot([]);
+  data.recovery_controller = {
+    schema: 'dreamco.recovery_controller.v1', mode: 'local_queue_validation',
+    observed_at: data.generated_at, queued_tasks: 4, deferred_tasks: 9,
+    execution_authorized: false, merge_authorized: false, tasks: [{private: 'hidden-task'}],
+  };
+  const {mount} = await render(data);
+  assert.match(texts(mount), /4 queued observations; 9 deferred by quota/);
+  assert.doesNotMatch(texts(mount), /hidden-task/);
+  data.recovery_controller.merge_authorized = true;
+  assert.match(texts((await render(data)).mount), /queue evidence unavailable/);
+});

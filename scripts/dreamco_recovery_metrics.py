@@ -364,6 +364,7 @@ def collect(
                         "draft": pr["draft"],
                         "head_branch": pr["head"]["ref"],
                         "base_branch": pr["base"]["ref"],
+                        "base_sha": pr["base"].get("sha"),
                         "head_sha": sha,
                         "updated_at": pr["updated_at"],
                         "readiness": readiness,
@@ -387,6 +388,14 @@ def collect(
                 {
                     "name": name,
                     "default_branch": metadata["default_branch"],
+                    "default_branch_sha": next(
+                        (
+                            b.get("commit", {}).get("sha")
+                            for b in branches
+                            if b.get("name") == metadata["default_branch"]
+                        ),
+                        None,
+                    ),
                     "open_pr_count": len(pulls),
                     "branch_count": len(branches),
                     "workflow_run_count": workflow_run_count,
