@@ -168,7 +168,9 @@ def test_unassociated_workflow_runs_skip_checkout_and_python_setup():
     setup_start = workflow.index("      - name: Set up Python", checkout_start)
     checkout_step = workflow[checkout_start:setup_start]
     assert "pull_requests[0].number != null" in checkout_step
-    assert "cancel-in-progress: false" in workflow
+    assert "cancel-in-progress: true" in workflow
+    assert "branches-ignore: [main]" in workflow
+    assert "github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number" in workflow
     assert "github.event.workflow_run.conclusion || github.event_name" in workflow
 
 
@@ -180,10 +182,11 @@ def test_workflow_run_successes_do_not_leave_the_workflow_with_zero_jobs():
     job_header = workflow[triage_start:steps_start]
     assert "if: github.repository == 'DreamCo-Technologies/Dreamcobots'" in job_header
     assert "workflow_run.conclusion" not in job_header
-    assert "Skip successful or self-triggered workflow completion" in workflow
+    assert "Skip successful, self-triggered, or unassociated workflow completion" in workflow
+    assert "!github.event.workflow_run.pull_requests[0].number" in workflow
     assert "github.event.workflow_run.conclusion != 'failure'" in workflow
     assert "Buddy Read-Only Pull Request Triage" in workflow
-    assert "DreamCo PR Review and MR Issue Gate" in workflow
+    assert "DreamCo PR Review and MR Issue Gate" not in workflow
 
 def test_event_associated_pr_mode_uses_one_exact_lookup_instead_of_full_inventory():
     expected = {"number": 73, "state": "open"}
