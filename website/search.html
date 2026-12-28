@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
   <title>DreamSearch | DreamCo</title>
   <meta name="description" content="Search DreamCo documentation, bot specialists, capabilities, divisions, models, providers, systems, libraries, and public tools from one evidence-labeled index." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -31,7 +32,7 @@
         <input id="dream-search-input" type="search" maxlength="240" autocomplete="off" spellcheck="true" placeholder="What do you want Buddy to help you find or build?" />
         <kbd>/</kbd>
       </label>
-      <button id="dream-search-submit" class="search-submit" type="submit">Search</button>
+      <button id="dream-search-submit" class="search-submit" type="submit" disabled>Search</button>
     </form>
 
     <div class="search-mode-row">
@@ -131,8 +132,8 @@
             <option value="brave">Brave Search</option>
           </select>
         </label>
-        <label class="web-approval"><input id="web-local-approval" type="checkbox" /> Open this one visible search.</label>
-        <button id="web-local-open" class="btn btn-outline" type="button">Open with local bridge</button>
+        <label class="web-approval"><input id="web-local-approval" type="checkbox" disabled /> Open this one visible search.</label>
+        <button id="web-local-open" class="btn btn-outline" type="button" disabled>Open with local bridge</button>
         <p id="web-local-status" class="web-local-status" aria-live="polite">The local bridge is optional.</p>
       </section>
     </div>
