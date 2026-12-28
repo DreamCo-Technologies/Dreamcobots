@@ -1,0 +1,843 @@
+{
+  "catalog_sha256": "bde165395761b577252e616c23db08ca19fe05459c0b1dd23323c5ab581c8741",
+  "catalog_version": "1.0.0",
+  "commit_sha": "12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6",
+  "daily_count": 14,
+  "entries": [
+    {
+      "blocker": null,
+      "cadence": null,
+      "domain": "github_operations",
+      "execution": {
+        "daily": true,
+        "kind": "run_everything_step",
+        "read_only": true,
+        "target": "daily_reconciliation"
+      },
+      "id": "github_pr_branch_workflow_inventory",
+      "included_in_daily_mode": true,
+      "purpose": "Reuse the existing hourly reconciliation, daily branch-health and PR-preservation scanners; do not create a competing GitHub inventory engine.",
+      "scheduled": false,
+      "source_evidence": [
+        {
+          "path": "tools/build_engineering_scan_catalog.py",
+          "sha256": "017abe0dbe781cc30449e37f279ffb685f693fc647ea056d80cc8799364c9f1e",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/build_engineering_scan_catalog.py"
+        },
+        {
+          "path": "tools/run_everything_now.py",
+          "sha256": "8b60b78878b8ab1e4c4e0258be235102832c2c2336e7c12c496c8da8e3bc7239",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/run_everything_now.py"
+        },
+        {
+          "path": "config/run-everything-now.json",
+          "sha256": "0f6bac3c076bf2069d335718ec5f90728d88f3ab85637fd3d9b78bc648d86922",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/config/run-everything-now.json"
+        },
+        {
+          "path": ".github/workflows/run-everything-now.yml",
+          "sha256": "2cb8c266eb5056bb02ad230862731fc3510241448ffdb759002fc76a765f162d",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/.github/workflows/run-everything-now.yml"
+        },
+        {
+          "path": "config/buddy/control-plane.json",
+          "sha256": "ed62b522b7cba8770bda53b4267c10b6777dad1d4143291c1b749c1b98fd0d81",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/config/buddy/control-plane.json"
+        },
+        {
+          "path": "docs/BUDDY_CONTROL_PLANE.md",
+          "sha256": "9be9e411f93eada8dbf78aaef8eac681616a764a4fee3db0d8301a9fe3ff9897",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/docs/BUDDY_CONTROL_PLANE.md"
+        },
+        {
+          "path": "docs/engineering/DAILY_ENGINEERING_SCAN_CATALOG.md",
+          "sha256": "0e777a367bf211be6b906e918e0d828c8f2ccea6d89741d93873a64ec5c57b68",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/docs/engineering/DAILY_ENGINEERING_SCAN_CATALOG.md"
+        },
+        {
+          "path": ".github/workflows/deploy-buddy-pages.yml",
+          "sha256": "2c8fbe3ca17014fe50666754633b22fec7238609a8831a0cf862d8d7cd0c913c",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/.github/workflows/deploy-buddy-pages.yml"
+        },
+        {
+          "path": "website/buddy-control.html",
+          "sha256": "cc4565ada72035f676a5fe9cb0b59d87ee54ff368a5ae0f444bb5ab54e7e3075",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/website/buddy-control.html"
+        },
+        {
+          "path": "website/actions.html",
+          "sha256": "471561c66bb3c6aa24bb62e59b1b41e27b7a8e2efbf831ff92af820b72ef684c",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/website/actions.html"
+        },
+        {
+          "path": "tools/buddy_hourly_reconciliation.py",
+          "sha256": "cf740ec615a6289b97c007bb624fbdd19fd76cd66caeefb631dbf949c0971fd1",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/buddy_hourly_reconciliation.py"
+        },
+        {
+          "path": "tools/branch_health_daily.py",
+          "sha256": "03485afc24401db1ec59335a61f3f4790b93b4ffde4a66555be88046f9511297",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/branch_health_daily.py"
+        },
+        {
+          "path": "tools/pr_continuity_audit.py",
+          "sha256": "cf66d7e53f28895b067baa7a507edd7924e74ad05cec2d55f2ed907b3e397941",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/pr_continuity_audit.py"
+        },
+        {
+          "path": ".github/workflows/buddy-hourly-fleet-reconciliation.yml",
+          "sha256": "70462dbafe158ab957be18141fee6cd2e4d9a95c58a1b011858eebb21e37134d",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/.github/workflows/buddy-hourly-fleet-reconciliation.yml"
+        },
+        {
+          "path": ".github/workflows/branch-health-daily.yml",
+          "sha256": "38f899b3992f76919e8c0820aa63db9f91ca44baa059ef01bd0b50f06566c9e2",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/.github/workflows/branch-health-daily.yml"
+        },
+        {
+          "path": ".github/workflows/buddy-trusted-daily-distillation.yml",
+          "sha256": "d782e88d1887e64a881a9449c303fa09069acbc0a9176d1c7f98dfeb4272d31d",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/.github/workflows/buddy-trusted-daily-distillation.yml"
+        },
+        {
+          "path": ".github/workflows/continuous-learning-runner.yml",
+          "sha256": "3ad16c309c3be410fa8e47f052e62494a3900f2ad29a0a9539acd3db94a12a5a",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/.github/workflows/continuous-learning-runner.yml"
+        }
+      ],
+      "status": "wired",
+      "title": "GitHub PR, issue, branch and workflow reconciliation",
+      "wired_to_run_everything": true
+    },
+    {
+      "blocker": null,
+      "cadence": null,
+      "domain": "repositories",
+      "execution": {
+        "daily": true,
+        "kind": "run_everything_step",
+        "read_only": true,
+        "target": "repository_connections"
+      },
+      "id": "repository_connectivity",
+      "included_in_daily_mode": true,
+      "purpose": "Audit repository connection declarations and specialist repository availability; presence is not runtime proof.",
+      "scheduled": false,
+      "source_evidence": [
+        {
+          "path": "tools/audit_repository_connections.py",
+          "sha256": "0a95852525b546b488dcc4d78b3273a50890169732d1ccb549b53e13f9a9a907",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/audit_repository_connections.py"
+        },
+        {
+          "path": "docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md",
+          "sha256": "519fb77643597391780e071c045f5b8763455ba1959cfad9ebeeaac117cc7ac5",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md"
+        },
+        {
+          "path": "README.md",
+          "sha256": "805cd179763b4d458ad75e925bffeebed7bef458d377a55596e21347347977c7",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/README.md"
+        }
+      ],
+      "status": "wired",
+      "title": "Repository and specialist connectivity",
+      "wired_to_run_everything": true
+    },
+    {
+      "blocker": null,
+      "cadence": null,
+      "domain": "integrations",
+      "execution": {
+        "daily": true,
+        "kind": "run_everything_step",
+        "read_only": true,
+        "target": "connection_truth"
+      },
+      "id": "runtime_connections",
+      "included_in_daily_mode": true,
+      "purpose": "Audit declared versus implemented runtime connections and preserve unavailable or unverified states.",
+      "scheduled": false,
+      "source_evidence": [
+        {
+          "path": "tools/audit_runtime_connections.py",
+          "sha256": "e28e652496b86a2fc80d31b8dc21130c80ca94da206df6e675005e1baa394bd6",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/audit_runtime_connections.py"
+        },
+        {
+          "path": "docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md",
+          "sha256": "519fb77643597391780e071c045f5b8763455ba1959cfad9ebeeaac117cc7ac5",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md"
+        }
+      ],
+      "status": "wired",
+      "title": "Runtime connection truth",
+      "wired_to_run_everything": true
+    },
+    {
+      "blocker": null,
+      "cadence": null,
+      "domain": "documentation",
+      "execution": {
+        "daily": true,
+        "kind": "run_everything_step",
+        "read_only": true,
+        "target": "notes_to_code"
+      },
+      "id": "documentation_to_code_traceability",
+      "included_in_daily_mode": true,
+      "purpose": "Refresh requirement-to-code gap evidence and source discovery indexes without treating plans as implementations.",
+      "scheduled": false,
+      "source_evidence": [
+        {
+          "path": "tools/build_notes_to_code_backlog.py",
+          "sha256": "4b6ce3de15cedf49804f99b8309182c408e34a4c3f5e7ad9cfaa4d0b54396187",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/build_notes_to_code_backlog.py"
+        },
+        {
+          "path": "tools/audit_markdown_implementation_gaps.py",
+          "sha256": "e573deaa4338b4eaca286b2df22fe09f1e23299aaee377fe8140e28702c74487",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/audit_markdown_implementation_gaps.py"
+        },
+        {
+          "path": "docs/KNOWLEDGE_DISCOVERY_STANDARD.md",
+          "sha256": "53c8e2d3fda26229e086e33e42b1bfd5712b0c63b8798206470e7eaa7663eb0b",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/docs/KNOWLEDGE_DISCOVERY_STANDARD.md"
+        },
+        {
+          "path": "docs/README.md",
+          "sha256": "29bc60aa82f8d829dd0af4591e03ca38985d59ca3710e40b9568baa7b20a411c",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/docs/README.md"
+        }
+      ],
+      "status": "wired",
+      "title": "Markdown requirements and documentation-to-code gaps",
+      "wired_to_run_everything": true
+    },
+    {
+      "blocker": null,
+      "cadence": null,
+      "domain": "buddy_fleet",
+      "execution": {
+        "daily": true,
+        "kind": "run_everything_step",
+        "read_only": true,
+        "target": "bot_accounting"
+      },
+      "id": "fleet_registry_accounting",
+      "included_in_daily_mode": true,
+      "purpose": "Verify fleet identity and registry accounting; registry presence does not establish training or runtime readiness.",
+      "scheduled": false,
+      "source_evidence": [
+        {
+          "path": "tools/audit_all_bots_categories_and_agents.py",
+          "sha256": "83997f9beb4b1f288dbfa018ee653f7e3c0c6eea70878ec8bef7602c84db027f",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/audit_all_bots_categories_and_agents.py"
+        },
+        {
+          "path": "tools/build_unified_bot_system.py",
+          "sha256": "d93016136f7743d1c1c761d4c23d122e9553e206fa4b078638eeefc6a73ba607",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/build_unified_bot_system.py"
+        },
+        {
+          "path": "config/masterbot-65-registry.json",
+          "sha256": "a2d5ad6a715beafc9fe2169b48eca2398575abbb0b9c711a4aa105e63ca32621",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/config/masterbot-65-registry.json"
+        },
+        {
+          "path": "docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md",
+          "sha256": "21ddf31a7c4f3ccc9b87e6989cc6c689802c1bf4046a00dbc4bcb20f08f37710",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md"
+        }
+      ],
+      "status": "wired",
+      "title": "Canonical bot and division accounting",
+      "wired_to_run_everything": true
+    },
+    {
+      "blocker": null,
+      "cadence": null,
+      "domain": "model_training",
+      "execution": {
+        "daily": true,
+        "kind": "run_everything_step",
+        "read_only": true,
+        "target": "production_verification"
+      },
+      "id": "model_training_evidence",
+      "included_in_daily_mode": true,
+      "purpose": "Check model identity and evidence boundaries. This inventory does not train weights or certify mastery by itself.",
+      "scheduled": false,
+      "source_evidence": [
+        {
+          "path": "config/masterbot-65-registry.json",
+          "sha256": "a2d5ad6a715beafc9fe2169b48eca2398575abbb0b9c711a4aa105e63ca32621",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/config/masterbot-65-registry.json"
+        },
+        {
+          "path": "docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md",
+          "sha256": "21ddf31a7c4f3ccc9b87e6989cc6c689802c1bf4046a00dbc4bcb20f08f37710",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md"
+        },
+        {
+          "path": "tools/run_universal_verification.ts",
+          "sha256": "baec275bc98de46a97cfaed405649cce162ce9f7620bf9f5d29db1c7974e198f",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/run_universal_verification.ts"
+        }
+      ],
+      "status": "wired",
+      "title": "Model identity and training-evidence verification",
+      "wired_to_run_everything": true
+    },
+    {
+      "blocker": null,
+      "cadence": null,
+      "domain": "security",
+      "execution": {
+        "daily": true,
+        "kind": "run_everything_step",
+        "read_only": true,
+        "target": "trusted_code"
+      },
+      "id": "trusted_code_security",
+      "included_in_daily_mode": true,
+      "purpose": "Run the repository's trusted-code delivery audit and retain fail-closed security findings.",
+      "scheduled": false,
+      "source_evidence": [
+        {
+          "path": "tools/audit_trusted_code_delivery.py",
+          "sha256": "b40984ac17cec45b50c8cf736865b2d4349daef730a11caef5929833eacc8be1",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/audit_trusted_code_delivery.py"
+        },
+        {
+          "path": "docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md",
+          "sha256": "519fb77643597391780e071c045f5b8763455ba1959cfad9ebeeaac117cc7ac5",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md"
+        }
+      ],
+      "status": "wired",
+      "title": "Trusted-code and delivery security",
+      "wired_to_run_everything": true
+    },
+    {
+      "blocker": null,
+      "cadence": null,
+      "domain": "benchmarks",
+      "execution": {
+        "daily": false,
+        "kind": "run_everything_step",
+        "read_only": true,
+        "target": "parallel_benchmark_gap_registry"
+      },
+      "id": "benchmark_gap_registry",
+      "included_in_daily_mode": false,
+      "purpose": "Build the capability benchmark and parallel benchmark gap registry; generated cases are not passing benchmark evidence.",
+      "scheduled": false,
+      "source_evidence": [
+        {
+          "path": "tools/build_universal_capability_benchmark.py",
+          "sha256": "fab681d657424909b75922f31de99e8edb0ed5655a809090a26a718a9f5746a0",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/build_universal_capability_benchmark.py"
+        },
+        {
+          "path": "tools/build_parallel_benchmark_gap_registry.py",
+          "sha256": "fa59a54e24a9999c4cfdd7044ece1197ba1939ca67cdb4e162661cfbcf4e5d55",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/build_parallel_benchmark_gap_registry.py"
+        }
+      ],
+      "status": "wired",
+      "title": "Capability benchmark and gap registry",
+      "wired_to_run_everything": true
+    },
+    {
+      "blocker": null,
+      "cadence": null,
+      "domain": "sandbox",
+      "execution": {
+        "daily": true,
+        "kind": "run_everything_step",
+        "read_only": true,
+        "target": "maximum_sandbox_runtime"
+      },
+      "id": "sandbox_coverage",
+      "included_in_daily_mode": true,
+      "purpose": "Build sandbox coverage and audit actual runtime evidence without promoting plans or static matrices to executed tests.",
+      "scheduled": false,
+      "source_evidence": [
+        {
+          "path": "tools/build_maximum_sandbox_matrix.py",
+          "sha256": "49e423b16f6f2536a9da54fe996cca2a104d3a8a128150d51fb1fe9c16e66821",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/build_maximum_sandbox_matrix.py"
+        },
+        {
+          "path": "tools/audit_maximum_sandbox_runtime.py",
+          "sha256": "33afa9c099c63ea1e821a05f17c094f6d6d014034ecf411c9e0ebf066e92a761",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/audit_maximum_sandbox_runtime.py"
+        }
+      ],
+      "status": "wired",
+      "title": "Maximum sandbox coverage and runtime receipts",
+      "wired_to_run_everything": true
+    },
+    {
+      "blocker": null,
+      "cadence": null,
+      "domain": "architecture",
+      "execution": {
+        "daily": true,
+        "kind": "run_everything_step",
+        "read_only": true,
+        "target": "ontology_snapshot"
+      },
+      "id": "ontology_and_gap_closure",
+      "included_in_daily_mode": true,
+      "purpose": "Refresh the ontology snapshot and engineering gap plan while preserving source provenance.",
+      "scheduled": false,
+      "source_evidence": [
+        {
+          "path": "tools/build_ontology_snapshot.py",
+          "sha256": "df2868e575b752eeadfe30428937ba25e01abf61b080a1d341ad7e6abeb787c4",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/build_ontology_snapshot.py"
+        },
+        {
+          "path": "tools/build_engineering_gap_closure_plan.py",
+          "sha256": "85beb942f4e96e6e8963d5d27f41e568da6326075cc57fd591a14951aaa329e8",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/build_engineering_gap_closure_plan.py"
+        },
+        {
+          "path": "docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md",
+          "sha256": "519fb77643597391780e071c045f5b8763455ba1959cfad9ebeeaac117cc7ac5",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/docs/DREAMCO_ENGINEERING_OPERATING_SYSTEM.md"
+        }
+      ],
+      "status": "wired",
+      "title": "Operational ontology and engineering gap closure",
+      "wired_to_run_everything": true
+    },
+    {
+      "blocker": null,
+      "cadence": null,
+      "domain": "production",
+      "execution": {
+        "daily": true,
+        "kind": "run_everything_step",
+        "read_only": true,
+        "target": "full_certification"
+      },
+      "id": "production_runtime_certification",
+      "included_in_daily_mode": true,
+      "purpose": "Run current-source production verification, runtime smoke and fail-closed certification/readiness gates.",
+      "scheduled": false,
+      "source_evidence": [
+        {
+          "path": "tools/run_universal_verification.ts",
+          "sha256": "baec275bc98de46a97cfaed405649cce162ce9f7620bf9f5d29db1c7974e198f",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/run_universal_verification.ts"
+        },
+        {
+          "path": "tools/smoke_production_runtime.py",
+          "sha256": "429b559f3f8db181dcd97e7d86bb8714c1356845f2577e3c717eff146505d316",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/smoke_production_runtime.py"
+        },
+        {
+          "path": "tools/build_full_system_certification.py",
+          "sha256": "0dcbb1463197e8f7934d7771e2b54b4cd0e9022aac2b291910d740e2210c181d",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/build_full_system_certification.py"
+        },
+        {
+          "path": "tools/build_live_user_testing_readiness.py",
+          "sha256": "6a4373d08c9c72f7fe7c967d876ea1f3b5c7ca9a2f7a2028f9a99a2a20c2673e",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/build_live_user_testing_readiness.py"
+        }
+      ],
+      "status": "wired",
+      "title": "Production verification, smoke and certification",
+      "wired_to_run_everything": true
+    },
+    {
+      "blocker": "Requires an authorized Gmail connector or separately secured service integration; no Gmail credential is available to this workflow.",
+      "cadence": null,
+      "domain": "communications",
+      "execution": {
+        "daily": false,
+        "kind": "external_connector",
+        "read_only": true,
+        "target": "Gmail"
+      },
+      "id": "gmail_github_notifications",
+      "included_in_daily_mode": false,
+      "purpose": "Match Gmail alerts to authoritative GitHub PRs, checks and commits. GitHub Actions cannot read Gmail without a separately authorized connector.",
+      "scheduled": false,
+      "source_evidence": [
+        {
+          "path": "docs/BUDDY_ACTIONS_ENGINE.md",
+          "sha256": "671869e42467f37e2a1751a10122a4e365892d2bc07745f79095ee4a148bb9a5",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/docs/BUDDY_ACTIONS_ENGINE.md"
+        },
+        {
+          "path": "docs/BUDDY_CONTROL_PLANE.md",
+          "sha256": "9be9e411f93eada8dbf78aaef8eac681616a764a4fee3db0d8301a9fe3ff9897",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/docs/BUDDY_CONTROL_PLANE.md"
+        }
+      ],
+      "status": "external_dependency",
+      "title": "Gmail GitHub notification reconciliation",
+      "wired_to_run_everything": false
+    },
+    {
+      "blocker": "Requires an authenticated Unblocked account, supported MCP/API access and permission review.",
+      "cadence": null,
+      "domain": "organizational_context",
+      "execution": {
+        "daily": false,
+        "kind": "external_connector",
+        "read_only": true,
+        "target": "Unblocked MCP"
+      },
+      "id": "organizational_context_unblocked",
+      "included_in_daily_mode": false,
+      "purpose": "Evaluate or connect Unblocked context retrieval over approved code, conversations, documentation, issues and production sources.",
+      "scheduled": false,
+      "source_evidence": [
+        {
+          "path": "docs/KNOWLEDGE_DISCOVERY_STANDARD.md",
+          "sha256": "53c8e2d3fda26229e086e33e42b1bfd5712b0c63b8798206470e7eaa7663eb0b",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/docs/KNOWLEDGE_DISCOVERY_STANDARD.md"
+        },
+        {
+          "path": "docs/BUDDY_ACTIONS_ENGINE.md",
+          "sha256": "671869e42467f37e2a1751a10122a4e365892d2bc07745f79095ee4a148bb9a5",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/docs/BUDDY_ACTIONS_ENGINE.md"
+        }
+      ],
+      "status": "external_dependency",
+      "title": "Unblocked organizational context",
+      "wired_to_run_everything": false
+    },
+    {
+      "blocker": null,
+      "cadence": null,
+      "domain": "branches",
+      "execution": {
+        "daily": true,
+        "kind": "run_everything_step",
+        "read_only": true,
+        "target": "branch_health_inventory"
+      },
+      "id": "all_branch_health_inventory",
+      "included_in_daily_mode": true,
+      "purpose": "Reuse the existing local-git/API branch health scanner to inspect branch freshness, required files, mergeability, checks and review state without merging.",
+      "scheduled": false,
+      "source_evidence": [
+        {
+          "path": "tools/branch_health_daily.py",
+          "sha256": "03485afc24401db1ec59335a61f3f4790b93b4ffde4a66555be88046f9511297",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/branch_health_daily.py"
+        },
+        {
+          "path": ".github/workflows/branch-health-daily.yml",
+          "sha256": "38f899b3992f76919e8c0820aa63db9f91ca44baa059ef01bd0b50f06566c9e2",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/.github/workflows/branch-health-daily.yml"
+        },
+        {
+          "path": "tools/run_everything_now.py",
+          "sha256": "8b60b78878b8ab1e4c4e0258be235102832c2c2336e7c12c496c8da8e3bc7239",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/run_everything_now.py"
+        }
+      ],
+      "status": "wired",
+      "title": "All-branch health and PR readiness",
+      "wired_to_run_everything": true
+    },
+    {
+      "blocker": null,
+      "cadence": null,
+      "domain": "pull_requests",
+      "execution": {
+        "daily": true,
+        "kind": "run_everything_step",
+        "read_only": true,
+        "target": "pr_continuity_audit"
+      },
+      "id": "pr_work_preservation_audit",
+      "included_in_daily_mode": true,
+      "purpose": "Use the existing exact-SHA PR continuity audit to distinguish merged, retained, missing, and closed-unmerged work without deleting or merging anything.",
+      "scheduled": false,
+      "source_evidence": [
+        {
+          "path": "tools/pr_continuity_audit.py",
+          "sha256": "cf66d7e53f28895b067baa7a507edd7924e74ad05cec2d55f2ed907b3e397941",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/pr_continuity_audit.py"
+        },
+        {
+          "path": ".github/workflows/branch-health-daily.yml",
+          "sha256": "38f899b3992f76919e8c0820aa63db9f91ca44baa059ef01bd0b50f06566c9e2",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/.github/workflows/branch-health-daily.yml"
+        }
+      ],
+      "status": "wired",
+      "title": "Historical PR work preservation",
+      "wired_to_run_everything": true
+    },
+    {
+      "blocker": null,
+      "cadence": null,
+      "domain": "portfolio_and_training",
+      "execution": {
+        "daily": true,
+        "job_id": "daily-portfolio-and-bootcamp",
+        "kind": "reusable_workflow",
+        "modes": [
+          "daily",
+          "maximum"
+        ],
+        "target": ".github/workflows/buddy-trusted-daily-distillation.yml"
+      },
+      "id": "daily_portfolio_source_and_bootcamp_pipeline",
+      "included_in_daily_mode": true,
+      "purpose": "Reuse the existing trusted daily distillation workflow for organization inventory, source-link scans, connector capability audit, 120-target readiness, daily packages and learning-cycle evidence.",
+      "scheduled": false,
+      "source_evidence": [
+        {
+          "path": "tools/dreamco_portfolio_scan.py",
+          "sha256": "a295ee2a4dc070b0b59c156bdb7b9125b8725b44318ffc5cdf4e8c31663c0a9f",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/dreamco_portfolio_scan.py"
+        },
+        {
+          "path": "tools/dreamco_portfolio_source_scan.py",
+          "sha256": "744cc63ffa474e2146ffd4d74757bd09da4b69e61c895cf8c3ff936681a7ea3a",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/dreamco_portfolio_source_scan.py"
+        },
+        {
+          "path": "tools/buddy_connector_capability_audit.py",
+          "sha256": "33dc7638d93e46989aaed4ebc2189943674f3d16aec04873b0da3eb8722501b9",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/buddy_connector_capability_audit.py"
+        },
+        {
+          "path": ".github/workflows/buddy-trusted-daily-distillation.yml",
+          "sha256": "d782e88d1887e64a881a9449c303fa09069acbc0a9176d1c7f98dfeb4272d31d",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/.github/workflows/buddy-trusted-daily-distillation.yml"
+        },
+        {
+          "path": "docs/engineering/DREAMCO_DAILY_PORTFOLIO_SCAN_AND_BOOTCAMP.md",
+          "sha256": "919d72320d80e6e40b7b7401edb29aac7bd4451bb133fff6a45d39609f5cb6b1",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/docs/engineering/DREAMCO_DAILY_PORTFOLIO_SCAN_AND_BOOTCAMP.md"
+        }
+      ],
+      "status": "wired",
+      "title": "Organization portfolio, source, Bootcamp and 120-target evidence pipeline",
+      "wired_to_run_everything": true
+    },
+    {
+      "blocker": null,
+      "cadence": null,
+      "domain": "continuous_learning",
+      "execution": {
+        "daily": true,
+        "job_id": "continuous-learning-evidence",
+        "kind": "reusable_workflow",
+        "modes": [
+          "daily",
+          "maximum"
+        ],
+        "target": ".github/workflows/continuous-learning-runner.yml"
+      },
+      "id": "continuous_learning_and_four_stream_evidence",
+      "included_in_daily_mode": true,
+      "purpose": "Reuse the existing continuous-learning workflow and its registered runner, learning-controller, benchmark and daily-distillation contract tests.",
+      "scheduled": false,
+      "source_evidence": [
+        {
+          "path": "buddy/learning/continuous_learning_controller.py",
+          "sha256": "eff2edeee8d2b368f1d7e6566312c8d0fa41329b37a2de8f4df17994f8f60b0d",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/buddy/learning/continuous_learning_controller.py"
+        },
+        {
+          "path": "buddy/learning/registered_runner.py",
+          "sha256": "3d289883c63ef02dce1cf1352724a3a834b2a5ac2313c2b7c72c426055db7eb1",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/buddy/learning/registered_runner.py"
+        },
+        {
+          "path": "buddy/learning/workflow_benchmark_readiness.py",
+          "sha256": "cbd96bf757312ebd5099d3dfb63eaff3b074e1ad823916913c6f2df6cb7faa9c",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/buddy/learning/workflow_benchmark_readiness.py"
+        },
+        {
+          "path": ".github/workflows/continuous-learning-runner.yml",
+          "sha256": "3ad16c309c3be410fa8e47f052e62494a3900f2ad29a0a9539acd3db94a12a5a",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/.github/workflows/continuous-learning-runner.yml"
+        }
+      ],
+      "status": "wired",
+      "title": "Continuous-learning and four-stream evidence checks",
+      "wired_to_run_everything": true
+    },
+    {
+      "blocker": null,
+      "cadence": "hourly",
+      "domain": "github_operations",
+      "execution": {
+        "cadence": "hourly",
+        "daily": true,
+        "kind": "workflow",
+        "target": ".github/workflows/buddy-hourly-fleet-reconciliation.yml"
+      },
+      "id": "hourly_reconciliation_schedule",
+      "included_in_daily_mode": false,
+      "purpose": "Catalog the existing hourly schedule that reconciles PR overlap, open issues, recent failures and exact-head check evidence.",
+      "scheduled": true,
+      "source_evidence": [
+        {
+          "path": ".github/workflows/buddy-hourly-fleet-reconciliation.yml",
+          "sha256": "70462dbafe158ab957be18141fee6cd2e4d9a95c58a1b011858eebb21e37134d",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/.github/workflows/buddy-hourly-fleet-reconciliation.yml"
+        },
+        {
+          "path": "tools/buddy_hourly_reconciliation.py",
+          "sha256": "cf740ec615a6289b97c007bb624fbdd19fd76cd66caeefb631dbf949c0971fd1",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/buddy_hourly_reconciliation.py"
+        }
+      ],
+      "status": "scheduled",
+      "title": "Existing hourly PR and failure reconciliation schedule",
+      "wired_to_run_everything": false
+    },
+    {
+      "blocker": null,
+      "cadence": "daily",
+      "domain": "branches",
+      "execution": {
+        "cadence": "daily",
+        "daily": true,
+        "kind": "workflow",
+        "target": ".github/workflows/branch-health-daily.yml"
+      },
+      "id": "daily_branch_health_schedule",
+      "included_in_daily_mode": false,
+      "purpose": "Catalog the existing daily all-branch health workflow and its read-only PR readiness checks.",
+      "scheduled": true,
+      "source_evidence": [
+        {
+          "path": ".github/workflows/branch-health-daily.yml",
+          "sha256": "38f899b3992f76919e8c0820aa63db9f91ca44baa059ef01bd0b50f06566c9e2",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/.github/workflows/branch-health-daily.yml"
+        },
+        {
+          "path": "tools/branch_health_daily.py",
+          "sha256": "03485afc24401db1ec59335a61f3f4790b93b4ffde4a66555be88046f9511297",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/branch_health_daily.py"
+        }
+      ],
+      "status": "scheduled",
+      "title": "Existing daily branch health schedule",
+      "wired_to_run_everything": false
+    },
+    {
+      "blocker": null,
+      "cadence": "daily",
+      "domain": "portfolio_and_training",
+      "execution": {
+        "cadence": "daily",
+        "daily": true,
+        "kind": "workflow",
+        "target": ".github/workflows/buddy-trusted-daily-distillation.yml"
+      },
+      "id": "daily_portfolio_schedule",
+      "included_in_daily_mode": false,
+      "purpose": "Catalog the existing daily portfolio, source-link, connector, Bootcamp and 120-target evidence pipeline.",
+      "scheduled": true,
+      "source_evidence": [
+        {
+          "path": ".github/workflows/buddy-trusted-daily-distillation.yml",
+          "sha256": "d782e88d1887e64a881a9449c303fa09069acbc0a9176d1c7f98dfeb4272d31d",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/.github/workflows/buddy-trusted-daily-distillation.yml"
+        },
+        {
+          "path": "tools/dreamco_portfolio_scan.py",
+          "sha256": "a295ee2a4dc070b0b59c156bdb7b9125b8725b44318ffc5cdf4e8c31663c0a9f",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/dreamco_portfolio_scan.py"
+        },
+        {
+          "path": "tools/dreamco_portfolio_source_scan.py",
+          "sha256": "744cc63ffa474e2146ffd4d74757bd09da4b69e61c895cf8c3ff936681a7ea3a",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/dreamco_portfolio_source_scan.py"
+        }
+      ],
+      "status": "scheduled",
+      "title": "Existing daily portfolio and Bootcamp schedule",
+      "wired_to_run_everything": false
+    },
+    {
+      "blocker": null,
+      "cadence": "hourly",
+      "domain": "continuous_learning",
+      "execution": {
+        "cadence": "hourly",
+        "daily": true,
+        "kind": "workflow",
+        "target": ".github/workflows/continuous-learning-runner.yml"
+      },
+      "id": "hourly_continuous_learning_schedule",
+      "included_in_daily_mode": false,
+      "purpose": "Catalog the existing hourly learning-evidence and regression-test workflow.",
+      "scheduled": true,
+      "source_evidence": [
+        {
+          "path": ".github/workflows/continuous-learning-runner.yml",
+          "sha256": "3ad16c309c3be410fa8e47f052e62494a3900f2ad29a0a9539acd3db94a12a5a",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/.github/workflows/continuous-learning-runner.yml"
+        },
+        {
+          "path": "buddy/learning/registered_runner.py",
+          "sha256": "3d289883c63ef02dce1cf1352724a3a834b2a5ac2313c2b7c72c426055db7eb1",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/buddy/learning/registered_runner.py"
+        }
+      ],
+      "status": "scheduled",
+      "title": "Existing hourly continuous-learning schedule",
+      "wired_to_run_everything": false
+    },
+    {
+      "blocker": null,
+      "cadence": "weekly",
+      "domain": "repositories",
+      "execution": {
+        "cadence": "weekly",
+        "daily": false,
+        "kind": "workflow",
+        "target": ".github/workflows/repository-scan-update.yml"
+      },
+      "id": "weekly_repository_scan_update",
+      "included_in_daily_mode": false,
+      "purpose": "Catalog the existing weekly repository connection and scan-update issue workflow; retain its documented weekly cadence because it can write issues.",
+      "scheduled": true,
+      "source_evidence": [
+        {
+          "path": ".github/workflows/repository-scan-update.yml",
+          "sha256": "e3a9207b08f7805d5c7aad43a46defd321c685fd5d7a8d3a618cf70fc4df1857",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/.github/workflows/repository-scan-update.yml"
+        },
+        {
+          "path": "tools/audit_repository_connections.py",
+          "sha256": "0a95852525b546b488dcc4d78b3273a50890169732d1ccb549b53e13f9a9a907",
+          "url": "https://github.com/DreamCo-Technologies/Dreamcobots/blob/12e5abceb4a0c7f78e6d2cc6e52bd4801d926fa6/tools/audit_repository_connections.py"
+        }
+      ],
+      "status": "scheduled",
+      "title": "Existing weekly repository scan update",
+      "wired_to_run_everything": false
+    }
+  ],
+  "errors": [],
+  "external_dependency_count": 2,
+  "generated_at": "2026-12-28T08:13:44.734955+00:00",
+  "invalid_count": 0,
+  "repository": "DreamCo-Technologies/Dreamcobots",
+  "scan_count": 22,
+  "scheduled_count": 5,
+  "schema": "dreamco.engineering_scan_catalog_result.v1",
+  "status": "valid_with_external_dependencies",
+  "truth_boundary": "Catalog presence and source hashes prove traceability only; they do not prove that a scan passed, an integration is connected, a model is trained, or a system is production-ready.",
+  "wired_count": 15,
+  "workflow_run_id": null
+}

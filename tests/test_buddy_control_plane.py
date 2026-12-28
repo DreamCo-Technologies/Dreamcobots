@@ -94,6 +94,14 @@ class RegistrySchemaTest(unittest.TestCase):
                     "observability", "problem registry", "actions failure sweep"]:
             self.assertIn(fam, families)
 
+    def test_onet_refresh_requires_owner_and_is_separate_from_full_scan(self):
+        refresh = self.job(REGISTRY, "onet_task_index_refresh")
+        self.assertEqual(refresh["workflow"], "buddy-onet-task-index-refresh.yml")
+        self.assertEqual(refresh["risk_tier"], "writes_code")
+        self.assertTrue(refresh["requires_owner_approval"])
+        self.assertEqual(refresh["inputs"], {})
+        self.assertEqual(self.job(REGISTRY, "onet_catalog")["workflow"], "run-everything-now.yml")
+
     def test_seed_operator(self):
         self.assertIn("ireanjordan24", REGISTRY["operators"])
 

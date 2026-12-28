@@ -228,6 +228,17 @@
       "inputs": {}
     },
     {
+      "id": "onet_task_index_refresh",
+      "family": "O*NET/data-package build",
+      "title": "O*NET task-index data refresh (owner-approved review PR)",
+      "workflow": "buddy-onet-task-index-refresh.yml",
+      "risk_tier": "writes_code",
+      "requires_owner_approval": true,
+      "triggerable": true,
+      "inputs": {},
+      "notes": "Downloads the official current O*NET task statements, builds and tests the task index, then proposes generated data on a review branch. No training or production deployment."
+    },
+    {
       "id": "onet_catalog",
       "family": "daily engineering scans and full verification",
       "title": "Run Everything Now — full scan catalog, daily scans and certification",
