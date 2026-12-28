@@ -191,9 +191,11 @@ class CheckSnapshotTests(unittest.TestCase):
             [response(101, [check(i) for i in range(1, 101)]), response(100, [])],
         ]
         for replies in invalid:
-            with self.subTest(replies=len(replies)), patch.object(
-                producer.urllib.request, "urlopen", side_effect=replies
-            ), self.assertRaises(producer.CheckSnapshotError):
+            with (
+                self.subTest(replies=len(replies)),
+                patch.object(producer.urllib.request, "urlopen", side_effect=replies),
+                self.assertRaises(producer.CheckSnapshotError),
+            ):
                 producer.fetch_check_runs("owner/repo", SHA, "test")
 
     def test_http_failure_receipt_discards_previous_poll_and_stops(self):
@@ -206,9 +208,10 @@ class CheckSnapshotTests(unittest.TestCase):
             (403, {}, "http_403"),
             (429, {}, "rate_limited"),
         ]:
-            with self.subTest(
-                status=status, reason=reason
-            ), tempfile.TemporaryDirectory() as temp:
+            with (
+                self.subTest(status=status, reason=reason),
+                tempfile.TemporaryDirectory() as temp,
+            ):
                 root = Path(temp)
                 mapfile = root / "map.json"
                 output = root / "receipt.json"
@@ -217,22 +220,25 @@ class CheckSnapshotTests(unittest.TestCase):
                 error = urllib.error.HTTPError(
                     "https://api.github.com", status, "error", headers, None
                 )
-                with patch.object(producer, "MAP", mapfile), patch.dict(
-                    producer.os.environ,
-                    {"GITHUB_SHA": SHA, "GITHUB_TOKEN": "test"},
-                    clear=True,
-                ), patch.object(
-                    sys,
-                    "argv",
-                    ["producer", "--output", str(output), "--wait-seconds", "600"],
-                ), patch.object(
-                    producer.urllib.request,
-                    "urlopen",
-                    side_effect=[response(1, [check(1)]), error],
-                ) as opener, patch.object(
-                    producer.time, "sleep"
-                ), patch(
-                    "builtins.print"
+                with (
+                    patch.object(producer, "MAP", mapfile),
+                    patch.dict(
+                        producer.os.environ,
+                        {"GITHUB_SHA": SHA, "GITHUB_TOKEN": "test"},
+                        clear=True,
+                    ),
+                    patch.object(
+                        sys,
+                        "argv",
+                        ["producer", "--output", str(output), "--wait-seconds", "600"],
+                    ),
+                    patch.object(
+                        producer.urllib.request,
+                        "urlopen",
+                        side_effect=[response(1, [check(1)]), error],
+                    ) as opener,
+                    patch.object(producer.time, "sleep"),
+                    patch("builtins.print"),
                 ):
                     self.assertEqual(producer.main(), 2)
                     self.assertEqual(opener.call_count, 2)
