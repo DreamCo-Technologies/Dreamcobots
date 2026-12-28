@@ -6,12 +6,11 @@ from __future__ import annotations
 import argparse
 import json
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlsplit
-
 
 ROOT = Path(__file__).resolve().parents[1]
 WEBSITE = ROOT / "website"
@@ -26,7 +25,8 @@ DEFENSE_CATALOG = ROOT / "config" / "generated" / "buddy_open_secure_ai_defense.
 SUCCESS_PROGRAM = ROOT / "config" / "generated" / "buddy_success_program.json"
 
 SECRET_FILE_PATTERN = re.compile(
-    r"(^|/)(\.env($|\.)|id_rsa|id_ed25519|.*\.(pem|p12|pfx|key|keystore)$)", re.IGNORECASE
+    r"(^|/)(\.env($|\.)|id_rsa|id_ed25519|.*\.(pem|p12|pfx|key|keystore)$)",
+    re.IGNORECASE,
 )
 SECRET_VALUE_PATTERNS = {
     "GitHub token": re.compile(r"github_pat_[A-Za-z0-9_]{20,}"),
@@ -57,12 +57,14 @@ PUBLIC_EXTENSIONS = {
 
 
 def utc_now() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    return datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
 def read_json(path: Path) -> dict[str, Any]:
     if not path.exists():
-        raise FileNotFoundError(f"Required generated input is missing: {path.relative_to(ROOT)}")
+        raise FileNotFoundError(
+            f"Required generated input is missing: {path.relative_to(ROOT)}"
+        )
     payload = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(payload, dict):
         raise TypeError(f"Expected a JSON object: {path.relative_to(ROOT)}")
@@ -90,7 +92,11 @@ def build_public_map() -> dict[str, Any]:
     defense_summary = defense_catalog.get("summary", {})
     success_summary = success_program.get("summary", {})
     enabled_tools = int(test_summary.get("locally_testable_suites", 0))
-    approval_tools = int(test_registry.get("route_classifications", {}).get("external_or_destructive_gate", 0))
+    approval_tools = int(
+        test_registry.get("route_classifications", {}).get(
+            "external_or_destructive_gate", 0
+        )
+    )
 
     divisions = [
         {
@@ -104,12 +110,42 @@ def build_public_map() -> dict[str, Any]:
     ]
 
     library_rows = [
-        {"id": "capabilities", "name": "Capability contracts", "count": int(registry_summary.get("declared_capability_slots", 0)), "description": "Declared capabilities mapped to Buddy routes and repository-controlled sandbox checks."},
-        {"id": "sandboxes", "name": "Per-bot sandbox blueprints", "count": int(registry_summary.get("per_bot_sandbox_blueprints", 0)), "description": "Synthetic or owner-supplied fixtures with no live external writes."},
-        {"id": "business", "name": "Business blueprints", "count": int(registry_summary.get("per_bot_business_blueprints", 0)), "description": "Per-profile product, customer, workflow, and approval planning contracts."},
-        {"id": "leads", "name": "Governed lead systems", "count": int(registry_summary.get("per_bot_governed_lead_systems", 0)), "description": "Permission-aware discovery and follow-up plans that stop before outreach."},
-        {"id": "calculators", "name": "ROI calculators", "count": int(calculators.get("summary", {}).get("roi_calculators", 0)), "description": "Bounded local estimates using user-entered assumptions, never guaranteed outcomes."},
-        {"id": "identities", "name": "Bot identities", "count": int(registry_summary.get("per_bot_logo_identities", 0)), "description": "Stable bot IDs, emoji identities, prospectus links, and catalog records."},
+        {
+            "id": "capabilities",
+            "name": "Capability contracts",
+            "count": int(registry_summary.get("declared_capability_slots", 0)),
+            "description": "Declared capabilities mapped to Buddy routes and repository-controlled sandbox checks.",
+        },
+        {
+            "id": "sandboxes",
+            "name": "Per-bot sandbox blueprints",
+            "count": int(registry_summary.get("per_bot_sandbox_blueprints", 0)),
+            "description": "Synthetic or owner-supplied fixtures with no live external writes.",
+        },
+        {
+            "id": "business",
+            "name": "Business blueprints",
+            "count": int(registry_summary.get("per_bot_business_blueprints", 0)),
+            "description": "Per-profile product, customer, workflow, and approval planning contracts.",
+        },
+        {
+            "id": "leads",
+            "name": "Governed lead systems",
+            "count": int(registry_summary.get("per_bot_governed_lead_systems", 0)),
+            "description": "Permission-aware discovery and follow-up plans that stop before outreach.",
+        },
+        {
+            "id": "calculators",
+            "name": "ROI calculators",
+            "count": int(calculators.get("summary", {}).get("roi_calculators", 0)),
+            "description": "Bounded local estimates using user-entered assumptions, never guaranteed outcomes.",
+        },
+        {
+            "id": "identities",
+            "name": "Bot identities",
+            "count": int(registry_summary.get("per_bot_logo_identities", 0)),
+            "description": "Stable bot IDs, emoji identities, prospectus links, and catalog records.",
+        },
     ]
 
     completion_queue = int(site_summary.get("completion_queue", 0))
@@ -132,9 +168,13 @@ def build_public_map() -> dict[str, Any]:
             "registered_bots": int(registry_summary.get("profiles", 0)),
             "registered_divisions": int(registry_summary.get("divisions", 0)),
             "readiness_records": int(fleet_e2e_summary.get("profilesTested", 0)),
-            "native_runnable_candidates": int(site_summary.get("native_runnable_candidates", 0)),
+            "native_runnable_candidates": int(
+                site_summary.get("native_runnable_candidates", 0)
+            ),
             "completion_queue": completion_queue,
-            "capability_blueprints": int(registry_summary.get("declared_capability_slots", 0)),
+            "capability_blueprints": int(
+                registry_summary.get("declared_capability_slots", 0)
+            ),
             "bots_with_capability_blueprints": capability_bot_count,
             "per_bot_libraries": len(library_rows),
             "enabled_tool_contracts": enabled_tools,
@@ -142,15 +182,29 @@ def build_public_map() -> dict[str, Any]:
             "api_route_registrations": int(test_summary.get("literal_api_routes", 0)),
             "test_suites": int(test_summary.get("test_suites", 0)),
             "files_scanned": int(test_summary.get("files_scanned", 0)),
-            "defense_reference_projects": int(defense_summary.get("openssf_projects", 0))
+            "defense_reference_projects": int(
+                defense_summary.get("openssf_projects", 0)
+            )
             + int(defense_summary.get("alliance_reference_tools", 0)),
-            "model_discovery_sources": int(defense_summary.get("model_discovery_sources", 0)),
-            "success_questionnaire_questions": int(success_summary.get("questionnaire_questions", 0)),
-            "division_improvement_records": int(success_summary.get("division_must_have_updates", 0))
+            "model_discovery_sources": int(
+                defense_summary.get("model_discovery_sources", 0)
+            ),
+            "success_questionnaire_questions": int(
+                success_summary.get("questionnaire_questions", 0)
+            ),
+            "division_improvement_records": int(
+                success_summary.get("division_must_have_updates", 0)
+            )
             + int(success_summary.get("division_upgrades", 0)),
-            "model_benchmark_targets": int(success_summary.get("model_benchmark_targets", 0)),
-            "resource_hosts_cataloged": int(success_summary.get("referenced_resource_hosts", 0)),
-            "autonomous_cash_enabled": bool(registry_summary.get("autonomous_cash_enabled", False)),
+            "model_benchmark_targets": int(
+                success_summary.get("model_benchmark_targets", 0)
+            ),
+            "resource_hosts_cataloged": int(
+                success_summary.get("referenced_resource_hosts", 0)
+            ),
+            "autonomous_cash_enabled": bool(
+                registry_summary.get("autonomous_cash_enabled", False)
+            ),
         },
         "systems": [
             system_status(
@@ -191,7 +245,11 @@ def build_public_map() -> dict[str, Any]:
                 "website/studio.html",
             ),
             system_status(
-                "ready" if int(test_summary.get("blocked_suites", 0)) == 0 else "in_progress",
+                (
+                    "ready"
+                    if int(test_summary.get("blocked_suites", 0)) == 0
+                    else "in_progress"
+                ),
                 "Repository Test Center",
                 f"{int(test_summary.get('test_suites', 0))} governed suites map "
                 f"{int(test_summary.get('files_scanned', 0)):,} files and "
@@ -230,7 +288,13 @@ def build_public_map() -> dict[str, Any]:
             "public_payment_processing": False,
             "public_bot_execution": False,
             "data_policy": "Only generated counts, readiness labels, missions, and governance summaries are published.",
-            "excluded": ["secrets", "credentials", "personal data", "private reports", "raw logs"],
+            "excluded": [
+                "secrets",
+                "credentials",
+                "personal data",
+                "private reports",
+                "raw logs",
+            ],
         },
     }
 
@@ -321,7 +385,12 @@ def is_archival_inventory_snapshot(relative: str) -> bool:
     These files are historical source metadata, not public-facing product branding.
     Keep the exception narrow so ordinary reports and source files remain scanned.
     """
-    return bool(re.fullmatch(r"reports/repository-markdown-inventory-\d{4}-\d{2}-\d{2}\.json", relative))
+    return bool(
+        re.fullmatch(
+            r"reports/repository-markdown-inventory-\d{4}-\d{2}-\d{2}\.json", relative
+        )
+    )
+
 
 def is_archival_repository_reconciliation_snapshot(relative: str) -> bool:
     """Return True only for dated, calendar-valid internal reconciliation snapshots.
@@ -449,11 +518,22 @@ def validate_site() -> dict[str, Any]:
         if path.suffix and path.suffix.lower() not in PUBLIC_EXTENSIONS:
             errors.append(f"Unsupported public artifact type: website/{relative}")
         if path.stat().st_size > 8 * 1024 * 1024:
-            warnings.append(f"Large public file: website/{relative} ({path.stat().st_size:,} bytes)")
-        if path.suffix.lower() in {".html", ".js", ".json", ".txt", ".xml", ".webmanifest"}:
+            warnings.append(
+                f"Large public file: website/{relative} ({path.stat().st_size:,} bytes)"
+            )
+        if path.suffix.lower() in {
+            ".html",
+            ".js",
+            ".json",
+            ".txt",
+            ".xml",
+            ".webmanifest",
+        }:
             text = path.read_text(encoding="utf-8")
             if FORBIDDEN_PUBLIC_NAMES.search(text):
-                errors.append(f"Disallowed outside-builder name detected in website/{relative}")
+                errors.append(
+                    f"Disallowed outside-builder name detected in website/{relative}"
+                )
             for label, pattern in SECRET_VALUE_PATTERNS.items():
                 if pattern.search(text):
                     errors.append(f"{label} detected in website/{relative}")
@@ -466,27 +546,57 @@ def validate_site() -> dict[str, Any]:
             if target is None:
                 continue
             if website_root not in target.parents and target != website_root:
-                errors.append(f"Reference escapes website/: {source.name} {attribute}={raw!r}")
+                errors.append(
+                    f"Reference escapes website/: {source.name} {attribute}={raw!r}"
+                )
                 continue
             if target.is_dir():
                 target = target / "index.html"
             if not target.exists():
-                errors.append(f"Broken reference: {source.relative_to(WEBSITE)} -> {raw}")
+                errors.append(
+                    f"Broken reference: {source.relative_to(WEBSITE)} -> {raw}"
+                )
                 continue
-            if fragment and target.suffix.lower() == ".html" and target in parsers:
-                if fragment not in parsers[target].ids:
-                    warnings.append(
-                        f"Missing fragment target: {source.relative_to(WEBSITE)} -> {raw}"
-                    )
+            if (
+                fragment
+                and target.suffix.lower() == ".html"
+                and target in parsers
+                and fragment not in parsers[target].ids
+            ):
+                warnings.append(
+                    f"Missing fragment target: {source.relative_to(WEBSITE)} -> {raw}"
+                )
 
     buddy_parser = parsers.get(WEBSITE / "buddy.html")
-    buddy_script = (WEBSITE / "buddy.js").read_text(encoding="utf-8") if (WEBSITE / "buddy.js").exists() else ""
+    buddy_script = (
+        (WEBSITE / "buddy.js").read_text(encoding="utf-8")
+        if (WEBSITE / "buddy.js").exists()
+        else ""
+    )
     required_buddy_controls = {
-        "buddy-input", "buddy-send", "model-free", "model-premium", "premium-panel",
-        "premium-provider", "premium-model-id", "premium-approval", "specialist-open",
-        "specialist-dialog", "specialist-search", "specialist-results", "specialist-close",
-        "local-open", "local-dialog", "local-close", "local-status", "local-status-detail",
-        "local-status-dot", "local-pause", "local-audit", "local-search", "local-app-open",
+        "buddy-input",
+        "buddy-send",
+        "model-free",
+        "model-premium",
+        "premium-panel",
+        "premium-provider",
+        "premium-model-id",
+        "premium-approval",
+        "specialist-open",
+        "specialist-dialog",
+        "specialist-search",
+        "specialist-results",
+        "specialist-close",
+        "local-open",
+        "local-dialog",
+        "local-close",
+        "local-status",
+        "local-status-detail",
+        "local-status-dot",
+        "local-pause",
+        "local-audit",
+        "local-search",
+        "local-app-open",
     }
     if buddy_parser:
         for control_id in sorted(required_buddy_controls - buddy_parser.ids):
@@ -496,196 +606,469 @@ def validate_site() -> dict[str, Any]:
                 errors.append(f"Buddy control is not bound in buddy.js: #{control_id}")
 
     search_parser = parsers.get(WEBSITE / "search.html")
-    search_script = (WEBSITE / "dream-search.js").read_text(encoding="utf-8") if (WEBSITE / "dream-search.js").exists() else ""
+    search_script = (
+        (WEBSITE / "dream-search.js").read_text(encoding="utf-8")
+        if (WEBSITE / "dream-search.js").exists()
+        else ""
+    )
     required_search_controls = {
-        "dream-search-form", "dream-search-input", "dream-search-submit",
-        "search-mode-dreamco", "search-mode-web", "search-mode-note",
-        "search-type-filter", "search-division-filter", "search-evidence-filter",
-        "search-sort", "search-clear-filters", "search-index-count",
-        "search-index-detail", "search-result-label", "search-result-count",
-        "search-results", "search-empty", "search-load-more", "search-ask-buddy",
-        "dreamco-results-view", "web-results-view", "web-title", "web-provider-links",
-        "web-ask-buddy", "web-local-provider", "web-local-approval",
-        "web-local-open", "web-local-status",
+        "dream-search-form",
+        "dream-search-input",
+        "dream-search-submit",
+        "search-mode-dreamco",
+        "search-mode-web",
+        "search-mode-note",
+        "search-type-filter",
+        "search-division-filter",
+        "search-evidence-filter",
+        "search-sort",
+        "search-clear-filters",
+        "search-index-count",
+        "search-index-detail",
+        "search-result-label",
+        "search-result-count",
+        "search-results",
+        "search-empty",
+        "search-load-more",
+        "search-ask-buddy",
+        "dreamco-results-view",
+        "web-results-view",
+        "web-title",
+        "web-provider-links",
+        "web-ask-buddy",
+        "web-local-provider",
+        "web-local-approval",
+        "web-local-open",
+        "web-local-status",
     }
     if search_parser:
         for control_id in sorted(required_search_controls - search_parser.ids):
             errors.append(f"Missing DreamSearch interaction control: #{control_id}")
         for control_id in sorted(required_search_controls):
             if f"byId('{control_id}')" not in search_script:
-                errors.append(f"DreamSearch control is not bound in dream-search.js: #{control_id}")
+                errors.append(
+                    f"DreamSearch control is not bound in dream-search.js: #{control_id}"
+                )
 
     studio_parser = parsers.get(WEBSITE / "studio.html")
-    studio_script = (WEBSITE / "studio.js").read_text(encoding="utf-8") if (WEBSITE / "studio.js").exists() else ""
+    studio_script = (
+        (WEBSITE / "studio.js").read_text(encoding="utf-8")
+        if (WEBSITE / "studio.js").exists()
+        else ""
+    )
     required_studio_controls = {
-        "record-voice", "stop-voice", "download-voice", "start-camera", "take-photo",
-        "stop-camera", "download-image", "download-consent", "clear-media", "academy-track", "academy-use",
-        "actor-controls", "actor-mode", "actor-description", "simulation-controls",
-        "simulation-model-source", "simulation-fidelity", "simulation-model-ref",
-        "simulation-rights-ref", "simulation-paint", "simulation-additions", "simulation-to-game",
+        "record-voice",
+        "stop-voice",
+        "download-voice",
+        "start-camera",
+        "take-photo",
+        "stop-camera",
+        "download-image",
+        "download-consent",
+        "clear-media",
+        "academy-track",
+        "academy-use",
+        "actor-controls",
+        "actor-mode",
+        "actor-description",
+        "simulation-controls",
+        "simulation-model-source",
+        "simulation-fidelity",
+        "simulation-model-ref",
+        "simulation-rights-ref",
+        "simulation-paint",
+        "simulation-additions",
+        "simulation-to-game",
     }
     if studio_parser:
         for control_id in sorted(required_studio_controls - studio_parser.ids):
             errors.append(f"Missing Studio interaction control: #{control_id}")
         for control_id in sorted(required_studio_controls):
             if f"getElementById('{control_id}')" not in studio_script:
-                errors.append(f"Studio control is not bound in studio.js: #{control_id}")
+                errors.append(
+                    f"Studio control is not bound in studio.js: #{control_id}"
+                )
 
     crypto_parser = parsers.get(WEBSITE / "crypto.html")
-    crypto_script = (WEBSITE / "crypto.js").read_text(encoding="utf-8") if (WEBSITE / "crypto.js").exists() else ""
+    crypto_script = (
+        (WEBSITE / "crypto.js").read_text(encoding="utf-8")
+        if (WEBSITE / "crypto.js").exists()
+        else ""
+    )
     required_crypto_controls = {
-        "wallet-plan-form", "wallet-network", "wallet-approval", "mining-plan-form",
-        "mining-approval", "dreamcoin-plan-form", "dreamcoin-approval", "crypto-network-grid",
+        "wallet-plan-form",
+        "wallet-network",
+        "wallet-approval",
+        "mining-plan-form",
+        "mining-approval",
+        "dreamcoin-plan-form",
+        "dreamcoin-approval",
+        "crypto-network-grid",
     }
     if crypto_parser:
         for control_id in sorted(required_crypto_controls - crypto_parser.ids):
             errors.append(f"Missing Crypto Lab interaction control: #{control_id}")
         for control_id in sorted(required_crypto_controls):
             if f"byId('{control_id}')" not in crypto_script:
-                errors.append(f"Crypto Lab control is not bound in crypto.js: #{control_id}")
+                errors.append(
+                    f"Crypto Lab control is not bound in crypto.js: #{control_id}"
+                )
 
     government_parser = parsers.get(WEBSITE / "government.html")
-    government_script = (WEBSITE / "government.js").read_text(encoding="utf-8") if (WEBSITE / "government.js").exists() else ""
+    government_script = (
+        (WEBSITE / "government.js").read_text(encoding="utf-8")
+        if (WEBSITE / "government.js").exists()
+        else ""
+    )
     required_government_controls = {
-        "government-plan-form", "government-query", "government-category", "government-jurisdiction",
-        "government-approval", "government-source-search", "government-source-grid", "government-ask-buddy",
+        "government-plan-form",
+        "government-query",
+        "government-category",
+        "government-jurisdiction",
+        "government-approval",
+        "government-source-search",
+        "government-source-grid",
+        "government-ask-buddy",
     }
     if government_parser:
         for control_id in sorted(required_government_controls - government_parser.ids):
             errors.append(f"Missing Government Hub interaction control: #{control_id}")
         for control_id in sorted(required_government_controls):
             if f"byId('{control_id}')" not in government_script:
-                errors.append(f"Government Hub control is not bound in government.js: #{control_id}")
+                errors.append(
+                    f"Government Hub control is not bound in government.js: #{control_id}"
+                )
 
     model_parser = parsers.get(WEBSITE / "models.html")
-    model_script = (WEBSITE / "models.js").read_text(encoding="utf-8") if (WEBSITE / "models.js").exists() else ""
+    model_script = (
+        (WEBSITE / "models.js").read_text(encoding="utf-8")
+        if (WEBSITE / "models.js").exists()
+        else ""
+    )
     required_model_controls = {
-        "model-search", "model-tier", "model-category", "select-visible", "clear-selection",
-        "run-catalog-audit", "prepare-live-plan", "benchmark-budget", "benchmark-network",
-        "benchmark-paid", "download-benchmark-plan", "model-detail", "model-detail-close",
-        "model-route-form", "model-route-objective", "model-route-capabilities", "model-route-tier",
-        "model-priority-quality", "model-priority-cost", "model-priority-latency", "model-priority-privacy",
-        "model-route-discovery", "model-route-status", "model-route-results",
-        "export-model-json", "export-model-csv",
-        "demand-search", "demand-category", "demand-reason-list", "demand-result-count",
+        "model-search",
+        "model-tier",
+        "model-category",
+        "select-visible",
+        "clear-selection",
+        "run-catalog-audit",
+        "prepare-live-plan",
+        "benchmark-budget",
+        "benchmark-network",
+        "benchmark-paid",
+        "download-benchmark-plan",
+        "model-detail",
+        "model-detail-close",
+        "model-route-form",
+        "model-route-objective",
+        "model-route-capabilities",
+        "model-route-tier",
+        "model-priority-quality",
+        "model-priority-cost",
+        "model-priority-latency",
+        "model-priority-privacy",
+        "model-route-discovery",
+        "model-route-status",
+        "model-route-results",
+        "export-model-json",
+        "export-model-csv",
+        "demand-search",
+        "demand-category",
+        "demand-reason-list",
+        "demand-result-count",
     }
     if model_parser:
         for control_id in sorted(required_model_controls - model_parser.ids):
             errors.append(f"Missing Model Lab interaction control: #{control_id}")
         for control_id in sorted(required_model_controls):
             if f"byId('{control_id}')" not in model_script:
-                errors.append(f"Model Lab control is not bound in models.js: #{control_id}")
+                errors.append(
+                    f"Model Lab control is not bound in models.js: #{control_id}"
+                )
 
     open_lab_parser = parsers.get(WEBSITE / "open-model-lab.html")
-    open_lab_script = (WEBSITE / "open-model-lab.js").read_text(encoding="utf-8") if (WEBSITE / "open-model-lab.js").exists() else ""
+    open_lab_script = (
+        (WEBSITE / "open-model-lab.js").read_text(encoding="utf-8")
+        if (WEBSITE / "open-model-lab.js").exists()
+        else ""
+    )
     required_open_lab_controls = {
-        "open-model-search", "open-region-filter", "open-access-filter", "open-model-grid",
-        "open-task-options", "open-runtime", "open-repetitions", "open-network", "open-budget",
-        "open-paid-approval", "prepare-open-comparison", "download-open-comparison",
-        "open-source-form", "source-kind", "source-url", "source-revision", "source-license",
-        "source-objective", "source-rights", "source-network", "prepare-source-plan",
-        "download-source-plan", "frontier-target-options", "sandbox-learner-level",
-        "sandbox-contribution-mode", "repository-tracker-form", "tracker-url",
-        "tracker-revision", "tracker-license", "tracker-cadence", "tracker-rights",
-        "add-repository-tracker", "repository-tracker-list", "browser-support-status",
+        "open-model-search",
+        "open-region-filter",
+        "open-access-filter",
+        "open-model-grid",
+        "open-task-options",
+        "open-runtime",
+        "open-repetitions",
+        "open-network",
+        "open-budget",
+        "open-paid-approval",
+        "prepare-open-comparison",
+        "download-open-comparison",
+        "open-source-form",
+        "source-kind",
+        "source-url",
+        "source-revision",
+        "source-license",
+        "source-objective",
+        "source-rights",
+        "source-network",
+        "prepare-source-plan",
+        "download-source-plan",
+        "frontier-target-options",
+        "sandbox-learner-level",
+        "sandbox-contribution-mode",
+        "repository-tracker-form",
+        "tracker-url",
+        "tracker-revision",
+        "tracker-license",
+        "tracker-cadence",
+        "tracker-rights",
+        "add-repository-tracker",
+        "repository-tracker-list",
+        "browser-support-status",
     }
     if open_lab_parser:
         for control_id in sorted(required_open_lab_controls - open_lab_parser.ids):
             errors.append(f"Missing Open Model Lab interaction control: #{control_id}")
         for control_id in sorted(required_open_lab_controls):
             if f"byId('{control_id}')" not in open_lab_script:
-                errors.append(f"Open Model Lab control is not bound in open-model-lab.js: #{control_id}")
+                errors.append(
+                    f"Open Model Lab control is not bound in open-model-lab.js: #{control_id}"
+                )
 
     security_parser = parsers.get(WEBSITE / "security.html")
-    security_script = (WEBSITE / "security.js").read_text(encoding="utf-8") if (WEBSITE / "security.js").exists() else ""
+    security_script = (
+        (WEBSITE / "security.js").read_text(encoding="utf-8")
+        if (WEBSITE / "security.js").exists()
+        else ""
+    )
     required_security_controls = {
-        "defense-assessment-form", "defense-profile", "defense-source-kind", "defense-source-url",
-        "defense-revision", "defense-license", "defense-purpose", "defense-rights",
-        "defense-network", "defense-remote-code", "defense-protected-write", "defense-auto-merge",
-        "defense-secrets", "run-defense-assessment", "defense-download-assessment",
-        "defense-prepare-upgrade", "github-profile-form", "github-user-profile", "github-login",
-        "github-callback", "github-repositories", "github-connection-approval", "prepare-github-profile",
-        "download-github-plan", "model-discovery-form", "model-source-options", "model-task-options",
-        "model-discovery-budget", "model-discovery-network", "model-discovery-paid",
-        "prepare-model-discovery", "download-model-discovery", "defense-catalog-search",
-        "defense-catalog-filter", "defense-catalog-list", "defense-threat-list",
-        "defense-product-list", "defense-ask-buddy",
+        "defense-assessment-form",
+        "defense-profile",
+        "defense-source-kind",
+        "defense-source-url",
+        "defense-revision",
+        "defense-license",
+        "defense-purpose",
+        "defense-rights",
+        "defense-network",
+        "defense-remote-code",
+        "defense-protected-write",
+        "defense-auto-merge",
+        "defense-secrets",
+        "run-defense-assessment",
+        "defense-download-assessment",
+        "defense-prepare-upgrade",
+        "github-profile-form",
+        "github-user-profile",
+        "github-login",
+        "github-callback",
+        "github-repositories",
+        "github-connection-approval",
+        "prepare-github-profile",
+        "download-github-plan",
+        "model-discovery-form",
+        "model-source-options",
+        "model-task-options",
+        "model-discovery-budget",
+        "model-discovery-network",
+        "model-discovery-paid",
+        "prepare-model-discovery",
+        "download-model-discovery",
+        "defense-catalog-search",
+        "defense-catalog-filter",
+        "defense-catalog-list",
+        "defense-threat-list",
+        "defense-product-list",
+        "defense-ask-buddy",
     }
     if security_parser:
         for control_id in sorted(required_security_controls - security_parser.ids):
             errors.append(f"Missing Defense Center interaction control: #{control_id}")
         for control_id in sorted(required_security_controls):
             if f"byId('{control_id}')" not in security_script:
-                errors.append(f"Defense Center control is not bound in security.js: #{control_id}")
+                errors.append(
+                    f"Defense Center control is not bound in security.js: #{control_id}"
+                )
 
     success_parser = parsers.get(WEBSITE / "success.html")
-    success_script = (WEBSITE / "success.js").read_text(encoding="utf-8") if (WEBSITE / "success.js").exists() else ""
+    success_script = (
+        (WEBSITE / "success.js").read_text(encoding="utf-8")
+        if (WEBSITE / "success.js").exists()
+        else ""
+    )
     required_success_controls = {
-        "success-profile-form", "success-questionnaire", "profile-share", "profile-no-secrets",
-        "profile-clear", "growth-record-form", "growth-type", "growth-title", "growth-status",
-        "growth-estimate", "growth-confirmed", "growth-hours", "growth-evidence", "growth-next",
-        "tracker-export", "ontology-form", "ontology-presets", "ontology-weights",
-        "division-program-select", "division-program-kind", "division-program-search",
-        "division-improvement-list", "model-source-list", "resource-search", "resource-status", "resource-list",
+        "success-profile-form",
+        "success-questionnaire",
+        "profile-share",
+        "profile-no-secrets",
+        "profile-clear",
+        "growth-record-form",
+        "growth-type",
+        "growth-title",
+        "growth-status",
+        "growth-estimate",
+        "growth-confirmed",
+        "growth-hours",
+        "growth-evidence",
+        "growth-next",
+        "tracker-export",
+        "ontology-form",
+        "ontology-presets",
+        "ontology-weights",
+        "division-program-select",
+        "division-program-kind",
+        "division-program-search",
+        "division-improvement-list",
+        "model-source-list",
+        "resource-search",
+        "resource-status",
+        "resource-list",
     }
     if success_parser:
         for control_id in sorted(required_success_controls - success_parser.ids):
             errors.append(f"Missing Success Center interaction control: #{control_id}")
         for control_id in sorted(required_success_controls):
             if f"byId('{control_id}')" not in success_script:
-                errors.append(f"Success Center control is not bound in success.js: #{control_id}")
+                errors.append(
+                    f"Success Center control is not bound in success.js: #{control_id}"
+                )
 
     data_control_parser = parsers.get(WEBSITE / "data-control.html")
-    data_control_script = (WEBSITE / "data-control.js").read_text(encoding="utf-8") if (WEBSITE / "data-control.js").exists() else ""
+    data_control_script = (
+        (WEBSITE / "data-control.js").read_text(encoding="utf-8")
+        if (WEBSITE / "data-control.js").exists()
+        else ""
+    )
     required_data_control_controls = {
-        "export-data-center", "delete-buddy-memory", "clear-data-center", "memory-form", "memory-retention",
-        "memory-personalization", "memory-style", "memory-training", "data-source-form",
-        "data-source-name", "data-source-url", "data-acquisition", "data-source-category",
-        "data-source-retention", "data-source-rights", "privacy-request-form", "privacy-company",
-        "privacy-url", "privacy-jurisdiction", "privacy-verification", "data-package-form",
-        "package-name", "package-source", "package-category", "package-recipient", "package-terms",
-        "package-ownership-evidence", "package-resale-evidence", "package-consent-receipt", "package-provenance",
-        "package-owner-created", "package-resale-rights", "package-opt-in",
+        "export-data-center",
+        "delete-buddy-memory",
+        "clear-data-center",
+        "memory-form",
+        "memory-retention",
+        "memory-personalization",
+        "memory-style",
+        "memory-training",
+        "data-source-form",
+        "data-source-name",
+        "data-source-url",
+        "data-acquisition",
+        "data-source-category",
+        "data-source-retention",
+        "data-source-rights",
+        "privacy-request-form",
+        "privacy-company",
+        "privacy-url",
+        "privacy-jurisdiction",
+        "privacy-verification",
+        "data-package-form",
+        "package-name",
+        "package-source",
+        "package-category",
+        "package-recipient",
+        "package-terms",
+        "package-ownership-evidence",
+        "package-resale-evidence",
+        "package-consent-receipt",
+        "package-provenance",
+        "package-owner-created",
+        "package-resale-rights",
+        "package-opt-in",
     }
     if data_control_parser:
-        for control_id in sorted(required_data_control_controls - data_control_parser.ids):
+        for control_id in sorted(
+            required_data_control_controls - data_control_parser.ids
+        ):
             errors.append(f"Missing Data Control interaction control: #{control_id}")
         for control_id in sorted(required_data_control_controls):
             if f"byId('{control_id}')" not in data_control_script:
-                errors.append(f"Data Control is not bound in data-control.js: #{control_id}")
+                errors.append(
+                    f"Data Control is not bound in data-control.js: #{control_id}"
+                )
 
     test_center_parser = parsers.get(WEBSITE / "test-center.html")
-    test_center_script = (WEBSITE / "test-center.js").read_text(encoding="utf-8") if (WEBSITE / "test-center.js").exists() else ""
+    test_center_script = (
+        (WEBSITE / "test-center.js").read_text(encoding="utf-8")
+        if (WEBSITE / "test-center.js").exists()
+        else ""
+    )
     required_test_center_controls = {
-        "test-files-count", "test-routes-count", "test-pages-count", "test-tests-count",
-        "test-suites-count", "test-blocked-count", "test-scan-id", "test-suite-search",
-        "test-level-filter", "select-local-tests", "clear-test-selection", "test-suite-list",
-        "selected-test-count", "test-mode-options", "test-network", "test-external-approval",
-        "test-budget", "prepare-test-plan", "test-plan-output", "copy-test-command",
-        "download-test-plan", "send-test-plan-to-buddy", "test-route-search", "test-route-list",
-        "quality-profile-count", "quality-capability-count", "quality-contract-count",
-        "quality-live-count", "quality-production-count", "quality-review-status",
-        "quality-search", "quality-status-filter", "quality-result-count", "quality-bot-list",
-        "quality-detail", "quality-detail-division", "quality-detail-title", "quality-detail-close",
-        "quality-detail-body", "quality-download-plan", "quality-send-buddy",
-        "improvement-mode", "improvement-stage-count", "grounding-control-count",
-        "improvement-live-changes", "improvement-loop-list", "grounding-control-list",
-        "benchmark-program-count", "benchmark-suite-count", "benchmark-surface-count",
-        "benchmark-public-count", "benchmark-live-count", "benchmark-plan-stages",
-        "benchmark-program-search", "benchmark-area-filter", "benchmark-index-status",
+        "test-files-count",
+        "test-routes-count",
+        "test-pages-count",
+        "test-tests-count",
+        "test-suites-count",
+        "test-blocked-count",
+        "test-scan-id",
+        "test-suite-search",
+        "test-level-filter",
+        "select-local-tests",
+        "clear-test-selection",
+        "test-suite-list",
+        "selected-test-count",
+        "test-mode-options",
+        "test-network",
+        "test-external-approval",
+        "test-budget",
+        "prepare-test-plan",
+        "test-plan-output",
+        "copy-test-command",
+        "download-test-plan",
+        "send-test-plan-to-buddy",
+        "test-route-search",
+        "test-route-list",
+        "quality-profile-count",
+        "quality-capability-count",
+        "quality-contract-count",
+        "quality-live-count",
+        "quality-production-count",
+        "quality-review-status",
+        "quality-search",
+        "quality-status-filter",
+        "quality-result-count",
+        "quality-bot-list",
+        "quality-detail",
+        "quality-detail-division",
+        "quality-detail-title",
+        "quality-detail-close",
+        "quality-detail-body",
+        "quality-download-plan",
+        "quality-send-buddy",
+        "improvement-mode",
+        "improvement-stage-count",
+        "grounding-control-count",
+        "improvement-live-changes",
+        "improvement-loop-list",
+        "grounding-control-list",
+        "benchmark-program-count",
+        "benchmark-suite-count",
+        "benchmark-surface-count",
+        "benchmark-public-count",
+        "benchmark-live-count",
+        "benchmark-plan-stages",
+        "benchmark-program-search",
+        "benchmark-area-filter",
+        "benchmark-index-status",
         "benchmark-program-list",
     }
     if test_center_parser:
-        for control_id in sorted(required_test_center_controls - test_center_parser.ids):
+        for control_id in sorted(
+            required_test_center_controls - test_center_parser.ids
+        ):
             errors.append(f"Missing Test Center interaction control: #{control_id}")
         for control_id in sorted(required_test_center_controls):
             if f"byId('{control_id}')" not in test_center_script:
-                errors.append(f"Test Center control is not bound in test-center.js: #{control_id}")
+                errors.append(
+                    f"Test Center control is not bound in test-center.js: #{control_id}"
+                )
 
     skipped_roots = {".git", "node_modules", "dist", "logs"}
     branding_hits: list[str] = []
     for path in ROOT.rglob("*"):
-        if not path.is_file() or any(part in skipped_roots for part in path.relative_to(ROOT).parts):
+        if not path.is_file() or any(
+            part in skipped_roots for part in path.relative_to(ROOT).parts
+        ):
             continue
         relative = path.relative_to(ROOT).as_posix()
         # Source catalogs preserve factual upstream repository names and URLs; they are not public-site branding.
@@ -707,7 +1090,20 @@ def validate_site() -> dict[str, Any]:
         if LEGACY_PROVIDER_NAME.search(relative):
             branding_hits.append(relative)
             continue
-        if path.suffix.lower() not in {".css", ".html", ".js", ".json", ".md", ".nix", ".py", ".ts", ".tsx", ".txt", ".yaml", ".yml"}:
+        if path.suffix.lower() not in {
+            ".css",
+            ".html",
+            ".js",
+            ".json",
+            ".md",
+            ".nix",
+            ".py",
+            ".ts",
+            ".tsx",
+            ".txt",
+            ".yaml",
+            ".yml",
+        }:
             continue
         try:
             text = path.read_text(encoding="utf-8")
@@ -716,10 +1112,15 @@ def validate_site() -> dict[str, Any]:
         if LEGACY_PROVIDER_NAME.search(documentary_branding_view(relative, text)):
             branding_hits.append(relative)
     if branding_hits:
-        errors.append("Legacy provider branding remains in project files: " + ", ".join(sorted(set(branding_hits))[:25]))
+        errors.append(
+            "Legacy provider branding remains in project files: "
+            + ", ".join(sorted(set(branding_hits))[:25])
+        )
 
     if errors:
-        raise SystemExit("Buddy public-site preflight failed:\n- " + "\n- ".join(errors))
+        raise SystemExit(
+            "Buddy public-site preflight failed:\n- " + "\n- ".join(errors)
+        )
 
     return {
         "ok": True,
@@ -731,7 +1132,9 @@ def validate_site() -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Validate without rewriting public data.")
+    parser.add_argument(
+        "--check", action="store_true", help="Validate without rewriting public data."
+    )
     args = parser.parse_args(argv)
 
     if not args.check:
