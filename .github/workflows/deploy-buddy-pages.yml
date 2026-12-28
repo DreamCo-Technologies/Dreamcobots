@@ -9,6 +9,13 @@ on:
     paths:
       - "website/**"
       - "docs/**"
+      - "**/*.md"
+      - "**/*.mdx"
+      - "tools/build_markdown_requirement_sidecars.py"
+      - "tests/markdown-requirement-sidecars-page.test.mjs"
+      - "tools/audit_markdown_implementation_gaps.py"
+      - "config/markdown-requirements-audit.json"
+      - "config/buddy/markdown-implementation-gap-policy.json"
       - "ui_interface_manifest.schema.json"
       - "package.json"
       - "package-lock.json"
@@ -27,6 +34,8 @@ on:
       - "buddy/**"
       - "buddy_os/**"
       - "docs/**"
+      - "**/*.md"
+      - "**/*.mdx"
       - "config/masterbot-65-registry.json"
       - "config/master_bot_registry.json"
       - "config/generated/masterbot-55-domain-crosswalk.json"
@@ -42,6 +51,11 @@ on:
       - "config/production-readiness-contract.json"
       - "governance/production-readiness-area-evidence.json"
       - "tools/build_buddy_public_site.py"
+      - "tools/build_markdown_requirement_sidecars.py"
+      - "tests/markdown-requirement-sidecars-page.test.mjs"
+      - "tools/audit_markdown_implementation_gaps.py"
+      - "config/markdown-requirements-audit.json"
+      - "config/buddy/markdown-implementation-gap-policy.json"
       - "tools/generate_github_control_tower.py"
       - "tools/buddy_control_plane.py"
       - "tools/build_engineering_scan_catalog.py"
@@ -174,6 +188,10 @@ jobs:
           python3 tools/connect_repository_pages.py
           python3 tools/connect_repository_pages.py --check
           python3 -m unittest tests.test_repository_browser tests.test_legacy_portfolios tests.test_branch_health_public_report
+          python3 tools/build_markdown_requirement_sidecars.py --public-only --write
+          python3 tools/build_markdown_requirement_sidecars.py --public-only --check
+          node --check website/markdown-requirement-sidecars.js
+          DREAMCO_SIDECAR_PUBLIC_INDEX=website/data/markdown-requirement-sidecars/index.json node --test tests/markdown-requirement-sidecars-page.test.mjs
           python3 tools/build_buddy_public_site.py --check
           npm run test:actions-page
           npm run test:buddy-open-core
@@ -346,6 +364,7 @@ jobs:
           test -s public_site/production-evidence.html
           test -s public_site/control-tower.html
           test -s public_site/data/control-tower/github-status.json
+          python3 tools/build_markdown_requirement_sidecars.py --public-only --public-output public_site/data/markdown-requirement-sidecars --check
       - name: Upload public website
         uses: actions/upload-pages-artifact@v5
         with:

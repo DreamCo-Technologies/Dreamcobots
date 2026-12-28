@@ -13,6 +13,13 @@ on:
       - "command-center/data/documentation-status.json"
       - "website/data/command-center/documentation-status.json"
       - "tools/refresh_markdown_requirements_audit.py"
+      - "tools/build_markdown_requirement_sidecars.py"
+      - "tools/audit_markdown_implementation_gaps.py"
+      - "buddy/knowledge/markdown_requirements.py"
+      - "config/buddy/markdown-implementation-gap-policy.json"
+      - "website/markdown-audit.html"
+      - "website/markdown-requirement-sidecars.js"
+      - "tests/test_markdown_requirement_sidecars.py"
       - "tools/validate_markdown_requirements_audit.py"
       - "tools/build_documentation_catalog.py"
       - "tools/verify_documentation_evidence.py"
@@ -35,6 +42,13 @@ on:
       - "command-center/data/documentation-status.json"
       - "website/data/command-center/documentation-status.json"
       - "tools/refresh_markdown_requirements_audit.py"
+      - "tools/build_markdown_requirement_sidecars.py"
+      - "tools/audit_markdown_implementation_gaps.py"
+      - "buddy/knowledge/markdown_requirements.py"
+      - "config/buddy/markdown-implementation-gap-policy.json"
+      - "website/markdown-audit.html"
+      - "website/markdown-requirement-sidecars.js"
+      - "tests/test_markdown_requirement_sidecars.py"
       - "tools/validate_markdown_requirements_audit.py"
       - "tools/build_documentation_catalog.py"
       - "tools/verify_documentation_evidence.py"
@@ -66,6 +80,11 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
+      - name: Validate per-source machine-readable requirements and retrieval
+        run: |
+          python3 -m unittest tests.test_markdown_requirement_sidecars -v
+          python3 tools/build_markdown_requirement_sidecars.py --local-output "$RUNNER_TEMP/markdown-sidecars-local" --public-output "$RUNNER_TEMP/markdown-sidecars-public" --write
+          python3 tools/build_markdown_requirement_sidecars.py --local-output "$RUNNER_TEMP/markdown-sidecars-local" --public-output "$RUNNER_TEMP/markdown-sidecars-public" --check
       - name: Regenerate Markdown knowledge-base catalog and indexes
         run: python3 scripts/build_markdown_knowledge_base.py
       - name: Upload regenerated Markdown knowledge-base snapshot for review
@@ -114,6 +133,7 @@ jobs:
     if: >-
       ${{ github.event_name == 'pull_request' &&
           github.event.pull_request.user.login == 'ireanjordan24' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
           github.head_ref == 'fix/markdown-audit-refresh-history-preservation-20261222' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -136,6 +156,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BRANCH_NAME: ${{ github.head_ref }}
         run: |
+          test "$BRANCH_NAME" = 'fix/markdown-audit-refresh-history-preservation-20261222'
           git diff --check
           git add config/markdown-requirements-audit.json website/data/markdown-requirements-audit.json
           if git diff --cached --quiet; then
