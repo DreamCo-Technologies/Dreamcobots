@@ -147,6 +147,7 @@ def build_catalog(
                 "artifact_type": artifact_type,
                 "documentation_lifecycle_intent": lifecycle,
                 "evidence_status": "not_assessed",
+                "classification_method": CLASSIFICATION_METHOD,
                 "source_blob_sha": metadata["sha"],
                 "size_bytes": metadata["size_bytes"],
                 "tags": tags,
@@ -193,7 +194,8 @@ def render_category_index(
         "",
         category["description"],
         "",
-        f"**Documents:** {category['count']}  ",
+        f"**Documents:** {category['count']}",
+        "",
         "**Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.",
         "",
         "## Documents",
@@ -484,36 +486,59 @@ def build_outputs(
     return outputs
 
 
+def source_markdown(blobs: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    return {
+        p: m
+        for p, m in blobs.items()
+        if p.lower().endswith(".md") and not p.startswith(GENERATED_PREFIX)
+    }
+
+
 def generate(root: Path, check: bool) -> list[str]:
     catalog_path = root / "docs/knowledge-base/catalog.json"
     existing = json.loads(catalog_path.read_text(encoding="utf-8"))
     head = git(root, "rev-parse", "HEAD")
-    source_commit = existing.get("source_commit") if check else head
-    if not isinstance(source_commit, str) or not re.fullmatch(
-        r"[0-9a-f]{40}", source_commit
-    ):
+    current_source = read_index(root)
+    head_blobs, head_file_count = read_tree(root, head)
+    head_entries = source_markdown(head_blobs)
+    if current_source != {p: m["sha"] for p, m in head_entries.items()}:
+        raise ValueError(
+            "tracked Markdown differs from the source snapshot; regenerate after committing source docs"
+        )
+
+    # A generated-only commit must not invalidate its own source anchor. Retain
+    # the prior exact commit/tree when its complete source inventory still matches
+    # HEAD. This also avoids repeatedly changing the published README and indexes.
+    source_commit = head
+    source_entries = head_entries
+    repository_file_count = head_file_count
+    previous_commit = existing.get("source_commit")
+    previous_valid = isinstance(previous_commit, str) and bool(
+        re.fullmatch(r"[0-9a-f]{40}", previous_commit)
+    )
+    if not previous_valid and check:
         raise ValueError("catalog source_commit must be a full SHA")
-    if check:
+    if previous_valid:
         ancestor = subprocess.run(
-            ["git", "merge-base", "--is-ancestor", source_commit, head],
+            ["git", "merge-base", "--is-ancestor", previous_commit, head],
             cwd=root,
             capture_output=True,
             check=False,
         )
         if ancestor.returncode:
-            raise ValueError("catalog source_commit is not an ancestor of HEAD")
-    blobs, repository_file_count = read_tree(root, source_commit)
-    source_entries = {
-        p: m
-        for p, m in blobs.items()
-        if p.lower().endswith(".md") and not p.startswith(GENERATED_PREFIX)
-    }
-    current_source = read_index(root)
-    expected_source = {p: m["sha"] for p, m in source_entries.items()}
-    if current_source != expected_source:
-        raise ValueError(
-            "tracked Markdown differs from the source snapshot; regenerate after committing source docs"
-        )
+            if check:
+                raise ValueError("catalog source_commit is not an ancestor of HEAD")
+        else:
+            previous_blobs, previous_file_count = read_tree(root, previous_commit)
+            previous_entries = source_markdown(previous_blobs)
+            if previous_entries == head_entries:
+                source_commit = previous_commit
+                source_entries = previous_entries
+                repository_file_count = previous_file_count
+            elif check:
+                raise ValueError(
+                    "tracked Markdown differs from the source snapshot; regenerate after committing source docs"
+                )
     tree_sha = git(root, "rev-parse", f"{source_commit}^{{tree}}")
     generated_at = git(root, "show", "-s", "--format=%cs", source_commit)
     catalog = build_catalog(

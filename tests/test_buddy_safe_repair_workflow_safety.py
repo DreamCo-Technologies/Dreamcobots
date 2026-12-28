@@ -33,6 +33,37 @@ def test_safe_repair_can_be_dispatched_or_bootstrapped_only_on_main():
     assert "github.event.workflow_run.conclusion == 'failure'" in job["if"]
 
 
+def test_write_capable_repair_requires_same_repository_and_trusted_event_before_checkout():
+    workflow_text = WORKFLOW_PATH.read_text(encoding="utf-8")
+    workflow = yaml.load(workflow_text, Loader=yaml.BaseLoader)
+    job = workflow["jobs"]["regenerate-and-verify"]
+    condition = job["if"]
+    assert (
+        "github.event.workflow_run.head_repository.full_name == github.repository"
+        in condition
+    )
+    assert "github.event.workflow_run.head_sha != ''" in condition
+    for event in ("push", "schedule", "workflow_dispatch"):
+        assert f"github.event.workflow_run.event == '{event}'" in condition
+    guard_index = next(
+        i
+        for i, step in enumerate(job["steps"])
+        if step.get("name") == "Verify trusted repair source before checkout"
+    )
+    checkout_index = next(
+        i
+        for i, step in enumerate(job["steps"])
+        if str(step.get("uses", "")).startswith("actions/checkout@")
+    )
+    assert guard_index < checkout_index
+    guard = job["steps"][guard_index]["run"]
+    assert "SOURCE_SHA" in guard and "^[0-9a-f]{40}$" in guard
+    assert '"$SOURCE_REPO" == "$GITHUB_REPOSITORY"' in guard
+    assert '"$SOURCE_BRANCH" == "main"' in guard
+    assert "push|schedule|workflow_dispatch" in guard
+    assert '*) echo "Untrusted workflow source event"; exit 1' in guard
+
+
 def test_safe_repair_uses_convergent_generators_and_only_pushes_a_repair_branch():
     workflow_text = WORKFLOW_PATH.read_text(encoding="utf-8")
     assert "python tools/refresh_repository_evidence.py" in workflow_text

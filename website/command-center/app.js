@@ -309,6 +309,7 @@ async function render() {
   if (current === "Complaints") {
     app.innerHTML = '<div class="grid">' +
       '<div class="card"><h2>Report a Buddy problem</h2><p>Submit a complaint privately to your signed-in Buddy account. Common secrets and contact identifiers are redacted before storage.</p>' +
+      '<p><a href="buddy-failure-report.html">Create a local failure report with redacted preview and explicit export approval</a>. No sign-in or external submission is required for local export.</p>' +
       '<form id="buddy-complaint-form">' +
       '<input id="complaint-title" maxlength="160" required minlength="5" placeholder="Short title" />' +
       '<textarea id="complaint-details" maxlength="4000" required minlength="10" rows="4" placeholder="What happened? Do not include passwords, API keys, payment details, or private customer data."></textarea>' +

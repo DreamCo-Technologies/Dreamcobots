@@ -1,7 +1,7 @@
 {
   "schema": "dreamco.buddy.markdown_implementation_gap_policy.v1",
   "purpose": "Continuously map repository Markdown plans, bot specifications, and requirements to existing implementation, tests, workflows, configuration, and unresolved references without treating documentation as proof of capability.",
-  "inventory_mode": "all_tracked_markdown_files",
+  "inventory_mode": "all_tracked_markdown_with_derived_views_separately_accounted",
   "taxonomy_mode": "open_vocabulary",
   "count_policy": "all totals derived from current Git-tracked files and references",
   "fixed_document_ceiling": null,
@@ -119,7 +119,12 @@
     "page",
     "pages"
   ],
-  "excluded_paths": [
+  "excluded_paths": [],
+  "derived_markdown_paths": [
     "reports/MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md"
-  ]
+  ],
+  "derived_markdown_prefixes": [
+    "docs/knowledge-base/"
+  ],
+  "derived_markdown_scope": "Derived self-report and generated knowledge-base navigation views are listed separately rather than recursively mined as independent source requirements. Their exact file blobs remain in the full Markdown requirements and documentation status inventories."
 }

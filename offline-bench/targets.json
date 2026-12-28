@@ -1,0 +1,310 @@
+{
+  "regression_threshold_pct": 10,
+  "default_runs": 5,
+  "warmup_runs": 2,
+  "timeout_seconds": 300,
+  "repos": [
+    {
+      "name": "Dreamcobots",
+      "path": "..",
+      "language": "python",
+      "checks": [
+        {
+          "name": "python-version",
+          "phase": "readiness",
+          "cmd": [
+            "python3",
+            "--version"
+          ]
+        },
+        {
+          "name": "make-version",
+          "phase": "readiness",
+          "cmd": [
+            "make",
+            "--version"
+          ]
+        },
+        {
+          "name": "compile",
+          "phase": "build",
+          "cmd": [
+            "make",
+            "build"
+          ]
+        },
+        {
+          "name": "governed-python-tests",
+          "phase": "test",
+          "cmd": [
+            "make",
+            "test"
+          ]
+        }
+      ],
+      "workloads": [
+        {
+          "name": "engineering-scan-contract",
+          "cmd": [
+            "python3",
+            "-m",
+            "unittest",
+            "tests.test_engineering_scan_catalog"
+          ],
+          "expected_exit": 0
+        }
+      ]
+    },
+    {
+      "name": "dreamco-c-embedded",
+      "path": "../../dreamco-c-embedded",
+      "language": "c",
+      "checks": [
+        {
+          "name": "cmake-version",
+          "phase": "readiness",
+          "cmd": [
+            "cmake",
+            "--version"
+          ]
+        },
+        {
+          "name": "c-compiler-version",
+          "phase": "readiness",
+          "cmd": [
+            "cc",
+            "--version"
+          ]
+        },
+        {
+          "name": "configure",
+          "phase": "build",
+          "cmd": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "build/offline-bench",
+            "-DCMAKE_BUILD_TYPE=Release"
+          ]
+        },
+        {
+          "name": "build",
+          "phase": "build",
+          "cmd": [
+            "cmake",
+            "--build",
+            "build/offline-bench",
+            "--parallel"
+          ]
+        },
+        {
+          "name": "ctest",
+          "phase": "test",
+          "cmd": [
+            "ctest",
+            "--test-dir",
+            "build/offline-bench",
+            "--output-on-failure",
+            "--no-tests=error"
+          ]
+        }
+      ],
+      "workloads": [
+        {
+          "name": "ring-buffer-contract",
+          "cmd": [
+            "./build/offline-bench/test_ring_buffer"
+          ],
+          "expected_exit": 0
+        },
+        {
+          "name": "training-strategy-contract",
+          "cmd": [
+            "./build/offline-bench/test_training_strategy"
+          ],
+          "expected_exit": 0
+        }
+      ]
+    },
+    {
+      "name": "dreamco-cpp-inference",
+      "path": "../../dreamco-cpp-inference",
+      "language": "cpp",
+      "checks": [
+        {
+          "name": "cmake-version",
+          "phase": "readiness",
+          "cmd": [
+            "cmake",
+            "--version"
+          ]
+        },
+        {
+          "name": "cpp-compiler-version",
+          "phase": "readiness",
+          "cmd": [
+            "c++",
+            "--version"
+          ]
+        },
+        {
+          "name": "configure",
+          "phase": "build",
+          "cmd": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "build/offline-bench",
+            "-DCMAKE_BUILD_TYPE=Release"
+          ]
+        },
+        {
+          "name": "build",
+          "phase": "build",
+          "cmd": [
+            "cmake",
+            "--build",
+            "build/offline-bench",
+            "--parallel"
+          ]
+        },
+        {
+          "name": "ctest",
+          "phase": "test",
+          "cmd": [
+            "ctest",
+            "--test-dir",
+            "build/offline-bench",
+            "--output-on-failure",
+            "--no-tests=error"
+          ]
+        }
+      ],
+      "workloads": [
+        {
+          "name": "cpu-inference-contract",
+          "cmd": [
+            "./build/offline-bench/inference_tests"
+          ],
+          "expected_exit": 0
+        },
+        {
+          "name": "manifest-contract",
+          "cmd": [
+            "./build/offline-bench/test_manifest"
+          ],
+          "expected_exit": 0
+        }
+      ]
+    },
+    {
+      "name": "dreamco-rust-runtime",
+      "path": "../../dreamco-rust-runtime",
+      "language": "rust",
+      "checks": [
+        {
+          "name": "cargo-version",
+          "phase": "readiness",
+          "cmd": [
+            "cargo",
+            "--version"
+          ]
+        },
+        {
+          "name": "rustc-version",
+          "phase": "readiness",
+          "cmd": [
+            "rustc",
+            "--version"
+          ]
+        },
+        {
+          "name": "release-build",
+          "phase": "build",
+          "cmd": [
+            "cargo",
+            "build",
+            "--release",
+            "--offline",
+            "--locked",
+            "--all-targets"
+          ]
+        },
+        {
+          "name": "release-tests",
+          "phase": "test",
+          "cmd": [
+            "cargo",
+            "test",
+            "--release",
+            "--offline",
+            "--locked",
+            "--all-targets"
+          ]
+        }
+      ],
+      "workloads": [
+        {
+          "name": "runtime-healthcheck",
+          "cmd": [
+            "./target/release/dreamco-rust-runtime"
+          ],
+          "expected_exit": 0,
+          "stdin_path": "workloads/rust-healthcheck.json"
+        }
+      ]
+    },
+    {
+      "name": "dreamco-swift-platform",
+      "path": "../../dreamco-swift-platform",
+      "language": "swift",
+      "checks": [
+        {
+          "name": "swift-version",
+          "phase": "readiness",
+          "cmd": [
+            "swift",
+            "--version"
+          ]
+        },
+        {
+          "name": "release-build",
+          "phase": "build",
+          "cmd": [
+            "swift",
+            "build",
+            "--configuration",
+            "release"
+          ]
+        },
+        {
+          "name": "release-tests",
+          "phase": "test",
+          "cmd": [
+            "swift",
+            "test",
+            "--configuration",
+            "release",
+            "--parallel"
+          ]
+        }
+      ],
+      "workloads": [
+        {
+          "name": "release-package-tests",
+          "cmd": [
+            "swift",
+            "test",
+            "--configuration",
+            "release",
+            "--skip-build",
+            "--parallel"
+          ],
+          "expected_exit": 0
+        }
+      ]
+    }
+  ]
+}

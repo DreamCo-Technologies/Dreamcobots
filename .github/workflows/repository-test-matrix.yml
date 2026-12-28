@@ -4,49 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - "server/**"
-      - "shared/**"
-      - "client/**"
-      - "website/**"
-      - "tools/**"
-      - "tests/**"
-      - "training_college/**"
-      - "requirements-training-college.txt"
-      - "docs/TRAINING_STRATEGY_COLLEGE.md"
-      - "config/**"
-      - "App_bots/**"
-      - "buddy/**"
-      - ".github/agents/**"
-      - "package.json"
-      - ".github/workflows/repository-test-matrix.yml"
   pull_request:
-    paths:
-      - "server/**"
-      - "shared/**"
-      - "client/**"
-      - "website/**"
-      - "tools/**"
-      - "tests/**"
-      - "config/**"
-      - "App_bots/**"
-      - ".github/agents/**"
-      - ".github/workflows/**"
-      - "buddy/**"
-      - "training_college/**"
-      - "docs/TRAINING_STRATEGY_COLLEGE.md"
-      - "buddy_os/**"
-      - "media_studio/**"
-      - "dreamco_platform/**"
-      - "schemas/**"
-      - "command-center/**"
-      - "scripts/**"
-      - "package.json"
-      - "package-lock.json"
-      - "requirements*.txt"
-      - "pyproject.toml"
-      - "Dockerfile"
-      - "docker-compose.yml"
   schedule:
     - cron: "17 11 * * *"
 
@@ -60,6 +18,8 @@ concurrency:
 
 jobs:
   governed-local-tests:
+    needs: detect-training-college-changes
+    if: needs.detect-training-college-changes.outputs.governed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     services:
@@ -83,6 +43,16 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
+          persist-credentials: false
+      - name: Bind governed matrix to exact admitted incoming coverage
+        id: governed-incoming-inventory
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          EVENT_BASE: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
+          EXPECTED_COVERAGE: ${{ needs.detect-training-college-changes.outputs.coverage_sha256 }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          python3 tools/incoming_test_coverage_receipt.py capture --expected-head "$EXPECTED_HEAD" --event "$EVENT_NAME" --base-sha "$EVENT_BASE" --expected-coverage-sha256 "$EXPECTED_COVERAGE"
       - name: Detect Training College changes
         id: training-college-change
         env:
@@ -112,6 +82,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install declared Buddy OS and learning test dependencies
+        id: governed-python-dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements-buddy-os.txt -r requirements-buddy-learning.txt -r requirements-reverse-engineer.txt
@@ -140,7 +111,9 @@ jobs:
         run: python tools/validate_pretrained_model_catalog.py --check && python -m unittest tests.test_pretrained_model_catalog -v
       - name: Test evidence-linked model release candidate gates
         run: python -m compileall -q tools/build_model_release_candidate.py && python -m unittest tests.test_model_release_candidate -v
-      - run: npm ci
+      - name: Install locked JavaScript dependencies
+        id: governed-npm-install
+        run: npm ci
       - name: Verify real-estate buyer registry API and privacy contracts
         run: node --test tests/real-estate-buyer-registry-contract.test.mjs
       - name: Provision schema and least-privilege RLS test role
@@ -171,6 +144,7 @@ jobs:
       - name: Verify Buddy model progress center
         run: npm run buddy:model-progress
       - name: Check Actions health
+        id: governed-actions-health
         run: python3 tools/audit_actions_health.py
       - name: Test safe Buddy branch reconciliation and deletion guards
         run: python3 -m unittest tests.test_buddy_fleet_reconciler -v
@@ -232,11 +206,29 @@ jobs:
       - name: Final repository test registry reconciliation after all generated evidence
         run: python3 tools/generate_repository_test_registry.py
       - name: Run DreamCo Universal Verification Engine
-        run: npx tsx tools/run_universal_verification.ts
+        id: governed-universal-verification
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "schedule" || "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            npx tsx tools/run_universal_verification.ts --full
+          else
+            npx tsx tools/run_universal_verification.ts
+          fi
       - name: Keep generated repository registry as inspectable CI evidence
         run: |
           git status --short config/generated/repository_test_registry.json website/data/repository-test-registry.json
           echo "Generated registry changes remain in the workflow artifact; CI does not push to PR branches."
+      - name: Finalize governed scoped test-outcome coverage receipt
+        if: always() && steps.governed-incoming-inventory.outcome == 'success'
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          TEST_JOB_STATUS: ${{ job.status }}
+          OFFLINE_CONTRACT: ${{ needs.detect-training-college-changes.outputs.offline_contract }}
+          PYTHON_DEPS: ${{ steps.governed-python-dependencies.outcome }}
+          NPM_INSTALL: ${{ steps.governed-npm-install.outcome }}
+          ACTIONS_HEALTH: ${{ steps.governed-actions-health.outcome }}
+          UNIVERSAL: ${{ steps.governed-universal-verification.outcome }}
+        run: |
+          python3 tools/incoming_test_coverage_receipt.py finalize --stage governed --expected-head "$EXPECTED_HEAD" --job-status "$TEST_JOB_STATUS" --offline-harness-contract "$OFFLINE_CONTRACT" --python-dependency-install-and-check "$PYTHON_DEPS" --npm-locked-install "$NPM_INSTALL" --actions-health "$ACTIONS_HEALTH" --universal-verification "$UNIVERSAL"
       - name: Save debugging evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -244,6 +236,7 @@ jobs:
           name: repository-test-${{ github.run_id }}
           path: |
             tmp/dreamco-verification/
+            tmp/dreamco-verification/incoming-test-coverage.json
             reports/ACTIONS_HEALTH_REPORT.md
             reports/BOT_DIVISION_PLACEMENT_AUDIT.md
             reports/BOT_ACCOUNTING_PLACEMENT_AUDIT.md
@@ -262,6 +255,8 @@ jobs:
           retention-days: 7
 
   conversation-owner-isolation:
+    needs: detect-training-college-changes
+    if: needs.detect-training-college-changes.outputs.governed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -318,14 +313,39 @@ jobs:
 
   detect-training-college-changes:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       changed: ${{ steps.filter.outputs.changed }}
+      governed: ${{ steps.incoming-inventory.outputs.governed }}
+      coverage_sha256: ${{ steps.incoming-inventory.outputs.coverage_sha256 }}
+      offline_contract: ${{ steps.offline-harness-contract.outcome }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Capture exact incoming change coverage and tool availability
+        id: incoming-inventory
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          EVENT_BASE: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          python3 tools/incoming_test_coverage_receipt.py capture --expected-head "$EXPECTED_HEAD" --event "$EVENT_NAME" --base-sha "$EVENT_BASE" --github-output "$GITHUB_OUTPUT"
+      - name: Verify offline benchmark and exact incoming coverage contracts
+        id: offline-harness-contract
+        run: |
+          python3 -m unittest tests.test_offline_bench_contract tests.test_incoming_test_coverage_receipt -v
+      - name: Verify exact Markdown audit source metadata for documentation-only intake
+        id: incoming-documentation-check
+        if: steps.incoming-inventory.outputs.documentation == 'true'
+        run: |
+          python3 tools/refresh_markdown_requirements_audit.py --check
+          python3 tools/validate_markdown_requirements_audit.py
       - name: Detect DoRA/AFT contract changes
         id: filter
         shell: bash
@@ -351,9 +371,27 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Finalize targeted admission receipt
+        if: always() && steps.incoming-inventory.outcome == 'success'
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          TEST_JOB_STATUS: ${{ job.status }}
+          OFFLINE_CONTRACT: ${{ steps.offline-harness-contract.outcome }}
+          DOCUMENTATION_CHECK: ${{ steps.incoming-documentation-check.outcome }}
+        run: |
+          python3 tools/incoming_test_coverage_receipt.py finalize --stage admission --expected-head "$EXPECTED_HEAD" --job-status "$TEST_JOB_STATUS" --offline-harness-contract "$OFFLINE_CONTRACT" --documentation-source-check "$DOCUMENTATION_CHECK"
+      - name: Upload incoming test coverage admission receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: incoming-test-admission-${{ github.run_id }}
+          path: tmp/dreamco-verification/incoming-test-coverage.json
+          if-no-files-found: error
+          retention-days: 7
+
   training-college-contract:
     needs: detect-training-college-changes
-    if: needs.detect-training-college-changes.outputs.changed == 'true'
+    if: needs.detect-training-college-changes.outputs.governed == 'true' && needs.detect-training-college-changes.outputs.changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

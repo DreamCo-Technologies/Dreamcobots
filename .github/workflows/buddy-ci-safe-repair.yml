@@ -43,12 +43,33 @@ concurrency:
 
 jobs:
   regenerate-and-verify:
-    if: github.repository == 'DreamCo-Technologies/Dreamcobots' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.head_branch == 'main')) && (github.event_name != 'workflow_dispatch' || inputs.complaint_issue_number == '' || vars.BUDDY_COMPLAINT_REPAIR_ENABLED == 'true')
+    if: github.repository == 'DreamCo-Technologies/Dreamcobots' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository && (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch') && github.event.workflow_run.head_sha != '')) && (github.event_name != 'workflow_dispatch' || inputs.complaint_issue_number == '' || vars.BUDDY_COMPLAINT_REPAIR_ENABLED == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment:
       name: ${{ github.event_name == 'workflow_dispatch' && inputs.complaint_issue_number != '' && 'buddy-complaint-repair-approval' || 'buddy-ci-safe-repair' }}
     steps:
+      - name: Verify trusted repair source before checkout
+        env:
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          SOURCE_EVENT: ${{ github.event.workflow_run.event }}
+          SOURCE_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          SOURCE_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid repair source SHA"; exit 1; }
+          [[ "$GITHUB_REF" == "refs/heads/main" ]] || { echo "Repair is mainline-only"; exit 1; }
+          if [[ "$EVENT_NAME" == "workflow_run" ]]; then
+            [[ "$SOURCE_REPO" == "$GITHUB_REPOSITORY" && "$SOURCE_BRANCH" == "main" ]] || { echo "Untrusted workflow source"; exit 1; }
+            case "$SOURCE_EVENT" in
+              push|schedule|workflow_dispatch) ;;
+              *) echo "Untrusted workflow source event"; exit 1 ;;
+            esac
+          elif [[ "$EVENT_NAME" != "push" && "$EVENT_NAME" != "workflow_dispatch" ]]; then
+            echo "Untrusted repair event"; exit 1
+          fi
       - name: Check out trusted default branch for generated-evidence repairs
         uses: actions/checkout@v4
         with:

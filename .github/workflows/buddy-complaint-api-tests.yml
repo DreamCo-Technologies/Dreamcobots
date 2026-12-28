@@ -8,6 +8,11 @@ on:
       - "tests/buddy-complaints.test.ts"
       - "shared/schema.ts"
       - "website/command-center/app.js"
+      - "website/buddy-failure-report.html"
+      - "website/buddy-failure-report.js"
+      - "website/buddy-failure-report-contract.js"
+      - "tools/buddy_failure_report.mjs"
+      - "tests/buddy-failure-report.test.mjs"
       - "package.json"
       - "package-lock.json"
       - "tests/routes-buddy-complaints.test.mjs"
@@ -46,6 +51,8 @@ jobs:
         run: npm ci
       - name: Run complaint privacy and deduplication tests
         run: node --import tsx --test tests/buddy-complaints.test.ts tests/routes-buddy-complaints.test.mjs tests/command-center-complaints.test.mjs
+      - name: Verify local failure-report preview, consent, and export
+        run: node --test tests/buddy-failure-report.test.mjs
       - name: Syntax-check the Command Center complaint panel
         run: node --check website/command-center/app.js
       - uses: actions/setup-python@v5

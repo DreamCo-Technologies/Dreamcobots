@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Buddy failure report | Local review</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background:#101723; color:#e9f0f7; }
+    body { margin:0; line-height:1.5; } main { max-width:800px; margin:0 auto; padding:clamp(16px,4vw,48px); }
+    h1 { font-size:clamp(1.6rem,4vw,2.4rem); margin:0 0 8px; } h2 { margin-top:0; }
+    section { background:#192536; border:1px solid #344760; padding:20px; border-radius:12px; margin:18px 0; }
+    label { display:block; margin:12px 0 4px; font-weight:600; } input:not([type=checkbox]), textarea, select {
+      box-sizing:border-box; width:100%; color:inherit; background:#111c2b; border:1px solid #5b708b; border-radius:7px; padding:10px; font:inherit;
+    } textarea { min-height:72px; resize:vertical; } .hint { color:#becce0; font-size:.95rem; }
+    button { color:#14202e; background:#9de1bb; border:0; border-radius:8px; padding:.7rem 1rem; font:inherit; font-weight:700; margin:8px 8px 0 0; cursor:pointer; }
+    button.secondary { background:#b8cadc; } button:disabled { opacity:.5; cursor:default; }
+    pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:14px; background:#101723; border-radius:8px; }
+    [hidden] { display:none!important; } .warning { color:#ffd898; } a { color:#a1d7ff; }
+    :focus-visible { outline:3px solid #f5d680; outline-offset:3px; }
+  </style>
+</head>
+<body>
+<main>
+  <p><a href="command-center.html">← Buddy Command Center</a></p>
+  <h1>Report a Buddy failure</h1>
+  <p>Create a reviewable local failure report from the information you choose to enter. No messages, logs, files, device details or conversation history are collected automatically. No data is sent to a support inbox or repository.</p>
+  <section aria-labelledby="details-heading">
+    <h2 id="details-heading">1. Describe the failure</h2>
+    <form id="report-form">
+      <label for="title">Short title</label>
+      <input id="title" name="title" maxlength="160" required minlength="5" autocomplete="off">
+      <label for="details">What happened?</label>
+      <textarea id="details" name="details" maxlength="4000" required minlength="10"></textarea>
+      <label for="area">Area</label>
+      <select id="area" name="area">
+        <option value="buddy">Buddy</option><option value="bot_fleet">Bot fleet</option><option value="website">Website</option>
+        <option value="api">API or connector</option><option value="data">Data or model</option><option value="other">Other</option>
+      </select>
+      <label for="severity">Severity (your assessment)</label>
+      <select id="severity" name="severity"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="critical">Critical</option></select>
+      <label for="expectedBehavior">Expected result (optional)</label>
+      <textarea id="expectedBehavior" name="expectedBehavior" maxlength="1500"></textarea>
+      <label for="actualBehavior">Actual result (optional)</label>
+      <textarea id="actualBehavior" name="actualBehavior" maxlength="1500"></textarea>
+      <label for="reproductionSteps">Steps to reproduce (optional)</label>
+      <textarea id="reproductionSteps" name="reproductionSteps" maxlength="2000"></textarea>
+      <p class="hint">Enter only what you actually observed. Do not paste passwords, payment details, confidential customer data or credentials.</p>
+      <details>
+        <summary>Optional manually selected diagnostics or history</summary>
+        <p class="hint">These fields are excluded unless you explicitly select them. Common patterns will be redacted in the local preview; not every secret or personal detail can be detected.</p>
+        <label for="diagnostics">Selected diagnostic excerpt</label>
+        <textarea id="diagnostics" name="diagnostics" maxlength="16384"></textarea>
+        <label><input id="include-diagnostics" type="checkbox"> Include this selected diagnostic excerpt in the local preview</label>
+        <label for="history">Selected conversation excerpt</label>
+        <textarea id="history" name="history" maxlength="16384"></textarea>
+        <label><input id="include-history" type="checkbox"> Include this selected conversation excerpt in the local preview</label>
+      </details>
+      <button type="submit">Create redacted preview</button>
+      <button type="button" class="secondary" id="cancel-report">Cancel and clear</button>
+    </form>
+    <p id="report-status" role="status" aria-live="polite">No report created.</p>
+  </section>
+  <section id="review-panel" hidden aria-labelledby="review-heading">
+    <h2 id="review-heading">2. Review the exact local draft</h2>
+    <p class="warning">Review all displayed text before approving export. If sensitive information remains, edit or remove it and create a new preview. No external send is available here.</p>
+    <pre id="report-preview" tabindex="0"></pre>
+    <label><input id="approve-text" type="checkbox"> I approve exporting this exact redacted report locally. I understand it is not submitted.</label>
+    <label id="diagnostics-scope" hidden><input id="approve-diagnostics" type="checkbox"> I separately approve including the displayed diagnostic excerpt in this export.</label>
+    <label id="history-scope" hidden><input id="approve-history" type="checkbox"> I separately approve including the displayed conversation excerpt in this export.</label>
+    <button type="button" id="export-report" disabled>Approve and download local report</button>
+  </section>
+  <p class="hint">An export receipt records a local content fingerprint only. It does not prove consent to any external delivery, support acceptance, independent diagnosis, or repair.</p>
+</main>
+<script type="module" src="buddy-failure-report.js"></script>
+</body>
+</html>

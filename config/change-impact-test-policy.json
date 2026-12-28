@@ -187,6 +187,15 @@
   "focused_test_mappings": [
     {
       "sources": [
+        "website/command-center/app.js"
+      ],
+      "tests": [
+        "tests/command-center-complaints.test.mjs"
+      ],
+      "reason": "Command Center private complaint and local failure export integration"
+    },
+    {
+      "sources": [
         "buddy/bootcamp/professional_training.py",
         "tools/generate_professional_bootcamp.py",
         "website/professional-bootcamp.js"
@@ -1037,6 +1046,20 @@
         "tests/test_120_target_training_recipes.py"
       ],
       "reason": "Native scratch execution must accept only the validated full-weight 45M recipe contract and division-owned tokenizer without shared trainable weights."
+    },
+    {
+      "sources": [
+        "offline-bench/harness.py",
+        "offline-bench/dashboard.py",
+        "offline-bench/targets.json",
+        "tools/incoming_test_coverage_receipt.py",
+        ".github/workflows/repository-test-matrix.yml"
+      ],
+      "tests": [
+        "tests/test_offline_bench_contract.py",
+        "tests/test_incoming_test_coverage_receipt.py"
+      ],
+      "reason": "Native local-only benchmark contracts and exact incoming Git coverage receipt use fail-closed source binding, tool availability, skip/failure semantics, and existing Repository Test Matrix integration. No production or native parity claim."
     }
   ],
   "evidence_rules": {

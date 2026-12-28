@@ -1,9 +1,9 @@
 import importlib.util
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "generate_dreamco_repository_master_map.py"
@@ -32,6 +32,31 @@ class RepositoryMasterMapTests(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(content, encoding="utf-8")
 
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            subprocess.run(["git", "add", "-f", "."], cwd=root, check=True)
+            # Local ignored/untracked receipt data must not enter the reviewed map.
+            (root / "local-only-credential-receipt.json").write_text("private")
+            link = root / "link-to-external"
+            try:
+                link.symlink_to(root / "local-only-credential-receipt.json")
+                subprocess.run(["git", "add", "link-to-external"], cwd=root, check=True)
+            except OSError:
+                # A checkout without symlink support still carries mode 120000.
+                link.write_text("local-only-credential-receipt.json")
+                blob = subprocess.check_output(
+                    ["git", "hash-object", "-w", str(link)], cwd=root, text=True
+                ).strip()
+                subprocess.run(
+                    [
+                        "git",
+                        "update-index",
+                        "--add",
+                        "--cacheinfo",
+                        f"120000,{blob},link-to-external",
+                    ],
+                    cwd=root,
+                    check=True,
+                )
             payload = MODULE.build_payload(root)
 
         self.assertEqual(payload["summary"]["files_scanned"], 4)
