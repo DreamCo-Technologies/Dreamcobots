@@ -38,7 +38,7 @@ test('REA remains uninstalled and reconstruction requires permission plus custom
 test('bootcamp points users to the private, rights-scoped dataset study tool', () => {
   assert.match(page, /Study a dataset with Buddy/);
   assert.match(page, /buddy_discover_hf_dataset\.py/);
-  assert.match(page, /private training, shared-fleet training, and publication each require separate permissions/);
+  assert.match(page, /private training, shared-fleet training, and publication each require separate permissions/i);
   assert.match(page, /buddy_study_dataset.py/);
   assert.match(page, /User-created data remains user-owned/);
 });

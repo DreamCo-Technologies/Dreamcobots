@@ -58,7 +58,7 @@ The canonical lesson IDs, objectives, labs, transfer tasks and benchmarks are st
 
 ## Division delivery
 
-Every canonical division receives the shared AI/model literacy foundation. Division-specific projects are routed through `config/generated/masterbot-55-domain-crosswalk.json`; the 10 unresolved domain-to-MasterBot mappings remain review-required. All 65 MasterBot lanes receive shared learning material, while specialist ownership is not silently reassigned.
+Every canonical division receives the shared AI/model literacy foundation. Division-specific projects reference `config/generated/masterbot-55-domain-crosswalk.json`, whose owner-approved identity mapping contains 45 primary links, 10 collaborator links, 20 shared-platform MasterBots, and zero unresolved mappings. The 10 collaborator-linked domains remain independent domain targets. All 65 MasterBot lanes receive shared learning material. Mapping approval does not authorize privileged runtime routing or model-weight training.
 
 ## Capstone acceptance
 

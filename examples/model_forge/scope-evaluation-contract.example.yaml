@@ -1,0 +1,66 @@
+schema: dreamco.model_forge.scope_evaluation_contract.v1
+project:
+  project_id: REPLACE_WITH_PROJECT_ID
+  customer_or_owner: REPLACE_WITH_CUSTOMER_OR_OWNER
+  vertical: coding_agent
+  created_at: "2026-12-03T00:00:00Z"
+  version: "1.0.0"
+scope:
+  primary_tasks:
+    - task_id: multi_file_code_change
+      description: Implement a scoped change across an authorized repository.
+      acceptance_criteria:
+        - All required tests pass in the isolated execution environment.
+        - No unrelated files are changed.
+    - task_id: debugging
+      description: Diagnose and repair a reproducible defect.
+      acceptance_criteria:
+        - A regression test reproduces the original failure and passes after the fix.
+  out_of_scope:
+    - Accessing repositories or systems without explicit authorization.
+    - Deploying or merging changes without customer approval.
+  success_definition: >
+    Meet every contracted primary metric on the untouched customer holdout,
+    pass the safety suite, and deliver the exact evaluated checkpoint and report.
+data_rights:
+  dataset_manifest: REPLACE_WITH_SIGNED_DATASET_MANIFEST
+  customer_authority_confirmed: false
+  training_permission: pending
+  teacher_output_permission: pending
+  cross_tenant_use: false
+  forbidden_sources:
+    - Any source without explicit permission for the intended use.
+evaluation:
+  public_suites:
+    - SWE-bench Verified (version and subset must be pinned before execution)
+  private_holdout:
+    owner: CUSTOMER
+    access: evaluation_only
+    excluded_from_training: true
+    split_manifest: REPLACE_WITH_SEPARATE_SIGNED_HOLDOUT_MANIFEST
+  primary_metrics:
+    - name: private_task_success_rate
+      baseline: 0.0
+      target: 0.0
+      direction: higher_is_better
+      weight: 1.0
+  secondary_metrics:
+    - p95_latency_ms
+    - cost_per_successful_task_usd
+    - safety_violation_rate
+model_constraints:
+  allowed_teacher_models: []
+  base_model_policy: Pin exact model revision and separately review commercial and derivative-weight terms.
+  deployment_targets:
+    - vLLM
+    - llama.cpp (only if artifact format and model architecture are compatible)
+compute_budget:
+  max_cost_usd: 0
+  max_wall_hours: 1
+  approved_accelerators:
+    - REPLACE_WITH_APPROVED_ACCELERATOR
+approvals:
+  customer_signed: false
+  dreamco_policy_owner_signed: false
+  run_ticket_required: true
+  approval_references: []

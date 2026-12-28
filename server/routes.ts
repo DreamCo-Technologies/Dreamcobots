@@ -1,30 +1,38 @@
 import type { Express, Request, Response } from "express";
 import type { Server } from "http";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { createOpenAIProviderClient } from "./openaiConfig";
-import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
 import { z } from "zod";
 import { sql } from "drizzle-orm";
 import multer from "multer";
 import { rateLimit } from "express-rate-limit";
-import { storage } from "./storage";
+import { storage, withBuddyConversationOwner } from "./storage";
+import { buddyComplaintSubmissionSchema, buildBuddyComplaintRecord } from "./buddy-complaints";
+import { upsertBuddyBot } from "./buddy-bot-seeding";
 import { api } from "@shared/routes";
 import { ALL_BOTS } from "./bot-seed-registry";
 import { BUDDY_BOT } from "./seed-buddy-bot";
-import { DIVISIONS, insertBotMetricSchema, insertBotErrorSchema, insertBotFinancialSchema, insertAlertRuleSchema, insertDealSchema, insertDebugEventSchema, insertAutoFixSchema, insertRevenueLeakSchema, insertSecurityScanSchema, insertFormulaSchema, insertPluginSchema, insertBotMemorySchema, insertSystemSnapshotSchema, insertCostEventSchema } from "@shared/schema";
+import { DIVISIONS, insertBotMetricSchema, insertBotErrorSchema, insertBotFinancialSchema, insertAlertRuleSchema, insertDealSchema, insertDebugEventSchema, insertAutoFixSchema, insertRevenueLeakSchema, insertSecurityScanSchema, insertFormulaSchema, insertPluginSchema, insertBotMemorySchema, insertSystemSnapshotSchema, insertCostEventSchema, commandCenterRecords } from "@shared/schema";
 import type { BotActivityResponse } from "@shared/schema";
 import { calculateRealEstate, calculateCarFlip, type RealEstateInputs, type CarFlipInputs } from "@shared/deal-calculations";
 import { FORMULA_LIBRARY } from "@shared/formula-library";
 import { buildEnhancedSystemPrompt } from "@shared/tool-belt";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
 import { billingOwnerAuthorized } from "./billing-auth";
+import {
+  createSalesActionPacket,
+  assertSalesPacketApproval,
+  type SalesActionPacket,
+} from "./sales-processing-policy";
 import { getLocalTestEntitlement } from "./local-test-entitlement";
 import { db } from "./db";
 import { batchProcessWithSSE } from "./provider_integrations/batch";
 import { registerAudioRoutes } from "./provider_integrations/audio";
 import { registerImageRoutes } from "./provider_integrations/image";
-import { getAuthenticatedOAuthIdentity, registerOAuthLoginRoutes } from "./oauth-login";
+import { getAuthenticatedOAuthIdentity, isSameOriginRequest, registerOAuthLoginRoutes } from "./oauth-login";
+import { getPersonaStudioProfile, getPersonaStudioSystemPrompt, savePersonaStudioProfile } from "./persona-studio";
 import {
   connectionPlanRequestSchema,
   connectionStatusUpdateSchema,
@@ -49,6 +57,11 @@ import {
   fleetExecutionRequestSchema,
   getFleetRuntimeRegistry,
 } from "./fleet-runtime";
+import {
+  buddyCodeDispatchRequestSchema,
+  buildCodeDispatchPlan,
+  readArenaTelemetrySnapshot,
+} from "./buddy-arena-gateway";
 import { outboundAdapterReadiness, SecureJsonWebhookAdapter } from "./outbound-adapters";
 import {
   assessCommunicationAction,
@@ -103,6 +116,13 @@ import {
   saveLeadEngineRecord,
 } from "./lead-engine-storage";
 import {
+  listRealEstateBuyerBuyboxes,
+  matchRealEstateBuyers,
+  realEstateBuyerBuyboxSchema,
+  realEstateBuyerMatchRequestSchema,
+  saveRealEstateBuyerBuybox,
+} from "./real-estate-buyer-storage";
+import {
   createDeviceActionPlan,
   deviceActionPlanRequestSchema,
 } from "./device-action-policy";
@@ -113,9 +133,14 @@ import {
   runModelCatalogAudit,
 } from "./model-benchmark-policy";
 import {
+  BuddyModelAccessError,
   buddyModelSelectionRequestSchema,
   selectBuddyModelsForTask,
 } from "./buddy-model-policy";
+import { buddyModelAccessFrom, buddyModelRouteGate } from "./buddy-model-route-gate";
+import { getBuddyModelPreferences, saveBuddyModelPreferences } from "./buddy-model-preferences";
+import { BuddyLocalModelError, completeBuddyLocalChat, resolveBuddyLocalModel, streamBuddyLocalChat, trimBuddyLocalChatHistory } from "./buddy-local-chat-adapter";
+import type { BuddyLocalChatMessage } from "./buddy-local-chat-adapter";
 import {
   createResourceOnboardingPlan,
   getModelSourceConnectionAudit,
@@ -318,12 +343,6 @@ function toCache(key: string, result: unknown): void {
 }
 
 // Trim conversation history to stay within token budget
-function trimHistory(messages: ChatCompletionMessageParam[], max = MAX_HISTORY_MSG) {
-  if (messages.length <= max) return messages;
-  // Always keep first message (context) + last (max-1) messages
-  return [messages[0], ...messages.slice(-(max - 1))];
-}
-
 const openai = createOpenAIProviderClient();
 
 function zodValidationError(err: z.ZodError) {
@@ -341,7 +360,7 @@ function loadRepositoryTestRegistry(): RepositoryTestRegistry {
 async function ensureSeeded() {
   const bots = await storage.listBotProfiles();
   const existingSlugs = new Set(bots.map(b => b.slug));
-  const missingBots = ALL_BOTS.filter(b => !existingSlugs.has(b.slug));
+  const missingBots = ALL_BOTS.filter(b => b.slug !== BUDDY_BOT.slug && !existingSlugs.has(b.slug));
   if (missingBots.length > 0) {
     for (const botData of missingBots) {
       try {
@@ -354,35 +373,17 @@ async function ensureSeeded() {
     console.log(`Seeded ${missingBots.length} new bots`);
   }
 
-  // Always upsert Buddy Bot with his full library curriculum so updates apply immediately
+  // Always upsert Buddy Bot from a fresh database read. It is excluded from the generic
+  // seed loop above so a stale startup snapshot cannot insert it twice.
   try {
-    const existingBuddy = bots.find(b => b.slug === "buddy-bot");
-    if (existingBuddy) {
-      await storage.updateBotProfile(existingBuddy.id, {
-        systemPrompt: BUDDY_BOT.systemPrompt,
-        capabilities: BUDDY_BOT.capabilities,
-        description: BUDDY_BOT.description,
-        traits: BUDDY_BOT.traits,
-        tier: BUDDY_BOT.tier,
-      });
-      console.log("Buddy Bot updated with full library curriculum");
-    } else {
-      await storage.createBotProfile(BUDDY_BOT);
-      console.log("Buddy Bot created with full library curriculum");
-    }
+    const buddySeedResult = await upsertBuddyBot(storage, BUDDY_BOT);
+    console.log(`Buddy Bot ${buddySeedResult === "created" ? "created" : "updated"} with full library curriculum`);
   } catch (e: any) {
     console.error("Buddy Bot upsert failed:", e?.message);
   }
 
-  const convs = await storage.listConversations();
-  if (convs.length === 0) {
-    const conv = await storage.createConversation("Welcome to DreamCo Empire OS");
-    await storage.createMessage(
-      conv.id,
-      "assistant",
-      "Welcome to DreamCo Empire OS. I'm your central AI brain, coordinating 250+ specialized bots across 16 divisions to build autonomous wealth-generation systems. Tell me what you want to automate first, and I'll route you to the right division and bots.",
-    );
-  }
+  // Conversations are created only after a verified user session exists.
+  // Do not seed a global welcome transcript shared across accounts.
 
   const tasks = await storage.listTasks();
   if (tasks.length === 0) {
@@ -500,6 +501,467 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express,
 ): Promise<Server> {
+  const commandCenterRecordSchema = z.object({
+    recordType: z.string().min(1).max(80).regex(/^[a-z0-9][a-z0-9._-]*$/),
+    recordKey: z.string().min(1).max(180),
+    source: z.string().min(1).max(180),
+    status: z.enum(["catalogued", "planned", "implemented", "sandbox_verified", "benchmark_verified", "regression_verified", "production_verified", "verified", "failed", "needs_review"]).default("catalogued"),
+    payload: z.record(z.string(), z.unknown()).default({}),
+  }).strict();
+
+  const toPublicCommandCenterRecord = (record: typeof commandCenterRecords.$inferSelect) => {
+    const { ownerId: _ownerId, ...publicRecord } = record;
+    return publicRecord;
+  };
+
+  // Persona Studio profiles use the existing signed OAuth identity and owner-scoped PostgreSQL records.
+  app.get("/api/buddy/persona-studio", rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    try {
+      const profile = await getPersonaStudioProfile(identity.ownerId);
+      return res.json({ profile, persistence: "postgres_owner_scoped" });
+    } catch {
+      return res.status(503).json({ message: "Persona Studio storage is temporarily unavailable." });
+    }
+  });
+
+  app.put("/api/buddy/persona-studio", rateLimit({ windowMs: 60_000, limit: 20, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    if (!isSameOriginRequest(req)) return res.status(403).json({ message: "Same-origin request required" });
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    try {
+      const profile = await savePersonaStudioProfile(identity.ownerId, req.body);
+      return res.json({ profile, persistence: "postgres_owner_scoped" });
+    } catch (error) {
+      if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
+      return res.status(503).json({ message: "Persona Studio profile could not be saved." });
+    }
+  });
+
+  const commandCenterReadLimit = (value: unknown) => {
+    const parsed = Number(value ?? 50);
+    return Number.isInteger(parsed) && parsed >= 1 ? Math.min(parsed, 100) : 50;
+  };
+  const commandCenterReadCursor = (value: unknown): number | null => {
+    if (value === undefined || value === null) return null;
+    if (typeof value !== "string" || value.trim() === "") return null;
+    const parsed = Number(value);
+    return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+  };
+
+  // Private, owner-scoped durable records. Static GitHub Pages data remains read-only;
+  // writes are accepted only by the authenticated application backend.
+  app.get("/api/command-center/records", rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    res.setHeader("Cache-Control", "no-store, private");
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Sign in is required to access private Command Center records." });
+    const query = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 160) : "";
+    const type = typeof req.query.type === "string" ? req.query.type.trim().slice(0, 80) : "";
+    const limit = commandCenterReadLimit(req.query.limit);
+    const beforeId = commandCenterReadCursor(req.query.beforeId);
+    if (req.query.beforeId !== undefined && beforeId === null) return res.status(400).json({ error: "Invalid pagination cursor." });
+    const clauses = [sql`owner_id = ${identity.ownerId}`];
+    if (type) clauses.push(sql`record_type = ${type}`);
+    if (beforeId !== null) clauses.push(sql`id < ${beforeId}`);
+    if (query) {
+      const pattern = "%" + query.replaceAll("%", "\\%").replaceAll("_", "\\_") + "%";
+      clauses.push(sql`(record_type ILIKE ${pattern} OR record_key ILIKE ${pattern} OR source ILIKE ${pattern} OR status ILIKE ${pattern} OR payload::text ILIKE ${pattern})`);
+    }
+    try {
+      const records = await withBuddyConversationOwner(identity.ownerId, (tx) =>
+        tx.select().from(commandCenterRecords)
+          .where(sql`${clauses.reduce((combined, clause) => sql`(${combined}) AND (${clause})`)}`)
+          .orderBy(sql`id DESC`).limit(limit)
+      );
+      return res.json({
+        records: records.map(toPublicCommandCenterRecord),
+        count: records.length,
+        limit,
+        nextCursor: records.length === limit ? records[records.length - 1]?.id ?? null : null,
+        scope: "owner",
+      });
+    } catch {
+      return res.status(503).json({ error: "Command Center storage is temporarily unavailable." });
+    }
+  });
+
+  // A single bounded owner-scoped export produces a portable backup from one database read.
+  app.get("/api/command-center/export", rateLimit({ windowMs: 60_000, limit: 20, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    res.setHeader("Cache-Control", "no-store, private");
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Sign in is required to export private Command Center records." });
+    try {
+      const records = await withBuddyConversationOwner(identity.ownerId, (tx) =>
+        tx.select().from(commandCenterRecords)
+          .where(sql`owner_id = ${identity.ownerId}`)
+          .orderBy(sql`id ASC`).limit(5001)
+      );
+      if (records.length > 5000) {
+        return res.status(413).json({ error: "Backup exceeds the 5,000-record export limit. Use the database backup procedure for larger workspaces." });
+      }
+      const backup = {
+        schema: "dreamco.command_center.backup.v1",
+        exportedAt: new Date().toISOString(),
+        recordCount: records.length,
+        records: records.map(({ recordType, recordKey, source, status, payload, createdAt, updatedAt }) => ({ recordType, recordKey, source, status, payload, createdAt, updatedAt })),
+      };
+      if (Buffer.byteLength(JSON.stringify(backup), "utf8") > 25 * 1024 * 1024) {
+        return res.status(413).json({ error: "Backup exceeds the 25 MiB export limit. Use the database backup procedure for larger workspaces." });
+      }
+      return res.json(backup);
+    } catch {
+      return res.status(503).json({ error: "Command Center backup could not be read." });
+    }
+  });
+
+  // Restore is deliberately merge-only: it never deletes records and always binds
+  // imported rows to the authenticated owner, ignoring any owner/id fields in a file.
+  const commandCenterRestoreSchema = z.object({
+    schema: z.literal("dreamco.command_center.backup.v1"),
+    records: z.array(commandCenterRecordSchema.extend({ createdAt: z.coerce.date().optional(), updatedAt: z.coerce.date().optional() }).strict()).min(1).max(20),
+  }).strict();
+
+  app.post("/api/command-center/restore", rateLimit({ windowMs: 15 * 60_000, limit: 600, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required." });
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Sign in is required to restore Command Center records." });
+    const parsed = commandCenterRestoreSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "Invalid Command Center backup batch.", details: zodValidationError(parsed.error) });
+    const encoded = JSON.stringify(parsed.data.records);
+    if (Buffer.byteLength(encoded, "utf8") > 80 * 1024) return res.status(413).json({ error: "Restore batch exceeds the 80 KiB request limit." });
+    const keys = new Set<string>();
+    for (const record of parsed.data.records) {
+      const key = `${record.recordType}\0${record.recordKey}`;
+      if (keys.has(key)) return res.status(400).json({ error: "Restore batch contains duplicate record identities." });
+      keys.add(key);
+      if (Buffer.byteLength(JSON.stringify(record.payload), "utf8") > 64 * 1024) {
+        return res.status(413).json({ error: "A restored record exceeds the 64 KiB payload limit." });
+      }
+    }
+    try {
+      await withBuddyConversationOwner(identity.ownerId, async (tx) => {
+        await tx.insert(commandCenterRecords).values(parsed.data.records.map(({ createdAt, updatedAt, ...record }) => ({
+          ownerId: identity.ownerId,
+          ...record,
+          ...(createdAt ? { createdAt } : {}),
+          ...(updatedAt ? { updatedAt } : {}),
+        }))).onConflictDoUpdate({
+          target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
+          set: { source: sql`excluded.source`, status: sql`excluded.status`, payload: sql`excluded.payload`, updatedAt: new Date() },
+        });
+      });
+      return res.json({ persisted: true, restored: parsed.data.records.length, mode: "merge_only", deletions: 0 });
+    } catch {
+      return res.status(503).json({ error: "Restore batch failed; no success is being claimed." });
+    }
+  });
+
+  app.post("/api/command-center/sync", rateLimit({ windowMs: 60 * 60_000, limit: 3, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required." });
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Sign in is required to synchronize private Command Center data." });
+
+    // Only generator-produced, public-safe catalog files are ingested. Hashes are
+    // checked against the generated index before any database write is attempted.
+    const artifactCollections: Record<string, string[]> = {
+      "bots.json": ["items"],
+      "divisions.json": ["items"],
+      "capabilities.json": ["items"],
+      "benchmarks.json": ["items"],
+      "workflows.json": ["items"],
+      "legacy-bots.json": ["bots", "canonical_markdown_links", "by_division"],
+      "project-coverage.json": ["items", "excluded_behaviors"],
+      "repository-browser.json": ["items", "areas", "pages"],
+      "system-health.json": ["checks"],
+      "data-observability.json": ["sources", "observability_gaps"],
+      "release-readiness.json": ["blockers", "required_commands"],
+      "repository-inventory.json": ["evidence_refs", "evidence_taxonomy", "organization.areas", "files_by_extension", "files_by_top_level_area", "summary", "security_observations"],
+    };
+    try {
+      const indexPath = resolve(process.cwd(), "website/data/command-center/index.json");
+      const index = JSON.parse(readFileSync(indexPath, "utf8")) as { source_sha256?: string; artifacts?: Array<{ name: string; sha256: string }> };
+      if (!Array.isArray(index.artifacts)) return res.status(503).json({ error: "Generated Command Center index is invalid." });
+      const prepared: Array<{ ownerId: string; recordType: string; recordKey: string; source: string; status: string; payload: Record<string, unknown> }> = [];
+      const unsupportedArtifacts = index.artifacts.filter((artifact) => !artifactCollections[artifact.name]);
+      if (unsupportedArtifacts.length) return res.status(409).json({ error: "Command Center sync is missing handlers for generated artifacts.", unsupported: unsupportedArtifacts.map((artifact) => artifact.name) });
+      const artifactCounts: Record<string, number> = {};
+      const inventorySummary = { masterbots: 65, domainProfiles: 55, proposedExactMatches: 45, unresolvedDomainProfiles: 10, unresolvedMasterbotMappings: 20, sharedPlatformMasterbots: 20 };
+      let skipped = 0;
+      const appendRecord = (recordType: string, recordKey: string, source: string, payload: Record<string, unknown>, rawStatus: unknown = "catalogued"): boolean => {
+        if (Buffer.byteLength(JSON.stringify(payload), "utf8") > 64 * 1024) { skipped += 1; return false; }
+        const status = typeof rawStatus === "string" && ["catalogued", "planned", "implemented", "sandbox_verified", "benchmark_verified", "regression_verified", "production_verified", "verified", "failed", "needs_review"].includes(rawStatus)
+          ? rawStatus : "catalogued";
+        prepared.push({ ownerId: identity.ownerId, recordType, recordKey, source, status, payload });
+        return true;
+      };
+      if (appendRecord("command_center_index", "latest", "repository:website/data/command-center/index.json", { ...index, generated_artifact: "index.json" }, "implemented")) artifactCounts["index.json"] = 1;
+      const valueAtPath = (root: Record<string, unknown>, path: string): unknown =>
+        path.split(".").reduce<unknown>((value, part) => value && typeof value === "object" ? (value as Record<string, unknown>)[part] : undefined, root);
+      for (const artifact of index.artifacts) {
+        const collections = artifactCollections[artifact.name];
+        if (!collections) continue;
+        const path = resolve(process.cwd(), "website/data/command-center", artifact.name);
+        const contents = readFileSync(path, "utf8");
+        const digest = createHash("sha256").update(contents).digest("hex");
+        if (digest !== artifact.sha256) return res.status(409).json({ error: `Generated artifact hash mismatch: ${artifact.name}. Regenerate the Command Center data before syncing.` });
+        const document = JSON.parse(contents) as Record<string, unknown>;
+        const recordType = artifact.name.replace(/\.json$/i, "");
+        let accepted = 0;
+        for (const collectionPath of collections) {
+          const collection = valueAtPath(document, collectionPath);
+          if (collection === undefined || collection === null || (typeof collection !== "object")) {
+            return res.status(409).json({ error: `Generated artifact collection is missing or invalid: ${artifact.name}#${collectionPath}.` });
+          }
+          if (Array.isArray(collection)) {
+            for (const [position, item] of collection.entries()) {
+              const row: Record<string, unknown> = item && typeof item === "object" && !Array.isArray(item)
+                ? item as Record<string, unknown>
+                : { value: item };
+              const rawKey = row.id ?? row.slug ?? row.path ?? row.name ?? row.key ?? row.value;
+              const key = `${String(rawKey ?? "row")}:${position}`;
+              if (appendRecord(`${recordType}_${collectionPath.replaceAll(".", "_")}`, key,
+                `repository:website/data/command-center/${artifact.name}`,
+                { ...row, generated_artifact: artifact.name, generated_artifact_sha256: digest }, row.status)) accepted += 1;
+            }
+          } else if (collection && typeof collection === "object") {
+            for (const [key, value] of Object.entries(collection as Record<string, unknown>)) {
+              const payload: Record<string, unknown> = value && typeof value === "object" && !Array.isArray(value)
+                ? value as Record<string, unknown> : { value };
+              if (appendRecord(`${recordType}_${collectionPath.replaceAll(".", "_")}`, key,
+                `repository:website/data/command-center/${artifact.name}`,
+                { ...payload, generated_key: key, generated_artifact: artifact.name, generated_artifact_sha256: digest })) accepted += 1;
+            }
+          }
+        }
+        if (Buffer.byteLength(contents, "utf8") <= 64 * 1024) {
+          if (appendRecord(`${recordType}_snapshot`, "latest", `repository:website/data/command-center/${artifact.name}`,
+            { ...document, generated_artifact: artifact.name, generated_artifact_sha256: digest },
+            document.status ?? document.overall_status)) accepted += 1;
+        }
+        const metadata = Object.fromEntries(Object.entries(document).filter(([, value]) =>
+          value === null || typeof value !== "object"));
+        if (appendRecord(`${recordType}_metadata`, "latest", `repository:website/data/command-center/${artifact.name}`,
+          { ...metadata, generated_artifact: artifact.name, generated_artifact_sha256: digest })) accepted += 1;
+        const summary = document.summary;
+        if (summary && typeof summary === "object" && !Array.isArray(summary) &&
+          appendRecord(`${recordType}_summary`, "latest", `repository:website/data/command-center/${artifact.name}`,
+            { ...(summary as Record<string, unknown>), generated_artifact: artifact.name, generated_artifact_sha256: digest })) accepted += 1;
+        artifactCounts[artifact.name] = accepted;
+      }
+      const canonicalMasterbotFiles = [
+        { name: "masterbot-65-registry.json", path: resolve(process.cwd(), "config/masterbot-65-registry.json"), recordType: "masterbots", listKey: "divisions", expectedCount: 65 },
+        { name: "masterbot-65-mission-contracts.json", path: resolve(process.cwd(), "config/masterbot-65-mission-contracts.json"), recordType: "masterbot_missions", listKey: "divisions", expectedCount: 65 },
+        { name: "masterbot-55-domain-crosswalk.json", path: resolve(process.cwd(), "config/generated/masterbot-55-domain-crosswalk.json"), recordType: "domain_crosswalk", listKey: "domains", expectedCount: 55 },
+        { name: "canonical-120-division-catalog.json", path: resolve(process.cwd(), "config/generated/canonical-120-division-catalog.json"), recordType: "divisions", listKey: "divisions", expectedCount: 120 },
+      ];
+      for (const file of canonicalMasterbotFiles) {
+        const contents = readFileSync(file.path, "utf8");
+        const digest = createHash("sha256").update(contents).digest("hex");
+        const document = JSON.parse(contents) as {
+          canonical_count?: number;
+          canonical_division_count?: number;
+          counts?: {
+            masterbots?: number;
+            domain_divisions?: number;
+            proposed_exact_name_matches?: number;
+            approved_primary_domain_mappings?: number;
+            approved_collaborator_mappings?: number;
+            approved_shared_platform_services?: number;
+            unresolved_domain_divisions?: number;
+            unresolved_masterbots?: number;
+            masterbot_divisions?: number;
+            total_independent_training_targets?: number;
+            approved_primary_links?: number;
+            approved_collaborator_links?: number;
+            shared_platform_masterbots?: number;
+            unresolved_domain_mappings?: number;
+            unresolved_masterbot_mappings?: number;
+          };
+          divisions?: Array<Record<string, unknown>>;
+          domains?: Array<Record<string, unknown>>;
+        };
+        const items = file.listKey === "domains" ? document.domains : document.divisions;
+        const invalidInventory =
+          !Array.isArray(items) || items.length !== file.expectedCount ||
+          (file.name === "masterbot-65-registry.json" && document.canonical_count !== 65) ||
+          (file.name === "masterbot-65-mission-contracts.json" && document.canonical_count !== 65) ||
+          (file.name === "masterbot-55-domain-crosswalk.json" && (
+            document.counts?.masterbots !== 65 ||
+            document.counts?.domain_divisions !== 55 ||
+            document.counts?.approved_primary_domain_mappings !== 45 ||
+            document.counts?.approved_collaborator_mappings !== 10 ||
+            document.counts?.approved_shared_platform_services !== 20 ||
+            document.counts?.unresolved_domain_divisions !== 0 ||
+            document.counts?.unresolved_masterbots !== 0
+          )) ||
+          (file.name === "canonical-120-division-catalog.json" && (
+            document.canonical_division_count !== 120 ||
+            document.counts?.masterbot_divisions !== 65 ||
+            document.counts?.domain_divisions !== 55 ||
+            document.counts?.total_independent_training_targets !== 120 ||
+            document.counts?.approved_primary_links !== 45 ||
+            document.counts?.approved_collaborator_links !== 10 ||
+            document.counts?.shared_platform_masterbots !== 20 ||
+            document.counts?.unresolved_domain_mappings !== 0 ||
+            document.counts?.unresolved_masterbot_mappings !== 0
+          ));
+        if (invalidInventory) {
+          return res.status(409).json({ error: `Canonical DreamCo inventory validation failed: ${file.name}.` });
+        }
+        let accepted = 0;
+        for (const [position, item] of items.entries()) {
+          const rawKey = item.id ?? item.masterbot_id ?? item.domain_id;
+          const key = typeof rawKey === "string" || typeof rawKey === "number" ? String(rawKey) : String(position + 1);
+          const payload = { ...item, generated_artifact: file.name, generated_artifact_sha256: digest };
+          if (Buffer.byteLength(JSON.stringify(payload), "utf8") > 64 * 1024) { skipped += 1; continue; }
+          const rawStatus = typeof item.status === "string" ? item.status : "catalogued";
+          const status = file.listKey === "domains" && (item.review_required === true || item.owner_approval == null)
+            ? "needs_review"
+            : ["catalogued", "planned", "implemented", "verified", "failed", "needs_review"].includes(rawStatus)
+              ? rawStatus : "catalogued";
+          prepared.push({
+            ownerId: identity.ownerId,
+            recordType: file.recordType,
+            recordKey: key,
+            source: `repository:${file.name.startsWith("masterbot-55") || file.name.startsWith("canonical-120") ? "config/generated" : "config"}/${file.name}`,
+            status,
+            payload,
+          });
+          accepted += 1;
+        }
+        artifactCounts[file.name] = accepted;
+      }
+
+      prepared.push({
+        ownerId: identity.ownerId,
+        recordType: "catalog_sync",
+        recordKey: typeof index.source_sha256 === "string" ? index.source_sha256 : "generated-index",
+        source: "repository:website/data/command-center/index.json",
+        status: skipped === 0 ? "implemented" : "needs_review",
+        payload: {
+          source_sha256: index.source_sha256 ?? null,
+          artifacts: artifactCounts,
+          inventories: inventorySummary,
+          recordsPrepared: prepared.length,
+          recordsSkipped: skipped,
+          synchronizedAt: new Date().toISOString(),
+        },
+      });
+
+      await withBuddyConversationOwner(identity.ownerId, async (tx) => {
+        for (let offset = 0; offset < prepared.length; offset += 200) {
+          const batch = prepared.slice(offset, offset + 200);
+          await tx.insert(commandCenterRecords).values(batch).onConflictDoUpdate({
+            target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
+            set: { source: sql`excluded.source`, status: sql`excluded.status`, payload: sql`excluded.payload`, updatedAt: new Date() },
+          });
+        }
+      });
+      return res.json({
+        persisted: true,
+        complete: skipped === 0,
+        recordsPersisted: prepared.length,
+        recordsSkipped: skipped,
+        artifacts: artifactCounts,
+        inventories: inventorySummary,
+        source: "hash-verified generated repository catalog",
+        note: "Catalog status is preserved as metadata; synchronization does not prove runtime or production readiness.",
+      });
+    } catch (error) {
+      console.error("Command Center catalog sync failed:", error instanceof Error ? error.message : "unknown error");
+      return res.status(503).json({ error: "Command Center synchronization failed; no success is being claimed." });
+    }
+  });
+
+  app.post("/api/command-center/records", rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required." });
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Sign in is required to save Command Center records." });
+    const parsed = commandCenterRecordSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "Invalid Command Center record.", details: zodValidationError(parsed.error) });
+    let payloadBytes = 0;
+    try { payloadBytes = Buffer.byteLength(JSON.stringify(parsed.data.payload), "utf8"); } catch { return res.status(400).json({ error: "Record payload must be JSON serializable." }); }
+    if (payloadBytes > 64 * 1024) return res.status(413).json({ error: "Record payload exceeds the 64 KiB limit." });
+    try {
+      const [record] = await withBuddyConversationOwner(identity.ownerId, (tx) =>
+        tx.insert(commandCenterRecords).values({
+          ownerId: identity.ownerId,
+          ...parsed.data,
+        }).onConflictDoUpdate({
+          target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
+          set: { source: parsed.data.source, status: parsed.data.status, payload: parsed.data.payload, updatedAt: new Date() },
+        }).returning()
+      );
+      return res.status(200).json({ record: toPublicCommandCenterRecord(record), persisted: true });
+    } catch {
+      return res.status(503).json({ error: "Command Center storage is temporarily unavailable; the record was not confirmed saved." });
+    }
+  });
+
+  // Owner-scoped Buddy complaint intake. Complaint content is bounded, redacted,
+  // deduplicated per owner, and never sent to an LLM or executed as code.
+  app.post("/api/buddy/complaints", rateLimit({ windowMs: 60_000, limit: 5, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    res.setHeader("Cache-Control", "no-store, private");
+    if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required." });
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Sign in is required to submit a private Buddy complaint." });
+    const parsed = buddyComplaintSubmissionSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "Invalid complaint submission.", details: zodValidationError(parsed.error) });
+    try {
+      const candidate = buildBuddyComplaintRecord(identity.ownerId, parsed.data);
+      const saved = await withBuddyConversationOwner(identity.ownerId, async (tx) => {
+        const [record] = await tx.insert(commandCenterRecords).values({
+          ownerId: identity.ownerId,
+          recordType: "buddy_complaint",
+          recordKey: candidate.recordKey,
+          source: "authenticated-buddy-client",
+          status: "catalogued",
+          payload: candidate.payload,
+        }).onConflictDoUpdate({
+          target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
+          set: {
+            payload: sql`${commandCenterRecords.payload} || jsonb_build_object(
+              'occurrenceCount',
+              COALESCE(NULLIF(${commandCenterRecords.payload}->>'occurrenceCount', '')::integer, 0) + 1,
+              'lastSubmittedAt', CURRENT_TIMESTAMP
+            )`,
+            updatedAt: sql`CURRENT_TIMESTAMP`,
+          },
+        }).returning();
+        return record;
+      });
+      return res.status(201).json({
+        complaint: saved.payload,
+        deduplicated: Number((saved.payload as Record<string, unknown>).occurrenceCount ?? 1) > 1,
+        persistence: "private_owner_scoped_postgres",
+      });
+    } catch {
+      return res.status(503).json({ error: "Complaint storage is unavailable; the complaint was not confirmed saved." });
+    }
+  });
+
+  app.get("/api/buddy/complaints", rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    res.setHeader("Cache-Control", "no-store, private");
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Sign in is required to view private Buddy complaints." });
+    try {
+      const records = await withBuddyConversationOwner(identity.ownerId, (tx) =>
+        tx.select().from(commandCenterRecords)
+          .where(sql`owner_id = ${identity.ownerId} AND record_type = 'buddy_complaint'`)
+          .orderBy(sql`updated_at DESC`)
+          .limit(100)
+      );
+      return res.json({
+        complaints: records.map((record) => record.payload),
+        count: records.length,
+        scope: "owner",
+      });
+    } catch {
+      return res.status(503).json({ error: "Complaint history is temporarily unavailable." });
+    }
+  });
+
   const localTestEntitlement = getLocalTestEntitlement();
 
   if (localTestEntitlement) {
@@ -846,7 +1308,7 @@ export async function registerRoutes(
   });
 
   // ===== EXECUTABLE BOT FLEET =====
-  app.post("/api/buddy/route-capability", (req, res) => {
+  app.post("/api/buddy/route-capability", buddyModelRouteGate("plan"), (req, res) => {
     try {
       const request = buddyCapabilityRouteRequestSchema.parse(req.body);
       const result = getFleetRuntimeRegistry().routeCapability(request);
@@ -1587,28 +2049,78 @@ export async function registerRoutes(
     }
   });
 
-  // ===== REVOLUTIONARY: MEMORY SYSTEM =====
-  const buddyMemory: Array<{ id: string; category: string; key: string; value: string; savedAt: string }> = [];
+  // ===== OWNER-SCOPED PERSISTENT BUDDY MEMORY =====
+  const buddyMemoryWriteSchema = z.object({
+    key: z.string().trim().min(1).max(180),
+    value: z.string().min(1).max(8192),
+    category: z.string().trim().min(1).max(80).default("general"),
+  }).strict();
 
-  app.post("/api/buddy/memory/save", async (req, res) => {
-    const { key, value, category = "general" } = req.body ?? {};
-    if (!key || !value) return res.status(400).json({ error: "key and value required" });
-    const existing = buddyMemory.findIndex(m => m.key === key);
-    const entry = { id: existing >= 0 ? buddyMemory[existing].id : `mem_${Date.now()}`, category: String(category), key: String(key), value: String(value), savedAt: new Date().toISOString() };
-    if (existing >= 0) buddyMemory[existing] = entry;
-    else buddyMemory.push(entry);
-    res.json({ saved: true, entry });
+  app.post("/api/buddy/memory/save", rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required." });
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Sign in is required to save Buddy memory." });
+    const parsed = buddyMemoryWriteSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "Invalid Buddy memory entry.", details: zodValidationError(parsed.error) });
+    const savedAt = new Date().toISOString();
+    const payload = { ...parsed.data, savedAt };
+    try {
+      const savedRecords = await withBuddyConversationOwner(identity.ownerId, (tx) =>
+        tx.insert(commandCenterRecords).values({
+          ownerId: identity.ownerId,
+          recordType: "buddy_memory",
+          recordKey: parsed.data.key,
+          source: "buddy-memory-api",
+          status: "catalogued",
+          payload,
+        }).onConflictDoUpdate({
+          target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
+          set: { source: "buddy-memory-api", status: "catalogued", payload, updatedAt: new Date() },
+        }).returning()
+      );
+      const record = savedRecords[0];
+      if (!record) return res.status(503).json({ error: "Buddy memory was not confirmed saved." });
+      return res.json({ saved: true, entry: { id: record.recordKey, ...(record.payload as typeof payload) } });
+    } catch {
+      return res.status(503).json({ error: "Buddy memory was not confirmed saved." });
+    }
   });
 
-  app.get("/api/buddy/memory", (_req, res) => {
-    res.json({ memories: buddyMemory, total: buddyMemory.length });
+  app.get("/api/buddy/memory", rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    res.setHeader("Cache-Control", "no-store, private");
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Sign in is required to view Buddy memory." });
+    try {
+      const records = await withBuddyConversationOwner(identity.ownerId, (tx) =>
+        tx.select().from(commandCenterRecords)
+          .where(sql`owner_id = ${identity.ownerId} AND record_type = 'buddy_memory'`)
+          .orderBy(sql`id DESC`)
+      );
+      const memories = records.map((record) => ({
+        id: record.recordKey,
+        ...(record.payload as { key: string; value: string; category: string; savedAt: string }),
+      }));
+      return res.json({ memories, total: memories.length, scope: "owner" });
+    } catch {
+      return res.status(503).json({ error: "Buddy memory storage is temporarily unavailable." });
+    }
   });
 
-  app.delete("/api/buddy/memory/:id", (req, res) => {
-    const idx = buddyMemory.findIndex(m => m.id === req.params.id);
-    if (idx < 0) return res.status(404).json({ error: "Memory not found" });
-    buddyMemory.splice(idx, 1);
-    res.json({ deleted: true });
+  app.delete("/api/buddy/memory/:id", rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required." });
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Sign in is required to delete Buddy memory." });
+    try {
+      const deleted = await withBuddyConversationOwner(identity.ownerId, (tx) =>
+        tx.delete(commandCenterRecords)
+          .where(sql`owner_id = ${identity.ownerId} AND record_type = 'buddy_memory' AND record_key = ${req.params.id}`)
+          .returning({ id: commandCenterRecords.id })
+      );
+      if (!deleted.length) return res.status(404).json({ error: "Memory not found" });
+      return res.json({ deleted: true });
+    } catch {
+      return res.status(503).json({ error: "Buddy memory was not confirmed deleted." });
+    }
   });
 
   // ===== REVOLUTIONARY: CODE REFACTOR ENGINE =====
@@ -2296,6 +2808,54 @@ export async function registerRoutes(
     }
   });
 
+  // Private owner-scoped real-estate buyer buy boxes. No contact data or outreach actions.
+  app.get("/api/buddy/real-estate/buyers", leadEngineRateLimit, async (req, res) => {
+    const identity = leadEngineIdentity(req, res);
+    if (!identity) return;
+    res.setHeader("Cache-Control", "no-store, private");
+    try {
+      const limit = req.query.limit === undefined ? 100 : Number(req.query.limit);
+      return res.json({
+        buyers: await listRealEstateBuyerBuyboxes(identity.ownerId, limit),
+        persistence: "postgres_owner_scoped",
+        contactDetailsStored: false,
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
+      throw error;
+    }
+  });
+
+  app.put("/api/buddy/real-estate/buyers", leadEngineRateLimit, async (req, res) => {
+    const identity = leadEngineIdentity(req, res);
+    if (!identity) return;
+    if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
+    try {
+      const input = realEstateBuyerBuyboxSchema.parse(req.body);
+      return res.status(200).json({
+        buyer: await saveRealEstateBuyerBuybox(identity.ownerId, input),
+        humanApprovalRequired: true,
+        externalActionsEnabled: false,
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
+      throw error;
+    }
+  });
+
+  app.post("/api/buddy/real-estate/buyers/match", leadEngineRateLimit, async (req, res) => {
+    const identity = leadEngineIdentity(req, res);
+    if (!identity) return;
+    if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
+    try {
+      const input = realEstateBuyerMatchRequestSchema.parse(req.body);
+      return res.json(await matchRealEstateBuyers(identity.ownerId, input));
+    } catch (error) {
+      if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
+      throw error;
+    }
+  });
+
   app.get("/api/buddy/features", async (_req, res) => {
     res.json({
       features: [
@@ -2307,6 +2867,7 @@ export async function registerRoutes(
         { name: "Model Benchmark Tracker", route: "GET /api/buddy/models/progress", status: "catalog-live-evidence-pending", description: "500 target readiness records, free and premium top-20 task councils, benchmark roadmaps, Bootcamp tracks, and rights-safe dataset package templates" },
         { name: "Owned Task Board", route: "Buddy web task workspace", status: "live-local", description: "Capture every freeform request, add tasks at any time, and run, pause, complete, or remove locally stored work" },
         { name: "Opportunity and Workforce Engine", route: "POST /api/buddy/workforce/job-analysis", status: "shadow-ready", description: "Classify work A-F, match real Buddy bots, simulate services and economics, and stop at professional, external-action, payment, and owner-approval gates" },
+        { name: "Real-Estate Buyer Registry", route: "GET/PUT /api/buddy/real-estate/buyers; POST /api/buddy/real-estate/buyers/match", status: "owner-scoped-api-implemented-ci-pending", description: "Private buy boxes, operator-reviewed proof freshness, deterministic property matching, no contact-data storage, and human approval before transaction-specific action" },
         { name: "Web Search", route: "POST /api/search/web", status: "live", description: "GitHub + OpenAI synthesis search" },
         { name: "GitHub Intelligence", route: "GET /api/github-intel/trending", status: "live", description: "Hourly GitHub trending + search" },
         { name: "Council Governance", route: "GET /api/council/proposals", status: "live", description: "Bot proposal submission and approval" },
@@ -2544,26 +3105,49 @@ export async function registerRoutes(
     });
   });
 
-  // Conversations
-  app.get(api.conversations.list.path, async (req, res) => {
-    const convs = await storage.listConversations();
-    res.json(convs);
+  const toPublicConversation = (conversation: { id: number; title: string; createdAt: Date }) => ({
+    id: conversation.id,
+    title: conversation.title,
+    createdAt: conversation.createdAt,
   });
 
-  app.get(api.conversations.get.path, async (req, res) => {
+  const conversationApiRateLimit = rateLimit({
+    windowMs: 60_000,
+    limit: 60,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+  });
+
+  // Private conversation routes require a verified signed OAuth session.
+  app.get(api.conversations.list.path, conversationApiRateLimit, async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    const convs = await storage.listConversations(identity.ownerId);
+    res.setHeader("Cache-Control", "no-store");
+    res.json(convs.map(toPublicConversation));
+  });
+
+  app.get(api.conversations.get.path, conversationApiRateLimit, async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
     const id = Number(req.params.id);
-    const conv = await storage.getConversation(id);
+    const conv = await storage.getConversation(id, identity.ownerId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
-    const msgs = await storage.getMessages(id);
-    res.json({ conversation: conv, messages: msgs });
+    const msgs = await storage.getMessages(id, identity.ownerId);
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ conversation: toPublicConversation(conv), messages: msgs });
   });
 
-  app.post(api.conversations.create.path, async (req, res) => {
+  app.post(api.conversations.create.path, conversationApiRateLimit, async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    if (!isSameOriginRequest(req)) return res.status(403).json({ message: "Same-origin request required" });
     try {
       const input = api.conversations.create.input?.parse(req.body) ?? {};
       const title = input?.title?.trim() || "New chat";
-      const conv = await storage.createConversation(title);
-      res.status(201).json(conv);
+      const conv = await storage.createConversation(title, identity.ownerId);
+      res.setHeader("Cache-Control", "no-store");
+      res.status(201).json(toPublicConversation(conv));
     } catch (err) {
       if (err instanceof z.ZodError) {
         return res.status(400).json(zodValidationError(err));
@@ -2572,21 +3156,41 @@ export async function registerRoutes(
     }
   });
 
-  app.delete(api.conversations.delete.path, async (req, res) => {
+  app.delete(api.conversations.delete.path, conversationApiRateLimit, async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    if (!isSameOriginRequest(req)) return res.status(403).json({ message: "Same-origin request required" });
     const id = Number(req.params.id);
-    const conv = await storage.getConversation(id);
+    const conv = await storage.getConversation(id, identity.ownerId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
-    await storage.deleteConversation(id);
+    await storage.deleteConversation(id, identity.ownerId);
     res.status(204).send();
   });
 
-  app.post(api.conversations.createMessage.path, async (req, res) => {
+  app.post(api.conversations.createMessage.path, conversationApiRateLimit, async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    if (!isSameOriginRequest(req)) return res.status(403).json({ message: "Same-origin request required" });
     const conversationId = Number(req.params.id);
-    const conv = await storage.getConversation(conversationId);
+    const conv = await storage.getConversation(conversationId, identity.ownerId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
 
     try {
       const input = api.conversations.createMessage.input.parse(req.body);
+      let routingPreferences: Awaited<ReturnType<typeof getBuddyModelPreferences>>;
+      try {
+        routingPreferences = await getBuddyModelPreferences(identity.ownerId);
+      } catch {
+        return res.status(503).json({ code: "model_preferences_unavailable", message: "Model routing policy is unavailable; no provider was called." });
+      }
+      let localModelConfig: ReturnType<typeof resolveBuddyLocalModel>;
+      try {
+        localModelConfig = resolveBuddyLocalModel(routingPreferences);
+      } catch (error) {
+        const code = error instanceof BuddyLocalModelError ? error.code : "local_model_policy_rejected";
+        const message = error instanceof Error ? error.message : "No eligible local model adapter is configured.";
+        return res.status(409).json({ code, strategy: routingPreferences.strategy, providerCallExecuted: false, message });
+      }
       const bot = input.botSlug
         ? await storage.getBotProfileBySlug(input.botSlug)
         : await storage.getDefaultBotProfile();
@@ -2595,30 +3199,70 @@ export async function registerRoutes(
       const botName = bot?.displayName ?? "Buddy";
       const division = bot?.division ?? "CommandCore";
       const capabilities = Array.isArray(bot?.capabilities) ? (bot.capabilities as string[]) : [];
-      const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, "build", [], bot?.slug ?? "buddy-bot");
+      const personaPrompt = await getPersonaStudioSystemPrompt(identity.ownerId);
+      const system = [
+        buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, "build", [], bot?.slug ?? "buddy-bot"),
+        "Runtime boundary: this chat route is text-only. It cannot invoke tools, browse the web, execute code, access repository files, send messages, make purchases, or change external systems. Never claim an action was executed; explain what would be needed instead.",
+      ].join("\n\n");
 
-      const userMsg = await storage.createMessage(conversationId, "user", input.content);
-
-      const history = await storage.getMessages(conversationId);
-      const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
+      const history = await storage.getMessages(conversationId, identity.ownerId);
+      const historyMsgs: BuddyLocalChatMessage[] = history.map((m) => ({
         role: m.role === "assistant" ? "assistant" : "user",
         content: m.content,
       }));
-      const messagesForModel = [
-        { role: "system" as const, content: system },
-        ...trimHistory(historyMsgs),
-      ];
+      let messagesForModel: BuddyLocalChatMessage[];
+      try {
+        messagesForModel = trimBuddyLocalChatHistory([
+          { role: "system" as const, content: system },
+          ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
+          ...historyMsgs,
+          { role: "user" as const, content: input.content },
+        ], MAX_HISTORY_MSG, localModelConfig.maxInputTokens);
+      } catch (error) {
+        const code = error instanceof BuddyLocalModelError ? error.code : "input_budget_exceeded";
+        const message = error instanceof Error ? error.message : "The request exceeds the local model context budget.";
+        return res.status(413).json({ code, message, providerCallExecuted: false });
+      }
+      const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
 
-      const completion = await openai.chat.completions.create({
-        model: "gpt-4.1-mini",
-        messages: messagesForModel,
-        max_completion_tokens: 1800,
-      });
+      const abortController = new AbortController();
+      const abortOnDisconnect = () => {
+        if (!res.writableEnded) abortController.abort();
+      };
+      res.on("close", abortOnDisconnect);
+      try {
+        const completion = await completeBuddyLocalChat(messagesForModel, routingPreferences, {
+          signal: abortController.signal,
+        });
 
-      const assistantText = completion.choices[0]?.message?.content ?? "";
-      const assistantMsg = await storage.createMessage(conversationId, "assistant", assistantText);
-
-      res.status(201).json({ message: userMsg, assistantMessage: assistantMsg });
+        if (abortController.signal.aborted || res.destroyed) return;
+        const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", completion.content);
+        if (abortController.signal.aborted || res.destroyed) return;
+        res.setHeader("Cache-Control", "no-store");
+        res.status(201).json({
+          message: userMsg,
+          assistantMessage: assistantMsg,
+          modelReceipt: {
+            provider: completion.provider,
+            modelId: completion.modelId,
+            modelRevision: completion.modelRevision,
+            usage: completion.usage,
+            estimatedInputTokens: completion.estimatedInputTokens,
+            contextTokens: completion.contextTokens,
+            maxInputTokens: completion.maxInputTokens,
+            latencyMs: completion.latencyMs,
+            providerApiCostUsd: completion.providerApiCostUsd,
+            billingNote: completion.billingNote,
+            credentialsEmitted: completion.credentialsEmitted,
+          },
+        });
+      } catch (error) {
+        if (abortController.signal.aborted || res.destroyed) return;
+        console.error("Buddy local chat request failed:", error);
+        return res.status(502).json({ message: "Chat provider unavailable" });
+      } finally {
+        res.off("close", abortOnDisconnect);
+      }
     } catch (err) {
       if (err instanceof z.ZodError) {
         return res.status(400).json(zodValidationError(err));
@@ -2627,10 +3271,13 @@ export async function registerRoutes(
     }
   });
 
-  // Streaming SSE
-  app.post(api.conversations.stream.path, async (req, res) => {
+  // Streaming SSE. Provider work is cancelled when the client disconnects.
+  app.post(api.conversations.stream.path, conversationApiRateLimit, async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    if (!isSameOriginRequest(req)) return res.status(403).json({ message: "Same-origin request required" });
     const conversationId = Number(req.params.id);
-    const conv = await storage.getConversation(conversationId);
+    const conv = await storage.getConversation(conversationId, identity.ownerId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
 
     let input: { content: string; botSlug?: string; mode?: string };
@@ -2642,6 +3289,21 @@ export async function registerRoutes(
       }
       throw err;
     }
+
+    let routingPreferences: Awaited<ReturnType<typeof getBuddyModelPreferences>>;
+    try {
+      routingPreferences = await getBuddyModelPreferences(identity.ownerId);
+    } catch {
+      return res.status(503).json({ code: "model_preferences_unavailable", message: "Model routing policy is unavailable; no provider was called." });
+    }
+    let localModelConfig: ReturnType<typeof resolveBuddyLocalModel>;
+    try {
+      localModelConfig = resolveBuddyLocalModel(routingPreferences);
+    } catch (error) {
+        const code = error instanceof BuddyLocalModelError ? error.code : "local_model_policy_rejected";
+        const message = error instanceof Error ? error.message : "No eligible local model adapter is configured.";
+        return res.status(409).json({ code, strategy: routingPreferences.strategy, providerCallExecuted: false, message });
+      }
 
     const bot = input.botSlug
       ? await storage.getBotProfileBySlug(input.botSlug)
@@ -2664,48 +3326,94 @@ export async function registerRoutes(
       } catch (_) {}
     }
 
-    const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, mode, memories, bot?.slug ?? "");
-
-    const userMsg = await storage.createMessage(conversationId, "user", input.content);
-
-    const history = await storage.getMessages(conversationId);
-    // Trim history to MAX_HISTORY_MSG — prevents unbounded token growth on long conversations
-    const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
+    const personaPrompt = await getPersonaStudioSystemPrompt(identity.ownerId);
+    const system = [
+      buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, mode, memories, bot?.slug ?? ""),
+      "Runtime boundary: this chat route is text-only. It cannot invoke tools, browse the web, execute code, access repository files, send messages, make purchases, or change external systems. Never claim an action was executed; explain what would be needed instead.",
+    ].join("\n\n");
+    const history = await storage.getMessages(conversationId, identity.ownerId);
+    const historyMsgs: BuddyLocalChatMessage[] = history.map((m) => ({
       role: m.role === "assistant" ? "assistant" : "user",
       content: m.content,
     }));
-    const trimmedHistory = trimHistory(historyMsgs);
-    const messagesForModel = [
-      { role: "system" as const, content: system },
-      ...trimmedHistory,
-    ];
-
-    res.setHeader("Content-Type", "text/event-stream");
-    res.setHeader("Cache-Control", "no-cache");
-    res.setHeader("Connection", "keep-alive");
-
-    const stream = await openai.chat.completions.create({
-      model: CHAT_MODEL,
-      messages: messagesForModel,
-      stream: true,
-      max_completion_tokens: MAX_CHAT_TOKENS, // was 4000 — 2k saves ~50% output cost
-    });
-
-    let assistantText = "";
+    let messagesForModel: BuddyLocalChatMessage[];
     try {
-      for await (const chunk of stream) {
-        const delta = chunk.choices[0]?.delta?.content ?? "";
-        if (!delta) continue;
-        assistantText += delta;
-        res.write(`data: ${JSON.stringify({ type: "delta", content: delta, messageId: userMsg.id, conversationId })}\n\n`);
-      }
+      messagesForModel = trimBuddyLocalChatHistory([
+        { role: "system" as const, content: system },
+        ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
+        ...historyMsgs,
+        { role: "user" as const, content: input.content },
+      ], MAX_HISTORY_MSG, localModelConfig.maxInputTokens);
+    } catch (error) {
+      const code = error instanceof BuddyLocalModelError ? error.code : "input_budget_exceeded";
+      const message = error instanceof Error ? error.message : "The request exceeds the local model context budget.";
+      return res.status(413).json({ code, message, providerCallExecuted: false });
+    }
+    const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
 
-      const assistantMsg = await storage.createMessage(conversationId, "assistant", assistantText);
-      res.write(`data: ${JSON.stringify({ type: "done", conversationId, messageId: assistantMsg.id })}\n\n`);
+    const abortController = new AbortController();
+    let clientDisconnected = false;
+    let streamCompleted = false;
+    const abortOnDisconnect = () => {
+      if (!streamCompleted) {
+        clientDisconnected = true;
+        abortController.abort();
+      }
+    };
+    res.on("close", abortOnDisconnect);
+
+    if (clientDisconnected || res.destroyed) {
+      res.off("close", abortOnDisconnect);
+      return;
+    }
+
+    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+    res.setHeader("Cache-Control", "private, no-store, no-cache, no-transform");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no");
+
+    try {
+      const completion = await streamBuddyLocalChat(
+        messagesForModel,
+        routingPreferences,
+        (delta) => {
+          if (abortController.signal.aborted || res.destroyed) return;
+          res.write(`data: ${JSON.stringify({ type: "delta", content: delta, messageId: userMsg.id, conversationId })}\n\n`);
+        },
+        { signal: abortController.signal },
+      );
+
+      if (clientDisconnected || abortController.signal.aborted || res.destroyed) return;
+      const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", completion.content);
+      streamCompleted = true;
+      res.write(`data: ${JSON.stringify({
+        type: "done",
+        conversationId,
+        messageId: assistantMsg.id,
+        modelReceipt: {
+          provider: completion.provider,
+          modelId: completion.modelId,
+          modelRevision: completion.modelRevision,
+          estimatedInputTokens: completion.estimatedInputTokens,
+          contextTokens: completion.contextTokens,
+          maxInputTokens: completion.maxInputTokens,
+          latencyMs: completion.latencyMs,
+          providerApiCostUsd: completion.providerApiCostUsd,
+          billingNote: completion.billingNote,
+        },
+      })}\n\n`);
       res.end();
-    } catch (e) {
-      res.write(`data: ${JSON.stringify({ type: "error", error: "Stream failed" })}\n\n`);
+    } catch (error) {
+      if (clientDisconnected || abortController.signal.aborted || res.destroyed) return;
+      const code = error instanceof BuddyLocalModelError ? error.code : "local_model_stream_failed";
+      streamCompleted = true;
+      res.write(`data: ${JSON.stringify({ type: "error", code, error: error instanceof Error ? error.message : "Local model stream failed." })}\n\n`);
       res.end();
+    } finally {
+      res.off("close", abortOnDisconnect);
+      if (!res.writableEnded && !res.destroyed && (clientDisconnected || abortController.signal.aborted)) {
+        res.end();
+      }
     }
   });
 
@@ -3412,6 +4120,167 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/sales/ledger", async (req, res) => {
+    if (!billingOwnerAuthorized(req)) {
+      return res.status(401).json({ error: "Owner billing token required" });
+    }
+    try {
+      const result = await db.execute(sql`
+        SELECT id, merchant_id, action_type, customer, currency,
+               subtotal_minor, tax_amount_minor, total_amount_minor,
+               processor_fee_amount_minor, provider, approval_status,
+               payment_status, payment_url, created_at
+        FROM sales_action_packets
+        ORDER BY created_at DESC
+        LIMIT 100
+      `);
+      return res.json({ sales: result.rows, source: "verified_sales_action_ledger" });
+    } catch (error) {
+      return res.status(503).json({ error: "Sales ledger is unavailable. Confirm the sales-processing migration has been applied." });
+    }
+  });
+
+  // Governed merchant sales workflow. Preview never contacts a payment provider.
+  app.post("/api/sales/packets/preview", async (req, res) => {
+    if (!billingOwnerAuthorized(req)) {
+      return res.status(401).json({ error: "Owner billing token required" });
+    }
+    try {
+      const packet = createSalesActionPacket(req.body);
+      await db.execute(sql`
+        INSERT INTO sales_action_packets (
+          id, merchant_id, action_type, provider, customer, line_items, currency,
+          subtotal_minor, tax_amount_minor, total_amount_minor,
+          processor_fee_amount_minor, processor_fee_basis, approval_digest,
+          approval_status, payment_status, packet
+        ) VALUES (
+          ${packet.packetId}::uuid, ${packet.merchantId}, ${packet.actionType},
+          ${packet.provider}, ${JSON.stringify(packet.customer)}::jsonb,
+          ${JSON.stringify(packet.lineItems)}::jsonb, ${packet.currency},
+          ${packet.subtotalMinor}, ${packet.taxAmountMinor}, ${packet.totalAmountMinor},
+          ${packet.processorFeeAmountMinor}, ${packet.processorFeeBasis},
+          ${packet.approvalDigest}, 'pending_owner_approval', 'not_created',
+          ${JSON.stringify(packet)}::jsonb
+        )
+      `);
+      return res.status(201).json({ packet, executionStarted: false });
+    } catch (error) {
+      if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
+      return res.status(400).json({ error: error instanceof Error ? error.message : "Sales preview failed." });
+    }
+  });
+
+  // Approval is bound to the exact preview digest and a separately authenticated owner.
+  app.post("/api/sales/packets/:packetId/approve-and-send", async (req, res) => {
+    if (!billingOwnerAuthorized(req)) {
+      return res.status(401).json({ error: "Owner billing token required" });
+    }
+    const approvalSchema = z.object({
+      approvalDigest: z.string().regex(/^[a-f0-9]{64}$/),
+    }).strict();
+    try {
+      const { approvalDigest } = approvalSchema.parse(req.body);
+      const selected = await db.execute(sql`
+        SELECT packet, approval_status
+        FROM sales_action_packets
+        WHERE id = ${req.params.packetId}::uuid
+        LIMIT 1
+      `);
+      const row = selected.rows[0] as { packet: SalesActionPacket; approval_status: string } | undefined;
+      if (!row) return res.status(404).json({ error: "Sales packet not found." });
+      if (row.approval_status !== "pending_owner_approval") {
+        return res.status(409).json({ error: "Sales packet is no longer awaiting approval." });
+      }
+      const packet = row.packet;
+      assertSalesPacketApproval(packet, approvalDigest);
+      if (packet.actionType !== "generate_payment_link") {
+        return res.status(409).json({ error: "This action type is preview-only in this release; no provider action was attempted." });
+      }
+      if (packet.provider !== "stripe") {
+        return res.status(501).json({ error: "The selected provider adapter is not configured for live sales execution." });
+      }
+      if (!packet.customer.email) {
+        return res.status(400).json({ error: "A customer email is required for the initial Stripe payment-link workflow." });
+      }
+
+      const claimed = await db.execute(sql`
+        UPDATE sales_action_packets
+        SET approval_status = 'execution_in_progress', updated_at = NOW()
+        WHERE id = ${packet.packetId}::uuid AND approval_status = 'pending_owner_approval'
+        RETURNING id
+      `);
+      if (claimed.rows.length !== 1) {
+        return res.status(409).json({ error: "This packet was already approved or claimed." });
+      }
+
+      try {
+        const stripe = await getUncachableStripeClient();
+        const baseUrl = `${req.protocol}://${req.get("host")}`;
+        const lineItems = packet.lineItems.map((item) => ({
+          price_data: {
+            currency: packet.currency.toLowerCase(),
+            product_data: { name: item.description, metadata: { sku: item.sku } },
+            unit_amount: item.unitPriceMinor,
+          },
+          quantity: item.quantity,
+        }));
+        if (packet.taxAmountMinor > 0) {
+          lineItems.push({
+            price_data: {
+              currency: packet.currency.toLowerCase(),
+              product_data: { name: "Sales tax", metadata: { sku: "sales-tax" } },
+              unit_amount: packet.taxAmountMinor,
+            },
+            quantity: 1,
+          });
+        }
+        const session = await stripe.checkout.sessions.create({
+          mode: "payment",
+          customer_email: packet.customer.email,
+          line_items: lineItems,
+          metadata: { sale_packet_id: packet.packetId, merchant_id: packet.merchantId },
+          payment_intent_data: {
+            metadata: { sale_packet_id: packet.packetId, merchant_id: packet.merchantId },
+          },
+          success_url: `${baseUrl}/payments.html?status=processing&packet=${packet.packetId}`,
+          cancel_url: `${baseUrl}/payments.html?status=canceled&packet=${packet.packetId}`,
+        }, { idempotencyKey: `dreamco-sales-${packet.packetId}` });
+
+        await db.execute(sql`
+          UPDATE sales_action_packets
+          SET approval_status = 'payment_link_created',
+              payment_status = 'pending',
+              provider_reference = ${session.id},
+              payment_url = ${session.url},
+              updated_at = NOW()
+          WHERE id = ${packet.packetId}::uuid
+        `);
+        await db.execute(sql`
+          INSERT INTO sales_action_events (packet_id, provider, provider_event_id, event_type, event_status, amount_minor, currency, evidence)
+          VALUES (${packet.packetId}::uuid, 'stripe', ${`created:${session.id}`}, 'checkout.session.created', 'pending', ${packet.totalAmountMinor}, ${packet.currency}, ${JSON.stringify({ sessionId: session.id, approvalDigest })}::jsonb)
+          ON CONFLICT (provider_event_id) DO NOTHING
+        `);
+        return res.status(201).json({
+          packetId: packet.packetId,
+          approvalStatus: "payment_link_created",
+          paymentStatus: "pending",
+          paymentUrl: session.url,
+          message: "Payment link created after owner approval. Revenue remains pending until a verified provider webhook confirms payment.",
+        });
+      } catch (error) {
+        await db.execute(sql`
+          UPDATE sales_action_packets
+          SET approval_status = 'execution_failed', updated_at = NOW()
+          WHERE id = ${packet.packetId}::uuid AND approval_status = 'execution_in_progress'
+        `);
+        throw error;
+      }
+    } catch (error) {
+      if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
+      return res.status(400).json({ error: error instanceof Error ? error.message : "Sales approval failed." });
+    }
+  });
+
   app.post("/api/stripe/checkout", async (req, res) => {
     try {
       const { priceId, successUrl, cancelUrl } = req.body;
@@ -3877,16 +4746,87 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     res.status(201).json(createDeviceActionPlan(parsed.data));
   });
 
-  app.get("/api/buddy/model-benchmarks/catalog-audit", (_req, res) => {
+  const buddyArenaGatewayRateLimit = rateLimit({
+    windowMs: 60_000,
+    limit: 30,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+  });
+
+  app.get("/api/buddy/arena/telemetry", buddyArenaGatewayRateLimit, (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    res.setHeader("Cache-Control", "no-store");
+    try {
+      const snapshot = readArenaTelemetrySnapshot();
+      if (snapshot.status !== "evidence_available") {
+        return res.status(503).json({
+          ...snapshot,
+          reason: "arena_evidence_not_available",
+        });
+      }
+      return res.json(snapshot);
+    } catch {
+      return res.status(503).json({
+        schema: "dreamco.language_arena_leaderboard.v1",
+        status: "not_available",
+        reason: "arena_telemetry_artifact_missing_or_invalid",
+        freshness: "unavailable",
+        live_database_connected: false,
+        production_ready: false,
+        challenges: [],
+      });
+    }
+  });
+
+  app.post("/api/buddy/code/dispatch", buddyArenaGatewayRateLimit, (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    if (!isSameOriginRequest(req)) {
+      return res.status(403).json({ message: "A same-origin request is required." });
+    }
+    const parsed = buddyCodeDispatchRequestSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json(zodValidationError(parsed.error));
+    res.setHeader("Cache-Control", "no-store");
+    try {
+      const plan = buildCodeDispatchPlan(parsed.data);
+      const statusCode = plan.reason === "unknown_capability"
+        ? 404
+        : plan.status === "approval_required"
+          ? 428
+          : 409;
+      return res.status(statusCode).json(plan);
+    } catch {
+      return res.status(503).json({
+        schema: "dreamco.buddy_code_dispatch_plan.v1",
+        status: "blocked",
+        dispatch_performed: false,
+        target_repository: null,
+        capability_id: parsed.data.capability_id,
+        task_id: parsed.data.task_id,
+        runtime_verified: false,
+        current_state: null,
+        registry_status: null,
+        reason: "specialist_registry_unavailable_or_invalid",
+        next_gate: "restore_and_verify_the_canonical_specialist_registry",
+      });
+    }
+  });
+
+  app.get("/api/buddy/model-benchmarks/catalog-audit", buddyModelRouteGate("catalog"), (_req, res) => {
     res.json(runModelCatalogAudit());
   });
 
-  app.get("/api/buddy/models/encyclopedia", (_req, res) => {
+  app.get("/api/buddy/models/encyclopedia", buddyModelRouteGate("catalog"), (_req, res) => {
     res.json(getModelBenchmarkEncyclopedia());
   });
 
-  app.get("/api/buddy/models/connections", (_req, res) => {
+  app.get("/api/buddy/models/connections", buddyModelRouteGate("catalog"), (_req, res) => {
     res.json(getModelSourceConnectionAudit());
+  });
+
+  app.get("/api/buddy/models/progress", buddyModelRouteGate("catalog"), (_req, res) => {
+    res.json(getModelProgressCenter());
   });
 
   app.get("/api/buddy/resources/onboarding-catalog", (_req, res) => {
@@ -3911,7 +4851,43 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     res.json(getModelProgressCenter());
   });
 
-  app.get("/api/buddy/models/council", (req, res) => {
+  // Durable per-account model routing preferences. Paid approval remains per request, never stored here.
+  app.get("/api/buddy/models/preferences",
+    rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: true, legacyHeaders: false }),
+    buddyModelRouteGate("preferences"),
+    async (req, res) => {
+      const identity = getAuthenticatedOAuthIdentity(req);
+      if (!identity) return res.status(401).json({ message: "Authentication required" });
+      try {
+        const preferences = await getBuddyModelPreferences(identity.ownerId);
+        res.setHeader("Cache-Control", "no-store, private");
+        return res.json({ preferences, persistence: "postgres_owner_scoped", providerCallExecuted: false });
+      } catch {
+        return res.status(503).json({ message: "Model preferences are temporarily unavailable." });
+      }
+    });
+
+  app.put("/api/buddy/models/preferences",
+    rateLimit({ windowMs: 60_000, limit: 20, standardHeaders: true, legacyHeaders: false }),
+    buddyModelRouteGate("preferences"),
+    async (req, res) => {
+      if (!isSameOriginRequest(req)) return res.status(403).json({ message: "Same-origin request required" });
+      const identity = getAuthenticatedOAuthIdentity(req);
+      if (!identity) return res.status(401).json({ message: "Authentication required" });
+      try {
+        const preferences = await saveBuddyModelPreferences(identity.ownerId, req.body);
+        res.setHeader("Cache-Control", "no-store, private");
+        return res.json({ preferences, persistence: "postgres_owner_scoped", providerCallExecuted: false });
+      } catch (error) {
+        if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
+        if (error instanceof Error && error.message === "custom_route_requires_exact_model_or_provider") {
+          return res.status(400).json({ message: error.message });
+        }
+        return res.status(503).json({ message: "Model preferences could not be saved." });
+      }
+    });
+
+  app.get("/api/buddy/models/council", buddyModelRouteGate("selection"), (req, res) => {
     const parsed = modelCouncilRequestSchema.safeParse({
       taskCategory: req.query.taskCategory,
       mode: req.query.mode || "free",
@@ -3919,17 +4895,17 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     });
     if (!parsed.success) return res.status(400).json(zodValidationError(parsed.error));
     try {
-      return res.json(selectModelCouncil(parsed.data));
+      return res.json(selectModelCouncil(parsed.data, buddyModelAccessFrom(res)));
     } catch (error) {
       return res.status(400).json({ error: error instanceof Error ? error.message : "Invalid model council" });
     }
   });
 
-  app.get("/api/buddy/models/demand-ontology", (_req, res) => {
+  app.get("/api/buddy/models/demand-ontology", buddyModelRouteGate("catalog"), (_req, res) => {
     res.json(getDemandOntology());
   });
 
-  app.post("/api/buddy/models/demand-match", async (req, res) => {
+  app.post("/api/buddy/models/demand-match", buddyModelRouteGate("selection"), async (req, res) => {
     const killSwitch = await storage.getSetting("kill_switch");
     if ((killSwitch?.value as { enabled?: boolean } | undefined)?.enabled) {
       return res.status(423).json({ message: "Demand matching is locked by the kill switch" });
@@ -3937,23 +4913,41 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     const parsed = demandModelMatchRequestSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json(zodValidationError(parsed.error));
     try {
-      return res.status(201).json(matchDemandReasonToModels(parsed.data));
+      return res.status(201).json(matchDemandReasonToModels(parsed.data, process.env, buddyModelAccessFrom(res)));
     } catch (error) {
       return res.status(400).json({ error: error instanceof Error ? error.message : "Invalid demand match" });
     }
   });
 
-  app.post("/api/buddy/models/select", async (req, res) => {
+  app.post("/api/buddy/models/select", buddyModelRouteGate("selection"), async (req, res) => {
     const killSwitch = await storage.getSetting("kill_switch");
     if ((killSwitch?.value as { enabled?: boolean } | undefined)?.enabled) {
       return res.status(423).json({ message: "Model selection planning is locked by the kill switch" });
     }
-    const parsed = buddyModelSelectionRequestSchema.safeParse(req.body);
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    let savedPreferences: Awaited<ReturnType<typeof getBuddyModelPreferences>>;
+    try {
+      savedPreferences = await getBuddyModelPreferences(identity.ownerId);
+    } catch {
+      return res.status(503).json({ message: "Private model preferences are unavailable; selection is paused." });
+    }
+    const { strategy, ...storedSelectionPreferences } = savedPreferences;
+    const parsed = buddyModelSelectionRequestSchema.safeParse({
+      ...storedSelectionPreferences,
+      routingStrategy: strategy,
+      ...req.body,
+    });
     if (!parsed.success) return res.status(400).json(zodValidationError(parsed.error));
-    return res.status(201).json(selectBuddyModelsForTask(parsed.data));
+    try {
+      return res.status(201).json(selectBuddyModelsForTask(parsed.data, process.env, buddyModelAccessFrom(res)));
+    } catch (error) {
+      if (error instanceof BuddyModelAccessError) return res.status(403).json({ error: error.message, code: error.code });
+      throw error;
+    }
   });
 
-  app.post("/api/buddy/model-benchmarks/plan", async (req, res) => {
+  app.post("/api/buddy/model-benchmarks/plan", buddyModelRouteGate("plan"), async (req, res) => {
     const killSwitch = await storage.getSetting("kill_switch");
     if ((killSwitch?.value as { enabled?: boolean } | undefined)?.enabled) {
       return res.status(423).json({ message: "Model benchmark planning is locked by the kill switch" });
@@ -3967,7 +4961,7 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     }
   });
 
-  app.post("/api/buddy/models/improvement-plan", async (req, res) => {
+  app.post("/api/buddy/models/improvement-plan", buddyModelRouteGate("plan"), async (req, res) => {
     const killSwitch = await storage.getSetting("kill_switch");
     if ((killSwitch?.value as { enabled?: boolean } | undefined)?.enabled) {
       return res.status(423).json({ message: "Model improvement planning is locked by the kill switch" });
@@ -3981,7 +4975,7 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     }
   });
 
-  app.get("/api/buddy/open-model-lab/catalog", (_req, res) => {
+  app.get("/api/buddy/open-model-lab/catalog", buddyModelRouteGate("catalog"), (_req, res) => {
     res.json({
       ...OPEN_MODEL_CATALOG,
       liveModelsCalled: 0,
@@ -4080,7 +5074,7 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     }
   });
 
-  app.post("/api/buddy/open-model-lab/comparison-plan", async (req, res) => {
+  app.post("/api/buddy/open-model-lab/comparison-plan", buddyModelRouteGate("plan"), async (req, res) => {
     const killSwitch = await storage.getSetting("kill_switch");
     if ((killSwitch?.value as { enabled?: boolean } | undefined)?.enabled) {
       return res.status(423).json({ message: "Open-model comparison planning is locked by the kill switch" });
@@ -4172,7 +5166,7 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     }
   });
 
-  app.post("/api/buddy/open-secure-ai-defense/model-discovery-plan", async (req, res) => {
+  app.post("/api/buddy/open-secure-ai-defense/model-discovery-plan", buddyModelRouteGate("discovery_plan"), async (req, res) => {
     const parsed = modelDiscoveryPlanRequestSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json(zodValidationError(parsed.error));
     try {
@@ -4653,7 +5647,9 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
           res.json({ connected: true, tokenValid: false, repo: { name: repo.full_name, stars: repo.stargazers_count, forks: repo.forks_count, description: repo.description, url: repo.html_url, defaultBranch: repo.default_branch }, pullRequests: [] });
           return;
         }
-      } catch {}
+      } catch {
+        console.warn("[github/status] unauthenticated public fallback failed");
+      }
       // Return graceful 200 so frontend shows "offline" state rather than crashing
       res.json({ connected: false, error: e.message?.replace(/ghp_[a-zA-Z0-9]+|ghs_[a-zA-Z0-9]+/, "***") ?? "GitHub token not configured" });
     }
@@ -4682,11 +5678,15 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
       const { pushAllBotsToGitHub, pushFile, buildMasterReadme } = await import("./github-sync");
       const bots = await storage.listBotProfiles();
       const result = await pushAllBotsToGitHub(bots);
-      // push master README after all bots
+      const errors = [...result.errors];
+      // Push the master README after all bot files; preserve any partial failure.
       try {
         await pushFile("README.md", buildMasterReadme(bots, result.byLang), "docs: update master README from Empire OS");
-      } catch {}
-      res.json({ success: true, pushed: result.pushed, errors: result.errors.slice(0, 20), byLang: result.byLang, total: bots.length });
+      } catch {
+        errors.push("README update failed after bot files were processed");
+        console.warn("[github/push-all] master README update failed");
+      }
+      res.json({ success: true, pushed: result.pushed, errors: errors.slice(0, 20), byLang: result.byLang, total: bots.length });
     } catch (e: any) {
       res.status(500).json({ success: false, error: e.message });
     }
@@ -4940,6 +5940,15 @@ Return ONLY valid JSON with this exact shape:
     }
   });
 
+  app.post("/api/tasks/restart-failed", async (_req, res) => {
+    try {
+      const restarted = await storage.restartFailedTasks();
+      res.json({ success: true, restarted: restarted.length, taskIds: restarted.map((task) => task.id) });
+    } catch (e: any) {
+      res.status(500).json({ success: false, error: e.message });
+    }
+  });
+
   app.post("/api/tasks/:id/restart", async (req, res) => {
     try {
       const id = Number(req.params.id);
@@ -4976,7 +5985,9 @@ Return ONLY valid JSON with this exact shape:
           res.json({ connected: true, tokenValid: false, pullRequests: prs.map((pr: any) => ({ id: pr.number, title: pr.title, state: pr.state, url: pr.html_url, createdAt: pr.created_at, author: pr.user?.login })) });
           return;
         }
-      } catch {}
+      } catch {
+        console.warn("[github/pull-requests] unauthenticated public fallback failed");
+      }
       res.json({ connected: false, pullRequests: [], error: e.message });
     }
   });
@@ -5008,15 +6019,20 @@ Return ONLY valid JSON with this exact shape:
           res.json({ tree: contents.map((f: any) => ({ path: f.name, type: f.type === "dir" ? "tree" : "blob", size: f.size, html_url: f.html_url })), truncated: false, total: contents.length });
           return;
         }
-      } catch {}
+      } catch {
+        console.warn("[github/repo-tree] unauthenticated public fallback failed");
+      }
       res.json({ tree: [], error: e.message });
     }
   });
 
   // ===== BOT ACTIVITY =====
-  app.get("/api/bot-activity", async (_req, res) => {
+  app.get("/api/bot-activity", conversationApiRateLimit, async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    res.setHeader("Cache-Control", "no-store");
     const bots = await storage.listBotProfiles();
-    const convs = await storage.listConversations();
+    const convs = await storage.listConversations(identity.ownerId);
     const botItems = await Promise.all(bots.slice(0, 100).map(async (bot) => {
       const memories = await storage.listBotMemory(bot.id).catch(() => []);
       const lastActive = memories[0]?.createdAt ?? null;

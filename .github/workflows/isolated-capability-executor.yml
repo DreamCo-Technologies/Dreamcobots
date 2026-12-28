@@ -1,0 +1,38 @@
+name: Isolated Capability Executor Tests
+
+on:
+  pull_request:
+    paths:
+      - "tools/run_capability_sandbox.py"
+      - "tests/test_run_capability_sandbox.py"
+      - "buddy/builder/isolated_capability_executor.py"
+      - "docs/ISOLATED_CAPABILITY_EXECUTION.md"
+      - ".github/workflows/isolated-capability-executor.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tools/run_capability_sandbox.py"
+      - "tests/test_run_capability_sandbox.py"
+      - "buddy/builder/isolated_capability_executor.py"
+      - "docs/ISOLATED_CAPABILITY_EXECUTION.md"
+      - ".github/workflows/isolated-capability-executor.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sandbox-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile executor
+        run: python -m py_compile tools/run_capability_sandbox.py buddy/builder/isolated_capability_executor.py
+      - name: Run executor contract tests
+        run: python -m unittest discover -s tests -p 'test_run_capability_sandbox.py' -v

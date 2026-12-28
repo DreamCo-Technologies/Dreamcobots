@@ -1,0 +1,34 @@
+{
+  "schema": "dreamco.generated_artifact_refresh_request.v1",
+  "requested_at": "2026-12-13",
+  "source_main_sha": "a48d76142e5bbf79d9b2b2ad65889faaf525e55c",
+  "target": "review-branch-only",
+  "outputs": [
+    "config/master_bot_registry.json",
+    "config/generated/bots.catalog.json",
+    "website/data/bot-fleet-catalog.json",
+    "website/data/buddy-routing-index.js",
+    "website/data/bot-fleet/",
+    "reports/BOT_FLEET_PROSPECTUS.md",
+    "config/generated/bot_calculators.json",
+    "website/data/bot-calculators.json",
+    "reports/BOT_CALCULATORS.md",
+    "config/generated/buddy_fleet_quality_program.json",
+    "website/data/buddy-fleet-quality-program.js",
+    "reports/BUDDY_FLEET_QUALITY_PROGRAM.md"
+  ],
+  "required_checks": [
+    "npm run buddy:fleet",
+    "npm run buddy:calculators",
+    "npm run buddy:fleet-quality",
+    "python3 -m unittest tests.test_buddy_bot_calculators",
+    "node --import tsx --test tests/bot-fleet-catalog.test.ts tests/fleet-quality-program.test.ts"
+  ],
+  "non_goals": [
+    "No model-weight training or distillation claim",
+    "No production deployment",
+    "No main-branch push",
+    "No merge or issue closure"
+  ],
+  "verification_state": "pending_exact_head_workflow"
+}

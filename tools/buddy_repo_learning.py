@@ -93,16 +93,18 @@ def dataset(db,out,commit,policy_path=POLICY):
  if n<p["minimum_training_records"]: raise ValueError(f"not enough approved repository chunks: {n}")
  return {"records":n,"sha256":sha_file(out)}
 def canonical(v): return json.dumps(v,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()
-def authorize(data,manifest,sig,private,public,commit,run_id,approver):
+def authorize(data,manifest,sig,private,public,commit,run_id,initiated_by):
  from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
  from cryptography.hazmat.primitives.serialization import Encoding,PrivateFormat,PublicFormat,NoEncryption
  key=Ed25519PrivateKey.generate(); private.parent.mkdir(parents=True,exist_ok=True)
  private.write_bytes(key.private_bytes(Encoding.PEM,PrivateFormat.PKCS8,NoEncryption()))
  public.write_bytes(key.public_key().public_bytes(Encoding.PEM,PublicFormat.SubjectPublicKeyInfo))
- obj={"schema":"dreamco.foundry.authorization.v1","created_at":int(time.time()),"source":"DreamCo-Technologies/Dreamcobots","source_commit":commit,"approval_reference":f"owner-approved-dreamco-repository-training:workflow-run-{run_id}","datasets":[{"dataset_id":"dreamco-repository-study-guides","category":"study_guides","path":data.name,"sha256":sha_file(data),"license_tier":"DREAMCO_ORIGINAL","commercial_use":True,"policy_decision_id":f"workflow-run-{run_id}","approved_by":approver}],"models":[]}
+ approval_reference=f"github-environment:buddy-training-approval:workflow-run-{run_id}"
+ approval_gate="GitHub protected environment reviewer gate (reviewer identity not exposed to runner)"
+ obj={"schema":"dreamco.foundry.authorization.v1","created_at":int(time.time()),"source":"DreamCo-Technologies/Dreamcobots","source_commit":commit,"authorization_mechanism":"github_protected_environment","approval_reference":approval_reference,"initiated_by":initiated_by,"datasets":[{"dataset_id":"dreamco-repository-study-guides","category":"study_guides","path":data.name,"sha256":sha_file(data),"license_tier":"DREAMCO_ORIGINAL","commercial_use":True,"policy_decision_id":f"workflow-run-{run_id}","approved_by":approval_gate,"initiated_by":initiated_by}],"models":[]}
  manifest.write_text(json.dumps(obj,indent=2)+"\n"); sig.write_text(base64.b64encode(key.sign(canonical(obj))).decode()+"\n")
  ledger=ROOT/"config/buddy-teacher-permissions.json"; ticket=manifest.with_name("run-ticket.json"); tsig=manifest.with_name("run-ticket.sig")
- payload={"schema":"dreamco.foundry.run_ticket.v1","issued_at":int(time.time()),"expires_at":int(time.time())+43200,"git_commit_sha":commit,"manifest_sha256":sha_file(manifest),"teacher_policy_sha256":sha_file(ledger),"target_model_id":"buddy-repo-lm-char-gru-64","division_id":"buddy-core","backbone_id":"dreamco-cpu-gru-v1","backbone_revision":commit,"run_mode":"repository_pretraining","max_token_budget":2000000,"approved_teacher_ids":[],"approval_reference":f"owner-approved-dreamco-repository-training:workflow-run-{run_id}"}
+ payload={"schema":"dreamco.foundry.run_ticket.v1","issued_at":int(time.time()),"expires_at":int(time.time())+43200,"git_commit_sha":commit,"manifest_sha256":sha_file(manifest),"teacher_policy_sha256":sha_file(ledger),"target_model_id":"buddy-repo-lm-char-gru-64","division_id":"buddy-core","backbone_id":"dreamco-cpu-gru-v1","backbone_revision":commit,"run_mode":"repository_pretraining","max_token_budget":2000000,"approved_teacher_ids":[],"authorization_mechanism":"github_protected_environment","initiated_by":initiated_by,"approval_reference":approval_reference}
  ticket.write_text(json.dumps(payload,indent=2)+"\n"); tsig.write_text(base64.b64encode(key.sign(canonical(payload))).decode()+"\n")
  return {"manifest_sha256":sha_file(manifest),"ticket_sha256":sha_file(ticket),"signature":"Ed25519"}
 def verify(manifest,sig,pub):
@@ -121,42 +123,78 @@ def verify(manifest,sig,pub):
  if payload.get("target_model_id")!="buddy-repo-lm-char-gru-64" or payload.get("division_id")!="buddy-core" or payload.get("backbone_id")!="dreamco-cpu-gru-v1" or payload.get("backbone_revision")!=m.get("source_commit") or payload.get("run_mode")!="repository_pretraining": raise PermissionError("run ticket target binding mismatch")
  if payload.get("approved_teacher_ids")!=[] or not isinstance(payload.get("max_token_budget"),int) or not 0<payload["max_token_budget"]<=2000000: raise PermissionError("run ticket teacher scope or token budget invalid")
  if payload.get("approval_reference")!=m.get("approval_reference"): raise PermissionError("run ticket approval reference mismatch")
+ approval_gate="GitHub protected environment reviewer gate (reviewer identity not exposed to runner)"
+ expected_prefix="github-environment:buddy-training-approval:workflow-run-"
+ if m.get("authorization_mechanism")!="github_protected_environment" or payload.get("authorization_mechanism")!="github_protected_environment": raise PermissionError("training authorization must originate from the protected GitHub environment")
+ if not str(m.get("approval_reference","")).startswith(expected_prefix) or not m.get("initiated_by") or payload.get("initiated_by")!=m.get("initiated_by"): raise PermissionError("protected environment approval provenance is incomplete")
+ if not m.get("datasets") or any(row.get("approved_by")!=approval_gate or row.get("initiated_by")!=m.get("initiated_by") for row in m["datasets"]): raise PermissionError("dataset approval metadata does not match the protected environment gate")
  return {"verified":True,"manifest_sha256":m["_source_manifest_sha256"],"ticket_sha256":sha_file(ticket),"dataset_count":len(m["datasets"]),"target_model_id":payload["target_model_id"]}
+def build_character_vocabulary(train_text):
+ vocab=sorted(set(train_text))
+ return vocab,{ch:i+1 for i,ch in enumerate(vocab)}
+def encode_characters(text,token_ids):
+ # ID 0 is reserved for characters never observed in the training split.
+ return [token_ids.get(ch,0) for ch in text]
+def select_records_within_budget(records, max_characters):
+ """Select whole, source-grouped records deterministically within a character-token budget.
+
+ The trainer uses a character vocabulary, so one Unicode code point is one model token.
+ Records are never truncated or moved between train/holdout splits.
+ """
+ if not isinstance(max_characters, int) or max_characters < 0:
+  raise ValueError("character budget must be a non-negative integer")
+ selected=[]; used=0
+ ordered=sorted(records,key=lambda row:(str(row.get("task_id","")),str(row.get("source_sha256",""))))
+ for row in ordered:
+  body=row.get("text")
+  if not isinstance(body,str) or not body:
+   continue
+  cost=len(body)+(2 if selected else 0)  # account for the paragraph separator used by the trainer
+  if used+cost<=max_characters:
+   selected.append(row); used+=cost
+ return selected,used
 def train(manifest,sig,pub,artifacts,epochs=3):
  import torch
  from torch import nn
  verify(manifest,sig,pub)
  sys.path.insert(0,str(ROOT/"stages"/"05_model_foundry")); import guardrails
  m=guardrails.verify_signed_manifest(manifest,sig,pub,verify_dataset_hashes=True)
- tr=list(guardrails.iter_authorized_records(m,categories={"study_guides"},splits={"train"})); ho=list(guardrails.iter_authorized_records(m,categories={"study_guides"},splits={"holdout"}))
- if len(tr)<5 or len(ho)<2: raise ValueError(f"insufficient split train={len(tr)} holdout={len(ho)}")
- a="\n\n".join(r["text"] for r in tr); b="\n\n".join(r["text"] for r in ho); vocab=sorted(set(a))
- if len(vocab)<8 or len(vocab)>500: raise ValueError(f"vocabulary size out of bounds: {len(vocab)}")
- ids={ch:i for i,ch in enumerate(vocab)}
- def enc(s): return torch.tensor([ids[ch] for ch in s],dtype=torch.long)
- xtr,xho=enc(a),enc(b); seq=96
+ tr_all=list(guardrails.iter_authorized_records(m,categories={"study_guides"},splits={"train"})); ho_all=list(guardrails.iter_authorized_records(m,categories={"study_guides"},splits={"holdout"}))
  ticket=json.loads(manifest.with_name("run-ticket.json").read_text())
- if len(xtr)+len(xho)>ticket["max_token_budget"]: raise PermissionError("repository training exceeds signed run-ticket token budget")
+ budget=ticket.get("max_token_budget")
+ if not isinstance(budget,int) or budget<=0: raise PermissionError("signed run-ticket character-token budget is invalid")
+ # Reserve 20% for the independent holdout. Sampling is deterministic and keeps
+ # whole records in their original source-group split; no record is truncated.
+ tr,train_chars=select_records_within_budget(tr_all,int(budget*0.8))
+ ho,holdout_chars=select_records_within_budget(ho_all,budget-int(budget*0.8))
+ if len(tr)<5 or len(ho)<2: raise ValueError(f"insufficient budgeted split train={len(tr)} holdout={len(ho)}; budget={budget}, train_chars={train_chars}, holdout_chars={holdout_chars}")
+ a="\n\n".join(r["text"] for r in tr); b="\n\n".join(r["text"] for r in ho); vocab,ids=build_character_vocabulary(a)
+ if len(vocab)<8 or len(vocab)>500: raise ValueError(f"vocabulary size out of bounds: {len(vocab)}")
+ vocab_size=len(vocab)+1  # Reserve ID 0 for holdout-only / unseen characters.
+ xtr=torch.tensor(encode_characters(a,ids),dtype=torch.long); xho=torch.tensor(encode_characters(b,ids),dtype=torch.long); seq=96
+ if len(xtr)+len(xho)>budget: raise PermissionError("deterministic record selection exceeded signed run-ticket token budget")
  if len(xtr)<=seq+1 or len(xho)<=seq+1: raise ValueError("insufficient characters in train or holdout split")
  torch.manual_seed(20261129); torch.set_num_threads(2); torch.use_deterministic_algorithms(True)
  class Net(nn.Module):
   def __init__(self):
-   super().__init__(); self.emb=nn.Embedding(len(vocab),48); self.rnn=nn.GRU(48,64,batch_first=True); self.out=nn.Linear(64,len(vocab))
+   super().__init__(); self.emb=nn.Embedding(vocab_size,48); self.rnn=nn.GRU(48,64,batch_first=True); self.out=nn.Linear(64,vocab_size)
   def forward(self,x): return self.out(self.rnn(self.emb(x))[0])
  model=Net(); opt=torch.optim.AdamW(model.parameters(),lr=.003); lossfn=nn.CrossEntropyLoss()
  def evaluate():
   model.eval(); vals=[]
   with torch.no_grad():
    for i in range(0,len(xho)-seq-1,seq):
-    xx=xho[i:i+seq].unsqueeze(0); yy=xho[i+1:i+seq+1].unsqueeze(0); vals.append(float(lossfn(model(xx).reshape(-1,len(vocab)),yy.reshape(-1))))
+    xx=xho[i:i+seq].unsqueeze(0); yy=xho[i+1:i+seq+1].unsqueeze(0); vals.append(float(lossfn(model(xx).reshape(-1,vocab_size),yy.reshape(-1))))
   model.train(); return sum(vals)/len(vals)
- before=evaluate(); steps=0
+ before=evaluate(); steps=0; max_steps=2000
  for _ in range(max(1,min(int(epochs),5))):
   for i in range(0,len(xtr)-seq-1,seq):
+   if steps>=max_steps: break
    xx=xtr[i:i+seq].unsqueeze(0); yy=xtr[i+1:i+seq+1].unsqueeze(0)
-   opt.zero_grad(set_to_none=True); loss=lossfn(model(xx).reshape(-1,len(vocab)),yy.reshape(-1)); loss.backward(); nn.utils.clip_grad_norm_(model.parameters(),1.0); opt.step(); steps+=1
+   opt.zero_grad(set_to_none=True); loss=lossfn(model(xx).reshape(-1,vocab_size),yy.reshape(-1)); loss.backward(); nn.utils.clip_grad_norm_(model.parameters(),1.0); opt.step(); steps+=1
+  if steps>=max_steps: break
  after=evaluate(); artifacts.mkdir(parents=True,exist_ok=True); ck=artifacts/"buddy-dreamco-repository-baseline.pt"
- torch.save({"schema":"dreamco.buddy_repo_lm_checkpoint.v1","model_state_dict":model.state_dict(),"vocabulary":vocab,"source_commit":m["source_commit"],"manifest_sha256":m["_source_manifest_sha256"],"training_records":len(tr),"holdout_records":len(ho),"optimizer_steps":steps},ck)
+ torch.save({"schema":"dreamco.buddy_repo_lm_checkpoint.v1","model_state_dict":model.state_dict(),"vocabulary":vocab,"unknown_token_id":0,"source_commit":m["source_commit"],"manifest_sha256":m["_source_manifest_sha256"],"training_records":len(tr),"holdout_records":len(ho),"available_training_records":len(tr_all),"available_holdout_records":len(ho_all),"training_character_tokens":len(xtr),"holdout_character_tokens":len(xho),"signed_character_token_budget":budget,"max_optimizer_steps":max_steps,"holdout_unknown_character_count":sum(ch not in ids for ch in b),"optimizer_steps":steps},ck)
  metrics={"schema":"dreamco.buddy_repo_benchmark.v1","model":"BuddyRepoLM-char-GRU-64","source_commit":m["source_commit"],"manifest_sha256":m["_source_manifest_sha256"],"train_records":len(tr),"holdout_records":len(ho),"optimizer_steps":steps,"holdout_cross_entropy_before":before,"holdout_cross_entropy_after":after,"improved":after<before,"promotion_eligible":after<before,"checkpoint":ck.name,"checkpoint_sha256":sha_file(ck),"scope":"held-out next-character prediction on DreamCo repository text; not general capability certification"}
  (artifacts/"benchmark.json").write_text(json.dumps(metrics,indent=2)+"\n")
  return metrics
@@ -165,14 +203,14 @@ def main():
  q=s.add_parser("ingest"); q.add_argument("--repo",type=Path,default=ROOT); q.add_argument("--db",type=Path,required=True); q.add_argument("--commit",required=True)
  q=s.add_parser("search"); q.add_argument("--db",type=Path,required=True); q.add_argument("--query",required=True); q.add_argument("--limit",type=int,default=8)
  q=s.add_parser("dataset"); q.add_argument("--db",type=Path,required=True); q.add_argument("--out",type=Path,required=True); q.add_argument("--commit",required=True)
- q=s.add_parser("authorize"); q.add_argument("--dataset",type=Path,required=True); q.add_argument("--manifest",type=Path,required=True); q.add_argument("--signature",type=Path,required=True); q.add_argument("--private-key",type=Path,required=True); q.add_argument("--public-key",type=Path,required=True); q.add_argument("--commit",required=True); q.add_argument("--run-id",required=True); q.add_argument("--approver",required=True)
+ q=s.add_parser("authorize"); q.add_argument("--dataset",type=Path,required=True); q.add_argument("--manifest",type=Path,required=True); q.add_argument("--signature",type=Path,required=True); q.add_argument("--private-key",type=Path,required=True); q.add_argument("--public-key",type=Path,required=True); q.add_argument("--commit",required=True); q.add_argument("--run-id",required=True); q.add_argument("--initiated-by",required=True)
  q=s.add_parser("verify"); q.add_argument("--manifest",type=Path,required=True); q.add_argument("--signature",type=Path,required=True); q.add_argument("--public-key",type=Path,required=True)
  q=s.add_parser("train"); q.add_argument("--manifest",type=Path,required=True); q.add_argument("--signature",type=Path,required=True); q.add_argument("--public-key",type=Path,required=True); q.add_argument("--artifacts",type=Path,required=True); q.add_argument("--epochs",type=int,default=3)
  a=p.parse_args()
  if a.cmd=="ingest": r=ingest(a.repo,a.db,a.commit)
  elif a.cmd=="search": r=search(a.db,a.query,a.limit)
  elif a.cmd=="dataset": r=dataset(a.db,a.out,a.commit)
- elif a.cmd=="authorize": r=authorize(a.dataset,a.manifest,a.signature,a.private_key,a.public_key,a.commit,a.run_id,a.approver)
+ elif a.cmd=="authorize": r=authorize(a.dataset,a.manifest,a.signature,a.private_key,a.public_key,a.commit,a.run_id,a.initiated_by)
  elif a.cmd=="verify": r=verify(a.manifest,a.signature,a.public_key)
  else: r=train(a.manifest,a.signature,a.public_key,a.artifacts,a.epochs)
  print(json.dumps(r,indent=2,ensure_ascii=False))

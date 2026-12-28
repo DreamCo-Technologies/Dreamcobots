@@ -61,12 +61,15 @@ def build_candidate(
     examples: list[dict[str, Any]],
     masterbot_id: int,
     registry: dict[str, Any],
+    *,
+    expected_count: int = 65,
+    target_label: str = "MasterBot",
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     divisions = {int(item["id"]): item["name"] for item in registry.get("divisions", [])}
     if masterbot_id not in divisions:
-        raise ValueError("masterbot_id must exist in the canonical 65-MasterBot registry")
-    if len(divisions) != 65:
-        raise ValueError("canonical registry must contain exactly 65 MasterBots")
+        raise ValueError(f"target ID must exist in the canonical {expected_count}-entry {target_label} registry")
+    if len(divisions) != expected_count:
+        raise ValueError(f"canonical {target_label} registry must contain exactly {expected_count} entries")
     if len(examples) < 3:
         raise ValueError("at least three seed examples are required")
     ids: set[str] = set()

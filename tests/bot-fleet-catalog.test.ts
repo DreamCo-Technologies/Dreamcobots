@@ -1,10 +1,43 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { tmpdir } from "node:os";
 
-import { buildFleetCatalog, writeFleetCatalog } from "../tools/generate_bot_fleet_catalog";
+import { buildFleetCatalog, verifiedCapabilityTestIds, writeFleetCatalog } from "../tools/generate_bot_fleet_catalog";
+
+test("capability pass claims require an exact sandbox receipt and no live side effect", () => {
+  const root = mkdtempSync(join(tmpdir(), "buddy-capability-evidence-"));
+  const directory = join(root, "website", "data", "bot-capability-tests");
+  mkdirSync(directory, { recursive: true });
+  writeFileSync(join(directory, "Example.json"), JSON.stringify({
+    schema: "dreamco.bot_capability_test_division.v1",
+    division: "Example",
+    profiles: [{
+      slug: "sample-bot",
+      checks: {
+        noLiveSideEffectVerified: true,
+        sandboxExecutionVerified: true,
+        sandboxEvidenceVerified: true,
+      },
+      capabilityTests: [
+        { testId: "capability-test-passed", status: "sandbox_contract_passed", liveExternalActionTaken: false },
+        { testId: "capability-test-live", status: "sandbox_contract_passed", liveExternalActionTaken: true },
+        { testId: "capability-test-failed", status: "failed", liveExternalActionTaken: false },
+      ],
+    }],
+  }), "utf8");
+  try {
+    assert.deepEqual(
+      [...verifiedCapabilityTestIds("Example", "sample-bot", root)],
+      ["capability-test-passed"],
+    );
+    assert.equal(verifiedCapabilityTestIds("Example", "missing-bot", root).size, 0);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
 
 test("maps every division profile to a verified Buddy route and sandbox blueprint", () => {
   const catalog = buildFleetCatalog();
