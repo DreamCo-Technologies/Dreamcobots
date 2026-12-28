@@ -294,7 +294,18 @@ test("default quality floor blocks execution without signed task-specific benchm
     maxCandidates: 20,
   }, { OPENAI_API_KEY: "configured-for-test" }, OWNER);
   assert.ok(result.candidates.length > 0);
-  assert.ok(result.candidates.every((candidate) => candidate.readiness === "signed_benchmark_evidence_required"));
-  assert.ok(result.candidates.every((candidate) => candidate.qualityGateStatus === "signed_benchmark_evidence_required"));
+  for (const candidate of result.candidates) {
+    assert.equal(candidate.qualityGateStatus, "signed_benchmark_evidence_required");
+    // Readiness describes the first blocking gate, not the only gate.
+    const expectedReadiness = candidate.discoveryTarget
+      ? "official_catalog_discovery_required"
+      : !candidate.allowlisted
+        ? "allowlist_evidence_required"
+        : ["paid", "freemium"].includes(candidate.tier)
+          ? "paid_budget_not_configured"
+          : "signed_benchmark_evidence_required";
+    assert.equal(candidate.readiness, expectedReadiness);
+  }
+  assert.ok(result.candidates.some((candidate) => candidate.readiness === "signed_benchmark_evidence_required"));
   assert.equal(result.providerCallExecuted, false);
 });
