@@ -305,14 +305,15 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
     def test_offline_bootcamp_synthetic_tokenizer_and_weight_learning(self):
         """Small CPU fixture: real BPE, real gradients, unseen sequence evaluation."""
         from buddy.learning.byte_bpe_trainer import train_byte_bpe
-        from local_byte_tokenizer import LocalByteTokenizer
+        from local_byte_tokenizer import SPECIAL_TOKENS, LocalByteTokenizer
 
         torch = self.torch
         # Owner-independent synthetic fixture; no private data or external models.
         train_text = ("ab cd ef gh ij kl mn op qr st uv wx yz " * 16).strip()
-        heldout_text = "ab cd ef gh ij kl mn op qr st uv wx yz!"
+        heldout_text = "yz wx uv st qr op mn kl ij gh ef cd ab!"
         learned = train_byte_bpe([train_text.encode("utf-8")], vocab_size=280)
-        tokenizer = LocalByteTokenizer(300, merges=learned["merges"])
+        vocab_size = len(learned["vocab_hex"]) + len(SPECIAL_TOKENS)
+        tokenizer = LocalByteTokenizer(vocab_size, merges=learned["merges"])
         self.assertGreater(len(tokenizer.merges), 0)
         self.assertEqual(tokenizer.decode(tokenizer.encode(heldout_text)), heldout_text)
         self.assertLess(len(tokenizer.encode(train_text)), len(train_text.encode("utf-8")))
@@ -322,6 +323,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertTrue(payload["tokenizer_learned_from_corpus"])
         config = self.config()
         config["max_position_embeddings"] = 64
+        config["vocab_size"] = vocab_size
         # Use deterministic small batches. Held-out sequence is never optimized.
         train_ids = tokenizer.encode(train_text, add_special_tokens=True)[:64]
         heldout_ids = tokenizer.encode(heldout_text, add_special_tokens=True)
