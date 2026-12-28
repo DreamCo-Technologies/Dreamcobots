@@ -2,7 +2,14 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from buddy.datasets.transformers_runner import TrainingExecutionError, validate_job, _load_rows, _hash_tree
+
+from buddy.datasets.transformers_runner import (
+    TrainingExecutionError,
+    _hash_tree,
+    _load_rows,
+    _require_legacy_execution_authorization,
+    validate_job,
+)
 
 
 def valid_job():
@@ -22,7 +29,7 @@ def valid_job():
         "model_license_evidence": "review-1",
         "training_method": "full_weight_sft",
         "training_config": {
-            "target_parameter_count": 45038208,
+            "target_parameter_count": 54342144,
             "train_all_parameters": True,
             "adapter_only": False,
         },
@@ -32,7 +39,7 @@ def valid_job():
             "division_slug": "dreamfinance",
             "artifact_root": "artifacts/division-models/dreamfinance",
             "database_schema": "dreamco_division_001",
-            "target_parameter_count": 45038208,
+            "target_parameter_count": 54342144,
             "trainable_weight_scope": "all_model_parameters",
             "adapter_only_qualifies": False,
         },
@@ -40,10 +47,20 @@ def valid_job():
 
 
 class TransformersRunnerContractTests(unittest.TestCase):
+    def test_legacy_execution_cannot_bypass_signed_native_run(self):
+        with self.assertRaisesRegex(
+            TrainingExecutionError, "signed per-model authorization"
+        ):
+            _require_legacy_execution_authorization()
+
     def test_training_worker_rejects_private_test_rows(self):
         with tempfile.TemporaryDirectory() as temp:
             dataset = Path(temp) / "training.jsonl"
-            dataset.write_text(json.dumps({"split": "test", "masterbot_id": 1, "text": "private"}) + "\n", encoding="utf-8")
+            dataset.write_text(
+                json.dumps({"split": "test", "masterbot_id": 1, "text": "private"})
+                + "\n",
+                encoding="utf-8",
+            )
             with self.assertRaisesRegex(TrainingExecutionError, "private holdout"):
                 _load_rows(dataset)
 
@@ -66,13 +83,15 @@ class TransformersRunnerContractTests(unittest.TestCase):
     def test_wrong_parameter_count_is_rejected_before_dataset_access(self):
         job = valid_job()
         job["division_model"]["target_parameter_count"] = 25000000
-        with self.assertRaisesRegex(TrainingExecutionError, "independent 45M full-weight"):
+        with self.assertRaisesRegex(
+            TrainingExecutionError, "independent 54.342M full-weight"
+        ):
             validate_job(job, "compute-approval-1")
 
     def test_frozen_or_adapter_only_configuration_is_rejected(self):
         job = valid_job()
         job["training_config"]["train_all_parameters"] = False
-        with self.assertRaisesRegex(TrainingExecutionError, "45,038,208-parameter"):
+        with self.assertRaisesRegex(TrainingExecutionError, "54,342,144-parameter"):
             validate_job(job, "compute-approval-1")
 
 
