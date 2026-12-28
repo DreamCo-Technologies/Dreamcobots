@@ -22,6 +22,17 @@ class EngineeringScanCatalogTests(unittest.TestCase):
             json.loads(source.read_text(encoding="utf-8")),
         )
 
+    def test_pages_deploy_does_not_overwrite_canonical_catalog(self):
+        workflow = (ROOT / ".github/workflows/deploy-buddy-pages.yml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("python3 tools/build_engineering_scan_catalog.py", workflow)
+        self.assertNotIn(
+            "cp config/generated/engineering-scan-catalog-latest.json "
+            "website/data/engineering-scan-catalog.json",
+            workflow,
+        )
+
     def test_catalog_is_valid_sourced_and_wired(self):
         result = build_snapshot(ROOT, generated_at="2026-12-17T00:00:00+00:00")
         self.assertEqual(result["invalid_count"], 0, result["errors"])
