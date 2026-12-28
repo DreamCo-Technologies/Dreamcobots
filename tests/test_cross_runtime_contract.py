@@ -105,6 +105,22 @@ class CrossRuntimeContractTests(unittest.TestCase):
         del data["competition"]["compute_fairness"]
         self.assertTrue(any("equal-compute fairness contract" in error for error in validate(data)))
 
+    def test_benchmark_measurement_protocol_cannot_be_weakened(self):
+        for key, value in (
+            ("warmup_excluded", False),
+            ("report_all_repetitions", False),
+            ("separate_wall_and_cpu_time", False),
+            ("matched_cohort_only", False),
+            ("minimum_measured_repetitions", 1),
+            ("minimum_measured_repetitions", True),
+            ("missing_measurement_status", "passed"),
+            ("required_run_fields", ["wall_time_seconds"]),
+        ):
+            with self.subTest(key=key, value=value):
+                data = json.loads(json.dumps(self.data))
+                data["competition"]["compute_fairness"]["measurement_protocol"][key] = value
+                self.assertTrue(any("benchmark measurement" in error for error in validate(data)))
+
     def test_resource_catalog_covers_multiple_governed_ecosystems(self):
         families = {x["family"] for x in self.data["training"]["resource_catalog"]["source_families"]}
         self.assertGreaterEqual(len(families), 7)

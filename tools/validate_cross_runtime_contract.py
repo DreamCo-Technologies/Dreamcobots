@@ -61,6 +61,14 @@ REQUIRED_GATES = {
 }
 
 
+REQUIRED_MEASUREMENT_FIELDS = {
+    "benchmark_suite_version", "candidate_commit_sha", "workload_sha256",
+    "hardware_cohort_id", "runtime_version", "compiler_version_or_not_applicable",
+    "warmup_count", "measured_repetitions", "cold_or_warm_cache",
+    "wall_time_seconds", "cpu_time_seconds", "outcome",
+}
+
+
 def validate(data: dict) -> list[str]:
     errors: list[str] = []
     if data.get("schema") != "dreamco.cross_runtime_contract.v1":
@@ -120,6 +128,28 @@ def validate(data: dict) -> list[str]:
         errors.append("compute fairness must define owner-laptop and GitHub-hosted cohorts")
     if not fairness.get("anti_cheating"):
         errors.append("compute fairness must retain anti-cheating controls")
+
+    protocol = fairness.get("measurement_protocol", {})
+    if not isinstance(protocol, dict):
+        protocol = {}
+    if any(
+        protocol.get(key) is not True
+        for key in (
+            "warmup_excluded", "report_all_repetitions",
+            "separate_wall_and_cpu_time", "matched_cohort_only",
+        )
+    ):
+        errors.append("benchmark measurement protocol must preserve warmup, repetitions, timing and matched-cohort controls")
+    repetitions = protocol.get("minimum_measured_repetitions")
+    if type(repetitions) is not int or repetitions < 3:
+        errors.append("benchmark measurement protocol requires at least three measured repetitions")
+    fields = protocol.get("required_run_fields")
+    if not isinstance(fields, list) or not all(isinstance(field, str) for field in fields):
+        fields = []
+    if not REQUIRED_MEASUREMENT_FIELDS.issubset(fields):
+        errors.append("benchmark measurement protocol is missing required run fields")
+    if protocol.get("missing_measurement_status") != "unavailable":
+        errors.append("missing benchmark measurements must be unavailable, not successful")
 
     order = data.get("completion_order", [])
     required_order = [
