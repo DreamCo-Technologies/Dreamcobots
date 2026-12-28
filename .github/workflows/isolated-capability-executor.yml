@@ -41,5 +41,7 @@ jobs:
       - name: Run executor contract tests
         run: python -m unittest discover -s tests -p 'test_run_capability_sandbox.py' -v
 
+      - name: Install community audit YAML parser
+        run: python -m pip install PyYAML==6.0.3
       - name: Run community static audit contract tests
         run: python -m unittest discover -s tests -p 'test_community_repository_audit.py' -v

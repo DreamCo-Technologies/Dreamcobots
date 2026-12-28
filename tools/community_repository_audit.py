@@ -1,4 +1,5 @@
 """Read-only static inspection of an explicitly authorized local Git clone."""
+
 from __future__ import annotations
 
 import argparse
@@ -9,9 +10,9 @@ import os
 import re
 import selectors
 import shutil
+import stat
 import subprocess
 import time
-import stat
 import tomllib
 from pathlib import Path, PurePosixPath
 
@@ -41,12 +42,22 @@ def git(root: Path, *args: str, limit: int = MAX_TOTAL) -> bytes:
         "GIT_ALLOW_PROTOCOL": "",
     }
     command = [
-        binary, "--git-dir", str(root / ".git"), "--work-tree", str(root),
-        "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false",
-        "-c", "core.untrackedCache=false", *args,
+        binary,
+        "--git-dir",
+        str(root / ".git"),
+        "--work-tree",
+        str(root),
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-c",
+        "core.fsmonitor=false",
+        "-c",
+        "core.untrackedCache=false",
+        *args,
     ]
-    with subprocess.Popen(command, cwd=root, env=env, stdout=subprocess.PIPE,
-                          stderr=subprocess.DEVNULL) as proc:
+    with subprocess.Popen(
+        command, cwd=root, env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
+    ) as proc:
         assert proc.stdout is not None
         output = bytearray()
         end = time.monotonic() + 15
@@ -63,7 +74,7 @@ def git(root: Path, *args: str, limit: int = MAX_TOTAL) -> bytes:
                     output.extend(chunk)
                     if len(output) > limit:
                         raise AuditError("Git output exceeds inspection budget")
-                if proc.wait(timeout=max(0.1, end-time.monotonic())):
+                if proc.wait(timeout=max(0.1, end - time.monotonic())):
                     raise AuditError("Git metadata could not be read")
                 return bytes(output)
             finally:
@@ -77,6 +88,7 @@ def check_metadata(root: Path) -> None:
     if meta.is_symlink() or not meta.is_dir():
         raise AuditError("Only standalone local clones are accepted")
     count = 0
+
     def onerror(_):
         raise AuditError("Git metadata could not be inspected")
 
@@ -86,7 +98,11 @@ def check_metadata(root: Path) -> None:
             if count > 100_000:
                 raise AuditError("Git metadata exceeds inspection budget")
             p = Path(directory) / name
-            if p.is_symlink() or name in {"alternates", "commondir", "gitdir", "config.worktree"} or name.endswith(".promisor"):
+            if (
+                p.is_symlink()
+                or name in {"alternates", "commondir", "gitdir", "config.worktree"}
+                or name.endswith(".promisor")
+            ):
                 raise AuditError("External or linked Git metadata is unsupported")
             if not (p.is_file() or p.is_dir()):
                 raise AuditError("Unsafe Git metadata file type")
@@ -94,9 +110,20 @@ def check_metadata(root: Path) -> None:
     if config.exists():
         with config.open("rb") as stream:
             raw = stream.read(65537)
-        if len(raw) > 65536 or b"\\\n" in raw or re.search(rb"(?im)^\s*\[\s*(?:include|includeif|filter|extensions|diff|core\s+)", raw):
-            raise AuditError("Unsupported Git configuration; use an ordinary standalone clone")
-        if re.search(rb"(?im)^\s*(?:worktree|fsmonitor|partialclone|promisor)\s*=", raw):
+        if (
+            len(raw) > 65536
+            or b"\\\n" in raw
+            or re.search(
+                rb"(?im)^\s*\[\s*(?:include|includeif|filter|extensions|diff|core\s+)",
+                raw,
+            )
+        ):
+            raise AuditError(
+                "Unsupported Git configuration; use an ordinary standalone clone"
+            )
+        if re.search(
+            rb"(?im)^\s*(?:worktree|fsmonitor|partialclone|promisor)\s*=", raw
+        ):
             raise AuditError("Unsupported Git configuration")
 
 
@@ -112,20 +139,35 @@ def category(path: str) -> str:
         return "bot"
     if name.startswith("test_") or "tests" in parts or ".test." in name:
         return "test"
-    if name in {"package.json", "pyproject.toml", "cargo.toml", "package.swift", "cmakelists.txt", "makefile"} or name.startswith("requirements"):
+    if name in {
+        "package.json",
+        "pyproject.toml",
+        "cargo.toml",
+        "package.swift",
+        "cmakelists.txt",
+        "makefile",
+    } or name.startswith("requirements"):
         return "dependency-build"
     if parts & {"scripts", "tools"}:
         return "tool"
-    return "source" if p.suffix in {".py", ".js", ".ts", ".c", ".cpp", ".rs", ".swift"} else "documentation" if p.suffix == ".md" else "other"
+    if p.suffix in {".py", ".js", ".ts", ".c", ".cpp", ".rs", ".swift"}:
+        return "source"
+    return "documentation" if p.suffix == ".md" else "other"
 
 
 def inspect(path: str, data: bytes) -> tuple[str, str, str]:
     suffix = PurePosixPath(path).suffix.lower()
     if suffix not in {".json", ".toml", ".py", ".yaml", ".yml"}:
-        return "UNTESTED", "discovery-only", "Review locally; runtime tests were not executed."
+        return (
+            "UNTESTED",
+            "discovery-only",
+            "Review locally; runtime tests were not executed.",
+        )
+    parse_errors = (ValueError, SyntaxError, UnicodeError, RecursionError, MemoryError)
     try:
         content = data.decode("utf-8")
         if suffix == ".json":
+
             def pairs(values):
                 result = {}
                 for key, value in values:
@@ -133,10 +175,13 @@ def inspect(path: str, data: bytes) -> tuple[str, str, str]:
                         raise ValueError("duplicate key")
                     result[key] = value
                 return result
+
             def invalid_constant(_):
                 raise ValueError("nonfinite number")
 
-            json.loads(content, object_pairs_hook=pairs, parse_constant=invalid_constant)
+            json.loads(
+                content, object_pairs_hook=pairs, parse_constant=invalid_constant
+            )
         elif suffix == ".toml":
             tomllib.loads(content)
         elif suffix == ".py":
@@ -145,10 +190,21 @@ def inspect(path: str, data: bytes) -> tuple[str, str, str]:
             try:
                 import yaml
             except ImportError:
-                return "BLOCKED", "yaml-static", "Install trusted PyYAML separately; no network access was requested."
+                return (
+                    "BLOCKED",
+                    "yaml-static",
+                    "Install trusted PyYAML separately; no network access was requested.",
+                )
+            parse_errors += (yaml.YAMLError,)
             for i, token in enumerate(yaml.scan(content, Loader=yaml.SafeLoader)):
-                if i > 50_000 or isinstance(token, (yaml.AliasToken, yaml.AnchorToken, yaml.TagToken)):
-                    return "BLOCKED", "yaml-static", "Review complex YAML manually; aliases and custom tags are not evaluated."
+                if i > 50_000 or isinstance(
+                    token, (yaml.AliasToken, yaml.AnchorToken, yaml.TagToken)
+                ):
+                    return (
+                        "BLOCKED",
+                        "yaml-static",
+                        "Review complex YAML manually; aliases and custom tags are not evaluated.",
+                    )
             node = yaml.compose(content, Loader=yaml.SafeLoader)
             pending = [node] if node is not None else []
             while pending:
@@ -165,17 +221,27 @@ def inspect(path: str, data: bytes) -> tuple[str, str, str]:
             if path.startswith(".github/workflows/"):
                 if not isinstance(node, yaml.MappingNode):
                     raise ValueError("workflow must be a mapping")
-                keys = {key.value for key, _ in node.value if isinstance(key, yaml.ScalarNode)}
+                keys = {
+                    key.value
+                    for key, _ in node.value
+                    if isinstance(key, yaml.ScalarNode)
+                }
                 if not {"on", "jobs"} <= keys:
                     raise ValueError("missing workflow fields")
                 jobs = next(value for key, value in node.value if key.value == "jobs")
                 if not isinstance(jobs, yaml.MappingNode) or not jobs.value:
                     raise ValueError("empty or invalid jobs")
-    except (ValueError, SyntaxError, UnicodeError, RecursionError, MemoryError):
-        return "FAIL", "static-parse", "Correct malformed syntax or duplicate keys and rerun the audit."
-    except Exception:
-        return "FAIL", "static-parse", "Review parser diagnostics locally; no source content is exported."
-    return "PASS", "static-parse", "Static syntax only; run authorized isolated runtime tests separately."
+    except parse_errors:
+        return (
+            "FAIL",
+            "static-parse",
+            "Correct malformed syntax or duplicate keys and rerun the audit.",
+        )
+    return (
+        "PASS",
+        "static-parse",
+        "Static syntax only; run authorized isolated runtime tests separately.",
+    )
 
 
 def audit(root: Path, query: str = "") -> dict:
@@ -183,8 +249,14 @@ def audit(root: Path, query: str = "") -> dict:
     if root.resolve() != root:
         raise AuditError("Symlinked clone paths are unsupported")
     check_metadata(root)
-    commit = git(root, "rev-parse", "--verify", "HEAD^{commit}", limit=128).decode().strip()
-    tree = git(root, "rev-parse", "--verify", commit + "^{tree}", limit=128).decode().strip()
+    commit = (
+        git(root, "rev-parse", "--verify", "HEAD^{commit}", limit=128).decode().strip()
+    )
+    tree = (
+        git(root, "rev-parse", "--verify", commit + "^{tree}", limit=128)
+        .decode()
+        .strip()
+    )
     if not SHA.fullmatch(commit) or not SHA.fullmatch(tree):
         raise AuditError("Invalid commit/tree")
     started = time.monotonic()
@@ -203,24 +275,61 @@ def audit(root: Path, query: str = "") -> dict:
         header, path_bytes = entry.split(b"\t", 1)
         mode, obj_type, oid, size = header.decode("ascii").split()
         path = path_bytes.decode("utf-8", errors="strict")
-        if not path or path.startswith("/") or any(part in {"", ".", "..", ".git"} for part in path.split("/")) or any(ord(c)<32 for c in path):
+        if (
+            not path
+            or path.startswith("/")
+            or any(part in {"", ".", "..", ".git"} for part in path.split("/"))
+            or any(ord(c) < 32 for c in path)
+        ):
             raise AuditError("Unsafe tree path")
         expected[path] = (mode, oid, size)
         kind = category(path)
         suffix = PurePosixPath(path).suffix.lower()
         if mode not in {"100644", "100755"} or obj_type != "blob":
-            status, check, remediation = "BLOCKED", "entry-type", "Symlinks/submodules are not followed."
+            status, check, remediation = (
+                "BLOCKED",
+                "entry-type",
+                "Symlinks/submodules are not followed.",
+            )
         elif suffix not in {".json", ".toml", ".py", ".yaml", ".yml"}:
-            status, check, remediation = "UNTESTED", "discovery-only", "Review locally; runtime tests were not executed."
-        elif not SHA.fullmatch(oid) or int(size) > MAX_BLOB or total+int(size) > MAX_TOTAL:
-            status, check, remediation = "BLOCKED", "resource-limit", "Review separately within resource limits."
+            status, check, remediation = (
+                "UNTESTED",
+                "discovery-only",
+                "Review locally; runtime tests were not executed.",
+            )
+        elif (
+            not SHA.fullmatch(oid)
+            or int(size) > MAX_BLOB
+            or total + int(size) > MAX_TOTAL
+        ):
+            status, check, remediation = (
+                "BLOCKED",
+                "resource-limit",
+                "Review separately within resource limits.",
+            )
         else:
             data = git(root, "cat-file", "blob", oid, limit=MAX_BLOB)
             total += len(data)
-            if len(data) != int(size):
+            object_bytes = f"blob {len(data)}\0".encode("ascii") + data
+            algorithm = "sha1" if len(oid) == 40 else "sha256"
+            if (
+                len(data) != int(size)
+                or hashlib.new(
+                    algorithm, object_bytes, usedforsecurity=False
+                ).hexdigest()
+                != oid
+            ):
                 raise AuditError("Object changed during inspection")
             status, check, remediation = inspect(path, data)
-        items.append(dict(path=path, kind=kind, status=status, check=check, remediation=remediation))
+        items.append(
+            {
+                "path": path,
+                "kind": kind,
+                "status": status,
+                "check": check,
+                "remediation": remediation,
+            }
+        )
     # Read only the Git index metadata, not the filtered worktree.
     # A clean assertion is intentionally withheld: ignored, untracked and
     # modified contents are outside this committed snapshot audit.
@@ -238,7 +347,8 @@ def audit(root: Path, query: str = "") -> dict:
         dirty = True
     for path in expected:
         p = root
-        for part in path.split("/"):
+        parts = path.split("/")
+        for offset, part in enumerate(parts):
             p = p / part
             try:
                 mode = p.lstat().st_mode
@@ -246,31 +356,67 @@ def audit(root: Path, query: str = "") -> dict:
                 dirty = True
                 break
             if stat.S_ISLNK(mode):
+                if offset < len(parts) - 1 or expected[path][0] != "120000":
+                    dirty = True
                 break  # Never traverse a working-tree symlink.
         if dirty:
             break
-    if git(root, "rev-parse", "--verify", "HEAD^{commit}", limit=128).decode().strip() != commit:
+    if (
+        git(root, "rev-parse", "--verify", "HEAD^{commit}", limit=128).decode().strip()
+        != commit
+    ):
         raise AuditError("HEAD changed during inspection")
-    report = dict(schema_version=1, kind="community-repository-static-audit", commit=commit, tree=tree,
-                  worktree_status="dirty" if dirty else "unknown", complete=True, items=items,
-                  production_ready=False, execution_performed=False, training_eligible=False)
+    report = {
+        "schema_version": 1,
+        "kind": "community-repository-static-audit",
+        "commit": commit,
+        "tree": tree,
+        "worktree_status": "dirty" if dirty else "unknown",
+        "complete": True,
+        "items": items,
+        "production_ready": False,
+        "execution_performed": False,
+        "training_eligible": False,
+    }
     if query:
         needle = query.casefold()
-        report["search_matches"] = [i["path"] for i in items if any(needle in i[k].casefold() for k in ("path", "kind", "status"))]
-    report["receipt_sha256"] = hashlib.sha256(json.dumps(report, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()).hexdigest()
+        report["search_matches"] = [
+            i["path"]
+            for i in items
+            if any(needle in i[k].casefold() for k in ("path", "kind", "status"))
+        ]
+    report["receipt_sha256"] = hashlib.sha256(
+        json.dumps(
+            report, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+        ).encode()
+    ).hexdigest()
     return report
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("clone", type=Path)
-    parser.add_argument("--authorized", action="store_true", required=True, help="Confirm authorization to inspect this existing clone.")
-    parser.add_argument("--query", default="", help="Search local component names, kinds and statuses.")
+    parser.add_argument(
+        "--authorized",
+        action="store_true",
+        required=True,
+        help="Confirm authorization to inspect this existing clone.",
+    )
+    parser.add_argument(
+        "--query", default="", help="Search local component names, kinds and statuses."
+    )
     args = parser.parse_args()
     try:
         receipt = audit(args.clone, args.query)
     except (AuditError, OSError, UnicodeError, ValueError):
-        print(json.dumps({"complete": False, "error": "Incomplete or unsupported clone; no audit receipt issued."}))
+        print(
+            json.dumps(
+                {
+                    "complete": False,
+                    "error": "Incomplete or unsupported clone; no audit receipt issued.",
+                }
+            )
+        )
         return 2
     print(json.dumps(receipt, sort_keys=True))
     return 1 if any(i["status"] == "FAIL" for i in receipt["items"]) else 0
