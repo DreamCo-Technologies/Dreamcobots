@@ -32,6 +32,10 @@ class GitHubApiError(RuntimeError):
     pass
 
 
+class GitHubRateLimitError(GitHubApiError):
+    """The request quota is exhausted; stop the remaining inventory requests."""
+
+
 def redact_label(value: Any, limit: int = 180) -> str:
     text = str(value or "")
     for pattern in SECRET_PATTERNS:
@@ -79,7 +83,8 @@ def api_get(repo: str, path: str, token: str) -> dict[str, Any] | list[Any]:
                 if delay <= 120:
                     time.sleep(delay)
                     continue
-            raise GitHubApiError(f"GitHub API {exc.code}: {detail}") from exc
+            error_type = GitHubRateLimitError if is_rate_limited else GitHubApiError
+            raise error_type(f"GitHub API {exc.code}: {detail}") from exc
         except (URLError, TimeoutError, json.JSONDecodeError) as exc:
             raise GitHubApiError(f"GitHub API request failed: {type(exc).__name__}") from exc
     if not isinstance(value, (dict, list)):
@@ -203,9 +208,23 @@ def inspect_pull_request(pr: dict[str, Any], repo: str, token: str,
             status=classify_pull_request(pr, summary, comparison, main_branch),
             check_summary=summary, comparison=comparison,
         )
+    except GitHubRateLimitError:
+        raise
     except GitHubApiError as exc:
         record.update(status="INSPECTION_INCOMPLETE", inspection_error=redact_label(exc, 400))
     return record
+
+
+def inspect_inventory(prs: list[dict[str, Any]], repo: str, token: str,
+                      main_sha: str, main_branch: str) -> tuple[list[dict[str, Any]], str | None]:
+    """Keep completed observations but stop issuing API requests on quota exhaustion."""
+    records = []
+    for row in prs:
+        try:
+            records.append(inspect_pull_request(row, repo, token, main_sha, main_branch))
+        except GitHubRateLimitError:
+            return records, "GITHUB_API_RATE_LIMIT"
+    return records, None
 
 
 def build_report(prs: list[dict[str, Any]], records: list[dict[str, Any]], *,
@@ -233,7 +252,8 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"- Repository: {report['repository']}",
         f"- Main: {report['main_sha']}",
         f"- Generated: {report['generated_at']}",
-        f"- Inspected: {report['pull_requests_inspected']} / {report['pull_requests_considered']}", "",
+        f"- Inspected: {report['pull_requests_inspected']} / {report['pull_requests_considered']}",
+        f"- Stop reason: {report.get('inspection_stop_reason') or 'none'}", "",
         "| PR | Status | Base | Behind main | Failed | Pending | Skipped/neutral |",
         "|---:|---|---|---:|---:|---:|---:|",
     ]
@@ -311,8 +331,9 @@ def main() -> int:
         if not isinstance(main_sha, str) or not re.fullmatch(r"[a-f0-9]{40}", main_sha):
             raise GitHubApiError("default branch response did not include a full commit SHA")
         selected = load_pull_requests(repo, token, args.limit, args.pr_number)
-        records = [inspect_pull_request(row, repo, token, main_sha, args.main_branch) for row in selected]
+        records, stop_reason = inspect_inventory(selected, repo, token, main_sha, args.main_branch)
         report = build_report(selected, records, repository=repo, main_sha=main_sha, main_branch=args.main_branch)
+        report["inspection_stop_reason"] = stop_reason
         json_path, md_path = write_report(report, args.output_dir)
     except (GitHubApiError, OSError, ValueError) as exc:
         print(f"Buddy PR triage failed closed: {redact_label(exc, 500)}", file=sys.stderr)
@@ -322,6 +343,11 @@ def main() -> int:
         "json_report": str(json_path), "markdown_report": str(md_path),
         "read_only": True, "pr_code_executed": False,
     }, sort_keys=True))
+    if stop_reason or len(records) != len(selected) or any(
+        row.get("status") == "INSPECTION_INCOMPLETE" for row in records
+    ):
+        print("Buddy PR triage incomplete; review the retained evidence.", file=sys.stderr)
+        return 2
     return 0
 
 
