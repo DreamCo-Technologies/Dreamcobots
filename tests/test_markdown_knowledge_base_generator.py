@@ -1,8 +1,16 @@
 from __future__ import annotations
 
+import json
+import subprocess
+import tempfile
 import unittest
+from pathlib import Path
 
-from scripts.build_markdown_knowledge_base import build_catalog, classify_new_document
+from scripts.build_markdown_knowledge_base import (
+    build_catalog,
+    classify_new_document,
+    generate,
+)
 
 
 def base_catalog():
@@ -63,6 +71,51 @@ def base_catalog():
 
 
 class MarkdownKnowledgeBaseGeneratorTests(unittest.TestCase):
+    def test_generated_only_commit_is_idempotent_but_source_change_refreshes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+
+            def run_git(*args):
+                return subprocess.check_output(
+                    ["git", *args], cwd=root, text=True
+                ).strip()
+
+            run_git("init", "-q", "-b", "main")
+            run_git("config", "user.name", "Knowledge Test")
+            run_git("config", "user.email", "knowledge@example.invalid")
+            source = root / "buddy/bootcamp/course.md"
+            source.parent.mkdir(parents=True)
+            source.write_text("# Source course\n", encoding="utf-8")
+            catalog_path = root / "docs/knowledge-base/catalog.json"
+            catalog_path.parent.mkdir(parents=True)
+            catalog_path.write_text(json.dumps(base_catalog()), encoding="utf-8")
+            run_git("add", ".")
+            run_git("commit", "-qm", "source and seed")
+            source_commit = run_git("rev-parse", "HEAD")
+            self.assertTrue(generate(root, check=False))
+            first = catalog_path.read_bytes()
+            run_git("add", ".")
+            run_git("commit", "-qm", "generated views only")
+            self.assertNotEqual(run_git("rev-parse", "HEAD"), source_commit)
+            self.assertEqual(generate(root, check=False), [])
+            self.assertEqual(generate(root, check=True), [])
+            self.assertEqual(catalog_path.read_bytes(), first)
+            self.assertEqual(json.loads(first)["source_commit"], source_commit)
+
+            source.write_text("# Source course\nNew requirement.\n", encoding="utf-8")
+            run_git("add", str(source.relative_to(root)))
+            run_git("commit", "-qm", "change canonical input")
+            new_source_commit = run_git("rev-parse", "HEAD")
+            with self.assertRaisesRegex(ValueError, "tracked Markdown differs"):
+                generate(root, check=True)
+            self.assertTrue(generate(root, check=False))
+            self.assertEqual(
+                json.loads(catalog_path.read_bytes())["source_commit"],
+                new_source_commit,
+            )
+            self.assertEqual(generate(root, check=False), [])
+            self.assertEqual(generate(root, check=True), [])
+
     def test_new_document_classification_is_conservative_and_deterministic(self):
         self.assertEqual(
             classify_new_document("docs/BUDDY_ONET_31_TASK_SNAPSHOT_IMPORT.md")[:3],
@@ -97,8 +150,13 @@ class MarkdownKnowledgeBaseGeneratorTests(unittest.TestCase):
         self.assertEqual(old["category"], "training-education")
         self.assertEqual(old["artifact_type"], "curriculum")
         self.assertEqual(old["source_blob_sha"], "2" * 40)
+        self.assertEqual(new["path"], "reports/new-status.md")
         self.assertEqual(new["category"], "reports-evidence")
+        self.assertEqual(new["artifact_type"], "report")
+        self.assertEqual(new["documentation_lifecycle_intent"], "report")
         self.assertEqual(new["evidence_status"], "not_assessed")
+        self.assertEqual(new["source_blob_sha"], "3" * 40)
+        self.assertEqual(new["size_bytes"], 30)
         self.assertEqual(catalog["categories"][2]["count"], 1)
 
     def test_catalog_refuses_to_drop_existing_source_paths(self):
