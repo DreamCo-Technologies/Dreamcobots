@@ -372,3 +372,95 @@ def test_inventory_completes_without_rate_limit():
         )
     assert records == expected
     assert reason is None
+
+
+def test_headerless_rate_limit_never_issues_a_blind_retry():
+    error = HTTPError(
+        "https://api.github.com",
+        403,
+        "Forbidden",
+        {},
+        BytesIO(b'{"message":"API rate limit exceeded"}'),
+    )
+    with (
+        patch("tools.buddy_pr_triage.urlopen", side_effect=error) as request,
+        patch("tools.buddy_pr_triage.time.time", return_value=100),
+        patch("tools.buddy_pr_triage.time.sleep") as sleep,
+    ):
+        try:
+            api_get("DreamCo-Technologies/Dreamcobots", "/pulls/42", "synthetic")
+        except GitHubRateLimitError as exc:
+            assert exc.evidence["retry_delay_seconds"] == 60
+            assert exc.evidence["retry_schedule_source"] == "conservative_backoff"
+        else:
+            raise AssertionError("exhausted quota must fail closed")
+    request.assert_called_once()
+    sleep.assert_not_called()
+
+
+def test_quota_report_exists_even_if_initial_main_lookup_failed(tmp_path, monkeypatch):
+    from tools.buddy_pr_triage import main
+
+    evidence = {"retry_at": "2026-12-28T05:00:00+00:00", "remaining": 0}
+    monkeypatch.setenv("GITHUB_REPOSITORY", "DreamCo-Technologies/Dreamcobots")
+    monkeypatch.setenv("GH_TOKEN", "synthetic")
+    monkeypatch.setattr("sys.argv", ["triage", "--output-dir", str(tmp_path)])
+    with patch(
+        "tools.buddy_pr_triage.api_get",
+        side_effect=GitHubRateLimitError("quota", evidence),
+    ) as api:
+        assert main() == 2
+    api.assert_called_once()
+    report = json.loads((tmp_path / "buddy_pr_triage.json").read_text())
+    assert report["main_sha"] is None
+    assert report["inspection_complete"] is False
+    assert report["repository_wide_complete"] is False
+    assert report["quota_evidence"] == evidence
+    assert report["inspection_stop_reason"] == "GITHUB_API_RATE_LIMIT"
+
+
+def test_inventory_retains_retry_at_from_midscan_quota_error():
+    rows = [_pr(number=1), _pr(number=2), _pr(number=3)]
+    evidence = {"retry_at": "2026-12-28T05:00:00+00:00", "remaining": 0}
+    quota = {}
+    with patch(
+        "tools.buddy_pr_triage.inspect_pull_request",
+        side_effect=[
+            {"number": 1, "status": "FAILED_CHECKS"},
+            GitHubRateLimitError("quota", evidence),
+        ],
+    ) as inspect:
+        records, reason = inspect_inventory(
+            rows,
+            "DreamCo-Technologies/Dreamcobots",
+            "synthetic",
+            "a" * 40,
+            "main",
+            quota_evidence=quota,
+        )
+    assert len(records) == 1 and inspect.call_count == 2
+    assert reason == "GITHUB_API_RATE_LIMIT"
+    assert quota == evidence
+
+
+def test_pr_inspection_compares_pinned_main_sha_not_moving_branch():
+    from tools.buddy_pr_triage import inspect_pull_request
+
+    with patch(
+        "tools.buddy_pr_triage.api_get",
+        side_effect=[
+            {
+                "total_count": 1,
+                "check_runs": [
+                    {"name": "unit", "status": "completed", "conclusion": "success"}
+                ],
+            },
+            {"total_count": 0, "statuses": []},
+            {"behind_by": 0, "ahead_by": 1},
+        ],
+    ) as api:
+        row = inspect_pull_request(
+            _pr(), "DreamCo-Technologies/Dreamcobots", "synthetic", "b" * 40
+        )
+    assert "/compare/" + "b" * 40 + "..." + "a" * 40 in api.call_args_list[-1].args
+    assert row["status"] == "CHECKS_COMPLETE_REVIEW_REQUIRED"

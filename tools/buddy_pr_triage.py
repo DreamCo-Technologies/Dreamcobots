@@ -11,6 +11,7 @@ import sys
 import time
 from collections import Counter
 from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -36,7 +37,58 @@ class GitHubApiError(RuntimeError):
 
 
 class GitHubRateLimitError(GitHubApiError):
-    """The request quota is exhausted; stop the remaining inventory requests."""
+    """The request quota is exhausted; stop remaining inventory requests."""
+
+    def __init__(self, message: str, evidence: dict[str, Any] | None = None):
+        super().__init__(message)
+        self.evidence = evidence or {}
+
+
+def rate_limit_evidence(headers: Any, now: float) -> tuple[dict[str, Any], bool]:
+    normalized = {
+        str(key).lower(): str(value).strip() for key, value in headers.items()
+    }
+
+    def integer(name: str) -> int | None:
+        value = normalized.get(name, "")
+        return int(value) if value.isdigit() and len(value) <= 12 else None
+
+    remaining = integer("x-ratelimit-remaining")
+    reset = integer("x-ratelimit-reset")
+    retry = integer("retry-after")
+    retry_at = max(int(now) + 1, int(now) + retry) if retry is not None else None
+    if retry_at is None and normalized.get("retry-after"):
+        try:
+            retry_date = parsedate_to_datetime(normalized["retry-after"])
+            if retry_date.tzinfo is not None:
+                retry_at = max(int(now) + 1, int(retry_date.timestamp()) + 1)
+        except (TypeError, ValueError, OverflowError, OSError):
+            pass
+    if reset is not None and (remaining == 0 or retry_at is None):
+        retry_at = max(retry_at or 0, reset + 1, int(now) + 1)
+    known = retry_at is not None
+    retry_at = retry_at if known else int(now) + 60
+    # Avoid overflow from malformed HTTP header values.
+    try:
+        retry_iso = datetime.fromtimestamp(retry_at, UTC).isoformat()
+        reset_iso = (
+            datetime.fromtimestamp(reset, UTC).isoformat()
+            if reset is not None
+            else None
+        )
+    except (ValueError, OverflowError, OSError):
+        retry_at = int(now) + 60
+        retry_iso = datetime.fromtimestamp(retry_at, UTC).isoformat()
+        reset_iso = None
+        known = False
+    retry_schedule_source = "response_headers" if known else "conservative_backoff"
+    return {
+        "remaining": remaining,
+        "reset_at": reset_iso,
+        "retry_at": retry_iso,
+        "retry_delay_seconds": max(1, retry_at - int(now)),
+        "retry_schedule_source": retry_schedule_source,
+    }, known
 
 
 def redact_label(value: Any, limit: int = 180) -> str:
@@ -67,26 +119,27 @@ def api_get(repo: str, path: str, token: str) -> dict[str, Any] | list[Any]:
         except HTTPError as exc:
             detail = redact_label(exc.read().decode("utf-8", "replace"), 400)
             headers = exc.headers or {}
-            remaining = str(headers.get("X-RateLimit-Remaining", "")).strip()
+            evidence, known = rate_limit_evidence(headers, time.time())
             is_rate_limited = exc.code == 429 or (
-                exc.code == 403 and ("rate limit" in detail.lower() or remaining == "0")
+                exc.code == 403
+                and (
+                    "rate limit" in detail.lower()
+                    or evidence["remaining"] == 0
+                    or any(str(key).lower() == "retry-after" for key in headers)
+                )
             )
-            if attempt == 0 and is_rate_limited:
-                retry_after = str(headers.get("Retry-After", "")).strip()
-                reset_at = str(headers.get("X-RateLimit-Reset", "")).strip()
-                if retry_after.isdigit():
-                    delay = max(1, int(retry_after))
-                elif reset_at.isdigit():
-                    delay = max(1, int(reset_at) - int(time.time()) + 1)
-                else:
-                    delay = 15
-                # Never consume the whole job timeout waiting for an exhausted
-                # installation quota. Incomplete inspection remains a hard failure.
-                if delay <= 120:
+            if is_rate_limited:
+                delay = evidence["retry_delay_seconds"]
+                # One bounded retry only with an explicit server window.
+                # Unknown/long windows fail closed and preserve retry evidence.
+                if attempt == 0 and known and delay <= 120:
                     time.sleep(delay)
                     continue
-            error_type = GitHubRateLimitError if is_rate_limited else GitHubApiError
-            raise error_type(f"GitHub API {exc.code}: {detail}") from exc
+                raise GitHubRateLimitError(
+                    f"GitHub API {exc.code}: rate limit; retry no earlier than {evidence['retry_at']}",
+                    evidence,
+                ) from exc
+            raise GitHubApiError(f"GitHub API {exc.code}: {detail}") from exc
         except (URLError, TimeoutError, json.JSONDecodeError) as exc:
             raise GitHubApiError(
                 f"GitHub API request failed: {type(exc).__name__}"
@@ -253,9 +306,7 @@ def inspect_pull_request(
     try:
         check_data = api_get(repo, f"/commits/{sha}/check-runs?per_page=100", token)
         status_data = api_get(repo, f"/commits/{sha}/status?per_page=100", token)
-        compare = api_get(
-            repo, f"/compare/{quote(main_branch, safe='')}...{sha}", token
-        )
+        compare = api_get(repo, f"/compare/{quote(main_sha, safe='')}...{sha}", token)
         rows = check_data.get("check_runs", []) if isinstance(check_data, dict) else []
         reported = (
             check_data.get("total_count") if isinstance(check_data, dict) else None
@@ -288,7 +339,13 @@ def inspect_pull_request(
 
 
 def inspect_inventory(
-    prs: list[dict[str, Any]], repo: str, token: str, main_sha: str, main_branch: str
+    prs: list[dict[str, Any]],
+    repo: str,
+    token: str,
+    main_sha: str,
+    main_branch: str,
+    *,
+    quota_evidence: dict[str, Any] | None = None,
 ) -> tuple[list[dict[str, Any]], str | None]:
     """Keep completed observations but stop issuing API requests on quota exhaustion."""
     records = []
@@ -297,7 +354,9 @@ def inspect_inventory(
             records.append(
                 inspect_pull_request(row, repo, token, main_sha, main_branch)
             )
-        except GitHubRateLimitError:
+        except GitHubRateLimitError as exc:
+            if quota_evidence is not None:
+                quota_evidence.update(exc.evidence)
             return records, "GITHUB_API_RATE_LIMIT"
     return records, None
 
@@ -307,7 +366,7 @@ def build_report(
     records: list[dict[str, Any]],
     *,
     repository: str,
-    main_sha: str,
+    main_sha: str | None,
     main_branch: str = "main",
     generated_at: str | None = None,
 ) -> dict[str, Any]:
@@ -339,10 +398,13 @@ def render_markdown(report: dict[str, Any]) -> str:
         "# Buddy Read-Only Pull Request Triage",
         "",
         f"- Repository: {report['repository']}",
-        f"- Main: {report['main_sha']}",
+        f"- Main: {report['main_sha'] or 'unknown'}",
         f"- Generated: {report['generated_at']}",
         f"- Inspected: {report['pull_requests_inspected']} / {report['pull_requests_considered']}",
         f"- Stop reason: {report.get('inspection_stop_reason') or 'none'}",
+        f"- Scope: {report.get('inspection_scope', 'selected observations only')}",
+        f"- Inspection complete for selected scope: {report.get('inspection_complete', 'unknown')}",
+        f"- Earliest quota retry: {(report.get('quota_evidence') or {}).get('retry_at', 'not applicable or unknown')}",
         "",
         "| PR | Status | Base | Behind main | Failed | Pending | Skipped/neutral |",
         "|---:|---|---|---:|---:|---:|---:|",
@@ -429,6 +491,11 @@ def main() -> int:
         parser.error("GITHUB_REPOSITORY must be an owner/name slug")
     if not token:
         parser.error("GH_TOKEN is required")
+    quota_evidence: dict[str, Any] = {}
+    main_sha = None
+    selected: list[dict[str, Any]] = []
+    records: list[dict[str, Any]] = []
+    stop_reason = None
     try:
         main_data = api_get(
             repo, f"/branches/{quote(args.main_branch, safe='')}", token
@@ -444,20 +511,56 @@ def main() -> int:
             )
         selected = load_pull_requests(repo, token, args.limit, args.pr_number)
         records, stop_reason = inspect_inventory(
-            selected, repo, token, main_sha, args.main_branch
-        )
-        report = build_report(
             selected,
-            records,
-            repository=repo,
-            main_sha=main_sha,
-            main_branch=args.main_branch,
+            repo,
+            token,
+            main_sha,
+            args.main_branch,
+            quota_evidence=quota_evidence,
         )
-        report["inspection_stop_reason"] = stop_reason
-        json_path, md_path = write_report(report, args.output_dir)
+    except GitHubRateLimitError as exc:
+        stop_reason = "GITHUB_API_RATE_LIMIT"
+        quota_evidence.update(exc.evidence)
     except (GitHubApiError, OSError, ValueError) as exc:
         print(
             f"Buddy PR triage failed closed: {redact_label(exc, 500)}", file=sys.stderr
+        )
+        return 2
+    incomplete = bool(
+        stop_reason
+        or len(records) != len(selected)
+        or any(row.get("status") == "INSPECTION_INCOMPLETE" for row in records)
+    )
+    report = build_report(
+        selected,
+        records,
+        repository=repo,
+        main_sha=main_sha,
+        main_branch=args.main_branch,
+    )
+    report["inspection_stop_reason"] = stop_reason
+    report["inspection_complete"] = not incomplete
+    report["inspection_scope"] = (
+        "event_associated_pr_only" if args.pr_number else "bounded_open_pr_sample"
+    )
+    report["repository_wide_complete"] = False
+    report["requested_pr_number"] = args.pr_number
+    report["sample_limit"] = 1 if args.pr_number else args.limit
+    completed = {
+        row.get("number")
+        for row in records
+        if row.get("status") != "INSPECTION_INCOMPLETE"
+    }
+    report["uninspected_or_incomplete_pr_numbers"] = [
+        row.get("number") for row in selected if row.get("number") not in completed
+    ]
+    report["quota_evidence"] = quota_evidence or None
+    try:
+        json_path, md_path = write_report(report, args.output_dir)
+    except (OSError, ValueError) as exc:
+        print(
+            f"Buddy PR triage could not preserve evidence: {redact_label(exc, 400)}",
+            file=sys.stderr,
         )
         return 2
     print(
@@ -469,15 +572,13 @@ def main() -> int:
                 "markdown_report": str(md_path),
                 "read_only": True,
                 "pr_code_executed": False,
+                "inspection_complete": report["inspection_complete"],
+                "quota_evidence": report["quota_evidence"],
             },
             sort_keys=True,
         )
     )
-    if (
-        stop_reason
-        or len(records) != len(selected)
-        or any(row.get("status") == "INSPECTION_INCOMPLETE" for row in records)
-    ):
+    if incomplete:
         print(
             "Buddy PR triage incomplete; review the retained evidence.", file=sys.stderr
         )

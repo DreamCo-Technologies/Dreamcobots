@@ -1,11 +1,12 @@
 """Human-resource discovery over the canonical Watchtower civic registry."""
+
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
-
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SOURCE_FILE = ROOT / "config/watchtower/civic-opportunity-sources.json"
@@ -173,6 +174,115 @@ KEYWORD_ROUTES = (
 )
 
 
+# Ranking is independent of eligibility or availability. Reuse need-routing
+# terms, with explicit domain vocabulary for routes whose catalog titles use
+# different words. Hard country/state/jurisdiction filtering occurs first.
+SOURCE_RELEVANCE_TERMS = {
+    **dict(KEYWORD_ROUTES),
+    "housing": (
+        "housing",
+        "rent",
+        "rental",
+        "shelter",
+        "homeless",
+        "eviction",
+        "mortgage",
+        "homebuyer",
+        "homeownership",
+        "utility assistance",
+    ),
+    "housing_finance": (
+        "housing",
+        "mortgage",
+        "homeownership",
+        "homebuyer",
+        "rental",
+        "counseling",
+    ),
+    "education": (
+        "education",
+        "student",
+        "tuition",
+        "school",
+        "college",
+        "workforce",
+        "training",
+        "wioa",
+        "scholarship",
+        "pell",
+    ),
+    "small_business": (
+        "small business",
+        "business",
+        "startup",
+        "entrepreneur",
+        "microloan",
+        "sba",
+        "crowdfunding",
+        "financing",
+        "investment",
+        "lender",
+    ),
+    "credit": (
+        "credit",
+        "debt",
+        "borrower",
+        "loan",
+        "broker",
+        "investor",
+        "investment",
+        "adviser",
+        "lender",
+    ),
+}
+
+
+def _source_matches_jurisdiction(
+    requested: str | None, source_jurisdictions: set[str]
+) -> bool:
+    return bool(requested) and any(
+        requested == source_id
+        or requested.startswith(f"{source_id}-")
+        or source_id.startswith(f"{requested}-")
+        for source_id in source_jurisdictions
+        if source_id != "MULTI"
+    )
+
+
+def _source_jurisdictions(source: dict[str, Any]) -> set[str]:
+    jurisdictions = set(source.get("jurisdiction_ids", []))
+    single = source.get("jurisdiction_id")
+    if isinstance(single, str) and single:
+        jurisdictions.add(single)
+    return jurisdictions
+
+
+def _source_rank(
+    source: dict[str, Any],
+    *,
+    terms: tuple[str, ...],
+    primary_lane: str,
+    state: str | None,
+    jurisdiction_id: str | None,
+) -> tuple[int, str, str]:
+    text = " ".join(
+        (str(source.get("title", "")), str(source.get("purpose", "")))
+    ).casefold()
+    relevance = sum(
+        bool(re.search(r"(?<!\w)" + re.escape(term) + r"(?!\w)", text))
+        for term in terms
+    )
+    local = _source_matches_jurisdiction(jurisdiction_id, _source_jurisdictions(source))
+    state_match = bool(state and str(source.get("state_code", "")).upper() == state)
+    # Prefer a relevant local/county handoff or need-matched authoritative lead
+    # before alphabetical truncation. Geography alone cannot drown out
+    # directly relevant federal/state leads; the candidate inventory is intact.
+    score = (
+        5 * relevance + 6 * local + state_match + (source.get("lane") == primary_lane)
+    )
+    return (-score, str(source.get("title", "")).casefold(), source["source_id"])
+
+
 def load_source_catalog(
     path: str | Path = DEFAULT_SOURCE_FILE,
 ) -> list[dict[str, Any]]:
@@ -182,13 +292,13 @@ def load_source_catalog(
     payload = json.loads(file_path.read_text(encoding="utf-8"))
     sources = payload.get("sources") if isinstance(payload, dict) else None
     if not isinstance(sources, list):
-        raise ValueError("source registry must contain a sources array")
+        raise TypeError("source registry must contain a sources array")
 
     seen = set()
     result = []
     for source in sources:
         if not isinstance(source, dict):
-            raise ValueError("source rows must be objects")
+            raise TypeError("source rows must be objects")
         source_id = source.get("source_id")
         url = source.get("url")
         parsed = urlparse(url if isinstance(url, str) else "")
@@ -220,13 +330,13 @@ def load_211_adapters(
     payload = json.loads(file_path.read_text(encoding="utf-8"))
     sources = payload.get("sources") if isinstance(payload, dict) else None
     if not isinstance(sources, list):
-        raise ValueError("211 adapter registry must contain a sources array")
+        raise TypeError("211 adapter registry must contain a sources array")
 
     seen = set()
     adapters = []
     for source in sources:
         if not isinstance(source, dict):
-            raise ValueError("211 adapter entries must be objects")
+            raise TypeError("211 adapter entries must be objects")
         adapter_id = source.get("id")
         if not isinstance(adapter_id, str) or not adapter_id.strip():
             raise ValueError("211 adapter IDs must be non-empty strings")
@@ -323,8 +433,7 @@ def discover_resources(
     ):
         raise ValueError("state_code must be a two-letter code")
     if jurisdiction_id is not None and (
-        not isinstance(jurisdiction_id, str)
-        or not 3 <= len(jurisdiction_id) <= 128
+        not isinstance(jurisdiction_id, str) or not 3 <= len(jurisdiction_id) <= 128
     ):
         raise ValueError("invalid jurisdiction_id")
     if jurisdiction_label is not None and (
@@ -344,10 +453,7 @@ def discover_resources(
         if source.get("lane") not in lanes:
             continue
         source_state = source.get("state_code")
-        jurisdictions = set(source.get("jurisdiction_ids", []))
-        single_jurisdiction = source.get("jurisdiction_id")
-        if isinstance(single_jurisdiction, str) and single_jurisdiction:
-            jurisdictions.add(single_jurisdiction)
+        jurisdictions = _source_jurisdictions(source)
 
         source_country = source.get("country_code")
         is_multi_country = "MULTI" in jurisdictions
@@ -357,21 +463,24 @@ def discover_resources(
             continue
         if state and source_state and source_state.upper() != state:
             continue
-        if state and source.get("scope") in {"city", "county", "local"}:
-            if not source_state:
-                continue
+        if (
+            state
+            and source.get("scope") in {"city", "county", "local"}
+            and not source_state
+        ):
+            continue
         if jurisdiction_id and jurisdictions:
-            is_in_scope = is_multi_country or any(
-                jurisdiction_id == source_id
-                or jurisdiction_id.startswith(f"{source_id}-")
-                or source_id.startswith(f"{jurisdiction_id}-")
-                for source_id in jurisdictions
+            is_in_scope = is_multi_country or _source_matches_jurisdiction(
+                jurisdiction_id, jurisdictions
             )
             if not is_in_scope:
                 continue
-        if jurisdiction_id and not jurisdictions:
-            if source.get("scope") in {"city", "county", "local"}:
-                continue
+        if (
+            jurisdiction_id
+            and not jurisdictions
+            and source.get("scope") in {"city", "county", "local"}
+        ):
+            continue
 
         matches.append(
             {
@@ -383,10 +492,12 @@ def discover_resources(
         )
 
     matches.sort(
-        key=lambda item: (
-            not bool(item.get("authoritative")),
-            item.get("title", "").casefold(),
-            item["source_id"],
+        key=lambda item: _source_rank(
+            item,
+            terms=SOURCE_RELEVANCE_TERMS.get(key, ()),
+            primary_lane=lanes[0],
+            state=state,
+            jurisdiction_id=jurisdiction_id,
         )
     )
     selected_adapter_ids = set()
@@ -411,7 +522,7 @@ def discover_resources(
         "discovery_adapters": adapters,
         "local_211_handoff_required": country == "US",
         "coverage_scope": (
-            "US federal, state, territorial, tribal and local curated sources"
+            "US-first federal, state, territorial, tribal and local curated sources"
             if country == "US"
             else (
                 "Multi-country official directories only; country-specific "
@@ -433,9 +544,7 @@ def discover_resources(
                 "Verify current rules, service area, availability and deadline "
                 "on each official source."
             ),
-            (
-                "Compare only voluntarily supplied facts with published requirements."
-            ),
+            ("Compare only voluntarily supplied facts with published requirements."),
             (
                 "Prepare documents and questions; the user reviews and submits "
                 "any application."

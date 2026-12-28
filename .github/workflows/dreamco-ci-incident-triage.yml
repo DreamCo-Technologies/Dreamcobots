@@ -2,6 +2,9 @@ name: DreamCo CI Incident Auto-Triage
 
 on:
   workflow_run:
+    branches: [main]
+    # Retain all existing mainline subscriptions until the catch-all sweep has
+    # durable bounded coverage. PR failures remain in PR-specific review gates.
     workflows:
       - DreamCo PR Review and MR Issue Gate
       - Training Strategy College Contract
@@ -25,6 +28,9 @@ on:
       - Buddy Pages Link Check
       - Buddy Daily Capability Audit
       - Media Studio Contract Tests
+      - Actions Health
+      - Deploy Buddy Website
+      - Buddy 24h Sandbox Soak
     types: [completed]
   workflow_dispatch:
     inputs:
@@ -46,10 +52,11 @@ jobs:
   create-or-update-incident:
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      github.event.workflow_run.conclusion == 'failure' ||
+      (github.event.workflow_run.head_branch == 'main' &&
+      (github.event.workflow_run.conclusion == 'failure' ||
       github.event.workflow_run.conclusion == 'startup_failure' ||
       github.event.workflow_run.conclusion == 'timed_out' ||
-      github.event.workflow_run.conclusion == 'action_required'
+      github.event.workflow_run.conclusion == 'action_required'))
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -57,27 +64,122 @@ jobs:
         uses: actions/github-script@v7
         env:
           REQUESTED_RUN_ID: ${{ inputs.run_id }}
+          EXPECTED_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         with:
+          retries: 0
           script: |
             const runId = Number(process.env.REQUESTED_RUN_ID || context.payload.workflow_run?.id);
             if (!Number.isSafeInteger(runId) || runId <= 0) {
               core.setFailed("A valid workflow run ID is required.");
               return;
             }
+            // No PR code is checked out or executed. Quota exhaustion remains
+            // an incomplete observation, never a successful incident capture.
+            const MAX_JOB_PAGES = 4;
+            const MAX_ISSUE_PAGES = 3;
+            const PAGE_SIZE = 100;
+            const scope = { owner: context.repo.owner, repo: context.repo.repo };
+            let quota = { remaining: null, reset_at: null };
+            let writeAttempted = false;
+            let jobsInspected = 0;
+            let jobsReported = null;
+            let issuePagesInspected = 0;
+            const header = (headers, name) => {
+              const key = Object.keys(headers || {}).find(k => k.toLowerCase() === name);
+              return key ? String(headers[key]).trim() : "";
+            };
+            const integerHeader = (headers, name) => {
+              const value = header(headers, name);
+              const n = /^\d+$/.test(value) ? Number(value) : NaN;
+              return Number.isSafeInteger(n) ? n : null;
+            };
+            const quotaWindow = (headers = {}, now = Date.now()) => {
+              const remaining = integerHeader(headers, "x-ratelimit-remaining");
+              const reset = integerHeader(headers, "x-ratelimit-reset");
+              const retry = integerHeader(headers, "retry-after");
+              const parsedRetryDate = Date.parse(header(headers, "retry-after"));
+              const retryTime = retry !== null ? now + Math.max(1, retry) * 1000 :
+                Number.isFinite(parsedRetryDate) ? Math.max(now + 1000, parsedRetryDate) : null;
+              const resetTime = reset !== null && reset <= 8640000000000 ? reset * 1000 : null;
+              const candidates = [retryTime, remaining === 0 || retryTime === null ?
+                resetTime === null ? null : resetTime + 1000 : null].filter(v => v !== null);
+              const candidate = candidates.length ? Math.max(now + 1000, ...candidates) : now + 60000;
+              const retryAt = Number.isFinite(candidate) && candidate <= 8640000000000000 ? candidate : now + 60000;
+              return { remaining, reset_at: resetTime === null ? null : new Date(resetTime).toISOString(),
+                retry_at: new Date(retryAt).toISOString() };
+            };
+            class EvidenceIncomplete extends Error {}
+            class RateLimitDeferred extends Error {
+              constructor(evidence) {
+                super("GitHub API quota unavailable");
+                this.evidence = evidence;
+              }
+            }
+            const requireQuota = (needed = 1) => {
+              if (quota.remaining !== null && quota.remaining < needed) {
+                const reset = quota.reset_at ? Math.floor(Date.parse(quota.reset_at) / 1000) : null;
+                throw new RateLimitDeferred(quotaWindow({
+                  "x-ratelimit-remaining": String(quota.remaining),
+                  ...(reset !== null ? { "x-ratelimit-reset": String(reset) } : {})
+                }));
+              }
+            };
+            const api = async (operation, writes = false) => {
+              requireQuota();
+              if (writes) writeAttempted = true;
+              try {
+                const response = await operation();
+                const next = quotaWindow(response.headers);
+                if (next.remaining !== null) quota.remaining = next.remaining;
+                if (next.reset_at !== null) quota.reset_at = next.reset_at;
+                return response;
+              } catch (error) {
+                const headers = error.response?.headers || {};
+                const status = Number(error.status || error.response?.status || 0);
+                const evidence = quotaWindow(headers);
+                const isRateLimit = status === 429 || (status === 403 &&
+                  (evidence.remaining === 0 || header(headers, "retry-after") !== "" ||
+                    /rate limit/i.test(String(error.message || ""))));
+                if (isRateLimit) throw new RateLimitDeferred(evidence);
+                throw error;
+              }
+            };
+            try {
             let run = context.payload.workflow_run || null;
             if (context.eventName === "workflow_dispatch") {
-              const { data: fetchedRun } = await github.rest.actions.getWorkflowRun({
-                owner: context.repo.owner, repo: context.repo.repo, run_id: runId
-              });
+              const { data: fetchedRun } = await api(() => github.rest.actions.getWorkflowRun({
+                ...scope, run_id: runId
+              }));
               run = fetchedRun;
             }
-            if (!run) {
-              core.setFailed("The workflow run payload is unavailable.");
-              return;
+            if (!run || !/^[a-f0-9]{40}$/.test(String(run.head_sha || ""))) {
+              throw new EvidenceIncomplete("Exact workflow run SHA is unavailable");
             }
-            const { data: jobs } = await github.rest.actions.listJobsForWorkflowRun({
-              owner: context.repo.owner, repo: context.repo.repo, run_id: runId, per_page: 100
-            });
+            if (context.eventName !== "workflow_dispatch" &&
+              (run.head_branch !== "main" ||
+               (process.env.EXPECTED_HEAD_SHA && process.env.EXPECTED_HEAD_SHA !== run.head_sha))) {
+              throw new EvidenceIncomplete("Automatic incident capture requires the exact main-branch run");
+            }
+            const jobs = { jobs: [] };
+            let jobsTotal = null;
+            for (let page = 1; page <= MAX_JOB_PAGES; page++) {
+              const { data } = await api(() => github.rest.actions.listJobsForWorkflowRun({
+                ...scope, run_id: runId, per_page: PAGE_SIZE, page
+              }));
+              if (!Array.isArray(data.jobs) || !Number.isSafeInteger(data.total_count) ||
+                data.total_count < 0 || (jobsTotal !== null && jobsTotal !== data.total_count)) {
+                throw new EvidenceIncomplete("Workflow job inventory is invalid or changed");
+              }
+              jobsTotal = data.total_count;
+              jobsReported = jobsTotal;
+              jobs.jobs.push(...data.jobs);
+              jobsInspected = jobs.jobs.length;
+              if (jobs.jobs.length >= jobsTotal || data.jobs.length < PAGE_SIZE) break;
+            }
+            if (jobsTotal === null || jobs.jobs.length !== jobsTotal ||
+              new Set(jobs.jobs.map(job => job.id)).size !== jobs.jobs.length) {
+              throw new EvidenceIncomplete("Workflow job inventory is incomplete within the bounded page budget");
+            }
             const failedJobRows = jobs.jobs.filter(j =>
               ["failure", "timed_out", "action_required"].includes(j.conclusion)
             );
@@ -87,10 +189,10 @@ jobs:
                 const checkRunId = Number((j.check_run_url || "").split("/").pop());
                 if (Number.isSafeInteger(checkRunId) && checkRunId > 0) {
                   try {
-                    const response = await github.request(
+                    const response = await api(() => github.request(
                       "GET /repos/{owner}/{repo}/check-runs/{check_run_id}/annotations",
-                      { owner: context.repo.owner, repo: context.repo.repo, check_run_id: checkRunId, per_page: 100 }
-                    );
+                      { ...scope, check_run_id: checkRunId, per_page: PAGE_SIZE }
+                    ));
                     annotations = (response.data || []).map(a => ({
                       path: a.path || null,
                       start_line: a.start_line || null,
@@ -98,7 +200,8 @@ jobs:
                       level: a.annotation_level || null
                     }));
                   } catch (error) {
-                    core.warning("Could not retrieve annotations for first failed check run: " + error.message);
+                    if (error instanceof RateLimitDeferred) throw error;
+                    core.warning("First failed check annotations unavailable; optional annotation evidence is incomplete.");
                   }
                 }
               }
@@ -184,15 +287,29 @@ jobs:
               indexHeading,
               `<!-- dreamco-ci-run:${run.id} -->`
             ].join("\n");
-            const { data: existing } = await github.rest.issues.listForRepo({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              state: "open",
-              per_page: 100,
-              sort: "updated",
-              direction: "desc"
-            });
-            const incident = existing.find(item => !item.pull_request && item.title.includes(fingerprint));
+            let incident = null;
+            let issueInventoryComplete = false;
+            for (let page = 1; page <= MAX_ISSUE_PAGES; page++) {
+              const { data: existing, headers } = await api(() => github.rest.issues.listForRepo({
+                ...scope,
+                state: "open",
+                per_page: PAGE_SIZE,
+                page,
+                sort: "updated",
+                direction: "desc"
+              }));
+              if (!Array.isArray(existing)) throw new EvidenceIncomplete("Issue inventory is invalid");
+              issuePagesInspected = page;
+              incident = existing.find(item => !item.pull_request && String(item.title).includes(fingerprint));
+              if (incident) break;
+              if (!/rel="next"/.test(header(headers, "link")) && existing.length < PAGE_SIZE) {
+                issueInventoryComplete = true;
+                break;
+              }
+            }
+            if (!incident && !issueInventoryComplete) {
+              throw new EvidenceIncomplete("Incident deduplication inventory incomplete; refusing to create a duplicate");
+            }
             if (incident) {
               const currentBody = incident.body || "";
               const bodyParts = currentBody.split(indexHeading);
@@ -201,12 +318,10 @@ jobs:
               ).map(match => match[1]);
               const alreadyRecorded = currentBody.includes(marker) || recordedIds.includes(String(run.id));
               if (!alreadyRecorded) {
-                await github.rest.issues.createComment({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  issue_number: incident.number,
-                  body: occurrence
-                });
+                requireQuota(2);
+                await api(() => github.rest.issues.createComment({
+                  ...scope, issue_number: incident.number, body: occurrence
+                }), true);
                 const stableBody = bodyParts[0].trimEnd();
                 const deduplicatedIds = [...new Set([...recordedIds, String(run.id)])].slice(-1000);
                 const updatedBody = [
@@ -215,12 +330,9 @@ jobs:
                   indexHeading,
                   ...deduplicatedIds.map(id => "<!-- dreamco-ci-run:" + id + " -->")
                 ].join("\n");
-                await github.rest.issues.update({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  issue_number: incident.number,
-                  body: updatedBody
-                });
+                await api(() => github.rest.issues.update({
+                  ...scope, issue_number: incident.number, body: updatedBody
+                }), true);
                 core.info("Added run " + run.id + " to existing root-cause incident #" + incident.number);
               } else {
                 core.info("Run " + run.id + " is already recorded in incident #" + incident.number);
@@ -237,3 +349,30 @@ jobs:
               .addLink(title, run.html_url)
               .addList([ `Commit: ${run.head_sha}`, `Conclusion: ${run.conclusion}`, `Jobs inspected: ${jobs.jobs.length}` ]);
             await core.summary.write();
+            core.setOutput("triage_status", "CAPTURED");
+            core.setOutput("inspection_complete", "true");
+            } catch (error) {
+              const limited = error instanceof RateLimitDeferred;
+              const state = limited ? "RATE_LIMIT_DEFERRED" : "INSPECTION_INCOMPLETE";
+              core.setOutput("triage_status", state);
+              core.setOutput("inspection_complete", "false");
+              if (limited) core.setOutput("retry_at", error.evidence.retry_at);
+              const details = [
+                "Run ID: " + runId,
+                "Status: " + state,
+                "Jobs inspected: " + jobsInspected + " / " + (jobsReported ?? "unknown"),
+                "Reason: " + (error instanceof EvidenceIncomplete ? error.message : limited ? "GitHub API rate limit" : "API or runtime request failed"),
+                "Issue pages inspected: " + issuePagesInspected + " / " + MAX_ISSUE_PAGES + " max",
+                "Issue write attempted: " + writeAttempted,
+                "No automatic retry; preserve the original failed run."
+              ];
+              if (limited) details.push(
+                "Quota remaining: " + (error.evidence.remaining ?? "unknown"),
+                "Quota reset: " + (error.evidence.reset_at ?? "unknown"),
+                "Earliest retry: " + error.evidence.retry_at
+              );
+              if (writeAttempted) details.push("Verify any issue mutation before retrying this run.");
+              core.summary.addHeading("DreamCo CI incident incomplete").addList(details);
+              await core.summary.write();
+              core.setFailed(state + ": incident evidence incomplete; inspect the summary before retrying.");
+            }

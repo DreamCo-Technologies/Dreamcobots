@@ -250,6 +250,7 @@ class BuddySafeRepairTests(unittest.TestCase):
 
     def test_safe_repair_blocks_symlinked_generated_outputs(self):
         import tempfile
+        from contextlib import nullcontext
         from unittest.mock import patch
 
         with tempfile.TemporaryDirectory() as directory:
@@ -261,7 +262,18 @@ class BuddySafeRepairTests(unittest.TestCase):
             try:
                 link.symlink_to(target)
             except (OSError, NotImplementedError):
-                self.skipTest("symlinks are unavailable on this platform")
+                # Some local Windows environments lack symlink privileges.
+                # Exercise the same defense with a mocked filesystem predicate
+                # instead of silently omitting the test.
+                link.touch()
+                actual_is_symlink = Path.is_symlink
+
+                def is_symlink(path):
+                    return path == link or actual_is_symlink(path)
+
+                symlink_probe = patch.object(Path, "is_symlink", is_symlink)
+            else:
+                symlink_probe = nullcontext()
             completed = subprocess.CompletedProcess(["python", "builder.py"], 0, "", "")
             status = subprocess.CompletedProcess(
                 ["git", "status"], 0, "?? website/data/generated-link\n", ""
@@ -271,9 +283,12 @@ class BuddySafeRepairTests(unittest.TestCase):
                 "job": "route-build",
                 "failed_step": "generated index mismatch",
             }
-            with patch(
-                "tools.buddy_safe_repair.subprocess.run",
-                side_effect=[completed, status],
+            with (
+                symlink_probe,
+                patch(
+                    "tools.buddy_safe_repair.subprocess.run",
+                    side_effect=[completed, status],
+                ),
             ):
                 result = run_safe_repair(observation, root)
             self.assertEqual(result["status"], "BLOCKED_UNEXPECTED_PATH")
