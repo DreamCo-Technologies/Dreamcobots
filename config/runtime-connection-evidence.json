@@ -16,5 +16,5 @@
     "blocked",
     "revoked"
   ],
-  "truth_rule": "Do not add runtime_verified or sandbox_verified directly. Those states require a committed JSON probe receipt under artifacts/telemetry/runtime-probes/, a matching SHA-256, exact connection/timestamp/probe/commit binding, a successful 2xx probe, and environment=production or sandbox respectively. Never store raw credentials or tokens."
+  "truth_rule": "Do not add runtime_verified or sandbox_verified directly. Only a committed successful signed probe receipt under artifacts/telemetry/runtime-probes/, exact SHA-256 and connection/commit/time binding, owner-reviewed signer enrolled at tested revision, and unexpired signature may establish runtime_verified or sandbox_verified. Sandbox signers cannot authorize production. Never store raw credentials or tokens."
 }

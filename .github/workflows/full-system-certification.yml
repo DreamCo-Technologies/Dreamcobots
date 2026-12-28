@@ -14,6 +14,12 @@ on:
       - "original-bots/**"
       - "config/full-system-operational-certification.json"
       - "config/runtime-connection-evidence.json"
+      - "config/runtime-probe-trusted-signers.json"
+      - "artifacts/telemetry/runtime-probes/**"
+      - "tools/write_runtime_connection_probe.py"
+      - "tools/runtime_device_probe_server.py"
+      - "tests/test_runtime_connection_probe_evidence.py"
+      - "tests/test_write_runtime_connection_probe.py"
       - "config/change-impact-test-policy.json"
       - "tests/test_change_impact_test_policy.py"
       - "config/generated/division-huggingface-taxonomy-map.json"
@@ -83,6 +89,12 @@ on:
       - "original-bots/**"
       - "config/full-system-operational-certification.json"
       - "config/runtime-connection-evidence.json"
+      - "config/runtime-probe-trusted-signers.json"
+      - "artifacts/telemetry/runtime-probes/**"
+      - "tools/write_runtime_connection_probe.py"
+      - "tools/runtime_device_probe_server.py"
+      - "tests/test_runtime_connection_probe_evidence.py"
+      - "tests/test_write_runtime_connection_probe.py"
       - "config/change-impact-test-policy.json"
       - "tests/test_change_impact_test_policy.py"
       - "config/authorized-training-datasets/manifest.json"
@@ -152,7 +164,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 2
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -213,6 +225,7 @@ jobs:
       - name: Refresh internal and external connection truth
         run: |
           npm run buddy:connections
+          python3 -m unittest tests.test_runtime_connection_probe_evidence tests.test_write_runtime_connection_probe
           python3 tools/audit_runtime_connections.py
           python3 tools/audit_repository_connections.py
 

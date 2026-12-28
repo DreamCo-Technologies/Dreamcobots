@@ -187,6 +187,18 @@
   "focused_test_mappings": [
     {
       "sources": [
+        "tools/write_runtime_connection_probe.py",
+        "tools/runtime_device_probe_server.py",
+        "tools/audit_runtime_connections.py"
+      ],
+      "tests": [
+        "tests/test_write_runtime_connection_probe.py",
+        "tests/test_runtime_connection_probe_evidence.py"
+      ],
+      "reason": "Real authenticated read-only runtime probes, paired device challenge, and signed committed evidence validation"
+    },
+    {
+      "sources": [
         "website/command-center/app.js"
       ],
       "tests": [

@@ -98,4 +98,5 @@ jobs:
             data/production-readiness-report.json
             reports/PRODUCTION_READINESS_REPORT.md
             production-readiness-report.txt
+            ${{ runner.temp }}/production-readiness-area-evidence.json
           if-no-files-found: error

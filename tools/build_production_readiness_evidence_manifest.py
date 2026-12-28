@@ -7,6 +7,7 @@ import argparse
 import json
 import os
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -14,6 +15,12 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 MAP = ROOT / "config/production-readiness-evidence-map.json"
 SCHEMA = "dreamco.production_readiness_area_evidence.v1"
+MAX_CHECK_PAGES = 10
+MAX_RESPONSE_BYTES = 4 * 1024 * 1024
+
+
+class CheckSnapshotError(RuntimeError):
+    """A check snapshot was unavailable or incomplete; never certify from it."""
 
 
 def build_manifest(
@@ -102,10 +109,12 @@ def build_manifest(
 def fetch_check_runs(repository: str, sha: str, token: str) -> list[dict[str, Any]]:
     """Fetch all check runs for one commit, including additional API pages."""
     results: list[dict[str, Any]] = []
-    for page in range(1, 11):
+    total = None
+    seen = set()
+    for page in range(1, MAX_CHECK_PAGES + 1):
         url = (
             f"https://api.github.com/repos/{repository}/commits/{sha}/check-runs"
-            f"?per_page=100&page={page}"
+            f"?filter=latest&per_page=100&page={page}"
         )
         request = urllib.request.Request(
             url,
@@ -116,15 +125,62 @@ def fetch_check_runs(repository: str, sha: str, token: str) -> list[dict[str, An
                 "X-GitHub-Api-Version": "2022-11-28",
             },
         )
-        with urllib.request.urlopen(request, timeout=30) as response:
-            payload = json.loads(response.read().decode("utf-8"))
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                raw = response.read(MAX_RESPONSE_BYTES + 1)
+            if len(raw) > MAX_RESPONSE_BYTES:
+                raise CheckSnapshotError("response_too_large")
+            payload = json.loads(raw.decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            # Do not retry an exhausted quota or disclose request headers/body.
+            if exc.code == 429 or (
+                exc.code == 403
+                and (
+                    (exc.headers or {}).get("X-RateLimit-Remaining") == "0"
+                    or (exc.headers or {}).get("Retry-After") is not None
+                )
+            ):
+                raise CheckSnapshotError("rate_limited") from None
+            raise CheckSnapshotError(f"http_{exc.code}") from None
+        except (OSError, ValueError) as exc:
+            raise CheckSnapshotError("response_unavailable") from exc
 
-        batch = payload.get("check_runs") or []
+        if not isinstance(payload, dict):
+            raise CheckSnapshotError("invalid_payload")
+        count = payload.get("total_count")
+        batch = payload.get("check_runs")
+        if (
+            not isinstance(count, int)
+            or isinstance(count, bool)
+            or count < 0
+            or not isinstance(batch, list)
+            or len(batch) > 100
+        ):
+            raise CheckSnapshotError("invalid_payload")
+        if total is None:
+            total = count
+        if total != count or total > MAX_CHECK_PAGES * 100:
+            raise CheckSnapshotError("incomplete_snapshot")
+        for run in batch:
+            if (
+                not isinstance(run, dict)
+                or not isinstance(run.get("id"), int)
+                or isinstance(run.get("id"), bool)
+                or run["id"] <= 0
+                or run["id"] in seen
+                or run.get("head_sha") != sha
+                or not isinstance(run.get("name"), str)
+                or not isinstance(run.get("status"), str)
+            ):
+                raise CheckSnapshotError("invalid_check_identity")
+            seen.add(run["id"])
         results.extend(batch)
-        if len(batch) < 100:
-            break
+        if len(results) == total:
+            return results
+        if len(results) > total or len(batch) < 100:
+            raise CheckSnapshotError("incomplete_snapshot")
 
-    return results
+    raise CheckSnapshotError("incomplete_snapshot")
 
 
 def main() -> int:
@@ -150,8 +206,14 @@ def main() -> int:
 
     deadline = time.monotonic() + max(args.wait_seconds, 0)
     check_runs: list[dict[str, Any]] = []
+    snapshot_error = None
     while True:
-        check_runs = fetch_check_runs(repository, sha, token)
+        try:
+            check_runs = fetch_check_runs(repository, sha, token)
+        except CheckSnapshotError as exc:
+            check_runs = []
+            snapshot_error = str(exc)
+            break
         present_names = {run.get("name") for run in check_runs}
         pending = [
             run
@@ -165,6 +227,14 @@ def main() -> int:
         time.sleep(max(args.poll_seconds, 1))
 
     manifest = build_manifest(evidence_map, sha, check_runs)
+    if snapshot_error:
+        manifest["check_snapshot"] = {"status": "UNAVAILABLE", "reason": snapshot_error}
+        for area in manifest["areas"].values():
+            area["resolution_errors"].append(
+                "complete exact-revision check snapshot unavailable"
+            )
+    else:
+        manifest["check_snapshot"] = {"status": "COMPLETE"}
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
@@ -177,8 +247,17 @@ def main() -> int:
         }
         for area, item in manifest["areas"].items()
     }
-    print(json.dumps({"revision": sha, "areas": summary}, indent=2))
-    return 0
+    print(
+        json.dumps(
+            {
+                "revision": sha,
+                "check_snapshot": manifest["check_snapshot"],
+                "areas": summary,
+            },
+            indent=2,
+        )
+    )
+    return 2 if snapshot_error else 0
 
 
 if __name__ == "__main__":
