@@ -771,6 +771,13 @@ export type LeadEngineActivityRow = typeof leadEngineActivities.$inferSelect;
 
 
 /** Owner-scoped Buddy communication settings and mobile bridge state. */
+export const buddyModelPreferences = pgTable("buddy_model_preferences", {
+  ownerId: text("owner_id").primaryKey(),
+  preferences: jsonb("preferences").notNull().default(sql`'{}'::jsonb`),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
 export const communicationTwinSettings = pgTable("communication_twin_settings", {
   ownerId: text("owner_id").primaryKey(),
   settings: jsonb("settings").notNull().default(sql`'{}'::jsonb`),

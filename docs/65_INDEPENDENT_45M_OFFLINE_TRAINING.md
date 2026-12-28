@@ -1,5 +1,8 @@
 # 65 Independent DreamCo 45M MasterBot Models
 
+> **SUPERSEDED ARCHITECTURE PROPOSAL — NOT CANONICAL OR PRODUCTION-TRAINABLE.** The registered parameter target remains 45,038,208, but the user-specified canonical MasterBot topology (vocabulary 32,000; hidden size 512; 12 layers; 8 heads; FFN 1,376) evaluates to 54,342,144 under the same formula. The 9,303,936 mismatch is unresolved. `config/model-architecture-decision.json` is authoritative and optimizer execution remains blocked. The legacy 512/384/19/1536/512 APR-020 shape is a test fixture only. Do not use the old topology in this document as a production training recipe.
+
+
 ## Target
 
 The canonical `config/masterbot-65-registry.json` is the source of truth. The generator creates exactly one uniquely identified scratch-model recipe for each of its 65 MasterBot IDs. Every recipe targets a full, independently initialized 45-million-parameter decoder-only model. Shared training code is allowed; shared trainable model weights are not.
@@ -8,11 +11,11 @@ The generated recipes use the v2 contract, which routes scratch training to the 
 
 ## Exact 45,038,208-parameter architecture contract
 
-The canonical recipe policy specifies a bias-free decoder with tied embeddings, parameter-free rotary positions, RMSNorm, hidden size 384, 19 layers, 8 attention heads (48 dimensions per head), intermediate size 1,536, and a 512-token native byte-fallback vocabulary (12 structural tokens, 256 byte IDs, and 244 reserved domain-token IDs). Sequence length is 1,024 byte-level tokens. The deterministic architecture formula is:
+The canonical recipe policy specifies a bias-free decoder with tied embeddings, parameter-free rotary positions, RMSNorm, hidden size 384, 19 layers, 8 attention heads (48 dimensions per head), intermediate size 1,536, and a 512-token native byte-level BPE vocabulary (12 structural tokens, 256 immutable UTF-8 byte IDs, and 244 corpus-learned BPE merge IDs). The tokenizer is fitted only on the division's rights-cleared train split; validation and private holdout records are excluded from fitting, and the completed artifact is evaluated on the private holdout without updating its vocabulary. Sequence length is 1,024 learned byte-BPE tokens. The deterministic architecture formula is:
 
 `vocab_size × hidden_size + layers × (4 × hidden_size² + 3 × hidden_size × intermediate_size + 2 × hidden_size) + hidden_size`
 
-This resolves to exactly 45,038,208 parameters. The recipe generator calculates this value and rejects any policy drift. The byte-fallback tokenizer is deliberately self-contained for offline training; it trades a smaller tokenizer artifact and simple byte coverage for longer sequences than a subword tokenizer. The 1,024-token context therefore must be evaluated in bytes, not assumed to represent 1,024 words. If domain benchmarks show inadequate context efficiency, a separately reviewed subword-tokenizer alternative must recalculate the full parameter budget and pass tokenizer, dataset-rights, and holdout checks. The native worker instantiates the architecture, measures actual tensors, and rejects any mismatch before optimizer steps. Its CI tests verify exactly 45,038,208 parameters. This is implementation/test evidence, not evidence that a division has completed training or produced a trained checkpoint.
+This resolves to exactly 45,038,208 parameters. The recipe generator calculates this value and rejects any policy drift. The native byte-level BPE tokenizer remains self-contained and offline: byte IDs guarantee complete UTF-8 fallback, while 244 deterministic merge entries are learned from the authorized train split to improve domain-token efficiency. The vocabulary stays fixed at 512, so the model's parameter target does not change. The tokenizer manifest records train-corpus provenance, learned merge IDs, tokenizer SHA-256, the signed byte-budget, and independent holdout tokenization metrics. A fixed-byte v2 artifact remains readable for backward compatibility, but new Foundry preparation runs must produce the corpus-trained v3 artifact before token packing or weight training. The native worker instantiates the architecture, measures actual tensors, and rejects any mismatch before optimizer steps. Its CI tests verify exactly 45,038,208 parameters. This is implementation/test evidence, not evidence that a division has completed training or produced a trained checkpoint.
 
 ## Offline requirement
 

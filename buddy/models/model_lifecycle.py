@@ -77,7 +77,7 @@ class ModelInstaller:
             self.verify(manifest["model_id"], manifest["revision"],
                         expected_manifest_sha256=verified["manifest_sha256"],
                         signature_verifier=signature_verifier, rights_verifier=rights_verifier)
-            return {"status": "ALREADY_INSTALLED", **verified, "offline": True}
+            return {**verified, "status": "ALREADY_INSTALLED", "offline": True}
         if staging.exists():
             shutil.rmtree(staging)
         staging.mkdir(parents=True, exist_ok=False)
@@ -108,7 +108,26 @@ class ModelInstaller:
             os.replace(staging, revision_dir)
             active_file = model_dir / "active.json"
             history_file = model_dir / "history.json"
-            history = json.loads(history_file.read_text(encoding="utf-8")) if history_file.exists() else []
+            if history_file.exists():
+                try:
+                    history_document = json.loads(history_file.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError) as exc:
+                    raise ModelLifecycleError("installation_history_invalid") from exc
+                # history.json is persisted as {"revisions": [...]}; accept a
+                # legacy list only for safe migration, never append to a dict.
+                if isinstance(history_document, list):
+                    history = history_document
+                elif isinstance(history_document, dict):
+                    history = history_document.get("revisions")
+                else:
+                    history = None
+                if not isinstance(history, list) or any(
+                    not isinstance(item, dict) or not isinstance(item.get("revision"), str)
+                    for item in history
+                ):
+                    raise ModelLifecycleError("installation_history_invalid")
+            else:
+                history = []
             previous = json.loads(active_file.read_text(encoding="utf-8")) if active_file.exists() else None
             if previous and previous.get("revision") != manifest["revision"]:
                 history.append(previous)
@@ -117,7 +136,7 @@ class ModelInstaller:
                 "model_id": manifest["model_id"], "revision": manifest["revision"],
                 "manifest_sha256": verified["manifest_sha256"],
             })
-            return {"status": "INSTALLED", **verified, "offline": True,
+            return {**verified, "status": "INSTALLED", "offline": True,
                     "previous_revision": previous.get("revision") if previous else None}
         except Exception:
             if staging.exists():

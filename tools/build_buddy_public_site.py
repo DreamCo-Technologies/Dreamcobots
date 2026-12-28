@@ -288,15 +288,24 @@ def is_archival_inventory_snapshot(relative: str) -> bool:
     return bool(re.fullmatch(r"reports/repository-markdown-inventory-\d{4}-\d{2}-\d{2}\.json", relative))
 
 def is_archival_repository_reconciliation_snapshot(relative: str) -> bool:
-    """Return True for dated internal reconciliation snapshots.
+    """Return True only for dated, calendar-valid internal reconciliation snapshots.
 
     These snapshots preserve historical branch names and repository metadata;
     they are not public product copy or assets deployed from website/.
     """
-    return bool(re.fullmatch(
+    if not re.fullmatch(
         r"reports/reconciliation/repository-reconciliation-\d{4}-\d{2}-\d{2}\.json",
         relative,
-    ))
+    ):
+        return False
+    date_text = relative.removeprefix(
+        "reports/reconciliation/repository-reconciliation-"
+    ).removesuffix(".json")
+    try:
+        datetime.strptime(date_text, "%Y-%m-%d")
+    except ValueError:
+        return False
+    return True
 
 
 def validate_site() -> dict[str, Any]:

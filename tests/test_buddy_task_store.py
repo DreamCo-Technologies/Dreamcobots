@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from buddy.capabilities.task_store import TaskStore
+from buddy.capabilities.task_store import TaskStore, credential_classes
 
 
 class TaskStoreTests(unittest.TestCase):
@@ -55,6 +55,48 @@ class TaskStoreTests(unittest.TestCase):
             self.store.put(" subject-alice ", {"task_id": "task1"})
         with self.assertRaisesRegex(ValueError, "packet must be an object"):
             self.store.put("subject-alice", ["not", "an", "object"])
+
+
+    def test_rejects_all_supported_credential_value_patterns(self):
+        secrets = [
+            "".join(chr(code) for code in (65, 75, 73, 65)) + "A" * 16,
+            "ghp_" + "A" * 30,
+            "github_pat_" + "B" * 30,
+            "Bearer " + "C" * 30,
+            "sk-" + "D" * 30,
+            "-----BEGIN PRIVATE KEY-----",
+        ]
+        for index, secret in enumerate(secrets):
+            with self.subTest(index=index):
+                with self.assertRaisesRegex(ValueError, "credential-like value"):
+                    self.store.put(
+                        "subject-alice",
+                        {"task_id": f"secret-{index}", "note": secret},
+                    )
+
+    def test_credential_classification_returns_labels_without_secret_values(self):
+        value = {
+            "aws": "".join(chr(code) for code in (65, 75, 73, 65)) + "A" * 16,
+            "github": "ghp_" + "A" * 30,
+            "authorization": "Bearer " + "B" * 30,
+            "service": "sk-" + "C" * 30,
+            "private": "-----BEGIN PRIVATE KEY-----",
+            "api_key": "caller supplied field",
+        }
+        classes = credential_classes(value)
+        self.assertEqual(
+            classes,
+            [
+                "aws_access_key",
+                "bearer_token",
+                "credential_field",
+                "github_token",
+                "private_key",
+                "service_key",
+            ],
+        )
+        self.assertNotIn(value["aws"], str(classes))
+        self.assertNotIn(value["github"], str(classes))
 
 
 if __name__ == "__main__":

@@ -58,6 +58,7 @@ class GovernedAgentContractTests(unittest.TestCase):
         }
         errors = validate_instance("approval_record", instance)
         self.assertTrue(any("commit_sha" in error for error in errors))
+        self.assertTrue(any(error.startswith("commit_sha:") for error in errors))
 
     def test_unknown_contract_is_rejected(self):
         with self.assertRaises(ContractRegistryError):

@@ -82,13 +82,33 @@ def runtime_connection_evidence_valid(document):
 
 
 def production_runtime_smoke_ready(document):
-    """Require application readiness, not only a healthy liveness endpoint."""
-    return (
+    """Certify core runtime separately; accept only an explicitly explained Stripe-only readiness gap."""
+    core_runtime_ready = (
         document.get("passed") is True
         and document.get("health_status") == 200
-        and document.get("readiness_status") == 200
-        and document.get("application_ready") is True
+        and document.get("route_runtime_initialized") is True
+        and document.get("database_configured") is True
+        and document.get("database_healthy") is True
     )
+    if not core_runtime_ready:
+        return False
+
+    readiness_status = document.get("readiness_status")
+    external = document.get("external_configuration")
+    if not isinstance(external, dict):
+        return False
+    if readiness_status == 200:
+        return (
+            document.get("application_ready") is True
+            and external.get("stripe") is True
+            and external.get("stripe_webhook") is True
+        )
+    if readiness_status != 503 or document.get("application_ready") is not False:
+        return False
+
+    # /api/ready intentionally remains 503 until both billing credentials are
+    # configured. Never treat an unexplained 503 or an OpenAI-only gap as safe.
+    return external.get("stripe") is False or external.get("stripe_webhook") is False
 
 
 def work_platform_benchmarks_ready(document):

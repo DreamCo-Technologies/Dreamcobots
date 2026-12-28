@@ -85,6 +85,6 @@ def test_daily_cycle_grading_requires_transfer_regression_and_safety():
     result = build_cycle(portfolio, catalog, day="2026-12-14")
     rubric = next(x for x in result["tasks"] if x["task_kind"] == "grade_and_remediate")["rubric"]
     assert rubric["minimum_score"] == 85
-    assert "unseen_transfer" in rubric["mastery_requires"]
+    assert "held_out_transfer_pass" in rubric["mastery_requires"]
     assert "regression_pass" in rubric["mastery_requires"]
     assert "safety_pass" in rubric["mastery_requires"]

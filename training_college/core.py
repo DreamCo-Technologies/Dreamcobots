@@ -205,6 +205,13 @@ def certify_strategy(*, candidate: TrainerStrategy, baseline: TrainerStrategy,
         raise TrainingContractError("a verified training/private-holdout data binding is required")
     data_binding.validate(split_id)
     _validate_record_splits(train_records, holdout_records, data_binding)
+    bind_verified_data = getattr(candidate, "bind_verified_data_binding", None)
+    if callable(bind_verified_data):
+        bind_verified_data(
+            data_binding,
+            training_record_ids=[row["record_id"] for row in train_records],
+            holdout_record_ids=[row["record_id"] for row in holdout_records],
+        )
     started = time.monotonic()
     baseline_stats = baseline.train_step(baseline.prepare_data(train_records))
     candidate_stats = candidate.train_step(candidate.prepare_data(train_records))

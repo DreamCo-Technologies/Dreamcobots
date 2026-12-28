@@ -1,9 +1,9 @@
-import importlib.util
 import hashlib
+import importlib.util
 import json
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULE_PATH = ROOT / "eval" / "edu_benchmark" / "gen_packets.py"
@@ -21,9 +21,23 @@ class PacketGenerationIsolationTests(unittest.TestCase):
                 MODULE.HERE / "school_college" / "SC-example.packet.json",
                 MODULE.HERE / "frontier" / "F0.packet.json",
             ]
-            before = {path: hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None for path in tracked}
+            before = {
+                path: (
+                    hashlib.sha256(path.read_bytes()).hexdigest()
+                    if path.exists()
+                    else None
+                )
+                for path in tracked
+            }
             self.assertEqual(MODULE.main(["--output-dir", str(output)]), 0)
-            after = {path: hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None for path in tracked}
+            after = {
+                path: (
+                    hashlib.sha256(path.read_bytes()).hexdigest()
+                    if path.exists()
+                    else None
+                )
+                for path in tracked
+            }
             self.assertEqual(after, before)
             expected = [
                 "bootcamp/BC-universal-1000-smoke.packet.json",
@@ -33,7 +47,9 @@ class PacketGenerationIsolationTests(unittest.TestCase):
             for relative in expected:
                 packet = output / relative
                 self.assertTrue(packet.is_file(), relative)
-                self.assertIsInstance(json.loads(packet.read_text(encoding="utf-8")), dict)
+                self.assertIsInstance(
+                    json.loads(packet.read_text(encoding="utf-8")), dict
+                )
 
     def test_module_import_has_no_packet_generation_side_effect(self):
         tracked = [
@@ -41,11 +57,17 @@ class PacketGenerationIsolationTests(unittest.TestCase):
             MODULE.HERE / "school_college" / "SC-example.packet.json",
             MODULE.HERE / "frontier" / "F0.packet.json",
         ]
-        before = {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in tracked}
-        spec = importlib.util.spec_from_file_location("dreamco_edu_gen_packets_reimport", MODULE_PATH)
+        before = {
+            path: hashlib.sha256(path.read_bytes()).hexdigest() for path in tracked
+        }
+        spec = importlib.util.spec_from_file_location(
+            "dreamco_edu_gen_packets_reimport", MODULE_PATH
+        )
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        after = {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in tracked}
+        after = {
+            path: hashlib.sha256(path.read_bytes()).hexdigest() for path in tracked
+        }
         self.assertEqual(after, before)
 
 

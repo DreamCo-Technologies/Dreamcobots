@@ -114,7 +114,7 @@ def test_duplicate_detection_never_deletes_assets(tmp_path):
     output = tmp_path / "assets"
     one = ingest_image_asset(first, output, _rights(source_ref="internal://fixture/one"))
     two = ingest_image_asset(second, output, _rights(source_ref="internal://fixture/two"))
-    assert compare_duplicate_candidates(one, two) == "EXACT_PIXEL_DUPLICATE"
+    assert compare_duplicate_candidates(one, two) == "EXACT_FILE_DUPLICATE"
     assert (output / one["canonical_file"]).is_file()
     assert (output / two["canonical_file"]).is_file()
 

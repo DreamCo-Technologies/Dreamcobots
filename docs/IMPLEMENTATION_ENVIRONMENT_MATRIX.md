@@ -26,7 +26,7 @@ A feature is implemented in a runtime only when native source, tests, exact-comm
 | `dreamco-swift-platform` | Native Swift / Apple-platform environment | Discovered; Swift training-strategy PR CI passed; PR not merged |
 | `dreamco-kotlin-android` | Native Kotlin / Android environment | Discovered; audit pending |
 | `dreamco-go-cloud` | Native Go / cloud-service environment | Discovered; audit pending |
-| `dreamco-data-science` | Data engineering and scientific-computing environment | Discovered; audit pending |
+| `dreamco-data-science` | Data engineering and scientific-computing environment | Profiling/statistics and split-integrity core on main; signed bounded Buddy adapter PR #9 exact-head CI passed; runtime/sandbox integration pending |
 | `dreamco-robotics` | Robotics and hardware integration environment | Discovered; audit pending |
 | `dreamco-gpu-compute` | GPU / accelerator-compute environment | Discovered; audit pending |
 | `dreamco-devops-infrastructure` | CI/CD and infrastructure automation environment | Discovered; audit pending |

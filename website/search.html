@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DreamSearch | DreamCo</title>
-  <meta name="description" content="Search DreamCo bot specialists, capabilities, divisions, models, providers, systems, libraries, and public tools from one evidence-labeled index." />
+  <meta name="description" content="Search DreamCo documentation, bot specialists, capabilities, divisions, models, providers, systems, libraries, and public tools from one evidence-labeled index." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
@@ -61,6 +61,7 @@
       <label for="search-type-filter">Result type
         <select id="search-type-filter">
           <option value="all">Everything</option>
+          <option value="document">Documentation</option>
           <option value="bot">Bot specialists</option>
           <option value="capability">Capabilities</option>
           <option value="division">Divisions</option>
@@ -146,6 +147,7 @@
 </main>
 
 <script src="data/dreamco-search-index.js"></script>
+<script src="data/markdown-documentation-search.js"></script>
 <script src="dream-search.js" defer></script>
 </body>
 </html>

@@ -1,3 +1,5 @@
+> **SUPERSEDED ARCHITECTURE PROPOSAL — NOT CANONICAL OR PRODUCTION-TRAINABLE.** The registered parameter target remains 45,038,208, but the user-specified canonical MasterBot topology (vocabulary 32,000; hidden size 512; 12 layers; 8 heads; FFN 1,376) evaluates to 54,342,144 under the same formula. The 9,303,936 mismatch is unresolved. `config/model-architecture-decision.json` is authoritative and optimizer execution remains blocked. The legacy 512/384/19/1536/512 APR-020 shape is a test fixture only. Do not use the old topology in this document as a production training recipe.
+
 > **SUPERSEDED BY APR-020 (2026-12-07).** This document records the earlier 65-model / 45,000,000-parameter decision. The current canonical target is 120 independent models—65 MasterBots plus 55 domain-specialist models—each targeting exactly 45,038,208 trainable parameters. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`; do not use the historical requirements below for new implementation.
 
 # Canonical Model Architecture Decision — 65 Independent 45M MasterBots

@@ -1,4 +1,4 @@
-const tabs = ["Dashboard", "Data", "Docs", "Arena", "Buddy", "Bots", "Deals", "Capabilities", "Memory", "Schedule", "Vibe", "Governance", "Legal"];
+const tabs = ["Dashboard", "Data", "Docs", "Arena", "Buddy", "Bots", "Deals", "Capabilities", "Memory", "Schedule", "Complaints", "Vibe", "Governance", "Legal"];
 let current = "Dashboard";
 
 async function api(path, opts) {
@@ -306,6 +306,67 @@ async function render() {
       }
     };
   }
+  if (current === "Complaints") {
+    app.innerHTML = '<div class="grid">' +
+      '<div class="card"><h2>Report a Buddy problem</h2><p>Submit a complaint privately to your signed-in Buddy account. Common secrets and contact identifiers are redacted before storage.</p>' +
+      '<form id="buddy-complaint-form">' +
+      '<input id="complaint-title" maxlength="160" required minlength="5" placeholder="Short title" />' +
+      '<textarea id="complaint-details" maxlength="4000" required minlength="10" rows="4" placeholder="What happened? Do not include passwords, API keys, payment details, or private customer data."></textarea>' +
+      '<select id="complaint-area"><option value="buddy">Buddy</option><option value="bot_fleet">Bot fleet</option><option value="website">Website</option><option value="api">API / connector</option><option value="data">Data / model</option><option value="other">Other</option></select>' +
+      '<select id="complaint-severity"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="critical">Critical</option></select>' +
+      '<textarea id="complaint-expected" maxlength="1500" rows="2" placeholder="What should have happened? (optional)"></textarea>' +
+      '<textarea id="complaint-actual" maxlength="1500" rows="2" placeholder="What happened instead? (optional)"></textarea>' +
+      '<textarea id="complaint-reproduction" maxlength="2000" rows="2" placeholder="Steps to reproduce (optional)"></textarea>' +
+      '<label><input id="complaint-diagnostics-consent" type="checkbox" /> I agree Buddy may ask me for additional diagnostic details. This does not authorize access to my device or private files.</label>' +
+      '<button class="primary" type="submit">Submit complaint</button></form><p id="complaint-submit-status" aria-live="polite"></p></div>' +
+      '<div class="card"><h2>My complaint history</h2><p>Only complaints belonging to your authenticated account are shown here.</p><div id="buddy-complaint-list">Loading complaint history…</div></div>' +
+      '<div class="card"><h2>Repository bug intake</h2><p>Open GitHub issues are inventoried by Buddy on issue changes and every four hours. This register is separate from private account complaints.</p>' +
+      '<p><a href="https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-complaint-intake.yml" target="_blank" rel="noopener">Open Buddy Complaint Intake runs</a></p>' +
+      '<p><a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/BUDDY_COMPLAINT_SELF_HEALING.md" target="_blank" rel="noopener">Read the complaint-to-repair lifecycle</a></p></div></div>';
+    const complaintStatus = document.getElementById("complaint-submit-status");
+    const complaintList = document.getElementById("buddy-complaint-list");
+    const escapeComplaint = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "'":"&#39;" }[ch]));
+    const loadComplaints = async () => {
+      try {
+        const response = await fetch("/api/buddy/complaints", { credentials: "same-origin", cache: "no-store" });
+        if (response.status === 401) { complaintList.textContent = "Sign in to view your private complaint history."; return; }
+        if (!response.ok) throw new Error("Complaint service unavailable.");
+        const data = await response.json();
+        const rows = Array.isArray(data.complaints) ? data.complaints : [];
+        complaintList.innerHTML = rows.length ? rows.map((item) => '<div class="card"><strong>' + escapeComplaint(item.title) + '</strong><p>' + escapeComplaint(item.lifecycle) + " · " + escapeComplaint(item.severity) + '</p><p>Repair: ' + escapeComplaint(item.repairStatus) + " · Verification: " + escapeComplaint(item.verificationStatus) + '</p><p>' + escapeComplaint(item.details) + '</p></div>').join("") : "<p>No complaints submitted yet.</p>";
+      } catch { complaintList.textContent = "Private complaint history is not connected on this host. Use the authenticated Buddy application backend."; }
+    };
+    document.getElementById("buddy-complaint-form").onsubmit = async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector("button[type=submit]");
+      button.disabled = true;
+      complaintStatus.textContent = "Submitting securely…";
+      try {
+        const response = await fetch("/api/buddy/complaints", {
+          method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: document.getElementById("complaint-title").value,
+            details: document.getElementById("complaint-details").value,
+            area: document.getElementById("complaint-area").value,
+            severity: document.getElementById("complaint-severity").value,
+            expectedBehavior: document.getElementById("complaint-expected").value,
+            actualBehavior: document.getElementById("complaint-actual").value,
+            reproductionSteps: document.getElementById("complaint-reproduction").value,
+            consentToDiagnostics: document.getElementById("complaint-diagnostics-consent").checked
+          })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || "Complaint was not confirmed saved.");
+        complaintStatus.textContent = "Complaint saved to your private Buddy account. Case: " + data.complaint.caseId;
+        form.reset();
+        await loadComplaints();
+      } catch (error) { complaintStatus.textContent = error.message || "Complaint was not confirmed saved."; }
+      finally { button.disabled = false; }
+    };
+    loadComplaints();
+  }
+
   if (current === "Governance") {
     await renderGovernance(app);
   }

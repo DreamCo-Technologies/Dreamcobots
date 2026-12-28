@@ -68,6 +68,7 @@ def test_export_manifest_blocks_cross_owner_and_requires_hash():
 
 
 def test_workflow_observer_requires_opt_in_and_proposes_repeated_workflow(monkeypatch):
+    # The in-memory analyzer is a test-only backend; production defaults to canonical private memory.
     monkeypatch.setenv("BUDDY_WORKFLOW_MEMORY_MODE", "local_test")
     analyzer = AppWorkflowAnalyzer()
     event = WorkflowEvent("alice", "app-x", "export_csv", ("report",), "csv",

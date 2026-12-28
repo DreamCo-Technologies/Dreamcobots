@@ -2,7 +2,7 @@ import json,pytest
 from reverse_engineer.intake.router import detect_artifact
 from reverse_engineer.policy_gate import PolicyGate
 from reverse_engineer.parsers.code import parse_python
-from reverse_engineer.parsers.api import parse_openapi_json,parse_har
+from reverse_engineer.parsers.api import parse_openapi_json,parse_openapi_yaml,parse_har
 from reverse_engineer.parsers.data import parse_csv,parse_json_data
 from reverse_engineer.spec_builder.builder import build_blueprint
 from reverse_engineer.clean_room_gen.generator import build_generation_request,generate_python_scaffold
@@ -23,6 +23,39 @@ def test_python_ast():
 def test_openapi_and_har():
     p=parse_openapi_json(json.dumps({"openapi":"3.0.0","paths":{"/x":{"get":{"responses":{"200":{}}}}}})); assert p["facts"]["endpoints"][0]["method"]=="GET"
     h=parse_har(json.dumps({"log":{"entries":[{"request":{"method":"GET","url":"https://x.test/items?token=secret"},"response":{"status":200}}]}})); assert "token" not in json.dumps(h["facts"]); assert h["facts"]["endpoints"][0]["path"]=="/items"
+
+def test_openapi_yaml_parser_and_duplicate_key_rejection():
+    source = """openapi: 3.1.0
+info:
+  title: Inventory API
+paths:
+  /items:
+    get:
+      operationId: listItems
+      responses:
+        "200": {}
+"""
+    parsed = parse_openapi_yaml(source)
+    assert parsed["facts"]["format"] == "openapi"
+    assert parsed["facts"]["title"] == "Inventory API"
+    assert parsed["facts"]["endpoints"][0]["operation_id"] == "listItems"
+
+    duplicate = """openapi: 3.1.0
+openapi: 3.0.0
+paths: {}
+"""
+    with pytest.raises(ValueError, match="Duplicate OpenAPI YAML mapping key"):
+        parse_openapi_yaml(duplicate)
+
+
+def test_openapi_yaml_rejects_unsafe_tags_and_non_openapi_documents():
+    unsafe = "!!python/object/apply:os.system ['echo unsafe']"
+    with pytest.raises(ValueError, match="Invalid or unsafe OpenAPI YAML"):
+        parse_openapi_yaml(unsafe)
+    with pytest.raises(ValueError, match="Not an OpenAPI JSON document"):
+        parse_openapi_yaml("title: not an OpenAPI document
+")
+
 def test_data_metadata_only():
     c=parse_csv("id,name\n1,Alice\n2,Bob\n"); assert "Alice" not in json.dumps(c["facts"]); assert c["facts"]["columns"][0]["name"]=="id"
     j=parse_json_data('[{"id":1},{"id":2}]'); assert j["facts"]["row_count"]==2

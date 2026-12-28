@@ -5,6 +5,7 @@ from .master_frontier_engine import (
     ExecutionBlocked,
     MasterFrontierEngine,
     SQLiteEvidenceLedger,
+    verify_mission_receipt,
 )
 
 __all__ = [
@@ -12,4 +13,5 @@ __all__ = [
     "ExecutionBlocked",
     "MasterFrontierEngine",
     "SQLiteEvidenceLedger",
+    "verify_mission_receipt",
 ]

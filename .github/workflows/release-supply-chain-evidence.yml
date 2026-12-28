@@ -11,6 +11,7 @@ on:
       - "tests/test_model_hub*.py"
       - ".github/workflows/code-trust-gate.yml"
       - ".github/workflows/master-preflight-gate.yml"
+      - ".github/workflows/release-supply-chain-evidence.yml"
       - "buddy/**"
       - "buddy_os/**"
       - "schemas/**"
@@ -39,6 +40,7 @@ on:
       - "schemas/capability-release-request.schema.json"
       - "docs/CAPABILITY_RELEASE_VALIDATION.md"
       - "tools/triage_gitleaks_findings.py"
+      - ".github/workflows/release-supply-chain-evidence.yml"
       - "tests/test_gitleaks_triage.py"
       - "requirements*.txt"
       - "package-lock.json"
@@ -64,6 +66,19 @@ jobs:
           go install github.com/zricethezav/gitleaks/v8@v8.24.2
           go install github.com/anchore/syft/cmd/syft@v1.22.0
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Scan current working tree for secrets
+        run: |
+          mkdir -p artifacts/release
+          set +e
+          gitleaks detect --source . --no-git --report-format json --report-path "$RUNNER_TEMP/gitleaks.current.raw.json" --no-banner > /dev/null 2>&1
+          current_scan_status=$?
+          set -e
+          python tools/triage_gitleaks_findings.py "$RUNNER_TEMP/gitleaks.current.raw.json" --repository-root . --redacted-report-output artifacts/release/gitleaks-current.json --triage-output artifacts/release/gitleaks-current-triage.json --scanned-commit-sha "$(git rev-parse HEAD)" --tool-version "v8.24.2"
+          rm -f "$RUNNER_TEMP/gitleaks.current.raw.json"
+          if [ "$current_scan_status" -ne 0 ]; then
+            echo "Gitleaks found current-tree credential patterns; inspect the redacted current-tree triage artifact."
+            exit "$current_scan_status"
+          fi
       - name: Scan repository history for secrets
         run: |
           mkdir -p artifacts/release
@@ -81,7 +96,7 @@ jobs:
         run: syft dir:. -o cyclonedx-json=artifacts/release/sbom.cdx.json
       - name: Validate generated supply-chain artifacts
         run: |
-          python -c "import json; from tools.validate_capability_release import validate_secret_scan, validate_sbom; validate_secret_scan(json.load(open('artifacts/release/gitleaks.json'))); validate_sbom(json.load(open('artifacts/release/sbom.cdx.json')))"
+          python -c "import json; from tools.validate_capability_release import validate_secret_scan, validate_sbom; validate_secret_scan(json.load(open('artifacts/release/gitleaks-current.json'))); validate_secret_scan(json.load(open('artifacts/release/gitleaks.json'))); validate_sbom(json.load(open('artifacts/release/sbom.cdx.json')))"
       - name: Upload release supply-chain evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

@@ -68,6 +68,63 @@ def _stable_id(track_id: str, lesson_id: str) -> int:
 
 def _rows(track: dict, data: dict, root: Path = ROOT, *, include_blueprint: bool = False) -> list[dict]:
     parser = track["parser"]
+    if parser == "autonomous_money_course":
+        from buddy.bootcamp.autonomous_money_course import AutonomousMoneyBootcampCourse
+
+        course = AutonomousMoneyBootcampCourse()
+        rows = []
+        for module in course.MODULES:
+            delegation = "\n".join(
+                f"- {actor.replace('_', ' ').title()}: {', '.join(tasks)}"
+                for actor, tasks in module.task_delegation_matrix.items()
+            )
+            legal_topics = "; ".join(module.legal_review_topics)
+            base = {
+                "category": track.get("category", "workforce_and_entrepreneurship"),
+                "content_status": "authored_review_required",
+                "learner_visible": False,
+                "review_status": "review_required",
+                "training_eligibility": "blocked_pending_rights_and_dataset_approval",
+                "rights_mode": "first_party_candidate_pending_owner_safety_and_training_review",
+                "source_url": "",
+            }
+            rows.extend([
+                {
+                    **base,
+                    "id": f"{module.course_code.lower()}-core-lesson",
+                    "title": f"{module.course_code}: {module.title}",
+                    "objective": "; ".join(module.learning_objectives),
+                    "practice": module.core_lesson_markdown + "\n\nTask delegation:\n" + delegation,
+                    "assessment": (
+                        "Teach-back questions: " + " | ".join(module.teach_back_questions)
+                        + ("\nLegal review topics: " + legal_topics if legal_topics else "")
+                    ),
+                    "benchmark": "Independent unit-economics, rights, compliance-boundary and unseen-transfer assessment.",
+                },
+                {
+                    **base,
+                    "id": f"{module.course_code.lower()}-lab",
+                    "title": f"{module.course_code}: {module.lab.lab_id}",
+                    "objective": module.lab.prompt,
+                    "practice": "Required guardrails: " + "; ".join(module.lab.required_guardrails),
+                    "assessment": "Rubric: " + "; ".join(module.lab.grading_rubric)
+                                  + "\nReference solution: " + module.lab.reference_solution,
+                    "benchmark": "Lab-specific arithmetic, safety, rights and human-approval acceptance suite.",
+                },
+            ])
+            for index, (question, answer) in enumerate(zip(
+                module.teach_back_questions, module.teach_back_reference_answers, strict=True
+            ), start=1):
+                rows.append({
+                    **base,
+                    "id": f"{module.course_code.lower()}-teach-back-{index:02d}",
+                    "title": f"{module.course_code}: teach-back {index}",
+                    "objective": question,
+                    "practice": "Answer independently before consulting the reference answer.",
+                    "assessment": answer,
+                    "benchmark": "Independent teach-back rubric with confidence calibration and unseen transfer.",
+                })
+        return rows
     if parser == "dreamco_division_specialist":
         from buddy.learning.division_curriculum_builder import build_division_curricula
         catalog = build_division_curricula(root)
@@ -722,7 +779,7 @@ def load_course_lessons(root: Path = ROOT) -> list[CourseLesson]:
     seen: set[str] = set()
     resource_ids: set[int] = set()
     for track in registry.get("tracks", []):
-        data = _read(root / track["source"])
+        data = {} if track.get("parser") == "autonomous_money_course" else _read(root / track["source"])
         for row in _rows(track, data, root):
             lesson_id = str(row.get("id", "")).strip()
             title = str(row.get("title", "")).strip()
