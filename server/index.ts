@@ -15,28 +15,6 @@ declare module "http" {
   }
 }
 
-async function initStripe() {
-  if (!process.env.STRIPE_SECRET_KEY && !process.env.STRIPE_LIVE_SECRET_KEY) {
-    console.warn('Stripe secrets are not configured; billing routes will remain unavailable.');
-    return;
-  }
-
-  try {
-    const [{ getUncachableStripeClient }, { seedStripeProducts }] = await Promise.all([
-      import('./stripeClient'),
-      import('./seed-stripe-products'),
-    ]);
-    await getUncachableStripeClient();
-    console.log('Stripe client configured.');
-
-    seedStripeProducts()
-      .then(() => console.log('Stripe products ready'))
-      .catch((err: any) => console.warn('Stripe product seeding skipped:', err.message));
-  } catch (error) {
-    console.error('Failed to initialize Stripe:', error);
-  }
-}
-
 app.get('/api/health', (_req, res) => {
   const stripeConfigured = Boolean(process.env.STRIPE_SECRET_KEY || process.env.STRIPE_LIVE_SECRET_KEY);
   const stripeWebhookConfigured = Boolean(process.env.STRIPE_WEBHOOK_SECRET);
@@ -135,7 +113,7 @@ export function log(message: string, source = "express") {
 }
 
 (async () => {
-  await initStripe();
+  // Billing clients are initialized by authorized routes on demand. Startup never provisions products.
 
   try {
     const { registerRoutes } = await import("./routes");
