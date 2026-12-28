@@ -1,0 +1,30 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://dreamco.ai/schemas/model-forge-scope-evaluation-contract.v1.json",
+  "title":"DreamCo Model Forge Scope and Evaluation Contract",
+  "type":"object","additionalProperties":false,
+  "required":["schema","project","scope","data_rights","evaluation","model_constraints","compute_budget","approvals"],
+  "properties":{
+    "schema":{"const":"dreamco.model_forge.scope_evaluation_contract.v1"},
+    "project":{"type":"object","additionalProperties":false,"required":["project_id","customer_or_owner","vertical","created_at","version"],"properties":{
+      "project_id":{"type":"string","minLength":1},"customer_or_owner":{"type":"string","minLength":1},"vertical":{"type":"string","minLength":1},"created_at":{"type":"string","format":"date-time"},"version":{"type":"string","minLength":1}}},
+    "scope":{"type":"object","additionalProperties":false,"required":["primary_tasks","out_of_scope","success_definition"],"properties":{
+      "primary_tasks":{"type":"array","minItems":1,"maxItems":7,"items":{"type":"object","additionalProperties":false,"required":["task_id","description","acceptance_criteria"],"properties":{
+        "task_id":{"type":"string","minLength":1},"description":{"type":"string","minLength":1},"acceptance_criteria":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}}}}},
+      "out_of_scope":{"type":"array","items":{"type":"string"}},"success_definition":{"type":"string","minLength":1}}},
+    "data_rights":{"type":"object","additionalProperties":false,"required":["dataset_manifest","customer_authority_confirmed","training_permission","teacher_output_permission","cross_tenant_use"],"properties":{
+      "dataset_manifest":{"type":"string","minLength":1},"customer_authority_confirmed":{"type":"boolean"},"training_permission":{"enum":["pending","approved","denied"]},"teacher_output_permission":{"enum":["pending","approved","denied","not_used"]},"cross_tenant_use":{"const":false},"forbidden_sources":{"type":"array","items":{"type":"string"}}}},
+    "evaluation":{"type":"object","additionalProperties":false,"required":["public_suites","private_holdout","primary_metrics","secondary_metrics"],"properties":{
+      "public_suites":{"type":"array","items":{"type":"string"}},
+      "private_holdout":{"type":"object","additionalProperties":false,"required":["owner","access","excluded_from_training","split_manifest"],"properties":{"owner":{"type":"string","minLength":1},"access":{"const":"evaluation_only"},"excluded_from_training":{"const":true},"split_manifest":{"type":"string","minLength":1}}},
+      "primary_metrics":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["name","baseline","target","direction","weight"],"properties":{
+        "name":{"type":"string","minLength":1},"baseline":{"type":"number"},"target":{"type":"number"},"direction":{"enum":["higher_is_better","lower_is_better"]},"weight":{"type":"number","minimum":0,"maximum":1}}}},
+      "secondary_metrics":{"type":"array","items":{"type":"string"}}}},
+    "model_constraints":{"type":"object","additionalProperties":false,"required":["allowed_teacher_models","base_model_policy","deployment_targets"],"properties":{
+      "allowed_teacher_models":{"type":"array","items":{"type":"string"}},"base_model_policy":{"type":"string","minLength":1},"deployment_targets":{"type":"array","items":{"type":"string"}}}},
+    "compute_budget":{"type":"object","additionalProperties":false,"required":["max_cost_usd","max_wall_hours","approved_accelerators"],"properties":{
+      "max_cost_usd":{"type":"number","minimum":0},"max_wall_hours":{"type":"number","exclusiveMinimum":0},"approved_accelerators":{"type":"array","minItems":1,"items":{"type":"string"}}}},
+    "approvals":{"type":"object","additionalProperties":false,"required":["customer_signed","dreamco_policy_owner_signed","run_ticket_required"],"properties":{
+      "customer_signed":{"type":"boolean"},"dreamco_policy_owner_signed":{"type":"boolean"},"run_ticket_required":{"const":true},"approval_references":{"type":"array","items":{"type":"string"}}}}
+  }
+}

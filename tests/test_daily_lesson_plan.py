@@ -8,10 +8,10 @@ def crosswalk_fixture():
     domains = []
     for index, name in enumerate(core_names, 1):
         domains.append({"domain_id": name.casefold(), "domain_name": name, "masterbot_id": index,
-                        "mapping_status": "proposed_exact_name_match", "review_required": True})
+                        "mapping_status": "approved_exact_name_match", "review_required": False, "owner_approval": {"approval_id": "fixture"}})
     for name in supplemental_names:
         domains.append({"domain_id": name.casefold(), "domain_name": name, "masterbot_id": None,
-                        "mapping_status": "unresolved", "review_required": True})
+                        "mapping_status": "approved_collaborator_mapping", "review_required": False, "collaborator_masterbot_ids": [3], "owner_approval": {"approval_id": "fixture"}})
     return {"domains": domains}
 
 

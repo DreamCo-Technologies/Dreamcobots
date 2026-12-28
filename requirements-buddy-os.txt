@@ -1,0 +1,12 @@
+# Buddy OS local API runtime and API-test dependencies
+# FastAPI and Starlette power the local API; both are declared directly because
+# Buddy imports middleware from Starlette. Pydantic is also used directly.
+fastapi>=0.115,<1
+starlette>=0.40,<2
+pydantic>=2.8,<3
+uvicorn[standard]>=0.30,<1
+httpx>=0.27,<1
+python-multipart>=0.0.20,<1
+
+# AES-GCM authenticated encryption for Buddy private data.
+cryptography>=50.0.0,<51

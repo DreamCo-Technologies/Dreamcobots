@@ -60,11 +60,17 @@ def guide():
         "practice_lab": "Build a small inventory using a list of dictionaries and test lookup, insertion, and update operations.",
         "assessment": "Given three inventory operations, select a suitable structure and explain the time and clarity tradeoffs.",
         "safety_notes": ["Use synthetic data and never place credentials in the exercise."],
+        "capability_matrix": factory._load_capability_matrix().default_capability_matrix(),
         "owner_review_status": "draft",
     }
 
 
 class CurriculumFactoryTests(unittest.TestCase):
+    def test_missing_capability_matrix_is_rejected(self):
+        draft = guide()
+        draft.pop("capability_matrix")
+        self.assertIn("missing:capability_matrix", factory.validate_guide(draft))
+
     def test_eightgram_gate_passes_independent_draft_and_marks_review_required(self):
         refs = ["This unrelated reference explains a different concept with separate wording and examples for learners."]
         result = factory.build_guide(

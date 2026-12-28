@@ -11,9 +11,19 @@ SPEC = importlib.util.spec_from_file_location("command_center_generator", ROOT /
 MODULE = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader
 SPEC.loader.exec_module(MODULE)
+CONNECT_SPEC = importlib.util.spec_from_file_location("repository_page_connector", ROOT / "tools" / "connect_repository_pages.py")
+CONNECT_MODULE = importlib.util.module_from_spec(CONNECT_SPEC)
+assert CONNECT_SPEC.loader
+CONNECT_SPEC.loader.exec_module(CONNECT_MODULE)
 
 
 class CommandCenterDataTests(unittest.TestCase):
+    def test_repository_controls_loader_detects_dynamic_dataset_attribute(self):
+        source = (ROOT / "website" / "desk-chrome.js").read_text(encoding="utf-8")
+        self.assertTrue(CONNECT_MODULE.has_repository_actions_loader(source))
+        self.assertTrue(CONNECT_MODULE.has_repository_actions_loader('<script data-repository-actions="true"></script>'))
+        self.assertFalse(CONNECT_MODULE.has_repository_actions_loader("const page = true;"))
+
     @classmethod
     def setUpClass(cls):
         cls.payloads = MODULE.build_bundle()
@@ -66,6 +76,33 @@ class CommandCenterDataTests(unittest.TestCase):
             self.assertEqual(by_name[name]["bot_ids"], sorted(slugs))
             self.assertEqual(by_name[name]["status"], "sandbox_verified")
             self.assertIn("website/data/bot-fleet-e2e.json", by_name[name]["evidence_refs"])
+
+    def test_benchmarks_bundle_includes_fail_closed_language_arena_projection(self):
+        arena = self.payloads["benchmarks.json"]["language_arena"]
+        self.assertEqual(arena["schema"], "dreamco.language_arena_leaderboard.v1")
+        self.assertIn(arena["status"], {"not_available", "evidence_available"})
+        self.assertIsInstance(arena["challenges"], list)
+        if arena["status"] == "not_available":
+            self.assertEqual(arena["summary"]["challenge_count"], 0)
+            self.assertEqual(arena["challenges"], [])
+        else:
+            for challenge in arena["challenges"]:
+                self.assertEqual(challenge["comparison_scope"], "same challenge and same environment only")
+                for contender in challenge["contenders"]:
+                    self.assertNotIn("stdout", contender)
+                    self.assertNotIn("stderr", contender)
+                    self.assertEqual(len(contender["source_sha256"]), 64)
+                    self.assertIn(contender["peak_rss_status"], {"MEASURED", "UNAVAILABLE"})
+                    self.assertEqual(
+                        contender["peak_rss_bytes"] is None,
+                        contender["peak_rss_status"] == "UNAVAILABLE",
+                    )
+
+    def test_command_center_arena_tab_uses_existing_benchmark_bundle(self):
+        source = (ROOT / "website" / "command-center" / "app.js").read_text(encoding="utf-8")
+        self.assertIn('data/command-center/benchmarks.json', source)
+        self.assertIn("benchmarkBundle.language_arena", source)
+        self.assertNotIn('data/language-arena-leaderboard.json', source)
 
     def test_all_statuses_use_evidence_taxonomy(self):
         allowed = set(MODULE.EVIDENCE_TAXONOMY)

@@ -9,6 +9,9 @@ function browserDocument() {
   const appended = [];
   const document = {
     currentScript: null,
+    scripts: appended,
+    baseURI: 'https://example.github.io/Dreamcobots/',
+    readyState: 'complete',
     getElementById: () => null,
     addEventListener() {},
     createElement: tagName => ({

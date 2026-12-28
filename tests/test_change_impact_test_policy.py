@@ -59,6 +59,7 @@ class ChangeImpactTestPolicyTests(unittest.TestCase):
         self.assertIn("tests/test_repository_browser.py", by_source["tools/generate_command_center_data.py"])
         self.assertIn("tests/lead-engine-storage-contract.test.mjs", by_source["server/routes.ts"])
         self.assertIn("tests/lead-engine-storage-contract.test.mjs", by_source["shared/schema.ts"])
+        self.assertIn("tests/conversation-owner-isolation.integration.test.ts", by_source["server/real-estate-buyer-storage.ts"])
         self.assertIn("tests/command-center-page.test.mjs", by_source["website/buddy-command-center.js"])
         for source in ("website/nav.js", "website/desk-chrome.js"):
             self.assertIn("tests/shared-repository-controls.test.mjs", by_source[source])
@@ -68,6 +69,7 @@ class ChangeImpactTestPolicyTests(unittest.TestCase):
             "buddy/learning/continuous_learning_controller_test.py",
             "buddy/learning/registered_runner_test.py",
             "buddy/learning/workflow_benchmark_readiness_test.py",
+            "buddy/bootcamp/live_learning_bridge_test.py",
         }
         self.assertTrue(expected.issubset(set(self.policy["test_paths"])))
         mappings = self.policy["focused_test_mappings"]

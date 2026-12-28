@@ -75,11 +75,26 @@ class BuddyInternalFirstLearningRouterTests(unittest.TestCase):
             self.assertFalse((root / ".dreamco/library-knowledge-gaps.jsonl").exists())
 
     def test_numeric_only_reference_does_not_match_unrelated_approved_guides(self):
-        result = route_buddy_learning_query("qzxv 9481", root=ROOT)
+        with patch("buddy.learning.buddy_knowledge_router._repository_source_matches") as repository_search:
+            result = route_buddy_learning_query("qzxv 9481", root=ROOT)
         self.assertEqual(result["route"], "internal_knowledge_gap")
+        repository_search.assert_not_called()
         self.assertFalse(result["external_discovery_performed"])
         self.assertFalse(result["external_model_routing_performed"])
         self.assertFalse(result["mastery_awarded"])
+
+    def test_bootcamp_course_match_precedes_repository_source_fallback(self):
+        with patch(
+            "buddy.learning.buddy_knowledge_router._repository_source_matches",
+            side_effect=AssertionError("repository fallback must not preempt a Bootcamp lesson"),
+        ):
+            result = route_buddy_learning_query(
+                "CommandCore capability-aware routing and approval-aware orchestration",
+                root=ROOT,
+                limit=10,
+            )
+        self.assertEqual(result["route"], "internal_bootcamp_lesson")
+        self.assertTrue(result["course_lessons"])
 
     def test_gap_persistence_requires_explicit_opt_in(self):
         with tempfile.TemporaryDirectory() as tmp:

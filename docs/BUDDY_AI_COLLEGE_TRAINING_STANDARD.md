@@ -8,7 +8,7 @@ This is an internal learning program, not an accredited degree, professional lic
 
 ## Coverage is larger than Hugging Face and freeCodeCamp
 
-The canonical configuration is `config/buddy-university-curriculum.json`. It currently defines 45 knowledge domains and nine source families. Hugging Face and freeCodeCamp are major inputs, not the outer boundary of the program.
+The canonical configuration is `config/buddy-university-curriculum.json`. It currently defines 45 knowledge domains and nine source families. Separately, DreamCo's approved model fleet has 55 domain-specialist profiles plus 65 MasterBots; all 120 model identities require independent full-weight training evidence. Hugging Face and freeCodeCamp are major inputs, not the outer boundary of the program.
 
 Source families include:
 - Hugging Face models, datasets, Spaces, tasks, benchmarks, papers and Hub metadata.
@@ -122,3 +122,12 @@ The manifest builder `tools/build_dreamco_bootcamp_tokenizer_manifest.py`:
 The tokenizer smoke workflow trains a tokenizer on the ten current training examples and verifies that no model weights were trained. This is a pipeline-validation milestone, not a production tokenizer or a trained Buddy model. The remaining first-party division datasets stay pending human review, owner assignment and dataset-card approval. FreeCodeCamp videos and other third-party sources are outside this authorization.
 
 To run the owner-authorized tokenizer job manually, select the manifest path `data/buddy-authorized-corpora/dreamco-bootcamp-core-v1-manifest.json` and explicitly confirm the tokenizer run. The workflow generates the manifest from the approved source before training. Do not use the synthetic CI manifest as a substitute for first-party training evidence.
+
+
+## Sensory, animal-sound and language learning plans
+
+Buddy's curriculum now distinguishes learning plans from deployed sensor capability. The plan covers vision, hearing/audio, touch and haptics, proprioception, vestibular balance, interoception, and spatial motion. Taste and smell are intentionally outside this addition. Animal-sound study covers supported vocalization classification and bioacoustics, not claims to translate animal language or infer intent. Language study covers written and spoken language, multilingual communication, speech, validated sign-language work, dialects, scripts, code-switching, and low-resource language evaluation. Every modality requires rights-cleared data, modality-specific held-out evaluation, documented limits, and human review for high-impact decisions. Physical sensor and robot execution claims require separate hardware evidence.
+
+## 120-model training pathway
+
+Buddy AI College serves both the 55 domain-specialist models and the 65 MasterBot models. Every domain profile is trained as its own model, even when its curriculum and routing relationship maps to a same-named or collaborator MasterBot. Each of the 120 models targets exactly 45,038,208 measured trainable parameters and owns its own tokenizer, rights-cleared data/splits, run ticket, optimizer/checkpoint lineage, private holdout and evaluation. The 384/19/8/1536/512 architecture migration must pass tensor-count and tokenizer round-trip tests before any canonical training run. A lesson, course, synthetic dataset or architecture blueprint is not training evidence.

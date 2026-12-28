@@ -7,6 +7,7 @@ from buddy.learning.course_track_registry import (
     plan_next_for_division,
     resources_for_division,
     resources_for_masterbot,
+    _rows,
 )
 from buddy.learning.study_resource_scheduler import Capability
 
@@ -26,6 +27,7 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
         hf_tasks = load("config/huggingface-task-taxonomy.json")
         fcc = load("config/freecodecamp-complete-learning-path.json")
         hf_full = load("config/buddy-huggingface-full-learning-map.json")
+        google = load("registry/google_bootcamp_track.json")
         fcc_catalog = load("buddy/bootcamp/sources/freecodecamp/catalog.json")
         fcc_routing = load("config/freecodecamp-division-routing-overrides.json")
         specialist_video_ids = {str(row.get("video_id")) for row in fcc_routing.get("entries", [])}
@@ -43,11 +45,18 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
             if {str(value).casefold() for value in video.get("categories", [])} == {"other_or_unclassified"}
             and str(video["video_id"]) not in specialist_video_ids
         }
+        # The specialist-path parser emits a path for every catalog video
+        # outside the explicit unclassified-metadata triage queue, including
+        # categories that have not yet matched a dedicated routing rule.
+        specialist_path_count = len(fcc_catalog["videos"]) - len(triage_video_ids)
         library_ecosystems = load("config/library_ecosystems.json")
         library_seed_catalog = load("data/buddy-library-seed-catalog.json")
         workforce = load("config/buddy-workforce-entrepreneurship-bootcamp.json")
         benchmark_index = load("config/buddy-benchmark-index.json")
         benchmark_tasks = load("config/buddy-benchmark-task-registry.json")
+        robotics = load("config/buddy-robotics-track.json")
+        biomed = load("data/bootcamp/biomed_genomics_tracks.json")
+        dream_ai_401 = load("courses/dream_ai_401/course.json")
         onet_task_index_path = root / "data/onet/onet-task-index.json"
         onet_task_count = 0
         if onet_task_index_path.is_file():
@@ -63,11 +72,14 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
             + len(fcc["official_platform_inventory"]["curriculum_primitives"]) + 1
             + len(fcc["study_sequence"]) + len(fcc["video_learning_tracks"])
             + len(hf_full["official_courses"]) + len(hf_full["ecosystem_modules"])
-            + len(fcc_catalog["videos"]) + len(specialist_video_ids) + len(triage_video_ids)
+            + len(google["modules"])
+            + len(fcc_catalog["videos"]) + specialist_path_count + len(triage_video_ids)
             + len(library_ecosystems["ecosystems"])
             + len(library_seed_catalog["candidates"])
             + sum(len(path["subjects"]) for path in workforce["training_paths"])
-            + len(benchmark_index["programs"]) + len(benchmark_tasks["tasks"]) + 330
+            + len(benchmark_index["programs"]) + len(benchmark_tasks["tasks"])
+            + 330 + len(robotics["capabilities"]) + len(dream_ai_401["modules"])
+            + len(biomed["tracks"]) + 24
         )
         self.assertEqual(len(lessons), expected_count)
         fcc_lessons = [lesson for lesson in lessons if lesson.track_id == "freecodecamp"]
@@ -76,12 +88,52 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
         self.assertTrue(any(lesson.lesson_id == "fcc-primitive-workshops" for lesson in fcc_lessons))
         self.assertEqual(len({lesson.resource_id for lesson in lessons}), len(lessons))
         self.assertEqual(len({(lesson.track_id, lesson.lesson_id) for lesson in lessons}), len(lessons))
-        expected = {"tolkien", "tokenizer", "cpu-first-llm", "onet", "hugging-face", "freecodecamp", "huggingface-full", "freecodecamp-video-catalog", "freecodecamp-specialist-learning-paths", "freecodecamp-metadata-triage", "universal-software-libraries", "workforce-entrepreneurship", "benchmark-guides", "dreamco-division-specialist"}
+        expected = {"tolkien", "tokenizer", "cpu-first-llm", "onet", "hugging-face", "freecodecamp", "google-systems-engineering", "huggingface-full", "freecodecamp-video-catalog", "freecodecamp-specialist-learning-paths", "freecodecamp-metadata-triage", "universal-software-libraries", "workforce-entrepreneurship", "benchmark-guides", "dreamco-division-specialist", "robotics-embodied", "dream-ai-401-distillation", "biomedical-genomics", "autonomous-money"}
         self.assertEqual({lesson.track_id for lesson in lessons}, expected)
+
+
+
+    def test_autonomous_money_course_is_registered_as_shared_owner_review_backlog(self):
+        lessons = [
+            lesson for lesson in load_course_lessons()
+            if lesson.track_id == "autonomous-money"
+        ]
+        self.assertEqual(len(lessons), 24)
+        expected_module_ids = {
+            "mon-101", "mon-201", "mon-301", "mon-401", "mon-501", "mon-601"
+        }
+        module_ids = ["-".join(lesson.lesson_id.split("-")[:2]) for lesson in lessons]
+        self.assertEqual(set(module_ids), expected_module_ids)
+        self.assertEqual({module_id: module_ids.count(module_id) for module_id in expected_module_ids},
+                         {module_id: 4 for module_id in expected_module_ids})
+        self.assertTrue(all(not lesson.learner_visible for lesson in lessons))
+        self.assertTrue(all(lesson.review_status == "review_required" for lesson in lessons))
+        self.assertTrue(all(
+            lesson.training_eligibility == "blocked_pending_rights_and_dataset_approval"
+            for lesson in lessons
+        ))
+        self.assertTrue(all(not lesson.source_url for lesson in lessons))
+        self.assertEqual(
+            {lesson.content_status for lesson in lessons},
+            {"authored_review_required"},
+        )
+
+    def test_dream_ai_401_modules_are_registered_as_owner_review_backlog(self):
+        lessons = [
+            lesson for lesson in load_course_lessons()
+            if lesson.track_id == "dream-ai-401-distillation"
+        ]
+        self.assertEqual(len(lessons), 4)
+        self.assertTrue(all(not lesson.learner_visible for lesson in lessons))
+        self.assertTrue(all(lesson.review_status == "review_required" for lesson in lessons))
+        self.assertTrue(all(
+            lesson.training_eligibility == "blocked_pending_rights_and_dataset_approval"
+            for lesson in lessons
+        ))
 
     def test_external_research_tracks_remain_internal_authoring_only(self):
         external_ids = {
-            "onet", "hugging-face", "freecodecamp", "huggingface-full",
+            "onet", "hugging-face", "freecodecamp", "google-systems-engineering", "huggingface-full",
             "freecodecamp-video-catalog", "freecodecamp-specialist-learning-paths",
             "freecodecamp-metadata-triage",
         }
@@ -93,6 +145,24 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
                 external_titles.add(lesson.title)
         visible_names = {resource.name for resource in resources_for_division("CommandCore")}
         self.assertFalse(external_titles.intersection(visible_names))
+
+    def test_google_systems_engineering_modules_are_registered_as_owner_review_backlog(self):
+        lessons = [
+            lesson for lesson in load_course_lessons()
+            if lesson.track_id == "google-systems-engineering"
+        ]
+        self.assertEqual(len(lessons), 15)
+        self.assertEqual([lesson.lesson_id for lesson in lessons],
+                         [f"GCAP-{index:03d}" for index in range(1, 16)])
+        self.assertTrue(all(lesson.content_status == "authoring_backlog" for lesson in lessons))
+        self.assertTrue(all(lesson.review_status == "review_required" for lesson in lessons))
+        self.assertTrue(all(not lesson.learner_visible for lesson in lessons))
+        self.assertTrue(all(not lesson.source_url for lesson in lessons))
+        self.assertTrue(all(
+            lesson.training_eligibility ==
+            "not_eligible_pending_separate_source_rights_and_training_review"
+            for lesson in lessons
+        ))
 
     def test_every_canonical_division_receives_its_own_internal_curriculum(self):
         from pathlib import Path
@@ -238,6 +308,44 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
         self.assertFalse(any(resource.name == lesson.title
                              for resource in resources_for_division("DreamAIInfra")
                              for lesson in lessons))
+
+    def test_imported_onet_task_index_routes_as_unapproved_authoring_backlog(self):
+        import json
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            index_path = root / "data/onet/onet-task-index.json"
+            index_path.parent.mkdir(parents=True)
+            index_path.write_text(json.dumps({
+                "schema": "dreamco.onet_task_index.v1",
+                "source": {"official_download_url": "https://www.onetcenter.org/database.html"},
+                "inventory": {"complete": True},
+                "tasks": [{
+                    "occupation_code": "15-1252.00",
+                    "occupation_title": "Software Developers",
+                    "task_id": "12345",
+                    "task_statement": "Analyze user needs.",
+                    "onet_release": "31.0",
+                }],
+            }), encoding="utf-8")
+            track = {
+                "parser": "onet",
+                "task_index_path": "data/onet/onet-task-index.json",
+                "source_url": "https://www.onetcenter.org/database.html",
+                "guide": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+                "rights": "official_taxonomy_attribution_and_release_pin",
+            }
+            rows = _rows(track, {"subject_inventory": []}, root)
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["content_status"], "authoring_backlog")
+            self.assertEqual(rows[0]["review_status"], "draft_needs_owner_review")
+            self.assertEqual(
+                rows[0]["training_eligibility"],
+                "not_eligible_pending_separate_training_review",
+            )
+            self.assertIn("Analyze user needs.", rows[0]["title"])
 
     def test_unknown_division_is_rejected(self):
         with self.assertRaises(ValueError):

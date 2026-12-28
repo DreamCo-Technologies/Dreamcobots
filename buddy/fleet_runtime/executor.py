@@ -33,7 +33,7 @@ LEARNING_ROUTE_SCHEMA = {
     "properties": {
         "schema": {"const": "dreamco.buddy_internal_first_learning_route.v1"},
         "query": {"type": "string"},
-        "route": {"enum": ["internal_approved_guide", "internal_bootcamp_lesson", "internal_knowledge_gap"]},
+        "route": {"enum": ["internal_approved_guide", "internal_bootcamp_lesson", "internal_repository_source", "internal_knowledge_gap"]},
         "external_model_routing_performed": {"type": "boolean"},
         "mastery_awarded": {"type": "boolean"},
     },

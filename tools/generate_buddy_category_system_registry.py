@@ -160,7 +160,11 @@ def build(root: Path = ROOT) -> dict:
     return registry
 
 
-def render(payload: dict) -> str:
+def render(payload: dict, *, compact: bool = False) -> str:
+    if compact:
+        return (
+            json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + chr(10)
+        )
     return json.dumps(payload, ensure_ascii=False, indent=2) + chr(10)
 
 
@@ -170,7 +174,7 @@ def main() -> int:
     args = parser.parse_args()
     registry = build()
     registry_text = render(registry)
-    mirror_text = registry_text
+    mirror_text = render(registry, compact=True)
     stale = []
     if not REGISTRY_PATH.exists() or REGISTRY_PATH.read_text(encoding="utf-8") != registry_text:
         stale.append(REGISTRY_PATH.relative_to(ROOT).as_posix())

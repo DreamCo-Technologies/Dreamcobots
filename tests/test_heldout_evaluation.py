@@ -83,8 +83,8 @@ class HeldoutEvaluationTests(unittest.TestCase):
             dataset = root / "dataset.json"
             dataset.write_text(json.dumps({"training_authorized":True,"rights_review_status":"APPROVED"}))
             metrics = root / "metrics.json"
-            metrics.write_text(json.dumps({"parameter_count":45_000_000,"validation_perplexity":4.2,"tokens_per_second":120,"peak_ram_mb":1024,"peak_vram_mb":0}))
-            manifest = validator.build_manifest(checkpoint,evaluation,config,dataset,metrics,45_000_000,"a"*40,"test-key-1")
+            metrics.write_text(json.dumps({"parameter_count":45_038_208,"validation_perplexity":4.2,"tokens_per_second":120,"peak_ram_mb":1024,"peak_vram_mb":0}))
+            manifest = validator.build_manifest(checkpoint,evaluation,config,dataset,metrics,45_038_208,"a"*40,"test-key-1")
             self.assertEqual(manifest["status"],"VERIFIED_CHECKPOINT_EVIDENCE")
             self.assertEqual(manifest["authentication"]["algorithm"],"HMAC-SHA256")
             self.assertEqual(manifest["authentication"]["key_id"],"test-key-1")
@@ -95,23 +95,23 @@ class HeldoutEvaluationTests(unittest.TestCase):
             self.assertFalse(validator.verify_manifest_authentication(manifest,"a"*40,"wrong-key-id"))
             dataset.write_text(json.dumps({"training_authorized":False,"rights_review_status":"PENDING"}))
             with self.assertRaisesRegex(ValueError,"dataset rights"):
-                validator.build_manifest(checkpoint,evaluation,config,dataset,metrics,45_000_000,"a"*40,"test-key-1")
+                validator.build_manifest(checkpoint,evaluation,config,dataset,metrics,45_038_208,"a"*40,"test-key-1")
             dataset.write_text(json.dumps({"training_authorized":True,"rights_review_status":"APPROVED"}))
             public_report = json.loads(evaluation.read_text())
             public_report["split"] = "public_evaluation_smoke"
             evaluation.write_text(json.dumps(public_report))
             with self.assertRaisesRegex(ValueError, "private independent holdout"):
-                validator.build_manifest(checkpoint,evaluation,config,dataset,metrics,45_000_000,"a"*40,"test-key-1")
+                validator.build_manifest(checkpoint,evaluation,config,dataset,metrics,45_038_208,"a"*40,"test-key-1")
             public_report["split"] = "private_independent_holdout"
             public_report["model_version"] = "different-candidate"
             evaluation.write_text(json.dumps(public_report))
             with self.assertRaisesRegex(ValueError, "model version"):
-                validator.build_manifest(checkpoint,evaluation,config,dataset,metrics,45_000_000,"a"*40,"test-key-1")
+                validator.build_manifest(checkpoint,evaluation,config,dataset,metrics,45_038_208,"a"*40,"test-key-1")
             public_report["model_version"] = "dreamcodelab-candidate-001"
             public_report["evaluator"]["sha256"] = "0" * 64
             evaluation.write_text(json.dumps(public_report))
             with self.assertRaisesRegex(ValueError, "evaluator code hash"):
-                validator.build_manifest(checkpoint,evaluation,config,dataset,metrics,45_000_000,"a"*40,"test-key-1")
+                validator.build_manifest(checkpoint,evaluation,config,dataset,metrics,45_038_208,"a"*40,"test-key-1")
 
 
 if __name__ == "__main__":

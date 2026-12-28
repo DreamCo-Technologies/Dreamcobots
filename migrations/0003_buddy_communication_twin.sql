@@ -125,7 +125,7 @@ CREATE INDEX IF NOT EXISTS mobile_bridge_delivery_owner_time_idx
   ON mobile_bridge_delivery_receipts (owner_id, created_at DESC);
 
 -- Add database checks even when the base tables were created earlier by drizzle-kit push.
-DO $
+DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'mobile_bridge_devices_provider_platform_ck') THEN
     ALTER TABLE mobile_bridge_devices ADD CONSTRAINT mobile_bridge_devices_provider_platform_ck
@@ -134,70 +134,7 @@ BEGIN
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'mobile_bridge_devices_secret_reference_ck') THEN
     ALTER TABLE mobile_bridge_devices ADD CONSTRAINT mobile_bridge_devices_secret_reference_ck
-      CHECK (secret_reference ~ '^[A-Z][A-Z0-9_]{2,127}
-ALTER TABLE communication_twin_settings ENABLE ROW LEVEL SECURITY;
-ALTER TABLE communication_twin_settings FORCE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS communication_twin_settings_owner_isolation ON communication_twin_settings;
-CREATE POLICY communication_twin_settings_owner_isolation ON communication_twin_settings
-  USING (owner_id = NULLIF(current_setting('app.owner_id', true), ''))
-  WITH CHECK (owner_id = NULLIF(current_setting('app.owner_id', true), ''));
-
-ALTER TABLE mobile_bridge_devices ENABLE ROW LEVEL SECURITY;
-ALTER TABLE mobile_bridge_devices FORCE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS mobile_bridge_devices_owner_isolation ON mobile_bridge_devices;
-CREATE POLICY mobile_bridge_devices_owner_isolation ON mobile_bridge_devices
-  USING (owner_id = NULLIF(current_setting('app.owner_id', true), ''))
-  WITH CHECK (owner_id = NULLIF(current_setting('app.owner_id', true), ''));
-
-ALTER TABLE mobile_bridge_contact_mappings ENABLE ROW LEVEL SECURITY;
-ALTER TABLE mobile_bridge_contact_mappings FORCE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS mobile_bridge_contact_mappings_owner_isolation ON mobile_bridge_contact_mappings;
-CREATE POLICY mobile_bridge_contact_mappings_owner_isolation ON mobile_bridge_contact_mappings
-  USING (owner_id = NULLIF(current_setting('app.owner_id', true), ''))
-  WITH CHECK (owner_id = NULLIF(current_setting('app.owner_id', true), ''));
-
-ALTER TABLE mobile_bridge_replay_events ENABLE ROW LEVEL SECURITY;
-ALTER TABLE mobile_bridge_replay_events FORCE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS mobile_bridge_replay_events_owner_isolation ON mobile_bridge_replay_events;
-CREATE POLICY mobile_bridge_replay_events_owner_isolation ON mobile_bridge_replay_events
-  USING (owner_id = NULLIF(current_setting('app.owner_id', true), ''))
-  WITH CHECK (owner_id = NULLIF(current_setting('app.owner_id', true), ''));
-
-ALTER TABLE communication_twin_drafts ENABLE ROW LEVEL SECURITY;
-ALTER TABLE communication_twin_drafts FORCE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS communication_twin_drafts_owner_isolation ON communication_twin_drafts;
-CREATE POLICY communication_twin_drafts_owner_isolation ON communication_twin_drafts
-  USING (owner_id = NULLIF(current_setting('app.owner_id', true), ''))
-  WITH CHECK (owner_id = NULLIF(current_setting('app.owner_id', true), ''));
-
-ALTER TABLE communication_twin_audit_events ENABLE ROW LEVEL SECURITY;
-ALTER TABLE communication_twin_audit_events FORCE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS communication_twin_audit_events_owner_isolation ON communication_twin_audit_events;
-CREATE POLICY communication_twin_audit_events_owner_isolation ON communication_twin_audit_events
-  USING (owner_id = NULLIF(current_setting('app.owner_id', true), ''))
-  WITH CHECK (owner_id = NULLIF(current_setting('app.owner_id', true), ''));
-
-ALTER TABLE mobile_bridge_delivery_receipts ENABLE ROW LEVEL SECURITY;
-ALTER TABLE mobile_bridge_delivery_receipts FORCE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS mobile_bridge_delivery_receipts_owner_isolation ON mobile_bridge_delivery_receipts;
-CREATE POLICY mobile_bridge_delivery_receipts_owner_isolation ON mobile_bridge_delivery_receipts
-  USING (owner_id = NULLIF(current_setting('app.owner_id', true), ''))
-  WITH CHECK (owner_id = NULLIF(current_setting('app.owner_id', true), ''));
- 
--- Communication audit history is append-only. Deletion remains available through
--- the explicit owner data-rights workflow; updates are never permitted.
-CREATE OR REPLACE FUNCTION reject_communication_twin_audit_mutation()
-RETURNS TRIGGER AS $$
-BEGIN
-  RAISE EXCEPTION 'communication twin audit history is append-only';
-END;
-$$ LANGUAGE plpgsql;
-
-DROP TRIGGER IF EXISTS communication_twin_audit_append_only ON communication_twin_audit_events;
-CREATE TRIGGER communication_twin_audit_append_only
-  BEFORE UPDATE ON communication_twin_audit_events
-  FOR EACH ROW EXECUTE FUNCTION reject_communication_twin_audit_mutation();
-);
+      CHECK (secret_reference ~ '^[A-Z][A-Z0-9_]{2,127}$');
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'mobile_bridge_devices_allowed_contacts_ck') THEN
     ALTER TABLE mobile_bridge_devices ADD CONSTRAINT mobile_bridge_devices_allowed_contacts_ck
@@ -235,7 +172,7 @@ CREATE TRIGGER communication_twin_audit_append_only
     ALTER TABLE mobile_bridge_delivery_receipts ADD CONSTRAINT mobile_bridge_delivery_status_ck
       CHECK (status IN ('accepted','delivered','failed','unknown'));
   END IF;
-END $;
+END $$;
 
 -- Enforce owner isolation even if a future route forgets an explicit owner filter.
 ALTER TABLE communication_twin_settings ENABLE ROW LEVEL SECURITY;
@@ -286,9 +223,8 @@ DROP POLICY IF EXISTS mobile_bridge_delivery_receipts_owner_isolation ON mobile_
 CREATE POLICY mobile_bridge_delivery_receipts_owner_isolation ON mobile_bridge_delivery_receipts
   USING (owner_id = NULLIF(current_setting('app.owner_id', true), ''))
   WITH CHECK (owner_id = NULLIF(current_setting('app.owner_id', true), ''));
- 
--- Communication audit history is append-only. Deletion remains available through
--- the explicit owner data-rights workflow; updates are never permitted.
+
+-- Communication audit history is append-only; explicit data-rights deletion remains separate.
 CREATE OR REPLACE FUNCTION reject_communication_twin_audit_mutation()
 RETURNS TRIGGER AS $$
 BEGIN

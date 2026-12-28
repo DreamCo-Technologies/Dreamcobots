@@ -69,3 +69,13 @@ test("verification diagnostics reject unsafe expectation IDs", () => {
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("repository inventory audit runs before governed tests can create workspace artifacts", () => {
+  const source = readFileSync(new URL("../tools/run_universal_verification.ts", import.meta.url), "utf8");
+  const audit = source.indexOf('id: "repository-audit"');
+  const governed = source.indexOf('id: "governed-tests"');
+  assert.notEqual(audit, -1);
+  assert.notEqual(governed, -1);
+  assert.ok(audit < governed);
+});
+

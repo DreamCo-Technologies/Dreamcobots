@@ -1,6 +1,6 @@
 # Verified 45M checkpoint and competitor evidence contract
 
-Every canonical MasterBot division uses `checkpoints/buddy-<div_key>-45m/` and must provide three non-empty artifacts:
+Every canonical MasterBot uses `checkpoints/buddy-<div_key>-45m/` and must provide three non-empty artifacts:
 
 - `model.safetensors`: parseable safetensors with complete, non-overlapping tensor byte ranges and exactly 45,038,208 parameters.
 - `tokenizer.json`: parseable tokenizer object with a populated model vocabulary.

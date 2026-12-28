@@ -101,9 +101,15 @@ jobs:
           pr_number="$(gh pr list --head bot/fcc-catalog-delta --state open --json number --jq '.[0].number // empty')"
           body="Automated metadata-only FreeCodeCamp catalog refresh. This PR contains append-only catalog records from the registered official channel. No media or transcripts were downloaded. Item-level rights remain unverified unless independently reviewed; catalog presence does not authorize training or commercial use."
           if [[ -z "$pr_number" ]]; then
-            gh pr create --base "$DEFAULT_BRANCH" --head bot/fcc-catalog-delta --title "chore(catalog): refresh FreeCodeCamp metadata" --body "$body"
+            if ! gh pr create --base "$DEFAULT_BRANCH" --head bot/fcc-catalog-delta --title "chore(catalog): refresh FreeCodeCamp metadata" --body "$body"; then
+              echo "::warning::Catalog branch was pushed, but repository Actions policy blocked PR creation. Review branch: bot/fcc-catalog-delta."
+              echo "PR creation blocked by repository Actions policy. Review branch: bot/fcc-catalog-delta" >> "$GITHUB_STEP_SUMMARY"
+            fi
           else
-            gh pr edit "$pr_number" --title "chore(catalog): refresh FreeCodeCamp metadata" --body "$body"
+            if ! gh pr edit "$pr_number" --title "chore(catalog): refresh FreeCodeCamp metadata" --body "$body"; then
+              echo "::warning::Could not update PR #$pr_number with GITHUB_TOKEN; review branch: bot/fcc-catalog-delta."
+              echo "PR update blocked by repository Actions policy. Review branch: bot/fcc-catalog-delta" >> "$GITHUB_STEP_SUMMARY"
+            fi
           fi
           # GITHUB_TOKEN-created PRs do not trigger pull_request workflows. Dispatch the
           # repository's validation workflows explicitly against the review branch.

@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamco-technologies.github.io/Dreamcobots/schemas/masterbot-package-manifest.schema.json",
+  "title": "DreamCo MasterBot Package Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "masterbot_id",
+    "masterbot_name",
+    "slug",
+    "contract_path",
+    "runtime",
+    "priority",
+    "role_type",
+    "focus_areas",
+    "training_path",
+    "evidence_gates",
+    "execution_policy",
+    "status"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dreamco.masterbot_package_manifest.v1"
+    },
+    "masterbot_id": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65
+    },
+    "masterbot_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "contract_path": {
+      "const": "config/masterbot-65-mission-contracts.json"
+    },
+    "runtime": {
+      "type": "object",
+      "required": [
+        "adapter",
+        "mode",
+        "dispatch_enabled"
+      ],
+      "properties": {
+        "adapter": {
+          "const": "buddy.masterbot_runtime.registry.MasterBotRuntime"
+        },
+        "mode": {
+          "enum": [
+            "plan_only",
+            "integrated"
+          ]
+        },
+        "dispatch_enabled": {
+          "const": false
+        }
+      }
+    },
+    "priority": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 15
+    },
+    "role_type": {
+      "enum": [
+        "domain_specialist",
+        "shared_platform"
+      ]
+    },
+    "focus_areas": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "string"
+      }
+    },
+    "training_path": {
+      "type": "object",
+      "required": [
+        "template",
+        "stages",
+        "execution_status"
+      ],
+      "properties": {
+        "template": {
+          "const": "config/buddy-division-masterbot-learning-paths.json#stage_template"
+        },
+        "stages": {
+          "type": "array",
+          "minItems": 7,
+          "items": {
+            "type": "string"
+          }
+        },
+        "execution_status": {
+          "const": "NOT_STARTED"
+        }
+      }
+    },
+    "evidence_gates": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "string"
+      }
+    },
+    "execution_policy": {
+      "type": "object",
+      "required": [
+        "owner_review_required",
+        "source_rights_required",
+        "human_approval_required",
+        "external_side_effects_allowed"
+      ],
+      "properties": {
+        "owner_review_required": {
+          "type": "boolean"
+        },
+        "source_rights_required": {
+          "const": true
+        },
+        "human_approval_required": {
+          "const": true
+        },
+        "external_side_effects_allowed": {
+          "const": false
+        }
+      }
+    },
+    "status": {
+      "const": "SPEC_ONLY"
+    }
+  }
+}

@@ -11,5 +11,5 @@ test("communication twin persistence schema has owner-scoped tables and cipherte
   assert.match(schema, /draftBodyCiphertext/);
   assert.match(schema, /ownerId: text\("owner_id"\)\.notNull\(\)/);
   assert.match(schema, /mobile_bridge_replay_owner_device_event_uq/);
-  assert.match(schema, /mobile_bridge_draft_owner_draft_uq/);
+  assert.match(schema, /communication_twin_drafts_owner_draft_uq/);
 });

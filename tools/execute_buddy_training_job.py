@@ -33,8 +33,8 @@ def _verify_files(root:Path,files:list[dict[str,Any]],require_nonempty:bool=True
             raise TrainingWorkerError("training artifact hash or size mismatch")
 
 def package_training_evidence(result:dict[str,Any],evidence_root:str|Path)->dict[str,Any]:
-    if result.get("execution_status")!="COMPLETED" or result.get("weights_trained") is not True or result.get("production_promoted") is not False:
-        raise TrainingWorkerError("only a completed, non-promoted training result can be packaged")
+    if result.get("execution_status") not in {"COMPLETED","TRAINED_PENDING_INDEPENDENT_EVALUATION"} or result.get("weights_trained") is not True or result.get("production_promoted") is not False:
+        raise TrainingWorkerError("only a completed training run pending independent evaluation, and not promoted to production, can be packaged")
     if not re.fullmatch(r"[0-9a-f]{40}",str(result.get("tested_commit_sha",""))):
         raise TrainingWorkerError("training result is missing immutable tested commit SHA")
     if not re.fullmatch(r"[0-9a-f]{64}",str(result.get("checkpoint_sha256",""))):

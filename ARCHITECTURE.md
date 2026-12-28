@@ -6,6 +6,8 @@ DreamCo is a governed AI workbench. The repository contains a large bot catalog,
 
 The goal is not to make 1,000 bots independently clever. The goal is to build **shared intelligence once and reuse it everywhere**.
 
+For the exact owner-approved training fleet target (65 independent MasterBot models plus 55 separate domain models), parameter count, identity boundaries, and migration gates, see [Canonical 120-Model Fleet Architecture](docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md). That specification is a target contract, not proof that all 120 models have been trained or released.
+
 ## Canonical layers
 
 ```text

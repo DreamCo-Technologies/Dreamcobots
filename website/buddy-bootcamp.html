@@ -10,7 +10,7 @@
 <script>
 document.querySelectorAll(".actions-review a").forEach((link) => link.addEventListener("click", () => { document.getElementById("security-status").textContent = link.textContent + " selected. Score not measured."; }));
 </script>
-<section class="panel" id="model-foundry"><h2>Custom course → model foundry</h2><p>Move beyond learning paths: export a custom course into a signed-data, rights-checked training package, run Foundry preflight, and—after separate human compute approval—train an actual checkpoint. The same factory supports division-specialist lanes across the canonical 65.</p><p><a href="model-foundry.html">Open interactive Model Foundry</a> · <a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/GPU_TRAINING_FACTORY.md">GPU worker and cost-scheduling guide</a> · <a href="own-bootcamp.html#course-to-model">Build a trainable course</a> · <a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/CUSTOM_COURSE_TO_MODEL.md">Training workflow</a> · <a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/config/buddy-model-ladder-frontier-gap.json">Model ladder and frontier gaps</a></p><p>Current weight-training methods: SFT, LoRA, QLoRA (CUDA worker validation pending), DPO with verified preference pairs, and signed packed-token continued pretraining. Logit/feature distillation and GRPO loss primitives are available; full teacher/student and on-policy rollout training still require an end-to-end runner and independent tests.</p></section>
+<section class="panel" id="model-foundry"><h2>Custom course → model foundry</h2><p>Move beyond learning paths: export a custom course into a signed-data, rights-checked training package, run Foundry preflight, and—after separate human compute approval—train an actual checkpoint. The same factory supports division-specialist lanes across the canonical 65.</p><p><a href="model-foundry.html">Open interactive Model Foundry</a> · <a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/GPU_TRAINING_FACTORY.md">GPU worker and cost-scheduling guide</a> · <a href="own-bootcamp.html#course-to-model">Build a trainable course</a> · <a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/CUSTOM_COURSE_TO_MODEL.md">Training workflow</a> · <a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/config/buddy-model-ladder-frontier-gap.json">Model ladder and frontier gaps</a></p><p>Current Foundry modules include signed ticketed tokenizer/packing/weight workflows; SFT, LoRA, QLoRA, DPO and packed-token pretraining; cost-aware GPU job planning; synthetic-data filtering and mixture construction; KL-logit and feature distillation losses; student on-policy rollout/GRPO step code; and a signed independent benchmark verifier. The GPU scheduler is plan-only (no cloud provisioning), QLoRA/GPU execution requires a configured worker, and on-policy/teacher-student promotion remains blocked until an authorized run, signed attestation, and independent holdout comparison are recorded.</p></section>
 <section class="panel"><h2>Dataset Profile Builder</h2><p>Define a learning goal, source mix, rights review, privacy boundaries, and compute limits. Export a profile without starting training.</p><a href="./dataset-profile-builder.html">Open Dataset Profile Builder</a></section>
 
 <section class="panel" id="bootcamp-resources">
@@ -71,5 +71,28 @@ document.querySelectorAll(".actions-review a").forEach((link) => link.addEventLi
   <a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/BUDDY_RESEARCH_BENCHMARK_TOKEN_INTEGRATION.md">Read BUDDY_RESEARCH_BENCHMARK_TOKEN_INTEGRATION.md</a>
 </section>
 
+
+<section class="panel" id="dreamco-investigation-planner">
+  <h2>Prepare a DreamCo investigation plan in this browser</h2>
+  <p>Use this planner only for targets you own or have written permission to assess. It creates a local plan and does not connect to a target, run tests, execute code, or grant access.</p>
+  <form id="dreamco-investigation-form">
+    <div class="field"><label for="dreamco-target-kind">Target type</label><select id="dreamco-target-kind" required><option value="">Choose an authorized target type</option></select></div>
+    <div class="field"><label for="dreamco-target-reference">Local path or credential-free HTTPS URL</label><input id="dreamco-target-reference" required placeholder="https://github.com/your-authorized/repository"></div>
+    <div class="field"><label for="dreamco-target-revision">Immutable revision or content hash</label><input id="dreamco-target-revision" placeholder="Full commit SHA or content hash"></div>
+    <div class="field"><label for="dreamco-target-scope">Specific written permission and scope (at least 20 characters)</label><textarea id="dreamco-target-scope" minlength="20" required></textarea></div>
+    <label><input id="dreamco-target-authorized" type="checkbox" required> I have written permission or own this target and am authorized to assess it.</label>
+    <p>Choose at least two original customizations.</p>
+    <label><input type="checkbox" name="dreamco-customization" value="different_user_experience"> Different user experience</label>
+    <label><input type="checkbox" name="dreamco-customization" value="different_workflow"> Different workflow</label>
+    <label><input type="checkbox" name="dreamco-customization" value="different_data_model"> Different data model</label>
+    <label><input type="checkbox" name="dreamco-customization" value="different_integrations"> Different integrations</label>
+    <div class="field"><label for="dreamco-target-differentiator">Original differentiator (at least 30 characters)</label><textarea id="dreamco-target-differentiator" minlength="30" maxlength="1000" required></textarea></div>
+    <label><input id="dreamco-plan-run-intent" type="checkbox"> Request a future isolated test plan (does not execute it)</label>
+    <button class="btn btn-primary" type="submit">Prepare investigation plan</button>
+  </form>
+  <p id="dreamco-investigation-status" aria-live="polite">No target was connected and no test ran.</p>
+</section>
+
 </main><script src="buddy-bootcamp-resource-picker.js" defer></script>
+<script src="dreamco-investigation-planner.js" defer></script>
 </body></html>

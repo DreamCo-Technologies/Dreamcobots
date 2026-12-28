@@ -59,6 +59,9 @@ const TEXT_EXTENSIONS = new Set([".css", ".html", ".js", ".json", ".md", ".py", 
 const SKIP_DIRS = new Set([
   ".git",
   ".cache",
+  ".next",
+  "build",
+  "coverage",
   ".venv",
   "attached_assets",
   "dist",
@@ -66,10 +69,16 @@ const SKIP_DIRS = new Set([
   "node_modules",
   "playwright-report",
   "reports",
+  "target",
   "test-results",
   "tmp",
+  "out",
 ]);
-const SKIP_FILES = new Set(["package-lock.json", "build_all_65_courses.py", "test_build_all_65_courses.py", "PROPOSED_65_LANE_CURRICULUM_GENERATOR.md", "proposed-65-lane-curriculum.json", "generate_buddy_success_program.test.ts"]);
+const SKIP_FILES = new Set(["package-lock.json", "build_all_65_courses.py", "test_build_all_65_courses.py", "build_ai_college_task_routing.py", "test_build_ai_college_task_routing.py", "AI_COLLEGE_FOUR_TIER_EXECUTION.md", "ai-college-course-manifest.schema.json", "ai-college-task-routing-policy.json", "proposed-65-lane-curriculum.json", "PROPOSED_65_LANE_CURRICULUM_GENERATOR.md", "BIOMED_45M_DIVISION_ID_MIGRATION.md", "generate_buddy_success_program.test.ts"]);
+
+export function isResourceInventoryDirectory(entry: string) {
+  return !SKIP_DIRS.has(entry) && !entry.startsWith(".");
+}
 
 export function isResourceInventorySource(entry: string) {
   return !SKIP_FILES.has(entry) && TEXT_EXTENSIONS.has(extname(entry).toLowerCase());
@@ -88,7 +97,7 @@ function digest(value: string) {
 
 function walk(path: string, files: string[] = []) {
   for (const entry of readdirSync(path)) {
-    if (SKIP_DIRS.has(entry) || SKIP_FILES.has(entry) || entry.startsWith(".")) continue;
+    if (!isResourceInventoryDirectory(entry) || SKIP_FILES.has(entry)) continue;
     const full = resolve(path, entry);
     const stat = statSync(full);
     if (stat.isDirectory()) {
@@ -420,7 +429,7 @@ function report(program: ReturnType<typeof buildBuddySuccessProgram>) {
     "",
     `- Questionnaire questions: ${program.summary.questionnaire_questions}`,
     `- Routed bot profiles: ${program.summary.profiles_routed}`,
-    `- Divisions tested: ${program.summary.divisions}`,
+    `- Divisions represented: ${program.summary.divisions}`,
     `- Must-have division records: ${program.summary.division_must_have_updates}`,
     `- Division upgrade records: ${program.summary.division_upgrades}`,
     `- Division capability records: ${program.summary.division_capabilities}`,
@@ -445,14 +454,8 @@ export function writeBuddySuccessProgram({ check = false } = {}) {
   ] as const;
   if (check) {
     for (const [path, expected] of outputs) {
-      const actual = existsSync(path) ? readFileSync(path, "utf8") : "";
-      if (actual !== expected) {
-        let offset = 0;
-        while (offset < expected.length && offset < actual.length && expected[offset] === actual[offset]) offset += 1;
-        const start = Math.max(0, offset - 120);
-        const expectedExcerpt = expected.slice(start, offset + 240);
-        const actualExcerpt = actual.slice(start, offset + 240);
-        throw new Error(`${relative(ROOT, path)} is stale; first difference at byte ${offset}; expected=${JSON.stringify(expectedExcerpt)}; actual=${JSON.stringify(actualExcerpt)}`);
+      if (!existsSync(path) || readFileSync(path, "utf8") !== expected) {
+        throw new Error(`${relative(ROOT, path)} is stale; regenerate the Buddy success program`);
       }
     }
   } else {
