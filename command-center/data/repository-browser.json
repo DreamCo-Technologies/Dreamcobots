@@ -20265,6 +20265,12 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/runtime-probe-trusted-signers.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/sandbox-runtime-evidence.json",
       "protected": false
     },
@@ -23956,6 +23962,12 @@
       "area": "docs",
       "kind": "documentation",
       "path": "docs/REVERSE_ENGINEERING_CLEAN_ROOM.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
+      "path": "docs/RUNTIME_CONNECTION_PROBE_SETUP.md",
       "protected": false
     },
     {
@@ -40353,6 +40365,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_write_runtime_connection_probe.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_youtube_legal_gate.py",
       "protected": false
     },
@@ -42549,6 +42567,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/offline_component_lab.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/organize_buddy_learning_assets.py",
       "protected": false
     },
@@ -42934,6 +42958,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/run_weight_balancer.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/runtime_device_probe_server.py",
       "protected": false
     },
     {
@@ -43390,6 +43420,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/workflow_inventory.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/write_runtime_connection_probe.py",
       "protected": false
     },
     {
@@ -47964,7 +48000,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 7903,
+    "files": 7909,
     "pages": 246,
     "protected_paths": 4
   }

@@ -20,17 +20,17 @@
     ".html": 306,
     ".ini": 1,
     ".js": 179,
-    ".json": 1886,
+    ".json": 1887,
     ".jsonc": 1,
     ".jsonl": 15,
     ".log": 11,
-    ".md": 2085,
+    ".md": 2086,
     ".mjs": 86,
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
     ".ps1": 1,
-    ".py": 2153,
+    ".py": 2157,
     ".selfplay": 1,
     ".sh": 10,
     ".sql": 17,
@@ -115,7 +115,7 @@
     "command-center": 3,
     "command-center.html": 1,
     "components.json": 1,
-    "config": 764,
+    "config": 765,
     "connections.html": 1,
     "contracts": 12,
     "core": 4,
@@ -130,7 +130,7 @@
     "divisions": 1,
     "divisions.html": 1,
     "docker": 1,
-    "docs": 614,
+    "docs": 615,
     "dreamco.workspace.toml": 1,
     "dreamco_platform": 32,
     "drizzle.config.ts": 1,
@@ -226,8 +226,8 @@
     "teach-plans.html": 1,
     "team": 1,
     "techniques.html": 1,
-    "tests": 979,
-    "tools": 492,
+    "tests": 980,
+    "tools": 495,
     "train.html": 1,
     "training_college": 10,
     "tsconfig.json": 1,
@@ -840,7 +840,7 @@
       {
         "canonical_owner": "registry and policy maintainers",
         "change_rule": "preserve paths and consumers; change the canonical source and regenerate derived artifacts",
-        "file_count": 764,
+        "file_count": 765,
         "kind": "configuration",
         "path": "config",
         "preservation": "preserve_in_place",
@@ -975,7 +975,7 @@
       {
         "canonical_owner": "documentation maintainers",
         "change_rule": "preserve paths and consumers; change the canonical source and regenerate derived artifacts",
-        "file_count": 614,
+        "file_count": 615,
         "kind": "documentation",
         "path": "docs",
         "preservation": "preserve_in_place",
@@ -1839,7 +1839,7 @@
       {
         "canonical_owner": "quality maintainers",
         "change_rule": "preserve paths and consumers; change the canonical source and regenerate derived artifacts",
-        "file_count": 979,
+        "file_count": 980,
         "kind": "verification",
         "path": "tests",
         "preservation": "preserve_in_place",
@@ -1848,7 +1848,7 @@
       {
         "canonical_owner": "developer tooling maintainers",
         "change_rule": "preserve paths and consumers; change the canonical source and regenerate derived artifacts",
-        "file_count": 492,
+        "file_count": 495,
         "kind": "tooling",
         "path": "tools",
         "preservation": "preserve_in_place",
@@ -1963,7 +1963,7 @@
         "responsibility": "supporting repository area; inspect local documentation and consumers before changing"
       }
     ],
-    "classified_file_count": 7875,
+    "classified_file_count": 7881,
     "coverage": "all_scanned_files",
     "destructive_reorganization_allowed": false
   },
@@ -1978,6 +1978,6 @@
   "summary": {
     "secret_named_files": 1,
     "top_level_areas": 191,
-    "tracked_and_untracked_files_scanned": 7875
+    "tracked_and_untracked_files_scanned": 7881
   }
 }

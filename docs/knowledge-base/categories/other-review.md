@@ -2,7 +2,7 @@
 
 Documents whose path and title do not provide enough signal for a confident primary-domain assignment.
 
-**Documents:** 39
+**Documents:** 40
 
 **Classification:** deterministic path/title heuristic; review the catalog before treating this assignment as authoritative.
 
@@ -40,6 +40,7 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/BUDDY_PRODUCTION_MODEL_ROUTING.md`](../../BUDDY_PRODUCTION_MODEL_ROUTING.md) — `reference-document`; lifecycle intent: `reference`; 6880 bytes
 - [`docs/BUDDY_USER_CONTROLLED_MODEL_ROUTING.md`](../../BUDDY_USER_CONTROLLED_MODEL_ROUTING.md) — `reference-document`; lifecycle intent: `reference`; 2852 bytes
 - [`docs/DREAMCO-RSN-201.md`](../../DREAMCO-RSN-201.md) — `reference-document`; lifecycle intent: `reference`; 11815 bytes
+- [`docs/RUNTIME_CONNECTION_PROBE_SETUP.md`](../../RUNTIME_CONNECTION_PROBE_SETUP.md) — `reference-document`; lifecycle intent: `reference`; 6791 bytes
 - [`docs/architecture/BUDDY_INTERFACE_ECOSYSTEM.md`](../../architecture/BUDDY_INTERFACE_ECOSYSTEM.md) — `reference-document`; lifecycle intent: `reference`; 9040 bytes
 - [`docs/architecture/BUDDY_INTERFACE_ECOSYSTEM_INTEGRATION_AUDIT.md`](../../architecture/BUDDY_INTERFACE_ECOSYSTEM_INTEGRATION_AUDIT.md) — `reference-document`; lifecycle intent: `reference`; 10162 bytes
 - [`docs/architecture/BUDDY_UNIFIED_AUTONOMY_RUNTIME.md`](../../architecture/BUDDY_UNIFIED_AUTONOMY_RUNTIME.md) — `reference-document`; lifecycle intent: `reference`; 7721 bytes

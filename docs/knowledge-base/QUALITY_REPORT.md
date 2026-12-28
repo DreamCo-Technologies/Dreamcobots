@@ -4,12 +4,12 @@
 
 | Measure | Result |
 |---|---:|
-| Tracked source Markdown documents | 2,064 |
+| Tracked source Markdown documents | 2,065 |
 | Primary categories | 18 |
 | Exact duplicate-content groups | 2 |
-| Documents in classification review | 39 (1.9%) |
-| Documents with evidence status `not_assessed` | 2,064 (100%) |
-| Source snapshot | `70dfa3452c49ecce635c63d2556a410553945e31` |
+| Documents in classification review | 40 (1.9%) |
+| Documents with evidence status `not_assessed` | 2,065 (100%) |
+| Source snapshot | `400e6c745b96d69e84f330ac6518315fe48d27c5` |
 
 ## Category distribution
 
@@ -23,7 +23,7 @@
 | Benchmarks & Evaluation | 52 | 2.5% |
 | AI Models & Research | 51 | 2.5% |
 | Product, UX & Web Experience | 43 | 2.1% |
-| Needs Classification Review | 39 | 1.9% |
+| Needs Classification Review | 40 | 1.9% |
 | Data Engineering & Analytics | 37 | 1.8% |
 | Infrastructure & DevOps | 33 | 1.6% |
 | Strategy, Roadmaps & Delivery | 24 | 1.2% |
@@ -38,7 +38,7 @@ Percentages are rounded to one decimal place and may not sum to exactly 100%.
 
 ## Data-quality interpretation
 
-1. **High class imbalance:** the largest category contains 1,174 of 2,064 documents (56.9%). This is a review signal, not proof that the distribution is wrong.
+1. **High class imbalance:** the largest category contains 1,174 of 2,065 documents (56.9%). This is a review signal, not proof that the distribution is wrong.
 2. **Artifact type is separate from subject domain:** a bot profile or agent instruction describes document form/ownership, not necessarily subject matter. Data science, analytics, model evaluation, trading, or education content should remain discoverable by subject-domain tags even when its artifact type is a profile.
 3. **Data-science coverage requires content review:** the Data Engineering & Analytics category currently contains 37 documents (1.8%). This is a path/title-derived first pass; dataset cards, feature engineering, metrics, experiment design, statistical methods, telemetry, and analytics material may be classified elsewhere.
 4. **Evidence is intentionally unassessed:** 100% of records remain `not_assessed`. A document's presence, title, or profile text does not prove that a capability, dataset, model, test, or deployment exists.
