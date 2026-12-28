@@ -148,3 +148,38 @@ Buddy is considered organized and capability-complete only when:
 5. Tests cover the complete workflow and pass against the exact PR head and current base.
 6. Desktop/mobile usability, accessibility, empty/error/offline states and navigation are verified.
 7. No unresolved required capability is silently represented as complete.
+
+## Documentary competitor evidence and Markdown queue
+
+Use the canonical independent 65 MasterBot and 55 domain identities. Reuse
+research by an exact matching division name, but never reuse a measured win
+or mastery result across identities. Each identity has ten independently
+tracked documentary reference slots; a missing reference stays unknown.
+Military research is restricted to administrative and logistics scope and
+requires separate review. The seed records official documentary observations
+and original proposed tests, not market rankings, benchmark permission,
+training data, proof of competitor execution, or verified Buddy parity.
+`baselines/competitor_registry.json` remains the separately reviewed
+execution allowlist; public documentation never grants model access.
+
+The queue uses immutable Git objects and existing Markdown audit and gap
+inventories, marks missing/stale records, and assigns only explicit names as
+candidate owners. Heuristic requirement-line candidates are not exhaustive
+semantic understanding: each source document still requires review, and
+unclassified nonblank lines, withheld/generated files, unsupported blobs,
+and bounded limits remain visible in the summary. No private Markdown
+excerpts enter the queue. Use the private queue locally; never publish its
+paths, hashes, or IDs. Public-safe result contains aggregate counts only.
+
+```sh
+REV="$(git rev-parse HEAD)"
+python tools/build_division_competitor_evidence_queue.py --revision "$REV" --public-summary
+python tools/build_division_competitor_evidence_queue.py --revision "$REV" --limit 100
+# Repeat with --cursor <next_cursor> against the same exact revision.
+python -m unittest tests.test_build_division_competitor_evidence_queue -v
+```
+
+An original test must be run with the correct division owner and exact
+revision. Documentary coverage is not production readiness, and no code,
+data, model weights or functionality are copied from a competitor by this
+offline tool.
