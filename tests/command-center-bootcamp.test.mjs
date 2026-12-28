@@ -48,3 +48,14 @@ test("missing or invalid snapshot shows unavailable rather than readiness", asyn
   await vm.runInContext('current = "Bootcamp"; render()', context);
   assert.match(app.innerHTML, /No current readiness evidence snapshot available/);
 });
+
+test("web modules display targets only and no training claim", async () => {
+  const {context, app} = contextFor(async () => ({ok:true,json:async()=>snapshot}));
+  await vm.runInContext('current = "Bootcamp"; render()', context);
+  assert.match(app.innerHTML, /WEB-101/);
+  assert.match(app.innerHTML, /Target: 92% entity_triple_precision/);
+  assert.match(app.innerHTML, /Target: 88% solution_accuracy/);
+  assert.match(app.innerHTML, /Target: 90% pairwise_order_accuracy/);
+  assert.match(app.innerHTML, /Verified mastery: Unavailable/);
+  assert.doesNotMatch(app.innerHTML, /fictional reviewed/);
+});

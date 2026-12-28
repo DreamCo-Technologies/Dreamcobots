@@ -19,6 +19,7 @@
     "buddy/models/division_release_gate.py": true,
     "buddy/training/training_gate.py": true,
     "buddy/training/vision_training.py": true,
+    "buddy/training/web_candidate_intake.py": true,
     "stages/05_model_foundry/train_weights.py": true
   },
   "schema": "dreamco.command_center.bootcamp_readiness.v1",
@@ -32,6 +33,14 @@
       "sha256": "a649d666694e9c6df36683e762f1689008b47403b6bdfd16a9401fbc4efaa5be"
     },
     {
+      "path": "buddy/knowledge/authorized_web_ingestion.py",
+      "sha256": "896249f8d42e8c7b43dacc84cd8e7df6d5aad367bef2a52142974fc3b6d11ca9"
+    },
+    {
+      "path": "buddy/learning/web_learning_curriculum.py",
+      "sha256": "ea35d401476a0708063f971d8e3dc3a93e917459062ff83a2a35c0287cea7ff6"
+    },
+    {
       "path": "buddy/models/division_release_gate.py",
       "sha256": "120402d2f3bc5d4bc954472983316aa9193d4bedfec05ea2a9eadc78cb5b6ada"
     },
@@ -42,6 +51,14 @@
     {
       "path": "buddy/training/vision_training.py",
       "sha256": "85b4b7d0db5a05b0fe76799337aeaeb9d114cbb2abb3dadb1b8dec8756cc688b"
+    },
+    {
+      "path": "buddy/training/web_candidate_intake.py",
+      "sha256": "8d2776f35330cfbcc031711e4a27549758aec9b12177ff53cf7ca2f6be2a2d7f"
+    },
+    {
+      "path": "config/buddy-web-learning-curriculum.json",
+      "sha256": "e816fd77057bd9d1df20931ea2d5255fd755e8a8b6dbecea21b7e8a2cdc9ccae"
     },
     {
       "path": "config/dreamco-proprietary-education-curriculum.json",
@@ -89,10 +106,10 @@
     },
     {
       "path": "tools/generate_command_center_data.py",
-      "sha256": "e2533d951e199a65fa898e6f42cb33830edd610e7c1e5d21cf494e5f1a8611d8"
+      "sha256": "94e960b84b732aceea1b5a278b5ba8c895e6034f7412bcc0a84032c1ff720266"
     }
   ],
-  "source_sha256": "544350f899c2d337a97e094b951d691e593e9df35b6ff92c93703ce720e4dbcd",
+  "source_sha256": "3a6645e0ab3679ed4aaf4ce321ada03e91ebe48d2ac576889d61eee8170bf5d5",
   "status": "catalogued",
   "summary": {
     "candidate_ownership_assets": 196,
@@ -132,5 +149,40 @@
     "rights_approved_assets": null,
     "trained_full_weight_models": null,
     "vision_model_training": null
-  }
+  },
+  "web_learning_modules": [
+    {
+      "authorized_external_rows": null,
+      "id": "WEB-101",
+      "metric": "entity_triple_precision",
+      "module_sha256": "7fdb5b19422c95e0d0dd776084fe64d0940ffda9e05b8e626ec4ffced16bca03",
+      "practice_examples": 2,
+      "threshold_percent": 92,
+      "title": "Source-grounded facts and entity triples",
+      "training_started": false,
+      "verified_mastery": null
+    },
+    {
+      "authorized_external_rows": null,
+      "id": "WEB-102",
+      "metric": "solution_accuracy",
+      "module_sha256": "0d5fd40490600c9e122f9f6c41350ac019745397b60a0f61a19a4f949e3833e0",
+      "practice_examples": 2,
+      "threshold_percent": 88,
+      "title": "Troubleshooting and verified solutions",
+      "training_started": false,
+      "verified_mastery": null
+    },
+    {
+      "authorized_external_rows": null,
+      "id": "WEB-103",
+      "metric": "pairwise_order_accuracy",
+      "module_sha256": "d774b7b69516b6e933eade71600e5e517e24b858d4866601cd7c813342f03fc4",
+      "practice_examples": 2,
+      "threshold_percent": 90,
+      "title": "Procedural comprehension and ordering",
+      "training_started": false,
+      "verified_mastery": null
+    }
+  ]
 }

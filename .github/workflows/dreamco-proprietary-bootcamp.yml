@@ -6,6 +6,17 @@ on:
       - "config/dreamco-proprietary-education-curriculum.json"
       - "config/generated/canonical-120-division-catalog.json"
       - "scripts/build_dreamco_curriculum.py"
+      - "buddy/learning/web_learning_curriculum.py"
+      - "config/buddy-web-learning-curriculum.json"
+      - "config/buddy-course-track-registry.json"
+      - "tests/test_web_learning_curriculum.py"
+      - "buddy/knowledge/authorized_web_ingestion.py"
+      - "tests/test_authorized_web_ingestion.py"
+      - "buddy/training/web_candidate_intake.py"
+      - "tests/test_web_candidate_intake.py"
+      - "website/web-intake-summary.js"
+      - "website/buddy-learning-lab.html"
+      - "tests/web-intake-summary-page.test.mjs"
       - "scripts/generate_original_*.py"
       - "scripts/validate_curriculum_completeness.py"
       - "scripts/validate_original_content.py"
@@ -77,9 +88,10 @@ jobs:
           python3 scripts/generate_original_assessments.py
           python3 scripts/generate_original_projects.py
           python3 scripts/build_bootcamp_learning_maps.py
+          python3 -m buddy.learning.web_learning_curriculum > data/dreamco_training/bootcamp/generated/web-learning-modules.jsonl
       - name: Run Bootcamp and documentation contract tests
         run: |
-          python3 -m unittest tests.test_proprietary_bootcamp tests.test_bootcamp_release_contract tests.test_cleanroom_ownership_pipeline tests.test_documentation_catalog tests.test_vision_training tests.test_command_center_data
+          python3 -m unittest tests.test_proprietary_bootcamp tests.test_bootcamp_release_contract tests.test_cleanroom_ownership_pipeline tests.test_documentation_catalog tests.test_vision_training tests.test_command_center_data tests.test_web_learning_curriculum tests.test_authorized_web_ingestion tests.test_web_candidate_intake
       - name: Generate repository-wide Command Center snapshots
         run: |
           python3 tools/generate_command_center_data.py
@@ -97,7 +109,7 @@ jobs:
       - name: Validate browser JavaScript syntax
         run: |
           node --check website/command-center/app.js
-          node --test tests/command-center-bootcamp.test.mjs
+          node --test tests/command-center-bootcamp.test.mjs tests/web-intake-summary-page.test.mjs tests/buddy-learning-lab-page.test.mjs
       - name: Upload reviewable generated curriculum and catalog
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

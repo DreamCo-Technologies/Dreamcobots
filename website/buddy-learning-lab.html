@@ -19,6 +19,12 @@
       <p>Buddy may propose a new adapter or checkpoint, but it cannot call that change learned—or release it—until repeat runs improve a separate hidden holdout without unacceptable capability or safety regression.</p>
       <div class="metrics"><div><strong id="method-count">0</strong><span>research-backed techniques</span></div><div><strong id="failure-count">0</strong><span>failure controls</span></div><div><strong id="cycle-count">0</strong><span>required lifecycle gates</span></div></div>
     </header>
+    <section class="card">
+      <h2>Local WEB intake summary</h2>
+      <p>Choose the aggregate JSON exported by Buddy's local WEB candidate intake (<code>--public-summary</code>). This view does not upload, persist, fetch sources, verify signatures, or start training. The local summary is an unverified display claim, not a model qualification.</p>
+      <label>Local aggregate JSON <input type="file" id="web-intake-summary-file" accept="application/json,.json"></label>
+      <p id="web-intake-summary-status" class="muted" aria-live="polite">No local summary selected.</p>
+    </section>
     <section>
       <h2>Living learning-strategy catalog</h2>
       <p class="muted">Catalogued means Buddy knows how to compare the idea. It does not mean a training adapter or trained checkpoint exists.</p>
@@ -78,5 +84,6 @@
   <script src="data/buddy-open-model-coding-lab.js"></script>
   <script src="data/buddy-learning-strategies.js"></script>
   <script src="buddy-learning-lab.js"></script>
+  <script src="web-intake-summary.js"></script>
 </body>
 </html>

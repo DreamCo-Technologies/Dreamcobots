@@ -1,0 +1,138 @@
+{
+  "schema": "dreamco.web_learning_curriculum.v1",
+  "modules": [
+    {
+      "id": "WEB-101",
+      "title": "Source-grounded facts and entity triples",
+      "objective": "Extract explicit subject, relation and object facts; distinguish assertions from speculation and cite the pinned source revision.",
+      "practice": "Use the fictional public practice note. Extract every asserted relation; reject uncertain or inferred facts. Record provenance and uncertainty.",
+      "assessment": "At least 92% precision and full reference coverage on a separately reviewed, independent fact set.",
+      "metric": "entity_triple_precision",
+      "threshold_percent": 92,
+      "provider": "wikipedia",
+      "examples": [
+        {
+          "id": "facts-practice",
+          "prompt": "Fictional lab note: Nacre Lab operates Vault-A. Vault-A stores Sample-L. The lab might acquire Vault-B next year; that is not confirmed.",
+          "expected": [
+            [
+              "Nacre Lab",
+              "operates",
+              "Vault-A"
+            ],
+            [
+              "Vault-A",
+              "stores",
+              "Sample-L"
+            ]
+          ]
+        },
+        {
+          "id": "facts-transfer-example",
+          "prompt": "Fictional archive note: Cedar Archive owns Cabinet-Q. Cabinet-Q contains Map-R. Cabinet-Q is in Room-J. A transfer to Room-K is only proposed.",
+          "expected": [
+            [
+              "Cedar Archive",
+              "owns",
+              "Cabinet-Q"
+            ],
+            [
+              "Cabinet-Q",
+              "contains",
+              "Map-R"
+            ],
+            [
+              "Cabinet-Q",
+              "is in",
+              "Room-J"
+            ]
+          ]
+        }
+      ],
+      "content_status": "authored_review_required",
+      "learner_visible": false,
+      "review_status": "review_required",
+      "training_eligibility": "blocked_pending_rights_and_dataset_approval",
+      "rights_mode": "original_synthetic_candidate_no_external_training_rights",
+      "source_url": "",
+      "rubric": "At least 92% precision and full reference coverage on a separately reviewed, independent fact set.",
+      "benchmark": "entity_triple_precision"
+    },
+    {
+      "id": "WEB-102",
+      "title": "Troubleshooting and verified solutions",
+      "objective": "Separate symptoms, reproducible causes, unsafe guesses and tested solutions; validate one change at a time.",
+      "practice": "Diagnose fictional software cases using observed tests and choose the verified solution ID. Explain briefly why competing fixes fail.",
+      "assessment": "At least 88% correct solutions on independent reproducible problems.",
+      "metric": "solution_accuracy",
+      "threshold_percent": 88,
+      "provider": "reddit",
+      "examples": [
+        {
+          "id": "debug-practice",
+          "prompt": "Case 1: a parser fails only on empty input; guard_empty fixes the fixture, rename_file does not. Case 2: incorrect units are isolated by round-trip tests; normalize_units fixes the test, restart does not. Give the two verified solution IDs in case order.",
+          "expected": [
+            "guard_empty",
+            "normalize_units"
+          ]
+        },
+        {
+          "id": "debug-transfer-example",
+          "prompt": "Case 1: a duplicate-key check catches malformed rows; reject_duplicate passes the negative test. Case 2: the stale-cache test passes after revision_key, but not after retry. Give verified solution IDs in order.",
+          "expected": [
+            "reject_duplicate",
+            "revision_key"
+          ]
+        }
+      ],
+      "content_status": "authored_review_required",
+      "learner_visible": false,
+      "review_status": "review_required",
+      "training_eligibility": "blocked_pending_rights_and_dataset_approval",
+      "rights_mode": "original_synthetic_candidate_no_external_training_rights",
+      "source_url": "",
+      "rubric": "At least 88% correct solutions on independent reproducible problems.",
+      "benchmark": "solution_accuracy"
+    },
+    {
+      "id": "WEB-103",
+      "title": "Procedural comprehension and ordering",
+      "objective": "Identify prerequisites, dependency sequence and observable verification from an authorized procedural source.",
+      "practice": "Order synthetic steps by dependency; do not invent omitted actions or treat viewing a tutorial as performed work.",
+      "assessment": "At least 90% pairwise ordering accuracy with every required step present on an independently reviewed procedure.",
+      "metric": "pairwise_order_accuracy",
+      "threshold_percent": 90,
+      "provider": "youtube",
+      "examples": [
+        {
+          "id": "procedure-practice",
+          "prompt": "A fictional local notebook procedure requires: verify_report after build_report, build_report after validate_input, validate_input after select_fixture. Return all step IDs in order.",
+          "expected": [
+            "select_fixture",
+            "validate_input",
+            "build_report",
+            "verify_report"
+          ]
+        },
+        {
+          "id": "procedure-transfer-example",
+          "prompt": "A synthetic unit-test lab requires inspect_result after run_test, run_test after prepare_fixture, prepare_fixture after define_contract. Return all steps in order.",
+          "expected": [
+            "define_contract",
+            "prepare_fixture",
+            "run_test",
+            "inspect_result"
+          ]
+        }
+      ],
+      "content_status": "authored_review_required",
+      "learner_visible": false,
+      "review_status": "review_required",
+      "training_eligibility": "blocked_pending_rights_and_dataset_approval",
+      "rights_mode": "original_synthetic_candidate_no_external_training_rights",
+      "source_url": "",
+      "rubric": "At least 90% pairwise ordering accuracy with every required step present on an independently reviewed procedure.",
+      "benchmark": "pairwise_order_accuracy"
+    }
+  ]
+}
