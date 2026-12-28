@@ -131,6 +131,9 @@ test('manual approval filter and search operate on observed runs only', async ()
   assert.match(texts(mount), /OnlyApproval/);
   assert.doesNotMatch(texts(mount), /OnlyFail/);
   const search = all(mount).find(item => item.tagName === 'input');
+  const searchLabel = all(mount).find(item => item.tagName === 'label' && item.children.includes(search));
+  assert.equal(searchLabel.textContent, 'Search workflow, run, job or root cause');
+  assert.equal(search.attrs['aria-label'], searchLabel.textContent);
   search.value = 'unmatched';
   search.handlers.input();
   assert.match(texts(mount), /No matching observed runs/);

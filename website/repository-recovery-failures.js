@@ -74,9 +74,10 @@
     ...Object.entries(labels).filter(([key]) => key !== "passed").map(([key, label]) => option(key, label)));
   const search = document.createElement("input");
   search.type = "search";
-  search.placeholder = "Search workflow, run, job or root cause";
-  search.setAttribute("aria-label", search.placeholder);
-  filters.append(repoFilter, stateFilter, search);
+  const searchLabel = text("label", "Search workflow, run, job or root cause");
+  search.setAttribute("aria-label", searchLabel.textContent);
+  searchLabel.append(search);
+  filters.append(repoFilter, stateFilter, searchLabel);
   const rows = document.createElement("div");
   rows.className = "workflow-list";
   const pagination = document.createElement("p");
