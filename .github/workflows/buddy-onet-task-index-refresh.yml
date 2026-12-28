@@ -68,6 +68,8 @@ jobs:
           print(data["truth_boundary"])
           PY
       - name: Propose refreshed task index
+        id: create_pr
+        continue-on-error: true
         uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -89,3 +91,15 @@ jobs:
             - Every task still requires original instruction, practice, task-specific AI/human suitability review, benchmark and unseen assessment.
             - No model-weight training, paid compute or autonomous professional action is started.
             - If the release or row count differs from the reviewed reference, the index remains review-required rather than claiming completeness.
+      - name: Report manual review when automated PR creation is blocked
+        if: steps.create_pr.outcome == 'failure'
+        run: |
+          {
+            echo "## O*NET task-index refresh needs manual PR creation"
+            echo ""
+            echo "The official source download, task-index build, validation, and completeness summary completed before the PR creation action failed."
+            echo "Inspect this run's logs. The repository's current Actions token policy has rejected PR creation by GITHUB_TOKEN."
+            echo "An owner must enable the repository setting that allows GitHub Actions to create pull requests, or configure an approved dedicated automation token."
+            echo "No model-weight training, paid compute, or autonomous professional action was started."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::warning::O*NET task index was generated but the proposal PR could not be created automatically; manual review is required."

@@ -1,11 +1,11 @@
 {
   "schema": "dreamco.multi_repository_language_engineering_plan.v1",
-  "status": "proposed_repository_topology_existing_repositories_verified_new_repositories_not_yet_created",
-  "principle": "Each repository owns one deployable product or cohesive engineering domain, not one repository per syntax or tiny language. Related languages can coexist when they share a runtime, hardware target or release lifecycle.",
+  "status": "catalogued_ownership_candidates_not_verified_dispatch_targets",
+  "principle": "Each repository owns one deployable product or cohesive engineering domain, not one repository per syntax or tiny language. Related languages can coexist when they share a runtime, hardware target or release lifecycle. Current specialist registry is authoritative for existence, eligible capabilities and promotion; this plan does not grant dispatch or certify parity.",
   "canonical_or_existing_repositories": [
     {
       "repository": "DreamCo-Technologies/Dreamcobots",
-      "status": "existing_verified",
+      "status": "historical_catalog_reference_requires_current_verification",
       "role": "Canonical Buddy orchestrator, Bootcamp, division routing, curriculum manifests, language selector, repository registry, policy and certification gates.",
       "primary_languages": [
         "Python",
@@ -27,7 +27,7 @@
     },
     {
       "repository": "DreamCo-Technologies/Ai-bots",
-      "status": "existing_verified",
+      "status": "historical_catalog_reference_requires_current_verification",
       "role": "AI model adapters, agent runtimes, training/evaluation harnesses and inference integrations.",
       "primary_languages": [
         "Python",
@@ -47,7 +47,7 @@
     },
     {
       "repository": "DreamCo-Technologies/Dreamco",
-      "status": "existing_verified",
+      "status": "historical_catalog_reference_requires_current_verification",
       "role": "Core DreamCo product platform, shared backend services and public platform integrations.",
       "primary_languages": [
         "TypeScript",
@@ -67,7 +67,7 @@
     },
     {
       "repository": "DreamCo-Technologies/DreamCo-Command-Center",
-      "status": "existing_verified",
+      "status": "historical_catalog_reference_requires_current_verification",
       "role": "Web command center and operator dashboard.",
       "primary_languages": [
         "TypeScript",
@@ -87,174 +87,11 @@
     },
     {
       "repository": "DreamCo-Technologies/demo-repository",
-      "status": "existing_private_repo_verified_role_unconfirmed",
+      "status": "historical_catalog_reference_requires_current_verification",
       "role": "Private sandbox candidate; do not repurpose until its current owner and contents are reviewed.",
       "primary_languages": [],
       "owns": [],
       "must_not_duplicate": []
-    }
-  ],
-  "proposed_new_repositories": [
-    {
-      "name": "dreamco-rust-runtime",
-      "purpose": "Memory-safe high-performance system services, sandbox workers and secure plugin runtime.",
-      "languages": [
-        "Rust"
-      ],
-      "priority": "high"
-    },
-    {
-      "name": "dreamco-cpp-inference",
-      "purpose": "Native inference, computer vision, performance-critical kernels and runtime adapters.",
-      "languages": [
-        "C++",
-        "CUDA C++"
-      ],
-      "priority": "high"
-    },
-    {
-      "name": "dreamco-c-embedded",
-      "purpose": "Portable embedded libraries, MCU firmware examples, drivers and hardware abstraction layers.",
-      "languages": [
-        "C",
-        "Assembly"
-      ],
-      "priority": "high"
-    },
-    {
-      "name": "dreamco-swift-platform",
-      "purpose": "Native Apple clients, local inference integrations and Apple device APIs.",
-      "languages": [
-        "Swift"
-      ],
-      "priority": "medium"
-    },
-    {
-      "name": "dreamco-kotlin-android",
-      "purpose": "Native Android application and device integration.",
-      "languages": [
-        "Kotlin",
-        "Java"
-      ],
-      "priority": "medium"
-    },
-    {
-      "name": "dreamco-go-cloud",
-      "purpose": "Cloud control-plane services, concurrency-heavy APIs and infrastructure utilities.",
-      "languages": [
-        "Go"
-      ],
-      "priority": "medium"
-    },
-    {
-      "name": "dreamco-data-science",
-      "purpose": "Analytics, scientific computing, data pipelines, statistical validation and numerical benchmarks.",
-      "languages": [
-        "Python",
-        "SQL",
-        "R",
-        "Julia",
-        "Scala",
-        "Fortran",
-        "MATLAB"
-      ],
-      "priority": "medium"
-    },
-    {
-      "name": "dreamco-robotics",
-      "purpose": "ROS 2, simulation, autonomy, perception, planning and hardware-in-the-loop interfaces.",
-      "languages": [
-        "C++",
-        "Python",
-        "Rust"
-      ],
-      "priority": "high"
-    },
-    {
-      "name": "dreamco-gpu-compute",
-      "purpose": "GPU kernels and shader/compute portability experiments with per-vendor benchmark suites.",
-      "languages": [
-        "CUDA C++",
-        "Metal Shading Language",
-        "OpenCL C",
-        "WGSL",
-        "HLSL",
-        "GLSL"
-      ],
-      "priority": "medium"
-    },
-    {
-      "name": "dreamco-devops-infrastructure",
-      "purpose": "Reproducible infrastructure, CI templates, release automation and deployment tooling.",
-      "languages": [
-        "HCL",
-        "YAML",
-        "Bash",
-        "PowerShell",
-        "Go",
-        "Python"
-      ],
-      "priority": "medium"
-    },
-    {
-      "name": "dreamco-security-engineering",
-      "purpose": "Secure coding labs, static analysis, dependency scanning, threat models and reproducible security tests.",
-      "languages": [
-        "Rust",
-        "Go",
-        "Python",
-        "C",
-        "PowerShell",
-        "Bash"
-      ],
-      "priority": "high"
-    },
-    {
-      "name": "dreamco-industrial-automation",
-      "purpose": "PLC, industrial control, machine simulation and safety-engineering test fixtures.",
-      "languages": [
-        "Structured Text",
-        "Ladder Logic",
-        "PLC languages",
-        "C",
-        "C++"
-      ],
-      "priority": "medium"
-    },
-    {
-      "name": "dreamco-game-simulation",
-      "purpose": "Interactive simulation, digital twins, game-engine experiments and synthetic test environments.",
-      "languages": [
-        "C++",
-        "C#",
-        "GDScript",
-        "Lua"
-      ],
-      "priority": "low"
-    },
-    {
-      "name": "dreamco-language-labs",
-      "purpose": "Language-specific teaching exercises, compiler/toolchain comparisons and conformance fixtures for less common or emerging languages.",
-      "languages": [
-        "Java",
-        "C#",
-        "Ruby",
-        "PHP",
-        "Elixir",
-        "Erlang",
-        "Haskell",
-        "OCaml",
-        "F#",
-        "Clojure",
-        "Dart",
-        "Zig",
-        "Mojo",
-        "Solidity",
-        "Move",
-        "COBOL",
-        "Fortran"
-      ],
-      "priority": "low"
     }
   ],
   "ownership_rules": [
@@ -379,5 +216,301 @@
     "No training on third-party code or datasets without verified rights and policy approval.",
     "No physical robot or industrial controller operation without a separate safety case and explicit approval.",
     "No mass splitting into hundreds of repositories without clear ownership and maintenance capacity."
-  ]
+  ],
+  "original_topology_reference": "Earlier proposed 14-domain layout is now tracked by config/specialist-repository-registry.json. No repository creation is implied.",
+  "catalogued_domain_candidates": [
+    {
+      "name": "dreamco-rust-runtime",
+      "purpose": "Memory-safe high-performance system services, sandbox workers and secure plugin runtime.",
+      "languages": [
+        "Rust"
+      ],
+      "priority": "high",
+      "repository": "DreamCo-Technologies/dreamco-rust-runtime",
+      "status": "catalogue_reference_not_verified_dispatch_target"
+    },
+    {
+      "name": "dreamco-cpp-inference",
+      "purpose": "Native inference, computer vision, performance-critical kernels and runtime adapters.",
+      "languages": [
+        "C++",
+        "CUDA C++"
+      ],
+      "priority": "high",
+      "repository": "DreamCo-Technologies/dreamco-cpp-inference",
+      "status": "catalogue_reference_not_verified_dispatch_target"
+    },
+    {
+      "name": "dreamco-c-embedded",
+      "purpose": "Portable embedded libraries, MCU firmware examples, drivers and hardware abstraction layers.",
+      "languages": [
+        "C",
+        "Assembly"
+      ],
+      "priority": "high",
+      "repository": "DreamCo-Technologies/dreamco-c-embedded",
+      "status": "catalogue_reference_not_verified_dispatch_target"
+    },
+    {
+      "name": "dreamco-swift-platform",
+      "purpose": "Native Apple clients, local inference integrations and Apple device APIs.",
+      "languages": [
+        "Swift"
+      ],
+      "priority": "medium",
+      "repository": "DreamCo-Technologies/dreamco-swift-platform",
+      "status": "catalogue_reference_not_verified_dispatch_target"
+    },
+    {
+      "name": "dreamco-kotlin-android",
+      "purpose": "Native Android application and device integration.",
+      "languages": [
+        "Kotlin",
+        "Java"
+      ],
+      "priority": "medium",
+      "repository": "DreamCo-Technologies/dreamco-kotlin-android",
+      "status": "catalogue_reference_not_verified_dispatch_target"
+    },
+    {
+      "name": "dreamco-go-cloud",
+      "purpose": "Cloud control-plane services, concurrency-heavy APIs and infrastructure utilities.",
+      "languages": [
+        "Go"
+      ],
+      "priority": "medium",
+      "repository": "DreamCo-Technologies/dreamco-go-cloud",
+      "status": "catalogue_reference_not_verified_dispatch_target"
+    },
+    {
+      "name": "dreamco-data-science",
+      "purpose": "Analytics, scientific computing, data pipelines, statistical validation and numerical benchmarks.",
+      "languages": [
+        "Python",
+        "SQL",
+        "R",
+        "Julia",
+        "Scala",
+        "Fortran",
+        "MATLAB"
+      ],
+      "priority": "medium",
+      "repository": "DreamCo-Technologies/dreamco-data-science",
+      "status": "catalogue_reference_not_verified_dispatch_target"
+    },
+    {
+      "name": "dreamco-robotics",
+      "purpose": "ROS 2, simulation, autonomy, perception, planning and hardware-in-the-loop interfaces.",
+      "languages": [
+        "C++",
+        "Python",
+        "Rust"
+      ],
+      "priority": "high",
+      "repository": "DreamCo-Technologies/dreamco-robotics",
+      "status": "catalogue_reference_not_verified_dispatch_target"
+    },
+    {
+      "name": "dreamco-gpu-compute",
+      "purpose": "GPU kernels and shader/compute portability experiments with per-vendor benchmark suites.",
+      "languages": [
+        "CUDA C++",
+        "Metal Shading Language",
+        "OpenCL C",
+        "WGSL",
+        "HLSL",
+        "GLSL"
+      ],
+      "priority": "medium",
+      "repository": "DreamCo-Technologies/dreamco-gpu-compute",
+      "status": "catalogue_reference_not_verified_dispatch_target"
+    },
+    {
+      "name": "dreamco-devops-infrastructure",
+      "purpose": "Reproducible infrastructure, CI templates, release automation and deployment tooling.",
+      "languages": [
+        "HCL",
+        "YAML",
+        "Bash",
+        "PowerShell",
+        "Go",
+        "Python"
+      ],
+      "priority": "medium",
+      "repository": "DreamCo-Technologies/dreamco-devops-infrastructure",
+      "status": "catalogue_reference_not_verified_dispatch_target"
+    },
+    {
+      "name": "dreamco-security-engineering",
+      "purpose": "Secure coding labs, static analysis, dependency scanning, threat models and reproducible security tests.",
+      "languages": [
+        "Rust",
+        "Go",
+        "Python",
+        "C",
+        "PowerShell",
+        "Bash"
+      ],
+      "priority": "high",
+      "repository": "DreamCo-Technologies/dreamco-security-engineering",
+      "status": "catalogue_reference_not_verified_dispatch_target"
+    },
+    {
+      "name": "dreamco-industrial-automation",
+      "purpose": "PLC, industrial control, machine simulation and safety-engineering test fixtures.",
+      "languages": [
+        "Structured Text",
+        "Ladder Logic",
+        "PLC languages",
+        "C",
+        "C++"
+      ],
+      "priority": "medium",
+      "repository": "DreamCo-Technologies/dreamco-industrial-automation",
+      "status": "catalogue_reference_not_verified_dispatch_target"
+    },
+    {
+      "name": "dreamco-game-simulation",
+      "purpose": "Interactive simulation, digital twins, game-engine experiments and synthetic test environments.",
+      "languages": [
+        "C++",
+        "C#",
+        "GDScript",
+        "Lua"
+      ],
+      "priority": "low",
+      "repository": "DreamCo-Technologies/dreamco-game-simulation",
+      "status": "catalogue_reference_not_verified_dispatch_target"
+    },
+    {
+      "name": "dreamco-language-labs",
+      "purpose": "Language-specific teaching exercises, compiler/toolchain comparisons and conformance fixtures for less common or emerging languages.",
+      "languages": [
+        "Java",
+        "C#",
+        "Ruby",
+        "PHP",
+        "Elixir",
+        "Erlang",
+        "Haskell",
+        "OCaml",
+        "F#",
+        "Clojure",
+        "Dart",
+        "Zig",
+        "Mojo",
+        "Solidity",
+        "Move",
+        "COBOL",
+        "Fortran"
+      ],
+      "priority": "low",
+      "repository": "DreamCo-Technologies/dreamco-language-labs",
+      "status": "catalogue_reference_not_verified_dispatch_target"
+    }
+  ],
+  "canonical_registry": "config/specialist-repository-registry.json",
+  "task_repository_candidates": {
+    "agent_orchestration_and_tool_use": [
+      "DreamCo-Technologies/Dreamcobots"
+    ],
+    "ai_model_training_and_finetuning": [
+      "DreamCo-Technologies/Dreamcobots"
+    ],
+    "llm_inference_and_serving": [
+      "DreamCo-Technologies/dreamco-cpp-inference",
+      "DreamCo-Technologies/dreamco-rust-runtime",
+      "DreamCo-Technologies/Dreamcobots"
+    ],
+    "microcontroller_firmware_and_drivers": [
+      "DreamCo-Technologies/dreamco-c-embedded"
+    ],
+    "safety_critical_real_time_control": [
+      "DreamCo-Technologies/dreamco-c-embedded"
+    ],
+    "computer_vision_and_image_processing": [
+      "DreamCo-Technologies/dreamco-cpp-inference",
+      "DreamCo-Technologies/Dreamcobots"
+    ],
+    "mobile_apple_apps": [
+      "DreamCo-Technologies/dreamco-swift-platform"
+    ],
+    "security_tools_and_system_utilities": [
+      "DreamCo-Technologies/dreamco-rust-runtime"
+    ],
+    "backend_apis_and_microservices": [
+      "DreamCo-Technologies/Dreamcobots",
+      "DreamCo-Technologies/dreamco-rust-runtime"
+    ],
+    "legacy_systems_and_interoperability": [
+      "DreamCo-Technologies/dreamco-language-labs"
+    ],
+    "web_frontend_and_dashboard": [
+      "DreamCo-Technologies/Dreamcobots"
+    ],
+    "mobile_android_apps": [
+      "DreamCo-Technologies/dreamco-kotlin-android"
+    ],
+    "cross_platform_mobile": [
+      "DreamCo-Technologies/Dreamcobots",
+      "DreamCo-Technologies/dreamco-swift-platform",
+      "DreamCo-Technologies/dreamco-kotlin-android"
+    ],
+    "database_queries_and_reporting": [
+      "DreamCo-Technologies/dreamco-data-science",
+      "DreamCo-Technologies/Dreamcobots"
+    ],
+    "data_pipelines_and_etl": [
+      "DreamCo-Technologies/dreamco-data-science",
+      "DreamCo-Technologies/Dreamcobots"
+    ],
+    "statistics_and_biomedical_research": [
+      "DreamCo-Technologies/dreamco-data-science"
+    ],
+    "scientific_simulation_and_optimization": [
+      "DreamCo-Technologies/dreamco-data-science",
+      "DreamCo-Technologies/dreamco-cpp-inference"
+    ],
+    "robotics_ros2_perception_and_planning": [
+      "DreamCo-Technologies/dreamco-robotics",
+      "DreamCo-Technologies/dreamco-cpp-inference"
+    ],
+    "game_engines_and_simulation": [
+      "DreamCo-Technologies/dreamco-game-simulation",
+      "DreamCo-Technologies/dreamco-cpp-inference"
+    ],
+    "cloud_infrastructure_and_devops": [
+      "DreamCo-Technologies/dreamco-devops-infrastructure",
+      "DreamCo-Technologies/dreamco-go-cloud"
+    ],
+    "browser_automation_and_testing": [
+      "DreamCo-Technologies/Dreamcobots",
+      "DreamCo-Technologies/dreamco-language-labs"
+    ],
+    "blockchain_and_smart_contracts": [
+      "DreamCo-Technologies/Dreamcobots",
+      "DreamCo-Technologies/dreamco-security-engineering"
+    ],
+    "gpu_graphics_and_shaders": [
+      "DreamCo-Technologies/dreamco-gpu-compute",
+      "DreamCo-Technologies/dreamco-cpp-inference"
+    ],
+    "enterprise_jvm_systems": [
+      "DreamCo-Technologies/dreamco-language-labs"
+    ],
+    "windows_enterprise_automation": [
+      "DreamCo-Technologies/Dreamcobots",
+      "DreamCo-Technologies/dreamco-language-labs"
+    ],
+    "documentation_and_configuration": [
+      "DreamCo-Technologies/Dreamcobots",
+      "DreamCo-Technologies/dreamco-devops-infrastructure"
+    ],
+    "machine_tooling_and_robot_instructions": [
+      "DreamCo-Technologies/dreamco-industrial-automation",
+      "DreamCo-Technologies/dreamco-c-embedded"
+    ]
+  },
+  "language_baseline": "DreamCo-Technologies/dreamco-language-labs",
+  "historical_competition_candidate": "ireanjordan24/Dreamcobots-Grok-Revolutionary benchmark evaluator only; separate from dreamco-c-embedded"
 }

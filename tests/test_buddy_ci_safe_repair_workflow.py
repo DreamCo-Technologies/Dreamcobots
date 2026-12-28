@@ -27,6 +27,20 @@ class BuddyCISafeRepairWorkflowTests(unittest.TestCase):
         self.assertIn("github.event.workflow_run.name == 'Full System Certification'", generator)
 
 
+    def test_explicit_no_allowlist_block_does_not_abort_independent_safe_regeneration(self):
+        workflow = (ROOT / ".github/workflows/buddy-ci-safe-repair.yml").read_text(encoding="utf-8")
+        repair = workflow.index("      - name: Run exact allowlisted repair for a failed default-branch workflow")
+        continuation = workflow.index("      - name: Continue only for an explicit no-allowlist block")
+        regenerate = workflow.index("      - name: Regenerate allowlisted deterministic indexes")
+        repair_block = workflow[repair:continuation]
+        continuation_block = workflow[continuation:regenerate]
+        self.assertIn("id: safe_repair", repair_block)
+        self.assertIn("continue-on-error: true", repair_block)
+        self.assertIn("steps.safe_repair.outcome == 'failure'", continuation_block)
+        self.assertIn('result.get("status") != "NO_ALLOWLISTED_AUTOMATIC_REPAIR"', continuation_block)
+        self.assertIn('result.get("executed") is not False', continuation_block)
+        self.assertLess(continuation, regenerate)
+
     def test_generated_audits_follow_their_final_source_inventories(self):
         workflow = (ROOT / ".github/workflows/buddy-ci-safe-repair.yml").read_text(encoding="utf-8")
         fleet_e2e = workflow.index("      - name: Regenerate canonical fleet end-to-end evidence after certification drift")

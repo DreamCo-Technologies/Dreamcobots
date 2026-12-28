@@ -79,6 +79,19 @@
       "learner_visible": false
     },
     {
+      "id": "google-systems-engineering",
+      "title": "DreamCo Google Systems Engineering Track — Original Module Drafts",
+      "source": "registry/google_bootcamp_track.json",
+      "guide": "study_plans/GOOGLE_BOOTCAMP_GCAP.md",
+      "parser": "google_bootcamp",
+      "category": "ai_ml",
+      "source_url": "",
+      "delivery": "owner_review_backlog_only",
+      "rights": "DreamCo-authored module drafts; Google references remain discovery-only pending item-level review",
+      "learner_visible": false,
+      "review_status": "review_required"
+    },
+    {
       "id": "huggingface-full",
       "title": "Hugging Face Full Learn Catalog and Ecosystem Engineering",
       "source": "config/buddy-huggingface-full-learning-map.json",
@@ -141,20 +154,6 @@
       "mastery": "sandbox_target_holdout_regression_evidence"
     },
     {
-      "id": "global-programming-languages",
-      "title": "Global Programming Languages & Execution Intelligence",
-      "source": "config/buddy-global-programming-language-catalog.json",
-      "guide": "docs/BUDDY_GLOBAL_PROGRAMMING_LANGUAGE_BOOTCAMP.md",
-      "parser": "global_programming_language_catalog",
-      "category": "programming_languages",
-      "source_url": "",
-      "delivery": "shared_foundation_all_55_and_65",
-      "rights": "first_party_sources_and_original_labs_only",
-      "learner_visible": true,
-      "specialty_routing": "recommendation_only_reviewed_crosswalk_authoritative",
-      "mastery": "sandbox_target_holdout_regression_and_required_human_review"
-    },
-    {
       "id": "workforce-entrepreneurship",
       "title": "Workforce, Entrepreneurship, Sales and Public Opportunity Playbooks",
       "source": "config/buddy-workforce-entrepreneurship-bootcamp.json",
@@ -187,6 +186,77 @@
       "rights": "dreamco_original_internal",
       "delivery": "internal_bootcamp",
       "learner_visible": true
+    },
+    {
+      "id": "robotics-embodied",
+      "title": "Robotics, Embodied Intelligence and Sensorimotor Systems",
+      "source": "config/buddy-robotics-track.json",
+      "guide": "docs/BOOTCAMP_HUMAN_ROBOTICS_COVERAGE.md",
+      "parser": "robotics_embodied",
+      "category": "robotics",
+      "source_url": "",
+      "delivery": "simulation_first_pending_asset_verification",
+      "rights": "DreamCo-authored curriculum contract; simulator assets and hardware execution require separate review",
+      "learner_visible": false,
+      "review_status": "review_required"
+    },
+    {
+      "id": "dream-ai-401-distillation",
+      "title": "DREAM-AI-401 — Frontier Teacher-to-Student Distillation & Evaluation Engineering",
+      "source": "courses/dream_ai_401/course.json",
+      "guide": "courses/dream_ai_401/README.md",
+      "parser": "modules",
+      "category": "ai_ml",
+      "source_url": "",
+      "delivery": "owner_review_backlog_only",
+      "rights": "Original DreamCo course draft; trace-level rights, ownership, privacy and independent assessment review required",
+      "learner_visible": false,
+      "review_status": "review_required",
+      "training_eligibility": "blocked_pending_rights_and_dataset_approval"
+    },
+    {
+      "id": "biomedical-genomics",
+      "title": "Biomedical Sciences and Genomics",
+      "source": "data/bootcamp/biomed_genomics_tracks.json",
+      "guide": "data/bootcamp/biomed_genomics_tracks.json",
+      "parser": "biomed_genomics",
+      "category": "biomedical_sciences",
+      "source_url": "",
+      "delivery": "review_backlog_only_pending_division_mapping",
+      "rights": "item_level_license_provenance_and_privacy_review_required",
+      "learner_visible": false,
+      "review_status": "review_required",
+      "training_eligibility": "educational_sandbox_only_no_weight_training_no_patient_data"
+    },
+    {
+      "id": "autonomous-money",
+      "title": "Autonomous Revenue & Compliant Monetization Engineering (MON-101 to MON-601)",
+      "source": "buddy/bootcamp/autonomous_money_course.py",
+      "guide": "buddy/bootcamp/AUTONOMOUS_MONEY_COURSE.md",
+      "parser": "autonomous_money_course",
+      "category": "workforce_and_entrepreneurship",
+      "source_url": "",
+      "delivery": "owner_review_backlog_only",
+      "rights": "first_party_candidate_pending_owner_safety_and_training_review",
+      "learner_visible": false,
+      "review_status": "review_required",
+      "training_eligibility": "blocked_pending_rights_and_dataset_approval"
+    },
+    {
+      "id": "global-programming-languages",
+      "title": "Global Programming Languages & Execution Intelligence",
+      "source": "config/buddy-global-programming-language-catalog.json",
+      "guide": "docs/BUDDY_GLOBAL_PROGRAMMING_LANGUAGE_BOOTCAMP.md",
+      "parser": "global_programming_language_catalog",
+      "category": "programming_languages",
+      "source_url": "",
+      "delivery": "shared_foundation_all_55_and_65",
+      "rights": "first_party_sources_and_original_labs_only",
+      "learner_visible": false,
+      "specialty_routing": "recommendation_only_reviewed_crosswalk_authoritative",
+      "mastery": "sandbox_target_holdout_regression_and_required_human_review",
+      "review_status": "draft_needs_source_review",
+      "training_eligibility": "not_eligible_pending_separate_training_review"
     }
   ],
   "resource_catalog": "config/buddy-course-source-resources.json",

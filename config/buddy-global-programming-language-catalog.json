@@ -1009,7 +1009,7 @@
       "training_eligibility": "not_authorized_by_catalog_entry"
     },
     {
-      "id": "objective-c++",
+      "id": "objective-cpp",
       "name": "Objective-C++",
       "language_kind": "interop",
       "paradigm": "C++ and Objective-C interoperability",
@@ -4125,7 +4125,11 @@
       "name": "Metal Shading Language",
       "language_kind": "shader_and_gpu",
       "paradigm": "Apple GPU shading and compute language",
-      "core_ecosystem": "AI software can use it for Apple-GPU compute kernels, image processing and selected on-device inference operations when supported by the framework.",
+      "core_ecosystem": [
+        "Metal",
+        "Metal Performance Shaders",
+        "Apple GPU tooling"
+      ],
       "capability_summaries": {
         "ai": "Provides programmable GPU shaders and compute kernels for graphics, image processing and supported on-device machine-learning workloads.",
         "robotics_and_hardware": "Robotics edge devices in the Apple ecosystem may use it for GPU-accelerated vision or visualization, not direct actuator control.",
@@ -4133,9 +4137,6 @@
         "future_directions": "Future use may expand with Apple silicon, on-device AI and graphics/compute API evolution; portability remains Apple-specific."
       },
       "strengths": [
-        "Metal",
-        "Metal Performance Shaders",
-        "Apple GPU tooling",
         "domain-specific ecosystem",
         "integration with established tooling"
       ],
@@ -4160,7 +4161,11 @@
       "name": "Markdown",
       "language_kind": "markup_and_document",
       "paradigm": "lightweight document markup",
-      "core_ecosystem": "AI agents use it to author structured documentation, reports, learning materials and human-readable plans; it is not an executable application language.",
+      "core_ecosystem": [
+        "CommonMark",
+        "GitHub Flavored Markdown",
+        "MDX"
+      ],
       "capability_summaries": {
         "ai": "AI systems can generate, parse, validate and transform Markdown documentation, study guides, technical specifications and knowledge-base content.",
         "robotics_and_hardware": "Robotics teams use it for operator manuals, runbooks, maintenance procedures and experiment records.",
@@ -4168,9 +4173,6 @@
         "future_directions": "Future use includes richer structured docs, docs-as-code, AI-assisted authoring and traceable technical knowledge."
       },
       "strengths": [
-        "CommonMark",
-        "GitHub Flavored Markdown",
-        "MDX",
         "domain-specific ecosystem",
         "integration with established tooling"
       ],
@@ -4195,7 +4197,13 @@
       "name": "XML",
       "language_kind": "markup_and_document",
       "paradigm": "structured markup and data interchange",
-      "core_ecosystem": "AI systems parse and generate structured enterprise, scientific and configuration documents with schema validation.",
+      "core_ecosystem": [
+        "XML Schema",
+        "XPath",
+        "XSLT",
+        "SAX",
+        "DOM"
+      ],
       "capability_summaries": {
         "ai": "AI systems can extract, validate, transform and reason over structured XML documents and schemas in enterprise and scientific workflows.",
         "robotics_and_hardware": "Robotics and industrial systems may exchange configuration, descriptions and telemetry through XML-based formats such as device and robot descriptions.",
@@ -4203,11 +4211,6 @@
         "future_directions": "XML will remain important in established enterprise, publishing, scientific and industrial ecosystems while JSON and binary formats dominate many newer APIs."
       },
       "strengths": [
-        "XML Schema",
-        "XPath",
-        "XSLT",
-        "SAX",
-        "DOM",
         "domain-specific ecosystem",
         "integration with established tooling"
       ],

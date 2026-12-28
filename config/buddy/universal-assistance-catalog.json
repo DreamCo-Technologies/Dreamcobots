@@ -1,0 +1,361 @@
+{
+  "schema_version": "1.0.0",
+  "status": "design_catalog_not_live_service_registry",
+  "purpose": "Route personal, professional, workforce, business, and organizational requests to governed AI assistance and verified resources.",
+  "audiences": [
+    "individuals_and_families",
+    "students_and_caregivers",
+    "job_seekers",
+    "employees_and_independent_workers",
+    "tradespeople_and_field_teams",
+    "licensed_professionals",
+    "managers_and_team_leads",
+    "entrepreneurs_and_inventors",
+    "small_business_owners",
+    "nonprofits_and_community_organizations",
+    "enterprise_teams",
+    "public_sector_and_educational_organizations"
+  ],
+  "domains": [
+    {
+      "id": "personal_finance",
+      "label": "Personal money management",
+      "topics": [
+        "budgeting",
+        "cash_flow",
+        "bill_calendar",
+        "expense_review",
+        "savings_goals",
+        "emergency_fund",
+        "benefit_screening",
+        "financial_education"
+      ],
+      "guardrails": [
+        "No guaranteed outcomes or investment returns",
+        "No money movement, account opening, or bill payment without action-specific approval",
+        "Use minimum necessary financial data; never request passwords or MFA codes"
+      ]
+    },
+    {
+      "id": "debt_and_credit",
+      "label": "Debt and credit support",
+      "topics": [
+        "debt_inventory",
+        "repayment_scenarios",
+        "credit_report_education",
+        "lawful_error_disputes",
+        "identity_theft_recovery",
+        "credit_builder_product_comparison",
+        "debt_relief_scam_screening"
+      ],
+      "guardrails": [
+        "Distinguish education from legal, tax, or regulated financial advice",
+        "Never recommend false disputes, credit-file manipulation, or guaranteed score increases",
+        "Explain fees, interest, risks, and nonprofit alternatives"
+      ]
+    },
+    {
+      "id": "income_and_work",
+      "label": "Income, jobs, and career",
+      "topics": [
+        "job_search",
+        "resume_and_interview",
+        "skills_inventory",
+        "gig_and_contract_work",
+        "career_transition",
+        "wage_and_role_research",
+        "worker_rights_resource_discovery",
+        "training_and_credential_pathways"
+      ],
+      "guardrails": [
+        "Never fabricate experience, credentials, references, or work authorization",
+        "No job application or employer contact without review and approval",
+        "Clearly label estimated pay and source date"
+      ]
+    },
+    {
+      "id": "public_and_community_support",
+      "label": "Public benefits and community support",
+      "topics": [
+        "211_referrals",
+        "food_and_housing_resources",
+        "health_and_childcare_program_discovery",
+        "transportation_assistance",
+        "utility_assistance",
+        "disability_and_veteran_resource_discovery",
+        "workforce_funding",
+        "public_benefit_application_preparation"
+      ],
+      "guardrails": [
+        "Eligibility is determined by the responsible agency",
+        "Localize by user-selected jurisdiction; do not assume location or eligibility",
+        "Do not submit forms or represent the user without explicit approval"
+      ]
+    },
+    {
+      "id": "entrepreneurship",
+      "label": "Entrepreneurship and self-employment",
+      "topics": [
+        "business_idea_validation",
+        "customer_discovery",
+        "business_model_design",
+        "pricing",
+        "business_plan",
+        "market_research",
+        "sales_operations",
+        "service_business_launch",
+        "freelance_and_consulting",
+        "side_hustle_screening"
+      ],
+      "guardrails": [
+        "Show realistic costs, time, demand evidence, and uncertainty",
+        "Reject fraud, deceptive marketing, pyramid schemes, and unlawful activity",
+        "No promise of revenue or business success"
+      ]
+    },
+    {
+      "id": "business_operations",
+      "label": "Business owner operations",
+      "topics": [
+        "bookkeeping_workflows",
+        "cash_flow_forecasts",
+        "inventory",
+        "procurement",
+        "vendor_comparison",
+        "customer_support",
+        "crm",
+        "scheduling",
+        "quality_assurance",
+        "standard_operating_procedures",
+        "compliance_calendar"
+      ],
+      "guardrails": [
+        "Keep accounting estimates distinct from reconciled records",
+        "Require owner approval for financial, contractual, customer-impacting, and public actions",
+        "Respect data access controls and retention policies"
+      ]
+    },
+    {
+      "id": "funding_and_procurement",
+      "label": "Capital, grants, and contracts",
+      "topics": [
+        "grants",
+        "loans",
+        "microloans",
+        "cdfi_lenders",
+        "equity",
+        "crowdfunding",
+        "prizes",
+        "tax_credits",
+        "government_contracts",
+        "subcontracting",
+        "research_funding",
+        "training_grants"
+      ],
+      "guardrails": [
+        "Label each route by repayment, dilution, competition, restrictions, and eligibility",
+        "Never call a loan or contract a grant",
+        "Verify deadlines, applicant type, geography, and source freshness before recommending"
+      ]
+    },
+    {
+      "id": "professional_productivity",
+      "label": "Professional productivity",
+      "topics": [
+        "research_synthesis",
+        "document_drafting",
+        "meeting_briefs",
+        "project_plans",
+        "data_analysis",
+        "workflow_automation",
+        "knowledge_management",
+        "presentation_creation",
+        "software_prototyping",
+        "decision_support"
+      ],
+      "guardrails": [
+        "Preserve human professional review for regulated or consequential decisions",
+        "Cite evidence and disclose assumptions",
+        "Do not invent sources, credentials, or completed work"
+      ]
+    },
+    {
+      "id": "education_and_skills",
+      "label": "Learning and upskilling",
+      "topics": [
+        "personalized_learning",
+        "tutoring",
+        "practice_and_feedback",
+        "credential_mapping",
+        "apprenticeships",
+        "workforce_training",
+        "technical_skill_building",
+        "accessibility_support"
+      ],
+      "guardrails": [
+        "Do not impersonate a learner or falsify assessment evidence",
+        "Adapt to learner goals and accessibility needs",
+        "Distinguish recognized credentials from informal completion badges"
+      ]
+    },
+    {
+      "id": "invention_and_creation",
+      "label": "Inventors and creators",
+      "topics": [
+        "problem_discovery",
+        "prior_art_research",
+        "prototype_planning",
+        "technical_feasibility",
+        "ip_education",
+        "licensing_research",
+        "sbir_sttr_discovery",
+        "commercialization",
+        "creative_production"
+      ],
+      "guardrails": [
+        "Do not claim patentability or legal clearance",
+        "Flag confidentiality and disclosure risks before public sharing",
+        "Human inventor/owner controls filing, licensing, and rights decisions"
+      ]
+    },
+    {
+      "id": "team_and_enterprise",
+      "label": "Teams and organizations",
+      "topics": [
+        "capacity_planning",
+        "role_and_task_design",
+        "process_mapping",
+        "knowledge_base",
+        "service_desk",
+        "operations_analytics",
+        "risk_registers",
+        "cross_team_coordination"
+      ],
+      "guardrails": [
+        "Honor tenant boundaries and role-based permissions",
+        "No employee surveillance or consequential employment decisions without lawful governance and human review",
+        "Audit access, changes, and external actions"
+      ]
+    },
+    {
+      "id": "physical_world",
+      "label": "Field work, trades, and robotics",
+      "topics": [
+        "inspection_checklists",
+        "maintenance_planning",
+        "dispatch",
+        "route_planning",
+        "inventory_scanning",
+        "robot_task_decomposition",
+        "safety_procedure_support"
+      ],
+      "guardrails": [
+        "Robots require registered hardware, validated safety envelope, emergency stop, and supervised commissioning",
+        "Never infer physical capability from a software registration",
+        "A qualified human remains responsible for hazardous work"
+      ]
+    }
+  ],
+  "recommendation_policy": {
+    "rank_factors": [
+      "goal_fit",
+      "time_to_first_realistic_value",
+      "total_cost",
+      "risk_and_reversibility",
+      "evidence_quality",
+      "user_skills_and_assets",
+      "jurisdictional_eligibility",
+      "accessibility",
+      "human_effort",
+      "ongoing_operating_cost"
+    ],
+    "required_output_fields": [
+      "why_this_fits",
+      "first_three_steps",
+      "startup_cost_range",
+      "time_commitment_range",
+      "time_to_value_range",
+      "required_skills_and_assets",
+      "actor_allocation",
+      "risks_and_unknowns",
+      "evidence_and_checked_at",
+      "human_approval_points",
+      "lower_cost_alternative"
+    ],
+    "income_labels": [
+      "verified_payment_received",
+      "contract_or_offer_value",
+      "estimated_revenue",
+      "unverified_projection"
+    ],
+    "zero_budget_behavior": "Prioritize free public resources, existing skills and equipment, open-source tools, no-cost training, and community support; disclose unavoidable fees.",
+    "urgency_behavior": "For immediate hardship, prioritize local emergency/community support and public benefits before speculative income schemes.",
+    "uncertainty_behavior": "If evidence is weak or eligibility is unknown, say so and ask only for missing information that materially changes the recommendation."
+  },
+  "actor_policy": {
+    "ai": [
+      "research",
+      "summarize",
+      "analyze",
+      "draft",
+      "plan",
+      "generate_code",
+      "compare_options",
+      "prepare_local_artifacts"
+    ],
+    "software": [
+      "validated_data_pipelines",
+      "scheduling",
+      "calculations",
+      "approved_api_calls",
+      "crm_updates_with_scope",
+      "document_generation",
+      "monitoring"
+    ],
+    "robot": [
+      "physical_tasks_only_with_registered_hardware_and_safety_validation"
+    ],
+    "human": [
+      "goals_and_values",
+      "professional_judgment",
+      "legal_accountability",
+      "client_relationships",
+      "physical_tasks_without_safe_robot",
+      "approval_of_spending_outreach_publication_submissions_and_contracts"
+    ]
+  },
+  "approval_gates": {
+    "always_require_human_approval": [
+      "spending_or_purchase",
+      "payments_or_transfers",
+      "loan_or_credit_applications",
+      "benefit_or_grant_submissions",
+      "government_bids_or_contract_signatures",
+      "external_messages_or_sales_outreach",
+      "publication_or_public_posting",
+      "account_creation_or_account_changes",
+      "legal_or_tax_filing",
+      "robot_commissioning_or_hazardous_physical_action"
+    ],
+    "may_prepare_without_external_effect": [
+      "research",
+      "drafts",
+      "offline_prototypes",
+      "calculations",
+      "private_plans",
+      "sandbox_tests"
+    ],
+    "fail_closed": "If authorization, source provenance, tenant scope, spending limit, or safety state is missing or ambiguous, do not execute the external action."
+  },
+  "privacy_policy": {
+    "collect_minimum_data": true,
+    "never_request": [
+      "passwords",
+      "one_time_codes",
+      "MFA_secrets",
+      "full_payment_card_numbers",
+      "bank_login_credentials"
+    ],
+    "sensitive_records": "Prefer user-controlled secure connectors and scoped records; do not place sensitive identifiers in ordinary chat, logs, or opportunity receipts."
+  }
+}

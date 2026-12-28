@@ -1,7 +1,20 @@
 {
   "schema": "dreamco.runtime_connection_evidence.v1",
   "evidence": [],
-  "required_fields": ["connection_id", "status", "tested_at", "probe_type", "evidence_reference"],
-  "allowed_statuses": ["sandbox_verified", "runtime_verified", "blocked", "revoked"],
-  "truth_rule": "Do not add runtime_verified without a successful authorized live probe. Never store raw credentials or tokens in this file."
+  "required_fields": [
+    "connection_id",
+    "status",
+    "tested_at",
+    "probe_type",
+    "evidence_reference",
+    "evidence_sha256",
+    "commit_sha"
+  ],
+  "allowed_statuses": [
+    "sandbox_verified",
+    "runtime_verified",
+    "blocked",
+    "revoked"
+  ],
+  "truth_rule": "Do not add runtime_verified or sandbox_verified directly. Those states require a committed JSON probe receipt under artifacts/telemetry/runtime-probes/, a matching SHA-256, exact connection/timestamp/probe/commit binding, a successful 2xx probe, and environment=production or sandbox respectively. Never store raw credentials or tokens."
 }

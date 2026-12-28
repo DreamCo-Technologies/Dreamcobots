@@ -67,3 +67,8 @@ The task-selection curriculum in `config/buddy-language-task-selection-curriculu
 ## Clone repositories to learn and benchmark responsibly
 
 The clone-repository lesson recommends a curated, pinned set of upstream repositories, not indiscriminate cloning. Each reference must record its canonical URL, license, owner, commit SHA, retrieval time, dependency lockfile and security review. Cloning does not grant redistribution or training rights. Untrusted build scripts and workflows are never auto-executed. Prefer a single canonical implementation plus isolated benchmark adapters over many duplicate forks. Start with official upstream projects for PyTorch, Transformers, JAX, TensorFlow, Rust, Go, CPython, LLVM, TypeScript, Node.js, ROS 2, PX4, ArduPilot, PostgreSQL, DuckDB and Spark, after review.
+
+
+## Current review boundary
+
+The 121 language profiles and 28 task/repository planning rows are draft review records available through `load_course_lessons`; the five-unit manifest builder emits 633 queued units, not trained weights or mastery. All 55 domains and 65 lanes are intended shared scope, not approved executable study resources. Draft rows are deliberately excluded from both division and MasterBot execution schedulers until source and rights review. Specialist repository selection only returns explicitly catalogued ownership candidates (`recommend_repositories(task_family)`); it grants no dispatch, clone, training, hardware action, or parity claim. The canonical specialist registry and its production gates remain authoritative.

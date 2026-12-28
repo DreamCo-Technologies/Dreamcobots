@@ -8,6 +8,18 @@ truth_policy:
   require_human_approval_for_paid_compute: true
   require_rights_and_provenance_before_training: true
 resources:
+  - id: biomed_genomics_clean_room
+    name: DreamCo Biomedical and Genomics Clean-Room Sandbox
+    category: educational_bioinformatics_sandbox
+    curriculum: data/bootcamp/biomed_genomics_tracks.json
+    implementation: buddy/bootcamp/biomed_study_engine.py
+    evidence_store: artifacts/telemetry/buddy_evidence.db
+    access: local_deterministic; synthetic_or_rights_verified_reference_data_only
+    training_role: educational_sequence_analysis_and_reproducible_practice
+    execution_tested: false
+    license_check_required: true
+    clinical_use: prohibited
+    patient_data: prohibited
   - id: huggingface_hub
     name: Hugging Face Hub
     category: model_dataset_research_registry
