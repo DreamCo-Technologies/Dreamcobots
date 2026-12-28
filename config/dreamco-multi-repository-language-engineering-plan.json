@@ -512,5 +512,15 @@
     ]
   },
   "language_baseline": "DreamCo-Technologies/dreamco-language-labs",
-  "historical_competition_candidate": "ireanjordan24/Dreamcobots-Grok-Revolutionary benchmark evaluator only; separate from dreamco-c-embedded"
+  "historical_competition_candidate": "ireanjordan24/Dreamcobots-Grok-Revolutionary benchmark evaluator only; separate from dreamco-c-embedded",
+  "native_clone_workspace": {
+    "pin_manifest": "config/native-repository-clone-pins.json",
+    "local_root": ".buddy-local/native-repositories",
+    "materialize_from_authorized_clones": "python -m tools.native_repository_workspace materialize --source-root /path/to/authorized-clones --authorized",
+    "explicit_first_party_fetch": "python -m tools.native_repository_workspace materialize --fetch-first-party --authorized",
+    "verify_offline": "python -m tools.native_repository_workspace verify",
+    "test_isolated": "python -m tools.native_repository_workspace test --sandbox-image sha256:<locally-installed-reviewed-image-id> --authorized",
+    "truth_boundary": "Local independent pins include complete source trees and no Git history is embedded in Dreamcobots. Source redistribution rights are unverified; local clone paths are ignored. Verification is byte/mode integrity, not dispatch or feature parity. Tests require a local immutable Docker image with native toolchains; no automatic install or fetch.",
+    "python_orchestrator_preserved": true
+  }
 }
