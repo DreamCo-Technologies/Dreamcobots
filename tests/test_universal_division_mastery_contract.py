@@ -19,6 +19,9 @@ class UniversalDivisionMasteryContractTests(unittest.TestCase):
         self.assertEqual(c["inventory_contract"]["lane_model_kits_expected"], 195)
         self.assertEqual(c["inventory_contract"]["lane_model_kits_expected"],
                          c["inventory_contract"]["masterbot_learning_lanes_expected"] * 3)
+        self.assertEqual(c["inventory_contract"]["independent_model_targets_expected"], 120)
+        self.assertIn("120 independent model-target inventory is tracked separately",
+                      c["inventory_contract"]["calculation"])
 
     def test_four_stages_are_ordered_and_distinct(self):
         stages = self.contract["universal_mastery_loop"]

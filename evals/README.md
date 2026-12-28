@@ -37,7 +37,7 @@ python tools/validate_checkpoint.py \
   --training-config /path/to/training-config.json \
   --dataset-manifest /path/to/approved-dataset-manifest.json \
   --output /path/to/checkpoint_manifest.json \
-  --expected-parameters 45000000
+  --expected-parameters 45038208
 ```
 
 The validator requires an approved dataset manifest, a passing held-out report, reproducible training configuration, measured parameter count, finite validation perplexity, positive token throughput, measured RAM, and an HMAC-SHA256 authentication key. It authenticates evidence with a shared-secret MAC (not a public-key digital signature); it does not train a model or certify a model's quality beyond the supplied measurements.

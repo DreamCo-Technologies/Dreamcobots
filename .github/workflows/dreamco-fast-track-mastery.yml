@@ -11,6 +11,7 @@ on:
       - "config/generated/division-reconciliation.json"
       - "tests/test_fast_track_mastery.py"
       - "docs/FAST_TRACK_MASTERY.md"
+      - ".github/workflows/dreamco-fast-track-mastery.yml"
       - "books/**"
       - "videos/**"
       - "transcripts/**"
@@ -85,7 +86,11 @@ jobs:
             exit 2
           fi
           if [ "$result" -eq 1 ]; then
-            echo "::warning::Index generated, but one or more routing heads are NOT_CERTIFIED. This is not Bootcamp mastery."
+            if [ "$OWNER_APPROVED" = "true" ]; then
+              echo "::error::Owner-authorized routing certification did not pass; inspect the evidence artifact."
+              exit 1
+            fi
+            echo "::warning::Routing remains NOT_CERTIFIED because synthetic training data was not owner-authorized. This is expected and is not Bootcamp mastery."
           fi
 
       - name: Upload index and certification evidence

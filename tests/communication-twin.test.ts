@@ -6,6 +6,7 @@ import {
   assessCommunicationIngestion,
   communicationTwinSettingsSchema,
   createCommunicationAuditEvent,
+  resolveCommunicationProfile,
 } from "../server/communication-twin";
 
 const baseSettings = communicationTwinSettingsSchema.parse({
@@ -168,12 +169,12 @@ test("voice synthesis requires owner consent and AI disclosure", () => {
 
 test("ingestion requires authorized source and explicit consent; training is not authorized", () => {
   const denied = assessCommunicationIngestion({
-    source: "gmail", ownerAuthorized: false, sourceConsentGranted: true, contactIds: ["contact-1"],
+    source: "gmail", ownerAuthorized: false, sourceConsentGranted: true, permittedContactIds: ["contact-1"], contactIds: ["contact-1"],
   });
   assert.equal(denied.allowed, false);
 
   const accepted = assessCommunicationIngestion({
-    source: "gmail", ownerAuthorized: true, sourceConsentGranted: true, contactIds: ["contact-1", "contact-1"],
+    source: "gmail", ownerAuthorized: true, sourceConsentGranted: true, permittedContactIds: ["contact-1"], contactIds: ["contact-1", "contact-1"],
   });
   assert.equal(accepted.allowed, true);
   assert.equal(accepted.contactCount, 1);
@@ -188,6 +189,82 @@ test("audit events never retain message content", () => {
   });
   assert.equal(event.messageContentStored, false);
   assert.equal("content" in event, false);
+});
+
+
+test("channel profiles are isolated and never fall back across channels", () => {
+  const settings = communicationTwinSettingsSchema.parse({
+    ...baseSettings,
+    communicationProfile: { traits: { warmth: 0.2 } },
+    channelProfiles: {
+      social: { traits: { warmth: 0.8, directness: 0.7 } },
+      dating: { traits: { warmth: 0.9, humor: 0.6 } },
+    },
+  });
+  const social = resolveCommunicationProfile(settings, "social");
+  const dating = resolveCommunicationProfile(settings, "dating");
+  const email = resolveCommunicationProfile(settings, "email");
+  assert.equal(social.profile.traits.warmth, 0.8);
+  assert.equal(dating.profile.traits.warmth, 0.9);
+  assert.equal(email.profile.traits.warmth, 0.2);
+  assert.equal(social.crossChannelMemorySharing, false);
+  assert.equal(dating.memoryScope, "communication:dating");
+});
+
+
+test("ingestion rejects contacts outside the owner's read allowlist", () => {
+  const result = assessCommunicationIngestion({
+    source: "dating_export", ownerAuthorized: true, sourceConsentGranted: true,
+    permittedContactIds: ["contact-1"], contactIds: ["contact-1", "contact-2"],
+  });
+  assert.equal(result.allowed, false);
+  assert.match(result.reason, /explicit read allowlist/);
+});
+
+test("social and dating ingestion requires consent and is never training-authorized", () => {
+  for (const source of ["social_export", "dating_export"] as const) {
+    const result = assessCommunicationIngestion({
+      source, ownerAuthorized: true, sourceConsentGranted: true, permittedContactIds: ["contact-1"], contactIds: ["contact-1"],
+    });
+    assert.equal(result.allowed, true);
+    assert.equal(result.trainingEligibility, "not_authorized");
+    assert.equal(result.rawMessageRetention, false);
+  }
+});
+
+test("dating-app communications are always draft-only and never auto-send", () => {
+  const settings = communicationTwinSettingsSchema.parse({
+    ...baseSettings,
+    autonomyMode: "allowlisted_routine",
+  });
+  for (const action of ["send", "auto_reply"] as const) {
+    const result = assessCommunicationAction({
+      action, channel: "dating", contactId: "contact-1",
+      content: "Nice to meet you.", explicitOwnerApproval: true,
+      lowStakesRoutine: true, ...consent,
+    }, settings);
+    assert.equal(result.allowed, false);
+    assert.match(result.reason, /Dating-app messages are owner-sent only/);
+  }
+  const draft = assessCommunicationAction({
+    action: "draft", channel: "dating", contactId: "contact-1",
+    content: "Nice to meet you.", ...consent,
+  }, settings);
+  assert.equal(draft.allowed, true);
+  assert.equal(draft.decision, "draft_only");
+  assert.equal(draft.requiresOwnerApproval, true);
+});
+
+test("social channels use the same explicit contact and owner approval policy", () => {
+  const draft = assessCommunicationAction({
+    action: "draft", channel: "social", contactId: "contact-1", ...consent,
+  }, baseSettings);
+  assert.equal(draft.allowed, true);
+  const send = assessCommunicationAction({
+    action: "send", channel: "social", contactId: "contact-1",
+    content: "Thanks for reaching out.", explicitOwnerApproval: true, ...consent,
+  }, baseSettings);
+  assert.equal(send.allowed, true);
 });
 
 test("duplicate contact permissions are rejected", () => {

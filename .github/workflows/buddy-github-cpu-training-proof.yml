@@ -1,0 +1,56 @@
+name: Buddy GitHub CPU Training Proof
+
+on:
+  pull_request:
+    paths:
+      - "tools/run_buddy_github_training_proof.py"
+      - "tests/test_buddy_github_training_proof.py"
+      - ".github/workflows/buddy-github-cpu-training-proof.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tools/run_buddy_github_training_proof.py"
+      - "tests/test_buddy_github_training_proof.py"
+      - ".github/workflows/buddy-github-cpu-training-proof.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: buddy-github-cpu-training-proof-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  train-and-verify-micro-model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU training runtime
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "numpy>=1.26,<3"
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.4,<3"
+      - name: Run actual CPU optimizer training
+        run: |
+          python tools/run_buddy_github_training_proof.py \
+            --output-dir artifacts/buddy-github-training-proof \
+            --epochs 60
+      - name: Run deterministic training proof tests
+        run: python -m unittest tests.test_buddy_github_training_proof -v
+      - name: Upload checkpoint, SQLite ledger, and integrity receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buddy-github-cpu-training-proof-${{ github.run_id }}
+          path: artifacts/buddy-github-training-proof/
+          if-no-files-found: warn
+          retention-days: 14

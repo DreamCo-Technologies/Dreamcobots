@@ -1,0 +1,47 @@
+{
+  "schema": "dreamco.governed_agent_contract_registry.v1",
+  "version": "1.0.0",
+  "contract_count": 10,
+  "contracts": [
+    {
+      "id": "capability_manifest",
+      "path": "schemas/specialist-capability-manifest.schema.json"
+    },
+    {
+      "id": "execution_evidence",
+      "path": "schemas/execution-evidence.schema.json"
+    },
+    {
+      "id": "approval_record",
+      "path": "schemas/approval-record.schema.json"
+    },
+    {
+      "id": "repository_health",
+      "path": "schemas/repository-health.schema.json"
+    },
+    {
+      "id": "capability_release_request",
+      "path": "schemas/capability-release-request.schema.json"
+    },
+    {
+      "id": "dataset_manifest",
+      "path": "schemas/dataset-manifest.schema.json"
+    },
+    {
+      "id": "division_model_manifest",
+      "path": "schemas/division-model-manifest.schema.json"
+    },
+    {
+      "id": "benchmark_result",
+      "path": "schemas/benchmarks/result.schema.json"
+    },
+    {
+      "id": "golden_division_capability",
+      "path": "schemas/golden-division-capability.schema.json"
+    },
+    {
+      "id": "buddy_benchmark_evidence",
+      "path": "schemas/buddy-benchmark-evidence-packet.schema.json"
+    }
+  ]
+}

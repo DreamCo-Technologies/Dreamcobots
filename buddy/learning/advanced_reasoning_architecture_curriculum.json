@@ -1,0 +1,379 @@
+{
+  "schema": "dreamco.buddy.advanced_reasoning_architecture_curriculum.v1",
+  "version": "1.0.0",
+  "purpose": "A governed curriculum and experiment registry for reasoning methods, attention mechanisms, memory systems, and neural architecture research.",
+  "truth_boundary": "Catalogued or specified means available for study and evaluation only. It does not mean implemented, trained, benchmarked, enabled, or production-ready. Architectural ratios and expert counts below are proposed experiment configurations, not validated defaults.",
+  "routing_policy": {
+    "principle": "Train and evaluate broadly; route narrowly at inference. Select the least expensive verified method or model path that meets task-quality and safety requirements.",
+    "stages": [
+      "task_signature",
+      "candidate_selection",
+      "budget_and_capability_filter",
+      "execution_or_teacher_evaluation",
+      "independent_verification",
+      "outcome_logging",
+      "evidence_based_router_update"
+    ],
+    "defaults": {
+      "simple_lookup": "direct_answer",
+      "geometry_or_spatial": "geometric_reasoning",
+      "long_context": "compare_attention_profiles",
+      "code_or_logic": "formal_analytical",
+      "uncertain_or_high_impact": "evidence_first_plus_independent_verification"
+    },
+    "safeguards": [
+      "Never equate consensus with correctness.",
+      "Do not expose private chain-of-thought; retain concise rationale, evidence, checks, and outcome labels.",
+      "Do not train from unverified or unauthorized data.",
+      "Do not label a catalog entry trained or production-ready without checkpoint, dataset, evaluation, and provenance evidence.",
+      "Keep architecture experiments behind feature flags and resource budgets."
+    ]
+  },
+  "faculties": [
+    {
+      "id": "formal_analytical",
+      "name": "Formal and analytical logic",
+      "methods": [
+        "deductive",
+        "inductive",
+        "abductive",
+        "first_principles",
+        "root_cause",
+        "constraint_solving",
+        "proof_checking"
+      ]
+    },
+    {
+      "id": "creative_divergent",
+      "name": "Creative and divergent thinking",
+      "methods": [
+        "lateral_thinking",
+        "scamper",
+        "morphological_analysis",
+        "analogical_reasoning",
+        "design_space_exploration"
+      ]
+    },
+    {
+      "id": "strategic_game_theoretic",
+      "name": "Strategic and game-theoretic reasoning",
+      "methods": [
+        "working_backwards",
+        "minimax",
+        "nash_equilibrium",
+        "pre_mortem",
+        "second_order_effects",
+        "ooda"
+      ]
+    },
+    {
+      "id": "scientific_empirical",
+      "name": "Scientific and empirical reasoning",
+      "methods": [
+        "hypothesis_testing",
+        "counterfactual",
+        "causal_inference",
+        "falsification",
+        "ablation",
+        "controlled_comparison"
+      ]
+    },
+    {
+      "id": "systems_recursive",
+      "name": "Systems and recursive decomposition",
+      "methods": [
+        "tree_of_thoughts",
+        "graph_of_thoughts",
+        "recursive_decomposition",
+        "dependency_analysis",
+        "adaptive_abstraction"
+      ]
+    },
+    {
+      "id": "adversarial_verification",
+      "name": "Adversarial reasoning and verification",
+      "methods": [
+        "red_team",
+        "devils_advocate",
+        "completeness_check",
+        "contradiction_detection",
+        "independent_verification"
+      ]
+    },
+    {
+      "id": "multi_agent",
+      "name": "Multi-agent and ensemble reasoning",
+      "methods": [
+        "competitive_debate",
+        "council_consensus",
+        "mixture_of_agents",
+        "specialist_handoff"
+      ]
+    }
+  ],
+  "architecture_experiments": [
+    {
+      "id": "gpt2_autoregressive_baseline",
+      "name": "GPT-2-style baseline",
+      "category": "baseline",
+      "status": "research_candidate",
+      "role": "Small decoder-only autoregressive baseline for controlled comparisons; not a reasoning method by itself.",
+      "measure": [
+        "task_accuracy",
+        "loss",
+        "tokens_per_second",
+        "memory",
+        "calibration"
+      ],
+      "notes": "Pin exact parameter count, tokenizer, data, and training budget before comparison."
+    },
+    {
+      "id": "minimax_m3_gqa",
+      "name": "MiniMax M3 / GQA candidate",
+      "category": "attention_model_reference",
+      "status": "specification_pending",
+      "role": "Investigate the named MiniMax M3 reference and grouped-query attention as a possible serving/training profile.",
+      "measure": [
+        "quality",
+        "kv_cache_bytes",
+        "latency",
+        "throughput"
+      ],
+      "notes": "The exact model/revision meant by 'MiniMax M3' is not resolved; do not infer its architecture from the name."
+    },
+    {
+      "id": "glm53_map_reasoning",
+      "name": "GLM 5.3 / MAP reasoning candidate",
+      "category": "model_and_reasoning_reference",
+      "status": "specification_pending",
+      "role": "Research the intended GLM 5.3 reference and MAP reasoning method separately, then document verified source specifications.",
+      "measure": [
+        "spatial_accuracy",
+        "multi_step_accuracy",
+        "calibration",
+        "latency"
+      ],
+      "notes": "'GLM5.3 map reasoning' and 'MAP-3' need exact paper/model or definition before implementation."
+    },
+    {
+      "id": "gemma_sliding_window",
+      "name": "Gemma-style sliding-window attention",
+      "category": "attention",
+      "status": "research_candidate",
+      "role": "Evaluate local-window attention and any documented global-attention layers for long-context efficiency.",
+      "measure": [
+        "long_context_recall",
+        "needle_recall",
+        "latency",
+        "memory",
+        "quality_vs_full_attention"
+      ]
+    },
+    {
+      "id": "sparse_attention",
+      "name": "Sparse attention",
+      "category": "attention",
+      "status": "research_candidate",
+      "role": "Compare structured/local/block sparse patterns against dense attention.",
+      "measure": [
+        "quality",
+        "attention_flops",
+        "memory",
+        "latency",
+        "retrieval_recall"
+      ]
+    },
+    {
+      "id": "attention_sinks",
+      "name": "Attention sinks",
+      "category": "attention",
+      "status": "research_candidate",
+      "role": "Evaluate sink-token strategies for stable streaming and bounded-cache inference.",
+      "measure": [
+        "streaming_perplexity",
+        "long_stream_stability",
+        "cache_size",
+        "position_sensitivity"
+      ]
+    },
+    {
+      "id": "gated_deltanet_3_to_1",
+      "name": "Gated DeltaNet 3:1 experiment",
+      "category": "linear_recurrent_attention",
+      "status": "specification_pending",
+      "role": "Study gated DeltaNet-style recurrent/linear attention.",
+      "experiment": {
+        "proposed_ratio": "3:1",
+        "ratio_definition": "unresolved"
+      },
+      "measure": [
+        "quality",
+        "state_size",
+        "throughput",
+        "long_context_recall"
+      ],
+      "notes": "3:1 is a user-proposed configuration; define what the numerator and denominator count before coding."
+    },
+    {
+      "id": "mamba2_4_to_1",
+      "name": "Mamba-2 4:1 experiment",
+      "category": "state_space_model",
+      "status": "specification_pending",
+      "role": "Evaluate Mamba-2/state-space sequence modeling and a proposed 4:1 configuration.",
+      "experiment": {
+        "proposed_ratio": "4:1",
+        "ratio_definition": "unresolved"
+      },
+      "measure": [
+        "quality",
+        "state_size",
+        "throughput",
+        "long_context_recall"
+      ],
+      "notes": "Do not treat 4:1 as a canonical Mamba-2 specification; define the ratio first."
+    },
+    {
+      "id": "nope_one_in_four",
+      "name": "NoPE one-in-four experiment",
+      "category": "positional_encoding",
+      "status": "specification_pending",
+      "role": "Compare no positional embeddings (NoPE) in a proposed one-in-four layer allocation against rotary/learned baselines.",
+      "experiment": {
+        "proposed_ratio": "1 in 4 layers",
+        "ratio_definition": "one NoPE layer per four layers; confirm intended pattern"
+      },
+      "measure": [
+        "length_generalization",
+        "position_transfer",
+        "quality",
+        "stability"
+      ]
+    },
+    {
+      "id": "mixture_of_experts_869",
+      "name": "MoE with 869 experts",
+      "category": "sparse_mixture_of_experts",
+      "status": "specification_pending",
+      "role": "Research large expert-pool routing with a proposed 869-expert inventory.",
+      "experiment": {
+        "expert_count": 869
+      },
+      "measure": [
+        "expert_utilization",
+        "routing_entropy",
+        "load_balance",
+        "quality",
+        "active_parameters",
+        "memory"
+      ],
+      "notes": "Treat 869 as an experimental count, not a recommended or established model configuration."
+    },
+    {
+      "id": "zero_expert_path",
+      "name": "Zero-expert / no-expert path",
+      "category": "sparse_mixture_of_experts",
+      "status": "research_candidate",
+      "role": "Define and test a valid shared-dense or bypass path when no expert is selected/needed; prevent empty routing from causing invalid outputs.",
+      "measure": [
+        "fallback_correctness",
+        "latency",
+        "quality",
+        "routing_coverage"
+      ],
+      "notes": "Clarify whether 'zero experts' means zero activated experts, a shared expert, or a zero-expert baseline."
+    },
+    {
+      "id": "mhc_four_lanes",
+      "name": "mHC four-lane experiment",
+      "category": "network_topology",
+      "status": "specification_pending",
+      "role": "Study the intended mHC architecture and a four-lane configuration.",
+      "experiment": {
+        "lanes": 4
+      },
+      "measure": [
+        "stability",
+        "gradient_norm",
+        "quality",
+        "memory",
+        "throughput"
+      ],
+      "notes": "Confirm the exact mHC paper/definition and lane semantics before implementation."
+    },
+    {
+      "id": "engram_memory",
+      "name": "Engram memory",
+      "category": "memory",
+      "status": "research_candidate",
+      "role": "Evaluate a retrieval-addressable memory component with explicit provenance, freshness, conflict handling, and deletion semantics.",
+      "measure": [
+        "retrieval_precision",
+        "retrieval_recall",
+        "factuality",
+        "staleness",
+        "latency"
+      ]
+    },
+    {
+      "id": "map3",
+      "name": "MAP-3",
+      "category": "spatial_or_model_reference",
+      "status": "specification_pending",
+      "role": "Hold a research slot for the exact MAP-3 method/model intended by the request.",
+      "measure": [
+        "task_accuracy",
+        "reproducibility"
+      ],
+      "notes": "Do not expand the acronym or implement until the source or definition is identified."
+    },
+    {
+      "id": "diffusion_reasoning",
+      "name": "Diffusion-based generation and reasoning",
+      "category": "generative_model",
+      "status": "research_candidate",
+      "role": "Study diffusion for iterative generation/refinement, multimodal synthesis, or structured output; compare against autoregressive baselines.",
+      "measure": [
+        "sample_quality",
+        "constraint_satisfaction",
+        "latency",
+        "compute_cost",
+        "diversity"
+      ],
+      "notes": "Treat diffusion as a generative/modeling family, not a universal replacement for symbolic or autoregressive reasoning."
+    }
+  ],
+  "evaluation_contract": {
+    "compare_on": [
+      "identical authorized datasets and splits",
+      "matched parameter/compute budgets where feasible",
+      "same tokenizer and context limits where applicable",
+      "fixed seeds plus multiple runs for noisy experiments"
+    ],
+    "report": [
+      "source and exact model/paper revision",
+      "configuration and ratio definitions",
+      "dataset provenance and hashes",
+      "hardware and resource budget",
+      "metrics and uncertainty",
+      "baseline and ablations",
+      "failure cases",
+      "checkpoint hash if weights were actually updated"
+    ],
+    "promotion_states": [
+      "catalogued",
+      "specified",
+      "implemented",
+      "unit_tested",
+      "benchmark_tested",
+      "trained_with_evidence",
+      "sandbox_verified",
+      "production_verified"
+    ],
+    "prohibited_shortcuts": [
+      "No paper-name-only implementation claims.",
+      "No toy model presented as a full architecture reproduction.",
+      "No training claims from a config, blueprint, dry run, or pass-only workflow.",
+      "No production promotion without runtime evidence."
+    ]
+  }
+}

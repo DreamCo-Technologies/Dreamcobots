@@ -7,18 +7,49 @@
     "config/buddy-open-model-coding-lab.json#buddy_open_core.learning_system"
   ],
   "teacher": {
-    "provider": "xAI",
-    "access": "hosted_api",
-    "exact_model_id_required_at_run": true,
+    "providers": [
+      {
+        "provider_id": "openai",
+        "provider": "OpenAI",
+        "access": "hosted_api",
+        "exact_model_id_required_at_run": true,
+        "model_specific_terms_check_required": true
+      },
+      {
+        "provider_id": "xai",
+        "provider": "xAI",
+        "access": "hosted_api",
+        "exact_model_id_required_at_run": true,
+        "model_specific_terms_check_required": true
+      }
+    ],
+    "canonical_permissions_file": "config/buddy-teacher-permissions.json",
+    "arena_execution_policy_file": "config/language_arena/teacher-provider-policy.json",
     "teacher_terms_check_required": true,
-    "note": "Distilling from hosted model outputs must be permitted by the provider terms for the exact model and use. Record the check; never assume it."
+    "explicit_output_training_permission_required": true,
+    "owner_approval_required": true,
+    "manual_dispatch_only": true,
+    "note": "Hosted teacher output may be used for distillation only when the exact provider model and intended use are explicitly approved in the canonical permissions file. API access alone is not permission."
   },
   "student": {
-    "adapter_methods": ["lora_adapter", "qlora_adapter"],
+    "adapter_methods": [
+      "lora_adapter",
+      "qlora_adapter"
+    ],
     "base_model_pin": "exact_revision_required",
     "base_model_license_check_required": true,
-    "allowed_weight_formats": ["safetensors", "gguf"],
-    "blocked_weight_formats": ["pickle", "pytorch_bin", "pt", "pth", "ckpt", "remote_code"],
+    "allowed_weight_formats": [
+      "safetensors",
+      "gguf"
+    ],
+    "blocked_weight_formats": [
+      "pickle",
+      "pytorch_bin",
+      "pt",
+      "pth",
+      "ckpt",
+      "remote_code"
+    ],
     "private_adapter_default": true
   },
   "required_cycle": [
@@ -43,7 +74,15 @@
     "default_ci_downloads_weights": false,
     "default_ci_trains": false,
     "default_ci_uploads_weights": false,
-    "weight_file_extensions": [".safetensors", ".gguf", ".bin", ".pt", ".pth", ".ckpt", ".onnx"],
+    "weight_file_extensions": [
+      ".safetensors",
+      ".gguf",
+      ".bin",
+      ".pt",
+      ".pth",
+      ".ckpt",
+      ".onnx"
+    ],
     "weight_file_allow_paths": []
   },
   "adapters": [],

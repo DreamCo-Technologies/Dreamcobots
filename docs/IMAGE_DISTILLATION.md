@@ -1,0 +1,68 @@
+# Buddy Image Distillation
+
+## Scope
+
+Image distillation is a governed data and model-learning workflow. It is distinct from
+Buddy's existing image generation, image cloning, image editing, embedding/indexing,
+and media-quality evaluation features. Those capabilities may share consent, provenance,
+and model-license infrastructure, but none of them alone proves vision-model training.
+
+The policy contract is config/buddy-image-distillation-policy.json. The first runtime
+slice is buddy/datasets/image_distillation.py; it performs item-level rights checks,
+safe image decoding, canonicalization, metadata stripping, hashing, duplicate
+fingerprinting, and deterministic group split assignment.
+
+## Lifecycle
+
+1. **Discover** an authorized source or user-provided asset. Public visibility is not
+   permission to train.
+2. **Verify rights** for the exact item: owner, license, evidence reference, explicit
+   AI-training permission, model-training purpose, privacy review, attribution, and
+   consent scope when applicable.
+3. **Decode safely** using content sniffing, format/frame limits, byte/pixel/aspect
+   bounds, decoder verification, and corruption rejection.
+4. **Canonicalize** by applying EXIF orientation, converting to RGB, stripping
+   embedded metadata, and writing a deterministic PNG derivative.
+5. **Fingerprint** source bytes, canonical bytes, decoded pixels, and an average hash.
+   Exact matches are duplicates; perceptual matches are candidates for human review.
+   Nothing is automatically deleted.
+6. **Annotate** with versioned captions/labels and annotator/model provenance. Machine
+   captions are not ground truth; low-confidence and evaluation labels require review.
+7. **Split** by source, subject/event, duplicate cluster, and derivative lineage.
+   The locked holdout remains outside training and augmentation.
+8. **Train** only after a compatible authorized vision/multimodal base checkpoint,
+   processor, target registry membership, dataset approval, compute ticket, and
+   independent evidence signing are verified.
+9. **Evaluate** against immutable task-specific baselines and a locked holdout.
+10. **Certify** only after exact-commit verification and independently verified signed
+    receipts. SHA-256 hashes provide integrity, not signatures.
+
+## Task families
+
+- Classification, detection, segmentation, OCR/document understanding
+- Visual question answering, image-text retrieval, captioning, grounding
+- Image generation/editing and multimodal reasoning (separate capability contracts)
+
+## Target architecture
+
+The canonical architecture remains 120 independent targets: 65 MasterBots and 55
+separate domain models. Image capability must be attached only to targets whose
+approved mission and model architecture support it. This workflow must not silently
+turn a text-only target into a vision model or merge model identities.
+
+## Privacy and rights
+
+Private user images remain private to that user's Buddy by default. They are not
+contributed to shared datasets or shared-model training without explicit, scoped,
+lawful authorization. Do not publish asset URLs, faces, OCR text, raw labels, private
+annotations, or personal metadata. Consent, takedown, attribution, and rights lineage
+must propagate to crops, resized variants, captions, embeddings, caches, and checkpoints
+where applicable.
+
+## Current implementation boundary
+
+The initial ingestion primitive returns DATASET_REVIEW_REQUIRED, never
+TRAINING_APPROVED. It does not yet provide a durable duplicate index, annotation
+service, dataset-signing workflow, vision trainer, independent evaluator, or production
+deployment. Those require separate implementation and evidence. The tests use tiny
+synthetic fixtures only; no private or copyrighted training corpus is committed.

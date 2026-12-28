@@ -39,7 +39,7 @@ The existing system map declares 1,051 specialist records across 45 divisions an
 3. **Production operation of all bots is not established.** Catalogs, policies, tests and generated capability records do not mean every specialist is continuously running or trained.
 4. **Live payments, customer delivery and revenue were not verified.** Use provider sandbox tests and explicit deployment evidence before declaring these operational.
 5. **Pages has one publishing implementation.** `deploy-buddy-pages.yml` retains its preflight checks, builds rendered documentation and overlays the Buddy website. `pages.yml` is a manual entry point into that same implementation. One concurrency group protects the deployment, and production deploys only from main.
-6. **A filename collision exists on common Mac filesystems.** `.github/PULL_REQUEST_TEMPLATE.md` and `.github/pull_request_template.md` differ only by case. Both exist in Git; a default Mac checkout cannot represent both independently. Choose a canonical template in a separate reviewed cleanup.
+6. **The canonical pull request template is `.github/pull_request_template.md`.** Keeping one lower-case path avoids collisions on case-insensitive filesystems.
 7. **Some documentation and generated snapshots lag behind source.** The README previously described 26 pages although the baseline had 94. Prefer regenerated inventories and the actual files over old counts.
 
 ## How the Pages connection works
@@ -73,7 +73,7 @@ GitHub documents Pages as [static site hosting](https://docs.github.com/en/pages
 
 Open `buddy-command-center.html` or `dashboard.html` to use the repository workbench.
 
-- **All files:** every Git-tracked path, including generated reports, legacy files, and both case-sensitive template names. The count grows as files are added; it is not capped at the original 3,420. Select a file to view its purpose, open GitHub, prepare a plan, or load an editable text preview. Credential-related files have metadata only in the workbench.
+- **All files:** every Git-tracked path, including generated reports, legacy files, and the canonical pull request template. The count grows as files are added; it is not capped at the original 3,420. Select a file to view its purpose, open GitHub, prepare a plan, or load an editable text preview. Credential-related files have metadata only in the workbench.
 - **All pages:** every tracked website HTML page has a direct page link and file controls. All pages load the same repository navigation through shared scripts or a direct loader.
 - **Bot portfolios:** all 1,051 registered bots resolve to their existing division prospectus. Mission, users, inputs, outputs, capabilities, limitations, readiness, and source evidence are visible. Download the portfolio or attach your own work-sample links in your notes. Source artifacts are not customer results.
 - **My work plans:** save notes and personal progress in this browser and export them. Browser storage is not GitHub synchronization. Clearing browser storage removes these notes unless exported.

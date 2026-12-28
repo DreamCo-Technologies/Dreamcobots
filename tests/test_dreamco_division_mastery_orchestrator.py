@@ -57,6 +57,13 @@ class DivisionMasteryOrchestratorTests(unittest.TestCase):
                     self.assertIn(dependency, positions)
                     self.assertLess(positions[dependency], positions[task["id"]])
 
+
+    def test_benchmark_plan_is_registered_as_a_separate_readiness_action(self):
+        command = module.ALLOWED_TASKS["division_contract_benchmark"]
+        self.assertEqual(command[-1], "tools/build_65_lane_benchmark_plan.py")
+        self.assertTrue((MODULE_PATH.parent / "build_65_lane_benchmark_plan.py").is_file())
+        self.assertIn("--benchmark-plan", module.main.__code__.co_consts)
+
     def test_goal_dependency_graph_is_acyclic(self):
         plan = module.build_plan()
         dependencies = plan["goal_dependency_map"]
@@ -98,9 +105,12 @@ class DivisionMasteryOrchestratorTests(unittest.TestCase):
         self.assertEqual(summary["original_core_domain_divisions"], 45)
         self.assertEqual(summary["promoted_supplemental_domain_profiles"], 10)
         self.assertEqual(summary["shared_platform_masterbots"], 20)
-        self.assertEqual(summary["pending_core_owner_reviews"], 45)
-        self.assertEqual(summary["pending_shared_platform_confirmations"], 20)
-        self.assertEqual(summary["pending_supplemental_collaborator_reviews"], 10)
+        self.assertEqual(summary["approved_core_primary_mappings"], 45)
+        self.assertEqual(summary["pending_core_owner_reviews"], 0)
+        self.assertEqual(summary["approved_shared_platform_roles"], 20)
+        self.assertEqual(summary["pending_shared_platform_confirmations"], 0)
+        self.assertEqual(summary["approved_supplemental_collaborator_mappings"], 10)
+        self.assertEqual(summary["pending_supplemental_collaborator_reviews"], 0)
         self.assertEqual(summary["capability_specific_task_runners_registered"], 0)
         self.assertEqual(summary["masterbot_specific_test_paths_mapped"], 0)
         self.assertEqual(summary["benchmark_adapter_entries"], 10)
@@ -116,10 +126,10 @@ class DivisionMasteryOrchestratorTests(unittest.TestCase):
         shared = [row for row in inventory["masterbots"] if row["masterbot_id"] >= 46]
         self.assertEqual(len(core), 45)
         self.assertEqual(len(shared), 20)
-        self.assertTrue(all(row["ownership"]["approved_primary_domain_id"] is None for row in core))
-        self.assertTrue(all(row["ownership"]["owner_approval"] is None for row in core))
+        self.assertTrue(all(row["ownership"]["approved_primary_domain_id"] for row in core))
+        self.assertTrue(all(row["ownership"]["owner_approval"] is not None for row in core))
         self.assertTrue(all(row["ownership"]["approved_primary_domain_id"] is None for row in shared))
-        self.assertTrue(all(row["ownership"]["owner_approval"] is None for row in shared))
+        self.assertTrue(all(row["ownership"]["owner_approval"] is not None for row in shared))
         self.assertTrue(all(row["task_runner"]["status"] == "not_registered_in_mastery_orchestrator" for row in inventory["masterbots"]))
         self.assertTrue(all(row["tests"]["domain_specific_status"] == "not_mapped_in_mastery_orchestrator" for row in inventory["masterbots"]))
         self.assertTrue(all(row["benchmark"]["result_status"] == "not_measured" for row in inventory["masterbots"]))
@@ -130,8 +140,11 @@ class DivisionMasteryOrchestratorTests(unittest.TestCase):
         self.assertEqual(len(domains), 55)
         self.assertEqual(sum(row["domain_tier"] == "original_core" for row in domains), 45)
         self.assertEqual(sum(row["domain_tier"] == "promoted_supplemental" for row in domains), 10)
-        self.assertTrue(all(row["approved_primary_masterbot_id"] is None for row in domains))
-        self.assertTrue(all(row["owner_approval"] is None for row in domains))
+        core_domains = [row for row in domains if row["domain_tier"] == "original_core"]
+        supplemental_domains = [row for row in domains if row["domain_tier"] == "promoted_supplemental"]
+        self.assertTrue(all(row["approved_primary_masterbot_id"] for row in core_domains))
+        self.assertTrue(all(row["owner_approval"] is not None for row in domains))
+        self.assertTrue(all(row["approved_primary_masterbot_id"] is None and row["proposed_collaborator_masterbot_id"] for row in supplemental_domains))
         self.assertTrue(all(len(value) == 64 for value in inventory["source_hashes"].values()))
         self.assertEqual(inventory, module.build_capability_evidence())
 

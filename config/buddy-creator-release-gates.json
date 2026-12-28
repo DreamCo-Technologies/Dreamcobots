@@ -1,0 +1,70 @@
+{
+  "schema": "dreamco.buddy_creator_release_gates.v1",
+  "status": "BLOCKED_PENDING_VERIFIED_EVIDENCE",
+  "feature_flags": {
+    "PUBLIC_CREATOR_ONBOARDING": {
+      "default": "false",
+      "required_before_enable": [
+        "exact_head_ci_green",
+        "authenticated_app_mount",
+        "moderation_and_takedown_verified",
+        "privacy_security_accessibility_review",
+        "legal_signoff"
+      ]
+    },
+    "COMMERCIAL_LICENSING_ENABLED": {
+      "default": "false",
+      "required_before_enable": [
+        "exact_head_ci_green",
+        "commercial_kyc_verified",
+        "kms_rotation_drill_passed",
+        "verified_payment_webhooks",
+        "escrow_refund_dispute_tests",
+        "legal_signoff"
+      ]
+    }
+  },
+  "required_evidence": [
+    {
+      "id": "exact_head_ci",
+      "description": "Repository Test Matrix, Media Studio Contract Tests, Buddy OS Contract Verification, CodeQL, Code Trust Gate, and dependency review pass on the exact proposed release commit.",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "id": "identity_and_consent",
+      "description": "Authenticated Buddy identity, KYC/liveness, asset-specific bilateral consent, purpose/channel/territory/term restrictions, and revocation are independently verified.",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "id": "biometric_and_publicity_law",
+      "description": "Jurisdiction-specific biometric notices/consent, privacy notices, publicity rights, performer/union rights, and theatrical-film rider are reviewed by qualified counsel.",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "id": "kms_rotation",
+      "description": "KMS/HSM IAM least privilege, key version retention, signing verification, rotation and rollback drill pass in staging.",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "id": "buddyvault_restore",
+      "description": "Owner-scoped encryption, cross-tenant denial, tamper rejection, full restore and deletion controls pass in staging.",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "id": "payments",
+      "description": "Live processor webhook signature verification, event idempotency, escrow capture, payout, refund, dispute freeze and license revocation are verified.",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "id": "media_provenance",
+      "description": "Actual rendered file hashes, playable outputs, signed provenance receipts, synthetic-media disclosure, moderation and takedown controls are verified.",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "id": "privacy_isolation",
+      "description": "Cross-tenant isolation, revoked OAuth denial, user export/delete controls, private workflow memory retention, and no shared-training leakage pass.",
+      "status": "NOT_VERIFIED"
+    }
+  ],
+  "truth_boundary": "A passing unit suite, a declared feature flag, a KMS key ID, or a simulated gateway is not release evidence. Both flags remain false until the required evidence is independently recorded."
+}

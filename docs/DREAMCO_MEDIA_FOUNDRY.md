@@ -25,6 +25,10 @@ Run `python stages/08_media_studio/director.py stages/08_media_studio/shot-list.
 
 A worker adapter implements `render_shot(shot, context)` and returns an `asset_uri`. Call `render_production` with an explicit rights manifest, a non-empty model checkpoint manifest, a local license-evidence root, and an adapter mapping. Every asset must pass the canonical sellability gate and explicitly set commercial redistribution permission to true. Every model checkpoint and dependency must pass `buddy.media.model_license_gate.verify_model_record`. All render inputs must be sellable; `train_only` and `reference_only` assets cannot be rendered.
 
+Each checkpoint record must also declare one unique pipeline `component` role. The director derives required roles from the production plan rather than trusting the manifest: visual productions require `video`; dialogue requires `voice`; music cues require `music`; image prompts require `image`; dialogue with cast identities requires `lip_sync`; and sound-effect cues require `sound_effects`. The Stage 3 engine independently requires every adapter stage it invokes (`music`, `voice`, `image`, `video`, and `lip_sync`). Missing or duplicate component records block rendering.
+
+The Stage 3 engine renders each scene in a unique private workspace and rechecks real-person consent after inference. If an exact-file consent grant or project-scoped identity authorization is revoked or invalidated during rendering, the scene workspace and intermediate outputs are discarded; no success manifest is returned.
+
 For real-person references, include `subject_type: real_person`, `reference_path`, `consent_registry_path`, `kind` (`voice` or `image`), and `consent_purpose`. The registry checks the exact file hash, scope, revocation and expiry.
 
 ## Rights and ownership

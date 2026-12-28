@@ -51,7 +51,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+  actions: write
 
 concurrency:
   group: dreamco-division-curriculum-${{ github.ref }}
@@ -65,16 +66,62 @@ jobs:
       PYTHONPATH: .
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The default pull_request checkout is a synthetic merge ref. This
+          # workflow writes generated artifacts back to the PR head branch.
+          ref: ${{ github.head_ref || github.ref_name }}
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: pip
       - name: Install repository-declared learning dependencies
         run: python -m pip install --upgrade pip && python -m pip install -r requirements-buddy-learning.txt pytest
-      - name: Generate original DreamCo curriculum drafts
-        run: python tools/build_buddy_division_curricula.py --write
-      - name: Validate all 55 division artifacts and manifest
+      - name: Check committed curriculum artifacts before regeneration
+        id: committed_curriculum
+        continue-on-error: true
         run: python tools/build_buddy_division_curricula.py --check
+      - name: Generate candidate curriculum artifacts when committed files drift
+        id: generate_curriculum_candidate
+        if: steps.committed_curriculum.outcome == 'failure'
+        run: python tools/build_buddy_division_curricula.py --write
+      - name: Validate candidate or committed curriculum artifacts
+        if: steps.committed_curriculum.outcome == 'success' || steps.generate_curriculum_candidate.outcome == 'success'
+        run: python tools/build_buddy_division_curricula.py --check
+      - name: Commit regenerated curriculum artifacts to this PR branch
+        id: commit_curriculum_artifacts
+        if: steps.committed_curriculum.outcome == 'failure' && steps.generate_curriculum_candidate.outcome == 'success' && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PR_HEAD_SHA="$(git rev-parse HEAD)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config/dreamco-division-curricula-manifest.json data/dreamco_training/division_curricula/*.json
+          if git diff --cached --quiet; then
+            echo "Generated curriculum artifacts already match the branch."
+            exit 0
+          fi
+          git commit -m "Regenerate canonical 55-division curriculum artifacts"
+          # Another workflow may have updated this PR branch after checkout.
+          # Rebase the generated artifacts onto the latest remote head; never force-push.
+          if git fetch origin "${GITHUB_HEAD_REF}"; then
+            git rebase FETCH_HEAD
+            git push origin "HEAD:${GITHUB_HEAD_REF}"
+            if git ls-remote --exit-code origin "refs/heads/${GITHUB_HEAD_REF}" >/dev/null; then
+              gh workflow run dreamco-division-curriculum.yml --ref "${GITHUB_HEAD_REF}"
+            else
+              echo "PR branch was removed after push; main-branch workflow will verify merged curriculum artifacts."
+            fi
+          else
+            git fetch origin main
+            if git merge-base --is-ancestor "$PR_HEAD_SHA" FETCH_HEAD; then
+              echo "PR head was merged and its branch deleted while this workflow was running; main-branch workflow owns artifact verification."
+              exit 0
+            fi
+            echo "::error::PR head branch is missing and its commit is not present on main."
+            exit 1
+          fi
       - name: Validate AI College JSON contracts
         run: |
           python - <<'PY'
@@ -108,13 +155,19 @@ jobs:
           assert report["generated_manifest_count"] == 65, report
           assert report["domain_division_lane_count"] == 45, report
           assert report["shared_platform_lane_count"] == 20, report
-          assert report["proposed_domain_mapping_count"] == 45, report
-          assert report["unresolved_supplemental_domain_count"] == 10, report
+          assert report["approved_primary_domain_mapping_count"] == 45, report
+          assert report["approved_collaborator_domain_count"] == 10, report
+          assert report["unresolved_supplemental_domain_count"] == 0, report
           assert report["graduation_claimed"] is False, report
           print(json.dumps({k: v for k, v in report.items() if k != "entries"}, indent=2))
           PY
       - name: Run CommandCore end-to-end Bootcamp routing smoke
         run: python tools/smoke_commandcore_bootcamp.py
+      - name: Fail closed when curriculum artifacts could not be committed for verification
+        if: steps.committed_curriculum.outcome == 'failure' && steps.commit_curriculum_artifacts.outcome != 'success'
+        run: |
+          echo "::error::Committed curriculum artifacts were stale and the candidate artifacts were not committed to a pull-request branch."
+          exit 1
       - name: Upload generated curriculum evidence
         if: always()
         uses: actions/upload-artifact@v4

@@ -5,8 +5,8 @@ import torch
 import torchaudio
 import soundfile as sf
 from torch import nn
-from core.checkpoint_loader import CheckpointVerificationError,load_verified_checkpoint
-from core.media_assembler import MediaExportError,NativeMediaAssembler
+from media_studio.core.checkpoint_loader import CheckpointVerificationError,load_verified_checkpoint
+from media_studio.core.media_assembler import MediaExportError,NativeMediaAssembler
 from media_studio.training.prepare_datasets import DreamCoDatasetPreparer
 
 def approve(path):
@@ -125,7 +125,7 @@ def test_music_composer_contract_shapes():
 
 
 def test_model_runtime_loads_only_hash_verified_component_sets(tmp_path):
-    from core.model_runtime import MediaStudioModelRuntime
+    from media_studio.core.model_runtime import MediaStudioModelRuntime
     names=("speaker_encoder","acoustic_model","image_vae","image_dit","video_dit","lip_sync","music_composer")
     source={name:nn.Linear(3,2) for name in names}
     target={name:nn.Linear(3,2) for name in names}

@@ -43,6 +43,11 @@ export const buddyModelSelectionRequestSchema = z.object({
   objective: z.string().trim().min(3).max(2_000),
   requiredCapabilities: z.array(z.string().trim().min(2).max(80)).max(20).default([]),
   preferredTier: z.enum(["free", "premium", "any"]).default("free"),
+  routingStrategy: z.enum(["auto", "open_source", "open_weight", "frontier", "buddy", "custom", "council"]).default("auto"),
+  preferredProviders: z.array(z.string().trim().min(1).max(80)).max(12).default([]),
+  exactModelId: z.string().trim().max(180).optional(),
+  minimumQuality: z.number().min(0).max(1).default(0.85),
+  maximumCostUsd: z.number().min(0).max(100).default(0),
   priorities: routingPrioritySchema.default({
     quality: 0.7,
     cost: 0.8,
@@ -50,7 +55,8 @@ export const buddyModelSelectionRequestSchema = z.object({
     privacy: 0.7,
   }),
   maxCandidates: z.number().int().min(1).max(20).default(5),
-  allowDiscovery: z.boolean().default(true),
+  // Path D: discovery (non-allowlisted / official-catalog targets) is opt-in and owner-only.
+  allowDiscovery: z.boolean().default(false),
   approvePaidModelForThisRequest: z.boolean().default(false),
 }).strict();
 
@@ -105,6 +111,92 @@ const PROVIDER_CONNECTOR_IDS: Record<string, string> = {
 };
 
 let configCache: ModelRouterConfig | undefined;
+
+export type BuddyModelCallerRole = "user" | "owner";
+export type BuddyModelAccess = { role: BuddyModelCallerRole };
+const DEFAULT_ACCESS: BuddyModelAccess = { role: "user" };
+
+export class BuddyModelAccessError extends Error {
+  constructor(readonly code: "discovery_owner_only", message: string) {
+    super(message);
+    this.name = "BuddyModelAccessError";
+  }
+}
+
+const allowlistEvidenceSchema = z.discriminatedUnion("path", [
+  z.object({
+    path: z.literal("A"),
+    benchmarkSlotId: z.string().min(1),
+    providerModelId: z.string().min(1),
+    fixtureHash: z.string().min(8),
+    responseHash: z.string().min(8),
+    latencyMs: z.number().nonnegative(),
+    costUsd: z.number().nonnegative(),
+    graderVersion: z.string().min(1),
+    utcTimestamp: z.string().datetime(),
+    source: z.string().min(1),
+    note: z.string().optional(),
+  }).strict(),
+  z.object({
+    path: z.literal("B"),
+    connectorImplementationStatus: z.enum(["local_ready", "adapter_implemented"]),
+    evidenceScope: z.enum(["connector_and_target", "connector_only"]),
+    source: z.string().min(1),
+    note: z.string().optional(),
+  }).strict(),
+]);
+
+export const buddyModelAllowlistSchema = z.object({
+  schema: z.literal("dreamco.buddy_model_allowlist.v1"),
+  _comment: z.string().min(1),
+  default_policy: z.literal("deny_unlisted"),
+  evidence_paths: z.record(z.string(), z.string()),
+  entries: z.array(z.object({
+    targetId: z.number().int().min(1),
+    name: z.string().min(1),
+    provider: z.string().min(1),
+    connectorId: z.string().regex(/^[a-z0-9_]{2,64}$/),
+    evidence: allowlistEvidenceSchema,
+  }).strict()),
+}).strict();
+
+export type BuddyModelAllowlist = z.infer<typeof buddyModelAllowlistSchema>;
+
+let allowlistCache: BuddyModelAllowlist | undefined;
+
+/** Validate the Path D allowlist against the target catalog and router; fails closed on any mismatch. */
+export function validateBuddyModelAllowlist(input: unknown, config: ModelRouterConfig = getBuddyModelRouterConfig()) {
+  const allowlist = buddyModelAllowlistSchema.parse(input);
+  const seen = new Set<number>();
+  for (const entry of allowlist.entries) {
+    if (seen.has(entry.targetId)) throw new Error(`Duplicate allowlist target: ${entry.targetId}`);
+    seen.add(entry.targetId);
+    const target = MODEL_BENCHMARK_TARGETS.find((item) => item.id === entry.targetId);
+    if (!target) throw new Error(`Allowlist target ${entry.targetId} is not in the model catalog`);
+    if (target.discoveryTarget) throw new Error(`Allowlist target ${entry.targetId} is a discovery target`);
+    if (target.name !== entry.name || target.provider !== entry.provider) {
+      throw new Error(`Allowlist target ${entry.targetId} does not match catalog name/provider`);
+    }
+    if (PROVIDER_CONNECTOR_IDS[normalized(target.provider)] !== entry.connectorId) {
+      throw new Error(`Allowlist target ${entry.targetId} is not backed by connector ${entry.connectorId}`);
+    }
+    const connector = config.connectors.find((item) => item.id === entry.connectorId);
+    if (!connector || connector.implementation_status === "contract_only") {
+      throw new Error(`Allowlist target ${entry.targetId} needs a local_ready or adapter_implemented connector`);
+    }
+    if (entry.evidence.path === "B" && entry.evidence.connectorImplementationStatus !== connector.implementation_status) {
+      throw new Error(`Allowlist target ${entry.targetId} cites stale connector evidence`);
+    }
+  }
+  return allowlist;
+}
+
+export function getBuddyModelAllowlist(
+  path = resolve(process.cwd(), "config", "buddy", "model-allowlist.json"),
+) {
+  allowlistCache ??= validateBuddyModelAllowlist(JSON.parse(readFileSync(path, "utf8")));
+  return allowlistCache;
+}
 
 export function getBuddyModelRouterConfig(
   path = resolve(process.cwd(), "config", "buddy-model-router.json"),
@@ -241,15 +333,43 @@ function targetRoutingScore(
 export function selectBuddyModelsForTask(
   requestInput: z.input<typeof buddyModelSelectionRequestSchema>,
   environment: NodeJS.ProcessEnv = process.env,
+  access: BuddyModelAccess = DEFAULT_ACCESS,
 ) {
   const request = buddyModelSelectionRequestSchema.parse(requestInput);
+  if (request.allowDiscovery && access.role !== "owner") {
+    throw new BuddyModelAccessError("discovery_owner_only", "Model discovery is available to the owner only.");
+  }
   const config = getBuddyModelRouterConfig();
+  const allowlist = getBuddyModelAllowlist();
+  const allowlistedIds = new Set(allowlist.entries.map((entry) => entry.targetId));
+  const discoveryEnabled = request.allowDiscovery && access.role === "owner";
   const taskSignals = matchingTaskSignals(request.objective, request.requiredCapabilities);
   const scored = MODEL_BENCHMARK_TARGETS
     .filter((target) => {
-      if (target.discoveryTarget) return request.allowDiscovery;
-      if (request.preferredTier === "free") return ["free", "freemium"].includes(target.tier);
-      if (request.preferredTier === "premium") return ["paid", "freemium"].includes(target.tier);
+      if (!allowlistedIds.has(target.id) && !discoveryEnabled) return false;
+      if (target.discoveryTarget) return discoveryEnabled;
+      const provider = target.provider.toLowerCase();
+      const providerMatches = !request.preferredProviders.length
+        || request.preferredProviders.some((choice) => provider === choice.toLowerCase());
+      if (!providerMatches) return false;
+      if (request.routingStrategy === "buddy" && normalized(target.provider) !== "dreamco") return false;
+      if (request.routingStrategy === "frontier" && !["paid", "freemium"].includes(target.tier)) return false;
+      if (request.routingStrategy === "open_weight"
+        && !["ollama", "huggingface", "deepseek", "mistralai", "alibabacloud", "meta", "nvidia"]
+          .some((hint) => normalized(target.provider).includes(hint))) return false;
+      if (request.routingStrategy === "open_source") {
+        const licenseEvidence = target as typeof target & { openSource?: boolean; licenseVerified?: boolean };
+        if (licenseEvidence.openSource !== true || licenseEvidence.licenseVerified !== true) return false;
+      }
+      if (request.routingStrategy === "custom") {
+        if (request.exactModelId) {
+          if (target.exactModelId?.toLowerCase() !== request.exactModelId.toLowerCase()) return false;
+        } else if (!request.preferredProviders.length) return false;
+      }
+      if (request.routingStrategy !== "frontier") {
+        if (request.preferredTier === "free" && !["free", "freemium"].includes(target.tier)) return false;
+        if (request.preferredTier === "premium" && !["paid", "freemium"].includes(target.tier)) return false;
+      }
       return true;
     })
     .map((target) => targetRoutingScore(target, request, taskSignals))
@@ -261,12 +381,23 @@ export function selectBuddyModelsForTask(
     const connectorId = PROVIDER_CONNECTOR_IDS[normalized(candidate.target.provider)] || null;
     const connector = connectorId ? config.connectors.find((item) => item.id === connectorId) : undefined;
     const connectorConfigured = connector ? isConfigured(connector, environment) : false;
-    const paidApprovalRequired = ["paid", "freemium"].includes(candidate.target.tier)
-      && !request.approvePaidModelForThisRequest;
+    const isPaid = ["paid", "freemium"].includes(candidate.target.tier);
+    const paidApprovalRequired = isPaid && !request.approvePaidModelForThisRequest;
+    const paidBudgetBlocked = isPaid && request.maximumCostUsd <= 0;
+    const costEvidenceRequired = isPaid && request.maximumCostUsd > 0;
+    const allowlisted = allowlistedIds.has(candidate.target.id);
     const readiness = candidate.target.discoveryTarget
       ? "official_catalog_discovery_required"
+      : !allowlisted
+        ? "allowlist_evidence_required"
+      : paidBudgetBlocked
+        ? "paid_budget_not_configured"
+      : request.minimumQuality > 0
+        ? "signed_benchmark_evidence_required"
       : paidApprovalRequired
         ? "paid_approval_required"
+      : costEvidenceRequired
+        ? "exact_price_evidence_required"
         : !connector
           ? "adapter_required"
           : !connectorConfigured
@@ -284,6 +415,7 @@ export function selectBuddyModelsForTask(
       category: candidate.target.category,
       tier: candidate.target.tier,
       discoveryTarget: candidate.target.discoveryTarget,
+      allowlisted,
       officialCatalog: candidate.target.officialCatalog,
       declaredTaskFit: candidate.target.bestFor,
       matchedTaskSignals: candidate.matchedSignals,
@@ -292,6 +424,16 @@ export function selectBuddyModelsForTask(
       routingMetadataCoverage: candidate.metadataCoverage,
       routingMetadataCoverageMeaning: "Coverage of declared catalog metadata for this request; not a quality or benchmark score.",
       qualityEvidenceContribution: 0,
+      qualityGateStatus: request.minimumQuality > 0
+        ? "signed_benchmark_evidence_required"
+        : "no_minimum_quality_floor",
+      costEvidenceStatus: isPaid
+        ? paidBudgetBlocked
+          ? "positive_cost_ceiling_required"
+          : paidApprovalRequired
+            ? "per_request_paid_approval_required"
+            : "exact_price_evidence_required"
+        : "provider_cost_not_measured",
       connectorId,
       connectorConfigured,
       readiness,
@@ -306,6 +448,11 @@ export function selectBuddyModelsForTask(
     detectedTaskSignals: taskSignals.map((signal) => signal.id),
     requiredCapabilities: request.requiredCapabilities,
     preferredTier: request.preferredTier,
+    routingStrategy: request.routingStrategy,
+    preferredProviders: request.preferredProviders,
+    exactModelId: request.exactModelId || null,
+    minimumQuality: request.minimumQuality,
+    maximumCostUsd: request.maximumCostUsd,
     priorities: request.priorities,
     candidateCount: ranked.length,
     candidates: ranked,
@@ -315,6 +462,14 @@ export function selectBuddyModelsForTask(
     automaticPaidUpgrade: false,
     providerCallExecuted: false,
     permanentBestClaimed: false,
+    access: {
+      callerRole: access.role,
+      allowlistOnly: !discoveryEnabled,
+      discoveryEnabled,
+      discoveryExecuted: false,
+      allowlistSchema: allowlist.schema,
+      allowlistedTargetCount: allowlistedIds.size,
+    },
     freeFallback: {
       connectorId: "buddy_native",
       status: "free_route_ready",
@@ -322,15 +477,23 @@ export function selectBuddyModelsForTask(
     },
     nextStep: selectedStatus === "official_catalog_discovery_required"
       ? "Resolve the exact current model ID, version, access terms, and price from the official catalog, then benchmark it."
-      : selectedStatus === "paid_approval_required"
-        ? "Approve paid use for this request or keep the Buddy Native fallback."
-        : selectedStatus === "configuration_required"
-          ? "Connect the selected provider using a backend secret reference."
-          : selectedStatus === "adapter_required"
-            ? "Build and test a governed adapter before execution."
-            : selectedStatus === "exact_model_verification_required"
-              ? "Record the exact provider model ID and run signed benchmarks before production routing."
-              : "The local route may prepare this task; no external model has been called.",
+      : selectedStatus === "allowlist_evidence_required"
+        ? "Add Path A benchmark evidence or Path B adapter evidence and a reviewed allowlist entry before users can select this model."
+        : selectedStatus === "signed_benchmark_evidence_required"
+          ? "Run and verify a signed task-specific benchmark meeting the configured minimum quality before execution."
+          : selectedStatus === "paid_budget_not_configured"
+            ? "Set a positive per-request cost ceiling before considering paid models."
+          : selectedStatus === "paid_approval_required"
+            ? "Approve paid use for this request or keep the Buddy Native fallback."
+            : selectedStatus === "exact_price_evidence_required"
+              ? "Verify exact input/output pricing for the selected model before cost-bounded execution."
+              : selectedStatus === "configuration_required"
+                ? "Connect the selected provider using a backend secret reference."
+                : selectedStatus === "adapter_required"
+                  ? "Build and test a governed adapter before execution."
+                  : selectedStatus === "exact_model_verification_required"
+                    ? "Record the exact provider model ID and run signed benchmarks before production routing."
+                    : "The local route may prepare this task; no external model has been called.",
     truthContract: {
       rankingUsesDeclaredMetadataOnly: true,
       rankingIsLiveQualityEvidence: false,

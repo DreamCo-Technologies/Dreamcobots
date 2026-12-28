@@ -20,7 +20,7 @@ CAPABILITY_TO_SPECIALIST_REPO = {
     "apple.swift.device_safety": "DreamCo-Technologies/dreamco-swift-platform",
     "android.kotlin.device_policy": "DreamCo-Technologies/dreamco-kotlin-android",
     "cloud.go.health_api": "DreamCo-Technologies/dreamco-go-cloud",
-    "data_science.python.dataset_quality": "DreamCo-Technologies/dreamco-data-science",
+    "dreamco.data_science": "DreamCo-Technologies/dreamco-data-science",
     "robotics.python.kinematics_simulation": "DreamCo-Technologies/dreamco-robotics",
     "gpu.python.backend_selection": "DreamCo-Technologies/dreamco-gpu-compute",
     "devops.python.release_guardrails": "DreamCo-Technologies/dreamco-devops-infrastructure",
@@ -60,6 +60,10 @@ class CrossRepoMCPDispatcher:
     def dispatch_workflow(self, capability_id: str, task_id: str, objective: str,
                           context: dict[str, Any] | None = None) -> dict[str, Any]:
         payload = self.build_mission_payload(capability_id, task_id, objective, context)
+        if capability_id == "dreamco.data_science":
+            return {"dispatched": False, "mode": "adapter_host_integration_pending",
+                    "target_repo": payload["target_repository"],
+                    "error": "Data Science requires the signed specialist task adapter and authenticated host controls; generic missions are not dispatched."}
         if not self.allow_remote:
             return {"dispatched": False, "mode": "dry_run_not_authorized", "target_repo": payload["target_repository"], "payload": payload}
         if not self.github_token:

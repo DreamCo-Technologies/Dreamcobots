@@ -101,6 +101,9 @@ const active = [
   ...(candidates.length ? candidates.map((item) => `- [ ] VERIFY: ${item.text}${item.matches[0] ? ` — candidate evidence: \`${item.matches[0].split(":").slice(0,2).join(":")}\`` : ""}`) : ["- None detected."]),
   "",
   "> Candidate matches are never treated as complete automatically. Builder bots must verify behavior, tests, and acceptance criteria before checking them off.",
+  "",
+  "### Closure gate",
+  "- This bot never closes issues. Human closure requires a linked PR to be merged and post-merge verification to pass.",
   markerEnd,
 ].join("\n");
 
@@ -113,13 +116,13 @@ let verificationPassed = false;
 if (remaining.length === 0 && candidates.length === 0 && verify) {
   const result = spawnSync("npx", ["tsx", "tools/run_universal_verification.ts"], { stdio: "inherit", env: process.env, timeout: 30 * 60 * 1000 });
   verificationPassed = result.status === 0;
-} else if (remaining.length === 0 && candidates.length === 0) {
-  verificationPassed = true;
 }
 
 if (remaining.length === 0 && candidates.length === 0 && verificationPassed) {
-  await github(`/issues/${issueNumber}`, { method: "PATCH", body: JSON.stringify({ state: "closed", state_reason: "completed" }) });
-  console.log(`Issue #${issueNumber} closed after repository reconciliation and verification.`);
+  console.log(
+    `Issue #${issueNumber} passed repository verification and is ready for human review. ` +
+    "It remains open until a linked PR is merged and post-merge verification is confirmed."
+  );
 } else {
   console.log(JSON.stringify({ issue: Number(issueNumber), remaining: remaining.length, candidatesToVerify: candidates.length, verificationPassed }, null, 2));
 }
