@@ -29,7 +29,7 @@ CI/CD, workflows, deployment, build systems, runtime, hosting, and developer ope
 - [`docs/BUDDY_READ_ONLY_PR_TRIAGE.md`](../../BUDDY_READ_ONLY_PR_TRIAGE.md) — `runbook`; lifecycle intent: `operate`; 2456 bytes
 - [`docs/BUDDY_REALTIME_CHAT_RUNTIME.md`](../../BUDDY_REALTIME_CHAT_RUNTIME.md) — `reference-document`; lifecycle intent: `operate`; 10968 bytes
 - [`docs/BUDDY_REAL_ESTATE_PROPERTY_TO_BUYER_WORKFLOW.md`](../../BUDDY_REAL_ESTATE_PROPERTY_TO_BUYER_WORKFLOW.md) — `reference-document`; lifecycle intent: `operate`; 2954 bytes
-- [`docs/CAPABILITY_RELEASE_VALIDATION.md`](../../CAPABILITY_RELEASE_VALIDATION.md) — `runbook`; lifecycle intent: `operate`; 5341 bytes
+- [`docs/CAPABILITY_RELEASE_VALIDATION.md`](../../CAPABILITY_RELEASE_VALIDATION.md) — `runbook`; lifecycle intent: `operate`; 5766 bytes
 - [`docs/CHATBOT_RUNTIME_ENGINEERING_HANDBOOK.md`](../../CHATBOT_RUNTIME_ENGINEERING_HANDBOOK.md) — `guide`; lifecycle intent: `operate`; 12595 bytes
 - [`docs/DEPLOYMENT_COST_POLICY.md`](../../DEPLOYMENT_COST_POLICY.md) — `policy`; lifecycle intent: `operate`; 1413 bytes
 - [`docs/DREAMCO_LOCAL_MODEL_RUNTIME_AND_HUB_ARCHITECTURE.md`](../../DREAMCO_LOCAL_MODEL_RUNTIME_AND_HUB_ARCHITECTURE.md) — `architecture`; lifecycle intent: `operate`; 6559 bytes

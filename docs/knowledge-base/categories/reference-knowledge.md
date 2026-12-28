@@ -113,7 +113,7 @@ Reference material, source notes, historical context, and general knowledge docu
 - [`docs/IMPLEMENTATION_ENVIRONMENT_MATRIX.md`](../../IMPLEMENTATION_ENVIRONMENT_MATRIX.md) — `reference-document`; lifecycle intent: `reference`; 8649 bytes
 - [`docs/IP_AUDIT_AND_GIT_HOOKS.md`](../../IP_AUDIT_AND_GIT_HOOKS.md) — `report-or-audit`; lifecycle intent: `reference`; 3538 bytes
 - [`docs/ISOLATED_CAPABILITY_EXECUTION.md`](../../ISOLATED_CAPABILITY_EXECUTION.md) — `reference-document`; lifecycle intent: `reference`; 1710 bytes
-- [`docs/ISSUE_CATALOG.md`](../../ISSUE_CATALOG.md) — `reference-document`; lifecycle intent: `reference`; 2914 bytes
+- [`docs/ISSUE_CATALOG.md`](../../ISSUE_CATALOG.md) — `reference-document`; lifecycle intent: `reference`; 3362 bytes
 - [`docs/ISSUE_ROOT_CAUSE_AUDIT_2026-12.md`](../../ISSUE_ROOT_CAUSE_AUDIT_2026-12.md) — `report-or-audit`; lifecycle intent: `reference`; 11126 bytes
 - [`docs/KNOWLEDGE_DISCOVERY_STANDARD.md`](../../KNOWLEDGE_DISCOVERY_STANDARD.md) — `specification`; lifecycle intent: `govern`; 3978 bytes
 - [`docs/LANGUAGE_ARENA_REFERENCE_KERNELS.md`](../../LANGUAGE_ARENA_REFERENCE_KERNELS.md) — `reference-document`; lifecycle intent: `reference`; 2503 bytes
