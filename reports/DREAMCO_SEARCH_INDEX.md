@@ -16,12 +16,14 @@ DreamSearch is a generated, local-first index. It does not claim live internet r
 - Organization intelligence records: 296
 - Provider reference records: 200
 - Public pages: 205
+- Markdown documents: 2,014
 - Live web results claimed: 0
 
 | Result type | Count |
 | --- | ---: |
 | bot | 1,101 |
 | capability | 17 |
+| document | 2,014 |
 | division | 55 |
 | library | 6 |
 | model | 500 |

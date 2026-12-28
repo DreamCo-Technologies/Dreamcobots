@@ -3,7 +3,7 @@ FROM swift:6.0.3-jammy
 USER root
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3 clang rustc time ca-certificates \
+    && apt-get install -y --no-install-recommends python3 clang rustc time ca-certificates libjson-c-dev \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --create-home --uid 10001 --shell /usr/sbin/nologin arena \
     && mkdir -p /workspace \

@@ -26,6 +26,10 @@ def validate_report(report: dict, expected_ids: list[str], manifest_sha256: str,
         raise PermissionError(f"{label}: holdout data must be evaluation-only")
     if report.get("evaluation_split") != "holdout":
         raise ValueError(f"{label}: evaluation_split must be holdout")
+    if report.get("network_access") != "denied" or report.get("network_isolation_verified") is not True:
+        raise PermissionError(f"{label}: holdout inference must prove isolated network access was denied")
+    if report.get("private_holdout_used_for_training") is not False:
+        raise PermissionError(f"{label}: private holdout must be explicitly excluded from training")
     if report.get("source_manifest_sha256") != manifest_sha256:
         raise ValueError(f"{label}: report must reference the exact signed dataset manifest")
     suite_sha = report.get("benchmark_suite_sha256")

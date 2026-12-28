@@ -102,6 +102,25 @@ def scan_file(root: Path, relative: str, allowlist: list[dict[str, str]]) -> lis
             tree = None
         if tree:
             for node in ast.walk(tree):
+                if isinstance(node, ast.Raise) and node.exc is not None:
+                    raised = node.exc.func if isinstance(node.exc, ast.Call) else node.exc
+                    raised_name = (
+                        raised.id
+                        if isinstance(raised, ast.Name)
+                        else raised.attr
+                        if isinstance(raised, ast.Attribute)
+                        else None
+                    )
+                    if raised_name == "NotImplementedError":
+                        findings.append(
+                            {
+                                "path": relative,
+                                "line": node.lineno,
+                                "code": "explicit_not_implemented",
+                                "severity": "info" if test_file else "high",
+                                "excerpt": "raise NotImplementedError(...)",
+                            }
+                        )
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and len(node.body) == 1 and isinstance(node.body[0], ast.Pass):
                     abstract = any(_decorator_name(dec) == "abstractmethod" for dec in node.decorator_list)
                     if not abstract:
@@ -112,6 +131,10 @@ def scan_file(root: Path, relative: str, allowlist: list[dict[str, str]]) -> lis
         # hint text, not a source-code implementation placeholder.
         scan_line = re.sub(r"\bplaceholder\s*=", "input_hint=", line)
         for pattern, code, severity in HIGH_PATTERNS:
+            # Python string templates are data, not executable raises. Real
+            # NotImplementedError raises are detected structurally via the AST.
+            if code == "explicit_not_implemented" and Path(relative).suffix.lower() == ".py":
+                continue
             if pattern.search(scan_line):
                 findings.append({"path": relative, "line": line_no, "code": code, "severity": "info" if test_file else severity, "excerpt": line.strip()[:220]})
         if MEDIUM_PATTERN.search(scan_line) and not any(p.search(scan_line) for p, _, _ in HIGH_PATTERNS):

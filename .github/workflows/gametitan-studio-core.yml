@@ -1,0 +1,49 @@
+name: GameTitan Offline Studio Core
+
+on:
+  pull_request:
+    paths:
+      - "buddy/gaming/**"
+      - "website/gametitan-studio.*"
+      - "tests/test_gametitan_studio_core.py"
+      - "tests/gametitan-studio-page.test.mjs"
+      - ".github/workflows/gametitan-studio-core.yml"
+  push:
+    branches: [main]
+    paths:
+      - "buddy/gaming/**"
+      - "website/gametitan-studio.*"
+      - "tests/test_gametitan_studio_core.py"
+      - "tests/gametitan-studio-page.test.mjs"
+      - ".github/workflows/gametitan-studio-core.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gametitan-studio-core-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Compile offline studio core
+        run: python -m py_compile buddy/gaming/gametitan_studio_core.py
+      - name: Run scene and project contract tests
+        run: python -m unittest tests.test_gametitan_studio_core -v
+      - name: Validate browser editor JavaScript
+        run: node --check website/gametitan-studio.js
+      - name: Run offline browser contract tests
+        run: node --test tests/gametitan-studio-page.test.mjs

@@ -24,8 +24,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: buddy-markdown-gap-audit-${{ github.run_id }}
-  cancel-in-progress: false
+  group: buddy-markdown-gap-audit-${{ github.event.pull_request.number || github.ref_name }}-${{ github.event_name }}
+  cancel-in-progress: true
 
 jobs:
   validate:

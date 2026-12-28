@@ -39,6 +39,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
@@ -72,17 +74,36 @@ jobs:
             reports/LEGACY_BOT_RECOVERY.md
             config/divisions/
       - name: Update generated Division Superbot review branch
-        if: github.ref == 'refs/heads/main'
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B automation/division-superbot-manifests
+          BRANCH="automation/division-superbot-manifests"
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            BRANCH="automation/division-superbot-manifests-20261214"
+          fi
+          git checkout -B "$BRANCH"
           git add config/divisions/
           if git diff --cached --quiet; then
             echo "Division Superbot manifests are already current." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           git commit -m "chore: refresh source-backed Division Superbot manifests"
-          git push --force-with-lease origin automation/division-superbot-manifests
-          echo "Generated manifests pushed to [the review branch](https://github.com/DreamCo-Technologies/Dreamcobots/tree/automation/division-superbot-manifests)." >> "$GITHUB_STEP_SUMMARY"
+          pushed=false
+          for attempt in 1 2 3; do
+            # Refresh the remote-tracking lease before each bounded retry. This
+            # branch contains generated manifests only; main is never pushed.
+            git fetch origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" || true
+            if git push --force-with-lease origin "$BRANCH"; then
+              pushed=true
+              break
+            fi
+            echo "::warning::Generated review branch moved concurrently; refreshing its lease (attempt $attempt/3)."
+            sleep 2
+          done
+          if [ "$pushed" != true ]; then
+            echo "::error::Could not update the generated Division Superbot review branch after three lease refreshes."
+            exit 1
+          fi
+          echo "Generated manifests pushed to [the review branch](https://github.com/DreamCo-Technologies/Dreamcobots/tree/$BRANCH)." >> "$GITHUB_STEP_SUMMARY"
           echo "The repository does not allow GITHUB_TOKEN to create pull requests, so the review PR must be opened manually." >> "$GITHUB_STEP_SUMMARY"

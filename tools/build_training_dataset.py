@@ -13,15 +13,22 @@ from typing import Any
 REQUIRED = ("record_id","prompt","response","division_id","source_kind","source_ref","rights_status","training_permission","rights_evidence_ref","approved_by","source_sha256")
 def sha256(path:Path)->str: return hashlib.sha256(path.read_bytes()).hexdigest()
 def validate_record(row:dict[str,Any])->list[str]:
+    """Validate one JSON object without allowing malformed enum values to crash ingestion."""
+    if not isinstance(row, dict):
+        return ["record_must_be_object"]
     errors=[f"missing_{k}" for k in REQUIRED if row.get(k) in (None,"")]
-    if row.get("source_kind") not in {"dreamco_original","approved_contributor","licensed","synthetic"}: errors.append("invalid_source_kind")
+    source_kind = row.get("source_kind")
+    allowed_source_kinds = {"dreamco_original","approved_contributor","licensed","synthetic"}
+    if not isinstance(source_kind, str) or source_kind not in allowed_source_kinds:
+        errors.append("invalid_source_kind")
     if row.get("rights_status")!="APPROVED" or row.get("training_permission")!="GRANTED" or row.get("ai_training_allowed") is not True: errors.append("rights_not_approved")
     if row.get("source_sha256") and (len(str(row["source_sha256"]))!=64 or any(ch not in "0123456789abcdef" for ch in str(row["source_sha256"]).lower())): errors.append("invalid_source_sha256")
-    if not isinstance(row.get("division_id"),int) or not 1<=row.get("division_id",0)<=65: errors.append("invalid_division_id")
-    if row.get("source_kind")=="synthetic":
+    if isinstance(row.get("division_id"),bool) or not isinstance(row.get("division_id"),int) or not 1<=row.get("division_id",0)<=65: errors.append("invalid_division_id")
+    if source_kind == "synthetic":
         for k in ("teacher_model_id","teacher_output_rights_ref","generator_version","quality_review"):
             if not row.get(k): errors.append(f"synthetic_missing_{k}")
-        if row.get("quality_review") not in {"PASS","HUMAN_APPROVED"}: errors.append("synthetic_quality_not_passed")
+        quality_review = row.get("quality_review")
+        if not isinstance(quality_review, str) or quality_review not in {"PASS","HUMAN_APPROVED"}: errors.append("synthetic_quality_not_passed")
     return errors
 def compile_mixture(input_path:Path, output_path:Path, *, division_id:int|None=None, weights:dict[str,float]|None=None, seed:int=42)->dict:
     weights=weights or {"dreamco_original":.70,"approved_contributor":.10,"licensed":.10,"synthetic":.10}

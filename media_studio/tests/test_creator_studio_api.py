@@ -97,6 +97,8 @@ def payload():
         "music_genre": "hip-hop",
         "target_platform": "youtube",
         "script_text": "A short original creator introduction.",
+        "attribution_text": "Attribution for the consenting voice owner.",
+        "synthetic_disclosure_text": "This media contains AI-generated voice content.",
     }
 
 
@@ -118,6 +120,8 @@ def test_submit_uses_verified_principal_and_returns_accepted_job():
     assert pipeline.submitted["request"].music_genre == "hip-hop"
     assert pipeline.submitted["request"].target_platform == "youtube"
     assert pipeline.submitted["request"].script_text.startswith("A short original")
+    assert pipeline.submitted["request"].attribution_text.startswith("Attribution for the consenting")
+    assert pipeline.submitted["request"].synthetic_disclosure_text.startswith("This media contains AI-generated")
 
 
 def test_request_cannot_override_tenant_or_owner_identity():
@@ -285,3 +289,17 @@ def test_plan_endpoint_rejects_unverified_or_partial_cast_resolution():
         "asset_selection_ids": ["voice-enrollment-1"],
     })
     assert response.status_code == 403
+
+
+def test_commercial_creator_job_is_blocked_while_release_flag_is_false(monkeypatch):
+    monkeypatch.delenv("COMMERCIAL_LICENSING_ENABLED", raising=False)
+    client, pipeline = build_client()
+    request = payload()
+    request["commercial_intent"] = True
+    response = client.post(
+        "/api/buddy/creator/jobs",
+        headers={"Idempotency-Key": "commercial-flag-closed"},
+        json=request,
+    )
+    assert response.status_code == 503
+    assert pipeline.submitted is None

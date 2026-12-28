@@ -6,6 +6,7 @@ not expose a customer-triggered synchronous render endpoint.
 """
 from __future__ import annotations
 
+import os
 from typing import Callable
 
 from fastapi import APIRouter, Depends, Header, HTTPException, status
@@ -64,6 +65,8 @@ class CreatorJobPayload(BaseModel):
     music_genre: str = Field(default="", max_length=64)
     target_platform: str = Field(default="youtube", max_length=32)
     script_text: str = Field(default="", max_length=12000)
+    attribution_text: str = Field(default="", max_length=2000)
+    synthetic_disclosure_text: str = Field(default="", max_length=2000)
 
     class Config:
         extra = "forbid"
@@ -153,6 +156,8 @@ def create_creator_studio_router(
         principal: AuthenticatedPrincipal = Depends(principal_dependency),
         pipeline: CreatorPipeline = Depends(pipeline_dependency),
     ):
+        if payload.commercial_intent and os.environ.get("COMMERCIAL_LICENSING_ENABLED", "false").strip().lower() != "true":
+            raise HTTPException(status_code=503, detail="Commercial creator jobs are disabled pending legal/security release gates.")
         try:
             request = CreatorProductionRequest(
                 production_type=payload.production_type,
@@ -167,6 +172,8 @@ def create_creator_studio_router(
                 music_genre=payload.music_genre,
                 target_platform=payload.target_platform,
                 script_text=payload.script_text,
+                attribution_text=payload.attribution_text,
+                synthetic_disclosure_text=payload.synthetic_disclosure_text,
             )
             job = pipeline.submit(
                 tenant_id=principal.tenant_id,

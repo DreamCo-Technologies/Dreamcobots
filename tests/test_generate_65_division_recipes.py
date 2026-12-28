@@ -53,8 +53,11 @@ def fixture_policy():
             "parameter_count_method": "native_model_factory_tensor_count_verified_by_unit_tests; per_lane_checkpoint_tensor_count_pending"
         },
         "tokenizer": {
-            "implementation": "DreamCo native byte-fallback tokenizer",
+            "implementation": "DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback",
             "vocab_size": 512,
+            "learned_merges": 244,
+            "requires_corpus_learned_tokenizer": True,
+            "fit_method": "train_split_only",
             "special_tokens": ["<|pad|>", "<|bos|>", "<|eos|>", "<|unk|>", "<|system|>", "<|user|>", "<|assistant|>", "<|tool_call|>", "<|division_id|>", "<|sandbox_stdout|>", "<|teach_back|>", "<|rubric_pass|>"]
         },
         "native_runtime": {
@@ -122,6 +125,10 @@ class DivisionRecipeTests(unittest.TestCase):
                 loaded = weights_module.load_recipe(path)
                 self.assertEqual(loaded["division_id"], recipe["division_id"])
                 self.assertEqual(loaded["architecture"]["parameters_target"], 45_038_208)
+                self.assertEqual(
+                    loaded["tokenizer"]["tokenizer_fit_method"],
+                    policy["tokenizer"]["fit_method"],
+                )
 
     def test_rejects_noncanonical_count_and_duplicate_ids(self):
         registry = fixture_registry()

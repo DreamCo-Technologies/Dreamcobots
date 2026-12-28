@@ -5,6 +5,21 @@ import test, { after } from "node:test";
 const databaseReady = Boolean(process.env.DATABASE_ADMIN_URL && process.env.BUDDY_APP_DATABASE_URL);
 let closeDatabase: (() => Promise<void>) | undefined;
 
+function isPostgresRlsViolation(error: unknown, seen = new Set<object>()): boolean {
+  if (typeof error !== "object" || error === null || seen.has(error)) return false;
+  seen.add(error);
+  const candidate = error as {
+    code?: unknown;
+    message?: unknown;
+    cause?: unknown;
+    originalError?: unknown;
+  };
+  const message = typeof candidate.message === "string" ? candidate.message : "";
+  if (candidate.code === "42501" && /row-level security/i.test(message)) return true;
+  return isPostgresRlsViolation(candidate.cause, seen)
+    || isPostgresRlsViolation(candidate.originalError, seen);
+}
+
 after(async () => {
   await closeDatabase?.();
 });
@@ -19,7 +34,7 @@ test("conversation storage enforces owner isolation for list, get, messages and 
   assert.ok(AdminPool, "pg.Pool must be available for the admin fixture connection");
   const admin = new AdminPool({ connectionString: process.env.DATABASE_ADMIN_URL, max: 1 });
   process.env.DATABASE_URL = process.env.BUDDY_APP_DATABASE_URL!;
-  const [{ pool }, { storage, withBuddyConversationOwner }, { conversations, commandCenterRecords }, { eq }] = await Promise.all([
+  const [{ pool }, { storage, withBuddyConversationOwner }, { conversations, commandCenterRecords }, { eq, sql }] = await Promise.all([
     import("../server/db"),
     import("../server/storage"),
     import("@shared/schema"),
@@ -37,6 +52,21 @@ test("conversation storage enforces owner isolation for list, get, messages and 
   try {
     conversationA = await storage.createConversation("Owner A private chat", ownerA);
     conversationB = await storage.createConversation("Owner B private chat", ownerB);
+    const ownerContext = await withBuddyConversationOwner(ownerA, (tx) =>
+      tx.execute(sql`SELECT current_setting('app.owner_id', true) AS owner_id`),
+    );
+    assert.equal(ownerContext.rows[0]?.owner_id, ownerA, "RLS context must be transaction-local and match the authenticated owner");
+    const contextAfterCommit = await pool.query("SELECT current_setting('app.owner_id', true) AS owner_id");
+    assert.ok(!contextAfterCommit.rows[0]?.owner_id, "owner context must reset when the transaction commits");
+    await assert.rejects(
+      withBuddyConversationOwner(ownerA, async (tx) => {
+        await tx.execute(sql`SELECT 1`);
+        throw new Error("intentional RLS rollback probe");
+      }),
+      /intentional RLS rollback probe/,
+    );
+    const contextAfterRollback = await pool.query("SELECT current_setting('app.owner_id', true) AS owner_id");
+    assert.ok(!contextAfterRollback.rows[0]?.owner_id, "owner context must reset when the transaction rolls back");
     await storage.createMessage(conversationA.id, ownerA, "user", "private message for owner A");
     await storage.createMessage(conversationB.id, ownerB, "user", "private message for owner B");
 
@@ -69,6 +99,20 @@ test("conversation storage enforces owner isolation for list, get, messages and 
     }));
     const commandCenterRowsA = await withBuddyConversationOwner(ownerA, (tx) => tx.select().from(commandCenterRecords));
     const commandCenterRowsB = await withBuddyConversationOwner(ownerB, (tx) => tx.select().from(commandCenterRecords));
+    assert.ok(commandCenterRowsA.every((row) => row.ownerId === ownerA), "owner A must never receive owner B rows");
+    assert.ok(commandCenterRowsB.every((row) => row.ownerId === ownerB), "owner B must never receive owner A rows");
+    const crossTenantRead = await withBuddyConversationOwner(ownerA, (tx) =>
+      tx.select().from(commandCenterRecords).where(eq(commandCenterRecords.ownerId, ownerB)),
+    );
+    assert.deepEqual(crossTenantRead, [], "RLS must hide another tenant even when a caller filters for its owner ID");
+    await assert.rejects(
+      withBuddyConversationOwner(ownerA, (tx) => tx.insert(commandCenterRecords).values({
+        ownerId: ownerB, recordType: "integration_test", recordKey: `spoof-${randomUUID()}`,
+        source: "test", status: "catalogued", payload: { attemptedOwnerSpoof: true },
+      })),
+      (error: unknown) => isPostgresRlsViolation(error),
+      "RLS WITH CHECK must reject writes that spoof another owner with PostgreSQL SQLSTATE 42501",
+    );
     const commandCenterRowA = commandCenterRowsA.find((row) => row.recordKey === sharedRecordKey);
     const commandCenterRowB = commandCenterRowsB.find((row) => row.recordKey === sharedRecordKey);
     const commandCenterPayloadA = commandCenterRowA?.payload as Record<string, unknown> | undefined;
@@ -90,6 +134,58 @@ test("conversation storage enforces owner isolation for list, get, messages and 
     const refreshedPayloadB = refreshedRowsB.find((row) => row.recordKey === sharedRecordKey)?.payload as Record<string, unknown> | undefined;
     assert.equal(refreshedPayloadB?.privateValue, "owner-b");
     assert.equal(refreshedPayloadB?.revision, 1);
+
+    // Complaint records share the owner RLS boundary. Atomic JSONB increments
+    // must not lose concurrent duplicate submissions or cross tenant boundaries.
+    const complaintRecordKey = `complaint-${randomUUID()}`;
+    const firstSubmittedAt = new Date().toISOString();
+    const makeComplaint = (ownerId: string, privateValue: string) => ({
+      ownerId,
+      recordType: "buddy_complaint",
+      recordKey: complaintRecordKey,
+      source: "integration",
+      status: "catalogued",
+      payload: {
+        details: privateValue,
+        occurrenceCount: 1,
+        submittedAt: firstSubmittedAt,
+        firstSubmittedAt,
+        lastSubmittedAt: firstSubmittedAt,
+        trainingEligible: false,
+      },
+    });
+    await withBuddyConversationOwner(ownerA, (tx) => tx.insert(commandCenterRecords).values(makeComplaint(ownerA, "complaint-owner-a")));
+    await withBuddyConversationOwner(ownerB, (tx) => tx.insert(commandCenterRecords).values(makeComplaint(ownerB, "complaint-owner-b")));
+    const incrementComplaint = (ownerId: string) => withBuddyConversationOwner(ownerId, (tx) =>
+      tx.insert(commandCenterRecords).values(makeComplaint(ownerId, "ignored-on-conflict")).onConflictDoUpdate({
+        target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
+        set: {
+          payload: sql`${commandCenterRecords.payload} || jsonb_build_object(
+            'occurrenceCount',
+            COALESCE(NULLIF(${commandCenterRecords.payload}->>'occurrenceCount', '')::integer, 0) + 1,
+            'lastSubmittedAt', CURRENT_TIMESTAMP
+          )`,
+          updatedAt: sql`CURRENT_TIMESTAMP`,
+        },
+      }),
+    );
+    await Promise.all([incrementComplaint(ownerA), incrementComplaint(ownerA)]);
+    const complaintsA = await withBuddyConversationOwner(ownerA, (tx) => tx.select().from(commandCenterRecords)
+      .where(eq(commandCenterRecords.recordType, "buddy_complaint")));
+    const complaintsB = await withBuddyConversationOwner(ownerB, (tx) => tx.select().from(commandCenterRecords)
+      .where(eq(commandCenterRecords.recordType, "buddy_complaint")));
+    const complaintA = complaintsA.find((row) => row.recordKey === complaintRecordKey)?.payload as Record<string, unknown>;
+    const complaintB = complaintsB.find((row) => row.recordKey === complaintRecordKey)?.payload as Record<string, unknown>;
+    assert.equal(complaintA.details, "complaint-owner-a");
+    assert.equal(complaintA.submittedAt, firstSubmittedAt);
+    assert.equal(complaintA.firstSubmittedAt, firstSubmittedAt);
+    assert.ok(Date.parse(String(complaintA.lastSubmittedAt)));
+    assert.equal(complaintA.occurrenceCount, 3);
+    assert.equal(complaintA.trainingEligible, false);
+    assert.equal(complaintB.details, "complaint-owner-b");
+    assert.equal(complaintB.occurrenceCount, 1);
+    assert.ok(complaintsA.every((row) => row.ownerId === ownerA));
+    assert.ok(complaintsB.every((row) => row.ownerId === ownerB));
 
     // Legacy rows remain ownerless and invisible; no automatic ownership guess.
     const legacy = await admin.query(
@@ -219,6 +315,50 @@ test("Command Center backup restore is owner-bound, merge-only, and idempotent",
   }
 });
 
+
+test("opaque UUID proof references pass while phone and email contact data are rejected", async () => {
+  const previousDatabaseUrl = process.env.DATABASE_URL;
+  process.env.DATABASE_URL ??= "postgres://unused:unused@localhost:5432/unused";
+  const [{ pool }, { realEstateBuyerBuyboxSchema }] = await Promise.all([
+    import("../server/db"),
+    import("../server/real-estate-buyer-storage"),
+  ]);
+  closeDatabase ??= () => pool.end();
+
+  const buyerId = "buyer-12345678-1234-4123-8123-123456789012";
+  const valid = {
+    buyerId,
+    states: ["WI"],
+    zipPrefixes: ["535"],
+    propertyTypes: ["single_family"],
+    minPurchasePrice: 50_000,
+    maxPurchasePrice: 180_000,
+    maxRepairBudget: 30_000,
+    maxLtvRatio: 0.75,
+    cashProofReviewed: true,
+    proofReference: "vault://proof/" + buyerId,
+    proofVerifiedAt: "2026-12-14T12:00:00.000Z",
+    proofExpiresAt: "2026-12-15T12:00:00.000Z",
+    termsReviewed: true,
+    consentToDealSummaries: true,
+    active: true,
+  };
+
+  try {
+    assert.doesNotThrow(() => realEstateBuyerBuyboxSchema.parse(valid));
+    assert.throws(
+      () => realEstateBuyerBuyboxSchema.parse({ ...valid, proofReference: "vault://proof/555-123-4567" }),
+      /Proof reference must not contain personal contact information/,
+    );
+    assert.throws(
+      () => realEstateBuyerBuyboxSchema.parse({ ...valid, proofReference: "vault://proof/owner@example.com" }),
+      /Proof reference must not contain personal contact information/,
+    );
+  } finally {
+    if (previousDatabaseUrl === undefined) delete process.env.DATABASE_URL;
+    else process.env.DATABASE_URL = previousDatabaseUrl;
+  }
+});
 
 test("real-estate buyer buy boxes enforce PostgreSQL owner isolation and server-time proof gates", {
   skip: !databaseReady && "DATABASE_ADMIN_URL and BUDDY_APP_DATABASE_URL are required for PostgreSQL integration coverage",

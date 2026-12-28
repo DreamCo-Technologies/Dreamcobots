@@ -161,11 +161,15 @@ export function log(message: string, source = "express") {
     return res.status(status).json({ message });
   });
 
-  if (process.env.NODE_ENV === "production") {
-    serveStatic(app);
-  } else {
-    const { setupVite } = await import("./vite");
-    await setupVite(httpServer, app);
+  // CI readiness probes can exercise the real HTTP route without requiring
+  // a production frontend build or a development Vite server.
+  if (process.env.DREAMCO_DISABLE_STATIC !== "1") {
+    if (process.env.NODE_ENV === "production") {
+      serveStatic(app);
+    } else {
+      const { setupVite } = await import("./vite");
+      await setupVite(httpServer, app);
+    }
   }
 
   const port = parseInt(process.env.PORT || "5000", 10);

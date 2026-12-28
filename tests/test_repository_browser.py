@@ -8,12 +8,14 @@ def load(name):
  spec=importlib.util.spec_from_file_location(name,ROOT/'tools'/f'{name}.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
 GEN=load('generate_command_center_data');CONNECT=load('connect_repository_pages')
 class RepositoryBrowserTests(unittest.TestCase):
- def test_every_tracked_path_is_indexed_including_generated_and_case_collisions(self):
+ def test_every_tracked_path_is_indexed_including_generated_artifacts(self):
   expected=set(subprocess.check_output(['git','ls-files','-z'],cwd=ROOT).decode().strip('\0').split('\0'))
   data=GEN.build_repository_browser();actual={x['path'] for x in data['items']}
   self.assertEqual(expected,actual);self.assertEqual(len(data['items']),len(expected))
   self.assertIn('website/data/command-center/repository-browser.json',actual)
-  self.assertIn('.github/PULL_REQUEST_TEMPLATE.md',actual);self.assertIn('.github/pull_request_template.md',actual)
+  self.assertIn('.github/pull_request_template.md',actual)
+  self.assertNotIn('.github/PULL_REQUEST_TEMPLATE.md',actual)
+  self.assertEqual([p for p in expected if p.casefold()=='.github/pull_request_template.md'.casefold()],['.github/pull_request_template.md'])
   for row in data['items']:self.assertEqual(set(row),{'path','area','kind','protected'})
  def test_secret_related_paths_are_metadata_only_and_flagged(self):
   rows={x['path']:x for x in GEN.build_repository_browser()['items']}

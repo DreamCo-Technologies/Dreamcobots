@@ -56,7 +56,9 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
         install = workflow.split("- name: Clean locked dependency install", 1)[1].split("- name: Refresh generated verification contracts", 1)[0]
-        self.assertIn("pyyaml", install.lower())
+        self.assertIn("pip install --disable-pip-version-check -r requirements/ci-model-foundry.txt", install)
+        requirements = (root / "requirements/ci-model-foundry.txt").read_text(encoding="utf-8")
+        self.assertIn("PyYAML==6.0.4", requirements)
     def test_fleet_catalog_is_refreshed_after_legacy_recovery(self):
         root = Path(__file__).resolve().parents[1]
         workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")

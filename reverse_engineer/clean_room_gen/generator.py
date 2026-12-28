@@ -1,5 +1,8 @@
 """Original scaffold generator. Its only input is an abstract blueprint."""
-import json,re
+
+import json
+import re
+
 
 def build_generation_request(blueprint):
     if blueprint.get("clean_room_constraints",{}).get("source_code_available_to_generator") is not False:raise ValueError("Clean-room invariant violated.")

@@ -49,6 +49,16 @@ class MasterBotDivisionCrosswalkTests(unittest.TestCase):
         self.assertTrue(all(not row["review_required"] for row in result["masterbots"]))
         self.assertTrue(all(row["mapping_status"] == "approved_shared_platform_service"
                             for row in result["masterbots"] if row["shared_platform_service"]))
+        self.assertIn("Domain division numbers are a separate namespace from MasterBot numeric IDs; the user-authorized biomedical IDs do not reassign MasterBot identities.", result["rules"])
+        self.assertIn("DreamHealth domain division 48 and DreamScience domain division 47 retain MasterBot primary mappings 25 and 30; MasterBot IDs 47 and 48 remain DreamBenchmark and DreamKnowledge.", result["rules"])
+        dream_health = next(row for row in result["domains"] if row["domain_name"] == "DreamHealth")
+        dream_science = next(row for row in result["domains"] if row["domain_name"] == "DreamScience")
+        self.assertEqual(dream_health["masterbot_id"], 25)
+        self.assertEqual(dream_science["masterbot_id"], 30)
+        masterbot_47 = next(row for row in result["masterbots"] if row["masterbot_id"] == 47)
+        masterbot_48 = next(row for row in result["masterbots"] if row["masterbot_id"] == 48)
+        self.assertEqual(masterbot_47["masterbot_name"], "DreamBenchmark")
+        self.assertEqual(masterbot_48["masterbot_name"], "DreamKnowledge")
 
     def test_no_masterbot_is_given_two_primary_domains(self):
         bots = json.loads(module.MASTERBOTS.read_text(encoding="utf-8"))
