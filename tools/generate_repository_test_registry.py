@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -74,10 +75,20 @@ def read_json(path: Path) -> dict[str, Any]:
 
 def normalized_files() -> list[Path]:
     rows: list[Path] = []
-    for path in ROOT.rglob("*"):
-        if not path.is_file():
+    tracked = subprocess.run(
+        ["git", "ls-files", "--stage", "-z"], cwd=ROOT, check=True, capture_output=True
+    ).stdout.split(b"\0")
+    for item in tracked:
+        if not item:
             continue
-        relative = path.relative_to(ROOT)
+        metadata, raw_path = item.split(b"\t", 1)
+        mode, _, stage = metadata.split()
+        if stage != b"0" or mode not in {b"100644", b"100755"}:
+            continue
+        relative = Path(raw_path.decode("utf-8"))
+        path = ROOT / relative
+        if not path.is_file() or path.is_symlink():
+            continue
         if any(part in SKIPPED_ROOTS for part in relative.parts):
             continue
         if any(relative.parts[: len(parts)] == parts for parts in SKIPPED_SUBTREES):
