@@ -1,7 +1,8 @@
 import json
 import os
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+from urllib.error import HTTPError
 
 from buddy.models.native_provider_runtime import (
     NativeProviderError,
@@ -127,11 +128,11 @@ class NativeProviderTests(unittest.TestCase):
             self.assertRaisesRegex(NativeProviderError, "invalid_gemini_model_id"),
         ):
             gemini_generate_content(
-                    "gemini-test/../../other",
-                    [{"role": "user", "content": "hi"}],
-                    allowed_models=["gemini-test/../../other"],
-                    paid_approval_id="A",
-                )
+                "gemini-test/../../other",
+                [{"role": "user", "content": "hi"}],
+                allowed_models=["gemini-test/../../other"],
+                paid_approval_id="A",
+            )
 
     def test_gemini_rejects_malformed_candidate_content(self):
         def opener(req, timeout):
@@ -144,12 +145,65 @@ class NativeProviderTests(unittest.TestCase):
             ),
         ):
             gemini_generate_content(
-                    "gemini-test",
-                    [{"role": "user", "content": "hi"}],
-                    allowed_models=["gemini-test"],
-                    paid_approval_id="A",
-                    opener=opener,
-                )
+                "gemini-test",
+                [{"role": "user", "content": "hi"}],
+                allowed_models=["gemini-test"],
+                paid_approval_id="A",
+                opener=opener,
+            )
+
+    def test_gemini_rejects_malformed_usage_metadata(self):
+        def opener(req, timeout):
+            return Response(
+                {
+                    "candidates": [{"content": {"parts": [{"text": "answer"}]}}],
+                    "usageMetadata": ["invalid"],
+                }
+            )
+
+        with (
+            patch.dict(os.environ, {"GEMINI_API_KEY": "synthetic"}, clear=True),
+            self.assertRaisesRegex(
+                NativeProviderError, "gemini_response_usage_invalid"
+            ),
+        ):
+            gemini_generate_content(
+                "gemini-test",
+                [{"role": "user", "content": "hi"}],
+                allowed_models=["gemini-test"],
+                paid_approval_id="test",
+                opener=opener,
+            )
+
+    def test_default_native_provider_transport_does_not_follow_redirects(self):
+        fake_opener = Mock()
+        fake_opener.open.side_effect = HTTPError(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-test:generateContent",
+            302,
+            "redirect",
+            {},
+            None,
+        )
+        with (
+            patch.dict(os.environ, {"GEMINI_API_KEY": "synthetic"}, clear=True),
+            patch(
+                "buddy.models.native_provider_runtime.build_opener",
+                return_value=fake_opener,
+            ) as build,
+            self.assertRaisesRegex(NativeProviderError, "provider_http_status_302"),
+        ):
+            gemini_generate_content(
+                "gemini-test",
+                [{"role": "user", "content": "hi"}],
+                allowed_models=["gemini-test"],
+                paid_approval_id="test",
+            )
+        handler = build.call_args.args[0]
+        self.assertIsNone(
+            handler.redirect_request(
+                None, None, 302, "redirect", {}, "https://other.example.org"
+            )
+        )
 
     def test_provider_response_is_bounded(self):
         class Oversized:
@@ -172,12 +226,12 @@ class NativeProviderTests(unittest.TestCase):
             self.assertRaisesRegex(NativeProviderError, "exceeds_2_mib"),
         ):
             gemini_generate_content(
-                    "gemini-test",
-                    [{"role": "user", "content": "hi"}],
-                    allowed_models=["gemini-test"],
-                    paid_approval_id="A",
-                    opener=opener,
-                )
+                "gemini-test",
+                [{"role": "user", "content": "hi"}],
+                allowed_models=["gemini-test"],
+                paid_approval_id="A",
+                opener=opener,
+            )
 
     def test_missing_credentials_block_calls(self):
         with (
