@@ -1,9 +1,6 @@
 name: DreamCo Greenkeeper Orchestrator
 
 on:
-  workflow_run:
-    workflows: ["Keep Green"]
-    types: [completed]
   schedule:
     - cron: "31 */6 * * *"
   workflow_dispatch: {}
@@ -13,16 +10,16 @@ permissions:
   actions: read
 
 concurrency:
-  group: greenkeeper-orchestrator-${{ github.ref }}
-  cancel-in-progress: true
+  group: greenkeeper-orchestrator-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   health-plan:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Collect workflow result
@@ -38,7 +35,7 @@ jobs:
       - name: Build repair plan
         run: python3 tools/greenkeeper_orchestrator.py --input /tmp/observations.json
       - name: Publish repair plan
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dreamco-greenkeeper-${{ github.run_id }}
           path: artifacts/greenkeeper/repair-plan.json

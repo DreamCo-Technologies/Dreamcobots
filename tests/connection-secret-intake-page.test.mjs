@@ -20,7 +20,7 @@ test('Access Center unifies connections, authentication methods, and secret stor
   assert.equal(catalog.platform_profiles.length, 3);
   assert.equal(catalog.secret_stores.length, 3);
   assert.deepEqual(catalog.secret_stores.map((store) => store.id).sort(), ['environment', 'managed_vault', 'os_keychain']);
-  assert.match(html, /connections\.js\?v=5/);
+  assert.match(html, /connections\.js\?v=6/);
   assert.match(script, /buddy-connection-catalog\.json\?v=2/);
   assert.match(styles, /\.access-table-wrap[^{]*\{[^}]*overflow:\s*auto/s);
   assert.match(styles, /\.access-table[^{]*\{[^}]*min-width:/s);
@@ -50,6 +50,16 @@ test('raw key detection redirects values to the loopback bridge and clears the f
   assert.match(script, /byId\('secret-intake-value'\)\.value = ''/);
   assert.doesNotMatch(script, /localStorage\.setItem\([^\n]*secret/i);
   assert.doesNotMatch(script, /console\.(?:log|error|warn)\([^\n]*secret/i);
+});
+
+test('secret intake only accepts a local loopback origin and rejects redirects', () => {
+  assert.match(script, /function isLocalBridgeOrigin\(\)/);
+  assert.match(script, /\['localhost', '127\.0\.0\.1', '::1', '\[::1\]'\]/);
+  assert.match(script, /isLocalBridgeOrigin\(\) && \//);
+  assert.match(script, /!isLocalBridgeOrigin\(\) \|\| !localToken/);
+  assert.match(script, /credentials: 'omit'/);
+  assert.match(script, /redirect: 'error'/);
+  assert.match(script, /referrerPolicy: 'no-referrer'/);
 });
 
 test('public and file previews cannot submit keys without a local bridge session token', () => {

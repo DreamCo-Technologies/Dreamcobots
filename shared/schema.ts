@@ -7,6 +7,11 @@ import {
   boolean,
   timestamp,
   jsonb,
+  doublePrecision,
+  index,
+  uniqueIndex,
+  unique,
+  foreignKey,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -80,9 +85,14 @@ export type BotTier = (typeof BOT_TIERS)[number];
 
 export const conversations = pgTable("conversations", {
   id: serial("id").primaryKey(),
+  // Nullable only for legacy ownerless rows. New application writes always require
+  // a verified OAuth owner ID; legacy rows remain inaccessible until safely resolved.
+  ownerId: text("owner_id"),
   title: text("title").notNull(),
   createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
-});
+}, (table) => ({
+  ownerCreatedAtIdx: index("conversations_owner_created_at_idx").on(table.ownerId, table.createdAt.desc()),
+}));
 
 export const messages = pgTable("messages", {
   id: serial("id").primaryKey(),
@@ -567,6 +577,21 @@ export const insertSystemSnapshotSchema = createInsertSchema(systemSnapshots).om
 export type SystemSnapshot = typeof systemSnapshots.$inferSelect;
 export type InsertSystemSnapshot = z.infer<typeof insertSystemSnapshotSchema>;
 
+export const commandCenterRecords = pgTable("command_center_records", {
+  id: serial("id").primaryKey(),
+  ownerId: text("owner_id").notNull(),
+  recordType: text("record_type").notNull(),
+  recordKey: text("record_key").notNull(),
+  source: text("source").notNull(),
+  status: text("status").notNull().default("catalogued"),
+  payload: jsonb("payload").notNull().default(sql`'{}'::jsonb`),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  ownerTypeKeyUnique: uniqueIndex("command_center_records_owner_type_key_uq").on(table.ownerId, table.recordType, table.recordKey),
+  ownerUpdatedAtIdx: index("command_center_records_owner_updated_at_idx").on(table.ownerId, table.updatedAt.desc()),
+}));
+
 export const costEvents = pgTable("cost_events", {
   id: serial("id").primaryKey(),
   botId: integer("bot_id").references(() => botProfiles.id, { onDelete: "cascade" }),
@@ -600,3 +625,289 @@ export interface BotActivityResponse {
   totalConversations: number;
   bots: BotActivityItem[];
 }
+
+
+// Shared Buddy spaced-repetition persistence. Review history and mastery
+// evidence are separate ledgers: recall never silently grants mastery.
+export const learningReviewHistory = pgTable("learning_review_history", {
+  id: serial("id").primaryKey(),
+  eventId: text("event_id").notNull(),
+  learnerId: text("learner_id").notNull(),
+  deckId: text("deck_id").notNull(),
+  itemId: text("item_id").notNull(),
+  divisionIds: jsonb("division_ids").notNull().default(sql`'[]'::jsonb`),
+  schedulerName: text("scheduler_name").notNull(),
+  schedulerVersion: text("scheduler_version").notNull(),
+  rating: integer("rating").notNull(),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }).notNull(),
+  dueAt: timestamp("due_at", { withTimezone: true }).notNull(),
+  priorState: jsonb("prior_state").notNull(),
+  resultingState: jsonb("resulting_state").notNull(),
+  predictedRetrievability: doublePrecision("predicted_retrievability"),
+  actualRecall: boolean("actual_recall").notNull(),
+  desiredRetention: doublePrecision("desired_retention"),
+  schedulerConfig: jsonb("scheduler_config").notNull().default(sql`'{}'::jsonb`),
+  parameterSetId: text("parameter_set_id"),
+  provenance: jsonb("provenance").notNull().default(sql`'{}'::jsonb`),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  eventIdUnique: uniqueIndex("learning_review_history_event_id_uq").on(table.eventId),
+  learnerItemTimeIdx: index("learning_review_history_learner_item_time_idx").on(
+    table.learnerId, table.deckId, table.itemId, table.reviewedAt,
+  ),
+}));
+
+export const learningCardStates = pgTable("learning_card_states", {
+  id: serial("id").primaryKey(),
+  learnerId: text("learner_id").notNull(),
+  deckId: text("deck_id").notNull(),
+  itemId: text("item_id").notNull(),
+  divisionIds: jsonb("division_ids").notNull().default(sql`'[]'::jsonb`),
+  schedulerName: text("scheduler_name").notNull(),
+  schedulerVersion: text("scheduler_version").notNull(),
+  state: jsonb("state").notNull(),
+  dueAt: timestamp("due_at", { withTimezone: true }).notNull(),
+  lastReviewedAt: timestamp("last_reviewed_at", { withTimezone: true }).notNull(),
+  desiredRetention: doublePrecision("desired_retention"),
+  parameterSetId: text("parameter_set_id"),
+  latestEventId: text("latest_event_id").notNull(),
+  replayRequired: boolean("replay_required").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  learnerDeckItemUnique: uniqueIndex("learning_card_states_learner_deck_item_uq").on(
+    table.learnerId, table.deckId, table.itemId,
+  ),
+  learnerDueIdx: index("learning_card_states_learner_due_idx").on(table.learnerId, table.dueAt),
+}));
+
+export const learningMasteryEvidence = pgTable("learning_mastery_evidence", {
+  id: serial("id").primaryKey(),
+  evidenceId: text("evidence_id").notNull(),
+  learnerId: text("learner_id").notNull(),
+  deckId: text("deck_id").notNull(),
+  itemId: text("item_id").notNull(),
+  divisionIds: jsonb("division_ids").notNull().default(sql`'[]'::jsonb`),
+  benchmarkId: text("benchmark_id").notNull(),
+  passed: boolean("passed").notNull(),
+  score: doublePrecision("score"),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }).notNull(),
+  evidence: jsonb("evidence").notNull().default(sql`'{}'::jsonb`),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  evidenceIdUnique: uniqueIndex("learning_mastery_evidence_evidence_id_uq").on(table.evidenceId),
+  learnerItemIdx: index("learning_mastery_evidence_learner_item_idx").on(
+    table.learnerId, table.deckId, table.itemId,
+  ),
+}));
+
+/** Owner-scoped, privacy-minimized real-estate buyer buy boxes. */
+export const realEstateBuyerBuyBoxes = pgTable("real_estate_buyer_buyboxes", {
+  id: serial("id").primaryKey(),
+  ownerId: text("owner_id").notNull(),
+  buyerId: text("buyer_id").notNull(),
+  states: jsonb("states").$type<string[]>().notNull(),
+  zipPrefixes: jsonb("zip_prefixes").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+  propertyTypes: jsonb("property_types").$type<string[]>().notNull(),
+  minPurchasePrice: doublePrecision("min_purchase_price").notNull(),
+  maxPurchasePrice: doublePrecision("max_purchase_price").notNull(),
+  maxRepairBudget: doublePrecision("max_repair_budget").notNull(),
+  maxLtvRatio: doublePrecision("max_ltv_ratio").notNull(),
+  cashProofReviewed: boolean("cash_proof_reviewed").notNull().default(false),
+  proofReference: text("proof_reference").notNull(),
+  proofVerifiedAt: timestamp("proof_verified_at", { withTimezone: true }).notNull(),
+  proofExpiresAt: timestamp("proof_expires_at", { withTimezone: true }).notNull(),
+  termsReviewed: boolean("terms_reviewed").notNull().default(false),
+  consentToDealSummaries: boolean("consent_to_deal_summaries").notNull().default(false),
+  active: boolean("active").notNull().default(true),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  ownerBuyerUnique: unique("real_estate_buyer_buyboxes_owner_buyer_uq").on(table.ownerId, table.buyerId),
+  ownerActiveIdx: index("real_estate_buyer_buyboxes_owner_active_idx").on(table.ownerId, table.active),
+}));
+
+/**
+ * Owner-scoped CRM persistence for the DreamCo Lead Engine.
+ * Access is additionally protected by PostgreSQL RLS in migration 0002.
+ */
+export const leadEngineRecords = pgTable("lead_engine_records", {
+  id: serial("id").primaryKey(),
+  ownerId: text("owner_id").notNull(),
+  leadId: text("lead_id").notNull(),
+  organizationName: text("organization_name").notNull(),
+  stage: text("stage").notNull(),
+  qualificationScore: integer("qualification_score").notNull().default(0),
+  qualificationTier: text("qualification_tier").notNull().default("cold"),
+  suppressionStatus: text("suppression_status").notNull().default("active"),
+  payload: jsonb("payload").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  ownerLeadUnique: unique("lead_engine_records_owner_lead_uq_constraint").on(table.ownerId, table.leadId),
+  ownerStageIdx: index("lead_engine_records_owner_stage_idx").on(table.ownerId, table.stage),
+  ownerUpdatedIdx: index("lead_engine_records_owner_updated_idx").on(table.ownerId, table.updatedAt),
+}));
+
+export const leadEngineActivities = pgTable("lead_engine_activities", {
+  id: serial("id").primaryKey(),
+  ownerId: text("owner_id").notNull(),
+  leadId: text("lead_id").notNull(),
+  eventId: text("event_id").notNull(),
+  eventType: text("event_type").notNull(),
+  details: jsonb("details").notNull().default(sql`'{}'::jsonb`),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  ownerEventUnique: uniqueIndex("lead_engine_activities_owner_event_uq").on(table.ownerId, table.eventId),
+  ownerLeadTimeIdx: index("lead_engine_activities_owner_lead_time_idx").on(table.ownerId, table.leadId, table.createdAt),
+  ownerLeadFk: foreignKey({
+    columns: [table.ownerId, table.leadId],
+    foreignColumns: [leadEngineRecords.ownerId, leadEngineRecords.leadId],
+    name: "lead_engine_activities_owner_lead_fk",
+  }).onDelete("cascade"),
+}));
+
+export type LeadEngineRecordRow = typeof leadEngineRecords.$inferSelect;
+export type LeadEngineActivityRow = typeof leadEngineActivities.$inferSelect;
+
+
+/** Owner-scoped Buddy communication settings and mobile bridge state. */
+export const buddyModelPreferences = pgTable("buddy_model_preferences", {
+  ownerId: text("owner_id").primaryKey(),
+  preferences: jsonb("preferences").notNull().default(sql`'{}'::jsonb`),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const communicationTwinSettings = pgTable("communication_twin_settings", {
+  ownerId: text("owner_id").primaryKey(),
+  settings: jsonb("settings").notNull().default(sql`'{}'::jsonb`),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const mobileBridgeDevices = pgTable("mobile_bridge_devices", {
+  id: serial("id").primaryKey(),
+  ownerId: text("owner_id").notNull(),
+  deviceId: text("device_id").notNull(),
+  platform: text("platform").notNull(),
+  provider: text("provider").notNull(),
+  enabled: boolean("enabled").notNull().default(false),
+  sourceConsentGranted: boolean("source_consent_granted").notNull().default(false),
+  secretReference: text("secret_reference").notNull(),
+  allowedContactIds: jsonb("allowed_contact_ids").notNull().default(sql`'[]'::jsonb`),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  ownerDeviceUnique: unique("mobile_bridge_devices_owner_device_uq").on(table.ownerId, table.deviceId),
+  ownerEnabledIdx: index("mobile_bridge_devices_owner_enabled_idx").on(table.ownerId, table.enabled),
+}));
+
+export const mobileBridgeContactMappings = pgTable("mobile_bridge_contact_mappings", {
+  id: serial("id").primaryKey(),
+  ownerId: text("owner_id").notNull(),
+  deviceId: text("device_id").notNull(),
+  providerContactHash: text("provider_contact_hash").notNull(),
+  providerContactCiphertext: text("provider_contact_ciphertext").notNull(),
+  providerContactIv: text("provider_contact_iv").notNull(),
+  providerContactTag: text("provider_contact_tag").notNull(),
+  contactId: text("contact_id").notNull(),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  ownerDeviceProviderHashUnique: uniqueIndex("mobile_bridge_contact_mapping_owner_device_hash_uq").on(
+    table.ownerId, table.deviceId, table.providerContactHash,
+  ),
+  ownerDeviceContactIdx: index("mobile_bridge_contact_mapping_owner_device_contact_idx").on(
+    table.ownerId, table.deviceId, table.contactId,
+  ),
+  ownerDeviceFk: foreignKey({
+    columns: [table.ownerId, table.deviceId],
+    foreignColumns: [mobileBridgeDevices.ownerId, mobileBridgeDevices.deviceId],
+    name: "mobile_bridge_contact_mapping_owner_device_fk",
+  }).onDelete("cascade"),
+}));
+
+export const mobileBridgeReplayEvents = pgTable("mobile_bridge_replay_events", {
+  id: serial("id").primaryKey(),
+  ownerId: text("owner_id").notNull(),
+  deviceId: text("device_id").notNull(),
+  eventId: text("event_id").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  ownerDeviceEventUnique: uniqueIndex("mobile_bridge_replay_owner_device_event_uq").on(
+    table.ownerId, table.deviceId, table.eventId,
+  ),
+  expiresAtIdx: index("mobile_bridge_replay_expires_at_idx").on(table.expiresAt),
+  ownerDeviceFk: foreignKey({
+    columns: [table.ownerId, table.deviceId],
+    foreignColumns: [mobileBridgeDevices.ownerId, mobileBridgeDevices.deviceId],
+    name: "mobile_bridge_replay_owner_device_fk",
+  }).onDelete("cascade"),
+}));
+
+/** Only generated drafts are stored; inbound raw message bodies are never persisted. */
+export const communicationTwinDrafts = pgTable("communication_twin_drafts", {
+  id: serial("id").primaryKey(),
+  ownerId: text("owner_id").notNull(),
+  draftId: text("draft_id").notNull(),
+  deviceId: text("device_id").notNull(),
+  messageId: text("message_id").notNull(),
+  contactId: text("contact_id").notNull(),
+  channel: text("channel").notNull(),
+  draftBodyCiphertext: text("draft_body_ciphertext").notNull(),
+  draftBodyIv: text("draft_body_iv").notNull(),
+  draftBodyTag: text("draft_body_tag").notNull(),
+  status: text("status").notNull().default("pending_approval"),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  ownerDraftUnique: uniqueIndex("communication_twin_drafts_owner_draft_uq").on(table.ownerId, table.draftId),
+  ownerDeviceMessageUnique: uniqueIndex("communication_twin_drafts_owner_device_message_uq").on(
+    table.ownerId, table.deviceId, table.messageId,
+  ),
+  ownerStatusIdx: index("communication_twin_drafts_owner_status_idx").on(table.ownerId, table.status),
+  ownerDeviceFk: foreignKey({
+    columns: [table.ownerId, table.deviceId],
+    foreignColumns: [mobileBridgeDevices.ownerId, mobileBridgeDevices.deviceId],
+    name: "communication_twin_drafts_owner_device_fk",
+  }).onDelete("cascade"),
+}));
+
+export const communicationTwinAuditEvents = pgTable("communication_twin_audit_events", {
+  id: serial("id").primaryKey(),
+  ownerId: text("owner_id").notNull(),
+  deviceId: text("device_id"),
+  action: text("action").notNull(),
+  channel: text("channel").notNull(),
+  contactId: text("contact_id").notNull(),
+  decision: text("decision").notNull(),
+  reason: text("reason").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  ownerTimeIdx: index("communication_twin_audit_owner_time_idx").on(table.ownerId, table.createdAt),
+}));
+
+export const mobileBridgeDeliveryReceipts = pgTable("mobile_bridge_delivery_receipts", {
+  id: serial("id").primaryKey(),
+  ownerId: text("owner_id").notNull(),
+  deviceId: text("device_id").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  providerMessageId: text("provider_message_id").notNull(),
+  contactId: text("contact_id").notNull(),
+  channel: text("channel").notNull(),
+  status: text("status").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  ownerDeviceIdempotencyUnique: uniqueIndex("mobile_bridge_delivery_owner_device_idempotency_uq").on(
+    table.ownerId, table.deviceId, table.idempotencyKey,
+  ),
+  ownerTimeIdx: index("mobile_bridge_delivery_owner_time_idx").on(table.ownerId, table.createdAt),
+  ownerDeviceFk: foreignKey({
+    columns: [table.ownerId, table.deviceId],
+    foreignColumns: [mobileBridgeDevices.ownerId, mobileBridgeDevices.deviceId],
+    name: "mobile_bridge_delivery_owner_device_fk",
+  }).onDelete("cascade"),
+}));

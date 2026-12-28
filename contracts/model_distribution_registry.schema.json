@@ -1,0 +1,26 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"DreamCo Model Distribution Registry",
+  "type":"object","additionalProperties":false,
+  "required":["schema_version","owner","models"],
+  "properties":{
+    "schema_version":{"const":1},"owner":{"const":"DreamCo Technologies"},
+    "models":{"type":"array","items":{
+      "type":"object","additionalProperties":false,
+      "required":["model_id","target_id","parameter_count","artifact_status","base_model_license","commercial_release_approved"],
+      "properties":{
+        "model_id":{"type":"string","minLength":1},"target_id":{"type":"string","minLength":1},
+        "parameter_count":{"type":"integer","minimum":1},
+        "artifact_status":{"enum":["PLANNED","TRAINED_UNVERIFIED","EVALUATED","RELEASE_APPROVED"]},
+        "base_model_id":{"type":["string","null"]},"base_model_license":{"type":"string","minLength":1},
+        "base_model_revision":{"type":["string","null"]},"weight_sha256":{"type":["string","null"],"pattern":"^[a-f0-9]{64}$"},
+        "artifact_uri":{"type":["string","null"]},"quantization":{"type":["string","null"]},
+        "minimum_ram_gib":{"type":["number","null"],"minimum":0},"minimum_vram_gib":{"type":["number","null"],"minimum":0},
+        "minimum_storage_gib":{"type":["number","null"],"minimum":0},
+        "supported_runtimes":{"type":"array","items":{"type":"string"}},
+        "commercial_release_approved":{"type":"boolean"},"release_evidence_ref":{"type":["string","null"]}
+      },
+      "allOf":[{"if":{"properties":{"artifact_status":{"const":"RELEASE_APPROVED"}}},"then":{"required":["weight_sha256","artifact_uri","release_evidence_ref"],"properties":{"commercial_release_approved":{"const":true}}}}]
+    }}
+  }
+}

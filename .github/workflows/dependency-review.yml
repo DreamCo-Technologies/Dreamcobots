@@ -3,18 +3,111 @@ name: Dependency Review
 on:
   pull_request:
     branches: [main]
+    paths:
+      - "**/package.json"
+      - "**/package-lock.json"
+      - "**/npm-shrinkwrap.json"
+      - "**/yarn.lock"
+      - "**/pnpm-lock.yaml"
+      - "**/bun.lockb"
+      - "**/bun.lock"
+      - "**/uv.lock"
+      - "**/requirements*.txt"
+      - "**/pyproject.toml"
+      - "**/poetry.lock"
+      - "**/Pipfile"
+      - "**/Pipfile.lock"
+      - "**/Cargo.toml"
+      - "**/Cargo.lock"
+      - "**/go.mod"
+      - "**/go.sum"
+      - "**/Gemfile"
+      - "**/Gemfile.lock"
+      - "**/composer.json"
+      - "**/composer.lock"
+      - "**/pom.xml"
+      - "**/build.gradle"
+      - "**/build.gradle.kts"
+      - "**/gradle.lockfile"
+      - "**/*.csproj"
+      - "**/*.fsproj"
+      - "**/*.vbproj"
+      - "**/*.sln"
+      - "**/*.nuspec"
+      - ".github/workflows/**"
 
 permissions:
   contents: read
+  pull-requests: write
+
+concurrency:
+  group: dependency-review-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
+  detect-dependency-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.filter.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - name: Detect dependency manifests, lockfiles, and workflow action references
+        id: filter
+        shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          git diff --name-only "origin/$BASE_REF...HEAD" > changed-files.txt
+          if grep -Eq "(^|/)(package\.json|package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|uv\.lock|requirements[^/]*\.txt|pyproject\.toml|poetry\.lock|Pipfile(\.lock)?|Cargo\.(toml|lock)|go\.(mod|sum)|Gemfile(\.lock)?|composer\.(json|lock)|pom\.xml|build\.gradle(\.kts)?|gradle\.lockfile|[^/]+\.(csproj|fsproj|vbproj|sln|nuspec))$|^\.github/workflows/.*\.ya?ml$" changed-files.txt; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No supported dependency manifests, lockfiles, or workflow action references changed."
+          fi
+
   dependency-review:
+    needs: detect-dependency-changes
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Review dependency changes
-        uses: actions/dependency-review-action@v5.0.0
+        id: review
+        if: needs.detect-dependency-changes.outputs.changed == 'true'
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec
         with:
           fail-on-severity: high
           comment-summary-in-pr: always
+          repo-token: ${{ github.token }}
+      - name: Verify dependency review evidence or explicit not-applicable state
+        if: always()
+        env:
+          DETECTOR_RESULT: ${{ needs.detect-dependency-changes.result }}
+          DEPENDENCY_CHANGES: ${{ needs.detect-dependency-changes.outputs.changed }}
+          REVIEW_OUTCOME: ${{ steps.review.outcome }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$DETECTOR_RESULT" != "success" ]]; then
+            echo "Dependency-change detection did not succeed." >&2
+            exit 1
+          fi
+          case "$DEPENDENCY_CHANGES" in
+            true)
+              if [[ "$REVIEW_OUTCOME" != "success" ]]; then
+                echo "Dependency review evidence is missing or unsuccessful: $REVIEW_OUTCOME" >&2
+                exit 1
+              fi
+              echo "Dependency review completed successfully."
+              ;;
+            false)
+              echo "Dependency review not applicable: no supported dependency or workflow-action inputs changed."
+              ;;
+            *)
+              echo "Dependency applicability is unknown; failing closed." >&2
+              exit 1
+              ;;
+          esac

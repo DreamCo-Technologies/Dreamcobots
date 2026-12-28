@@ -1,0 +1,41 @@
+name: Model Forge Pipeline Config Validation
+
+on:
+  pull_request:
+    paths:
+      - "config/model_forge/**"
+      - "examples/model_forge/**"
+      - "tests/test_model_forge_pipeline_configs.py"
+      - "docs/MODEL_FORGE_GRPO_AND_INFERENCE.md"
+      - ".github/workflows/model-forge-pipeline-configs.yml"
+  push:
+    branches: [main]
+    paths:
+      - "config/model_forge/**"
+      - "examples/model_forge/**"
+      - "tests/test_model_forge_pipeline_configs.py"
+      - "docs/MODEL_FORGE_GRPO_AND_INFERENCE.md"
+      - ".github/workflows/model-forge-pipeline-configs.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: model-forge-pipeline-configs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-config-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install YAML parser
+        run: python -m pip install --disable-pip-version-check "PyYAML==6.0.3"
+      - name: Validate Model Forge pipeline contracts
+        run: python -m unittest discover -s tests -p "test_model_forge_pipeline_configs.py" -v

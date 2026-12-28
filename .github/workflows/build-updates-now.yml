@@ -7,12 +7,24 @@ on:
   push:
     paths:
       - "tools/build_updates_now.py"
-      - "tools/route_grok_twins.py"
       - "tools/build_grok_bot_twins.py"
+      - "tools/route_grok_twins.py"
+      - "tests/test_route_grok_twins.py"
+      - "tests/test_build_updates_now.py"
+      - "tools/scan_bot_fleet.py"
+      - "tools/compile_md_bots.py"
+      - "tools/build_dream_systems.py"
+      - "tools/place_original_bots.py"
+      - "tools/register_grok_team.py"
+      - "tools/prove_buddy_learning.py"
       - ".github/workflows/build-updates-now.yml"
 
 permissions:
   contents: read
+
+concurrency:
+  group: build-updates-now-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -23,19 +35,26 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - run: python3 tools/build_grok_bot_twins.py
-      - run: python3 -m unittest tests.test_route_grok_twins tests.test_build_grok_bot_twins
+      - run: python3 -m unittest tests.test_build_updates_now tests.test_build_dream_systems tests.test_prove_buddy_learning tests.test_route_grok_twins tests.test_build_grok_bot_twins
       - run: python3 tools/build_updates_now.py
       - if: always()
         run: |
-          if [ -f reports/BUILD_UPDATES_NOW.md ]; then cat reports/BUILD_UPDATES_NOW.md >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ -f reports/BUILD_UPDATES_NOW.md ]; then
+            cat reports/BUILD_UPDATES_NOW.md >> "$GITHUB_STEP_SUMMARY"
+          fi
       - if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: build-updates-now-${{ github.run_id }}
           path: |
-            reports/*.md
-            config/generated/grok-bot-twins.json
-            config/generated/grok-twin-route.json
-            config/generated/build-updates-now.json
+            reports/BUILD_UPDATES_NOW.md
+            reports/BOT_FLEET_SCAN.md
+            reports/ORIGINAL_BOT_PLACEMENT.md
+            reports/GROK_TEAM.md
+            reports/GROK_BOT_TWINS.md
+            reports/BUDDY_LEARNING_PROOF.md
+            config/generated/*.json
+            runtime/compiled_bots/registry.json
+            systems/catalog_index.json
+            evidence/buddy-learning-proof-history.jsonl
           if-no-files-found: warn

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamco.example/schemas/onet-task-candidate.schema.json",
+  "title": "DreamCo O*NET Task Candidate",
+  "type": "object",
+  "required": ["schema", "task_id", "title", "task_statement", "task_type", "source", "dreamco_mapping"],
+  "properties": {
+    "schema": {"const": "dreamco.onet_task_candidate.v1"},
+    "task_id": {"type": "string", "minLength": 1},
+    "title": {"type": "string", "minLength": 1},
+    "task_statement": {"type": "string", "minLength": 1},
+    "task_type": {"type": ["string", "null"], "enum": ["Core", "Supplemental", null]},
+    "source": {
+      "type": "object",
+      "required": ["system", "version", "record_id", "occupation_code", "occupation_title", "source_url", "license_url", "license", "rights_review_status", "source_file_sha256", "attribution"],
+      "properties": {
+        "system": {"const": "O*NET Database"},
+        "version": {"type": "string", "minLength": 1},
+        "record_id": {"type": "string", "minLength": 1},
+        "occupation_code": {"type": "string", "minLength": 1},
+        "occupation_title": {"type": "string", "minLength": 1},
+        "source_url": {"type": "string", "format": "uri"},
+        "license_url": {"type": "string", "format": "uri"},
+        "license": {"const": "CC BY 4.0"},
+        "rights_review_status": {"const": "approved"},
+        "source_file_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "source_domain": {"type": ["string", "null"]},
+        "source_updated": {"type": ["string", "null"]},
+        "attribution": {"type": "string", "minLength": 1}
+      }
+    },
+    "dreamco_mapping": {
+      "type": "object",
+      "required": ["masterbot_lane_id", "execution_tier", "mapping_status", "training_eligible"],
+      "properties": {
+        "masterbot_lane_id": {"type": ["integer", "null"], "minimum": 1, "maximum": 65},
+        "execution_tier": {"enum": ["tier_1_ai", "tier_2_robot", "tier_3_swarm_collaboration", "tier_4_human_mandatory", null]},
+        "mapping_status": {"const": "pending_domain_and_tier_review"},
+        "training_eligible": {"const": false}
+      }
+    }
+  },
+  "additionalProperties": false
+}

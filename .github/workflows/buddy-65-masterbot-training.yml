@@ -6,102 +6,126 @@ on:
       - '.github/workflows/buddy-65-masterbot-training.yml'
       - 'config/masterbot-65-registry.json'
       - 'tools/buddy_masterbot_training_lane.py'
+      - 'tests/test_buddy_masterbot_training_lane.py'
+      - 'scripts/train_buddy_bootcamp.py'
+      - 'tests/test_buddy_bootcamp_bootstrap.py'
+      - 'config/division-reconciliation-policy.json'
+      - 'config/masterbot_profiles/masterbots-46-65.json'
+      - 'config/divisions/**'
   schedule:
     - cron: '17 */6 * * *'
 concurrency:
-  group: buddy-65-masterbot-training
+  group: buddy-65-masterbot-training-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 permissions:
   contents: read
 jobs:
-  masterbot-training:
-    name: Train ${{ matrix.masterbot }}
+  prepare-fleet:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    outputs:
+      masterbots: ${{ steps.matrix.outputs.masterbots }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: matrix
+        name: Build matrix from canonical 65-division registry
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          from pathlib import Path
+          registry = json.loads(Path("config/masterbot-65-registry.json").read_text(encoding="utf-8"))
+          divisions = registry.get("divisions", [])
+          expected = registry.get("canonical_count")
+          assert expected == 65, f"Expected canonical_count=65, got {expected}"
+          assert len(divisions) == expected, f"Registry has {len(divisions)} divisions"
+          names = [row.get("name") for row in divisions]
+          assert all(isinstance(name, str) and name.strip() for name in names), "Every division needs a name"
+          assert len(set(names)) == expected, "Duplicate division names"
+          print("masterbots=" + json.dumps(names, separators=(",", ":")))
+          PY
+
+  validate-plan-contract:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Run plan-only regression tests
+        run: python -m unittest discover -s tests -p 'test_buddy_masterbot_training_lane.py' -v
+      - name: Test canonical 65-lane Bootcamp bootstrap
+        run: python -m unittest discover -s tests -p 'test_buddy_bootcamp_bootstrap.py' -v
+      - name: Validate canonical registry and all supporting profiles
+        run: python scripts/train_buddy_bootcamp.py --check
+      - name: Generate plan-only bootstrap evidence for all 65 lanes
+        env:
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: python scripts/train_buddy_bootcamp.py --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT"
+      - name: Verify all 65 plans remain explicitly non-training
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("artifacts/buddy-bootcamp/bootstrap/bootstrap-report.json").read_text(encoding="utf-8"))
+          assert report["canonical_masterbot_count"] == 65
+          assert report["lane_plans_written"] == 65
+          assert report["status"] == "PLAN_ONLY_NOT_EXECUTED"
+          assert report["certification_status"] == "NOT_CERTIFIED"
+          assert report["execution"]["training_data_generated"] is False
+          assert report["execution"]["training_rights_claimed"] is False
+          assert report["execution"]["model_weights_updated"] is False
+          assert report["execution"]["holdout_evaluation_run"] is False
+          assert report["execution"]["mastery_certificate_issued"] is False
+          PY
+      - name: Generate one representative division plan
+        env:
+          MASTERBOT_NAME: DreamFinance
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: python tools/buddy_masterbot_training_lane.py
+      - name: Verify plan is not a checkpoint or training result
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          plan = json.loads(Path("artifacts/masterbot-training/DreamFinance/latest-plan.json").read_text())
+          assert plan["status"] == "PLAN_ONLY_NOT_EXECUTED"
+          assert plan["artifact_kind"] == "PLAN_ONLY_NOT_A_MODEL_CHECKPOINT"
+          assert plan["weights_trained"] is False
+          assert plan["training_job_executed"] is False
+          assert plan["compute_consumed"] is False
+          PY
+
+  prepare-masterbot-plans:
+    needs: prepare-fleet
+    if: github.event_name != 'pull_request'
+    name: Prepare plan ${{ matrix.masterbot }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
     strategy:
       fail-fast: false
       max-parallel: 20
       matrix:
-        masterbot:
-          - CommandCore
-          - DreamSalesPro
-          - DreamFinance
-          - DreamRealEstate
-          - DreamAIInfra
-          - DreamRetail
-          - DreamProServices
-          - DreamData
-          - DreamGlobal
-          - DreamAutomation
-          - DreamContent
-          - DreamTrade
-          - DreamFlow
-          - DreamMarket
-          - DreamEmpire
-          - GameTitan
-          - DreamInfluence
-          - DreamDecision
-          - DreamOps
-          - DreamPlanetary
-          - DreamEntFinance
-          - DreamCustIntel
-          - DreamLegal
-          - DreamCyber
-          - DreamHealth
-          - DreamEducation
-          - DreamConstruction
-          - DreamTransport
-          - DreamFood
-          - DreamScience
-          - DreamArts
-          - DreamProtection
-          - DreamAgriculture
-          - DreamMaintenance
-          - DreamProduction
-          - DreamSocial
-          - DreamAdmin
-          - DreamCrypto
-          - DreamPayments
-          - DreamBizLaunch
-          - DreamCodeLab
-          - DreamLoans
-          - DreamPersonalCare
-          - DreamMilitary
-          - DreamAgents
-          - DreamResearch
-          - DreamBenchmark
-          - DreamKnowledge
-          - DreamEvolution
-          - DreamIntegration
-          - DreamReason
-          - DreamWorld
-          - DreamVision
-          - DreamVoice
-          - DreamHuman
-          - DreamSecurity
-          - DreamProduct
-          - DreamOperations
-          - DreamStrategy
-          - DreamExperiment
-          - DreamSimulation
-          - DreamDiscovery
-          - DreamQuality
-          - DreamResource
-          - DreamFuture
+        masterbot: ${{ fromJSON(needs.prepare-fleet.outputs.masterbots) }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - name: Run bounded MasterBot training lane
+      - name: Generate plan-only MasterBot lane evidence
         env:
           MASTERBOT_NAME: ${{ matrix.masterbot }}
         run: python tools/buddy_masterbot_training_lane.py
-      - name: Publish lane checkpoint
-        if: always()
-        uses: actions/upload-artifact@v4
+      - name: Publish plan artifact
+        if: success()
+        uses: actions/upload-artifact@v7
         with:
-          name: masterbot-checkpoint-${{ matrix.masterbot }}-${{ github.run_id }}
-          path: artifacts/masterbot-training/${{ matrix.masterbot }}/latest-checkpoint.json
+          name: masterbot-plan-${{ matrix.masterbot }}-${{ github.run_id }}
+          path: artifacts/masterbot-training/${{ matrix.masterbot }}/latest-plan.json
           if-no-files-found: error
           retention-days: 3

@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import hashlib
+import json
+import math
 import os
+import re
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 
 class OpenSourceError(ValueError):
@@ -54,6 +58,118 @@ class UpgradeRequest:
 
 class BuddyOpenSourceLab:
     """Create repository evidence and a sandboxed upgrade plan."""
+
+    def investigation_plan(
+        self,
+        profile_id: str,
+        target: str,
+        *,
+        owner_authorized: bool = False,
+        written_scope: str = "",
+        customizations: list[str] | None = None,
+        differentiator: str = "",
+        revision: str | None = None,
+        execution_requested: bool = False,
+        allow_network: bool = False,
+        max_cost_usd: float = 0.0,
+    ) -> dict[str, Any]:
+        """Create a bounded, evidence-first investigation plan without executing a target."""
+        if not owner_authorized:
+            raise OpenSourceError("Owner authorization is required before planning an investigation.")
+        scope = str(written_scope).strip()
+        if len(scope) < 20:
+            raise OpenSourceError("A written, bounded investigation scope is required.")
+        reference = str(target).strip()
+        if not reference:
+            raise OpenSourceError("A target reference is required.")
+        selected = [str(item).strip() for item in (customizations or []) if str(item).strip()]
+        if len(set(selected)) < 2:
+            raise OpenSourceError("At least two supported user-selected customizations are required.")
+        differentiator = str(differentiator).strip()
+        if len(differentiator) < 15:
+            raise OpenSourceError("An original differentiator is required.")
+        if isinstance(max_cost_usd, bool) or not isinstance(max_cost_usd, (int, float)):
+            raise OpenSourceError("Budget must be a finite non-negative number.")
+        if not math.isfinite(float(max_cost_usd)) or float(max_cost_usd) < 0:
+            raise OpenSourceError("Budget must be a finite non-negative number.")
+        if float(max_cost_usd) > 10_000:
+            raise OpenSourceError("Budget exceeds the investigation planning ceiling.")
+
+        policy_path = Path(__file__).resolve().parents[2] / "config" / "dreamco-investigation-profiles.json"
+        try:
+            policy = json.loads(policy_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise OpenSourceError("The investigation profile policy is unavailable or invalid.") from exc
+        if policy.get("schema") != "dreamco.investigation_profiles.v1":
+            raise OpenSourceError("The investigation profile policy schema is not supported.")
+        profile = policy.get("profiles", {}).get(profile_id)
+        if not isinstance(profile, dict):
+            raise OpenSourceError("The requested investigation profile is not supported.")
+
+        parsed = urlsplit(reference)
+        is_remote = bool(parsed.scheme or parsed.netloc)
+        if is_remote:
+            if parsed.scheme.lower() != "https" or not parsed.hostname or parsed.username or parsed.password:
+                raise OpenSourceError("Remote targets must be credential-free HTTPS URLs.")
+        elif profile_id not in {"game", "film_or_media", "mobile_app"} or not reference.startswith(("./", "../")):
+            raise OpenSourceError("This investigation profile requires a credential-free HTTPS target.")
+
+        immutable_revision_required = profile_id in {"code_repository", "open_weights_model"}
+        if immutable_revision_required and (
+            not isinstance(revision, str) or not re.fullmatch(r"[0-9a-fA-F]{7,64}", revision)
+        ):
+            raise OpenSourceError("An immutable revision is required for repository and model investigations.")
+        if revision is not None and not re.fullmatch(r"[0-9a-fA-F]{7,64}", str(revision)):
+            raise OpenSourceError("The supplied revision must be an immutable commit identifier.")
+
+        evidence = [str(item) for item in profile.get("evidence", [])]
+        tests = [str(item) for item in profile.get("tests", [])]
+        if not evidence or not tests:
+            raise OpenSourceError("The selected profile has no complete evidence and test plan.")
+        return {
+            "schema": "dreamco.investigation_plan.v1",
+            "status": "plan_only",
+            "profile": {"id": profile_id, "label": str(profile.get("label", profile_id))},
+            "target": {
+                "reference": reference,
+                "revision": revision,
+                "revision_pinned": bool(revision and re.fullmatch(r"[0-9a-fA-F]{7,64}", str(revision))),
+                "immutable_revision_required": immutable_revision_required,
+            },
+            "authorization": {
+                "owner_authorized": True,
+                "written_scope": scope,
+                "external_actions_authorized": False,
+            },
+            "customization": {
+                "user_selected": sorted(set(selected)),
+                "differentiator": differentiator,
+            },
+            "evidence_to_collect": evidence,
+            "test_plan": tests,
+            "execution_controls": {
+                "execution_requested": bool(execution_requested),
+                "execution_started": False,
+                "execution_authorized": False,
+                "host_secrets_available": False,
+                "network_enabled": False,
+                "network_approval_requested": bool(allow_network),
+                "credential_values_in_plan": False,
+                "max_cost_usd": float(max_cost_usd),
+                "budget_enforced": True,
+                "adapter_required": True,
+                "human_approval_required": True,
+            },
+            "execution_profile": str(profile.get("execution", "")),
+            "universal_gates": list(policy.get("universal_gates", [])),
+            "never_automate": list(policy.get("never_automate", [])),
+            "limitations": [
+                "This is a planning artifact only; it does not fetch, install, execute, or contact the target.",
+                "A separate isolated adapter and explicit per-run authorization are required before any execution.",
+                "Provider credentials, host secrets, production sessions, and write access are never included in this plan.",
+                "Generated outputs remain quarantined until tests, rights review, and owner approval are complete.",
+            ],
+        }
 
     def inspect(self, root: Path, *, max_files: int = 20_000, max_bytes: int = 250_000_000) -> dict[str, Any]:
         root = root.expanduser().resolve()

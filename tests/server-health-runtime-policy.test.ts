@@ -18,3 +18,13 @@ test("runtime smoke can disable GitHub auto-sync side effects", () => {
   assert.match(source, /scheduleAutoSync/);
   assert.match(source, /GitHub auto-sync scheduler unavailable/);
 });
+
+test("runtime smoke uses a non-network placeholder only for route registration", () => {
+  const openaiConfig = fs.readFileSync(path.join(process.cwd(), "server/openaiConfig.ts"), "utf8");
+  const smoke = fs.readFileSync(path.join(process.cwd(), "tools/smoke_production_runtime.py"), "utf8");
+  assert.match(openaiConfig, /DREAMCO_RUNTIME_SMOKE === "1"/);
+  assert.match(openaiConfig, /DREAMCO_RUNTIME_SMOKE_KEY/);
+  assert.match(smoke, /DREAMCO_RUNTIME_SMOKE_KEY/);
+  assert.match(smoke, /DREAMCO_RUNTIME_SMOKE": "1"/);
+  assert.match(smoke, /truth_boundary/);
+});

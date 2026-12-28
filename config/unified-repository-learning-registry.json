@@ -1,8 +1,8 @@
 {
-  "schema":"dreamco.unified_repository_learning_registry.v1",
-  "workflow":".github/workflows/dreamco-unified-system.yml",
-  "purpose":"Make the single 500-model workflow the evidence-driven refresh point for repository inventory, capabilities, benchmarks, learning, quality, performance, safety, and public observability without treating inventory presence as proof of functionality.",
-  "tracked_domains":[
+  "schema": "dreamco.unified_repository_learning_registry.v1",
+  "workflow": ".github/workflows/dreamco-unified-system.yml",
+  "purpose": "Make the single 500-model workflow the evidence-driven refresh point for repository inventory, capabilities, benchmarks, learning, quality, performance, safety, and public observability without treating inventory presence as proof of functionality.",
+  "tracked_domains": [
     "repository_inventory",
     "bots_and_agents",
     "divisions_and_domains",
@@ -25,11 +25,14 @@
     "repository_runtime_bindings_and_connections",
     "github_actions_health",
     "github_pages_public_projection",
-    "release_and_download_readiness"
+    "release_and_download_readiness",
+    "external_specialist_repository_manifests",
+    "specialist_repository_contract_tests"
   ],
-  "learning_lifecycle":[
+  "learning_lifecycle": [
     "discover",
     "inventory",
+    "validate_external_manifest",
     "bind",
     "measure",
     "diagnose",
@@ -43,11 +46,32 @@
     "forecast_next_gap",
     "repeat"
   ],
-  "benchmark_dimensions":["quality","correctness","completeness","speed","efficiency","reliability","safety","independence"],
-  "evidence_states":["catalogued","ready","running","passed","failed","blocked","stale","not_applicable","needs_review"],
-  "mastery_rule":"Only passing evidence satisfying the applicable benchmark gates may close a gap. External-model-assisted results cannot establish native Buddy mastery.",
-  "preservation_rule":"Canonical capabilities and existing data are preserved. Missing or disconnected components are recorded as gaps rather than silently removed or rewritten.",
-  "public_projection_rule":"Every public-safe tracked domain should have a Pages projection or an explicit reason/status explaining why it is unavailable. Secrets, credentials, private data, and privileged controls never enter public projections.",
-  "cost_rule":"No paid model/API call is initiated implicitly by inventory or verification. Providers requiring paid access remain blocked until explicitly configured and approved.",
-  "notification_rule":"Surface meaningful regressions, newly fixed blockers, newly closed gaps, stale evidence, and owner-action blockers; suppress routine success noise."
+  "benchmark_dimensions": [
+    "quality",
+    "correctness",
+    "completeness",
+    "speed",
+    "efficiency",
+    "reliability",
+    "safety",
+    "independence"
+  ],
+  "evidence_states": [
+    "catalogued",
+    "ready",
+    "running",
+    "passed",
+    "failed",
+    "blocked",
+    "stale",
+    "not_applicable",
+    "needs_review"
+  ],
+  "mastery_rule": "Only passing evidence satisfying the applicable benchmark gates may close a gap. External-model-assisted results cannot establish native Buddy mastery.",
+  "preservation_rule": "Canonical capabilities and existing data are preserved. Missing or disconnected components are recorded as gaps rather than silently removed or rewritten.",
+  "public_projection_rule": "Every public-safe tracked domain should have a Pages projection or an explicit reason/status explaining why it is unavailable. Secrets, credentials, private data, and privileged controls never enter public projections.",
+  "cost_rule": "No paid model/API call is initiated implicitly by inventory or verification. Providers requiring paid access remain blocked until explicitly configured and approved.",
+  "notification_rule": "Surface meaningful regressions, newly fixed blockers, newly closed gaps, stale evidence, and owner-action blockers; suppress routine success noise.",
+  "external_specialist_catalog": "config/specialist-repository-catalog.json",
+  "external_specialist_catalog_status": "review_pending_until_all_repository_ci_and_contracts_pass"
 }

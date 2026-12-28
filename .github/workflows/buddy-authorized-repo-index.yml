@@ -1,0 +1,56 @@
+name: Buddy Authorized Repository Index
+on:
+  push:
+    branches: [main]
+    paths:
+      - "config/**"
+      - "docs/**"
+      - "stages/**"
+      - "tools/**"
+      - "tests/**"
+      - "website/**"
+      - ".github/workflows/**"
+      - "README.md"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check protected indexing credentials
+        id: gate
+        env:
+          APPROVAL: ${{ secrets.DREAMCO_REPO_INDEX_APPROVAL_TICKET }}
+          SIGNING_KEY: ${{ secrets.DREAMCO_REPO_INDEX_SIGNING_KEY }}
+        run: |
+          if [ -z "$APPROVAL" ] || [ -z "$SIGNING_KEY" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Repository index not built: protected approval ticket or signing key is not configured."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build signed repository retrieval index
+        if: ${{ steps.gate.outputs.ready == 'true' }}
+        env:
+          DREAMCO_INDEX_APPROVAL: ${{ secrets.DREAMCO_REPO_INDEX_APPROVAL_TICKET }}
+          DREAMCO_INDEX_KEY: ${{ secrets.DREAMCO_REPO_INDEX_SIGNING_KEY }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/dreamco-index"
+          printf '%s' "$DREAMCO_INDEX_KEY" > "$RUNNER_TEMP/dreamco-index/signing-key.pem"
+          chmod 600 "$RUNNER_TEMP/dreamco-index/signing-key.pem"
+          python tools/index_authorized_repository.py --repo-root . --policy config/authorized-repo-index-policy.json --approval-ticket "$DREAMCO_INDEX_APPROVAL" --signing-key "$RUNNER_TEMP/dreamco-index/signing-key.pem" --out artifacts/buddy-repo-index
+          rm -f "$RUNNER_TEMP/dreamco-index/signing-key.pem"
+      - name: Upload signed index artifact
+        if: ${{ steps.gate.outputs.ready == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: buddy-repo-index-${{ github.sha }}
+          path: artifacts/buddy-repo-index/
+          retention-days: 30
