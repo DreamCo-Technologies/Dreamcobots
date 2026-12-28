@@ -321,6 +321,8 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             tokenizer.save_pretrained(Path(tmp))
             payload = json.loads((Path(tmp) / "tokenizer.json").read_text(encoding="utf-8"))
             self.assertTrue(payload["tokenizer_learned_from_corpus"])
+            reloaded = LocalByteTokenizer.from_pretrained(Path(tmp))
+            self.assertEqual(reloaded.encode(heldout_text), tokenizer.encode(heldout_text))
         config = self.config()
         config["max_position_embeddings"] = 64
         config["vocab_size"] = vocab_size
@@ -357,6 +359,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertNotEqual(before_sha, module._model_state_sha256(model))
             self.assertLess(after_loss, before_loss)
             self.assertTrue(torch.isfinite(torch.tensor([heldout_before, heldout_after])).all().item())
+            self.assertLess(heldout_after, heldout_before)
         # This is a synthetic learning smoke test, not a production training receipt.
 
     def test_context_window_is_enforced(self):
