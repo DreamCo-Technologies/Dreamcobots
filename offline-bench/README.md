@@ -25,3 +25,26 @@ The baseline binds the environment ID and runtime profile, workload argv and inp
 ## Continuous incoming test evidence
 
 The existing Repository Test Matrix captures an exact incoming Git file inventory (PR head/base/merge-base; main push predecessor; full tracked snapshot on schedule/manual invocation), including dependency manifests, tools, workflows, tests, and other paths requiring review. It records real named step outcomes for the offline harness contract, locked dependency installation, Actions health and Universal Verification. Every PR/main push receives a lightweight exact-source admission receipt inside the existing detection job. Docs-only or empty diffs run the local contract tests and mark expensive governed/DB/training lanes not applicable; non-doc changes enter the existing governed matrix. The governed job rebinds source coverage to the admission digest, not a second independent inventory claim. Scheduled or explicitly dispatched matrix runs request the existing full verification mode; applicable PR/main push use its governed default. The machine-readable artifact is `tmp/dreamco-verification/incoming-test-coverage.json`. Missing, skipped, cancelled, failed, or unavailable checks remain non-passes and do not imply execution of each changed path or native parity. The native tool availability fields are observations, not test results. No new workflow or automatic release/deployment is introduced.
+
+
+### Static component lab
+
+For an exact, clean, reviewed checkout, run from the repository root:
+
+```bash
+python3 tools/incoming_test_coverage_receipt.py capture --expected-head "$(git rev-parse HEAD)" --event local
+python3 -m unittest tests.test_incoming_test_coverage_receipt tests.test_offline_bench_contract -v
+```
+
+The existing receipt's `component_lab` section classifies tracked tools, workflows, skills,
+bot artifacts, source, tests, native source and dependencies. Each row reports only its
+observed static check and result. Python AST, JSON, TOML and UTF-8 checks never run
+discovered code. YAML event syntax checking uses an already-installed PyYAML parser;
+without it the row is UNAVAILABLE and the existing matrix remains the authoritative
+workflow lane. Withheld paths, non-regular files and budget limits are BLOCKED; removed
+or unsupported files are UNTESTED. Static PASS is not functional success. All per-row
+execution states remain UNTESTED until an exact test-to-component result is independently
+established. The existing trusted-local harness above executes only reviewed commands,
+under a verified network-denial guard by default. Do not use this trusted harness to run
+unknown cloned projects, workflow commands or skill instructions. No network fetch,
+installation, publication or training is performed by the static component lab.

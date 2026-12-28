@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from tools import incoming_test_coverage_receipt as receipt
+from tools import offline_component_lab
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/repository-test-matrix.yml"
@@ -98,6 +99,66 @@ class IncomingTestCoverageTests(unittest.TestCase):
         self.assertNotIn("private-note", json.dumps(report))
         self.assertFalse(report["production_ready"])
         self.assertEqual(report["status"], "inventory_only_not_tested")
+
+    def test_component_lab_actual_static_checks_and_no_execution_claim(self):
+        report = self.capture()
+        lab = report["component_lab"]
+        self.assertEqual(lab["revision"], self.head)
+        self.assertEqual(len(lab["rows"]), report["inventory"]["path_count"])
+        rows = {row["path"]: row for row in lab["rows"]}
+        self.assertEqual(rows["tools/check.py"]["static_status"], "PASS")
+        self.assertEqual(rows["tools/check.py"]["static_check"], "python_ast")
+        self.assertEqual(rows["package-lock.json"]["static_status"], "PASS")
+        self.assertEqual(
+            rows[".github/workflows/check.yml"]["static_status"],
+            "PASS" if offline_component_lab.yaml is not None else "UNAVAILABLE",
+        )
+        self.assertEqual(rows["docs/old.md"]["static_status"], "UNTESTED")
+        self.assertEqual(rows[None]["static_status"], "BLOCKED")
+        self.assertTrue(
+            all(row["execution_status"] == "UNTESTED" for row in lab["rows"])
+        )
+        self.assertFalse(lab["training_verified"])
+        self.assertFalse(lab["production_ready"])
+
+    def test_component_lab_invalid_code_and_skill_bot_categories(self):
+        (self.root / "skills").mkdir()
+        (self.root / "bots").mkdir()
+        (self.root / "skills/SKILL.md").write_text("# Local skill")
+        (self.root / "bots/manifest.json").write_text("{bad")
+        (self.root / "tools/invalid.py").write_text("def invalid(")
+        (self.root / "tools/never_execute.py").write_text(
+            "raise RuntimeError('never execute')"
+        )
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-qm", "static errors")
+        self.head = git(self.root, "rev-parse", "HEAD")
+        rows = {row["path"]: row for row in self.capture()["component_lab"]["rows"]}
+        self.assertIn("skill", rows["skills/SKILL.md"]["categories"])
+        self.assertIn("bot", rows["bots/manifest.json"]["categories"])
+        self.assertEqual(rows["bots/manifest.json"]["static_status"], "FAIL")
+        self.assertEqual(rows["tools/invalid.py"]["static_status"], "FAIL")
+        self.assertEqual(rows["tools/never_execute.py"]["static_status"], "PASS")
+        self.assertEqual(rows["tools/never_execute.py"]["execution_status"], "UNTESTED")
+
+    def test_component_lab_yaml_absence_is_not_pass(self):
+        with patch.object(offline_component_lab, "yaml", None):
+            rows = {row["path"]: row for row in self.capture()["component_lab"]["rows"]}
+        self.assertEqual(
+            rows[".github/workflows/check.yml"]["static_status"], "UNAVAILABLE"
+        )
+
+    def test_component_lab_tampered_digest_rejected(self):
+        report = self.capture()
+        report["component_lab"]["production_ready"] = True
+        with self.assertRaises(ValueError):
+            receipt.finalize(
+                self.root,
+                report,
+                self.head,
+                {key: "success" for key in receipt.STEP_NAMES},
+                "success",
+            )
 
     def test_full_schedule_snapshot_and_push_exact_predecessor(self):
         full = self.capture("schedule", "")["inventory"]

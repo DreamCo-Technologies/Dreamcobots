@@ -18,6 +18,11 @@ import tempfile
 from collections import Counter
 from pathlib import Path, PurePosixPath
 
+if __package__:
+    from .offline_component_lab import capture_component_lab
+else:
+    from offline_component_lab import capture_component_lab
+
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = "dreamco.incoming_test_coverage.v1"
 SHA = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
@@ -412,8 +417,11 @@ def capture(root, expected, event, base):
         "tool_availability": tool_status(),
         "offline_network_guard_probe": network_guard_status(),
     }
+    lab = capture_component_lab(root, expected, rows)
     return {
         "schema": SCHEMA,
+        "component_lab": lab,
+        "component_lab_sha256": digest(canonical(lab)),
         "inventory_status": "complete",
         "inventory": inventory,
         "inventory_sha256": digest(canonical(inventory)),
@@ -434,6 +442,13 @@ def finalize(root, payload, expected, outcomes, job_status, stage="governed"):
         raise ValueError("incoming inventory digest mismatch")
     if inventory["source_commit"] != expected or inventory["expected_head"] != expected:
         raise ValueError("receipt source does not match event head")
+    lab = payload.get("component_lab")
+    if (
+        not isinstance(lab, dict)
+        or lab.get("revision") != expected
+        or digest(canonical(lab)) != payload.get("component_lab_sha256")
+    ):
+        raise ValueError("component lab receipt digest or revision mismatch")
     after_clean = head(root, expected, require_clean=False)
     if (
         set(outcomes) != set(STEP_NAMES)
