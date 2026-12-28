@@ -121,6 +121,14 @@ class RecoveryCheckStateTests(unittest.TestCase):
         ):
             report = collect(api)
         summary = report["summary"]
+        coordination = report["coding_agent_coordination"]
+        self.assertEqual(
+            coordination["schema"], "dreamco.coding_agent_coordination_summary.v1"
+        )
+        self.assertEqual(coordination["source"], "local_owner_reviewed_ledger_only")
+        self.assertFalse(coordination["live_github_verified"])
+        self.assertFalse(coordination["execution_authorized"])
+        self.assertNotIn("assignments", coordination)
         self.assertEqual(summary["checks_action_required"], 1)
         self.assertEqual(summary["checks_failing"], 0)
         self.assertEqual(summary["checks_completed_successfully_review_required"], 0)

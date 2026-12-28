@@ -4,6 +4,11 @@ on:
   pull_request:
     paths:
       - "scripts/dreamco_recovery_metrics.py"
+      - "scripts/coding_agent_coordination.py"
+      - "config/coding-agent-coordination.json"
+      - "tests/test_coding_agent_coordination.py"
+      - "tests/test_claude_subscription_workflow.py"
+      - ".github/workflows/claude.yml"
       - "scripts/dreamco_recovery_failures.py"
       - "tests/test_dreamco_recovery_metrics.py"
       - "tests/test_dreamco_recovery_failures.py"
@@ -40,6 +45,12 @@ jobs:
           node-version: "22"
       - name: Verify read-only recovery inventory contracts
         run: python -m unittest tests.test_dreamco_recovery_metrics tests.test_dreamco_recovery_failures
+      - name: Install pinned YAML parser for workflow contract tests
+        run: python -m pip install --disable-pip-version-check "PyYAML==6.0.3"
+      - name: Validate local coding-agent coordination receipts
+        run: |
+          python -m unittest tests.test_coding_agent_coordination tests.test_claude_subscription_workflow
+          python scripts/coding_agent_coordination.py
       - name: Verify Actions recovery panel with synthetic offline DOM
         run: node --test tests/repository-recovery-failures.test.mjs
 

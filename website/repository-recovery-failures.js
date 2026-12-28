@@ -62,6 +62,7 @@
   const status = text("p", "Loading recovery snapshot…", "actions-refresh-status");
   status.setAttribute("role", "status");
   const summary = document.createElement("p");
+  const coordination = document.createElement("p");
   const coverageDetails = document.createElement("details");
   coverageDetails.append(text("summary", "Repository evidence coverage"));
   const filters = document.createElement("div");
@@ -84,7 +85,7 @@
   const more = button("Show more recorded runs");
   const historical = document.createElement("details");
   historical.append(text("summary", "Historical registered root-cause evidence (not automatically current)"));
-  mount.replaceChildren(title, description, controls, status, summary, coverageDetails, filters, rows, pagination, more, historical);
+  mount.replaceChildren(title, description, controls, status, summary, coordination, coverageDetails, filters, rows, pagination, more, historical);
 
   let inventory = null;
   let visible = pageSize;
@@ -184,11 +185,25 @@
     pagination.textContent = "Showing " + Math.min(visible, matched.length) + " of " + matched.length + " observed matching runs.";
     more.hidden = matched.length <= visible;
   }
+  function displayCoordination(snapshot, stale = false) {
+    const data = snapshot && snapshot.coding_agent_coordination;
+    const valid = !stale && data && data.schema === "dreamco.coding_agent_coordination_summary.v1" &&
+      data.coverage === "local_ledger_valid" && data.source === "local_owner_reviewed_ledger_only" &&
+      data.live_github_verified === false && data.execution_authorized === false &&
+      number(data.assignment_count) !== null && number(data.active_count) !== null &&
+      data.active_count <= data.assignment_count;
+    coordination.textContent = valid
+      ? "Coding-agent coordination (local owner-reviewed ledger only): " +
+        valueOrUnknown(data.active_count) + " active recorded claims of " +
+        valueOrUnknown(data.assignment_count) + " records. Provider activation and live GitHub coverage: unknown. No execution authorized."
+      : "Coding-agent coordination: local ledger coverage unknown; provider activation and live GitHub coverage unknown.";
+  }
   function displaySummary(snapshot, next) {
     inventory = next;
     visible = pageSize;
     const timestamp = typeof snapshot.generated_at === "string" ? Date.parse(snapshot.generated_at) : NaN;
     const stale = !Number.isFinite(timestamp) || Date.now() - timestamp > 2 * 60 * 60 * 1000 || timestamp > Date.now() + 5 * 60 * 1000;
+    displayCoordination(snapshot, stale);
     status.textContent = (stale ? "Stale or unknown snapshot time" : "Snapshot " + new Date(timestamp).toLocaleString()) +
       " · " + (next.coverage_complete === true ? "listed scope covered" : "partial or unknown coverage") +
       " · latest listed attempts only; prior rerun history is not exhaustive.";
@@ -238,6 +253,7 @@
       inventory = null;
       status.textContent = "Failure inventory unavailable or older schema. Coverage is unknown; no zero or passing claim.";
       summary.textContent = "Use the authorized owner controls to refresh the inventory.";
+      displayCoordination(null);
       repoFilter.replaceChildren(option("all", "Unknown repositories"));
       coverageDetails.replaceChildren(text("summary", "Repository evidence coverage (unknown)"));
       historical.replaceChildren(text("summary", "Historical registered root-cause evidence (unavailable)"));

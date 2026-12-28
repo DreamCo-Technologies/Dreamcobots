@@ -177,3 +177,36 @@ test('pagination is bounded and older timestamp is explicitly stale', async () =
   selectByText(mount, 'Show more recorded runs').handlers.click();
   assert.match(texts(mount), /Showing 26 of 26/);
 });
+
+test('coding-agent aggregate reports local claims only and never displays private details', async () => {
+  const data = snapshot([]);
+  data.coding_agent_coordination = {
+    schema: 'dreamco.coding_agent_coordination_summary.v1',
+    coverage: 'local_ledger_valid',
+    source: 'local_owner_reviewed_ledger_only',
+    active_count: 2,
+    assignment_count: 3,
+    live_github_verified: false,
+    execution_authorized: false,
+    assignments: [{ private: 'hidden-private-branch' }],
+  };
+  const { mount, calls } = await render(data);
+  assert.match(texts(mount), /2 active recorded claims of 3 records/);
+  assert.match(texts(mount), /Provider activation and live GitHub coverage: unknown/);
+  assert.doesNotMatch(texts(mount), /hidden-private-branch/);
+  assert.equal(calls.length, 1);
+});
+
+test('coding-agent aggregate missing, invalid or falsely verified remains unknown', async () => {
+  for (const coordination of [undefined, { coverage: 'unavailable' }, {
+    schema: 'dreamco.coding_agent_coordination_summary.v1',
+    coverage: 'local_ledger_valid', source: 'local_owner_reviewed_ledger_only',
+    active_count: 0, assignment_count: 0, live_github_verified: true, execution_authorized: false,
+  }]) {
+    const data = snapshot([]);
+    data.coding_agent_coordination = coordination;
+    const { mount } = await render(data);
+    assert.match(texts(mount), /Coding-agent coordination: local ledger coverage unknown/);
+    assert.doesNotMatch(texts(mount), /0 active recorded claims/);
+  }
+});

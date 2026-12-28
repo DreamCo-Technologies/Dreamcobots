@@ -75,3 +75,7 @@ health and failure-sweep controls navigate to the existing Buddy command-router
 jobs actions_health and actions_failure_sweep; the latter may open repair issues
 only after an authorized operator submits its request. No public control applies
 repair code, directly dispatches, approves or merges work.
+
+### Parallel coding-agent handoffs
+
+The [coding-agent coordination protocol](engineering/CODING_AGENT_COORDINATION.md) is the local owner-reviewed companion to the existing recovery evidence feed. Its validator checks assignment records and candidate handoffs from GitHub comments without network calls or remote effects. It does not add unverified assignment status or private comment contents to the public Actions snapshot. Exact PR checks/reviews remain authoritative; a proposed handoff is not merge permission.

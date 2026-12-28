@@ -14,6 +14,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 try:
+    from .coding_agent_coordination import public_summary
     from .dreamco_recovery_failures import (
         DEFAULT_JOB_PAGES,
         DEFAULT_RUN_PAGES,
@@ -22,6 +23,7 @@ try:
         read_pages,
     )
 except ImportError:
+    from coding_agent_coordination import public_summary
     from dreamco_recovery_failures import (
         DEFAULT_JOB_PAGES,
         DEFAULT_RUN_PAGES,
@@ -528,6 +530,7 @@ def collect(
         "model_evidence": model_evidence,
         "business_evidence": business_evidence,
         "failure_inventory": failure_inventory,
+        "coding_agent_coordination": public_summary(),
         "safety": {
             "mutations_performed": False,
             "automatic_merge": False,
