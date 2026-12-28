@@ -334,6 +334,33 @@ class ContinuousAdmissionTests(unittest.TestCase):
         self.assertNotIn("OPENAI_API_KEY", environment)
         self.assertEqual(environment["DREAMCO_NETWORK"], "off")
 
+    def test_native_trainer_regression_uses_conditional_cpu_only_dependency(self):
+        from yaml import BaseLoader, load
+
+        workflow = (
+            Path(__file__).resolve().parents[1]
+            / ".github/workflows/master-preflight-gate.yml"
+        )
+        steps = load(workflow.read_text(), Loader=BaseLoader)["jobs"]["preflight"][
+            "steps"
+        ]
+        planner = next(step for step in steps if step.get("id") == "regression-tools")
+        dependency = next(
+            step
+            for step in steps
+            if step.get("name")
+            == "Install CPU-only native trainer regression dependencies"
+        )
+        self.assertIn("tests/test_native_local_scratch_trainer.py", planner["run"])
+        self.assertIn("native_trainer=", planner["run"])
+        self.assertEqual(
+            dependency["if"], "steps.regression-tools.outputs.native_trainer == 'true'"
+        )
+        self.assertIn(
+            "https://download.pytorch.org/whl/cpu torch==2.13.0", dependency["run"]
+        )
+        self.assertIn("safetensors", dependency["run"])
+
     def test_master_preflight_workflow_checks_exact_revision_without_regeneration(self):
         text = (
             Path(__file__).resolve().parents[1]

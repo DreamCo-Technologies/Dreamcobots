@@ -4,7 +4,7 @@ from tools.validate_repair_pr import validate_changes, validate_git_ref
 
 def test_ci_report_redacts_credentials_and_personal_data():
     cleaned = sanitize(
-        "api_key=fixture-secret-placeholder " "contact person@example.com 123-45-6789"
+        "api_key=fixture-secret-placeholder contact person@example.com 123-45-6789"
     )
     assert "fixture-secret-placeholder" not in cleaned
     assert "person@example.com" not in cleaned
