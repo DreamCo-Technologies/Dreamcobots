@@ -6,6 +6,7 @@ import stat
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from buddy_semantic_cache import CacheScope, IntelligentTokenCache
 
@@ -127,13 +128,14 @@ class SemanticCacheTests(unittest.TestCase):
         self.assertEqual(migrated.stats(make_scope()).hits, 0)
 
     def test_existing_database_permissions_are_hardened(self):
-        if os.name != "posix":
-            self.skipTest("POSIX file permissions are not available")
         path = Path(self.temp.name) / "preexisting.sqlite"
         path.write_bytes(b"")
         path.chmod(0o644)
-        IntelligentTokenCache(str(path))
-        self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+        with patch("buddy_semantic_cache.os.chmod", wraps=os.chmod) as chmod:
+            IntelligentTokenCache(str(path))
+        chmod.assert_called_with(path, 0o600)
+        if os.name == "posix":
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
 
     def test_placeholder_context_fingerprint_is_rejected(self):
         with self.assertRaises(ValueError):

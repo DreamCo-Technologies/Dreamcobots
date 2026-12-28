@@ -215,10 +215,6 @@ class RedisPgVectorAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(self.pool.conn.row)
 
     async def test_private_redis_payload_cannot_be_swapped_between_prompts(self):
-        try:
-            from cryptography.hazmat.primitives.ciphers.aead import AESGCM  # noqa: F401
-        except ImportError:
-            self.skipTest("optional cryptography dependency is not installed")
         import base64
 
         from buddy_cache_crypto import build_aesgcm_callbacks

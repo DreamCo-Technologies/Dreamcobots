@@ -63,6 +63,28 @@ class RepositoryTestMatrixRlsTests(unittest.TestCase):
         self.assertIn("Skipped optional SQL migration", runner)
         self.assertIn("VECTOR(384) NOT NULL", migration)
 
+    def test_cache_contracts_run_after_vetted_crypto_dependency_install(self):
+        text = WORKFLOW.read_text(encoding="utf-8")
+        install = text.index("Install declared Buddy OS and learning test dependencies")
+        cache = text.index("Verify tenant-isolated cache and encryption contracts")
+        self.assertLess(install, cache)
+        install_step = text[install:cache]
+        self.assertIn("-r requirements-buddy-os.txt", install_step)
+        requirements = (ROOT / "requirements-buddy-os.txt").read_text(encoding="utf-8")
+        self.assertIn("cryptography>=50.0.0,<51", requirements)
+        step = text[cache:].split("      - name:", 1)[0]
+        for module in (
+            "tests.test_buddy_semantic_cache",
+            "tests.test_buddy_cache_crypto",
+            "tests.test_buddy_cache_backends",
+            "tests.test_buddy_cache_fastapi",
+            "tests.test_buddy_cache_embeddings",
+            "tests.test_buddy_model_provider_runtime",
+        ):
+            self.assertIn(module, step)
+        self.assertNotIn("continue-on-error", step)
+        self.assertNotIn("if:", step)
+
     def test_static_workflow_contract_is_executed_in_ci(self):
         text = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn(

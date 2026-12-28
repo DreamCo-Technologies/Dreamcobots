@@ -20,23 +20,16 @@ from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
 
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse, StreamingResponse
+from pydantic import BaseModel, Field
+from starlette.middleware.wsgi import WSGIMiddleware
+
 from buddy.api.ai_law_router import router as buddy_ai_law_router
 from buddy.api.model_hub_app import create_model_hub_wsgi_app
 from buddy.api.platform_routes import router as buddy_platform_router
 from buddy.fleet_runtime.executor import FleetExecutor
 from buddy.fleet_runtime.semantic_router import route_candidates
-from buddy_os.builders.vibe_engine import DOMAINS, BuddyVibeEngine, VibeBuildRequest
-from buddy_os.server.civic_navigator_api import router as civic_navigator_router
-from buddy_os.server.division_registry_api import division_router
-from buddy_os.server.duplex_gateway import duplex_router
-from buddy_os.server.governed_receipts_api import governed_receipts_router
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse, StreamingResponse
-from pydantic import BaseModel, Field
-from server.routes.github_branch_publisher import router as business_publisher_router
-from server.routes.vibe_studio_factory import router as business_factory_router
-from starlette.middleware.wsgi import WSGIMiddleware
-
 from buddy_cache_backends import (
     RedisPgVectorCacheAdapter,
     validate_pgvector_schema_state,
@@ -51,7 +44,14 @@ from buddy_cache_fastapi import (
     run_cached_inference,
     run_cached_provider_completion,
 )
+from buddy_os.builders.vibe_engine import DOMAINS, BuddyVibeEngine, VibeBuildRequest
+from buddy_os.server.civic_navigator_api import router as civic_navigator_router
+from buddy_os.server.division_registry_api import division_router
+from buddy_os.server.duplex_gateway import duplex_router
+from buddy_os.server.governed_receipts_api import governed_receipts_router
 from buddy_semantic_cache import IntelligentTokenCache
+from server.routes.github_branch_publisher import router as business_publisher_router
+from server.routes.vibe_studio_factory import router as business_factory_router
 
 app = FastAPI(
     title="DreamCo Buddy OS — Local Vibe Coding Studio",
