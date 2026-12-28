@@ -100,16 +100,16 @@ This documentation/curriculum milestone is complete only when:
 
 Passing this milestone should be reported as **“HQ and Bootcamp documentation/curriculum readiness verified”**, not as blanket platform, model-training, or deployment production certification.
 
-## 7. Canonical 120-model training architecture (APR-020)
+## 7. Canonical 120-model training architecture (APR-021 and separate Domain Model target)
 
-The binding owner-approved model target is **120 independent, fully trainable models**, each with exactly **45,038,208 measured trainable parameters**:
+The binding owner-approved population remains **120 independent, fully trainable model identities**. APR-021 authorizes the MasterBot architecture; the Domain Model topology remains a separate unresolved decision:
 
-- 65 independent MasterBot models, one for every stable ID in `config/masterbot-65-registry.json`.
-- 55 independent domain-specialist models, one for every domain profile in `shared/division-production-contract.ts` (excluding non-domain utility objects).
+- 65 independent MasterBot models, one for every stable ID in `config/masterbot-65-registry.json`, each required to instantiate exactly 54,342,144 trainable parameters (vocab 32,000; hidden 512; 12 layers; 8 heads; FFN 1,376). The count is a formula target until measured from real tensors.
+- 55 independent domain-specialist models, one for every domain profile in `shared/division-production-contract.ts` (excluding non-domain utility objects), each retaining the separate 45,038,208 target. Their topology is not approved and training remains blocked.
 
 A domain-to-MasterBot mapping defines collaboration and routing only. It never merges model identities, trainable weights, tokenizers, datasets, optimizer state, checkpoints, run IDs, or evaluation lineage. Every model needs its own rights-cleared corpus and splits, tokenizer artifact, training run, full-weight checkpoint digest, independent evaluation, model card, and release identity. Shared orchestration, compute, storage, CI, evaluation harnesses, and serving infrastructure are allowed; shared trainable weights and adapter-only substitutes are not.
 
-The proposed 384-hidden / 19-layer / 8-head / 1,536-intermediate / 512-vocabulary blueprint is the exact-count architecture target. Runtime factories, tokenizer round-trip coverage, training guards, checkpoint validators, and benchmark contracts must be migrated and verified before any canonical training run starts. The former 45,000,000-parameter target is superseded by APR-020. This architecture decision does not grant dataset rights, authorize compute, or claim that any model has been trained. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+APR-020's 384-hidden / 19-layer / 8-head / 1,536-intermediate / 512-vocabulary blueprint remains a historical noncanonical fixture, not a training recipe. Runtime factories, tokenizer round-trip coverage, training guards, checkpoint validators, and benchmark contracts must be migrated and verified before any canonical training run starts. This architecture decision does not grant dataset rights, authorize compute, or claim that any model has been trained. See `docs/architecture/CANONICAL_120_MODEL_FLEET_FAMILY_ARCHITECTURES.md` and the historical `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
 
 ## 8. Canonical plan links
 
@@ -120,8 +120,8 @@ The proposed 384-hidden / 19-layer / 8-head / 1,536-intermediate / 512-vocabular
 - `docs/BOT_PRODUCTION_READINESS.md` — bot profile versus runtime readiness.
 - `AGENTS.md` and `CONTRIBUTING.md` — mandatory contributor instructions.
 
-## 9. Canonical 120-model training contract (APR-020)
+## 9. Canonical 120-model training contract (family-specific evidence)
 
-The binding target is 65 independent MasterBot models plus 55 independent domain-specialist models: **120 separate models, each with exactly 45,038,208 measured trainable parameters**. A domain-to-MasterBot mapping never merges model identity or training lineage. Each model requires its own tokenizer, rights-cleared dataset and split lineage, training run, optimizer state, full-weight checkpoint, independent evaluation, model card and release identity.
+The binding population remains 120 separate model identities: 65 independent MasterBots target 54,342,144 formula parameters under APR-021; 55 independent Domain Models retain the separately registered 45,038,208 target pending separate topology approval. A domain-to-MasterBot mapping never merges model identity or training lineage. Each model requires its own tokenizer, rights-cleared dataset and split lineage, training run, optimizer state, full-weight checkpoint, independent evaluation, model card and release identity.
 
-The proposed 384-hidden / 19-layer / 8-head / 1,536-intermediate / 512-vocabulary blueprint is the exact-count target. Runtime factories, tokenizer round-trip coverage, training guards and checkpoint validators must be migrated and verified before training. The former 45,000,000-parameter target is superseded by APR-020. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+Measure the actual trainable parameter count from an instantiated model, and verify the checkpoint and family-specific contract before any permitted optimizer steps. The MasterBot topology approval alone grants neither training authorization nor evidence. Domain training remains blocked pending distinct architecture approval. See `docs/architecture/CANONICAL_120_MODEL_FLEET_FAMILY_ARCHITECTURES.md`.

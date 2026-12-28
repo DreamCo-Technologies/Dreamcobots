@@ -20,7 +20,7 @@ Live GitHub refresh on 2026-12-16 supersedes the earlier snapshot: PR #19473 is 
 - 65 independent fully trainable MasterBot model records.
 - 55 separate domain-model records; do not merge/collapse these into the 65.
 - Every target has its own identity, curriculum, data lineage, artifacts, training/evaluation receipts, checkpoint, holdout, and mastery state.
-- Full-weight target: exactly 45,038,208 parameters per model.
+- Architecture update (2026-12-21; supersedes the historical 2026-12-16 handoff parameter target): 65 independent MasterBots target 54,342,144 formula parameters under APR-021; 55 independent Domain Models retain the separately registered 45,038,208 target pending separate topology approval. Training authorization and measured weight evidence are separate gates.
 - Four daily measurement streams remain separate: study/learning, coding exercise, actual full-weight update, and image distillation.
 - Preserve 65 divisions plus 55 separate domain targets and the approved mapping/crosswalk.
 - Mastery levels G0–G6. Mastery requires repeated independently verified passes, unseen transfer, regression and safety passes, and fresh evidence.
@@ -52,7 +52,7 @@ The daily cycle builder combines the live portfolio inventory with the 120-targe
 - Six work items for each of 120 models: study/teach-back, coding exercise, full-weight training request, image-distillation exercise, benchmark/transfer challenge, and independent grade/remediation.
 - Five work items for every accessible repository: architecture/contract review, safe test attempt, failure diagnosis, teach-back, and independent grade.
 - Rubrics with a minimum score of 85/100, critical-failure stops, and mastery requirements for three independent passes, unseen transfer, regression, safety, and fresh evidence.
-- A distinct full-weight training request for every target. These are blocked pending per-target rights, dataset/holdout, base-license, signed-ticket, compute, and protected-worker approvals; they require evidence of 45,038,208 trainable parameters, optimizer steps, actual weight-tensor delta, checkpoint reload, and independent evaluation.
+- A distinct full-weight training request for every target. These are blocked pending per-target rights, dataset/holdout, base-license, signed-ticket, compute, and protected-worker approvals; they require evidence of the exact approved family-specific trainable parameter count (54,342,144 for MasterBots; 45,038,208 for Domain Models only after their topology is approved), optimizer steps, actual weight-tensor delta, checkpoint reload, and independent evaluation.
 - Explicit inaccessible-repository blockers and execution truth boundaries.
 
 Integrated into .github/workflows/buddy-trusted-daily-distillation.yml; the workflow compiles the cycle builder, generates the queue and Markdown report after portfolio scan and 120-package generation, uploads the outputs, and requires cycle generation in the final fail-closed daily gate. Added the new contract test to the hourly continuous-learning workflow.

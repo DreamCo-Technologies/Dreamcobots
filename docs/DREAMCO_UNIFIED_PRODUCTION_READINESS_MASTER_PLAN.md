@@ -1,6 +1,6 @@
 # DreamCo unified production-readiness master plan
 
-> **SUPERSEDED ARCHITECTURE PROPOSAL — NOT CANONICAL OR PRODUCTION-TRAINABLE.** The registered parameter target remains 45,038,208, but the user-specified canonical MasterBot topology (vocabulary 32,000; hidden size 512; 12 layers; 8 heads; FFN 1,376) evaluates to 54,342,144 under the same formula. The 9,303,936 mismatch is unresolved. `config/model-architecture-decision.json` is authoritative and optimizer execution remains blocked. The legacy 512/384/19/1536/512 APR-020 shape is a test fixture only. Do not use the old topology in this document as a production training recipe.
+> **ARCHITECTURE UPDATE — APR-021, 2026-12-21.** The MasterBot topology is owner-approved at 54,342,144 formula parameters. The 55 Domain Models retain a separate 45,038,208 target pending topology approval. `config/model-architecture-decision.json` remains authoritative; optimizer execution remains blocked. The legacy APR-020 topology is a test fixture only and is not a production recipe. See `docs/architecture/CANONICAL_120_MODEL_FLEET_FAMILY_ARCHITECTURES.md`.
 
 
 **Status:** Coordinated implementation plan; not a production certification  
@@ -65,12 +65,12 @@ The 14 specialist assistant roles (Buddy Core, O*NET Classifier, Curriculum Forg
 1. **Media implementation ownership:** reconcile existing planner, creator API, renderers and consent code across `media_studio/`, `buddy/media/`, `buddy/server/`, and the Command Center. Keep one canonical planner and one canonical policy/consent decision point.
 2. **Production providers:** select providers only after data classification, rights, cost approval, availability, regional and fallback contracts are verified.
 
-### Canonical model architecture — owner approved 2026-12-07
-APR-020 supersedes the earlier 65-only target. DreamCo's canonical target is **120 independent, fully trainable models**, each targeting exactly **45,038,208 parameters**: one for each of the 65 MasterBots and one for each of the 55 domain profiles. The shared-backbone-plus-adapters design cannot count toward either fleet. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+### Canonical model architecture — APR-020 population approved 2026-12-07; APR-021 MasterBot topology approved 2026-12-21
+APR-020 established 120 independent model identities; APR-021 supersedes the former 45,038,208 MasterBot parameter target. The current family-specific contract is: 65 independent MasterBots target 54,342,144 formula parameters under APR-021; 55 independent Domain Models retain the separately registered 45,038,208 target pending separate topology approval. The shared-backbone-plus-adapters design cannot count toward either fleet. See `docs/architecture/CANONICAL_120_MODEL_FLEET_FAMILY_ARCHITECTURES.md`; preserve `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md` as historical evidence.
 
 The 55 domain profiles are first-class training targets, not only a mapping layer. Each of the 55 domains and all 65 MasterBots—including shared-platform MasterBots 46–65—must own a separate full-weight model, tokenizer artifact, dataset lineage, training run, checkpoint, evaluation and release identity. Same-name and collaborator mappings never merge model identities. Shared training infrastructure and serving clusters are allowed; shared trainable weights are not.
 
-The canonical acceptance target is exactly 45,038,208 measured trainable parameters per model. The proposed 384/19/8/1536/512 decoder blueprint evaluates to that count; the existing 576/12/8/1394/268 runtime is 45,000,000 and must be migrated and measured before training. This decision does not imply that any dataset is rights-cleared, any training has run, weights exist, compute is approved, or any model is production-ready.
+The MasterBot acceptance target is exactly 54,342,144 measured trainable parameters, with independently verified 32,000/512/12/8/1,376 dimensions. The Domain Model target remains 45,038,208 with topology approval still pending. The old 384/19/8/1536/512 and 576/12/8/1394/268 recipes are historical, not approved production architectures. Neither family may train until runtime and artifact-specific prerequisites pass. This decision does not imply that any dataset is rights-cleared, any training has run, weights exist, compute is approved, or any model is production-ready.
 
 ## 4. Dependency-ordered workstreams
 

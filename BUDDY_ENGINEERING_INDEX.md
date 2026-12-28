@@ -21,7 +21,7 @@
 - Central repository: DreamCo-Technologies/Dreamcobots
 - Organization: DreamCo-Technologies
 - Canonical training population: 120 independent targets = 65 MasterBots + 55 separate domain models.
-- Per-model full-weight target: 45,038,208 parameters.
+- Family-specific full-weight targets: 65 independent MasterBots target 54,342,144 formula parameters under APR-021; 55 independent Domain Models retain the separately registered 45,038,208 target pending separate topology approval. Both require independently measured tensor counts and per-target training approval.
 - Daily Bootcamp output target: 120 packages, 10 new exercises per package, 1,200 exercises, G0–G6, 120 SVG learning maps.
 - Daily workflow: .github/workflows/buddy-trusted-daily-distillation.yml
 - [Daily run history and generated package/report artifacts](https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-trusted-daily-distillation.yml)
@@ -47,7 +47,7 @@ Start with [the seven-volume knowledge hub](docs/volumes/README.md). Use the ded
 | Event inbox | buddy/learning/daily_distillation_events.json |
 | 65 + 55 model registries | config/model-fleet-120-registry.json, config/domain-55-training-registry.json |
 | Legacy 45,038,208-parameter proposal (noncanonical fixture; training blocked) | docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md, config/model-architecture-decision.json |
-| User-specified canonical MasterBot topology and 54,342,144-vs-45,038,208 conflict | config/model-architecture-decision.json, tests/test_masterbot_architecture_contract.py |
+| APR-021 approved MasterBot topology and separate Domain Model architecture boundary | docs/architecture/CANONICAL_120_MODEL_FLEET_FAMILY_ARCHITECTURES.md, config/model-architecture-decision.json, tests/test_masterbot_architecture_contract.py |
 | Bootcamp task router | buddy/bootcamp/task_learning_router.py |
 | Canonical MasterBot missions | config/masterbot-65-mission-contracts.json |
 | Domain learning paths and crosswalk | config/buddy-division-masterbot-learning-paths.json, config/generated/masterbot-55-domain-crosswalk.json |
