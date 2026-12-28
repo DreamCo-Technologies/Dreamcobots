@@ -128,8 +128,35 @@ class MarkdownRequirementsAuditRefreshTests(unittest.TestCase):
         retired = result["retired_items"][0]
         self.assertEqual(retired["path"], "docs/old.md")
         self.assertEqual(retired["evidence"], evidence)
-        self.assertEqual(retired["retired_at_commit"], "c" * 40)
-        self.assertIn("no longer tracked", retired["retirement_reason"])
+        self.assertEqual(retired["removed_from_tree_at_commit"], "b" * 40)
+        self.assertIn("no longer tracked", retired["removal_note"])
+
+    def test_restored_paths_keep_history_and_changed_blob_invalidates_proof(self):
+        evidence = [{"type": "full_markdown_read", "blob_sha": "a" * 40}]
+        old = item("docs/old.md", "a" * 40, "in_progress", evidence)
+        old["stale_evidence"] = [{"type": "old_test"}]
+        retired = reconcile(manifest([old]), {}, "c" * 40, "b" * 40, "2026-12-16")
+        restored = reconcile(
+            retired,
+            {"docs/old.md": {"blob_sha": "a" * 40, "size_bytes": 20}},
+            "d" * 40,
+            "e" * 40,
+            "2026-12-17",
+        )
+        self.assertEqual(restored["retired_items"], [])
+        self.assertEqual(restored["items"][0]["evidence"], evidence)
+        self.assertEqual(restored["items"][0]["restored_at_commit"], "e" * 40)
+        changed = reconcile(
+            retired,
+            {"docs/old.md": {"blob_sha": "f" * 40, "size_bytes": 21}},
+            "d" * 40,
+            "e" * 40,
+            "2026-12-17",
+        )
+        updated = changed["items"][0]
+        self.assertEqual(updated["audit_state"], "not_started")
+        self.assertEqual(updated["evidence"], [])
+        self.assertEqual(updated["stale_evidence"], [{"type": "old_test"}, *evidence])
 
     def test_committed_snapshots_include_retired_items_archive(self):
         root = Path(__file__).resolve().parents[1]

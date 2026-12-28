@@ -220,3 +220,13 @@ test("published DreamSearch data is exactly the canonical generated index (no dr
   assert.deepEqual(expandPublishedIndex(publishedMarkdown), markdownIndex);
   assert.ok(index.documents.some((item) => JSON.stringify(item).includes("system-progress.html")));
 });
+
+test("regenerated public search projection contains no local workspace paths or credential material", () => {
+  const published = readPublishedGlobal("website/data/dreamco-search-index.js", "DREAMCO_SEARCH_DATA");
+  const data = JSON.stringify(published);
+  assert.doesNotMatch(data, /\/(?:workspace|home\/agent|agent_notes)\/|\.buddy-local\/|\.codex\/sessions/);
+  assert.doesNotMatch(data, /(?:github_pat_[A-Za-z0-9_]{40,}|gh[pousr]_[A-Za-z0-9]{30,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)/);
+  const pages = index.documents.filter((record) => record.type === "page");
+  assert.equal(new Set(pages.map((record) => record.evidence)).size, pages.length);
+  assert.ok(pages.every((record) => /^website\/[a-zA-Z0-9_./-]+\.html$/.test(record.evidence)));
+});

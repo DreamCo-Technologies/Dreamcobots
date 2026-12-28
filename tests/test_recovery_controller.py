@@ -287,3 +287,97 @@ class AdvisoryIntegrationTests(unittest.TestCase):
             self.assertEqual(first, second)
             self.assertEqual(paths["state"].read_bytes(), persisted)
             self.assertEqual(json.loads(first)["matched_advisory_job_receipts"], 1)
+
+
+class DeferredQueueTests(unittest.TestCase):
+    def test_deferred_round_robin_preserves_rows_across_partial_inventory(self):
+        inv, ledger, pr = fixture()
+        inv["repositories"][0]["pull_requests"].extend(
+            {**pr, "number": number, "head_branch": f"fix/{number}"}
+            for number in (2, 3)
+        )
+        inv["repositories"][0]["open_pr_count"] = 3
+        state = advance(inv, ledger, initial(), NOW, limit=1)
+        self.assertEqual(len(state["deferred_tasks"]), 2)
+        seen = {next(iter(state["tasks"]))}
+        for offset in (2, 4):
+            step = NOW + timedelta(minutes=offset)
+            inv["generated_at"] = step.isoformat()
+            state = advance(inv, ledger, unwrap(envelope(state)), step, limit=1)
+            seen.add(next(iter(state["tasks"])))
+        self.assertEqual(len(seen), 3)
+        inv["repositories"] = []
+        step = NOW + timedelta(minutes=6)
+        inv["generated_at"] = step.isoformat()
+        state = advance(inv, ledger, unwrap(envelope(state)), step, limit=1)
+        rows = {**state["tasks"], **state["deferred_tasks"]}
+        self.assertEqual(set(rows), seen)
+        self.assertTrue(all(x["stage"] == "refresh_inventory" for x in rows.values()))
+        self.assertTrue(all(x["provider"] is None for x in rows.values()))
+
+    def test_legacy_state_is_restored_and_base_change_resets_backoff(self):
+        inv, ledger, pr = fixture()
+        state = advance(inv, ledger, initial(), NOW)
+        state.pop("deferred_tasks")
+        state = unwrap(envelope(state))
+        step = NOW + timedelta(minutes=2)
+        inv["generated_at"] = step.isoformat()
+        state = advance(inv, ledger, state, step)
+        self.assertEqual(next(iter(state["tasks"].values()))["attempts"], 1)
+        step += timedelta(minutes=2)
+        inv["generated_at"] = step.isoformat()
+        inv["repositories"][0]["default_branch_sha"] = NEW
+        pr["base_sha"] = NEW
+        state = advance(inv, ledger, state, step)
+        self.assertEqual(next(iter(state["tasks"].values()))["attempts"], 0)
+
+    def test_deferred_state_boundary_validation(self):
+        inv, ledger, _ = fixture()
+        state = advance(inv, ledger, initial(), NOW)
+        state["deferred_tasks"] = dict(state["tasks"])
+        state["deferred_count"] = 1
+        with self.assertRaises(ValueError):
+            unwrap(envelope(state))
+
+    def test_cli_retains_overflow_after_process_restart(self):
+        import json
+        import subprocess
+        import sys
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        inv, ledger, pr = fixture()
+        inv["repositories"][0]["pull_requests"].extend(
+            {**pr, "number": number, "head_branch": f"fix/{number}"}
+            for number in range(2, 102)
+        )
+        inv["repositories"][0]["open_pr_count"] = 101
+        observed = datetime.now(UTC) - timedelta(minutes=4)
+        inv["generated_at"] = observed.isoformat()
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "inventory.json").write_text(json.dumps(inv))
+            (root / "ledger.json").write_text(json.dumps(ledger))
+            path = root / "state.json"
+            command = [
+                sys.executable,
+                "-m",
+                "scripts.recovery_controller",
+                "--inventory",
+                str(root / "inventory.json"),
+                "--ledger",
+                str(root / "ledger.json"),
+                "--state",
+                str(path),
+            ]
+            first = subprocess.check_output(command, text=True)
+            initial_state = unwrap(json.loads(path.read_text()))
+            self.assertEqual(json.loads(first)["deferred_tasks"], 1)
+            deferred = set(initial_state["deferred_tasks"])
+            inv["generated_at"] = (observed + timedelta(minutes=2)).isoformat()
+            (root / "inventory.json").write_text(json.dumps(inv))
+            second = subprocess.check_output(command, text=True)
+            restarted = unwrap(json.loads(path.read_text()))
+            self.assertEqual(json.loads(second)["queued_tasks"], 100)
+            self.assertTrue(deferred <= set(restarted["tasks"]))
+            self.assertFalse(json.loads(second)["merge_authorized"])

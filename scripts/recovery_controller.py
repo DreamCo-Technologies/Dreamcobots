@@ -30,6 +30,7 @@ from scripts.coding_agent_coordination import (
 
 SCHEMA = "dreamco.recovery_controller.v1"
 MAX_ROWS = 1000
+MAX_INVENTORY_BYTES = 8_000_000
 MAX_AGE = timedelta(hours=2)
 MAX_TASKS = 100
 ADVISORY_SCHEMA = "dreamco.failure_recovery_receipts.v1"
@@ -118,6 +119,7 @@ def initial():
         "last_digest": None,
         "tasks": {},
         "deferred_count": 0,
+        "deferred_tasks": {},
     }
 
 
@@ -129,8 +131,18 @@ def unwrap(document):
     require(set(document) == {"digest", "state"})
     state = document["state"]
     require(document["digest"] == fingerprint(state))
-    require(set(state) == set(initial()) and state["schema"] == SCHEMA)
+    # Legacy v1 envelopes had no deferred rows. Preserve their active tasks;
+    # only a later complete inventory can restore previously dropped rows.
+    expected = set(initial())
+    require(set(state) in (expected, expected - {"deferred_tasks"}))
+    require(state["schema"] == SCHEMA)
     require(isinstance(state["tasks"], dict) and len(state["tasks"]) <= MAX_TASKS)
+    deferred = state.get("deferred_tasks", {})
+    require(isinstance(deferred, dict))
+    require(not (set(state["tasks"]) & set(deferred)))
+    require(len(state["tasks"]) + len(deferred) <= MAX_ROWS)
+    if "deferred_tasks" in state:
+        require(state["deferred_count"] == len(deferred))
     return state
 
 
@@ -239,9 +251,12 @@ def advance(snapshot, ledger, previous, now, limit=10, advisory=None):
                             receipt["receipt_id"]
                         )
     tasks = {}
+    # Retain deferred rows as well as selected rows so a bounded queue does not
+    # forget work when an inventory is partial or repeatedly restart.
+    previous_rows = {**previous.get("deferred_tasks", {}), **previous["tasks"]}
     for key, (repo, pr) in sorted(rows.items()):
         identity = fingerprint([*key])
-        old = previous["tasks"].get(identity)
+        old = previous_rows.get(identity)
         lease = active.get(key)
         head = pr["head_sha"]
         base = pr.get("base_sha")
@@ -286,10 +301,15 @@ def advance(snapshot, ledger, previous, now, limit=10, advisory=None):
             stage = "collect_checks"
         attempts = 0
         due = observed + timedelta(minutes=1)
-        if old and old["head_sha"] == head and old["stage"] == stage:
+        if (
+            old
+            and old["head_sha"] == head
+            and old["base_sha"] == base
+            and old["stage"] == stage
+        ):
             attempts = old["attempts"]
             due = stamp(old["next_check_at"])
-            if observed >= due:
+            if identity in previous["tasks"] and observed >= due:
                 attempts = min(attempts + 1, 10)
                 due = observed + timedelta(minutes=min(60, 2**attempts))
         tasks[identity] = {
@@ -306,14 +326,25 @@ def advance(snapshot, ledger, previous, now, limit=10, advisory=None):
             "provider": lease["provider"] if lease_exact else None,
         }
     # Missing inventory never implies a completed task.
-    for identity, old in previous["tasks"].items():
+    for identity, old in previous_rows.items():
         if identity not in tasks:
             tasks[identity] = {
                 **old,
                 "stage": "refresh_inventory",
                 "lease_record_validated": False,
                 "advisory_job_receipts": 0,
+                "provider": None,
             }
+            if (
+                old["stage"] == "refresh_inventory"
+                and identity in previous["tasks"]
+                and observed >= stamp(old["next_check_at"])
+            ):
+                attempts = min(old["attempts"] + 1, 10)
+                tasks[identity]["attempts"] = attempts
+                tasks[identity]["next_check_at"] = (
+                    observed + timedelta(minutes=min(60, 2**attempts))
+                ).isoformat()
     # Keep a deterministic bounded queue; report truncation rather than guessing.
     require(len(tasks) <= MAX_ROWS)
     ordered = sorted(tasks, key=lambda k: (tasks[k]["next_check_at"], k))
@@ -323,6 +354,7 @@ def advance(snapshot, ledger, previous, now, limit=10, advisory=None):
         "last_digest": digest,
         "tasks": {k: tasks[k] for k in ordered[:limit]},
         "deferred_count": max(0, len(tasks) - limit),
+        "deferred_tasks": {k: tasks[k] for k in ordered[limit:]},
     }
 
 
@@ -346,13 +378,15 @@ def summary(state):
 
 
 def atomic_write(destination, value):
+    serialized = json.dumps(value, indent=2, sort_keys=True)
+    require(len(serialized.encode("utf-8")) <= MAX_INVENTORY_BYTES)
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(
         mode="w", dir=destination.parent, delete=False
     ) as handle:
         temp = Path(handle.name)
         try:
-            json.dump(value, handle, indent=2, sort_keys=True)
+            handle.write(serialized)
             handle.flush()
             os.fsync(handle.fileno())
             os.replace(temp, destination)
@@ -362,8 +396,8 @@ def atomic_write(destination, value):
 
 def read_inventory(path):
     with path.open("rb") as source:
-        raw = source.read(8_000_001)
-    require(len(raw) <= 8_000_000)
+        raw = source.read(MAX_INVENTORY_BYTES + 1)
+    require(len(raw) <= MAX_INVENTORY_BYTES)
     return json.loads(raw, object_pairs_hook=unique_keys)
 
 
@@ -421,7 +455,9 @@ def main():
     args.state.parent.mkdir(parents=True, exist_ok=True)
     with args.state.with_suffix(".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        previous = unwrap(load_json(args.state)) if args.state.exists() else initial()
+        previous = (
+            unwrap(read_inventory(args.state)) if args.state.exists() else initial()
+        )
         state = advance(
             read_inventory(args.inventory),
             load_json(args.ledger),
