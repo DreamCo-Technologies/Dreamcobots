@@ -1,19 +1,19 @@
 # Markdown-to-Implementation Gap Audit
 
-Generated: 2026-12-28T16:25:39Z
+Generated: 2026-12-28T17:17:00Z
 
 This is a live inventory of Git-tracked source Markdown requirements and their linked repository paths. Counts are computed from the current Git tree; no document, claim, or reference count is a fixed ceiling.
 
 ## Current derived summary
 
-- Source Markdown documents scanned: 2063
+- Source Markdown documents scanned: 2064
 - Derived Markdown views separately accounted: 22
-- Total Markdown paths accounted: 2085
-- Actionable claim lines detected: 15437
+- Total Markdown paths accounted: 2086
+- Actionable claim lines detected: 15444
 - Documents with missing path references: 120
 - Path-template references (not concrete repository paths): 48 across 28 documents
 - Machine-local absolute paths (not repository paths): 111 across 7 documents
-- Documents without implementation references: 1868
+- Documents without implementation references: 1869
 - Documents with implementation references but no test references: 158
 - Documents with inventory count claims: 201
 - Inventory count claims requiring review: 581
@@ -20329,6 +20329,18 @@ These are candidate count claims, not automatically incorrect values. Convert li
 
 - Status: implementation_reference_missing
 - Actionable claim lines: 3
+- Implementation paths: None detected
+- Test paths: None detected
+- Missing paths: None detected
+- Path templates: None detected
+- Machine-local paths: None detected
+- Next action: Find or build the implementation, or record why the requirement is intentionally documentation-only.
+- Execution verified: No; run-specific evidence is required.
+
+### docs/RUNTIME_CONNECTION_PROBE_SETUP.md
+
+- Status: implementation_reference_missing
+- Actionable claim lines: 7
 - Implementation paths: None detected
 - Test paths: None detected
 - Missing paths: None detected

@@ -1,9 +1,9 @@
 {
   "schema": "dreamco.buddy.markdown_implementation_gap_audit.v1",
-  "generated_at": "2026-12-28T16:25:39Z",
+  "generated_at": "2026-12-28T17:17:00Z",
   "inventory_mode": "all_tracked_markdown_with_derived_views_separately_accounted",
-  "document_count": 2063,
-  "tracked_markdown_accounted_count": 2085,
+  "document_count": 2064,
+  "tracked_markdown_accounted_count": 2086,
   "derived_markdown_count": 22,
   "derived_markdown_paths": [
     "docs/knowledge-base/QUALITY_REPORT.md",
@@ -30,13 +30,13 @@
     "reports/MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md"
   ],
   "derived_markdown_scope": "Derived self-report and generated knowledge-base navigation views are listed separately rather than recursively mined as independent source requirements. Their exact file blobs remain in the full Markdown requirements and documentation status inventories.",
-  "actionable_claim_lines": 15437,
+  "actionable_claim_lines": 15444,
   "documents_with_count_claims": 201,
   "numeric_inventory_claim_count": 581,
   "gap_status_counts": {
     "broken_path_references": 120,
     "implementation_and_test_paths_referenced_not_verified": 25,
-    "implementation_reference_missing": 1691,
+    "implementation_reference_missing": 1692,
     "reference_only": 89,
     "test_reference_missing": 138
   },
@@ -45,7 +45,7 @@
   "path_template_reference_count": 48,
   "documents_with_external_paths": 7,
   "external_path_reference_count": 111,
-  "documents_without_implementation_references": 1868,
+  "documents_without_implementation_references": 1869,
   "documents_without_test_references": 158,
   "documents": [
     {
@@ -36541,6 +36541,30 @@
       "test_paths": [],
       "workflow_paths": [],
       "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/RUNTIME_CONNECTION_PROBE_SETUP.md",
+      "title": "Runtime connection evidence: owner setup",
+      "sha256": "2e2e694a258135fab31ff25668534c9bbfb46bd74e067d7d485cca4e28d723a1",
+      "actionable_claim_lines": 7,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "config/runtime-probe-trusted-signers.json"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [
+        "config/runtime-probe-trusted-signers.json"
+      ],
       "documentation_paths": [],
       "gap_status": "implementation_reference_missing",
       "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
