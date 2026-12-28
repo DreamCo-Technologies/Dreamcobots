@@ -46,4 +46,4 @@ Documents whose path and title do not provide enough signal for a confident prim
 - [`docs/architecture/UNIVERSAL_VISUAL_TASK_ASSISTANT.md`](../../architecture/UNIVERSAL_VISUAL_TASK_ASSISTANT.md) — `reference-document`; lifecycle intent: `reference`; 9026 bytes
 - [`docs/engineering/12_WORKSTREAM_FILE_OWNERSHIP.md`](../../engineering/12_WORKSTREAM_FILE_OWNERSHIP.md) — `reference-document`; lifecycle intent: `reference`; 6727 bytes
 - [`docs/engineering/DAILY_ENGINEERING_SCAN_CATALOG.md`](../../engineering/DAILY_ENGINEERING_SCAN_CATALOG.md) — `reference-document`; lifecycle intent: `reference`; 5443 bytes
-- [`offline-bench/README.md`](../../../offline-bench/README.md) — `reference-document`; lifecycle intent: `reference`; 5100 bytes
+- [`offline-bench/README.md`](../../../offline-bench/README.md) — `reference-document`; lifecycle intent: `reference`; 6458 bytes
