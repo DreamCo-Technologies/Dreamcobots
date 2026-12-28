@@ -7,11 +7,11 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 from tools.buddy_pr_triage import (
-    api_get,
     GitHubRateLimitError,
-    inspect_inventory,
+    api_get,
     build_report,
     classify_pull_request,
+    inspect_inventory,
     load_pull_requests,
     redact_label,
     render_markdown,
