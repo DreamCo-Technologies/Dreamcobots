@@ -72,3 +72,17 @@ The clone-repository lesson recommends a curated, pinned set of upstream reposit
 ## Current review boundary
 
 The 121 language profiles and 28 task/repository planning rows are draft review records available through `load_course_lessons`; the five-unit manifest builder emits 633 queued units, not trained weights or mastery. All 55 domains and 65 lanes are intended shared scope, not approved executable study resources. Draft rows are deliberately excluded from both division and MasterBot execution schedulers until source and rights review. Specialist repository selection only returns explicitly catalogued ownership candidates (`recommend_repositories(task_family)`); it grants no dispatch, clone, training, hardware action, or parity claim. The canonical specialist registry and its production gates remain authoritative.
+
+## Independent model language review queue
+
+Run `python -m buddy.learning.language_model_assignments --limit 120` locally.
+Use the returned `next_cursor` with `--cursor` to page through all independent
+model and technical language combinations. Cursors bind to the exact checked-out
+model and language registry bytes; stale cursors fail closed.
+Python, C, C++, Rust and Swift are queued first, across every independent model.
+This is a review queue, not execution permission, proof of training or a natural
+language inventory. Each record identifies the corresponding shared scheduler
+curriculum resource without enrolling a model into an unreviewed lesson.
+Tokenizer training, token processing, weight training and independent evaluation
+remain separately blocked until rights-cleared model-owned data, exact artifacts,
+an authorized runtime and independent holdout evidence are available.
