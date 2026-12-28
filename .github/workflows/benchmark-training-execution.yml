@@ -1,4 +1,4 @@
-name: Benchmark Training Execution
+name: Benchmark Training Plan (No Runner)
 on:
   workflow_dispatch:
   workflow_run:
@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         if: ${{ github.event_name == 'workflow_run' }}
         with:
@@ -22,15 +22,15 @@ jobs:
           pattern: benchmark-training-queue-*
           path: training-evidence
           merge-multiple: true
-      - name: Execute declared training actions
+      - name: Create a plan for declared training actions (no runner available)
         run: |
           test -f training-evidence/benchmark-training-queue.json
           python3 tools/execute_benchmark_training_queue.py \
             --queue training-evidence/benchmark-training-queue.json \
-            --out training-evidence/benchmark-training-execution.json \
+            --out training-evidence/benchmark-training-plan.json \
             --limit 20
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
-          name: benchmark-training-execution-${{ github.run_id }}
-          path: training-evidence/benchmark-training-execution.json
+          name: benchmark-training-plan-${{ github.run_id }}
+          path: training-evidence/benchmark-training-plan.json
           retention-days: 14

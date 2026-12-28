@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamco.example/schemas/builder_bot_record.schema.json",
+  "title": "DreamCo Builder Bot Registry Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "capability_domain",
+    "role",
+    "lifecycle_stage",
+    "readiness_state",
+    "repository",
+    "modes",
+    "controls",
+    "permission_profile",
+    "input_contract_ref",
+    "output_contract_refs",
+    "test_suites",
+    "evidence_refs",
+    "failure_families"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "capability_domain": {
+      "type": "string",
+      "minLength": 1
+    },
+    "role": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lifecycle_stage": {
+      "enum": [
+        "CATALOGUED",
+        "DESIGNED",
+        "IMPLEMENTED",
+        "REPOSITORY_TESTED",
+        "SANDBOX_TESTED",
+        "INTEGRATION_TESTED",
+        "LIVE_VERIFIED",
+        "PRODUCTION_READY"
+      ]
+    },
+    "readiness_state": {
+      "enum": [
+        "UNCLASSIFIED",
+        "NOT_PRODUCTION_VERIFIED",
+        "BLOCKED",
+        "PARTIALLY_VERIFIED",
+        "VERIFIED"
+      ]
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+    },
+    "modes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "controls": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "inspect",
+          "start",
+          "stop",
+          "restart",
+          "pause",
+          "resume",
+          "update",
+          "train",
+          "test",
+          "monitor",
+          "deploy"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "permission_profile": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input_contract_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "output_contract_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "test_suites": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "uri",
+          "commit_sha"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string",
+            "format": "uri"
+          },
+          "commit_sha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "failure_families": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "build",
+          "runtime",
+          "integration",
+          "data",
+          "workflow",
+          "security",
+          "quality",
+          "architecture",
+          "product",
+          "branch_management",
+          "evidence",
+          "traceability",
+          "bot_agent",
+          "external_blocker",
+          "UNCLASSIFIED"
+        ]
+      },
+      "uniqueItems": true
+    }
+  }
+}

@@ -9,6 +9,7 @@ import { AI_PROVIDERS } from "../shared/ai-ecosystem.ts";
 import { MODEL_BENCHMARK_TARGETS } from "../shared/model-benchmark-targets.ts";
 import type { DreamSearchConfig, DreamSearchDocument } from "../shared/dreamco-search.ts";
 import { normalizeSearchText } from "../shared/dreamco-search.ts";
+import { DIVISION_DOMAIN_PROFILES, DIVISION_CAPABILITY_OPERATIONS } from "../shared/division-production-contract.ts";
 import { buildFleetCatalog } from "./generate_bot_fleet_catalog.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -20,6 +21,9 @@ const PLATFORM_PATH = join(ROOT, "config", "generated", "buddy_platform_expansio
 const SUCCESS_PROGRAM_PATH = join(ROOT, "config", "generated", "buddy_success_program.json");
 const ORGANIZATION_INTELLIGENCE_PATH = join(ROOT, "config", "generated", "ai_organization_intelligence.json");
 const REPORT_PATH = join(ROOT, "reports", "DREAMCO_SEARCH_INDEX.md");
+const KNOWLEDGE_CATALOG_PATH = join(ROOT, "docs", "KNOWLEDGE_CATALOG.json");
+const MARKDOWN_GENERATED_PATH = join(ROOT, "config", "generated", "markdown_documentation_search.json");
+const MARKDOWN_WEBSITE_PATH = join(ROOT, "website", "data", "markdown-documentation-search.js");
 const WEBSITE_DIR = join(ROOT, "website");
 
 type PlatformExpansion = {
@@ -101,20 +105,31 @@ function pageDescription(html: string, filename: string): string {
 }
 
 function document(input: DreamSearchDocument): DreamSearchDocument {
-  const keywords = unique(input.keywords);
   return {
     ...input,
-    keywords,
-    search_text: normalizeSearchText([
-      input.title,
-      input.summary,
-      input.category,
-      input.division,
-      input.status,
-      input.evidence_level,
-      ...keywords,
-    ].join(" ")),
+    keywords: unique(input.keywords),
   };
+}
+
+function buildMarkdownDocuments(): DreamSearchDocument[] {
+  const catalog = readJson<{ documents: Array<{ path: string; title: string; category: string }> }>(KNOWLEDGE_CATALOG_PATH);
+  return catalog.documents.map((item) => {
+    const pathTerms = item.path.replace(/\.md$/i, "").replace(/[\/_-]+/g, " ");
+    const filename = item.path.split("/").pop() || item.path;
+    return document({
+      id: "document:" + item.path,
+      type: "document",
+      title: item.title,
+      summary: "Markdown source file in " + item.category + ": " + item.path + ". Open the original document for full content and evidence.",
+      url: "../" + item.path.split("/").map(encodeURIComponent).join("/"),
+      keywords: unique([pathTerms, filename.replace(/\.md$/i, "").replace(/[-_]+/g, " "), item.category]),
+      category: item.category,
+      division: "",
+      status: "documentation_source_not_implementation_evidence",
+      evidence_level: "repository_documentation",
+      evidence: item.path,
+    });
+  });
 }
 
 export function buildDreamSearchIndex() {
@@ -124,9 +139,12 @@ export function buildDreamSearchIndex() {
   const successProgram = readJson<SuccessProgram>(SUCCESS_PROGRAM_PATH);
   const organizationIntelligence = readJson<OrganizationIntelligence>(ORGANIZATION_INTELLIGENCE_PATH);
   const fleet = buildFleetCatalog();
+  const allBots = [...fleet.bots, ...fleet.supplemental_bots];
+  const allDivisions = [...fleet.divisions, ...fleet.supplemental_divisions];
+  const supplementalBotIds = new Set(fleet.supplemental_bots.map((bot) => bot.identity.slug));
   const documents: DreamSearchDocument[] = [];
 
-  for (const bot of fleet.bots) {
+  for (const bot of allBots) {
     documents.push(document({
       id: `bot:${bot.identity.slug}`,
       type: "bot",
@@ -146,23 +164,27 @@ export function buildDreamSearchIndex() {
       ]),
       category: bot.identity.category,
       division: bot.identity.division || "",
-      status: "routed_shared_runtime",
+      status: supplementalBotIds.has(bot.identity.slug) ? "routed_shared_sandbox_planning" : "routed_shared_runtime",
       evidence_level: "repository_catalog",
       evidence: bot.evidence.catalog_source,
     }));
   }
 
-  for (const division of systemMap.divisions) {
+  for (const division of allDivisions) {
+    const mapped = systemMap.divisions.find((item) => item.name === division.name);
     const production = successProgram.divisions.find((item) => item.name === division.name);
     documents.push(document({
-      id: `division:${division.id}`,
+      id: `division:${mapped?.id || slug(division.name)}`,
       type: "division",
       title: division.name,
-      summary: production?.charter.purpose || division.mission,
-      url: `success.html#divisions`,
+      summary: DIVISION_DOMAIN_PROFILES[division.name]?.purpose || production?.charter.purpose || mapped?.mission || `${division.profile_count} catalog profiles routed through Buddy's shared sandbox planning runtime. Production evidence is required.`,
+      url: production ? "success.html#divisions" : `bots.html?q=${encodeURIComponent(division.name)}`,
       keywords: unique([
-        "division", "specialists", "Buddy", `${division.registered_bots} bots`,
+        "division", "specialists", "Buddy", `${division.profile_count} bots`,
         production ? `${production.capabilities.count} capability contracts` : undefined,
+        ...(DIVISION_DOMAIN_PROFILES[division.name]?.serves || []),
+        ...(DIVISION_DOMAIN_PROFILES[division.name]?.focusAreas || []),
+        ...DIVISION_CAPABILITY_OPERATIONS.map((operation) => operation.title),
         ...(production?.charter.serves || []),
         ...(production?.capabilities.focuses || []),
         ...(production?.benchmark_system.daily_operations.worker_roles || []),
@@ -171,7 +193,7 @@ export function buildDreamSearchIndex() {
       division: division.name,
       status: production?.production_readiness.production_ready ? "production_evidence_passed" : "production_evidence_required",
       evidence_level: "repository_catalog",
-      evidence: production ? "config/generated/buddy_success_program.json" : "config/master_bot_registry.json",
+      evidence: production ? "config/generated/buddy_success_program.json" : division.source,
     }));
   }
 
@@ -332,7 +354,7 @@ export function buildDreamSearchIndex() {
     }));
   }
 
-  const duplicateIds = documents.filter((item, index) => documents.findIndex((candidate) => candidate.id === item.id) !== index);
+const duplicateIds = documents.filter((item, index) => documents.findIndex((candidate) => candidate.id === item.id) !== index);
   if (duplicateIds.length) throw new Error(`Duplicate search document IDs: ${unique(duplicateIds.map((item) => item.id)).join(", ")}`);
 
   const countsByType = Object.fromEntries(
@@ -354,13 +376,21 @@ export function buildDreamSearchIndex() {
     summary: {
       documents: documents.length,
       counts_by_type: countsByType,
-      indexed_bot_profiles: fleet.summary.profiles,
-      searchable_capability_terms: fleet.summary.declared_capability_slots,
-      indexed_divisions: fleet.summary.divisions,
+      indexed_bot_profiles: countsByType.bot || 0,
+      canonical_indexed_bot_profiles: fleet.bots.length,
+      supplemental_indexed_bot_profiles: fleet.supplemental_bots.length,
+      searchable_capability_terms: allBots.reduce((total, bot) => total + bot.capabilities.length, 0),
+      canonical_searchable_capability_terms: fleet.summary.declared_capability_slots,
+      supplemental_searchable_capability_terms: fleet.summary.supplemental_declared_capability_slots,
+      indexed_divisions: countsByType.division || 0,
+      canonical_indexed_divisions: fleet.divisions.length,
+      supplemental_indexed_divisions: fleet.supplemental_divisions.length,
+      production_ready_bot_profiles: allBots.filter((bot) => bot.readiness.production_ready).length,
       indexed_models: MODEL_BENCHMARK_TARGETS.length,
       indexed_organizations: organizationIntelligence.existingProviders.length + organizationIntelligence.allianceMembers.length,
       indexed_providers: AI_PROVIDERS.length,
       indexed_public_pages: countsByType.page || 0,
+      indexed_markdown_documents: countsByType.document || 0,
       web_results_claimed: 0,
     },
     filters: { divisions, evidence_levels: evidenceLevels },
@@ -368,12 +398,36 @@ export function buildDreamSearchIndex() {
   };
 }
 
+function compactWebsiteIndex<T extends { schema: string; documents: DreamSearchDocument[] }>(index: T) {
+  const { documents, ...metadata } = index;
+  return {
+    schema_version: 1,
+    ...metadata,
+    documents: documents.map((item) => ({
+      i: item.id,
+      t: item.title,
+      s: item.summary,
+      u: item.url,
+      k: item.keywords,
+      c: item.category,
+      d: item.division,
+      x: item.status,
+      l: item.evidence_level,
+      e: item.evidence,
+      y: item.type,
+    })),
+  };
+}
+
 function stableJson(value: unknown): string {
   return `${JSON.stringify(value, null, 2)}\n`;
 }
 
-function report(index: ReturnType<typeof buildDreamSearchIndex>): string {
-  const rows = Object.entries(index.summary.counts_by_type)
+function report(index: ReturnType<typeof buildDreamSearchIndex>, markdownCount: number): string {
+  const rows = [
+    ...Object.entries(index.summary.counts_by_type),
+    ["document", markdownCount] as [string, number],
+  ].sort(([left], [right]) => left.localeCompare(right))
     .map(([type, count]) => `| ${type} | ${Number(count).toLocaleString()} |`);
   return [
     "# DreamSearch Index",
@@ -384,12 +438,17 @@ function report(index: ReturnType<typeof buildDreamSearchIndex>): string {
     "",
     `- Search documents: ${index.summary.documents.toLocaleString()}`,
     `- Bot profiles: ${index.summary.indexed_bot_profiles.toLocaleString()}`,
+    `- Canonical bot profiles: ${index.summary.canonical_indexed_bot_profiles.toLocaleString()}`,
+    `- Supplemental shared sandbox planning profiles: ${index.summary.supplemental_indexed_bot_profiles.toLocaleString()}`,
     `- Searchable bot capability terms: ${index.summary.searchable_capability_terms.toLocaleString()}`,
     `- Divisions: ${index.summary.indexed_divisions.toLocaleString()}`,
+    `- Canonical / supplemental divisions: ${index.summary.canonical_indexed_divisions} / ${index.summary.supplemental_indexed_divisions}`,
+    `- Production-ready bot profiles: ${index.summary.production_ready_bot_profiles}`,
     `- Model reference records: ${index.summary.indexed_models.toLocaleString()}`,
     `- Organization intelligence records: ${index.summary.indexed_organizations.toLocaleString()}`,
     `- Provider reference records: ${index.summary.indexed_providers.toLocaleString()}`,
     `- Public pages: ${index.summary.indexed_public_pages.toLocaleString()}`,
+    `- Markdown documents: ${markdownCount.toLocaleString()}`,
     `- Live web results claimed: ${index.summary.web_results_claimed}`,
     "",
     "| Result type | Count |",
@@ -405,21 +464,30 @@ function report(index: ReturnType<typeof buildDreamSearchIndex>): string {
 
 export function writeDreamSearchIndex({ check = false } = {}) {
   const index = buildDreamSearchIndex();
+  const markdownDocuments = buildMarkdownDocuments();
+  const markdownIndex = {
+    schema: "dreamco.markdown_search_index.v1",
+    summary: { documents: markdownDocuments.length },
+    documents: markdownDocuments,
+  };
   const outputs = [
     [GENERATED_PATH, stableJson(index)],
-    [WEBSITE_PATH, `window.DREAMCO_SEARCH_DATA=${JSON.stringify(index)};\n`],
-    [REPORT_PATH, report(index)],
+    [WEBSITE_PATH, `window.DREAMCO_SEARCH_DATA=${JSON.stringify(compactWebsiteIndex(index))};\n`],
+    [MARKDOWN_GENERATED_PATH, stableJson(markdownIndex)],
+    [MARKDOWN_WEBSITE_PATH, `window.DREAMCO_MARKDOWN_DOCUMENTATION_DATA=${JSON.stringify(compactWebsiteIndex(markdownIndex))};\n`],
+    [REPORT_PATH, report(index, markdownDocuments.length)],
   ] as const;
   if (check) {
     for (const [path, expected] of outputs) {
-      if (readFileSync(path, "utf8") !== expected) throw new Error(`${relative(ROOT, path)} is stale; regenerate DreamSearch`);
+      if (readFileSync(path, "utf8") !== expected) {
+        throw new Error(`${relative(ROOT, path)} is stale; regenerate DreamSearch`);
+      }
     }
   } else {
-    mkdirSync(dirname(GENERATED_PATH), { recursive: true });
-    mkdirSync(dirname(WEBSITE_PATH), { recursive: true });
+    for (const [path] of outputs) mkdirSync(dirname(path), { recursive: true });
     for (const [path, content] of outputs) writeFileSync(path, content, "utf8");
   }
-  return index.summary;
+  return { ...index.summary, indexed_markdown_documents: markdownDocuments.length };
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {

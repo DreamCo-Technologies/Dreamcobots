@@ -1,0 +1,13 @@
+# Optional, explicitly installed only for model-foundry training jobs.
+torch>=2.4,<3
+transformers>=4.50,<5
+tokenizers>=0.20,<1
+datasets>=3,<5
+trl>=0.15,<1
+peft>=0.17,<1
+PyYAML>=6,<7
+numpy>=1.26,<3
+cryptography>=50.0.0,<51
+safetensors>=0.4,<1
+accelerate>=1,<2
+bitsandbytes>=0.45,<1  # GPU-only QLoRA; requires a compatible CUDA runtime

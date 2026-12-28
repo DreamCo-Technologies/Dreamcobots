@@ -19,7 +19,15 @@ PYTHON_REQUIREMENT_FILES = (
     "requirements-dev.txt",
     "requirements-tools.txt",
     "requirements-buddy-learning.txt",
+    "requirements-buddy-os.txt",
+    "requirements-media.txt",
+    "requirements-hf-learning.txt",
+    "requirements-buddy-os.txt",
+    "requirements-vibe-studio.txt",
+    "huggingface/dreamco-router/requirements.txt",
+    "study_packs/career_pathways/requirements.txt",
 )
+IMPORT_ALIASES = {"pillow": {"pil"}, "chatterbox_tts": {"chatterbox"}, "pyyaml": {"yaml"}}
 
 
 def read_object(path: Path) -> dict[str, Any]:
@@ -41,6 +49,11 @@ def local_python_roots() -> set[str]:
     roots = {path.stem for path in ROOT.glob("*.py")}
     roots.update(path.name for path in ROOT.iterdir() if path.is_dir() and not path.name.startswith("."))
     roots.update(path.stem for path in python_files())
+    for marker in ROOT.rglob("__init__.py"):
+        relative = marker.parent.relative_to(ROOT)
+        if any(part in SKIPPED_ROOTS for part in relative.parts):
+            continue
+        roots.add(marker.parent.name)
     return roots
 
 
@@ -55,6 +68,7 @@ def scan_python_imports(files: list[Path]) -> tuple[set[str], list[str]]:
             syntax_errors.append(f"{relative}:{error.lineno}: {error.msg}")
             continue
         optional_imports: set[str] = set()
+        file_imports: set[str] = set()
         for node in ast.walk(tree):
             if isinstance(node, ast.Try):
                 handles_optional_import = any(
@@ -82,10 +96,10 @@ def scan_python_imports(files: list[Path]) -> tuple[set[str], list[str]]:
                         elif isinstance(body_node, ast.ImportFrom) and body_node.level == 0 and body_node.module:
                             optional_imports.add(body_node.module.split(".")[0])
             if isinstance(node, ast.Import):
-                imports.update(alias.name.split(".")[0] for alias in node.names)
+                file_imports.update(alias.name.split(".")[0] for alias in node.names)
             elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
-                imports.add(node.module.split(".")[0])
-        imports.difference_update(optional_imports)
+                file_imports.add(node.module.split(".")[0])
+        imports.update(file_imports - optional_imports)
     return imports, syntax_errors
 
 
@@ -127,6 +141,7 @@ def declared_python_roots() -> tuple[set[str], list[str]]:
             root = package.strip().replace("-", "_").lower()
             if root:
                 declared.add(root)
+                declared.update(IMPORT_ALIASES.get(root, ()))
     return declared, manifests
 
 

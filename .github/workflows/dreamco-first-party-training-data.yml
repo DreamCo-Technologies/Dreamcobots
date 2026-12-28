@@ -1,0 +1,200 @@
+name: DreamCo First-Party Training Data Factory
+
+on:
+  pull_request:
+    paths:
+      - "config/buddy-government-community-enterprise-curriculum.json"
+      - "config/buddy-workforce-entrepreneurship-bootcamp.json"
+      - "config/freecodecamp-complete-learning-path.json"
+      - "config/buddy-university-curriculum.json"
+      - "data/dreamco_training/**"
+      - "config/model-fleet-120-registry.json"
+      - "config/domain-55-training-registry.json"
+      - "config/generated/canonical-120-division-catalog.json"
+      - "config/generated/masterbot-55-domain-crosswalk.json"
+      - "tools/build_canonical_120_division_catalog.py"
+      - "tests/test_canonical_120_division_catalog.py"
+      - "docs/BOOTCAMP_120_TARGET_CANDIDATE_PIPELINE.md"
+      - "config/dreamco-training-source-registry.json"
+      - "config/dreamco-first-party-training-factory.json"
+      - "config/buddy-training-data-provenance-policy.json"
+      - "schemas/dreamco-training-example.schema.json"
+      - "buddy/datasets/sources.py"
+      - "buddy/datasets/license_policy.py"
+      - "buddy/datasets/ingestion_worker.py"
+      - "buddy/datasets/hub.py"
+      - "tests/test_buddy_dataset_hub_runtime.py"
+      - "tools/build_dreamco_bootcamp_seed_data.py"
+      - "tools/build_dreamco_bootcamp_120_candidates.py"
+      - "tools/build_dreamco_training_factory.py"
+      - "tests/test_dreamco_bootcamp_120_candidates.py"
+      - "tests/test_dreamco_bootcamp_seed_data.py"
+      - "tests/test_dreamco_training_factory.py"
+      - "tests/test_buddy_dataset_research_metadata_adapters.py"
+      - "tests/test_buddy_dataset_license_policy.py"
+      - "tests/test_buddy_dataset_ingestion_worker.py"
+      - ".github/workflows/dreamco-first-party-training-data.yml"
+  push:
+    branches: [main]
+    paths:
+      - "config/buddy-government-community-enterprise-curriculum.json"
+      - "config/buddy-workforce-entrepreneurship-bootcamp.json"
+      - "config/freecodecamp-complete-learning-path.json"
+      - "config/buddy-university-curriculum.json"
+      - "data/dreamco_training/**"
+      - "config/model-fleet-120-registry.json"
+      - "config/domain-55-training-registry.json"
+      - "config/generated/canonical-120-division-catalog.json"
+      - "config/generated/masterbot-55-domain-crosswalk.json"
+      - "tools/build_canonical_120_division_catalog.py"
+      - "tests/test_canonical_120_division_catalog.py"
+      - "docs/BOOTCAMP_120_TARGET_CANDIDATE_PIPELINE.md"
+      - "config/dreamco-training-source-registry.json"
+      - "config/dreamco-first-party-training-factory.json"
+      - "config/buddy-training-data-provenance-policy.json"
+      - "schemas/dreamco-training-example.schema.json"
+      - "buddy/datasets/sources.py"
+      - "buddy/datasets/license_policy.py"
+      - "buddy/datasets/ingestion_worker.py"
+      - "buddy/datasets/hub.py"
+      - "tests/test_buddy_dataset_hub_runtime.py"
+      - "tools/build_dreamco_bootcamp_seed_data.py"
+      - "tools/build_dreamco_bootcamp_120_candidates.py"
+      - "tools/build_dreamco_training_factory.py"
+      - "tests/test_dreamco_bootcamp_120_candidates.py"
+      - "tests/test_dreamco_bootcamp_seed_data.py"
+      - "tests/test_dreamco_training_factory.py"
+      - "tests/test_buddy_dataset_research_metadata_adapters.py"
+      - "tests/test_buddy_dataset_license_policy.py"
+      - "tests/test_buddy_dataset_ingestion_worker.py"
+      - ".github/workflows/dreamco-first-party-training-data.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dreamco-first-party-training-data-${{ github.workflow }}-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  validate-corpus-and-division-lanes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout immutable commit
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Compile builders, adapters, and tests
+        run: |
+          python -m py_compile \
+            buddy/datasets/sources.py \
+            buddy/datasets/license_policy.py \
+            buddy/datasets/ingestion_worker.py \
+            buddy/datasets/hub.py \
+            tools/build_dreamco_bootcamp_seed_data.py \
+            tools/build_dreamco_bootcamp_120_candidates.py \
+            tools/build_canonical_120_division_catalog.py \
+            tools/build_dreamco_training_factory.py \
+            tests/test_dreamco_bootcamp_120_candidates.py \
+            tests/test_canonical_120_division_catalog.py \
+            tests/test_dreamco_bootcamp_seed_data.py \
+            tests/test_dreamco_training_factory.py \
+            tests/test_buddy_dataset_research_metadata_adapters.py \
+            tests/test_buddy_dataset_license_policy.py \
+            tests/test_buddy_dataset_ingestion_worker.py \
+            tests/test_buddy_dataset_hub_runtime.py
+
+      - name: Run governed data, rights, and reproducibility tests
+        run: |
+          python -m unittest discover -s tests -p "test_dreamco_bootcamp_seed_data.py" -v
+          python -m unittest discover -s tests -p "test_dreamco_bootcamp_120_candidates.py" -v
+          python -m unittest discover -s tests -p "test_canonical_120_division_catalog.py" -v
+          python -m unittest discover -s tests -p "test_dreamco_training_factory.py" -v
+          python -m unittest discover -s tests -p "test_buddy_dataset_research_metadata_adapters.py" -v
+          python -m unittest discover -s tests -p "test_buddy_dataset_license_policy.py" -v
+          python -m unittest discover -s tests -p "test_buddy_dataset_ingestion_worker.py" -v
+          python -m unittest discover -s tests -p "test_buddy_dataset_hub_runtime.py" -v
+
+      - name: Materialize all 120 isolated common-foundation candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="${RUNNER_TEMP}/dreamco-bootcamp-candidates"
+          python tools/build_canonical_120_division_catalog.py
+          python tools/build_canonical_120_division_catalog.py --check
+          python tools/build_dreamco_bootcamp_120_candidates.py --out "$out"
+          python - "$out/build-report.json" <<'PY'
+          import json, pathlib, sys
+          report = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+          assert report["target_counts"] == {"masterbots": 65, "domain_models": 55, "total": 120}
+          assert report["candidate_dataset_count"] == 120
+          assert report["seed_example_count"] == 14
+          assert report["candidate_row_count"] == 1680
+          assert report["training_approved"] is False
+          assert report["training_started"] is False
+          assert report["weights_trained"] is False
+          assert report["candidate_scope"] == "SHARED_FOUNDATION_ONLY"
+          assert report["domain_specialization_status"] == "NOT_POPULATED_REQUIRES_ORIGINAL_DOMAIN_LESSONS"
+          assert report["dataset_quality_status"] == "SEED_ONLY_INSUFFICIENT_FOR_MODEL_TRAINING"
+          assert report["training_readiness_status"] == "BLOCKED_INSUFFICIENT_SPECIALIST_DATA_AND_PENDING_REVIEW"
+          candidates = report["candidates"]
+          assert len({item["dataset_id"] for item in candidates}) == 120
+          assert len({item["candidate_sha256"] for item in candidates}) == 120
+          assert sum(item["division_type"] == "masterbot" for item in candidates) == 65
+          assert sum(item["division_type"] == "domain" for item in candidates) == 55
+          print(json.dumps({
+              "ok": True,
+              "independent_model_targets": 120,
+              "masterbot_candidates": 65,
+              "domain_model_candidates": 55,
+              "authored_seed_examples_per_target": 14,
+              "candidate_rows": 1680,
+              "training_started": False
+          }))
+          PY
+
+      - name: Build and validate the 65-division factory plan
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="${RUNNER_TEMP}/dreamco-bootcamp-candidates"
+          python tools/build_dreamco_training_factory.py --out "$out/factory-plan.json"
+          python - "$out/factory-plan.json" <<'PY'
+          import json, pathlib, sys
+          plan = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+          assert plan["coverage"]["masterbots"] == 65
+          assert plan["coverage"]["task_families"] == 37
+          assert plan["coverage"]["division_task_assignments"] == 2405
+          assert plan["coverage"]["source_families"] == 9
+          assert plan["coverage"]["university_domains"] == 45
+          assert plan["coverage"]["university_course_blueprints"] == 190
+          assert plan["coverage"]["shared_core_courses"] == 10
+          assert plan["coverage"]["implemented_metadata_adapters"] == 10
+          assert plan["truth_boundary"]["weights_trained"] is False
+          print(json.dumps({
+              "ok": True,
+              "division_task_assignments": 2405,
+              "source_families": 9,
+              "university_domains": 45,
+              "university_course_blueprints": 190,
+              "shared_core_courses": 10,
+              "implemented_metadata_adapters": 10,
+              "training_started": False
+          }))
+          PY
+
+      - name: Preserve generated candidate datasets and manifests
+        uses: actions/upload-artifact@v6
+        with:
+          name: dreamco-bootcamp-candidates-${{ github.sha }}
+          path: ${{ runner.temp }}/dreamco-bootcamp-candidates/
+          if-no-files-found: error
+          retention-days: 30

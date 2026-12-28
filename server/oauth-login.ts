@@ -1,6 +1,6 @@
 import type { Express, Request, Response } from "express";
 import { rateLimit } from "express-rate-limit";
-import { createHmac, randomBytes, timingSafeEqual, verify } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual, verify } from "node:crypto";
 
 type Provider = "google" | "apple";
 type Claims = { sub: string; email?: string; name?: string; nonce?: string; iss?: string; aud?: string | string[]; exp?: number };
@@ -60,6 +60,73 @@ const unseal = <T>(value?: string): T | undefined => {
   try { return parseJson<T>(body); } catch { return undefined; }
 };
 const cookies = (request: Request) => Object.fromEntries((request.headers.cookie || "").split(";").map((part) => part.trim().split(/=(.*)/s)).filter(([name]) => name));
+
+export type AuthenticatedOAuthIdentity = {
+  provider: Provider;
+  subject: string;
+  ownerId: string;
+  email?: string;
+  name?: string;
+};
+
+export type BuddyAuthSession = { provider: Provider; sub: string; email?: string; name?: string; exp: number };
+
+/** Verified, unexpired Buddy sign-in session from the sealed HttpOnly cookie, or undefined. */
+export function readBuddyAuthSession(request: Request): BuddyAuthSession | undefined {
+  const session = unseal<BuddyAuthSession>(cookies(request)[COOKIE_SESSION]);
+  if (
+    !session ||
+    (session.provider !== "google" && session.provider !== "apple") ||
+    typeof session.sub !== "string" ||
+    !session.sub ||
+    !Number.isInteger(session.exp) ||
+    session.exp <= Math.floor(Date.now() / 1000)
+  ) return undefined;
+  return session;
+}
+
+/** Resolves a verified, unexpired signed OAuth session to a stable opaque owner key. */
+export function isSameOriginRequest(request: Request): boolean {
+  const origin = request.get("origin");
+  const host = request.get("host");
+  if (!origin || !host) return false;
+  try {
+    const parsedOrigin = new URL(origin);
+    const forwardedProtocol = request.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
+    const requestProtocol = forwardedProtocol || request.protocol.toLowerCase();
+    return parsedOrigin.host.toLowerCase() === host.toLowerCase() &&
+      parsedOrigin.protocol === `${requestProtocol}:`;
+  } catch {
+    return false;
+  }
+}
+
+export function getAuthenticatedOAuthIdentity(request: Request): AuthenticatedOAuthIdentity | undefined {
+  const session = unseal<{ provider: Provider; sub: string; email?: string; name?: string; exp: number }>(
+    cookies(request)[COOKIE_SESSION],
+  );
+  if (
+    !session ||
+    (session.provider !== "google" && session.provider !== "apple") ||
+    typeof session.sub !== "string" ||
+    !session.sub ||
+    !Number.isInteger(session.exp) ||
+    session.exp <= Math.floor(Date.now() / 1000)
+  ) return undefined;
+
+  const ownerDigest = createHash("sha256")
+    .update(`${session.provider}:${session.sub}`)
+    .digest("hex")
+    .slice(0, 48);
+  return {
+    provider: session.provider,
+    subject: session.sub,
+    ownerId: `oauth_${ownerDigest}`,
+    email: session.email,
+    name: session.name,
+  };
+}
+
 const secure = () => process.env.NODE_ENV === "production" ? "; Secure" : "";
 const setCookie = (response: Response, name: string, value: string, seconds: number) => response.append("Set-Cookie", `${name}=${value}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${seconds}${secure()}`);
 const clearCookie = (response: Response, name: string) => setCookie(response, name, "", 0);
@@ -92,14 +159,15 @@ export function registerOAuthLoginRoutes(app: Express) {
     if (!(provider in providerConfig)) return response.status(404).json({ error: "Unknown identity provider." });
     if (!configured(provider)) return response.status(503).json({ error: "This sign-in provider is not configured on the Buddy backend." });
     const state = base64Url(randomBytes(32)), nonce = base64Url(randomBytes(32));
-    setCookie(response, COOKIE_STATE, seal({ provider, state, nonce, exp: Date.now() + 10 * 60 * 1000 }), 10 * 60);
+    const next = typeof request.query.next === "string" && ["/sign-in.html", "/hf-unlock.html", "/frontier-shop.html"].includes(request.query.next) ? request.query.next : "/sign-in.html";
+    setCookie(response, COOKIE_STATE, seal({ provider, state, nonce, next, exp: Date.now() + 10 * 60 * 1000 }), 10 * 60);
     const query = new URLSearchParams({ client_id: providerConfig[provider].clientId()!, redirect_uri: callback(provider), response_type: "code", response_mode: "query", scope: providerConfig[provider].scope, state, nonce });
     response.redirect(`${providerConfig[provider].authorize}?${query}`);
   });
 
   app.get("/api/auth/:provider/callback", oauthCallbackRateLimit, async (request, response) => {
     const provider = request.params.provider as Provider;
-    const state = unseal<{ provider: Provider; state: string; nonce: string; exp: number }>(cookies(request)[COOKIE_STATE]);
+    const state = unseal<{ provider: Provider; state: string; nonce: string; next?: string; exp: number }>(cookies(request)[COOKIE_STATE]);
     clearCookie(response, COOKIE_STATE);
     if (!(provider in providerConfig) || !configured(provider) || !state || state.provider !== provider || state.state !== request.query.state || state.exp < Date.now() || typeof request.query.code !== "string") return response.status(400).json({ error: "Sign-in could not be verified. Start again from Buddy." });
     try {
@@ -109,8 +177,8 @@ export function registerOAuthLoginRoutes(app: Express) {
       if (!tokenResponse.ok || !tokens.id_token) throw new Error("Provider did not return an identity token.");
       const claims = await verifyIdToken(provider, tokens.id_token, state.nonce);
       setCookie(response, COOKIE_SESSION, seal({ provider, sub: claims.sub, email: claims.email, name: claims.name, exp: Math.floor(Date.now() / 1000) + maxSessionSeconds }), maxSessionSeconds);
-      response.redirect("/sign-in.html?status=success");
-    } catch { response.redirect("/sign-in.html?status=failed"); }
+      response.redirect(`${state.next && ["/sign-in.html", "/hf-unlock.html", "/frontier-shop.html"].includes(state.next) ? state.next : "/sign-in.html"}?status=success`);
+    } catch { response.redirect(`${state.next && ["/sign-in.html", "/hf-unlock.html", "/frontier-shop.html"].includes(state.next) ? state.next : "/sign-in.html"}?status=failed`); }
   });
 
   app.get("/api/auth/session", (request, response) => {

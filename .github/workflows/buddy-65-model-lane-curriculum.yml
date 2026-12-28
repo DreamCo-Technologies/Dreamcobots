@@ -1,0 +1,36 @@
+name: Buddy 65 Model Lane Curriculum
+on:
+  pull_request:
+    paths:
+      - "config/buddy-university-curriculum.json"
+      - "config/masterbot-65-registry.json"
+      - "shared/division-production-contract.ts"
+      - "tools/build_buddy_university_curriculum.py"
+      - "tests/test_buddy_65_model_lane_curriculum.py"
+      - ".github/workflows/buddy-65-model-lane-curriculum.yml"
+  push:
+    branches: [main]
+    paths:
+      - "config/buddy-university-curriculum.json"
+      - "config/masterbot-65-registry.json"
+      - "shared/division-production-contract.ts"
+      - "tools/build_buddy_university_curriculum.py"
+      - "tests/test_buddy_65_model_lane_curriculum.py"
+      - ".github/workflows/buddy-65-model-lane-curriculum.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: buddy-65-model-lane-curriculum-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m unittest tests/test_buddy_65_model_lane_curriculum.py

@@ -1,0 +1,112 @@
+name: Offline Bootcamp IP Audit
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "data/bootcamp/**"
+      - "buddy/bootcamp/biomed_study_engine.py"
+      - "buddy/bootcamp/buddy_bootcamp.yaml"
+      - "buddy/bootcamp/biomed_alignment.py"
+      - "buddy/bootcamp/resource_registry.yaml"
+      - "data/sources/category_taxonomy.json"
+      - "tests/test_biomed_study_engine.py"
+      - "tests/test_biomed_alignment.py"
+      - "data/hf_manifest.json"
+      - "data/external_refs/**"
+      - "scripts/run_ip_audit.py"
+      - "scripts/git_hooks/**"
+      - "tools/license_provenance_gate.py"
+      - "buddy/media/model_license_gate.py"
+      - "stages/02_clean_room_synth/**"
+      - "config/license_provenance_gate.json"
+      - "config/buddy-training-data-provenance-policy.json"
+      - "tests/test_license_provenance_gate.py"
+      - "tests/test_cleanroom_gate.py"
+      - "tests/test_run_ip_audit.py"
+      - ".github/workflows/offline-bootcamp-ip-audit.yml"
+      - "tests/test_offline_bootcamp_ip_audit_workflow.py"
+      - "docs/BOOTCAMP_COMMERCIAL_RIGHTS_AND_PROVENANCE_POLICY.md"
+      - "NOTICE"
+      - "Makefile"
+  push:
+    branches: [main]
+    paths:
+      - "data/bootcamp/**"
+      - "data/hf_manifest.json"
+      - "data/external_refs/**"
+      - "scripts/run_ip_audit.py"
+      - "scripts/git_hooks/**"
+      - "tools/license_provenance_gate.py"
+      - "buddy/media/model_license_gate.py"
+      - "stages/02_clean_room_synth/**"
+      - "config/license_provenance_gate.json"
+      - "config/buddy-training-data-provenance-policy.json"
+      - "tests/test_license_provenance_gate.py"
+      - "tests/test_cleanroom_gate.py"
+      - "tests/test_run_ip_audit.py"
+      - "docs/BOOTCAMP_COMMERCIAL_RIGHTS_AND_PROVENANCE_POLICY.md"
+      - "NOTICE"
+      - "Makefile"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: offline-ip-audit-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline-ip-audit:
+    name: Offline rights tests and clean-room screen
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      
+      - name: Install test runner
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest
+      - name: Run offline IP audit
+        env:
+          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
+        shell: bash
+        run: |
+          if [ -n "${GITHUB_BASE_REF:-}" ]; then
+            git fetch --no-tags origin "$GITHUB_BASE_REF"
+            if git diff --name-only "origin/$GITHUB_BASE_REF...HEAD" | grep -Eq '^(data/bootcamp/|data/external_refs/)'; then
+              make audit-ip-offline
+            else
+              python scripts/run_ip_audit.py --skip-hub --tests-only
+            fi
+          elif [ -n "${GITHUB_EVENT_BEFORE:-}" ] && [ "${GITHUB_EVENT_BEFORE}" != "0000000000000000000000000000000000000000" ]; then
+            git diff --name-only "${GITHUB_EVENT_BEFORE}" "${GITHUB_SHA}" > /tmp/ip-audit-changed-paths.txt
+            if grep -Eq '^(data/bootcamp/|data/external_refs/)' /tmp/ip-audit-changed-paths.txt; then
+              make audit-ip-offline
+            else
+              python scripts/run_ip_audit.py --skip-hub --tests-only
+            fi
+          else
+            make audit-ip-offline
+          fi
+      - name: Run biomedical genomics clean-room tests
+        env:
+          PYTHONPATH: .
+        run: python -m pytest -q tests/test_biomed_study_engine.py tests/test_dreamco_study_category_taxonomy.py
+      - name: Preserve audit receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dreamco-offline-ip-audit
+          path: artifacts/ip_audit/
+          if-no-files-found: warn
+          retention-days: 30

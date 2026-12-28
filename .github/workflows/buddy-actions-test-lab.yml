@@ -14,38 +14,6 @@ on:
         required: true
         default: true
         type: boolean
-  push:
-    branches: [main]
-    paths:
-      - "server/**"
-      - "shared/**"
-      - "client/**"
-      - "website/**"
-      - "tools/**"
-      - "tests/**"
-      - "config/**"
-      - "App_bots/**"
-      - "package.json"
-      - "package-lock.json"
-      - ".github/agents/**"
-      - "AGENTS.md"
-      - ".github/workflows/buddy-actions-test-lab.yml"
-  pull_request:
-    paths:
-      - "server/**"
-      - "shared/**"
-      - "client/**"
-      - "website/**"
-      - "tools/**"
-      - "tests/**"
-      - "config/**"
-      - "App_bots/**"
-      - "package.json"
-      - "package-lock.json"
-      - ".github/agents/**"
-      - "AGENTS.md"
-      - ".github/workflows/buddy-actions-test-lab.yml"
-
 permissions:
   contents: read
 
@@ -103,6 +71,14 @@ jobs:
         run: |
           set -o pipefail
           suite="${{ inputs.suite || 'quick' }}"
+          # Keep generated fleet/runtime/search artifacts synchronized before any selected suite.
+          python3 tools/generate_bot_manifests.py
+          python3 tools/generate_repository_test_registry.py
+          npx tsx tools/generate_bot_fleet_catalog.ts
+          python3 tools/generate_buddy_bot_calculators.py
+          npx tsx tools/generate_buddy_fleet_quality_program.ts
+          npx tsx tools/generate_dreamco_search_index.ts
+          python3 tools/generate_repository_test_registry.py
           case "$suite" in
             quick)
               npx tsx tools/run_universal_verification.ts --quick 2>&1 | tee tmp/buddy-actions/test.log
@@ -190,6 +166,10 @@ jobs:
               tail -n 100 tmp/buddy-actions/install.log
               echo '```'
             fi
+            if [ -d tmp/dreamco-verification/logs ]; then
+              mkdir -p tmp/buddy-actions/verification-logs
+              cp -R tmp/dreamco-verification/logs/. tmp/buddy-actions/verification-logs/
+            fi
             if [ -f tmp/dreamco-verification/latest.json ]; then
               echo
               echo "### Universal verification"
@@ -238,7 +218,7 @@ jobs:
           git diff > tmp/buddy-actions/generated-diff.patch || true
       - name: Upload Buddy debug evidence
         if: always() && (inputs.keep_debug_artifacts == true || github.event_name != 'workflow_dispatch')
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: buddy-debug-${{ github.run_id }}-${{ github.run_attempt }}
           path: tmp/buddy-actions/

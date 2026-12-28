@@ -19,6 +19,8 @@ COMMAND_DATA = ROOT / "command-center" / "data"
 WEBSITE_DATA = ROOT / "website" / "data" / "command-center"
 REGISTRY = ROOT / "config" / "master_bot_registry.json"
 BENCHMARK_INDEX = ROOT / "config" / "buddy-benchmark-index.json"
+FLEET_E2E = ROOT / "website" / "data" / "bot-fleet-e2e.json"
+ARENA_EVIDENCE_DB = ROOT / "artifacts" / "telemetry" / "buddy_evidence.db"
 
 EVIDENCE_TAXONOMY = [
     "catalogued",
@@ -30,6 +32,9 @@ EVIDENCE_TAXONOMY = [
 ]
 GENERATED_NAMES = [
     "repository-inventory.json",
+    "repository-browser.json",
+    "legacy-bots.json",
+    "project-coverage.json",
     "bots.json",
     "divisions.json",
     "capabilities.json",
@@ -38,6 +43,7 @@ GENERATED_NAMES = [
     "system-health.json",
     "release-readiness.json",
     "index.json",
+    "data-observability.json",
 ]
 IGNORED_PARTS = {".git", ".pytest_cache", "node_modules", "dist", ".cache", "__pycache__"}
 SECRET_NAME = re.compile(r"(^|/)(\.env($|\.)|.*\.(pem|p12|pfx|key)$|id_(rsa|ed25519)$)", re.I)
@@ -193,6 +199,7 @@ def build_repository_inventory(files: list[Path]) -> dict[str, Any]:
 def build_fleet(registry: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     bots: list[dict[str, Any]] = []
     capabilities: dict[str, dict[str, Any]] = {}
+    fleet_e2e = read_json(FLEET_E2E) if FLEET_E2E.exists() else {}
     division_bots: dict[str, list[str]] = defaultdict(list)
     for bot in registry.get("bots", []):
         identity = bot.get("identity", {})
@@ -231,6 +238,44 @@ def build_fleet(registry: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any
         )
         division_bots[division].append(slug)
 
+    bot_by_id = {str(bot["id"]): bot for bot in bots}
+    for profile in fleet_e2e.get("profiles", []):
+        slug = str(profile.get("slug", "")).strip()
+        division = str(profile.get("division", "unassigned")).strip()
+        if not slug or not division:
+            continue
+        declared = int(profile.get("declaredCapabilityCount", 0))
+        passed = int(profile.get("capabilityTestsPassed", 0))
+        failed = int(profile.get("capabilityTestsFailed", 0))
+        verified = profile.get("status") == "sandbox_certified" and failed == 0 and passed == declared
+        if slug in bot_by_id:
+            bot = bot_by_id[slug]
+            bot["division_id"] = division.lower().replace(" ", "-")
+            bot["declared_capability_count"] = declared
+            bot["capability_tests_passed"] = passed
+            bot["capability_tests_failed"] = failed
+            if verified:
+                bot["status"] = "sandbox_verified"
+                bot["source_refs"] = sorted(set(bot.get("source_refs", []) + ["website/data/bot-fleet-e2e.json"]))
+                bot["evidence_refs"] = sorted(set(bot.get("evidence_refs", []) + ["website/data/bot-fleet-e2e.json"]))
+            continue
+        bot = {
+            "id": slug,
+            "name": slug.replace("-", " ").title(),
+            "division_id": division.lower().replace(" ", "-"),
+            "category": "supplemental",
+            "status": "sandbox_verified" if verified else "catalogued",
+            "capability_ids": [],
+            "declared_capability_count": declared,
+            "capability_tests_passed": passed,
+            "capability_tests_failed": failed,
+            "source_refs": ["website/data/bot-fleet-e2e.json"],
+            "evidence_refs": ["website/data/bot-fleet-e2e.json"] if verified else [],
+        }
+        bots.append(bot)
+        bot_by_id[slug] = bot
+        division_bots[division].append(slug)
+
     original_sources = sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / "original-bots").rglob("*") if path.is_file())
     for record in capabilities.values():
         record["bot_ids"] = sorted(set(record["bot_ids"]))
@@ -238,35 +283,72 @@ def build_fleet(registry: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any
         record["evidence_refs"] = sorted(set(record["evidence_refs"]))
     bots.sort(key=lambda item: item["id"])
     capability_rows = sorted(capabilities.values(), key=lambda item: item["id"])
-    divisions = [
-        {
-            "id": str(row.get("name", "")).lower().replace(" ", "-"),
-            "name": row.get("name"),
-            "bot_ids": sorted(division_bots.get(str(row.get("name", "")), [])),
-            "source_refs": [row.get("source")],
-            "status": "implemented",
-            "evidence_refs": ["config/master_bot_registry.json"],
-        }
-        for row in registry.get("divisions", [])
-    ]
-    sources = [REGISTRY, *[ROOT / ref for ref in original_sources]]
+    if FLEET_E2E.exists():
+        profiles_by_division: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        for profile in fleet_e2e.get("profiles", []):
+            name = str(profile.get("division", "")).strip()
+            slug = str(profile.get("slug", "")).strip()
+            if name and slug:
+                profiles_by_division[name].append(profile)
+        divisions = []
+        for row in fleet_e2e.get("divisions", []):
+            name = str(row.get("division", "")).strip()
+            profiles = profiles_by_division.get(name, [])
+            verified = bool(profiles) and all(
+                profile.get("status") == "sandbox_certified"
+                and int(profile.get("capabilityTestsFailed", 0)) == 0
+                and int(profile.get("capabilityTestsPassed", 0)) == int(profile.get("declaredCapabilityCount", -1))
+                for profile in profiles
+            )
+            divisions.append({
+                "id": name.lower().replace(" ", "-"),
+                "name": name,
+                "bot_ids": sorted(str(profile["slug"]) for profile in profiles),
+                "source_refs": ["website/data/bot-fleet-e2e.json"],
+                "status": "sandbox_verified" if verified else "catalogued",
+                "evidence_refs": ["website/data/bot-fleet-e2e.json", "reports/BOT_FLEET_E2E.md"],
+            })
+    else:
+        divisions = [
+            {
+                "id": str(row.get("name", "")).lower().replace(" ", "-"),
+                "name": row.get("name"),
+                "bot_ids": sorted(division_bots.get(str(row.get("name", "")), [])),
+                "source_refs": [row.get("source")],
+                "status": "implemented",
+                "evidence_refs": ["config/master_bot_registry.json"],
+            }
+            for row in registry.get("divisions", [])
+        ]
+    sources = [REGISTRY, *([FLEET_E2E] if FLEET_E2E.exists() else []), *[ROOT / ref for ref in original_sources]]
     bot_payload = artifact(
         "dreamco.command_center.bots.v1",
         sources,
-        summary={"registered_bots": len(bots), "preserved_original_bot_files": len(original_sources)},
+        summary={
+            "registered_bots": len(bots),
+            "canonical_bots": len(registry.get("bots", [])),
+            "supplemental_e2e_profiles": max(0, len(bots) - len(registry.get("bots", []))),
+            "declared_capability_tests": int(fleet_e2e.get("summary", {}).get("declaredCapabilitiesTested", 0)),
+            "preserved_original_bot_files": len(original_sources),
+        },
         original_bot_sources=original_sources,
         items=bots,
     )
     division_payload = artifact(
         "dreamco.command_center.divisions.v1",
-        [REGISTRY],
+        [REGISTRY, FLEET_E2E] if FLEET_E2E.exists() else [REGISTRY],
         summary={"registered_divisions": len(divisions)},
         items=divisions,
     )
     capability_payload = artifact(
         "dreamco.command_center.capabilities.v1",
         [REGISTRY],
-        summary={"unique_capabilities": len(capability_rows), "bot_capability_edges": sum(len(row["capability_ids"]) for row in bots)},
+        summary={
+            "unique_capabilities": len(capability_rows),
+            "bot_capability_edges": sum(len(row["capability_ids"]) for row in bots),
+            "declared_capability_tests": int(fleet_e2e.get("summary", {}).get("declaredCapabilitiesTested", 0)),
+            "supplemental_declared_capability_tests": max(0, int(fleet_e2e.get("summary", {}).get("declaredCapabilitiesTested", 0)) - sum(len(row["capability_ids"]) for row in bots)),
+        },
         items=capability_rows,
     )
     return bot_payload, division_payload, capability_payload
@@ -278,12 +360,17 @@ def build_benchmarks() -> dict[str, Any]:
     for row in source.get("programs", []):
         evidence_refs = [value for key, value in row.items() if key in {"generator", "public_page", "public_data"} and isinstance(value, str)]
         items.append({**row, "status": normalized_status(str(row.get("status", "catalogued")), evidence_refs), "evidence_refs": sorted(evidence_refs)})
+    # Keep the public Command Center snapshot fail-closed when the private
+    # SQLite evidence artifact has not been materialized in this checkout.
+    from scripts.generate_language_arena_leaderboard import build_leaderboard
+    arena = build_leaderboard(ARENA_EVIDENCE_DB)
     return artifact(
         "dreamco.command_center.benchmarks.v1",
-        [BENCHMARK_INDEX],
+        [BENCHMARK_INDEX, ROOT / "scripts" / "generate_language_arena_leaderboard.py"],
         summary={"registered_benchmark_programs": len(items), "executed_in_this_generation": 0},
-        truth="This catalog does not claim a benchmark ran; execution evidence must be recorded separately.",
+        truth="The catalog does not claim a benchmark ran; language-arena results are included only when verified SQLite evidence is available.",
         items=sorted(items, key=lambda item: str(item.get("id", ""))),
+        language_arena=arena,
     )
 
 
@@ -311,17 +398,52 @@ def build_workflows() -> dict[str, Any]:
     )
 
 
+def build_repository_browser() -> dict[str, Any]:
+    """Index every tracked path, including generated evidence, without copying contents."""
+    try:
+        result = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, check=True, capture_output=True)
+        paths = sorted(set(value.decode("utf-8") for value in result.stdout.split(b"\0") if value))
+    except (FileNotFoundError, subprocess.CalledProcessError):
+        paths = sorted(path.relative_to(ROOT).as_posix() for path in ROOT.rglob("*")
+                       if path.is_file() and not any(part in IGNORED_PARTS for part in path.relative_to(ROOT).parts))
+    items = []
+    for path in paths:
+        area = path.split("/")[0] if "/" in path else "(root)"
+        protected = bool(SECRET_NAME.search(path))
+        kind, description, _ = AREA_RULES.get(area, ("supporting", "Supporting repository file", "repository maintainers"))
+        items.append({"path": path, "area": area, "kind": kind, "protected": protected})
+    pages = [path[len("website/"):] for path in paths if path.startswith("website/") and path.endswith(".html")]
+    return {
+        "schema": "dreamco.command_center.repository_browser.v1",
+        "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
+        "summary": {"files": len(items), "pages": len(pages), "protected_paths": sum(row["protected"] for row in items)},
+        "areas": [{"id": area, "description": AREA_RULES.get(area, ("supporting", "Supporting repository files", "repository maintainers"))[1]}
+                  for area in sorted({row["area"] for row in items})],
+        "items": items,
+        "pages": pages,
+    }
+
+
+
 def build_bundle() -> dict[str, dict[str, Any]]:
     files = repository_files()
     registry = read_json(REGISTRY)
     bots, divisions, capabilities = build_fleet(registry)
+    sys.path.insert(0, str(ROOT))
+    from tools.normalize_legacy_portfolios import build_legacy_portfolios
+    from tools.build_command_center_data_observability import build as build_data_observability
+    legacy = build_legacy_portfolios(ROOT, registry)
     payloads = {
         "repository-inventory.json": build_repository_inventory(files),
+        "repository-browser.json": build_repository_browser(),
+        "legacy-bots.json": legacy,
+        "project-coverage.json": read_json(ROOT / "config/project-feature-coverage.json"),
         "bots.json": bots,
         "divisions.json": divisions,
         "capabilities.json": capabilities,
         "benchmarks.json": build_benchmarks(),
         "workflows.json": build_workflows(),
+        "data-observability.json": build_data_observability(),
     }
     status_counts = Counter()
     for payload in payloads.values():
@@ -384,7 +506,17 @@ def write_or_check(payloads: dict[str, dict[str, Any]], check: bool) -> list[str
             directory.mkdir(parents=True, exist_ok=True)
         for name in GENERATED_NAMES:
             path = directory / name
-            expected = canonical_json(payloads[name])
+            expected = (
+                canonical_json(payloads[name])
+                if directory == COMMAND_DATA or name == "data-observability.json"
+                else json.dumps(
+                    payloads[name],
+                    separators=(",", ":"),
+                    sort_keys=True,
+                    ensure_ascii=False,
+                )
+                + "\n"
+            )
             if check:
                 if not path.exists() or path.read_text(encoding="utf-8") != expected:
                     stale.append(path.relative_to(ROOT).as_posix())
