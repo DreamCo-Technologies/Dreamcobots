@@ -9,7 +9,7 @@ import json
 import math
 import re
 from pathlib import Path
-from statistics import median
+from statistics import median, stdev
 
 WEIGHTS = {
     "quality": 0.4,
@@ -91,7 +91,20 @@ def protocol(row: dict) -> tuple:
     return (split["test"], warmup, len(measured))
 
 
+def timing_summary(row: dict) -> dict:
+    samples = row["timing"]["elapsed_ms"]
+    return {
+        "repetitions": len(samples),
+        "median_ms": median(samples),
+        "min_ms": min(samples),
+        "max_ms": max(samples),
+        "sample_stdev_ms": stdev(samples),
+    }
+
+
 def evaluate(row: dict, baseline: dict) -> dict:
+    if not isinstance(row, dict) or not isinstance(baseline, dict):
+        raise TypeError("benchmark submissions must be objects")
     if not all(
         valid_id(row.get(k)) for k in ("model_id", "benchmark_id", "baseline_id")
     ):
@@ -117,6 +130,12 @@ def evaluate(row: dict, baseline: dict) -> dict:
         or baseline["model_id"] == row["model_id"]
     ):
         raise ValueError("a distinct named reference model is required")
+    if not digest(row.get("model_revision_sha256")) or not digest(
+        baseline.get("model_revision_sha256")
+    ):
+        raise ValueError("immutable model revision fingerprints required")
+    if row["model_revision_sha256"] == baseline["model_revision_sha256"]:
+        raise ValueError("candidate and reference revisions must differ")
     if protocol(row) != protocol(baseline):
         raise ValueError("evaluation split or timing protocol differs")
     scores = {}
@@ -138,6 +157,12 @@ def evaluate(row: dict, baseline: dict) -> dict:
         "benchmark_id": row["benchmark_id"],
         "baseline_id": row["baseline_id"],
         "sample_count": row["sample_count"],
+        "model_revision_sha256": row["model_revision_sha256"],
+        "baseline_model_revision_sha256": baseline["model_revision_sha256"],
+        "timing_summary": {
+            "candidate": timing_summary(row),
+            "reference": timing_summary(baseline),
+        },
         "scores": {key: round(score, 2) for key, score in scores.items()},
         "overall": round(overall, 2),
         "submitted_thresholds_met": target_met,
@@ -161,8 +186,30 @@ def build(raw: bytes) -> dict:
         raise ValueError("invalid scorecard rows")
     results = []
     seen = set()
+    evidence_bindings = {}
+
+    def bind(item: dict) -> None:
+        evidence = item["evidence_sha256"]
+        binding = tuple(item[k] for k in CONTEXT) + (
+            item["model_id"],
+            item["model_revision_sha256"],
+            item["sample_count"],
+            json.dumps(item["metrics"], sort_keys=True, allow_nan=False),
+            json.dumps(item["timing"], sort_keys=True, allow_nan=False),
+            json.dumps(item["dataset_split"], sort_keys=True),
+            item["evaluation_rights_sha256"],
+        )
+        if evidence in evidence_bindings and evidence_bindings[evidence] != binding:
+            raise ValueError("evidence fingerprint reused for different submissions")
+        evidence_bindings[evidence] = binding
+
     for row in rows:
-        result = evaluate(row, baselines[row["baseline_id"]])
+        if not isinstance(row, dict):
+            raise TypeError("benchmark submissions must be objects")
+        baseline = baselines[row["baseline_id"]]
+        result = evaluate(row, baseline)
+        bind(row)
+        bind(baseline)
         identity = (result["model_id"], result["benchmark_id"], result["baseline_id"])
         if identity in seen:
             raise ValueError("duplicate result identity")

@@ -11,6 +11,7 @@ class TestScorecard(unittest.TestCase):
         self.base = {
             "benchmark_id": "b1",
             "model_id": "reference-model",
+            "model_revision_sha256": "d" * 64,
             "dataset_split": {
                 "train": "a" * 64,
                 "validation": "b" * 64,
@@ -32,7 +33,12 @@ class TestScorecard(unittest.TestCase):
             },
         }
         self.row = deepcopy(self.base)
-        self.row.update(model_id="m1", baseline_id="base-v1", evidence_sha256="5" * 64)
+        self.row.update(
+            model_id="m1",
+            baseline_id="base-v1",
+            evidence_sha256="5" * 64,
+            model_revision_sha256="e" * 64,
+        )
 
     def test_lower_latency_and_tokens_better_no_mastery(self):
         self.row["metrics"].update(speed=50, efficiency=50)
@@ -127,6 +133,41 @@ class TestScorecard(unittest.TestCase):
             row[key] = value
             with self.assertRaises(ValueError):
                 evaluate(row, self.base)
+
+    def test_revision_required_and_same_revision_rejected(self):
+        for value in (None, "latest", "d" * 64):
+            row = deepcopy(self.row)
+            row["model_revision_sha256"] = value
+            with self.assertRaises(ValueError):
+                evaluate(row, self.base)
+
+    def test_reports_measured_variability_not_significance(self):
+        self.row["timing"]["elapsed_ms"] = [50, 100, 150]
+        report = evaluate(self.row, self.base)
+        self.assertEqual(report["timing_summary"]["candidate"]["sample_stdev_ms"], 50)
+        self.assertEqual(report["timing_summary"]["reference"]["sample_stdev_ms"], 2)
+        self.assertFalse(report["mastery"])
+
+    def test_evidence_reuse_different_model_or_metrics_rejected(self):
+        source = {
+            "schema_version": "dreamco.model_benchmark_results.v1",
+            "frontier_baselines": {"base-v1": self.base},
+            "results": [self.row],
+        }
+        second = deepcopy(self.row)
+        second.update(model_id="m2", model_revision_sha256="f" * 64)
+        source["results"].append(second)
+        with self.assertRaises(ValueError):
+            build(json.dumps(source).encode())
+        second["evidence_sha256"] = "6" * 64
+        self.assertEqual(build(json.dumps(source).encode())["benchmark_count"], 2)
+        altered = deepcopy(second)
+        altered["baseline_id"] = "base-v2"
+        altered["metrics"]["quality"] = 0.9
+        source["frontier_baselines"]["base-v2"] = deepcopy(self.base)
+        source["results"].append(altered)
+        with self.assertRaises(ValueError):
+            build(json.dumps(source).encode())
 
     def test_duplicate_json_is_rejected(self):
         with self.assertRaises(ValueError):
