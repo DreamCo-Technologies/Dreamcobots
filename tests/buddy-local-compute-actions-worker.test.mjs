@@ -363,3 +363,17 @@ test("Actions page renders two clearly eligible local workloads and labels hoste
     assert.doesNotMatch(source, /\b(?:localStorage|sessionStorage|indexedDB)\b/);
   }
 });
+
+test("public compute tests are included in both the canonical Actions gate and focused workflow", () => {
+  const scripts = JSON.parse(read("package.json")).scripts;
+  const dedicated = scripts["test:donated-compute"] || "";
+  assert.match(dedicated, /node --test tests\/buddy-local-compute-actions-worker\.test\.mjs/);
+  assert.match(dedicated, /python3 -m unittest discover -s tests -p 'test_buddy_donated_compute\.py'/);
+  // Run this independent suite before unrelated Actions contracts so their
+  // failures do not prevent us from collecting public-workload test evidence.
+  assert.ok(scripts["test:actions-page"].startsWith("npm run test:donated-compute && "));
+  assert.match(scripts["test:repository"], /npm run test:actions-page/);
+  const focused = read(".github/workflows/buddy-game-companion-tests.yml");
+  assert.match(focused, /node --test tests\/buddy-local-compute-actions-worker\.test\.mjs/);
+  assert.match(focused, /python -m unittest discover -s tests -p 'test_buddy_donated_compute\.py'/);
+});
