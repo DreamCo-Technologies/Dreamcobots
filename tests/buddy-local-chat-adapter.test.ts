@@ -158,3 +158,48 @@ test("local adapter streams text deltas and supports cancellation", async () => 
   assert.deepEqual(deltas, ["Hello ", "there."]);
   assert.equal(result.content, "Hello there.");
 });
+
+for (const streaming of [false, true]) {
+  for (const deadline of [false, true]) {
+    test(`local ${streaming ? "SSE" : "completion"} aborts pending provider work on ${deadline ? "timeout" : "caller disconnect"}`, async (t) => {
+      if (deadline) t.mock.timers.enable({ apis: ["setTimeout"] });
+      const outer = new AbortController();
+      const messages = [{ role: "user" as const, content: "Hello" }];
+      let markStarted!: () => void;
+      const started = new Promise<void>((resolve) => { markStarted = resolve; });
+      let providerSignal: AbortSignal | null | undefined;
+      const fetchImpl: typeof fetch = async (url, init) => {
+        if (String(url) === "http://127.0.0.1:11434/api/tags") {
+          return new Response(JSON.stringify({ models: [{ name: environment.LOCAL_MODEL_ID, digest: environment.LOCAL_MODEL_REVISION }] }), { status: 200 });
+        }
+        providerSignal = init?.signal;
+        assert.ok(providerSignal, "the provider request must carry an abort signal");
+        const signal = providerSignal;
+        return new Promise<Response>((_resolve, reject) => {
+          signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+          markStarted();
+        });
+      };
+      const options = { environment, fetchImpl, signal: outer.signal };
+      const deltas: string[] = [];
+      const result = streaming
+        ? streamBuddyLocalChat(messages, preferences, (delta) => deltas.push(delta), options)
+        : completeBuddyLocalChat(messages, preferences, options);
+      const rejection = assert.rejects(result, (error: unknown) =>
+        error instanceof BuddyLocalModelError &&
+        error.code === (deadline ? "local_model_timeout" : "request_cancelled"));
+      await started;
+      assert.equal(providerSignal?.aborted, false);
+      if (deadline) {
+        t.mock.timers.tick(89_999);
+        assert.equal(providerSignal?.aborted, false);
+        t.mock.timers.tick(1);
+      } else {
+        outer.abort();
+      }
+      await rejection;
+      assert.equal(providerSignal?.aborted, true);
+      assert.deepEqual(deltas, []);
+    });
+  }
+}
