@@ -513,7 +513,10 @@
       "purpose": "Keep the repository inspectable and maintainable",
       "what_happens": [
         "Verify exact checked-out commit",
+        "Install offline runtime test dependencies",
         "Test readiness-audit failure detectors",
+        "Regenerate manifests from this exact revision",
+        "Execute bounded same-source offline Fleet verification",
         "Generate full 65-division blocker report",
         "Upload blocker report"
       ],
@@ -522,7 +525,8 @@
         "declared downloadable or deployment artifact"
       ],
       "benchmark_commands": [
-        "scripts/audit_65_divisions_readiness.py"
+        "scripts/audit_65_divisions_readiness.py",
+        "tools/fleet_runtime_audit.py"
       ],
       "triggers": [
         "manual",

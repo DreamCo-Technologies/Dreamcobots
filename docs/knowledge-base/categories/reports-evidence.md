@@ -50,7 +50,7 @@ Generated reports, audit findings, evidence records, status summaries, and decis
 - [`reports/DIVISION_55_ALIGNMENT.md`](../../../reports/DIVISION_55_ALIGNMENT.md) — `report`; lifecycle intent: `report`; 1066 bytes
 - [`reports/DREAMCO_SEARCH_INDEX.md`](../../../reports/DREAMCO_SEARCH_INDEX.md) — `reference-document`; lifecycle intent: `report`; 1040 bytes
 - [`reports/FLEET_MASSIVE_UPDATE_2026-10-03.md`](../../../reports/FLEET_MASSIVE_UPDATE_2026-10-03.md) — `reference-document`; lifecycle intent: `report`; 109146 bytes
-- [`reports/FLEET_RUNTIME_AUDIT.md`](../../../reports/FLEET_RUNTIME_AUDIT.md) — `report-or-audit`; lifecycle intent: `report`; 24556 bytes
+- [`reports/FLEET_RUNTIME_AUDIT.md`](../../../reports/FLEET_RUNTIME_AUDIT.md) — `report-or-audit`; lifecycle intent: `report`; 23939 bytes
 - [`reports/FREE_ACTIONS.md`](../../../reports/FREE_ACTIONS.md) — `reference-document`; lifecycle intent: `report`; 465 bytes
 - [`reports/GENERATED_ARTIFACT_REFRESH_REVIEW_2026-12-14.md`](../../../reports/GENERATED_ARTIFACT_REFRESH_REVIEW_2026-12-14.md) — `reference-document`; lifecycle intent: `report`; 1424 bytes
 - [`reports/GOALS_TO_PRODUCTION_GATES.md`](../../../reports/GOALS_TO_PRODUCTION_GATES.md) — `reference-document`; lifecycle intent: `report`; 4790 bytes
