@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 
 const data=JSON.parse(readFileSync(new URL('../website/data/master-directive-status.json',import.meta.url),'utf8'));
@@ -61,4 +62,68 @@ test('master build page renders searchable audit data and is linked in navigatio
   assert.equal(connectionGraph.summary.unlinked_node_count,0);
   assert.match(worker,/master-directive-status\.json/);
   assert.match(pagesWorkflow,/python3 tools\/generate_master_directive_status\.py\n/);
+});
+
+const missionControl=readFileSync(new URL('../website/mission-control.html',import.meta.url),'utf8');
+const sitemap=readFileSync(new URL('../website/sitemap.xml',import.meta.url),'utf8');
+const pagesBaseline=JSON.parse(readFileSync(new URL('../config/bots/pages-feature-baseline.json',import.meta.url),'utf8'));
+
+test('Mission Control is in shared navigation, sitemap and feature inventory',()=>{
+  assert.match(sitemap, /<loc>https:\/\/dreamco-technologies\.github\.io\/Dreamcobots\/mission-control\.html<\/loc>/);
+  assert.equal(pagesBaseline.pages['mission-control.html'],'working');
+  const workspaces=[...missionControl.matchAll(/<article class="mc-card mc-group" data-search="[^"]+">[\s\S]*?<a href="([^"]+\.html)"/g)];
+  assert.ok(workspaces.length>=18);
+  assert.equal(new Set(workspaces.map(match=>match[1])).size,workspaces.length);
+  for(const [,destination] of workspaces){
+    assert.ok(existsSync(new URL('../website/'+destination,import.meta.url)),destination);
+  }
+  assert.match(missionControl,/navigation and orientation layer/);
+  assert.match(missionControl,/id="mc-search"[^>]+aria-label="Filter workspaces"/);
+  assert.match(missionControl,/id="mc-empty"[^>]+role="status"/);
+  // Author display:flex must not override the user-agent hidden style.
+  assert.match(missionControl,/\.mc-card\[hidden\]\s*\{\s*display\s*:\s*none\s*\}/);
+});
+
+test('Shared navigation resolves Mission Control at both Pages layouts and marks the current page',()=>{
+  for(const folder of ['https://example.test/Dreamcobots/','https://example.test/Dreamcobots/website/']){
+    const placeholder={outerHTML:''};
+    const createElement=()=>({dataset:{},setAttribute(){},appendChild(){}});
+    const document={
+      currentScript:{src:folder+'nav.js'},
+      getElementById(id){return id==='nav-placeholder'?placeholder:null;},
+      querySelector(){return null;},
+      createElement,
+      head:{appendChild(){}},
+      body:{prepend(){}},
+      addEventListener(){}
+    };
+    runInNewContext(nav,{document,location:new URL(folder+'mission-control.html'),URL,navigator:{},window:{}});
+    const anchor='<a href="'+folder+'mission-control.html" class="nav-active">Mission Control</a>';
+    assert.ok(placeholder.outerHTML.includes(anchor),folder);
+    assert.equal(placeholder.outerHTML.split(anchor).length,2,'exactly one Mission Control link');
+  }
+});
+
+test('Mission Control filter handles initial restored search, mixed case, no results, and clear',()=>{
+  const cards=[...missionControl.matchAll(/<article class="mc-card mc-group" data-search="([^"]+)">([\s\S]*?)<\/article>/g)]
+    .map(([,search,contents])=>({dataset:{search},textContent:contents.replace(/<[^>]*>/g,' '),hidden:false}));
+  assert.ok(cards.length>=18);
+  let onInput;
+  const input={value:'  MEMORY  ',addEventListener(event,listener){assert.equal(event,'input');onInput=listener;}};
+  const empty={textContent:''};
+  const script=[...missionControl.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(match=>match[1].includes('mc-search'))[1];
+  runInNewContext(script,{document:{
+    getElementById(id){return id==='mc-search'?input:empty;},
+    querySelectorAll(selector){assert.equal(selector,'.mc-card[data-search]');return cards;}
+  }});
+  const visible=()=>cards.filter(card=>!card.hidden);
+  assert.equal(visible().length,1);
+  assert.match(visible()[0].dataset.search,/memory/);
+  assert.equal(empty.textContent,'');
+  input.value='unmatchable-workspace-query';onInput();
+  assert.equal(visible().length,0);
+  assert.match(empty.textContent,/No workspaces match/);
+  input.value='   ';onInput();
+  assert.equal(visible().length,cards.length);
+  assert.equal(empty.textContent,'');
 });
