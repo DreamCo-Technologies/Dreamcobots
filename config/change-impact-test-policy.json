@@ -186,6 +186,11 @@
   ],
   "focused_test_mappings": [
     {
+      "sources": ["tools/verify_release_scanner.py"],
+      "tests": ["tests/test_gitleaks_triage.py"],
+      "reason": "Direct focused tests exercise scanner version rejection, redaction and both mandatory synthetic detector rules"
+    },
+    {
       "sources": [
         "tools/write_runtime_connection_probe.py",
         "tools/runtime_device_probe_server.py",

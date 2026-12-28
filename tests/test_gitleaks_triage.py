@@ -6,9 +6,10 @@ import unittest
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from tools.triage_gitleaks_findings import build_triage, main
+from tools.verify_release_scanner import verify
 
 
 class GitleaksTriageTests(unittest.TestCase):
@@ -37,6 +38,58 @@ class GitleaksTriageTests(unittest.TestCase):
         )
         self.assertIn("Gitleaks found unresolved history findings", workflow)
         self.assertIn(".github/workflows/release-supply-chain-evidence.yml", workflow)
+
+    def test_release_scanner_rejects_wrong_version_before_scanning(self):
+        with (
+            patch(
+                "tools.verify_release_scanner.subprocess.check_output",
+                return_value="8.24.2",
+            ),
+            patch("tools.verify_release_scanner.subprocess.run") as scan,
+        ):
+            with self.assertRaisesRegex(RuntimeError, "version mismatch"):
+                verify("gitleaks", Path("tools/release-gitleaks.toml"))
+            scan.assert_not_called()
+
+    def test_release_scanner_requires_both_redacted_probe_findings(self):
+        findings = [
+            {
+                "File": "website/data/buddy-technology-radar.json",
+                "RuleID": "generic-api-key",
+            },
+            {"File": "probe-provider.json", "RuleID": "github-pat"},
+        ]
+
+        def check_probe(response, detected):
+            def run_probe(command, **kwargs):
+                self.assertIn("--redact=100", command)
+                self.assertIn("--no-git", command)
+                root = kwargs["cwd"]
+                self.assertTrue((root / "probe-provider.json").exists())
+                report = Path(command[command.index("--report-path") + 1])
+                report.write_text(json.dumps(detected), encoding="utf-8")
+                return Mock(returncode=response)
+
+            return patch(
+                "tools.verify_release_scanner.subprocess.run", side_effect=run_probe
+            )
+
+        with patch(
+            "tools.verify_release_scanner.subprocess.check_output",
+            return_value="v8.25.1",
+        ):
+            with check_probe(1, findings), redirect_stdout(StringIO()):
+                verify("gitleaks", Path("tools/release-gitleaks.toml"))
+            with (
+                check_probe(0, findings),
+                self.assertRaisesRegex(RuntimeError, "not detected"),
+            ):
+                verify("gitleaks", Path("tools/release-gitleaks.toml"))
+            with (
+                check_probe(1, findings[:1]),
+                self.assertRaisesRegex(RuntimeError, "both required rules"),
+            ):
+                verify("gitleaks", Path("tools/release-gitleaks.toml"))
 
     def finding(self, **overrides):
         value = {
