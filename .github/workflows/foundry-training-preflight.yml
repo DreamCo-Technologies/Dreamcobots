@@ -1,0 +1,56 @@
+name: Foundry CPU Preflight — GPU Training Requires Signed Tickets
+
+on:
+  pull_request:
+    paths:
+      - "stages/05_model_foundry/**"
+      - "tests/test_foundry_training_pipeline.py"
+      - "tests/test_bootcamp_completion_stages.py"
+      - ".github/workflows/foundry-training-preflight.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cpu-guardrail-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install lightweight recipe parser and guardrail dependencies
+        run: python -m pip install --disable-pip-version-check "PyYAML==6.0.3" "numpy>=1.26,<3" "cryptography>=50.0.0,<51"
+      - name: Compile foundry scripts
+        run: python -m compileall -q stages/05_model_foundry
+      - name: Validate all foundry recipe files
+        run: |
+          python - <<'PY'
+          import yaml
+          from pathlib import Path
+          for path in Path("stages/05_model_foundry/recipes").glob("*.yaml"):
+              data = yaml.safe_load(path.read_text(encoding="utf-8"))
+              schema = data.get("schema")
+              assert data.get("artifact_dir"), path
+              if schema == "dreamco.foundry.recipe.v1":
+                  continue
+              if schema == "dreamco.foundry.recipe.v2":
+                  architecture = data.get("architecture", {})
+                  dataset = data.get("dataset", {})
+                  offline = data.get("offline_runtime", {})
+                  assert data.get("model_id"), path
+                  assert isinstance(architecture.get("parameters_target"), int) and architecture["parameters_target"] > 0, path
+                  assert dataset.get("holdout_used_for_training") is False, path
+                  assert offline.get("huggingface_dependencies_allowed") is False, path
+                  continue
+              raise AssertionError(f"unsupported Foundry recipe schema {schema!r}: {path}")
+          print("Foundry v1 and v2 recipes valid")
+          PY
+      - name: Run offline guardrail tests
+        run: python -m unittest discover -s tests -p 'test_foundry_training_pipeline.py' -v
+      - name: Run Bootcamp completion tests
+        run: python -m unittest discover -s tests -p 'test_bootcamp_completion_stages.py' -v

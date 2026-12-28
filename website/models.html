@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=40" />
-  <link rel="stylesheet" href="models.css?v=5" />
+  <link rel="stylesheet" href="models.css?v=6" />
 </head>
 <body class="model-lab-page">
 <div id="nav-placeholder"></div><script src="nav.js"></script>
@@ -21,6 +21,9 @@
       <p>Compare 100 curated targets plus 400 official-catalog discovery lanes with repeatable fixtures, visible approval gates, and no invented scores.</p>
     </div>
     <div class="model-header-actions">
+      <a class="btn btn-outline btn-sm" href="capability-workbench.html">Capability workbench</a>
+      <a class="btn btn-outline btn-sm" href="connections.html?action=store-secret">Add provider key</a>
+      <a class="btn btn-primary btn-sm" href="buddy.html?prompt=Help%20me%20add%20a%20new%20AI%20model%20to%20the%20DreamCo%20catalog.%20Collect%20the%20official%20provider%2C%20exact%20model%20ID%2C%20model%20card%2C%20license%2C%20capabilities%2C%20deployment%20route%2C%20secret%20reference%2C%20pricing%2C%20data%20policy%2C%20and%20tests.%20Prepare%20a%20reviewable%20change%20without%20calling%20the%20provider%20or%20spending%20money.">Add a model with Buddy</a>
       <a class="btn btn-outline btn-sm" href="open-model-lab.html">Open weights and source</a>
       <a class="btn btn-outline btn-sm" href="benchmark-tracker.html">Progress tracker</a>
       <a class="btn btn-outline btn-sm" href="buddy.html?prompt=Refresh%20the%20model%20benchmark%20catalog%20from%20official%20provider%20model%20lists.%20Show%20changes%2C%20deprecations%2C%20costs%2C%20and%20ask%20before%20any%20paid%20test.">Ask Buddy to refresh</a>
@@ -52,6 +55,8 @@
     </dl>
     <a class="btn btn-outline btn-sm" href="connections.html">Connection center</a>
   </section>
+
+  <p id="model-live-auth-notice" class="model-auth-notice" hidden role="status">Sign in to see live model data. <a href="sign-in.html">Sign in</a></p>
 
   <section class="demand-explorer" aria-labelledby="demand-explorer-title">
     <header>
@@ -98,6 +103,30 @@
       <label for="model-route-tier">Access preference
         <select id="model-route-tier"><option value="free">Free first</option><option value="any">Any tier</option><option value="premium">Premium candidates</option></select>
       </label>
+      <label for="model-route-strategy">Routing strategy
+        <select id="model-route-strategy">
+          <option value="auto">Automatic quality + efficiency</option>
+          <option value="open_source">Verified open-source only</option>
+          <option value="open_weight">Open-weight / self-host first</option>
+          <option value="frontier">Frontier models</option>
+          <option value="buddy">Buddy custom intelligence</option>
+          <option value="custom">My custom model or providers</option>
+          <option value="council">Model council (compare all sources)</option>
+        </select>
+      </label>
+      <label for="model-route-providers">Preferred providers (optional, comma-separated)
+        <input id="model-route-providers" type="text" maxlength="500" placeholder="Ollama, Mistral AI, DeepSeek, OpenAI" />
+      </label>
+      <label for="model-route-min-quality">Minimum verified quality floor
+        <input id="model-route-min-quality" type="number" min="0" max="1" step="0.01" value="0.85" />
+      </label>
+      <label for="model-route-max-cost">Maximum paid cost per request (USD; 0 = no paid spend)
+        <input id="model-route-max-cost" type="number" min="0" max="100" step="0.01" value="0" />
+      </label>
+      <label for="model-route-custom-model">Exact provider model ID (only if catalogued)
+        <input id="model-route-custom-model" type="text" maxlength="180" placeholder="Must match a verified provider API model ID exactly" />
+      </label>
+      <p class="model-route-policy-note">Open-weight is not the same as open-source. Verified open-source results require exact signed license evidence; the current catalog has no verified entries. Custom IDs must match a verified provider API model ID in the catalog; arbitrary endpoints and unlisted models are never called.</p>
       <label for="model-route-count">Shortlist size
           <select id="model-route-count"><option value="3">3</option><option value="5">5</option><option value="8">8</option><option value="12">12</option><option value="20" selected>20</option></select>
       </label>
@@ -107,9 +136,10 @@
         <label for="model-priority-latency">Latency <input id="model-priority-latency" type="range" min="0" max="1" value="0.5" step="0.1" /></label>
         <label for="model-priority-privacy">Privacy <input id="model-priority-privacy" type="range" min="0" max="1" value="0.7" step="0.1" /></label>
       </div>
-      <label class="model-check"><input id="model-route-discovery" type="checkbox" checked /> Include official-catalog discovery lanes.</label>
+      <label class="model-check"><input id="model-route-discovery" type="checkbox" /> Include official-catalog discovery lanes.</label>
       <button class="btn btn-primary" type="submit">Build shortlist</button>
     </form>
+    <p id="model-route-preference-status" class="model-route-policy-note" aria-live="polite">Sign in to Buddy on the same-origin backend to save preferences privately; paid approval remains per request.</p>
     <p id="model-route-status" class="model-status" aria-live="polite">Describe a task to prepare a local routing comparison. A routing score measures metadata fit, not model quality.</p>
     <div id="model-route-results" class="model-route-results" hidden></div>
   </section>
@@ -262,6 +292,6 @@
 <script src="data/buddy-model-benchmarks.js?v=3"></script>
 <script src="data/buddy-demand-ontology.js?v=1"></script>
 <script src="data/ai-organization-intelligence.js?v=2"></script>
-<script src="models.js?v=7" defer></script>
+<script src="models.js?v=9" defer></script>
 </body>
 </html>

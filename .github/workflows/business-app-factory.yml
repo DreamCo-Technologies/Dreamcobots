@@ -1,0 +1,36 @@
+name: Business App Factory Tests
+
+on:
+  pull_request:
+    paths:
+      - "businesses/**"
+      - "core/reverse_business_bridge.py"
+      - "core/youtube_legal_gate.py"
+      - "tools/dreamco_factory_cli.py"
+      - "server/routes/vibe_studio_factory.py"
+      - "server/routes/github_branch_publisher.py"
+      - "tests/test_business_app_factory.py"
+      - "tests/test_business_taxonomy.py"
+      - "tests/test_youtube_legal_gate.py"
+      - ".github/workflows/business-app-factory.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  business-app-factory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile business factory modules
+        run: python -m compileall -q businesses core/reverse_business_bridge.py core/youtube_legal_gate.py tools/dreamco_factory_cli.py server/routes
+      - name: Run business factory and taxonomy tests
+        run: |
+          python -m unittest discover -s tests -p 'test_business_app_factory.py' -v
+          python -m unittest discover -s tests -p 'test_business_taxonomy.py' -v
+          python -m unittest discover -s tests -p 'test_youtube_legal_gate.py' -v

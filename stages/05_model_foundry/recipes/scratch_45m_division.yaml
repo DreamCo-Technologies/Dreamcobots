@@ -1,0 +1,103 @@
+schema: dreamco.foundry.recipe.v2
+status: TEST_FIXTURE_ONLY_NOT_PRODUCTION
+test_fixture_only: true
+canonical_masterbot: false
+production_eligible: false
+run_name: test-fixture/noncanonical-45m-vocab512-hidden384-layers19-ffn1536
+model_id: test-fixture/noncanonical-45m-vocab512-hidden384-layers19-ffn1536
+model_version: "test-fixture-only"
+division_number: 0
+division_name: NONCANONICAL_45M_TEST_FIXTURE
+division_id: DIV-TEST-NONCANONICAL-45M
+artifact_dir: artifacts/test-fixtures/noncanonical-45m-vocab512-hidden384-layers19-ffn1536
+mode: scratch
+independent_model_contract:
+  full_parameter_target: 45038208
+  parameter_tolerance_fraction: 0.0
+  independent_initialization: true
+  independent_full_weights: true
+  shared_trainable_weights: false
+  test_fixture_only: true
+  canonical_masterbot: false
+  adapter_only_is_not_compliant: true
+tokenizer:
+  algorithm: DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback
+  vocab_size: 512
+  learned_merges: 244
+  tokenizer_fit_method: deterministic_byte_level_bpe_train_split_only
+  division_owned: true
+  fit_split: train
+  special_tokens:
+    - "<|pad|>"
+    - "<|bos|>"
+    - "<|eos|>"
+    - "<|unk|>"
+    - "<|system|>"
+    - "<|user|>"
+    - "<|assistant|>"
+    - "<|tool_call|>"
+    - "<|division_id|>"
+    - "<|sandbox_stdout|>"
+    - "<|teach_back|>"
+    - "<|rubric_pass|>"
+packing:
+  sequence_length: 1024
+  shard_size_tokens: 5000000
+  dtype: uint32
+  train_split: train
+  validation_split: validation
+  holdout_split: holdout
+  cross_division_mixing: false
+architecture:
+  family: decoder_only_transformer
+  parameters_target: 45038208
+  parameter_tolerance_fraction: 0.0
+  estimated_parameters: 45038208
+  formula_parameter_count: 45038208
+  parameter_count_method: formula_plus_runtime_tensor_count
+  parameter_count_formula: "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)"
+  vocab_size: 512
+  learned_merges: 244
+  tokenizer_fit_method: deterministic_byte_level_bpe_train_split_only
+  hidden_size: 384
+  layers: 19
+  attention_heads: 8
+  intermediate_size: 1536
+  norms_per_layer: 2
+  tie_word_embeddings: true
+  attention_bias: false
+  mlp_bias: false
+  normalization: rmsnorm
+  final_norm: true
+  positional_embedding: rotary_parameter_free
+pretrain:
+  enabled: false
+  epochs: 0
+  learning_rate: 0.0
+sft:
+  enabled: false
+  epochs: 0
+  learning_rate: 0.0
+dpo:
+  enabled: false
+  requires_separate_preference_data_authorization: true
+dataset:
+  manifest_path: data/test_fixtures/noncanonical_45m/authorization_manifest.json
+  division_scope: DIV-TEST-NONCANONICAL-45M
+  required_splits: [train, validation, holdout]
+  holdout_used_for_training: false
+  rights_review_required: true
+offline_runtime:
+  backend: native_pytorch
+  huggingface_dependencies_allowed: false
+  network_access_during_optimizer_steps: false
+  native_runtime_implementation_required: false
+  training_status: TEST_FIXTURE_ONLY_NOT_PRODUCTION
+seed: 42001
+release:
+  checkpoint_format: safetensors
+  checkpoint_sha256_required: true
+  tokenizer_sha256_required: true
+  independent_holdout_required: true
+  independent_attestation_required: true
+  automatic_promotion: false

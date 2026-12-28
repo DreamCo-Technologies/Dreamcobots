@@ -1,24 +1,39 @@
-## What changed?
+## Summary
+<!-- What changed, why, and which user-visible or engineering problem does it solve? -->
 
-Describe the change in plain language.
+## Type of change
+- [ ] Bug fix
+- [ ] Feature
+- [ ] Refactor
+- [ ] Documentation
+- [ ] CI / security / infrastructure
 
-## Why?
+## Scope and risk
+- Related issue(s):
+- Affected services, workflows, data, or divisions:
+- Dependencies / migration / compatibility impact:
+- Security, privacy, licensing, and permission impact:
+- Rollback or recovery plan (when operational risk warrants one):
 
-What user problem, capability gap, bug, benchmark gap, or maintenance need does this solve?
+## Verification evidence
+- [ ] Relevant unit and regression tests run
+- [ ] Exact deployment typecheck/build gate identified and run
+- [ ] Committed-tree verification run against the commit being pushed
+- [ ] Generated artifacts rebuilt with their canonical generator
+- [ ] No tests or safeguards weakened to obtain a pass
+- [ ] No credentials, personal data, or secrets added
 
-## Evidence
+Commands and results (include links to CI runs):
+<!-- Record actual commands, commit SHA, and pass/fail results. Never claim a check passed if it is queued, skipped, action_required, or not run. -->
 
-- [ ] I ran the smallest relevant test.
-- [ ] I ran the appropriate DreamCo easy check (`easy:check`, `easy:fleet`, or `easy:resources`).
-- [ ] I did not weaken meaningful tests or guardrails just to make checks pass.
-- [ ] Generated files came from their canonical generator.
-- [ ] New external effects remain permission/approval gated.
-- [ ] I added regression coverage when fixing a real bug.
+## Deployment and remaining risk
+- Deployment target / trigger:
+- What remains unverified:
+- Evidence required before production-ready status:
 
-## Actions / deployment
-
-Link relevant GitHub Actions runs and deployment previews here.
-
-## Remaining risk
-
-Say what is still unverified or what could fail.
+## Reviewer checklist
+- [ ] Diff and changed-file list reviewed
+- [ ] Acceptance criteria are met
+- [ ] CI checks on the latest PR head are complete and passing
+- [ ] No draft/review branch can trigger production deployment
+- [ ] Human review and approval obtained

@@ -1,0 +1,2548 @@
+{
+  "schema": "dreamco.ci_failure_catalog.v1",
+  "snapshot_date": "2026-12-15",
+  "coverage": {
+    "org_repositories_accessible": 19,
+    "org_repositories_inventoried": [
+      "DreamCo-Technologies/Dreamcobots",
+      "DreamCo-Technologies/Ai-bots",
+      "DreamCo-Technologies/Dreamco",
+      "DreamCo-Technologies/demo-repository",
+      "DreamCo-Technologies/DreamCo-Command-Center",
+      "DreamCo-Technologies/dreamco-game-simulation",
+      "DreamCo-Technologies/dreamco-rust-runtime",
+      "DreamCo-Technologies/dreamco-cpp-inference",
+      "DreamCo-Technologies/dreamco-c-embedded",
+      "DreamCo-Technologies/dreamco-swift-platform",
+      "DreamCo-Technologies/dreamco-kotlin-android",
+      "DreamCo-Technologies/dreamco-go-cloud",
+      "DreamCo-Technologies/dreamco-data-science",
+      "DreamCo-Technologies/dreamco-robotics",
+      "DreamCo-Technologies/dreamco-gpu-compute",
+      "DreamCo-Technologies/dreamco-devops-infrastructure",
+      "DreamCo-Technologies/dreamco-security-engineering",
+      "DreamCo-Technologies/dreamco-industrial-automation",
+      "DreamCo-Technologies/dreamco-language-labs"
+    ],
+    "pull_requests": {
+      "DreamCo-Technologies/Dreamcobots": {
+        "open_count": 79,
+        "search_page_size": 100,
+        "complete_for_current_search": true
+      },
+      "DreamCo-Technologies/DreamCo-Command-Center": {
+        "open_count": 1,
+        "search_page_size": 100,
+        "complete_for_current_search": true
+      },
+      "DreamCo-Technologies/dreamco-rust-runtime": {
+        "open_count": 1,
+        "search_page_size": 100,
+        "complete_for_current_search": true
+      },
+      "ireanjordan24/Dreamcobots-frontier-trust": {
+        "open_count": 2,
+        "search_page_size": 100,
+        "complete_for_current_search": true
+      }
+    },
+    "issues": {
+      "DreamCo-Technologies/Dreamcobots": {
+        "returned": 100,
+        "search_page_size": 100,
+        "complete_for_historical_inventory": false
+      },
+      "ireanjordan24/Dreamcobots-frontier-trust": {
+        "returned": 0,
+        "github_issues_enabled": false,
+        "complete_for_historical_inventory": false
+      }
+    },
+    "gmail": {
+      "queries": [
+        "after:2026/12/14 {DreamCo Dreamcobots Buddy} {github GitHub Actions workflow failure failed pull request}",
+        "after:2026/12/14 \"Dreamcobots-frontier-trust\"",
+        "after:2026/12/14 from:(notifications@github.com) {DreamCo Dreamcobots}"
+      ],
+      "initial_threads_returned": 50,
+      "estimated_matching_threads_minimum": 201,
+      "pages_completed": 1,
+      "next_page_token_present": true,
+      "rate_limited_after_first_page": true,
+      "http_429_observed": true,
+      "full_threads_read": 0,
+      "relevant_threads_correlated_to_github": 0,
+      "approved_labels_existing": 7,
+      "labels_applied": 0,
+      "complete": false,
+      "note": "No message bodies or private email content were read or stored. Gmail coverage is partial."
+    },
+    "DreamCo-Technologies/Dreamcobots": {
+      "actions_workflow": "Buddy Bounded Transient Actions Retry",
+      "actions_total_count_for_2026_12_15": 2500,
+      "recent_runs_page_size": 100,
+      "recent_page_status_counts": {
+        "queued": 60,
+        "pending": 13,
+        "startup_failure": 2,
+        "cancelled": 25
+      },
+      "historical_reconciliation_complete": false,
+      "retry_fanout_candidate_fix_pr": 19526
+    },
+    "other_org_repositories": {
+      "repositories_scanned": 18,
+      "recent_runs_per_repository_sampled": 50,
+      "legacy_buddy_repository_intake_failure_runs": 141,
+      "other_historical_failure_runs": 6,
+      "latest_visible_default_branch_workflows_successful": 18,
+      "historical_reconciliation_complete": false,
+      "note": "Legacy no-job failures are historical samples; current replacement intake workflows passed on the latest visible default-branch runs."
+    }
+  },
+  "incidents": [
+    {
+      "repository": "DreamCo-Technologies/Dreamcobots",
+      "workflow": "DreamCo PR Review and MR Issue Gate",
+      "run_id": 49582543227,
+      "head_sha": "0a1df0e1235e1952ea49b303152c977db35add44",
+      "conclusion": "startup_failure",
+      "jobs_returned": 0,
+      "classification": "workflow_startup_failure",
+      "status": "unresolved"
+    },
+    {
+      "repository": "DreamCo-Technologies/Dreamcobots",
+      "workflow": "DreamCo PR Review and MR Issue Gate",
+      "run_id": 49582458435,
+      "head_sha": "df76ea4a78bf35245f3df4142604769d493003b5",
+      "conclusion": "startup_failure",
+      "jobs_returned": 0,
+      "classification": "workflow_startup_failure",
+      "status": "unresolved"
+    },
+    {
+      "repository": "ireanjordan24/Dreamcobots-frontier-trust",
+      "workflow": "DreamCo Core Health",
+      "run_id": 49562004963,
+      "head_sha": "3bdc325f41253e5ef455960684a0da23367ffd9a",
+      "failing_step": "npm run buddy:fleet:e2e",
+      "root_cause": "stale reports/BOT_FLEET_E2E.md",
+      "candidate_pr": 7,
+      "status": "candidate_fix_ci_pending"
+    },
+    {
+      "repository": "ireanjordan24/Dreamcobots-frontier-trust",
+      "workflow": "Actions Failure Watch",
+      "run_id": 49562413332,
+      "head_sha": "748bdef97b482282ee1d3891918bce03dac11945",
+      "failing_step": "Close matching root-cause issues after successful verification",
+      "root_cause": "GitHub Issues disabled for repository",
+      "candidate_pr": 7,
+      "status": "candidate_fix_ci_pending"
+    },
+    {
+      "repository": "ireanjordan24/Dreamcobots-frontier-trust",
+      "workflow": "Buddy Preventive Engineering",
+      "run_id": 49562005068,
+      "root_cause": "GitHub Dependency Review API returned Forbidden",
+      "classification": "owner_permission_or_dependency_graph_blocker",
+      "status": "blocked"
+    },
+    {
+      "repository": "ireanjordan24/Dreamcobots-frontier-trust",
+      "workflow": "Dependency Review",
+      "run_id": 49562005090,
+      "root_cause": "GitHub Dependency Review API returned Forbidden",
+      "classification": "owner_permission_or_dependency_graph_blocker",
+      "status": "blocked"
+    },
+    {
+      "repository": "ireanjordan24/Dreamcobots-frontier-trust",
+      "workflow": "Multiple PR checks on PR #7",
+      "run_id": 49583935423,
+      "head_sha": "38ccb5a972f88f9ec9bf1a5312375f5ab599e693",
+      "conclusion": "action_required",
+      "jobs_returned": 0,
+      "classification": "workflow_approval_required_no_jobs",
+      "candidate_pr": 7,
+      "status": "newer_exact_head_checks_now_running"
+    },
+    {
+      "repository": "ireanjordan24/Dreamcobots-frontier-trust",
+      "workflow": "Multiple PR workflows",
+      "head_sha": "446da4e9356a9b33387b5b9bf4a238077fc960ae",
+      "conclusion": "action_required",
+      "jobs_returned": 0,
+      "classification": "workflow_approval_required_no_jobs",
+      "candidate_pr": 7,
+      "status": "previous_head_blocked_owner_approval_required"
+    },
+    {
+      "repository": "DreamCo-Technologies/Dreamcobots",
+      "workflow": "DreamCo PR Review and MR Issue Gate",
+      "run_id": 49585011784,
+      "head_sha": "06624b55515212291f50ca05cb2e088da2d720ec",
+      "conclusion": "startup_failure",
+      "jobs_returned": 0,
+      "classification": "repeated_default_branch_workflow_startup_failure",
+      "status": "unresolved"
+    },
+    {
+      "repository": "DreamCo-Technologies/Dreamcobots",
+      "workflow": "DreamCo PR Review and MR Issue Gate",
+      "run_id": 49585544672,
+      "head_sha": "302ff8ae0b16842ca3265ccc88155ab042a4064b",
+      "conclusion": "startup_failure",
+      "jobs_returned": 0,
+      "classification": "repeated_default_branch_workflow_startup_failure",
+      "status": "unresolved"
+    }
+  ],
+  "resolution_policy": {
+    "requires_exact_repaired_sha": true,
+    "requires_regression_test": true,
+    "requires_dependent_required_checks": true,
+    "requires_owner_review": true,
+    "requires_post_merge_verification": true,
+    "auto_merge": false,
+    "auto_deploy": false,
+    "allow_security_gate_suppression": false
+  },
+  "open_pull_requests": {
+    "coverage_complete_for_search_page": true,
+    "note": "Snapshot of all open pull requests returned by GitHub search at capture time. Draft and review state are not approval; required checks must be verified against each current head SHA.",
+    "DreamCo-Technologies/Dreamcobots": [
+      {
+        "number": 19524,
+        "title": "fix(ci): repair post-merge contract and trust-gate regressions",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-15T16:06:50Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19524",
+        "labels": []
+      },
+      {
+        "number": 19526,
+        "title": "fix(ci): make PR auditor manual health dispatch safe",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-15T16:07:01Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19526",
+        "labels": []
+      },
+      {
+        "number": 19522,
+        "title": "docs: organize repository capabilities by evidence and readiness",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-15T16:04:13Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19522",
+        "labels": []
+      },
+      {
+        "number": 19527,
+        "title": "feat(opensource): implement governed investigation planning",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-15T16:03:03Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19527",
+        "labels": []
+      },
+      {
+        "number": 19528,
+        "title": "feat(foundry): train native byte-BPE tokenizer from signed division data",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-15T16:07:03Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19528",
+        "labels": []
+      },
+      {
+        "number": 19520,
+        "title": "fix(ci): install jsonschema in fleet runtime full audit",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-15T16:01:02Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19520",
+        "labels": []
+      },
+      {
+        "number": 19523,
+        "title": "feat(buddy): learn from verified engineering action traces",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-15T15:58:46Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19523",
+        "labels": []
+      },
+      {
+        "number": 19519,
+        "title": "feat(command-center): publish Buddy Bootcamp readiness evidence",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-15T15:58:00Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19519",
+        "labels": []
+      },
+      {
+        "number": 19521,
+        "title": "test(security): generate credential fixtures at runtime",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-15T15:55:39Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19521",
+        "labels": []
+      },
+      {
+        "number": 19525,
+        "title": "fix(audit): preserve PR continuity scan when GitHub diff API returns 422",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-15T15:53:54Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19525",
+        "labels": []
+      },
+      {
+        "number": 19517,
+        "title": "feat(training): implement DoRA and assistant-only fine-tuning",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-15T15:45:02Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19517",
+        "labels": []
+      },
+      {
+        "number": 19518,
+        "title": "test(foundry): harden 120-target independence and evidence coverage",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-15T15:42:36Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19518",
+        "labels": []
+      },
+      {
+        "number": 19515,
+        "title": "fix(success): keep supplemental portfolios out of canonical division programs",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-15T15:41:49Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19515",
+        "labels": []
+      },
+      {
+        "number": 19516,
+        "title": "fix(arena): refresh four-language specialist revision pins",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-15T15:35:39Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19516",
+        "labels": []
+      },
+      {
+        "number": 19477,
+        "title": "feat(bootcamp): add proprietary G0-G6 curriculum and evidence-backed Command Center",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-15T15:26:29Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19477",
+        "labels": []
+      },
+      {
+        "number": 19437,
+        "title": "feat(foundry): enforce 120 independent 45M training targets",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-15T15:26:12Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19437",
+        "labels": []
+      },
+      {
+        "number": 19511,
+        "title": "fix(ci): resolve post-merge contract and dependency review regressions",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-15T14:53:49Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19511",
+        "labels": []
+      },
+      {
+        "number": 18920,
+        "title": "actions: bump github/codeql-action from 4.39.3 to 4.39.5 in the github-actions group across 1 directory",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-12-14T16:51:57Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18920",
+        "labels": [
+          "dependencies"
+        ]
+      },
+      {
+        "number": 19439,
+        "title": "fix(real-estate): accept opaque vault proof UUIDs",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-12-14T04:39:11Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19439",
+        "labels": []
+      },
+      {
+        "number": 19438,
+        "title": "feat(radar): add sanitized public telemetry preview and safe viewer",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-12-14T04:35:55Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19438",
+        "labels": []
+      },
+      {
+        "number": 19418,
+        "title": "fix(dispatch): require pinned production-verified specialist targets",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-12-14T04:33:52Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19418",
+        "labels": []
+      },
+      {
+        "number": 18951,
+        "title": "feat(divisions): add shared runtime and non-overwriting 65-division bootstrapper",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-14T03:44:06Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18951",
+        "labels": []
+      },
+      {
+        "number": 18948,
+        "title": "feat(divisions): establish Golden Division Blueprint audit gate",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-14T03:44:04Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18948",
+        "labels": []
+      },
+      {
+        "number": 19100,
+        "title": "fix(training): block jobs without a separate holdout",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-14T03:44:02Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19100",
+        "labels": []
+      },
+      {
+        "number": 18887,
+        "title": "Add GPU scheduling, QLoRA and distillation control plane",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-14T03:44:00Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18887",
+        "labels": []
+      },
+      {
+        "number": 19005,
+        "title": "Enforce full-weight 45M training jobs for all 65 divisions",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-14T03:43:58Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19005",
+        "labels": []
+      },
+      {
+        "number": 19243,
+        "title": "Enforce 120 independent model targets and repair production closure gates",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-14T03:43:56Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19243",
+        "labels": []
+      },
+      {
+        "number": 19282,
+        "title": "feat: expand Buddy 211 and government services, funding and contract automation",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-11T22:53:48Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19282",
+        "labels": []
+      },
+      {
+        "number": 19102,
+        "title": "fix(foundry): repair training planner import on GitHub Actions",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-11T22:53:42Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19102",
+        "labels": []
+      },
+      {
+        "number": 19096,
+        "title": "security: add redacted fingerprinted Gitleaks triage",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-11T22:53:40Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19096",
+        "labels": []
+      },
+      {
+        "number": 19092,
+        "title": "docs: correct Buddy chat runtime audit after security merge",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-11T22:53:39Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19092",
+        "labels": []
+      },
+      {
+        "number": 18978,
+        "title": "Secure Media Studio consent API, browser console and CAP-11 gate",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-11T22:53:35Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18978",
+        "labels": []
+      },
+      {
+        "number": 18996,
+        "title": "Add repository-wide implementation quality gate on current main",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-11T19:59:06Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18996",
+        "labels": []
+      },
+      {
+        "number": 18997,
+        "title": "Add isolated network-disabled capability execution on current main",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-11T19:58:58Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18997",
+        "labels": []
+      },
+      {
+        "number": 18995,
+        "title": "Connect 65-lane benchmark readiness to mastery orchestrator on current main",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-11T19:58:54Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18995",
+        "labels": []
+      },
+      {
+        "number": 19099,
+        "title": "feat(bootcamp): add 20 platform profiles and robotics curriculum gates",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-11T19:58:48Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19099",
+        "labels": []
+      },
+      {
+        "number": 19098,
+        "title": "security(buddy): enforce PostgreSQL row-level isolation for conversations",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-11T19:58:46Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19098",
+        "labels": []
+      },
+      {
+        "number": 18943,
+        "title": "feat(ci): add PR Sentinel and controlled branch healer",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-11T19:58:38Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18943",
+        "labels": []
+      },
+      {
+        "number": 19097,
+        "title": "Buddy: add durable idempotent conversation turns",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-11T19:58:45Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19097",
+        "labels": []
+      },
+      {
+        "number": 18992,
+        "title": "Add hardened offline executor for generated capability candidates",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-03T15:09:14Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18992",
+        "labels": []
+      },
+      {
+        "number": 18975,
+        "title": "feat(media): build consent-gated local Voice Studio Phase 2",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-03T01:57:22Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18975",
+        "labels": []
+      },
+      {
+        "number": 18981,
+        "title": "Expand Buddy world knowledge, permissioned research, named avatars & speech",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-12-02T08:57:38Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18981",
+        "labels": []
+      },
+      {
+        "number": 18993,
+        "title": "Integrate Markdown capability compiler with current builder and audit",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-02T08:19:06Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18993",
+        "labels": []
+      },
+      {
+        "number": 18917,
+        "title": "Add Buddy global programming language and execution intelligence bootcamp",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-12-02T06:43:41Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18917",
+        "labels": []
+      },
+      {
+        "number": 18938,
+        "title": "Add fail-closed universal model family router",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-12-02T02:41:34Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18938",
+        "labels": []
+      },
+      {
+        "number": 18937,
+        "title": "DreamCo Frontier v2: curriculum contracts and specialist registry",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-12-02T00:39:36Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18937",
+        "labels": []
+      },
+      {
+        "number": 18908,
+        "title": "Keep proposed curriculum files out of Buddy resource inventory",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-12-01T00:56:40Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18908",
+        "labels": []
+      },
+      {
+        "number": 18916,
+        "title": "Register the separate C competition repository",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-11-29T22:06:22Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18916",
+        "labels": []
+      },
+      {
+        "number": 18211,
+        "title": "docs(audit): record 2026-11-24 DreamCo reconciliation",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-11-29T09:12:29Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18211",
+        "labels": []
+      },
+      {
+        "number": 12082,
+        "title": "Add personal Buddy setup and learning evidence; fix full-fleet certification",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-11-28T21:42:57Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/12082",
+        "labels": []
+      },
+      {
+        "number": 13901,
+        "title": "Add human-reviewed capability evaluation and approval console",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-11-28T21:42:56Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/13901",
+        "labels": []
+      },
+      {
+        "number": 469,
+        "title": "Add DreamCo intelligence, continuous expansion, and 100-update research gate",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-11-28T21:42:38Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/469",
+        "labels": [
+          "builder-backlog",
+          "canonical",
+          "architecture",
+          "buddy",
+          "automation",
+          "bluetooth",
+          "actions",
+          "curriculum",
+          "ci:workflow"
+        ]
+      },
+      {
+        "number": 682,
+        "title": "Add evidence-based model benchmark scorecard",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-11-28T21:42:36Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/682",
+        "labels": [
+          "builder-backlog",
+          "canonical",
+          "architecture",
+          "buddy",
+          "automation",
+          "bluetooth",
+          "actions",
+          "curriculum",
+          "ci:workflow"
+        ]
+      },
+      {
+        "number": 830,
+        "title": "Buddy frontier growth + universal navigation platform",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-11-28T21:42:34Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/830",
+        "labels": [
+          "builder-backlog",
+          "canonical",
+          "architecture",
+          "buddy",
+          "automation",
+          "bluetooth",
+          "actions",
+          "curriculum",
+          "ci:workflow"
+        ]
+      },
+      {
+        "number": 1961,
+        "title": "feat: standardize Buddy repository scan update reporting",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-11-28T21:42:33Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/1961",
+        "labels": [
+          "builder-backlog",
+          "canonical",
+          "architecture",
+          "buddy",
+          "automation",
+          "bluetooth",
+          "actions",
+          "curriculum",
+          "ci:workflow"
+        ]
+      },
+      {
+        "number": 14397,
+        "title": "pages: link eight orphaned product pages in nav and sitemap",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-11-28T21:42:29Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/14397",
+        "labels": []
+      },
+      {
+        "number": 476,
+        "title": "Publish every user-facing page on GitHub Pages and attach backend",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-11-28T21:37:23Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/476",
+        "labels": [
+          "builder-backlog",
+          "canonical",
+          "architecture",
+          "buddy",
+          "automation",
+          "bluetooth",
+          "actions",
+          "curriculum",
+          "ci:workflow"
+        ]
+      },
+      {
+        "number": 3684,
+        "title": "feat: safely add 20 MasterBots to homepage architecture",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-11-28T21:37:21Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/3684",
+        "labels": [
+          "builder-backlog",
+          "canonical",
+          "architecture",
+          "buddy",
+          "automation",
+          "bluetooth",
+          "actions",
+          "curriculum",
+          "ci:workflow"
+        ]
+      },
+      {
+        "number": 467,
+        "title": "Expand Buddy universal benchmarks, revenue, workforce, government and sandbox systems",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-11-28T21:37:19Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/467",
+        "labels": [
+          "builder-backlog",
+          "canonical",
+          "architecture",
+          "buddy",
+          "automation",
+          "bluetooth",
+          "actions",
+          "curriculum",
+          "ci:workflow"
+        ]
+      },
+      {
+        "number": 5123,
+        "title": "feat: publish DreamCo AI research portal and control-plane updates",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-11-28T21:37:18Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/5123",
+        "labels": [
+          "builder-backlog",
+          "canonical",
+          "architecture",
+          "buddy",
+          "automation",
+          "bluetooth",
+          "actions",
+          "curriculum",
+          "ci:workflow"
+        ]
+      },
+      {
+        "number": 8847,
+        "title": "Build the DreamCo inventions hub, specialist intakes and live Actions",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-11-28T21:37:16Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/8847",
+        "labels": []
+      },
+      {
+        "number": 8702,
+        "title": "Build readiness + self-build/self-fix for every repository part",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-11-28T21:37:14Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/8702",
+        "labels": []
+      },
+      {
+        "number": 8701,
+        "title": "Recovery systems: eight lanes, one incident bus",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-11-28T21:37:13Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/8701",
+        "labels": []
+      },
+      {
+        "number": 474,
+        "title": "Repair Actions control center behavior and status truth",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-11-28T21:36:51Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/474",
+        "labels": [
+          "builder-backlog",
+          "canonical",
+          "architecture",
+          "buddy",
+          "automation",
+          "bluetooth",
+          "actions",
+          "curriculum",
+          "ci:workflow"
+        ]
+      },
+      {
+        "number": 7973,
+        "title": "feat: Grok twin router + Build Updates Now pipeline",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-11-28T21:36:24Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/7973",
+        "labels": []
+      },
+      {
+        "number": 8925,
+        "title": "Pages mirrors: Goals, desks, sources, learn, devices, OS",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-11-28T21:36:22Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/8925",
+        "labels": []
+      },
+      {
+        "number": 730,
+        "title": "DreamPayments + Buddy: merchant-first processing, O*NET bootcamp and evidence-driven agents",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-11-28T21:36:07Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/730",
+        "labels": [
+          "builder-backlog",
+          "canonical",
+          "architecture",
+          "buddy",
+          "automation",
+          "bluetooth",
+          "actions",
+          "curriculum",
+          "ci:workflow"
+        ]
+      },
+      {
+        "number": 13176,
+        "title": "Gate model routes on caller identity; make Buddy model selection allowlist-only (plan-model-access Path D)",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-11-28T21:36:05Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/13176",
+        "labels": []
+      },
+      {
+        "number": 13195,
+        "title": "security(api): require auth on /api with small public allowlist (DRAFT for owner review)",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-11-28T21:36:04Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/13195",
+        "labels": []
+      },
+      {
+        "number": 14014,
+        "title": "Consolidate Buddy runtime, training workbench and fail-closed evidence controls",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-11-28T21:36:02Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/14014",
+        "labels": []
+      },
+      {
+        "number": 13889,
+        "title": "Connect existing bots to the proposal registry and add bounded fleet verification",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-11-28T21:36:00Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/13889",
+        "labels": []
+      },
+      {
+        "number": 17173,
+        "title": "docs: add independent DreamCo conversation checklists and master registry",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-11-28T21:32:37Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/17173",
+        "labels": []
+      },
+      {
+        "number": 14668,
+        "title": "fix(ci): Evidence gate runs the existing Buddy OS unittest",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-11-28T21:32:35Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/14668",
+        "labels": []
+      },
+      {
+        "number": 14849,
+        "title": "fix(ci): regenerate pages feature audit for 223 pages (was 205)",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-11-28T21:32:34Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/14849",
+        "labels": []
+      },
+      {
+        "number": 16913,
+        "title": "Add five-minute read-only repository health audit",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-11-28T21:32:32Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/16913",
+        "labels": []
+      },
+      {
+        "number": 13278,
+        "title": "Bundle safe unmerged work: bot slugs, control plane, F0, deps",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-11-28T21:42:31Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/13278",
+        "labels": []
+      },
+      {
+        "number": 14603,
+        "title": "evidence(hf): SST-2 Day-1 dual runs (acc 0.91055, claimable false)",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-11-28T21:36:21Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/14603",
+        "labels": []
+      },
+      {
+        "number": 928,
+        "title": "feat: add DreamCo Money OS revenue integration",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-11-28T21:37:26Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/928",
+        "labels": [
+          "builder-backlog",
+          "canonical",
+          "architecture",
+          "buddy",
+          "automation",
+          "bluetooth",
+          "actions",
+          "curriculum",
+          "ci:workflow"
+        ]
+      }
+    ],
+    "ireanjordan24/Dreamcobots-frontier-trust": [
+      {
+        "number": 7,
+        "title": "fix(ci): repair generated runtime and canonical fleet regressions",
+        "state": "open",
+        "draft": true,
+        "updated_at": "2026-12-15T16:02:37Z",
+        "url": "https://github.com/ireanjordan24/Dreamcobots-frontier-trust/pull/7",
+        "labels": []
+      },
+      {
+        "number": 6,
+        "title": "fix(compiler): isolate Markdown bot tests from unittest CLI arguments",
+        "state": "open",
+        "draft": false,
+        "updated_at": "2026-12-15T14:10:45Z",
+        "url": "https://github.com/ireanjordan24/Dreamcobots-frontier-trust/pull/6",
+        "labels": []
+      }
+    ]
+  },
+  "candidate_repairs": {
+    "DreamCo-Technologies/Dreamcobots#19526": {
+      "head_sha": null,
+      "state": "open_draft",
+      "checks": {
+        "queued": 15,
+        "pending": 12,
+        "startup_failure": 1,
+        "success": 0
+      },
+      "mergeable": true,
+      "changes": [
+        "PR gate manual-dispatch isolation",
+        "workflow_run incident upsert with zero-job startup-failure classification",
+        "safe formatter limited to changed Python files on same-repository PRs",
+        "transient retry trigger list aligned to the 18-name safe allowlist",
+        "removed no-op runner job for successful workflow_run events",
+        "added workflow path filters",
+        "validates retry classifier from exact same-repository PR head with read-only token"
+      ],
+      "verification": "catalog update advanced this PR branch; rerun and inspect all checks on the resulting live head",
+      "last_observed_pre_catalog_head_sha": "346d0cbe31366b1fe8b19c121b75db88df22732c",
+      "head_sha_policy": "Resolve the live PR #19526 head SHA from GitHub at review time; catalog commits on this same PR branch advance its head."
+    },
+    "ireanjordan24/Dreamcobots-frontier-trust#7": {
+      "head_sha": "8815425c157a09b6420eddd5330db1da6bfeb6bb",
+      "state": "open_draft",
+      "checks": {
+        "action_required": 20,
+        "success": 0,
+        "failure": 0
+      },
+      "mergeable": true,
+      "changes": [
+        "regenerate fleet E2E evidence before strict check",
+        "skip issue API operations when repository issues are disabled",
+        "capture startup_failure with zero jobs",
+        "never auto-close root-cause issues on unrelated workflow success"
+      ],
+      "verification": "blocked_owner_workflow_approval; no test has run on current head"
+    },
+    "ireanjordan24/Dreamcobots-frontier-trust#6": {
+      "head_sha": "560a214de1a75a7701ce9dc588d827b57ca035cf",
+      "state": "candidate_superseded_not_closed",
+      "checks": {
+        "failure": 22,
+        "success": 16
+      },
+      "superseded_by_candidate_pr": 7,
+      "reason": "PR #7 includes the same Markdown compiler and unittest CLI changes plus the numeric-slug class-name correction; confirm all required checks on PR #7 before deciding whether PR #6 can be closed."
+    },
+    "DreamCo-Technologies/Dreamcobots#19477": {
+      "head_sha": "3e59ae18f08ab01c91e42076d3efa767e8ce1b1a",
+      "state": "open_draft",
+      "checks": {
+        "queued": 1,
+        "success": 0,
+        "failure": 0
+      },
+      "mergeable": false,
+      "changes": [
+        "Ed25519 signature verification against externally pinned dataset public-key fingerprint",
+        "asset-manifest SHA-256 binding in signed dataset manifest",
+        "per-asset license allowlisting and rights evidence",
+        "vision worker cryptographic manifest verification",
+        "forgery, tampering, and asset-license regression tests"
+      ],
+      "verification": "pending_exact_head_checks_and_base_branch_reconciliation"
+    },
+    "DreamCo-Technologies/Dreamcobots#19523": {
+      "head_sha": "45eeeec1a9420cef4c65477fca950ee76ccec10a",
+      "state": "open_draft",
+      "checks": {
+        "queued": 20,
+        "pending": 13,
+        "cancelled": 2,
+        "startup_failure": 1,
+        "success": 0
+      },
+      "mergeable": true,
+      "changes": [
+        "privacy-minimized engineering action trace ledger",
+        "100-question examination structure",
+        "exact repository/branch/commit/run-bound exam cycle API",
+        "mandatory isolated execution, exact-head CI, regression, security/privacy, and branch/PR practical gates",
+        "evidence references required for all five practical gates",
+        "92/100 threshold and independent reviewer field"
+      ],
+      "verification": "pending_exact_head_checks; no question artifact or Buddy answer runner; reviewer identity is not externally attested"
+    },
+    "DreamCo-Technologies/Dreamcobots#19489": {
+      "head_sha": "3f85b2a040acab5d1e090be01c2ee6a2c6ab1817",
+      "state": "open_not_draft",
+      "checks": {
+        "success": 18,
+        "skipped": 2,
+        "neutral": 2,
+        "failure": 5
+      },
+      "review_findings": "Two P1 findings on metric/suite binding and fresh checkpoint export appear addressed in current code; verify regression coverage. Five unrelated or dependent required checks remain failed on this head.",
+      "verification": "unresolved_failing_required_checks"
+    },
+    "DreamCo-Technologies/Dreamcobots#19488": {
+      "head_sha": "4ebddaabe2faa6e4f4a4d5640a2edb1cf10952e3",
+      "state": "open_not_draft",
+      "checks": {
+        "success": 25,
+        "skipped": 6,
+        "neutral": 2,
+        "failure": 13,
+        "cancelled": 1
+      },
+      "review_findings": "Earlier P1 workflow-control and stem findings were reported addressed in later commits; dependency-review vulnerability and exact-head failing checks still require reconciliation.",
+      "verification": "unresolved_failing_required_checks_and_dependency_review"
+    },
+    "DreamCo-Technologies/Dreamcobots#19528": {
+      "head_sha": "43bcfaf9588b418a63999c0b775694ef6a090523",
+      "state": "open_draft",
+      "checks": {
+        "queued": 30,
+        "pending": 11,
+        "cancelled": 2,
+        "startup_failure": 1,
+        "success": 0
+      },
+      "mergeable": true,
+      "changes": [
+        "120 independent target registry: 65 MasterBots plus 55 separate domain models",
+        "45 primary, 10 collaborator, and 20 shared-platform crosswalk links",
+        "signed dataset-backed byte-BPE tokenizer training with separate holdout",
+        "tokenizer algorithm/version, normalization, corpus lineage, code/runtime versions, file hashes, deterministic seed policy, and rollback metadata",
+        "checkpoint tokenizer SHA-256 binding and retokenization invalidation",
+        "division-scoped SFT and DPO data reads",
+        "full-weight receipts for changed parameter count, loss curve, hardware, optimizer, code hashes, runtime versions, and cost estimates"
+      ],
+      "verification": "pending_exact_head_checks; latest head has no successful checks; no tokenizer artifact or real full-weight training run"
+    }
+  },
+  "open_issues": {
+    "coverage_note": "First 100 results returned by GitHub issue search; total count and historical reconciliation are not established. Search is sorted by most recently updated.",
+    "DreamCo-Technologies/Dreamcobots": [
+      {
+        "number": 19510,
+        "title": "Actions run 49492723089 failed: Open Source Evolution",
+        "state": "open",
+        "updated_at": "2026-12-15T10:07:14Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19510",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19509,
+        "title": "Actions run 49494533060 failed: Buddy CI Safe Generated-Artifact Repair",
+        "state": "open",
+        "updated_at": "2026-12-15T10:07:12Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19509",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19508,
+        "title": "Actions run 49495220552 failed: Buddy CI Safe Generated-Artifact Repair",
+        "state": "open",
+        "updated_at": "2026-12-15T10:07:09Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19508",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19507,
+        "title": "Actions run 49495274275 failed: Buddy CI Safe Generated-Artifact Repair",
+        "state": "open",
+        "updated_at": "2026-12-15T10:07:07Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19507",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19506,
+        "title": "Actions run 49495368174 failed: Buddy CI Safe Generated-Artifact Repair",
+        "state": "open",
+        "updated_at": "2026-12-15T10:07:05Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19506",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19505,
+        "title": "Actions run 49496975215 failed: Daily branch health inventory",
+        "state": "open",
+        "updated_at": "2026-12-15T10:07:03Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19505",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19504,
+        "title": "Actions run 49499272597 failed: Repository Test Matrix",
+        "state": "open",
+        "updated_at": "2026-12-15T10:07:01Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19504",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19503,
+        "title": "Actions run 49499918177 failed: Buddy CI Safe Generated-Artifact Repair",
+        "state": "open",
+        "updated_at": "2026-12-15T10:06:58Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19503",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19472,
+        "title": "Build Buddy App & Data Center, private workflow memory, Creator Studio and consent-based identity licensing",
+        "state": "open",
+        "updated_at": "2026-12-15T01:35:04Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19472",
+        "labels": []
+      },
+      {
+        "number": 19454,
+        "title": "Repository-wide production closure: root-cause repair batches and cross-repo build completion",
+        "state": "open",
+        "updated_at": "2026-12-15T00:32:51Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19454",
+        "labels": [
+          "architecture",
+          "ci-failure",
+          "buddy-incident",
+          "production-readiness"
+        ]
+      },
+      {
+        "number": 19409,
+        "title": "[P1] Regenerate stale Buddy calculator and fleet-quality artifacts",
+        "state": "open",
+        "updated_at": "2026-12-14T23:31:40Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19409",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19455,
+        "title": "Build fully customizable multi-audience GitHub Pages workspaces",
+        "state": "open",
+        "updated_at": "2026-12-14T20:20:52Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19455",
+        "labels": [
+          "architecture",
+          "production-readiness"
+        ]
+      },
+      {
+        "number": 19456,
+        "title": "Build Buddy Multimodal Intelligence, Personal Companions, Legacy Experiences & Jarvis Agents",
+        "state": "open",
+        "updated_at": "2026-12-14T20:06:26Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19456",
+        "labels": [
+          "architecture",
+          "production-readiness"
+        ]
+      },
+      {
+        "number": 19451,
+        "title": "Finish Buddy Bootcamp and activate the 120-specialist training system",
+        "state": "open",
+        "updated_at": "2026-12-14T19:45:07Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19451",
+        "labels": [
+          "architecture",
+          "buddy",
+          "bootcamp",
+          "model-training"
+        ]
+      },
+      {
+        "number": 19449,
+        "title": "Complete Buddy personal customization, community contributions, and cross-device updates",
+        "state": "open",
+        "updated_at": "2026-12-14T19:45:05Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19449",
+        "labels": [
+          "architecture",
+          "buddy",
+          "privacy"
+        ]
+      },
+      {
+        "number": 19436,
+        "title": "Actions run 49154490994 failed: Code Trust Gate",
+        "state": "open",
+        "updated_at": "2026-12-14T03:52:04Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19436",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19435,
+        "title": "Actions run 49154497812 failed: pages-build-deployment",
+        "state": "open",
+        "updated_at": "2026-12-14T03:52:02Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19435",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19434,
+        "title": "Actions run 49154499375 failed: Code Trust Gate",
+        "state": "open",
+        "updated_at": "2026-12-14T03:52:00Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19434",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19433,
+        "title": "Actions run 49154499389 failed: Repository Test Matrix",
+        "state": "open",
+        "updated_at": "2026-12-14T03:51:58Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19433",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19432,
+        "title": "Actions run 49166906982 failed: Bot Production Readiness",
+        "state": "open",
+        "updated_at": "2026-12-14T03:51:56Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19432",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19431,
+        "title": "Actions run 49167165545 failed: Production Readiness Evidence",
+        "state": "open",
+        "updated_at": "2026-12-14T03:51:53Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19431",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19430,
+        "title": "Actions run 49175542699 failed: Code Trust Gate",
+        "state": "open",
+        "updated_at": "2026-12-14T03:51:51Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19430",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19429,
+        "title": "Actions run 49181712208 failed: DreamCo Public Issue Catalog and Private Coverage",
+        "state": "open",
+        "updated_at": "2026-12-14T03:51:49Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19429",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19428,
+        "title": "Actions run 49191083890 failed: Full System Certification",
+        "state": "open",
+        "updated_at": "2026-12-14T03:51:47Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19428",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19427,
+        "title": "Actions run 49191502271 failed: Buddy CI Safe Generated-Artifact Repair",
+        "state": "open",
+        "updated_at": "2026-12-14T03:51:45Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19427",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19426,
+        "title": "Actions run 49202283857 failed: Code Trust Gate",
+        "state": "open",
+        "updated_at": "2026-12-14T03:51:43Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19426",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19425,
+        "title": "Actions run 49202311357 failed: Buddy Fleet Execution Map",
+        "state": "open",
+        "updated_at": "2026-12-14T03:51:41Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19425",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19424,
+        "title": "Actions run 49202311229 failed: Superbot Migration Ledger",
+        "state": "open",
+        "updated_at": "2026-12-14T03:51:39Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19424",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19423,
+        "title": "Actions run 49202401023 failed: Full System Certification",
+        "state": "open",
+        "updated_at": "2026-12-14T03:51:37Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19423",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19422,
+        "title": "Actions run 49202401133 failed: Code Trust Gate",
+        "state": "open",
+        "updated_at": "2026-12-14T03:51:35Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19422",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19421,
+        "title": "Actions run 49202401045 failed: Buddy Fleet Health",
+        "state": "open",
+        "updated_at": "2026-12-14T03:51:32Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19421",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19420,
+        "title": "Actions run 49202400998 failed: Repository Test Matrix",
+        "state": "open",
+        "updated_at": "2026-12-14T03:51:30Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19420",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19419,
+        "title": "Actions run 49202863809 failed: Buddy CI Safe Generated-Artifact Repair",
+        "state": "open",
+        "updated_at": "2026-12-14T03:51:28Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19419",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19406,
+        "title": "Expand issue catalog to cover every accessible DreamCo organization repository",
+        "state": "open",
+        "updated_at": "2026-12-14T03:46:43Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19406",
+        "labels": []
+      },
+      {
+        "number": 8695,
+        "title": "Daily branch health",
+        "state": "open",
+        "updated_at": "2026-12-14T02:26:30Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/8695",
+        "labels": [
+          "automation"
+        ]
+      },
+      {
+        "number": 19330,
+        "title": "Actions run 48665340337 failed: Production Readiness Evidence",
+        "state": "open",
+        "updated_at": "2026-12-13T18:25:05Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19330",
+        "labels": [
+          "ci-failure",
+          "buddy-incident",
+          "status:blocked",
+          "severity:high",
+          "production-readiness"
+        ]
+      },
+      {
+        "number": 18884,
+        "title": "Build Buddy Bootcamp Universal AI University and Frontier Training Exchange",
+        "state": "open",
+        "updated_at": "2026-12-13T18:22:03Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18884",
+        "labels": [
+          "architecture",
+          "learning",
+          "curriculum",
+          "status:investigating",
+          "bootcamp"
+        ]
+      },
+      {
+        "number": 19401,
+        "title": "Actions run 49051762069 failed: Full System Certification",
+        "state": "open",
+        "updated_at": "2026-12-13T17:57:27Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19401",
+        "labels": [
+          "buddy-incident"
+        ]
+      },
+      {
+        "number": 19351,
+        "title": "Productionize the 14 new specialist repositories and complete Buddy Arena integration",
+        "state": "open",
+        "updated_at": "2026-12-13T01:49:27Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19351",
+        "labels": [
+          "buddy",
+          "actions",
+          "ci",
+          "status:blocked",
+          "production-readiness"
+        ]
+      },
+      {
+        "number": 17639,
+        "title": "Actions run 44796803589 failed: Buddy Continuous Learning Planner",
+        "state": "open",
+        "updated_at": "2026-12-12T06:22:03Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17639",
+        "labels": [
+          "ci-failure",
+          "ci:workflow",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17651,
+        "title": "Actions run 44788562545 failed: Full System Certification",
+        "state": "open",
+        "updated_at": "2026-12-12T06:22:01Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17651",
+        "labels": [
+          "ci-failure",
+          "ci:workflow",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17653,
+        "title": "Actions run 44766188842 failed: DreamCo Daily Research & Benchmark Control",
+        "state": "open",
+        "updated_at": "2026-12-12T06:21:59Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17653",
+        "labels": [
+          "ci-failure",
+          "ci:workflow",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17654,
+        "title": "Actions run 44763439181 failed: Production Readiness Evidence",
+        "state": "open",
+        "updated_at": "2026-12-12T06:21:57Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17654",
+        "labels": [
+          "ci-failure",
+          "ci:workflow",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17664,
+        "title": "[CI][medium][workflow] Buddy Sandbox Bootcamp failure (bde34466bb1b)",
+        "state": "open",
+        "updated_at": "2026-12-12T06:21:55Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17664",
+        "labels": [
+          "ci-failure",
+          "severity:medium",
+          "ci:workflow",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17781,
+        "title": "[CI][medium][workflow] Buddy Sandbox Bootcamp failure (8d9bbe067455)",
+        "state": "open",
+        "updated_at": "2026-12-12T06:21:52Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17781",
+        "labels": [
+          "ci-failure",
+          "severity:medium",
+          "ci:workflow",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17782,
+        "title": "[CI][medium][workflow] Actions Health failure (2678ba0a76bb)",
+        "state": "open",
+        "updated_at": "2026-12-12T06:21:50Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17782",
+        "labels": [
+          "ci-failure",
+          "severity:medium",
+          "ci:workflow",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17786,
+        "title": "Build Buddy YouTube Study-to-Action Engine and reconcile 14-day GPT training curriculum",
+        "state": "open",
+        "updated_at": "2026-12-12T06:21:48Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17786",
+        "labels": [
+          "enhancement",
+          "learning",
+          "needs-triage",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17792,
+        "title": "[CI][medium][workflow] Buddy Sandbox Bootcamp failure (f45431282356)",
+        "state": "open",
+        "updated_at": "2026-12-12T06:21:46Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17792",
+        "labels": [
+          "ci-failure",
+          "severity:medium",
+          "ci:workflow",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17793,
+        "title": "[Buddy Auto-Repair] Human review required",
+        "state": "open",
+        "updated_at": "2026-12-12T06:21:43Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17793",
+        "labels": [
+          "automation",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17800,
+        "title": "[CI][medium][workflow] Buddy Sandbox Bootcamp failure (6afbb64b68f0)",
+        "state": "open",
+        "updated_at": "2026-12-12T06:21:39Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17800",
+        "labels": [
+          "ci-failure",
+          "severity:medium",
+          "ci:workflow",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18033,
+        "title": "[Buddy Auto-Repair] Human review required",
+        "state": "open",
+        "updated_at": "2026-12-12T06:21:37Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18033",
+        "labels": [
+          "automation",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 19041,
+        "title": "tests: restore OpenEnv offline CPU suite before relocating it",
+        "state": "open",
+        "updated_at": "2026-12-12T06:21:35Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19041",
+        "labels": [
+          "testing",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 19045,
+        "title": "runtime: implement the reviewed async chatbot session and provider architecture",
+        "state": "open",
+        "updated_at": "2026-12-12T06:21:33Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/19045",
+        "labels": [
+          "enhancement",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17680,
+        "title": "Actions run 44835136100 failed: Buddy Safe Repository Repair",
+        "state": "open",
+        "updated_at": "2026-12-12T06:06:29Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17680",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "buddy-auto-triage",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17756,
+        "title": "Actions run 44836603874 failed: Full System Certification",
+        "state": "open",
+        "updated_at": "2026-12-12T06:06:27Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17756",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17758,
+        "title": "Actions run 44836603714 failed: Run Everything Now",
+        "state": "open",
+        "updated_at": "2026-12-12T06:06:24Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17758",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17762,
+        "title": "Actions run 44836603822 failed: Deploy Buddy Website",
+        "state": "open",
+        "updated_at": "2026-12-12T06:06:19Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17762",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17771,
+        "title": "Actions run 44877782829 failed: Run Everything Now",
+        "state": "open",
+        "updated_at": "2026-12-12T06:06:17Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17771",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17805,
+        "title": "Actions run 44919580521 failed: DreamCo Division Mastery Engine",
+        "state": "open",
+        "updated_at": "2026-12-12T06:06:15Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17805",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17809,
+        "title": "Actions run 44919496580 failed: Buddy Failure Learning Regression",
+        "state": "open",
+        "updated_at": "2026-12-12T06:06:12Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17809",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17812,
+        "title": "Actions run 44919492839 failed: Buddy Failure Learning Regression",
+        "state": "open",
+        "updated_at": "2026-12-12T06:06:10Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17812",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17821,
+        "title": "Actions run 44916986335 failed: DreamCo 500-Model Benchmark System",
+        "state": "open",
+        "updated_at": "2026-12-12T06:06:08Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17821",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17822,
+        "title": "Actions run 44949012607 failed: Evidence gate",
+        "state": "open",
+        "updated_at": "2026-12-12T06:06:05Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17822",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17844,
+        "title": "Actions run 45008890342 failed: DreamCo 500-Model Benchmark System",
+        "state": "open",
+        "updated_at": "2026-12-12T06:06:03Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17844",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17851,
+        "title": "Actions run 44923284591 failed: Buddy Sandbox Bootcamp",
+        "state": "open",
+        "updated_at": "2026-12-12T06:06:01Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17851",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17853,
+        "title": "Actions run 44919534314 failed: Buddy Sandbox Bootcamp",
+        "state": "open",
+        "updated_at": "2026-12-12T06:05:59Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17853",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17873,
+        "title": "Actions run 45070278012 failed: Evidence gate",
+        "state": "open",
+        "updated_at": "2026-12-12T06:05:53Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17873",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17985,
+        "title": "Actions run 45115159708 failed: Actions Health",
+        "state": "open",
+        "updated_at": "2026-12-12T06:05:51Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17985",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17995,
+        "title": "Actions run 45115159438 failed: Daily bot study scan",
+        "state": "open",
+        "updated_at": "2026-12-12T06:05:49Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17995",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 17998,
+        "title": "Actions run 45115159643 failed: Actions Page Gate",
+        "state": "open",
+        "updated_at": "2026-12-12T06:05:45Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/17998",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18005,
+        "title": "Actions run 45115085735 failed: Actions Failure Watch",
+        "state": "open",
+        "updated_at": "2026-12-12T06:05:43Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18005",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18008,
+        "title": "Actions run 45114971634 failed: Issue Intelligence",
+        "state": "open",
+        "updated_at": "2026-12-12T06:05:41Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18008",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18010,
+        "title": "Actions run 45114926449 failed: CodeQL - Code Quality",
+        "state": "open",
+        "updated_at": "2026-12-12T06:05:39Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18010",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18013,
+        "title": "Actions run 45114881880 failed: Actions Page Gate",
+        "state": "open",
+        "updated_at": "2026-12-12T06:05:37Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18013",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18016,
+        "title": "Actions run 45114882013 failed: Actions Health",
+        "state": "open",
+        "updated_at": "2026-12-12T06:05:34Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18016",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18024,
+        "title": "Actions run 45114882034 failed: Daily bot study scan",
+        "state": "open",
+        "updated_at": "2026-12-12T06:05:32Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18024",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18031,
+        "title": "Actions run 45114876765 failed: CodeQL - Code Quality",
+        "state": "open",
+        "updated_at": "2026-12-12T06:05:26Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18031",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18032,
+        "title": "Actions run 45114867618 failed: Issue Intelligence",
+        "state": "open",
+        "updated_at": "2026-12-12T06:05:25Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18032",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18039,
+        "title": "Actions run 45235322229 failed: Production Readiness Evidence",
+        "state": "open",
+        "updated_at": "2026-12-12T06:05:22Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18039",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18054,
+        "title": "Actions run 45229988753 failed: DreamCo PR Review Guardian",
+        "state": "open",
+        "updated_at": "2026-12-12T06:05:20Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18054",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18056,
+        "title": "Actions run 45229989259 failed: Keep Green",
+        "state": "open",
+        "updated_at": "2026-12-12T06:05:17Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18056",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18059,
+        "title": "Actions run 45229988815 failed: Buddy Preventive Engineering",
+        "state": "open",
+        "updated_at": "2026-12-12T06:05:15Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18059",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18060,
+        "title": "Actions run 45229988646 failed: Benchmark Tracker",
+        "state": "open",
+        "updated_at": "2026-12-12T06:05:13Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18060",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18064,
+        "title": "Actions run 45229988627 failed: Superbot Repository Inventory",
+        "state": "open",
+        "updated_at": "2026-12-12T06:05:08Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18064",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18066,
+        "title": "Actions run 45229988555 failed: DreamCo PR Review Manifest",
+        "state": "open",
+        "updated_at": "2026-12-12T06:05:05Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18066",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18068,
+        "title": "Actions run 45229988272 failed: Command Center Data Contract",
+        "state": "open",
+        "updated_at": "2026-12-12T06:04:57Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18068",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18072,
+        "title": "Actions run 45229988361 failed: Dependency Review",
+        "state": "open",
+        "updated_at": "2026-12-12T06:04:53Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18072",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18077,
+        "title": "Actions run 45229894035 failed: Fleet runtime truth",
+        "state": "open",
+        "updated_at": "2026-12-12T06:04:51Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18077",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18079,
+        "title": "Actions run 45229648502 failed: Benchmark Tracker",
+        "state": "open",
+        "updated_at": "2026-12-12T06:04:49Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18079",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18081,
+        "title": "Actions run 45229649073 failed: DreamCo PR Review Manifest",
+        "state": "open",
+        "updated_at": "2026-12-12T06:04:47Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18081",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18082,
+        "title": "Actions run 45229648908 failed: Buddy Actions Test Lab",
+        "state": "open",
+        "updated_at": "2026-12-12T06:04:45Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18082",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18083,
+        "title": "Actions run 45229648558 failed: Keep Green",
+        "state": "open",
+        "updated_at": "2026-12-12T06:04:43Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18083",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18086,
+        "title": "Actions run 45229648949 failed: Command Center Data Contract",
+        "state": "open",
+        "updated_at": "2026-12-12T06:04:32Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18086",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18088,
+        "title": "Actions run 45229648459 failed: Buddy Pages Link Check",
+        "state": "open",
+        "updated_at": "2026-12-12T06:04:30Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18088",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18089,
+        "title": "Actions run 45229648630 failed: DreamCo PR Review Guardian",
+        "state": "open",
+        "updated_at": "2026-12-12T06:04:28Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18089",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18092,
+        "title": "Actions run 45229648798 failed: Dependabot auto-merge",
+        "state": "open",
+        "updated_at": "2026-12-12T06:04:23Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18092",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18093,
+        "title": "Actions run 45229648739 failed: Superbot Repository Inventory",
+        "state": "open",
+        "updated_at": "2026-12-12T06:04:21Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18093",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18094,
+        "title": "Actions run 45229648738 failed: Dependency Review",
+        "state": "open",
+        "updated_at": "2026-12-12T06:04:19Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18094",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18096,
+        "title": "Actions run 45229648876 failed: Buddy Preventive Engineering",
+        "state": "open",
+        "updated_at": "2026-12-12T06:04:17Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18096",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      },
+      {
+        "number": 18101,
+        "title": "Actions run 45217155228 failed: Deploy Buddy Website",
+        "state": "open",
+        "updated_at": "2026-12-12T06:04:14Z",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/issues/18101",
+        "labels": [
+          "testing",
+          "ci-failure",
+          "ci:workflow",
+          "buddy-incident",
+          "status:investigating"
+        ]
+      }
+    ],
+    "ireanjordan24/Dreamcobots-frontier-trust": []
+  },
+  "previous_coverage": {
+    "gmail": {
+      "initial_unread_threads_returned": 50,
+      "subsequent_queries_rate_limited": true,
+      "historical_reconciliation_complete": false,
+      "reported_unread_threads_minimum": 201,
+      "paginated_unread_thread_summaries": 450,
+      "pages_completed": 9,
+      "next_page_token_present": true,
+      "rate_limited_after_page": 9
+    },
+    "DreamCo-Technologies/Dreamcobots": {
+      "actions_total_count": 40000,
+      "recent_runs_page_size": 100,
+      "failure_or_cancelled_or_startup_failure_on_page": 6,
+      "historical_reconciliation_complete": false
+    },
+    "ireanjordan24/Dreamcobots-frontier-trust": {
+      "actions_total_count": 5016,
+      "recent_runs_page_size": 100,
+      "failure_or_cancelled_on_page": 36,
+      "historical_reconciliation_complete": false,
+      "github_issues_enabled": false
+    },
+    "pull_requests": {
+      "DreamCo-Technologies/Dreamcobots": {
+        "open_count": 78,
+        "search_page_size": 100,
+        "complete_for_current_search": true
+      },
+      "ireanjordan24/Dreamcobots-frontier-trust": {
+        "open_count": 2,
+        "search_page_size": 100,
+        "complete_for_current_search": true
+      }
+    },
+    "issues": {
+      "DreamCo-Technologies/Dreamcobots": {
+        "returned": 100,
+        "search_page_size": 100,
+        "complete_for_historical_inventory": false
+      },
+      "ireanjordan24/Dreamcobots-frontier-trust": {
+        "returned": 0,
+        "github_issues_enabled": false,
+        "complete_for_historical_inventory": false
+      }
+    },
+    "note": "Prior catalog snapshot preserved for history; not treated as the latest audit."
+  },
+  "latest_audit": {
+    "date": "2026-12-15",
+    "repository_test_cycles": {
+      "DreamCo-Technologies/Dreamcobots#19523": {
+        "branch": "feat/buddy-engineering-action-learning-ledger-20261215",
+        "head_sha": "45eeeec1a9420cef4c65477fca950ee76ccec10a",
+        "workflow_run_id": 49589641155,
+        "exam_status": "BLOCKED_MODULE_PRESENT_BUT_NO_QUESTION_ARTIFACT_OR_BUDDY_ANSWER_RUNNER"
+      },
+      "DreamCo-Technologies/Dreamcobots#19528": {
+        "branch": "feat/native-byte-bpe-tokenizer-training-20261215",
+        "head_sha": "43bcfaf9588b418a63999c0b775694ef6a090523",
+        "workflow_run_id": 49592744860,
+        "exam_status": "BLOCKED_EXAM_MODULE_NOT_PRESENT_ON_TESTED_BRANCH"
+      },
+      "DreamCo-Technologies/Dreamcobots#19526": {
+        "branch": "fix/pr-review-gate-manual-health-dispatch-20261215",
+        "head_sha": "346d0cbe31366b1fe8b19c121b75db88df22732c",
+        "workflow_run_id": 49592515818,
+        "exam_status": "BLOCKED_EXAM_MODULE_NOT_PRESENT_ON_TESTED_BRANCH"
+      },
+      "ireanjordan24/Dreamcobots-frontier-trust#7": {
+        "branch": "fix/frontier-trust-ci-regressions-20261215",
+        "head_sha": "8815425c157a09b6420eddd5330db1da6bfeb6bb",
+        "workflow_run_id": 49585634656,
+        "exam_status": "BLOCKED_EXAM_MODULE_NOT_PRESENT_ON_TESTED_BRANCH"
+      }
+    },
+    "buddy_report_grading": {
+      "reports_submitted": 0,
+      "claims_scored": 0,
+      "rolling_sample_required": 100,
+      "daily_reports_required": 10,
+      "score": "NOT_YET_MEASURABLE",
+      "qualification": "REPORT_ONLY"
+    },
+    "training_targets": {
+      "branch": "feat/native-byte-bpe-tokenizer-training-20261215",
+      "registry_sha256_git_blob": "c14eecf4aadca056a93de1be9367b06719daaa5e",
+      "masterbots": 65,
+      "domain_models": 55,
+      "total": 120,
+      "statuses": {
+        "SPECIFIED_NOT_TRAINED": 120
+      },
+      "crosswalk": {
+        "primary": 45,
+        "collaborator": 10,
+        "shared_platform": 20,
+        "unresolved": 0
+      },
+      "owner_approval_signature": "not_present",
+      "note": "120-target registry and crosswalk exist on draft PR #19528, not on main. No tokenizer artifact or full-weight training receipt exists."
+    },
+    "trace_coverage": {
+      "structured_events_persisted_this_run": 0,
+      "gmail_threads_correlated": 0,
+      "tests_executed_locally": 0,
+      "updated_head_ci_runs_completed": 0,
+      "training_examples_accepted": 0,
+      "training_examples_rejected": 0,
+      "verified_failure_recovery_pairs_observed": 1,
+      "note": "One Language Labs test failure/recovery pair was independently observed in GitHub logs, but no event was persisted to Buddy's durable ledger."
+    }
+  }
+}

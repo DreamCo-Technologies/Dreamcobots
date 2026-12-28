@@ -1,6 +1,6 @@
 {
-  "schema": "dreamco.buddy_master_scout_opportunity_resource_library.v1",
-  "version": "1.0.0",
+  "schema": "dreamco.buddy.master_scout_opportunity_resource_library.v1",
+  "version": "1.3.0",
   "mission": "Create a coordinated Master Scout Team that continuously discovers, verifies, compares and teaches legitimate opportunities that can help users earn more, save more, land deals, find work/contracts/resources, build businesses and avoid scams, while training specialist bots against measured results.",
   "north_star": "Help users make measurable progress toward their financial and business goals; millionaire status is an aspiration, never a promised outcome.",
   "extends": [
@@ -11,72 +11,627 @@
     "config/buddy-bootcamp-program.json"
   ],
   "master_scout_team": [
-    {"id":"income-scout","searches":["jobs","gigs","freelance work","remote work","local work","commission opportunities","legitimate paid tasks","skills-to-income matches"]},
-    {"id":"deal-scout","searches":["business deals","vendor deals","customer opportunities","partnerships","bulk buying","resale opportunities","asset deals","negotiation opportunities"]},
-    {"id":"contract-scout","searches":["government procurement","corporate procurement","RFPs","RFQs","subcontracts","vendor registrations","local contracts","institutional purchasing"]},
-    {"id":"grant-scout","searches":["government grants","foundation grants","business grants","education grants","community grants","research grants","nonprofit grants","local programs"]},
-    {"id":"loan-financing-scout","searches":["business loans","personal loans","microloans","SBA-style programs","CDFIs","credit unions","equipment financing","invoice financing","seller financing","approved low-cost financing alternatives"]},
-    {"id":"credit-card-scout","searches":["credit cards","secured cards","business cards","rewards","fees","APR","intro offers","eligibility indicators","credit-building products"]},
-    {"id":"savings-scout","searches":["subscription savings","insurance comparisons","utility savings","merchant fee savings","software alternatives","supplier savings","refinance education","tax-credit/resource discovery","price comparisons"]},
-    {"id":"housing-scout","searches":["low-cost rentals","assistance","down-payment programs","low-cash-entry ownership","community land trusts","shared equity","eligible zero-down programs","seller financing","housing grants/resources"]},
-    {"id":"real-estate-deal-scout","searches":["public listings","foreclosures where lawful","tax-sale education","distressed-property listings","land","commercial property","owner-listed opportunities","rehab opportunities"]},
-    {"id":"supplier-scout","searches":["manufacturers","wholesalers","distributors","OEM/ODM partners","dropship suppliers","local suppliers","international suppliers","private-label opportunities"]},
-    {"id":"customer-scout","searches":["public business demand","RFP/RFQ demand","market gaps","buyer-intent signals","authorized lead sources","local customer segments"]},
-    {"id":"business-for-sale-scout","searches":["businesses for sale","owner-financed businesses","franchises","microbusinesses","digital businesses","asset purchases","succession opportunities"]},
-    {"id":"startup-scout","searches":["unmet needs","new technologies","regulatory changes","new APIs","new marketplaces","automation opportunities","AI-native businesses"]},
-    {"id":"resale-flip-scout","searches":["lawful arbitrage","used goods","surplus","liquidation from reputable sources","repair/resale","collectibles","equipment","vehicle parts"]},
-    {"id":"education-training-scout","searches":["free training","paid-to-learn programs","apprenticeships","certifications","scholarships","bootcamps","employer training","public workforce programs"]},
-    {"id":"benefits-resource-scout","searches":["government benefits","nonprofit aid","utility aid","food resources","transportation","childcare","veteran resources","senior resources","disability resources"]},
-    {"id":"association-network-scout","searches":["trade associations","professional associations","chambers","business networks","industry groups","incubators","accelerators","makerspaces","libraries"]},
-    {"id":"technology-scout","searches":["open-source tools","AI models","APIs","automation tools","free tiers","new platforms","productivity software","developer resources"]},
-    {"id":"data-scout","searches":["open data","licensed datasets","public records","business datasets","market datasets","training-data candidates","sellable data-package opportunities"]},
-    {"id":"manufacturer-scout","searches":["contract manufacturers","robotics manufacturers","electronics OEM/ODM","component suppliers","packaging manufacturers","prototype shops","domestic manufacturing","international manufacturing"]},
-    {"id":"creator-income-scout","searches":["creator programs","content monetization","licensing","sponsorship marketplaces","affiliate programs","music/media opportunities","platform revenue programs"]},
-    {"id":"intellectual-property-scout","searches":["public patent information","licensing opportunities","technology transfer offices","public-domain works","open licenses","trademark/name research resources"]},
-    {"id":"government-opportunity-scout","searches":["official assistance programs","procurement","public surplus","economic development","workforce programs","housing programs","small-business programs","tax incentives/credits where applicable"]},
-    {"id":"scam-reality-scout","searches":["get-rich-quick claims","business opportunities","investment pitches","grant claims","work-from-home schemes","MLM/network-marketing offers","crypto/token pitches","real-estate seminar claims","credit repair claims","debt relief claims","AI passive-income claims"]},
-    {"id":"local-opportunity-scout","searches":["nearby businesses","local jobs","local contracts","local grants","local suppliers","local customers","local associations","local property opportunities","community resources"]}
+    {
+      "id": "income-scout",
+      "searches": [
+        "jobs",
+        "gigs",
+        "freelance work",
+        "remote work",
+        "local work",
+        "commission opportunities",
+        "legitimate paid tasks",
+        "skills-to-income matches"
+      ]
+    },
+    {
+      "id": "deal-scout",
+      "searches": [
+        "business deals",
+        "vendor deals",
+        "customer opportunities",
+        "partnerships",
+        "bulk buying",
+        "resale opportunities",
+        "asset deals",
+        "negotiation opportunities"
+      ]
+    },
+    {
+      "id": "contract-scout",
+      "searches": [
+        "government procurement",
+        "corporate procurement",
+        "RFPs",
+        "RFQs",
+        "subcontracts",
+        "vendor registrations",
+        "local contracts",
+        "institutional purchasing"
+      ]
+    },
+    {
+      "id": "grant-scout",
+      "searches": [
+        "government grants",
+        "foundation grants",
+        "business grants",
+        "education grants",
+        "community grants",
+        "research grants",
+        "nonprofit grants",
+        "local programs"
+      ]
+    },
+    {
+      "id": "loan-financing-scout",
+      "searches": [
+        "business loans",
+        "personal loans",
+        "microloans",
+        "SBA-style programs",
+        "CDFIs",
+        "credit unions",
+        "equipment financing",
+        "invoice financing",
+        "seller financing",
+        "approved low-cost financing alternatives"
+      ]
+    },
+    {
+      "id": "credit-card-scout",
+      "searches": [
+        "credit cards",
+        "secured cards",
+        "business cards",
+        "rewards",
+        "fees",
+        "APR",
+        "intro offers",
+        "eligibility indicators",
+        "credit-building products"
+      ]
+    },
+    {
+      "id": "savings-scout",
+      "searches": [
+        "subscription savings",
+        "insurance comparisons",
+        "utility savings",
+        "merchant fee savings",
+        "software alternatives",
+        "supplier savings",
+        "refinance education",
+        "tax-credit/resource discovery",
+        "price comparisons"
+      ]
+    },
+    {
+      "id": "housing-scout",
+      "searches": [
+        "low-cost rentals",
+        "assistance",
+        "down-payment programs",
+        "low-cash-entry ownership",
+        "community land trusts",
+        "shared equity",
+        "eligible zero-down programs",
+        "seller financing",
+        "housing grants/resources"
+      ]
+    },
+    {
+      "id": "real-estate-deal-scout",
+      "searches": [
+        "public listings",
+        "foreclosures where lawful",
+        "tax-sale education",
+        "distressed-property listings",
+        "land",
+        "commercial property",
+        "owner-listed opportunities",
+        "rehab opportunities"
+      ]
+    },
+    {
+      "id": "supplier-scout",
+      "searches": [
+        "manufacturers",
+        "wholesalers",
+        "distributors",
+        "OEM/ODM partners",
+        "dropship suppliers",
+        "local suppliers",
+        "international suppliers",
+        "private-label opportunities"
+      ]
+    },
+    {
+      "id": "customer-scout",
+      "searches": [
+        "public business demand",
+        "RFP/RFQ demand",
+        "market gaps",
+        "buyer-intent signals",
+        "authorized lead sources",
+        "local customer segments"
+      ]
+    },
+    {
+      "id": "business-for-sale-scout",
+      "searches": [
+        "businesses for sale",
+        "owner-financed businesses",
+        "franchises",
+        "microbusinesses",
+        "digital businesses",
+        "asset purchases",
+        "succession opportunities"
+      ]
+    },
+    {
+      "id": "startup-scout",
+      "searches": [
+        "unmet needs",
+        "new technologies",
+        "regulatory changes",
+        "new APIs",
+        "new marketplaces",
+        "automation opportunities",
+        "AI-native businesses"
+      ]
+    },
+    {
+      "id": "resale-flip-scout",
+      "searches": [
+        "lawful arbitrage",
+        "used goods",
+        "surplus",
+        "liquidation from reputable sources",
+        "repair/resale",
+        "collectibles",
+        "equipment",
+        "vehicle parts"
+      ]
+    },
+    {
+      "id": "education-training-scout",
+      "searches": [
+        "free training",
+        "paid-to-learn programs",
+        "apprenticeships",
+        "certifications",
+        "scholarships",
+        "bootcamps",
+        "employer training",
+        "public workforce programs"
+      ]
+    },
+    {
+      "id": "benefits-resource-scout",
+      "searches": [
+        "government benefits",
+        "nonprofit aid",
+        "utility aid",
+        "food resources",
+        "transportation",
+        "childcare",
+        "veteran resources",
+        "senior resources",
+        "disability resources"
+      ]
+    },
+    {
+      "id": "association-network-scout",
+      "searches": [
+        "trade associations",
+        "professional associations",
+        "chambers",
+        "business networks",
+        "industry groups",
+        "incubators",
+        "accelerators",
+        "makerspaces",
+        "libraries"
+      ]
+    },
+    {
+      "id": "technology-scout",
+      "searches": [
+        "open-source tools",
+        "AI models",
+        "APIs",
+        "automation tools",
+        "free tiers",
+        "new platforms",
+        "productivity software",
+        "developer resources"
+      ]
+    },
+    {
+      "id": "data-scout",
+      "searches": [
+        "open data",
+        "licensed datasets",
+        "public records",
+        "business datasets",
+        "market datasets",
+        "training-data candidates",
+        "sellable data-package opportunities"
+      ]
+    },
+    {
+      "id": "manufacturer-scout",
+      "searches": [
+        "contract manufacturers",
+        "robotics manufacturers",
+        "electronics OEM/ODM",
+        "component suppliers",
+        "packaging manufacturers",
+        "prototype shops",
+        "domestic manufacturing",
+        "international manufacturing"
+      ]
+    },
+    {
+      "id": "creator-income-scout",
+      "searches": [
+        "creator programs",
+        "content monetization",
+        "licensing",
+        "sponsorship marketplaces",
+        "affiliate programs",
+        "music/media opportunities",
+        "platform revenue programs"
+      ]
+    },
+    {
+      "id": "intellectual-property-scout",
+      "searches": [
+        "public patent information",
+        "licensing opportunities",
+        "technology transfer offices",
+        "public-domain works",
+        "open licenses",
+        "trademark/name research resources"
+      ]
+    },
+    {
+      "id": "government-opportunity-scout",
+      "searches": [
+        "official assistance programs",
+        "procurement",
+        "public surplus",
+        "economic development",
+        "workforce programs",
+        "housing programs",
+        "small-business programs",
+        "tax incentives/credits where applicable"
+      ]
+    },
+    {
+      "id": "scam-reality-scout",
+      "searches": [
+        "get-rich-quick claims",
+        "business opportunities",
+        "investment pitches",
+        "grant claims",
+        "work-from-home schemes",
+        "MLM/network-marketing offers",
+        "crypto/token pitches",
+        "real-estate seminar claims",
+        "credit repair claims",
+        "debt relief claims",
+        "AI passive-income claims"
+      ]
+    },
+    {
+      "id": "local-opportunity-scout",
+      "searches": [
+        "nearby businesses",
+        "local jobs",
+        "local contracts",
+        "local grants",
+        "local suppliers",
+        "local customers",
+        "local associations",
+        "local property opportunities",
+        "community resources"
+      ]
+    }
   ],
   "get_rich_quick_reality_lab": {
     "goal": "Teach users and bots to distinguish plausible opportunities from exaggerated, deceptive, illegal or mathematically unsustainable schemes.",
-    "categories": ["MLM/network marketing","pyramid-style structures","dropshipping claims","Amazon/e-commerce automation claims","real-estate no-money-down claims","house flipping","foreclosure/tax-sale claims","day trading","options trading","forex","crypto","memecoins","sports-betting systems","lottery systems","AI passive-income offers","affiliate marketing","print-on-demand","vending/ATM routes","franchises","business-opportunity kits","credit repair","grant-finding services","mystery shopping","reshipping","task/job scams","investment clubs"],
-    "evaluation": ["upfront cost","ongoing cost","time required","skill required","capital risk","legal/regulatory risk","platform risk","market demand","competition","typical versus advertised outcome","independent evidence","refund/contract terms","income disclosure where available","recruitment dependence","mathematical sustainability","scam complaints/warnings","best-case/base-case/worst-case model"],
-    "verdicts": ["legitimate_with_real_work","legitimate_but_high_risk","possible_but_marketing_exaggerated","insufficient_evidence","major_red_flags","likely_scam_or_prohibited","illegal_or_pyramid_structure_if_facts_match"],
+    "categories": [
+      "MLM/network marketing",
+      "pyramid-style structures",
+      "dropshipping claims",
+      "Amazon/e-commerce automation claims",
+      "real-estate no-money-down claims",
+      "house flipping",
+      "foreclosure/tax-sale claims",
+      "day trading",
+      "options trading",
+      "forex",
+      "crypto",
+      "memecoins",
+      "sports-betting systems",
+      "lottery systems",
+      "AI passive-income offers",
+      "affiliate marketing",
+      "print-on-demand",
+      "vending/ATM routes",
+      "franchises",
+      "business-opportunity kits",
+      "credit repair",
+      "grant-finding services",
+      "mystery shopping",
+      "reshipping",
+      "task/job scams",
+      "investment clubs"
+    ],
+    "evaluation": [
+      "upfront cost",
+      "ongoing cost",
+      "time required",
+      "skill required",
+      "capital risk",
+      "legal/regulatory risk",
+      "platform risk",
+      "market demand",
+      "competition",
+      "typical versus advertised outcome",
+      "independent evidence",
+      "refund/contract terms",
+      "income disclosure where available",
+      "recruitment dependence",
+      "mathematical sustainability",
+      "scam complaints/warnings",
+      "best-case/base-case/worst-case model"
+    ],
+    "verdicts": [
+      "legitimate_with_real_work",
+      "legitimate_but_high_risk",
+      "possible_but_marketing_exaggerated",
+      "insufficient_evidence",
+      "major_red_flags",
+      "likely_scam_or_prohibited",
+      "illegal_or_pyramid_structure_if_facts_match"
+    ],
     "truth_rule": "Never guarantee wealth or imply an opportunity is safe merely because some people profit. Show evidence, assumptions, failure rates when available, costs and risks."
   },
   "opportunity_card": {
-    "fields": ["title","scout","category","official/source links","location","eligibility","skills needed","cash needed","credit needed","estimated time","possible upside","recurring cost","fees","deadline","competition","risk level","evidence strength","scam/red-flag score","application/deal steps","documents needed","permission needed","last verified","user-fit score","next action"],
+    "fields": [
+      "title",
+      "scout",
+      "category",
+      "official/source links",
+      "location",
+      "eligibility",
+      "skills needed",
+      "cash needed",
+      "credit needed",
+      "estimated time",
+      "possible upside",
+      "recurring cost",
+      "fees",
+      "deadline",
+      "competition",
+      "risk level",
+      "evidence strength",
+      "scam/red-flag score",
+      "application/deal steps",
+      "documents needed",
+      "permission needed",
+      "last verified",
+      "user-fit score",
+      "next action"
+    ],
     "financial_projection_rule": "Projections must be labeled estimates/scenarios, include assumptions and never be presented as guaranteed earnings."
   },
   "user_progress_engine": {
     "goal": "Turn discovery into a prioritized progression plan rather than overwhelming users with links.",
-    "lanes": ["earn more","save money","reduce debt","build credit","find funding","land a job","land a contract","find customers","find suppliers","buy/build a business","housing/homeownership","learn a valuable skill","build assets"],
-    "ranking": ["user eligibility","expected value","speed to benefit","cash required","risk","effort","skill fit","location","deadline","evidence","user preference"],
-    "milestones": ["first verified opportunity","first application","first interview/meeting","first quote","first customer","first contract","first dollar saved","first dollar earned","first recurring revenue","first business launch","business graduation"],
+    "lanes": [
+      "earn more",
+      "save money",
+      "reduce debt",
+      "build credit",
+      "find funding",
+      "land a job",
+      "land a contract",
+      "find customers",
+      "find suppliers",
+      "buy/build a business",
+      "housing/homeownership",
+      "learn a valuable skill",
+      "build assets"
+    ],
+    "ranking": [
+      "user eligibility",
+      "expected value",
+      "speed to benefit",
+      "cash required",
+      "risk",
+      "effort",
+      "skill fit",
+      "location",
+      "deadline",
+      "evidence",
+      "user preference"
+    ],
+    "milestones": [
+      "first verified opportunity",
+      "first application",
+      "first interview/meeting",
+      "first quote",
+      "first customer",
+      "first contract",
+      "first dollar saved",
+      "first dollar earned",
+      "first recurring revenue",
+      "first business launch",
+      "business graduation"
+    ],
     "millionaire_goal": "Users may set $1M net-worth/revenue goals. Buddy should build scenario-based plans and track progress, not promise millionaire outcomes."
   },
   "train_a_bot_for_every_scout": {
     "enabled": true,
-    "pipeline": ["define scout skill","collect lawful training/reference sources","build Mastery Data Pack","train/configure specialist in Buddy Bootcamp","run held-out tests","compare against manual/public baselines","deploy in research/proposal mode","measure real user outcomes","retrain/repair gaps"],
-    "scorecard": ["precision","recall/coverage","freshness","eligibility accuracy","source quality","false-positive rate","scam detection","time saved","money saved","opportunities converted","user satisfaction","cost per useful opportunity"]
+    "pipeline": [
+      "define scout skill",
+      "collect lawful training/reference sources",
+      "build Mastery Data Pack",
+      "train/configure specialist in Buddy Bootcamp",
+      "run held-out tests",
+      "compare against manual/public baselines",
+      "deploy in research/proposal mode",
+      "measure real user outcomes",
+      "retrain/repair gaps"
+    ],
+    "scorecard": [
+      "precision",
+      "recall/coverage",
+      "freshness",
+      "eligibility accuracy",
+      "source quality",
+      "false-positive rate",
+      "scam detection",
+      "time saved",
+      "money saved",
+      "opportunities converted",
+      "user satisfaction",
+      "cost per useful opportunity"
+    ]
   },
   "massive_business_resource_library": {
     "goal": "Create a structured resource graph for humans and bots that is broader than a traditional association directory.",
-    "resource_types": ["government agencies","programs","grants","lenders","CDFIs","banks/credit unions","credit products","procurement portals","RFP/RFQ sources","job boards","gig platforms","training providers","schools","associations","chambers","incubators","accelerators","SBDCs/SCORE-style resources","libraries","makerspaces","manufacturers","suppliers","wholesalers","distributors","logistics providers","professional services","insurance resources","real-estate resources","housing programs","public data","open-source projects","APIs","software","marketplaces","customer/buyer directories","export/import resources","certification bodies","standards organizations","research institutions","technology-transfer offices","nonprofits","community organizations"],
-    "resource_record": ["name","type","official source","geography","industries","services","eligibility","cost","contact method","API/export availability","terms/licensing","privacy classification","freshness","verification status","scam/quality signals","related resources"],
-    "bot_usage": ["retrieval","eligibility matching","comparison","workflow planning","source citation","freshness monitoring","gap discovery","training-package construction"],
-    "user_usage": ["search","filter","compare","save","track deadlines","build action plan","export","request Buddy assistance"]
+    "resource_types": [
+      "government agencies",
+      "programs",
+      "grants",
+      "lenders",
+      "CDFIs",
+      "banks/credit unions",
+      "credit products",
+      "procurement portals",
+      "RFP/RFQ sources",
+      "job boards",
+      "gig platforms",
+      "training providers",
+      "schools",
+      "associations",
+      "chambers",
+      "incubators",
+      "accelerators",
+      "SBDCs/SCORE-style resources",
+      "libraries",
+      "makerspaces",
+      "manufacturers",
+      "suppliers",
+      "wholesalers",
+      "distributors",
+      "logistics providers",
+      "professional services",
+      "insurance resources",
+      "real-estate resources",
+      "housing programs",
+      "public data",
+      "open-source projects",
+      "APIs",
+      "software",
+      "marketplaces",
+      "customer/buyer directories",
+      "export/import resources",
+      "certification bodies",
+      "standards organizations",
+      "research institutions",
+      "technology-transfer offices",
+      "nonprofits",
+      "community organizations"
+    ],
+    "resource_record": [
+      "name",
+      "type",
+      "official source",
+      "geography",
+      "industries",
+      "services",
+      "eligibility",
+      "cost",
+      "contact method",
+      "API/export availability",
+      "terms/licensing",
+      "privacy classification",
+      "freshness",
+      "verification status",
+      "scam/quality signals",
+      "related resources"
+    ],
+    "bot_usage": [
+      "retrieval",
+      "eligibility matching",
+      "comparison",
+      "workflow planning",
+      "source citation",
+      "freshness monitoring",
+      "gap discovery",
+      "training-package construction"
+    ],
+    "user_usage": [
+      "search",
+      "filter",
+      "compare",
+      "save",
+      "track deadlines",
+      "build action plan",
+      "export",
+      "request Buddy assistance"
+    ]
   },
   "directory_connectors": {
     "business_directories": {
-      "examples": ["Yellow Pages-style licensed/public business directories","official business registries","chambers","industry directories","maps/local-business providers","supplier/manufacturer directories"],
-      "allowed": ["business discovery","public business contact information where terms permit","supplier/customer research","market mapping","user-requested outreach preparation"],
-      "rules": ["use official APIs/licensed datasets or permitted public access","respect terms, rate limits and robots/access controls","preserve source/freshness","no unsolicited mass messaging"]
+      "examples": [
+        "Yellow Pages-style licensed/public business directories",
+        "official business registries",
+        "chambers",
+        "industry directories",
+        "maps/local-business providers",
+        "supplier/manufacturer directories"
+      ],
+      "allowed": [
+        "business discovery",
+        "public business contact information where terms permit",
+        "supplier/customer research",
+        "market mapping",
+        "user-requested outreach preparation"
+      ],
+      "rules": [
+        "use official APIs/licensed datasets or permitted public access",
+        "respect terms, rate limits and robots/access controls",
+        "preserve source/freshness",
+        "no unsolicited mass messaging"
+      ]
     },
     "people_directories": {
-      "examples": ["White Pages-style directory services only where lawful and licensed","user's authorized contacts","public professional directories"],
-      "allowed": ["user-requested contact lookup where lawful","contact deduplication","authorized CRM enrichment","identity disambiguation"],
-      "prohibited": ["bulk harvesting personal phone/address data","doxxing","tracking private individuals","sensitive-trait profiling","spam","bypassing paywalls/access controls","building unauthorized dossiers"],
+      "examples": [
+        "White Pages-style directory services only where lawful and licensed",
+        "user's authorized contacts",
+        "public professional directories"
+      ],
+      "allowed": [
+        "user-requested contact lookup where lawful",
+        "contact deduplication",
+        "authorized CRM enrichment",
+        "identity disambiguation"
+      ],
+      "prohibited": [
+        "bulk harvesting personal phone/address data",
+        "doxxing",
+        "tracking private individuals",
+        "sensitive-trait profiling",
+        "spam",
+        "bypassing paywalls/access controls",
+        "building unauthorized dossiers"
+      ],
       "permission_rule": "Personal-directory data requires a legitimate user purpose, minimum necessary fields, lawful/permitted source access and applicable consent/notice requirements."
     }
   },
@@ -100,5 +655,221 @@
     "applications": "prepare-only until authorized",
     "continuous_learning": "Verified successes/failures become fixtures and Mastery Data Pack updates for the relevant scout."
   },
-  "truth_boundary": "This configuration defines the Master Scout architecture and resource taxonomy. It does not mean every listed directory, lender, government system, job board, supplier source or marketplace is currently connected. Each live connector requires supported access, current terms, permission and runtime evidence."
+  "truth_boundary": "This configuration defines the Master Scout architecture and resource taxonomy. It does not mean every listed directory, lender, government system, job board, supplier source or marketplace is currently connected. Each live connector requires supported access, current terms, permission and runtime evidence.",
+  "specialized_scouts": [
+    {
+      "id": "211-coverage-scout",
+      "mission": "Map local 211 operators and providers by county/ZIP/service area; find missing categories and stale referrals; do not claim nationwide completeness without evidence."
+    },
+    {
+      "id": "government-services-scout",
+      "mission": "Discover official services at every applicable level in each country's actual system: national/federal, state/province/region/canton/prefecture, county/district/department, city/town/village/municipality/local council, tribal/indigenous, territorial, special district and public authority. Preserve each jurisdiction's legal structure and source authority."
+    },
+    {
+      "id": "public-funding-match-scout",
+      "mission": "Match volunteered user profile and project facts to grants, public loans, loan guarantees, tax credits, prizes and in-kind programs; distinguish applicant classes and restrictions."
+    },
+    {
+      "id": "government-contract-fit-scout",
+      "mission": "Match business capabilities, NAICS/PSC or local equivalents, geography, certifications, past performance, capacity and registrations to national, provincial/state, city/county/local, tribal/indigenous, multilateral and subcontracting solicitations. Verify place of performance, local-partner rules, currency, language and deadline time zone."
+    },
+    {
+      "id": "loan-fit-scout",
+      "mission": "Compare SBA and other public programs, CDFIs, credit unions, microloans, equipment/invoice financing and personal/business lending by total cost, repayment and fit."
+    },
+    {
+      "id": "credit-card-fit-scout",
+      "mission": "Compare secured, student, consumer, rewards, balance-transfer and business cards using issuer disclosures, fees, APR, prequalification and inquiry impact."
+    },
+    {
+      "id": "global-jurisdiction-discovery-scout",
+      "mission": "Use UN M49 only as a statistical country/area seed, then discover official government portals and recursively enumerate authoritative subnational and local government directories. Track country-specific hierarchy, languages, currency, source freshness and unresolved coverage; never infer sovereignty or authority from codes."
+    },
+    {
+      "id": "multilateral-funding-and-procurement-scout",
+      "mission": "Discover and match UN, World Bank, EU, UNDP, regional development bank, climate-finance and humanitarian funding/procurement opportunities. Verify eligible countries, applicant classes, accredited-entity/local-partner/consortium rules, place of performance, sanctions/export controls, currencies and deadlines."
+    }
+  ],
+  "profile_matching_and_automation": {
+    "purpose": "Find the most suitable legitimate public services and financing/procurement opportunities for each consenting user, then prepare the complete next-step package.",
+    "applicant_profiles": [
+      "individual",
+      "household",
+      "student",
+      "worker",
+      "veteran_if_volunteered",
+      "person_with_disability_if_volunteered",
+      "caregiver",
+      "entrepreneur",
+      "sole_proprietor",
+      "small_business",
+      "mid_market_business",
+      "nonprofit",
+      "school_or_university",
+      "researcher",
+      "tribal_entity",
+      "local_government",
+      "public_agency",
+      "international_nonprofit_or_ngo",
+      "foreign_registered_business",
+      "international_consortium",
+      "local_implementing_partner",
+      "cooperative_or_social_enterprise",
+      "foreign_student_or_researcher",
+      "indigenous_or_tribal_government",
+      "development_finance_institution"
+    ],
+    "funding_classes": [
+      "public_benefit_or_service",
+      "grant",
+      "scholarship",
+      "workforce_training_fund",
+      "tax_credit_or_rebate",
+      "prize_or_challenge",
+      "loan",
+      "loan_guarantee",
+      "microloan",
+      "CDFI_financing",
+      "equipment_or_invoice_financing",
+      "government_contract",
+      "subcontract",
+      "credit_card",
+      "multilateral_grant",
+      "development_finance",
+      "export_credit",
+      "cross_border_procurement"
+    ],
+    "required_match_output": [
+      "why_it_matches",
+      "who_may_apply",
+      "eligibility_evidence_and_unknowns",
+      "jurisdiction",
+      "amount_or_value_if_published",
+      "repayment_or_restrictions",
+      "APR_and_all_fees_if_credit",
+      "collateral_or_guarantee_if_any",
+      "deadline_and_freshness",
+      "required_registrations",
+      "documents_needed",
+      "time_and_cost_to_apply",
+      "risks_and_scams_check",
+      "official_source",
+      "next_action",
+      "approval_required"
+    ],
+    "ranking": "Rank by eligibility fit, goal fit, net value, total borrowing cost, repayment capacity, readiness, effort, deadline, source confidence and risk. Never rank solely by headline award amount.",
+    "automation": [
+      "monitor and refresh opportunities",
+      "screen against user-approved profile",
+      "deduplicate and rank matches",
+      "prepare document checklists",
+      "draft narratives and forms",
+      "prepare capability statements and bid matrices",
+      "calendar deadlines",
+      "track user-approved applications and follow-ups"
+    ],
+    "approval_gates": [
+      "explicit consent before profile use",
+      "user review before any submission",
+      "separate approval before hard credit inquiry",
+      "separate approval before loan/card application",
+      "separate approval before bid/contract submission or signature",
+      "no money movement or fees without transaction-specific approval"
+    ],
+    "legal_and_truth_boundaries": [
+      "A match is not eligibility, award, loan approval or contract award.",
+      "Most government grants are restricted and applicant-specific; do not present them as personal cash.",
+      "Loans create repayment obligations; display APR, fees, term and estimated payment when verified.",
+      "Credit-card prequalification is not approval; explain hard versus soft inquiry and verify issuer terms.",
+      "Never fabricate eligibility, revenue, ownership, certifications, past performance or financial records.",
+      "The responsible agency, grantor, lender or card issuer makes the final decision."
+    ],
+    "credit_card_matching_contract": {
+      "product_types": [
+        "secured",
+        "unsecured",
+        "student",
+        "business",
+        "cash_back",
+        "travel_rewards",
+        "general_rewards",
+        "balance_transfer",
+        "low_apr",
+        "credit_builder"
+      ],
+      "consent_only_profile_fields": [
+        "user_supplied_credit_score_band",
+        "user_supplied_credit_history_length",
+        "user_supplied_income_band",
+        "user_supplied_monthly_debt_and_payment_capacity",
+        "user_supplied_spending_categories_and_amounts",
+        "pay_in_full_or_carry_balance_preference",
+        "annual_fee_tolerance",
+        "preferred_rewards_and_redemption_style",
+        "balance_transfer_need",
+        "personal_or_business_use"
+      ],
+      "prohibited_profile_fields": [
+        "race",
+        "ethnicity",
+        "religion",
+        "national_origin",
+        "sex",
+        "sexual_orientation",
+        "medical_information",
+        "disability_status",
+        "genetic_information",
+        "protected_class_proxies",
+        "inferred_credit_score",
+        "inferred_income"
+      ],
+      "ranking_factors": [
+        "purchase_apr",
+        "introductory_apr_and_duration",
+        "annual_fee",
+        "balance_transfer_fee",
+        "cash_advance_fee",
+        "foreign_transaction_fee",
+        "late_payment_fee",
+        "penalty_apr",
+        "rewards_net_of_fees",
+        "reward_caps_and_expiration",
+        "redemption_restrictions",
+        "credit_limit_disclosure_if_available",
+        "issuer_published_eligibility_criteria",
+        "prequalification_method",
+        "personal_guarantee_and_business_credit_reporting"
+      ],
+      "source_policy": [
+        "Use issuer's current product page and current cardholder agreement as controlling sources.",
+        "Use CFPB agreement database and semiannual Terms of Credit Card Plans data as disclosure/market context only, not a live offer feed or individualized approval decision.",
+        "Verify current APR, fee schedule, promotional duration, eligibility criteria and offer expiration before ranking a card.",
+        "If a term is variable, unpublished or not verifiable, label it unknown rather than estimate it."
+      ],
+      "action_gates": [
+        "Never initiate a hard credit inquiry without specific informed approval for that exact issuer/application.",
+        "Only use a soft-pull prequalification when the issuer explicitly describes it as soft inquiry and the user authorizes that check.",
+        "No card application, acceptance, balance transfer, account opening or credit-limit request without explicit user approval.",
+        "Never collect full SSN, full card number, bank login, password or MFA code in chat."
+      ],
+      "output_requirements": [
+        "distinguish secured from unsecured",
+        "show APR and variable-rate caveat",
+        "show annual and transaction fees",
+        "show introductory rate duration and post-promo APR",
+        "show estimated cost under user-approved spend/paydown assumptions",
+        "show rewards value assumptions and exclusions",
+        "show whether prequalification is a soft or hard inquiry",
+        "state that prequalification is not approval",
+        "never present approval odds as a probability or guarantee"
+      ]
+    },
+    "cross_border_eligibility_gates": [
+      "Match only the applicant's user-confirmed residence, nationality/citizenship where required, business-registration jurisdiction, operating locations and place of performance.",
+      "Do not infer eligibility from country presence, language, ethnicity, religion or other protected traits.",
+      "Verify whether non-residents, foreign entities, consortia, local partners or accredited entities may apply.",
+      "Display local currency, conversion timestamp if converted, official deadline time zone, language, governing law and responsible institution.",
+      "Do not rank an international opportunity as actionable when local partner, registration, sanctions/export or country-access rules are unknown."
+    ]
+  }
 }

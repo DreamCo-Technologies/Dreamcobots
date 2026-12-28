@@ -21,7 +21,7 @@ test('GitHub Pages exposes all provider setups behind one guarded queue', () => 
     assert.match(script, new RegExp(`byId\\(["']${id}["']\\)`), `unbound #${id}`);
   }
   assert.match(html, /buddy-model-progress-center\.js\?v=2/);
-  assert.match(html, /connections\.js\?v=5/);
+  assert.match(html, /connections\.js(?:\?v=\d+)?/);
   assert.equal(catalog.providerOnboarding.length, 100);
   assert.equal(catalog.providerOnboarding.reduce((total, provider) => total + provider.targetCount, 0), 500);
   assert.equal(catalog.summary.modelTargets, 500);

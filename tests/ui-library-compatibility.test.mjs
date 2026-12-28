@@ -45,6 +45,14 @@ test('Actions surfaces keep truthful repository and provider language', () => {
   assert.match(nav, /href: 'actions\.html'/);
 });
 
+
+test('Actions revenue provider candidates expose an accessible documentation link', () => {
+  const actions = read('client/src/pages/ActionsPage.tsx');
+  assert.match(actions, /Revenue Provider Candidates/);
+  assert.match(actions, /aria-label=\{\`Open \$\{item.name\} documentation\`\}/);
+  assert.match(actions, /sr-only">Open docs<\/span>/);
+});
+
 test('full repository verification includes fleet receipt drift checks', () => {
   const packageJson = JSON.parse(read('package.json'));
   assert.match(packageJson.scripts['test:repository'], /npm run buddy:fleet:e2e/);

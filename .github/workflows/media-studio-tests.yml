@@ -1,0 +1,66 @@
+name: Media Studio Contract Tests
+
+on:
+  pull_request:
+    paths:
+      - "media_studio/**"
+      - "buddy/server/creator_studio_api.py"
+      - ".github/workflows/media-studio-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "media_studio/**"
+      - "buddy/server/creator_studio_api.py"
+      - ".github/workflows/media-studio-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install CPU PyTorch and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          # Install all PyTorch binary packages from the same CPU wheel index.
+          # Mixing a CPU torch wheel with a PyPI torchvision wheel caused
+          # torchvision::nms registration failures during test collection.
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio torchvision
+          python -m pip install -e "./media_studio[media,test]"
+      - name: Compile dataset, checkpoint, training and storyboard modules
+        run: |
+          python -m py_compile \
+            media_studio/training/prepare_datasets.py \
+            media_studio/training/train_visual_music.py \
+            media_studio/core/checkpoint_loader.py \
+            media_studio/core/model_runtime.py \
+            media_studio/core/media_assembler.py \
+            media_studio/engines/music_composer.py \
+            media_studio/services/storyboard_planner.py
+      - name: Validate Bash bootstrap script syntax
+        run: bash -n media_studio/scripts/init_and_push.sh
+      - name: Validate PowerShell bootstrap script syntax
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            "media_studio/scripts/init_and_push.ps1",
+            [ref]$tokens,
+            [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_ }
+            exit 1
+          }
+      - name: Run media studio contract tests
+        env:
+          DREAMCO_VAULT_KEY: "ci-only-test-key-with-more-than-32-bytes"
+        run: python -m pytest media_studio/tests -q

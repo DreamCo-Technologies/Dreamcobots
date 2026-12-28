@@ -14,18 +14,18 @@
   "tests",
   "readiness"
  ],
- "files": 5030,
+ "files": 7234,
  "purpose_sources": {
-  "auto-summary": 984,
-  "docstring": 461,
-  "header": 3316,
-  "readme": 269
+  "auto-summary": 1522,
+  "docstring": 1123,
+  "header": 4287,
+  "readme": 302
  },
  "shards": [
   {
    "name": "App_bots",
    "url": "App_bots.json",
-   "files": 56
+   "files": 57
   },
   {
    "name": "DreamPayments",
@@ -38,6 +38,11 @@
    "files": 11
   },
   {
+   "name": "artifacts",
+   "url": "artifacts.json",
+   "files": 2
+  },
+  {
    "name": "attached_assets",
    "url": "attached_assets.json",
    "files": 153
@@ -45,6 +50,11 @@
   {
    "name": "automation-tools",
    "url": "automation-tools.json",
+   "files": 1
+  },
+  {
+   "name": "baselines",
+   "url": "baselines.json",
    "files": 1
   },
   {
@@ -60,12 +70,17 @@
   {
    "name": "buddy",
    "url": "buddy.json",
-   "files": 244
+   "files": 418
   },
   {
    "name": "buddy_os",
    "url": "buddy_os.json",
-   "files": 131
+   "files": 146
+  },
+  {
+   "name": "businesses",
+   "url": "businesses.json",
+   "files": 4
   },
   {
    "name": "capabilities",
@@ -75,7 +90,7 @@
   {
    "name": "client",
    "url": "client.json",
-   "files": 121
+   "files": 123
   },
   {
    "name": "clients",
@@ -85,22 +100,57 @@
   {
    "name": "command-center",
    "url": "command-center.json",
-   "files": 15
+   "files": 16
   },
   {
    "name": "config",
    "url": "config.json",
-   "files": 456
+   "files": 663
+  },
+  {
+   "name": "contracts",
+   "url": "contracts.json",
+   "files": 8
+  },
+  {
+   "name": "core",
+   "url": "core.json",
+   "files": 4
+  },
+  {
+   "name": "courses",
+   "url": "courses.json",
+   "files": 6
   },
   {
    "name": "data",
    "url": "data.json",
-   "files": 49
+   "files": 123
+  },
+  {
+   "name": "database",
+   "url": "database.json",
+   "files": 2
+  },
+  {
+   "name": "divisions",
+   "url": "divisions.json",
+   "files": 1
+  },
+  {
+   "name": "docker",
+   "url": "docker.json",
+   "files": 1
   },
   {
    "name": "docs",
    "url": "docs.json",
-   "files": 224
+   "files": 508
+  },
+  {
+   "name": "dreamco",
+   "url": "dreamco.json",
+   "files": 1
   },
   {
    "name": "dreamco_platform",
@@ -113,14 +163,24 @@
    "files": 28
   },
   {
+   "name": "evals",
+   "url": "evals.json",
+   "files": 2
+  },
+  {
    "name": "evidence",
    "url": "evidence.json",
    "files": 16
   },
   {
+   "name": "examples",
+   "url": "examples.json",
+   "files": 3
+  },
+  {
    "name": "foundry",
    "url": "foundry.json",
-   "files": 4
+   "files": 6
   },
   {
    "name": "framework",
@@ -128,9 +188,19 @@
    "files": 27
   },
   {
+   "name": "githooks",
+   "url": "githooks.json",
+   "files": 1
+  },
+  {
    "name": "github",
    "url": "github.json",
-   "files": 133
+   "files": 315
+  },
+  {
+   "name": "governance",
+   "url": "governance.json",
+   "files": 5
   },
   {
    "name": "huggingface",
@@ -138,8 +208,38 @@
    "files": 8
   },
   {
+   "name": "integration",
+   "url": "integration.json",
+   "files": 6
+  },
+  {
+   "name": "licenses",
+   "url": "licenses.json",
+   "files": 1
+  },
+  {
    "name": "marketplace",
    "url": "marketplace.json",
+   "files": 1
+  },
+  {
+   "name": "masterbots",
+   "url": "masterbots.json",
+   "files": 81
+  },
+  {
+   "name": "media_studio",
+   "url": "media_studio.json",
+   "files": 60
+  },
+  {
+   "name": "migrations",
+   "url": "migrations.json",
+   "files": 11
+  },
+  {
+   "name": "models",
+   "url": "models.json",
    "files": 1
   },
   {
@@ -150,7 +250,7 @@
   {
    "name": "money_os",
    "url": "money_os.json",
-   "files": 15
+   "files": 16
   },
   {
    "name": "original-bots",
@@ -163,24 +263,39 @@
    "files": 4
   },
   {
+   "name": "registry",
+   "url": "registry.json",
+   "files": 1
+  },
+  {
    "name": "reports",
    "url": "reports.json",
-   "files": 107
+   "files": 121
+  },
+  {
+   "name": "requirements",
+   "url": "requirements.json",
+   "files": 1
+  },
+  {
+   "name": "reverse_engineer",
+   "url": "reverse_engineer.json",
+   "files": 10
   },
   {
    "name": "root",
    "url": "root.json",
-   "files": 93
+   "files": 106
   },
   {
    "name": "runtime",
    "url": "runtime.json",
-   "files": 2
+   "files": 5
   },
   {
    "name": "schemas",
    "url": "schemas.json",
-   "files": 10
+   "files": 29
   },
   {
    "name": "script",
@@ -190,12 +305,12 @@
   {
    "name": "scripts",
    "url": "scripts.json",
-   "files": 3
+   "files": 38
   },
   {
    "name": "server",
    "url": "server.json",
-   "files": 65
+   "files": 81
   },
   {
    "name": "settings",
@@ -205,12 +320,22 @@
   {
    "name": "shared",
    "url": "shared.json",
-   "files": 41
+   "files": 44
+  },
+  {
+   "name": "stages",
+   "url": "stages.json",
+   "files": 116
   },
   {
    "name": "study_packs",
    "url": "study_packs.json",
-   "files": 623
+   "files": 624
+  },
+  {
+   "name": "study_plans",
+   "url": "study_plans.json",
+   "files": 1
   },
   {
    "name": "systems",
@@ -225,23 +350,35 @@
   {
    "name": "tests",
    "url": "tests.json",
-   "files": 287
+   "files": 821
   },
   {
    "name": "tools",
    "url": "tools.json",
-   "files": 242
+   "files": 463
+  },
+  {
+   "name": "videos",
+   "url": "videos.json",
+   "files": 2
+  },
+  {
+   "name": "vscode",
+   "url": "vscode.json",
+   "files": 1
   },
   {
    "name": "website",
    "url": "website.json",
-   "files": 616
+   "files": 685
   }
  ],
  "enums": {
   "type": [
+   "config",
    "css",
    "csv",
+   "dockerfile",
    "extensionless",
    "html",
    "image",
@@ -252,10 +389,24 @@
    "jsonl",
    "manifest/package-lock.json",
    "manifest/package.json",
+   "manifest/pyproject.toml",
+   "manifest/requirements-buddy-gpt.txt",
    "manifest/requirements-buddy-learning.txt",
+   "manifest/requirements-buddy-os.txt",
+   "manifest/requirements-ci-tools.txt",
+   "manifest/requirements-dev.txt",
+   "manifest/requirements-foundry-local-worker.txt",
+   "manifest/requirements-foundry-local.txt",
+   "manifest/requirements-foundry-preparation.txt",
+   "manifest/requirements-foundry-training.txt",
+   "manifest/requirements-foundry.txt",
    "manifest/requirements-hf-learning.txt",
    "manifest/requirements-media.txt",
+   "manifest/requirements-pgvector-test.txt",
+   "manifest/requirements-qlora.txt",
+   "manifest/requirements-reverse-engineer.txt",
    "manifest/requirements-tools.txt",
+   "manifest/requirements-vibe-studio.txt",
    "manifest/requirements.md",
    "manifest/requirements.txt",
    "manifest/tsconfig.json",
@@ -264,6 +415,8 @@
    "python",
    "readme",
    "shell",
+   "sql",
+   "test/javascript",
    "test/javascript-module",
    "test/python",
    "test/typescript",
@@ -284,6 +437,9 @@
   ],
   "owner": [
    ".agents",
+   ".dreamco",
+   ".githooks",
+   ".vscode",
    "API server",
    "Actions (repository automation)",
    "Attached assets (owner uploads)",
@@ -318,7 +474,9 @@
    "Systems",
    "Test suite",
    "Web client",
+   "artifacts",
    "automation-tools",
+   "baselines",
    "bot:3d-asset-mgr",
    "bot:5s-audit-tool",
    "bot:ab-testing-bot",
@@ -1440,8 +1598,14 @@
    "bot:zero-day-alert",
    "bot:zoning-compliance",
    "bots",
+   "businesses",
    "clients",
+   "contracts",
+   "core",
+   "courses",
+   "database",
    "division:CommandCore",
+   "division:Dream3D",
    "division:DreamAIInfra",
    "division:DreamAdmin",
    "division:DreamAffiliate",
@@ -1497,10 +1661,27 @@
    "division:DreamTravel",
    "division:GameTitan",
    "division:MasterbotProfilesExcluded",
+   "divisions",
+   "docker",
+   "evals",
+   "examples",
+   "governance",
+   "integration",
+   "licenses",
+   "masterbots",
+   "media_studio",
+   "migrations",
+   "models",
+   "registry",
+   "requirements",
+   "reverse_engineer",
    "script",
    "scripts",
    "settings",
-   "team"
+   "stages",
+   "study_plans",
+   "team",
+   "videos"
   ],
   "owner_source": [
    "folder-heuristic",
@@ -1524,7 +1705,6 @@
    "4/4 bots TESTED",
    "5/5 bots TESTED",
    "CONFIGURED (static checks; runtime unknown)",
-   "SPEC_ONLY",
    "TESTED",
    "folder broken",
    "folder partial",

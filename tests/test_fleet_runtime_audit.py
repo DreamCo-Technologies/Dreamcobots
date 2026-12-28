@@ -22,6 +22,29 @@ FULL_EVIDENCE = {
 }
 
 
+class ReportFormattingTests(unittest.TestCase):
+    def test_generated_report_has_no_trailing_whitespace(self):
+        status = {
+            "summary": {
+                "by_state": {}, "bots": 0, "duplicates": 0, "placeholders": 0,
+                "flags": {}, "missing_pieces": {}, "by_engine": {}, "by_division": {},
+            },
+            "engine_unit_tests_passed": True,
+            "deferred_generated_artifact_tests": list(audit.DEFERRED_GENERATED_ARTIFACT_TESTS),
+            "divisions": [],
+            "code_folders": [],
+            "bot_folders": [],
+            "links": {
+                "files_scanned": 0, "links_checked": 0, "broken_count": 0,
+                "server_api_refs": [], "broken": [],
+            },
+        }
+        report = audit.render_report(status, [])
+        self.assertTrue(all(line == line.rstrip() for line in report.splitlines()))
+        self.assertIn("tests/test_run_prospectus.py", report)
+        self.assertIn("tests/test_file_prospectus.py", report)
+
+
 class BotStateTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -97,9 +120,78 @@ class RegressionGateTests(unittest.TestCase):
 
 
 class FolderVerdictTests(unittest.TestCase):
+    def test_unit_test_runner_uses_discovery_for_non_package_tests_directory(self):
+        with mock.patch.object(audit, "run", return_value={"code": 0}) as run:
+            self.assertTrue(audit.unit_tests_pass(skip=False))
+        command = run.call_args.args[0]
+        self.assertEqual(command[1:4], ["-m", "unittest", "discover"])
+        self.assertIn("test_fleet_runtime_executor.py", command)
+
+    def test_unit_test_runner_reports_failure(self):
+        with mock.patch.object(audit, "run", return_value={"code": 1}):
+            self.assertFalse(audit.unit_tests_pass(skip=False))
+
+    def test_generated_python_artifact_suites_are_deferred_for_every_importing_folder(self):
+        probe = json.dumps({"modules": 0, "failed": {}, "missing_deps": {}, "script_style": {}})
+        with mock.patch.object(
+            audit, "run",
+            return_value={"code": 0, "out": probe, "err": "", "timeout": False},
+        ):
+            result = audit.python_checks("tools", timeout=1, skip_tests=True)
+        self.assertNotIn("tests/test_run_prospectus.py", result["test_files"])
+        self.assertIn("tests/test_run_prospectus.py", result["deferred_tests"])
+        self.assertIn("tests/test_buddy_learning_os_connections.py", result["deferred_tests"])
+
+    def test_generated_node_catalog_suites_are_deferred_until_post_audit_refresh(self):
+        tools_deferred = audit.deferred_node_tests_for("tools")
+        website_deferred = audit.deferred_node_tests_for("website")
+        self.assertIn("tests/bot-fleet-catalog.test.ts", tools_deferred)
+        self.assertIn("tests/dreamco-search.test.ts", website_deferred)
+        self.assertIn("tests/dream-search-page.test.mjs", website_deferred)
+        self.assertNotIn("tests/bot-fleet-catalog.test.ts", audit.node_tests_for("tools"))
+        self.assertNotIn("tests/dream-search-page.test.mjs", audit.node_tests_for("website"))
+
+    def test_deferred_generated_artifact_tests_prevent_fully_tested_verdict(self):
+        entry = {
+            "code_files": 4,
+            "tests": {"ran": True, "passed": 8, "failed": 0},
+            "deferred_tests": ["tests/test_run_prospectus.py", "tests/test_file_prospectus.py"],
+        }
+        self.assertEqual(audit.verdict(entry), "partial")
+
+    def test_report_discloses_deferred_generated_artifact_tests(self):
+        status = {
+            "summary": {
+                "by_state": {}, "bots": 0, "duplicates": 0, "placeholders": 0,
+                "flags": {}, "missing_pieces": {}, "by_engine": {}, "by_division": {},
+            },
+            "engine_unit_tests_passed": True,
+            "divisions": [],
+            "code_folders": [{
+                "folder": "tools", "verdict": "partial", "code_files": 4,
+                "deferred_tests": ["tests/test_run_prospectus.py", "tests/test_file_prospectus.py"],
+                "tests": {
+                    "ran": True, "passed": 10, "failed": 2, "errors": 0,
+                    "summary": "2 failed, 10 passed",
+                    "failure_examples": ["FAILED tests/test_example.py::test_one", "FAILED tests/test_example.py::test_two"],
+                },
+            }],
+            "bot_folders": [],
+            "links": {
+                "files_scanned": 0, "links_checked": 0, "broken_count": 0,
+                "server_api_refs": [], "broken": [],
+            },
+        }
+        report = audit.render_report(status, [])
+        self.assertIn("deferred tests not run", report)
+        self.assertIn("tests/test_run_prospectus.py", report)
+        self.assertIn("tests/test_file_prospectus.py", report)
+        self.assertIn("pytest failures:", report)
+        self.assertIn("tests/test_example.py::test_one", report)
+
     def test_verdicts(self):
         v = audit.verdict
-        self.assertEqual(v({"code_files": 0}), "placeholder")
+        self.assertEqual(v({"code_files": 0}), "empty")
         self.assertEqual(v({"code_files": 4}), "untested")
         self.assertEqual(v({"code_files": 4, "tests": {"ran": True, "passed": 5, "failed": 0}}), "working")
         self.assertEqual(v({"code_files": 4, "tests": {"ran": True, "passed": 5, "failed": 1}}), "partial")
@@ -109,8 +201,21 @@ class FolderVerdictTests(unittest.TestCase):
         self.assertEqual(v({"code_files": 4, "tests": {"ran": False, "reason": "no tests collected"}}), "untested")
 
     def test_parse_pytest(self):
-        res = {"code": 1, "out": "== 1 failed, 107 passed in 2.65s ==", "err": "", "timeout": False}
-        self.assertEqual(audit.parse_pytest(res)["failed"], 1)
+        res = {
+            "code": 1,
+            "out": (
+                "FAILED tests/test_buddy_example.py::test_repair - AssertionError: mismatch\n"
+                "ERROR tests/test_buddy_os_example.py::test_import - ImportError: missing dependency\n"
+                "== 1 failed, 107 passed, 1 error in 2.65s =="
+            ),
+            "err": "",
+            "timeout": False,
+        }
+        parsed = audit.parse_pytest(res)
+        self.assertEqual(parsed["failed"], 1)
+        self.assertEqual(parsed["errors"], 1)
+        self.assertEqual(len(parsed["failure_examples"]), 2)
+        self.assertIn("test_repair", parsed["failure_examples"][0])
         self.assertFalse(audit.parse_pytest({"code": 5, "out": "no tests ran in 0.00s", "err": "", "timeout": False})["ran"])
         self.assertTrue(audit.parse_pytest({"code": None, "out": "", "err": "timeout", "timeout": True})["timeout"])
 

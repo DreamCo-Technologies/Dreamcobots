@@ -89,3 +89,100 @@ class DigitalAssetRegistry:
         if not asset:
             return ()
         return tuple(self._assets[dep] for dep in asset.dependencies if dep in self._assets)
+
+
+# Specialist repository federation is a governed extension of the generic asset registry.
+from .specialist_repository_registry import (
+    SpecialistRegistryError,
+    SpecialistRepositoryAsset,
+    SpecialistRepositoryRegistry,
+)
+
+
+class DreamCoAssetRegistryExtension(DigitalAssetRegistry):
+    """Expose specialist repositories as ordinary Buddy assets plus gated lifecycle APIs.
+
+    The generic asset search remains available. Specialist lifecycle changes are
+    delegated to SpecialistRepositoryRegistry, whose default evidence verifier fails
+    closed until a trusted GitHub-attestation verifier is explicitly injected.
+    """
+
+    def __init__(
+        self,
+        catalog_path: str = "config/specialist-repository-registry.json",
+        state_path: str = "evidence/specialist-repository-evidence.json",
+        evidence_verifier=None,
+    ) -> None:
+        super().__init__()
+        self.specialist_registry = SpecialistRepositoryRegistry(
+            catalog_path=catalog_path,
+            state_path=state_path,
+            evidence_verifier=evidence_verifier,
+        )
+        self._sync_specialist_assets()
+
+    @property
+    def assets(self):
+        return self.specialist_registry.assets
+
+    @property
+    def required_gates_by_asset(self):
+        return {
+            repository: asset.promotion_requirements
+            for repository, asset in self.specialist_registry.assets.items()
+        }
+
+    def _sync_specialist_assets(self) -> None:
+        for specialist in self.specialist_registry.assets.values():
+            self.register(
+                DigitalAsset(
+                    asset_id=f"specialist_repo:{specialist.asset_id}",
+                    name=specialist.repository,
+                    asset_type="repository",
+                    description=f"Specialist domain: {specialist.domain}. Lifecycle: {specialist.current_state}.",
+                    source_uri=f"https://github.com/DreamCo-Technologies/{specialist.repository}",
+                    owner="DreamCo-Technologies",
+                    license="PROPRIETARY-DREAMCO",
+                    capabilities=[specialist.capability_id],
+                    tags=["specialist_repository", *specialist.division_owners],
+                    lifecycle=specialist.current_state,
+                    trust_score=0.0,
+                    risk_score=0.0,
+                )
+            )
+
+    def record_evidence(self, repository: str, gate: str, evidence) -> None:
+        self.specialist_registry.record_evidence(repository, gate, evidence)
+
+    def mark_configured(self, asset_id: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        asset = self.specialist_registry.mark_configured(asset_id, pinned_commit)
+        self._sync_specialist_assets()
+        return asset
+
+    def mark_connected(self, asset_id: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        asset = self.specialist_registry.mark_connected(asset_id, pinned_commit)
+        self._sync_specialist_assets()
+        return asset
+
+    def mark_authorized(self, asset_id: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        asset = self.specialist_registry.mark_authorized(asset_id, pinned_commit)
+        self._sync_specialist_assets()
+        return asset
+
+    def mark_healthy(self, asset_id: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        asset = self.specialist_registry.mark_healthy(asset_id, pinned_commit)
+        self._sync_specialist_assets()
+        return asset
+
+    def mark_sandbox_verified(self, asset_id: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        asset = self.specialist_registry.mark_sandbox_verified(asset_id, pinned_commit)
+        self._sync_specialist_assets()
+        return asset
+
+    def promote_to_production(self, asset_id: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        asset = self.specialist_registry.promote_to_production(asset_id, pinned_commit)
+        self._sync_specialist_assets()
+        return asset
+
+    def discover_by_capability(self, capability_id: str, min_state: str = "sandbox_verified"):
+        return self.specialist_registry.discover_by_capability(capability_id, min_state)

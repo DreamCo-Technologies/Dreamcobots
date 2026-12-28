@@ -1,0 +1,714 @@
+{
+  "schema": "dreamco.curriculum_100_topics.v1",
+  "version": "1.0.0",
+  "status": "CURRICULUM_BLUEPRINT_NOT_TRAINING_DATA",
+  "topic_count": 100,
+  "source_policy": {
+    "freecodecamp": "Syllabus alignment only; create original DreamCo lessons and labs, do not copy course text or videos.",
+    "hugging_face": "Task taxonomy is for routing; each model/dataset version needs separate license and output-rights review.",
+    "onet": "Occupational task mapping is subject to exact dataset version, license conditions, attribution and task-code provenance.",
+    "medical_law_finance": "Reference-only unless current jurisdictional sources and domain review are attached."
+  },
+  "topics": [
+    {
+      "topic_id": 1,
+      "domain_id": "software_engineering",
+      "title": "Semantic HTML5 and web accessibility",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 2,
+      "domain_id": "software_engineering",
+      "title": "Modern CSS, Flexbox and Grid",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 3,
+      "domain_id": "software_engineering",
+      "title": "JavaScript ES6+ and asynchronous programming",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 4,
+      "domain_id": "software_engineering",
+      "title": "TypeScript and static type safety",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 5,
+      "domain_id": "software_engineering",
+      "title": "React and frontend component architecture",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 6,
+      "domain_id": "software_engineering",
+      "title": "REST and GraphQL API design",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 7,
+      "domain_id": "software_engineering",
+      "title": "Node.js and Python backend services",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 8,
+      "domain_id": "software_engineering",
+      "title": "PostgreSQL and relational database engineering",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 9,
+      "domain_id": "software_engineering",
+      "title": "NoSQL data modeling and caching",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 10,
+      "domain_id": "software_engineering",
+      "title": "Linux, Bash and command-line automation",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 11,
+      "domain_id": "software_engineering",
+      "title": "Git, branching and CI/CD workflows",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 12,
+      "domain_id": "software_engineering",
+      "title": "Automated testing, debugging and repair",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 13,
+      "domain_id": "machine_learning",
+      "title": "Subword tokenization and vocabulary design",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 14,
+      "domain_id": "machine_learning",
+      "title": "Transformer architectures and attention",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 15,
+      "domain_id": "machine_learning",
+      "title": "Embeddings and semantic search",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 16,
+      "domain_id": "machine_learning",
+      "title": "Retrieval-augmented generation and reranking",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 17,
+      "domain_id": "machine_learning",
+      "title": "Structured JSON and function calling",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 18,
+      "domain_id": "machine_learning",
+      "title": "Text classification and intent routing",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 19,
+      "domain_id": "machine_learning",
+      "title": "Named entity recognition and token classification",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 20,
+      "domain_id": "machine_learning",
+      "title": "Summarization and grounded synthesis",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 21,
+      "domain_id": "machine_learning",
+      "title": "Computer vision routing and OCR",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 22,
+      "domain_id": "machine_learning",
+      "title": "Audio, speech recognition and synthesis routing",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 23,
+      "domain_id": "machine_learning",
+      "title": "Multimodal and video-generation orchestration",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 24,
+      "domain_id": "machine_learning",
+      "title": "SFT, LoRA, DPO and reinforcement-learning evaluation",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 25,
+      "domain_id": "mathematics",
+      "title": "Arithmetic, fractions and unit conversion",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 26,
+      "domain_id": "mathematics",
+      "title": "Algebra and symbolic equation solving",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 27,
+      "domain_id": "mathematics",
+      "title": "Precalculus and trigonometry",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 28,
+      "domain_id": "mathematics",
+      "title": "Differential and integral calculus",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 29,
+      "domain_id": "mathematics",
+      "title": "Linear algebra and matrix operations",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 30,
+      "domain_id": "mathematics",
+      "title": "Probability and Bayesian reasoning",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 31,
+      "domain_id": "mathematics",
+      "title": "Statistics, confidence intervals and hypothesis testing",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 32,
+      "domain_id": "mathematics",
+      "title": "Discrete mathematics and graph theory",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 33,
+      "domain_id": "medical_life_sciences",
+      "title": "Human anatomy and organ systems",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 34,
+      "domain_id": "medical_life_sciences",
+      "title": "Cellular and molecular biology",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 35,
+      "domain_id": "medical_life_sciences",
+      "title": "Clinical triage and red-flag recognition",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 36,
+      "domain_id": "medical_life_sciences",
+      "title": "Differential diagnosis and clinical reasoning",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 37,
+      "domain_id": "medical_life_sciences",
+      "title": "Pharmacology and drug-interaction safety",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 38,
+      "domain_id": "medical_life_sciences",
+      "title": "Diagnostic laboratory and imaging terminology",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 39,
+      "domain_id": "medical_life_sciences",
+      "title": "Evidence-based medicine and clinical trials",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 40,
+      "domain_id": "medical_life_sciences",
+      "title": "Public health and epidemiology",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 41,
+      "domain_id": "medical_life_sciences",
+      "title": "Mental-health support and crisis escalation",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 42,
+      "domain_id": "medical_life_sciences",
+      "title": "Medical coding, privacy and healthcare compliance",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 43,
+      "domain_id": "physical_sciences_engineering",
+      "title": "Classical mechanics and kinematics",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 44,
+      "domain_id": "physical_sciences_engineering",
+      "title": "Thermodynamics and heat transfer",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 45,
+      "domain_id": "physical_sciences_engineering",
+      "title": "Electromagnetism and circuit fundamentals",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 46,
+      "domain_id": "physical_sciences_engineering",
+      "title": "General chemistry and stoichiometry",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 47,
+      "domain_id": "physical_sciences_engineering",
+      "title": "Organic chemistry and biochemistry",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 48,
+      "domain_id": "physical_sciences_engineering",
+      "title": "Earth, climate and environmental science",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 49,
+      "domain_id": "physical_sciences_engineering",
+      "title": "Astronomy and astrophysics",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 50,
+      "domain_id": "physical_sciences_engineering",
+      "title": "Mechanical and electrical engineering design",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 51,
+      "domain_id": "cybersecurity_safety",
+      "title": "Web application security and OWASP risks",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 52,
+      "domain_id": "cybersecurity_safety",
+      "title": "Cryptography and key management",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 53,
+      "domain_id": "cybersecurity_safety",
+      "title": "Network security and protocols",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 54,
+      "domain_id": "cybersecurity_safety",
+      "title": "Identity, OAuth and access management",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 55,
+      "domain_id": "cybersecurity_safety",
+      "title": "Secure code auditing and static analysis",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 56,
+      "domain_id": "cybersecurity_safety",
+      "title": "AI safety and prompt-injection defense",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 57,
+      "domain_id": "cybersecurity_safety",
+      "title": "Software licensing and IP compliance",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 58,
+      "domain_id": "cybersecurity_safety",
+      "title": "Incident response and disaster recovery",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 59,
+      "domain_id": "occupational_workforce",
+      "title": "Human-versus-AI task delegation",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 60,
+      "domain_id": "occupational_workforce",
+      "title": "Standard operating procedure generation",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 61,
+      "domain_id": "occupational_workforce",
+      "title": "Executive management and strategic planning",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 62,
+      "domain_id": "occupational_workforce",
+      "title": "Human resources, recruiting and onboarding",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 63,
+      "domain_id": "occupational_workforce",
+      "title": "Customer support and ticket resolution",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 64,
+      "domain_id": "occupational_workforce",
+      "title": "Supply chain, logistics and inventory",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 65,
+      "domain_id": "occupational_workforce",
+      "title": "Manufacturing, quality assurance and Lean methods",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 66,
+      "domain_id": "occupational_workforce",
+      "title": "Construction, trades and field service",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 67,
+      "domain_id": "occupational_workforce",
+      "title": "Hospitality, retail and e-commerce operations",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 68,
+      "domain_id": "occupational_workforce",
+      "title": "Education, tutoring and curriculum design",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 69,
+      "domain_id": "occupational_workforce",
+      "title": "Agriculture, food safety and cold-chain operations",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 70,
+      "domain_id": "occupational_workforce",
+      "title": "Administrative and back-office automation",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 71,
+      "domain_id": "business_finance",
+      "title": "Financial accounting and bookkeeping",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 72,
+      "domain_id": "business_finance",
+      "title": "Corporate finance, valuation and unit economics",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 73,
+      "domain_id": "business_finance",
+      "title": "Tax fundamentals and payroll compliance",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 74,
+      "domain_id": "business_finance",
+      "title": "B2B and B2C lead generation",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 75,
+      "domain_id": "business_finance",
+      "title": "Consultative sales and objection handling",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 76,
+      "domain_id": "business_finance",
+      "title": "Digital marketing, SEO and funnel optimization",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 77,
+      "domain_id": "business_finance",
+      "title": "Market research and competitive intelligence",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 78,
+      "domain_id": "business_finance",
+      "title": "E-commerce and marketplace operations",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 79,
+      "domain_id": "business_finance",
+      "title": "Product management and agile delivery",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 80,
+      "domain_id": "business_finance",
+      "title": "Grant writing and business-plan development",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 81,
+      "domain_id": "business_finance",
+      "title": "Personal finance and budgeting literacy",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 82,
+      "domain_id": "business_finance",
+      "title": "Real estate and property operations",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 83,
+      "domain_id": "law_governance",
+      "title": "Contract structure and clause analysis",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 84,
+      "domain_id": "law_governance",
+      "title": "Intellectual property, copyright and licensing",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 85,
+      "domain_id": "law_governance",
+      "title": "Corporate formation and governance",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 86,
+      "domain_id": "law_governance",
+      "title": "Employment and labor regulations",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 87,
+      "domain_id": "law_governance",
+      "title": "Consumer protection and privacy law",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 88,
+      "domain_id": "law_governance",
+      "title": "Regulatory and administrative compliance",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 89,
+      "domain_id": "law_governance",
+      "title": "Dispute resolution and legal research",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 90,
+      "domain_id": "law_governance",
+      "title": "Non-advisory guardrails and licensed-professional escalation",
+      "phase": "division_adapter",
+      "core": true
+    },
+    {
+      "topic_id": 91,
+      "domain_id": "reasoning_agents",
+      "title": "Task decomposition and verifiable planning",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 92,
+      "domain_id": "reasoning_agents",
+      "title": "Self-critique and hallucination detection",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 93,
+      "domain_id": "reasoning_agents",
+      "title": "Automated code and patch repair",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 94,
+      "domain_id": "reasoning_agents",
+      "title": "Multi-agent coordination and delegation",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 95,
+      "domain_id": "reasoning_agents",
+      "title": "Long-context memory and state tracking",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 96,
+      "domain_id": "reasoning_agents",
+      "title": "Live-data monitoring and source freshness",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 97,
+      "domain_id": "reasoning_agents",
+      "title": "Clear human communication and audience adaptation",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 98,
+      "domain_id": "reasoning_agents",
+      "title": "Creative storytelling and media scripting",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 99,
+      "domain_id": "reasoning_agents",
+      "title": "Adversarial robustness and edge-case handling",
+      "phase": "shared_backbone",
+      "core": true
+    },
+    {
+      "topic_id": 100,
+      "domain_id": "reasoning_agents",
+      "title": "Benchmark evaluation and regression testing",
+      "phase": "shared_backbone",
+      "core": true
+    }
+  ]
+}

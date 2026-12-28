@@ -45,7 +45,25 @@ test("readiness is false until customer-critical production services are configu
   );
 });
 
-test("readiness is true when database and Stripe live services are configured", () => {
+test("readiness stays false without real Stripe credentials even when the database and routes are healthy", () => {
+  withEnv(
+    {
+      DATABASE_URL: "postgresql://ci.invalid/unused-readiness-contract",
+      STRIPE_SECRET_KEY: undefined,
+      STRIPE_LIVE_SECRET_KEY: undefined,
+      STRIPE_WEBHOOK_SECRET: undefined,
+    },
+    () => {
+      const snapshot = productionReadinessSnapshot({ initialized: true, failureCode: null }, true);
+      assert.equal(snapshot.ready, false);
+      assert.equal(snapshot.checks.databaseConfigured, true);
+      assert.equal(snapshot.checks.stripeConfigured, false);
+      assert.equal(snapshot.checks.stripeWebhookConfigured, false);
+    },
+  );
+});
+
+test("readiness remains false when route registration failed even if services are configured", () => {
   withEnv(
     {
       DATABASE_URL: "postgresql://user:pass@example.test:5432/dreamco",
@@ -54,11 +72,12 @@ test("readiness is true when database and Stripe live services are configured", 
       STRIPE_WEBHOOK_SECRET: "whsec_test",
     },
     () => {
-      const snapshot = productionReadinessSnapshot();
-      assert.equal(snapshot.ready, true);
-      assert.equal(snapshot.checks.databaseConfigured, true);
-      assert.equal(snapshot.checks.stripeConfigured, true);
-      assert.equal(snapshot.checks.stripeWebhookConfigured, true);
+      const snapshot = productionReadinessSnapshot(
+        { initialized: false, failureCode: "route_registration_failed" },
+        true,
+      );
+      assert.equal(snapshot.ready, false);
+      assert.equal(snapshot.checks.routeRuntimeInitialized, false);
     },
   );
 });

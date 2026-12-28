@@ -1,0 +1,51 @@
+name: DreamCo Media Studio Stage 3 CI
+
+on:
+  pull_request:
+    paths:
+      - "stages/08_media_studio/core/**"
+      - "stages/08_media_studio/engines/**"
+      - "stages/08_media_studio/run_dreamco_studio.py"
+      - "tests/test_media_studio_stage3.py"
+      - "docs/DREAMCO_MEDIA_STUDIO_STAGE3.md"
+      - ".github/workflows/media-studio-stage3-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "stages/08_media_studio/core/**"
+      - "stages/08_media_studio/engines/**"
+      - "stages/08_media_studio/run_dreamco_studio.py"
+      - "tests/test_media_studio_stage3.py"
+      - "docs/DREAMCO_MEDIA_STUDIO_STAGE3.md"
+      - ".github/workflows/media-studio-stage3-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: media-studio-stage3-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  stage3-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Stage 3 modules
+        run: |
+          python -m py_compile \
+            stages/08_media_studio/core/director_engine.py \
+            stages/08_media_studio/engines/music_composer.py \
+            stages/08_media_studio/run_dreamco_studio.py \
+            tests/test_media_studio_stage3.py
+      - name: Run Stage 3 safety contract tests
+        run: python -m unittest discover -s tests -p "test_media_studio_stage3.py" -v
+      - name: Run existing Media Director and model-license regressions
+        run: |
+          python -m unittest discover -s tests -p "test_media_director.py" -v
+          python -m unittest discover -s tests -p "test_media_model_license_gate.py" -v

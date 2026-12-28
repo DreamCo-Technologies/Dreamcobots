@@ -1,0 +1,41 @@
+{
+  "schema": "dreamco.language_arena_teacher_provider_policy.v1",
+  "version": 1,
+  "default": "disabled",
+  "providers": {
+    "openai": {
+      "endpoint": "https://api.openai.com/v1/chat/completions",
+      "enabled": false,
+      "model_id": null,
+      "terms_reviewed": false,
+      "terms_reviewed_at": null,
+      "terms_review_reference": null,
+      "output_training_permitted": false,
+      "owner_approval_id": null
+    },
+    "xai": {
+      "endpoint": "https://api.x.ai/v1/chat/completions",
+      "enabled": false,
+      "model_id": null,
+      "terms_reviewed": false,
+      "terms_reviewed_at": null,
+      "terms_review_reference": null,
+      "output_training_permitted": false,
+      "owner_approval_id": null
+    }
+  },
+  "execution_policy": {
+    "manual_dispatch_only": true,
+    "max_tasks_per_run": 25,
+    "network_access_for_candidates": false,
+    "sandbox_required": true,
+    "sandbox_image_must_be_immutable": true,
+    "raw_teacher_outputs_are_not_training_data": true,
+    "human_provenance_review_required": true,
+    "human_clean_room_review_required": true,
+    "hidden_holdout_never_sent_to_teachers": true,
+    "automatic_weight_training": false,
+    "automatic_checkpoint_promotion": false,
+    "automatic_commit": false
+  }
+}

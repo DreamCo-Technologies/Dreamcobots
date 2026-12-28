@@ -1,0 +1,56 @@
+name: Specialist Repository Registry Gate
+
+on:
+  pull_request:
+    paths:
+      - "config/specialist-repository-registry.json"
+      - "schemas/specialist-capability-manifest.schema.json"
+      - "buddy_os/assets/**"
+      - "tools/generate_specialist_manifests.py"
+      - "tests/test_specialist_repository_registry.py"
+      - "tests/test_specialist_repository_promotion.py"
+      - "tests/test_specialist_manifest_generator.py"
+      - "media_studio/.dreamco/capability.json"
+      - ".github/workflows/specialist-repository-registry.yml"
+  push:
+    branches: [main]
+    paths:
+      - "config/specialist-repository-registry.json"
+      - "schemas/specialist-capability-manifest.schema.json"
+      - "buddy_os/assets/**"
+      - "tools/generate_specialist_manifests.py"
+      - "tests/test_specialist_repository_registry.py"
+      - "tests/test_specialist_repository_promotion.py"
+      - "tests/test_specialist_manifest_generator.py"
+      - "media_studio/.dreamco/capability.json"
+      - ".github/workflows/specialist-repository-registry.yml"
+permissions:
+  contents: read
+
+jobs:
+  specialist-registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install manifest schema validator
+        run: python -m pip install "jsonschema>=4.22,<5"
+      - name: Validate registry, specialist lifecycle, and manifest generator
+        env:
+          PYTHONPATH: .
+        run: |
+          python -m unittest discover -s tests -p "test_specialist_*.py" -v
+      - name: Validate Media Studio manifest against shared schema
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator
+          schema = json.loads(Path("schemas/specialist-capability-manifest.schema.json").read_text())
+          manifest = json.loads(Path("media_studio/.dreamco/capability.json").read_text())
+          Draft202012Validator.check_schema(schema)
+          Draft202012Validator(schema).validate(manifest)
+          PY

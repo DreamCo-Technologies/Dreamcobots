@@ -1,0 +1,53 @@
+name: Buddy Resumable Test Continuation
+
+on:
+  workflow_run:
+    workflows: ["Buddy Resumable 256-Shard Test Matrix"]
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  continue-if-needed:
+    if: github.event.workflow_run.event == 'workflow_dispatch' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Download previous run checkpoints
+        continue-on-error: true
+        uses: actions/download-artifact@v7
+        with:
+          pattern: buddy-resumable-test-shard-*
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/previous-shards
+          merge-multiple: false
+      - name: Decide whether another bounded pass is needed
+        id: decision
+        run: |
+          python tools/continue_resumable_test_matrix.py \
+            --artifact-root "$RUNNER_TEMP/previous-shards" \
+            --output "$RUNNER_TEMP/continuation.json" \
+            --github-output "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/continuation.json"
+      - name: Dispatch next resumable pass
+        if: steps.decision.outputs.continue == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PREVIOUS_RUN_ID: ${{ github.event.workflow_run.id }}
+          NEXT_DEPTH: ${{ steps.decision.outputs.next_depth }}
+        run: |
+          gh api --method POST \
+            repos/${{ github.repository }}/actions/workflows/buddy-resumable-test-matrix.yml/dispatches \
+            -f ref=main \
+            -f "inputs[resume_from_run_id]=$PREVIOUS_RUN_ID" \
+            -f "inputs[continuation_depth]=$NEXT_DEPTH"

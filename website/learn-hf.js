@@ -1,19 +1,19 @@
 /* 7-day Hugging Face mastery. Evidence required. No keys. */
 (function () {
   const C = window.BUDDY_CHAT;
-  const KEY = "buddy.hf-week.v1";
+  const STORAGE_NAMESPACE = "buddy.hf-week.v1";
   const $ = (id) => document.getElementById(id);
 
   function load() {
     try {
-      const parsed = JSON.parse(localStorage.getItem(KEY) || "{}");
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_NAMESPACE) || "{}");
       return parsed && typeof parsed === "object" ? { start: parsed.start, days: parsed.days || {} } : { days: {} };
     } catch {
       return { days: {} };
     }
   }
   function save(state) {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    localStorage.setItem(STORAGE_NAMESPACE, JSON.stringify(state));
   }
   function dayLog(state, day) {
     return state.days[String(day)] || { drills: [], evidence: "", pretest: "", posttest: "" };
