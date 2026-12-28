@@ -232,15 +232,14 @@ class TrainingJobEvidenceTests(unittest.TestCase):
             with patch("buddy.datasets.transformers_runner.DatasetHub") as hub_cls:
                 hub_cls.return_value.get.side_effect = hub_get
                 with self.assertRaisesRegex(
-                    TrainingExecutionError, "independent 54M full-weight"
+                    TrainingExecutionError, "independent 54.342M full-weight"
                 ):
                     validate_job(bad, "compute-1")
             bad = dict(job)
             bad["tested_commit_sha"] = ""
-            with (
-                patch("buddy.datasets.transformers_runner.DatasetHub") as hub_cls,
-                patch.dict("os.environ", {"GITHUB_SHA": ""}),
-            ):
+            with patch(
+                "buddy.datasets.transformers_runner.DatasetHub"
+            ) as hub_cls, patch.dict("os.environ", {"GITHUB_SHA": ""}):
                 hub_cls.return_value.get.side_effect = hub_get
                 with self.assertRaisesRegex(
                     TrainingExecutionError, "tested commit SHA"

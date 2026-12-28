@@ -101,7 +101,7 @@ class MasterbotArchitectureContractTests(unittest.TestCase):
         alternatives = {row["id"]: row for row in decision["alternatives"]}
         self.assertEqual(
             alternatives["APR-020"]["status"],
-            "LEGACY_NONCANONICAL_45M_TEST_FIXTURE_ONLY",
+            "LEGACY_NONCANONICAL_TEST_FIXTURE_ONLY",
         )
         self.assertEqual(
             alternatives["LATER_PROJECT_REQUIREMENT"]["status"],
@@ -130,7 +130,7 @@ class MasterbotArchitectureContractTests(unittest.TestCase):
                 {
                     "id": "LEGACY_NONCANONICAL_45M_TEST_FIXTURE",
                     "architecture": NONCANONICAL_45M_TEST_FIXTURE,
-                    "derived_parameter_count": REGISTERED_PARAMETER_TARGET,
+                    "derived_parameter_count": LEGACY_FIXTURE_PARAMETER_COUNT,
                 },
                 {
                     "id": "CANONICAL_MASTERBOT",
@@ -174,8 +174,14 @@ class MasterbotArchitectureContractTests(unittest.TestCase):
             / "masterbot-65-offline-policy.json"
         )
         policy = json.loads(policy_path.read_text(encoding="utf-8"))
-        self.assertFalse(policy["adapter_only_models_count_as_independent_masterbots"])
-        self.assertNotIn("adapter_only_models_count_as_45m_models", policy)
+        self.assertFalse(
+            policy["independence"][
+                "adapter_only_models_count_as_independent_masterbots"
+            ]
+        )
+        self.assertNotIn(
+            "adapter_only_models_count_as_45m_models", policy["independence"]
+        )
 
 
 if __name__ == "__main__":
