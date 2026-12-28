@@ -154,7 +154,8 @@ def collect_issues(
 
 def gh_repositories_api(org: str, page: int, per_page: int) -> Any:
     """Fetch one REST page of repositories visible to the workflow token."""
-    endpoint = f"orgs/{org}/repos?type=all&per_page={per_page}&page={page}"
+    visibility_scope = "all" if os.environ.get("ISSUE_CATALOG_PRIVATE_COVERAGE_VERIFIED", "true").lower() == "true" else "public"
+    endpoint = f"orgs/{org}/repos?type={visibility_scope}&per_page={per_page}&page={page}"
     result = subprocess.run(["gh", "api", endpoint], capture_output=True, text=True, check=False)
     if result.returncode:
         raise RuntimeError(result.stderr.strip() or "GitHub organization repository discovery failed")
@@ -207,6 +208,7 @@ def collect_organization_issues(
     else:
         raise RuntimeError(f"Organization repository inventory exceeded {max_pages} pages; refusing partial scan")
 
+    private_coverage_verified = os.environ.get("ISSUE_CATALOG_PRIVATE_COVERAGE_VERIFIED", "true").lower() == "true"
     rows: list[dict[str, Any]] = []
     failures: list[dict[str, str]] = []
     repository_results: list[dict[str, Any]] = []
@@ -253,7 +255,8 @@ def collect_organization_issues(
         "repositories_discovered": len(repositories),
         "repositories_scanned": len(repositories) - len(failures),
         "repositories_failed": len(failures),
-        "organization_scan_complete": bool(repositories) and not failures,
+        "organization_scan_complete": bool(repositories) and not failures and private_coverage_verified,
+        "private_coverage_verified": private_coverage_verified,
         "public_repositories": public_repositories,
         "public_failures": public_failures,
         "public_repositories_discovered": len(public_repositories),
@@ -281,7 +284,10 @@ def classify_issue(issue: dict[str, Any]) -> str:
 
 def priority(issue: dict[str, Any], category: str) -> str:
     labels = [x.lower() for x in issue.get("labels", [])]
-    if any(x in {"priority:critical", "severity:critical", "priority:p0"} for x in labels):
+    explicit_priority = next((level.upper() for level in ("p0", "p1", "p2", "p3") if f"priority:{level}" in labels), None)
+    if explicit_priority:
+        return explicit_priority
+    if "priority:critical" in labels or "severity:critical" in labels:
         return "P0"
     if "severity:high" in labels or "priority:high" in labels or category == "security" or "status:blocked" in labels:
         return "P1"
@@ -374,24 +380,27 @@ def public_coverage(coverage: dict[str, Any] | None) -> dict[str, Any]:
     public_failures = coverage.get("public_failures", [])
     private_failures = coverage.get("private_failures", [])
     public_complete = bool(coverage.get("public_catalog_complete", False))
-    private_details_persisted = not private_repositories
+    private_coverage_verified = bool(coverage.get("private_coverage_verified", True))
+    private_details_persisted = private_coverage_verified and not private_repositories
     return {
         "organization": coverage.get("organization"),
         "inventory_source": coverage.get("inventory_source"),
         "repositories_discovered": len(public_repositories),
         "repositories_scanned": sum(x.get("status") == "complete" for x in public_repositories),
         "repositories_failed": len(public_failures),
-        "complete": public_complete and bool(coverage.get("organization_scan_complete")) and private_details_persisted,
+        "complete": public_complete and bool(coverage.get("organization_scan_complete")) and private_coverage_verified and private_details_persisted,
         "public_catalog_complete": public_complete,
-        "organization_scan_complete": bool(coverage.get("organization_scan_complete")),
+        "organization_scan_complete": bool(coverage.get("organization_scan_complete")) and private_coverage_verified,
+        "private_coverage_verified": private_coverage_verified,
         "repositories": public_repositories,
         "failures": public_failures,
-        "private_repositories_redacted": len(private_repositories),
-        "private_repositories_scanned": sum(x.get("status") == "complete" for x in private_repositories),
-        "private_scan_failures": len(private_failures),
+        "private_repositories_redacted": len(private_repositories) if private_coverage_verified else "unverified",
+        "private_repositories_scanned": sum(x.get("status") == "complete" for x in private_repositories) if private_coverage_verified else None,
+        "private_scan_failures": len(private_failures) if private_coverage_verified else None,
         "private_details_persisted": private_details_persisted,
         "private_detail_persistence_blocker": (
-            "private_catalog_sink_not_configured" if private_repositories else None
+            "private_catalog_sink_not_configured" if private_repositories else
+            "organization_read_token_missing_private_coverage_unverified" if not private_coverage_verified else None
         ),
     }
 
@@ -491,9 +500,9 @@ def render_markdown(catalog: dict[str, Any]) -> str:
         f"**Public issues:** {counts['total']} — {counts['open']} open, {counts['closed']} closed. Pull requests are excluded.  ",
         f"**Public repository scan:** {coverage.get('repositories_scanned', 0)}/{coverage.get('repositories_discovered', 0)}; complete = {str(coverage.get('public_catalog_complete', False)).lower()}.  ",
         f"**Organization scan:** complete = {str(coverage.get('organization_scan_complete', False)).lower()}; overall detail catalog complete = {str(coverage.get('complete', False)).lower()}.  ",
-        f"**Private repositories:** {coverage.get('private_repositories_redacted', 0)} redacted; issue details persisted = {str(coverage.get('private_details_persisted', False)).lower()}.",
+        f"**Private repositories:** {coverage.get('private_repositories_redacted', 0)} redacted; coverage verified = {str(coverage.get('private_coverage_verified', False)).lower()}; issue details persisted = {str(coverage.get('private_details_persisted', False)).lower()}.",
         "",
-        "Private repository names, issue titles, labels, URLs, bodies, and per-repository errors are intentionally withheld. A private detail catalog remains blocked until an approved private storage destination is configured.",
+        "Private repository names, issue titles, labels, URLs, bodies, and per-repository errors are intentionally withheld. Without DREAMCO_ORG_READ_TOKEN, only public repositories are enumerated and private coverage is explicitly unverified; the overall organization catalog remains incomplete. A private detail catalog remains blocked until an approved private storage destination is configured.",
         "",
         "This index links only to canonical public GitHub issue records. Search-engine crawling and indexing are not guaranteed.",
         "",
@@ -549,7 +558,7 @@ def main() -> int:
             key: catalog["coverage"].get(key)
             for key in (
                 "repositories_discovered", "repositories_scanned", "repositories_failed",
-                "public_catalog_complete", "organization_scan_complete",
+                "public_catalog_complete", "organization_scan_complete", "private_coverage_verified",
                 "private_repositories_redacted", "private_repositories_scanned",
                 "private_scan_failures", "private_details_persisted", "complete",
             )

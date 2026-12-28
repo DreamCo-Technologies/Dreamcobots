@@ -29,3 +29,12 @@ test("public radar viewer preserves unknown values and readiness truth boundarie
   assert.match(html, /not production certification/);
   assert.match(html, /GitHub Pages is not enabled/);
 });
+
+
+test("public radar reports a limited workflow window and manual approvals", () => {
+  assert.match(html, /limited observation window/);
+  assert.match(html, /awaiting approval/);
+  assert.match(html, /No workflow evidence/);
+  assert.match(html, /action_required_count/);
+  assert.doesNotMatch(html, /success_count\|\|0/);
+});

@@ -30,7 +30,7 @@ th{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.
 </header>
 <div id="error" class="notice error" role="alert"></div>
 <div class="grid" aria-label="System summary">
- <article class="card"><div class="label">Latest CI pass rate</div><div class="value" id="ci-rate">—</div><div class="sub" id="ci-runs">No workflow evidence</div></article>
+ <article class="card"><div class="label">Observed CI pass rate</div><div class="value" id="ci-rate">—</div><div class="sub" id="ci-runs">No workflow evidence</div></article>
  <article class="card"><div class="label">Open issues</div><div class="value" id="issues">—</div><div class="sub" id="readiness-issues">Production-readiness issues: unknown</div></article>
  <article class="card"><div class="label">Model targets</div><div class="value" id="models">—</div><div class="sub" id="trained">Trained models: unknown</div></article>
  <article class="card"><div class="label">Runtime connections</div><div class="value" id="connections">—</div><div class="sub" id="connection-status">Verification unknown</div></article>
@@ -72,7 +72,7 @@ async function loadFeeds(){
   const ci=fleet.workflow_health||{},issues=fleet.issue_health||{},models=fleet.model_targets||{},connections=fleet.runtime_connections||{},bots=fleet.bot_profiles||{},specialists=fleet.specialist_repositories||{};
   const pass=ci.pass_rate_percent;
   el("ci-rate").textContent=pass==null?"—":fmt(pass)+"%";
-  el("ci-runs").textContent=compact(ci.success_count||0)+" passed · "+compact(ci.failure_count||0)+" failed · "+compact(ci.in_progress_count||0)+" running";
+  el("ci-runs").textContent=ci.status!=="AVAILABLE"?"No workflow evidence":compact(ci.success_count)+" passed · "+compact(ci.failure_count)+" failed · "+compact(ci.in_progress_count)+" running · "+compact(ci.action_required_count)+" awaiting approval · "+compact(ci.cancelled_count)+" cancelled · "+compact(ci.other_count)+" other · limited observation window";
   el("issues").textContent=compact(issues.open_issues);
   el("readiness-issues").textContent="Production-readiness issues: "+compact(issues.open_production_readiness_issues);
   el("models").textContent=compact(models.total);
@@ -83,7 +83,7 @@ async function loadFeeds(){
   el("production-bots").textContent="Production-ready: "+compact(bots.production_ready);
   el("specialists").textContent=compact(specialists.catalogued);
   el("data-factory").textContent="Data factory: "+String(fleet.data_factory_status||"NOT_REPORTED").replaceAll("_"," ");
-  const overall=connections.all_verified===true&&ci.status==="AVAILABLE"&&issues.status==="AVAILABLE"?"REPORTED":"PARTIAL";
+  const overall=connections.all_verified===true&&ci.status==="AVAILABLE"&&issues.status==="AVAILABLE"&&ci.coverage!=="WINDOW_ONLY"?"REPORTED":"PARTIAL";
   el("overall").textContent=overall;
   el("overall").className="badge "+(overall==="REPORTED"?"good":"warn");
   el("meta").textContent="Commit "+String(fleet.commit_sha||"unknown").slice(0,12)+" · Exported "+String(fleet.generated_at||"unknown");

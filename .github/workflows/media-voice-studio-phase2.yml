@@ -37,7 +37,7 @@ jobs:
       - name: Install focused dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "cryptography>=42" pytest
+          python -m pip install "cryptography>=50.0.0,<51" pytest
       - name: Compile Voice Studio modules
         run: |
           python -m py_compile \

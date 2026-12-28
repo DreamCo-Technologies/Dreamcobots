@@ -98,10 +98,11 @@
       "family": "cert gate",
       "title": "Full system certification (fail-closed)",
       "workflow": "full-system-certification.yml",
-      "risk_tier": "read_only",
-      "requires_owner_approval": false,
+      "risk_tier": "writes_reports",
+      "requires_owner_approval": true,
       "triggerable": true,
-      "inputs": {}
+      "inputs": {},
+      "notes": "Refreshes generated evidence and commits only allow-listed reports/data to this review branch; no source-code writes or production deployment."
     },
     {
       "id": "benchmark_evidence",

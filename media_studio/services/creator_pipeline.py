@@ -86,6 +86,8 @@ class CreatorProductionRequest:
     music_genre: str = ""
     target_platform: str = "youtube"
     script_text: str = ""
+    attribution_text: str = ""
+    synthetic_disclosure_text: str = ""
 
 
 @dataclass(frozen=True)
@@ -193,6 +195,8 @@ class CreatorPipeline:
             "music_genre": request.music_genre,
             "target_platform": request.target_platform,
             "script_text": request.script_text,
+            "attribution_text": request.attribution_text,
+            "synthetic_disclosure_text": request.synthetic_disclosure_text,
         }
 
     def _validate(self, request: CreatorProductionRequest) -> dict[str, Any]:
@@ -220,6 +224,10 @@ class CreatorPipeline:
             raise CreatorRequestError("target_platform is unsupported")
         if not isinstance(request.script_text, str) or len(request.script_text) > 12000:
             raise CreatorRequestError("script_text must be a string of at most 12000 characters")
+        if not isinstance(request.attribution_text, str) or len(request.attribution_text) > 2000:
+            raise CreatorRequestError("attribution_text must be a string of at most 2000 characters")
+        if not isinstance(request.synthetic_disclosure_text, str) or len(request.synthetic_disclosure_text) > 2000:
+            raise CreatorRequestError("synthetic_disclosure_text must be a string of at most 2000 characters")
         purpose = "commercials" if request.commercial_intent else PURPOSE_BY_TYPE[request.production_type]
         if not isinstance(request.model_ids, (tuple, list)) or not 1 <= len(request.model_ids) <= 8:
             raise CreatorRequestError("one to eight model_ids are required")
@@ -290,7 +298,8 @@ class CreatorPipeline:
 
     def _authorize_assets(
         self, *, tenant_id: str, owner_id: str, assets: list[dict[str, str]],
-        purpose: str, commercial: bool,
+        purpose: str, commercial: bool, attribution_included: bool,
+        synthetic_disclosure_provided: bool,
     ) -> list[dict[str, Any]]:
         verified: list[dict[str, Any]] = []
         for asset in assets:
@@ -304,6 +313,8 @@ class CreatorPipeline:
                         purpose=purpose,
                         operation="generate",
                         require_commercial=commercial,
+                        synthetic_disclosure_provided=synthetic_disclosure_provided,
+                        attribution_included=attribution_included,
                     )
                 except Exception as exc:
                     raise CreatorAuthorizationError(
@@ -383,6 +394,8 @@ class CreatorPipeline:
             tenant_id=tenant_id, owner_id=authenticated_owner_id,
             assets=payload["assets"], purpose=purpose,
             commercial=request.commercial_intent,
+            attribution_included=bool(request.attribution_text.strip()),
+            synthetic_disclosure_provided=bool(request.synthetic_disclosure_text.strip()),
         )
         canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
         digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
@@ -598,6 +611,8 @@ class CreatorPipeline:
             asset_authorizations_before = self._authorize_assets(
                 tenant_id=tenant_id, owner_id=authenticated_owner_id, assets=payload["assets"],
                 purpose=purpose, commercial=payload["commercial_intent"],
+                attribution_included=bool(str(payload.get("attribution_text", "")).strip()),
+                synthetic_disclosure_provided=bool(str(payload.get("synthetic_disclosure_text", "")).strip()),
             )
             rendered = []
             total_artifact_bytes = 0
@@ -621,6 +636,8 @@ class CreatorPipeline:
             asset_authorizations_after = self._authorize_assets(
                 tenant_id=tenant_id, owner_id=authenticated_owner_id, assets=payload["assets"],
                 purpose=purpose, commercial=payload["commercial_intent"],
+                attribution_included=bool(str(payload.get("attribution_text", "")).strip()),
+                synthetic_disclosure_provided=bool(str(payload.get("synthetic_disclosure_text", "")).strip()),
             )
             models_after = self._verify_models(tuple(payload["model_ids"]), payload["commercial_intent"])
             directory = self._artifact_directory(tenant_id, job_id)

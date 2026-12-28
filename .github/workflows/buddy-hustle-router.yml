@@ -6,12 +6,26 @@ on:
       - "stages/09_watchtower/hustle_router.py"
       - "stages/09_watchtower/HUSTLE_ENGINE.md"
       - "tests/test_buddy_hustle_router.py"
+      - "buddy/hustler_rnd/**"
+      - "config/buddy_hustler_curriculum.json"
+      - "config/watchtower/opportunity-engine.json"
+      - "config/watchtower/opportunity-providers.json"
+      - "tests/test_buddy_hustler_rnd.py"
+      - "tests/test_buddy_hustler_specialized.py"
+      - "tests/test_buddy_hustler_collaboration.py"
       - ".github/workflows/buddy-hustle-router.yml"
   push:
     branches: ["main"]
     paths:
       - "stages/09_watchtower/hustle_router.py"
       - "tests/test_buddy_hustle_router.py"
+      - "buddy/hustler_rnd/**"
+      - "config/buddy_hustler_curriculum.json"
+      - "config/watchtower/opportunity-engine.json"
+      - "config/watchtower/opportunity-providers.json"
+      - "tests/test_buddy_hustler_rnd.py"
+      - "tests/test_buddy_hustler_specialized.py"
+      - "tests/test_buddy_hustler_collaboration.py"
   workflow_dispatch:
 
 permissions:
@@ -27,7 +41,14 @@ jobs:
         with:
           python-version: "3.11"
           cache: "pip"
-      - name: Compile the router
-        run: python -m py_compile stages/09_watchtower/hustle_router.py
-      - name: Run offline contract tests
-        run: python -m unittest discover -s tests -p 'test_buddy_hustle_router.py' -v
+      - name: Compile Watchtower and Hustler/R&D modules
+        run: python -m py_compile stages/09_watchtower/hustle_router.py stages/09_watchtower/opportunity_engine.py buddy/hustler_rnd/*.py
+      - name: Validate Hustler/R&D configuration
+        run: |
+          python -m json.tool config/buddy_hustler_curriculum.json > /dev/null
+          python -m json.tool config/watchtower/opportunity-engine.json > /dev/null
+          python -m json.tool config/watchtower/opportunity-providers.json > /dev/null
+      - name: Run offline Watchtower and Hustler/R&D contract tests
+        run: |
+          python -m unittest discover -s tests -p 'test_buddy_hustle_router.py' -v
+          python -m unittest discover -s tests -p 'test_buddy_hustler_*.py' -v

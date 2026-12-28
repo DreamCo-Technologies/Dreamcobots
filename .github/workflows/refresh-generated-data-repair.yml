@@ -4,14 +4,19 @@ on:
 permissions:
   contents: write
   pull-requests: write
+concurrency:
+  group: dreamco-generated-data-repair
+  cancel-in-progress: false
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           persist-credentials: true
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
@@ -20,7 +25,21 @@ jobs:
           node-version: '22'
           cache: npm
       - name: Install locked dependencies
-        run: npm ci --ignore-scripts
+        run: npm ci
+      - name: Refresh canonical bot fleet catalog
+        run: npx tsx tools/generate_bot_fleet_catalog.ts
+      - name: Refresh per-bot calculators
+        run: python3 tools/generate_buddy_bot_calculators.py
+      - name: Refresh Buddy fleet quality program and shards
+        run: node --import tsx tools/generate_buddy_fleet_quality_program.ts
+      - name: Refresh Buddy Success program
+        run: npx tsx tools/generate_buddy_success_program.ts
+      - name: Verify generated outputs are deterministic
+        run: |
+          python3 tools/generate_buddy_bot_calculators.py --check
+          node --import tsx tools/generate_buddy_fleet_quality_program.ts --check
+          npx tsx tools/generate_buddy_success_program.ts --check
+          npm run buddy:fleet
       - name: Refresh Actions catalog
         run: |
           python3 tools/audit_actions_health.py
@@ -29,10 +48,20 @@ jobs:
         run: python3 tools/generate_command_center_data.py
       - name: Stage only expected generated artifacts
         run: |
-          git add config/generated/actions-health-report.json config/generated/actions-prospectus.json
+          git add config/master_bot_registry.json config/generated/bots.catalog.json
+          git add website/data/bot-fleet-catalog.json website/data/buddy-routing-index.js
+          git add website/data/bot-fleet reports/BOT_FLEET_PROSPECTUS.md
+          git add config/generated/bot_calculators.json website/data/bot-calculators.json
+          git add reports/BOT_CALCULATORS.md
+          git add config/generated/buddy_fleet_quality_program.json config/generated/buddy_fleet_quality_program
+          git add website/data/buddy-fleet-quality-program.js reports/BUDDY_FLEET_QUALITY_PROGRAM.md
+          git add config/generated/buddy_success_program.json website/data/buddy-success-program.js reports/BUDDY_SUCCESS_PROGRAM.md
+          # The repository intentionally ignores the private/local Actions health JSON and report.
+          # Publish only the tracked public prospectus and website health surface.
+          git add config/generated/actions-prospectus.json
           git add website/data/actions-health-report.json website/data/actions-prospectus.json
-          git add reports/ACTIONS_HEALTH_REPORT.md
           git add command-center/data website/data/command-center
+          git diff --cached --check
       - name: Create reviewable repair PR, never auto-merge
         env:
           GH_TOKEN: ${{ github.token }}
@@ -45,8 +74,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
-          git commit -m "chore: refresh generated Actions and command-center evidence"
+          git commit -m "chore: refresh generated fleet and quality evidence"
           git push origin "$BRANCH"
-          gh pr create --base main --head "$BRANCH" \
-            --title "chore: refresh generated Actions and command-center evidence" \
-            --body "Generated from repository sources. Review diffs and run all required checks before merging. This does not certify production readiness."
+          if gh pr view "$BRANCH" --json number >/dev/null 2>&1; then
+            echo "Updated existing review PR for $BRANCH"
+          elif ! gh pr create --base main --head "$BRANCH" \
+            --title "chore: refresh generated fleet and quality evidence" \
+            --body "## Generated artifact repair\n\nRegenerated the canonical fleet catalog, per-bot calculators, Buddy fleet quality index and shards, Buddy Success program, Actions catalog, and Command Center data from repository sources. Deterministic checks ran before staging. This PR is review-only: it does not merge, deploy, or claim production readiness."; then
+            echo "::warning::Actions token cannot create pull requests under repository policy. The generated review branch is pushed: $BRANCH. Open a PR through an authorized GitHub integration; no merge or deployment was attempted."
+            echo "Generated review branch: $BRANCH" >> "$GITHUB_STEP_SUMMARY"
+          fi

@@ -106,6 +106,13 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: dreamco-public-radar-preview-${{ github.run_number }}
-          path: public_radar/
+          path: |
+            public_radar/index.html
+            public_radar/README.md
+            public_radar/schema_contracts/*.schema.json
+            public_radar/fleet_health.json
+            public_radar/model_leaderboard.json
+            public_radar/data_factory_stats.json
+            public_radar/capability_catalog.json
           if-no-files-found: error
           retention-days: 14

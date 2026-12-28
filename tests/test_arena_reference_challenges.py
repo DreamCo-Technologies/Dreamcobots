@@ -9,9 +9,9 @@ from scripts import arena_reference_challenges as arena
 
 def test_log_normalization_deduplicates_and_reports_malformed_lines():
     result = arena.normalize_event_lines([
-        '{"event_id":"x","timestamp":"2026-01-01T00:00:00Z","event_type":" CREATE "}',
-        '{"event_id":"x","timestamp":"2026-01-02T00:00:00Z","event_type":"UPDATE"}',
-        '{"event_id":"y","timestamp":"2026-01-01T00:00:00Z","event_type":"DELETE"}',
+        '{"event_id":"x","timestamp":"2026-01-01T00:00:00.000000Z","event_type":" CREATE "}',
+        '{"event_id":"x","timestamp":"2026-01-02T00:00:00.000000Z","event_type":"UPDATE"}',
+        '{"event_id":"y","timestamp":"2026-01-01T00:00:00.000000Z","event_type":"DELETE"}',
         'not-json',
     ])
     assert [row["event_id"] for row in result["records"]] == ["y", "x"]
@@ -106,3 +106,25 @@ def test_delimited_reconstruction_handles_bom_schema_drift_and_extra_columns():
     assert result["columns"] == ["name", "age"]
     assert result["records"] == [{"name": "Alice", "age": "30"}, {"name": "Bob", "age": None}]
     assert result["rejected"][0]["reason"] == "extra_columns"
+
+
+
+def test_log_normalization_requires_canonical_valid_utc_timestamps():
+    result = arena.normalize_event_lines([
+        '{"event_id":"valid","timestamp":"2026-01-01T00:00:00.000001Z","event_type":"create"}',
+        '{"event_id":"offset","timestamp":"2026-01-01T01:00:00+01:00","event_type":"create"}',
+        '{"event_id":"short","timestamp":"2026-01-01T00:00:00Z","event_type":"create"}',
+        '{"event_id":"invalid","timestamp":"2026-02-30T00:00:00.000000Z","event_type":"create"}',
+    ])
+    assert [row["event_id"] for row in result["records"]] == ["valid"]
+    assert len(result["malformed"]) == 3
+
+
+def test_log_duplicate_ties_are_independent_of_input_order():
+    first = '{"event_id":"same","timestamp":"2026-01-01T00:00:00.000000Z","event_type":"create","payload":"alpha"}'
+    second = '{"event_id":"same","timestamp":"2026-01-01T00:00:00.000000Z","event_type":"update","payload":"beta"}'
+    forward = arena.normalize_event_lines([first, second])
+    reverse = arena.normalize_event_lines([second, first])
+    assert forward == reverse
+    assert forward["records"][0]["event_type"] == "update"
+    assert forward["duplicate_ids_resolved"] == reverse["duplicate_ids_resolved"] == 1

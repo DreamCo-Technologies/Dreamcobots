@@ -296,7 +296,7 @@ def audit_bot_folders(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         states = Counter(state_of[s] for s in by_source.get(rel(path), []))
         entry["states"] = {s: states.get(s, 0) for s in STATES_ALL if states.get(s)}
         if not entry.get("bots_declared"):
-            entry["verdict"] = "placeholder"
+            entry["verdict"] = "empty"
         else:
             entry["verdict"] = min(states, key=lambda s: STATE_RANK[s]) if states else "SPEC_ONLY"
         entry["note"] = "division state = lowest state any of its bots holds"
@@ -410,7 +410,7 @@ def python_checks(folder: str, timeout: int, skip_tests: bool) -> dict[str, Any]
         result["deferred_tests"] = deferred
     result["test_files"] = tests
     if tests and not skip_tests:
-        res = run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--no-header", "-rN",
+        res = run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--no-header", "-r", "fE", "--tb=short",
                    "--continue-on-collection-errors", *tests],
                   timeout=timeout)
         result["tests"] = parse_pytest(res)
@@ -437,9 +437,13 @@ def parse_pytest(res: dict[str, Any]) -> dict[str, Any]:
         return {"ran": False, "reason": "pytest not installed"}
     if not counts or res["code"] == 5:
         return {"ran": False, "reason": "no tests collected"}
+    failure_examples = [
+        line.strip()[:500] for line in tail
+        if re.match(r"^(?:FAILED|ERROR)\s+tests?/", line.strip())
+    ][:15]
     return {"ran": True, "passed": counts.get("passed", 0), "failed": counts.get("failed", 0),
             "errors": counts.get("errors", counts.get("error", 0)), "skipped": counts.get("skipped", 0),
-            "summary": summary.strip("= ").strip()[:200]}
+            "summary": summary.strip("= ").strip()[:200], "failure_examples": failure_examples}
 
 
 def tsc_check(timeout: int) -> dict[str, Any]:
@@ -500,7 +504,7 @@ def js_syntax(folder: str) -> dict[str, Any]:
 
 def verdict(entry: dict[str, Any]) -> str:
     if not entry.get("code_files"):
-        return "placeholder"
+        return "empty"
     syntax = len(entry.get("syntax_errors", [])) + len((entry.get("js") or {}).get("syntax_errors", []))
     imp = entry.get("import_probe") or {}
     imp_fail_ratio = (imp.get("failed", 0) / imp["modules"]) if imp.get("modules") else 0.0
@@ -560,7 +564,7 @@ def _audit_code_folders(timeout: int, skip_tests: bool, links: dict[str, Any]) -
         base = ROOT / folder
         entry: dict[str, Any] = {"folder": folder, "kind": spec["kind"]}
         if not base.exists():
-            entry.update({"code_files": 0, "verdict": "placeholder", "note": "folder missing"})
+            entry.update({"code_files": 0, "verdict": "empty", "note": "folder missing"})
             out.append(entry)
             continue
         all_files = [p for p in base.rglob("*") if p.is_file() and "node_modules" not in p.parts and "__pycache__" not in p.parts]
@@ -700,6 +704,8 @@ def render_report(status: dict[str, Any], rows: list[dict[str, Any]]) -> str:
             details.append("imports: " + "; ".join(f"{k} ({v})" for k, v in list(f["import_probe"]["failures"].items())[:5]))
         if (f.get("tests") or {}).get("summary") and (f["tests"].get("failed") or f["tests"].get("errors")):
             details.append("pytest: " + f["tests"]["summary"])
+        if (f.get("tests") or {}).get("failure_examples"):
+            details.append("pytest failures: " + "; ".join(f["tests"]["failure_examples"][:8]))
         if (f.get("node_tests") or {}).get("failing_examples"):
             details.append("node: " + "; ".join(f["node_tests"]["failing_examples"][:5]))
         if (f.get("typecheck") or {}).get("samples"):
@@ -752,7 +758,7 @@ def render_report(status: dict[str, Any], rows: list[dict[str, Any]]) -> str:
         policy.setdefault(r.get("run_policy", "spec_only"), []).append(r["slug"])
     reasons = {"blocked_money": "money movement / payments / billing / trading: never triggerable from Buddy",
                "blocked_destructive": "delete / purge / wipe: never triggerable from Buddy",
-               "spec_only": "no shared engine fits (placeholder spec without specific capabilities)"}
+               "spec_only": "no shared engine fits (specification without runnable capabilities)"}
     lines += ["## Run with Buddy", "", f"Run buttons enabled: **{len(policy.get('allowed', []))}**. Bots that cannot be run, and why:", ""]
     for key in ("blocked_money", "blocked_destructive", "spec_only"):
         items = policy.get(key, [])

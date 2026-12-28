@@ -19,6 +19,7 @@ class DivisionMasterbotLearningPathTests(unittest.TestCase):
             "approved_primary_domain_mappings": 1,
             "approved_collaborator_mappings": 1,
             "approved_shared_platform_services": 1,
+            "domains_without_primary_owner": 1,
             "unresolved_domain_divisions": 0,
             "unresolved_masterbots": 0,
         }

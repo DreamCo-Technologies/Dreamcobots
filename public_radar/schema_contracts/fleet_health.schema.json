@@ -44,7 +44,11 @@
         "pass_rate_percent",
         "success_count",
         "failure_count",
-        "in_progress_count"
+        "in_progress_count",
+        "coverage",
+        "action_required_count",
+        "cancelled_count",
+        "other_count"
       ],
       "properties": {
         "status": {
@@ -52,6 +56,9 @@
             "AVAILABLE",
             "NOT_AVAILABLE"
           ]
+        },
+        "coverage": {
+          "enum": ["WINDOW_ONLY", "NOT_AVAILABLE"]
         },
         "source_window": {
           "type": "integer",
@@ -146,7 +153,10 @@
         "in_progress_count": {
           "type": "integer",
           "minimum": 0
-        }
+        },
+        "action_required_count": {"type": "integer", "minimum": 0},
+        "cancelled_count": {"type": "integer", "minimum": 0},
+        "other_count": {"type": "integer", "minimum": 0}
       }
     },
     "model_targets": {

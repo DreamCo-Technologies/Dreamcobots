@@ -1,0 +1,57 @@
+name: Ownership and Clean-Room Curriculum Gate
+
+on:
+  pull_request:
+    paths:
+      - "scripts/ownership_curriculum_builder.py"
+      - "tests/test_ownership_curriculum_builder.py"
+      - "docs/CLEAN_ROOM_IP_AND_COMMERCIAL_RIGHTS_STANDARD.md"
+      - "contracts/model_distribution_registry.schema.json"
+      - "config/model_distribution_registry.json"
+      - ".github/workflows/ownership_curriculum_gate.yml"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/ownership_curriculum_builder.py"
+      - "tests/test_ownership_curriculum_builder.py"
+      - "contracts/model_distribution_registry.schema.json"
+      - "config/model_distribution_registry.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ownership-curriculum-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ownership-prefilter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile and run deterministic self-tests
+        run: |
+          python -m py_compile scripts/ownership_curriculum_builder.py
+          python scripts/ownership_curriculum_builder.py --self-test
+      - name: Run focused contract tests
+        run: python -m unittest discover -s tests -p 'test_ownership_curriculum_builder.py' -v
+      - name: Validate registry JSON
+        run: |
+          python -m json.tool config/model_distribution_registry.json >/dev/null
+          python -m json.tool contracts/model_distribution_registry.schema.json >/dev/null
+      - name: Ensure no unverified model is advertised
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("config/model_distribution_registry.json").read_text())
+          assert data["owner"] == "DreamCo Technologies"
+          assert data["models"] == [], "Only verified artifacts may be registered"
+          PY
