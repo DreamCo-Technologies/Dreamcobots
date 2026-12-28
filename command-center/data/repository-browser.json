@@ -12477,6 +12477,12 @@
     {
       "area": "buddy",
       "kind": "orchestration",
+      "path": "buddy/fleet_runtime/shared_diagnostics.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
       "path": "buddy/fleet_runtime/smoke.py",
       "protected": false
     },
@@ -39933,6 +39939,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_shared_platform_diagnostics.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_smoke_production_runtime.py",
       "protected": false
     },
@@ -42771,6 +42783,12 @@
     {
       "area": "tools",
       "kind": "tooling",
+      "path": "tools/release-gitleaks.toml",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
       "path": "tools/render_buddy_training_readiness.py",
       "protected": false
     },
@@ -43390,6 +43408,12 @@
       "area": "tools",
       "kind": "tooling",
       "path": "tools/verify_model_fleet_120_checkpoints.py",
+      "protected": false
+    },
+    {
+      "area": "tools",
+      "kind": "tooling",
+      "path": "tools/verify_release_scanner.py",
       "protected": false
     },
     {
@@ -48000,7 +48024,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 7909,
+    "files": 7913,
     "pages": 246,
     "protected_paths": 4
   }
