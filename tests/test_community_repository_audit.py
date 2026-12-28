@@ -5,7 +5,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.community_repository_audit import AuditError, audit
+from tools.community_repository_audit import (
+    AuditError,
+    audit,
+    discovery_queue,
+)
+from tools.community_repository_audit import test_lead as run_discovery_lead
 
 
 class AuditTests(unittest.TestCase):
@@ -132,6 +137,123 @@ class AuditTests(unittest.TestCase):
         self.commit()
         self.assertEqual(audit(self.root)["items"][0]["status"], "BLOCKED")
         self.assertFalse((self.root / "EXECUTED").exists())
+
+    def test_discovery_queue_and_actual_clone(self):
+        self.file("LICENSE", "Synthetic license fixture")
+        self.file("a.py", "open('EXECUTED','w').write('unsafe')")
+        self.file("bad.json", "{")
+        self.commit()
+        self.git("remote", "add", "origin", "https://github.com/example/fixture.git")
+        sha = subprocess.check_output(
+            ["git", "-C", str(self.root), "rev-parse", "HEAD"], text=True
+        ).strip()
+        row = {
+            "repo": "example/fixture",
+            "url": "https://github.com/example/fixture",
+            "stars": 3,
+            "revision": sha,
+            "license": "MIT",
+            "license_path": "LICENSE",
+        }
+        video = {
+            "video_id": "aBcDefg1234",
+            "url": "https://www.youtube.com/watch?v=aBcDefg1234",
+            "repo": "example/fixture",
+        }
+        queue = discovery_queue({"github": [row, row], "youtube": [video]})
+        self.assertEqual(len(queue["candidates"]), 2)
+        self.assertTrue(all(x["status"] == "BLOCKED" for x in queue["candidates"]))
+        candidate = "github:example/fixture:" + sha
+        result = run_discovery_lead(queue, candidate, self.root, authorized=True)
+        self.assertEqual(result["static_status"], "FAIL")
+        self.assertEqual(result["runtime_status"], "UNTESTED")
+        self.assertFalse(result["execution_performed"])
+        self.assertFalse((self.root / "EXECUTED").exists())
+        for cid, allowed in [(candidate, False), ("youtube:aBcDefg1234", True)]:
+            with self.assertRaises(AuditError):
+                run_discovery_lead(queue, cid, self.root, authorized=allowed)
+        self.git("remote", "set-url", "origin", "https://github.com/example/other")
+        with self.assertRaises(AuditError):
+            run_discovery_lead(queue, candidate, self.root, authorized=True)
+
+    def test_discovery_actual_cli_static_pass_and_stale_revision(self):
+        self.file("LICENSE", "Synthetic license fixture")
+        self.file("a.py", "pass")
+        self.commit()
+        self.git("remote", "add", "origin", "https://github.com/example/fixture")
+        sha = subprocess.check_output(
+            ["git", "-C", str(self.root), "rev-parse", "HEAD"], text=True
+        ).strip()
+        row = {
+            "repo": "example/fixture",
+            "url": "https://github.com/example/fixture",
+            "stars": 0,
+            "revision": sha,
+            "license": "MIT",
+            "license_path": "LICENSE",
+        }
+        self.file("metadata.json", json.dumps({"github": [row], "youtube": []}))
+        script = (
+            Path(__file__).resolve().parents[1] / "tools/community_repository_audit.py"
+        )
+        import sys
+
+        cmd = [
+            sys.executable,
+            str(script),
+            str(self.root),
+            "--authorized",
+            "--discovery",
+            str(self.root / "metadata.json"),
+            "--candidate",
+            "github:example/fixture:" + sha,
+        ]
+        result = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(json.loads(result.stdout)["static_status"], "PASS")
+        self.file("a.py", "pass\n# new revision")
+        self.git("add", "a.py")
+        self.git("commit", "-qm", "Changed head")
+        self.assertEqual(
+            subprocess.run(cmd, capture_output=True, check=False).returncode, 2
+        )
+
+    def test_discovery_radar_and_reject_untrusted_fields(self):
+        row = {
+            "repo": "example/fixture",
+            "url": "https://github.com/example/fixture",
+            "stars": 10,
+        }
+        snapshot = {
+            "week": "2026-12-28",
+            "observed": "2026-12-28",
+            "final": False,
+            "metric": "stars",
+            "top": [row],
+        }
+        queue = discovery_queue(snapshot)
+        self.assertEqual(queue["candidates"][0]["status"], "BLOCKED")
+        for bad in [
+            dict(row, command="touch EXECUTED"),
+            dict(row, url="https://evil.test"),
+            dict(row, revision=None, license="MIT", license_path="LICENSE"),
+            dict(row, revision="a" * 40, license="MIT", license_path="../../secret"),
+        ]:
+            with self.assertRaises(AuditError):
+                discovery_queue({"github": [bad], "youtube": []})
+        with self.assertRaises(AuditError):
+            discovery_queue(
+                {
+                    "github": [],
+                    "youtube": [
+                        {
+                            "video_id": "aBcDefg1234",
+                            "url": "https://evil.test",
+                            "repo": None,
+                        }
+                    ],
+                }
+            )
 
 
 if __name__ == "__main__":

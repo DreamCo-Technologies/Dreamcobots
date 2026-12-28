@@ -393,13 +393,225 @@ def audit(root: Path, query: str = "") -> dict:
     return report
 
 
+MAX_DISCOVERY_BYTES = 1_000_000
+MAX_LEADS = 500
+REPO_NAME = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
+VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
+REVIEW_LICENSES = {
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "MPL-2.0",
+    "GPL-2.0-only",
+    "GPL-3.0-only",
+    "AGPL-3.0-only",
+    "CC0-1.0",
+}
+
+
+def valid_repo(value):
+    return (
+        isinstance(value, str)
+        and len(value) <= 200
+        and REPO_NAME.fullmatch(value)
+        and all(part not in {".", ".."} for part in value.split("/"))
+    )
+
+
+def load_discovery(path: Path) -> dict:
+    """Bounded local metadata only; no source downloads or video transcripts."""
+    with path.open("rb") as stream:
+        raw = stream.read(MAX_DISCOVERY_BYTES + 1)
+    if len(raw) > MAX_DISCOVERY_BYTES:
+        raise AuditError("Discovery metadata exceeds bound")
+
+    def pairs(values):
+        result = {}
+        for key, value in values:
+            if key in result:
+                raise AuditError("Duplicate discovery field")
+            result[key] = value
+        return result
+
+    def reject_constant(_):
+        raise AuditError("Invalid discovery number")
+
+    return json.loads(
+        raw.decode("utf-8"), object_pairs_hook=pairs, parse_constant=reject_constant
+    )
+
+
+def discovery_queue(data: dict) -> dict:
+    """Accept radar observations and explicit owner-supplied video references."""
+    if not isinstance(data, dict):
+        raise AuditError("Discovery input must be an object")
+    if "top" in data:
+        if set(data) != {"week", "observed", "final", "metric", "top"}:
+            raise AuditError("Invalid radar snapshot")
+        data = {"github": data["top"], "youtube": []}
+    if (
+        set(data) != {"github", "youtube"}
+        or not all(isinstance(data[k], list) for k in data)
+        or sum(map(len, data.values())) > MAX_LEADS
+    ):
+        raise AuditError("Invalid discovery metadata envelope")
+    candidates = {}
+    for row in data["github"]:
+        if not isinstance(row, dict) or set(row) not in (
+            {"repo", "url", "stars"},
+            {"repo", "url", "stars", "revision", "license", "license_path"},
+        ):
+            raise AuditError("Invalid GitHub lead fields")
+        repo = row["repo"]
+        if (
+            not valid_repo(repo)
+            or row["url"] != "https://github.com/" + repo
+            or type(row["stars"]) is not int
+            or row["stars"] < 0
+        ):
+            raise AuditError("Invalid GitHub metadata")
+        revision = row.get("revision")
+        license_id = row.get("license")
+        license_path = row.get("license_path")
+        if "revision" in row and (
+            not isinstance(revision, str)
+            or not SHA.fullmatch(revision)
+            or not isinstance(license_id, str)
+            or license_id not in REVIEW_LICENSES
+            or not isinstance(license_path, str)
+            or not re.fullmatch(
+                r"(?:LICENSE|COPYING)(?:[._-][A-Za-z0-9_-]+)?", license_path
+            )
+        ):
+            raise AuditError("Invalid reviewed revision or license metadata")
+        ident = "github:" + repo.lower() + ":" + (revision or "unresolved")
+        candidate = {
+            "id": ident,
+            "source": "github",
+            "repo": repo,
+            "url": row["url"],
+            "stars": row["stars"],
+            "revision": revision,
+            "reported_license": license_id,
+            "license_path": license_path,
+            "status": "BLOCKED",
+            "reason": (
+                "Owner authorization and matching local clone required"
+                if revision
+                else "Exact revision and license review required"
+            ),
+        }
+        if ident in candidates and candidates[ident] != candidate:
+            raise AuditError("Conflicting duplicate GitHub lead")
+        candidates[ident] = candidate
+    for row in data["youtube"]:
+        if not isinstance(row, dict) or set(row) != {"video_id", "url", "repo"}:
+            raise AuditError("Invalid YouTube metadata fields")
+        video_id = row["video_id"]
+        if (
+            not isinstance(video_id, str)
+            or not VIDEO_ID.fullmatch(video_id)
+            or row["url"] != "https://www.youtube.com/watch?v=" + video_id
+            or (row["repo"] is not None and not valid_repo(row["repo"]))
+        ):
+            raise AuditError("Invalid YouTube reference")
+        ident = "youtube:" + video_id
+        candidate = {
+            "id": ident,
+            "source": "youtube",
+            "url": row["url"],
+            "repo": row["repo"],
+            "status": "BLOCKED",
+            "reason": "Metadata lead only; review authorized repository separately",
+        }
+        if ident in candidates and candidates[ident] != candidate:
+            raise AuditError("Conflicting duplicate video lead")
+        candidates[ident] = candidate
+    return {
+        "schema_version": 1,
+        "kind": "discovery-to-test-queue",
+        "candidates": [candidates[key] for key in sorted(candidates)],
+        "network_used": False,
+        "execution_performed": False,
+        "production_ready": False,
+        "training_eligible": False,
+    }
+
+
+def test_lead(queue: dict, candidate_id: str, clone: Path, *, authorized: bool) -> dict:
+    """Run the existing static auditor on an explicitly authorized exact clone."""
+    candidates = [row for row in queue["candidates"] if row["id"] == candidate_id]
+    if not authorized or len(candidates) != 1:
+        raise AuditError("Exact candidate and explicit authorization required")
+    row = candidates[0]
+    if row["source"] != "github" or not row["revision"]:
+        raise AuditError("Only reviewed immutable GitHub candidates can be audited")
+    clone = clone.absolute()
+    if clone.resolve() != clone:
+        raise AuditError("Unsafe clone location")
+    check_metadata(clone)
+    origins = (
+        git(clone, "config", "--local", "--get-all", "remote.origin.url", limit=1024)
+        .decode("utf-8")
+        .splitlines()
+    )
+    if origins not in ([row["url"]], [row["url"] + ".git"]):
+        raise AuditError("Local origin metadata does not match candidate")
+    commit = (
+        git(clone, "rev-parse", "--verify", "HEAD^{commit}", limit=128).decode().strip()
+    )
+    if commit != row["revision"]:
+        raise AuditError("Local revision does not match candidate")
+    license_blob = git(
+        clone, "cat-file", "blob", commit + ":" + row["license_path"], limit=MAX_BLOB
+    )
+    if not license_blob.strip():
+        raise AuditError("Reported license file is empty")
+    report = audit(clone)
+    if report["commit"] != commit or report["worktree_status"] == "dirty":
+        raise AuditError("Clone changed; no result admitted")
+    counts = {
+        key: sum(item["status"] == key for item in report["items"])
+        for key in ("PASS", "FAIL", "BLOCKED", "UNTESTED")
+    }
+    status = "PASS"
+    if counts["FAIL"]:
+        status = "FAIL"
+    elif counts["BLOCKED"] or not counts["PASS"]:
+        status = "BLOCKED"
+    return {
+        "schema_version": 1,
+        "kind": "discovery-static-audit",
+        "candidate": candidate_id,
+        "commit": commit,
+        "tree": report["tree"],
+        "reported_license": row["reported_license"],
+        "license_blob_sha256": hashlib.sha256(license_blob).hexdigest(),
+        "license_independently_verified": False,
+        "origin_independently_verified": False,
+        "static_status": status,
+        "counts": counts,
+        "audit_receipt_sha256": report["receipt_sha256"],
+        "runtime_status": "UNTESTED",
+        "execution_performed": False,
+        "production_ready": False,
+        "training_eligible": False,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("clone", type=Path)
+    parser.add_argument("clone", type=Path, nargs="?")
+    parser.add_argument(
+        "--discovery", type=Path, help="Read local radar or authorized source metadata"
+    )
+    parser.add_argument(
+        "--candidate", help="Exact discovery candidate ID to statically inspect"
+    )
     parser.add_argument(
         "--authorized",
         action="store_true",
-        required=True,
         help="Confirm authorization to inspect this existing clone.",
     )
     parser.add_argument(
@@ -407,8 +619,22 @@ def main() -> int:
     )
     args = parser.parse_args()
     try:
+        if args.discovery:
+            queue = discovery_queue(load_discovery(args.discovery))
+            if args.candidate or args.clone:
+                if not args.candidate or not args.clone:
+                    raise AuditError("Both candidate and local clone required")
+                receipt = test_lead(
+                    queue, args.candidate, args.clone, authorized=args.authorized
+                )
+                print(json.dumps(receipt, sort_keys=True))
+                return {"FAIL": 1, "BLOCKED": 2, "PASS": 0}[receipt["static_status"]]
+            print(json.dumps(queue, sort_keys=True))
+            return 0
+        if not args.clone or not args.authorized or args.candidate:
+            raise AuditError("Explicit authorized local clone required")
         receipt = audit(args.clone, args.query)
-    except (AuditError, OSError, UnicodeError, ValueError):
+    except (AuditError, OSError, UnicodeError, ValueError, RecursionError):
         print(
             json.dumps(
                 {
