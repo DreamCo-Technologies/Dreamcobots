@@ -22,11 +22,13 @@ from tools.buddy_pr_triage import (
 
 def _pr(**overrides):
     row = {
-        "number": 42, "title": "Fix failing repository tests",
+        "number": 42,
+        "title": "Fix failing repository tests",
         "html_url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/42",
         "head": {"ref": "fix/tests", "sha": "a" * 40},
         "base": {"ref": "main", "sha": "b" * 40},
-        "mergeable": True, "mergeable_state": "clean",
+        "mergeable": True,
+        "mergeable_state": "clean",
         "updated_at": "2026-12-17T00:00:00Z",
     }
     row.update(overrides)
@@ -34,12 +36,14 @@ def _pr(**overrides):
 
 
 def test_check_summary_distinguishes_failed_pending_skipped_and_success():
-    summary = summarize_check_runs([
-        {"name": "unit", "status": "completed", "conclusion": "success"},
-        {"name": "lint", "status": "completed", "conclusion": "failure"},
-        {"name": "integration", "status": "in_progress", "conclusion": None},
-        {"name": "docs", "status": "completed", "conclusion": "skipped"},
-    ])
+    summary = summarize_check_runs(
+        [
+            {"name": "unit", "status": "completed", "conclusion": "success"},
+            {"name": "lint", "status": "completed", "conclusion": "failure"},
+            {"name": "integration", "status": "in_progress", "conclusion": None},
+            {"name": "docs", "status": "completed", "conclusion": "skipped"},
+        ]
+    )
     assert summary["successful_count"] == 1
     assert summary["failed_count"] == 1
     assert summary["pending_count"] == 1
@@ -47,81 +51,134 @@ def test_check_summary_distinguishes_failed_pending_skipped_and_success():
 
 
 def test_truncated_check_run_page_is_incomplete():
-    summary = summarize_check_runs([{"name": "unit", "status": "completed", "conclusion": "success"}], 101)
+    summary = summarize_check_runs(
+        [{"name": "unit", "status": "completed", "conclusion": "success"}], 101
+    )
     comparison = {"behind_by": 0, "ahead_by": 1, "status": "ahead"}
     assert classify_pull_request(_pr(), summary, comparison) == "INSPECTION_INCOMPLETE"
 
 
 def test_legacy_commit_status_failures_and_pending_are_included():
-    failed = summarize_check_runs([], 0, {"state": "failure", "total_count": 1,
-        "statuses": [{"context": "legacy-integration", "state": "failure"}]})
-    pending = summarize_check_runs([], 0, {"state": "pending", "total_count": 1,
-        "statuses": [{"context": "legacy-deploy", "state": "pending"}]})
+    failed = summarize_check_runs(
+        [],
+        0,
+        {
+            "state": "failure",
+            "total_count": 1,
+            "statuses": [{"context": "legacy-integration", "state": "failure"}],
+        },
+    )
+    pending = summarize_check_runs(
+        [],
+        0,
+        {
+            "state": "pending",
+            "total_count": 1,
+            "statuses": [{"context": "legacy-deploy", "state": "pending"}],
+        },
+    )
     comparison = {"behind_by": 0, "ahead_by": 1, "status": "ahead"}
     assert classify_pull_request(_pr(), failed, comparison) == "FAILED_CHECKS"
     assert classify_pull_request(_pr(), pending, comparison) == "PENDING_CHECKS"
 
 
 def test_unknown_mergeability_is_not_treated_as_review_complete():
-    summary = summarize_check_runs([{"name": "unit", "status": "completed", "conclusion": "success"}])
+    summary = summarize_check_runs(
+        [{"name": "unit", "status": "completed", "conclusion": "success"}]
+    )
     comparison = {"behind_by": 0, "ahead_by": 1, "status": "ahead"}
-    assert classify_pull_request(_pr(mergeable_state="blocked"), summary, comparison) == "MERGEABILITY_NOT_CONFIRMED"
+    assert (
+        classify_pull_request(_pr(mergeable_state="blocked"), summary, comparison)
+        == "MERGEABILITY_NOT_CONFIRMED"
+    )
 
 
 def test_pending_checks_are_never_classified_as_ready():
-    summary = summarize_check_runs([
-        {"name": "unit", "status": "completed", "conclusion": "success"},
-        {"name": "integration", "status": "queued", "conclusion": None},
-    ])
+    summary = summarize_check_runs(
+        [
+            {"name": "unit", "status": "completed", "conclusion": "success"},
+            {"name": "integration", "status": "queued", "conclusion": None},
+        ]
+    )
     comparison = {"behind_by": 0, "ahead_by": 1, "status": "ahead"}
     assert classify_pull_request(_pr(), summary, comparison) == "PENDING_CHECKS"
 
 
 def test_behind_main_is_reported_even_when_checks_pass():
-    summary = summarize_check_runs([{"name": "unit", "status": "completed", "conclusion": "success"}])
+    summary = summarize_check_runs(
+        [{"name": "unit", "status": "completed", "conclusion": "success"}]
+    )
     comparison = {"behind_by": 4, "ahead_by": 2, "status": "diverged"}
     assert classify_pull_request(_pr(), summary, comparison) == "BEHIND_MAIN"
 
 
 def test_failed_checks_are_distinct_from_pending_and_never_called_root_cause():
-    summary = summarize_check_runs([{"name": "unit", "status": "completed", "conclusion": "failure"}])
+    summary = summarize_check_runs(
+        [{"name": "unit", "status": "completed", "conclusion": "failure"}]
+    )
     comparison = {"behind_by": 0, "ahead_by": 1, "status": "ahead"}
     assert classify_pull_request(_pr(), summary, comparison) == "FAILED_CHECKS"
 
 
 def test_skipped_and_neutral_checks_are_not_passes():
-    summary = summarize_check_runs([
-        {"name": "unit", "status": "completed", "conclusion": "success"},
-        {"name": "optional", "status": "completed", "conclusion": "neutral"},
-    ])
+    summary = summarize_check_runs(
+        [
+            {"name": "unit", "status": "completed", "conclusion": "success"},
+            {"name": "optional", "status": "completed", "conclusion": "neutral"},
+        ]
+    )
     comparison = {"behind_by": 0, "ahead_by": 1, "status": "ahead"}
-    assert classify_pull_request(_pr(), summary, comparison) == "SKIPPED_OR_NEUTRAL_CHECKS"
+    assert (
+        classify_pull_request(_pr(), summary, comparison) == "SKIPPED_OR_NEUTRAL_CHECKS"
+    )
 
 
 def test_non_main_base_and_missing_checks_remain_blocked():
     comparison = {"behind_by": 0, "ahead_by": 1, "status": "ahead"}
     empty = summarize_check_runs([])
-    assert classify_pull_request(_pr(base={"ref": "release", "sha": "c" * 40}), empty, comparison) == "NON_MAIN_BASE"
+    assert (
+        classify_pull_request(
+            _pr(base={"ref": "release", "sha": "c" * 40}), empty, comparison
+        )
+        == "NON_MAIN_BASE"
+    )
     assert classify_pull_request(_pr(), empty, comparison) == "NO_CHECK_RUNS"
 
 
 def test_dirty_merge_state_and_incomplete_inspection_are_not_ready():
-    summary = summarize_check_runs([{"name": "unit", "status": "completed", "conclusion": "success"}])
+    summary = summarize_check_runs(
+        [{"name": "unit", "status": "completed", "conclusion": "success"}]
+    )
     comparison = {"behind_by": 0, "ahead_by": 1, "status": "ahead"}
-    assert classify_pull_request(_pr(mergeable_state="dirty"), summary, comparison) == "MERGE_CONFLICT"
+    assert (
+        classify_pull_request(_pr(mergeable_state="dirty"), summary, comparison)
+        == "MERGE_CONFLICT"
+    )
     assert classify_pull_request(_pr(), summary, None) == "INSPECTION_INCOMPLETE"
-    assert classify_pull_request(_pr(), summary, comparison, inspection_error="API unavailable") == "INSPECTION_INCOMPLETE"
+    assert (
+        classify_pull_request(
+            _pr(), summary, comparison, inspection_error="API unavailable"
+        )
+        == "INSPECTION_INCOMPLETE"
+    )
 
 
 def test_redaction_and_report_truth_boundary():
     report = build_report(
         [_pr()],
-        [{
-            "number": 42, "status": "FAILED_CHECKS", "base_ref": "main",
-            "check_summary": summarize_check_runs([{"name": "test", "status": "completed", "conclusion": "failure"}]),
-            "comparison": {"behind_by": 0},
-        }],
-        repository="DreamCo-Technologies/Dreamcobots", main_sha="d" * 40,
+        [
+            {
+                "number": 42,
+                "status": "FAILED_CHECKS",
+                "base_ref": "main",
+                "check_summary": summarize_check_runs(
+                    [{"name": "test", "status": "completed", "conclusion": "failure"}]
+                ),
+                "comparison": {"behind_by": 0},
+            }
+        ],
+        repository="DreamCo-Technologies/Dreamcobots",
+        main_sha="d" * 40,
         generated_at="2026-12-17T00:00:00Z",
     )
     markdown = render_markdown(report)
@@ -136,29 +193,56 @@ def test_redaction_and_report_truth_boundary():
 
 def test_reports_are_written_as_json_and_markdown(tmp_path):
     report = build_report(
-        [_pr()], [{"number": 42, "status": "NO_CHECK_RUNS", "base_ref": "main"}],
-        repository="DreamCo-Technologies/Dreamcobots", main_sha="d" * 40,
+        [_pr()],
+        [{"number": 42, "status": "NO_CHECK_RUNS", "base_ref": "main"}],
+        repository="DreamCo-Technologies/Dreamcobots",
+        main_sha="d" * 40,
         generated_at="2026-12-17T00:00:00Z",
     )
     json_path, markdown_path = write_report(report, tmp_path)
-    assert json.loads(json_path.read_text(encoding="utf-8"))["pull_requests_inspected"] == 1
-    assert "Buddy Read-Only Pull Request Triage" in markdown_path.read_text(encoding="utf-8")
+    assert (
+        json.loads(json_path.read_text(encoding="utf-8"))["pull_requests_inspected"]
+        == 1
+    )
+    assert "Buddy Read-Only Pull Request Triage" in markdown_path.read_text(
+        encoding="utf-8"
+    )
 
 
 def test_successful_legacy_commit_status_counts_as_a_check():
-    summary = summarize_check_runs([], 0, {"state": "success", "total_count": 1,
-        "statuses": [{"context": "legacy-integration", "state": "success"}]})
+    summary = summarize_check_runs(
+        [],
+        0,
+        {
+            "state": "success",
+            "total_count": 1,
+            "statuses": [{"context": "legacy-integration", "state": "success"}],
+        },
+    )
     comparison = {"behind_by": 0, "ahead_by": 1, "status": "ahead"}
     assert summary["total"] == 1
     assert summary["successful_count"] == 1
-    assert classify_pull_request(_pr(), summary, comparison) == "CHECKS_COMPLETE_REVIEW_REQUIRED"
+    assert (
+        classify_pull_request(_pr(), summary, comparison)
+        == "CHECKS_COMPLETE_REVIEW_REQUIRED"
+    )
 
 
 def test_missing_or_unconfirmed_mergeability_is_blocked():
-    summary = summarize_check_runs([{"name": "unit", "status": "completed", "conclusion": "success"}])
+    summary = summarize_check_runs(
+        [{"name": "unit", "status": "completed", "conclusion": "success"}]
+    )
     comparison = {"behind_by": 0, "ahead_by": 1, "status": "ahead"}
-    assert classify_pull_request(_pr(mergeable=None), summary, comparison) == "MERGEABILITY_NOT_CONFIRMED"
-    assert classify_pull_request(_pr(mergeable=True, mergeable_state=None), summary, comparison) == "MERGEABILITY_NOT_CONFIRMED"
+    assert (
+        classify_pull_request(_pr(mergeable=None), summary, comparison)
+        == "MERGEABILITY_NOT_CONFIRMED"
+    )
+    assert (
+        classify_pull_request(
+            _pr(mergeable=True, mergeable_state=None), summary, comparison
+        )
+        == "MERGEABILITY_NOT_CONFIRMED"
+    )
 
 
 def test_unassociated_workflow_runs_skip_checkout_and_python_setup():
@@ -170,7 +254,10 @@ def test_unassociated_workflow_runs_skip_checkout_and_python_setup():
     assert "pull_requests[0].number != null" in checkout_step
     assert "cancel-in-progress: true" in workflow
     assert "branches-ignore: [main]" in workflow
-    assert "github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number" in workflow
+    assert (
+        "github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number"
+        in workflow
+    )
     assert "github.event.workflow_run.conclusion || github.event_name" in workflow
 
 
@@ -182,18 +269,24 @@ def test_workflow_run_successes_do_not_leave_the_workflow_with_zero_jobs():
     job_header = workflow[triage_start:steps_start]
     assert "if: github.repository == 'DreamCo-Technologies/Dreamcobots'" in job_header
     assert "workflow_run.conclusion" not in job_header
-    assert "Skip successful, self-triggered, or unassociated workflow completion" in workflow
+    assert (
+        "Skip successful, self-triggered, or unassociated workflow completion"
+        in workflow
+    )
     assert "!github.event.workflow_run.pull_requests[0].number" in workflow
     assert "github.event.workflow_run.conclusion != 'failure'" in workflow
     assert "Buddy Read-Only Pull Request Triage" in workflow
     assert "DreamCo PR Review and MR Issue Gate" not in workflow
+
 
 def test_event_associated_pr_mode_uses_one_exact_lookup_instead_of_full_inventory():
     expected = {"number": 73, "state": "open"}
     with patch("tools.buddy_pr_triage.api_get", return_value=expected) as api:
         result = load_pull_requests("DreamCo-Technologies/Dreamcobots", "token", 50, 73)
     assert result == [expected]
-    api.assert_called_once_with("DreamCo-Technologies/Dreamcobots", "/pulls/73", "token")
+    api.assert_called_once_with(
+        "DreamCo-Technologies/Dreamcobots", "/pulls/73", "token"
+    )
 
 
 def test_repository_inventory_mode_remains_bounded_for_scheduled_scans():
@@ -210,23 +303,32 @@ def test_repository_inventory_mode_remains_bounded_for_scheduled_scans():
 
 def test_api_get_retries_once_after_a_bounded_rate_limit_reset():
     rate_limit = HTTPError(
-        "https://api.github.com", 403, "Forbidden",
+        "https://api.github.com",
+        403,
+        "Forbidden",
         {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "102"},
         BytesIO(b'{"message":"API rate limit exceeded"}'),
     )
     response = BytesIO(b'{"ok": true}')
     with (
-        patch("tools.buddy_pr_triage.urlopen", side_effect=[rate_limit, response]) as request,
+        patch(
+            "tools.buddy_pr_triage.urlopen", side_effect=[rate_limit, response]
+        ) as request,
         patch("tools.buddy_pr_triage.time.time", return_value=100),
         patch("tools.buddy_pr_triage.time.sleep") as sleep,
     ):
-        assert api_get("DreamCo-Technologies/Dreamcobots", "/pulls/42", "test-token") == {"ok": True}
+        assert api_get(
+            "DreamCo-Technologies/Dreamcobots", "/pulls/42", "test-token"
+        ) == {"ok": True}
     sleep.assert_called_once_with(3)
     assert request.call_count == 2
 
+
 def test_api_get_fails_closed_when_rate_limit_reset_exceeds_wait_budget():
     rate_limit = HTTPError(
-        "https://api.github.com", 403, "Forbidden",
+        "https://api.github.com",
+        403,
+        "Forbidden",
         {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "5000"},
         BytesIO(b'{"message":"API rate limit exceeded"}'),
     )
@@ -240,7 +342,9 @@ def test_api_get_fails_closed_when_rate_limit_reset_exceeds_wait_budget():
         except GitHubRateLimitError:
             pass
         else:
-            raise AssertionError("long rate-limit reset must remain an explicit inspection failure")
+            raise AssertionError(
+                "long rate-limit reset must remain an explicit inspection failure"
+            )
     sleep.assert_not_called()
 
 

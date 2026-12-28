@@ -43,8 +43,26 @@ ERROR: test_revocation (tests.test_persona.PersonaTests)
         aws_key = "".join(
             chr(code)
             for code in (
-                65, 75, 73, 65, 49, 50, 51, 52, 53, 54,
-                55, 56, 57, 48, 65, 66, 67, 68, 69, 70,
+                65,
+                75,
+                73,
+                65,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                48,
+                65,
+                66,
+                67,
+                68,
+                69,
+                70,
             )
         )
         gcp_key = "AIza" + "1234567890" + "abcdefghijkl"
@@ -71,11 +89,13 @@ ERROR: test_revocation (tests.test_persona.PersonaTests)
         )
 
     def test_artifact_diagnostics_never_persist_raw_command_output(self) -> None:
-        diagnostics = artifact_diagnostics({
-            "stdout_tail": "private response body",
-            "stderr_tail": "traceback with sensitive context",
-            "failure_summary": ["test_expected_failure"],
-        })
+        diagnostics = artifact_diagnostics(
+            {
+                "stdout_tail": "private response body",
+                "stderr_tail": "traceback with sensitive context",
+                "failure_summary": ["test_expected_failure"],
+            }
+        )
         self.assertEqual(diagnostics, {"failure_summary": ["test_expected_failure"]})
         self.assertNotIn("stdout_tail", diagnostics)
         self.assertNotIn("stderr_tail", diagnostics)

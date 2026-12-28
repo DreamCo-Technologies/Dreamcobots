@@ -4,6 +4,7 @@ The audit never edits files, merges PRs, starts training, or treats URLs/metadat
 learning. Findings are written to reports/repository-health-latest.json and the
 GitHub Actions job summary. Critical static failures make the job fail honestly.
 """
+
 from __future__ import annotations
 
 import json
@@ -26,9 +27,11 @@ TOKEN = os.environ.get("GH_TOKEN", "")
 SHA = os.environ.get("GITHUB_SHA", "")
 RUN_ID = os.environ.get("GITHUB_RUN_ID", "")
 
+
 def command(args: list[str]) -> tuple[int, str, str]:
     result = subprocess.run(args, cwd=ROOT, text=True, capture_output=True, check=False)
     return result.returncode, result.stdout, result.stderr
+
 
 def tracked_files() -> list[Path]:
     code, out, err = command(["git", "ls-files", "-z"])
@@ -36,12 +39,14 @@ def tracked_files() -> list[Path]:
         raise RuntimeError("git ls-files failed: " + err[-2000:])
     return [ROOT / p for p in out.split("\0") if p]
 
+
 def is_redirect_stub(html: str) -> bool:
     """A redirect-only compatibility page delegates controls to its destination."""
     return bool(
         re.search(r"""<meta\b[^>]*http-equiv=["']refresh["']""", html, re.IGNORECASE)
         or re.search(r"window\.location\.replace\s*\(", html, re.IGNORECASE)
     )
+
 
 def should_check_page_controls(rel: str, html: str) -> bool:
     """Require shared controls except for reviewed standalone pages with their own navigation."""
@@ -58,9 +63,11 @@ def should_check_page_controls(rel: str, html: str) -> bool:
         )
     return True
 
+
 def is_dedicated_generated_json(rel: str) -> bool:
     """The Pages connection index has its own deterministic generator/check."""
     return rel == "website/data/pages-connection-index.json"
+
 
 def github_open_prs() -> dict:
     if not TOKEN or not REPO or "/" not in REPO:
@@ -146,25 +153,40 @@ def github_open_prs() -> dict:
             "pages_fetched": pages_fetched,
         }
 
+
 def main() -> int:
     files = tracked_files()
     findings: list[dict] = []
-    counts = {"tracked_files": len(files), "json_files": 0, "python_files": 0,
-              "html_files": 0, "workflow_files": 0}
+    counts = {
+        "tracked_files": len(files),
+        "json_files": 0,
+        "python_files": 0,
+        "html_files": 0,
+        "workflow_files": 0,
+    }
 
     def add(severity: str, code: str, path: str, message: str) -> None:
-        findings.append({"severity": severity, "code": code, "path": path, "message": message})
+        findings.append(
+            {"severity": severity, "code": code, "path": path, "message": message}
+        )
 
     # Required project entry points: missing files are surfaced as critical findings.
     for required in ("README.md", ".gitignore", ".github/workflows"):
         if not (ROOT / required).exists():
-            add("critical", "required_path_missing", required, "Required repository path is missing.")
+            add(
+                "critical",
+                "required_path_missing",
+                required,
+                "Required repository path is missing.",
+            )
 
     for path in files:
         if not path.is_file():
             continue
         rel = path.relative_to(ROOT).as_posix()
-        if any(part in {".git", "node_modules", ".venv", "venv"} for part in path.parts):
+        if any(
+            part in {".git", "node_modules", ".venv", "venv"} for part in path.parts
+        ):
             continue
         suffix = path.suffix.lower()
         try:
@@ -207,7 +229,12 @@ def main() -> int:
 
     # Check that the workflow inventory itself is non-empty.
     if counts["workflow_files"] == 0:
-        add("critical", "no_workflows", ".github/workflows", "No tracked GitHub Actions workflows found.")
+        add(
+            "critical",
+            "no_workflows",
+            ".github/workflows",
+            "No tracked GitHub Actions workflows found.",
+        )
 
     goals = {"available": False, "reason": "Goal registry missing or invalid"}
     try:
@@ -219,14 +246,28 @@ def main() -> int:
             "goals": goals_data.get("goals", []),
         }
     except (OSError, ValueError) as exc:
-        add("warning", "goal_registry_unavailable", str(GOALS.relative_to(ROOT)), str(exc))
+        add(
+            "warning",
+            "goal_registry_unavailable",
+            str(GOALS.relative_to(ROOT)),
+            str(exc),
+        )
 
     prs = github_open_prs()
     if not prs.get("available"):
-        add("warning", "pr_inventory_unavailable", "GitHub API", prs.get("reason", "Unknown API error"))
+        add(
+            "warning",
+            "pr_inventory_unavailable",
+            "GitHub API",
+            prs.get("reason", "Unknown API error"),
+        )
     elif prs.get("truncated"):
-        add("warning", "pr_inventory_truncated", "GitHub API",
-            "PR inventory reached the 2,000-item pagination limit; the report is explicitly incomplete.")
+        add(
+            "warning",
+            "pr_inventory_truncated",
+            "GitHub API",
+            "PR inventory reached the 2,000-item pagination limit; the report is explicitly incomplete.",
+        )
 
     critical = sum(x["severity"] == "critical" for x in findings)
     warnings = sum(x["severity"] == "warning" for x in findings)
@@ -262,18 +303,29 @@ def main() -> int:
         "### Findings",
     ]
     if findings:
-        lines.extend(f"- **{x['severity'].upper()} · {x['code']}** — `{x['path']}`: {x['message']}" for x in findings[:100])
+        lines.extend(
+            f"- **{x['severity'].upper()} · {x['code']}** — `{x['path']}`: {x['message']}"
+            for x in findings[:100]
+        )
         if len(findings) > 100:
-            lines.append(f"- … {len(findings) - 100} additional findings are in the JSON artifact.")
+            lines.append(
+                f"- … {len(findings) - 100} additional findings are in the JSON artifact."
+            )
     else:
         lines.append("- No static inventory findings.")
-    lines.extend(["", "> Read-only audit. A clean static scan is not a production certification or a merge approval."])
+    lines.extend(
+        [
+            "",
+            "> Read-only audit. A clean static scan is not a production certification or a merge approval.",
+        ]
+    )
     summary = "\n".join(lines) + "\n"
     if SUMMARY:
         with open(SUMMARY, "a", encoding="utf-8") as handle:
             handle.write(summary)
     print(summary)
     return 1 if critical else 0
+
 
 if __name__ == "__main__":
     try:

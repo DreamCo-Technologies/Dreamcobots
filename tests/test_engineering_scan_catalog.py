@@ -87,9 +87,7 @@ class EngineeringScanCatalogTests(unittest.TestCase):
     def test_run_step_extraction_rejects_non_string_names(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "runner.py"
-            path.write_text(
-                "MAX_STEPS = [(123, ['python'])]\n", encoding="utf-8"
-            )
+            path.write_text("MAX_STEPS = [(123, ['python'])]\n", encoding="utf-8")
             message = "step names must be string literals"
             with self.assertRaisesRegex(TypeError, message):
                 extract_run_steps(path)

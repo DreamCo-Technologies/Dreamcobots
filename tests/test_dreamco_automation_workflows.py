@@ -1,6 +1,5 @@
-from pathlib import Path
 import unittest
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TRIAGE = ROOT / ".github/workflows/dreamco-ci-incident-triage.yml"
@@ -35,7 +34,20 @@ class DreamCoAutomationWorkflowTests(unittest.TestCase):
         self.assertNotIn("contents: write", text)
         self.assertIn("does not", text)
 
-    def test_formatter_check_is_read_only_and_auto_fix_is_manual_and_same_repo_only(self):
+    def test_formatter_versions_match_between_check_and_fix(self):
+        installs = [
+            line.split("pip install ", 1)[-1].strip()
+            for line in FORMATTER.read_text(encoding="utf-8").splitlines()
+            if "pip install " in line
+        ]
+        self.assertEqual(len(installs), 2)
+        self.assertEqual(installs[0], installs[1])
+        self.assertIn("ruff==", installs[0])
+        self.assertIn("black==", installs[0])
+
+    def test_formatter_check_is_read_only_and_auto_fix_is_manual_and_same_repo_only(
+        self,
+    ):
         text = FORMATTER.read_text(encoding="utf-8")
         self.assertIn("pull_request:", text)
         self.assertIn("workflow_dispatch:", text)

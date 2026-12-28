@@ -44,8 +44,11 @@ def test_triage_workflow_uses_unique_latest_head_concurrency():
 def test_triage_workflow_is_read_only_and_checks_out_trusted_main():
     source = WORKFLOW.read_text(encoding="utf-8")
     for permission in (
-        "contents: read", "pull-requests: read", "checks: read",
-        "statuses: read", "actions: read",
+        "contents: read",
+        "pull-requests: read",
+        "checks: read",
+        "statuses: read",
+        "actions: read",
     ):
         assert permission in source
     assert "contents: write" not in source
@@ -68,13 +71,15 @@ def test_incident_triage_inline_javascript_is_syntax_valid():
     marker = next(i for i, line in enumerate(lines) if line.strip() == "script: |")
     indent = len(lines[marker]) - len(lines[marker].lstrip())
     script_lines = []
-    for line in lines[marker + 1:]:
+    for line in lines[marker + 1 :]:
         if line.strip() and len(line) - len(line.lstrip()) <= indent:
             break
-        script_lines.append(line[indent + 2:] if line.startswith(" " * (indent + 2)) else line.lstrip())
+        script_lines.append(
+            line[indent + 2 :] if line.startswith(" " * (indent + 2)) else line.lstrip()
+        )
     script = "\n".join(script_lines).strip() + "\n"
     node = shutil.which("node")
-    assert node is not None, "Node.js is required to validate the incident workflow script"
+    assert node is not None, "Node.js is required to validate workflow JavaScript"
     with tempfile.TemporaryDirectory() as tmp:
         script_path = Path(tmp) / "incident-triage.mjs"
         script_path.write_text(script, encoding="utf-8")

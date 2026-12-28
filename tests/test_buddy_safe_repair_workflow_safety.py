@@ -1,4 +1,5 @@
 """Safety tests for the main-only, branch-only generated-evidence repair workflow."""
+
 from pathlib import Path
 
 import yaml
@@ -46,8 +47,7 @@ def test_safe_repair_uses_convergent_generators_and_only_pushes_a_repair_branch(
     assert "python tools/build_file_prospectus.py --check" in workflow_text
     assert "python tools/sync_freecodecamp_learning_inventory.py" in workflow_text
     assert (
-        "python tools/sync_freecodecamp_learning_inventory.py --check"
-        in workflow_text
+        "python tools/sync_freecodecamp_learning_inventory.py --check" in workflow_text
     )
     assert "python tools/build_division_huggingface_taxonomy_map.py" in workflow_text
     assert (
@@ -56,8 +56,7 @@ def test_safe_repair_uses_convergent_generators_and_only_pushes_a_repair_branch(
     )
     assert "python tools/build_division_resource_readiness_map.py" in workflow_text
     assert (
-        "python tools/build_division_resource_readiness_map.py --check"
-        in workflow_text
+        "python tools/build_division_resource_readiness_map.py --check" in workflow_text
     )
     assert "tests.test_freecodecamp_learning_inventory" in workflow_text
     assert "tests.test_buddy_continuous_study_policy" in workflow_text
@@ -77,16 +76,14 @@ def test_safe_repair_reuses_one_branch_for_each_exact_source_sha():
     workflow = yaml.load(workflow_text, Loader=yaml.BaseLoader)
     job = workflow["jobs"]["regenerate-and-verify"]
     checkout = next(
-        step
-        for step in job["steps"]
-        if step.get("uses") == "actions/checkout@v4"
+        step for step in job["steps"] if step.get("uses") == "actions/checkout@v4"
     )
     assert (
         checkout["with"]["ref"]
         == "${{ github.event.workflow_run.head_sha || github.sha }}"
     )
     assert (
-        "git fetch origin \"refs/heads/$REPAIR_BRANCH:refs/remotes/origin/$REPAIR_BRANCH\""
+        'git fetch origin "refs/heads/$REPAIR_BRANCH:refs/remotes/origin/$REPAIR_BRANCH"'
         in workflow_text
     )
     assert (
@@ -98,7 +95,7 @@ def test_safe_repair_reuses_one_branch_for_each_exact_source_sha():
         in workflow_text
     )
     assert "github.event.workflow_run.id || github.run_id" not in workflow_text
-    assert "git switch -c \"$REPAIR_BRANCH\"" in workflow_text
+    assert 'git switch -c "$REPAIR_BRANCH"' in workflow_text
 
 
 def test_safe_repair_allowlist_includes_public_evidence_and_manifests():

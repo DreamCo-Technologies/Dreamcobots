@@ -37,7 +37,7 @@ def test_github_open_prs_paginates_past_the_first_hundred():
     second_page = [make_pr(number, draft=number % 2 == 0) for number in range(101, 115)]
     next_link = (
         "<https://api.github.com/repos/owner/repo/pulls?"
-        "state=open&per_page=100&page=2>; rel=\"next\""
+        'state=open&per_page=100&page=2>; rel="next"'
     )
     responses = [FakeResponse(first_page, next_link), FakeResponse(second_page)]
 
@@ -61,7 +61,7 @@ def test_github_open_prs_deduplicates_items_returned_on_adjacent_pages():
     second_page = [make_pr(100), make_pr(101)]
     next_link = (
         "<https://api.github.com/repos/owner/repo/pulls?"
-        "state=open&per_page=100&page=2>; rel=\"next\""
+        'state=open&per_page=100&page=2>; rel="next"'
     )
     responses = [FakeResponse(first_page, next_link), FakeResponse(second_page)]
 
@@ -83,7 +83,7 @@ def test_github_open_prs_stops_at_the_safe_page_limit_and_marks_incomplete():
             [make_pr(number + page * 100) for number in range(1, 101)],
             (
                 f"<https://api.github.com/repos/owner/repo/pulls?"
-                f"state=open&per_page=100&page={page + 1}>; rel=\"next\""
+                f'state=open&per_page=100&page={page + 1}>; rel="next"'
             ),
         )
         for page in range(1, 21)
