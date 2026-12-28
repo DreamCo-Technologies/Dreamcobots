@@ -65,7 +65,7 @@ def registries():
             "division_name": row["masterbot_name"],
             "model_id": row["model_id"],
             "model_status": "SPECIFIED_NOT_TRAINED",
-            "parameter_count_target": 45038208,
+            "parameter_count_target": 54342144,
             "shared_trainable_weights": False,
             "adapter_only_qualifies": False,
             "independent_initialization": True,
@@ -127,7 +127,7 @@ class Bootcamp120CandidateTests(unittest.TestCase):
             self.assertEqual(card["specialization_status"], expected_specialization)
             self.assertEqual(card["dataset_quality_status"], "SEED_ONLY_INSUFFICIENT_FOR_MODEL_TRAINING")
             self.assertEqual(card["training_readiness_status"], "BLOCKED_INSUFFICIENT_SPECIALIST_DATA_AND_PENDING_REVIEW")
-            self.assertEqual(manifest["parameter_count_target"], 45038208)
+            self.assertEqual(manifest["parameter_count_target"], 54342144 if item["division_type"] == "masterbot" else 45038208)
             self.assertFalse(card["ai_training_allowed"])
             self.assertFalse(card["training_approved"])
             self.assertFalse(card["content_rights_verified"])
@@ -142,6 +142,13 @@ class Bootcamp120CandidateTests(unittest.TestCase):
             self.assertTrue(all("domain_model_id" in row for row in item["rows"]))
             self.assertTrue(all("masterbot_id" not in row for row in item["rows"]))
             self.assertEqual(item["card"]["primary_domain_id"], item["division_id"].removeprefix("domain-"))
+
+    def test_rejects_cross_family_parameter_targets(self):
+        for index, wrong_target in ((0, 45038208), (-1, 54342144)):
+            fleet, domains, catalog = registries()
+            catalog["divisions"][index]["parameter_count_target"] = wrong_target
+            with self.assertRaisesRegex(ValueError, "parameter target must match its family"):
+                build_all_candidates(seed_examples(), fleet, domains, catalog)
 
     def test_generation_is_deterministic(self):
         first = build_all_candidates(seed_examples(), *registries())

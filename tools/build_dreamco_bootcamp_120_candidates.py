@@ -29,6 +29,8 @@ from tools.build_dreamco_bootcamp_seed_data import (
     load_jsonl,
 )
 
+TARGET_PARAMETER_COUNTS = {"masterbot": 54_342_144, "domain": 45_038_208}
+
 FLEET = ROOT / "config/model-fleet-120-registry.json"
 DOMAINS = ROOT / "config/domain-55-training-registry.json"
 CATALOG = ROOT / "config/generated/canonical-120-division-catalog.json"
@@ -58,8 +60,9 @@ def _validate_target(target: dict[str, Any], expected_type: str) -> None:
         raise ValueError("canonical target type mismatch")
     if target.get("model_status") != "SPECIFIED_NOT_TRAINED":
         raise ValueError("candidate builder requires untrained canonical targets")
-    if target.get("parameter_count_target") != 45038208:
-        raise ValueError("canonical model parameter target must be exactly 45,038,208")
+    expected_parameters = TARGET_PARAMETER_COUNTS.get(expected_type)
+    if expected_parameters is None or target.get("parameter_count_target") != expected_parameters:
+        raise ValueError(f"canonical {expected_type} model parameter target must match its family")
     if target.get("shared_trainable_weights") is not False:
         raise ValueError("shared trainable weights are not permitted")
     if target.get("adapter_only_qualifies") is not False:
@@ -206,7 +209,7 @@ def build_all_candidates(
             "owner_assignment_review_required": True,
             "independent_model_target": True,
             "shared_trainable_weights": False,
-            "parameter_count_target": 45038208,
+            "parameter_count_target": target["catalog_record"]["parameter_count_target"],
         })
         manifest["split_manifest"] = {
             f"{split}_sha256": _sha(_canonical([row for row in rows if row["split"] == split]))

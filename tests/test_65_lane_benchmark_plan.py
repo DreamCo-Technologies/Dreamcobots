@@ -120,7 +120,7 @@ class BenchmarkPlanTests(unittest.TestCase):
             }), encoding="utf-8")
             result = build_plan(root)
             self.assertFalse(result["division_resource_strategy_verified"])
-            self.assertIn("division_resource_strategy_not_65_independent_45m_full_weight", result["lanes"][0]["blockers"])
+            self.assertIn("division_resource_strategy_not_65_apr021_full_weight", result["lanes"][0]["blockers"])
 
     def test_frontier_suite_id_mismatch_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
