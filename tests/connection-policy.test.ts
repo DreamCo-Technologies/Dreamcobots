@@ -76,9 +76,21 @@ test("token-shaped values and credential-bearing URLs are rejected", () => {
     authMethod: "api_key",
     requestedScopes: [],
     secretProvider: "managed_vault",
-    secretReference: "test-secret-ref-0001",
+    // Synthetic opaque credential shape, not an actual credential.
+    secretReference: "A1b2".repeat(8),
   });
   assert.equal(opaqueToken.success, false);
+
+  const namedReference = connectionPlanRequestSchema.safeParse({
+    platform: "custom-api",
+    name: "Client API",
+    officialUrl: "https://api.example.com",
+    authMethod: "api_key",
+    requestedScopes: [],
+    secretProvider: "managed_vault",
+    secretReference: "test-secret-ref-0001",
+  });
+  assert.equal(namedReference.success, true);
 
   const embedded = connectionPlanRequestSchema.safeParse({
     platform: "custom-api",
