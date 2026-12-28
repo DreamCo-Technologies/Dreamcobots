@@ -130,10 +130,18 @@ def validate_120_target_recipe(recipe: dict[str, Any]) -> None:
                 raise PermissionError(f"recipe v3 domain registry mismatch for {key}")
         if target.get("artifacts", {}).get("root") != domain.get("artifacts", {}).get("root"):
             raise PermissionError("recipe v3 domain artifact root differs between the two independent registries")
-        if domain.get("masterbot_mapping", {}).get("mapping_status") not in {
-            "approved_exact_name_match", "approved_primary_link", "approved_collaborator_link"
+        mapping = domain.get("masterbot_mapping", {})
+        if target.get("masterbot_mapping") != mapping:
+            raise PermissionError("recipe v3 domain registry crosswalk mismatch")
+        if mapping.get("mapping_status") not in {
+            "approved_exact_name_match", "approved_collaborator_mapping"
         }:
             raise PermissionError("recipe v3 domain target requires an approved crosswalk relationship")
+        if mapping["mapping_status"] == "approved_collaborator_mapping" and (
+            mapping.get("relationship") != "collaborator"
+            or not mapping.get("collaborator_masterbot_ids")
+        ):
+            raise PermissionError("recipe v3 domain target requires an approved collaborator identity")
 
     if target.get("training_seed") != expected_seed or recipe.get("seed") != expected_seed:
         raise PermissionError("recipe v3 target seed does not match its deterministic independent seed")
