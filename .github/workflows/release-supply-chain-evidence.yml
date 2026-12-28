@@ -67,9 +67,19 @@ jobs:
           python -m unittest tests.test_validate_capability_release tests.test_verify_capability_release_attestation tests.test_gitleaks_triage -v
       - name: Install pinned secret scanner and SBOM generator
         run: |
-          go install github.com/zricethezav/gitleaks/v8@v8.25.1
-          go install github.com/anchore/syft/cmd/syft@v1.22.0
-          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          # The upstream Go install does not set the release version ldflags.
+          # Pin the official Linux x86_64 release archive, not a mutable download.
+          test "$(uname -m)" = x86_64
+          archive="$RUNNER_TEMP/gitleaks_8.25.1_linux_x64.tar.gz"
+          bin_dir="$(mktemp -d "$RUNNER_TEMP/release-tools.XXXXXXXX")"
+          curl --fail --silent --show-error --location --proto '=https' --retry 2 \
+            'https://github.com/gitleaks/gitleaks/releases/download/v8.25.1/gitleaks_8.25.1_linux_x64.tar.gz' \
+            --output "$archive"
+          printf '%s  %s\n' '3000d057342489827ee127310771873000b658f2987be7bbd21968ab7443913a' "$archive" | sha256sum --check --strict
+          tar -xzf "$archive" --directory "$bin_dir" --no-same-owner --no-same-permissions gitleaks
+          "$bin_dir/gitleaks" version
+          GOBIN="$bin_dir" go install github.com/anchore/syft/cmd/syft@v1.22.0
+          echo "$bin_dir" >> "$GITHUB_PATH"
       - name: Verify release scanner detects synthetic secrets
         run: python tools/verify_release_scanner.py
       - name: Scan current working tree for secrets

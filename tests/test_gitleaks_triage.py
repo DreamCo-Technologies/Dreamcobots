@@ -25,7 +25,21 @@ class GitleaksTriageTests(unittest.TestCase):
             workflow,
         )
         self.assertIn("gitleaks-current-triage.json", workflow)
-        self.assertIn("gitleaks/v8@v8.25.1", workflow)
+        self.assertNotIn("go install github.com/zricethezav/gitleaks", workflow)
+        self.assertIn(
+            "https://github.com/gitleaks/gitleaks/releases/download/v8.25.1/"
+            "gitleaks_8.25.1_linux_x64.tar.gz",
+            workflow,
+        )
+        self.assertIn(
+            "3000d057342489827ee127310771873000b658f2987be7bbd21968ab7443913a",
+            workflow,
+        )
+        self.assertLess(
+            workflow.index("sha256sum --check --strict"),
+            workflow.index("tar -xzf"),
+        )
+        self.assertIn('echo "$bin_dir" >> "$GITHUB_PATH"', workflow)
         self.assertIn("python tools/verify_release_scanner.py", workflow)
         config = (
             Path(__file__).resolve().parents[1] / "tools" / "release-gitleaks.toml"
