@@ -1,7 +1,7 @@
 {
   "schema": "dreamco.division_54m_masterbot_blueprints.v1",
   "status": "architecture_blueprints_only",
-  "source_registry_sha256": "fb70cc627ec320c0c1e1f76708d8419a141f0583ef9d8a51f35569eb74b907ca",
+  "source_registry_sha256": "a2d5ad6a715beafc9fe2169b48eca2398575abbb0b9c711a4aa105e63ca32621",
   "target_parameter_count": 54342144,
   "actual_parameter_count": 54342144,
   "actual_parameter_count_millions": 54.342144,
@@ -11,6 +11,8 @@
     {
       "division_id": 1,
       "division_name": "DreamFinance",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/001-dreamfinance-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -43,13 +45,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 2,
       "division_name": "DreamRealEstate",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/002-dreamrealestate-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -82,13 +84,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 3,
       "division_name": "DreamSalesPro",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/003-dreamsalespro-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -121,13 +123,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 4,
       "division_name": "DreamAIInfra",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/004-dreamaiinfra-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -160,13 +162,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 5,
       "division_name": "DreamRetail",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/005-dreamretail-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -199,13 +201,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 6,
       "division_name": "DreamProServices",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/006-dreamproservices-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -238,13 +240,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 7,
       "division_name": "DreamData",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/007-dreamdata-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -277,13 +279,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 8,
       "division_name": "DreamGlobal",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/008-dreamglobal-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -316,13 +318,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 9,
       "division_name": "DreamAutomation",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/009-dreamautomation-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -355,13 +357,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 10,
       "division_name": "DreamEmpire",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/010-dreamempire-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -394,13 +396,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 11,
       "division_name": "DreamContent",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/011-dreamcontent-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -433,13 +435,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 12,
       "division_name": "DreamTrade",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/012-dreamtrade-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -472,13 +474,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 13,
       "division_name": "DreamFlow",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/013-dreamflow-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -511,13 +513,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 14,
       "division_name": "DreamMarket",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/014-dreammarket-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -550,13 +552,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 15,
       "division_name": "CommandCore",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/015-commandcore-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -589,13 +591,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 16,
       "division_name": "GameTitan",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/016-gametitan-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -628,13 +630,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 17,
       "division_name": "DreamInfluence",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/017-dreaminfluence-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -667,13 +669,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 18,
       "division_name": "DreamDecision",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/018-dreamdecision-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -706,13 +708,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 19,
       "division_name": "DreamOps",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/019-dreamops-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -745,13 +747,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 20,
       "division_name": "DreamPlanetary",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/020-dreamplanetary-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -784,13 +786,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 21,
       "division_name": "DreamEntFinance",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/021-dreamentfinance-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -823,13 +825,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 22,
       "division_name": "DreamCustIntel",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/022-dreamcustintel-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -862,13 +864,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 23,
       "division_name": "DreamLegal",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/023-dreamlegal-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -901,13 +903,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 24,
       "division_name": "DreamCyber",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/024-dreamcyber-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -940,13 +942,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 25,
       "division_name": "DreamHealth",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/025-dreamhealth-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -979,13 +981,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 26,
       "division_name": "DreamEducation",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/026-dreameducation-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1018,13 +1020,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 27,
       "division_name": "DreamConstruction",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/027-dreamconstruction-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1057,13 +1059,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 28,
       "division_name": "DreamTransport",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/028-dreamtransport-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1096,13 +1098,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 29,
       "division_name": "DreamFood",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/029-dreamfood-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1135,13 +1137,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 30,
       "division_name": "DreamScience",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/030-dreamscience-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1174,13 +1176,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 31,
       "division_name": "DreamArts",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/031-dreamarts-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1213,13 +1215,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 32,
       "division_name": "DreamProtection",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/032-dreamprotection-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1252,13 +1254,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 33,
       "division_name": "DreamAgriculture",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/033-dreamagriculture-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1291,13 +1293,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 34,
       "division_name": "DreamMaintenance",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/034-dreammaintenance-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1330,13 +1332,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 35,
       "division_name": "DreamProduction",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/035-dreamproduction-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1369,13 +1371,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 36,
       "division_name": "DreamSocial",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/036-dreamsocial-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1408,13 +1410,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 37,
       "division_name": "DreamAdmin",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/037-dreamadmin-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1447,13 +1449,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 38,
       "division_name": "DreamCrypto",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/038-dreamcrypto-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1486,13 +1488,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 39,
       "division_name": "DreamPayments",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/039-dreampayments-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1525,13 +1527,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 40,
       "division_name": "DreamBizLaunch",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/040-dreambizlaunch-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1564,13 +1566,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 41,
       "division_name": "DreamCodeLab",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/041-dreamcodelab-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1603,13 +1605,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 42,
       "division_name": "DreamLoans",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/042-dreamloans-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1642,13 +1644,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 43,
       "division_name": "DreamPersonalCare",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/043-dreampersonalcare-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1681,13 +1683,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 44,
       "division_name": "DreamMilitary",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/044-dreammilitary-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1720,13 +1722,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 45,
       "division_name": "DreamAgents",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/045-dreamagents-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1759,13 +1761,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 46,
       "division_name": "DreamResearch",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/046-dreamresearch-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1798,13 +1800,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 47,
       "division_name": "DreamBenchmark",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/047-dreambenchmark-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1837,13 +1839,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 48,
       "division_name": "DreamKnowledge",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/048-dreamknowledge-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1876,13 +1878,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 49,
       "division_name": "DreamEvolution",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/049-dreamevolution-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1915,13 +1917,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 50,
       "division_name": "DreamIntegration",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/050-dreamintegration-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1954,13 +1956,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 51,
       "division_name": "DreamReason",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/051-dreamreason-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -1993,13 +1995,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 52,
       "division_name": "DreamWorld",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/052-dreamworld-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -2032,13 +2034,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 53,
       "division_name": "DreamVision",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/053-dreamvision-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -2071,13 +2073,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 54,
       "division_name": "DreamVoice",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/054-dreamvoice-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -2110,13 +2112,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 55,
       "division_name": "DreamHuman",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/055-dreamhuman-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -2149,13 +2151,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 56,
       "division_name": "DreamSecurity",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/056-dreamsecurity-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -2188,13 +2190,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 57,
       "division_name": "DreamProduct",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/057-dreamproduct-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -2227,13 +2229,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 58,
       "division_name": "DreamOperations",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/058-dreamoperations-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -2266,13 +2268,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 59,
       "division_name": "DreamStrategy",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/059-dreamstrategy-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -2305,13 +2307,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 60,
       "division_name": "DreamExperiment",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/060-dreamexperiment-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -2344,13 +2346,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 61,
       "division_name": "DreamSimulation",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/061-dreamsimulation-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -2383,13 +2385,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 62,
       "division_name": "DreamDiscovery",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/062-dreamdiscovery-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -2422,13 +2424,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 63,
       "division_name": "DreamQuality",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/063-dreamquality-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -2461,13 +2463,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 64,
       "division_name": "DreamResource",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/064-dreamresource-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -2500,13 +2502,13 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     },
     {
       "division_id": 65,
       "division_name": "DreamFuture",
+      "model_family": "masterbot",
+      "architecture_decision_id": "APR-021",
       "model_id": "dreamco/masterbot/065-dreamfuture-54342144",
       "architecture": {
         "family": "decoder_only_transformer",
@@ -2539,9 +2541,7 @@
         "train_validation_test_holdout_split_hashes",
         "approved_compute_budget",
         "reproducible_training_config"
-      ],
-      "model_family": "masterbot",
-      "architecture_decision_id": "APR-021"
+      ]
     }
   ],
   "truth_boundary": "These are architecture blueprints only. No model weights, tokenizer, authorized training corpus, training run, or mastery result is implied. 54.342M parameters does not imply GPT-5 equivalence."
