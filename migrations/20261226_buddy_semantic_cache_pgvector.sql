@@ -1,6 +1,12 @@
 -- Explicit operator migration for Redis + pgvector deployments.
+-- dreamco:requires-extension vector
+-- This checked-in migration targets the default 384-dimensional local embedder.
 -- Provision pgvector and review backup/retention policy before applying.
--- VECTOR has no fixed typmod; immutable embedding model ID/revision remain in scope_hash.
+-- A non-login privilege role is created below. Create the application's login role
+-- through your secret manager, then grant buddy_cache_runtime membership to it.
+-- The login role must not own this table, be a superuser, or have BYPASSRLS.
+-- Do not grant table or sequence privileges to PUBLIC.
+-- The HNSW cosine index requires a fixed vector dimension; keep this aligned with BUDDY_CACHE_EMBEDDING_DIMENSIONS.
 CREATE EXTENSION IF NOT EXISTS vector;
 
 CREATE TABLE IF NOT EXISTS buddy_semantic_cache (
@@ -14,7 +20,7 @@ CREATE TABLE IF NOT EXISTS buddy_semantic_cache (
     response_payload BYTEA NOT NULL,
     input_tokens INTEGER NOT NULL CHECK (input_tokens >= 0),
     output_tokens INTEGER NOT NULL CHECK (output_tokens >= 0),
-    embedding VECTOR NOT NULL,
+    embedding VECTOR(384) NOT NULL,
     expires_at TIMESTAMPTZ NOT NULL,
     UNIQUE (scope_hash, exact_hash)
 );
@@ -44,3 +50,21 @@ DO $$ BEGIN
            AND division_id=current_setting('buddy.division_id', true));
     END IF;
 END $$;
+
+DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='buddy_cache_runtime') THEN
+        CREATE ROLE buddy_cache_runtime NOLOGIN NOSUPERUSER NOBYPASSRLS;
+    ELSIF EXISTS (
+        SELECT 1 FROM pg_roles
+        WHERE rolname='buddy_cache_runtime'
+          AND (rolsuper OR rolbypassrls OR rolcanlogin)
+    ) THEN
+        RAISE EXCEPTION 'buddy_cache_runtime must remain NOLOGIN, NOSUPERUSER and NOBYPASSRLS';
+    END IF;
+END $$;
+
+DO $$ BEGIN
+    EXECUTE format('GRANT USAGE ON SCHEMA %I TO buddy_cache_runtime', current_schema());
+END $$;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE buddy_semantic_cache TO buddy_cache_runtime;
+GRANT USAGE ON SEQUENCE buddy_semantic_cache_id_seq TO buddy_cache_runtime;

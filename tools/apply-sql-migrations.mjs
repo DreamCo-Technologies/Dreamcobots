@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import pg from "pg";
+import { optionalCacheExtension, shouldSkipOptionalCacheMigration } from "./sql-migration-extension-policy.mjs";
 
 async function main() {
   if (!process.env.DATABASE_URL) {
@@ -38,6 +39,18 @@ async function main() {
           throw new Error(`Applied migration checksum changed: ${name}`);
         }
         continue;
+      }
+
+      const extensionMarker = optionalCacheExtension(name, contents);
+      if (extensionMarker) {
+        const availability = await client.query(
+          "SELECT EXISTS (SELECT 1 FROM pg_available_extensions WHERE name = $1) AS available",
+          [extensionMarker],
+        );
+        if (shouldSkipOptionalCacheMigration(availability.rows[0]?.available, process.env.BUDDY_CACHE_POSTGRES_DSN)) {
+          console.log(`Skipped optional SQL migration (requires unavailable extension "vector"): ${name}`);
+          continue;
+        }
       }
 
       await client.query("BEGIN");

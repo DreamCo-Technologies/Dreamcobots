@@ -10,4 +10,7 @@ numpy>=1.26,<3
 # Optional shared multi-worker cache backend (Redis exact + PostgreSQL/pgvector semantic).
 redis>=5.0,<7
 asyncpg>=0.30,<1
-cryptography>=43,<47
+# GHSA-537c-gmf6-5ccf is fixed in 48.0.1; GHSA-jwv3-5hgf-82ww is fixed in 49.0.0.
+# GHSA-g6cj-pr64-35w5 is fixed in 50.0.0. Match the repository's vetted CI baseline.
+# Keep the upper bound below 51 until the next major is explicitly validated.
+cryptography>=50.0.0,<51

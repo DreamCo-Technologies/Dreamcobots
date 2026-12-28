@@ -163,7 +163,9 @@ jobs:
           GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO buddy_app;
           SQL
       - name: Verify governed RLS workflow contract
-        run: python -m unittest tests.test_repository_test_matrix_rls -v
+        run: |
+          python -m unittest tests.test_repository_test_matrix_rls -v
+          node --test tests/sql-migration-extension-policy.test.mjs
       - name: Verify Buddy conversation RLS on PostgreSQL
         run: npm run test:oauth-login
       - name: Verify Buddy model progress center
@@ -264,7 +266,7 @@ jobs:
     timeout-minutes: 20
     services:
       postgres:
-        image: postgres:16
+        image: pgvector/pgvector:pg16
         env:
           POSTGRES_USER: dreamco
           POSTGRES_PASSWORD: dreamco
