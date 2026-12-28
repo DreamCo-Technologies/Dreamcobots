@@ -38,6 +38,18 @@ test('real offline HTTP browser verifies Mission Control audit, search and local
     });
     const page = await context.newPage();
     await page.goto(base + '/mission-control.html');
+    await page.getByText(/500 matching · 500 desks/).waitFor();
+    assert.equal(await page.locator('#factory-grid article').count(), 36);
+    await page.locator('#factory-add').click();
+    assert.equal(await page.locator('#factory-grid article').count(), 1);
+    await page.locator('#factory-target').selectOption('1');
+    await page.locator('#factory-repository').selectOption('Dreamcobots');
+    await page.getByRole('button', {name:'Reserve selected model'}).click();
+    await page.getByText(/1 local planning reservations/).waitFor();
+    await page.getByRole('button', {name:'Release planning reservation'}).click();
+    await page.getByRole('button', {name:'Remove local desk'}).click();
+    await page.getByText(/500 desks · 0 local planning reservations/).waitFor();
+
     const published = JSON.parse(await readFile(resolve(root, 'data/pages-feature-audit.json'), 'utf8'));
     const attention = published.pages - published.summary.working;
     await page.getByText(new RegExp(attention + ' matching of ' + published.pages + ' published pages')).waitFor();
