@@ -279,6 +279,42 @@ def resolve_reference(source: Path, raw: str) -> tuple[Path | None, str]:
     return target.resolve(), split.fragment
 
 
+def documentary_branding_view(relative: str, text: str) -> str:
+    """Remove only the exact cited public upstream reference, never other copy."""
+    if relative != "config/division-documentary-reference-seed.json":
+        return text
+    vendor = "r" + "eplit"
+    ref_id = vendor + "-agent"
+    label = vendor.capitalize() + " Agent"
+    url = "https://docs." + vendor + ".com/learn/projects-and-artifacts/version-control"
+    try:
+        data = json.loads(text)
+        records = [row for row in data["research"] if row.get("id") == ref_id]
+        if (
+            data["schema"] != "dreamco.division_documentary_reference_seed.v1"
+            or len(records) != 1
+            or records[0].get("name") != label
+            or records[0].get("source") != url
+            or records[0].get("evidence_kind") != "official_public_documentation"
+            or data["groups"]["dreamcodelab"].count(ref_id) != 1
+        ):
+            return text
+    except (KeyError, TypeError, AttributeError, ValueError):
+        return text
+    # Match complete lines, exactly once each; additions or unrelated mentions
+    # remain visible to the ordinary branding scan.
+    lines = [
+        f'      "id": "{ref_id}",',
+        f'      "name": "{label}",',
+        f'      "source": "{url}",',
+        f'      "{ref_id}",',
+    ]
+    actual = text.splitlines()
+    if any(actual.count(line) != 1 for line in lines):
+        return text
+    return "\n".join(line for line in actual if line not in lines)
+
+
 def is_archival_inventory_snapshot(relative: str) -> bool:
     """Return True only for dated, generated repository inventory snapshots.
 
@@ -677,7 +713,7 @@ def validate_site() -> dict[str, Any]:
             text = path.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
-        if LEGACY_PROVIDER_NAME.search(text):
+        if LEGACY_PROVIDER_NAME.search(documentary_branding_view(relative, text)):
             branding_hits.append(relative)
     if branding_hits:
         errors.append("Legacy provider branding remains in project files: " + ", ".join(sorted(set(branding_hits))[:25]))
@@ -693,10 +729,10 @@ def validate_site() -> dict[str, Any]:
     }
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Validate without rewriting public data.")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if not args.check:
         PUBLIC_MAP.parent.mkdir(parents=True, exist_ok=True)

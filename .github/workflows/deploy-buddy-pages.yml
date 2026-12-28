@@ -131,8 +131,8 @@ jobs:
           python3 tools/buddy_control_plane.py status --out website/data/buddy-control-status.json
       - name: Publish machine-readable engineering scan catalog
         run: |
+          # The generator publishes the canonical public catalog; retain the runtime snapshot separately.
           python3 tools/build_engineering_scan_catalog.py
-          cp config/generated/engineering-scan-catalog-latest.json website/data/engineering-scan-catalog.json
       - name: Run deployment preflight
         run: |
           python3 -m unittest tests.test_engineering_scan_catalog

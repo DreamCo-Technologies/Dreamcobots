@@ -47,6 +47,20 @@
       "pattern": "tools/fleet_runtime_audit.py",
       "line": "755",
       "reason": "The label describes a spec-only capability in the Fleet report; it is not an implementation placeholder."
+    },
+    {
+      "pattern": "website/nav.js",
+      "line": "210",
+      "code": "explicit_placeholder_marker",
+      "source_line": "  const placeholder = document.getElementById('nav-placeholder');",
+      "reason": "Exact DOM lookup of the shared navigation mount used by real Pages HTML. Not an unfinished implementation."
+    },
+    {
+      "pattern": "website/nav.js",
+      "line": "211",
+      "code": "explicit_placeholder_marker",
+      "source_line": "  if (placeholder) placeholder.outerHTML = navHTML;",
+      "reason": "Exact DOM replacement of the navigation mount with the generated navigation; the actual runtime renders navHTML. Not an unfinished implementation."
     }
   ]
 }
