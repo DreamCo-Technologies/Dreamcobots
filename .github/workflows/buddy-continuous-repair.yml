@@ -3,6 +3,10 @@ name: Buddy Continuous Repair
 on:
   workflow_dispatch:
     inputs:
+      bootstrap_receipts:
+        description: "Start a new advisory receipt epoch only if no prior checkpoint is visible; history unknown"
+        type: boolean
+        default: false
       failed_run_id:
         description: Optional failed GitHub Actions run ID to diagnose
         required: false
@@ -23,6 +27,7 @@ concurrency:
 
 jobs:
   safe-repair:
+    if: github.repository == 'DreamCo-Technologies/Dreamcobots' && github.ref == 'refs/heads/main'
     name: Diagnose, safely repair, and verify
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -30,7 +35,7 @@ jobs:
       - name: Checkout protected default branch
         uses: actions/checkout@v7
         with:
-          ref: main
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Set up Python
@@ -48,6 +53,16 @@ jobs:
         run: |
           python3 -m pip install --quiet pyyaml pytest
           if [ -f package-lock.json ]; then npm ci --ignore-scripts; fi
+
+      - name: Restore trusted advisory receipt checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOOTSTRAP: ${{ inputs.bootstrap_receipts }}
+        run: |
+          set -euo pipefail
+          args=(--output reports/continuous-repair/failure-receipts.json)
+          if [[ "$BOOTSTRAP" == "true" ]]; then args+=(--bootstrap); fi
+          python3 -m tools.buddy_failure_receipt_restore "${args[@]}"
 
       - name: Discover recent failed workflow runs
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.failed_run_id != '')
@@ -83,6 +98,14 @@ jobs:
               echo "- No incident memory or training data is written by this step."
             } >> "$GITHUB_STEP_SUMMARY"
           done < reports/continuous-repair/failed-run-ids.txt
+      - name: Save advisory receipt checkpoint
+        uses: actions/upload-artifact@v7
+        with:
+          name: buddy-failure-receipts-checkpoint-v1
+          path: reports/continuous-repair/failure-receipts.json
+          if-no-files-found: error
+          retention-days: 3
+
       - name: Capture current Actions state
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -94,7 +117,7 @@ jobs:
       - name: Verify repair-learning and Actions health
         run: |
           python3 -m unittest tests.test_actions_health
-          python3 -m unittest tests.test_buddy_failure_learning tests.test_build_buddy_failure_observations tests.test_buddy_failure_receipts
+          python3 -m unittest tests.test_buddy_failure_learning tests.test_build_buddy_failure_observations tests.test_buddy_failure_receipts tests.test_buddy_failure_receipt_restore
           python3 -m pytest -q tests/test_pages_feature_audit.py tests/test_file_prospectus.py
 
       - name: Verify public Actions page
