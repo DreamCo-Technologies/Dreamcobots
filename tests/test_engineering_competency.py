@@ -1,13 +1,16 @@
 import base64
 import json
+import sqlite3
 import tempfile
 import unittest
 from datetime import UTC, datetime
 from pathlib import Path
+from unittest.mock import patch
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
+from buddy.learning import engineering_competency
 from buddy.learning.engineering_competency import (
     PASS_SCORE,
     POLICIES,
@@ -174,6 +177,93 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
         self.assertRegex(result["review_attestation_sha256"], r"^[0-9a-f]{64}$")
         self.assertRegex(result["reviewer_policy_sha256"], r"^[0-9a-f]{64}$")
         self.assertEqual(result["autonomy_level"], "supervised_engineering")
+
+    def test_grading_rejects_mutated_answer_key_even_with_valid_review(self):
+        exam = create_exam("repo-test:main:forged-answer-key", self.database)
+        answers = self.perfect_answers(exam, wrong=9)
+        review = self.reviewer_attestation(exam)
+        exam._answer_key.update(answers)
+        with self.assertRaisesRegex(ValueError, "persisted examination"):
+            grade_exam(
+                exam,
+                answers,
+                practical_checks=self.practical_checks(),
+                practical_evidence=self.practical_evidence(),
+                reviewer_attestation=review,
+                reviewer_policy_path=self.reviewer_policy,
+                database=self.database,
+            )
+        original = load_exam(exam.cycle_id, self.database)
+        result = grade_exam(
+            original,
+            answers,
+            practical_checks=self.practical_checks(),
+            practical_evidence=self.practical_evidence(),
+            reviewer_attestation=review,
+            reviewer_policy_path=self.reviewer_policy,
+            database=self.database,
+        )
+        self.assertEqual(result["score_percent"], 91)
+        self.assertFalse(result["qualified"])
+
+    def test_grading_rejects_mutated_questions_even_with_valid_review(self):
+        exam = create_exam("repo-test:main:forged-question", self.database)
+        answers = self.perfect_answers(exam)
+        review = self.reviewer_attestation(exam)
+        exam.questions[0]["prompt"] = "An invalid replacement question"
+        with self.assertRaisesRegex(ValueError, "persisted examination"):
+            grade_exam(
+                exam,
+                answers,
+                practical_checks=self.practical_checks(),
+                practical_evidence=self.practical_evidence(),
+                reviewer_attestation=review,
+                reviewer_policy_path=self.reviewer_policy,
+                database=self.database,
+            )
+
+    def test_grade_write_rejects_store_change_after_review(self):
+        exam = create_exam("repo-test:main:store-compare-and-swap", self.database)
+        answers = self.perfect_answers(exam)
+        review = self.reviewer_attestation(exam)
+        verify = engineering_competency._verify_reviewer_attestation
+
+        def verify_then_change_store(*args, **kwargs):
+            result = verify(*args, **kwargs)
+            altered = self.perfect_answers(exam, wrong=1)
+            with sqlite3.connect(self.database) as connection:
+                connection.execute(
+                    "UPDATE buddy_engineering_exams SET answer_key_json=? WHERE cycle_id=?",
+                    (
+                        json.dumps(altered, sort_keys=True, separators=(",", ":")),
+                        exam.cycle_id,
+                    ),
+                )
+            return result
+
+        with (
+            patch.object(
+                engineering_competency,
+                "_verify_reviewer_attestation",
+                side_effect=verify_then_change_store,
+            ),
+            self.assertRaisesRegex(ValueError, "exam changed"),
+        ):
+            grade_exam(
+                exam,
+                answers,
+                practical_checks=self.practical_checks(),
+                practical_evidence=self.practical_evidence(),
+                reviewer_attestation=review,
+                reviewer_policy_path=self.reviewer_policy,
+                database=self.database,
+            )
+        with sqlite3.connect(self.database) as connection:
+            row = connection.execute(
+                "SELECT score, qualified, result_json FROM buddy_engineering_exams WHERE cycle_id=?",
+                (exam.cycle_id,),
+            ).fetchone()
+        self.assertEqual(row, (None, 0, None))
 
     def test_perfect_quiz_cannot_override_failed_practical_gate(self):
         exam = create_exam("repo-test:main:practical-fail", self.database)
