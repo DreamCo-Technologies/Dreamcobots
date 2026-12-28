@@ -3,9 +3,9 @@
 
   const program = window.BUDDY_SUCCESS_PROGRAM || { summary: {}, questionnaire: [], divisions: [], resource_inventory: { resources: [] }, model_program: { sources: [] }, weighted_ontology: { presets: {}, dimensions: [] }, daily_benchmark_operations: {}, open_ai_alliance_watch: { activeProjectWatch: [], benchmarkDimensions: [], memberDirectory: {} } };
   const byId = (id) => document.getElementById(id);
-  const profileKey = 'buddy-success-profile-v1';
-  const trackerKey = 'buddy-growth-tracker-v1';
-  const ontologyKey = 'buddy-weighted-ontology-v1';
+  const profileStorageName = 'buddy-success-profile-v1';
+  const trackerStorageName = 'buddy-growth-tracker-v1';
+  const ontologyStorageName = 'buddy-weighted-ontology-v1';
   const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
   let selectedPreset = 'balanced';
 
@@ -47,7 +47,7 @@
   }
 
   function renderQuestionnaire() {
-    const saved = safeParse(profileKey, { answers: {} });
+    const saved = safeParse(profileStorageName, { answers: {} });
     const target = byId('success-questionnaire');
     let section = '';
     program.questionnaire.forEach((question) => {
@@ -86,25 +86,25 @@
     }
     const profile = {
       schema: 'dreamco.buddy_success_profile.v1',
-      profileId: safeParse(profileKey, {}).profileId || `profile-${crypto.randomUUID()}`,
+      profileId: safeParse(profileStorageName, {}).profileId || `profile-${crypto.randomUUID()}`,
       answers,
       shareWithBots: byId('profile-share').checked,
       savedAt: new Date().toISOString(),
       storage: 'this_browser_only',
     };
-    localStorage.setItem(profileKey, JSON.stringify(profile));
+    localStorage.setItem(profileStorageName, JSON.stringify(profile));
     byId('profile-status').textContent = profile.shareWithBots
       ? 'Saved locally. Buddy may include a short non-sensitive summary when routing specialists.'
       : 'Saved locally. Sharing with specialist routes is off.';
   }
 
   function growthRecords() {
-    const rows = safeParse(trackerKey, []);
+    const rows = safeParse(trackerStorageName, []);
     return Array.isArray(rows) ? rows : [];
   }
 
   function saveGrowthRecords(rows) {
-    localStorage.setItem(trackerKey, JSON.stringify(rows.slice(-500)));
+    localStorage.setItem(trackerStorageName, JSON.stringify(rows.slice(-500)));
     renderGrowthRecords();
   }
 
@@ -191,7 +191,7 @@
       const button = document.createElement('button'); button.type = 'button'; button.dataset.ontologyPreset = name;
       button.textContent = name.replaceAll('_', ' '); button.addEventListener('click', () => applyPreset(name)); presets.append(button);
     });
-    const saved = safeParse(ontologyKey, null);
+    const saved = safeParse(ontologyStorageName, null);
     const weights = saved?.weights || program.weighted_ontology.presets.balanced;
     selectedPreset = saved?.mode || 'balanced';
     const target = byId('ontology-weights');
@@ -215,7 +215,7 @@
       byId('ontology-status').textContent = 'Weights must total 100; evidence and safety must each be at least 10.';
       return;
     }
-    localStorage.setItem(ontologyKey, JSON.stringify({ schema: 'dreamco.buddy_weighted_ontology.v1', mode: selectedPreset, weights, savedAt: new Date().toISOString() }));
+    localStorage.setItem(ontologyStorageName, JSON.stringify({ schema: 'dreamco.buddy_weighted_ontology.v1', mode: selectedPreset, weights, savedAt: new Date().toISOString() }));
     byId('ontology-status').textContent = 'Weights saved on this device.';
   }
 
@@ -276,7 +276,10 @@
     byId('daily-production-ready').textContent = Number(program.summary.production_ready_divisions || 0).toLocaleString();
     const roles = program.divisions[0]?.benchmark_system?.daily_operations?.worker_roles || [];
     const target = byId('daily-worker-roles');
-    roles.forEach((role) => { const chip = document.createElement('span'); chip.textContent = role; target.append(chip); });
+    roles.forEach((role) => {
+      const chip = document.createElement('a'); chip.href = `bots.html?q=${encodeURIComponent(role)}`;
+      chip.textContent = role; chip.title = `Match a registered specialist for ${role}`; target.append(chip);
+    });
   }
 
   function renderAllianceWatch() {
@@ -286,9 +289,15 @@
     const snapshot = alliance.directorySnapshot;
     byId('alliance-summary').textContent = `${alliance.name} reports ${alliance.memberDirectory.reportedSize} members. Buddy's dated directory snapshot contains ${snapshot?.records || 0} records and ${snapshot?.matchedExistingProviders || 0} normalized matches to the existing provider catalog. The lab tracks ${alliance.activeProjectWatch.length} project lanes across ${alliance.benchmarkDimensions.length} dimensions and claims no membership, endorsement, live connection, or completed live comparison.`;
     const projects = byId('alliance-projects');
-    alliance.activeProjectWatch.forEach((name) => { const row = document.createElement('span'); row.textContent = name; projects.append(row); });
+    alliance.activeProjectWatch.forEach((name) => {
+      const row = document.createElement('a'); row.href = `${alliance.officialSources.projects}#${encodeURIComponent(name.toLowerCase().replaceAll(' ', '-'))}`;
+      row.target = '_blank'; row.rel = 'noopener'; row.textContent = name; row.title = `Open the official AI Alliance projects source for ${name}`; projects.append(row);
+    });
     const dimensions = byId('alliance-dimensions');
-    alliance.benchmarkDimensions.forEach((name) => { const row = document.createElement('span'); row.textContent = name; dimensions.append(row); });
+    alliance.benchmarkDimensions.forEach((name) => {
+      const row = document.createElement('a'); row.href = `models.html?dimension=${encodeURIComponent(name)}#benchmark-runner`;
+      row.textContent = name; row.title = `Prepare a ${name} comparison`; dimensions.append(row);
+    });
   }
 
   function renderModels() {
@@ -313,7 +322,11 @@
       const name = document.createElement('strong'); name.textContent = resource.host;
       const state = document.createElement('span'); state.className = 'resource-status'; state.textContent = resource.status.replaceAll('_', ' ');
       const detail = document.createElement('span'); detail.textContent = `${resource.mention_count} repository mentions · ${resource.next_step}`;
-      row.append(name, state, detail); target.append(row);
+      const actions = document.createElement('div'); actions.className = 'resource-row-actions';
+      const connect = document.createElement('a'); connect.className = 'btn btn-outline'; connect.href = `resource-connection-center.html?resource=${encodeURIComponent(resource.host)}`; connect.textContent = 'Open source / connect';
+      const buddy = document.createElement('a'); buddy.className = 'btn btn-outline'; buddy.href = `buddy.html?prompt=${encodeURIComponent(`Research current information from the owner-selected resource ${resource.host}. First open its official source through the Resource Connection Center, cite the source and retrieval time, and do not claim a live connection until a configured adapter health check exists.`)}`; buddy.textContent = 'Research with Buddy';
+      actions.append(connect, buddy);
+      row.append(name, state, detail, actions); target.append(row);
     });
   }
 
@@ -326,7 +339,7 @@
   }
 
   byId('success-profile-form').addEventListener('submit', saveProfile);
-  byId('profile-clear').addEventListener('click', () => { localStorage.removeItem(profileKey); location.reload(); });
+  byId('profile-clear').addEventListener('click', () => { localStorage.removeItem(profileStorageName); location.reload(); });
   byId('growth-record-form').addEventListener('submit', addGrowthRecord);
   byId('tracker-export').addEventListener('click', () => downloadJson('buddy-growth-tracker.json', growthRecords()));
   byId('ontology-form').addEventListener('submit', saveOntology);

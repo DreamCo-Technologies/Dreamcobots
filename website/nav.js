@@ -1,66 +1,200 @@
 // DreamCo Empire OS — Shared Navigation
 (function() {
   const current = location.pathname.split('/').pop() || 'index.html';
+  // Absolute links: resolve every page against this script's own folder (/Dreamcobots/website/),
+  // so the nav works from the site root, from /website/*, and after a Pages-source switch.
+  const NAV_BASE = new URL('.', (document.currentScript && document.currentScript.src) || location.href).href;
+  const abs = (h) => /^(#|[a-z]+:|\/)/i.test(h) ? h : new URL(h, NAV_BASE).href;
   const links = [
-    { href: 'dashboard.html', label: '📊 Dashboard' },
+    { href: 'capability-workbench.html', label: 'Build & Prove' },
+    { href: 'professional-bootcamp.html', label: '🎓 Professional College' },
+    { href: 'buddy-bootcamp.html', label: '🥾 Buddy Bootcamp' },
+    { href: 'production-evidence.html', label: '🧾 Production Evidence' },
+    { href: 'repository-guide.html', label: '📚 Start Here' },
+    { href: 'documentation-library.html', label: '🗂️ Documentation Library' },
+    { href: 'markdown-audit.html', label: '📝 Markdown Audit' },
     { href: 'buddy.html', label: '🧠 Buddy Bot' },
+    { href: 'buddy-capabilities.html', label: 'Public Buddy overview' },
+    { href: 'own-bootcamp.html', label: '🥾 Bootcamp' },
+    { href: 'distill-course.html', label: 'Distill course' },
+    { href: 'mastery-30.html', label: '30-day mastery' },
+    { href: 'study-notes.html', label: 'Study notes' },
+    { href: 'distill-benchmarks.html', label: 'Distill benchmarks' },
+    { href: 'models.html', label: '🤖 Model Council & Picker' },
+    { href: 'pretrained-model-store.html', label: '🛒 Pretrained Model Store' },
+    { href: 'demand-routing-tests.html', label: 'Demand routing tests' },
+    { href: 'hf-bootcamp.html', label: '📦 Packages' },
+    { href: 'bots.html', label: '🛰️ Fleet' },
+    { href: 'blocked-bots.html', label: 'Blocked bots' },
+    { href: 'fleet-runtime.html', label: '🧾 Fleet Truth' },
+    { href: 'files.html', label: '🗂️ Files' },
+    { href: 'autonomy.html', label: '🚦 Gates' },
+    { href: 'learn-hf.html', label: '🤗 HF Lab' },
+    { href: 'dashboard.html', label: '📊 Dashboard' },
+    { href: 'buddy-expert-mode.html', label: '🎓 Expert Mode' },
+    { href: 'buddy-invention-lab.html', label: '💡 Idea-to-Store' },
     { href: 'actions.html', label: '⚙️ Actions' },
+    { href: 'self-training.html', label: '🧪 Self-training' },
+    { href: 'model-hub.html', label: '📦 Model hub' },
+    { href: 'training-sources.html', label: '📚 Training sources' },
+    { href: 'study-hub.html', label: '🎓 Study hub' },
+    { href: 'master-build.html', label: '🧭 Master Build' },
+    { href: 'command-center.html', label: 'Command Center' },
+    { href: 'buddy-command-center.html', label: 'Buddy Command Center' },
+    { href: 'control-tower.html', label: '🚦 GitHub Control Tower' },
+    { href: 'device-backend.html', label: 'Device backend' },
+    { href: 'world-lens.html', label: '🌍 World Lens GPS' },
+    { href: 'family-circle.html', label: '🛡️ Family Circle' },
+    { href: 'resource-211.html', label: '☎️ 211 Resource Guide' },
+    { href: 'voice-command-center.html', label: '🎙️ Voice Commands' },
+    { href: 'world-source-center.html', label: '📡 World Sources' },
+    { href: 'my-buddy.html', label: '🤖 My Buddy' },
+    { href: 'sign-in.html', label: '🔐 Sign In' },
+    { href: 'resource-connection-center.html', label: '🔗 Resource Connections' },
+    { href: 'independence-center.html', label: '🏠 Independence' },
+    { href: 'buddy-workspace.html', label: '📋 Buddy Workspace' },
+    { href: 'opportunity-hub.html', label: '🏡 Opportunity Hub' },
+    { href: 'setup-center.html', label: '🔌 Setup Center' },
     { href: 'buddy-operating-system.html', label: '🧬 Buddy AGI OS' },
     { href: 'success.html', label: '📈 Success Center' },
     { href: 'search.html', label: '🔎 DreamSearch' },
+    { href: 'weight-study.html', label: 'Weight study' },
+    { href: 'clone-blueprint.html', label: 'Clone blueprint' },
+    { href: 'content-desk.html', label: 'Content desk' },
     { href: 'studio.html', label: '🎮 Creative Studio' },
     { href: 'practice.html', label: '🎤 Practice Lab' },
     { href: 'platform.html', label: '🧩 Platform Registry' },
     { href: 'calculator.html', label: '🧮 Calculator Lab' },
     { href: 'divisions.html', label: '🏛️ Divisions' },
-    { href: 'bots.html', label: '🤖 Bot Fleet' },
+    { href: 'category-systems.html', label: '🧩 Category Systems' },
+    { href: 'technology-radar.html', label: '🌐 AI & Tech Radar' },
+    { href: 'markdown-gap-audit.html', label: '🧾 MD → Code Gaps' },
+    { href: 'original-bots.html', label: 'Original bots' },
     { href: 'test-center.html', label: '🧪 Test Center' },
     { href: 'security.html', label: '🛡️ Defense Center' },
     { href: 'system-map.html', label: '🗺️ Repository Map' },
+    { href: 'github-center.html', label: 'Command center' },
+    { href: 'easy-code.html', label: 'Easy code' },
+    { href: 'guardrails.html', label: 'Guardrails' },
+    { href: 'my-guardrails.html', label: 'Your guardrails' },
+    { href: 'guardrail-hub.html', label: 'Guardrail hub' },
+    { href: 'open-build.html', label: 'Open build' },
+    { href: 'repo-live.html', label: 'Whole repo' },
     { href: 'chat.html', label: '💬 Chat' },
     { href: 'install.html', label: '📲 Install & Launch' },
     { href: 'leads.html', label: '🎯 Lead Systems' },
-    { href: 'autonomy.html', label: '⚡ Autonomy' },
     { href: 'ecosystem.html', label: '🌐 Ecosystem' },
     { href: 'orchestration.html', label: '🎛️ Orchestration' },
     { href: 'marketplace.html', label: '🛍️ Marketplace' },
     { href: 'formulas.html', label: '🔢 Formulas' },
     { href: 'deals.html', label: '🏠 Deals' },
     { href: 'debug.html', label: '🛠️ Debug' },
+    { href: 'wiring.html', label: 'Wiring map' },
+    { href: 'branch-health.html', label: 'Branch health' },
+    { href: 'buddy-control.html', label: '🎛️ Buddy Control' },
+    { href: 'command.html', label: 'Command' },
+    { href: 'ops.html', label: 'Ops' },
+    { href: 'chat-sync.html', label: 'This chat → Pages' },
+    { href: 'frontier-shop.html', label: '20 model packages' },
+    { href: 'hf-unlock.html', label: 'Unlock 10 actions' },
+    { href: 'github-hub.html', label: 'Easy GitHub' },
+    { href: 'hf-hub.html', label: 'Easy Hugging Face' },
+    { href: 'model-bench.html', label: 'Test a model' },
+    { href: 'weight-hub.html', label: 'Weight control' },
+    { href: 'your-model.html', label: 'Their own model' },
+    { href: 'buddy-desk.html', label: 'Buddy desk' },
+    { href: 'frontier-path.html', label: 'Frontier path' },
+    { href: 'buddy-model-lab.html', label: '🧪 Local Model Lab' },
+    { href: 'truth-board.html', label: '✅ Truth Board' },
+    { href: 'benchmark-scanner.html', label: '📏 Benchmark Scanner' },
+    { href: 'benchmark-candidate-finder.html', label: '🔍 Benchmark Candidates' },
+    { href: 'learning-methods.html', label: 'Learning methods' },
+    { href: 'world-map.html', label: '3D world map' },
+    { href: 'game-builder.html', label: 'Game builder' },
+    { href: 'wrappers.html', label: 'Your wrappers' },
+    { href: 'bootcamp-wrappers.html', label: 'Step wrappers' },
+    { href: 'school-proof.html', label: 'School proof' },
+    { href: 'school-all.html', label: 'Shared school' },
+    { href: 'my-model.html', label: 'Your model' },
+    { href: 'plugins.html', label: 'Plugins' },
+    { href: 'step-models.html', label: 'Step models' },
+    { href: 'model-lab.html', label: 'Model lab' },
+    { href: 'work-desk.html', label: 'Work desk' },
+    { href: 'one-shop.html', label: 'Own shop' },
+    { href: 'idea.html', label: 'Your idea' },
+    { href: 'note-model.html', label: 'Note model' },
+    { href: 'train-own.html', label: 'Your training data' },
+    { href: 'datasets.html', label: 'Free datasets' },
+    { href: 'benchmarks.html', label: 'Benchmarks' },
+    { href: 'bench-routes.html', label: 'Benchmark routes' },
+    { href: 'learn-failures.html', label: 'Failed benchmarks' },
+    { href: 'study-path.html', label: 'Study a benchmark' },
+    { href: 'lessons.html', label: 'Lessons' },
+    { href: 'plan-runner.html', label: 'Plan runner' },
+    { href: 'folder-plans.html', label: 'Folder plans' },
+    { href: 'build-paths.html', label: 'Build paths' },
+    { href: 'what-you-have.html', label: 'What you have' },
+    { href: 'plans.html', label: 'Plans as code' },
+    { href: 'this-chat.html', label: 'This chat' },
+    { href: 'app-shop.html', label: 'App shop' },
+    { href: 'school.html', label: 'Buddy school' },
+    { href: 'hub.html', label: 'Hub OS' },
+    { href: 'learn.html', label: 'Learn methods' },
+    { href: 'goals.html', label: 'Complete a goal' },
+    { href: 'desks.html', label: 'All plan desks' },
+    { href: 'sources.html', label: 'Connect sources' },
+    { href: 'devices.html', label: 'Devices' },
+    { href: 'os.html', label: 'Buddy OS' },
+    { href: 'recover.html', label: 'Recovery' },
+    { href: 'build.html', label: 'Build readiness' },
+    { href: 'work.html', label: 'Tasks' },
+    { href: 'connect-desk.html', label: 'Connect permission' },
     { href: 'connections.html', label: '🔗 Connections' },
+    { href: 'live-check.html', label: 'Live check' },
+    { href: 'beginner-models.html', label: 'Start here' },
+    { href: 'beginner-100.html', label: '100 ways' },
+    { href: 'lora-techniques.html', label: 'LoRA' },
+    { href: 'fast-distill.html', label: 'Fast distill' },
+    { href: 'gpu-hosts.html', label: 'GPU hosts' },
+    { href: 'gaming.html', label: 'Gaming' },
+    { href: 'train.html', label: 'Train Hub' },
+    { href: 'techniques.html', label: 'Techniques' },
+    { href: 'finish.html', label: 'Finish' },
     { href: 'data-control.html', label: '🔒 Data & Memory' },
     { href: 'government.html', label: '🏛️ Government Resources' },
     { href: 'crypto.html', label: '🔐 Crypto Safety Lab' },
-    { href: 'models.html', label: '🤖 AI Models' },
     { href: 'benchmark-tracker.html', label: '📐 Benchmark Tracker' },
     { href: 'open-model-lab.html', label: '🧪 Open Model Lab' },
+    { href: 'buddy-open-core.html', label: '🇺🇸 Buddy Open Core' },
+    { href: 'buddy-learning-lab.html', label: '🧠 Learning Lab' },
     { href: 'leaders.html', label: '🏆 AI Leaders' },
     { href: 'learning.html', label: '📚 Learning' },
     { href: 'timecapsule.html', label: '⏱️ Time Capsule' },
     { href: 'costs.html', label: '💲 Cost Tracking' },
     { href: 'revenue.html', label: '💰 Revenue' },
     { href: 'settings.html', label: '⚙️ Settings' },
+    { href: 'fleet-status.html', label: '🛰️ Fleet Status' },
   ];
   const navHTML = `
 <nav>
   <div class="container">
     <div class="nav-inner">
-      <a href="buddy.html" class="nav-brand">
+      <a href="${abs('buddy.html')}" class="nav-brand">
         <div class="nav-logo">⚡</div>
         <span>DreamCo <strong>Empire OS</strong></span>
       </a>
       <div class="nav-links" id="nav-links-desktop">
-        ${links.slice(0,9).map(l=>`<a href="${l.href}" class="${current===l.href?'nav-active':''}">${l.label}</a>`).join('')}
+        ${links.slice(0,9).map(l=>`<a href="${abs(l.href)}" class="${current===l.href?'nav-active':''}">${l.label}</a>`).join('')}
         <div class="nav-more">
           <a href="#" class="nav-more-btn" onclick="toggleMoreMenu(event)">More ▾</a>
           <div class="nav-more-menu" id="nav-more-menu">
-            ${links.slice(9).map(l=>`<a href="${l.href}" class="${current===l.href?'nav-active':''}">${l.label}</a>`).join('')}
+            ${links.slice(9).map(l=>`<a href="${abs(l.href)}" class="${current===l.href?'nav-active':''}">${l.label}</a>`).join('')}
           </div>
         </div>
       </div>
       <div class="nav-cta">
-        <a href="install.html" class="btn btn-outline btn-sm">Install</a>
-        <a href="buddy.html" class="btn btn-primary btn-sm">Open Buddy</a>
+        <a href="${abs('install.html')}" class="btn btn-outline btn-sm">Install</a>
+        <a href="${abs('buddy.html')}" class="btn btn-primary btn-sm">Open Buddy</a>
       </div>
     </div>
   </div>
@@ -69,24 +203,24 @@
   <div class="container">
     <strong>Repository preview</strong>
     <span>Generated inventory is real repository data. Revenue, payment, task, and autonomy screens are demos unless connected to an approved backend.</span>
-    <a href="system-map.html">View verified status</a>
+    <a href="${abs('system-map.html')}">View verified status</a>
   </div>
 </div>`;
   const placeholder = document.getElementById('nav-placeholder');
   if (placeholder) placeholder.outerHTML = navHTML;
 
   if (!document.querySelector('link[rel="icon"]')) {
-    const icon = document.createElement('link'); icon.rel = 'icon'; icon.href = 'assets/images/favicon.svg'; icon.type = 'image/svg+xml'; document.head.appendChild(icon);
+    const icon = document.createElement('link'); icon.rel = 'icon'; icon.href = abs('assets/images/favicon.svg'); icon.type = 'image/svg+xml'; document.head.appendChild(icon);
   }
   if (!document.querySelector('link[rel="manifest"]')) {
-    const manifest = document.createElement('link'); manifest.rel = 'manifest'; manifest.href = 'manifest.webmanifest'; document.head.appendChild(manifest);
+    const manifest = document.createElement('link'); manifest.rel = 'manifest'; manifest.href = abs('manifest.webmanifest'); document.head.appendChild(manifest);
   }
   if (!document.querySelector('link[rel="apple-touch-icon"]')) {
-    const touchIcon = document.createElement('link'); touchIcon.rel = 'apple-touch-icon'; touchIcon.href = 'assets/images/buddy-icon-192.png'; document.head.appendChild(touchIcon);
+    const touchIcon = document.createElement('link'); touchIcon.rel = 'apple-touch-icon'; touchIcon.href = abs('assets/images/buddy-icon-192.png'); document.head.appendChild(touchIcon);
   }
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    window.addEventListener('load', () => { navigator.serviceWorker.register('service-worker.js', { scope: './' }).catch(() => {}); });
+    window.addEventListener('load', () => { navigator.serviceWorker.register(abs('service-worker.js'), { scope: NAV_BASE }).catch(() => {}); });
   }
 
   const style = document.createElement('style');
@@ -103,10 +237,16 @@
 
   if (!document.querySelector('script[data-dreamco-page-actions]')) {
     const pageActions = document.createElement('script');
-    pageActions.src = 'page-actions.js?v=2';
+    pageActions.src = 'page-actions.js?v=3';
     pageActions.defer = true;
     pageActions.dataset.dreamcoPageActions = 'true';
     document.head.appendChild(pageActions);
+  }
+  if (!document.querySelector('script[data-dreamco-theme]')) {
+    const theme = document.createElement('script');
+    theme.src = 'theme.js';
+    theme.dataset.dreamcoTheme = 'true';
+    document.head.appendChild(theme);
   }
 })();
 
@@ -118,3 +258,50 @@ document.addEventListener('click', function(e) {
   const menu = document.getElementById('nav-more-menu');
   if (menu && !e.target.closest('.nav-more')) menu.classList.remove('open');
 });
+
+// Page truth: label features the pages feature audit found to be stubs.
+(() => {
+  if (document.querySelector('script[data-page-truth]')) return;
+  const script = document.createElement('script');
+  script.src = new URL('page-truth.js', document.currentScript.src).href;
+  script.defer = true;
+  script.dataset.pageTruth = 'true';
+  document.head.appendChild(script);
+})();
+
+// Shared repository controls are loaded once after the page is ready.
+(() => {
+  if (document.querySelector('script[data-repository-actions]')) return;
+  const script = document.createElement('script');
+  script.src = new URL('repository-actions.js', document.currentScript.src).href;
+  script.dataset.repositoryActions = 'true';
+  document.head.appendChild(script);
+})();
+
+(() => {
+  const bar = document.createElement("nav");
+  bar.setAttribute("aria-label", "Personal and business tasks");
+  const links = [
+    ["https://github.com/DreamCo-Technologies/Dreamcobots/settings/secrets/actions", "Add host secrets"],
+    ["https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/.env.example", "Secret names"],
+    ["https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/reports/DAILY_PRODUCTION_SCAN.md", "Production scan"],
+    ["https://github.com/DreamCo-Technologies/Dreamcobots/settings/pages", "Pages source"],
+    ["https://dashboard.stripe.com/apikeys", "Stripe keys"],
+    ["actions.html", "Task buttons"],
+    ["chat-buttons.html", "This chat"],
+    ["buddy.html", "Ask Buddy"]
+  ];
+  links.forEach(([href, label]) => {
+    const link = document.createElement("a");
+    link.href = href;
+    link.textContent = label;
+    link.className = "btn btn-outline";
+    if (href.startsWith("http")) link.target = "_blank";
+    bar.appendChild(link);
+  });
+  document.body.prepend(bar);
+  const search = document.createElement("form");
+  search.action = "training-sources.html";
+  search.innerHTML = '<input name="q" aria-label="Search training sources" placeholder="Search models, movies, lectures, ebooks"><button class="btn btn-primary" type="submit">Search</button>';
+  document.body.prepend(search);
+})();

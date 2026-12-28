@@ -1,0 +1,50 @@
+{
+  "$schema": "dreamco.ai_college_task_routing_policy.v1",
+  "version": "1.0.0",
+  "purpose": "Define evidence-backed execution responsibility for AI College courses across the canonical 65 MasterBot lanes.",
+  "tier_order": ["tier_1_ai", "tier_2_robot", "tier_3_swarm_collaboration", "tier_4_human_mandatory"],
+  "tiers": {
+    "tier_1_ai": {
+      "executor": "AI",
+      "scope": "Digital research, drafting, coding, simulation, data analysis and planning.",
+      "constraints": ["Use allowlisted tools and bounded inputs.", "No irreversible external side effects without separate authorization.", "Record source provenance and reproducible evidence."]
+    },
+    "tier_2_robot": {
+      "executor": "robot_or_physical_automation",
+      "scope": "Physical fabrication, lab automation, warehouse movement, inspection and repetitive assembly.",
+      "constraints": ["Require explicit hardware scope and hazard assessment.", "Require physical safety interlocks and emergency-stop plan.", "Never infer physical capability from a software simulation."]
+    },
+    "tier_3_swarm_collaboration": {
+      "executor": "human_ai_robot_swarm",
+      "scope": "Coordinated work where AI plans, robots perform bounded physical steps and humans supervise exceptions.",
+      "constraints": ["Name the AI, robot and qualified human supervisor roles.", "Define handoff, stop, escalation and rollback conditions.", "Log each actor's actions and evidence separately."]
+    },
+    "tier_4_human_mandatory": {
+      "executor": "qualified_human",
+      "scope": "High-stakes physical sign-off, bedside care, legal representation, regulated decisions, liability and ethical judgment.",
+      "constraints": ["Automation may assist but cannot replace the required human decision or signature.", "Name the qualified accountable role and jurisdiction where relevant.", "Require human sign-off evidence before graduation."]
+    }
+  },
+  "course_rules": {
+    "occupational_task_source": "O*NET or another explicitly authorized authoritative occupational source",
+    "source_record_required": true,
+    "source_version_required": true,
+    "rights_review_required": true,
+    "unmapped_tasks_must_remain_visible": true,
+    "empty_tier_means": "pending_not_not_applicable",
+    "not_applicable_requires": "documented rationale and reviewer",
+    "graduation_requires": "all applicable tier tasks pass sandbox, physical and human evidence gates",
+    "capstone_minimum_external_divisions": 3,
+    "reverse_engineering_requires_owned_or_authorized_target": true,
+    "distillation_requires_training_rights_and_separate_run_authorization": true,
+    "failure_capture_requires_verified_fix": true
+  },
+  "prohibited_shortcuts": [
+    "Treating a catalog entry as task mastery",
+    "Treating a generated manifest as a completed course",
+    "Treating a hash digest as a digital signature",
+    "Treating public availability as training permission",
+    "Treating simulation as physical safety certification",
+    "Automatically routing licensed or high-stakes decisions to AI"
+  ]
+}

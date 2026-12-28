@@ -1,0 +1,94 @@
+{
+  "schema": "dreamco.local_model_runtime_and_hub_contract.v1",
+  "version": "1.0.0",
+  "product_status": "ARCHITECTURE_CONTRACT_IMPLEMENTATION_IN_PROGRESS",
+  "product_positioning": "Local-first model runtime plus governed model-and-dataset hub and independently evidenced training Foundry.",
+  "compatibility_targets": {
+    "ollama_local_api": {
+      "target": true,
+      "required_contract_tests": ["list_models", "show_model", "chat", "pull_import_export", "offline_mode", "rollback"],
+      "claim_compatibility_only_after_tests": true
+    },
+    "hugging_face_hub_metadata": {
+      "target": true,
+      "required_fields": ["model_id", "revision", "files", "sha256", "license", "model_card", "task_tags", "owner", "visibility"],
+      "claim_compatibility_only_after_tests": true
+    },
+    "openai_compatible_inference": {
+      "target": true,
+      "required_contract_tests": ["chat_completions", "embeddings", "tool_calls", "structured_output", "authz", "usage_and_latency"],
+      "claim_compatibility_only_after_tests": true
+    }
+  },
+  "model_artifact_policy": {
+    "preferred_weight_format": "safetensors",
+    "inference_package_formats": ["gguf", "safetensors"],
+    "blocked_formats": ["pickle", "pytorch_bin", "pt", "pth", "ckpt"],
+    "remote_code_execution_default": "BLOCK",
+    "immutable_revision_required": true,
+    "sha256_required": true,
+    "signature_required_before_activation": true,
+    "sbom_required_for_publication": true,
+    "base_model_license_compatibility_required": true
+  },
+  "runtime": {
+    "local_first": true,
+    "offline_capable": true,
+    "silent_remote_fallback": false,
+    "default_local_endpoint": "http://127.0.0.1:11434",
+    "supported_backend_adapters": ["ollama", "llama_cpp", "mlx", "cuda", "rocm", "cpu"],
+    "backend_activation_requires_hardware_probe": true,
+    "model_download_requires_user_or_policy_approval": true,
+    "network_egress_for_local_inference": false
+  },
+  "hub": {
+    "namespaces": ["public", "organization_private", "user_private"],
+    "immutable_revisions": true,
+    "content_addressed_artifacts": true,
+    "private_holdouts_publicly_discoverable": false,
+    "required_cards": ["model_card", "dataset_card", "license_and_notices", "provenance", "evaluation_card"],
+    "revocation_and_takedown_supported": true
+  },
+  "foundry": {
+    "canonical_independent_targets": {
+      "masterbot_models": 65,
+      "domain_models": 55,
+      "total": 120,
+      "parameters_per_model": 45038208,
+      "shared_trainable_backbone_counts_as_independent": false,
+      "adapter_only_counts_as_independent": false
+    },
+    "training_methods": ["from_scratch", "full_weight_sft", "continued_pretraining", "lora_supplemental", "qlora_supplemental", "preference_optimization", "multimodal"],
+    "five_prerequisites": ["authorized_datasets", "private_holdouts", "signed_training_tickets", "compute_authorization", "verified_training_worker"],
+    "no_default_ci_training": true,
+    "checkpoint_and_tokenizer_hashes_required": true,
+    "independent_holdout_evaluation_required": true
+  },
+  "governance": {
+    "user_private_data_shared_training_default": false,
+    "cross_tenant_training_requires_explicit_opt_in": true,
+    "external_write_approval_required": true,
+    "paid_compute_approval_required": true,
+    "source_rights_gate_required": true,
+    "teacher_output_training_rights_required": true,
+    "audit_receipts_required": true
+  },
+  "release_gates": [
+    "artifact_manifest_and_signature_validation",
+    "malicious_archive_and_path_traversal_scan",
+    "license_and_provenance_review",
+    "tenant_isolation_and_access_control_tests",
+    "runtime_backend_contract_tests",
+    "offline_and_rollback_tests",
+    "independent_model_evaluation",
+    "security_and_privacy_review",
+    "owner_release_approval"
+  ],
+  "truth": {
+    "model_hub_product_live": false,
+    "full_ollama_compatibility_verified": false,
+    "full_hugging_face_hub_compatibility_verified": false,
+    "120_model_training_completed": false,
+    "production_release_authorized": false
+  }
+}

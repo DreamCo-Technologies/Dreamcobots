@@ -73,25 +73,86 @@
     }
   ],
   "user_presence_gates": [
-    {"id": "terms_and_privacy", "label": "Legal consent"},
-    {"id": "captcha", "label": "Human verification"},
-    {"id": "identity_or_business_check", "label": "Identity or business proof"},
-    {"id": "contact_verification", "label": "Email or phone verification"},
-    {"id": "mfa_or_passkey", "label": "MFA or passkey"},
-    {"id": "payment", "label": "Payment or subscription"},
-    {"id": "account_recovery", "label": "Recovery ownership"}
+    {
+      "id": "terms_and_privacy",
+      "label": "Legal consent"
+    },
+    {
+      "id": "captcha",
+      "label": "Human verification"
+    },
+    {
+      "id": "identity_or_business_check",
+      "label": "Identity or business proof"
+    },
+    {
+      "id": "contact_verification",
+      "label": "Email or phone verification"
+    },
+    {
+      "id": "mfa_or_passkey",
+      "label": "MFA or passkey"
+    },
+    {
+      "id": "payment",
+      "label": "Payment or subscription"
+    },
+    {
+      "id": "account_recovery",
+      "label": "Recovery ownership"
+    }
   ],
   "connector_contracts": [
-    {"id": "productivity", "label": "Productivity and files", "minimum_scope": "read selected resources"},
-    {"id": "communications", "label": "Email, chat, and calendar", "minimum_scope": "draft before send"},
-    {"id": "developer", "label": "Code and deployment", "minimum_scope": "selected project or repository"},
-    {"id": "device", "label": "User-owned devices and apps", "minimum_scope": "observe or draft first; one approved action at a time"},
-    {"id": "database", "label": "Business databases", "minimum_scope": "read-only selected schemas and views first"},
-    {"id": "infrastructure", "label": "Servers and infrastructure", "minimum_scope": "health and telemetry read access first"},
-    {"id": "warehouse", "label": "Analytics and data warehouses", "minimum_scope": "approved datasets with query limits"},
-    {"id": "commerce", "label": "Commerce and payments", "minimum_scope": "read-only until transaction approval"},
-    {"id": "media", "label": "Media and publishing", "minimum_scope": "draft and preview before publish"},
-    {"id": "custom", "label": "Documented custom application", "minimum_scope": "sandbox before live access"}
+    {
+      "id": "productivity",
+      "label": "Productivity and files",
+      "minimum_scope": "read selected resources"
+    },
+    {
+      "id": "communications",
+      "label": "Email, chat, and calendar",
+      "minimum_scope": "draft before send"
+    },
+    {
+      "id": "developer",
+      "label": "Code and deployment",
+      "minimum_scope": "selected project or repository"
+    },
+    {
+      "id": "device",
+      "label": "User-owned devices and apps",
+      "minimum_scope": "observe or draft first; one approved action at a time"
+    },
+    {
+      "id": "database",
+      "label": "Business databases",
+      "minimum_scope": "read-only selected schemas and views first"
+    },
+    {
+      "id": "infrastructure",
+      "label": "Servers and infrastructure",
+      "minimum_scope": "health and telemetry read access first"
+    },
+    {
+      "id": "warehouse",
+      "label": "Analytics and data warehouses",
+      "minimum_scope": "approved datasets with query limits"
+    },
+    {
+      "id": "commerce",
+      "label": "Commerce and payments",
+      "minimum_scope": "read-only until transaction approval"
+    },
+    {
+      "id": "media",
+      "label": "Media and publishing",
+      "minimum_scope": "draft and preview before publish"
+    },
+    {
+      "id": "custom",
+      "label": "Documented custom application",
+      "minimum_scope": "sandbox before live access"
+    }
   ],
   "platform_profiles": [
     {
@@ -102,7 +163,12 @@
       "auth_method": "browser_session_handoff",
       "initial_access": "read_only",
       "recommended_identity": "GitHub App installed only on selected repositories",
-      "default_scopes": ["metadata:read", "contents:read", "pull_requests:read", "actions:read"],
+      "default_scopes": [
+        "metadata:read",
+        "contents:read",
+        "pull_requests:read",
+        "actions:read"
+      ],
       "write_policy": "Request contents or pull-request write access only for an exact approved task; no administration scope by default."
     },
     {
@@ -113,7 +179,11 @@
       "auth_method": "browser_session_handoff",
       "initial_access": "observe",
       "recommended_identity": "loopback-only local bridge with an ephemeral session token",
-      "default_scopes": ["status:read", "approved_app:open", "browser_search:open"],
+      "default_scopes": [
+        "status:read",
+        "approved_app:open",
+        "browser_search:open"
+      ],
       "write_policy": "No arbitrary clicks, typing, credential entry, protected settings, or destructive commands."
     },
     {
@@ -124,7 +194,9 @@
       "auth_method": "custom_rest",
       "initial_access": "read_only",
       "recommended_identity": "restricted service identity with a vault reference",
-      "default_scopes": ["health:read"],
+      "default_scopes": [
+        "health:read"
+      ],
       "write_policy": "Pass schema, timeout, retry, rate-limit, audit, and sandbox tests before any live write."
     }
   ],
@@ -157,13 +229,109 @@
   "token_transfer": {
     "mode": "reference_to_reference",
     "status": "backend_vault_required",
-    "allowed_token_kinds": ["api_token", "oauth_access_token", "oauth_refresh_token"],
-    "blocked_token_kinds": ["browser_session_cookie", "identity_token", "payment_token", "recovery_code"],
-    "writable_destinations": ["os_keychain", "managed_vault"],
+    "allowed_token_kinds": [
+      "api_token",
+      "oauth_access_token",
+      "oauth_refresh_token"
+    ],
+    "blocked_token_kinds": [
+      "browser_session_cookie",
+      "identity_token",
+      "payment_token",
+      "recovery_code"
+    ],
+    "writable_destinations": [
+      "os_keychain",
+      "managed_vault"
+    ],
     "max_plan_ttl_seconds": 300,
     "same_audience_required": true,
     "explicit_user_approval_required": true,
     "one_time_execution": true,
     "raw_tokens_accepted_in_public_clients": false
-  }
+  },
+  "data_portability_profiles": [
+    {
+      "id": "google_takeout",
+      "label": "Google Takeout",
+      "official_url": "https://takeout.google.com/",
+      "auth_method": "user_portal_handoff",
+      "status": "user_action_required",
+      "capabilities": [
+        "official_export_portal",
+        "user_download_upload"
+      ],
+      "data_categories": [
+        "drive_files",
+        "gmail",
+        "calendar",
+        "contacts",
+        "photos",
+        "youtube"
+      ],
+      "write_policy": "The user authenticates at Google Takeout, selects categories, downloads the archive, and explicitly imports it into Buddy; no scraping or token collection."
+    },
+    {
+      "id": "meta_download",
+      "label": "Meta Accounts Center export",
+      "official_url": "https://accountscenter.facebook.com/info_and_permissions/dyi/",
+      "auth_method": "user_portal_handoff",
+      "status": "user_action_required",
+      "capabilities": [
+        "official_export_portal",
+        "user_download_upload"
+      ],
+      "data_categories": [
+        "facebook_profile",
+        "facebook_posts",
+        "facebook_photos",
+        "facebook_messages",
+        "instagram_profile",
+        "instagram_posts",
+        "instagram_photos"
+      ],
+      "write_policy": "The user requests and downloads the provider archive; Buddy does not claim private API access before an authorized export is supplied."
+    },
+    {
+      "id": "spotify_privacy_export",
+      "label": "Spotify personal data export",
+      "official_url": "https://www.spotify.com/account/privacy/",
+      "auth_method": "user_portal_handoff",
+      "status": "user_action_required",
+      "capabilities": [
+        "official_export_portal",
+        "user_download_upload"
+      ],
+      "data_categories": [
+        "spotify_profile",
+        "spotify_playlists",
+        "spotify_listening_history"
+      ],
+      "write_policy": "The full personal-data archive uses Spotify's official privacy request flow and explicit user upload."
+    },
+    {
+      "id": "spotify_oauth_api",
+      "label": "Spotify Web API (scoped OAuth)",
+      "official_url": "https://developer.spotify.com/documentation/web-api",
+      "auth_method": "oauth_pkce",
+      "status": "scope_and_app_approval_required",
+      "capabilities": [
+        "oauth_scoped_read"
+      ],
+      "data_categories": [
+        "spotify_profile",
+        "spotify_playlists",
+        "spotify_saved_tracks",
+        "spotify_recently_played"
+      ],
+      "default_scopes": [
+        "user-read-private",
+        "playlist-read-private",
+        "playlist-read-collaborative",
+        "user-library-read",
+        "user-read-recently-played"
+      ],
+      "write_policy": "Only categories covered by the current user's granted OAuth scopes are read; API pagination and unavailable categories are reported, not inferred."
+    }
+  ]
 }

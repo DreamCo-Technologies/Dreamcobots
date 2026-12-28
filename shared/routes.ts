@@ -81,7 +81,7 @@ export const api = {
       method: "GET" as const,
       path: "/api/conversations" as const,
       responses: {
-        200: z.array(z.custom<Conversation>()),
+        200: z.array(z.custom<Omit<Conversation, "ownerId">>()),
       },
     },
     get: {
@@ -89,7 +89,7 @@ export const api = {
       path: "/api/conversations/:id" as const,
       responses: {
         200: z.object({
-          conversation: z.custom<Conversation>(),
+          conversation: z.custom<Omit<Conversation, "ownerId">>(),
           messages: z.array(z.custom<Message>()),
         }),
         404: errorSchemas.notFound,
@@ -104,7 +104,7 @@ export const api = {
         })
         .optional(),
       responses: {
-        201: z.custom<Conversation>(),
+        201: z.custom<Omit<Conversation, "ownerId">>(),
         400: errorSchemas.validation,
       },
     },

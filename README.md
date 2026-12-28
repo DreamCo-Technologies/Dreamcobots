@@ -1,18 +1,74 @@
+# DreamCo / Buddy Global Intelligence Hub
+
+See [Buddy Global Intelligence Hub](docs/BUDDY_GLOBAL_INTELLIGENCE_HUB.md) for the current implementation scope, public-data provenance, API contract, family-circle privacy controls, and exact verification requirements.
+
 # DreamCo Empire OS - Bot Registry
 
-[![Bots](https://img.shields.io/badge/bots-1051+-blue)](App_bots/)
-[![Divisions](https://img.shields.io/badge/divisions-45-purple)](App_bots/)
+**Start here:** [Buddy Engineering Index for ChatGPT, Google, and developers](BUDDY_ENGINEERING_INDEX.md) · [Documentation index](docs/README.md) · [Daily distillation and Bootcamp operating model](docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md) · [Owner guide: what exists and what needs setup](docs/REPOSITORY_OWNER_GUIDE.md) · [Public issue catalog](docs/ISSUE_CATALOG.md) · [Repository map](docs/REPOSITORY_OWNER_GUIDE.md)
+
+[![Bots](https://img.shields.io/badge/bots-live%20registry-blue)](App_bots/)
+[![Divisions](https://img.shields.io/badge/divisions-dynamic-purple)](App_bots/)
 [![Autonomy](https://img.shields.io/badge/autonomy-governed-green)](docs/)
 
-DreamCo is a governed AI workbench with 1,051 specialist profiles across 45 divisions. Buddy routes requests, prepares testable task packets, and pauses before external writes, publishing, outreach, account changes, or spending.
+DreamCo is a governed AI workbench with a changing specialist and division inventory. Current totals are derived from the canonical registries and audits; no badge, list, or historical count is a permanent ceiling. Buddy routes requests, prepares testable task packets, and pauses before external writes, publishing, outreach, account changes, or spending.
+
+## Seven-volume Knowledge Library
+
+- [Seven-volume documentation hub](docs/volumes/README.md) — architecture, Buddy/runtime, training, data science, governance, product/revenue, and historical evidence. Each volume contains source mapping, duplicate/conflict handling, and provenance. Original records remain in place.
+
+## Documentation Library — all files by category
+
+- [Unified Knowledge Library](docs/knowledge/README.md) — subject map, consolidated core handbook, and machine-readable catalog for Buddy and search tools.
+- [Knowledge Discovery Standard](docs/KNOWLEDGE_DISCOVERY_STANDARD.md) — rules for Google indexing and Buddy retrieval.
+
+- [Open the searchable Documentation Library](website/documentation-library.html) — every tracked Markdown file, grouped by repository category, with direct links to the original files.
+- [Complete Markdown Category Index](docs/MARKDOWN_CATEGORY_INDEX.md) — repository-side index of all document paths.
+- [Documentation index](docs/README.md) — canonical start-here guide, governance rules, and documentation tooling.
+
+## Capability Workbench and verified boundaries
+
+- [Capability workbench](website/capability-workbench.html) — browse repository evidence, bot routes, guided build tools, and permission-gated capabilities. This is a static public interface, not proof of universal live execution.
+- [Model benchmark lab](website/models.html) — model comparisons require reproducible benchmark evidence; provider catalogs do not establish trained model weights.
+- [App connections](website/connections.html) — signup and documentation links are not authenticated live adapters; external writes require scoped authorization and exact-action approval.
+- [Bot prospectus](website/bots.html) — profile and sandbox contracts are distinct from production integrations.
+- [Buddy training](website/professional-bootcamp.html) — curriculum and generated evidence are distinct from actual weight-training jobs.
+
+## Capability Workbench and Evidence Status
+
+[Capability workbench](website/capability-workbench.html) shows repository-backed navigation and capability controls. GitHub Pages is a static interface; a visible control or bot profile is not evidence of external execution. Check runtime adapters, explicit permissions, benchmark evidence, and backend availability before describing an action as live. Training and personal fine-tuning require consent, reviewed datasets, provider credentials, cost limits, and independent evaluation. Unsupported tasks must use a guided handoff rather than silently executing.\n\n## Buddy on GitHub Pages
+
+Original Buddy chrome plus the desks from the latest Grok chat. Static HTML. No API keys. Hugging Face public cards work. Grok teacher stays on the hosted app.
+
+- [Original Buddy chat](website/buddy.html)
+- [Buddy Bootcamp](website/own-bootcamp.html) — our curriculum; [FreeCodeCamp complete learning path, owner setup steps and video-summary standard](docs/FREECODECAMP_COMPLETE_BUDDY_LEARNING_PATH.md); [HF packages](website/hf-bootcamp.html), [step wrappers](website/bootcamp-wrappers.html); [DreamCo Model Foundry roadmap](buddy/bootcamp/sources/DREAMCO_MODEL_FOUNDRY_ROADMAP.md); [first-party training data license template](licenses/DREAMCO-FIRST-PARTY-TRAINING-DATA-LICENSE-TEMPLATE.md)
+- [Model picker](website/models.html) — plus [Open Model Lab](website/open-model-lab.html) and [Pretrained Model Store](website/pretrained-model-store.html) — catalog foundation, hardware estimator, and rights/evaluation gates
+- [Living AI & Technology Radar](website/technology-radar.html) — current discoveries across AI models, vibe coding, coding agents, remote work, and home-business tools
+- [Markdown → Code Gap Audit](website/markdown-gap-audit.html) — maps all tracked Markdown requirements to code, tests, workflows, and missing paths
+- [Category Systems](website/category-systems.html) — source-derived taxonomy systems and evidence states
+- [Packages](website/hf-bootcamp.html) — plus [Marketplace](website/marketplace.html)
+- [Bot fleet](website/bots.html) — plus [Divisions](website/divisions.html)
+- [Gates](website/autonomy.html) — plus [Test Center](website/test-center.html)
+- [This chat → Pages](website/chat-sync.html)
+- [Hub OS](website/hub.html) — study datasets, license first
+- [7-day Hugging Face week](website/learn-hf.html)
+- [Learn methods](website/learn.html)
+- [Tasks](website/work.html) — watch or screen-off; a closed laptop is not a worker
+- [Buddy OS](website/os.html)
+- [Complete a goal](website/goals.html)
+- [Sources](website/sources.html)
+- [Devices](website/devices.html) — pairing only
+- [Recovery](website/recover.html)
+- [Build readiness](website/build.html)
+- [Actions health](website/actions.html)
+
 
 ## 🗂️ Directory Structure
 
 ```
 Dreamcobots/
-├── App_bots/          # All 1051 bots organized by division (JSON)
+├── App_bots/          # Current bot profiles organized by division (JSON)
 ├── bots/              # Specialty & elite bot profiles (Markdown)
-├── website/           # 26-page standalone HTML/CSS website
+├── website/           # Static website (see generated page directory)
 │   ├── index.html     # Landing page
 │   ├── dashboard.html
 │   ├── bots.html
@@ -50,81 +106,22 @@ Dreamcobots/
 └── firebase.json      # Firebase Hosting config
 ```
 
-## 🤖 All 1051 Bots by Division
-
-| Division | Bots | Files |
-|----------|------|-------|
-| CommandCore | 13 | [View →](App_bots/CommandCore.json) |
-| DreamSalesPro | 37 | [View →](App_bots/DreamSalesPro.json) |
-| DreamFinance | 25 | [View →](App_bots/DreamFinance.json) |
-| DreamRealEstate | 25 | [View →](App_bots/DreamRealEstate.json) |
-| DreamAIInfra | 25 | [View →](App_bots/DreamAIInfra.json) |
-| DreamRetail | 26 | [View →](App_bots/DreamRetail.json) |
-| DreamProServices | 25 | [View →](App_bots/DreamProServices.json) |
-| DreamData | 16 | [View →](App_bots/DreamData.json) |
-| DreamGlobal | 16 | [View →](App_bots/DreamGlobal.json) |
-| DreamAutomation | 21 | [View →](App_bots/DreamAutomation.json) |
-| DreamContent | 16 | [View →](App_bots/DreamContent.json) |
-| DreamTrade | 12 | [View →](App_bots/DreamTrade.json) |
-| DreamFlow | 5 | [View →](App_bots/DreamFlow.json) |
-| DreamMarket | 5 | [View →](App_bots/DreamMarket.json) |
-| DreamEmpire | 5 | [View →](App_bots/DreamEmpire.json) |
-| GameTitan | 4 | [View →](App_bots/GameTitan.json) |
-| DreamInfluence | 25 | [View →](App_bots/DreamInfluence.json) |
-| DreamDecision | 25 | [View →](App_bots/DreamDecision.json) |
-| DreamOps | 26 | [View →](App_bots/DreamOps.json) |
-| DreamPlanetary | 25 | [View →](App_bots/DreamPlanetary.json) |
-| DreamEntFinance | 25 | [View →](App_bots/DreamEntFinance.json) |
-| DreamCustIntel | 25 | [View →](App_bots/DreamCustIntel.json) |
-| DreamLegal | 25 | [View →](App_bots/DreamLegal.json) |
-| DreamCyber | 25 | [View →](App_bots/DreamCyber.json) |
-| DreamHealth | 20 | [View →](App_bots/DreamHealth.json) |
-| DreamEducation | 20 | [View →](App_bots/DreamEducation.json) |
-| DreamConstruction | 19 | [View →](App_bots/DreamConstruction.json) |
-| DreamTransport | 19 | [View →](App_bots/DreamTransport.json) |
-| DreamFood | 20 | [View →](App_bots/DreamFood.json) |
-| DreamScience | 20 | [View →](App_bots/DreamScience.json) |
-| DreamArts | 18 | [View →](App_bots/DreamArts.json) |
-| DreamProtection | 20 | [View →](App_bots/DreamProtection.json) |
-| DreamAgriculture | 20 | [View →](App_bots/DreamAgriculture.json) |
-| DreamMaintenance | 21 | [View →](App_bots/DreamMaintenance.json) |
-| DreamProduction | 20 | [View →](App_bots/DreamProduction.json) |
-| DreamSocial | 33 | [View →](App_bots/DreamSocial.json) |
-| DreamAdmin | 21 | [View →](App_bots/DreamAdmin.json) |
-| DreamCrypto | 20 | [View →](App_bots/DreamCrypto.json) |
-| DreamPayments | 23 | [View →](App_bots/DreamPayments.json) |
-| DreamBizLaunch | 21 | [View →](App_bots/DreamBizLaunch.json) |
-| DreamCodeLab | 146 | [View →](App_bots/DreamCodeLab.json) |
-| DreamLoans | 23 | [View →](App_bots/DreamLoans.json) |
-| DreamPersonalCare | 30 | [View →](App_bots/DreamPersonalCare.json) |
-| DreamMilitary | 20 | [View →](App_bots/DreamMilitary.json) |
-| DreamAgents | 20 | [View →](App_bots/DreamAgents.json) |
-
-## 🚀 Autonomy Modes
-
-| Mode | Description | Tier Required |
-|------|-------------|---------------|
-| **Guided** | Plan and preview work; approve each external action | Free |
-| **Scheduled** | Run approved read-only checks on a bounded schedule | Configured deployment |
-| **Governed execution** | Use scoped adapters, audit receipts, budgets, and pause controls | Configured deployment |
-
-## 💰 Pricing
-
-| Tier | Bots | Price |
-|------|------|-------|
-| Free | 5 bots | $0/mo |
-| Pro | 50 bots | $299/mo |
-| Enterprise | 150 bots | $999/mo |
-| Elite | All 1051+ bots | Custom |
-
 ## 🧠 Buddy Bot - Governed Task Router
 
 Buddy Bot ([profile](bots/buddy-bot.md)) provides one interface for the repository fleet:
-- Routes requests across all 1,051 cataloged specialist profiles
+- Routes requests across all currently cataloged specialist profiles
 - Shows repository-controlled capability certification evidence
 - Defaults to free local planning and supports optional approved provider routing
 - Creates previews and approval gates before external side effects
 - Connects to this computer through a loopback-only, short-lived local session
+
+### Probabilistic Workflow Learning
+
+Buddy now includes an explainable first-order **Markov-chain learner** at `buddy_os/learning/markov_engine.py`. It learns transition probabilities from observed workflow traces and can predict likely next states, score trace likelihood, rank candidate routes, and flag unusually surprising transitions. The policy is deliberately advisory: governance, safety controls, approvals, and deterministic rules remain authoritative.
+
+This addition is informed by Russian research covering coupled Markov chains for machine-learning knowledge extraction, Markov Decision Processes and convex optimization, hierarchical multi-agent reinforcement learning in MDPs, and synthetic-data generation with binary Markov models. citeturn0search0turn0search6turn0search8turn0search5
+
+The implementation and tests are dependency-free and can be used as a compact feature layer for Buddy's existing learning, routing, and evaluation systems. Configuration lives in `buddy_os/learning/markov_learning_policy.yaml`.
 
 ## Local Owner Workspace
 
@@ -140,7 +137,7 @@ Creative Studio can record adult owner voice samples, capture owner camera image
 
 The Model Benchmark Lab audits 200 targets across 12 capability suites: 100 curated catalog records plus 100 task-specific discovery lanes that refresh exact model IDs from official provider catalogs. Catalog checks run locally. Live quality, latency, and cost scores remain empty until authenticated adapters return evidence under a per-run budget and approval.
 
-The Buddy Success Center stores a 30-question, non-sensitive profile in the user's browser, shares only an opted-in summary with specialist routes, and keeps opportunity estimates separate from user-confirmed revenue. Its generated production program covers all 45 divisions with a professional charter, 100 capability contracts, 100 must-have records, 100 upgrade records, 12 production gates, a deterministic robot identity, and an evidence-first competitor benchmark process. A local daily harness checks all 4,500 division capability contracts with bounded parallelism; external comparisons still require a scheduler, configured adapters, current terms, and run-specific approval.
+The Buddy Success Center stores a non-sensitive profile in the user's browser, shares only an opted-in summary with specialist routes, and keeps opportunity estimates separate from user-confirmed revenue. Its generated production program derives divisions, capability contracts, must-have records, upgrade records, and production gates from the current registries, with a deterministic robot identity and an evidence-first competitor benchmark process. A local daily harness checks the current division capability contracts with bounded parallelism; external comparisons still require a scheduler, configured adapters, current terms, and run-specific approval.
 
 The AI Organization Intelligence registry combines 94 normalized providers from the existing 200-target program with a dated 196-entry snapshot of the official AI Alliance directory. It maps declared strengths and common user jobs to 20 user-need categories and 15 benchmark dimensions while keeping membership, connectivity, and live evidence separate. Refresh with `python3 tools/generate_ai_organization_intelligence.py --refresh`; normal repository checks use the committed snapshot so builds do not depend on the network.
 
@@ -166,7 +163,7 @@ All bots are accessible via the Empire OS REST API:
 - `GET /api/bots` — list all bots
 - `POST /api/chat` — chat with any bot
 - `GET /api/bots/:slug` — bot profile
-- `GET /api/divisions` — all 45 divisions
+- `GET /api/divisions` — current division registry
 - `POST /api/bots/normalize` — validate all bot profiles
 
 ---

@@ -1,0 +1,48 @@
+name: Committed Tree Pre-Push Validation
+
+on:
+  pull_request:
+    paths:
+      - ".githooks/**"
+      - "scripts/verify-committed-tree.sh"
+      - "scripts/install-git-hooks.sh"
+      - "docs/engineering/COMMITTED_TREE_PRE_PUSH.md"
+      - ".github/workflows/committed-tree-prepush-validation.yml"
+      - "package.json"
+      - "package-lock.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: committed-tree-prepush-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  isolated-committed-tree-typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact PR head
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Validate hook shell syntax
+        run: bash -n .githooks/pre-push scripts/verify-committed-tree.sh scripts/install-git-hooks.sh
+
+      - name: Typecheck the exact committed tree in a detached worktree
+        env:
+          VERIFY_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: bash scripts/verify-committed-tree.sh "$VERIFY_SHA"

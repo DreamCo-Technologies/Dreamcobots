@@ -1,0 +1,17 @@
+{
+  "schema": "dreamco.authorized_repo_index_policy.v1",
+  "version": "1.0.0",
+  "repository": "DreamCo-Technologies/Dreamcobots",
+  "purpose": "Private, source-cited Buddy retrieval index; indexing is separate from model training permission.",
+  "approval_status": "OWNER_APPROVED_FOR_INTERNAL_RETRIEVAL",
+  "approval_basis": "Explicit repository-owner instruction in ChatGPT conversation on 2026-11-28",
+  "include_roots": ["config/", "docs/", "stages/", "tools/", "tests/", "website/", ".github/workflows/", "README.md"],
+  "allowed_extensions": [".py", ".md", ".json", ".jsonl", ".yaml", ".yml", ".toml", ".txt", ".html", ".css", ".js", ".ts", ".tsx", ".sql"],
+  "exclude_path_fragments": ["/.git/", "/node_modules/", "/vendor/", "/dist/", "/build/", "/.venv/", "/venv/", "/artifacts/", "/data/private/", "/secrets/"],
+  "exclude_names": [".env", ".env.local", ".env.production", "id_rsa", "id_ed25519", "credentials.json", "secrets.json"],
+  "max_file_bytes": 1000000,
+  "chunk_lines": 80,
+  "overlap_lines": 12,
+  "secret_scan_patterns": ["-----BEGIN [A-Z ]*PRIVATE KEY-----", "AKIA[0-9A-Z]{16}", "gh[pousr]_[A-Za-z0-9_]{20,}", "sk-[A-Za-z0-9_-]{20,}"],
+  "training_permission": "NOT_GRANTED_BY_RETRIEVAL_INDEX"
+}

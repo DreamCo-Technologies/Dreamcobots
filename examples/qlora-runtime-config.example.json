@@ -1,0 +1,23 @@
+{
+  "schema": "dreamco.foundry.qlora.runtime-example.v1",
+  "runtime": {
+    "quantization": "4bit",
+    "bnb_4bit_quant_type": "nf4",
+    "bnb_4bit_use_double_quant": true,
+    "gradient_checkpointing": true,
+    "torch_compile": false,
+    "optimizer": "adamw_torch"
+  },
+  "architecture": {
+    "adapter": "lora",
+    "rank": 16,
+    "alpha": 32,
+    "dropout": 0.05
+  },
+  "constraints": [
+    "Use an approved open-weight base model pinned to an exact commit SHA.",
+    "Use a CUDA GPU worker with compatible bitsandbytes and PEFT installations.",
+    "The signed dataset manifest must authorize the base-model license and all training data.",
+    "This example does not grant training rights or authorize optimizer steps."
+  ]
+}

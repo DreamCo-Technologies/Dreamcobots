@@ -12,13 +12,126 @@ REPORT=ROOT/'reports/FULL_SYSTEM_OPERATIONAL_CERTIFICATION.md'
 SOURCES={
  'verification':ROOT/'tmp/dreamco-verification/latest.json','speed_accuracy':ROOT/'config/generated/system-speed-accuracy-benchmarks.json','runtime_smoke':ROOT/'config/generated/production-runtime-smoke.json','connections':ROOT/'config/generated/runtime-connection-readiness.json','repository_connections':ROOT/'config/generated/repository-system-connections.json','code_trust':ROOT/'config/generated/trusted-code-delivery-audit.json','bot_accounting':ROOT/'config/generated/bot-accounting-placement-audit.json','legacy_recovery':ROOT/'config/generated/legacy-bot-recovery-manifest.json','unified_bots':ROOT/'config/generated/unified-bot-system.json','maximum_sandbox':ROOT/'config/generated/maximum-sandbox-matrix.json','sandbox_runtime':ROOT/'config/generated/maximum-sandbox-runtime-audit.json','ontology':ROOT/'config/generated/dreamco-ontology-snapshot.json','work_benchmarks':ROOT/'config/generated/work-platform-benchmark-backlog.json','manufacturing':ROOT/'config/generated/manufacturing-productivity-benchmarks.json','universal_benchmark':ROOT/'config/generated/universal-capability-benchmark.json','business_benchmarks':ROOT/'config/generated/business-lifecycle-benchmarks.json','creative_benchmarks':ROOT/'config/generated/creative-studio-mastery-benchmarks.json','government_benchmarks':ROOT/'config/generated/government-public-sector-benchmarks.json','benchmark_gap_registry':ROOT/'config/generated/parallel-benchmark-gap-registry.json','value_discovery':ROOT/'config/generated/continuous-value-discovery-backlog.json'}
 def load(path): return json.loads(path.read_text()) if path.exists() else {}
+
+
+def runtime_connection_evidence_valid(document):
+    """Validate typed, timestamped, internally consistent runtime probe evidence."""
+    if not isinstance(document, dict):
+        return False
+    rows = document.get("connections")
+    connection_count = document.get("connection_count")
+    verified_count = document.get("runtime_verified_count")
+    all_verified_claim = document.get("all_declared_runtime_connections_verified")
+    if not isinstance(rows, list):
+        return False
+    if type(connection_count) is not int or connection_count != len(rows):
+        return False
+    if type(verified_count) is not int:
+        return False
+    if type(all_verified_claim) is not bool:
+        return False
+
+    allowed_states = {
+        "declared",
+        "adapter_ready",
+        "credentials_required",
+        "sandbox_verified",
+        "runtime_verified",
+        "blocked",
+        "not_applicable",
+    }
+    ids = []
+    verified_rows = []
+    for row in rows:
+        if not isinstance(row, dict):
+            return False
+        connection_id = row.get("connection_id")
+        state = row.get("state")
+        runtime_verified = row.get("runtime_verified")
+        if not isinstance(connection_id, str) or not connection_id.strip():
+            return False
+        if not isinstance(state, str) or state not in allowed_states:
+            return False
+        if type(runtime_verified) is not bool:
+            return False
+        if runtime_verified is not (state == "runtime_verified"):
+            return False
+        ids.append(connection_id.strip())
+
+        if state == "runtime_verified":
+            evidence_reference = row.get("evidence_reference")
+            tested_at = row.get("tested_at")
+            if not isinstance(evidence_reference, str) or not evidence_reference.strip():
+                return False
+            if not isinstance(tested_at, str) or not tested_at.strip():
+                return False
+            try:
+                parsed_at = datetime.fromisoformat(tested_at.strip().replace("Z", "+00:00"))
+            except ValueError:
+                return False
+            if parsed_at.tzinfo is None or parsed_at.utcoffset() is None:
+                return False
+            verified_rows.append(row)
+
+    if len(ids) != len(set(ids)):
+        return False
+    if verified_count != len(verified_rows):
+        return False
+    all_verified = bool(rows) and len(verified_rows) == len(rows)
+    return all_verified_claim is all_verified
+
+
+def production_runtime_smoke_ready(document):
+    """Certify core runtime separately; accept only an explicitly explained Stripe-only readiness gap."""
+    core_runtime_ready = (
+        document.get("passed") is True
+        and document.get("health_status") == 200
+        and document.get("route_runtime_initialized") is True
+        and document.get("database_configured") is True
+        and document.get("database_healthy") is True
+    )
+    if not core_runtime_ready:
+        return False
+
+    readiness_status = document.get("readiness_status")
+    external = document.get("external_configuration")
+    if not isinstance(external, dict):
+        return False
+    if readiness_status == 200:
+        return (
+            document.get("application_ready") is True
+            and external.get("stripe") is True
+            and external.get("stripe_webhook") is True
+        )
+    if readiness_status != 503 or document.get("application_ready") is not False:
+        return False
+
+    # /api/ready intentionally remains 503 until both billing credentials are
+    # configured. Never treat an unexplained 503 or an OpenAI-only gap as safe.
+    return external.get("stripe") is False or external.get("stripe_webhook") is False
+
+
+def work_platform_benchmarks_ready(document):
+    """A missing work catalog or empty generated backlog is a certification failure."""
+    cases = document.get("cases")
+    count = document.get("benchmark_case_count")
+    return (
+        document.get("status") == "generated"
+        and isinstance(cases, list)
+        and isinstance(count, int)
+        and count > 0
+        and len(cases) == count
+        and document.get("task_count", 0) > 0
+    )
+
+
 def main()->int:
     program=json.loads(PROGRAM.read_text()); docs={n:load(p) for n,p in SOURCES.items()}; blockers=[f'missing evidence:{n}' for n,p in SOURCES.items() if not p.exists()]
     d=docs
     checks={
       'production_verification':d['verification'].get('productionReady') is True,
       'speed_accuracy':d['speed_accuracy'].get('ok') is True,
-      'production_runtime_smoke':d['runtime_smoke'].get('passed') is True,
+      'production_runtime_smoke':production_runtime_smoke_ready(d['runtime_smoke']),
       'trusted_code_static_audit':not d['code_trust'].get('release_blockers',['missing']),
       'bot_accounting':d['bot_accounting'].get('accounting_complete') is True,
       'legacy_recovery_inventory':d['legacy_recovery'].get('file_count',0)>0,
@@ -26,9 +139,9 @@ def main()->int:
       'maximum_sandbox_matrix':d['maximum_sandbox'].get('worker_count',0)>=1051 and d['maximum_sandbox'].get('minimum_test_dimensions_per_applicable_case',0)>=40,
       'canonical_sandbox_runtime_evidence':d['sandbox_runtime'].get('all_canonical_workers_have_runtime_evidence') is True,
       'ontology_snapshot':d['ontology'].get('object_count',0)>0 and d['ontology'].get('link_count',0)>0,
-      'runtime_connection_truth':d['connections'].get('connection_count',0)>=0,
+      'runtime_connection_truth':runtime_connection_evidence_valid(d['connections']),
       'repository_connection_integrity':d['repository_connections'].get('ok') is True,
-      'work_platform_benchmarks':d['work_benchmarks'].get('status') in {'generated','work_catalog_missing'},
+      'work_platform_benchmarks':work_platform_benchmarks_ready(d['work_benchmarks']),
       'manufacturing_productivity_benchmarks':d['manufacturing'].get('benchmark_case_count',0)>0,
       'universal_human_computer_ai_benchmark':d['universal_benchmark'].get('case_count',0)>0,
       'business_lifecycle_benchmarks':d['business_benchmarks'].get('case_count',0)>0,
