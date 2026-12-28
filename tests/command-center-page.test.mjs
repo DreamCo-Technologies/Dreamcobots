@@ -108,3 +108,64 @@ test('unavailable generated data retains usable fallback capability buttons', as
   card.handlers.click();
   assert.match(nodes.get('cc-task').value, /understand Research/);
 });
+
+async function recoveryPanel(summary) {
+  const nodes = new Map();
+  function element() {
+    return {
+      children: [], textContent: '',
+      append(...children) { this.children.push(...children); },
+      replaceChildren(...children) { this.children = children; },
+    };
+  }
+  const document = {
+    getElementById(id) {
+      if (!nodes.has(id)) nodes.set(id, element());
+      return nodes.get(id);
+    },
+    createElement: element,
+  };
+  const snapshot = {
+    schema: 'dreamco.buddy.repository_recovery.v1',
+    summary,
+    generated_at: '2026-12-28T00:00:00Z',
+    repositories: [],
+    mode: 'read_only_inventory',
+    coverage_errors: [],
+    safety: { mutations_performed: false },
+  };
+  const context = vm.createContext({
+    document, Date,
+    fetch: async () => ({ ok: true, json: async () => snapshot }),
+  });
+  vm.runInContext(fs.readFileSync('website/recovery-metrics.js', 'utf8'), context);
+  await new Promise(resolve => setImmediate(resolve));
+  return {
+    metrics: new Map(nodes.get('cc-recovery-metrics').children.map(
+      card => [card.children[1].textContent, card.children[0].textContent],
+    )),
+    safety: nodes.get('cc-recovery-safety'),
+  };
+}
+
+test('recovery panel distinguishes manual check action from actual failure or passing', async () => {
+  const { metrics, safety } = await recoveryPanel({
+    checks_action_required: 1,
+    checks_failing: 0,
+    checks_completed_successfully_review_required: 0,
+    merge_ready: 0,
+  });
+  assert.equal(metrics.get('PRs requiring manual check action'), '1');
+  assert.equal(metrics.get('PRs with failing/other non-passing checks'), '0');
+  assert.equal(metrics.get('PRs with checks passed · review required'), '0');
+  assert.equal(metrics.get('Merge-ready (not inferred)'), '0');
+  assert.match(safety.textContent, /manual check action is required/i);
+  assert.match(safety.className, /warn/);
+});
+
+test('an older recovery snapshot cannot infer a zero manual-action count', async () => {
+  const { metrics, safety } = await recoveryPanel({ checks_failing: 0 });
+  assert.equal(metrics.get('PRs requiring manual check action'), 'Unknown');
+  assert.match(safety.textContent, /manual check action count is unknown/i);
+  assert.match(safety.className, /warn/);
+});

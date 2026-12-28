@@ -1,7 +1,9 @@
 import unittest
+from unittest.mock import patch
 
 from scripts.dreamco_recovery_metrics import (
     check_state,
+    collect,
     summarize_business_evidence,
     summarize_model_evidence,
 )
@@ -43,6 +45,86 @@ class RecoveryCheckStateTests(unittest.TestCase):
             "abc",
         )
         self.assertEqual(state, "checks_failing")
+
+    def test_action_required_is_a_distinct_non_passing_check_state(self):
+        state, counts = check_state(
+            FakeGitHub(
+                {
+                    "check_runs": [
+                        {"status": "completed", "conclusion": "success"},
+                        {"status": "completed", "conclusion": "action_required"},
+                    ]
+                }
+            ),
+            "owner/repo",
+            "abc",
+        )
+        self.assertEqual(state, "checks_action_required")
+        self.assertEqual(counts, {"success": 1, "action_required": 1})
+
+    def test_actual_failure_is_not_hidden_by_action_required(self):
+        state, counts = check_state(
+            FakeGitHub(
+                {
+                    "check_runs": [
+                        {"status": "completed", "conclusion": "action_required"},
+                        {"status": "completed", "conclusion": "failure"},
+                    ]
+                }
+            ),
+            "owner/repo",
+            "abc",
+        )
+        self.assertEqual(state, "checks_failing")
+        self.assertEqual(counts, {"action_required": 1, "failure": 1})
+
+    def test_inventory_counts_prs_requiring_action_separately(self):
+        class InventoryGitHub(FakeGitHub):
+            def pages(self, path):
+                if path.endswith("/pulls?state=open"):
+                    return [
+                        {
+                            "number": 42,
+                            "title": "Review branch",
+                            "html_url": "https://github.com/owner/repo/pull/42",
+                            "draft": False,
+                            "head": {"sha": "abc", "ref": "review"},
+                            "base": {"ref": "main"},
+                            "updated_at": "2026-12-28T00:00:00Z",
+                        }
+                    ]
+                return []
+
+            def get(self, path):
+                if path == "/repos/owner/repo":
+                    return {"default_branch": "main"}
+                if "/actions/runs?" in path:
+                    return {"workflow_runs": []}
+                return super().get(path)
+
+        api = InventoryGitHub(
+            {"check_runs": [{"status": "completed", "conclusion": "action_required"}]}
+        )
+        with (
+            patch("scripts.dreamco_recovery_metrics.REPOSITORIES", ("owner/repo",)),
+            patch(
+                "scripts.dreamco_recovery_metrics.read_repository_json", return_value={}
+            ),
+            patch(
+                "scripts.dreamco_recovery_metrics.read_masterbot_architecture_approval",
+                return_value={},
+            ),
+        ):
+            report = collect(api)
+        summary = report["summary"]
+        self.assertEqual(summary["checks_action_required"], 1)
+        self.assertEqual(summary["checks_failing"], 0)
+        self.assertEqual(summary["checks_completed_successfully_review_required"], 0)
+        self.assertEqual(summary["merge_ready"], 0)
+        self.assertEqual(
+            report["repositories"][0]["pull_requests"][0]["readiness"],
+            "checks_action_required",
+        )
 
     def test_neutral_is_not_a_pass(self):
         state, _ = check_state(

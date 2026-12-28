@@ -5,7 +5,7 @@ const status=document.getElementById("cc-recovery-updated"), safety=document.get
 const repos=document.getElementById("cc-recovery-repositories");
 const modelMetrics=document.getElementById("cc-recovery-model-metrics"),modelStatus=document.getElementById("cc-recovery-model-status");
 const businessMetrics=document.getElementById("cc-recovery-business-metrics"),businessStatus=document.getElementById("cc-recovery-business-status");
-const labels=[["repository_count","Repositories"],["open_pull_requests","Open pull requests"],["branches","Branches inventoried"],["workflow_runs","Workflow runs"],["checks_failing","Failing checks"],["checks_pending","Pending checks"],["checks_unavailable","Unavailable check data"],["no_check_runs","No check runs"],["checks_completed_successfully_review_required","Checks passed · review required"],["coverage_errors","Inventory errors"],["merge_ready","Merge-ready (not inferred)"]];
+const labels=[["repository_count","Repositories"],["open_pull_requests","Open pull requests"],["branches","Branches inventoried"],["workflow_runs","Workflow runs"],["checks_failing","PRs with failing/other non-passing checks"],["checks_action_required","PRs requiring manual check action"],["checks_pending","PRs with pending checks"],["checks_unavailable","PRs with unavailable check data"],["no_check_runs","PRs without check runs"],["checks_completed_successfully_review_required","PRs with checks passed · review required"],["coverage_errors","Inventory errors"],["merge_ready","Merge-ready (not inferred)"]];
 function display(value){return value===null||value===undefined?"Unknown":Number(value).toLocaleString();}
 function card(value,label){const item=document.createElement("article");item.className="cc-metric";const number=document.createElement("strong");number.textContent=display(value);const caption=document.createElement("span");caption.textContent=label;item.append(number,caption);return item;}
 fetch("data/recovery/repository-recovery-status.json",{cache:"no-store"}).then(response=>{if(!response.ok)throw new Error("HTTP "+response.status);return response.json();}).then(data=>{
@@ -13,7 +13,11 @@ fetch("data/recovery/repository-recovery-status.json",{cache:"no-store"}).then(r
  metrics.replaceChildren(...labels.map(([key,label])=>card(data.summary[key],label)));
  status.textContent="Snapshot: "+(data.generated_at?new Date(data.generated_at).toLocaleString():"timestamp unavailable")+" · "+(data.repositories||[]).length+" repository records";
  safety.textContent="Mode: "+data.mode+" · Mutations: "+(data.safety?.mutations_performed?"yes":"none")+" · "+(data.coverage_errors?.length||0)+" coverage errors. Unknown is not success; merge eligibility is not inferred.";
- safety.className="cc-status "+((data.coverage_errors||[]).length?"warn":"good");
+ const manualActionCount=data.summary.checks_action_required;
+ safety.textContent+=manualActionCount===null||manualActionCount===undefined
+  ?" Manual check action count is unknown in this snapshot."
+  :manualActionCount>0?" Manual check action is required; affected PRs are not merge-ready.":"";
+ safety.className="cc-status "+((data.coverage_errors||[]).length||manualActionCount===null||manualActionCount===undefined||manualActionCount>0?"warn":"good");
  const model=data.model_evidence;
  if(modelMetrics){
   const modelLabels=[

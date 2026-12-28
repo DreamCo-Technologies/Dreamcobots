@@ -257,14 +257,17 @@ def check_state(api: GitHub, repo: str, sha: str) -> tuple[str, dict]:
     ):
         return "checks_pending", dict(counts)
 
-    # Only an explicit success is green. Neutral, skipped, cancelled, timed out,
-    # action_required, stale, and unknown conclusions remain non-passing.
-    if any(run.get("conclusion") != "success" for run in runs):
+    # An action-required check is blocked on manual action, not a test failure.
+    # Only explicit success is green; actual failures and other non-passing
+    # conclusions take precedence over the separate action-required state.
+    if any(run.get("conclusion") not in {"success", "action_required"} for run in runs):
         return "checks_failing", dict(counts)
     if statuses and any(item.get("state") != "success" for item in statuses):
         return "checks_failing", dict(counts)
     if statuses and combined_state != "success":
         return "checks_failing", dict(counts)
+    if any(run.get("conclusion") == "action_required" for run in runs):
+        return "checks_action_required", dict(counts)
     return "checks_completed_successfully_review_required", dict(counts)
 
 
@@ -423,6 +426,7 @@ def collect(api: GitHub) -> dict:
             "branches": portfolio["branches"],
             "workflow_runs": portfolio["workflow_runs"],
             "checks_failing": portfolio["checks_failing"],
+            "checks_action_required": portfolio["checks_action_required"],
             "checks_pending": portfolio["checks_pending"],
             "checks_unavailable": portfolio["checks_unavailable"],
             "no_check_runs": portfolio["no_check_runs"],
