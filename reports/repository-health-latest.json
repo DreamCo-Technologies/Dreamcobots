@@ -1,9 +1,9 @@
 {
   "schema": "dreamco.repository_health_audit.v1",
-  "generated_at": "2026-12-28T12:11:27.706117+00:00",
+  "generated_at": "2026-12-28T22:32:03.337174+00:00",
   "repository": "DreamCo-Technologies/Dreamcobots",
   "commit_sha": "2e9af65074a015dcd3c126606437e98aff269dd1",
-  "workflow_run_id": "52292157277",
+  "workflow_run_id": "52399739166",
   "mode": "read_only_static_inventory",
   "counts": {
     "tracked_files": 7870,
@@ -15,16 +15,36 @@
   "pull_requests": {
     "available": true,
     "count": 100,
-    "draft_count": 55,
-    "ready_count": 45,
+    "draft_count": 56,
+    "ready_count": 44,
     "items": [
       {
-        "number": 20134,
-        "title": "architecture: resolve approved 54.342M MasterBot specification",
+        "number": 20992,
+        "title": "Buddy: daily offline release discovery and weekly GitHub Top 100 snapshots",
         "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20134",
-        "updated_at": "2026-12-28T11:35:04Z",
-        "head_sha": "2d1a99f041067d47ca700daefd3a1539b0f91c6a",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20992",
+        "updated_at": "2026-12-28T20:59:52Z",
+        "head_sha": "400c5d3ec5ca9df46d4b90922d6ea7f9d2038a39",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 20030,
+        "title": "fix(stripe): restrict public checkout to approved prices and origins",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20030",
+        "updated_at": "2026-12-28T20:34:11Z",
+        "head_sha": "9a2d0e379a973bd2c536da080067c6c57176c4fd",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19519,
+        "title": "feat(command-center): publish Buddy Bootcamp readiness evidence",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19519",
+        "updated_at": "2026-12-28T20:33:23Z",
+        "head_sha": "5ed55f5f78576cc223466f0cac0f640e07b5af3d",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -33,18 +53,18 @@
         "title": "fix(ci): consolidate main triage, generated repair, and shared gate recovery",
         "draft": true,
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20774",
-        "updated_at": "2026-12-28T11:34:46Z",
-        "head_sha": "a6a7c40cbfba4e1f9c1b3e4dab2c434aa2aad8d5",
+        "updated_at": "2026-12-28T20:31:41Z",
+        "head_sha": "1ffb37de7396c802645c66fe7e81f03c708ee998",
         "mergeable": null,
         "mergeable_state": null
       },
       {
-        "number": 20116,
-        "title": "feat(learning): cluster shared PR failure signatures for Buddy",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20116",
-        "updated_at": "2026-12-28T11:33:01Z",
-        "head_sha": "499406de1c964191f46066d112b7fe660e89ef8d",
+        "number": 20790,
+        "title": "feat(buddy): add Mission Control and OS completeness audit",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20790",
+        "updated_at": "2026-12-28T20:24:57Z",
+        "head_sha": "7c33f4d07a37a9156d6f33fe19cba131a9575635",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -53,8 +73,48 @@
         "title": "Add evidence-based model benchmark scorecard",
         "draft": false,
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/682",
-        "updated_at": "2026-12-28T11:29:58Z",
-        "head_sha": "8385b0df3a71abc389452345e5fe206c89c02616",
+        "updated_at": "2026-12-28T20:22:52Z",
+        "head_sha": "b40bee855c882c44d97de31ae0bd5b2cab3ee6de",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 14397,
+        "title": "pages: link eight orphaned product pages in nav and sitemap",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/14397",
+        "updated_at": "2026-12-28T19:35:15Z",
+        "head_sha": "24f6fded1a8d09e93405239d305e560cc8d64bac",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 18975,
+        "title": "feat(media): build consent-gated local Voice Studio Phase 2",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18975",
+        "updated_at": "2026-12-28T18:53:14Z",
+        "head_sha": "e40ef11086d93b0764bc9afeb2da9b2ef36481b5",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 20138,
+        "title": "fix(reverse-engineer): repair parser contracts and CI dependency coverage",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20138",
+        "updated_at": "2026-12-28T18:49:56Z",
+        "head_sha": "2eacb7016fe763e3fb697c8662218bf04dfcf158",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 18951,
+        "title": "feat(divisions): add shared runtime and non-overwriting 65-division bootstrapper",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18951",
+        "updated_at": "2026-12-28T18:48:26Z",
+        "head_sha": "d5be4d8913681c16669311bfd04ed1285bf3a917",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -63,8 +123,128 @@
         "title": "Add Buddy global programming language and execution intelligence bootcamp",
         "draft": false,
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18917",
-        "updated_at": "2026-12-28T11:27:25Z",
-        "head_sha": "eb071db99e380773eb3fdbba92ba8b98654d41ac",
+        "updated_at": "2026-12-28T18:40:29Z",
+        "head_sha": "0f7139fa82003e2001c52e41b4a4077f60e47767",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19418,
+        "title": "fix(dispatch): require pinned production-verified specialist targets",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19418",
+        "updated_at": "2026-12-28T18:31:53Z",
+        "head_sha": "aecfe0ebe36616d1df82bb60b1659a574d3de8c5",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 20134,
+        "title": "architecture: resolve approved 54.342M MasterBot specification",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20134",
+        "updated_at": "2026-12-28T18:22:20Z",
+        "head_sha": "d97de95446086ac7f560b48dfe0918029c08ac0d",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 18992,
+        "title": "Add hardened offline executor for generated capability candidates",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18992",
+        "updated_at": "2026-12-28T17:23:05Z",
+        "head_sha": "5ae2fc8ab6bfb3cd1d251c80f23edc9580af6f8c",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 20116,
+        "title": "feat(learning): cluster shared PR failure signatures for Buddy",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20116",
+        "updated_at": "2026-12-28T17:21:01Z",
+        "head_sha": "2aceee32f75df7ac2f069c913a88c6591c4ea1ff",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 20128,
+        "title": "Buddy recovery control plane and Command Center metrics",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20128",
+        "updated_at": "2026-12-28T17:21:00Z",
+        "head_sha": "6a52c78bc9bf35670043c26cd7ede4a7192be364",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 20990,
+        "title": "actions: bump the github-actions group across 1 directory with 2 updates",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20990",
+        "updated_at": "2026-12-28T16:58:35Z",
+        "head_sha": "06c1c377a0ad6cf71cf412c1821b49e44e0c79a7",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 20989,
+        "title": "deps: bump the npm-patch-minor group with 39 updates",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20989",
+        "updated_at": "2026-12-28T16:10:13Z",
+        "head_sha": "88670abfb065a94c5844eaa1cdf28708def2b23e",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 20359,
+        "title": "deps: bump es-toolkit from 1.50.0 to 1.54.0 in the npm-security group across 1 directory",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20359",
+        "updated_at": "2026-12-28T16:05:28Z",
+        "head_sha": "8b98e10d5872ed9f3f1df86684cfc4f1bcdd6599",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 18995,
+        "title": "Connect 65-lane benchmark readiness to mastery orchestrator on current main",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18995",
+        "updated_at": "2026-12-28T15:26:06Z",
+        "head_sha": "4db97c9411e93c92805db0ec8b5fcb220fefbdf5",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 18916,
+        "title": "Register the separate C competition repository",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18916",
+        "updated_at": "2026-12-28T14:55:15Z",
+        "head_sha": "41671f69376c1fe28b3aee5ccfabd9ad79ae5b15",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 8925,
+        "title": "Pages mirrors: Goals, desks, sources, learn, devices, OS",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/8925",
+        "updated_at": "2026-12-28T14:16:18Z",
+        "head_sha": "489249b928150ffa45e4c21c2e462f9aac117662",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 3684,
+        "title": "feat: safely add 20 MasterBots to homepage architecture",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/3684",
+        "updated_at": "2026-12-28T13:54:01Z",
+        "head_sha": "7b0a69fcbd583b9a711e42009ff778da59c4e716",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -109,52 +289,12 @@
         "mergeable_state": null
       },
       {
-        "number": 20128,
-        "title": "Buddy recovery control plane and Command Center metrics",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20128",
-        "updated_at": "2026-12-28T08:18:54Z",
-        "head_sha": "b0e0fba5cc1743aabc5aeaef828941824fcbea74",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
         "number": 19529,
         "title": "fix(fleet): require hand-written evidence for TESTED readiness",
         "draft": false,
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19529",
         "updated_at": "2026-12-28T05:45:20Z",
         "head_sha": "1fdf2f3f8ceae1765a2f2c3fc01328af453eafb2",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 18916,
-        "title": "Register the separate C competition repository",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18916",
-        "updated_at": "2026-12-28T05:45:19Z",
-        "head_sha": "6679bb1c8cc7a1414fb82ee8a196f2170bcb7726",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 19519,
-        "title": "feat(command-center): publish Buddy Bootcamp readiness evidence",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19519",
-        "updated_at": "2026-12-28T05:42:22Z",
-        "head_sha": "9517c6dc87a2a9a555d41beb12b349caa6b8c01e",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 20030,
-        "title": "fix(stripe): restrict public checkout to approved prices and origins",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20030",
-        "updated_at": "2026-12-28T05:41:20Z",
-        "head_sha": "313bc0a21ab8329e21947b108053942b1f2b943d",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -175,26 +315,6 @@
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18908",
         "updated_at": "2026-12-28T05:40:21Z",
         "head_sha": "cf1186b2b065b5a34c134e97b835bca0656c3810",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 14397,
-        "title": "pages: link eight orphaned product pages in nav and sitemap",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/14397",
-        "updated_at": "2026-12-28T05:31:33Z",
-        "head_sha": "ae0e664c857fa05d14168a53b4242dac087eb6a1",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 19418,
-        "title": "fix(dispatch): require pinned production-verified specialist targets",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19418",
-        "updated_at": "2026-12-28T05:31:06Z",
-        "head_sha": "3cf761466d358000b77777a87bdf5add208bb91a",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -259,16 +379,6 @@
         "mergeable_state": null
       },
       {
-        "number": 20790,
-        "title": "feat(buddy): add Mission Control and OS completeness audit",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20790",
-        "updated_at": "2026-12-28T03:23:04Z",
-        "head_sha": "ccf0044ac57c517bd5ca2893d20c8cf4524417e0",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
         "number": 20793,
         "title": "fix(cache): remediate cryptography dependency advisories",
         "draft": true,
@@ -305,16 +415,6 @@
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20146",
         "updated_at": "2026-12-27T09:13:52Z",
         "head_sha": "54fff6bcef17d835bd873275bff88f78905c35d9",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 20138,
-        "title": "fix(reverse-engineer): repair parser contracts and CI dependency coverage",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20138",
-        "updated_at": "2026-12-27T09:01:53Z",
-        "head_sha": "575c914ca0db087f04ed65e37973537ee496df49",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -415,16 +515,6 @@
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20135",
         "updated_at": "2026-12-23T19:56:31Z",
         "head_sha": "4650081ebcf68a6d63107667789ff0050381579d",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 20359,
-        "title": "deps: bump es-toolkit from 1.50.0 to 1.54.0 in the npm-security group across 1 directory",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/20359",
-        "updated_at": "2026-12-23T02:30:21Z",
-        "head_sha": "8b98e10d5872ed9f3f1df86684cfc4f1bcdd6599",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -599,16 +689,6 @@
         "mergeable_state": null
       },
       {
-        "number": 18920,
-        "title": "actions: bump github/codeql-action from 4.39.3 to 4.39.7 in the github-actions group across 1 directory",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18920",
-        "updated_at": "2026-12-21T16:57:11Z",
-        "head_sha": "cc35a6546f2a76c8efcca291b84c309d046aec38",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
         "number": 19689,
         "title": "feat(buddy): add 100-view interface studio and Pages preview boundary",
         "draft": false,
@@ -675,16 +755,6 @@
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19437",
         "updated_at": "2026-12-15T17:26:40Z",
         "head_sha": "f02c1ed0fff03f1e731a96f47bc4e44f3eefbc03",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 18951,
-        "title": "feat(divisions): add shared runtime and non-overwriting 65-division bootstrapper",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18951",
-        "updated_at": "2026-12-14T03:44:06Z",
-        "head_sha": "f5b8ac3d7c6607f312e248d0d145c20cbf50e3a4",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -809,16 +879,6 @@
         "mergeable_state": null
       },
       {
-        "number": 18995,
-        "title": "Connect 65-lane benchmark readiness to mastery orchestrator on current main",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18995",
-        "updated_at": "2026-12-11T19:58:54Z",
-        "head_sha": "73c108d7a9884dce4dd4cf68eb764c694f1a6730",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
         "number": 19099,
         "title": "feat(bootcamp): add 20 platform profiles and robotics curriculum gates",
         "draft": true,
@@ -855,26 +915,6 @@
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19097",
         "updated_at": "2026-12-11T19:58:45Z",
         "head_sha": "1a93ae8834dded426b53a4b9ded3d6b9faf8e4ef",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 18992,
-        "title": "Add hardened offline executor for generated capability candidates",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18992",
-        "updated_at": "2026-12-03T15:09:14Z",
-        "head_sha": "0e8c502161e7830a2adeeeef1b65a50a7d40647d",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 18975,
-        "title": "feat(media): build consent-gated local Voice Studio Phase 2",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18975",
-        "updated_at": "2026-12-03T01:57:22Z",
-        "head_sha": "8614eaaabccd6439bdbe2e168e6a6e8e208295f5",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -975,46 +1015,6 @@
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/476",
         "updated_at": "2026-11-28T21:37:23Z",
         "head_sha": "c9f1267ed18d9df874e56143f8d6ebcb419f728e",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 3684,
-        "title": "feat: safely add 20 MasterBots to homepage architecture",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/3684",
-        "updated_at": "2026-11-28T21:37:21Z",
-        "head_sha": "9d1feb38e3479e36d20b6461d42bb9451c2b5c2b",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 467,
-        "title": "Expand Buddy universal benchmarks, revenue, workforce, government and sandbox systems",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/467",
-        "updated_at": "2026-11-28T21:37:19Z",
-        "head_sha": "e81e8eba955ef34cd335d4e45d5adbc3853aff51",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 5123,
-        "title": "feat: publish DreamCo AI research portal and control-plane updates",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/5123",
-        "updated_at": "2026-11-28T21:37:18Z",
-        "head_sha": "3580f52b38d4298b859af197051a8c375344a82c",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 8847,
-        "title": "Build the DreamCo inventions hub, specialist intakes and live Actions",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/8847",
-        "updated_at": "2026-11-28T21:37:16Z",
-        "head_sha": "96d207f163c9931328397b98953a849c2346273b",
         "mergeable": null,
         "mergeable_state": null
       }
