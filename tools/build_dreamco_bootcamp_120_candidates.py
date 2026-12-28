@@ -6,15 +6,16 @@ candidate manifests per target, and never grants rights or starts training.
 Domain-specialist examples are deliberately marked NOT_POPULATED until
 domain-specific original lessons are authored and reviewed.
 """
+
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Any
-import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 # Direct script execution puts tools/ at sys.path[0]; add the repository root
@@ -22,6 +23,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from tools.build_canonical_120_division_catalog import (
+    DOMAIN_PARAMETERS,
+    MASTERBOT_PARAMETERS,
+)
 from tools.build_dreamco_bootcamp_seed_data import (
     DEFAULT_SOURCE,
     build_candidate,
@@ -49,7 +54,7 @@ def _sha(data: bytes) -> str:
 def _load(path: Path) -> dict[str, Any]:
     value = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(value, dict):
-        raise ValueError(f"{path}: expected JSON object")
+        raise TypeError(f"{path}: expected JSON object")
     return value
 
 
@@ -58,12 +63,18 @@ def _validate_target(target: dict[str, Any], expected_type: str) -> None:
         raise ValueError("canonical target type mismatch")
     if target.get("model_status") != "SPECIFIED_NOT_TRAINED":
         raise ValueError("candidate builder requires untrained canonical targets")
-    if target.get("parameter_count_target") != 45038208:
-        raise ValueError("canonical model parameter target must be exactly 45,038,208")
+    family_parameters = {"masterbot": MASTERBOT_PARAMETERS, "domain": DOMAIN_PARAMETERS}
+    if (
+        expected_type not in family_parameters
+        or target.get("parameter_count_target") != family_parameters[expected_type]
+    ):
+        raise ValueError("canonical model parameter target must match its family")
     if target.get("shared_trainable_weights") is not False:
         raise ValueError("shared trainable weights are not permitted")
     if target.get("adapter_only_qualifies") is not False:
-        raise ValueError("adapter-only artifacts cannot satisfy an independent model target")
+        raise ValueError(
+            "adapter-only artifacts cannot satisfy an independent model target"
+        )
     if target.get("independent_initialization") is not True:
         raise ValueError("independent model initialization is required")
     if not isinstance(target.get("division_id"), str) or not target["division_id"]:
@@ -88,11 +99,20 @@ def build_all_candidates(
         raise ValueError("fleet registry must contain 65 MasterBot models")
     if not isinstance(fleet_domains, list) or len(fleet_domains) != 55:
         raise ValueError("fleet registry must contain 55 domain models")
-    if domain_registry.get("canonical_count") != 55 or not isinstance(domains, list) or len(domains) != 55:
+    if (
+        domain_registry.get("canonical_count") != 55
+        or not isinstance(domains, list)
+        or len(domains) != 55
+    ):
         raise ValueError("domain registry must contain 55 independent domain models")
-    if catalog.get("schema") != "dreamco.canonical_120_division_catalog.v1" or len(divisions or []) != 120:
+    if (
+        catalog.get("schema") != "dreamco.canonical_120_division_catalog.v1"
+        or len(divisions or []) != 120
+    ):
         raise ValueError("a validated canonical 120-division catalog is required")
-    if {row.get("model_id") for row in fleet_domains} != {row.get("model_id") for row in domains}:
+    if {row.get("model_id") for row in fleet_domains} != {
+        row.get("model_id") for row in domains
+    }:
         raise ValueError("domain registry and model fleet identities do not match")
 
     catalog_by_id = {row.get("division_id"): row for row in divisions}
@@ -118,23 +138,45 @@ def build_all_candidates(
                 raise ValueError("invalid MasterBot division identity")
             ident = int(match.group(1))
             source = masterbot_by_id.get(ident)
-            if not source or source.get("model_id") != row["model_id"] or source.get("masterbot_name") != row["division_name"]:
-                raise ValueError("MasterBot catalog entry does not match source fleet registry")
-            target_records.append({
-                "division_id": row["division_id"], "division_type": kind,
-                "target_id": ident, "target_name": row["division_name"],
-                "model_id": row["model_id"], "catalog_record": row,
-            })
+            if (
+                not source
+                or source.get("model_id") != row["model_id"]
+                or source.get("masterbot_name") != row["division_name"]
+            ):
+                raise ValueError(
+                    "MasterBot catalog entry does not match source fleet registry"
+                )
+            target_records.append(
+                {
+                    "division_id": row["division_id"],
+                    "division_type": kind,
+                    "target_id": ident,
+                    "target_name": row["division_name"],
+                    "model_id": row["model_id"],
+                    "catalog_record": row,
+                }
+            )
         elif kind == "domain":
             domain_id = row["division_id"].removeprefix("domain-")
             source = domain_by_id.get(domain_id)
-            if not source or source.get("model_id") != row["model_id"] or source.get("domain_name") != row["division_name"]:
-                raise ValueError("domain catalog entry does not match source domain registry")
-            target_records.append({
-                "division_id": row["division_id"], "division_type": kind,
-                "target_id": domain_id, "target_name": row["division_name"],
-                "model_id": row["model_id"], "catalog_record": row,
-            })
+            if (
+                not source
+                or source.get("model_id") != row["model_id"]
+                or source.get("domain_name") != row["division_name"]
+            ):
+                raise ValueError(
+                    "domain catalog entry does not match source domain registry"
+                )
+            target_records.append(
+                {
+                    "division_id": row["division_id"],
+                    "division_type": kind,
+                    "target_id": domain_id,
+                    "target_name": row["division_name"],
+                    "model_id": row["model_id"],
+                    "catalog_record": row,
+                }
+            )
         else:
             raise ValueError("unsupported canonical division type")
 
@@ -144,109 +186,158 @@ def build_all_candidates(
         raise ValueError("model IDs must remain independent and unique")
 
     masterbot_registry = {
-        "divisions": [{"id": row["target_id"], "name": row["target_name"]}
-                      for row in target_records if row["division_type"] == "masterbot"]
+        "divisions": [
+            {"id": row["target_id"], "name": row["target_name"]}
+            for row in target_records
+            if row["division_type"] == "masterbot"
+        ]
     }
     domain_registry_for_builder = {
-        "divisions": [{"id": index, "name": row["target_name"]}
-                      for index, row in enumerate(
-                          (item for item in target_records if item["division_type"] == "domain"), start=1)]
+        "divisions": [
+            {"id": index, "name": row["target_name"]}
+            for index, row in enumerate(
+                (item for item in target_records if item["division_type"] == "domain"),
+                start=1,
+            )
+        ]
     }
 
     candidates: list[dict[str, Any]] = []
     for target in target_records:
         if target["division_type"] == "masterbot":
-            rows, manifest = build_candidate(examples, target["target_id"], masterbot_registry)
-        else:
-            index = next(i for i, item in enumerate(
-                (item for item in target_records if item["division_type"] == "domain"), start=1)
-                if item["target_id"] == target["target_id"])
             rows, manifest = build_candidate(
-                examples, index, domain_registry_for_builder,
-                expected_count=55, target_label="domain-model",
+                examples, target["target_id"], masterbot_registry
             )
-            rows = [{
-                **{key: value for key, value in row.items() if key != "masterbot_id"},
-                "domain_model_id": target["target_id"],
-                "division_id": target["division_id"],
-                "division_type": "domain",
-            } for row in rows]
+        else:
+            index = next(
+                i
+                for i, item in enumerate(
+                    (
+                        item
+                        for item in target_records
+                        if item["division_type"] == "domain"
+                    ),
+                    start=1,
+                )
+                if item["target_id"] == target["target_id"]
+            )
+            rows, manifest = build_candidate(
+                examples,
+                index,
+                domain_registry_for_builder,
+                expected_count=55,
+                target_label="domain-model",
+            )
+            rows = [
+                {
+                    **{
+                        key: value
+                        for key, value in row.items()
+                        if key != "masterbot_id"
+                    },
+                    "domain_model_id": target["target_id"],
+                    "division_id": target["division_id"],
+                    "division_type": "domain",
+                }
+                for row in rows
+            ]
             manifest["primary_domain_id"] = target["target_id"]
             manifest["primary_domain_name"] = target["target_name"]
-            manifest["dataset_id"] = f"dreamco.bootcamp.core.v1.domain-{target['target_id']}"
+            manifest["dataset_id"] = (
+                f"dreamco.bootcamp.core.v1.domain-{target['target_id']}"
+            )
         if target["division_type"] == "masterbot":
-            rows = [{
-                **row,
-                "division_id": target["division_id"],
-                "division_type": "masterbot",
-            } for row in rows]
-            manifest["dataset_id"] = f"dreamco.bootcamp.core.v1.masterbot-{target['target_id']:03d}"
+            rows = [
+                {
+                    **row,
+                    "division_id": target["division_id"],
+                    "division_type": "masterbot",
+                }
+                for row in rows
+            ]
+            manifest["dataset_id"] = (
+                f"dreamco.bootcamp.core.v1.masterbot-{target['target_id']:03d}"
+            )
 
         payload = _canonical(rows)
-        manifest.update({
-            "division_id": target["division_id"],
-            "division_type": target["division_type"],
-            "target_model_id": target["model_id"],
-            "target_name": target["target_name"],
-            "candidate_sha256": _sha(payload),
-            "specialization_status": (
-                "NOT_POPULATED_MASTERBOT_SPECIFIC_LESSONS_REQUIRED"
-                if target["division_type"] == "masterbot"
-                else "NOT_POPULATED_DOMAIN_SPECIFIC_LESSONS_REQUIRED"
-            ),
-            "dataset_quality_status": "SEED_ONLY_INSUFFICIENT_FOR_MODEL_TRAINING",
-            "training_readiness_status": "BLOCKED_INSUFFICIENT_SPECIALIST_DATA_AND_PENDING_REVIEW",
-            "candidate_scope": "SHARED_FOUNDATION_ONLY",
-            "training_approved": False,
-            "training_started": False,
-            "weights_trained": False,
-            "eligible_for_training": False,
-            "rights_status": "PENDING_HUMAN_REVIEW",
-            "human_review_required": True,
-            "owner_assignment_review_required": True,
-            "independent_model_target": True,
-            "shared_trainable_weights": False,
-            "parameter_count_target": 45038208,
-        })
+        manifest.update(
+            {
+                "division_id": target["division_id"],
+                "division_type": target["division_type"],
+                "target_model_id": target["model_id"],
+                "target_name": target["target_name"],
+                "candidate_sha256": _sha(payload),
+                "specialization_status": (
+                    "NOT_POPULATED_MASTERBOT_SPECIFIC_LESSONS_REQUIRED"
+                    if target["division_type"] == "masterbot"
+                    else "NOT_POPULATED_DOMAIN_SPECIFIC_LESSONS_REQUIRED"
+                ),
+                "dataset_quality_status": "SEED_ONLY_INSUFFICIENT_FOR_MODEL_TRAINING",
+                "training_readiness_status": "BLOCKED_INSUFFICIENT_SPECIALIST_DATA_AND_PENDING_REVIEW",
+                "candidate_scope": "SHARED_FOUNDATION_ONLY",
+                "training_approved": False,
+                "training_started": False,
+                "weights_trained": False,
+                "eligible_for_training": False,
+                "rights_status": "PENDING_HUMAN_REVIEW",
+                "human_review_required": True,
+                "owner_assignment_review_required": True,
+                "independent_model_target": True,
+                "shared_trainable_weights": False,
+                "parameter_count_target": target["catalog_record"][
+                    "parameter_count_target"
+                ],
+            }
+        )
         manifest["split_manifest"] = {
-            f"{split}_sha256": _sha(_canonical([row for row in rows if row["split"] == split]))
+            f"{split}_sha256": _sha(
+                _canonical([row for row in rows if row["split"] == split])
+            )
             for split in ("train", "validation", "test")
         }
-        card = build_dataset_card(manifest, f"candidates/{target['division_id']}/dataset.jsonl")
-        card.update({
-            "division_id": target["division_id"],
-            "division_type": target["division_type"],
-            "target_model_id": target["model_id"],
-            "specialization_status": manifest["specialization_status"],
-            "dataset_quality_status": "SEED_ONLY_INSUFFICIENT_FOR_MODEL_TRAINING",
-            "training_readiness_status": "BLOCKED_INSUFFICIENT_SPECIALIST_DATA_AND_PENDING_REVIEW",
-            "candidate_scope": "SHARED_FOUNDATION_ONLY",
-            "ai_training_allowed": False,
-            "training_approved": False,
-            "content_rights_verified": False,
-            "owner_assignment_verified": False,
-            "contributor_rights_verified": False,
-            "privacy_review": "NOT_STARTED",
-        })
+        card = build_dataset_card(
+            manifest, f"candidates/{target['division_id']}/dataset.jsonl"
+        )
+        card.update(
+            {
+                "division_id": target["division_id"],
+                "division_type": target["division_type"],
+                "target_model_id": target["model_id"],
+                "specialization_status": manifest["specialization_status"],
+                "dataset_quality_status": "SEED_ONLY_INSUFFICIENT_FOR_MODEL_TRAINING",
+                "training_readiness_status": "BLOCKED_INSUFFICIENT_SPECIALIST_DATA_AND_PENDING_REVIEW",
+                "candidate_scope": "SHARED_FOUNDATION_ONLY",
+                "ai_training_allowed": False,
+                "training_approved": False,
+                "content_rights_verified": False,
+                "owner_assignment_verified": False,
+                "contributor_rights_verified": False,
+                "privacy_review": "NOT_STARTED",
+            }
+        )
         if target["division_type"] == "domain":
             manifest.pop("primary_masterbot_id", None)
             manifest.pop("primary_masterbot_name", None)
             card.pop("primary_masterbot_id", None)
             card["primary_domain_id"] = target["target_id"]
-        candidates.append({
-            "division_id": target["division_id"],
-            "division_type": target["division_type"],
-            "target_model_id": target["model_id"],
-            "dataset_id": manifest["dataset_id"],
-            "rows": rows,
-            "manifest": manifest,
-            "card": card,
-        })
+        candidates.append(
+            {
+                "division_id": target["division_id"],
+                "division_type": target["division_type"],
+                "target_model_id": target["model_id"],
+                "dataset_id": manifest["dataset_id"],
+                "rows": rows,
+                "manifest": manifest,
+                "card": card,
+            }
+        )
 
     if len({item["dataset_id"] for item in candidates}) != 120:
         raise ValueError("every model identity must have a unique dataset candidate")
     if len({item["manifest"]["candidate_sha256"] for item in candidates}) != 120:
-        raise ValueError("every target must have a distinct, target-bound candidate artifact")
+        raise ValueError(
+            "every target must have a distinct, target-bound candidate artifact"
+        )
     total_rows = sum(len(item["rows"]) for item in candidates)
     return {
         "schema": "dreamco.bootcamp_120_candidate_build.v1",
@@ -268,7 +359,9 @@ def build_all_candidates(
 
 def write_candidates(result: dict[str, Any], output_dir: Path) -> dict[str, Any]:
     if output_dir.exists() and any(output_dir.iterdir()):
-        raise FileExistsError(f"refusing to overwrite non-empty output directory: {output_dir}")
+        raise FileExistsError(
+            f"refusing to overwrite non-empty output directory: {output_dir}"
+        )
     output_dir.mkdir(parents=True, exist_ok=True)
     for item in result["candidates"]:
         target_dir = output_dir / item["division_id"]
@@ -276,17 +369,27 @@ def write_candidates(result: dict[str, Any], output_dir: Path) -> dict[str, Any]
         data = _canonical(item["rows"])
         (target_dir / "dataset.jsonl").write_bytes(data)
         (target_dir / "manifest.json").write_text(
-            json.dumps(item["manifest"], indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            json.dumps(item["manifest"], indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
         (target_dir / "dataset-card.json").write_text(
-            json.dumps(item["card"], indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            json.dumps(item["card"], indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
     summary = {key: value for key, value in result.items() if key != "candidates"}
-    summary["candidates"] = [{
-        key: item[key] for key in ("division_id", "division_type", "target_model_id", "dataset_id")
-    } | {"candidate_sha256": item["manifest"]["candidate_sha256"],
-         "example_count": item["manifest"]["example_count"]}
-        for item in result["candidates"]]
+    summary["candidates"] = [
+        {
+            key: item[key]
+            for key in ("division_id", "division_type", "target_model_id", "dataset_id")
+        }
+        | {
+            "candidate_sha256": item["manifest"]["candidate_sha256"],
+            "example_count": item["manifest"]["example_count"],
+        }
+        for item in result["candidates"]
+    ]
     (output_dir / "build-report.json").write_text(
-        json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     return summary
 
 
@@ -299,7 +402,11 @@ def main() -> int:
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     result = build_all_candidates(
-        load_jsonl(args.source), _load(args.fleet), _load(args.domains), _load(args.catalog))
+        load_jsonl(args.source),
+        _load(args.fleet),
+        _load(args.domains),
+        _load(args.catalog),
+    )
     summary = write_candidates(result, args.out)
     print(json.dumps(summary, indent=2))
     return 0
