@@ -5,7 +5,14 @@ on:
     paths:
       - "buddy/games/**"
       - "tests/test_buddy_game_adapters.py"
+      - "buddy/donated_compute.py"
+      - "tools/buddy_donated_compute_receipts.py"
+      - "tests/test_buddy_donated_compute.py"
       - "website/actions.html"
+      - "website/actions.js"
+      - "website/service-worker.js"
+      - "website/buddy-local-compute*.js"
+      - "tests/buddy-local-compute-actions-worker.test.mjs"
       - "website/buddy-control.js"
       - ".github/workflows/buddy-game-companion-tests.yml"
   push:
@@ -15,6 +22,11 @@ on:
     paths:
       - "buddy/games/**"
       - "tests/test_buddy_game_adapters.py"
+      - "buddy/donated_compute.py"
+      - "tools/buddy_donated_compute_receipts.py"
+      - "tests/test_buddy_donated_compute.py"
+      - "website/buddy-local-compute*.js"
+      - "tests/buddy-local-compute-actions-worker.test.mjs"
       - ".github/workflows/buddy-game-companion-tests.yml"
   workflow_dispatch:
 
@@ -38,3 +50,7 @@ jobs:
           python-version: "3.12"
       - name: Run game companion contract tests
         run: python -m unittest discover -s tests -p 'test_buddy_game_adapters.py' -v
+      - name: Run public device compute worker and consent tests
+        run: node --test tests/buddy-local-compute-actions-worker.test.mjs
+      - name: Verify owner-side donated compute receipts
+        run: python -m unittest discover -s tests -p 'test_buddy_donated_compute.py' -v

@@ -129,7 +129,7 @@
       item.append(make('span', label), make('strong', value));
       summary.append(item);
     });
-    body.append(summary, make('h3', 'Goal'), make('p', workflow.goal || 'Repository operations'), make('h3', 'Purpose'), make('p', workflow.purpose));
+    body.append(summary, make('h3', 'Execution boundary'), make('p', 'Hosted/authorized runner only. This workflow is not an eligible visitor browser workload; use the governed Buddy Run Console only if you have authorized repository access.'), make('h3', 'Goal'), make('p', workflow.goal || 'Repository operations'), make('h3', 'Purpose'), make('p', workflow.purpose));
 
     body.append(make('h3', 'What happens when it runs'));
     const runSteps = make('ol');
@@ -227,7 +227,7 @@
       const item = make('article', undefined, 'workflow-item');
       const row = make('div', undefined, 'workflow-row');
       const identity = make('div', undefined, 'workflow-name');
-      identity.append(make('strong', workflow.display_name), make('p', workflow.purpose));
+      identity.append(make('strong', workflow.display_name), make('p', workflow.purpose), make('p', 'Hosted CI · authorized runner required · not runnable in a visitor browser', 'actions-kicker'));
       row.append(identity);
 
       const addCell = (label, value, statusClass) => {
