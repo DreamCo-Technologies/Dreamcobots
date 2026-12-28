@@ -8,7 +8,8 @@ from urllib.error import HTTPError
 
 from tools.buddy_pr_triage import (
     api_get,
-    GitHubApiError,
+    GitHubRateLimitError,
+    inspect_inventory,
     build_report,
     classify_pull_request,
     load_pull_requests,
@@ -233,9 +234,34 @@ def test_api_get_fails_closed_when_rate_limit_reset_exceeds_wait_budget():
     ):
         try:
             api_get("DreamCo-Technologies/Dreamcobots", "/pulls/42", "test-token")
-        except GitHubApiError:
+        except GitHubRateLimitError:
             pass
         else:
             raise AssertionError("long rate-limit reset must remain an explicit inspection failure")
     sleep.assert_not_called()
 
+
+def test_inventory_stops_after_rate_limit_and_preserves_prior_observations():
+    rows = [_pr(number=1), _pr(number=2), _pr(number=3)]
+    first = {"number": 1, "status": "FAILED_CHECKS"}
+    with patch(
+        "tools.buddy_pr_triage.inspect_pull_request",
+        side_effect=[first, GitHubRateLimitError("quota exhausted")],
+    ) as inspect:
+        records, reason = inspect_inventory(
+            rows, "DreamCo-Technologies/Dreamcobots", "token", "a" * 40, "main"
+        )
+    assert records == [first]
+    assert reason == "GITHUB_API_RATE_LIMIT"
+    assert inspect.call_count == 2
+
+
+def test_inventory_completes_without_rate_limit():
+    rows = [_pr(number=1), _pr(number=2)]
+    expected = [{"number": 1}, {"number": 2}]
+    with patch("tools.buddy_pr_triage.inspect_pull_request", side_effect=expected):
+        records, reason = inspect_inventory(
+            rows, "DreamCo-Technologies/Dreamcobots", "token", "a" * 40, "main"
+        )
+    assert records == expected
+    assert reason is None
