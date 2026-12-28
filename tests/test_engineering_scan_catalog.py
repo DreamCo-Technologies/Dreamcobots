@@ -1,17 +1,49 @@
 from __future__ import annotations
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
+
 from tools.build_engineering_scan_catalog import (
     ROOT,
     build_snapshot,
     extract_run_steps,
+    public_snapshot,
     safe_source,
 )
 
 
 class EngineeringScanCatalogTests(unittest.TestCase):
+    def test_public_catalog_mirror_matches_validated_snapshot(self):
+        result = build_snapshot(ROOT, generated_at="2026-12-17T00:00:00+00:00")
+        public = ROOT / "website/data/engineering-scan-catalog.json"
+        self.assertEqual(
+            json.loads(public.read_text(encoding="utf-8")), public_snapshot(result)
+        )
+
+    def test_public_catalog_never_includes_private_source_evidence(self):
+        result = build_snapshot(ROOT, generated_at="2026-12-17T00:00:00+00:00")
+        result["entries"][0]["source_evidence"] = [
+            {"path": ".agents/private.md", "excerpt": "synthetic-private-marker"}
+        ]
+        result["entries"][0]["execution"] = {"target": "private synthetic command"}
+        data = public_snapshot(result)
+        self.assertNotIn("synthetic-private-marker", json.dumps(data))
+        self.assertNotIn("private synthetic command", json.dumps(data))
+        self.assertEqual(len(data["entries"]), result["scan_count"])
+
+    def test_pages_deploy_does_not_overwrite_canonical_catalog(self):
+        workflow = (ROOT / ".github/workflows/deploy-buddy-pages.yml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("python3 tools/build_engineering_scan_catalog.py", workflow)
+        self.assertNotIn(
+            "cp config/generated/engineering-scan-catalog-latest.json "
+            "website/data/engineering-scan-catalog.json",
+            workflow,
+        )
+
     def test_catalog_is_valid_sourced_and_wired(self):
         result = build_snapshot(ROOT, generated_at="2026-12-17T00:00:00+00:00")
         self.assertEqual(result["invalid_count"], 0, result["errors"])
@@ -27,7 +59,10 @@ class EngineeringScanCatalogTests(unittest.TestCase):
     def test_external_connectors_are_not_claimed_as_daily_github_scans(self):
         result = build_snapshot(ROOT, generated_at="2026-12-17T00:00:00+00:00")
         entries = {entry["id"]: entry for entry in result["entries"]}
-        for scan_id in ("gmail_github_notifications", "organizational_context_unblocked"):
+        for scan_id in (
+            "gmail_github_notifications",
+            "organizational_context_unblocked",
+        ):
             self.assertEqual(entries[scan_id]["status"], "external_dependency")
             self.assertFalse(entries[scan_id]["included_in_daily_mode"])
             self.assertTrue(entries[scan_id]["blocker"])
@@ -60,10 +95,21 @@ class EngineeringScanCatalogTests(unittest.TestCase):
             finally:
                 outside.unlink(missing_ok=True)
 
+    def test_run_step_extraction_rejects_non_string_names(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "runner.py"
+            path.write_text("MAX_STEPS = [(123, ['python'])]\n", encoding="utf-8")
+            message = "step names must be string literals"
+            with self.assertRaisesRegex(TypeError, message):
+                extract_run_steps(path)
+
     def test_run_step_extraction_reads_only_literal_names(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "runner.py"
-            path.write_text("MAX_STEPS = [('one', ['python']), ('two', ['node'])]\\n", encoding="utf-8")
+            path.write_text(
+                "MAX_STEPS = [('one', ['python']), ('two', ['node'])]\n",
+                encoding="utf-8",
+            )
             self.assertEqual(extract_run_steps(path), {"one", "two"})
 
 

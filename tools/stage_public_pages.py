@@ -50,6 +50,72 @@ Use the authorized checkout for the full audit.</p>{detail}<p><a href="public-do
 """
 
 
+def validate_public_scan_catalog(target):
+    catalog = read_json(target / "data/engineering-scan-catalog.json")
+    if set(catalog) != {
+        "schema",
+        "catalog_sha256",
+        "status",
+        "counts",
+        "entries",
+        "scope",
+    }:
+        raise ValueError("engineering catalog is not the public projection")
+    if (
+        catalog["schema"] != "dreamco.engineering_scan_catalog_public.v1"
+        or not re.fullmatch(r"[a-f0-9]{64}", catalog["catalog_sha256"])
+        or catalog["scope"]
+        != "Public wiring inventory only. No execution or production readiness claim."
+        or catalog["status"]
+        not in {"valid", "valid_with_external_dependencies", "invalid"}
+    ):
+        raise ValueError("invalid public engineering catalog")
+    keys = {
+        "scan_count",
+        "wired_count",
+        "daily_count",
+        "scheduled_count",
+        "external_dependency_count",
+        "invalid_count",
+    }
+    counts = catalog["counts"]
+    if set(counts) != keys or any(
+        type(value) is not int or value < 0 for value in counts.values()
+    ):
+        raise ValueError("invalid public engineering counts")
+    entries = catalog["entries"]
+    if not isinstance(entries, list) or len(entries) != counts["scan_count"]:
+        raise ValueError("invalid public engineering entry count")
+    for entry in entries:
+        if (
+            set(entry)
+            != {
+                "id",
+                "domain",
+                "status",
+                "wired_to_run_everything",
+                "included_in_daily_mode",
+                "scheduled",
+            }
+            or not all(
+                isinstance(entry[key], str)
+                and re.fullmatch(r"[a-z][a-z0-9_]{2,79}", entry[key])
+                for key in ("id", "domain")
+            )
+            or entry["status"]
+            not in {"wired", "scheduled", "external_dependency", "not_wired", "invalid"}
+            or any(
+                type(entry[key]) is not bool
+                for key in (
+                    "wired_to_run_everything",
+                    "included_in_daily_mode",
+                    "scheduled",
+                )
+            )
+        ):
+            raise ValueError("invalid public engineering entry")
+
+
 def project_documentation(target, approved_assets):
     library = """<ul><li><a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/README.md">Repository README</a></li>
 <li><a href="repository-guide.html">Repository guide</a></li>
@@ -279,6 +345,7 @@ def stage(source, target):
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, destination)
         approved_assets.add("website/" + relative.as_posix())
+    validate_public_scan_catalog(target)
     project_documentation(target, approved_assets)
     # Rotate the deployed service-worker caches so old full indexes are not reused.
     worker = target / "service-worker.js"

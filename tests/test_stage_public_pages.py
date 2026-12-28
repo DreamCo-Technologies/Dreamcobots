@@ -118,6 +118,15 @@ class PublicPagesStagingTests(unittest.TestCase):
                 }:
                     self.assertNotIn(marker, path.read_text(), str(path))
             self.assertIn(marker, (source / "documentation-library.html").read_text())
+            # A mistakenly copied private engineering report is rejected, not published.
+            engineering = source / "data/engineering-scan-catalog.json"
+            valid = engineering.read_text()
+            leaked = json.loads(valid)
+            leaked["entries"][0]["source_evidence"] = [entry]
+            engineering.write_text(json.dumps(leaked))
+            with self.assertRaisesRegex(ValueError, "invalid public engineering entry"):
+                stage(source, root / "bad-engineering")
+            engineering.write_text(valid)
             # Unknown payload locations fail closed rather than shipping a known internal path.
             (source / "unexpected.html").write_text(".agents/memory/" + marker)
             with self.assertRaisesRegex(ValueError, "unreviewed internal agent path"):

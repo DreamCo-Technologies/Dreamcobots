@@ -1,0 +1,192 @@
+{
+  "catalog_sha256": "bde165395761b577252e616c23db08ca19fe05459c0b1dd23323c5ab581c8741",
+  "counts": {
+    "daily_count": 14,
+    "external_dependency_count": 2,
+    "invalid_count": 0,
+    "scan_count": 22,
+    "scheduled_count": 5,
+    "wired_count": 15
+  },
+  "entries": [
+    {
+      "domain": "github_operations",
+      "id": "github_pr_branch_workflow_inventory",
+      "included_in_daily_mode": true,
+      "scheduled": false,
+      "status": "wired",
+      "wired_to_run_everything": true
+    },
+    {
+      "domain": "repositories",
+      "id": "repository_connectivity",
+      "included_in_daily_mode": true,
+      "scheduled": false,
+      "status": "wired",
+      "wired_to_run_everything": true
+    },
+    {
+      "domain": "integrations",
+      "id": "runtime_connections",
+      "included_in_daily_mode": true,
+      "scheduled": false,
+      "status": "wired",
+      "wired_to_run_everything": true
+    },
+    {
+      "domain": "documentation",
+      "id": "documentation_to_code_traceability",
+      "included_in_daily_mode": true,
+      "scheduled": false,
+      "status": "wired",
+      "wired_to_run_everything": true
+    },
+    {
+      "domain": "buddy_fleet",
+      "id": "fleet_registry_accounting",
+      "included_in_daily_mode": true,
+      "scheduled": false,
+      "status": "wired",
+      "wired_to_run_everything": true
+    },
+    {
+      "domain": "model_training",
+      "id": "model_training_evidence",
+      "included_in_daily_mode": true,
+      "scheduled": false,
+      "status": "wired",
+      "wired_to_run_everything": true
+    },
+    {
+      "domain": "security",
+      "id": "trusted_code_security",
+      "included_in_daily_mode": true,
+      "scheduled": false,
+      "status": "wired",
+      "wired_to_run_everything": true
+    },
+    {
+      "domain": "benchmarks",
+      "id": "benchmark_gap_registry",
+      "included_in_daily_mode": false,
+      "scheduled": false,
+      "status": "wired",
+      "wired_to_run_everything": true
+    },
+    {
+      "domain": "sandbox",
+      "id": "sandbox_coverage",
+      "included_in_daily_mode": true,
+      "scheduled": false,
+      "status": "wired",
+      "wired_to_run_everything": true
+    },
+    {
+      "domain": "architecture",
+      "id": "ontology_and_gap_closure",
+      "included_in_daily_mode": true,
+      "scheduled": false,
+      "status": "wired",
+      "wired_to_run_everything": true
+    },
+    {
+      "domain": "production",
+      "id": "production_runtime_certification",
+      "included_in_daily_mode": true,
+      "scheduled": false,
+      "status": "wired",
+      "wired_to_run_everything": true
+    },
+    {
+      "domain": "communications",
+      "id": "gmail_github_notifications",
+      "included_in_daily_mode": false,
+      "scheduled": false,
+      "status": "external_dependency",
+      "wired_to_run_everything": false
+    },
+    {
+      "domain": "organizational_context",
+      "id": "organizational_context_unblocked",
+      "included_in_daily_mode": false,
+      "scheduled": false,
+      "status": "external_dependency",
+      "wired_to_run_everything": false
+    },
+    {
+      "domain": "branches",
+      "id": "all_branch_health_inventory",
+      "included_in_daily_mode": true,
+      "scheduled": false,
+      "status": "wired",
+      "wired_to_run_everything": true
+    },
+    {
+      "domain": "pull_requests",
+      "id": "pr_work_preservation_audit",
+      "included_in_daily_mode": true,
+      "scheduled": false,
+      "status": "wired",
+      "wired_to_run_everything": true
+    },
+    {
+      "domain": "portfolio_and_training",
+      "id": "daily_portfolio_source_and_bootcamp_pipeline",
+      "included_in_daily_mode": true,
+      "scheduled": false,
+      "status": "wired",
+      "wired_to_run_everything": true
+    },
+    {
+      "domain": "continuous_learning",
+      "id": "continuous_learning_and_four_stream_evidence",
+      "included_in_daily_mode": true,
+      "scheduled": false,
+      "status": "wired",
+      "wired_to_run_everything": true
+    },
+    {
+      "domain": "github_operations",
+      "id": "hourly_reconciliation_schedule",
+      "included_in_daily_mode": false,
+      "scheduled": true,
+      "status": "scheduled",
+      "wired_to_run_everything": false
+    },
+    {
+      "domain": "branches",
+      "id": "daily_branch_health_schedule",
+      "included_in_daily_mode": false,
+      "scheduled": true,
+      "status": "scheduled",
+      "wired_to_run_everything": false
+    },
+    {
+      "domain": "portfolio_and_training",
+      "id": "daily_portfolio_schedule",
+      "included_in_daily_mode": false,
+      "scheduled": true,
+      "status": "scheduled",
+      "wired_to_run_everything": false
+    },
+    {
+      "domain": "continuous_learning",
+      "id": "hourly_continuous_learning_schedule",
+      "included_in_daily_mode": false,
+      "scheduled": true,
+      "status": "scheduled",
+      "wired_to_run_everything": false
+    },
+    {
+      "domain": "repositories",
+      "id": "weekly_repository_scan_update",
+      "included_in_daily_mode": false,
+      "scheduled": true,
+      "status": "scheduled",
+      "wired_to_run_everything": false
+    }
+  ],
+  "schema": "dreamco.engineering_scan_catalog_public.v1",
+  "scope": "Public wiring inventory only. No execution or production readiness claim.",
+  "status": "valid_with_external_dependencies"
+}
