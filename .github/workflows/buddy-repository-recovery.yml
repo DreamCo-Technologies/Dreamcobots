@@ -6,6 +6,8 @@ on:
       - "scripts/dreamco_recovery_metrics.py"
       - "scripts/coding_agent_coordination.py"
       - "scripts/recovery_controller.py"
+      - "scripts/local_lab_receipts.py"
+      - "tests/test_local_lab_receipts.py"
       - "tests/test_recovery_controller.py"
       - "config/coding-agent-coordination.json"
       - "tests/test_coding_agent_coordination.py"
@@ -51,7 +53,7 @@ jobs:
         run: python -m pip install --disable-pip-version-check "PyYAML==6.0.3"
       - name: Validate local coding-agent coordination receipts
         run: |
-          python -m unittest tests.test_coding_agent_coordination tests.test_claude_subscription_workflow tests.test_recovery_controller
+          python -m unittest tests.test_coding_agent_coordination tests.test_claude_subscription_workflow tests.test_recovery_controller tests.test_local_lab_receipts
           python scripts/coding_agent_coordination.py
       - name: Verify Actions recovery panel with synthetic offline DOM
         run: node --test tests/repository-recovery-failures.test.mjs

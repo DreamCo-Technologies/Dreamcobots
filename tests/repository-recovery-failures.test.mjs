@@ -224,3 +224,11 @@ test('controller displays aggregate only when snapshot-bound and never authorize
   data.recovery_controller.merge_authorized = true;
   assert.match(texts((await render(data)).mount), /queue evidence unavailable/);
 });
+
+test('local lab instructions require exact revision, authorized clone and pinned digest; no upload', async () => {
+  const { mount, calls } = await render(snapshot([]));
+  const visible = texts(mount);
+  assert.match(visible, /Local lab:.*--lab-receipt.*authorized clone receipt.*exact revision.*pinned digest/);
+  assert.match(visible, /static PASS is not execution, production readiness or training proof/);
+  assert.equal(calls.length, 1);
+});

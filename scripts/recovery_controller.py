@@ -371,15 +371,53 @@ def main():
     import fcntl
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--inventory", type=Path, required=True)
-    parser.add_argument("--ledger", type=Path, required=True)
-    parser.add_argument("--state", type=Path, required=True)
+    parser.add_argument("--inventory", type=Path)
+    parser.add_argument("--ledger", type=Path)
+    parser.add_argument("--state", type=Path)
     parser.add_argument(
         "--advisory-receipts",
         type=Path,
         help="Optional locally restored metadata-only receipt ledger",
     )
+    parser.add_argument("--lab-receipt", type=Path, help="Local-only lab search")
+    parser.add_argument("--lab-revision")
+    parser.add_argument(
+        "--lab-digest", help="Canonical JSON SHA-256, pinned independently"
+    )
+    parser.add_argument("--lab-authorized", action="store_true")
+    parser.add_argument("--lab-kind")
+    parser.add_argument("--lab-status")
     args = parser.parse_args()
+    if args.lab_receipt:
+        from scripts.local_lab_receipts import inspect, read_receipt
+
+        if args.inventory or args.ledger or args.state or args.advisory_receipts:
+            parser.error("lab mode is local search only; do not mix with queue state")
+        try:
+            result = inspect(
+                read_receipt(args.lab_receipt),
+                args.lab_revision,
+                args.lab_digest,
+                args.lab_authorized,
+                args.lab_kind,
+                args.lab_status,
+            )
+        except (OSError, ValueError, KeyError, TypeError, UnicodeError):
+            parser.error("local lab receipt unavailable or invalid")
+        print(json.dumps(result, sort_keys=True))
+        return
+    if not all((args.inventory, args.ledger, args.state)):
+        parser.error("--inventory, --ledger and --state are required for queue mode")
+    if any(
+        (
+            args.lab_revision,
+            args.lab_digest,
+            args.lab_authorized,
+            args.lab_kind,
+            args.lab_status,
+        )
+    ):
+        parser.error("lab options require --lab-receipt")
     args.state.parent.mkdir(parents=True, exist_ok=True)
     with args.state.with_suffix(".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)

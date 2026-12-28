@@ -64,6 +64,7 @@
   const summary = document.createElement("p");
   const coordination = document.createElement("p");
   const controller = document.createElement("p");
+  const lab = text("p", "Local lab: use python -m scripts.recovery_controller --lab-receipt with an authorized clone receipt, exact revision and independently pinned digest. Filter by component kind or status. Local static PASS is not execution, production readiness or training proof. Never upload private clone receipts.");
   const coverageDetails = document.createElement("details");
   coverageDetails.append(text("summary", "Repository evidence coverage"));
   const filters = document.createElement("div");
@@ -86,7 +87,7 @@
   const more = button("Show more recorded runs");
   const historical = document.createElement("details");
   historical.append(text("summary", "Historical registered root-cause evidence (not automatically current)"));
-  mount.replaceChildren(title, description, controls, status, summary, coordination, controller, coverageDetails, filters, rows, pagination, more, historical);
+  mount.replaceChildren(title, description, controls, status, summary, coordination, controller, lab, coverageDetails, filters, rows, pagination, more, historical);
 
   let inventory = null;
   let visible = pageSize;
