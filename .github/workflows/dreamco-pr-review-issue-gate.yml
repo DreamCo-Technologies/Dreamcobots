@@ -46,7 +46,19 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts/pr-audit
-          gh pr diff "$PR_NUMBER" --repo "$REPOSITORY" > artifacts/pr-audit/pr.patch
+          patch_tmp="$(mktemp)"
+          trap 'rm -f "$patch_tmp"' EXIT
+          for attempt in 1 2 3; do
+            if timeout 60s gh pr diff "$PR_NUMBER" --repo "$REPOSITORY" > "$patch_tmp"; then
+              if [[ -s "$patch_tmp" ]]; then
+                mv "$patch_tmp" artifacts/pr-audit/pr.patch
+                exit 0
+              fi
+            fi
+            if [[ "$attempt" != "3" ]]; then sleep "$((attempt * 2))"; fi
+          done
+          echo "Unable to retrieve a complete nonempty PR patch after bounded retries." >&2
+          exit 1
 
       - name: Run trusted patch auditor
         id: audit
@@ -148,13 +160,13 @@ jobs:
       contents: read
     steps:
       - name: Check out trusted default branch
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           fetch-depth: 1
           persist-credentials: false
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.0.0
         with:
           python-version: "3.13"
       - name: Validate auditor import and syntax

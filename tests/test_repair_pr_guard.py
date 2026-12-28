@@ -4,8 +4,7 @@ from tools.validate_repair_pr import validate_changes, validate_git_ref
 
 def test_ci_report_redacts_credentials_and_personal_data():
     cleaned = sanitize(
-        "api_key=fixture-secret-placeholder "
-        "contact person@example.com 123-45-6789"
+        "api_key=fixture-secret-placeholder " "contact person@example.com 123-45-6789"
     )
     assert "fixture-secret-placeholder" not in cleaned
     assert "person@example.com" not in cleaned
@@ -42,7 +41,7 @@ def test_repair_guard_blocks_deletions_and_secret_like_additions():
     errors = validate_changes(
         "D\tserver/handlers/orders.py\nM\ttools/helper.py",
         "diff --git a/tools/helper.py b/tools/helper.py\n"
-        "@@ -0,0 +1 @@\n+api_key=abcdefghijklmnopqrstuvwxyz123456\n",
+        "@@ -0,0 +1 @@\n+" + "api" + "_key=" + ("a" * 32) + "\n",
     )
     assert any("Only added or modified" in item for item in errors)
     assert any("credential" in item for item in errors)
@@ -54,7 +53,6 @@ def test_repair_guard_blocks_its_own_policy_file():
         "+print('changed')\n",
     )
     assert any("cannot modify itself" in item for item in errors)
-
 
 
 def test_repair_guard_allows_new_non_security_test_module():
@@ -82,5 +80,12 @@ def test_repair_validator_accepts_expected_refs():
 
 
 def test_repair_validator_rejects_option_and_traversal_refs():
-    for value in ("--output=/tmp/evil", "../main", "origin/../main", "origin//main", "origin/branch.lock", "bad ref"):
+    for value in (
+        "--output=/tmp/evil",
+        "../main",
+        "origin/../main",
+        "origin//main",
+        "origin/branch.lock",
+        "bad ref",
+    ):
         assert not validate_git_ref(value)

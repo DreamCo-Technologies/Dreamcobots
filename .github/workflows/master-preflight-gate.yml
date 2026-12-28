@@ -44,7 +44,7 @@ jobs:
         with:
           node-version: "22"
       - name: Install only bounded preflight test tooling
-        run: python3 -m pip install --disable-pip-version-check "PyYAML==6.0.3" "pytest>=8,<10"
+        run: python3 -m pip install --disable-pip-version-check "PyYAML==6.0.3" "pytest>=8,<10" "cryptography>=50.0.0,<51"
       - name: Plan locked dependency setup for selected regression lanes
         id: regression-tools
         env:

@@ -350,6 +350,7 @@ class ContinuousAdmissionTests(unittest.TestCase):
         self.assertIn("persist-credentials: false", text)
         self.assertIn("if-no-files-found: error", text)
         self.assertIn("npm ci --ignore-scripts --no-audit --no-fund", text)
+        self.assertIn("cryptography>=50.0.0,<51", text)
         self.assertIn("get_language_cache_only", text)
         self.assertIn("sha256sum -c -", text)
         self.assertIn("tree-sitter-language-pack==1.29.0", text)
